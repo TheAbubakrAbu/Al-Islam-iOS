@@ -2703,7 +2703,7 @@ struct QiraatView: View {
     }
     /// "-openQiraatTree [tag]": push the tree of the ten as the article appears, that riwayah down the middle.
     @State private var debugOpenTree = false
-    /// "-openQiraatNumbers [part]": push Qiraat in Numbers as the article appears, at that part.
+    /// "-openQiraatNumbers [part]": push Qiraat Stats as the article appears, at that part.
     /// "-openQiraatStatistics" and "-openQiraatMadds" push Riwaayah Statistics and The Madds of the Ten the same way.
     @State private var debugOpenNumbers = false
     /// "-openQiraatImam <imam>": push that imam's page as the article appears.

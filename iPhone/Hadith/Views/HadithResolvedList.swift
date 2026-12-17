@@ -1011,7 +1011,7 @@ struct HadithMatchBadges: View {
                             Circle()
                                 .trim(from: 0, to: CGFloat(max(0, min(100, match.score))) / 100)
                                 .stroke(accent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                                .rotationEffect(.degrees(-90))
+                                .ringFromTop()
                         }
                         .frame(width: 11, height: 11)
                         .accessibilityHidden(true)

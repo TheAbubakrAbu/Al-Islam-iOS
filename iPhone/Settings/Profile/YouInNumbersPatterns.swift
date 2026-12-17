@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-// More pictures for You in Numbers (Abu, 2026-12-15: "more more"), the ones that look for a pattern: the
+// More pictures for Your Stats (Abu, 2026-12-15: "more more"), the ones that look for a pattern: the
 // Islamic year as a ring of rays, the days against the sky they were spent under, the goes between tabs as
 // a ring of ribbons, hours and minutes as ridges, each month of a prayer as a moon, the place in the mushaf
 // day by day, two spans side by side, and what has been reached as stops on a road.

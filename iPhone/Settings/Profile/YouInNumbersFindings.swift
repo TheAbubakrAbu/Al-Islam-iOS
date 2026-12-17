@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-// What You in Numbers works out from the days on record, beyond adding them up: the Islamic year they fell
+// What Your Stats works out from the days on record, beyond adding them up: the Islamic year they fell
 // in, one span beside the one before it, what goes with a Fajr on time, the stops reached along the way, and
 // the Companions behind the hadiths lately opened. No clock and no store in here, so the rules are testable
 // (UnitTests/UsageLogTests.swift); `YouRecord.gather` brings what they need.

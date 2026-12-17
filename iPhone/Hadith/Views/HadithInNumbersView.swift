@@ -2,7 +2,7 @@ import SwiftUI
 
 #if os(iOS)
 
-// Hadith in Numbers (Abu, 2026-12-06, after the Shortest Chains page grew a length for every chain:
+// Hadith Stats (Abu, 2026-12-06, after the Shortest Chains page grew a length for every chain:
 // "would be nice to have diagrams and histograms for all stuff related to that could be fire to see
 // data better"): the shelf's chains, kinds and narrators as charts, one section each, reached from the
 // Narrators & Chains page. Nothing is counted here that the app does not already count for its other
@@ -12,7 +12,7 @@ import SwiftUI
 // 2026-12-14 (Abu: "HADITH TIMEEEEEEE LETS GOOO", after the Quran's pictures): the shelf as spines,
 // where the compilers came from, each book chapter by chapter, where the agreed-upon and qudsi hadiths
 // fall, the kinds drawn as chains, every narrator by generation and the Companions who narrated most,
-// drawn in HadithInNumbersPictures.swift. The page opens from the Hadith tab's In Numbers capsule too,
+// drawn in HadithInNumbersPictures.swift. The page opens from the Hadith tab's Stats capsule too,
 // and every picture opens what it shows: a book, a chapter, a hadith, a kind or a narrator.
 //
 // 2026-12-15 (Abu: "Go go go more in Hadith"): the nine books joined by the hadiths they share, how long
@@ -343,7 +343,7 @@ struct HadithInNumbersDoor: View {
             settings.hapticFeedback()
             open()
         } label: {
-            SettingsRowLabel(title: String(localized: "Hadith in Numbers"),
+            SettingsRowLabel(title: String(localized: "Hadith Stats"),
                              systemImage: "chart.bar.xaxis",
                              subtitle: String(localized: "Chain lengths, kinds and narrators as charts"),
                              showsChevron: true)
@@ -415,6 +415,7 @@ struct HadithInNumbersView: View {
     @State private var door: HadithNumbersDoor?
     @State private var topic: HadithNumbersTopic
     @State private var showsEveryRoad = false
+    @State private var progressDoor: TabProgressDoor?
 
     private static let top = "top"
 
@@ -436,6 +437,9 @@ struct HadithInNumbersView: View {
         ScrollViewReader { proxy in
             List {
                 hero
+
+                // With the part the page opens on. Another part is asked for by name, and starts under the chips.
+                if topic == .books { TabProgressSections(tab: .hadith, door: $progressDoor) }
 
                 if let numbers {
                     switch topic {
@@ -471,8 +475,9 @@ struct HadithInNumbersView: View {
             .applyConditionalListStyle()
             .themedListRowBackground()
         }
-        .navigationTitle("Hadith in Numbers")
+        .navigationTitle("Hadith Stats")
         .navigationBarTitleDisplayMode(.inline)
+        .tabProgressDoors($progressDoor)
         .pushDestination(item: $door) { door in
             destination(door)
         }
@@ -488,7 +493,7 @@ struct HadithInNumbersView: View {
     /// What the page is, and its four parts as chips, the one shown filled.
     private var hero: some View {
         ResourceHeroSection(ResourceHero(
-            eyebrow: String(localized: "HADITH IN NUMBERS"),
+            eyebrow: String(localized: "HADITH STATS"),
             systemImage: "chart.bar.xaxis",
             headline: String(localized: "The shelf at a glance"),
             message: String(localized: "Every figure is counted from the books here. Slide a finger across any picture to read it, and tap to open what it shows.")

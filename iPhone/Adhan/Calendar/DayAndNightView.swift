@@ -4,8 +4,8 @@ import Charts
 import CoreLocation
 import Adhan
 
-// The Day in Numbers: the Adhan tab's In Numbers page (Day and Night until 2026-12-16; the types keep that
-// name). Today's sun as a picture (Abu, 2026-12-14: "Add more diagrams and charts all over the app. Let's go
+// Adhan Stats, the Adhan tab's Stats page (Day and Night until 2026-12-16; the types keep that name): the
+// person's progress and achievements in prayer (TabProgress.swift), then the day's charts. Today's sun as a picture (Abu, 2026-12-14: "Add more diagrams and charts all over the app. Let's go
 // one at a time and start with just adhan"). At a Glance's four day tiles (Daylight, Fasting, Night,
 // Last Third) open it: the sun's height through today with each prayer where it falls on that curve,
 // then the four spans those tiles name, on one clock. Every time is the one the prayer list prints
@@ -220,17 +220,23 @@ struct DayAndNightView: View {
     @Environment(\.appearance) private var appearance
     @ObservedObject private var live = LiveState.shared
 
+    /// Opened from a day tile or the sky: the day's charts come first, the tab's progress after them.
+    var dayLeads = false
+
     @State private var day: SunDay?
+    @State private var progressDoor: TabProgressDoor?
 
     var body: some View {
         List {
             ResourceHeroSection(ResourceHero(
-                eyebrow: String(localized: "THE DAY IN NUMBERS"),
-                systemImage: "sun.horizon.fill",
+                eyebrow: String(localized: "ADHAN STATS"),
+                systemImage: "chart.bar.xaxis",
                 headline: live.currentLocation.map { String(localized: "Today in \($0.displayCity)") }
                     ?? String(localized: "Today"),
                 message: String(localized: "Every prayer time follows the sun. This is its path today, and how the day and the night divide.")
             ).folding(.message))
+
+            if !dayLeads { TabProgressSections(tab: .adhan, door: $progressDoor) }
 
             if let day {
                 skySection(day)
@@ -247,6 +253,13 @@ struct DayAndNightView: View {
                 if day.samples.contains(where: { $0.altitude > 0 }) {
                     pathSection(day)
                 }
+            } else if live.currentLocation == nil {
+                EmptyStateView("Prayer times need a location before a calendar can be built.", symbol: "location.slash")
+            }
+
+            if dayLeads { TabProgressSections(tab: .adhan, door: $progressDoor) }
+
+            if day != nil {
                 Section {
                     NavigationLink {
                         PrayerYearView()
@@ -254,14 +267,13 @@ struct DayAndNightView: View {
                         Label("The Year in Prayer Times", systemImage: "chart.xyaxis.line")
                     }
                 }
-            } else if live.currentLocation == nil {
-                EmptyStateView("Prayer times need a location before a calendar can be built.", symbol: "location.slash")
             }
         }
         .applyConditionalListStyle()
         .themedListRowBackground()
-        .navigationTitle("The Day in Numbers")
+        .navigationTitle("Adhan Stats")
         .navigationBarTitleDisplayMode(.inline)
+        .tabProgressDoors($progressDoor)
         .onAppear(perform: build)
     }
 

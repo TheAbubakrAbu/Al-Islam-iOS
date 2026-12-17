@@ -43,7 +43,7 @@ struct TajweedRuleFrequencyView: View {
     private func heroSection(_ vocabulary: QuranVocabulary) -> some View {
         let top = topShare(vocabulary, count: 5)
         return ResourceHeroSection(ResourceHero(
-            eyebrow: String(localized: "TAJWEED IN NUMBERS"),
+            eyebrow: String(localized: "TAJWEED STATS"),
             systemImage: "chart.bar.fill",
             headline: String(localized: "Five rules are \(QuranWordsFormat.percent(top)) of all the tajweed colors"),
             message: String(localized: "The reader colors \(vocabulary.totals.tajweedMarks.formatted()) stretches of letters across the Quran in Hafs. Most of them are a handful of rules you meet on every line, so learning those first pays back on every page you recite."),

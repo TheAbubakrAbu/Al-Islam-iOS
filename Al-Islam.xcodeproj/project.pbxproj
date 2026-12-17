@@ -856,6 +856,7 @@
 		C290A2D4E7967926DA8E1834 /* YouInNumbersFindings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29F71488C10A55AE024EC850 /* YouInNumbersFindings.swift */; };
 		90AD38B2E846CECE115A7D35 /* YouInNumbersPatterns.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CFBB7942B2AED38997DC92B /* YouInNumbersPatterns.swift */; };
 		0522FB21A37BDB5FEF9B1921 /* YouInNumbersPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E44852324304AFA0B89AE52 /* YouInNumbersPages.swift */; };
+		163ED19FAF4743A9AD6A301E /* TabProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B122BA10A3A4E36B10D36A1 /* TabProgress.swift */; };
 		15D7042E20B2ECD7927E169A /* YouInNumbersPictures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BC30E76870531DFBC80A5A /* YouInNumbersPictures.swift */; };
 		3BE0AF5AD793DC1CEC950431 /* YouInNumbersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EC98D1F9B0848AA9270CA11 /* YouInNumbersView.swift */; };
 		8D097C6B8481475BA013DFA2 /* PrayerTrackerExtrasTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AAC33E318C84F5394CD384C /* PrayerTrackerExtrasTests.swift */; };
@@ -1883,6 +1884,7 @@
 		29F71488C10A55AE024EC850 /* YouInNumbersFindings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouInNumbersFindings.swift; sourceTree = "<group>"; };
 		2CFBB7942B2AED38997DC92B /* YouInNumbersPatterns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouInNumbersPatterns.swift; sourceTree = "<group>"; };
 		7E44852324304AFA0B89AE52 /* YouInNumbersPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouInNumbersPages.swift; sourceTree = "<group>"; };
+		4B122BA10A3A4E36B10D36A1 /* TabProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabProgress.swift; sourceTree = "<group>"; };
 		26BC30E76870531DFBC80A5A /* YouInNumbersPictures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouInNumbersPictures.swift; sourceTree = "<group>"; };
 		9EC98D1F9B0848AA9270CA11 /* YouInNumbersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouInNumbersView.swift; sourceTree = "<group>"; };
 		CDB3CC33F2824C49B98741AA /* SkyWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyWeather.swift; sourceTree = "<group>"; };
@@ -2042,6 +2044,7 @@
 				1501D088F0EB4B50A25383D8 /* ActivityLog.swift */,
 				3463A7E7934BE3001AEEDFDE /* UsageLog.swift */,
 				CD9CDF7D9B9C4678B5B9CEE1 /* ProfileDashboard.swift */,
+				4B122BA10A3A4E36B10D36A1 /* TabProgress.swift */,
 				29F71488C10A55AE024EC850 /* YouInNumbersFindings.swift */,
 				2CFBB7942B2AED38997DC92B /* YouInNumbersPatterns.swift */,
 				7E44852324304AFA0B89AE52 /* YouInNumbersPages.swift */,
@@ -4107,6 +4110,7 @@
 				0D9EE4F62C3F4501BD03DDC3 /* SimilarHadiths.swift in Sources */,
 				7ADD171522F0000000AA0015 /* HadithView.swift in Sources */,
 				8C4F7302E3954AF0B3055410 /* ProfileDashboard.swift in Sources */,
+				163ED19FAF4743A9AD6A301E /* TabProgress.swift in Sources */,
 				C290A2D4E7967926DA8E1834 /* YouInNumbersFindings.swift in Sources */,
 				90AD38B2E846CECE115A7D35 /* YouInNumbersPatterns.swift in Sources */,
 				0522FB21A37BDB5FEF9B1921 /* YouInNumbersPages.swift in Sources */,

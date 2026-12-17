@@ -4,7 +4,7 @@ import SwiftUI
 // "Your Dhikr in Pictures" (Abu, 2026-12-16: "artwork graphics diagrams charts ... worship and
 // remembrance"): what this phone has counted, as a necklace of round numbers, a year of days, the hours and
 // the days of the week. The counts are the tasbih's own (`TasbihCounters`); the phrases and the hours come
-// from You in Numbers' record, so they are there only while that is kept.
+// from Your Stats' record, so they are there only while that is kept.
 
 // MARK: - What is counted
 

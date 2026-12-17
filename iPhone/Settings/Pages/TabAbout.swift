@@ -219,14 +219,14 @@ struct TabAboutView: View {
         switch tab {
         #if HAS_QURAN
         case .quran:
-            numbersDoor(String(localized: "The Quran in Numbers"),
+            numbersDoor(String(localized: "Quran Stats"),
                         subtitle: String(localized: "The mushaf as a wheel, surah and ayah lengths, the order of revelation, the broken letters")) {
                 QuranInNumbersView()
             }
         #endif
         #if HAS_HADITH
         case .hadith:
-            numbersDoor(String(localized: "Hadith in Numbers"),
+            numbersDoor(String(localized: "Hadith Stats"),
                         subtitle: String(localized: "Chain lengths, kinds and narrators as charts")) {
                 HadithInNumbersView()
             }
@@ -245,7 +245,7 @@ struct TabAboutView: View {
             }
             .tint(settings.accentColor.color)
         } header: {
-            Text("IN NUMBERS")
+            Text("STATS")
         }
     }
 }

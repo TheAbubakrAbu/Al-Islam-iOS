@@ -601,7 +601,7 @@ struct QadaProgressRing: View {
             Circle()
                 .trim(from: 0, to: clamped)
                 .stroke(clamped >= 1 ? PrayerMark.onTime.tint : tint, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+                .ringFromTop()
             Text(trackerPercentText(Int((clamped * 100).rounded(.down))))
                 .font(.subheadline.weight(.bold).monospacedDigit())
                 .minimumScaleFactor(0.6)

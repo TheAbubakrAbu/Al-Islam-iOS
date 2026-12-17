@@ -124,7 +124,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .negation: return String(localized: "Negation and Questions")
         case .conditional: return String(localized: "If and Then")
         case .faatiha: return String(localized: "Al-Faatiha, Word by Word")
-        case .inNumbers: return String(localized: "Grammar in Numbers")
+        case .inNumbers: return String(localized: "Grammar Stats")
         case .terms: return String(localized: "Grammar Terms")
         }
     }

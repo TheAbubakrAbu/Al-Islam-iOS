@@ -439,7 +439,7 @@ struct QuranView: View {
         /// `daily` is the Today screen, which Full Mode opens from the summary header's pill and Simple
         /// Mode from the More menu (a toolbar menu cannot hold a NavigationLink).
         /// `about` is the About the Quran page (TabAbout.swift), from the summary's About capsule.
-        /// `numbers` is The Quran in Numbers, from its In Numbers capsule.
+        /// `numbers` is Quran Stats, from its Stats capsule.
         case themes, history, qiraat, daily, about, numbers
         var id: String { rawValue }
     }
@@ -466,7 +466,7 @@ struct QuranView: View {
     /// "-openDailyHub" pushes the Today screen (the summary header's pill) the same way.
     private static let debugWantsDailyHub = ProcessInfo.processInfo.arguments.contains("-openDailyHub")
     @State private var debugOpenDailyHub = false
-    /// "-openQuranNumbers" pushes The Quran in Numbers (the In Numbers capsule) the same way.
+    /// "-openQuranNumbers" pushes Quran Stats (the Stats capsule) the same way.
     private static let debugWantsNumbers = ProcessInfo.processInfo.arguments.contains("-openQuranNumbers")
     @State private var debugOpenNumbers = false
     #endif
@@ -1872,7 +1872,7 @@ struct QuranView: View {
         }
     }
 
-    /// The Quran in Numbers, where a tap on a surah or an ayah opens it in the reader.
+    /// Quran Stats, where a tap on a surah or an ayah opens it in the reader.
     private var quranNumbersDestination: some View {
         LazyDestination {
             QuranInNumbersView { surahID, ayahID in
@@ -3422,13 +3422,13 @@ struct QuranView: View {
     /// the Islam tab's TODAY section and the Today screen carry it) and "Call qiraat explorer button just
     /// qiraat and be at the end" (the screen it opens keeps its title).
     ///
-    /// In Numbers leads (Abu, 2026-12-14: "diagrams galore for Quran", after "make it easy to view the new
+    /// Stats leads (Abu, 2026-12-14: "diagrams galore for Quran", after "make it easy to view the new
     /// screen u made maybe also make it as a top button with about and whatnot" for the Adhan tab's Day
-    /// and Night): The Quran in Numbers, which until then sat at the foot of About the Quran.
+    /// and Night): Quran Stats, which until then sat at the foot of About the Quran.
     private func summaryDoorCapsules() -> [TabDoorCapsule] {
         var doors: [TabDoorCapsule] = []
         #if os(iOS)
-        doors.append(TabDoorCapsule(String(localized: "In Numbers"), systemImage: "chart.bar.xaxis") { raiseSummaryDoor(.numbers) })
+        doors.append(TabDoorCapsule(String(localized: "Stats"), systemImage: "chart.bar.xaxis") { raiseSummaryDoor(.numbers) })
         #endif
         doors.append(TabDoorCapsule(String(localized: "History"), systemImage: "clock.arrow.circlepath") { raiseSummaryDoor(.history) })
         if ThematicTopicsStore.isBundled {

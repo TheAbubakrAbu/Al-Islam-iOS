@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-// The Quran in Numbers page's pictures beyond its first charts (Abu, 2026-12-14: "diagrams galore for
+// Quran Stats page's pictures beyond its first charts (Abu, 2026-12-14: "diagrams galore for
 // Quran go go gooooo diagrams artwork graphics explanations beauty pretty everything"): the whole mushaf
 // as a wheel of its manzils, juz and surahs; every ayah's length as one waveform; the letters that open
 // 29 surahs; the places of prostration; and the ayahs said again word for word. Each reads one

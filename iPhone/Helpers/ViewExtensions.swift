@@ -4028,6 +4028,15 @@ struct ShrinkTogether<Content: View, Fallback: View>: View {
     }
 }
 
+extension View {
+    /// Turns a trimmed `Circle` so its ring begins at the top and fills clockwise, in every language: read
+    /// right to left, a plain `rotationEffect(.degrees(-90))` is mirrored and the ring began at its foot
+    /// (2026-12-15; the last eight such rings moved here 2026-12-16).
+    func ringFromTop() -> some View {
+        rotationEffect(.degrees(-90)).environment(\.layoutDirection, .leftToRight)
+    }
+}
+
 #if os(watchOS)
 /// A tile on the wrist: a name over its number, on the prayer tiles' own surface. For a `SummaryTileGrid`,
 /// whose rows stretch every tile to the tallest.
@@ -4081,7 +4090,7 @@ struct DetailPage: Identifiable {
 ///
 /// Why the sidebar never pushes by itself: a push from there (`navigationDestination(isPresented:)`, or
 /// a `NavigationLink(destination:)` in a List without a selection) does open in the wide column, but it
-/// REPLACES what the column declares and nothing brings that back. After About, Today, In Numbers or
+/// REPLACES what the column declares and nothing brings that back. After About, Today, Stats or
 /// one search result, every surah, chapter and resource lit up when tapped and never opened, until the
 /// app was started again (the Quran, Hadith and Islam tabs alike, iPadOS 27, 2026-12-16). Here the page
 /// goes on the column's OWN stack, over the reader, with a Back button; the next page takes its place,

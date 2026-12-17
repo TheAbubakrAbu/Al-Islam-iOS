@@ -1146,7 +1146,7 @@ struct SkyCard: View {
             .accessibilityAdjustableAction { direction in stepDayPreview(direction) }
             .accessibilityAction(named: "Back to Now") { scrubber.end() }
             .accessibilityAction { openFullSky() }
-            .accessibilityAction(named: "The Day in Numbers") { onOpenDay?() }
+            .accessibilityAction(named: "Adhan Stats") { onOpenDay?() }
             // Leaving the arc returns the sky to now, the way lifting a finger does (`stepDayPreview`).
             .modifier(DayPreviewFocus {
                 if scrubber.isScrubbing { scrubber.end() }

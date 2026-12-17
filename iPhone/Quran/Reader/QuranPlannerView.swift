@@ -569,7 +569,7 @@ struct PlannerRing: View {
                     ),
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
                 )
-                .rotationEffect(.degrees(-90))
+                .ringFromTop()
 
             if progress >= 1 {
                 Image(systemName: "checkmark")

@@ -6,7 +6,7 @@ import SwiftUI
 // and the articles opened, the dhikr said phrase by phrase. `YouInNumbersView` draws it.
 //
 // It is the person's own record and nobody else's: one file on the device, in their own iCloud backup if
-// they keep one, never sent anywhere, and off at a switch (Settings > Your Progress > You in Numbers >
+// they keep one, never sent anywhere, and off at a switch (Settings > Your Progress > Your Stats >
 // What Is Recorded). It counts and never quotes: that a search was made, not its words; that Ask AI was
 // asked, not the question.
 //

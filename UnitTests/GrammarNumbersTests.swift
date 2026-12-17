@@ -1,7 +1,7 @@
 import XCTest
 @testable import iPhone
 
-/// The Grammar in Numbers page (2026-12-09): its figures come from Scripts/count_quran_grammar.py and
+/// The Grammar Stats page (2026-12-09): its figures come from Scripts/count_quran_grammar.py and
 /// must add up to one another, so a hand edit to one table that forgets the rest fails here.
 final class GrammarNumbersTests: XCTestCase {
     private typealias Counts = QuranGrammarCounts

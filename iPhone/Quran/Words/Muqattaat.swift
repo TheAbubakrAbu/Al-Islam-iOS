@@ -78,7 +78,7 @@ enum Muqattaat {
 
     /// The 29 openings in the mushaf's order: the surah, the ayahs its letters fill or begin, and the
     /// letters in order. Ash-Shura's two ayahs read as one opening (Ḥā Mīm, ʿAyn Sīn Qāf), as the
-    /// Quran in Numbers page counts them.
+    /// Quran Stats page counts them.
     static var openings: [(surah: Int, ayahs: [Int], letters: [Character])] {
         lettersBySurahAyah.keys.sorted().map { surah in
             let byAyah = lettersBySurahAyah[surah] ?? [:]

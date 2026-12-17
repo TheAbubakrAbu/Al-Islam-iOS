@@ -2,7 +2,7 @@
 import SwiftUI
 import Charts
 
-// The Quran in Numbers (Abu, 2026-12-06, after the hadith, qiraat and word charts: "add diagrams and
+// Quran Stats (Abu, 2026-12-06, after the hadith, qiraat and word charts: "add diagrams and
 // whatnot to other places too everywhere"): the 114 surahs as charts, from About the Quran. Every
 // figure comes from the surah table the reader itself uses (`QuranData`: each surah's ayahs, words,
 // Makki or Madani, place in the order of revelation) and the page lengths its surah rows print
@@ -10,7 +10,7 @@ import Charts
 //
 // 2026-12-14 (Abu: "diagrams galore for Quran"): the whole mushaf as a wheel, every ayah's length, the
 // letters that open 29 surahs, the places of prostration and the ayahs said again, drawn in
-// QuranInNumbersVisuals.swift. The page opens from the Quran tab's In Numbers capsule too, and there a
+// QuranInNumbersVisuals.swift. The page opens from the Quran tab's Stats capsule too, and there a
 // tap on a surah or an ayah opens it in the reader (`open`).
 
 struct QuranNumbers {
@@ -64,6 +64,7 @@ struct QuranInNumbersView: View {
 
     @Environment(\.appearance) private var appearance
     @State private var numbers: QuranNumbers?
+    @State private var progressDoor: TabProgressDoor?
 
     private let makkiName = String(localized: "Makki")
     private let madaniName = String(localized: "Madani")
@@ -71,11 +72,13 @@ struct QuranInNumbersView: View {
     var body: some View {
         List {
             ResourceHeroSection(ResourceHero(
-                eyebrow: String(localized: "THE QURAN IN NUMBERS"),
+                eyebrow: String(localized: "QURAN STATS"),
                 systemImage: "chart.bar.xaxis",
                 headline: String(localized: "114 surahs at a glance"),
                 message: String(localized: "The whole mushaf as a wheel; how it is divided into manzils, juz and pages, and where its middle falls; how long each surah and each ayah is; the order of revelation, and how the Makki surahs, revealed before the Hijrah, differ from the Madani ones revealed after it; how the surahs open, the basmalah, the letters that open 29 surahs, the places of prostration, and the ayahs said again word for word. Every figure is counted from the text the reader uses. Slide a finger across any picture to read it.")
             ).folding(.message))
+
+            TabProgressSections(tab: .quran, door: $progressDoor)
 
             if let numbers, !numbers.surahs.isEmpty {
                 wheelSection(numbers)
@@ -100,8 +103,9 @@ struct QuranInNumbersView: View {
         }
         .applyConditionalListStyle()
         .themedListRowBackground()
-        .navigationTitle("The Quran in Numbers")
+        .navigationTitle("Quran Stats")
         .navigationBarTitleDisplayMode(.inline)
+        .tabProgressDoors($progressDoor)
         .task {
             guard numbers == nil else { return }
             QuranData.shared.ensureLoading()

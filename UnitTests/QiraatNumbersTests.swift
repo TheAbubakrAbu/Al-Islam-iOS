@@ -2,7 +2,7 @@
 import XCTest
 @testable import iPhone
 
-/// The figures Qiraat in Numbers draws, pinned. Each was counted a second time outside the app, from the
+/// The figures Qiraat Stats draws, pinned. Each was counted a second time outside the app, from the
 /// same tables, when the page was made (2026-12-15); a changed table should change them knowingly.
 final class QiraatNumbersTests: XCTestCase {
     private let voices = QiraatRoster.voices

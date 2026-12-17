@@ -6,7 +6,7 @@ import Charts
 // The charts on the app's data pages (Abu, 2026-12-06: "would be nice to have diagrams and histograms
 // for all stuff related to that could be fire to see data better. Not just in hadith but also qiraat
 // and analysis of that and the words of the quran resource and just all over"): the chain lengths and
-// the Hadith in Numbers page, the Qiraat Textual Comparison, Quran Words, and the tajweed rule counts.
+// the Hadith Stats page, the Qiraat Textual Comparison, Quran Words, and the tajweed rule counts.
 //
 // One look for all of them. One series takes the accent alone; a chosen bar keeps full ink while the
 // rest fade; the grid is a hairline; a number is printed only where it is needed: on the chosen bar,
@@ -213,7 +213,7 @@ private struct DataRowLabel: View {
 /// Plain SwiftUI rather than a `Chart`: on iOS 27 Swift Charts draws a category axis's names over
 /// the bars when they do not fit beside them (the bars came out as hairlines under the names), and in
 /// another layout it stops the app outright ("Custom UnitPoint values are not supported in
-/// AxisValueLabel's anchor property", Quran in Numbers, 2026-12-06). A row of a name, a bar and a figure
+/// AxisValueLabel's anchor property", Quran Stats, 2026-12-06). A row of a name, a bar and a figure
 /// needs no axis.
 struct DataRowChart: View {
     @Environment(\.appearance) private var appearance

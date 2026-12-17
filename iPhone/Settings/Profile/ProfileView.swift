@@ -410,8 +410,16 @@ struct ProfileView: View {
     @ObservedObject private var achievements = AchievementsStore.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+    /// Opens at the achievements, the last card: what a Stats page's View All beside its badges asks for.
+    var landsOnAchievements = false
+
     @State private var selectedBadge: AlIslamBadge?
     @State private var badgeFilter: BadgeFilter = .all
+
+    /// Once a visit: coming back from a page it opened must not throw the reader down again.
+    @State private var landed = false
+
+    private static let achievementsCard = "achievements"
 
     /// The cabinet is large enough now that "what am I close to?" is a different question from "what
     /// have I done?", and one wall of tiles answers neither well.
@@ -442,6 +450,7 @@ struct ProfileView: View {
     var body: some View {
         let stats = stats
 
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 16) {
                 RingHero(stats: stats)
@@ -461,10 +470,18 @@ struct ProfileView: View {
                 #endif
                 dhikrCard(stats)
                 badgesSection(stats)
+                    .id(Self.achievementsCard)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
             .heldToReadingColumn()
+        }
+        .onAppear {
+            guard landsOnAchievements, !landed else { return }
+            landed = true
+            // The cards are laid out a turn after they appear.
+            DispatchQueue.main.async { proxy.scrollTo(Self.achievementsCard, anchor: .top) }
+        }
         }
         .sheetNowPlayingBar()
         .navigationTitle("Your Progress")
@@ -612,7 +629,7 @@ struct ProfileView: View {
     private func badgesSection(_ stats: ProfileStats) -> some View {
         let unlockedCount = achievements.unlockedCount(stats)
 
-        return ProfileCard(title: String(localized: "Badges"), systemImage: "rosette",
+        return ProfileCard(title: String(localized: "Achievements"), systemImage: "rosette",
                            trailing: String(localized: "\(unlockedCount) of \(AlIslamBadge.allCases.count)")) {
             // The whole cabinet at a glance: one thin accent bar under the header, so "how far along
             // am I overall" is answered before any scrolling through the families.
@@ -668,15 +685,7 @@ struct ProfileView: View {
                         SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 3,
                                         wide: dynamicTypeSize.isAccessibilitySize ? nil : WideColumns(6, tile: 110), spacing: 8) {
                             ForEach(shown) { badge in
-                                Button {
-                                    settings.hapticFeedback()
-                                    selectedBadge = badge
-                                } label: {
-                                    BadgeTile(badge: badge, stats: stats)
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityLabel(badge.title)
-                                .accessibilityValue(badgeSpokenValue(badge, stats))
+                                BadgeButton(badge: badge, stats: stats) { selectedBadge = badge }
                             }
                         }
                     }
@@ -700,13 +709,6 @@ struct ProfileView: View {
                 .foregroundColor(.primary)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    /// "Earned", or the receipt in the badge's own unit ("3 of 7") for one still in progress.
-    private func badgeSpokenValue(_ badge: AlIslamBadge, _ stats: ProfileStats) -> String {
-        if achievements.isUnlocked(badge, stats) { return String(localized: "Earned") }
-        let (value, goal) = badge.progress(stats)
-        return String(localized: "\(value.formatted(.number)) of \(goal.formatted(.number))")
     }
 
     /// `spoken` names the stat for VoiceOver, which read the icon ("Trophy Cup, Filled") and then every
@@ -861,7 +863,7 @@ private struct RingHero: View {
                                            startPoint: .topLeading, endPoint: .bottomTrailing),
                             style: StrokeStyle(lineWidth: 9, lineCap: .round)
                         )
-                        .rotationEffect(.degrees(-90))
+                        .ringFromTop()
                         // The stagger makes the three rings land as a cascade rather than one blob.
                         .animation(.easeOut(duration: 0.55).delay(delay), value: fraction)
                 }
@@ -908,6 +910,33 @@ private struct ProfileCard<Content: View>: View {
 }
 
 // MARK: - Badge tiles
+
+/// A badge's tile as a button, the same on Your Progress and on a tab's Stats page (TabProgress.swift).
+struct BadgeButton: View {
+    @ObservedObject private var achievements = AchievementsStore.shared
+    let badge: AlIslamBadge
+    let stats: ProfileStats
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            action()
+        } label: {
+            BadgeTile(badge: badge, stats: stats)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(badge.title)
+        .accessibilityValue(spokenValue)
+    }
+
+    /// "Earned", or the receipt in the badge's own unit ("3 of 7") for one still in progress.
+    private var spokenValue: String {
+        if achievements.isUnlocked(badge, stats) { return String(localized: "Earned") }
+        let (value, goal) = badge.progress(stats)
+        return String(localized: "\(value.formatted(.number)) of \(goal.formatted(.number))")
+    }
+}
 
 private struct BadgeTile: View {
     private let settings = Settings.shared
@@ -999,7 +1028,7 @@ private struct BadgeTile: View {
     }
 }
 
-private struct BadgeDetailSheet: View {
+struct BadgeDetailSheet: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var achievements = AchievementsStore.shared
@@ -1033,7 +1062,7 @@ private struct BadgeDetailSheet: View {
                             settings.accentColor.color,
                             style: StrokeStyle(lineWidth: 6, lineCap: .round)
                         )
-                        .rotationEffect(.degrees(-90))
+                        .ringFromTop()
                         .frame(width: 118, height: 118)
                         .animation(.easeOut(duration: 0.6), value: appeared)
 

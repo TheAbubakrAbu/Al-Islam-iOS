@@ -5056,7 +5056,7 @@ private struct MushafMeterRing: View {
             Circle()
                 .trim(from: 0, to: clamped)
                 .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+                .ringFromTop()
                 .scaleEffect(x: -1, y: 1)
         }
         .padding(lineWidth / 2)

@@ -1471,7 +1471,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     private static let deviceOnlyStorageKeySet = Set(deviceOnlyStorageKeys)
 
     /// The Documents files that are the user's content: the journal, the saved reflections, the
-    /// activity log with the watch's mirrored days, and the record behind You in Numbers. A full erase deletes them (until 2026-09-21 it
+    /// activity log with the watch's mirrored days, and the record behind Your Stats. A full erase deletes them (until 2026-09-21 it
     /// wiped only the defaults, and the activity streak survived "Erase Everything"), and the iCloud
     /// backup carries them (`CloudManifest.files` is this list).
     static let contentDocumentFiles: [String] = [

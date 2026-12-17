@@ -379,7 +379,7 @@ struct DuaSessionView: View {
                                            startPoint: .topLeading, endPoint: .bottomTrailing),
                             style: StrokeStyle(lineWidth: 11, lineCap: .round)
                         )
-                        .rotationEffect(.degrees(-90))
+                        .ringFromTop()
                         .animation(.easeInOut(duration: 0.2), value: fraction)
                 }
 

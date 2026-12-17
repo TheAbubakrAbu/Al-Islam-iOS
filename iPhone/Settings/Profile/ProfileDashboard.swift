@@ -78,7 +78,7 @@ struct ActivityDashboardCard: View {
                 Spacer()
                 NavigationLink(destination: LazyDestination { YouInNumbersView() }) {
                     HStack(spacing: 3) {
-                        Text("You in Numbers")
+                        Text("Your Stats")
                         Image(systemName: "chevron.forward")
                             .font(.caption2.weight(.semibold))
                     }
@@ -488,7 +488,7 @@ private struct MilestoneLadder: View, Equatable {
 
 // MARK: - What counts
 
-/// You in Numbers' footnote under what was done: what counts as one action, and when a day turns over, naming only
+/// Your Stats' footnote under what was done: what counts as one action, and when a day turns over, naming only
 /// what this app ships (the hadith reader is HAS_HADITH; the Fajr boundary needs prayer times).
 let analyticsActionFootnote: String = {
     var actions: [String] = []

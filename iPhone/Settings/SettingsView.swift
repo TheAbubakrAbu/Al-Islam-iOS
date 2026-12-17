@@ -158,7 +158,7 @@ struct SettingsSearchEntry: Identifiable {
         case appearance
         /// About You: who the reader says they are, and the Start Here guide it switches on.
         case aboutYou
-        /// You in Numbers: the person's own days in the app, drawn; and the page that says what is recorded.
+        /// Your Stats: the person's own days in the app, drawn; and the page that says what is recorded.
         case youInNumbers
         case usageRecording
         /// Simple Mode's page (`SimpleModeSettingsView`), its switch over the catalog of what it hides:

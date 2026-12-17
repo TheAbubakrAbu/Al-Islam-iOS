@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-// The pictures of You in Numbers (Abu, 2026-12-15: "a bunch of pretty diagrams and charts"): the year as
+// The pictures of Your Stats (Abu, 2026-12-15: "a bunch of pretty diagrams and charts"): the year as
 // squares, the day as a 24-hour dial, the week hour by hour, columns stacked by tab, the five prayers as
 // a pentagon and a wheel, streaks as arcs, the pages read, the surahs as a skyline and its reflection,
 // the hadiths opened along their books, and the dhikr as a string of 33 beads.

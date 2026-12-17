@@ -1,9 +1,9 @@
 #if os(iOS)
 import SwiftUI
 
-// You in Numbers (Abu, 2026-12-15: "I want you to record and save stats and a bunch of things like that
+// Your Stats (Abu, 2026-12-15: "I want you to record and save stats and a bunch of things like that
 // and record all sorts of stuff and then have a bunch of pretty diagrams and charts"): the person's own
-// days in the app, drawn. Six parts, one shown at a time, as Hadith in Numbers has: the days, the time, the
+// days in the app, drawn. Six parts, one shown at a time, as Hadith Stats has: the days, the time, the
 // prayers, the Quran, the hadith, and the Islam tab.
 //
 // The time, the reading and listening by the minute, and what was opened come from `UsageLog`, which began
@@ -836,7 +836,7 @@ struct YouInNumbersView: View {
             .listedAyahSheets($ayahSheet)
             #endif
         }
-        .navigationTitle("You in Numbers")
+        .navigationTitle("Your Stats")
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(item: $door) { door in
             switch door {
@@ -884,7 +884,7 @@ struct YouInNumbersView: View {
 
     private var hero: some View {
         ResourceHeroSection(ResourceHero(
-            eyebrow: String(localized: "YOU IN NUMBERS"),
+            eyebrow: String(localized: "YOUR STATS"),
             systemImage: "chart.bar.xaxis",
             headline: String(localized: "Your days in the app"),
             message: String(localized: "Kept on this device, for you alone. Slide a finger across any picture to read it, and tap to open what it shows.")

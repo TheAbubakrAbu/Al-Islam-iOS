@@ -74,7 +74,7 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
     /// The sheet follows the Quran tab's grid (Abu, 2026-12-16). It was rows only for three months because
     /// the grid could not be scrolled, so it has to open on the surah being read, and a tapped tile has to
     /// be the surah that opens.
-    func testTheGridOpensOnTheSurahBeingReadAndATilePicksIts() {
+    func testTheGridOpensOnTheSurahBeingReadAndATilePicksItsSurah() {
         let app = launch(["-quranListMode", "-lastRead", "67:1", "-openSurahPicker"], grid: true)
         XCTAssertTrue(app.staticTexts["Choose Surah"].waitForExistence(timeout: 15), "the Choose Surah sheet did not open")
         let tile = surah(app, 67), beside = surah(app, 68)

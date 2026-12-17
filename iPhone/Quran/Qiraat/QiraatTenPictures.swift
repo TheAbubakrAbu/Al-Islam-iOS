@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-// The people of Qiraat in Numbers, drawn: the ten and their twenty as a flower, the years each lived, the
+// The people of Qiraat Stats, drawn: the ten and their twenty as a flower, the years each lived, the
 // cities they taught in and where they are recited now, the Companions behind them, the routes Ibn
 // al-Jazari gathered, and the readers each early book kept.
 //

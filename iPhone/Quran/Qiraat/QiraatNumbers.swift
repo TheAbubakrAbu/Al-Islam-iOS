@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-// What Qiraat in Numbers draws (Abu, 2026-12-15: "artwork and graphics and diagrams and charts for
+// What Qiraat Stats draws (Abu, 2026-12-15: "artwork and graphics and diagrams and charts for
 // everything regarding qiraat"), counted from what the app already ships and nothing else:
 // - the readings table (`QiraatVariantsStore`): the 1,634 places where the ten part, every way each is
 //   read and who reads it so;

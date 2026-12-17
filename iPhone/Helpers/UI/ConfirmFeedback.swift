@@ -307,9 +307,7 @@ private struct HoldRingButton: View {
                 Circle()
                     .trim(from: 0, to: filled)
                     .stroke(Color.red, style: StrokeStyle(lineWidth: 5, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    // Mirrored, a ring starts at its foot.
-                    .environment(\.layoutDirection, .leftToRight)
+                    .ringFromTop()
                 Image(systemName: isDone ? "checkmark" : systemImage)
                     .font(.system(size: 28, weight: .semibold))
                     .foregroundStyle(.red)

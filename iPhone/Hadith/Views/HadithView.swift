@@ -1117,7 +1117,7 @@ struct HadithView: View {
                 if args.contains("-launchHadithAbout") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { raiseDoor(.about) }
                 }
-                // `-openHadithNumbers`: Hadith in Numbers through the In Numbers capsule.
+                // `-openHadithNumbers`: Hadith Stats through the Stats capsule.
                 if args.contains("-openHadithNumbers") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { raiseDoor(.numbers) }
                 }
@@ -1440,8 +1440,8 @@ struct HadithView: View {
         showSummaryTiles && settings.showsTabSection(.hadithSummary)
     }
 
-    /// The summary's doors in their order: In Numbers first, as on the Quran tab (Abu, 2026-12-14:
-    /// "HADITH TIMEEEEEEE", the Quran tab's In Numbers capsule for the hadith), then History (Abu,
+    /// The summary's doors in their order: Stats first, as on the Quran tab (Abu, 2026-12-14:
+    /// "HADITH TIMEEEEEEE", the Quran tab's Stats capsule for the hadith), then History (Abu,
     /// 2026-11-27: "Make history come first for Hadith"), then Topics, then Narrators. Each raises its
     /// door through the one guard.
     ///
@@ -1451,7 +1451,7 @@ struct HadithView: View {
     /// on a page of their own; Simple Mode leaves it out, as it left the section out.
     private var summaryDoorCapsules: [TabDoorCapsule] {
         var doors: [TabDoorCapsule] = [
-            capsuleDoor(.numbers, title: String(localized: "In Numbers"), systemImage: "chart.bar.xaxis"),
+            capsuleDoor(.numbers, title: String(localized: "Stats"), systemImage: "chart.bar.xaxis"),
             capsuleDoor(.history, title: String(localized: "History"), systemImage: "clock.arrow.circlepath")
         ]
         if HadithTopicsStore.isBundled || HadeethEncStore.isBundled {
@@ -1549,7 +1549,7 @@ struct HadithView: View {
         /// with the most chains and the kinds of hadith, the NARRATORS section's three doors until
         /// 2026-12-01.
         case narrators
-        /// Hadith in Numbers (HadithInNumbersView.swift): the shelf drawn and counted.
+        /// Hadith Stats (HadithInNumbersView.swift): the shelf drawn and counted.
         case numbers
         var id: String { rawValue }
     }

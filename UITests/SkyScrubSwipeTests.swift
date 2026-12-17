@@ -104,8 +104,8 @@ final class SkyScrubSwipeTests: XCTestCase {
         back.tap()
         XCTAssertTrue(back.waitForNonExistence(timeout: 4), "Back to Now did not go back")
 
-        app.buttons["skyViewerInNumbers"].firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["The Day in Numbers"].waitForExistence(timeout: 6), "the charts did not open")
+        app.buttons["skyViewerStats"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Adhan Stats"].waitForExistence(timeout: 6), "the charts did not open")
         XCTAssertFalse(sky.exists)
     }
 

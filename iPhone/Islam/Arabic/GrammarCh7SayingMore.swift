@@ -737,7 +737,7 @@ private enum GrammarCh7 {
                                     translation: String(localized: "How patient they are in pursuit of the Fire!"),
                                     reading: "fa maa aSbarahum \u{2018}ala n-naar",
                                     why: String(localized: "Wonder: maa with a verb on the shape maa af\u{2018}ala."))),
-                    .text(String(localized: "Laysa fits a maa of not, an answer a maa of asking, alladhee a maa of what, and the shape maa af\u{2018}ala a maa of wonder. Maa has more jobs than these four: if, whatever (wa maa taf\u{2018}aloo min khayrin ya\u{2018}lamhu llaah, 2:197); the maa that stops a word working (innamaa, only); the maa that makes a verb a noun (bimaa nasoo, for having forgotten, 38:26); and an extra maa for weight (fa bimaa raHmatin, 3:159). Grammar in Numbers counts each.")),
+                    .text(String(localized: "Laysa fits a maa of not, an answer a maa of asking, alladhee a maa of what, and the shape maa af\u{2018}ala a maa of wonder. Maa has more jobs than these four: if, whatever (wa maa taf\u{2018}aloo min khayrin ya\u{2018}lamhu llaah, 2:197); the maa that stops a word working (innamaa, only); the maa that makes a verb a noun (bimaa nasoo, for having forgotten, 38:26); and an extra maa for weight (fa bimaa raHmatin, 3:159). Grammar Stats counts each.")),
                 ],
                 check: GrammarCheck(prompt: String(localized: "Which word fits in maa\u{2019}s place here?"),
                                     arabic: "مَا عِندَكُمۡ يَنفَدُ", reference: "16:96",

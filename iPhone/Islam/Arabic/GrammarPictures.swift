@@ -386,7 +386,7 @@ struct SurahKindColumns: View {
 // MARK: - The verbs
 
 /// The three tenses along the line of time, each circle as large as its share of the verbs, from the
-/// Grammar in Numbers lesson's own table.
+/// Grammar Stats lesson's own table.
 struct VerbTimeline: View {
     private typealias Counts = QuranGrammarCounts
 
@@ -694,7 +694,7 @@ struct GrammarPicturesView: View {
 
         Section {
             NavigationLink(destination: LazyDestination { ArabicGrammarTopic.inNumbers.pagedDestination }) {
-                TajweedLinkLabel(systemImage: "chart.bar", title: String(localized: "grammar.numbers.door", defaultValue: "Grammar in Numbers"),
+                TajweedLinkLabel(systemImage: "chart.bar", title: String(localized: "grammar.numbers.door", defaultValue: "Grammar Stats"),
                                  caption: String(localized: "The endings, the moods and the verb forms, counted"))
             }
         } footer: {

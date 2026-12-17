@@ -3,7 +3,7 @@ import SwiftUI
 
 // The pictures of the books (Abu, 2026-12-15: "Go go go more in Hadith"): a book as a skyline, a tower
 // for every hadith as tall as its words; nine books on a circle, joined by the hadiths they share; how
-// each book's hadiths are graded; the longest stories of the two Sahihs; and each book's own In Numbers
+// each book's hadiths are graded; the longest stories of the two Sahihs; and each book's own Stats
 // page, opened from its card. The lengths, the grades and the shares are `HadithPictureData`'s; the rest
 // is counted from the packs the pages behind them read.
 
@@ -532,7 +532,7 @@ struct HadithStoryRow: View {
 
 // MARK: - One book in numbers
 
-/// What a book's In Numbers page draws, counted off the main thread.
+/// What a book's Stats page draws, counted off the main thread.
 struct HadithBookNumbers {
     let shelf: HadithNumbers.ShelfBook
     /// Each hadith's words by row; empty when the file was counted on other rows.
@@ -587,7 +587,7 @@ struct HadithBookNumbers {
     }
 }
 
-/// What a picture on a book's In Numbers page opens.
+/// What a picture on a book's Stats page opens.
 enum HadithBookNumbersDoor: Hashable {
     /// A chapter, landing on one of its hadiths (its idInBook) where one is named.
     case chapter(Int, hadith: Int?)
@@ -624,7 +624,7 @@ struct HadithBookNumbersView: View {
         }
         .applyConditionalListStyle()
         .themedListRowBackground()
-        .navigationTitle(String(localized: "In Numbers"))
+        .navigationTitle(String(localized: "Stats"))
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(item: $door) { door in destination(door) }
         .task {
@@ -658,7 +658,7 @@ struct HadithBookNumbersView: View {
             stats.append(ResourceHeroStat(usual.formatted(), String(localized: "words usually")))
         }
         return ResourceHeroSection(ResourceHero(
-            eyebrow: String(localized: "IN NUMBERS"),
+            eyebrow: String(localized: "STATS"),
             systemImage: "chart.bar.xaxis",
             headline: book.displayTitle,
             arabic: AppLanguage.isArabicScript ? nil : book.arabicTitle,

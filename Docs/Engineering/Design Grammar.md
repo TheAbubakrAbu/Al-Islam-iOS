@@ -440,6 +440,10 @@ root, the Alphabet's SAY IT FAST) has no count, and START HERE and CONTINUE neve
 Abu: "do as much as u can artwork graphics diagrams charts". The drawings have a page of their own, one tap from
 the resource, so the resource's first layer stays the simple one.
 
+- **The name** (Abu, 2026-12-16: "a consistent name for it everywhere"): a tab's own page of charts is **In
+  Numbers** on its capsule, with `chart.bar.xaxis`, and "... in Numbers" at the top of the page: The Quran in
+  Numbers, Hadith in Numbers, The Day in Numbers (the Adhan tab's, Day and Night until then), You in Numbers.
+  **In Pictures** is a resource's page of drawings, this section's. No third name.
 - **The door** is `InPicturesSection` holding a `PictureDoorLabel(title:caption:)` with a small plate of the
   page's first picture. The plate is drawn, never a symbol.
 - **The page** is a list of sections, each a `ResourceSectionHeader` over one `DataChartBlock`: a title that says

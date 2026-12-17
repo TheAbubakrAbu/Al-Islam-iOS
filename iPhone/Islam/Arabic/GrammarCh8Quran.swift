@@ -3,7 +3,7 @@ import SwiftUI
 // Chapter 8 of the Arabic Grammar course, Reading the Quran: its lessons as data (GrammarLessonModel.swift).
 // Only this chapter's lessons are written here; `ArabicGrammarTopic.lesson` reads every chapter's.
 //
-// The two lessons are the old Al-Faatiha and Grammar in Numbers pages rewritten (2026-12-13): Al-Faatiha
+// The two lessons are the old Al-Faatiha and Grammar Stats pages rewritten (2026-12-13): Al-Faatiha
 // takes one step per ayah, every word of it a part with its job and every word explained beside its
 // Arabic; the counts are QuranGrammarCounts, untouched (UnitTests/GrammarNumbersTests). Every Quran
 // quote is the Hafs text at its reference (Scripts/verify_grammar_quotes.py).
@@ -230,7 +230,7 @@ private enum GrammarCh8 {
             String(localized: "A fixed word still has a case, in its place: iyyaaka, alladheena, \u{2018}alayhim."),
         ])
 
-    // MARK: - Grammar in Numbers
+    // MARK: - Grammar Stats
 
     static let inNumbers = GrammarLesson(
         topic: .inNumbers,

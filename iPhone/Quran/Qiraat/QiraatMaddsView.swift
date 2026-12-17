@@ -6,7 +6,7 @@ import SwiftUI
 // for the other three"): a table of who holds what how long, each madd with its words and its lengths, and
 // Warsh's two that no one else stretches, with every place they stop.
 //
-// Opened from the study doors, the Sounds part of Qiraat in Numbers, each imam's and narrator's page, and
+// Opened from the study doors, the Sounds part of Qiraat Stats, each imam's and narrator's page, and
 // the Explorer, which lists the madds of the ayah it stands on (`QiraatMaddsInAyah`). The lengths are
 // `QiraatMaddLengths`, the rules `QiraatMaddFinder`; the sources are at the page's foot.
 

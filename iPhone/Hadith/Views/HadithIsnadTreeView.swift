@@ -1604,7 +1604,7 @@ final class HadithClassPage: ObservableObject {
 
     var allowsWholeShelf: Bool { shown <= Self.wholeShelfLimit }
 
-    /// `length` opens the shortest chains on that length (Hadith in Numbers' chart); nil, or one the
+    /// `length` opens the shortest chains on that length (Hadith Stats' chart); nil, or one the
     /// shelf lacks, opens on the fewest.
     init(kind: HadithClass, length wanted: Int? = nil) {
         self.kind = kind

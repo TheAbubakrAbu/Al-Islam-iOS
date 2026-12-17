@@ -40,7 +40,7 @@ private struct HadithBookHero: View {
     let chapters: Int
     let hadiths: Int
     let showsStory: Bool
-    /// The book's In Numbers page (`HadithBookNumbersView`).
+    /// The book's Stats page (`HadithBookNumbersView`).
     let openNumbers: () -> Void
     @State private var showMore = false
 
@@ -124,7 +124,7 @@ private struct HadithBookHero: View {
             // Not a `Label`: inside a List it takes the row's own form, its words dropped.
             HStack(spacing: 5) {
                 Image(systemName: "chart.bar.xaxis")
-                Text("In Numbers")
+                Text("Stats")
             }
             .accessibilityElement(children: .combine)
         }
@@ -418,7 +418,7 @@ struct HadithBookView: View {
     /// times over by one open).
     @State private var foot = HadithBookFootModel()
     @State private var pushedMostChains = false
-    /// The book's In Numbers page, from its card.
+    /// The book's Stats page, from its card.
     @State private var pushedNumbers = false
     @State private var showHadithSettings = false
     /// The Quran search's page size: matches show 5 at a time until Load More asks for more.

@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-// The Quran in Numbers page's second set of pictures (Abu, 2026-12-14: "Explain what manzil is. More
+// Quran Stats page's second set of pictures (Abu, 2026-12-14: "Explain what manzil is. More
 // diagrams in Quran. More artwork more graphics more pretty"): how the mushaf is divided, the seven
 // manzils as a week's reading, every page as a mosaic, where its middle falls, the surahs on a
 // sunflower's spiral in the order they came down, the ten ways a surah opens, and the basmalah written

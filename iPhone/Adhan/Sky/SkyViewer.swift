@@ -508,7 +508,7 @@ private struct SkyViewerPage: View {
                     settings.hapticFeedback()
                     onOpenDay()
                 } label: {
-                    Label("In Numbers", systemImage: "chart.bar.xaxis")
+                    Label("Stats", systemImage: "chart.bar.xaxis")
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.primary)
                         .lineLimit(1)
@@ -518,7 +518,7 @@ private struct SkyViewerPage: View {
                         .conditionalGlassEffect()
                 }
                 .buttonStyle(.plain)
-                .accessibilityIdentifier("skyViewerInNumbers")
+                .accessibilityIdentifier("skyViewerStats")
             }
 
             Spacer()

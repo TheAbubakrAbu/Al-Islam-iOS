@@ -813,7 +813,7 @@ struct QiraahMasterDetailView: View {
                 #if os(iOS) && HAS_QURAN
                 // How long he holds each madd, both his narrators' where they differ (The Madds of the Ten).
                 QiraatMaddSection(tags: QiraatProfiles.narrators(ofMaster: profile.id).map(\.id))
-                // The other nine round him, from the readings table (Qiraat in Numbers draws all twenty).
+                // The other nine round him, from the readings table (Qiraat Stats draws all twenty).
                 QiraatClosenessSection(subject: .imam(profile.id))
                 #endif
 

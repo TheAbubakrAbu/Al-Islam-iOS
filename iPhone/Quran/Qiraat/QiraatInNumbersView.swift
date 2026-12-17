@@ -1,14 +1,14 @@
 #if os(iOS)
 import SwiftUI
 
-// Qiraat in Numbers (Abu, 2026-12-15: "artwork and graphics and diagrams and charts for everything
+// Qiraat Stats (Abu, 2026-12-15: "artwork and graphics and diagrams and charts for everything
 // regarding qiraat"): the ten readings as pictures in four parts, the ten themselves, the words they read
 // differently, the sounds that run through each, and how each counts the ayahs. The page is Hadith in
 // Numbers' twin: chips in the hero, one part at a time, a door to the next at its foot, and every picture
 // read under the finger and opening what it shows.
 //
 // Opened from the study doors (`QiraatStudyDoors`: The 10 Qiraat, the Explorer's foot, Preservation of the
-// Quran) and from the foot of Quran in Numbers. The data is `QiraatNumbers.swift`; the pictures are in
+// Quran) and from the foot of Quran Stats. The data is `QiraatNumbers.swift`; the pictures are in
 // QiraatTenPictures, QiraatWordPictures and QiraatSoundPictures.
 
 /// What a picture on the page opens.
@@ -104,7 +104,7 @@ struct QiraatNumbersDoorRow: View {
         OpenScreenLink(screen: .qiraatNumbers) {
             QiraatInNumbersView()
         } label: {
-            QiraatDoorRow(systemImage: "chart.bar.xaxis", title: String(localized: "Qiraat in Numbers"),
+            QiraatDoorRow(systemImage: "chart.bar.xaxis", title: String(localized: "Qiraat Stats"),
                           subtitle: String(localized: "Pictures of the ten: who they were, where they part, how they sound and count"))
         }
     }
@@ -186,7 +186,7 @@ struct QiraatInNumbersView: View {
             }
             .applyConditionalListStyle()
         }
-        .navigationTitle("Qiraat in Numbers")
+        .navigationTitle("Qiraat Stats")
         .navigationBarTitleDisplayMode(.inline)
         .openScreen(.qiraatNumbers)
         .pushDestination(item: $door) { QiraatNumbersDestination(door: $0) }
@@ -219,7 +219,7 @@ struct QiraatInNumbersView: View {
 
     private var hero: some View {
         ResourceHeroSection(ResourceHero(
-            eyebrow: String(localized: "QIRAAT IN NUMBERS"),
+            eyebrow: String(localized: "QIRAAT STATS"),
             systemImage: "chart.bar.xaxis",
             headline: String(localized: "Ten readings of one Quran"),
             message: String(localized: "Each was taught by the Prophet ﷺ and passed down by chain. Slide a finger across any picture to read it, and tap to open what it shows.")

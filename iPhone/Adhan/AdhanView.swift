@@ -290,13 +290,13 @@ struct AdhanView: View {
     /// (Qada Prayers was a capsule here for an afternoon; Abu, 2026-12-06: "put it in prayer tracker".
     /// It is a row of the PRAYER TRACKER section now, `PrayerTrackerSection`.)
     ///
-    /// In Numbers leads them (Abu, 2026-12-14: "make it easy to view the new screen u made maybe also
+    /// Stats leads them (Abu, 2026-12-14: "make it easy to view the new screen u made maybe also
     /// make it as a top button with about and whatnot"): until then only the four day tiles in At a
-    /// Glance opened it. It was called Day and Night until 2026-12-16, when it took the name and the symbol
-    /// the Quran and Hadith tabs' own doors have (Abu: "a consistent name for it everywhere").
+    /// Glance opened it. Every tab's door to its charts has this one name and symbol since 2026-12-16 (Abu:
+    /// "a consistent name for it everywhere", then "maybe call it charts or stats").
     private var calendarCapsules: [TabDoorCapsule] {
         [
-            TabDoorCapsule(String(localized: "In Numbers"), systemImage: "chart.bar.xaxis") {
+            TabDoorCapsule(String(localized: "Stats"), systemImage: "chart.bar.xaxis") {
                 if pushedCalendar == nil { pushedCalendar = .dayAndNight }
             },
             TabDoorCapsule(String(localized: "Prayer Calendar"), systemImage: "calendar") {
@@ -389,7 +389,7 @@ struct AdhanView: View {
                     if settings.showSkyView, live.prayers != nil, live.currentLocation != nil {
                         Section {
                             SkyView(pageSky: fillsSky, height: plan.skyHeight, onOpenDay: {
-                                if pushedCalendar == nil { pushedCalendar = .dayAndNight }
+                                if pushedCalendar == nil { pushedCalendar = .dayCharts }
                             })
                                 .listRowBackground(Color.clear)
                         }
@@ -780,7 +780,7 @@ struct AdhanView: View {
         case .prayerCalendar:
             if pushedCalendar == nil { pushedCalendar = .prayerCalendar }
         case .dayAndNight:
-            if pushedCalendar == nil { pushedCalendar = .dayAndNight }
+            if pushedCalendar == nil { pushedCalendar = .dayCharts }
         case .hijriCalendar:
             if pushedCalendar == nil { pushedCalendar = .hijriCalendar }
         case .prayerCalculation:
@@ -1976,6 +1976,8 @@ private enum GlancePush {
     /// Not a calendar, but pushed the same way and one at a time with them: the day tiles' charts.
     /// iOS 16 only (Swift Charts), so the iOS 15 links below leave it out.
     case dayAndNight
+    /// The same page from a day tile or the sky: the day leads, and the person's own progress follows it.
+    case dayCharts
 }
 
 /// The two calendar pushes a glance tile can make. `navigationDestination(isPresented:)` on the
@@ -1992,6 +1994,7 @@ private struct GlanceCalendarPushes: ViewModifier {
                 .navigationDestination(isPresented: binding(.prayerCalendar)) { LazyDestination { PrayerCalendarView() } }
                 .navigationDestination(isPresented: binding(.hijriCalendar)) { LazyDestination { CalendarView() } }
                 .navigationDestination(isPresented: binding(.dayAndNight)) { LazyDestination { DayAndNightView() } }
+                .navigationDestination(isPresented: binding(.dayCharts)) { LazyDestination { DayAndNightView(dayLeads: true) } }
         } else {
             content.background(GlanceCalendarLegacyLinks(pushed: $pushed))
         }

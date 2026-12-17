@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-// The screens round You in Numbers: one day of it, what is recorded and how to stop it, and the card in
+// The screens round Your Stats: one day of it, what is recorded and how to stop it, and the card in
 // the Settings tab that opens it.
 
 // MARK: - A day
@@ -352,8 +352,8 @@ struct UsageRecordingView: View {
 
 extension SettingsSearchEntry {
     static let youInNumbersEntries: [SettingsSearchEntry] = [
-        .init(title: "You in Numbers", path: "Settings", keywords: "stats statistics analytics charts graphs diagrams usage screen time record history activity habits year week streak most read listened hours insights wrapped recap milestones compare last month islamic hijri year moon sky tabs riwayah companions on time fajr friday", destination: .youInNumbers),
-        .init(title: "What Is Recorded", path: "Settings → You in Numbers", keywords: "privacy record my stats tracking usage data turn off stop erase delete clear recorded time", destination: .usageRecording),
+        .init(title: "Your Stats", path: "Settings", keywords: "stats statistics analytics charts graphs diagrams usage screen time record history activity habits year week streak most read listened hours insights wrapped recap milestones compare last month islamic hijri year moon sky tabs riwayah companions on time fajr friday", destination: .youInNumbers),
+        .init(title: "What Is Recorded", path: "Settings → Your Stats", keywords: "privacy record my stats tracking usage data turn off stop erase delete clear recorded time", destination: .usageRecording),
     ]
 }
 
@@ -377,7 +377,7 @@ struct YouInNumbersCard: View {
     var body: some View {
         Group {
             if isRow {
-                SettingsRowLabel(title: String(localized: "You in Numbers"), systemImage: "chart.bar.xaxis", subtitle: caption)
+                SettingsRowLabel(title: String(localized: "Your Stats"), systemImage: "chart.bar.xaxis", subtitle: caption)
             } else {
                 Button {
                     Settings.shared.hapticFeedback()
@@ -386,7 +386,7 @@ struct YouInNumbersCard: View {
                     HStack(spacing: 12) {
                         AccentIconChip(systemImage: "chart.bar.xaxis", size: 32)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("You in Numbers")
+                            Text("Your Stats")
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundColor(.primary)
                             Text(caption)
@@ -405,7 +405,7 @@ struct YouInNumbersCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("You in Numbers")
+                .accessibilityLabel("Your Stats")
                 .accessibilityValue(caption)
                 .accessibilityAddTraits(.isButton)
             }

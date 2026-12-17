@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-// The pictures of Hadith in Numbers (Abu, 2026-12-14: "HADITH TIMEEEEEEE LETS GOOO", after the Quran
+// The pictures of Hadith Stats (Abu, 2026-12-14: "HADITH TIMEEEEEEE LETS GOOO", after the Quran
 // round's pictures): the shelf as spines, where the compilers came from, each book's chapters, where
 // the agreed-upon and qudsi hadiths fall, the narrowest point and whose words drawn as chains, every
 // narrator by generation and the Companions who narrated most. Each reads out what lies under a finger

@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-// The sounds and the counts of Qiraat in Numbers, drawn: a meadow whose blades lean as often as each
+// The sounds and the counts of Qiraat Stats, drawn: a meadow whose blades lean as often as each
 // riwayah tilts its vowels, the long vowel held for its counts, the three ways between two surahs, each
 // print's colour code as a window, the counts of the ayahs drifting apart through the mushaf, the surahs
 // every text counts alike, and the twenty texts as pillars of one length.
