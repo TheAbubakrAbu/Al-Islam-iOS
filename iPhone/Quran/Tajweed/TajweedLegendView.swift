@@ -105,8 +105,8 @@ struct TajweedLegendView: View {
         } label: {
             Label(title, systemImage: systemImage)
                 .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .buttonStyle(.plain)
         .foregroundStyle(settings.accentColor.color)
@@ -134,8 +134,8 @@ struct TajweedLegendView: View {
         } label: {
             Label(title, systemImage: systemImage)
                 .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .buttonStyle(.plain)
         .foregroundStyle(settings.accentColor.color)
@@ -1435,6 +1435,7 @@ struct TajweedLegendView: View {
                         riwayahVisibilityButton(title: String(localized: "Hide All"), systemImage: "eye.slash.fill",
                                                 visible: false, entries: entries)
                     }
+                    .fixedSize(horizontal: false, vertical: true)
 
                     VStack(alignment: .leading, spacing: 12) {
                         moreDetailHeader(colorKeys: entries.map(\.colorKey))
@@ -1468,6 +1469,7 @@ struct TajweedLegendView: View {
                         visibilityButton(title: String(localized: "Show All"), systemImage: "eye.fill", visible: true)
                         visibilityButton(title: String(localized: "Hide All"), systemImage: "eye.slash.fill", visible: false)
                     }
+                    .fixedSize(horizontal: false, vertical: true)
 
                     VStack(alignment: .leading, spacing: 12) {
                         moreDetailHeader(colorKeys: TajweedLegendCategory.allCases.map { TajweedColorOverrides.key(for: $0) })

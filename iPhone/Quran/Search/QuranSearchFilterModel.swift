@@ -567,6 +567,16 @@ struct QuranBooleanQuery {
         let tashkeelPattern: String
         let requiresExactEnglishMatch: Bool
         let exactEnglishPhrase: String
+        /// Arabic only, the other forms the plain scan asks for the same word: as the mushaf spells
+        /// it (`SearchFoldTables.mushafReading`, الزكاة for ٱلزَّكَوٰةَ), with a vocative يا joined on,
+        /// and in the silent-letter fold with that fold's own joined twin. Nil where there is none.
+        var mushafValue: String? = nil
+        var joinedValue: String? = nil
+        var silentValue: String? = nil
+        var joinedSilentValue: String? = nil
+        /// Set when the word was typed with a bare ء: it counts only where the ayah's hamza lane
+        /// carries it, or "Without: ماء" would read as the particle ما and empty the list.
+        var hamza: Settings.HamzaPrecisionFilter? = nil
     }
 
     /// Empty = a query made of operators alone, which matches nothing.
@@ -644,7 +654,7 @@ struct QuranBooleanQuery {
         }
 
         let isArabic = term.containsArabicLetters
-        return Term(
+        var built = Term(
             value: cleaned,
             isNegated: isNegated,
             matchMode: matchMode,
@@ -653,28 +663,64 @@ struct QuranBooleanQuery {
             requiresExactEnglishMatch: letterForLetter && !isArabic,
             exactEnglishPhrase: exactPhraseBlob(term)
         )
+        if isArabic {
+            built.mushafValue = SearchFoldTables.mushafReading(ofFolded: cleaned)
+            let joined = cleaned.joiningVocativeYaForSearch
+            if joined != cleaned { built.joinedValue = joined }
+            let silent = Settings.shared.cleanSearchIgnoringSilentArabicLetters(term, whitespace: true)
+            if !silent.isEmpty {
+                built.silentValue = silent
+                let joinedSilent = silent.joiningVocativeYaForSearch
+                if joinedSilent != silent { built.joinedSilentValue = joinedSilent }
+            }
+            built.hamza = Settings.HamzaPrecisionFilter(query: term)
+        }
+        return built
     }
 
     /// `haystack` is the ayah's cleaned search text and `tokens` its words. The two closures are paid
     /// for by letter-for-letter terms only: the tashkeel of the raw Arabic, and the lowercased English.
-    func matches(haystack: String, tokens: [String], tashkeel: () -> String, exactEnglish: () -> String) -> Bool {
+    ///
+    /// `silent` is the ayah's silent-letter fold when the caller keeps it apart from the haystack (the
+    /// whole-Quran index), or the haystack itself when it is folded in (the reader's). `hamzaLanes`
+    /// gives the ayah's hamza-keeping fold (`Settings.HamzaPrecisionFilter.corpusLanes`), asked only
+    /// by a word typed with a bare ء. With both, a term reads every lane the plain scan reads, so a
+    /// word means the same ayahs under Without or All Words as it does typed alone.
+    func matches(haystack: String, tokens: [String], silent: String? = nil, hamzaLanes: (() -> String?)? = nil,
+                 tashkeel: () -> String, exactEnglish: () -> String) -> Bool {
         groups.contains { andTerms in
             andTerms.allSatisfy { term in
-                let found: Bool
-                if term.requiresTashkeelMatch {
-                    found = Self.termMatch(haystack: haystack, tokens: tokens, term: term.value, mode: term.matchMode)
-                        && (term.tashkeelPattern.isEmpty || tashkeel().contains(term.tashkeelPattern))
-                } else if term.requiresExactEnglishMatch {
+                var found: Bool
+                if term.requiresExactEnglishMatch {
                     let english = exactEnglish()
                     found = !term.exactEnglishPhrase.isEmpty && Self.termMatch(
                         haystack: english, tokens: Self.tokens(of: english),
                         term: term.exactEnglishPhrase, mode: term.matchMode)
                 } else {
-                    found = Self.termMatch(haystack: haystack, tokens: tokens, term: term.value, mode: term.matchMode)
+                    found = Self.carries(term, haystack: haystack, tokens: tokens, silent: silent)
+                    if found, let hamza = term.hamza, let hamzaLanes { found = hamza.matches(lanes: hamzaLanes()) }
+                    if found, term.requiresTashkeelMatch {
+                        found = term.tashkeelPattern.isEmpty || tashkeel().contains(term.tashkeelPattern)
+                    }
                 }
                 return term.isNegated ? !found : found
             }
         }
+    }
+
+    /// Whether the ayah carries the term's word, in any of the forms the plain scan would accept.
+    private static func carries(_ term: Term, haystack: String, tokens: [String], silent: String?) -> Bool {
+        if termMatch(haystack: haystack, tokens: tokens, term: term.value, mode: term.matchMode) { return true }
+        if let mushaf = term.mushafValue,
+           termMatch(haystack: haystack, tokens: tokens, term: mushaf, mode: term.matchMode) { return true }
+        // The joined and silent forms know nothing of word edges: they answer Contains alone, as
+        // they do in the plain scan (which is Contains).
+        guard term.matchMode == .contains else { return false }
+        if let joined = term.joinedValue, haystack.contains(joined) { return true }
+        guard let silent else { return false }
+        if let silentValue = term.silentValue, silent.contains(silentValue) { return true }
+        if let joined = term.joinedSilentValue, silent.contains(joined) { return true }
+        return false
     }
 
     private static func termMatch(haystack: String, tokens: [String], term: String, mode: Term.MatchMode) -> Bool {

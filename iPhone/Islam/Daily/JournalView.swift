@@ -4,7 +4,7 @@ import SwiftUI
 // The Journal: a shelf of notebooks for what you learn, not a feelings log.
 //
 // Entries come in kinds (a note, lecture notes, a khutbah, a class, a study session, a reflection,
-// a dua), carry tags, can be pinned, and hold attachments carried in from the rest of the app (an
+// a dua), carry tags, can be favorites, and hold attachments carried in from the rest of the app (an
 // ayah, a bookmarked hadith, a dua) as snapshots, so an entry still reads whole years later. The
 // notes left on bookmarked ayahs and hadiths appear in the same timeline, since they are journal
 // entries the reader wrote in the margin. A daily prompt gives the pen something to start on.
@@ -146,6 +146,7 @@ struct JournalEntry: Codable, Identifiable, Equatable {
     var speaker: String = ""
     var place: String = ""
     var attachments: [JournalAttachment] = []
+    /// A favorite, in every word the reader sees; "pinned" is the name it was stored under before 2026-12-19.
     var pinned: Bool = false
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
@@ -221,7 +222,7 @@ final class JournalStore: ObservableObject {
         #endif
     }
 
-    /// Newest first; pinned entries first of all.
+    /// Newest first; favorites first of all.
     var ordered: [JournalEntry] {
         entries.sorted { a, b in
             if a.pinned != b.pinned { return a.pinned }
@@ -553,12 +554,12 @@ struct JournalView: View {
         }
     }
 
-    /// Entries grouped by calendar day, newest day first; pinned entries sit in their own group.
+    /// Entries grouped by calendar day, newest day first; favorites sit in their own group.
     private static func dayGroups(of entries: [JournalEntry], filter: Filter) -> [(title: String, entries: [JournalEntry])] {
         let pinned = entries.filter(\.pinned)
         let rest = entries.filter { !$0.pinned }
         var groups: [(String, [JournalEntry])] = []
-        if !pinned.isEmpty, filter != .pinned { groups.append((String(localized: "PINNED"), pinned)) }
+        if !pinned.isEmpty, filter != .pinned { groups.append((String(localized: "FAVORITES"), pinned)) }
         let calendar = Calendar.current
         var byDay: [(Date, [JournalEntry])] = []
         for entry in (filter == .pinned ? entries : rest) {
@@ -614,11 +615,11 @@ struct JournalView: View {
 
                 let groups = shown.groups
                 ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
-                    // Pinned entries, then a section per day (Design Grammar section 9: every header on a
+                    // Favorites, then a section per day (Design Grammar section 9: every header on a
                     // resource carries a symbol, and a count where it lists things you open).
-                    let pinned = group.title == String(localized: "PINNED")
+                    let pinned = group.title == String(localized: "FAVORITES")
                     Section(header: ResourceSectionHeader(group.title, count: group.entries.count,
-                                                          icon: pinned ? "pin" : "calendar", accentTitle: pinned)) {
+                                                          icon: pinned ? "star.fill" : "calendar", accentTitle: pinned)) {
                         ForEach(group.entries) { entry in
                             NavigationLink(destination: LazyDestination { JournalEntryView(entryID: entry.id) }) {
                                 entryRow(entry)
@@ -626,7 +627,7 @@ struct JournalView: View {
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) { confirmDelete = entry } label: { Label("Delete", systemImage: "trash") }
                                 Button { store.togglePin(id: entry.id) } label: {
-                                    Label(entry.pinned ? String(localized: "Unpin") : String(localized: "Pin"), systemImage: entry.pinned ? "pin.slash" : "pin")
+                                    Label(entry.pinned ? String(localized: "Unfavorite") : String(localized: "Favorite"), systemImage: entry.pinned ? "star.fill" : "star")
                                 }
                                 .tint(accent)
                             }
@@ -801,7 +802,7 @@ struct JournalView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         filterChip(String(localized: "All"), count: store.entries.count + notesCount, .all)
-                        if pinnedCount > 0 { filterChip(String(localized: "Pinned"), count: pinnedCount, .pinned) }
+                        if pinnedCount > 0 { filterChip(String(localized: "Favorites"), count: pinnedCount, .pinned) }
                         ForEach(kinds) { kind in
                             filterChip(kind.title, count: shown.kindCounts[kind] ?? 0, .kind(kind))
                         }
@@ -850,7 +851,7 @@ struct JournalView: View {
                     .font(.caption2.weight(.bold))
                     .foregroundColor(accent)
                 if entry.pinned {
-                    Image(systemName: "pin.fill")
+                    Image(systemName: "star.fill")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -972,7 +973,7 @@ struct JournalEntryView: View {
                             HStack(spacing: 6) {
                                 Image(systemName: entry.kind.symbol)
                                 Text(entry.kind.title.localizedUppercase)
-                                if entry.pinned { Image(systemName: "pin.fill") }
+                                if entry.pinned { Image(systemName: "star.fill") }
                                 Spacer()
                                 Text(entry.createdAt, style: .date)
                             }
@@ -1040,7 +1041,7 @@ struct JournalEntryView: View {
                         Button {
                             Settings.shared.hapticFeedback()
                             store.togglePin(id: entry.id)
-                        } label: { Label(entry.pinned ? String(localized: "Unpin") : String(localized: "Pin"), systemImage: entry.pinned ? "pin.slash" : "pin") }
+                        } label: { Label(entry.pinned ? String(localized: "Unfavorite") : String(localized: "Favorite"), systemImage: entry.pinned ? "star.fill" : "star") }
                         Divider()
                         Button {
                             Settings.shared.hapticFeedback()

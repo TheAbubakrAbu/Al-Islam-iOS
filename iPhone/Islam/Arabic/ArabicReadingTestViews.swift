@@ -718,16 +718,17 @@ struct ReadingSessionView: View {
             }
         } else if question.allowsHint, question.tier.display != .spaced {
             HStack(spacing: 8) {
-                StudyHintChip(title: hintLevel >= 1 ? String(localized: "Joined Again") : String(localized: "Hint: Letter by Letter"), systemImage: hintLevel >= 1 ? "arrow.uturn.backward" : "lightbulb") {
+                StudyHintChip(title: hintLevel >= 1 ? String(localized: "Joined Again") : String(localized: "Hint: Letter by Letter"), systemImage: hintLevel >= 1 ? "arrow.uturn.backward" : "lightbulb", fillsRow: true) {
                     if hintLevel >= 1 { hintLevel = 0 } else { useHint(level: 1) }
                 }
 
                 if case .letterByLetterThenMarks = question.tier.hint, question.item.marked != nil, question.promptIsArabic, hintLevel == 1 {
-                    StudyHintChip(title: String(localized: "Show the Tashkeel"), systemImage: "lightbulb.fill") {
+                    StudyHintChip(title: String(localized: "Show the Tashkeel"), systemImage: "lightbulb.fill", fillsRow: true) {
                         useHint(level: 2)
                     }
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 

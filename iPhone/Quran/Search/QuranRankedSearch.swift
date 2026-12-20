@@ -56,8 +56,15 @@ enum QuranRankedSearch {
         /// IF THERE IS A NEED ... show ميزان over الميزان cause exact match ... in this case they're all
         /// the same so there's no point"). What only brevity or position put first is no better.
         var lead = 0
+        /// What a row paints when it is not `highlightQuery`, by entry id: a row reached through a
+        /// word's STEM paints that stem, the letters it really carries. Painting the typed word there
+        /// found nothing and lit the "closest" word instead (2026-12-19: الميزان lit ٱللَّهُ in 8:37).
+        var rowHighlights: [String: String] = [:]
 
         var isEmpty: Bool { hits.isEmpty }
+
+        /// The term a result row should paint.
+        func highlight(for entry: VerseIndexEntry) -> String { rowHighlights[entry.id] ?? highlightQuery }
     }
 
     // MARK: - Scoring constants (only meaningful relative to each other)
@@ -664,11 +671,14 @@ enum QuranRankedSearch {
         /// Set when the word was typed with a bare ء: a row counts for it only when its hamza lane
         /// carries the word with the hamza kept (the exact scan's own rule).
         let hamza: Settings.HamzaPrecisionFilter?
+        /// Arabic script: its stems are matched where they stand as a word's stem (`stemStands`).
+        let isArabic: Bool
 
         init(text: String, stems: [String], fuzzy: String?, skeleton: String?, rawSkeleton: String,
              isArabic: Bool, romanised: Bool, highlight: String,
              alternates: [String] = [], hamza: Settings.HamzaPrecisionFilter? = nil) {
             self.text = text
+            self.isArabic = isArabic
             alternateBytes = alternates.map { Array($0.utf8) }
             alternatePadded = alternates.map { Array(" \($0) ".utf8) }
             self.hamza = hamza
@@ -682,8 +692,8 @@ enum QuranRankedSearch {
             textPadded = Array(" \(text) ".utf8)
             textLeading = Array(" \(text)".utf8)
             // An English stem is matched at the START of a word: "kindness" reaches "kind" and
-            // "kindly", and no longer "mankind". An Arabic stem sits behind its clitics, so there
-            // it stays a plain run.
+            // "kindly", and no longer "mankind". An Arabic stem sits behind its clitics, so it is
+            // kept bare here and matched where it stands as a word's stem (`stemStands`).
             stemBytes = stems.map { Array((isArabic ? $0 : " \($0)").utf8) }
             fuzzyBytes = fuzzy.map { Array($0.utf8) }
             fuzzyPadded = fuzzy.map { Array(" \($0) ".utf8) }
@@ -835,6 +845,68 @@ enum QuranRankedSearch {
             }
         }
         return stem
+    }
+
+    /// What may stand between the start of a word and a stem, and between a stem and the word's end,
+    /// for the stem to be that word's stem.
+    ///
+    /// In front: the clitics a word wears (`SearchFoldTables.arabicProclitics`), with the asking أ
+    /// before them (أَفَبِعَذَابِنَا), and the calling يا the mushaf joins to its noun (يَٰقَوۡمِ, read off
+    /// the lane that keeps its alif: a bare ي would let every verb in, يَمِيزَ among them). The س of
+    /// the future stands only before a verb in the present (`stemFutureLeads`): before any stem it
+    /// read ٱلسَّمَٰوَٰتِ as س and موت, and listed 180 ayahs of the heavens under الموت.
+    /// Behind: up to two endings ("والديه" is والد with ي and ه). They are the ones `stemArabic`
+    /// strips, and four it has no need to: the ت a ta marbuta opens into (وَٰلِدَتِي) and the mushaf's
+    /// ـٰت (سَمَٰوَٰت), the ن of the feminine plural and of emphasis (لَيُؤۡمِنَنَّ), and the pronoun ه
+    /// with the small waw or ya written after it (كِتَٰبَهُۥ folds to "كتابهو").
+    private static let stemLeads: [[UInt8]] = {
+        var out: Set<String> = []
+        for clitics in SearchFoldTables.arabicProclitics {
+            out.insert(clitics)
+            out.insert("ا" + clitics)
+        }
+        for conjunction in ["", "و", "ف"] { out.insert(conjunction + "يا") }
+        return out.map { Array($0.utf8) }
+    }()
+    private static let stemFutureLeads: [[UInt8]] = ["س", "وس", "فس"].map { Array($0.utf8) }
+    /// ي ت ن ا, the letters a verb in the present opens with, as the first two bytes of a stem.
+    private static let presentOpenings: [[UInt8]] = ["ي", "ت", "ن", "ا"].map { Array($0.utf8) }
+    private static let stemTails: Set<[UInt8]> = {
+        let endings = arabicSuffixes + ["ت", "ن", "هو", "هي"]
+        var out: Set<[UInt8]> = [[]]
+        for first in endings {
+            out.insert(Array(first.utf8))
+            for second in endings { out.insert(Array((first + second).utf8)) }
+        }
+        return out
+    }()
+
+    /// Where an Arabic stem stands as the stem of a word of `text` (a space-padded lane), or nil.
+    ///
+    /// A stem is the few letters left of a typed word once its article and its ending are off, and as
+    /// a plain run it sits inside words that have nothing to do with it: "الميزان" stems to "ميز",
+    /// and listed تَمَيَّزُ, لِيَمِيزَ and يَمِيزَ ("to tell apart", another root) at the end of its
+    /// Best Match list (Abu, 2026-12-19); "المتقين" reached "متقبل". So the letters around the run
+    /// have to be affixes: clitics before it, endings after it. A word that only shares the letters
+    /// is not counted; an inflection of the typed word still is (المؤمنون finds بِمُؤۡمِنِينَ).
+    private static func stemStands(_ stem: [UInt8], in text: [UInt8]) -> Int? {
+        guard !stem.isEmpty else { return nil }
+        var from = 0
+        while let at = find(stem, in: text, from: from) {
+            var start = at
+            while start > 0, text[start - 1] != 0x20 { start -= 1 }
+            var end = at + stem.count
+            while end < text.count, text[end] != 0x20 { end += 1 }
+            let lead = text[start..<at]
+            if stemLeads.contains(where: { $0.elementsEqual(lead) })
+                || (presentOpenings.contains { stem.starts(with: $0) } && stemFutureLeads.contains { $0.elementsEqual(lead) }),
+               stemTails.contains(Array(text[(at + stem.count)..<end])) {
+                return at
+            }
+            // UTF-8 resynchronises: the stem opens on a lead byte, so the next hit is a whole letter on.
+            from = at + 1
+        }
+        return nil
     }
 
     /// The corpus word a mistyped one most likely meant, or nil. Anything the translations already use
@@ -1028,6 +1100,17 @@ enum QuranRankedSearch {
                     if let first = alternates.first { paint = first }
                 }
             }
+            // The mushaf's own spelling of the word is no fallback: it IS the word (الزكاة is
+            // ٱلزَّكَوٰةَ, `SearchFoldTables.mushafReading`), so its rows count as the typed word's, as
+            // they do in the exact scan. Typed letters the text carries nowhere paint that spelling.
+            if isArabic, let mushaf = SearchFoldTables.mushafReading(ofFolded: text), !alternates.contains(mushaf) {
+                let bytes = Array(mushaf.utf8)
+                if lanes.arabic.contains(where: { contains(bytes, in: $0) }) {
+                    alternates.append(mushaf)
+                    let typed = Array(text.utf8)
+                    if paint == text, !lanes.arabic.contains(where: { contains(typed, in: $0) }) { paint = mushaf }
+                }
+            }
             return Token(text: text, stems: stems, fuzzy: fuzzy,
                          skeleton: skeleton.count >= minimum ? skeleton : nil, rawSkeleton: skeleton,
                          isArabic: isArabic,
@@ -1064,6 +1147,34 @@ enum QuranRankedSearch {
             needle.withUnsafeBufferPointer { pattern -> Int? in
                 guard let base = text.baseAddress, let patternBase = pattern.baseAddress,
                       let hit = memmem(base, text.count, patternBase, pattern.count) else { return nil }
+                return UnsafeRawPointer(hit).assumingMemoryBound(to: UInt8.self) - base
+            }
+        }
+    }
+
+    /// UTF-8 text with every ا (D8 A7) taken out.
+    private static func withoutAlifs(_ bytes: [UInt8]) -> [UInt8] {
+        var out: [UInt8] = []
+        out.reserveCapacity(bytes.count)
+        var index = 0
+        while index < bytes.count {
+            if bytes[index] == 0xD8, index + 1 < bytes.count, bytes[index + 1] == 0xA7 {
+                index += 2
+            } else {
+                out.append(bytes[index])
+                index += 1
+            }
+        }
+        return out
+    }
+
+    /// The same search, begun `from` bytes in.
+    private static func find(_ needle: [UInt8], in haystack: [UInt8], from: Int) -> Int? {
+        guard !needle.isEmpty, from >= 0, haystack.count - from >= needle.count else { return nil }
+        return haystack.withUnsafeBufferPointer { text -> Int? in
+            needle.withUnsafeBufferPointer { pattern -> Int? in
+                guard let base = text.baseAddress, let patternBase = pattern.baseAddress,
+                      let hit = memmem(base + from, text.count - from, patternBase, pattern.count) else { return nil }
                 return UnsafeRawPointer(hit).assumingMemoryBound(to: UInt8.self) - base
             }
         }
@@ -1111,7 +1222,7 @@ enum QuranRankedSearch {
             return FieldScore(score: weight, matched: 1, position: units(before: at, in: text))
         }
         for stem in token.stemBytes {
-            if let at = find(stem, in: text) {
+            if let at = token.isArabic ? stemStands(stem, in: text) : find(stem, in: text) {
                 return FieldScore(score: weight - stemPenalty, matched: 1, position: units(before: at, in: text), stem: true)
             }
         }
@@ -1527,10 +1638,14 @@ enum QuranRankedSearch {
         // The plain list's rows are the ones carrying the typed text as it was typed (one run, the
         // exact scan's own test); the weakest kind among them is the floor the top has to beat.
         let plain = query.phraseBytes
+        // ...or as the mushaf spells it (الزكاة is ٱلزَّكَوٰةَ): the exact scan lists those too
+        // (`SearchFoldTables.mushafReading`).
+        let mushaf = query.isArabic ? SearchFoldTables.mushafReading(ofFolded: query.phrase).map { Array($0.utf8) } : nil
         var floor: Int?
         if !plain.isEmpty {
             for (offset, candidate) in kept.enumerated()
-            where contains(plain, in: lanes.arabic[candidate.index]) || contains(plain, in: lanes.english[candidate.index]) {
+            where contains(plain, in: lanes.arabic[candidate.index]) || contains(plain, in: lanes.english[candidate.index])
+                || (mushaf.map { contains($0, in: lanes.arabic[candidate.index]) } ?? false) {
                 floor = Swift.min(floor ?? Int.max, kinds[offset])
             }
         }
@@ -1548,6 +1663,30 @@ enum QuranRankedSearch {
                                             descending: descending, inTheAppsWords: true) { return fetched }
         // The typed words with their corrections applied: what the rows should paint.
         outcome.highlightQuery = query.tokens.map { romanised ? $0.text : $0.highlight }.joined(separator: " ")
+        // A row reached through a stem carries the stem and not the typed word: it paints the stem.
+        // Unless the word is there with only its alifs written another way (السموات for ٱلسَّمَٰوَٰتِ):
+        // the row's highlight reads past alifs (`HighlightedSnippet.arabicLooseRanges`) and lights
+        // the whole word, which the stem's three letters would not.
+        if query.isArabic {
+            for candidate in kept.prefix(limit) where candidate.viaStem {
+                let row = lanes.arabic[candidate.index]
+                var bare: [UInt8]?
+                let paint = query.tokens.map { token -> String in
+                    if contains(token.textBytes, in: row) || token.alternateBytes.contains(where: { contains($0, in: row) }) {
+                        return token.highlight
+                    }
+                    let rowBare = bare ?? withoutAlifs(row)
+                    bare = rowBare
+                    if contains(withoutAlifs(token.textBytes), in: rowBare) { return token.text }
+                    for (offset, stem) in token.stemBytes.enumerated()
+                    where stemStands(stem, in: row) != nil || stemStands(stem, in: lanes.arabicStems[candidate.index]) != nil {
+                        return token.stems[offset]
+                    }
+                    return token.highlight
+                }.joined(separator: " ")
+                if paint != outcome.highlightQuery { outcome.rowHighlights[entries[candidate.index].id] = paint }
+            }
+        }
         return outcome
     }
 

@@ -42,7 +42,7 @@ old `grammar=` links keep working (see Links).
 | 5 | The Verb | The Past (verb) · The Present and the Command (verb) · The Present's Three Moods (moods) · The Verb Forms (verbForms) · Weak Verbs (weakVerbs) · Nouns Made from Verbs (derived) |
 | 6 | The Sentence | The Nominal Sentence · The Verbal Sentence · IDaafah · Adjectives · Kaana and Its Sisters · Inna and Its Sisters |
 | 7 | Saying More | The Five Objects · Haal and Tamyeez · Exception with Illaa · Negation and Questions · If and Then |
-| 8 | Reading the Quran | Al-Faatiha, Word by Word · Grammar in Numbers |
+| 8 | Reading the Quran | Al-Faatiha, Word by Word · Grammar Stats |
 
 **Quick Reference** (not lessons): Grammar Terms (the glossary, now listing every term with its Arabic,
 English and the lesson that teaches it), Quran Words, Default Tashkeel, Hamzatul WaSl. The old Basic

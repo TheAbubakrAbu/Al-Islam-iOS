@@ -10,6 +10,8 @@ import XCTest
 /// `QA_SCREEN_FILTER=quran` keeps only the screens whose name contains that text, and
 /// `QA_ORIENTATION=landscape` turns the device first (a simulator only: the app's own DEBUG
 /// "-landscape" request is ignored on iPadOS 27, which leaves the orientation to the device).
+/// `QA_SWIPES=6` then scrolls each screen six times, with a screenshot after each ("name-1" to "name-6"), for
+/// the long pages nothing headless can scroll.
 final class ScreenSweepTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
@@ -25,6 +27,7 @@ final class ScreenSweepTests: XCTestCase {
         if environment["QA_ORIENTATION"] == "landscape", !ProcessInfo.processInfo.isiOSAppOnMac {
             XCUIDevice.shared.orientation = .landscapeLeft
         }
+        let swipes = Int(environment["QA_SWIPES"] ?? "") ?? 0
         var dead: [String] = []
         for screen in screens {
             let app = XCUIApplication()
@@ -35,11 +38,17 @@ final class ScreenSweepTests: XCTestCase {
             // as a crash.
             _ = app.wait(for: .runningForeground, timeout: 20)
             Thread.sleep(forTimeInterval: screen.seconds)
+            keep(screen.name)
+            for swipe in 0 ..< swipes where app.state == .runningForeground {
+                // Down the page's side margin, where no chart takes the finger, and slowly enough to stop where the finger does.
+                let window = app.windows.firstMatch
+                window.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.80))
+                    .press(forDuration: 0.02, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.18)),
+                           withVelocity: .fast, thenHoldForDuration: 0.1)
+                Thread.sleep(forTimeInterval: 0.8)
+                keep("\(screen.name)-\(swipe + 1)")
+            }
             let alive = app.state == .runningForeground || app.state == .runningBackground
-            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-            shot.name = screen.name
-            shot.lifetime = .keepAlways
-            add(shot)
             if !alive {
                 dead.append(screen.name)
                 XCTFail("\(screen.name): the app is not running after \(screen.seconds) s (\(screen.arguments.joined(separator: " ")))")
@@ -54,6 +63,13 @@ final class ScreenSweepTests: XCTestCase {
         summary.name = "sweep summary"
         summary.lifetime = .keepAlways
         add(summary)
+    }
+
+    private func keep(_ name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
     }
 }
 

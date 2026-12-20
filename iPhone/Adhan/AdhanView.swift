@@ -674,7 +674,8 @@ struct AdhanView: View {
         #if DEBUG
         // "-glanceAction <name>": fire a glance tile's action after the reveal, since tiles are not
         // tappable from simctl. Names: city, calculation, qibla, prayerCalendar, dayAndNight,
-        // hijriCalendar, home, traveling, weather, rakahs, earth, moon.
+        // hijriCalendar, home, traveling, weather, rakahs, earth, moon. "stats" is the capsule's road to
+        // the same page as dayAndNight, where the person's progress leads.
         .onAppear {
             let args = ProcessInfo.processInfo.arguments
             guard let i = args.firstIndex(of: "-glanceAction"), args.indices.contains(i + 1) else { return }
@@ -695,7 +696,8 @@ struct AdhanView: View {
                 default: return nil
                 }
             }()
-            guard let action else { return }
+            let opensStats = args[i + 1] == "stats"
+            guard action != nil || opensStats else { return }
             Task { @MainActor in
                 await AppReveal.waitUntilRevealed()
                 try? await Task.sleep(nanoseconds: 700_000_000)
@@ -706,7 +708,7 @@ struct AdhanView: View {
                 for _ in 0..<40 where ModalPresence.isPresenting {
                     try? await Task.sleep(nanoseconds: 300_000_000)
                 }
-                handleGlance(action)
+                if let action { handleGlance(action) } else { pushedCalendar = .dayAndNight }
             }
         }
         #endif
@@ -2140,6 +2142,15 @@ private struct QiblaViewer: View {
     /// Prayer times and the location publish from `LiveState`, not `Settings` (see its comment).
     @ObservedObject private var live = LiveState.shared
     @Environment(\.dismiss) private var dismiss
+    /// What the words under the dial take up at most (`QiblaView.words`), and the gap above them. This view
+    /// stands outside the limit it puts on its text size (`body`), so the room has that limit of its own.
+    @ScaledMetric(relativeTo: .body) private var scaledRoom: CGFloat = 130
+    private var roomForWords: CGFloat { min(scaledRoom, 176) }
+
+    private func close() {
+        settings.hapticFeedback()
+        dismiss()
+    }
 
     var body: some View {
         GeometryReader { root in
@@ -2167,6 +2178,7 @@ private struct QiblaViewer: View {
         .accentWashedBackground()
         // The panel has to leave the dial most of the screen.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .closesOnBackgroundTap(close)
         .statusBarHidden()
         .countsOpening(.qibla)
     }
@@ -2176,10 +2188,7 @@ private struct QiblaViewer: View {
             Spacer()
 
             // Where every full-screen overlay in the app keeps its X (`FocusOverlay`).
-            Button {
-                settings.hapticFeedback()
-                dismiss()
-            } label: {
+            Button(action: close) {
                 Image(systemName: "xmark")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(settings.accentColor.color)
@@ -2195,13 +2204,15 @@ private struct QiblaViewer: View {
         .padding(.top, 8)
     }
 
-    /// The compass, as large as its space allows with room left under it for the turn line and the
-    /// accuracy (the card grows to a calibration hint of a few lines). Capped so it stays a compass on
-    /// an iPad rather than a wall.
+    /// The compass, as large as its space allows with room left under it for its words. That room is the
+    /// same whatever they say, so the dial stays where it is when a warning comes or goes. Capped so it
+    /// stays a compass on an iPad rather than a wall.
     private var dial: some View {
         GeometryReader { slot in
-            let size = max(120, min(slot.size.width - 32, slot.size.height - 130, 380))
+            let size = max(120, min(slot.size.width - 32, slot.size.height - roomForWords, 380))
             QiblaView(size: size, showsDistance: false)
+                // The dial and its words; everything round them closes the page.
+                .onTapGesture {}
                 .frame(width: slot.size.width, height: slot.size.height)
         }
     }
@@ -2241,6 +2252,7 @@ private struct QiblaViewer: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // Content, not a floating control: it sits in the layout rather than over anything.
         .contentSurface(rectangle: true)
+        .isNotBackground(Rectangle())
     }
 
     private func valueTile(_ title: String, _ value: String) -> some View {

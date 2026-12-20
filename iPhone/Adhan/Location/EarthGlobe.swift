@@ -139,6 +139,7 @@ struct EarthViewer: View {
                     let disc = restingDisc(canvas: canvas.frame(in: .global), wide: wide)
                     EarthGlobe3D(scene: scene, disc: disc, tint: UIColor(tint), resetToken: resetToken,
                                  onInteract: hideHint,
+                                 onTapOutside: close,
                                  onAwayChange: { away in withAnimation(.easeInOut(duration: 0.2)) { isAway = away } },
                                  onReady: globeDidAppear)
 
@@ -162,6 +163,7 @@ struct EarthViewer: View {
         // The panel has to leave the Earth most of the screen.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .statusBarHidden()
+        .accessibilityAction(.escape, close)
         .task {
             try? await Task.sleep(nanoseconds: 5_000_000_000)
             hideHint()
@@ -208,6 +210,11 @@ struct EarthViewer: View {
     private func hideHint() {
         guard showsHint else { return }
         withAnimation(.easeOut(duration: 0.4)) { showsHint = false }
+    }
+
+    private func close() {
+        settings.hapticFeedback()
+        dismiss()
     }
 
     // MARK: Chrome
@@ -332,6 +339,7 @@ struct EarthViewer: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .conditionalGlassEffect(rectangle: true)
+        .isNotBackground(Rectangle())
     }
 
     private func valueTile(_ title: String, _ value: String) -> some View {
@@ -374,6 +382,7 @@ private struct EarthGlobe3D: UIViewRepresentable {
     let tint: UIColor
     let resetToken: Int
     let onInteract: () -> Void
+    let onTapOutside: () -> Void
     let onAwayChange: (Bool) -> Void
     let onReady: () -> Void
 
@@ -386,6 +395,7 @@ private struct EarthGlobe3D: UIViewRepresentable {
     func updateUIView(_ view: EarthGlobeView, context: Context) {
         let controller = context.coordinator
         controller.onInteract = onInteract
+        controller.onTapOutside = onTapOutside
         controller.onAwayChange = onAwayChange
         controller.onReady = onReady
         controller.show(scene, tint: tint)
@@ -429,6 +439,8 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
     private var link: CADisplayLink?
 
     var onInteract: () -> Void = {}
+    /// A tap on the sky round the Earth, which closes the page.
+    var onTapOutside: () -> Void = {}
     var onAwayChange: (Bool) -> Void = { _ in }
     var onReady: () -> Void = {}
     /// Set once the first frame with the scene in it has rendered (on SceneKit's render thread).
@@ -441,18 +453,10 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
     /// How many times the resting size.
     private var zoom = 1.0
     private var pinchStartZoom = 1.0
-    /// Degrees per second of latitude and longitude, from the end of a drag.
+    /// Points per second, from the end of a drag.
     private var velocity = SIMD2<Double>(0, 0)
-    /// The place the finger took hold of: it is kept under the finger (or under the middle of two)
-    /// for the whole drag. Nil when the drag began off the Earth, which then turns it by distance.
-    private var held: FlightCoordinate?
-    private var heldTouches = 0
-    private var lastTouch: CGPoint = .zero
-    private var isDragging = false
-    /// The place under the pinch, kept there while it zooms when no drag is holding one.
-    private var pinchHeld: FlightCoordinate?
-    /// The last moments of a drag, to carry its speed on after the finger lifts.
-    private var recent: [(time: CFTimeInterval, latitude: Double, longitude: Double)] = []
+    /// How many fingers the turn is following: when one joins or leaves, their middle jumps.
+    private var touches = 0
     /// A turn or zoom easing to a place (going back, the double-tap).
     private var easing: (from: SIMD3<Double>, to: SIMD3<Double>, start: CFTimeInterval, duration: Double)?
     private var disc: CGRect = .zero
@@ -891,7 +895,8 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
         let pinch = UIPinchGestureRecognizer(target: self, action: #selector(handlePinch(_:)))
         let doubleTap = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTap(_:)))
         doubleTap.numberOfTapsRequired = 2
-        for recognizer in [pan, pinch, doubleTap] as [UIGestureRecognizer] {
+        let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+        for recognizer in [pan, pinch, doubleTap, tap] as [UIGestureRecognizer] {
             recognizer.delegate = self
             view.addGestureRecognizer(recognizer)
         }
@@ -916,80 +921,77 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
 
     @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
         guard let view else { return }
-        let touch = gesture.location(in: view)
         switch gesture.state {
         case .began:
             stopMotion()
             onInteract()
-            isDragging = true
-            // Taken hold of where the finger is NOW, not where it first came down: the pan starts
-            // ten points along, and catching up on those in one frame was a jump at every start.
-            hold(at: touch, touches: gesture.numberOfTouches)
+            // From where the finger is NOW, not where it first came down: the pan starts ten points
+            // along, and catching up on those in one frame was a jump at every start.
+            touches = gesture.numberOfTouches
+            gesture.setTranslation(.zero, in: view)
         case .changed:
-            // A finger added or lifted moves the middle of the touches: take hold again there
-            // rather than jump the Earth to the new middle.
-            if gesture.numberOfTouches != heldTouches {
-                hold(at: touch, touches: gesture.numberOfTouches)
+            let moved = gesture.translation(in: view)
+            gesture.setTranslation(.zero, in: view)
+            guard gesture.numberOfTouches == touches else {
+                touches = gesture.numberOfTouches
                 return
             }
-            follow(touch)
+            turn(by: SIMD2(Double(moved.x), Double(moved.y)))
         case .ended:
-            isDragging = false
-            fling()
+            let speed = gesture.velocity(in: view)
+            velocity = SIMD2(Double(speed.x), Double(speed.y))
+            if (velocity * velocity).sum().squareRoot() > 40 { startLink() } else { velocity = .zero }
         default:
-            isDragging = false
-            recent = []
+            break
         }
     }
 
-    private func hold(at touch: CGPoint, touches: Int) {
-        held = place(at: touch)
-        heldTouches = touches
-        lastTouch = touch
-        recent = [(CACurrentMediaTime(), latitude, longitude)]
-    }
-
-    /// The held place under the finger, or, for a drag that began off the Earth, a turn by the
-    /// distance moved.
-    private func follow(_ touch: CGPoint) {
-        if let held {
-            keep(held, under: touch)
-        } else {
-            turn(by: SIMD2(Double(touch.x - lastTouch.x), Double(touch.y - lastTouch.y)))
-        }
-        lastTouch = touch
-        let now = CACurrentMediaTime()
-        recent.append((now, latitude, longitude))
-        recent.removeAll { now - $0.time > 0.12 }
+    private func turn(by points: SIMD2<Double>) {
+        let turned = Self.turned(FlightCoordinate(latitude: latitude, longitude: longitude), by: points,
+                                 radius: Double(restRadius) * zoom)
+        // Nothing left to turn over the pole: the spin goes on sideways alone.
+        if abs(turned.latitude) >= Self.maxLatitude { velocity.y = 0 }
+        latitude = turned.latitude
+        longitude = turned.longitude
         applyCamera()
         updateAway()
     }
 
-    /// The finger's speed over its last tenth of a second, carried on as the Earth's own. Nothing
-    /// carries on when the finger stopped before it lifted.
-    private func fling() {
-        let now = CACurrentMediaTime()
-        defer { recent = [] }
-        guard let last = recent.last, now - last.time < 0.05,
-              let first = recent.first(where: { now - $0.time <= 0.1 }), last.time - first.time > 0.01
-        else { return }
-        let span = last.time - first.time
-        velocity = SIMD2((last.latitude - first.latitude) / span, (last.longitude - first.longitude) / span)
-        if pointsPerSecond(velocity) > 60 { startLink() } else { velocity = .zero }
+    /// Where a finger moved by `points` turns the Earth to, the way it turns the moon: sideways goes round
+    /// the axis, up and down tips it, and neither ever touches the other. `radius` is the Earth's on
+    /// screen, so the middle of the view keeps up with the finger at any zoom.
+    ///
+    /// It used to keep the place that was touched exactly under the finger. With north held up that cannot
+    /// be done by turning alone: on a tilted globe a place goes round on a curve, so a LEVEL drag had to
+    /// tip the Earth to keep it on a straight line, by up to 34 degrees across half the globe (Abu,
+    /// 2026-12-19: "ill scroll horizontal and it adds a weird vertical glitch ... the moon seems to be
+    /// perfect").
+    static func turned(_ from: FlightCoordinate, by points: SIMD2<Double>, radius: Double) -> FlightCoordinate {
+        let degreesPerPoint = 180 / Double.pi / max(radius, 1)
+        return FlightCoordinate(
+            latitude: min(max(from.latitude + points.y * degreesPerPoint, -maxLatitude), maxLatitude),
+            longitude: from.longitude - points.x * degreesPerPoint * sideways(at: from.latitude)
+        )
     }
 
-    /// A turn of `degrees` per second as points per second on the screen, at the middle of the view.
-    private func pointsPerSecond(_ degrees: SIMD2<Double>) -> Double {
-        let across = degrees.y * cos(latitude * .pi / 180)
-        return (degrees.x * degrees.x + across * across).squareRoot() * .pi / 180 * Double(restRadius) * zoom
+    /// A degree of longitude is shorter away from the equator, so the same drag turns it farther there, up to
+    /// half as far again. Not the whole way near a pole, though that is what keeps the middle of the view with
+    /// the finger: the lands nearer the equator, in the lower half of the same view, would race past it.
+    private static func sideways(at latitude: Double) -> Double {
+        1 / max(cos(latitude * .pi / 180), 0.65)
     }
 
-    /// A drag that began off the Earth: the surface moves about as far as the finger. North stays up,
-    /// and a degree of longitude is shorter toward the poles, so the same drag turns farther there.
-    private func turn(by points: SIMD2<Double>) {
-        let degreesPerPoint = 180 / Double.pi / (Double(restRadius) * zoom)
-        latitude = min(max(latitude + points.y * degreesPerPoint, -Self.maxLatitude), Self.maxLatitude)
-        longitude -= points.x * degreesPerPoint / max(cos(latitude * .pi / 180), 0.35)
+    /// Where the view turns to so that what is `point` from the middle of the Earth (in points) stays about
+    /// there as the Earth's radius on screen goes from `old` to `new`: it zooms in on the place between the
+    /// fingers, as a map does. Each way on its own again, for the same reason.
+    static func zoomed(_ from: FlightCoordinate, around point: SIMD2<Double>, radius old: Double, to new: Double) -> FlightCoordinate {
+        func degrees(_ offset: Double, _ radius: Double) -> Double {
+            asin(min(max(offset / max(radius, 1), -0.95), 0.95)) * 180 / .pi
+        }
+        return FlightCoordinate(
+            latitude: min(max(from.latitude - degrees(point.y, old) + degrees(point.y, new), -maxLatitude), maxLatitude),
+            longitude: from.longitude + (degrees(point.x, old) - degrees(point.x, new)) * sideways(at: from.latitude)
+        )
     }
 
     static let maxLatitude = 85.0
@@ -1015,71 +1017,51 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
         return FlightCoordinate(latitude: lat * 180 / .pi, longitude: lon * 180 / .pi)
     }
 
-    /// Turns the Earth so `place` sits under `touch`, as near as north-up allows. With the place at a
-    /// latitude whose circle is narrower than the touch is far from the middle, the touch is drawn in
-    /// to the nearest point it can reach, so the place slides along the edge rather than the Earth
-    /// jumping.
-    private func keep(_ place: FlightCoordinate, under touch: CGPoint) {
-        var p = discPoint(touch)
-        let reach = 0.995
-        let length = (p.x * p.x + p.y * p.y).squareRoot()
-        if length > reach { p *= reach / length }
-        let lat = place.latitude * .pi / 180
-        let widest = cos(lat) * reach
-        p.x = min(max(p.x, -widest), widest)
-        let z = max(1 - p.x * p.x - p.y * p.y, 0).squareRoot()
-
-        // sin(lat) = y cos(lat0) + z sin(lat0): two answers, the one nearer the current tilt kept.
-        let r = (p.y * p.y + z * z).squareRoot()
-        guard r > 1e-6 else { return }
-        let angle = atan2(z, p.y)
-        let spread = acos(min(max(sin(lat) / r, -1), 1))
-        let current = latitude * .pi / 180
-        let candidates = [angle + spread, angle - spread].filter { abs($0) <= .pi / 2 }
-        guard let lat0 = candidates.min(by: { abs($0 - current) < abs($1 - current) }) else { return }
-        let limit = Self.maxLatitude * .pi / 180
-        let tilt = min(max(lat0, -limit), limit)
-
-        var lon0 = (place.longitude * .pi / 180 - atan2(p.x, z * cos(tilt) - p.y * sin(tilt))) * 180 / .pi
-        // The short way round from where it is, so the turn never wraps the long way.
-        lon0 += ((longitude - lon0) / 360).rounded() * 360
-        latitude = tilt * 180 / .pi
-        longitude = lon0
-    }
-
     @objc private func handlePinch(_ gesture: UIPinchGestureRecognizer) {
         guard let view else { return }
-        let middle = gesture.location(in: view)
         switch gesture.state {
         case .began:
             stopMotion()
             onInteract()
             pinchStartZoom = zoom
-            pinchHeld = place(at: middle)
         case .changed:
+            let area = disc.isEmpty ? CGRect(origin: .zero, size: size) : disc
+            let middle = gesture.location(in: view)
+            let before = Double(restRadius) * zoom
             zoom = min(max(pinchStartZoom * Double(gesture.scale), Self.zoomRange.lowerBound), Self.zoomRange.upperBound)
-            // It zooms in on the place between the fingers, as a map does: the drag's place when one
-            // is held (it is under the same middle), otherwise the place the pinch began on.
-            if isDragging, let held {
-                keep(held, under: lastTouch)
-            } else if let pinchHeld, gesture.numberOfTouches == 2 {
-                keep(pinchHeld, under: middle)
+            // With one finger left down there is no middle to zoom in on.
+            if gesture.numberOfTouches == 2 {
+                let turned = Self.zoomed(FlightCoordinate(latitude: latitude, longitude: longitude),
+                                         around: SIMD2(Double(middle.x - area.midX), Double(middle.y - area.midY)),
+                                         radius: before, to: Double(restRadius) * zoom)
+                latitude = turned.latitude
+                longitude = turned.longitude
             }
             applyCamera()
             updateAway()
         default:
-            pinchHeld = nil
+            break
         }
     }
 
-    /// Away from rest it goes back; at rest it comes in close on the place tapped (on you when the
-    /// tap was off the Earth).
+    /// Off the globe it closes the page, at once: the double tap is for the globe. On it, nothing.
+    @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
+        guard let view else { return }
+        let area = disc.isEmpty ? CGRect(origin: .zero, size: size) : disc
+        let touch = gesture.location(in: view)
+        // A finger's width of grace round the rim, for a tap that was meant for the Earth.
+        if hypot(touch.x - area.midX, touch.y - area.midY) > restRadius * CGFloat(zoom) + 12 { onTapOutside() }
+    }
+
+    /// Away from rest it goes back; at rest it comes in close on the place tapped. Off the globe the first
+    /// tap has closed the page.
     @objc private func handleDoubleTap(_ gesture: UITapGestureRecognizer) {
+        guard let view, let target = place(at: gesture.location(in: view)) else { return }
         onInteract()
         Settings.shared.hapticFeedback()
         if isAway {
             goBack()
-        } else if let target = view.flatMap({ place(at: gesture.location(in: $0)) }) ?? shown?.origin {
+        } else {
             ease(to: FlightCoordinate(latitude: min(max(target.latitude, -Self.maxLatitude), Self.maxLatitude),
                                       longitude: target.longitude), zoom: 2.5)
         }
@@ -1132,15 +1114,10 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
             return
         }
         let step = min(max(link.targetTimestamp - link.timestamp, 1.0 / 240), 1.0 / 30)
-        let tilted = latitude + velocity.x * step
-        latitude = min(max(tilted, -Self.maxLatitude), Self.maxLatitude)
-        if latitude != tilted { velocity.x = 0 }
-        longitude += velocity.y * step
-        applyCamera()
-        updateAway()
-        // Most of the spin is gone within a second, the way a globe on a stand slows.
-        velocity *= pow(0.03, step)
-        if pointsPerSecond(velocity) < 12 {
+        turn(by: velocity * step)
+        // Most of the spin is gone within a second, the way a globe on a stand slows (the moon's own).
+        velocity *= pow(0.02, step)
+        if (velocity * velocity).sum().squareRoot() < 12 {
             stopMotion()
         }
     }

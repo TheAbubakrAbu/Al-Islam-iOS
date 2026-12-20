@@ -169,7 +169,12 @@ struct DayClockDial: View {
     private func date(atAngle angle: Double) -> Date {
         var turn = (angle - self.angle(day.start)).truncatingRemainder(dividingBy: 360)
         if turn < 0 { turn += 360 }
-        return day.start.addingTimeInterval(turn / 360 * 86_400)
+        let found = day.start.addingTimeInterval(turn / 360 * 86_400)
+        // The ring is the clock on the wall, and the night the clocks change is an hour longer or shorter
+        // than it: put back what that hour moved.
+        var off = (angle - self.angle(found)).truncatingRemainder(dividingBy: 360)
+        if off > 180 { off -= 360 } else if off < -180 { off += 360 }
+        return abs(off) > 1 ? found.addingTimeInterval(off / 360 * 86_400) : found
     }
 
     private func point(_ center: CGPoint, _ radius: CGFloat, _ angle: Double) -> CGPoint {
@@ -686,8 +691,7 @@ struct SunPathDome: View {
                     line.addLine(to: place(center, radius, azimuth: qibla, altitude: 0))
                 }
                 .stroke(Color.primary.opacity(0.75), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-                Text("🕋")
-                    .font(.system(size: 17))
+                KaabaMark(size: 22)
                     .position(place(center, radius, azimuth: qibla, altitude: 0))
             }
 

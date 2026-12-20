@@ -288,10 +288,11 @@ struct IsnadDiagram: View {
                     }
                     .padding(.top, 2)
 
-                HStack(alignment: .top, spacing: Self.columnSpacing) {
-                    ForEach(chain.branches) { branch in
-                        branchColumn(branch)
-                            .frame(maxWidth: .infinity)
+                // The roads share their rows: a line that wraps in one no longer pushes everything
+                // under it out of step with the road beside it (Abu, 2026-12-19).
+                IsnadRoads(roads: chain.branches.count, spacing: Self.columnSpacing) {
+                    ForEach(Array(chain.branches.enumerated()), id: \.element.id) { road, branch in
+                        roadPieces(branch, road: road)
                     }
                 }
             }
@@ -444,7 +445,16 @@ struct IsnadDiagram: View {
                                           narrow: Bool = false, count: Int? = nil,
                                           @ViewBuilder people: () -> People) -> some View {
         VStack(spacing: 0) {
-            if !layer.title.isEmpty {
+            generationHead(layer, tracking: tracking, gap: gap, leads: leads, narrow: narrow, count: count)
+            people()
+        }
+    }
+
+    /// What stands over a generation's people: its title and count, or the arrow alone.
+    @ViewBuilder
+    private func generationHead(_ layer: IsnadLayer, tracking: CGFloat, gap: CGFloat, leads: Bool, narrow: Bool, count: Int?) -> some View {
+        if !layer.title.isEmpty {
+            VStack(spacing: 0) {
                 HStack(spacing: 6) {
                     layerTitle(layer.title, subtitle: layer.subtitle, tracking: tracking, narrow: narrow)
                     if let count { levelCount(count) }
@@ -455,13 +465,12 @@ struct IsnadDiagram: View {
                 } else {
                     Color.clear.frame(height: gap)
                 }
-            } else if isCompact, !leads {
-                // A compact chain with no word on this link: the arrow alone. Nothing over the
-                // generation the diagram opens with (`leads`).
-                arrowHead
-                    .padding(.bottom, 2)
             }
-            people()
+        } else if isCompact, !leads {
+            // A compact chain with no word on this link: the arrow alone. Nothing over the
+            // generation the diagram opens with (`leads`).
+            arrowHead
+                .padding(.bottom, 2)
         }
     }
 
@@ -469,6 +478,47 @@ struct IsnadDiagram: View {
         Image(systemName: "chevron.down")
             .font(.system(size: isCompact ? 9 : 11, weight: .bold))
             .foregroundColor(accent.opacity(0.7))
+    }
+
+    /// One road among several, as the loose pieces `IsnadRoads` sets in rows: the chevron from the
+    /// split, then each generation's title, its people one under another, and the link down to the next.
+    @ViewBuilder
+    private func roadPieces(_ branch: IsnadBranch, road: Int) -> some View {
+        // A road that is not this page's own: present, but a step back.
+        let strength = branch.highlighted ? 1 : 0.8
+        if !isCompact {
+            arrowHead
+                .padding(.bottom, 4)
+                .opacity(strength)
+                .isnadPiece(road, .lead)
+        }
+        ForEach(Array(branch.layers.enumerated()), id: \.offset) { level, layer in
+            if !layer.title.isEmpty || isCompact {
+                generationHead(layer, tracking: 0.6, gap: 6, leads: false, narrow: true,
+                               count: counts(layer) && countsByTitle(layer) ? layer.nodes.count : nil)
+                    .opacity(strength)
+                    .isnadPiece(road, .title(level))
+            }
+            ForEach(Array(layer.nodes.enumerated()), id: \.offset) { index, node in
+                nodeChip(node, fillsRow: true)
+                    .opacity(strength)
+                    .isnadPiece(road, .person(level, index))
+            }
+            if level < branch.layers.count - 1 {
+                connector(stretches: true)
+                    .opacity(strength)
+                    .isnadPiece(road, .link(after: level))
+            }
+        }
+        if !chain.bottom.isEmpty {
+            // A road shorter than its neighbour runs on to where they meet again.
+            Rectangle()
+                .fill(accent.opacity(0.45))
+                .frame(width: 2)
+                .padding(.top, 2)
+                .opacity(strength)
+                .isnadPiece(road, .tail)
+        }
     }
 
     /// One road, top-down: a chevron from the split, then each layer stacked (a column is too narrow to
@@ -513,18 +563,23 @@ struct IsnadDiagram: View {
 
     /// The link from one generation down to the next. The compact look draws only the line here:
     /// the next generation brings its own label and arrow (`generation`).
+    private var connector: some View { connector(stretches: false) }
+
+    /// `stretches`: between two roads' rows, where the link takes up whatever the taller road needs.
     @ViewBuilder
-    private var connector: some View {
+    private func connector(stretches: Bool) -> some View {
         if isCompact {
             Rectangle()
                 .fill(accent.opacity(0.45))
-                .frame(width: 2, height: linkHeight)
+                .frame(width: 2)
+                .frame(minHeight: linkHeight, idealHeight: linkHeight, maxHeight: stretches ? .infinity : linkHeight)
                 .padding(.top, 2)
         } else {
             VStack(spacing: 0) {
                 Rectangle()
                     .fill(accent.opacity(0.45))
-                    .frame(width: 2, height: linkHeight)
+                    .frame(width: 2)
+                    .frame(minHeight: linkHeight, idealHeight: linkHeight, maxHeight: stretches ? .infinity : linkHeight)
                 arrowHead
                 Rectangle()
                     .fill(accent.opacity(0.45))
@@ -693,7 +748,11 @@ struct IsnadDiagram: View {
         }
         .padding(.horizontal, hasAccessory ? 30 : 16)
         .padding(.vertical, 5)
-        .frame(maxWidth: .infinity, minHeight: 44, maxHeight: fillsRow ? .infinity : nil)
+        // The words keep their own height: handed the row's, they would share it out and shrink.
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        // In a taller row the words stay at the top, level with the card beside it.
+        .frame(maxHeight: fillsRow ? .infinity : nil, alignment: .top)
         .overlay(alignment: .trailing) {
             if let count = node.count {
                 Text(count)
@@ -759,7 +818,8 @@ struct IsnadDiagram: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, maxHeight: fillsRow ? .infinity : nil)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, maxHeight: fillsRow ? .infinity : nil, alignment: .top)
         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -816,6 +876,152 @@ struct IsnadBranchSplit: Shape {
             path.addLine(to: CGPoint(x: x, y: rect.maxY))
         }
         return path
+    }
+}
+
+/// Where a piece of a road stands in `IsnadRoads`.
+private struct IsnadRoadPiece: LayoutValueKey {
+    enum Kind: Hashable {
+        case lead, title(Int), person(Int, Int), link(after: Int), tail
+    }
+    struct Place: Hashable {
+        let road: Int
+        let kind: Kind
+    }
+    static let defaultValue: Place? = nil
+}
+
+private extension View {
+    func isnadPiece(_ road: Int, _ kind: IsnadRoadPiece.Kind) -> some View {
+        layoutValue(key: IsnadRoadPiece.self, value: .init(road: road, kind: kind))
+    }
+}
+
+/// The roads of a divided chain side by side, each generation one row across all of them: its titles
+/// level, its people as tall as the tallest beside them, and every link stretched to reach the next row.
+/// Each road was a stack of its own until 2026-12-19, and one line that wrapped ("of Makkah, d. 219 AH
+/// (834 CE)") set every card under it lower than its neighbour.
+@available(iOS 16.0, *)
+private struct IsnadRoads: Layout {
+    typealias Kind = IsnadRoadPiece.Kind
+
+    let roads: Int
+    let spacing: CGFloat
+    /// Between two people of one generation, stacked in a road.
+    var personSpacing: CGFloat = 6
+
+    struct Rows {
+        var pieces: [CGFloat] = []
+        var lead: CGFloat = 0
+        var titles: [CGFloat] = []
+        var people: [[CGFloat]] = []
+        var links: [CGFloat] = []
+
+        /// The top of each generation's title row, and of its first person.
+        func tops(personSpacing: CGFloat) -> (titles: [CGFloat], people: [[CGFloat]], height: CGFloat) {
+            var y = lead, titleTops: [CGFloat] = [], peopleTops: [[CGFloat]] = []
+            for level in people.indices {
+                titleTops.append(y)
+                y += titles[level]
+                var tops: [CGFloat] = []
+                for (index, height) in people[level].enumerated() {
+                    if index > 0 { y += personSpacing }
+                    tops.append(y)
+                    y += height
+                }
+                peopleTops.append(tops)
+                y += links[level]
+            }
+            return (titleTops, peopleTops, y)
+        }
+    }
+
+    struct Cache { var rows: [CGFloat: Rows] = [:] }
+
+    func makeCache(subviews: Subviews) -> Cache { Cache() }
+    func updateCache(_ cache: inout Cache, subviews: Subviews) { cache = Cache() }
+
+    private func columnWidth(_ width: CGFloat) -> CGFloat {
+        max(0, (width - spacing * CGFloat(roads - 1)) / CGFloat(max(roads, 1)))
+    }
+
+    private func rows(_ width: CGFloat, _ subviews: Subviews, cache: inout Cache) -> Rows {
+        if let known = cache.rows[width], known.pieces.count == subviews.count { return known }
+        var rows = Rows()
+        func reach(_ level: Int) {
+            while rows.people.count <= level {
+                rows.titles.append(0); rows.people.append([]); rows.links.append(0)
+            }
+        }
+        for piece in subviews {
+            let kind = piece[IsnadRoadPiece.self]?.kind
+            let height = kind == .tail ? 0 : piece.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+            rows.pieces.append(height)
+            switch kind {
+            case .lead: rows.lead = max(rows.lead, height)
+            case .title(let level): reach(level); rows.titles[level] = max(rows.titles[level], height)
+            case .person(let level, let index):
+                reach(level)
+                while rows.people[level].count <= index { rows.people[level].append(0) }
+                rows.people[level][index] = max(rows.people[level][index], height)
+            case .link(let level): reach(level); rows.links[level] = max(rows.links[level], height)
+            case .tail, nil: break
+            }
+        }
+        if cache.rows.count >= 8 { cache.rows.removeAll() }
+        cache.rows[width] = rows
+        return rows
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? (160 * CGFloat(roads) + spacing * CGFloat(roads - 1))
+        let rows = rows(columnWidth(width), subviews, cache: &cache)
+        return CGSize(width: width, height: rows.tops(personSpacing: personSpacing).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        let width = columnWidth(bounds.width)
+        let rows = rows(width, subviews, cache: &cache)
+        let tops = rows.tops(personSpacing: personSpacing)
+
+        // Where each road's own generations begin and end: a road with fewer people at a level, or
+        // a shorter title over the next one, gives the difference to its link.
+        var begins: [IsnadRoadPiece.Place: CGFloat] = [:], ends: [IsnadRoadPiece.Place: CGFloat] = [:], last: [Int: CGFloat] = [:]
+        for (number, piece) in subviews.enumerated() {
+            guard let place = piece[IsnadRoadPiece.self] else { continue }
+            switch place.kind {
+            case .title(let level):
+                begins[.init(road: place.road, kind: .title(level))] = tops.titles[level] + rows.titles[level] - rows.pieces[number]
+            case .person(let level, let index):
+                let end = tops.people[level][index] + rows.people[level][index]
+                ends[.init(road: place.road, kind: .link(after: level))] = end
+                last[place.road] = end
+            default: break
+            }
+        }
+
+        for (number, piece) in subviews.enumerated() {
+            guard let place = piece[IsnadRoadPiece.self] else { continue }
+            let y: CGFloat, height: CGFloat
+            switch place.kind {
+            case .lead: (y, height) = (0, rows.lead)
+            case .title(let level):
+                (y, height) = (tops.titles[level] + rows.titles[level] - rows.pieces[number], rows.pieces[number])
+            case .person(let level, let index): (y, height) = (tops.people[level][index], rows.people[level][index])
+            case .link(let level):
+                let from = ends[place] ?? 0
+                let to = begins[.init(road: place.road, kind: .title(level + 1))]
+                    ?? (tops.people.indices.contains(level + 1) ? tops.people[level + 1].first : nil) ?? tops.height
+                (y, height) = (from, max(0, to - from))
+            case .tail: (y, height) = (last[place.road] ?? 0, max(0, tops.height - (last[place.road] ?? 0)))
+            }
+            let x = bounds.minX + CGFloat(place.road) * (width + spacing) + width / 2
+            // A title is as tall as it measured and never stretches. Told that height again it shrinks
+            // (`minimumScaleFactor`), so it is only told the width.
+            let told: CGFloat?
+            if case .title = place.kind { told = nil } else { told = height }
+            piece.place(at: CGPoint(x: x, y: bounds.minY + y), anchor: .top, proposal: ProposedViewSize(width: width, height: told))
+        }
     }
 }
 

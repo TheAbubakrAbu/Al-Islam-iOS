@@ -181,6 +181,7 @@ struct WordLetterWalkthrough: View {
                 }
                 Spacer(minLength: 0)
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -200,7 +201,7 @@ struct WordLetterWalkthrough: View {
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(prominent ? accent : Color.primary)
             .padding(.horizontal, 16)
-            .frame(minHeight: 40)
+            .frame(minHeight: 40, maxHeight: .infinity)
             .background(Capsule().fill((prominent ? accent : Color.secondary).opacity(0.13)))
             .contentShape(Capsule())
         }

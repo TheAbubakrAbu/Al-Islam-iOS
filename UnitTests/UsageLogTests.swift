@@ -271,6 +271,20 @@ final class UsageLogTests: XCTestCase {
         XCTAssertEqual(moons[0].map(\.onTime), [4, 5])
     }
 
+    /// A day the app was never opened on is not left out: three prayers kept in a month are not a full moon.
+    func testMoonsCountTheDaysWithNothingOnThem() {
+        var record = record("2026-03-12", days: 20) { back, _ in
+            var day = YouDay()
+            if [12, 13, 14].contains(back) { for prayer in Settings.canonicalObligatoryPrayers { day.marks[prayer] = .onTime } }
+            return day
+        }
+        record.days = record.days.filter { !$0.value.marks.isEmpty }
+        record.firstPrayer = record.days.keys.min()
+        let (_, moons) = record.moons()
+        XCTAssertEqual(moons[0].map(\.onTime), [3, 0])
+        XCTAssertEqual(moons[0].map(\.due), [3, 11])
+    }
+
     func testFajrOnTimeBesideTheOtherDays() {
         let rows = record("2026-03-12", days: 41) { back, _ in
             var day = YouDay()

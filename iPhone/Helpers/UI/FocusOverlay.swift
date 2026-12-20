@@ -402,6 +402,7 @@ struct FocusOverlayHost: View {
             // on the image, must not close the page. Buttons win over this gesture on their own.
             .contentShape(Rectangle())
             .onTapGesture { presenter.dismiss() }
+            .accessibilityAction(.escape) { presenter.dismiss() }
             .transition(.opacity)
             // The hero is already at the largest size the screen fits; letting Dynamic Type scale it again
             // just overflows and clips the glyph.
@@ -575,6 +576,30 @@ private extension View {
     /// empty gesture claims the tap before the overlay's own tap-to-close (`FocusOverlayHost`) sees it.
     func keepsFocusOverlayOpen() -> some View {
         onTapGesture {}
+    }
+}
+
+// MARK: - Close on a tap outside
+
+/// Every full-screen picture in the app closes on a tap on its background as well as on its X (Abu,
+/// 2026-12-19: "for earth moon qibla even 99 names big screen ... if i click anywhere on the background it
+/// collapses, annoying have to go to the top right"). The focus overlay above does it in its own way,
+/// since it is a layer and not a cover. A globe closes itself through its own recognizer, which knows
+/// where the globe ends (`MoonGlobeController`, `EarthGlobeController`).
+extension View {
+    /// On the whole page of a full-screen cover: a tap that nothing on it claims closes it, and so does
+    /// VoiceOver's escape.
+    func closesOnBackgroundTap(_ close: @escaping () -> Void) -> some View {
+        contentShape(Rectangle())
+            .onTapGesture(perform: close)
+            .accessibilityAction(.escape, close)
+    }
+
+    /// On what such a page shows (a panel of words, the dial): a tap there is a tap on the content. The
+    /// buttons and sliders in it still get theirs first.
+    func isNotBackground<S: Shape>(_ shape: S) -> some View {
+        contentShape(shape)
+            .onTapGesture {}
     }
 }
 

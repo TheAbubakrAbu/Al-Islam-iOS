@@ -740,7 +740,9 @@ struct IslamTodaySection: View {
     /// "Show All" and not those tabs' Today pill: under a header that already says TODAY the pill
     /// read "TODAY ... Today".
     private var header: some View {
-        SectionHeaderLine(String(localized: "TODAY"), icon: "sun.horizon.fill",
+        // Accent, as the Quran and Hadith tabs' YOUR SUMMARY: gray, it was the one gray header over
+        // START HERE and FAVORITES, which left them in the middle (Abu, 2026-12-19).
+        SectionHeaderLine(String(localized: "TODAY"), icon: "sun.horizon.fill", accentTitle: true,
                           forceStacked: dynamicTypeSize.isAccessibilitySize) {
             if showsTodayDoor {
                 SectionHeaderAction(String(localized: "Show All")) { open(.today, haptic: false) }

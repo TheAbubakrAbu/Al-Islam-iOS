@@ -3145,6 +3145,55 @@ struct ReciterCaptionedMenuLabel: View {
     }
 }
 
+#if os(iOS)
+/// "Choose Reciter" as a row drawn on a page (the ayah sheet, the surah's sheet): the title over the
+/// reciter who recites now, after the headphones, with a chevron. `ChooseReciterMenuLabel` is the same
+/// thing as a menu row. Wherever the app offers Choose Reciter it names the current one (Abu,
+/// 2026-12-19: "Any time there is choose reciter it should mention who the current reciter is").
+/// Put `.accessibilityLabel("Reciter: ...")` on the button that wears it.
+struct ChooseReciterRowLabel: View {
+    /// The height the surah's sheet gives the row, beside its square play button.
+    static let height: CGFloat = 52
+
+    private let settings = Settings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @Environment(\.appearance) private var appearance
+
+    var titleColor: Color = .primary
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "headphones")
+                .font(.body.weight(.semibold))
+                .foregroundColor(appearance.accent)
+                .frame(width: 24)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Choose Reciter")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(titleColor)
+
+                Text(settings.currentReciterDisplayName)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+
+            Spacer(minLength: 8)
+
+            Image(systemName: "chevron.forward")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.tertiary)
+        }
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity)
+        .frame(height: Self.height)
+        .contentShape(Rectangle())
+    }
+}
+#endif
+
 /// The reciter picker as a sheet, with the house X. Was copy-pasted into the Quran list, the reader
 /// and the page reader; now also used by the per-ayah menu, whose Play/Repeat submenus grew their own
 /// "Choose Reciter" entry (Abu, 2026-09-19).
@@ -5252,8 +5301,13 @@ struct SectionIconHeader: View {
     let icon: String?
     /// Accent the title AND its icon; false keeps both the header's gray. The rule (Abu, 2026-10-18,
     /// "make it consistent which ones are and which ones aren't"): a section that is YOURS is accent
-    /// (Your Summary, Favorites, Bookmarks, Saved Reflections, notes, Last Read, Khatm Progress, the
-    /// Prayer Tracker, Start Here, Need a Hand?); a catalog, a setting or a search result is gray. The
+    /// (Your Summary, Favorites, Bookmarks, Saved Reflections, notes, Last Read, Khatm Progress, Start
+    /// Here, Need a Hand?); a catalog, a setting or a search result is gray. The Adhan tab's own sections
+    /// are all gray, the Prayer Tracker with them (Abu, 2026-12-19, "lets be consistent"). On any
+    /// other page the accent headers stand at its top or its foot, and one that would land between gray ones
+    /// is gray too; favorites and bookmarks are accent wherever they stand, and so is a level above the gray
+    /// headers (QIRAAH OF). Same day: "im fine with color being at the top or the bottom just not in the
+    /// middle unless its special or favorite". The
     /// icon follows its title ("it looks weird with colored sf symbols and non colored text").
     var accentTitle = false
 

@@ -415,7 +415,7 @@ enum TipCatalog {
                place: InterfaceText("Adhan tab, with Show Sky on"), destination: .prayerPage(.sky), tour: true),
         AppTip(id: "adhan.skyday", area: .adhan, group: InterfaceText("THE SKY"), systemImage: "arrow.up.left.and.arrow.down.right",
                title: InterfaceText("Tap the sky to fill the screen"),
-               detail: InterfaceText("Tap anywhere on the sky card and it opens full screen. Drag across it to move through the day and the night, tap once for only the sky, and open “Stats” for the charts."),
+               detail: InterfaceText("Tap anywhere on the sky card and it opens full screen. Drag anywhere on it, in any direction, to move through the day and the night. Tap the eye for only the sky, the chart button for the charts, and the sky itself to close it."),
                place: InterfaceText("Adhan tab, with Show Sky on")),
         AppTip(id: "adhan.moon", area: .adhan, group: InterfaceText("THE SKY"), systemImage: "moonphase.waxing.gibbous",
                title: InterfaceText("The moon is tonight's moon"),

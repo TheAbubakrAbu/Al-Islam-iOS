@@ -49,16 +49,12 @@ struct QiblaView: View {
         })
     }
 
-    private var layout: QiblaLayoutMetrics {
-        QiblaLayoutMetrics(size: size)
-    }
-
-    /// The expanded compass (100 pt in the location row, 160 pt in settings, the full-screen one in
+    /// The expanded compass (100 pt in the location row, 92 on the watch, the full-screen one in
     /// `QiblaViewer`). Only this one is worth a GPS refinement burst.
     private var isExpanded: Bool { size > 50 }
 
-    /// The full-screen compass, whose card is read from arm's length: its lines step up from the
-    /// row's caption sizes.
+    /// The full-screen compass, whose words are read from arm's length: they step up from the row's
+    /// caption sizes.
     private var isFullScreen: Bool { size >= 240 }
 
     private var distanceToQibla: Double {
@@ -179,6 +175,11 @@ struct QiblaView: View {
         return String(localized: "Move away from metal or magnets, or wave your phone in a figure 8").namingThisDevice
     }
 
+    /// The same beside the city, where two lines of small type are all there is room for.
+    private var shortCalibrationHint: String? {
+        calibrationHint == nil || isAtKaaba ? calibrationHint : String(localized: "Move away from metal or magnets")
+    }
+
     /// The reported error, always visible on the expanded compass once a sample has landed, so the
     /// needle is never read as more precise than it is.
     private var accuracyText: String? {
@@ -219,10 +220,8 @@ struct QiblaView: View {
 
     private var alignmentScore: Double {
         guard compass.hasHeading else { return 0 }
-        // Quantized to 1/24 steps. Each distinct value re-rasterizes GlassyQiblaRing's decoration
-        // layer (three blurs + a gradient border) - exactly while the user is aligned and watching.
-        // Snapping to steps lets SwiftUI diff the ring out between visually identical frames; only
-        // the cheap arrow rotates per sample.
+        // Quantized to 1/24 steps, so the face (`QiblaFace`) is diffed out between visually identical
+        // frames and only the needle, the Kaaba and the scale move per heading sample.
         let raw = 1.0 - (min(20.0, distanceToQibla) / 20.0)
         return (raw * 24).rounded() / 24
     }
@@ -240,44 +239,18 @@ struct QiblaView: View {
         return parts.joined(separator: ". ")
     }
 
-    private var arrowColor: Color {
+    private var needleColor: Color {
         isNearlyAligned ? settings.accentColor.color : .primary
-    }
-
-    private var ringColor: Color {
-        isWithinArc ? settings.accentColor.color : .primary
     }
 
     var body: some View {
         let _ = RenderCounter.hit("QiblaView")
         let _ = ChangePrinter.hit(Self.self)
-        VStack(spacing: 10) {
-            ZStack {
-                GlassyQiblaRing(size: size, tint: ringColor, alignmentScore: alignmentScore)
-                    .animation(.easeInOut(duration: 0.2), value: ringColor)
-
-                if let north = northAngle {
-                    cardinalLetters(north: north)
-                }
-
-                pointerStack
-                    .rotationEffect(.degrees(compass.direction))
-            }
-            // A compass points at the world, not along the reading direction. A right-to-left layout
-            // mirrors its rotations, so in Arabic and Urdu the needle stood as far LEFT of straight up as
-            // the Qibla was to the right ("Turn right 28°" under a needle leaning left), and East sat on
-            // the left (found 2026-10-28 when the N/E/S/W letters arrived). The dial never mirrors.
-            .environment(\.layoutDirection, .leftToRight)
-            .contentSurface()
-            // A rotating needle says nothing to VoiceOver, so the turn instruction is the label and
-            // updates as the user turns. `.updatesFrequently` lets VoiceOver re-announce it while
-            // the element stays focused, which is the whole point: the user is turning on the spot.
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(accessibilityDescription)
-            .accessibilityAddTraits(.updatesFrequently)
+        VStack(spacing: isFullScreen ? 18 : 8) {
+            dial
 
             if size >= 70 {
-                qiblaInfoCard
+                words
             }
         }
         .animation(nil, value: compass.direction)
@@ -332,114 +305,182 @@ struct QiblaView: View {
         settings.endLocationRefinement()
     }
 
-    private var pointerStack: some View {
-        VStack(spacing: -(size * 0.40)) {
-            QiblaArrow(width: layout.arrowWidth, height: layout.arrowHeight, tint: arrowColor)
-                .animation(.easeInOut(duration: 0.2), value: arrowColor)
-            Text("🕋")
-                .font(.system(size: layout.kaabaSize))
-                .softShadow(
-                    color: .black.opacity(0.25),
-                    radius: max(0.6, layout.kaabaSize * 0.08),
-                    x: 0,
-                    y: 0
-                )
+    // MARK: The dial
+
+    /// The compass, drawn (Abu, 2026-12-19: "maybe instead of using an emoji lets make a custom thing
+    /// and make it look prettier when small, bigger, and full screen"): the Kaaba itself rides the dial
+    /// in the direction of the Qiblah, always upright, with the needle behind it, and the mark at the top
+    /// is where it has to come to. From 90 points up the dial also carries a compass scale that turns with
+    /// the world, and an arc along the rim for how far there is left to turn.
+    ///
+    /// It is 50 points, 100 or the whole screen, and the Kaaba, the needle and the mark are the same
+    /// views at each, so the row's compass grows into the big one rather than being replaced by it.
+    private var dial: some View {
+        let accent = settings.accentColor.color
+        let radians = compass.direction * .pi / 180
+        // Where the Kaaba sits out from the middle. Closer in on the big dials, where the letters stand
+        // between it and the rim: N is right beside the Qiblah from much of the world.
+        let reach = size * (isSmall ? 0.20 : 0.25)
+        return ZStack {
+            QiblaFace(size: size, accent: accent, closeness: alignmentScore)
+                .equatable()
+
+            if !isSmall {
+                QiblaScale(size: size)
+                    .equatable()
+                    .rotationEffect(.degrees(northAngle ?? 0))
+                    .opacity(compass.hasHeading ? 1 : 0.6)
+
+                if size >= 100, let north = northAngle {
+                    cardinalLetters(north: north)
+                }
+
+                turnArc(accent)
+            }
+
+            if isAtKaaba {
+                // No direction to point in: the needle would only chase noise (see `isAtKaaba`).
+                KaabaMark(size: size * 0.46)
+                    .equatable()
+            } else {
+                QiblaNeedle(size: size, isSmall: isSmall, tint: needleColor)
+                    .animation(.easeInOut(duration: 0.2), value: needleColor)
+                    .rotationEffect(.degrees(compass.direction))
+                    .opacity(compass.hasHeading ? 1 : 0.35)
+
+                KaabaMark(size: size * (isSmall ? 0.42 : 0.245))
+                    .equatable()
+                    .softShadow(color: .black.opacity(0.35), radius: max(0.8, size * 0.02), y: size * 0.01)
+                    .offset(x: sin(radians) * reach, y: -cos(radians) * reach)
+                    // Straight up is what "found" looks like, and it is where everything stands before the
+                    // first reading: faded until there is one, so it never passes for an answer.
+                    .opacity(compass.hasHeading ? 1 : 0.45)
+            }
+
+            topMark
         }
-        .padding(.vertical, size * 0.16)
-        // NOT a `drawingGroup`: it rasterized the needle and then rotated the bitmap, so every
-        // heading sample resampled a texture instead of redrawing a vector, and the buffer is the
-        // stack's own bounds - which have no horizontal padding, so it clipped the two shadows it
-        // was added to make cheap. `softShadow` already drops both on the reduced tier, which is
-        // where that cost mattered. (The same Metal path is why `GlassyQiblaRing` below is not one.)
+        .frame(width: size, height: size)
+        .contentShape(Circle())
+        // A compass points at the world, not along the reading direction. A right-to-left layout
+        // mirrors its rotations, so in Arabic and Urdu the needle stood as far LEFT of straight up as
+        // the Qibla was to the right ("Turn right 28°" under a needle leaning left), and East sat on
+        // the left (found 2026-10-28 when the N/E/S/W letters arrived). The dial never mirrors.
+        .environment(\.layoutDirection, .leftToRight)
+        // A rotating needle says nothing to VoiceOver, so the turn instruction is the label and
+        // updates as the user turns. `.updatesFrequently` lets VoiceOver re-announce it while
+        // the element stays focused, which is the whole point: the user is turning on the spot.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityDescription)
+        .accessibilityAddTraits(.updatesFrequently)
     }
 
-    /// Where north sits on the dial, in degrees clockwise from the top, on the big compasses only (100 pt
-    /// and up): the 50 pt row compass stays the bare needle (Abu, 2026-10-28: "while keeping it simple
-    /// when big can we include NESW"). Nil until a real heading lands, like every other claim here, and
-    /// inside the Haram, where the bearing it is derived from is noise.
+    /// The row's resting compass (50 pt, 38 on the watch): the Kaaba and the needle alone, both larger
+    /// for their dial.
+    private var isSmall: Bool { size < 70 }
+
+    /// Where the Kaaba has to come to: a notch at the top of the rim, over where the phone points.
+    private var topMark: some View {
+        QiblaNotch()
+            .fill(needleColor)
+            .animation(.easeInOut(duration: 0.2), value: needleColor)
+            .frame(width: max(size * 0.05, 7), height: max(size * 0.036, 4.5))
+            .offset(y: isSmall ? -1 : -size * 0.012)
+            .frame(width: size, height: size, alignment: .top)
+    }
+
+    /// How far there is to turn, and which way: an arc along the rim from the notch to the Qiblah. It
+    /// shortens as the phone comes round and is gone once it is there.
+    private func turnArc(_ accent: Color) -> some View {
+        let off = shortestDelta(from: 0, to: compass.direction)
+        let shows = compass.hasHeading && !isAtKaaba && !isNearlyAligned
+        return Circle()
+            .trim(from: 0, to: abs(off) / 360)
+            .stroke(accent, style: StrokeStyle(lineWidth: QiblaFace.rim(size), lineCap: .round))
+            .rotationEffect(.degrees(-90))
+            .scaleEffect(x: off < 0 ? -1 : 1)
+            .padding(QiblaFace.rim(size) / 2)
+            .opacity(shows ? 1 : 0)
+            .animation(.easeInOut(duration: 0.2), value: shows)
+    }
+
+    /// Where north sits on the dial, in degrees clockwise from the top. Nil until a real heading lands,
+    /// like every other claim here, and inside the Haram, where the bearing it is derived from is noise.
     private var northAngle: Double? {
-        guard size >= 100, compass.hasHeading, !isAtKaaba, let bearing = compass.bearingDegrees else { return nil }
+        guard compass.hasHeading, !isAtKaaba, let bearing = compass.bearingDegrees else { return nil }
         return compass.direction - bearing
     }
 
-    /// N, E, S and W just inside the rim, turning with the phone and always upright. N carries the
-    /// weight; the rest stay quiet so the needle remains the thing to read. The same localized keys as
-    /// the Glance tile's bearing ("58° ENE"); Urdu's are whole words, so each sits in a slot that
-    /// shrinks it to fit.
+    /// N, E, S and W just inside the scale, turning with the phone and always upright. N carries the
+    /// weight; the rest stay quiet so the needle remains the thing to read. On the big dials only (100 pt
+    /// and up; Abu, 2026-10-28: "while keeping it simple when big can we include NESW"). The same
+    /// localized keys as the Glance tile's bearing ("58° ENE"); Urdu's are whole words, so each sits in a
+    /// slot that shrinks it to fit.
     private func cardinalLetters(north: Double) -> some View {
-        let fontSize = max(9, size * 0.075)
-        let slot = fontSize * 2.4
-        let radius = size / 2 - max(1, size * 0.045) - fontSize * 0.95
+        let fontSize = max(9, size * 0.058)
+        let radius = size * 0.395
         let points = [String(localized: "N"), String(localized: "E"), String(localized: "S"), String(localized: "W")]
         return ZStack {
             ForEach(points.indices, id: \.self) { index in
-                let angle = north + Double(index) * 90
+                let angle = (north + Double(index) * 90) * .pi / 180
                 Text(points[index])
                     .font(.system(size: fontSize, weight: index == 0 ? .bold : .medium, design: .rounded))
                     .foregroundStyle(index == 0 ? Color.primary : Color.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .frame(width: slot)
-                    .rotationEffect(.degrees(-angle))
-                    .offset(y: -radius)
-                    .rotationEffect(.degrees(angle))
+                    .frame(width: fontSize * 2.4)
+                    .offset(x: sin(angle) * radius, y: -cos(angle) * radius)
             }
         }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
     }
 
-    /// Its lines wrap at large text rather than shrinking and then cutting (Abu, 2026-12-10: "it's
-    /// chopped"): the card is beside the location's name, where width is what runs short.
-    private var qiblaInfoCard: some View {
-        VStack(spacing: isFullScreen ? 6 : 3) {
-            if let qiblaTurnText {
-                Text(qiblaTurnText)
-                    .font(isFullScreen ? .title3.weight(.semibold) : .caption2.weight(.semibold))
-                    .foregroundStyle(isWithinArc ? settings.accentColor.color : .primary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
+    // MARK: The words
+
+    /// What to do, under the dial, in room that never changes (Abu, 2026-12-19: "never have the qibla
+    /// move like sometimes it'll say magnet off center or whatnot: say that without moving the qibla").
+    /// They used to sit on a card as large as what it said: a warning made it taller, which pushed the
+    /// full-screen dial up, and wider, which pushed the row's dial sideways. Now the longest thing they can
+    /// say is always laid out, unseen, and what they do say is drawn on top of that from the first line
+    /// down. Anything new said here goes into `widest` too.
+    private var words: some View {
+        ZStack(alignment: .top) {
+            ForEach(Array(widest.enumerated()), id: \.offset) { _, words in
+                words.hidden()
             }
 
-            // Distance and the reported error share a line: both are secondary to the turn
-            // instruction, and the card sits under a 100 pt compass in the location row.
-            if (showsDistance && distanceToKaabaMiles != nil) || accuracyText != nil {
-                Text(
-                    // "0.1 miles away" inside the Haram is noise, and the turn line already says
-                    // "You are at the Kaaba" - so the distance drops out entirely rather than
-                    // repeating it, leaving the one line that tells you what to do.
-                    [isAtKaaba || !showsDistance ? nil
-                               : distanceToKaabaMiles.map {
-                                   // The locale's digits and decimal mark outside English ("٨٬٣٥٤٫٩",
-                                   // "8.354,9"); English keeps its plain "8354.9".
-                                   String(format: NSLocalizedString("%.1f miles away", comment: ""),
-                                          locale: AppLanguage.isEnglish ? nil : Locale.current, $0)
-                               },
-                     accuracyText]
-                        .compactMap { $0 }
-                        .joined(separator: JoinSeparator.dot)
-                )
-                .font(isFullScreen ? .subheadline : .caption2)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-
-            if let calibrationHint {
-                Text(calibrationHint.localizedDigits)
-                    .font(isFullScreen ? .footnote : .caption2)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(4)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            QiblaWords(turn: qiblaTurnText ?? " ",
+                       detail: isFullScreen ? accuracyText : (shortCalibrationHint == nil ? distanceAndAccuracy(accuracyText) : nil),
+                       hint: isFullScreen ? calibrationHint : shortCalibrationHint,
+                       isLarge: isFullScreen,
+                       turnColor: isWithinArc ? settings.accentColor.color : .primary)
         }
-        .padding(.horizontal, isFullScreen ? 20 : 16)
-        .padding(.vertical, isFullScreen ? 12 : 8)
-        .contentSurface()
-        .softShadow(color: .primary.opacity(0.08), radius: 8, y: 2)
+        // Wide enough for the words, and the same whatever they are.
+        .frame(width: isFullScreen ? min(size, 340) : 150)
+    }
+
+    /// Everything the words can come to, for the room they keep.
+    private var widest: [QiblaWords] {
+        let turn = String(localized: "You are facing the Kaaba")
+        let accuracy = "±\(Int(Self.maximumAlignmentTolerance))°"
+        if isFullScreen {
+            return [QiblaWords(turn: turn, detail: accuracy,
+                               hint: String(localized: "Move away from metal or magnets, or wave your phone in a figure 8").namingThisDevice,
+                               isLarge: true)]
+        }
+        return [QiblaWords(turn: turn, detail: distanceAndAccuracy(accuracy), hint: nil, isLarge: false),
+                QiblaWords(turn: turn, detail: nil, hint: String(localized: "Move away from metal or magnets"), isLarge: false)]
+    }
+
+    /// The distance and the reported error on one line: both are secondary to the turn instruction.
+    private func distanceAndAccuracy(_ accuracy: String?) -> String? {
+        // "0.1 miles away" inside the Haram is noise, and the turn line already says "You are at the
+        // Kaaba", so the distance drops out entirely rather than repeating it.
+        let distance = isAtKaaba || !showsDistance ? nil : distanceToKaabaMiles.map {
+            // The locale's digits and decimal mark outside English ("٨٬٣٥٤٫٩", "8.354,9"); English keeps
+            // its plain "8354.9".
+            String(format: NSLocalizedString("%.1f miles away", comment: ""), locale: AppLanguage.isEnglish ? nil : Locale.current, $0)
+        }
+        let parts = [distance, accuracy].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: JoinSeparator.dot)
     }
 
     private func angularDistance(_ lhs: Double, _ rhs: Double) -> Double {
@@ -523,25 +564,58 @@ struct QiblaView: View {
     #endif
 }
 
-private struct QiblaLayoutMetrics {
-    let size: CGFloat
+// MARK: - The compass, drawn
 
-    var arrowWidth: CGFloat { max(10, size * 0.18) }
-    var arrowHeight: CGFloat { max(30, size * 0.55) }
-    var kaabaSize: CGFloat { max(20, size * 0.40) }
+/// What to do, how sure the compass is, and what would make it surer.
+private struct QiblaWords: View {
+    let turn: String
+    let detail: String?
+    let hint: String?
+    let isLarge: Bool
+    var turnColor: Color = .primary
+
+    /// The lines wrap at large text rather than shrinking and then cutting (Abu, 2026-12-10: "it's
+    /// chopped").
+    var body: some View {
+        VStack(spacing: isLarge ? 4 : 2) {
+            Text(turn)
+                .font(isLarge ? .title2.weight(.semibold) : .caption2.weight(.semibold))
+                .foregroundStyle(turnColor)
+            if let detail {
+                Text(detail)
+                    .font(isLarge ? .subheadline : .caption2)
+                    .foregroundStyle(.secondary)
+            }
+            if let hint {
+                Text(hint.localizedDigits)
+                    .font(isLarge ? .footnote : .caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+    }
 }
 
-struct GlassyQiblaRing: View {
+/// The dial's face and rim. The accent comes up in it as the phone comes round to the Qiblah.
+struct QiblaFace: View, Equatable {
     @Environment(\.appearance) private var appearance
 
     let size: CGFloat
-    let tint: Color
-    let alignmentScore: Double
+    let accent: Color
+    /// 0 a long way off, 1 facing the Kaaba (`QiblaView.alignmentScore`, in steps).
+    let closeness: Double
 
-    /// The material disc stays a live layer: a material samples what is behind it, so it cannot be
-    /// rasterized. The decorations are a separate subtree below, kept off the Metal path too.
+    static func == (a: QiblaFace, b: QiblaFace) -> Bool {
+        a.size == b.size && a.closeness == b.closeness && a.accent == b.accent
+    }
+
+    /// The rim's width, which the turn arc runs along.
+    static func rim(_ size: CGFloat) -> CGFloat { max(size * 0.014, 1.5) }
+
     @ViewBuilder
-    private var glassFill: some View {
+    private var ground: some View {
         #if os(iOS)
         if appearance.flattenMaterials {
             Circle().fill(Color(UIColor.secondarySystemBackground).opacity(0.7))
@@ -549,87 +623,238 @@ struct GlassyQiblaRing: View {
             Circle().fill(.ultraThinMaterial)
         }
         #else
-        Circle().fill(Color.white.opacity(0.18))
+        Circle().fill(Color.white.opacity(0.12))
         #endif
     }
 
     var body: some View {
-        let ringWidth = max(1, size * 0.045)
-        let glossWidth = size * 0.16
-        let outerGlowWidth = size * 0.085
-        let shadowRadius = max(1, size * 0.10)
-        let innerLineWidth = max(1, size * 0.06)
-        let innerBlur = max(0.5, size * 0.04)
-
+        let rim = Self.rim(size)
         ZStack {
-            glassFill
-                .softShadow(color: .black.opacity(0.18), radius: shadowRadius, x: 0, y: max(0.5, size * 0.04))
+            ground
+                .softShadow(color: .black.opacity(0.16), radius: max(1, size * 0.05), y: max(0.5, size * 0.02))
 
-            // The inner shade, the gloss, the gradient border and the alignment glow. NOT a
-            // `drawingGroup`: tried, and the Metal path rendered the masked blurs as a grey halo
-            // around the ring (light) and a grey square (reduced tier). The 24-step score above
-            // already keeps this subtree diffed out between visually identical frames.
-            ZStack {
-                Circle()
-                    .stroke(Color.black.opacity(0.14), lineWidth: innerLineWidth)
-                    .blur(radius: innerBlur)
-                    .mask(Circle().stroke(lineWidth: innerLineWidth))
+            // A shallow dish: a little darker toward the rim.
+            Circle().fill(RadialGradient(colors: [Color.primary.opacity(0), Color.primary.opacity(0.08)],
+                                         center: .center, startRadius: size * 0.15, endRadius: size * 0.5))
+            Circle().fill(RadialGradient(colors: [accent.opacity(0.30), accent.opacity(0.06)],
+                                         center: .center, startRadius: 0, endRadius: size * 0.5))
+                .opacity(closeness)
 
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.white.opacity(0.55), Color.white.opacity(0.12), .clear],
-                            startPoint: .topLeading,
-                            endPoint: .center
-                        )
-                    )
-                    .blur(radius: max(0.5, size * 0.06))
-                    .scaleEffect(0.98)
-                    .mask(
-                        Circle()
-                            .inset(by: glossWidth * 0.35)
-                            .trim(from: 0, to: 0.58)
-                            .stroke(style: .init(lineWidth: glossWidth, lineCap: .round))
-                    )
-
-                Circle()
-                    .strokeBorder(
-                        AngularGradient(
-                            gradient: Gradient(colors: [tint.opacity(0.95), Color.white.opacity(0.75), tint.opacity(0.95)]),
-                            center: .center
-                        ),
-                        lineWidth: ringWidth
-                    )
-
-                Circle()
-                    .stroke(tint.opacity(0.25 + 0.45 * alignmentScore), lineWidth: outerGlowWidth)
-                    .blur(radius: max(0.6, size * 0.05))
-                    .mask(Circle().stroke(lineWidth: outerGlowWidth))
-            }
+            Circle().strokeBorder(LinearGradient(colors: [Color.primary.opacity(0.45), Color.primary.opacity(0.18)],
+                                                 startPoint: .top, endPoint: .bottom), lineWidth: rim)
+            Circle().strokeBorder(accent, lineWidth: rim)
+                .opacity(closeness)
         }
         .frame(width: size, height: size)
-        .contentShape(Circle())
-        .compositingGroup()
     }
 }
 
-struct QiblaArrow: View {
-    let width: CGFloat
-    let height: CGFloat
+/// The compass scale round the dial, and the eight-pointed star inside it, whose points are the eight
+/// winds. Drawn with north at the top and turned as one; `Equatable`, so a heading only turns it.
+struct QiblaScale: View, Equatable {
+    let size: CGFloat
+
+    var body: some View {
+        Canvas { context, canvas in
+            let middle = CGPoint(x: canvas.width / 2, y: canvas.height / 2)
+            func at(_ degrees: Double, _ radius: CGFloat) -> CGPoint {
+                let angle = degrees * .pi / 180
+                return CGPoint(x: middle.x + CGFloat(sin(angle)) * radius, y: middle.y - CGFloat(cos(angle)) * radius)
+            }
+
+            for turn in [0.0, 45.0] {
+                var square = Path()
+                square.addLines((0..<4).map { at(turn + Double($0) * 90, size * 0.325) })
+                square.closeSubpath()
+                context.stroke(square, with: .color(.primary.opacity(0.10)),
+                               style: StrokeStyle(lineWidth: max(size * 0.0045, 0.75), lineJoin: .round))
+            }
+
+            let isFine = size >= 200
+            let outer = size * 0.464
+            for degrees in stride(from: 0, to: 360, by: isFine ? 3 : 10) {
+                // On the row's dial the letters stand where these four would be.
+                if !isFine, degrees % 90 == 0 { continue }
+                let isMajor = degrees % 30 == 0
+                var mark = Path()
+                mark.move(to: at(Double(degrees), outer))
+                mark.addLine(to: at(Double(degrees), outer - size * (isMajor ? 0.036 : 0.020)))
+                context.stroke(mark, with: .color(.primary.opacity(isMajor ? 0.60 : 0.25)),
+                               style: StrokeStyle(lineWidth: isMajor ? max(size * 0.006, 1) : max(size * 0.0035, 0.75), lineCap: .round))
+            }
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// The needle: two faces meeting along its spine, one in the light and one out of it, on a pin. It points
+/// at the Kaaba, which sits at its tip.
+private struct QiblaNeedle: View {
+    let size: CGFloat
+    let isSmall: Bool
     let tint: Color
 
     var body: some View {
-        Image(systemName: "arrow.up")
-            .resizable()
-            .frame(width: width, height: height)
-            .foregroundStyle(
-                LinearGradient(
-                    colors: [tint.opacity(0.95), tint.opacity(0.55), tint.opacity(0.95)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .softShadow(color: tint.opacity(0.35), radius: max(0.6, width * 0.18), x: 0, y: 0)
+        ZStack {
+            ZStack {
+                QiblaNeedleFace(isRight: false).fill(tint)
+                QiblaNeedleFace(isRight: true).fill(tint.opacity(0.6))
+            }
+            .frame(width: size * (isSmall ? 0.22 : 0.10), height: size * (isSmall ? 0.46 : 0.37))
+            .softShadow(color: .black.opacity(0.22), radius: max(0.5, size * 0.012), y: size * 0.006)
+            .offset(y: size * (isSmall ? 0.155 : 0.06))
+
+            if !isSmall {
+                Circle()
+                    .fill(tint)
+                    .overlay(Circle().fill(Self.hole).padding(size * 0.010))
+                    .frame(width: size * 0.042, height: size * 0.042)
+            }
+        }
+        .frame(width: size, height: size)
+    }
+
+    private static var hole: Color {
+        #if os(iOS)
+        Color(UIColor.systemBackground)
+        #else
+        Color.black
+        #endif
+    }
+}
+
+/// One face of the needle: from the tip down to a swallow tail.
+private struct QiblaNeedleFace: Shape {
+    let isRight: Bool
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addLine(to: CGPoint(x: isRight ? rect.maxX : rect.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY - rect.height * 0.20))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// The notch at the top of the dial, pointing down into it.
+private struct QiblaNotch: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// The Kaaba, drawn: seen from its Black Stone corner, with the gold band round the cloth and the door on
+/// the wall to the right of it. One drawing for every size. Under 34 points it keeps what can still be
+/// seen (the roof, the band, the door), and above that the writing on the band, the lamps under it, the
+/// Black Stone in its silver and the marble at the foot come in (icons.md: "Create a recognizable, highly
+/// simplified design").
+struct KaabaMark: View, Equatable {
+    let size: CGFloat
+
+    var body: some View {
+        Canvas { context, canvas in
+            Self.draw(in: context, side: min(canvas.width, canvas.height))
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+
+    private static func draw(in context: GraphicsContext, side: CGFloat) {
+        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * side, y: y * side) }
+        let back = at(0.5, 0.045), left = at(0.09, 0.205), right = at(0.91, 0.205), corner = at(0.5, 0.375)
+        let height = 0.555 * side
+        let isDetailed = side >= 34
+
+        /// A point on the wall that runs from the near corner to `far`: `u` along it, `v` down from the roof.
+        func wall(_ far: CGPoint, _ u: CGFloat, _ v: CGFloat) -> CGPoint {
+            CGPoint(x: corner.x + (far.x - corner.x) * u,
+                    y: corner.y + (far.y - corner.y) * u + height * (1 - 0.075 * u) * v)
+        }
+        func shape(_ points: [CGPoint]) -> Path {
+            var path = Path()
+            path.addLines(points)
+            path.closeSubpath()
+            return path
+        }
+        func patch(_ far: CGPoint, _ u: ClosedRange<CGFloat>, _ v: ClosedRange<CGFloat>) -> Path {
+            shape([wall(far, u.lowerBound, v.lowerBound), wall(far, u.upperBound, v.lowerBound),
+                   wall(far, u.upperBound, v.upperBound), wall(far, u.lowerBound, v.upperBound)])
+        }
+        func grey(_ from: Double, _ to: Double) -> Gradient { Gradient(colors: [Color(white: from), Color(white: to)]) }
+        let gold = Gradient(colors: [Color(red: 1.00, green: 0.87, blue: 0.52), Color(red: 0.86, green: 0.62, blue: 0.22)])
+        let shadedGold = Gradient(colors: [Color(red: 0.90, green: 0.70, blue: 0.33), Color(red: 0.66, green: 0.45, blue: 0.14)])
+        let engraving = Color(red: 0.45, green: 0.29, blue: 0.06).opacity(0.75)
+
+        // A pale edge all round, so the black cloth stands off a dark dial.
+        context.stroke(shape([back, right, wall(right, 1, 1), wall(right, 0, 1), wall(left, 1, 1), left]),
+                       with: .color(.white.opacity(0.42)), style: StrokeStyle(lineWidth: max(side * 0.035, 1), lineJoin: .round))
+
+        // The two walls, the right one in the light, and the roof.
+        context.fill(patch(left, 0...1, 0...1),
+                     with: .linearGradient(grey(0.17, 0.045), startPoint: wall(left, 0.2, 0), endPoint: wall(left, 0.7, 1)))
+        context.fill(patch(right, 0...1, 0...1),
+                     with: .linearGradient(grey(0.30, 0.11), startPoint: wall(right, 0.2, 0), endPoint: wall(right, 0.8, 1)))
+        context.fill(shape([back, right, corner, left]),
+                     with: .linearGradient(grey(0.80, 0.55), startPoint: back, endPoint: corner))
+        if isDetailed {
+            // The roof lies a little below the top of its walls.
+            let middle = CGPoint(x: (back.x + corner.x) / 2, y: (back.y + corner.y) / 2)
+            context.fill(shape([back, right, corner, left].map {
+                CGPoint(x: middle.x + ($0.x - middle.x) * 0.86, y: middle.y + ($0.y - middle.y) * 0.86)
+            }), with: .color(Color(white: 0.47)))
+        }
+
+        for (far, metal) in [(left, shadedGold), (right, gold)] {
+            let band: ClosedRange<CGFloat> = isDetailed ? 0.185...0.305 : 0.18...0.36
+            context.fill(patch(far, 0...1, band),
+                         with: .linearGradient(metal, startPoint: wall(far, 0, 0.2), endPoint: wall(far, 1, 0.3)))
+            guard isDetailed else { continue }
+            for index in 0..<9 {
+                let u = 0.06 + CGFloat(index) * 0.104, inset: CGFloat = index % 3 == 1 ? 0.016 : 0.032
+                context.fill(patch(far, u...(u + 0.06), (0.208 + inset)...(0.282 - inset * 0.4)),
+                             with: .color(Color(red: 0.25, green: 0.15, blue: 0.02).opacity(0.43)))
+            }
+            for index in 0..<5 {
+                let u = 0.07 + CGFloat(index) * 0.185
+                context.fill(patch(far, u...(u + 0.10), 0.355...0.395),
+                             with: .linearGradient(metal, startPoint: wall(far, 0, 0.35), endPoint: wall(far, 1, 0.4)))
+            }
+        }
+
+        // The door, raised off the ground.
+        context.fill(patch(right, 0.20...0.47, 0.50...0.90),
+                     with: .linearGradient(gold, startPoint: wall(right, 0.2, 0.5), endPoint: wall(right, 0.47, 0.9)))
+        if isDetailed {
+            context.stroke(patch(right, 0.235...0.435, 0.54...0.87), with: .color(engraving), lineWidth: side * 0.008)
+            var leaves = Path()
+            leaves.move(to: wall(right, 0.335, 0.54))
+            leaves.addLine(to: wall(right, 0.335, 0.87))
+            context.stroke(leaves, with: .color(engraving), lineWidth: side * 0.008)
+
+            context.fill(patch(left, 0...1, 0.965...1), with: .color(Color(white: 0.62)))
+            context.fill(patch(right, 0...1, 0.965...1), with: .color(Color(white: 0.82)))
+        }
+
+        var edge = Path()
+        edge.move(to: corner)
+        edge.addLine(to: wall(right, 0, 1))
+        context.stroke(edge, with: .color(.white.opacity(0.16)), lineWidth: max(side * 0.010, 0.5))
+
+        if isDetailed {
+            let stone = wall(right, 0, 0.80), radius = side * 0.024
+            func oval(_ scale: CGFloat) -> Path {
+                Path(ellipseIn: CGRect(x: stone.x - radius * scale, y: stone.y - radius * 1.25 * scale,
+                                       width: radius * 2 * scale, height: radius * 2.5 * scale))
+            }
+            context.fill(oval(1), with: .color(Color(white: 0.86)))
+            context.fill(oval(0.55), with: .color(Color(white: 0.08)))
+        }
     }
 }
 
@@ -640,8 +865,8 @@ struct QiblaArrow: View {
 /// system calibration prompt. Each one made the needle worse: it froze short of the Qibla, stepped
 /// instead of turning, or a figure-eight sheet covered the Adhan tab. All four are gone on purpose (Abu,
 /// 2026-09-23: "worked perfectly before"); do not bring them back to save body evaluations. A sample
-/// costs one `QiblaView` body, and the ring is diffed out by the quantized alignment score, so only the
-/// pointer redraws.
+/// costs one `QiblaView` body, and the face is diffed out by the quantized alignment score, so only the
+/// needle, the Kaaba and the scale move.
 final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var direction: Double = 0
 
@@ -724,14 +949,15 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
     func start() {
         #if DEBUG
         // The simulator has no magnetometer, so nothing on the dial that waits for a heading ever draws
-        // there. `-fakeHeading 30` (degrees true) pins one for screenshots.
+        // there. `-fakeHeading 30` (degrees true) pins one for screenshots, and `-fakeHeadingAccuracy 40`
+        // how far off it says it may be (past 15 the calibration hint shows).
         if let fake = UserDefaults.standard.string(forKey: "fakeHeading").flatMap(Double.init),
            let location = usableLocation() {
             var target = qiblaBearing(latitude: location.latitude, longitude: location.longitude) - fake
             target.formTruncatingRemainder(dividingBy: 360)
             if target < 0 { target += 360 }
             direction = target
-            accuracyDegrees = 5
+            accuracyDegrees = UserDefaults.standard.string(forKey: "fakeHeadingAccuracy").flatMap(Double.init) ?? 5
             hasHeading = true
             return
         }

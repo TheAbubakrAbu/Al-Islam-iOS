@@ -1754,7 +1754,10 @@ struct IslamView: View {
     /// ticks itself off when its resource is opened (`destinationView(for:)`), and Hide puts the
     /// whole thing away (About You, in Settings, brings it back).
     ///
-    /// Always rows, in grid mode too: a path is read top to bottom, and tiles have no order.
+    /// Always rows, in grid mode too: a path is read top to bottom, and tiles have no order. And drawn as
+    /// a path: one line runs down through the steps, the ones behind you are checked and quiet, and only
+    /// the next one carries its icon and its caption. Every step had both until 2026-12-19 ("looks so
+    /// chopped and ugly"): five captions broken over two lines, and a section a screen tall.
     @available(iOS 16.0, *)
     @ViewBuilder
     private func startHereSection(split: Bool) -> some View {
@@ -1768,16 +1771,17 @@ struct IslamView: View {
                     // that each row is still one view by its type (see `OneRow`), the steps go in
                     // as three runs: the resource steps before that step, the step, the ones after.
                     let cut = steps.firstIndex { destination(of: $0) == nil } ?? steps.endIndex
-                    startHereSidebarRows(steps[..<cut], visited: visited)
+                    startHereSidebarRows(steps[..<cut], in: steps, visited: visited)
                     if cut < steps.endIndex {
-                        startHereLeavingRow(steps[cut], done: visited.contains(steps[cut].id))
-                        startHereSidebarRows(steps[(cut + 1)...], visited: visited)
+                        startHereLeavingRow(steps[cut], place: startHerePlace(of: steps[cut], in: steps, visited: visited, joined: false))
+                        startHereSidebarRows(steps[(cut + 1)...], in: steps, visited: visited)
                     }
                 } else {
                     // The iPhone's stack: a link or a button with nothing for the cell, so the
                     // branch can sit in one view, as a List row should be (see `OneRow`).
                     ForEach(steps) { step in
-                        OneRow { startHereRow(step, done: visited.contains(step.id)) }
+                        OneRow { startHereRow(step, place: startHerePlace(of: step, in: steps, visited: visited, joined: Self.joinsStartHereRows)) }
+                            .startHerePathRow()
                     }
                 }
             }
@@ -1785,34 +1789,41 @@ struct IslamView: View {
     }
 
     private func startHereHeader(done: Int, of total: Int) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "flag.fill")
-                .foregroundColor(settings.accentColor.color)
-
-            // One line each, shrinking before they wrap: the iPad sidebar is narrow enough that
-            // "START HERE" broke in two and pushed the count under it.
-            Text("START HERE")
-                .foregroundColor(settings.accentColor.color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .layoutPriority(1)
-
-            Text("\(done) of \(total)")
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-
-            Spacer(minLength: 4)
-
-            Button("Hide") {
-                settings.hapticFeedback()
+        SectionHeaderLine(String(localized: "START HERE"), icon: "flag.fill", accentTitle: true) {
+            CountPill(count: done, countText: String(localized: "\(done) of \(total)"))
+            SectionHeaderAction(String(localized: "Hide")) {
                 withAnimation(.easeInOut) { settings.startHereHidden = true }
             }
-            .font(.caption.weight(.semibold))
-            .textCase(nil)
-            .tint(settings.accentColor.color)
             .accessibilityLabel("Hide Start Here")
         }
+    }
+
+    /// Where a step stands on the path.
+    private struct StartHerePlace {
+        enum Mark { case done, next, later }
+
+        let mark: Mark
+        let number: Int
+        let isFirst: Bool
+        let isLast: Bool
+        /// The step above it is done, so the line down to it is the accent's.
+        let reached: Bool
+        /// The line runs on from row to row. Not in the sidebar, whose rows are spaced apart and wear the
+        /// selection, nor before iOS 26, where a row keeps its own air above and below.
+        let joined: Bool
+    }
+
+    private static var joinsStartHereRows: Bool {
+        if #available(iOS 26.0, *) { return true }
+        return false
+    }
+
+    private func startHerePlace(of step: StartHereStep, in steps: [StartHereStep], visited: Set<String>, joined: Bool) -> StartHerePlace {
+        let index = steps.firstIndex { $0.id == step.id } ?? 0
+        let next = steps.first { !visited.contains($0.id) }?.id
+        return StartHerePlace(mark: visited.contains(step.id) ? .done : (step.id == next ? .next : .later),
+                              number: index + 1, isFirst: index == 0, isLast: index == steps.count - 1,
+                              reached: index > 0 && visited.contains(steps[index - 1].id), joined: joined)
     }
 
     /// The resource a step opens, or nil for the one step that leaves the tab.
@@ -1824,12 +1835,12 @@ struct IslamView: View {
     /// untagged, a row cleared the sidebar's selection on every tap, so opening a Start Here step
     /// wiped the highlight off the resource row it had just selected further down the list.
     @available(iOS 16.0, *)
-    private func startHereSidebarRows(_ steps: ArraySlice<StartHereStep>, visited: Set<String>) -> some View {
-        ForEach(steps.paired { destination(of: $0) }, id: \.item.id) { entry in
+    private func startHereSidebarRows(_ run: ArraySlice<StartHereStep>, in steps: [StartHereStep], visited: Set<String>) -> some View {
+        ForEach(run.paired { destination(of: $0) }, id: \.item.id) { entry in
             Button {
                 selectSplitResource(entry.found)
             } label: {
-                startHereLabel(entry.item, done: visited.contains(entry.item.id))
+                startHereLabel(entry.item, place: startHerePlace(of: entry.item, in: steps, visited: visited, joined: false))
             }
             .buttonStyle(.plain)
             .contentShape(Rectangle())
@@ -1841,18 +1852,18 @@ struct IslamView: View {
     /// The iPhone's row for a step: a link to its resource, or the step that leaves the tab.
     @available(iOS 16.0, *)
     @ViewBuilder
-    private func startHereRow(_ step: StartHereStep, done: Bool) -> some View {
+    private func startHereRow(_ step: StartHereStep, place: StartHerePlace) -> some View {
         if let resource = destination(of: step) {
-            NavigationLink(value: resource) { startHereLabel(step, done: done) }
+            NavigationLink(value: resource) { startHereLabel(step, place: place) }
         } else {
-            startHereLeavingRow(step, done: done)
+            startHereLeavingRow(step, place: place)
         }
     }
 
     /// The one step that leaves the tab: the Quran. `AppNavigation` switches tabs. (Only an app
     /// with the Quran lists that step: `StartHere.steps` drops it elsewhere.)
     @ViewBuilder
-    private func startHereLeavingRow(_ step: StartHereStep, done: Bool) -> some View {
+    private func startHereLeavingRow(_ step: StartHereStep, place: StartHerePlace) -> some View {
         #if HAS_QURAN
         Button {
             settings.hapticFeedback()
@@ -1860,7 +1871,7 @@ struct IslamView: View {
             AppNavigation.shared.open(.tab)
         } label: {
             HStack {
-                startHereLabel(step, done: done)
+                startHereLabel(step, place: place)
                 Spacer(minLength: 8)
                 Image(systemName: "arrow.up.forward")
                     .font(.footnote.weight(.semibold))
@@ -1872,25 +1883,66 @@ struct IslamView: View {
         #endif
     }
 
-    private func startHereLabel(_ step: StartHereStep, done: Bool) -> some View {
-        HStack(spacing: 12) {
-            AccentIconChip(systemImage: done ? "checkmark" : step.systemImage)
-                .opacity(done ? 0.55 : 1)
+    private func startHereLabel(_ step: StartHereStep, place: StartHerePlace) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(step.title)
+                .fontWeight(place.mark == .next ? .semibold : .regular)
+                .foregroundColor(place.mark == .done ? .secondary : .primary)
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(step.title)
-                    .foregroundColor(.primary)
-
+            if place.mark == .next {
                 Text(step.subtitle.localizedDigits)
                     .font(.caption)
                     .foregroundColor(.secondary)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, 3)
-        .accessibilityLabel(done ? String(localized: "\(step.title). \(step.subtitle). Opened")
-                                 : String(localized: "\(step.title). \(step.subtitle)"))
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, place.joined ? 13 : 3)
+        .padding(.leading, Self.startHereMarkWidth + 12)
+        .overlay(alignment: .leading) { startHereMark(step, place: place) }
+        .accessibilityLabel(place.mark == .done ? String(localized: "\(step.title). \(step.subtitle). Opened")
+                                                : String(localized: "\(step.title). \(step.subtitle)"))
+    }
+
+    /// The chips' width in the rows below, so the path's titles start where theirs do.
+    private static let startHereMarkWidth: CGFloat = 29
+
+    /// A step's mark and its part of the line: a check behind you, the step's own icon where you are, a
+    /// number ahead.
+    private func startHereMark(_ step: StartHereStep, place: StartHerePlace) -> some View {
+        let accent = settings.accentColor.color
+
+        func line(shown: Bool, reached: Bool) -> some View {
+            Capsule()
+                .fill(reached ? accent.opacity(0.55) : Color.secondary.opacity(0.25))
+                .frame(width: 2)
+                .frame(maxHeight: .infinity)
+                .opacity(shown && place.joined ? 1 : 0)
+        }
+
+        return VStack(spacing: 3) {
+            line(shown: !place.isFirst, reached: place.reached)
+
+            switch place.mark {
+            case .done:
+                Image(systemName: "checkmark")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundColor(accent)
+                    .frame(width: 24, height: 24)
+                    .background(Circle().fill(accent.opacity(0.18)))
+            case .next:
+                AccentIconChip(systemImage: step.systemImage)
+            case .later:
+                Text(verbatim: place.number.formatted())
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(.secondary)
+                    .frame(width: 24, height: 24)
+                    .background(Circle().strokeBorder(Color.secondary.opacity(0.35), lineWidth: 1.5))
+            }
+
+            line(shown: !place.isLast, reached: place.mark == .done)
+        }
+        .frame(width: Self.startHereMarkWidth)
+        .accessibilityHidden(true)
     }
     #endif
 
@@ -3248,6 +3300,22 @@ private struct Card: View {
         #endif
     }
 }
+
+#if os(iOS)
+private extension View {
+    /// A step of the Start Here path: no rule under it, and on iOS 26 no air above or below it, so the line
+    /// through the steps runs on from one row to the next.
+    @ViewBuilder
+    func startHerePathRow() -> some View {
+        if #available(iOS 26.0, *) {
+            listRowInsets(.vertical, 0)
+                .listRowSeparator(.hidden)
+        } else {
+            listRowSeparator(.hidden)
+        }
+    }
+}
+#endif
 
 #Preview {
     AlIslamPreviewContainer(embedInNavigation: true) {

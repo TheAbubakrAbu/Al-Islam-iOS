@@ -73,7 +73,8 @@ struct PrayerList: View {
 
         /// The layout before anyone picks one: Compact Rows, every prayer on one line (Abu,
         /// 2026-12-14: "Make the new prayer list thing the default so by default it's one row"). It
-        /// was Glass Cards. Someone who chose a layout keeps theirs: only an unset value falls here.
+        /// was Glass Cards. Since 2026-12-19 everyone was moved to it once, whatever they had chosen
+        /// (`Settings.adoptSkyAndCompactRowsOnce`); a layout chosen after that is kept.
         static let standard: PrayerDisplayMode = .row
 
         var displayName: String {

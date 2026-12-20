@@ -2417,6 +2417,7 @@ private struct QiraatClipPairRow: View {
                 clipButton(String(localized: "Hafs"), key: key("hafs"), clip: pair.hafs)
                 clipButton(QiraatProfiles.shortName(of: tag).localizedDisplay, key: key("riwayah"), clip: pair.riwayah)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 2)
         }
     }
@@ -2446,6 +2447,7 @@ private struct QiraatClipPairRow: View {
             .foregroundColor(playing ? .white : appearance.accent)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
+            .frame(maxHeight: .infinity)
             .background(Capsule().fill(playing ? appearance.accent : appearance.accent.opacity(0.12)))
         }
         .buttonStyle(.plain)

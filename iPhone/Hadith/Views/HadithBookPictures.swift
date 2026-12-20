@@ -55,7 +55,7 @@ struct HadithSkyline: View {
 
     private func towers(width: CGFloat) -> [Tower] {
         let total = book.chapters.reduce(0) { $0 + $1.count }
-        guard total > 0, width > 0 else { return [] }
+        guard total > 0, width >= 2.4 else { return [] }
         let columns = min(total, Int(width / 2.4))
         var found = [Tower?](repeating: nil, count: columns)
         for (index, chapter) in book.chapters.enumerated() {

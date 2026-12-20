@@ -1088,6 +1088,9 @@ struct SurahPageReader<Controls: View>: View {
             let joined = query.joiningVocativeYaForSearch
             return joined == query ? nil : joined
         }()
+        // The mushaf's own spelling of its waw nouns (الزكاة is ٱلزَّكَوٰةَ on the page), tried beside
+        // the typed one (`SearchFoldTables.mushafReading`).
+        let mushafQuery = SearchFoldTables.mushafReading(ofFolded: query)
         // A typed hamza means it: without this, نساء and نسى fold alike and يانساء found يَنسَىٰ.
         let hamzaFilter = Settings.HamzaPrecisionFilter(query: pageSearchText)
 
@@ -1148,6 +1151,7 @@ struct SurahPageReader<Controls: View>: View {
                     matched = booleanQuery.matches(
                         haystack: haystack,
                         tokens: QuranBooleanQuery.tokens(of: haystack),
+                        hamzaLanes: { Settings.HamzaPrecisionFilter.corpusLanes(for: [rawArabic]) },
                         tashkeel: { QuranBooleanQuery.tashkeelBlob(rawArabic) },
                         exactEnglish: {
                             QuranBooleanQuery.exactPhraseBlob([ayah.textTransliteration, ayah.textEnglishSaheeh, ayah.textEnglishMustafa].joined(separator: " "))
@@ -1156,6 +1160,7 @@ struct SurahPageReader<Controls: View>: View {
                 } else {
                     matched = foldedSources.contains { folded in
                         folded.contains(query) || (joinedQuery.map(folded.contains) ?? false)
+                            || (mushafQuery.map(folded.contains) ?? false)
                     }
                 }
                 guard matched else { continue }

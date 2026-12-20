@@ -5423,6 +5423,9 @@ final class QuranData: ObservableObject {
 
             // Joined once per query, not per entry - the scan below visits up to 6,236 entries.
             let joinedQuery = useArabic ? joinedArabicQueryVariant(cleanedQuery) : nil
+            // The mushaf's own spelling of the waw nouns (الزكاة is ٱلزَّكَوٰةَ there), tried beside the
+            // typed one: the same word, so not a fallback (`SearchFoldTables.mushafReading`).
+            let mushafQuery = useArabic ? SearchFoldTables.mushafReading(ofFolded: cleanedQuery) : nil
             let joinedSilentQuery = useArabic ? silentQuery.flatMap(joinedArabicQueryVariant) : nil
             // Built once too. Non-nil only when the reader typed a bare ء, and then it REPLACES the
             // ordinary Arabic test: the hamza lane is strictly stricter, so passing it implies passing
@@ -5452,6 +5455,7 @@ final class QuranData: ObservableObject {
                     entry,
                     cleanedQuery: cleanedQuery,
                     joinedQuery: joinedQuery,
+                    mushafQuery: mushafQuery,
                     silentQuery: silentQuery,
                     joinedSilentQuery: joinedSilentQuery,
                     hamzaFilter: hamzaFilter,
@@ -5476,6 +5480,7 @@ final class QuranData: ObservableObject {
             _ entry: VerseIndexEntry,
             cleanedQuery: String,
             joinedQuery: String?,
+            mushafQuery: String?,
             silentQuery: String?,
             joinedSilentQuery: String?,
             hamzaFilter: Settings.HamzaPrecisionFilter?,
@@ -5490,6 +5495,7 @@ final class QuranData: ObservableObject {
                 if let hamzaFilter { return hamzaFilter.matches(lanes: entry.hamzaArabicBlob) }
                 if entry.arabicBlob.contains(cleanedQuery) { return true }
                 if let joinedQuery, entry.arabicBlob.contains(joinedQuery) { return true }
+                if let mushafQuery, entry.arabicBlob.contains(mushafQuery) { return true }
                 guard let silentQuery, !silentQuery.isEmpty else { return false }
                 if entry.silentArabicBlob.contains(silentQuery) { return true }
                 if let joinedSilentQuery, entry.silentArabicBlob.contains(joinedSilentQuery) { return true }
@@ -5504,10 +5510,15 @@ final class QuranData: ObservableObject {
             // A Search In lane swaps the Latin haystack for that lane's own text (built once per entry).
             let laneText = useArabic ? nil : laneHaystack(of: entry, lane: lane)
             let own = laneText == nil ? translated(entry) : ""
+            // An Arabic term reads every lane the plain scan reads (the silent-letter fold, and the
+            // hamza lane for a word typed with a bare ء): "Without" has to recognise a word wherever
+            // searching for that word alone would find it.
             return query.matches(
                 haystack: (useArabic ? entry.arabicBlob : (laneText ?? entry.englishBlob)) + (own.isEmpty ? "" : " " + own),
                 tokens: (useArabic ? entry.arabicTokens : (laneText.map(searchTokens(from:)) ?? entry.englishTokens))
                     + (own.isEmpty ? [] : searchTokens(from: own)),
+                silent: useArabic ? entry.silentArabicBlob : nil,
+                hamzaLanes: useArabic ? { entry.hamzaArabicBlob } : nil,
                 tashkeel: { tashkeelBlob(of: entry) },
                 exactEnglish: { exactEnglishBlob(of: entry) }
             )

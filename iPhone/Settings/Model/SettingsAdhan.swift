@@ -3137,7 +3137,10 @@ extension Settings {
         }
         // "Pause All" for today holds back every one of them, the adhan too (`pauseForToday`).
         return result
-            .filter { !areNotificationsPaused(at: prayer.time.addingTimeInterval(-Double($0) * 60)) }
+            .filter { minutes in
+                minutes == 0 ? !isAdhanPaused(prayer.nameTransliteration, at: prayer.time)
+                    : !areNotificationsPaused(at: prayer.time.addingTimeInterval(-Double(minutes) * 60))
+            }
             .sorted(by: >)
     }
 
@@ -3316,6 +3319,14 @@ extension Settings {
         notificationsPausedUntil > 0 && date.timeIntervalSince1970 < notificationsPausedUntil
     }
 
+    /// True while `prayer`'s own adhan, sounding at `date`, is held back. The pause ends at a Fajr, and that
+    /// Fajr always sounds: its minute moves when the person travels or changes how the times are worked out,
+    /// and one that came a minute before the stored end was silent with nothing to say so (2026-12-19).
+    func isAdhanPaused(_ prayer: String, at date: Date) -> Bool {
+        guard areNotificationsPaused(at: date) else { return false }
+        return !(prayer == "Fajr" && notificationsPausedUntil - date.timeIntervalSince1970 < 90 * 60)
+    }
+
     /// True while the reminders before a prayer are held back at `date` (pausing all holds them too).
     func arePreNotificationsPaused(at date: Date) -> Bool {
         areNotificationsPaused(at: date)
@@ -3339,21 +3350,25 @@ extension Settings {
         [.all, .preNotifications, .nagging].filter { pauseEnd($0) != nil }
     }
 
-    /// Where "today" ends for a pause: the first Fajr at least six hours off. Taken in the evening it
+    /// Where "today" ends for a pause: the Fajr of the next day on the calendar. Taken in the evening it
     /// runs through the night's reminders about Isha to tomorrow's Fajr; taken after midnight it
     /// covers the day ahead rather than ending at the dawn a few hours away.
     func endOfTodayForPause(from now: Date = Date()) -> Date {
-        let earliest = now.addingTimeInterval(6 * 3600)
-        let calendar = Calendar.current
-        for offset in 0...2 {
-            guard let day = calendar.date(byAdding: .day, value: offset, to: now),
-                  let fajr = getPrayerTimes(for: day, fullPrayers: true)?
-                    .first(where: { $0.nameTransliteration == "Fajr" })?.time
-            else { continue }
-            if fajr > earliest { return fajr }
+        Self.endOfTodayForPause(from: now) { day in
+            self.getPrayerTimes(for: day, fullPrayers: true)?.first { $0.nameTransliteration == "Fajr" }?.time
         }
-        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? earliest
-        return max(tomorrow, earliest)
+    }
+
+    /// By the calendar's day and not by how far off the Fajr is: until 2026-12-19 a Fajr less than six
+    /// hours away was passed over for the next one, so "Pause for Today" at 11 PM before a 4:30 Fajr kept
+    /// the whole of tomorrow silent.
+    static func endOfTodayForPause(from now: Date, calendar: Calendar = .current, fajrOn: (Date) -> Date?) -> Date {
+        for offset in 1...2 {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: now), let fajr = fajrOn(day), fajr > now
+            else { continue }
+            return fajr
+        }
+        return calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now.addingTimeInterval(86_400)
     }
 
     func pauseForToday(_ kind: NotificationPause) {
@@ -3621,7 +3636,8 @@ extension Settings {
             // adhan like any other, so it sits in tier 1 and its id ("Asr-0-...") is one the prune owns.
             if let found = travelingGapPrayer(),
                journeyList([found.gap], for: prayerObj.day).contains(where: { $0.id == found.gap.id }),
-               let prefs = Self.notifTable[found.gap.nameTransliteration], self[keyPath: prefs.enabled] {
+               let prefs = Self.notifTable[found.gap.nameTransliteration], self[keyPath: prefs.enabled],
+               !isAdhanPaused(found.gap.nameTransliteration, at: found.gap.time) {
                 let note = String(localized: "2 rakahs; after this it arrives with \(found.first.displayName)")
                 if let built = makePrayerNotificationRequest(for: found.gap, preNotificationTime: nil, city: city, note: note) {
                     adhanRequests.append((built.spec, built.date))
@@ -3634,7 +3650,8 @@ extension Settings {
             #if os(iOS)
             if let flight {
                 for event in flight.inFlight {
-                    guard let prefs = Self.notifTable[event.kind.name], self[keyPath: prefs.enabled] else { continue }
+                    guard let prefs = Self.notifTable[event.kind.name], self[keyPath: prefs.enabled],
+                          !isAdhanPaused(event.kind.name, at: event.time) else { continue }
                     let notice = FlightNotice(
                         destination: flight.plan.destination?.spokenCity.cityDisplay,
                         isEstimate: flight.isEstimate(event),
@@ -3909,7 +3926,7 @@ extension Settings {
         guard let next = candidates
             // Paused for today (`pauseForToday(.all)`): the app keeps as quiet as the notifications do.
             .filter({ $0.date > now && isForegroundAdhanEligible($0.name) && !flightReplaces($0.name, at: $0.date)
-                      && !areNotificationsPaused(at: $0.date) })
+                      && !isAdhanPaused($0.name, at: $0.date) })
             .min(by: { $0.date < $1.date })
         else { return nil }
 
@@ -3958,7 +3975,7 @@ extension Settings {
 
         guard let recent = candidates
             .filter({ $0.date <= now && now.timeIntervalSince($0.date) < window && isForegroundAdhanEligible($0.name)
-                      && !flightReplaces($0.name, at: $0.date) && !areNotificationsPaused(at: $0.date) })
+                      && !flightReplaces($0.name, at: $0.date) && !isAdhanPaused($0.name, at: $0.date) })
             .max(by: { $0.date < $1.date })
         else { return nil }
 

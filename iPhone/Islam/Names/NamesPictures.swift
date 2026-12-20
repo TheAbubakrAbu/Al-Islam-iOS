@@ -333,15 +333,16 @@ private struct NamePairAyahs: View {
     let pair: NamePair
 
     var body: some View {
-        let found = pair.places.compactMap { place -> (surah: Surah, ayah: Ayah)? in
+        let found = pair.places.compactMap { place -> (place: String, surah: Surah, ayah: Ayah)? in
             let parts = place.split(separator: ":").compactMap { Int($0) }
             guard parts.count == 2, let surah = quranData.surah(parts[0]), let ayah = quranData.ayah(surah: parts[0], ayah: parts[1]) else { return nil }
-            return (surah, ayah)
+            return (place, surah, ayah)
         }
         List {
             Group {
                 Section {
-                    ForEach(found, id: \.ayah.id) { match in
+                    // By its place ("3:129"): an ayah's own id is its number in its surah, and 4:129 has the same.
+                    ForEach(found, id: \.place) { match in
                         let words = match.ayah.textArabic.split(separator: " ").count
                         ListedAyahRow(surah: match.surah, ayah: match.ayah, markedWords: [words - 2, words - 1],
                                       onOpen: { surahID, ayahID in openedVerse = HighlightedAyahRef(surahID: surahID, ayahID: ayahID) },

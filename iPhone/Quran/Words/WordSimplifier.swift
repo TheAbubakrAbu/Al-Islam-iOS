@@ -1217,6 +1217,7 @@ struct WordSimplePage: View {
                     .foregroundStyle(.tertiary)
                 chip(change.before, font: fontName, highlighted: false)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .environment(\.layoutDirection, .leftToRight)
             QuotedArabicText(change.kind.title, .caption)
                 .foregroundStyle(.secondary)
@@ -1232,6 +1233,8 @@ struct WordSimplePage: View {
             .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
             .padding(.horizontal, 8)
             .padding(.vertical, 1)
+            // Two fonts with lines of their own heights: the pair share the taller one's.
+            .frame(maxHeight: .infinity)
             .background(Capsule().fill((highlighted ? settings.accentColor.color : Color.secondary).opacity(0.13)))
     }
 }

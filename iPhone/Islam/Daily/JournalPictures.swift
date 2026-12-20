@@ -22,7 +22,7 @@ extension JournalEntry {
 // MARK: - The shelf
 
 /// Every entry a book standing on a shelf, the oldest first: as thick as it is long and in its kind's
-/// color, a ribbon on the pinned ones. A tap opens it.
+/// color, a ribbon on the favorites. A tap opens it.
 private struct JournalShelf: View {
     let entries: [JournalEntry]
     let open: (String) -> Void

@@ -59,7 +59,7 @@ Sub-pages with more than about one screen of settings split at step 2: the every
 
 ### Settings home
 
-1. Profile tiles, as now; since 2026-12-15 the You in Numbers card (the week drawn small) sits under the three in the same row.
+1. Profile tiles, as now; since 2026-12-15 the Your Stats card (You in Numbers until 2026-12-16) (the week drawn small) sits under the three in the same row.
 2. The five areas, as now (grid by default, list in list mode, the sidebar on iPad and Mac).
 3. **GENERAL**: Appearance ›, Language, Widgets ›, Simple Mode › (value On or Off), Open App Settings (the Settings app's page for Al-Islam: permissions and the system's own language choice).
 4. **HELP**: Tips & Tricks ›, Tutorials ›, What's New.

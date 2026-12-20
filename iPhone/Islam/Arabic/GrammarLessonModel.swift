@@ -514,6 +514,20 @@ enum GrammarFigure {
                       pluralPattern: String, reading: String, gloss: String)
     /// Laa, lam, lan, maa and laysa on a line of time (`NegationTimeline`).
     case negationTimeline
+    /// The verb with its four signs hung under it, a tap on each (`VerbSignsFigure`).
+    case verbSigns
+    /// The quiet taa of a verb beside the round taa of a noun (`TwoTaasFigure`).
+    case twoTaas
+    /// A word tried against all eight signs (`WordKindTester`).
+    case wordKindTester
+    /// A present verb alone, with sa- and with sawfa, on a line of time (`FutureLineFigure`).
+    case futureLine
+    /// Two sukoons that meet, and the kasra that carries the taa over (`MeetingSukoonsFigure`).
+    case meetingSukoons
+    /// The root of mercy on two patterns, and what each does to plain words (`TwoPatternsFigure`).
+    case twoPatterns
+    /// The four things al-Ajurrumiyyah opens with (`BookOpeningFigure`).
+    case bookOpening
     /// A phrase parsed word by word (`IraabGrid`).
     case iraab([IraabGrid.Word])
     /// A bar chart of Quran counts (`GrammarCountChart`).

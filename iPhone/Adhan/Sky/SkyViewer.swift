@@ -3,8 +3,9 @@
 //
 // It is the card's own sky (`SkyPanorama`) at the size of the phone, on a path that uses the room: the sun
 // crosses from one side to the other over the day, and the moon does the same over the night, with the
-// prayers as dots on the way. A finger dragged sideways anywhere moves them, and unlike the card they stay
-// where they are left, until "Back to Now". The charts are one tap away (`DayAndNightView`).
+// prayers as dots on the way. A finger dragged anywhere on the screen, in any direction, moves them
+// (`SkyViewerDrag`), and unlike the card they stay where they are left, until "Back to Now". A tap on the
+// sky closes it, like every full-screen picture in the app; the charts are one tap away (`DayAndNightView`).
 //
 // Nothing here has a clock of its own beyond the minute, and a drag only moves pictures that are already
 // made (SkyPanorama.swift).
@@ -129,6 +130,38 @@ struct SkyArch: Equatable {
         CGPoint(x: left + CGFloat(t) * (right - left), y: foot - CGFloat(rise(t)) * (foot - peak))
     }
 
+    /// How far along the path, as a part of it, a finger that moved by `move` (points, y down) takes a
+    /// marker standing at `t`. `way` is the way the finger has been going: one sample is a point or two,
+    /// too short to have a direction.
+    ///
+    /// Sideways the marker keeps up with the finger. Up lifts it toward the top of its path and down lowers
+    /// it toward the ground, along the path like a bead on a wire. In between, a share of each, so a finger
+    /// that follows the path has the marker under it all the way. Up and down stop at the top and at the
+    /// ground; only sideways takes it under, and the other half of the day up.
+    func travel(from t: Double, by move: CGVector, way: CGVector) -> Double {
+        let across = Double(right - left), climb = Double(foot - peak)
+        guard across > 0, climb > 0 else { return 0 }
+        let length = way.dx * way.dx + way.dy * way.dy
+        let upright = length > 0 ? Double(way.dy * way.dy / length) : 0
+        let sideways = (1 - upright) * Double(move.dx) / across
+        let up = -Double(move.dy)
+        guard upright > 0, up != 0, t >= 0, t <= 1 else { return sideways }
+
+        // Points up for each point across, where the marker stands. Near the top the path is all but level
+        // and a bead would not move, so it goes as if on a gentle slope: the evening's, at the very top.
+        let step = 0.002
+        let slope = (rise(t + step) - rise(t - step)) / (2 * step) * climb / across
+        let gentlest = 0.35
+        let m = t < 0.5 ? max(slope, gentlest) : min(slope, -gentlest)
+        let bead = (Double(move.dx) + m * up) / (1 + m * m) / across
+        // To the top at most on the way up, and not quite to the ground (a minute of it, or so) down.
+        let ground = 0.001
+        let side = t < 0.5 ? (ground...0.5) : (0.5...(1 - ground))
+        let limits = min(side.lowerBound, t)...max(side.upperBound, t)
+        let upDown = min(max(t + upright * bead, limits.lowerBound), limits.upperBound) - t
+        return sideways + upDown
+    }
+
     /// The path as points to join, measured from `top` down.
     func track(from top: CGFloat) -> [CGPoint] {
         (0...72).map { step in
@@ -184,6 +217,7 @@ struct SkyViewer: View {
     let onOpenDay: (() -> Void)?
 
     @State private var clockAnchor = Date()
+    @State private var wasAway = false
 
     var body: some View {
         // The card's clock (`SkyView`): a minute is all the sun can show.
@@ -191,8 +225,15 @@ struct SkyViewer: View {
             let now = SkyView.effectiveNow(context.date)
             SkyViewerPage(now: now, almanac: SkyAlmanac(around: now, settings: settings), isInFront: scenePhase == .active, onOpenDay: onOpenDay)
         }
+        // A new schedule starts the page over, at now. Right after the app has been left; but a finger that
+        // brushes the top edge of the screen also stops it being active for a moment, and the sky has to stay
+        // where it was dragged.
         .onChange(of: scenePhase) { phase in
-            if phase == .active { clockAnchor = Date() }
+            if phase == .background { wasAway = true }
+            if phase == .active, wasAway {
+                wasAway = false
+                clockAnchor = Date()
+            }
         }
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
@@ -221,10 +262,10 @@ private struct SkyViewerPage: View {
 
     /// The moment the sun was dragged to; nil is now.
     @State private var dragged: Date?
-    /// Where the finger last was, while one is down.
-    @State private var finger: CGFloat?
+    /// The way the finger has been going, while one is down.
+    @State private var finger: CGVector?
     @State private var goingBack: Task<Void, Never>?
-    /// Only the sky: a tap puts the words and buttons away, and another brings them back.
+    /// Only the sky: the eye in the bar puts the words and buttons away, and a tap brings them back.
     @State private var isBare = false
     @State private var showsHint = true
     @State private var moonViewer: MoonViewerRequest?
@@ -235,19 +276,23 @@ private struct SkyViewerPage: View {
     var body: some View {
         let _ = RenderCounter.hit("SkyViewer")
         GeometryReader { safe in
-            GeometryReader { whole in
-                let layout = SkyViewerLayout(size: whole.size, safeTop: safe.safeAreaInsets.top)
-                sky(layout)
-                    .frame(width: whole.size.width, height: whole.size.height)
-            }
-            .ignoresSafeArea()
+            let layout = SkyViewerLayout(size: CGSize(width: safe.size.width + safe.safeAreaInsets.leading + safe.safeAreaInsets.trailing,
+                                                      height: safe.size.height + safe.safeAreaInsets.top + safe.safeAreaInsets.bottom),
+                                         safeTop: safe.safeAreaInsets.top)
+            ZStack {
+                GeometryReader { whole in
+                    sky(layout)
+                        .frame(width: whole.size.width, height: whole.size.height)
+                }
+                .ignoresSafeArea()
 
-            words(SkyViewerLayout(size: CGSize(width: safe.size.width + safe.safeAreaInsets.leading + safe.safeAreaInsets.trailing,
-                                               height: safe.size.height + safe.safeAreaInsets.top + safe.safeAreaInsets.bottom),
-                                  safeTop: safe.safeAreaInsets.top),
-                  insets: safe.safeAreaInsets)
-                .opacity(isBare ? 0 : 1)
-                .allowsHitTesting(!isBare)
+                words(layout, insets: safe.safeAreaInsets)
+                    .opacity(isBare ? 0 : 1)
+                    .allowsHitTesting(!isBare)
+                    .accessibilityHidden(isBare)
+            }
+            // On all of it, words and buttons too: a drag from anywhere moves the sky.
+            .modifier(SkyViewerDrag(onMoved: { drag(by: $0, layout: layout) }, onEnded: { finger = nil }))
         }
         .fullScreenCover(item: $moonViewer) { request in
             MoonViewer(date: request.date, isLive: request.isLive)
@@ -341,15 +386,16 @@ private struct SkyViewerPage: View {
             stops(on: nightArch, from: place.nightStart, to: place.nightEnd, shown: nightShown)
         }
         .contentShape(Rectangle())
-        .modifier(SkyScrubInput(onChanged: { drag(to: $0.x, layout: layout) }, onEnded: { finger = nil }))
-        .simultaneousGesture(
+        .gesture(
             SpatialTapGesture().onEnded { tap in
                 let reach = max(34 * scale, 26)
                 if presence < 0.5, hypot(tap.location.x - moon.x, tap.location.y - moon.y) < reach {
                     settings.hapticFeedback()
                     moonViewer = MoonViewerRequest(date: moment, isLive: dragged == nil, source: "sky")
+                } else if isBare {
+                    showWords(true)
                 } else {
-                    withAnimation(.easeInOut(duration: 0.25)) { isBare.toggle() }
+                    close()
                 }
             }
         )
@@ -363,6 +409,9 @@ private struct SkyViewerPage: View {
         .accessibilityHint("Swipe up or down to move the sun to each prayer time.")
         .accessibilityAdjustableAction(step)
         .accessibilityAction(named: "Back to Now") { dragged = nil }
+        // Or VoiceOver's double tap would stand in for a tap on the sky, and close it.
+        .accessibilityAction { if isBare { showWords(true) } }
+        .accessibilityAction(.escape, close)
     }
 
     /// One half's path: dashes from side to side, lit as far as the marker has come.
@@ -412,20 +461,24 @@ private struct SkyViewerPage: View {
 
     // MARK: Moving the sun
 
-    /// The sky moves with the finger from wherever it was touched; it does not jump to it.
-    private func drag(to x: CGFloat, layout: SkyViewerLayout) {
-        defer { finger = x }
-        guard let last = finger else {
+    /// The sky moves with the finger from wherever it was touched, any way it goes (`SkyArch.travel`); it
+    /// does not jump to it.
+    private func drag(by move: CGVector, layout: SkyViewerLayout) {
+        guard let way = finger else {
+            finger = move
             goingBack?.cancel()
             settings.hapticFeedback()
             hideHint()
             return
         }
+        // The last dozen points or so of it.
+        let going = CGVector(dx: way.dx * 0.8 + move.dx, dy: way.dy * 0.8 + move.dy)
+        finger = going
         let place = almanac.place(of: moment)
         let length = place.isDay ? place.day.length : place.nightLength
-        let arch = layout.arch(lasting: length)
+        let travel = layout.arch(lasting: length).travel(from: place.isDay ? place.sun : place.moon, by: move, way: going)
         let before = almanac.stop(at: moment)
-        let wanted = moment.addingTimeInterval(Double((x - last) / max(arch.right - arch.left, 1)) * length)
+        let wanted = moment.addingTimeInterval(travel * length)
         let day: TimeInterval = 86_400
         dragged = min(max(wanted, now.addingTimeInterval(-day)), now.addingTimeInterval(day))
         // A tick under the finger as it crosses into each prayer's time.
@@ -467,6 +520,16 @@ private struct SkyViewerPage: View {
     private func hideHint() {
         guard showsHint else { return }
         withAnimation(.easeOut(duration: 0.4)) { showsHint = false }
+    }
+
+    private func showWords(_ shows: Bool) {
+        settings.hapticFeedback()
+        withAnimation(.easeInOut(duration: 0.25)) { isBare = !shows }
+    }
+
+    private func close() {
+        settings.hapticFeedback()
+        dismiss()
     }
 
     // MARK: The words
@@ -523,21 +586,25 @@ private struct SkyViewerPage: View {
 
             Spacer()
 
+            circleButton("eye.slash") { showWords(false) }
+                .accessibilityLabel("Show Only the Sky")
+
             // Where every full-screen page in the app keeps its X.
-            Button {
-                settings.hapticFeedback()
-                dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(settings.accentColor.color)
-                    .frame(width: 36, height: 36)
-                    .contentShape(Circle())
-                    .conditionalGlassEffect(circle: true)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Close")
+            circleButton("xmark", action: close)
+                .accessibilityLabel("Close")
         }
+    }
+
+    private func circleButton(_ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(settings.accentColor.color)
+                .frame(width: 36, height: 36)
+                .contentShape(Circle())
+                .conditionalGlassEffect(circle: true)
+        }
+        .buttonStyle(.plain)
     }
 
     private func heading(_ layout: SkyViewerLayout) -> some View {
@@ -562,6 +629,8 @@ private struct SkyViewerPage: View {
                 }
                 .opacity(dragged == nil ? 1 : 0)
                 .accessibilityHidden(dragged != nil)
+                // Part of the sky to a finger: a tap there closes it like a tap anywhere else.
+                .allowsHitTesting(false)
 
                 // The countdown is about now, so it makes way while the sky is at another hour.
                 if dragged != nil {
@@ -605,6 +674,80 @@ private struct SkyViewerPage: View {
         return formatter
     }()
 }
+
+// MARK: - Dragging it
+
+/// One finger moving anywhere on the full-screen sky, whichever way it goes, reported a step at a time
+/// (Abu, 2026-12-19: "for big screen solar dont stop the vertical scroll like we did ... make me be able to
+/// scroll anywhere"). Until then it was the card's input (`SkyScrubInput`), which hands anything but a
+/// sideways stroke to the list behind it. There is no list here: a steep drag went to iOS 18's
+/// pull-down-to-close instead, and pulled the whole screen about.
+private struct SkyViewerDrag: ViewModifier {
+    let onMoved: (CGVector) -> Void
+    let onEnded: () -> Void
+
+    @State private var last: CGSize?
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.gesture(SkyViewerPan(onMoved: onMoved, onEnded: onEnded))
+        } else {
+            content.highPriorityGesture(
+                DragGesture(minimumDistance: 8, coordinateSpace: .global)
+                    .onChanged { value in
+                        let before = last ?? value.translation
+                        last = value.translation
+                        onMoved(CGVector(dx: value.translation.width - before.width, dy: value.translation.height - before.height))
+                    }
+                    .onEnded { _ in
+                        last = nil
+                        onEnded()
+                    }
+            )
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct SkyViewerPan: UIGestureRecognizerRepresentable {
+    let onMoved: (CGVector) -> Void
+    let onEnded: () -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> FirstPanGestureRecognizer {
+        let recognizer = FirstPanGestureRecognizer()
+        recognizer.maximumNumberOfTouches = 2
+        return recognizer
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: FirstPanGestureRecognizer, context: Context) {
+        switch recognizer.state {
+        case .began, .changed:
+            let moved = recognizer.translation(in: nil)
+            recognizer.setTranslation(.zero, in: nil)
+            // From where the finger is now, not from where it came down ten points ago; and the middle of
+            // the fingers jumps when one joins or leaves.
+            let isSteady = recognizer.state == .changed && recognizer.fingers == recognizer.numberOfTouches
+            recognizer.fingers = recognizer.numberOfTouches
+            onMoved(isSteady ? CGVector(dx: moved.x, dy: moved.y) : .zero)
+        case .ended, .cancelled:
+            onEnded()
+        default:
+            break
+        }
+    }
+}
+
+/// A pan everything else that follows a finger waits for: the zoom transition's pull-down-to-close above
+/// all, as on the globes (`MoonGlobeController`).
+private final class FirstPanGestureRecognizer: UIPanGestureRecognizer {
+    var fingers = 0
+
+    override func shouldBeRequiredToFail(by other: UIGestureRecognizer) -> Bool {
+        other is UIPanGestureRecognizer
+    }
+}
+
+// MARK: - The heading
 
 /// The prayer and the time the sky is drawn for. Drawn once for each minute it shows, shadows and all.
 private struct SkyViewerHeading: View, Equatable {

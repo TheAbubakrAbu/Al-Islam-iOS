@@ -126,14 +126,13 @@ enum TabSection: CaseIterable, Identifiable {
         }
     }
 
-    /// An accent title for a section that is yours (`SectionIconHeader.accentTitle`'s rule): the
-    /// tracker holds your own marks and the summary your own reading; the glance tiles are facts about
-    /// the day.
+    /// An accent title for a section that is yours (`SectionIconHeader.accentTitle`'s rule): the summary
+    /// holds your own reading. The Adhan tab's are all gray (Abu, 2026-12-19: "why is prayer tracker
+    /// accent color while all the other section headers arent"): the tracker was the one accent there.
     var accentTitle: Bool {
         switch self {
         #if HAS_ADHAN
-        case .adhanTracker: return true
-        case .adhanGlance: return false
+        case .adhanTracker, .adhanGlance: return false
         #endif
         #if HAS_QURAN
         case .quranSummary: return true

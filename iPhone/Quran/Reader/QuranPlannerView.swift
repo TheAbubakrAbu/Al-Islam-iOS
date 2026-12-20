@@ -789,6 +789,7 @@ struct QuranPlannerView: View {
                     presetButton(String(localized: "2 Months"), days: 60)
                     presetButton(String(localized: "3 Months"), days: 90)
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 2)
                 .listRowSeparator(.hidden)
 
@@ -886,7 +887,7 @@ struct QuranPlannerView: View {
             targetDate = Calendar.current.date(byAdding: .day, value: days - 1, to: Date()) ?? Date()
         } label: {
             Text(label.localizedDigits)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .buttonStyle(.accentChip)
     }
@@ -1071,6 +1072,7 @@ struct QuranPlannerView: View {
                 cyclePresetButton(String(localized: "2 Weeks"), days: 14)
                 cyclePresetButton(String(localized: "1 Month"), days: 30)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 2)
             .listRowSeparator(.hidden)
 
@@ -1155,7 +1157,7 @@ struct QuranPlannerView: View {
             revisionCycleDays = days
         } label: {
             Text(label)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .buttonStyle(.accentChip)
     }
@@ -1323,6 +1325,7 @@ struct QuranPlannerView: View {
                         AppReviewManager.shared.bank(.small)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 2)
                 .listRowSeparator(.hidden)
             }
@@ -1524,6 +1527,7 @@ struct QuranPlannerView: View {
                         AppReviewManager.shared.bank(.small)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 2)
                 .listRowSeparator(.hidden)
             }

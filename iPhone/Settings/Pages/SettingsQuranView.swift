@@ -526,7 +526,7 @@ struct SettingsQuranView: View {
     private var reciterSelection: some View {
         NavigationLink(destination: LazyDestination { ReciterListView().environmentObject(settings) }) {
             SettingsRowLabel(title: String(localized: "Choose Reciter"), systemImage: "headphones",
-                             subtitle: settings.resolvedSelectedReciterIgnoringRandom()?.displayNameWithEnglishQiraah ?? settings.reciter,
+                             subtitle: settings.currentReciterDisplayName,
                              tint: SettingsTint.quran)
         }
         .tint(settings.accentColor.color)

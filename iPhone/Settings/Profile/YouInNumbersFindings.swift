@@ -253,10 +253,12 @@ extension YouRecord {
         var moons = prayers.map { _ in months.map { _ in PrayerMoons.Moon() } }
         for (month, first) in months.enumerated() {
             let prefix = Settings.dayKey(first).prefix(8)
-            for number in 1...31 {
-                let key = prefix + (number < 10 ? "0\(number)" : "\(number)")
-                guard key <= today, let day = days[String(key)] else { continue }
-                for (index, prayer) in prayers.enumerated() where isDue(prayer, on: String(key)) {
+            for number in 1...(calendar.range(of: .day, in: .month, for: first)?.count ?? 30) {
+                let key = String(prefix + (number < 10 ? "0\(number)" : "\(number)"))
+                guard key <= today else { break }
+                // A day with nothing on it at all still had its prayers due, as the star has it.
+                let day = days[key] ?? YouDay()
+                for (index, prayer) in prayers.enumerated() where isDue(prayer, on: key) {
                     moons[index][month].due += 1
                     if day.marks[prayer]?.isPrayed == true { moons[index][month].prayed += 1 }
                     if day.marks[prayer] == .onTime { moons[index][month].onTime += 1 }

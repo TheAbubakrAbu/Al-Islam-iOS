@@ -6,9 +6,8 @@ import SwiftUI
 /// a hold lifted the row into a context menu, where a hold on an ayah opens its sheet. The ⋯ beside
 /// the row keeps the menu, as the ayah row's does.
 ///
-/// Square buttons for what a hold is most often for (Bookmark, Note, Play), Copy and Share in one row
-/// under them, the highlighter's dots, then the rest as pills under a word per group, in the ⋯
-/// menu's order. A group that has nothing for this hadith is left out, as the menu leaves a row out.
+/// One strip for what a hold is most often for (Play, Bookmark, Note, Copy, Share), the highlighter's
+/// dots, then the rest as pills under a word per group, in the ⋯ menu's order. A group that has nothing for this hadith is left out, as the menu leaves a row out.
 ///
 /// The sheet never presents another sheet. The note editor, Share Hadith, Select Text and the study
 /// sheets are asked of the row (`onRequest`), which closes this one and opens the next once it is
@@ -51,6 +50,10 @@ struct HadithActionsSheet: View {
     /// The card shows the start of a long hadith until Show More (the actions stay in reach).
     @State private var expanded = false
 
+    /// The rows' width, which their titles' shared size is worked out from.
+    @State private var contentWidth: CGFloat = 0
+    private var rowWidth: CGFloat { contentWidth > 0 ? contentWidth : AyahSheetMetrics.expectedRowWidth }
+
     private var isBookmarked: Bool { userData.isBookmarked(slug: book.slug, idInBook: hadith.idInBook) }
     private var note: String? { userData.note(slug: book.slug, idInBook: hadith.idInBook) }
     private var highlight: AyahHighlightColor? { userData.highlight(slug: book.slug, idInBook: hadith.idInBook) }
@@ -69,10 +72,11 @@ struct HadithActionsSheet: View {
         var action: () -> Void = {}
     }
 
-    /// The squares: Bookmark, Note, and Play where a voice can read the hadith (the ayah sheet's
-    /// Bookmark, Note, Play and Play From; a hadith has no recitation to carry on from).
-    private var quickActions: [Action] {
-        var list: [Action] = [
+    /// The strip: Play where a voice can read the hadith, then Bookmark, Note, Copy and Share, as the
+    /// ayah sheet has playing first and the same four after it.
+    private var stripActions: [Action] {
+        var list: [Action] = playAction.map { [$0] } ?? []
+        list += [
             Action(
                 id: "bookmark",
                 title: isBookmarked ? String(localized: "Unbookmark") : String(localized: "Bookmark"),
@@ -95,26 +99,40 @@ struct HadithActionsSheet: View {
                     onRequest(.note)
                 }
             ),
+            Action(id: "copy", title: String(localized: "Copy"), systemImage: "doc.on.doc",
+                   accessibilityLabel: String(localized: "Copy Hadith"), action: {
+                settings.hapticFeedback()
+                HadithShareSheet.copyToPasteboard(book: book, hadiths: [hadith])
+                dismiss()
+            }),
+            Action(id: "share", title: String(localized: "Share"), systemImage: "square.and.arrow.up",
+                   accessibilityLabel: String(localized: "Share Hadith"), action: {
+                settings.hapticFeedback()
+                onRequest(.share)
+            }),
         ]
+        return list
+    }
 
+    private var playAction: Action? {
         if HadithRow.isBeingRead(speech.currentText, book: book, hadith: hadith) {
-            list.append(Action(id: "play", title: String(localized: "Stop"), systemImage: "stop.fill",
-                               accessibilityLabel: String(localized: "Stop Reading"), action: {
+            return Action(id: "play", title: String(localized: "Stop"), systemImage: "stop.fill",
+                          accessibilityLabel: String(localized: "Stop Reading"), action: {
                 settings.hapticFeedback()
                 ArabicSpeech.shared.stop()
-            }))
-        } else if canArabic && canEnglish {
-            list.append(Action(id: "play", title: String(localized: "Play"), systemImage: "play.fill",
-                               kind: .playMenu, accessibilityLabel: String(localized: "Play Hadith")))
-        } else if canArabic || canEnglish {
-            // One voice: the square reads in it, with no menu holding a single row.
-            list.append(Action(id: "play", title: String(localized: "Play"), systemImage: "play.fill",
-                               accessibilityLabel: String(localized: "Play Hadith"), action: {
-                settings.hapticFeedback()
-                speak(arabic: canArabic)
-            }))
+            })
         }
-        return list
+        if canArabic && canEnglish {
+            return Action(id: "play", title: String(localized: "Play"), systemImage: "play.fill",
+                          kind: .playMenu, accessibilityLabel: String(localized: "Play Hadith"))
+        }
+        guard canArabic || canEnglish else { return nil }
+        // One voice: the button reads in it, with no menu holding a single row.
+        return Action(id: "play", title: String(localized: "Play"), systemImage: "play.fill",
+                      accessibilityLabel: String(localized: "Play Hadith"), action: {
+            settings.hapticFeedback()
+            speak(arabic: canArabic)
+        })
     }
 
     private var canArabic: Bool { ArabicSpeech.shared.isAvailable && !offers.arabicToSpeak.isEmpty }
@@ -129,21 +147,6 @@ struct HadithActionsSheet: View {
             ArabicSpeech.shared.speakEnglish(offers.englishToSpeak)
         }
         dismiss()
-    }
-
-    /// Copy Hadith and Share Hadith, one row as wide as the sheet under the squares.
-    private var copyShareActions: [Action] {
-        [
-            Action(id: "copy", title: String(localized: "Copy Hadith"), systemImage: "doc.on.doc", action: {
-                settings.hapticFeedback()
-                HadithShareSheet.copyToPasteboard(book: book, hadiths: [hadith])
-                dismiss()
-            }),
-            Action(id: "share", title: String(localized: "Share Hadith"), systemImage: "square.and.arrow.up", action: {
-                settings.hapticFeedback()
-                onRequest(.share)
-            }),
-        ]
     }
 
     /// The ⋯ menu's study, laid flat: Open in Hadith in a study sheet, See Explanation, Chain of
@@ -266,42 +269,20 @@ struct HadithActionsSheet: View {
         }
     }
 
-    /// The squares, one width each, filling the row (`AyahActionsSheet.quickRow`).
-    private var quickRow: some View {
-        HStack(spacing: AyahActionsSheet.actionTileSpacing) {
-            ForEach(quickActions) { item in
+    /// One row of actions on one ground (`AyahActionsSheet.strip`).
+    private var strip: some View {
+        let items = stripActions
+        let size = ActionStripLabel.titleSize(for: items.map(\.title), rowWidth: rowWidth)
+        return HStack(alignment: .top, spacing: 0) {
+            ForEach(items) { item in
                 control(for: item) {
-                    VStack(spacing: 7) {
-                        Image(systemName: item.systemImage)
-                            .font(.system(size: 20, weight: .semibold))
-                            .frame(height: 24)
-                        Text(item.title)
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .allowsTightening(true)
-                            .dynamicTypeSize(...DynamicTypeSize.large)
-                    }
-                    .padding(.horizontal, 4)
-                    .foregroundStyle(accent)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: AyahActionsSheet.squareHeight)
-                    .contentShape(RoundedRectangle(cornerRadius: AyahActionsSheet.actionTileCornerRadius, style: .continuous))
+                    ActionStripLabel(title: item.title, systemImage: item.systemImage, color: accent, titleSize: size)
                 }
-                .conditionalGlassEffect(useColor: 0.16, customTint: accent, inRow: true,
-                                        cornerRadius: AyahActionsSheet.actionTileCornerRadius)
                 .accessibilityLabel(item.accessibilityLabel ?? item.title)
             }
         }
-        .padding(.top, 2)
-    }
-
-    private var copyShareRow: some View {
-        HStack(spacing: AyahActionsSheet.actionTileSpacing) {
-            ForEach(copyShareActions) { item in
-                pill(item)
-            }
-        }
+        .fixedSize(horizontal: false, vertical: true)
+        .actionStripGlass(accent)
     }
 
     /// The highlighter's six colors as dots in one row (`AyahActionsSheet.highlightPalette`): a tap
@@ -349,7 +330,12 @@ struct HadithActionsSheet: View {
 
     /// The rest as pills, a word over each group, two to a row (`AyahActionsSheet.pillSections`).
     private var pillSections: some View {
-        VStack(alignment: .leading, spacing: AyahActionsSheet.actionGroupSpacing) {
+        let groups = self.groups
+        let size = AyahSheetPillLabel.pairedTitleSize(
+            for: groups.flatMap { AyahActionLayout.rows(of: $0.items, columns: 2) }.filter { $0.count > 1 }
+                .flatMap { $0 }.map { ($0.title, false) },
+            rowWidth: rowWidth)
+        return VStack(alignment: .leading, spacing: AyahActionsSheet.actionGroupSpacing) {
             ForEach(groups, id: \.title) { group in
                 VStack(alignment: .leading, spacing: AyahActionsSheet.sectionHeaderSpacing) {
                     AyahSheetSectionHeader(title: group.title)
@@ -357,7 +343,7 @@ struct HadithActionsSheet: View {
                         ForEach(AyahActionLayout.rows(of: group.items, columns: 2), id: \.first?.id) { row in
                             HStack(spacing: AyahActionsSheet.actionTileSpacing) {
                                 ForEach(row) { item in
-                                    pill(item)
+                                    pill(item, paired: row.count > 1, titleSize: size)
                                 }
                             }
                         }
@@ -368,26 +354,11 @@ struct HadithActionsSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func pill(_ item: Action) -> some View {
+    private func pill(_ item: Action, paired: Bool, titleSize: CGFloat) -> some View {
         control(for: item) {
-            HStack(spacing: 7) {
-                Image(systemName: item.systemImage)
-                    .font(.system(size: 14, weight: .semibold))
-                Text(item.title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .allowsTightening(true)
-            }
-            .foregroundStyle(accent)
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity)
-            .frame(height: AyahActionsSheet.pillHeight)
-            .contentShape(Capsule())
-            .dynamicTypeSize(...DynamicTypeSize.large)
+            AyahSheetPillLabel(title: item.title, systemImage: item.systemImage, paired: paired, titleSize: titleSize)
         }
-        .conditionalGlassEffect(useColor: AyahActionsSheet.actionTileTint, customTint: accent, inRow: true,
-                                cornerRadius: AyahActionsSheet.pillHeight / 2)
+        .ayahSheetPillGlass()
         .accessibilityLabel(item.accessibilityLabel ?? item.title)
     }
 
@@ -467,11 +438,11 @@ struct HadithActionsSheet: View {
             ScrollView {
                 VStack(spacing: AyahActionsSheet.contentSpacing) {
                     card
-                    quickRow
-                    copyShareRow
+                    strip
                     highlightPalette
                     pillSections
                 }
+                .readsWidth(into: $contentWidth)
                 .padding(.horizontal, AyahActionsSheet.contentHorizontalPadding)
                 .padding(.top, AyahActionsSheet.contentTopPadding)
                 .padding(.bottom, 16)

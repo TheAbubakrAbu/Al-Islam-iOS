@@ -661,6 +661,7 @@ struct AyahWaveform: View {
                 yAxis
                 plot
             }
+            .environment(\.layoutDirection, .leftToRight)
             HStack {
                 Text("1")
                 Spacer()
@@ -670,6 +671,8 @@ struct AyahWaveform: View {
             .monospacedDigit()
             .foregroundStyle(.secondary)
             .padding(.leading, axisWidth + 4)
+            // The mushaf runs left to right in the plot, so its two ends do too, in an Arabic app as well.
+            .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
 
             InkLegend {

@@ -268,6 +268,7 @@ struct QiraatVariantAudioButtons: View {
                         Spacer(minLength: 0)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 Text("Both readings by \(pair.reciter), the same verse in each.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -296,6 +297,7 @@ struct QiraatVariantAudioButtons: View {
                 }
                 Text(playing ? "Stop" : "Hear \(label)")
             }
+            .frame(maxHeight: .infinity)
         }
         .buttonStyle(.accentChip(filled: playing))
         .accessibilityLabel(playing ? "Stop" : "Hear the verse as \(label) reads it")

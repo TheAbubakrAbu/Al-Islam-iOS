@@ -1355,6 +1355,12 @@ struct SurahView: View {
         query.matches(
             haystack: haystack,
             tokens: QuranBooleanQuery.tokens(of: haystack),
+            // The reader's blob carries the silent-letter folds itself (`preparedSearchCache`).
+            silent: haystack,
+            hamzaLanes: {
+                Settings.HamzaPrecisionFilter.corpusLanes(
+                    for: [ayah.textArabic(for: settings.displayQiraahForArabic, surahID: surah.id)])
+            },
             tashkeel: { QuranBooleanQuery.tashkeelBlob(ayah.textArabic(for: settings.displayQiraahForArabic, surahID: surah.id)) },
             exactEnglish: {
                 QuranBooleanQuery.exactPhraseBlob([ayah.textTransliteration, ayah.textEnglishSaheeh, ayah.textEnglishMustafa].joined(separator: " "))
@@ -2846,6 +2852,8 @@ struct SurahView: View {
         let silentQuery: String?
         let joinedQuery: String?
         let joinedSilentQuery: String?
+        /// The query as the mushaf spells its waw nouns (`SearchFoldTables.mushafReading`), or nil.
+        let mushafQuery: String?
         let hamzaFilter: Settings.HamzaPrecisionFilter?
         let booleanQuery: QuranBooleanQuery?
         /// Search In: a Latin query reads this lane alone (nil = every text).
@@ -2899,6 +2907,7 @@ struct SurahView: View {
             silentQuery: silentQuery,
             joinedQuery: joinedQuery,
             joinedSilentQuery: joinedSilentQuery,
+            mushafQuery: typed.containsArabicLetters ? SearchFoldTables.mushafReading(ofFolded: cleanQuery) : nil,
             // A typed hamza means it: the main fold drops ء, so نساء and نسى collapse together and
             // searching يانساء pulled in يَنسَىٰ. Only ever removes results, and only when a bare ء was typed.
             hamzaFilter: Settings.HamzaPrecisionFilter(query: typed),
@@ -2923,6 +2932,7 @@ struct SurahView: View {
         let silentQuery = parsed.silentQuery
         let joinedQuery = parsed.joinedQuery
         let joinedSilentQuery = parsed.joinedSilentQuery
+        let mushafQuery = parsed.mushafQuery
         let hamzaFilter = parsed.hamzaFilter
         let booleanQuery = parsed.booleanQuery
         let lane = parsed.lane
@@ -2995,6 +3005,7 @@ struct SurahView: View {
                     }
                     if blob.contains(cleanQuery) { return true }
                     if let joinedQuery, blob.contains(joinedQuery) { return true }
+                    if let mushafQuery, blob.contains(mushafQuery) { return true }
                     if silentQuery.map({ !$0.isEmpty && blob.contains($0) }) ?? false { return true }
                     return joinedSilentQuery.map { blob.contains($0) } ?? false
                 }
@@ -3025,6 +3036,7 @@ struct SurahView: View {
 
                 if fallbackBlob.contains(cleanQuery) { return true }
                 if let joinedQuery, fallbackBlob.contains(joinedQuery) { return true }
+                if let mushafQuery, fallbackBlob.contains(mushafQuery) { return true }
                 if silentQuery.map({ !$0.isEmpty && fallbackBlob.contains($0) }) ?? false { return true }
                 return joinedSilentQuery.map { fallbackBlob.contains($0) } ?? false
             }

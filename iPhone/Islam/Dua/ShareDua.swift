@@ -181,6 +181,11 @@ struct DuaShareSheet: View {
         .onAppear {
             guard !didInit else { return }
             didInit = true
+            // The parts left on last time may all be ones this dua does not have (only the citation, on an
+            // excerpt without one): a card of nothing is not a share, so its own words come back on.
+            if enabledPartCount == 0 {
+                if hasArabic { includeArabic = true } else { includeTranslation = true }
+            }
             withAnimation {
                 actionMode = ActionMode.restored(storedActionModeRaw)
                 generatePreviewImage()

@@ -559,6 +559,15 @@ struct HighlightedSnippet: View {
             }
             searchStart = matchRange.upperBound
         }
+        // The typed letters are not here, but the word may be, as the mushaf spells it (الزكاة is
+        // ٱلزَّكَوٰةَ, الليل is ٱلَّيۡلِ; `SearchFoldTables.mushafReading`). That spelling is painted
+        // where it stands, by this same ladder short of its guesses: without it the rungs below lit
+        // a fragment of the typed word, or the "closest" word of the ayah.
+        if ranges.isEmpty, let mushaf = SearchFoldTables.mushafReading(ofFolded: normalizedTerm) {
+            let spelled = matchRanges(in: source, normalizedSource: normalizedSource, indexMap: indexMap,
+                                      normalizedTerm: mushaf, guaranteeMatch: false, wordRule: wordRule)
+            if !spelled.isEmpty { return spelled }
+        }
         // Words apart: a query whose words are all here but not side by side ("anger control" under All
         // Words, `mercy & patience`, a ranked hit) painted at most a fallback's guess, because every
         // other rung looks for the words as ONE run. When EVERY word is present, each is painted where

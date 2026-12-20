@@ -140,3 +140,72 @@ final class GridModeMigrationTests: XCTestCase {
         XCTAssertEqual(UserDefaults.standard.object(forKey: "hadithChapterGridMode") as? Bool, true)
     }
 }
+
+/// The Adhan tab's sky background and Compact Rows, on for everyone (2026-12-19,
+/// `Settings.adoptSkyAndCompactRowsOnce`): the default on a new install, and once, on the update, for
+/// someone who had either set another way.
+@MainActor
+final class SkyAndCompactRowsDefaultTests: XCTestCase {
+    private let keys = ["skyFillsAdhanTab", "prayerDisplayModeV2", "skyAndCompactRowsAdopted.2026-12-19", "showSkyView"]
+    private var saved: [String: Any] = [:]
+
+    override func setUp() {
+        super.setUp()
+        let defaults = UserDefaults.standard
+        saved = [:]
+        for key in keys {
+            if let value = defaults.object(forKey: key) { saved[key] = value }
+            defaults.removeObject(forKey: key)
+        }
+    }
+
+    override func tearDown() {
+        let defaults = UserDefaults.standard
+        for key in keys {
+            if let value = saved[key] { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
+        }
+        super.tearDown()
+    }
+
+    /// What the Adhan tab draws from the stored layout, the way it reads it.
+    private var layout: PrayerList.PrayerDisplayMode {
+        UserDefaults.standard.string(forKey: "prayerDisplayModeV2").flatMap(PrayerList.PrayerDisplayMode.init) ?? .standard
+    }
+
+    func testANewInstallHasBoth() {
+        Settings.adoptSkyAndCompactRowsOnce()
+        XCTAssertTrue(Settings.shared.skyFillsAdhanTab)
+        XCTAssertEqual(layout, .row)
+    }
+
+    func testAnUpdateMovesEveryoneOver() {
+        UserDefaults.standard.set(false, forKey: "skyFillsAdhanTab")
+        UserDefaults.standard.set(PrayerList.PrayerDisplayMode.tiles.rawValue, forKey: "prayerDisplayModeV2")
+        Settings.adoptSkyAndCompactRowsOnce()
+        XCTAssertTrue(Settings.shared.skyFillsAdhanTab)
+        XCTAssertEqual(layout, .row)
+    }
+
+    func testAChoiceMadeAfterwardsIsKept() {
+        Settings.adoptSkyAndCompactRowsOnce()
+        Settings.shared.skyFillsAdhanTab = false
+        UserDefaults.standard.set(PrayerList.PrayerDisplayMode.list.rawValue, forKey: "prayerDisplayModeV2")
+        Settings.adoptSkyAndCompactRowsOnce()
+        XCTAssertFalse(Settings.shared.skyFillsAdhanTab)
+        XCTAssertEqual(layout, .list)
+        // A settings reset keeps the mark, so the next launch cannot undo what was chosen after it.
+        XCTAssertTrue(Settings.isResetSpared("skyAndCompactRowsAdopted.2026-12-19"))
+    }
+
+    func testSomeoneWithoutTheSkyStaysWithoutIt() {
+        UserDefaults.standard.set(false, forKey: "showSkyView")
+        Settings.adoptSkyAndCompactRowsOnce()
+        XCTAssertFalse(Settings.shared.showSkyView)
+    }
+
+    func testTheAdhanTabsHeadersAreOneColor() {
+        for section in TabSection.allCases where section.area == .adhan {
+            XCTAssertFalse(section.accentTitle, section.header)
+        }
+    }
+}

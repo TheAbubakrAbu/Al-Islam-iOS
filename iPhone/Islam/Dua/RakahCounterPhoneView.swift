@@ -453,8 +453,8 @@ struct RakahCounterPhoneView: View {
             }
 
             if let lastCount {
-                Section(header: ResourceSectionHeader(String(localized: "LAST PRAYER"), icon: "clock.arrow.circlepath",
-                                                      accentTitle: true)) {
+                // Gray: it stands between gray sections (`SectionIconHeader.accentTitle`'s rule).
+                Section(header: ResourceSectionHeader(String(localized: "LAST PRAYER"), icon: "clock.arrow.circlepath")) {
                     (lastCount == 1 ? Text("1 rakah") : Text("\(lastCount) rakahs"))
                         .foregroundColor(.secondary)
                 }

@@ -4834,6 +4834,7 @@ struct WordMeaningSheet: View {
                     : "\(focus.shown): \(focus.meaning)\n\(focus.surah.displayName) \(focus.surah.id):\(focus.ayah.id)")
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// One chip per word of the ayah (ornaments like ۞ skipped), word 1 on the RIGHT as the line
@@ -5370,7 +5371,7 @@ struct WordMeaningSheet: View {
             Label(title, systemImage: system)
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 18)
-                .frame(minHeight: 40)
+                .frame(minHeight: 40, maxHeight: .infinity)
                 .background(
                     Capsule().fill(settings.accentColor.color.opacity(0.15))
                 )
@@ -5588,6 +5589,7 @@ struct RiwayahWordSheet: View {
                             AppClipboard.copy("\(word)\n\(surah.displayName) \(surah.id):\(ayah.id)")
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
 
                     // The riwayah's own rules on this word - the card doubles as a per-word legend,
@@ -5698,6 +5700,7 @@ struct RiwayahWordSheet: View {
                 .font(.subheadline)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
+                .frame(maxHeight: .infinity)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(settings.accentColor.color.opacity(0.15))

@@ -8,15 +8,22 @@ import SwiftUI
 // joined the way a word joins them, a mark on each. They are not words, so meaning cannot help: only
 // the letters' shapes, their dots and their marks can be read.
 //
+// Abu shared the same page again on 2026-12-19: its rows go by SOUND (hamza with ayn, the five qalqalah
+// letters, kaaf with taa, the whistling letters, haa with Haa), where this page went by shape. So there are
+// two sets now, Look Alike and Sound Alike; the throat letters, always an ear's drill, moved to the second.
+//
 // The rows are made here, never typed, by a seeded generator that keeps every row sayable:
-//   - The first letter always carries a vowel. A hamza only opens a row (أَ أُ إِ): in the middle of a
-//     word its seat changes with the vowels around it, a lesson of its own (the Hamza page).
+//   - The first letter always carries a vowel. A hamza opens a row on an alif (أَ أُ إِ); inside one it
+//     is written only where it is the drill (hamza with ayn), on the seat its word would give it: the
+//     stronger of its own vowel and the one before it, kasrah (ئ), then dammah (ؤ), then fathah (أ), and by
+//     the vowel before it alone at the end (on the line after a sukoon). Never doubled, never two together.
 //   - A sukoon or a shaddah only follows a letter with a vowel: never two sukoons in a row, never a
 //     shaddah after a sukoon. A letter with a sukoon is never followed by itself (that is a shaddah).
 //   - Waaw and yaa never carry a sukoon: after a matching vowel they read long, also a lesson of its
 //     own. A yaa never ends a row, because the mushaf face draws a final yaa without its dots.
 //   - No sukoon that tajweed would read otherwise: none on noon or meem (their own rules: idghaam,
-//     ikhfaa, iqlaab), and none before a letter it merges into (دۡت, تۡط, بۡم, لۡر, قۡك...), so the
+//     ikhfaa, iqlaab), and none before a letter it merges into (دۡت, تۡط, بۡم, لۡر, قۡك...) or one said
+//     from the same place (دۡط, سۡز), so the
 //     plain reading under a row is always how it is recited.
 //   - Never the same letter three times running.
 //   - Tanween only on the last letter, a fathatan with its alif.
@@ -46,6 +53,8 @@ struct LetterCombinationFamily: Identifiable {
     let note: String
     /// A row may open on a hamza (أَ أُ إِ).
     var hamzaOpens = false
+    /// The letters go together by their sound, not their shape.
+    var bySound = false
     /// Mixed into the seed so two families never make the same rows.
     let salt: UInt64
 }
@@ -72,6 +81,31 @@ enum LetterCombinations {
             case .everyMark: return String(localized: "Adds the shaddah, a doubled letter, and tanween on the last letter.")
             }
         }
+    }
+
+    /// What a set's letters have in common: the eye's mistakes, or the ear's.
+    enum Grouping: String, CaseIterable, Identifiable {
+        case shape, sound
+
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .shape: return String(localized: "Look Alike")
+            case .sound: return String(localized: "Sound Alike")
+            }
+        }
+
+        var caption: String {
+            switch self {
+            case .shape: return String(localized: "Letters that share a shape: only the dots and strokes tell them apart.")
+            case .sound: return String(localized: "Letters that sound close to each other: say each row aloud and keep them apart.")
+            }
+        }
+    }
+
+    static func families(_ grouping: Grouping) -> [LetterCombinationFamily] {
+        families.filter { $0.bySound == (grouping == .sound) }
     }
 
     static let rowsPerFamily = 3
@@ -108,16 +142,46 @@ enum LetterCombinations {
             note: String(localized: "ف has one dot over its loop and ق has two. ك and ل are the tall pair: ك has a stroke across its top, ل goes straight up."),
             salt: 0x66),
         LetterCombinationFamily(
-            id: "throat", letters: ["ه", "ع", "ح", "غ", "خ"],
-            header: String(localized: "FROM THE THROAT"), chips: ["ء", "ه", "ع", "ح", "غ", "خ"],
-            note: String(localized: "All six come from the throat, so the ear mixes them up as easily as the eye mixes up dots. ه also takes four different shapes. A hamza only opens a row here."),
-            hamzaOpens: true, salt: 0x77),
-        LetterCombinationFamily(
             id: "every", letters: ["ب", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض",
                                    "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي"],
             header: String(localized: "EVERY LETTER"),
             note: String(localized: "Any letter, any mark: read it the way you would read a word you have never seen."),
             hamzaOpens: true, salt: 0x88),
+        LetterCombinationFamily(
+            id: "hamzaAyn", letters: ["ء", "ع"],
+            header: String(localized: "A CATCH OR A SQUEEZE"), chips: ["ء", "ع"],
+            note: String(localized: "ء is a clean catch at the bottom of the throat; ع is squeezed from its middle. The hamza sits on the letter of the stronger vowel beside it: ئ for a kasrah, ؤ for a dammah, أ for a fathah."),
+            bySound: true, salt: 0x99),
+        LetterCombinationFamily(
+            id: "haaHaa", letters: ["ه", "ح"],
+            header: String(localized: "TWO KINDS OF H"), chips: ["ه", "ح"],
+            note: String(localized: "ه is a light breath from the bottom of the throat; ح is a stronger one, pressed from its middle."),
+            bySound: true, salt: 0xAA),
+        LetterCombinationFamily(
+            id: "throat", letters: ["ه", "ع", "ح", "غ", "خ"],
+            header: String(localized: "FROM THE THROAT"), chips: ["ء", "ه", "ع", "ح", "غ", "خ"],
+            note: String(localized: "All six come from the throat, so the ear mixes them up as easily as the eye mixes up dots. ه also takes four different shapes. A hamza only opens a row here."),
+            hamzaOpens: true, bySound: true, salt: 0x77),
+        LetterCombinationFamily(
+            id: "qalqalah", letters: ["ق", "ط", "ب", "ج", "د"],
+            header: String(localized: "THE FIVE THAT BOUNCE"), chips: ["ق", "ط", "ب", "ج", "د"],
+            note: String(localized: "With a sukoon each of these five lets go with a small bounce, called qalqalah. Set Marks to Sukoon to hear it in every row."),
+            bySound: true, salt: 0xBB),
+        LetterCombinationFamily(
+            id: "kaafTaa", letters: ["ك", "ت"],
+            header: String(localized: "A STOP, THEN A BREATH"), chips: ["ك", "ت"],
+            note: String(localized: "ك and ت close the sound off and let a little breath out after it. With a sukoon, let the breath be heard, and never bounce it."),
+            bySound: true, salt: 0xCC),
+        LetterCombinationFamily(
+            id: "whistles", letters: ["ث", "س", "ز", "ش", "ص"],
+            header: String(localized: "WHISTLES AND HUSHES"), chips: ["ز", "س", "ص", "ش", "ث"],
+            note: String(localized: "ز and س whistle, and so does ص, the heavy one. ش spreads through the mouth, and ث puts the tip of the tongue to the edge of the teeth."),
+            bySound: true, salt: 0xDD),
+        LetterCombinationFamily(
+            id: "twins", letters: ["ت", "ط", "د", "ض", "س", "ص", "ذ", "ظ"],
+            header: String(localized: "LIGHT AND HEAVY TWINS"), chips: ["ت", "ط", "د", "ض", "س", "ص", "ذ", "ظ"],
+            note: String(localized: "Four pairs, the light letter first. The heavy one fills the mouth: the back of the tongue rises, and the vowel after it sounds deeper."),
+            bySound: true, salt: 0xEE),
     ]
 
     // MARK: Making a row
@@ -167,10 +231,29 @@ enum LetterCombinations {
 
     /// A letter with sukoon merges into these (idghaam of letters alike in their place or close to it),
     /// so none of them follows it: "قَد تَّبَيَّنَ" is read qat-tabayyana, not qad-tabayyana.
+    /// Nor does a letter said from the same place (د and ط; ص, س and ز), which no word of the Quran sets
+    /// after it plainly.
     private static let mergesInto: [String: Set<String>] = [
-        "ت": ["ط", "د"], "ط": ["ت"], "د": ["ت"], "ث": ["ذ"], "ذ": ["ظ"], "ظ": ["ذ"],
-        "ب": ["م"], "ل": ["ر"], "ق": ["ك"],
+        "ت": ["ط", "د"], "ط": ["ت", "د"], "د": ["ت", "ط"], "ث": ["ذ", "ظ"], "ذ": ["ظ", "ث"], "ظ": ["ذ", "ث"],
+        "ص": ["س", "ز"], "س": ["ص", "ز"], "ز": ["ص", "س"],
+        "ب": ["م"], "ل": ["ر"], "ق": ["ك"], "ك": ["ق"],
     ]
+
+    /// The letter a hamza sits on: an alif at the start of a row, else the stronger vowel beside it, or at the
+    /// end of a row the vowel before it alone. The base letter only, without its mark.
+    private static func hamzaSeat(_ own: Vowel?, after previous: Kind?, isLast: Bool) -> String {
+        guard let previous else { return own == .i ? "\u{0625}" : "\u{0623}" }
+        let before: Vowel?
+        switch previous {
+        case .vowel(let vowel), .shaddah(let vowel), .tanween(let vowel): before = vowel
+        case .sukoon: before = nil
+        }
+        if isLast, before == nil { return "\u{0621}" }
+        let beside = isLast ? [before] : [own, before]
+        if beside.contains(.i) { return "\u{0626}" }
+        if beside.contains(.u) { return "\u{0624}" }
+        return "\u{0623}"
+    }
 
     /// The family's rows for a level and a seed: the same three for the same seed, every time.
     static func rows(for family: LetterCombinationFamily, level: Level, seed: UInt64) -> [LetterCombinationRow] {
@@ -197,6 +280,8 @@ enum LetterCombinations {
             if !(isFirst && opensWithHamza) {
                 var pool = family.letters
                 if isLast { pool.removeAll { $0 == "ي" } }
+                // Two hamzas together read as one long vowel (أَأۡ is آ), so there are never two.
+                if previousLetter == "ء" { pool.removeAll { $0 == "ء" } }
                 if let previousLetter, let previousKind, !previousKind.hasVowel {
                     let merging = mergesInto[previousLetter] ?? []
                     pool.removeAll { $0 == previousLetter || merging.contains($0) }
@@ -211,9 +296,9 @@ enum LetterCombinations {
             let afterVowel = previousKind?.hasVowel ?? false
             let roll = Int.random(in: 0..<100, using: &generator)
             let kind: Kind
-            if isLast, level == .everyMark, roll < 45 {
+            if isLast, level == .everyMark, roll < 45, letter != "ء" {
                 kind = .tanween(vowel)
-            } else if !isFirst, afterVowel, level == .everyMark, roll >= 45, roll < 63 {
+            } else if !isFirst, afterVowel, level == .everyMark, roll >= 45, roll < 63, letter != "ء" {
                 kind = .shaddah(vowel)
             } else if !isFirst, afterVowel, level != .vowels, !noSukoon.contains(letter), roll >= 70 {
                 kind = .sukoon
@@ -228,12 +313,14 @@ enum LetterCombinations {
         var pieces: [LetterCombinationRow.Piece] = []
         for (index, letter) in letters.enumerated() {
             let isHamza = letter == "ء"
-            let sound = isHamza ? nil : ReadingScheme.consonants[letter]
+            // A hamza that opens a row is not written in the reading, as the Reading Key says.
+            let sound = isHamza && index == 0 ? nil : ReadingScheme.consonants[letter]
+            let previous = index > 0 ? kinds[index - 1] : nil
+            let isLast = index == letters.count - 1
             let glyph: String
             switch kinds[index] {
             case .vowel(let vowel):
-                // A hamza opening a row sits on an alif: above it for a and u, below it for i.
-                let base = isHamza ? (vowel == .i ? "\u{0625}" : "\u{0623}") : letter
+                let base = isHamza ? hamzaSeat(vowel, after: previous, isLast: isLast) : letter
                 glyph = base + vowel.mark
                 pieces.append(.init(arabic: glyph, reading: ReadingScheme.join((sound.map { [$0] } ?? []) + [vowel.latin])))
             case .shaddah(let vowel):
@@ -244,7 +331,7 @@ enum LetterCombinations {
                 glyph = letter + vowel.tanween
                 pieces.append(.init(arabic: glyph, reading: ReadingScheme.join((sound.map { [$0] } ?? []) + [vowel.latin, "n"])))
             case .sukoon:
-                glyph = letter + sukoon
+                glyph = (isHamza ? hamzaSeat(nil, after: previous, isLast: isLast) : letter) + sukoon
                 // A sukoon closes the piece before it (never the first letter, so there is one).
                 if let last = pieces.popLast() {
                     let tokens = ReadingScheme.tokens(last.reading) + (sound.map { [$0] } ?? [])
@@ -276,8 +363,10 @@ enum LetterCombinations {
 
 struct LetterCombinationsView: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.layoutDirection) private var layoutDirection
     @ObservedObject private var islamSettings = IslamSettings.shared
     @AppStorage("letterCombinationsLevel") private var levelRaw = LetterCombinations.Level.vowels.rawValue
+    @AppStorage("letterCombinationsGrouping") private var groupingRaw = LetterCombinations.Grouping.shape.rawValue
     @State private var seed: UInt64 = Self.firstSeed
     /// Rows showing their reading, and rows written letter by letter.
     @State private var revealed: Set<String> = []
@@ -291,6 +380,10 @@ struct LetterCombinationsView: View {
         LetterCombinations.Level(rawValue: levelRaw) ?? .vowels
     }
 
+    private var grouping: LetterCombinations.Grouping {
+        LetterCombinations.Grouping(rawValue: groupingRaw) ?? .shape
+    }
+
     var body: some View {
         List {
             Group {
@@ -299,6 +392,19 @@ struct LetterCombinationsView: View {
                                 eyebrow: String(localized: "IN SHORT"))
                 } footer: {
                     Text("Read a row aloud, then tap Reading to check yourself. Apart writes the letters one by one, as Beginner Mode does.")
+                }
+
+                Section {
+                    Picker(String(localized: "Letters"), selection: $groupingRaw) {
+                        ForEach(LetterCombinations.Grouping.allCases) { grouping in
+                            Text(grouping.title).tag(grouping.rawValue)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
+                    .listRowBackground(Color.clear)
+                } footer: {
+                    Text(grouping.caption)
                 }
 
                 Section {
@@ -314,7 +420,7 @@ struct LetterCombinationsView: View {
                     Text(level.caption)
                 }
 
-                ForEach(LetterCombinations.families) { family in
+                ForEach(LetterCombinations.families(grouping)) { family in
                     Section {
                         ForEach(LetterCombinations.rows(for: family, level: level, seed: seed)) { row in
                             LetterCombinationRowView(
@@ -329,7 +435,8 @@ struct LetterCombinationsView: View {
                     } header: {
                         FamilyHeader(family: family)
                     } footer: {
-                        Text(family.note)
+                        // A note that opens with an Arabic letter would run the whole line right to left.
+                        Text(verbatim: (layoutDirection == .leftToRight ? "\u{200E}" : "") + family.note)
                     }
                 }
             }
@@ -360,11 +467,14 @@ struct LetterCombinationsView: View {
                 .accessibilityLabel(Text("New Rows"))
             }
         }
-        .onChange(of: levelRaw) { _ in
-            Settings.shared.hapticFeedback()
-            revealed = []
-            apart = []
-        }
+        .onChange(of: levelRaw) { _ in startOver() }
+        .onChange(of: groupingRaw) { _ in startOver() }
+    }
+
+    private func startOver() {
+        Settings.shared.hapticFeedback()
+        revealed = []
+        apart = []
     }
 
     private func toggle(_ id: String, in set: inout Set<String>) {
@@ -412,7 +522,8 @@ private struct FamilyHeader: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(family.header)
             if !family.chips.isEmpty {
-                HStack(spacing: 6) {
+                // Eight letters run onto a second line at a large text size.
+                WrappingHStack(spacing: 6, lineSpacing: 6) {
                     ForEach(family.chips, id: \.self) { letter in
                         Text(verbatim: letter)
                             .font(chipUsesReaderFace

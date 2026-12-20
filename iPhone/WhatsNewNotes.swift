@@ -24,6 +24,78 @@ import SwiftUI
 enum WhatsNewCatalog {
     /// Every release with notes, newest first.
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "4.7.0", items: [
+            WhatsNewItem(
+                id: "4.7.0-sky-background",
+                symbol: "sunset.fill",
+                tint: SettingsTint.prayer,
+                title: String(localized: "The Sky Behind Your Prayer Times", comment: "What's New"),
+                detail: String(localized: "The sky now fills the whole Adhan tab, and the prayer times sit in compact rows. Prefer it the way it was? In Prayer Settings, turn off Sky Fills the Screen under Sky, or choose another look under Layout.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-stats",
+                symbol: "checkmark.seal.fill",
+                tint: SettingsTint.appearance,
+                title: String(localized: "Your Progress on Every Tab", comment: "What's New"),
+                detail: String(localized: "In Numbers is now called Stats. Open it from the top of the Adhan, Quran or Hadith tab and it begins with you: your progress there, the badge you earned last and the two you are closest to. Tap a badge to see what it asks for, or View All for the rest of your progress and achievements.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-pause-until-fajr",
+                symbol: "bell.slash",
+                tint: SettingsTint.prayer,
+                title: String(localized: "Pauses End at Fajr", comment: "What's New"),
+                detail: String(localized: "Pause your prayer notifications late at night and they come back at the next Fajr, instead of staying quiet all the next day. A pause now holds in Traveling Mode and Flight Mode too, and the charts of your day follow you when you travel or change how your prayer times are worked out.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-qibla-compass",
+                symbol: "location.north.line.fill",
+                tint: SettingsTint.prayer,
+                title: String(localized: "A New Qiblah Compass", comment: "What's New"),
+                detail: String(localized: "The compass is redrawn at every size, with the Kaaba on the dial and an arc that shows how far there is to turn. It stays still while it tells you to move away from metal or magnets. Touch and hold the one beside your city on the Adhan tab, or tap a Qiblah tile in At a Glance, to see it full screen.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-sky-drag",
+                symbol: "sun.max",
+                tint: SettingsTint.prayer,
+                title: String(localized: "Move the Sky Any Way You Like", comment: "What's New"),
+                detail: String(localized: "On the full-screen sky, drag anywhere, in any direction, to move through the day and the night, and tap the eye for only the sky. On the Adhan tab you can take hold of the sun or the moon itself. The Earth now turns evenly with your finger, as the Moon does.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-tap-to-close",
+                symbol: "hand.tap",
+                tint: SettingsTint.appearance,
+                title: String(localized: "Tap Outside to Close", comment: "What's New"),
+                detail: String(localized: "The Earth, the Moon, the Qiblah compass and the sky now close with a tap anywhere on the background, as a Name of Allah or a letter does, so you no longer have to reach for the X.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-grammar-pictures",
+                symbol: "graduationcap",
+                tint: SettingsTint.islam,
+                title: String(localized: "Grammar Pictures You Can Touch", comment: "What's New"),
+                detail: String(localized: "In the Arabic Grammar course, hang the signs of a verb under their bar, try any word against the eight signs to tell a noun, a verb and a harf apart, and see how one root gives both ar-Rahman and ar-Raheem.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-sound-alike-letters",
+                symbol: "textformat.size.ar",
+                tint: SettingsTint.islam,
+                title: String(localized: "Letters That Sound Alike", comment: "What's New"),
+                detail: String(localized: "Letter Combinations, at the top of Tongue Twisters, now has two sets. Choose Look Alike for letters that share a shape, or Sound Alike for letters that are close in sound, such as the two kinds of H and the five that bounce.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-level-chains",
+                symbol: "arrow.triangle.branch",
+                tint: SettingsTint.hadith,
+                title: String(localized: "Split Chains Stay Level", comment: "What's New"),
+                detail: String(localized: "Where a hadith's chain splits in two, both sides now stay level, so each generation stands beside the same one across from it.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-journal-favorites",
+                symbol: "star.fill",
+                tint: SettingsTint.islam,
+                title: String(localized: "Favorites in Your Journal", comment: "What's New"),
+                detail: String(localized: "Pinned entries in the Journal are called Favorites now, with the same star as everywhere else in the app. Everything you pinned is still there, above the rest.", comment: "What's New")
+            ),
+        ]),
         WhatsNewRelease(version: "4.6.9", items: [
             WhatsNewItem(
                 id: "4.6.9-other-languages",
@@ -416,6 +488,13 @@ enum WhatsNewCatalog {
                 tint: SettingsTint.hadith,
                 title: String(localized: "Search the Hadith Like the Quran", comment: "What's New"),
                 detail: String(localized: "The Hadith search now has Without, to leave a word out, and a Bookmarks filter, which the magnifier on the Bookmarks header also opens, with its filters in the same order as the Quran's. Ask AI comes first in every search, a surah's and a book's too, once you type three letters, never for a bare reference, and when no hadith has your words side by side, Search for All Words finds them apart.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-quran-search-spelling",
+                symbol: "text.magnifyingglass",
+                tint: SettingsTint.quran,
+                title: String(localized: "A Sharper Quran Search", comment: "What's New"),
+                detail: String(localized: "Search for الصلاة, الزكاة, الحياة or الليل as they are written today and every ayah is listed, though the mushaf spells them its own way. Without leaves those ayahs out too, and Best Match no longer lists words that only share a few letters with yours.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.6.9-choose-surah-grid",

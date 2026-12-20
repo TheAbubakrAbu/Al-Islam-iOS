@@ -107,6 +107,7 @@ struct MoonViewer: View {
                     let region = globeRegion(globe: globe.frame(in: .global), wide: wide)
                     MoonGlobe(phase: phase, fullLight: fullLight, resetToken: resetToken, region: region,
                               onInteract: hideHint,
+                              onTapOutside: close,
                               onAwayChange: { away in withAnimation(.easeInOut(duration: 0.2)) { isAway = away } },
                               onReady: { withAnimation(.easeOut(duration: 0.35)) { globeReady = true } })
 
@@ -131,6 +132,7 @@ struct MoonViewer: View {
         // The panel has to leave the moon most of the screen.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .statusBarHidden()
+        .accessibilityAction(.escape, close)
         .task {
             try? await Task.sleep(nanoseconds: 5_000_000_000)
             hideHint()
@@ -156,6 +158,11 @@ struct MoonViewer: View {
     private func hideHint() {
         guard showsHint else { return }
         withAnimation(.easeOut(duration: 0.4)) { showsHint = false }
+    }
+
+    private func close() {
+        settings.hapticFeedback()
+        dismiss()
     }
 
     // MARK: Chrome
@@ -302,6 +309,7 @@ struct MoonViewer: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .conditionalGlassEffect(rectangle: true)
+        .isNotBackground(Rectangle())
     }
 
     private func detailLine(_ phase: MoonPhase, cycle: MoonPhase.Cycle?) -> String {
@@ -493,6 +501,8 @@ private struct MoonMonthCurve: View {
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
+            // The curve above runs left to right, so its ends do too, in an Arabic app as well.
+            .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
         }
         .accessibilityElement(children: .ignore)
@@ -569,6 +579,7 @@ private struct MoonGlobe: UIViewRepresentable {
     /// Where the globe sits, in this view's points; it fills most of the rect's shorter side.
     let region: CGRect
     let onInteract: () -> Void
+    let onTapOutside: () -> Void
     let onAwayChange: (Bool) -> Void
     let onReady: () -> Void
 
@@ -581,6 +592,7 @@ private struct MoonGlobe: UIViewRepresentable {
     func updateUIView(_ view: MoonGlobeView, context: Context) {
         let controller = context.coordinator
         controller.onInteract = onInteract
+        controller.onTapOutside = onTapOutside
         controller.onAwayChange = onAwayChange
         controller.onReady = onReady
         controller.show(phase)
@@ -623,6 +635,8 @@ final class MoonGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScene
     private var momentumLink: CADisplayLink?
 
     var onInteract: () -> Void = {}
+    /// A tap on the sky round the moon, which closes the page.
+    var onTapOutside: () -> Void = {}
     var onAwayChange: (Bool) -> Void = { _ in }
     var onReady: () -> Void = {}
     /// Set once the first frame with the scene in it has rendered (on SceneKit's render thread).
@@ -941,7 +955,8 @@ final class MoonGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScene
         let pinch = UIPinchGestureRecognizer(target: self, action: #selector(handlePinch(_:)))
         let doubleTap = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTap(_:)))
         doubleTap.numberOfTapsRequired = 2
-        for recognizer in [pan, pinch, doubleTap] as [UIGestureRecognizer] {
+        let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+        for recognizer in [pan, pinch, doubleTap, tap] as [UIGestureRecognizer] {
             recognizer.delegate = self
             view.addGestureRecognizer(recognizer)
         }
@@ -1008,6 +1023,15 @@ final class MoonGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScene
         default:
             break
         }
+    }
+
+    /// Off the globe it closes the page, at once: the double tap is for the globe. On it, nothing.
+    @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
+        guard let view else { return }
+        let area = region.isEmpty ? CGRect(origin: .zero, size: size) : region
+        let touch = gesture.location(in: view)
+        // A finger's width of grace round the rim, for a tap that was meant for the moon.
+        if hypot(touch.x - area.midX, touch.y - area.midY) > CGFloat(onScreenRadius) + 12 { onTapOutside() }
     }
 
     @objc private func handleDoubleTap(_ gesture: UITapGestureRecognizer) {

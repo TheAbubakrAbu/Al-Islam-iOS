@@ -353,6 +353,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         Settings.migrateHistoryCardSwitches()
         // And every tab's Tutorial and Need a Hand? offered again, once (2026-12-02).
         Settings.resetTutorialNudgesOnce()
+        // And the Adhan tab's sky background and Compact Rows, on for everyone, once (2026-12-19).
+        Settings.adoptSkyAndCompactRowsOnce()
 
         let storedAccent = AccentColor(rawValue: appGroupUserDefaults?.string(forKey: "accentColor") ?? AppIdentifiers.mainColorString) ?? AppIdentifiers.mainColor
         self.accentColor = storedAccent
@@ -1400,7 +1402,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "showHelpShortcuts",
         "didAdoptMinshawiAdhanDefault", "ReciterDownloadManagerDedupeVersion", "hadithLastRead", "groupBySurah",
         "advancedSettingsPerScreenMigrated", "advancedSwitchesTrimmed", "gridModesPerScreenMigrated", "historyCardSwitchesRemoved",
-        "tutorialNudgesReset.2026-12-02b",
+        "tutorialNudgesReset.2026-12-02b", "skyAndCompactRowsAdopted.2026-12-19",
         // What was last scheduled, played or drawn here.
         "lastCalculationNotificationAt", "lastTravelingNotificationAt", "lastScheduledHijriYear",
         "extraRemindersArmedSignature", "foregroundAdhanLastPlayedMoment", "adhanClipStamps",
@@ -1447,7 +1449,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // Today's picks: tomorrow they are wrong anyway.
         "hijriDate", "ayahOfTheDayHiddenDate", "ayahOfTheDayOverride", "hadithOfTheDayHiddenDate", "hadithOfTheDayOverride", "hadithOfTheDayResolved",
         // DEBUG screenshot overrides read back from the launch arguments (`-fakeHeading`, QiblaView).
-        "fakeHeading",
+        "fakeHeading", "fakeHeadingAccuracy",
         // Whether a simulator plays the adhan aloud, and the answer its pending schedule was built
         // under (`Settings.mutesAdhanInSimulator`): a simulator's switch, never set on a device.
         "simulatorAdhanSound", "simulatorScheduleBuiltWithSound",
@@ -2292,8 +2294,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// The sky behind the WHOLE Adhan tab (Abu, 2026-10-11: "make the whole background of adhan tab
     /// sky color"): the current period's gradient, its stars and its weather painted under every
     /// row, with the rows turned to glass and the chrome in the dark scheme (`SkyPageBackground`).
-    /// Off by default; only read while `showSkyView` is on, because it IS the sky.
-    @Setting("skyFillsAdhanTab") var skyFillsAdhanTab: Bool = false
+    /// ON by default since 2026-12-19 (Abu: "by default have background sky turned on and have compact
+    /// rows be on. change for everyone"; `adoptSkyAndCompactRowsOnce`), off until then. Only read while
+    /// `showSkyView` is on, because it IS the sky.
+    @Setting("skyFillsAdhanTab") var skyFillsAdhanTab: Bool = true
 
     /// Apple Weather on the sky (Abu, 2026-10-11): clouds, rain and fog tint the gradient and the
     /// temperature, UV index and humidity sit on the card, in the glance wall and on the sky widgets.
@@ -3811,6 +3815,23 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         defaults.set("", forKey: "helpDoorsHidden")
         defaults.set(true, forKey: sentinel)
     }
+
+    /// The Adhan tab's two new defaults for everyone, once (Abu, 2026-12-19: "by default have background
+    /// sky turned on and have compact rows be on. change for everyone"): Sky Fills the Screen, and the
+    /// prayer list as Compact Rows (`PrayerList.PrayerDisplayMode.standard`). Someone who had either set
+    /// another way goes back to the default on the first launch of a build that has this; whatever they
+    /// choose after it is kept, because the sentinel is device-only and a settings reset spares it.
+    /// Removed rather than written, so both follow their default as on a new install. Show Sky itself is
+    /// left alone: with it off there is no sky to fill the tab with.
+    static func adoptSkyAndCompactRowsOnce() {
+        let defaults = UserDefaults.standard
+        let sentinel = "skyAndCompactRowsAdopted.2026-12-19"
+        guard !defaults.bool(forKey: sentinel) else { return }
+        for key in ["skyFillsAdhanTab", "prayerDisplayModeV2"] {
+            defaults.removeObject(forKey: key)
+        }
+        defaults.set(true, forKey: sentinel)
+    }
     
     @Setting("THEfontArabic") var fontArabic: String = "KFGQPCHAFSUthmanicScript-Regula"
     #if os(watchOS)
@@ -4221,6 +4242,11 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
                 if !built.contains(candidate) { built.append(candidate) }
                 let joined = candidate.joiningVocativeYaForSearch
                 if joined != candidate, !built.contains(joined) { built.append(joined) }
+                // The mushaf's waw nouns (`SearchFoldTables.mushafReading`): "إيتاء الزكاة" carries a
+                // bare ء and a word the text spells ٱلزَّكَوٰةِ.
+                if let reading = SearchFoldTables.mushafReading(ofFolded: candidate), !built.contains(reading) {
+                    built.append(reading)
+                }
             }
             needles = built
         }
@@ -5082,6 +5108,62 @@ enum SearchFoldTables {
             if !folded.isEmpty, folded != own, !out.contains(folded) { out.append(folded) }
         }
         return out
+    }
+
+    /// The nouns the mushaf writes with a waw where every other Arabic text writes an alif
+    /// (ٱلصَّلَوٰة, ٱلزَّكَوٰة, ٱلۡحَيَوٰة, ٱلنَّجَوٰة, بِٱلۡغَدَوٰة, كَمِشۡكَوٰة, وَمَنَوٰة): the folded modern
+    /// spelling of each, and the folded letters the index holds for it (the lane without the dagger
+    /// alif). A closed set, every waw-with-dagger-alif noun of the Hafs text that ends in a ta marbuta
+    /// (the same seven `CrossLanguageWordHighlight.mushafSpellings` keeps for the lexicon), which is
+    /// why it is a table and not a rule: ٱلرِّبَوٰا۟ is left out on purpose, because "ربوا" is also the
+    /// end of ٱضۡرِبُوا۟ and ٱشۡرَبُوا۟.
+    private static let mushafWawNouns: [(modern: String, mushaf: String)] = [
+        ("صلاه", "صلوه"), ("زكاه", "زكوه"), ("حياه", "حيوه"), ("نجاه", "نجوه"),
+        ("غداه", "غدوه"), ("مشكاه", "مشكوه"), ("مناه", "منوه"),
+    ]
+
+    /// The words the mushaf writes with ONE lam where every other Arabic text writes two (ٱلَّيۡل,
+    /// ٱلَّٰتِي, ٱلَّذَانِ): the folded modern spelling, article included, and the folded letters the
+    /// index holds. ٱلَّذَيۡنِ (41:29) is left out on purpose: with one lam its letters are those of
+    /// ٱلَّذِينَ, a thousand ayahs.
+    private static let mushafOneLamWords: [(modern: String, mushaf: String)] = [
+        ("الليل", "اليل"), ("اللاتي", "الاتي"), ("اللذان", "الذان"),
+    ]
+
+    /// Everything that may stand in front of an Arabic noun and leave it the same word, folded: a
+    /// conjunction (و ف), a preposition (ب ك ل) and the article, alone or stacked ("وبال", "فلل").
+    /// The empty string is in it: a word may wear nothing.
+    static let arabicProclitics: Set<String> = {
+        var out: Set<String> = []
+        for conjunction in ["", "و", "ف"] {
+            for preposition in ["", "ب", "ك", "ل"] {
+                // ل before the article is written لل.
+                out.insert(conjunction + preposition)
+                out.insert(conjunction + (preposition == "ل" ? "لل" : preposition + "ال"))
+            }
+        }
+        return out
+    }()
+
+    /// A folded Arabic query as the mushaf spells it, or nil when it holds none of `mushafWawNouns`
+    /// or `mushafOneLamWords`. Not a fallback like `arabicQuerySpellings`: both spellings are the
+    /// same word, so every lane tries this BESIDE the typed fold (2026-12-19: "Without: الزكاة" kept
+    /// every ayah of ٱلزَّكَوٰةَ, and a typed الزكاة or الليل reached the exact list nowhere). Only a
+    /// word that IS the word, behind nothing but its clitics and ending where it ends: "زكاها"
+    /// (91:9), "نجاهم" and "علمناه" are other words.
+    static func mushafReading(ofFolded query: String) -> String? {
+        guard query.contains("اه") || query.contains("الل") else { return nil }
+        var changed = false
+        let words = query.split(separator: " ", omittingEmptySubsequences: false).map { word -> String in
+            for spelling in mushafWawNouns + mushafOneLamWords where word.hasSuffix(spelling.modern) {
+                let lead = String(word.dropLast(spelling.modern.count))
+                guard arabicProclitics.contains(lead) else { continue }
+                changed = true
+                return lead + spelling.mushaf
+            }
+            return String(word)
+        }
+        return changed ? words.joined(separator: " ") : nil
     }
 }
 

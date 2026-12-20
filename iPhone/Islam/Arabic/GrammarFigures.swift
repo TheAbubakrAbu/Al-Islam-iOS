@@ -11,7 +11,13 @@ import SwiftUI
 struct GrammarFigureView: View {
     let figure: GrammarFigure
 
+    /// The line under a drawing starts at the card's edge, as it does under a paragraph: left alone, a list
+    /// starts it at the drawing's first words, which here are often in the middle.
     var body: some View {
+        drawing.alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+    }
+
+    @ViewBuilder private var drawing: some View {
         switch figure {
         case .wordKinds(let current):
             WordKindsStrip(current: current)
@@ -38,6 +44,20 @@ struct GrammarFigureView: View {
                             pluralPattern: pluralPattern, reading: reading, gloss: gloss)
         case .negationTimeline:
             NegationTimeline()
+        case .verbSigns:
+            VerbSignsFigure()
+        case .twoTaas:
+            TwoTaasFigure()
+        case .wordKindTester:
+            WordKindTester()
+        case .futureLine:
+            FutureLineFigure()
+        case .meetingSukoons:
+            MeetingSukoonsFigure()
+        case .twoPatterns:
+            TwoPatternsFigure()
+        case .bookOpening:
+            BookOpeningFigure()
         case .iraab(let words):
             IraabGrid(words: words)
         case .countChart(let title, let note, let rows, let total, let emphasized):

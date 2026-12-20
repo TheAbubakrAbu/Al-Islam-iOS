@@ -164,7 +164,9 @@ private enum GrammarCh2 {
                 title: String(localized: "The verb before a feminine doer"),
                 look: String(localized: "Qaala is he said; qaalat is she said. Listen for the t."),
                 items: [
-                    .text(String(localized: "A past verb before a feminine doer takes a quiet t (تۡ). When a hamzatul waSl (هَمۡزَةُ ٱلۡوَصۡلِ) comes after it, the t takes a kasra so the two can join: qaalati mra\u{2019}atu.")),
+                    .text(String(localized: "A past verb before a feminine doer takes a quiet t (تۡ). When a hamzatul waSl (هَمۡزَةُ ٱلۡوَصۡلِ) comes after it, its alif is not read, so the t would meet another letter with a sukoon. Two sukoons cannot meet like that, so the t takes a kasra to cross on: qaalati mra\u{2019}atu.")),
+                    .figure(.meetingSukoons),
+                    .text(String(localized: "The mushaf writes the noun there with an open taa as well (ٱمۡرَأَتُ). Its vowel, which changes with its job in the sentence, shows that it is a noun\u{2019}s.")),
                     .example(.quran(arabic: "إِذۡ قَالَتِ ٱمۡرَأَتُ عِمۡرَٰنَ", reference: "3:35",
                                     parts: [.plain("إِذۡ"), .job("قَالَتِ", .verb, ending: "تِ"), .job("ٱمۡرَأَتُ", .doer), .plain("عِمۡرَٰنَ")],
                                     translation: String(localized: "When {doer|the wife} of \u{2018}Imraan {verb|said}."),

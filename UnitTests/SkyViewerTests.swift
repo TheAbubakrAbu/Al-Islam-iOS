@@ -61,6 +61,62 @@ final class SkyViewerTests: XCTestCase {
         }
     }
 
+    // MARK: Dragging
+
+    private let arch = SkyArch(left: 30, right: 370, foot: 560, peak: 260, share: 10.0 / 24)
+
+    /// Where a marker that stood at `t` ends up after a finger has made these moves, the way
+    /// `SkyViewerPage.drag` adds them up.
+    private func dragged(from t: Double, _ moves: [CGVector]) -> Double {
+        var t = t, way = CGVector.zero
+        for move in moves {
+            way = CGVector(dx: way.dx * 0.8 + move.dx, dy: way.dy * 0.8 + move.dy)
+            t += arch.travel(from: t, by: move, way: way)
+        }
+        return t
+    }
+
+    func testSidewaysTheMarkerKeepsUpWithTheFinger() {
+        XCTAssertEqual(dragged(from: 0.2, Array(repeating: CGVector(dx: 2, dy: 0), count: 85)), 0.7, accuracy: 0.0001)
+        XCTAssertEqual(dragged(from: 0.2, Array(repeating: CGVector(dx: -2, dy: 0), count: 68)), -0.2, accuracy: 0.0001,
+                       "and on past the ground, into the other half of the day")
+    }
+
+    /// Up lifts it and down lowers it, on both sides of the sky: no drag does nothing.
+    func testUpAndDownLiftAndLowerTheMarker() {
+        for t in [0.1, 0.3, 0.48, 0.52, 0.7, 0.9] {
+            let up = dragged(from: t, Array(repeating: CGVector(dx: 0, dy: -2), count: 20))
+            let down = dragged(from: t, Array(repeating: CGVector(dx: 0, dy: 2), count: 20))
+            XCTAssertGreaterThan(arch.rise(up), arch.rise(t), "up from \(t)")
+            XCTAssertLessThan(arch.rise(down), arch.rise(t), "down from \(t)")
+            XCTAssertGreaterThan(abs(down - t) * 340, 8, "down from \(t) is a movement to be seen")
+        }
+        XCTAssertGreaterThan(dragged(from: 0.5, [CGVector(dx: 0, dy: 20)]), 0.5, "from the very top, down the evening's side")
+    }
+
+    /// However far it is pulled, it neither goes over the top nor under the ground and up the other side.
+    func testUpAndDownStopAtTheTopAndAtTheGround() {
+        for t in [0.02, 0.3, 0.7, 0.98] {
+            let up = dragged(from: t, Array(repeating: CGVector(dx: 0, dy: -5), count: 400))
+            let down = dragged(from: t, Array(repeating: CGVector(dx: 0, dy: 5), count: 400))
+            XCTAssertEqual(up, 0.5, accuracy: 0.0001)
+            XCTAssertEqual(down, t < 0.5 ? 0.001 : 0.999, accuracy: 0.0001)
+        }
+    }
+
+    /// A finger that takes the sun and follows its path has it underneath all the way.
+    func testAFingerFollowingThePathKeepsTheMarker() {
+        let from = 0.08, to = 0.92, steps = 220
+        let points = (0...steps).map { arch.point(from + (to - from) * Double($0) / Double(steps)) }
+        let moves = zip(points, points.dropFirst()).map { CGVector(dx: $1.x - $0.x, dy: $1.y - $0.y) }
+        var t = from, way = CGVector.zero
+        for (index, move) in moves.enumerated() {
+            way = CGVector(dx: way.dx * 0.8 + move.dx, dy: way.dy * 0.8 + move.dy)
+            t += arch.travel(from: t, by: move, way: way)
+            XCTAssertEqual(arch.point(t).x, points[index + 1].x, accuracy: 12, "step \(index)")
+        }
+    }
+
     func testEachPathCarriesItsOwnPrayers() {
         let place = almanac.place(of: at(0, 12)), night = almanac.place(of: at(0, 20))
         XCTAssertEqual(almanac.stops(from: place.day.sunrise, to: place.day.sunset).map(\.key), ["Shurooq", "Dhuhr", "Asr", "Maghrib"],
@@ -82,5 +138,52 @@ final class SkyViewerTests: XCTestCase {
             XCTAssertLessThan(spans.west.upperBound, spans.east.lowerBound, "\(size)")
             XCTAssertLessThanOrEqual(spans.east.upperBound, size.width, "\(size)")
         }
+    }
+}
+
+/// Turning the Earth full screen (`EarthGlobeController`): the moon's way, each direction on its own.
+@MainActor
+final class EarthTurnTests: XCTestCase {
+
+    private let radius = 180.0
+
+    /// Abu, 2026-12-19: "ill scroll horizontal and it adds a weird vertical glitch". It held the place under
+    /// the finger, which on a tilted globe takes a tip of up to 34 degrees for a level drag.
+    func testALevelDragNeverTipsTheEarth() {
+        for latitude in [-60.0, 0, 33.7, 51, 70] {
+            var place = FlightCoordinate(latitude: latitude, longitude: 0)
+            for _ in 0..<100 { place = EarthGlobeController.turned(place, by: SIMD2(2, 0), radius: radius) }
+            XCTAssertEqual(place.latitude, latitude, "resting at \(latitude)")
+            XCTAssertLessThan(place.longitude, -60, "and it does turn")
+        }
+    }
+
+    func testAnUprightDragOnlyTips() {
+        let place = EarthGlobeController.turned(FlightCoordinate(latitude: 20, longitude: 40), by: SIMD2(0, 60), radius: radius)
+        XCTAssertEqual(place.longitude, 40)
+        XCTAssertEqual(place.latitude, 20 + 60 * 180 / .pi / radius, accuracy: 0.0001, "the middle keeps up with the finger")
+        let over = EarthGlobeController.turned(place, by: SIMD2(0, 4000), radius: radius)
+        XCTAssertEqual(over.latitude, EarthGlobeController.maxLatitude, "and it stops short of the pole")
+    }
+
+    /// There and back is where it started, whatever the zoom.
+    func testADragBackUndoesADrag() {
+        let start = FlightCoordinate(latitude: 33.7, longitude: -117.8)
+        let there = EarthGlobeController.turned(start, by: SIMD2(80, 0), radius: radius * 3)
+        let back = EarthGlobeController.turned(there, by: SIMD2(-80, 0), radius: radius * 3)
+        XCTAssertEqual(back.longitude, start.longitude, accuracy: 0.0001)
+    }
+
+    func testAPinchInTheMiddleOnlyZoomsAndOneAtTheSideBringsItIn() {
+        let start = FlightCoordinate(latitude: 20, longitude: 40)
+        let middle = EarthGlobeController.zoomed(start, around: SIMD2(0, 0), radius: radius, to: radius * 2)
+        XCTAssertEqual(middle.latitude, 20, accuracy: 0.0001)
+        XCTAssertEqual(middle.longitude, 40, accuracy: 0.0001)
+        // Fingers up and to the right: the view goes north and east, toward what is between them.
+        let aside = EarthGlobeController.zoomed(start, around: SIMD2(90, -60), radius: radius, to: radius * 2)
+        XCTAssertGreaterThan(aside.latitude, 25)
+        XCTAssertGreaterThan(aside.longitude, 45)
+        let level = EarthGlobeController.zoomed(start, around: SIMD2(90, 0), radius: radius, to: radius * 2)
+        XCTAssertEqual(level.latitude, 20, accuracy: 0.0001)
     }
 }

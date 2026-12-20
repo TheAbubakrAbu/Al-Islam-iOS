@@ -309,9 +309,15 @@ final class SkyWeatherTests: XCTestCase {
     }
 }
 
-/// Scrub or scroll on the sky card (`SkyScrubDirection`, 2026-12-12): only a mostly sideways swipe
-/// moves the sun; anything steeper is the tab scrolling, which used to be swallowed by the card.
+/// Scrub or scroll on the sky card (`SkyScrubDirection`, 2026-12-12 and 12-19): a sideways swipe moves the
+/// sun and an upright one scrolls the tab, with more room for the sun when the finger is holding it.
 final class SkyScrubDirectionTests: XCTestCase {
+
+    /// A swipe of `travel` points, `slant` degrees from level.
+    private func verdict(_ slant: Double, travel: Double = 10, isHolding: Bool = false) -> Bool? {
+        let angle = slant * .pi / 180
+        return SkyScrubDirection.verdict(dx: CGFloat(travel * cos(angle)), dy: CGFloat(-travel * sin(angle)), isHolding: isHolding)
+    }
 
     func testNoVerdictUntilTheFingerHasTravelled() {
         XCTAssertNil(SkyScrubDirection.verdict(dx: 0, dy: 0))
@@ -319,24 +325,34 @@ final class SkyScrubDirectionTests: XCTestCase {
         XCTAssertNotNil(SkyScrubDirection.verdict(dx: SkyScrubDirection.decisionDistance, dy: 0))
     }
 
-    func testSidewaysScrubsEitherWay() {
-        XCTAssertEqual(SkyScrubDirection.verdict(dx: 12, dy: 0), true)
-        XCTAssertEqual(SkyScrubDirection.verdict(dx: -12, dy: 2), true, "right to left, slightly off level")
-        XCTAssertEqual(SkyScrubDirection.verdict(dx: 12, dy: -6), true, "about 27 degrees still scrubs")
+    func testSidewaysScrubsAtOnceEitherWay() {
+        for slant in [0.0, 20, 35, 44, 136, 160, 180] { XCTAssertEqual(verdict(slant), true, "\(slant) degrees") }
     }
 
-    func testUpAndDownScrolls() {
-        XCTAssertEqual(SkyScrubDirection.verdict(dx: 0, dy: -12), false)
-        XCTAssertEqual(SkyScrubDirection.verdict(dx: 2, dy: 12), false)
-        XCTAssertEqual(SkyScrubDirection.verdict(dx: 10, dy: 10), false, "a 45 degree swipe is a scroll")
-        XCTAssertEqual(SkyScrubDirection.verdict(dx: -6, dy: -10), false, "a thumb's slanted scroll")
+    func testUpAndDownScrollsAtOnce() {
+        for slant in [61.0, 75, 90, 119, -61, -90] { XCTAssertEqual(verdict(slant), false, "\(slant) degrees") }
     }
 
-    func testTheBoundaryIsTheScrubAngle() {
-        let angle = SkyScrubDirection.maxScrubAngle * .pi / 180
-        let dx: CGFloat = 20
-        XCTAssertTrue(SkyScrubDirection.isSideways(dx: dx, dy: dx * CGFloat(tan(angle)) - 0.01))
-        XCTAssertFalse(SkyScrubDirection.isSideways(dx: dx, dy: dx * CGFloat(tan(angle)) + 0.01))
-        XCTAssertLessThan(SkyScrubDirection.maxScrubAngle, 45, "ties go to the scroll")
+    /// A thumb swings in an arc: between the two it is followed a little further before it is called.
+    func testASlantInBetweenIsWatchedALittleLonger() {
+        for slant in [47.0, 52, 58] { XCTAssertNil(verdict(slant, travel: 12), "\(slant) degrees") }
+        XCTAssertEqual(verdict(50, travel: 17), true)
+        XCTAssertEqual(verdict(55, travel: 17), false)
+        XCTAssertLessThan(SkyScrubDirection.patience, 20, "the list must not feel held back")
+    }
+
+    /// On the sun, or after a rest, only a swipe close to straight up or down is a scroll.
+    func testAFingerHoldingTheSunMovesItUnlessItGoesStraightUpOrDown() {
+        for slant in [0.0, 45, 59] { XCTAssertEqual(verdict(slant, isHolding: true), true, "\(slant) degrees") }
+        for slant in [76.0, 90] { XCTAssertEqual(verdict(slant, isHolding: true), false, "\(slant) degrees") }
+        XCTAssertNil(verdict(65, travel: 12, isHolding: true))
+        XCTAssertEqual(verdict(65, travel: 17, isHolding: true), true)
+        XCTAssertEqual(verdict(72, travel: 17, isHolding: true), false)
+    }
+
+    func testTheSunIsHeldFromAFingersWidthAway() {
+        let sun = CGPoint(x: 200, y: 80)
+        XCTAssertTrue(SkyScrubDirection.isOnMarker(CGPoint(x: 220, y: 100), marker: sun))
+        XCTAssertFalse(SkyScrubDirection.isOnMarker(CGPoint(x: 240, y: 80), marker: sun))
     }
 }

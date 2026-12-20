@@ -1114,10 +1114,11 @@ struct SkyCard: View {
                 }
             }
             .contentShape(Rectangle())
-            // Sideways scrubs the sun; up and down scrolls the tab (`SkyScrubInput`). It used to be a
+            // Sideways scrubs the sun; up and down scrolls the tab (`SkyScrubDirection`). It used to be a
             // DragGesture from the first touch, which took every swipe that began on the card, so the
             // tab would not scroll from the countdown (Abu, 2026-12-12).
             .modifier(SkyScrubInput(
+                marker: sunPoint,
                 onChanged: { location in scrub(toX: location.x, in: rect, window: window) },
                 onEnded: { scrubber.end() }
             ))
@@ -1332,36 +1333,67 @@ struct SkyAdhanButton: View {
 // MARK: - Scrub or scroll
 
 /// Whether a touch on the sky card is a scrub or a scroll, judged from its first few points of travel
-/// (Abu, 2026-12-12: swiping up and down on the countdown moved the sun instead of the tab).
+/// (Abu, 2026-12-12: swiping up and down on the countdown moved the sun instead of the tab; 2026-12-19:
+/// the scroll "may be too strong, we have to think about this smartly so users can still easily change
+/// the moon/sun").
 ///
-/// The card sits in the Adhan tab's scrolling list, so most swipes that start on it are someone
-/// scrolling past. Only a mostly sideways movement scrubs: within `maxScrubAngle` of horizontal.
-/// Anything steeper is left to the list, which scrolls as it does everywhere else. Once a scrub has
-/// begun it stays a scrub to the end, however the finger wanders, since only its x moves the sun.
+/// The card sits in the Adhan tab's scrolling list, so a swipe that starts on it is often someone
+/// scrolling past. What tells the two apart is how far from level the swipe is AND whether the finger
+/// meant the sun:
+/// - Anywhere on the card, up to 45 degrees from level moves the sun at once, and 60 or more scrolls at
+///   once. In between the finger is watched for a few points more, because a thumb swings in an arc: a
+///   sideways stroke of the thumb often starts out at 50 degrees and levels off.
+/// - A finger that HOLDS the sun or the moon (it came down on it, or rested on the card before it moved)
+///   is there to move it: only a swipe close to straight up or down still scrolls.
+///
+/// From 2026-12-12 to 12-19 it was one line at 35 degrees, judged at 8 points: many sideways strokes of a
+/// thumb scrolled the tab. Once a scrub has begun it stays a scrub to the end, however the finger wanders,
+/// since only its x moves the sun; the full-screen sky, which has nothing to scroll, takes every direction
+/// (`SkyViewerDrag`).
 enum SkyScrubDirection {
     /// How far the finger travels, in points, before its direction is judged. Under the list's own
-    /// pan threshold, so the call is made before the list can claim a sideways swipe.
+    /// pan threshold, so a scroll is let go before the list would have begun one.
     static let decisionDistance: CGFloat = 8
+    /// How far a swipe between the two angles is followed before it is called by `Angles.leaning`.
+    static let patience: CGFloat = 16
+    /// How near the sun or the moon a finger comes down to be holding it, and how long a finger rests on
+    /// the card before it moves to be holding it from anywhere.
+    static let reach: CGFloat = 36
+    static let rest: TimeInterval = 0.2
 
-    /// The steepest movement, in degrees from horizontal, that still scrubs. Below 45 so a thumb's
-    /// slanted scroll (often 50 to 70 degrees) always scrolls; a scrub is a sideways stroke.
-    static let maxScrubAngle: Double = 35
+    /// Degrees from level.
+    struct Angles {
+        /// Up to here it scrubs at once.
+        let scrubs: Double
+        /// From here it scrolls at once.
+        let scrolls: Double
+        /// Between them, once `patience` runs out: up to here it scrubs.
+        let leaning: Double
 
-    /// Nil until the finger has travelled `decisionDistance`; then true for a scrub, false for a scroll.
-    static func verdict(dx: CGFloat, dy: CGFloat) -> Bool? {
-        guard max(abs(dx), abs(dy)) >= decisionDistance else { return nil }
-        return isSideways(dx: dx, dy: dy)
+        static let free = Angles(scrubs: 45, scrolls: 60, leaning: 52)
+        static let holding = Angles(scrubs: 60, scrolls: 75, leaning: 68)
     }
 
-    /// Whether a movement lies within `maxScrubAngle` of horizontal, however short it is.
-    static func isSideways(dx: CGFloat, dy: CGFloat) -> Bool {
-        Double(abs(dy)) <= Double(abs(dx)) * tan(maxScrubAngle * .pi / 180)
+    /// Nil while it is too soon to say; then true for a scrub, false for a scroll.
+    static func verdict(dx: CGFloat, dy: CGFloat, isHolding: Bool = false) -> Bool? {
+        let travel = hypot(dx, dy)
+        guard travel >= decisionDistance else { return nil }
+        let angles = isHolding ? Angles.holding : .free
+        let slant = Double(atan2(abs(dy), abs(dx))) * 180 / .pi
+        if slant <= angles.scrubs { return true }
+        if slant >= angles.scrolls { return false }
+        return travel < patience ? nil : slant <= angles.leaning
+    }
+
+    static func isOnMarker(_ point: CGPoint, marker: CGPoint) -> Bool {
+        hypot(point.x - marker.x, point.y - marker.y) <= reach
     }
 }
 
-/// The sky's scrub input, on the card and full screen: `SkyScrubDirection` decides, and only a scrub
-/// reaches the sky.
+/// The sky card's scrub input: `SkyScrubDirection` decides, and only a scrub reaches the sky.
 struct SkyScrubInput: ViewModifier {
+    /// Where the sun or the moon stands.
+    let marker: CGPoint
     let onChanged: (CGPoint) -> Void
     let onEnded: () -> Void
 
@@ -1373,7 +1405,7 @@ struct SkyScrubInput: ViewModifier {
             // A UIKit recognizer, because only UIKit lets a gesture FAIL early: a vertical swipe makes
             // it give up before the list's pan begins, so the list scrolls as if the card were not
             // there. A SwiftUI DragGesture has no way to decline a touch once it is watching it.
-            content.gesture(SkyScrubGesture(onChanged: onChanged, onEnded: onEnded))
+            content.gesture(SkyScrubGesture(marker: marker, onChanged: onChanged, onEnded: onEnded))
         } else {
             // Before iOS 18 a SwiftUI gesture cannot host a UIKit recognizer. The drag waits for the
             // same distance and then ignores a vertical swipe, so at least the sun never moves for one.
@@ -1381,8 +1413,9 @@ struct SkyScrubInput: ViewModifier {
                 DragGesture(minimumDistance: SkyScrubDirection.decisionDistance)
                     .onChanged { value in
                         if fallbackVerdict == nil {
-                            fallbackVerdict = SkyScrubDirection.isSideways(
-                                dx: value.translation.width, dy: value.translation.height)
+                            fallbackVerdict = SkyScrubDirection.verdict(
+                                dx: value.translation.width, dy: value.translation.height,
+                                isHolding: SkyScrubDirection.isOnMarker(value.startLocation, marker: marker))
                         }
                         if fallbackVerdict == true { onChanged(value.location) }
                     }
@@ -1397,11 +1430,23 @@ struct SkyScrubInput: ViewModifier {
 
 @available(iOS 18.0, *)
 private struct SkyScrubGesture: UIGestureRecognizerRepresentable {
+    let marker: CGPoint
     let onChanged: (CGPoint) -> Void
     let onEnded: () -> Void
 
     func makeUIGestureRecognizer(context: Context) -> SkyScrubRecognizer {
-        SkyScrubRecognizer()
+        let recognizer = SkyScrubRecognizer()
+        watchMarker(recognizer, context)
+        return recognizer
+    }
+
+    func updateUIGestureRecognizer(_ recognizer: SkyScrubRecognizer, context: Context) {
+        watchMarker(recognizer, context)
+    }
+
+    private func watchMarker(_ recognizer: SkyScrubRecognizer, _ context: Context) {
+        let marker = marker, converter = context.converter
+        recognizer.isOnMarker = { SkyScrubDirection.isOnMarker(converter.convert(globalPoint: $0), marker: marker) }
     }
 
     func handleUIGestureRecognizerAction(_ recognizer: SkyScrubRecognizer, context: Context) {
@@ -1419,9 +1464,23 @@ private struct SkyScrubGesture: UIGestureRecognizerRepresentable {
 /// One finger, judged by `SkyScrubDirection`: it begins on a sideways movement and fails on anything
 /// steeper, which hands the touch to the list's scrolling.
 private final class SkyScrubRecognizer: UIGestureRecognizer {
+    /// Whether a touch there, in the window, is on the sun or the moon.
+    var isOnMarker: (CGPoint) -> Bool = { _ in false }
+
     private var start: CGPoint?
+    private var startedAt: TimeInterval = 0
+    private var isHolding = false
+    /// Whether it has left where it came down, so the rest before it is over.
+    private var hasMoved = false
 
     private var isActive: Bool { state == .began || state == .changed }
+
+    /// The list does not scroll while this is still making up its mind: a swipe between the two angles is
+    /// watched for longer than the list waits. It answers within `patience`, and nothing else on the touch
+    /// waits for it.
+    override func shouldBeRequiredToFail(by other: UIGestureRecognizer) -> Bool {
+        other is UIPanGestureRecognizer && other.view is UIScrollView
+    }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
         super.touchesBegan(touches, with: event)
@@ -1434,7 +1493,10 @@ private final class SkyScrubRecognizer: UIGestureRecognizer {
             state = .failed
             return
         }
-        start = touch.location(in: nil)
+        let point = touch.location(in: nil)
+        start = point
+        startedAt = touch.timestamp
+        isHolding = isOnMarker(point)
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
@@ -1446,7 +1508,13 @@ private final class SkyScrubRecognizer: UIGestureRecognizer {
         }
         guard state == .possible else { return }
         let point = touch.location(in: nil)
-        switch SkyScrubDirection.verdict(dx: point.x - start.x, dy: point.y - start.y) {
+        let dx = point.x - start.x, dy = point.y - start.y
+        // A resting finger still trembles by a point or two.
+        if !hasMoved, hypot(dx, dy) > 3 {
+            hasMoved = true
+            if touch.timestamp - startedAt >= SkyScrubDirection.rest { isHolding = true }
+        }
+        switch SkyScrubDirection.verdict(dx: dx, dy: dy, isHolding: isHolding) {
         case .some(true): state = .began
         case .some(false): state = .failed
         case .none: break
@@ -1466,6 +1534,8 @@ private final class SkyScrubRecognizer: UIGestureRecognizer {
     override func reset() {
         super.reset()
         start = nil
+        isHolding = false
+        hasMoved = false
     }
 }
 

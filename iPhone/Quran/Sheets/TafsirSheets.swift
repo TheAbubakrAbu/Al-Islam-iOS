@@ -249,6 +249,7 @@ struct AyahTafsirSheet: View {
                                                 }
                                             }
                                         }
+                                        .fixedSize(horizontal: false, vertical: true)
                                         .frame(maxWidth: .infinity, alignment: author.isArabic ? .trailing : .leading)
                                     }
                                     #endif
@@ -930,6 +931,7 @@ struct SurahInfoSheet: View {
                                                 }
                                             }
                                         }
+                                        .fixedSize(horizontal: false, vertical: true)
                                         .frame(maxWidth: .infinity, alignment: arabic ? .trailing : .leading)
                                     }
                                     #endif
@@ -1486,7 +1488,7 @@ private struct SurahInfoPlaybackCard: View {
     @State private var closeAfterRange = false
 
     /// The row's height: the pill and the square play button share it, as the footer's do.
-    private static let rowHeight: CGFloat = 52
+    private static let rowHeight = ChooseReciterRowLabel.height
 
     var body: some View {
         HStack(spacing: 8) {
@@ -1526,34 +1528,7 @@ private struct SurahInfoPlaybackCard: View {
             settings.hapticFeedback()
             showReciterPicker = true
         } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "headphones")
-                    .font(.body.weight(.semibold))
-                    .foregroundColor(settings.accentColor.color)
-                    .frame(width: 24)
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Choose Reciter")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
-
-                    Text(settings.currentReciterDisplayName)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-
-                Spacer(minLength: 8)
-
-                Image(systemName: "chevron.forward")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity)
-            .frame(height: Self.rowHeight)
-            .contentShape(Rectangle())
+            ChooseReciterRowLabel()
         }
         .buttonStyle(.plain)
         .conditionalGlassEffect(rectangle: true)
@@ -2061,6 +2036,8 @@ private struct SummarizeChip: View {
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
+                // English beside Arabic, whose line is taller: the pair share one height.
+                .frame(maxHeight: .infinity)
                 .background(Capsule().fill(settings.accentColor.color.opacity(0.12)))
                 .contentShape(Capsule())
         }

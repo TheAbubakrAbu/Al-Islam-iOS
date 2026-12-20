@@ -620,6 +620,8 @@ struct StudyHintChip: View {
 
     let title: String
     let systemImage: String
+    /// Beside another hint: as tall as the taller of the two (its row is `fixedSize` vertically).
+    var fillsRow = false
     let action: () -> Void
 
     var body: some View {
@@ -633,6 +635,7 @@ struct StudyHintChip: View {
                 .foregroundColor(accent)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
+                .frame(maxHeight: fillsRow ? .infinity : nil)
                 .background(Capsule().fill(accent.opacity(0.12)))
                 .contentShape(Capsule())
         }

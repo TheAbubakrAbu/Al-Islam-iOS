@@ -4757,8 +4757,7 @@ struct HadithChapterView: View {
     /// chapter's own first or last part does it name the neighbouring chapter.
     @ViewBuilder
     private func chapterNavButtonPair() -> some View {
-        // From the top, so "Previous" and "Next" stay level when one name runs to more lines.
-        HStack(alignment: .top, spacing: 10) {
+        HStack(spacing: 10) {
             if let earlier = earlierPartStart {
                 navButton(title: String(localized: "Previous"), subtitle: partLabel(startingAt: earlier), enabled: true,
                           systemImage: "chevron.backward", trailing: false) { showPart(startingAt: earlier) }
@@ -4795,7 +4794,7 @@ struct HadithChapterView: View {
     private func navButton(title: String, subtitle: String, enabled: Bool, systemImage: String, trailing: Bool,
                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(alignment: .top, spacing: 10) {
+            HStack(spacing: 10) {
                 if !trailing {
                     chapterNavChevron(systemImage, enabled: enabled)
                 }

@@ -111,14 +111,13 @@ struct SunDay {
     }
 
     /// The clock's hours every six (12 AM, 6 AM, ...), for both charts' axes.
+    /// Read off the calendar, not counted from `start`: that stands on a whole hour of UTC, which is half
+    /// past in India, and the "6 AM" line stood at 6:30 there.
     var sixHours: [Date] {
-        var result: [Date] = []
-        var date = start
-        while date <= end {
-            if Calendar.current.component(.hour, from: date) % 6 == 0 { result.append(date) }
-            date = date.addingTimeInterval(3600)
-        }
-        return result
+        let calendar = Calendar.current
+        return (0...2).compactMap { calendar.date(byAdding: .day, value: $0, to: anchor) }
+            .flatMap { day in [0, 6, 12, 18].compactMap { calendar.date(bySettingHour: $0, minute: 0, second: 0, of: day) } }
+            .filter { $0 >= start && $0 <= end }
     }
 
     @MainActor
@@ -223,7 +222,10 @@ struct DayAndNightView: View {
     /// Opened from a day tile or the sky: the day's charts come first, the tab's progress after them.
     var dayLeads = false
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var day: SunDay?
+    /// What `day` was worked out from (`source`).
+    @State private var builtFrom: Int?
     @State private var progressDoor: TabProgressDoor?
 
     var body: some View {
@@ -274,13 +276,33 @@ struct DayAndNightView: View {
         .navigationTitle("Adhan Stats")
         .navigationBarTitleDisplayMode(.inline)
         .tabProgressDoors($progressDoor)
-        .onAppear(perform: build)
+        .onAppear { build(source) }
+        .onChange(of: source) { build($0) }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { build(source) }
+        }
     }
 
-    private func build() {
-        guard let location = live.currentLocation else { return }
+    /// Everything the day is worked out from: the place, the list's times (the method, the school and the
+    /// offsets are in them) and the prayer now, which turns the day over at Fajr. The page stays open under
+    /// the other tabs, and until 2026-12-19 it kept the old place's and the old method's times there.
+    private var source: Int {
+        var hasher = Hasher()
+        hasher.combine(live.currentLocation?.latitude)
+        hasher.combine(live.currentLocation?.longitude)
+        hasher.combine(live.prayersData)
+        hasher.combine(live.currentPrayer?.nameTransliteration)
+        hasher.combine(settings.hanafiMadhab)
+        return hasher.finalize()
+    }
+
+    /// `source` is passed in: an `onChange` closure belongs to the view before the change.
+    private func build(_ source: Int) {
+        guard let location = live.currentLocation else { day = nil; return }
         // Again once the next Fajr has come, when the page was left open overnight.
-        if let day, let nextFajr = day.nextFajr, Date() < nextFajr { return }
+        let isOver = day?.nextFajr.map { Date() >= $0 } ?? true
+        guard builtFrom != source || isOver else { return }
+        builtFrom = source
         day = SunDay.make(settings: settings, location: location)
     }
 
@@ -420,7 +442,9 @@ struct DayAndNightView: View {
     private func sunNote(_ day: SunDay) -> String {
         var lines: [String] = []
         if let fajr = day.markers.first(where: { $0.key == "Fajr" }),
-           let isha = day.markers.first(where: { $0.key == "Isha" }) {
+           let isha = day.markers.first(where: { $0.key == "Isha" }),
+           // Under a midnight sun the two are borrowed from another latitude, and the sun is up at both.
+           fajr.altitude < 0, isha.altitude < 0 {
             lines.append(String(localized: "Fajr begins with the sun \(Int((-fajr.altitude).rounded()))° below the horizon, and Isha at \(Int((-isha.altitude).rounded()))°."))
         }
         lines.append(settings.hanafiMadhab

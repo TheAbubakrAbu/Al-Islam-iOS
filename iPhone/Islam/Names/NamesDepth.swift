@@ -316,6 +316,7 @@ struct NameDetailView: View {
                             chip(String(localized: "Root \(depth.root)"), systemImage: nil)
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
                 }
             }
@@ -342,6 +343,7 @@ struct NameDetailView: View {
         .foregroundColor(accent)
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
+        .frame(maxHeight: .infinity)
         .background(Capsule().fill(accent.opacity(0.12)))
     }
 

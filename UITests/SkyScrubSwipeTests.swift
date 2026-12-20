@@ -5,8 +5,8 @@ import XCTest
 ///
 /// Abu, 2026-12-12: "when I scroll up and down on the prayer countdown it counts it as left and right
 /// and won't let me go up and down". The card's drag used to take every touch that began on it. It now
-/// judges the first few points of travel (`SkyScrubDirection`): within 35 degrees of level it scrubs,
-/// steeper it gives the touch up to the list.
+/// judges the first few points of travel (`SkyScrubDirection`): up to 45 degrees from level it scrubs, from
+/// 60 it gives the touch up to the list, and in between it watches a little longer.
 ///
 /// The decision itself is unit tested (`SkyScrubDirectionTests`). What only a real swipe can show is
 /// the hand-off: that the list actually scrolls once the card's recogniser fails, and that a sideways
@@ -61,6 +61,37 @@ final class SkyScrubSwipeTests: XCTestCase {
         drag(arc, dx: -150, dy: -55, fromX: 0.75)
         XCTAssertEqual(scrubs(app), 2, "a drag 20 degrees off level did not move the sun")
         XCTAssertEqual(arc.frame.minY, rest, accuracy: 2, "a drag 20 degrees off level scrolled the tab")
+
+        // The stroke of a thumb that swings up as it crosses: until 2026-12-19 this scrolled.
+        drag(arc, dx: 130, dy: -105, fromX: 0.3)
+        XCTAssertEqual(scrubs(app), 3, "a drag 39 degrees off level did not move the sun")
+        XCTAssertEqual(arc.frame.minY, rest, accuracy: 2, "a drag 39 degrees off level scrolled the tab")
+    }
+
+    /// A finger that comes down on the sun is there to move it: a swipe as steep as a thumb's scroll (65
+    /// degrees) takes the sun along, and the same swipe beside it scrolls. Tried again with the tab scrolled a
+    /// little, since the card has to know where the sun is on the screen at that moment.
+    func testTakingHoldOfTheSunWinsOverTheScroll() {
+        let app = launch(["-skyNow", "15:10"])
+        let arc = dayPreview(app)
+        let rest = arc.frame.minY
+
+        // A little past three: two thirds of the way across, partway down.
+        drag(arc, dx: 50, dy: -107, fromX: 0.64, fromY: 0.42)
+        XCTAssertEqual(scrubs(app), 1, "a steep swipe that began on the sun did not move it")
+        XCTAssertEqual(arc.frame.minY, rest, accuracy: 2, "a steep swipe that began on the sun scrolled the tab")
+
+        drag(arc, dx: 0, dy: -60, fromX: 0.25)
+        let scrolled = arc.frame.minY
+        XCTAssertLessThan(scrolled, rest - 25, "a swipe up beside the sun did not scroll the tab")
+
+        drag(arc, dx: 50, dy: -107, fromX: 0.64, fromY: 0.42)
+        XCTAssertEqual(scrubs(app), 2, "with the tab scrolled, the card lost track of where the sun is")
+        XCTAssertEqual(arc.frame.minY, scrolled, accuracy: 2)
+
+        drag(arc, dx: 50, dy: 107, fromX: 0.25)
+        XCTAssertEqual(scrubs(app), 2, "a steep swipe beside the sun moved it")
+        XCTAssertGreaterThan(arc.frame.minY, scrolled + 20, "a steep swipe beside the sun did not scroll the tab")
     }
 
     /// A tap on the countdown opens the sky full screen, and its X returns to the same card (Abu,
@@ -82,6 +113,42 @@ final class SkyScrubSwipeTests: XCTestCase {
         app.buttons["Close"].firstMatch.tap()
         XCTAssertTrue(sky.waitForNonExistence(timeout: 5), "the X did not close the sky")
         XCTAssertEqual(scrubs(app), 1, "the tap moved the card's sun")
+    }
+
+    /// Full screen there is nothing to scroll, so a drag moves the sky whichever way it goes and wherever
+    /// it starts, straight down on the words too, and never pulls the page away. A tap on the sky closes it
+    /// (Abu, 2026-12-19: "make me be able to scroll anywhere"; "if i click anywhere on the background it
+    /// collapses").
+    func testTheFullSkyTakesADragFromAnywhereAndClosesOnATap() {
+        let app = launch()
+        dayPreview(app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.80)).tap()
+        let sky = app.descendants(matching: .any).matching(identifier: "skyViewer").firstMatch
+        XCTAssertTrue(sky.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        let back = app.buttons["Back to Now"].firstMatch
+        let rest = sky.frame
+
+        for (name, x, y, dx, dy) in [("down the middle of the sky", 0.5, 0.45, 0.0, 170.0), ("up from the countdown", 0.5, 0.84, 0, -170),
+                                     ("down from the prayer's name", 0.5, 0.12, 0, 170), ("slanted", 0.3, 0.5, 70, 120),
+                                     ("from near the edge", 0.04, 0.5, 120, 0)] {
+            let from = sky.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y))
+            from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: dx, dy: dy)), withVelocity: .default, thenHoldForDuration: 0.2)
+            XCTAssertTrue(back.waitForExistence(timeout: 3), "a drag \(name) did not move the sky")
+            XCTAssertEqual(sky.frame.minY, rest.minY, accuracy: 1, "a drag \(name) pulled the page")
+            back.tap()
+            XCTAssertTrue(back.waitForNonExistence(timeout: 4))
+        }
+
+        app.buttons["Show Only the Sky"].firstMatch.tap()
+        // Not the X: the tab underneath has Close buttons of its own.
+        let stats = app.buttons["skyViewerStats"].firstMatch
+        XCTAssertTrue(stats.waitForNonExistence(timeout: 4), "the eye left the buttons up")
+        let corner = sky.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.95))
+        corner.tap()
+        XCTAssertTrue(stats.waitForExistence(timeout: 4), "a tap did not bring the words back")
+        Thread.sleep(forTimeInterval: 0.6)
+        corner.tap()
+        XCTAssertTrue(sky.waitForNonExistence(timeout: 5), "a tap on the sky did not close it")
     }
 
     /// Full screen, a sideways drag moves the sun and leaves it there until Back to Now, and the charts
@@ -111,11 +178,11 @@ final class SkyScrubSwipeTests: XCTestCase {
 
     // MARK: Helpers
 
-    private func launch() -> XCUIApplication {
+    private func launch(_ arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-launchTabAdhan",
                                "-seedBool", "simpleMode=0,THEfirstLaunch=0,showSkyView=1",
-                               "-skyScrubProbe"]
+                               "-skyScrubProbe"] + arguments
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
         // The launch cover sits over the tab for its first seconds (the other UI tests wait the same).
@@ -136,15 +203,22 @@ final class SkyScrubSwipeTests: XCTestCase {
     /// The finger always lands on a part of the card that is in sight. A swipe up can carry the card so
     /// far that the spot sits under the title bar, where a touch scrolls nothing (seen 2026-12-15, the
     /// swipe back down failing two times in three).
-    private func drag(_ arc: XCUIElement, dx: CGFloat, dy: CGFloat, fromX: CGFloat = 0.5) {
+    private func drag(_ arc: XCUIElement, dx: CGFloat, dy: CGFloat, fromX: CGFloat = 0.5, fromY: CGFloat = 0.72) {
         let bar = XCUIApplication().navigationBars.firstMatch
         let frame = arc.frame
-        let y = max(frame.minY + frame.height * 0.72, bar.exists ? bar.frame.maxY + 16 : 0)
+        let y = max(frame.minY + frame.height * fromY, bar.exists ? bar.frame.maxY + 16 : 0)
         XCTAssertLessThan(y, frame.maxY, "the card has scrolled out of sight")
         let from = arc.coordinate(withNormalizedOffset: CGVector(dx: fromX, dy: (y - frame.minY) / max(frame.height, 1)))
         let to = from.withOffset(CGVector(dx: dx, dy: dy))
         from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.4)
-        Thread.sleep(forTimeInterval: 1.0)
+        // Until the tab has stopped coasting, which on a busy Mac can take longer than a second.
+        var last = CGFloat.infinity
+        for _ in 0..<8 {
+            Thread.sleep(forTimeInterval: 1.0)
+            let now = arc.frame.minY
+            if abs(now - last) < 0.5 { break }
+            last = now
+        }
     }
 
     private func scrubs(_ app: XCUIApplication) -> Int? {

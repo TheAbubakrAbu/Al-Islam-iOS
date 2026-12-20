@@ -384,7 +384,7 @@ enum ArabicTopicCatalog {
         caption: String(localized: "Look-alike letters joined, a mark on each"),
         specimen: LetterCombinationsView.specimen, face: .reader,
         aliases: ["Huruf Kombinasi", "Mixed Letters", "Joined Letters", "حروف مركبة", "الحروف المركبة"],
-        keywords: ["combination", "combinations", "mixed", "joined", "look alike", "dots", "harakat", "tashkeel",
+        keywords: ["combination", "combinations", "mixed", "joined", "look alike", "sound alike", "qalqalah", "heavy", "throat", "dots", "harakat", "tashkeel",
                    "fluency", "qaidah", "iqra", "qiraati", "drill", "practice", "read", "letters"])
 
     static let vowelPractice = ArabicTopic(

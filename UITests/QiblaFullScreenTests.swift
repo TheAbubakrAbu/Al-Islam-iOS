@@ -1,14 +1,14 @@
 import XCTest
 
-/// Touch and hold the compass beside the city on the Adhan tab, choose View Fullscreen, and the
-/// Qiblah compass opens full screen; the row's copy actions are still in the same menu.
+/// Touch and hold the compass beside the city on the Adhan tab and it opens full screen at once; a tap on
+/// its background, or the X, closes it. The Earth, the Moon and a Name of Allah close the same way.
 ///
 /// Abu, 2026-12-13: "Is there a way to open the qibla full screen from the top like maybe holding it
-/// down?" In a List a row's context menu answers a hold anywhere on the row, and this row already had
-/// one (Copy City Name, Copy Coordinates), so a hold that opened the compass straight away never fired:
-/// the menu's own hold took the touch. The compass now leads that menu as View Fullscreen, the app's
-/// name for the item on every held thing. What is checked here lives between SwiftUI and UIKit (which
-/// menu a hold on the compass raises), so it touches the real row.
+/// down?" In a List a row's context menu answers a hold anywhere on the row, and this row already has one
+/// (Copy City Name, Copy Coordinates), so the compass's own hold goes first (`QiblaHold`, iOS 18).
+/// Abu, 2026-12-19: "for all big screen things ... if i click anywhere on the background it collapses".
+/// What is checked here lives between SwiftUI and UIKit (which hold and which tap wins), so it touches the
+/// real screens.
 final class QiblaFullScreenTests: XCTestCase {
 
     override func setUpWithError() throws {
@@ -19,21 +19,16 @@ final class QiblaFullScreenTests: XCTestCase {
         MonkeyTests.skipQuiescenceWait()
     }
 
-    /// A hold on the compass raises the row's menu with View Fullscreen first, which opens the
-    /// full-screen compass and leaves the row's compass as it was; the X closes it.
-    func testHoldMenuOpensTheCompassFullScreen() {
+    /// A hold on the compass opens it full screen and leaves the row's as it was; the X closes it.
+    func testAHoldOpensTheCompassFullScreen() {
         let app = launch()
         let compass = rowCompass(app)
         XCTAssertEqual(compass.value as? String, "Collapsed")
 
         compass.press(forDuration: 1.2)
-        let viewFullscreen = app.buttons["View Fullscreen"]
-        XCTAssertTrue(viewFullscreen.waitForExistence(timeout: 5), "holding the compass raised no menu with View Fullscreen")
-        XCTAssertTrue(app.buttons["Copy City Name"].exists, "the row's menu lost Copy City Name")
-
-        viewFullscreen.tap()
         let hint = fullScreenHint(app)
-        XCTAssertTrue(hint.waitForExistence(timeout: 5), "View Fullscreen did not open the compass full screen")
+        XCTAssertTrue(hint.waitForExistence(timeout: 5), "holding the compass did not open it full screen")
+        XCTAssertFalse(app.buttons["Copy City Name"].exists, "the row's menu came up as well")
         let close = app.buttons["qiblaViewerClose"]
         XCTAssertTrue(close.exists, "the full-screen compass has no Close button")
         XCTAssertEqual(close.label, "Close")
@@ -43,27 +38,68 @@ final class QiblaFullScreenTests: XCTestCase {
         XCTAssertEqual(rowCompass(app).value as? String, "Collapsed", "the hold also enlarged the row's compass")
     }
 
-    /// With the compass enlarged the row carries a second menu (on the coordinates); a hold on the
-    /// compass still offers View Fullscreen.
-    func testHoldMenuOffersFullscreenWhileEnlarged() {
-        let app = launch()
-        let compass = rowCompass(app)
-        compass.tap()
-        expectation(for: NSPredicate(format: "value == %@", "Expanded"), evaluatedWith: compass)
-        waitForExpectations(timeout: 3)
-        Thread.sleep(forTimeInterval: 1.0)
+    /// The background closes it; the dial and the panel, which are what it is there to show, do not.
+    func testATapOnTheBackgroundClosesTheCompass() {
+        let app = launch(["-glanceAction", "qibla"])
+        let hint = fullScreenHint(app)
+        XCTAssertTrue(hint.waitForExistence(timeout: 10), "the compass did not open")
+        Thread.sleep(forTimeInterval: 1)
 
-        rowCompass(app).press(forDuration: 1.2)
-        XCTAssertTrue(app.buttons["View Fullscreen"].waitForExistence(timeout: 5),
-                      "holding the enlarged compass raised no menu with View Fullscreen")
+        let screen = app.windows.firstMatch
+        screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.40)).tap()
+        hint.tap()
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertTrue(hint.exists, "a tap on the dial or the panel closed the compass")
+
+        screen.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.10)).tap()
+        XCTAssertTrue(hint.waitForNonExistence(timeout: 5), "a tap on the background did not close the compass")
+    }
+
+    /// On the globe a tap does nothing; on the sky round it, it closes the page.
+    func testATapOnTheSkyClosesTheEarthAndTheMoon() {
+        for globe in ["earth", "moon"] {
+            let app = launch(["-glanceAction", globe])
+            let close = app.buttons["Close"].firstMatch
+            XCTAssertTrue(close.waitForExistence(timeout: 10), "the \(globe) did not open")
+            Thread.sleep(forTimeInterval: 1.5)
+
+            let screen = app.windows.firstMatch
+            screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.36)).tap()
+            Thread.sleep(forTimeInterval: 1)
+            XCTAssertTrue(close.exists, "a tap on the \(globe) closed it")
+
+            // Between the buttons at the two top corners.
+            screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.10)).tap()
+            XCTAssertTrue(close.waitForNonExistence(timeout: 5), "a tap beside the \(globe) did not close it")
+            app.terminate()
+        }
+    }
+
+    /// One of the 99 Names, full screen: the blank room round the words closes it, inside the card too, and
+    /// the words do not.
+    func testATapBesideTheWordsClosesAName() {
+        let app = launch(["-islamDestination", "namesOfAllah", "-focusName", "5"], tab: "-launchTabIslam")
+        let share = app.buttons["Share Name"].firstMatch
+        let title = app.staticTexts["The Giver of Peace"].firstMatch
+        XCTAssertTrue(share.waitForExistence(timeout: 15), "the Name did not open")
+        Thread.sleep(forTimeInterval: 1)
+
+        title.tap()
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertTrue(share.exists, "a tap on the words closed the Name")
+
+        // Beside the words, in line with them.
+        let row = title.frame, screen = app.windows.firstMatch
+        screen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 40, dy: row.midY)).tap()
+        XCTAssertTrue(share.waitForNonExistence(timeout: 5), "a tap beside the words did not close the Name")
     }
 
     // MARK: Helpers
 
-    private func launch() -> XCUIApplication {
+    private func launch(_ arguments: [String] = [], tab: String = "-launchTabAdhan") -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-launchTabAdhan",
-                               "-seedBool", "simpleMode=0,THEfirstLaunch=0,travelTurnOffAutomatic=0,travelTurnOnAutomatic=0"]
+        app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", tab,
+                               "-seedBool", "simpleMode=0,THEfirstLaunch=0,travelTurnOffAutomatic=0,travelTurnOnAutomatic=0"] + arguments
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
         // The launch cover sits over the tab for its first seconds (the other UI tests wait the same).

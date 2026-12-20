@@ -5695,7 +5695,7 @@ struct QuranView: View {
                         rankedSearchNotice
                         ForEach(bestHits.paired { surahAndAyah($0.surah, $0.ayah) }, id: \.item.id) { pair in
                             ayahHitRow(hit: pair.item, surah: pair.found.surah, ayah: pair.found.ayah, context: context,
-                                       section: "best", highlight: rankedOutcome?.highlightQuery)
+                                       section: "best", highlight: rankedOutcome?.highlight(for: pair.item))
                         }
                     }
                 }
@@ -5900,7 +5900,7 @@ struct QuranView: View {
             rankedSearchNotice
             ForEach(outcome.hits.paired { surahAndAyah($0.surah, $0.ayah) }, id: \.item.id) { pair in
                 ayahHitRow(hit: pair.item, surah: pair.found.surah, ayah: pair.found.ayah, context: context,
-                           section: "ranked", highlight: outcome.highlightQuery)
+                           section: "ranked", highlight: outcome.highlight(for: pair.item))
             }
         }
 

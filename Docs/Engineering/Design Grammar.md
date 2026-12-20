@@ -25,8 +25,14 @@ Rules:
 - Icon headers belong to tab roots and to an Islam tab resource's own screen (Abu, 2026-12-13, section 9). A
   settings page or a page opened FROM a resource (an article, a lesson, a letter) never puts a symbol on its header.
 - Accent title and icon only for a section that is YOURS (Your Summary, Favorites, Bookmarks, Saved Reflections,
-  Last Read, Khatm Progress, the Prayer Tracker, Start Here, Need a Hand?). Catalogs, settings, search results and
-  Ask AI stay gray. The icon follows its title.
+  Last Read, Khatm Progress, Start Here, Need a Hand?). Catalogs, settings, search results and Ask AI stay gray, and
+  so does every header on the Adhan tab, the Prayer Tracker with them (section 9b). The icon follows its title.
+- **Accent headers stand at the top or the foot of a page, never in the middle** (Abu, 2026-12-19: "im fine with
+  color being at the top or the bottom just not in the middle unless its special or favorite"). Between two gray
+  headers a section is gray, even one that is yours (LAST PRAYER on the Rakah Counter). Two kinds are accent wherever
+  they stand: FAVORITES and BOOKMARKS (the 99 Names, the Journal, a search's bookmarks), and a level above the gray
+  headers (QIRAAH OF in the reciter list). TODAY leads the Islam tab in the accent, over START HERE and FAVORITES, as
+  YOUR SUMMARY leads the Quran and Hadith tabs.
 - Everything in the cluster stays at the trailing edge, on one line or two. A list's order and Compact sit
   left of the count while they fit; where they do not, the count keeps its place beside the title and they
   take the line under it, trailing too (`SectionPillHeader.listHeader`, 2026-12-15: a search's "3 Hadiths •
@@ -182,6 +188,14 @@ row sets the row, its neighbours fill it, and the words line up at the top.
   the filling cards stretch to whatever height the page offers.
 - **`minimumScaleFactor` shortens a line as it shrinks it**, so one long word can leave its tile shorter than the
   rest. Filling the row covers this as well.
+- **Columns side by side share their rows too** (2026-12-19). Two stacks next to each other drift apart from the
+  first line that wraps, though every card in them is right on its own: the two roads of a divided chain of
+  narration stood a line apart from the third narrator down. Where the cards of two columns read across, lay them
+  out as rows (`IsnadRoads` in `IsnadDiagram.swift`, a `Grid`, or a `SummaryTileGrid`) and let the links between
+  them take up the slack.
+- **Previous and Next are not cards: they stay centred** (Abu, 2026-12-19: "that doesn't count, keep it
+  centered"). Each label sits centred on its chevron and the two halves on each other, even when one name takes a
+  second line. Never line the pair up from the top.
 - Check with one short card beside one long one, and again at an accessibility text size.
 
 ## 5. Colour
@@ -229,6 +243,15 @@ row sets the row, its neighbours fill it, and the words line up at the top.
   a snake of equal chips read right to left.
 - A resource's opening is a `ResourceHero`; an article's parts use the article kit (`ArticleDesign.swift`).
 - Dialogs are confirmation dialogs, not alerts (except the two that take text).
+- **A picture that fills the screen closes on a tap on its background** (2026-12-19), as well as on its X and on
+  VoiceOver's escape: the Earth, the Moon, the Qiblah compass, the full sky, and everything the focus overlay
+  shows (a Name, a letter, a surah, a diagram). A SwiftUI page uses `closesOnBackgroundTap`, and what it shows
+  swallows its own taps (`isNotBackground`); a globe closes itself from its controller, which knows where the
+  globe ends. Anything else a lone tap used to do there moves to a button (the sky's eye). A page you WORK in (a
+  dua session, Pray with Counter) keeps its buttons only: a stray touch must not end it.
+- **Words that come and go never move what they are about** (2026-12-19). The Qiblah compass lays out the longest
+  thing it can say, hidden, and draws what it does say on top (`QiblaView.words`), so the dial stands still when
+  a warning appears. Anything new said there goes into `widest` too.
 
 ### 6a. Saying it worked, and making sure (2026-12-16)
 
@@ -407,7 +430,8 @@ A page leaves out what it does not have; it never reorders.
 
 `ResourceSectionHeader(title, count:, icon:)` on every section of a resource's own screen: a symbol always, a count
 where the section lists things you open, none for controls or prose; `accentTitle` for a section that is yours
-(START HERE, CONTINUE, a last result). A header with a control (a shuffle, a fold) is a `SectionPillHeader` with
+(START HERE, CONTINUE, a last result); on the Adhan tab every header is gray, the PRAYER TRACKER with the rest
+(Abu, 2026-12-19). A header with a control (a shuffle, a fold) is a `SectionPillHeader` with
 the same title, symbol and count. Search results use `magnifyingglass`. A section of one (ASK AI's banner on the
 root, the Alphabet's SAY IT FAST) has no count, and START HERE and CONTINUE never have one.
 
@@ -440,10 +464,14 @@ root, the Alphabet's SAY IT FAST) has no count, and START HERE and CONTINUE neve
 Abu: "do as much as u can artwork graphics diagrams charts". The drawings have a page of their own, one tap from
 the resource, so the resource's first layer stays the simple one.
 
-- **The name** (Abu, 2026-12-16: "a consistent name for it everywhere"): a tab's own page of charts is **In
-  Numbers** on its capsule, with `chart.bar.xaxis`, and "... in Numbers" at the top of the page: The Quran in
-  Numbers, Hadith in Numbers, The Day in Numbers (the Adhan tab's, Day and Night until then), You in Numbers.
-  **In Pictures** is a resource's page of drawings, this section's. No third name.
+- **The name** (Abu, 2026-12-16: "a consistent name for it everywhere", then "maybe call it charts or stats"): a
+  page of numbers and charts is **Stats** on its capsule, with `chart.bar.xaxis`, and "<Whose> Stats" at the top
+  of the page: Quran Stats, Hadith Stats, Adhan Stats, Qiraat Stats, Grammar Stats, Your Stats. **In Pictures**
+  is a resource's page of drawings, this section's. No third name ("In Numbers" and "Day and Night" are gone).
+- **A tab's Stats page begins with the person**: `TabProgressSections(tab:door:)`, three figures and three badges
+  of that tab, each header with a View All into Your Progress, then the charts. Opened for its charts (a day
+  tile, the sky), the charts come first. The numbers are `ProfileStats` and the badges `AlIslamBadge`, never
+  counted again for the page. The List wears `.tabProgressDoors($door)`, which holds the pushes and the sheet.
 - **The door** is `InPicturesSection` holding a `PictureDoorLabel(title:caption:)` with a small plate of the
   page's first picture. The plate is drawn, never a symbol.
 - **The page** is a list of sections, each a `ResourceSectionHeader` over one `DataChartBlock`: a title that says

@@ -174,6 +174,7 @@ struct HamzatulWaslView: View {
                           rule: String(localized: "Said only when you start on its word."),
                           example: "ٱهۡدِنَا", reading: "ihdinaa (1:6)")
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 4)
 
             // The same phrase is a row of AFTER A LONG VOWEL too: its own selection id, so one tap

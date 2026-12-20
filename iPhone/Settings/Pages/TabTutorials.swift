@@ -184,6 +184,8 @@ struct TutorialStep: Identifiable {
     var actions: [TutorialAction] = []
     /// The card shows the home city as it is now, and again when the picker closes.
     var showsHomeCity = false
+    /// The current reciter's name above the card's Choose Reciter button.
+    var showsReciter = false
     /// False where the reader cannot use what the card describes right now (Simple Mode hid it, the
     /// setting that shows it is off).
     var isAvailable: () -> Bool = { true }
@@ -301,7 +303,8 @@ enum TutorialCatalog {
                      title: InterfaceText("Listen"),
                      detail: InterfaceText("Tap the reader's play button for “Play Surah” and “Choose Reciter”; in Hafs, hold it for “Play Custom Range”. While a recitation plays, the Now Playing bar stays at the foot of every tab."),
                      place: InterfaceText("Quran reader"),
-                     actions: [.setting(.reciters, label: InterfaceText("Choose Reciter"))]),
+                     actions: [.setting(.reciters, label: InterfaceText("Choose Reciter"))],
+                     showsReciter: true),
         TutorialStep(id: "quran.tajweed", tab: .quran, systemImage: "paintpalette.fill",
                      title: InterfaceText("Tajweed colors"),
                      detail: InterfaceText("“Show Tajweed Colors” is on from the start. Tap the “Legend” pill in the reader for the full guide to the colors, or hold it for a quick look."),
@@ -553,6 +556,9 @@ struct TabTutorialView: View {
         #if HAS_ADHAN
         if step.showsHomeCity { return AnyView(TutorialHomeCityLine()) }
         #endif
+        #if HAS_QURAN
+        if step.showsReciter { return AnyView(TutorialReciterLine()) }
+        #endif
         return nil
     }
 
@@ -601,6 +607,22 @@ private struct TutorialHomeCityLine: View {
               systemImage: "house.fill")
             .font(.subheadline.weight(.semibold))
             .foregroundColor(city.isEmpty ? .secondary : .primary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+#endif
+
+#if HAS_QURAN
+/// "Reciter: Mishary Alafasy" on the Listen card, whose button opens the reciters (Abu, 2026-12-19: "Any
+/// time there is choose reciter it should mention who the current reciter is"). It follows a new pick.
+private struct TutorialReciterLine: View {
+    private let settings = Settings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    var body: some View {
+        Label(String(localized: "Reciter: \(settings.currentReciterDisplayName)"), systemImage: "headphones")
+            .font(.subheadline.weight(.semibold))
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
     }

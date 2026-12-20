@@ -987,6 +987,9 @@ struct AyahActionsSheet: View {
     /// the host has no select mode, or is already in it: no tile then.
     var onSelectAyahs: (() -> Void)? = nil
 
+    /// The rows' width, which their titles' shared size is worked out from (`rowWidth`).
+    @State private var contentWidth: CGFloat = 0
+
     private var isBookmarked: Bool { settings.bookmarkIndex(surah: surah.id, ayah: ayah.id) != nil }
     private var currentNote: String { settings.bookmarkNoteText(surah: surah.id, ayah: ayah.id) }
     private var currentHighlight: AyahHighlightColor? {
@@ -1024,11 +1027,11 @@ struct AyahActionsSheet: View {
     static let contentHorizontalPadding: CGFloat = 16
     static let contentTopPadding: CGFloat = 8
     static let contentSpacing: CGFloat = 14
-    /// A square button's height: about its width with four across a phone.
-    static let squareHeight: CGFloat = 76
-    /// The squares' row (and the air above it): the first row of actions the medium detent has to
-    /// show for the sheet to open there.
-    static let firstActionRowHeight: CGFloat = squareHeight + 2
+    /// The first strip of actions, which the medium detent has to show for the sheet to open there: a
+    /// strip with one-line titles is 69 pt tall, with two-line ones (a longer language) about 84.
+    static let firstActionRowHeight: CGFloat = 78
+    /// How much of the accent a strip's glass carries: more than a pill's, since the strips lead.
+    static let stripTint: Double = 0.16
     /// A pill's height; its ends are half of it.
     static let pillHeight: CGFloat = 46
     /// The tiles' corner, gentler than `GlassCorner.rectangle`: at 24 pt a 62 pt tile is most of the
@@ -1511,26 +1514,50 @@ struct AyahActionsSheet: View {
         }
     }
 
-    // MARK: Square buttons, Copy and Share, the highlighter's dots, then the rest as pills
+    // MARK: The Listen panel, the strip, the highlighter's dots, then the rest as pills
     //
     // Abu, 2026-12-09: "holding down an ayah with all those options there's too many is overwhelming
     // how can I make it prettier and less overwhelming". Shown three ways as real screens (the tiles
     // that shipped, a short list of rows and menus, pills under a word per group), he picked the pills,
     // with their rows filled the way the tiles filled theirs. The sheet's two switches moved to a menu
-    // in its toolbar (`optionsMenu`). The same day the round buttons became squares holding Play This
-    // Ayah and Play From Ayah, and Copy and Share went to a full-width row under them.
+    // in its toolbar (`optionsMenu`).
+    //
+    // Over the pills stood four squares, Bookmark and Note beside Play This and Play From, and the rest
+    // of the playing was a group of pills further down. Abu, 2026-12-19: "Put choose reciter underneath
+    // play this and play from also we gotta make that row look better ... maybe put all the listen stuff
+    // in the first row". So each row holds ONE kind of thing now: every way to play the ayah in one
+    // panel with the reciter under it, then Bookmark, Note, Copy and Share in a strip of the same make
+    // (the symbol over a short title, as the system's menus draw a row of actions).
 
-    /// The four actions a hold is most often for, as square buttons over the rest: Bookmark, Note,
-    /// and on Hafs Play This Ayah and Play From Ayah, each with a short title. They leave their groups.
-    /// Abu, 2026-12-09: "Make copy and share ayahs take up full width and have play this ayah and play
-    /// from ayah instead there and have it be square instead of circle".
-    private var quickActions: [AyahAction] {
+    /// Every way to play this ayah, in one row: Play This and Play From first, so the reciter's row
+    /// stands right under them. Hafs only, like the menus' playback.
+    private var listenActions: [AyahAction] {
+        let actions = playActions
+        func short(_ id: String, _ title: String, _ systemImage: String? = nil) -> AyahAction? {
+            guard let full = actions.first(where: { $0.id == id }) else { return nil }
+            return AyahAction(id: id, title: title, systemImage: systemImage ?? full.systemImage,
+                              kind: full.kind, accessibilityLabel: full.title, action: full.action)
+        }
+        let wordsPlaying = wordClips.isPlaying(surah: surah.id, ayah: ayah.id)
+        return [
+            // "Play This" (Abu, 2026-12-13: "Call play play this"): beside Play From, the one ayah.
+            short("play", String(localized: "Play This"), "play.fill"),
+            // The menu of how far to carry on (page, surah, juz, on and on).
+            short("playFrom", String(localized: "Play From"), "forward.fill"),
+            short("repeat", String(localized: "Repeat")),
+            short("customRange", String(localized: "Range")),
+            short("wordByWord", wordsPlaying ? String(localized: "Stop") : String(localized: "By Word"),
+                  wordsPlaying ? "stop.fill" : nil),
+        ].compactMap { $0 }
+    }
+
+    /// Bookmark, Note, Copy, Share: the four a hold is most often for besides playing.
+    private var stripActions: [AyahAction] {
         var list: [AyahAction] = []
-        if var bookmark = markActions.first(where: { $0.id == "bookmark" }) {
-            bookmark = AyahAction(id: bookmark.id,
-                                  title: isBookmarked ? String(localized: "Unbookmark") : String(localized: "Bookmark"),
-                                  systemImage: bookmark.systemImage, accessibilityLabel: bookmark.title, action: bookmark.action)
-            list.append(bookmark)
+        if let bookmark = markActions.first(where: { $0.id == "bookmark" }) {
+            list.append(AyahAction(id: bookmark.id,
+                                   title: isBookmarked ? String(localized: "Unbookmark") : String(localized: "Bookmark"),
+                                   systemImage: bookmark.systemImage, accessibilityLabel: bookmark.title, action: bookmark.action))
         }
         // Add Note, or once there is one the Note menu (Edit Note, Remove Note): the Mark group's last
         // action, which alone under its word made a row of one.
@@ -1538,74 +1565,66 @@ struct AyahActionsSheet: View {
             list.append(AyahAction(id: note.id, title: String(localized: "Note"), systemImage: note.systemImage,
                                    kind: note.kind, accessibilityLabel: note.title, action: note.action))
         }
-        if let play = playActions.first(where: { $0.id == "play" }) {
-            // "Play This" (Abu, 2026-12-13: "Call play play this"): beside Play From, the one ayah.
-            list.append(AyahAction(id: play.id, title: String(localized: "Play This"), systemImage: "play.fill",
-                                   accessibilityLabel: play.title, action: play.action))
+        if let copy = textActions.first(where: { $0.id == "copy" }) {
+            list.append(AyahAction(id: copy.id, title: String(localized: "Copy"), systemImage: copy.systemImage,
+                                   accessibilityLabel: copy.title, action: copy.action))
         }
-        // The menu of how far to carry on (page, surah, juz, on and on), as in the Listen group it left.
-        if let playFrom = playActions.first(where: { $0.id == "playFrom" }) {
-            list.append(AyahAction(id: playFrom.id, title: String(localized: "Play From"), systemImage: "forward.fill",
-                                   kind: playFrom.kind, accessibilityLabel: playFrom.title))
-        }
+        list.append(AyahAction(id: shareAction.id, title: String(localized: "Share"), systemImage: shareAction.systemImage,
+                               accessibilityLabel: shareAction.title, action: shareAction.action))
         return list
     }
 
-    /// Copy Ayah and Share Ayah, one row as wide as the sheet under the squares.
-    private var copyShareActions: [AyahAction] {
-        var list: [AyahAction] = []
-        if let copy = textActions.first(where: { $0.id == "copy" }) { list.append(copy) }
-        list.append(AyahAction(id: "share", title: String(localized: "Share Ayah"), systemImage: "square.and.arrow.up", action: {
+    private var shareAction: AyahAction {
+        AyahAction(id: "share", title: String(localized: "Share Ayah"), systemImage: "square.and.arrow.up", action: {
             settings.hapticFeedback()
             onRequestSheet?(.share)
-        }))
-        return list
+        })
     }
 
-    private static let quickIDs: Set<String> = ["bookmark", "note", "play", "playFrom", "copy", "share"]
+    /// In the Listen panel or the strip, so not among the pills.
+    private static let quickIDs: Set<String> = ["bookmark", "note", "copy", "share"]
     /// The highlighter is its own row of dots.
     private static let paletteIDs: Set<String> = ["highlight"]
 
     private var accent: Color { settings.accentColor.accent1 }
 
-    /// The squares, one width each, filling the row: the symbol over its title inside, the way the
-    /// tiles before them held theirs. Two on another riwayah (no playback), still edge to edge.
-    private var quickRow: some View {
-        HStack(spacing: Self.actionTileSpacing) {
-            ForEach(quickActions) { item in
+    /// The rows' width: measured, and before the first layout what a phone's sheet gives them.
+    private var rowWidth: CGFloat {
+        contentWidth > 0 ? contentWidth : AyahSheetMetrics.expectedRowWidth
+    }
+
+    /// One row of actions on a shared ground, each its symbol over its title, at one text size.
+    private func strip(_ items: [AyahAction]) -> some View {
+        let size = ActionStripLabel.titleSize(for: items.map(\.title), rowWidth: rowWidth)
+        return HStack(alignment: .top, spacing: 0) {
+            ForEach(items) { item in
                 control(for: item) {
-                    VStack(spacing: 7) {
-                        Image(systemName: item.systemImage)
-                            .font(.system(size: 20, weight: .semibold))
-                            .frame(height: 24)
-                        Text(item.title)
-                            .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .allowsTightening(true)
-                            .dynamicTypeSize(...DynamicTypeSize.large)
-                    }
-                    .padding(.horizontal, 4)
-                    .foregroundStyle(accent)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: Self.squareHeight)
-                    .contentShape(RoundedRectangle(cornerRadius: Self.actionTileCornerRadius, style: .continuous))
+                    ActionStripLabel(title: item.title, systemImage: item.systemImage, color: accent, titleSize: size)
                 }
-                .conditionalGlassEffect(useColor: 0.16, customTint: accent, inRow: true,
-                                        cornerRadius: Self.actionTileCornerRadius)
                 .accessibilityLabel(item.accessibilityLabel ?? item.title)
             }
         }
-        .padding(.top, 2)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Copy Ayah and Share Ayah as two pills, the row filled.
-    private var copyShareRow: some View {
-        HStack(spacing: Self.actionTileSpacing) {
-            ForEach(copyShareActions) { item in
-                pill(item)
+    /// Listening, all of it: the ways to play over who recites, which any of them will use.
+    private var listenPanel: some View {
+        VStack(spacing: 0) {
+            strip(listenActions)
+            Divider()
+                .padding(.horizontal, 14)
+            Button {
+                settings.hapticFeedback()
+                showReciterPicker = true
+            } label: {
+                ChooseReciterRowLabel(titleColor: accent)
             }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Reciter: \(settings.currentReciterDisplayName)")
+            .accessibilityHint("Opens the reciter list")
         }
+        .actionStripGlass(accent)
     }
 
     /// The highlighter's six colours as dots in one row: a tap paints the ayah (and bookmarks it), a
@@ -1658,13 +1677,12 @@ struct AyahActionsSheet: View {
                                 cornerRadius: Self.actionTileCornerRadius)
     }
 
-    /// Every action but the round buttons and the highlighter, in the menus' groups.
+    /// Every action the panel, the strip and the highlighter do not hold, in the menus' groups.
     private var remainingGroups: [(title: String, items: [AyahAction])] {
         let skip = Self.quickIDs.union(Self.paletteIDs)
         let groups: [(String, [AyahAction])] = [
             (String(localized: "Mark"), markActions),
             (String(localized: "Study"), studyActions),
-            (String(localized: "Listen"), playActions),
             (String(localized: "Text"), textActions),
         ]
         return groups.map { ($0.0, $0.1.filter { !skip.contains($0.id) }) }.filter { !$0.1.isEmpty }
@@ -1674,17 +1692,23 @@ struct AyahActionsSheet: View {
     /// row as wide as the sheet, the way the tiles before them filled theirs (Abu, 2026-12-09: "i like
     /// pills but some of the buttons look chopped take inspiratin from what it looked like before"):
     /// pills as wide as their words ended each row somewhere else and left one beside empty space. A
-    /// group's odd one out takes its whole row (`AyahActionLayout`).
+    /// group's odd one out takes its whole row (`AyahActionLayout`). In a pair the symbols stand in one
+    /// column down the rows, and every paired title is one size (`AyahSheetPillLabel`).
     private var pillSections: some View {
-        VStack(alignment: .leading, spacing: Self.actionGroupSpacing) {
-            ForEach(remainingGroups, id: \.title) { group in
+        let groups = remainingGroups
+        let size = AyahSheetPillLabel.pairedTitleSize(
+            for: groups.flatMap { AyahActionLayout.rows(of: $0.items, columns: 2) }.filter { $0.count > 1 }
+                .flatMap { $0 }.map { ($0.title, $0.badge != nil) },
+            rowWidth: rowWidth)
+        return VStack(alignment: .leading, spacing: Self.actionGroupSpacing) {
+            ForEach(groups, id: \.title) { group in
                 VStack(alignment: .leading, spacing: Self.sectionHeaderSpacing) {
                     AyahSheetSectionHeader(title: group.title)
                     VStack(spacing: Self.actionTileSpacing) {
                         ForEach(AyahActionLayout.rows(of: group.items, columns: 2), id: \.first?.id) { row in
                             HStack(spacing: Self.actionTileSpacing) {
                                 ForEach(row) { item in
-                                    pill(item)
+                                    pill(item, paired: row.count > 1, titleSize: size)
                                 }
                             }
                         }
@@ -1698,9 +1722,12 @@ struct AyahActionsSheet: View {
     /// A pill on the tiles' glass: Liquid Glass carrying a tenth of its colour (the accent, or red
     /// for a destructive one), the plain fill on a phone that should not draw glass in a scroll.
     @ViewBuilder
-    private func pill(_ item: AyahAction) -> some View {
+    private func pill(_ item: AyahAction, paired: Bool, titleSize: CGFloat) -> some View {
         let color = actionTileColor(destructive: item.destructive, tint: item.tint)
-        let pill = control(for: item) { pillLabel(item, color: color) }
+        let pill = control(for: item) {
+            AyahSheetPillLabel(title: item.title, systemImage: item.systemImage, color: color,
+                               paired: paired, titleSize: titleSize, badge: item.badge)
+        }
             .conditionalGlassEffect(useColor: Self.actionTileTint, customTint: color, inRow: true,
                                     cornerRadius: Self.pillHeight / 2)
         if let label = item.accessibilityLabel {
@@ -1710,36 +1737,6 @@ struct AyahActionsSheet: View {
         } else {
             pill
         }
-    }
-
-    /// The symbol and title, centred, on ONE line at one size across the pills (the tiles' rule, Abu
-    /// 2026-10-25): the title stops growing past the default text size, and the scale factor is only
-    /// the fallback for a longer translation.
-    private func pillLabel(_ item: AyahAction, color: Color) -> some View {
-        HStack(spacing: 7) {
-            Image(systemName: item.systemImage)
-                .font(.system(size: 14, weight: .semibold))
-            Text(item.title)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .allowsTightening(true)
-            if let badge = item.badge {
-                Text(verbatim: badge.formatted())
-                    .font(.caption2.weight(.bold))
-                    .monospacedDigit()
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 6)
-                    .frame(minWidth: 18, minHeight: 18)
-                    .background(Capsule().fill(color))
-            }
-        }
-        .foregroundStyle(color)
-        .padding(.horizontal, 12)
-        .frame(maxWidth: .infinity)
-        .frame(height: Self.pillHeight)
-        .contentShape(Capsule())
-        .dynamicTypeSize(...DynamicTypeSize.large)
     }
 
     // MARK: The ▶ and ⋯ at the top right
@@ -1856,7 +1853,7 @@ struct AyahActionsSheet: View {
             menuRow(item("selectText", in: text))
             menuRow(item("copy", in: text))
             menuRow(item("selectAyahs", in: text))
-            menuRow(copyShareActions.first { $0.id == "share" })
+            menuRow(shareAction)
             Divider()
             sheetSwitches
         } label: {
@@ -1893,8 +1890,11 @@ struct AyahActionsSheet: View {
                             AyahPreviewCard(surah: surah, ayahs: [ayah]).estimatedHeight(width: width)
                         }
 
-                    quickRow
-                    copyShareRow
+                    if settings.isHafsDisplay {
+                        listenPanel
+                    }
+                    strip(stripActions)
+                        .actionStripGlass(accent)
                     highlightPalette
                     pillSections
 
@@ -1912,6 +1912,7 @@ struct AyahActionsSheet: View {
                     AyahInsightsCard(surah: surah, ayah: ayah, explains: true)
                         .padding(.top, Self.actionGroupSpacing - Self.contentSpacing)
                 }
+                .readsWidth(into: $contentWidth)
                 .padding(.horizontal, Self.contentHorizontalPadding)
                 .padding(.top, Self.contentTopPadding)
                 .padding(.bottom, 16)
@@ -1930,8 +1931,8 @@ struct AyahActionsSheet: View {
                 }
             }
             .accentWashedBackground()
-            // Here, not on the Choose Reciter pill: picking a reciter of another riwayah can switch the
-            // display off Hafs, which removes the pill, and a sheet whose host vanishes is torn down
+            // Here, not on the Choose Reciter row: picking a reciter of another riwayah can switch the
+            // display off Hafs, which removes the row, and a sheet whose host vanishes is torn down
             // mid-choice. The sheet's content is always here.
             .reciterPickerSheet(isPresented: $showReciterPicker)
         }
@@ -2003,25 +2004,143 @@ struct AyahSheetSectionHeader: View {
     }
 }
 
-/// A pill's face for a control drawn outside `AyahActionsSheet` (a navigation link): the symbol and
-/// title centred on one line, at the actions' height. Put `ayahSheetPillGlass()` on the control.
+/// The sizes the ayah and the hadith actions sheets work out from their width.
+enum AyahSheetMetrics {
+    /// The rows' width before the sheet has been laid out once: the window's, less the sheet's own inset
+    /// and the content's padding.
+    static var expectedRowWidth: CGFloat {
+        (ayahSheetKeyWindow()?.bounds.width ?? 402) - 8 - 2 * AyahActionsSheet.contentHorizontalPadding
+    }
+
+    /// The largest size up to `base` at which the widest of some labels still fits. Labels side by side
+    /// shrink as one: each shrinking by itself left neighbours at different sizes.
+    static func sharedSize(widest: CGFloat, fitting width: CGFloat, base: CGFloat, floor: CGFloat) -> CGFloat {
+        guard width > 0, widest > width else { return base }
+        return max(floor, (base * width / widest * 4).rounded(.down) / 4)
+    }
+
+    static func textWidth(_ text: String, size: CGFloat) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: size, weight: .semibold)
+        return ceil((text as NSString).size(withAttributes: [.font: font]).width)
+    }
+
+    /// A text style's size for the reader, stopping at the default one: the actions' titles never grow
+    /// past it, since a row of them has only so much room (the ayah card above still scales).
+    static func titleBase(_ style: UIFont.TextStyle) -> CGFloat {
+        let standard = UIFont.preferredFont(forTextStyle: style, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large))
+        return min(standard.pointSize, UIFont.preferredFont(forTextStyle: style).pointSize)
+    }
+}
+
+/// One action in a strip: its symbol over a short title, in an equal share of the row. The strip's ground
+/// is one glass panel (`actionStripGlass`), so five actions read as one thing rather than five.
+struct ActionStripLabel: View {
+    let title: String
+    let systemImage: String
+    let color: Color
+    let titleSize: CGFloat
+
+    private static let sidePadding: CGFloat = 3
+
+    /// One size for a strip's titles: the caption's, or less where a long word would not fit its share
+    /// (German's "Wiederholen" five across). Two lines at most, so a title is measured at its best break.
+    static func titleSize(for titles: [String], rowWidth: CGFloat) -> CGFloat {
+        let base = AyahSheetMetrics.titleBase(.caption1)
+        guard !titles.isEmpty else { return base }
+        let needed = titles.map { title -> CGFloat in
+            let words = title.split(separator: " ").map(String.init)
+            let whole = AyahSheetMetrics.textWidth(title, size: base)
+            guard words.count > 1 else { return whole }
+            return (1..<words.count).map { cut in
+                max(AyahSheetMetrics.textWidth(words[..<cut].joined(separator: " "), size: base),
+                    AyahSheetMetrics.textWidth(words[cut...].joined(separator: " "), size: base))
+            }.min() ?? whole
+        }.max() ?? 0
+        return AyahSheetMetrics.sharedSize(widest: needed, fitting: rowWidth / CGFloat(titles.count) - 2 * sidePadding,
+                                           base: base, floor: 8.5)
+    }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: systemImage)
+                .font(.system(size: 20, weight: .semibold))
+                .frame(height: 24)
+            Text(title)
+                .font(.system(size: titleSize, weight: .semibold))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+        }
+        .foregroundStyle(color)
+        .padding(.horizontal, Self.sidePadding)
+        .padding(.vertical, 12)
+        // The whole share of the row answers a tap, down to the tallest title's last line.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .contentShape(Rectangle())
+    }
+}
+
+/// A pill's face, on one line at the actions' height, for the sheets' own actions and for a control drawn
+/// outside them (a navigation link). Put `ayahSheetPillGlass()` on the control.
+///
+/// A pill with a row to itself centres its symbol and title. Two to a row, the symbol stands in a slot at
+/// the leading edge and the title starts beside it, so the symbols line up down the rows (Abu, 2026-12-19:
+/// "can we make the sf symbols be at the same part for each one ... At least for the 2 in a row"); the slot's
+/// middle is also the highlighter's and the headphones' above.
 struct AyahSheetPillLabel: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let title: String
     let systemImage: String
+    var color: Color? = nil
+    var paired = false
+    var titleSize: CGFloat = AyahSheetMetrics.titleBase(.subheadline)
+    var badge: Int? = nil
+
+    private static let slot: CGFloat = 22
+    private static let leading: CGFloat = 15
+    private static let gap: CGFloat = 6
+    private static let trailing: CGFloat = 6
+    /// What a count takes from its title's line.
+    private static let badgeRoom: CGFloat = 32
+
+    /// One size for every title in a pair: the subheadline's, or less where the longest would not fit.
+    static func pairedTitleSize(for titles: [(text: String, hasBadge: Bool)], rowWidth: CGFloat) -> CGFloat {
+        let base = AyahSheetMetrics.titleBase(.subheadline)
+        let room = (rowWidth - AyahActionsSheet.actionTileSpacing) / 2 - leading - slot - gap - trailing
+        return titles.map { title in
+            AyahSheetMetrics.sharedSize(widest: AyahSheetMetrics.textWidth(title.text, size: base),
+                                        fitting: room - (title.hasBadge ? badgeRoom : 0), base: base, floor: 10.5)
+        }.min() ?? base
+    }
 
     var body: some View {
-        HStack(spacing: 7) {
+        let color = color ?? Settings.shared.accentColor.accent1
+        HStack(spacing: paired ? Self.gap : 7) {
             Image(systemName: systemImage)
                 .font(.system(size: 14, weight: .semibold))
+                .frame(width: paired ? Self.slot : nil)
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(.system(size: titleSize, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .allowsTightening(true)
+            if paired {
+                Spacer(minLength: 0)
+            }
+            if let badge {
+                Text(verbatim: badge.formatted())
+                    .font(.caption2.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 6)
+                    .frame(minWidth: 18, minHeight: 18)
+                    .background(Capsule().fill(color))
+                    .padding(.trailing, paired ? 8 : 0)
+            }
         }
-        .foregroundStyle(Settings.shared.accentColor.accent1)
-        .padding(.horizontal, 12)
+        .foregroundStyle(color)
+        .padding(.leading, paired ? Self.leading : 12)
+        .padding(.trailing, paired ? Self.trailing : 12)
         .frame(maxWidth: .infinity)
         .frame(height: AyahActionsSheet.pillHeight)
         .contentShape(Capsule())
@@ -2034,6 +2153,23 @@ extension View {
     func ayahSheetPillGlass(height: CGFloat = AyahActionsSheet.pillHeight) -> some View {
         conditionalGlassEffect(useColor: AyahActionsSheet.actionTileTint, customTint: Settings.shared.accentColor.accent1,
                                inRow: true, cornerRadius: height / 2)
+    }
+
+    /// A strip's one ground: Liquid Glass carrying the accent, at the tiles' corner.
+    func actionStripGlass(_ accent: Color) -> some View {
+        conditionalGlassEffect(useColor: AyahActionsSheet.stripTint, customTint: accent, inRow: true,
+                               cornerRadius: AyahActionsSheet.actionTileCornerRadius)
+    }
+
+    /// Keeps `width` equal to the view's own.
+    func readsWidth(into width: Binding<CGFloat>) -> some View {
+        background(
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { width.wrappedValue = proxy.size.width }
+                    .onChange(of: proxy.size.width) { width.wrappedValue = $0 }
+            }
+        )
     }
 
     /// A card of content (not a button) in the ayah sheet: the ayah card's own fill and corner.

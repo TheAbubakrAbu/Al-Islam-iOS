@@ -174,7 +174,8 @@ private enum GrammarCh5 {
                 title: String(localized: "Now, or later"),
                 look: String(localized: "One present covers he writes, he is writing and he will write."),
                 items: [
-                    .text(String(localized: "The present covers now and later: yaktubu is he writes, he is writing, or he will write. Sa- or sawfa in front makes it the future only.")),
+                    .text(String(localized: "The present covers now and later: yaktubu is he writes, he is writing, or he will write. Sa- or sawfa in front makes it the future only. Many grammarians hear sawfa as further off than sa-; others hold the two to be equal.")),
+                    .figure(.futureLine),
                     .example(.quran(arabic: "وَٱللَّهُ يَعۡلَمُ وَأَنتُمۡ لَا تَعۡلَمُونَ", reference: "2:216",
                                     parts: [.plain("وَٱللَّهُ"), .job("يَعۡلَمُ", .verb), .plain("وَأَنتُمۡ"), .plain("لَا"), .job("تَعۡلَمُونَ", .verb)],
                                     translation: String(localized: "But Allah {verb|knows}, while you {verb|know} not."),

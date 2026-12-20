@@ -1098,6 +1098,7 @@ struct FlightPassEnd: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(name)
                 .accessibilityValue(place.map(FlightFormat.placeName) ?? String(localized: "Not set"))
+                .accessibilityAddTraits(.isButton)
         } else {
             column
                 .accessibilityElement(children: .ignore)

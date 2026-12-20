@@ -364,7 +364,7 @@ enum HelpDoorCatalog {
                      systemImage: "eye.slash", tint: SettingsTint.quran,
                      landing: .page(.quranPage(.testMode))),
             HelpDoor(id: "quran.reciter", tipID: "quran.download", title: String(localized: "Want Another Reciter?"),
-                     caption: String(localized: "Choose who recites, and keep one for listening offline."),
+                     caption: String(localized: "Reciter: \(settings.currentReciterDisplayName)"),
                      answerName: String(localized: "Reciters"),
                      systemImage: "headphones", tint: SettingsTint.quran,
                      landing: .page(.reciters)),
