@@ -5,7 +5,8 @@ import SwiftUI
 // every passage of the Quran in its meaning's colour; the legend says what the colours mean; a
 // surah's passages can be lit one by one; and the lit themes from Browse by Theme are listed with
 // a way to put each out. Reached from Quran Settings, from Browse by Theme, and from the settings
-// search.
+// search; and it is the reader Legend's Themes page, where it opens on the surah being read and its
+// colors are the Legend's own tiles and cards (LegendKit.swift), as on the Tajweed and Signs pages.
 
 struct ThemeHighlightsView: View {
     private let settings = Settings.shared
@@ -20,19 +21,34 @@ struct ThemeHighlightsView: View {
 
     /// Opens an ayah in the reader; nil where there is no reader to open (the Settings tab), in which
     /// case the row lands on the Quran tab through `AppNavigation`.
-    var onOpenAyah: ((Int, Int) -> Void)? = nil
+    private let onOpenAyah: ((Int, Int) -> Void)?
+    /// The Legend's Compact / Detailed switch, held by its sheet; nil anywhere else.
+    private let detailed: Binding<Bool>?
 
-    /// The surah whose passages are listed: the last one read, until the picker says otherwise.
-    @State private var surahID: Int = max(1, min(114, Settings.shared.lastReadSurah))
+    /// The surah whose passages are listed: the one on screen in the Legend (Abu, 2026-12-21: "have it
+    /// open on the Surah I'm in"), the last one read anywhere else, until the picker says otherwise.
+    @State private var surahID: Int
+    /// The color whose card is up.
+    @State private var inspected: String?
+
+    init(legendSurahID: Int? = nil, detailed: Binding<Bool>? = nil, onOpenAyah: ((Int, Int) -> Void)? = nil) {
+        self.onOpenAyah = onOpenAyah
+        self.detailed = detailed
+        _surahID = State(initialValue: max(1, min(114, legendSurahID ?? Settings.shared.lastReadSurah)))
+    }
 
     private var sections: [SurahSection] { SurahSectionsStore.shared.sections(surah: surahID) }
 
     var body: some View {
         List {
             Group {
-                introSection
-                everyPassageSection
-                legendSection
+                if let detailed {
+                    colorTilesSection(detailed: detailed.wrappedValue)
+                } else {
+                    introSection
+                    everyPassageSection
+                    legendSection
+                }
                 passagesSection
                 litThemesSection
             }
@@ -42,6 +58,7 @@ struct ThemeHighlightsView: View {
         .compactListSectionSpacing()
         .navigationTitle("Highlight Themes")
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: detailed?.wrappedValue) { _ in inspected = nil }
     }
 
     private var introSection: some View {
@@ -53,13 +70,30 @@ struct ThemeHighlightsView: View {
     }
 
     /// Tilawa's "Thematic Highlighting" switch: every passage of every surah at once.
+    private var everyPassage: Binding<Bool> {
+        Binding(get: { themeHighlights.allSectionsLit }, set: { themeHighlights.setAllSectionsLit($0) })
+    }
+
+    private var everyPassageCaption: String {
+        themeHighlights.allSectionsLit
+            ? String(localized: "All \(SurahSectionsStore.shared.allSections().count) passages, each in its meaning's color")
+            : String(localized: "Every surah, passage by passage, in the colors below")
+    }
+
+    @ViewBuilder
+    private var outlineSource: some View {
+        if SurahSectionsStore.isBundled {
+            Text("Passage outlines from Quranpedia. The colors follow the legend, matched from each passage's title, so a passage about the Day of Judgment reads orange wherever it falls.")
+        }
+    }
+
     private var everyPassageSection: some View {
         Section {
             Toggle(isOn: Binding(
-                get: { themeHighlights.allSectionsLit },
+                get: { everyPassage.wrappedValue },
                 set: { on in
                     settings.hapticFeedback()
-                    themeHighlights.setAllSectionsLit(on)
+                    everyPassage.wrappedValue = on
                 }
             )) {
                 HStack(spacing: 12) {
@@ -67,9 +101,7 @@ struct ThemeHighlightsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Highlight Every Passage")
                             .font(.subheadline.weight(.semibold))
-                        Text(themeHighlights.allSectionsLit
-                             ? String(localized: "All \(SurahSectionsStore.shared.allSections().count) passages, each in its meaning's color")
-                             : String(localized: "Every surah, passage by passage, in the colors below"))
+                        Text(everyPassageCaption)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -77,9 +109,7 @@ struct ThemeHighlightsView: View {
             }
             .tint(settings.accentColor.color)
         } footer: {
-            if SurahSectionsStore.isBundled {
-                Text("Passage outlines from Quranpedia. The colors follow the legend, matched from each passage's title, so a passage about the Day of Judgment reads orange wherever it falls.")
-            }
+            outlineSource
         }
     }
 
@@ -90,12 +120,53 @@ struct ThemeHighlightsView: View {
         }
     }
 
+    /// The Legend's first card and the seven colors, as its other two pages show theirs: the switch, then
+    /// tiles that open a card, or on the detailed page the cards. On the page's own ground, past the List's
+    /// cards, so the three pages line up.
+    private func colorTilesSection(detailed: Bool) -> some View {
+        Section {
+            VStack(alignment: .leading, spacing: LegendMetrics.spacing) {
+                LegendLead(title: String(localized: "Highlight Every Passage"), caption: everyPassageCaption) {
+                    ThemeLegendChip(size: 32)
+                } trailing: {
+                    LegendLeadToggle(title: String(localized: "Highlight Every Passage"), isOn: everyPassage,
+                                     accent: settings.accentColor.color)
+                }
+                LegendHeading(title: String(localized: "Color Meanings"))
+                if detailed {
+                    ForEach(ThemeWashColor.allCases) { color in
+                        ThemeColorCard(color: color)
+                            .legendCard(color.color)
+                    }
+                } else {
+                    LegendTileRows(items: ThemeWashColor.allCases) { color in
+                        LegendCardTile(id: color.id, inspected: $inspected, hint: String(localized: "Shows what the color means")) {
+                            ThemeColorCard(color: color)
+                        } tile: {
+                            LegendTile(title: color.meaning, subtitle: color.name.capitalized, color: color.color) {
+                                Image(systemName: color.symbol)
+                                    .font(.title2.weight(.semibold))
+                                    .foregroundStyle(color.ink)
+                            }
+                        }
+                    }
+                }
+            }
+            // The other pages' air under the bar; below, enough that the row's own rounded corners miss the tiles'.
+            .padding(.top, 10)
+            .padding(.bottom, 8)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        }
+    }
+
     /// The chosen surah's passages as toggles, the picker above them.
     @ViewBuilder
     private var passagesSection: some View {
         let sections = self.sections
         let litCount = themeHighlights.litSectionCount(inSurah: surahID)
-        Section(header: passagesHeader(litCount: litCount)) {
+        Section {
             surahPicker
 
             if sections.isEmpty {
@@ -105,6 +176,11 @@ struct ThemeHighlightsView: View {
             ForEach(sections) { section in
                 passageRow(section)
             }
+        } header: {
+            passagesHeader(litCount: litCount)
+        } footer: {
+            // Elsewhere the page says it under its first switch.
+            if detailed != nil { outlineSource }
         }
     }
 
@@ -296,6 +372,24 @@ struct ThemeHighlightsView: View {
             onOpenAyah(surah, ayah)
         } else {
             AppNavigation.shared.open(.ayah(surah, ayah))
+        }
+    }
+}
+
+/// One wash explained: its color and what a passage in it is about.
+private struct ThemeColorCard: View {
+    let color: ThemeWashColor
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            LegendCardHeader(title: color.meaning, subtitle: color.name.capitalized, color: color.color) {
+                Image(systemName: color.symbol)
+                    .font(.title.weight(.semibold))
+                    .foregroundStyle(color.ink)
+            }
+            Text(color.legendDescription)
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

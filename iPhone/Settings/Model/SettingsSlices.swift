@@ -1794,10 +1794,11 @@ final class HadithSettings: ObservableObject, SettingsSlice {
     static let shared = HadithSettings()
     static let label = "HadithSettings"
     static let keys: Set<String> = [
-        "hadithArabicFontSize", "hadithChainFirst", "hadithChainHidden", "hadithEnglishFontSize",
-        "hadithOfTheDayHiddenDate", "hadithSearchHistoryData", "hideHadithTashkeel", "highlightAllahNamesHadith",
-        "showHadithArabic", "showHadithArabicGrade", "showHadithChainCounts", "showHadithChapterHeadings",
-        "showHadithEnglish", "showHadithOfTheDay",
+        "hadithArabicFontSize", "hadithBeginnerMode", "hadithChainFirst", "hadithChainHidden",
+        "hadithEnglishFontSize", "hadithGrader", "hadithOfTheDayHiddenDate", "hadithSearchHistoryData",
+        "hideHadithDots", "hideHadithTashkeel", "highlightAllahNamesHadith", "showHadithArabic",
+        "showHadithArabicGrade", "showHadithChainCounts", "showHadithChapterHeadings", "showHadithEnglish",
+        "showHadithOfTheDay",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1809,6 +1810,11 @@ final class HadithSettings: ObservableObject, SettingsSlice {
     var hadithArabicFontSize: Double {
         get { Settings.shared.hadithArabicFontSize }
         set { Settings.shared.hadithArabicFontSize = newValue }
+    }
+
+    var hadithBeginnerMode: Bool {
+        get { Settings.shared.hadithBeginnerMode }
+        set { Settings.shared.hadithBeginnerMode = newValue }
     }
 
     var hadithChainFirst: Bool {
@@ -1826,9 +1832,19 @@ final class HadithSettings: ObservableObject, SettingsSlice {
         set { Settings.shared.hadithEnglishFontSize = newValue }
     }
 
+    var hadithGrader: String {
+        get { Settings.shared.hadithGrader }
+        set { Settings.shared.hadithGrader = newValue }
+    }
+
     var hadithOfTheDayHiddenDate: String {
         get { Settings.shared.hadithOfTheDayHiddenDate }
         set { Settings.shared.hadithOfTheDayHiddenDate = newValue }
+    }
+
+    var hideHadithDots: Bool {
+        get { Settings.shared.hideHadithDots }
+        set { Settings.shared.hideHadithDots = newValue }
     }
 
     var hideHadithTashkeel: Bool {
@@ -1872,15 +1888,16 @@ final class HadithSettings: ObservableObject, SettingsSlice {
     }
 }
 
-/// The Islam tab: text size and face, Allah highlight, resource grouping and favorites, the Arabic alphabet screens, the 99 Names.
+/// The Islam tab: Arabic size and face, Allah highlight, resource grouping and favorites, the Arabic alphabet screens, the 99 Names.
 final class IslamSettings: ObservableObject, SettingsSlice {
     static let shared = IslamSettings()
     static let label = "IslamSettings"
     static let keys: Set<String> = [
         "arabicLetterSizeIndex", "favoriteIslamResources", "favoriteLetterData", "favoriteNameNumbersData",
-        "hideEnglishInArabicLetters", "highlightAllahNamesIslam", "islamArabicFontFace", "islamArticleLength",
-        "islamArticleLengthNoAsk", "islamGroupResources", "islamTextSize", "quranicSukoonInLetterPractice",
-        "showDescription", "showTasbihStats",
+        "hideEnglishInArabicLetters", "highlightAllahNamesIslam", "islamArabicFontFace", "islamArabicSizeIndex",
+        "islamArticleLength", "islamArticleLengthNoAsk", "islamGroupResources", "oneArabicFont",
+        "ownIslamArabicFontFace", "quotesShowTajweed", "quranicSukoonInLetterPractice", "showDescription",
+        "showTasbihStats",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1914,6 +1931,11 @@ final class IslamSettings: ObservableObject, SettingsSlice {
         set { Settings.shared.islamArabicFaceRaw = newValue }
     }
 
+    var islamArabicSizeIndex: Int {
+        get { Settings.shared.islamArabicSizeIndex }
+        set { Settings.shared.islamArabicSizeIndex = newValue }
+    }
+
     var islamArticleLengthNoAsk: Bool {
         get { Settings.shared.islamArticleLengthNoAsk }
         set { Settings.shared.islamArticleLengthNoAsk = newValue }
@@ -1929,9 +1951,19 @@ final class IslamSettings: ObservableObject, SettingsSlice {
         set { Settings.shared.islamGroupResources = newValue }
     }
 
-    var islamTextSize: Int {
-        get { Settings.shared.islamTextSize }
-        set { Settings.shared.islamTextSize = newValue }
+    var oneArabicFont: Bool {
+        get { Settings.shared.oneArabicFont }
+        set { Settings.shared.oneArabicFont = newValue }
+    }
+
+    var ownIslamArabicFaceRaw: String {
+        get { Settings.shared.ownIslamArabicFaceRaw }
+        set { Settings.shared.ownIslamArabicFaceRaw = newValue }
+    }
+
+    var quotesShowTajweed: Bool {
+        get { Settings.shared.quotesShowTajweed }
+        set { Settings.shared.quotesShowTajweed = newValue }
     }
 
     var quranicSukoonInLetterPractice: Bool {

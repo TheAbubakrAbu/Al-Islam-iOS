@@ -122,11 +122,44 @@ private struct RingLabel: View {
 
 // MARK: - The day as a clock
 
+/// Where the day stands on the dial: degrees clockwise from the top, noon up, midnight down, six in the
+/// morning to the left. The dial and the ring drawn under it both read it.
+private extension SunDay {
+    func clockAngle(_ date: Date) -> Double {
+        let parts = Calendar.current.dateComponents([.hour, .minute, .second], from: date)
+        let hours = Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60 + Double(parts.second ?? 0) / 3600
+        return (hours - 12) / 24 * 360
+    }
+
+    /// The moment the ring holds at `angle`: one turn from the clock's first hour.
+    func date(atClockAngle angle: Double) -> Date {
+        var turn = (angle - clockAngle(start)).truncatingRemainder(dividingBy: 360)
+        if turn < 0 { turn += 360 }
+        let found = start.addingTimeInterval(turn / 360 * 86_400)
+        // The ring is the clock on the wall, and the night the clocks change is an hour longer or shorter
+        // than it: put back what that hour moved.
+        let off = DialTurnSurface.shortest(angle - clockAngle(found))
+        return abs(off) > 1 ? found.addingTimeInterval(off / 360 * 86_400) : found
+    }
+}
+
+/// The place `angle` degrees clockwise from the top of a circle.
+private func dialPoint(_ center: CGPoint, _ radius: CGFloat, _ angle: Double) -> CGPoint {
+    let radians = angle * .pi / 180
+    return CGPoint(x: center.x + radius * CGFloat(sin(radians)), y: center.y - radius * CGFloat(cos(radians)))
+}
+
 /// Today as a 24-hour dial: noon at the top, midnight at the bottom, the ring painted with the sky's
 /// colour at each moment (`SkyHeightPalette`), each prayer a dot on it with its name outside, the last third
-/// of the night an arc beside it, and now a knob carrying the sun or the moon. A finger on the dial
-/// turns the knob to the time under it and the centre reads it out: the prayer whose time it is, the
-/// time and the sun's height.
+/// of the night an arc beside it, and now a knob carrying the sun or the moon. The centre reads out the
+/// time the knob stands on: the prayer whose time it is, the time and the sun's height.
+///
+/// Moving it (Abu, 2026-12-20: "its beautiful but moving it around is annoying"). The knob used to jump
+/// under the finger, which then covered it; a drag that began up or down, which is how the ring runs at
+/// both its sides, scrolled the page instead; and it sprang back to now the moment the finger lifted. Now
+/// the ring turns with the finger from wherever it was taken hold of, a tap on the ring or on a prayer's
+/// name goes there, the knob stays where it is left, and Back to Now in the corner, or a tap on the
+/// centre, returns it.
 struct DayClockDial: View {
     let day: SunDay
     let now: Date
@@ -134,11 +167,27 @@ struct DayClockDial: View {
 
     private let settings = Settings.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var finger: Date?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The time the knob was turned to and left on, nil while it keeps to now.
+    @State private var parked: Date?
+    /// The knob's angle as the finger turned it, before it settles on a minute. It runs on past a whole
+    /// turn rather than starting again, so a tap's glide takes the shorter way round.
+    @State private var turned: Double = 0
+    @State private var held = false
+    /// Between two stops (a prayer, now) the held knob goes with the finger, not from minute to minute.
+    @State private var gliding = false
+    /// What the last tick was given for.
+    @State private var lastStop: Stop?
 
     /// Room for the prayers' names outside the ring, growing with the text.
     @ScaledMetric(relativeTo: .caption2) private var labelRoom: CGFloat = 54
-    private let ringWidth: CGFloat = 16
+
+    /// What the knob is felt to reach: now, a prayer, and each quarter of an hour between them.
+    private enum Stop: Hashable {
+        case now
+        case prayer(String)
+        case quarter(Int)
+    }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -151,145 +200,129 @@ struct DayClockDial: View {
 
             legend
         }
+        // A new day: the time it was left on belongs to the last one.
+        .onChange(of: day.start) { _ in parked = nil }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "The day as a clock"))
         .accessibilityValue(spokenValue)
     }
 
-    // MARK: Geometry
+    // MARK: Turning
 
-    /// Degrees clockwise from the top: noon up, midnight down, six in the morning to the left.
-    private func angle(_ date: Date) -> Double {
-        let parts = Calendar.current.dateComponents([.hour, .minute, .second], from: date)
-        let hours = Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60 + Double(parts.second ?? 0) / 3600
-        return (hours - 12) / 24 * 360
+    private var shown: Date { parked ?? now }
+
+    /// Where the knob stands, counted on from where it was last turned to.
+    private var knobAngle: Double {
+        gliding ? turned : turned + DialTurnSurface.shortest(day.clockAngle(shown) - turned)
     }
 
-    /// The moment the ring holds at `angle`: one turn from the clock's first hour.
-    private func date(atAngle angle: Double) -> Date {
-        var turn = (angle - self.angle(day.start)).truncatingRemainder(dividingBy: 360)
-        if turn < 0 { turn += 360 }
-        let found = day.start.addingTimeInterval(turn / 360 * 86_400)
-        // The ring is the clock on the wall, and the night the clocks change is an hour longer or shorter
-        // than it: put back what that hour moved.
-        var off = (angle - self.angle(found)).truncatingRemainder(dividingBy: 360)
-        if off > 180 { off -= 360 } else if off < -180 { off += 360 }
-        return abs(off) > 1 ? found.addingTimeInterval(off / 360 * 86_400) : found
+    /// The time at `angle`: now or a prayer when one lies within `reach` degrees, or else the nearest
+    /// five minutes. `date` is nil for now.
+    private func stop(at angle: Double, reach: Double) -> (date: Date?, stop: Stop) {
+        func away(_ date: Date) -> Double { abs(DialTurnSurface.shortest(day.clockAngle(date) - angle)) }
+        let prayer = day.markers.min { away($0.date) < away($1.date) }
+        if away(now) <= min(reach, 2.5), away(now) <= (prayer.map { away($0.date) } ?? 360) { return (nil, .now) }
+        if let prayer, away(prayer.date) <= reach { return (prayer.date, .prayer(prayer.key)) }
+        let seconds = day.date(atClockAngle: angle).timeIntervalSinceReferenceDate
+        return (Date(timeIntervalSinceReferenceDate: (seconds / 300).rounded() * 300), .quarter(Int((seconds / 900).rounded(.down))))
     }
 
-    private func point(_ center: CGPoint, _ radius: CGFloat, _ angle: Double) -> CGPoint {
-        let radians = angle * .pi / 180
-        return CGPoint(x: center.x + radius * sin(radians), y: center.y - radius * cos(radians))
+    private func turn(_ change: DialTurnSurface.Change) {
+        switch change {
+        case .began:
+            turned = knobAngle
+            held = true
+            lastStop = nil
+            settle()
+        case .turned(let degrees):
+            turned += degrees
+            settle()
+        case .ended:
+            gliding = false
+            held = false
+        }
+    }
+
+    /// What the knob has been turned to, with a tick for each stop on the way. 2.5° is ten minutes.
+    private func settle() {
+        let found = stop(at: turned, reach: 2.5)
+        DataScrubFeedback.step(from: lastStop.map { AnyHashable($0) }, to: AnyHashable(found.stop))
+        lastStop = found.stop
+        parked = found.date
+        if case .quarter = found.stop { gliding = true } else { gliding = false }
+    }
+
+    /// The knob rides round the ring to `date`, or back to now, the shorter way.
+    private func go(to date: Date?) {
+        settings.hapticFeedback()
+        let from = knobAngle
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) {
+            turned = from + DialTurnSurface.shortest(day.clockAngle(date ?? now) - from)
+            parked = date
+        }
     }
 
     // MARK: Drawing
 
     private func dial(in size: CGSize) -> some View {
-        let center = CGPoint(x: size.width / 2, y: size.height / 2)
         let labelsOut = !dynamicTypeSize.isAccessibilitySize
         let outer = max(70, min(size.width / 2 - (labelsOut ? labelRoom : 8), size.height / 2 - (labelsOut ? 34 : 8)))
-        let inner = outer - ringWidth
-        let middle = (outer + inner) / 2
-        let shown = finger ?? now
-        let shownAngle = angle(shown)
-        let lastThird = day.spans.first { $0.key == "lastThird" }
+        let ring = DayClockRing(day: day, size: size, outer: outer, labelsOut: labelsOut, accent: accent)
+        let center = ring.center
 
         return ZStack {
-            // The face.
+            ring.equatable()
+
+            // Where now is, while the knob is somewhere else.
             Circle()
-                .fill(Color.primary.opacity(0.035))
-                .frame(width: inner * 2, height: inner * 2)
-                .position(center)
-
-            Canvas { context, _ in
-                // The ring: the sky's colour every five minutes.
-                let segments = 288
-                for index in 0..<segments {
-                    let from = Double(index) / Double(segments) * 360
-                    let to = Double(index + 1) / Double(segments) * 360
-                    var arc = Path()
-                    arc.addArc(center: center, radius: middle, startAngle: .degrees(from - 90),
-                               endAngle: .degrees(to - 90 + 0.35), clockwise: false)
-                    context.stroke(arc, with: .color(SkyHeightPalette.color(day.altitude(at: date(atAngle: (from + to) / 2)))),
-                                   lineWidth: ringWidth)
-                }
-                // A tick each hour inside the ring, longer every six.
-                for hour in 0..<24 {
-                    let at = Double(hour - 12) / 24 * 360
-                    var tick = Path()
-                    tick.move(to: point(center, inner - 3, at))
-                    tick.addLine(to: point(center, inner - (hour % 6 == 0 ? 9 : 5), at))
-                    context.stroke(tick, with: .color(Color.secondary.opacity(hour % 6 == 0 ? 0.8 : 0.45)),
-                                   style: StrokeStyle(lineWidth: hour % 6 == 0 ? 1.5 : 1, lineCap: .round))
-                }
-                // The last third of the night, an arc just outside the ring.
-                if let lastThird {
-                    let from = angle(lastThird.start)
-                    var to = angle(lastThird.end)
-                    if to < from { to += 360 }
-                    var arc = Path()
-                    arc.addArc(center: center, radius: outer + 4, startAngle: .degrees(from - 90),
-                               endAngle: .degrees(to - 90), clockwise: false)
-                    context.stroke(arc, with: .color(accent), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                }
-            }
-
-            // The four hours that set the clock: 12 at the top and bottom, 6 at the sides.
-            // Set in by half their own width at the sides and half their height at the top and bottom,
-            // so the six-hour ticks stay clear of them.
-            ForEach([0, 6, 12, 18], id: \.self) { hour in
-                Text(hourLabel(hour))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .fixedSize()
-                    .position(point(center, inner - (hour % 12 == 0 ? 20 : 33), Double(hour - 12) / 24 * 360))
-            }
-
-            // Each prayer where it falls.
-            ForEach(day.markers) { marker in
-                Circle()
-                    .fill(Color.white)
-                    .frame(width: 7, height: 7)
-                    .overlay(Circle().strokeBorder(Color.black.opacity(0.35), lineWidth: 1))
-                    .position(point(center, middle, angle(marker.date)))
-            }
-
-            if labelsOut {
-                RadialLabelsLayout(angles: day.markers.map { angle($0.date) }, radius: outer + 6, gap: 4) {
-                    ForEach(day.markers) { marker in
-                        RingLabel(name: marker.name, detail: settings.formatDate(marker.date))
-                    }
-                }
-                .frame(width: size.width, height: size.height)
-            }
+                .fill(Color(uiColor: .systemBackground))
+                .frame(width: 10, height: 10)
+                .overlay(Circle().strokeBorder(accent, lineWidth: 2.5))
+                .opacity(parked == nil ? 0 : 1)
+                .position(dialPoint(center, ring.middle, day.clockAngle(now)))
 
             knob(at: shown)
-                .position(point(center, middle, shownAngle))
+                .scaleEffect(held ? 1.18 : 1)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: held)
+                .modifier(DialPlace(angle: knobAngle, center: center, radius: ring.middle))
+
+            DialTurnSurface(center: center, radius: ring.middle, knob: dialPoint(center, ring.middle, knobAngle), turn: turn) { place in
+                let distance = hypot(place.x - center.x, place.y - center.y)
+                if distance < ring.inner * 0.6 {
+                    // The centre, all of it: a wider target than the button in the corner.
+                    if parked != nil { go(to: nil) }
+                } else if distance < outer + (labelsOut ? labelRoom : 0) + 12 {
+                    // A prayer's name stands beside its dot, moved along when two would meet: out there a
+                    // tap finds the prayer nearest it.
+                    go(to: stop(at: DialTurnSurface.angle(of: place, about: center), reach: distance > outer + 6 ? 12 : 4).date)
+                }
+            }
 
             readout(at: shown)
-                .frame(width: max(inner * 1.12, 60))
+                .frame(width: max(ring.inner * 1.12, 60))
+                .allowsHitTesting(false)
                 .position(center)
 
-            DataScrubSurface { location in
-                guard let location else {
-                    finger = nil
-                    return
-                }
-                let dx = location.x - center.x, dy = location.y - center.y
-                var degrees = atan2(dx, -dy) * 180 / .pi
-                if degrees < 0 { degrees += 360 }
-                var found = date(atAngle: degrees)
-                // Five-minute steps, and a prayer's own minute within ten of it.
-                found = Date(timeIntervalSinceReferenceDate: (found.timeIntervalSinceReferenceDate / 300).rounded() * 300)
-                if let marker = day.markers.min(by: { abs($0.date.timeIntervalSince(found)) < abs($1.date.timeIntervalSince(found)) }),
-                   abs(marker.date.timeIntervalSince(found)) <= 600 {
-                    found = marker.date
-                }
-                DataScrubFeedback.step(from: finger.map { AnyHashable($0) }, to: AnyHashable(found))
-                finger = found
-            }
+            // The corner, which the round leaves empty: in the centre it covered the midnight hour.
+            backToNow
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
         }
         .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private var backToNow: some View {
+        Button {
+            go(to: nil)
+        } label: {
+            Text("Back to Now")
+                .lineLimit(1)
+        }
+        .buttonStyle(.accentChip)
+        // No larger than the corner has room for; the centre does the same at any size.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .opacity(parked == nil ? 0 : 1)
+        .allowsHitTesting(parked != nil)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: parked == nil)
     }
 
     /// The knob on the ring at the time shown: the sun by day, the moon by night.
@@ -333,12 +366,6 @@ struct DayClockDial: View {
         .animation(nil, value: date)
     }
 
-    private func hourLabel(_ hour: Int) -> String {
-        let midnight = Calendar.current.startOfDay(for: day.anchor)
-        let date = Calendar.current.date(byAdding: .hour, value: hour, to: midnight) ?? midnight
-        return date.formatted(.dateTime.hour())
-    }
-
     /// What the colours and the arc mean.
     private var legend: some View {
         let keys: [(title: String, colors: [Color])] = [
@@ -378,6 +405,272 @@ struct DayClockDial: View {
     }
 }
 
+/// The dial's still part: the face, the sky's ring, the hours and the prayers with their names. On its own,
+/// and equal to itself while the day stands, so the knob turns over it without the ring's 288 pieces of sky
+/// being worked out again for every step of the finger.
+private struct DayClockRing: View, Equatable {
+    let day: SunDay
+    let size: CGSize
+    let outer: CGFloat
+    let labelsOut: Bool
+    let accent: Color
+
+    private let settings = Settings.shared
+    private static let width: CGFloat = 16
+
+    init(day: SunDay, size: CGSize, outer: CGFloat, labelsOut: Bool, accent: Color) {
+        self.day = day
+        self.size = size
+        self.outer = outer
+        self.labelsOut = labelsOut
+        self.accent = accent
+    }
+
+    var center: CGPoint { CGPoint(x: size.width / 2, y: size.height / 2) }
+    var inner: CGFloat { outer - Self.width }
+    var middle: CGFloat { outer - Self.width / 2 }
+
+    static func == (one: DayClockRing, other: DayClockRing) -> Bool {
+        one.size == other.size && one.outer == other.outer && one.labelsOut == other.labelsOut && one.accent == other.accent
+            && one.day.start == other.day.start && one.day.latitude == other.day.latitude && one.day.longitude == other.day.longitude
+            && one.lastThird?.start == other.lastThird?.start && one.lastThird?.end == other.lastThird?.end
+            && one.day.markers.map(\.date) == other.day.markers.map(\.date)
+            && one.day.markers.map(\.name) == other.day.markers.map(\.name)
+    }
+
+    private var lastThird: SunDay.Span? { day.spans.first { $0.key == "lastThird" } }
+
+    var body: some View {
+        ZStack {
+            // The face.
+            Circle()
+                .fill(Color.primary.opacity(0.035))
+                .frame(width: inner * 2, height: inner * 2)
+                .position(center)
+
+            Canvas { context, _ in
+                // The ring: the sky's colour every five minutes.
+                let segments = 288
+                for index in 0..<segments {
+                    let from = Double(index) / Double(segments) * 360
+                    let to = Double(index + 1) / Double(segments) * 360
+                    var arc = Path()
+                    arc.addArc(center: center, radius: middle, startAngle: .degrees(from - 90),
+                               endAngle: .degrees(to - 90 + 0.35), clockwise: false)
+                    context.stroke(arc, with: .color(SkyHeightPalette.color(day.altitude(at: day.date(atClockAngle: (from + to) / 2)))),
+                                   lineWidth: Self.width)
+                }
+                // A tick each hour inside the ring, longer every six.
+                for hour in 0..<24 {
+                    let at = Double(hour - 12) / 24 * 360
+                    var tick = Path()
+                    tick.move(to: dialPoint(center, inner - 3, at))
+                    tick.addLine(to: dialPoint(center, inner - (hour % 6 == 0 ? 9 : 5), at))
+                    context.stroke(tick, with: .color(Color.secondary.opacity(hour % 6 == 0 ? 0.8 : 0.45)),
+                                   style: StrokeStyle(lineWidth: hour % 6 == 0 ? 1.5 : 1, lineCap: .round))
+                }
+                // The last third of the night, an arc just outside the ring.
+                if let lastThird {
+                    let from = day.clockAngle(lastThird.start)
+                    var to = day.clockAngle(lastThird.end)
+                    if to < from { to += 360 }
+                    var arc = Path()
+                    arc.addArc(center: center, radius: outer + 4, startAngle: .degrees(from - 90),
+                               endAngle: .degrees(to - 90), clockwise: false)
+                    context.stroke(arc, with: .color(accent), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                }
+            }
+
+            // The four hours that set the clock: 12 at the top and bottom, 6 at the sides.
+            // Set in by half their own width at the sides and half their height at the top and bottom,
+            // so the six-hour ticks stay clear of them.
+            ForEach([0, 6, 12, 18], id: \.self) { hour in
+                Text(hourLabel(hour))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .fixedSize()
+                    .position(dialPoint(center, inner - (hour % 12 == 0 ? 20 : 33), Double(hour - 12) / 24 * 360))
+            }
+
+            // Each prayer where it falls.
+            ForEach(day.markers) { marker in
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: 7, height: 7)
+                    .overlay(Circle().strokeBorder(Color.black.opacity(0.35), lineWidth: 1))
+                    .position(dialPoint(center, middle, day.clockAngle(marker.date)))
+            }
+
+            if labelsOut {
+                RadialLabelsLayout(angles: day.markers.map { day.clockAngle($0.date) }, radius: outer + 6, gap: 4) {
+                    ForEach(day.markers) { marker in
+                        RingLabel(name: marker.name, detail: settings.formatDate(marker.date))
+                    }
+                }
+                .frame(width: size.width, height: size.height)
+            }
+        }
+    }
+
+    private func hourLabel(_ hour: Int) -> String {
+        let midnight = Calendar.current.startOfDay(for: day.anchor)
+        let date = Calendar.current.date(byAdding: .hour, value: hour, to: midnight) ?? midnight
+        return date.formatted(.dateTime.hour())
+    }
+}
+
+/// Stands a view on a circle, and takes it round the circle when its angle is animated, not straight across.
+private struct DialPlace: ViewModifier, Animatable {
+    var angle: Double
+    let center: CGPoint
+    let radius: CGFloat
+
+    var animatableData: Double {
+        get { angle }
+        set { angle = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content.position(dialPoint(center, radius, angle))
+    }
+}
+
+/// Where a round picture with a knob on it is turned. The finger's own turn about the centre is what moves
+/// it, so it can be taken hold of anywhere and the knob neither jumps to the finger nor hides under it.
+///
+/// `DataScrubSurface` reads a chart, where the way along is sideways; round a ring the way along is every
+/// way, and at its two sides it is the page's own up and down. So here a finger on the knob always has it;
+/// a finger on the ring has it unless it is flicking up or down, which is the page being scrolled; anywhere
+/// else a sideways slide turns it and an up or down one scrolls; and a finger that rests a moment first has
+/// it from anywhere. Any other pan on the page, a sheet's drag and the swipe back wait for that answer, as
+/// they do there.
+struct DialTurnSurface: UIViewRepresentable {
+    enum Change {
+        case began
+        /// How far the finger has gone round since it was last heard, in degrees clockwise.
+        case turned(Double)
+        case ended
+    }
+
+    let center: CGPoint
+    /// The middle of the ring.
+    let radius: CGFloat
+    /// Where the knob stands now.
+    let knob: CGPoint
+    let turn: (Change) -> Void
+    let tap: (CGPoint) -> Void
+
+    /// Degrees clockwise from the top.
+    nonisolated static func angle(of point: CGPoint, about center: CGPoint) -> Double {
+        atan2(Double(point.x - center.x), Double(center.y - point.y)) * 180 / .pi
+    }
+
+    /// The same turn the shorter way round: -180 to 180.
+    nonisolated static func shortest(_ degrees: Double) -> Double {
+        let folded = degrees.truncatingRemainder(dividingBy: 360)
+        return folded > 180 ? folded - 360 : (folded < -180 ? folded + 360 : folded)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        view.isAccessibilityElement = false
+        view.accessibilityElementsHidden = true
+        let coordinator = context.coordinator
+
+        let pan = UIPanGestureRecognizer(target: coordinator, action: #selector(Coordinator.follow(_:)))
+        pan.maximumNumberOfTouches = 1
+        pan.delegate = coordinator
+        let hold = UILongPressGestureRecognizer(target: coordinator, action: #selector(Coordinator.follow(_:)))
+        hold.minimumPressDuration = 0.3
+        hold.delegate = coordinator
+        let tap = UITapGestureRecognizer(target: coordinator, action: #selector(Coordinator.tapped(_:)))
+
+        view.addGestureRecognizer(pan)
+        view.addGestureRecognizer(hold)
+        view.addGestureRecognizer(tap)
+        coordinator.pan = pan
+        coordinator.hold = hold
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        context.coordinator.surface = self
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var surface: DialTurnSurface
+        weak var pan: UIPanGestureRecognizer?
+        weak var hold: UILongPressGestureRecognizer?
+        /// Where the finger came down: by the time the pan asks to begin, it has already moved off.
+        private var landed = CGPoint.zero
+        /// The finger's angle when it was last heard, nil while it is too near the centre to have one.
+        private var last: Double?
+
+        init(_ surface: DialTurnSurface) { self.surface = surface }
+
+        @objc func follow(_ recognizer: UIGestureRecognizer) {
+            switch recognizer.state {
+            case .began:
+                last = angle(recognizer)
+                surface.turn(.began)
+            case .changed:
+                let angle = angle(recognizer)
+                if let last, let angle { surface.turn(.turned(DialTurnSurface.shortest(angle - last))) }
+                last = angle
+            default:
+                last = nil
+                surface.turn(.ended)
+            }
+        }
+
+        @objc func tapped(_ recognizer: UITapGestureRecognizer) {
+            surface.tap(recognizer.location(in: recognizer.view))
+        }
+
+        /// Within a fingertip of the centre a hair's movement is half a turn, so there it counts for none.
+        private func angle(_ recognizer: UIGestureRecognizer) -> Double? {
+            let place = recognizer.location(in: recognizer.view)
+            guard hypot(place.x - surface.center.x, place.y - surface.center.y) >= 28 else { return nil }
+            return DialTurnSurface.angle(of: place, about: surface.center)
+        }
+
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            landed = touch.location(in: recognizer.view)
+            return true
+        }
+
+        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+            guard let pan, recognizer === pan else { return true }
+            if hypot(landed.x - surface.knob.x, landed.y - surface.knob.y) <= 36 { return true }
+            // By the finger's speed, not how far it has come (see `DataScrubSurface`).
+            let speed = pan.velocity(in: pan.view)
+            if abs(speed.x) > abs(speed.y) { return true }
+            let offRing = abs(hypot(landed.x - surface.center.x, landed.y - surface.center.y) - surface.radius)
+            return offRing <= 24 && abs(speed.y) < DataScrubSurface.Coordinator.flick
+        }
+
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer,
+                               shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+            guard other.view !== recognizer.view else { return false }
+            if recognizer === pan, other is UIPanGestureRecognizer { return true }
+            guard recognizer === pan || recognizer === hold else { return false }
+            // The swipe back, from the edge and (iOS 26) from anywhere in the page.
+            var responder: UIResponder? = recognizer.view
+            while let next = responder {
+                if let navigation = next as? UINavigationController {
+                    if other === navigation.interactivePopGestureRecognizer { return true }
+                    if #available(iOS 26.0, *), other === navigation.interactiveContentPopGestureRecognizer { return true }
+                }
+                responder = next.next
+            }
+            return false
+        }
+    }
+}
+
 // MARK: - Shadows and Asr
 
 /// A shadow's length through today's daylight, as a share of what casts it (1 / tan of the sun's
@@ -412,7 +705,7 @@ struct ShadowDay {
         var best = (date: highest.date, altitude: highest.altitude)
         var minute = highest.date.addingTimeInterval(-360)
         while minute <= highest.date.addingTimeInterval(360) {
-            let altitude = SunQibla.position(at: minute, latitude: day.latitude, longitude: day.longitude).altitude
+            let altitude = day.sun(at: minute).altitude
             if altitude > best.altitude { best = (minute, altitude) }
             minute = minute.addingTimeInterval(60)
         }
@@ -435,11 +728,16 @@ struct ShadowDay {
 
         var standard = crossing(noonRatio + 1)
         var hanafi = crossing(noonRatio + 2)
-        // The school the list follows takes the list's own Asr, so the two never disagree (an
-        // adjustment in Prayer Settings moves it).
+        // Both schools take the app's own Asr where it has one, the list's and the other school's as the
+        // Asr detail gives it, so no two screens disagree (an adjustment in Prayer Settings moves both).
         if let asr = day.marker("Asr") {
             let listed = Point(date: asr.date, ratio: min(ratio(max(asr.altitude, 0.5)), top))
             if usesHanafi { hanafi = listed } else { standard = listed }
+        }
+        if let asr = day.otherAsr {
+            let altitude = day.sun(at: asr).altitude
+            let other = Point(date: asr, ratio: min(ratio(max(altitude, 0.5)), top))
+            if usesHanafi { standard = other } else { hanafi = other }
         }
         guard standard != nil || hanafi != nil else { return nil }
 
@@ -596,6 +894,258 @@ struct ShadowChart: View {
     }
 }
 
+// MARK: - When Asr begins
+
+/// The two views on Asr, under the shadow chart (Abu, 2026-12-20: "For how long a shadow is do one for asr
+/// too and explain ikhitlaaf between hanafi and non hanafis"): a post with the shadow it casts at noon and
+/// at each view's Asr, today's two times with who holds each, and what each view rests on behind a door of
+/// its own. The two are drawn alike on purpose: nothing here is ticked or lit as the right one.
+struct AsrViews: View {
+    let shadows: ShadowDay
+    let standard: Date
+    let hanafi: Date
+    let accent: Color
+
+    private let settings = Settings.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Nil where the day lacks either time (the far north in winter, when no shadow falls short enough).
+    init?(shadows: ShadowDay, accent: Color) {
+        guard let standard = shadows.standard?.date, let hanafi = shadows.hanafi?.date, standard < hanafi else { return nil }
+        self.shadows = shadows
+        self.standard = standard
+        self.hanafi = hanafi
+        self.accent = accent
+    }
+
+    var body: some View {
+        DataChartBlock(title: String(localized: "One length of shadow, or two"), note: note) {
+            VStack(spacing: 14) {
+                // A shadow many times the post's height would leave a post too small to see.
+                if shadows.noon.ratio <= 8 {
+                    AsrShadowPicture(noon: shadows.noon.ratio, accent: accent)
+                }
+                SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2, alignment: .top) {
+                    card(String(localized: "asr.standard", defaultValue: "Standard"), at: standard,
+                         length: String(localized: "1 length"), lengths: 1,
+                         holders: String(localized: "Malik, ash-Shafi‘i and Ahmad, and Abu Hanifah's own students Abu Yusuf and Muhammad ash-Shaybani"))
+                    card(String(localized: "asr.hanafi", defaultValue: "Hanafi"), at: hanafi,
+                         length: String(localized: "2 lengths"), lengths: 2,
+                         holders: String(localized: "Abu Hanifah, in his best-known view, which many Hanafis follow"))
+                }
+            }
+        }
+    }
+
+    private var note: String {
+        let minutes = Int((hanafi.timeIntervalSince(standard) / 60).rounded())
+        let apart = (minutes < 60 ? String(localized: "\(minutes) minutes") : PrayerYearView.duration(Double(minutes) / 60))
+            // Kept on one line: "1 h 1 m" broke after its first figure.
+            .replacingOccurrences(of: " ", with: "\u{00A0}")
+        return String(localized: "Every shadow has some length at noon already, so that much is set aside and only what it grows by is counted. Today the two views are \(apart) apart.")
+    }
+
+    private func card(_ name: String, at time: Date, length: String, lengths: Int, holders: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(name)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Text(settings.formatDate(time))
+                .font(.title3.weight(.semibold))
+                .monospacedDigit()
+            HStack(spacing: 6) {
+                // The picture's own bars, so the card and the shadow are matched at a glance.
+                HStack(spacing: 2) {
+                    ForEach(0..<lengths, id: \.self) { index in
+                        Capsule().fill(AsrShadowPicture.ink(index, accent: accent)).frame(width: 14, height: 5)
+                    }
+                }
+                .accessibilityHidden(true)
+                Text(length.localizedDigits)
+                    .font(.caption.weight(.semibold))
+            }
+            Text(holders)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(12)
+        .contentSurface(rectangle: true, interactive: false)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A post and the one shadow it casts, to today's scale: what it already had at noon, then the first length
+/// it grows by, then the second, with the sun where each of the three is cast from.
+private struct AsrShadowPicture: View {
+    /// The noon shadow, in lengths of the post.
+    let noon: Double
+    let accent: Color
+
+    /// Over the post's top, for the suns; before the post, for the lowest of them; under the ground, for
+    /// the two rows of measures.
+    private static let sky: CGFloat = 58
+    private static let lead: CGFloat = 98
+    private static let foot: CGFloat = 56
+
+    /// The first length the shadow grows by, and the second.
+    static func ink(_ length: Int, accent: Color) -> Color { accent.opacity(length == 0 ? 1 : 0.45) }
+
+    /// The post's height, which is one length: as tall as leaves room for the whole shadow.
+    private func unit(_ width: CGFloat) -> CGFloat {
+        max(12, min(92, (width - Self.lead - 6) / CGFloat(noon + 2)))
+    }
+
+    var body: some View {
+        HeightFromWidth(height: { Self.sky + unit($0) + Self.foot }) {
+            GeometryReader { geometry in scene(in: geometry.size) }
+        }
+        .frame(maxWidth: 420)
+        .frame(maxWidth: .infinity)
+        // The cards under it say the same in the reader's own text size.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+
+    private func scene(in size: CGSize) -> some View {
+        let unit = unit(size.width)
+        let ground = Self.sky + unit
+        let whole = Self.lead + CGFloat(noon + 2) * unit
+        let post = max(Self.lead, (size.width - whole) / 2 + Self.lead)
+        let top = CGPoint(x: post, y: Self.sky)
+        /// How far along the ground `lengths` of the post reach.
+        func along(_ lengths: Double) -> CGFloat { post + CGFloat(lengths) * unit }
+        // Each a little further off than the last, so three suns near one line stay three.
+        let suns = [noon, noon + 1, noon + 2].enumerated().map { index, length -> (sun: CGPoint, tip: CGPoint) in
+            let away = 44 + CGFloat(index) * 24
+            let slant = CGFloat((length * length + 1).squareRoot())
+            return (CGPoint(x: top.x - away * CGFloat(length) / slant, y: top.y - away / slant), CGPoint(x: along(length), y: ground))
+        }
+
+        return ZStack {
+            Canvas { context, _ in
+                for ray in suns {
+                    var path = Path()
+                    path.move(to: ray.sun)
+                    path.addLine(to: ray.tip)
+                    context.stroke(path, with: .color(Color.orange.opacity(0.5)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                }
+                var line = Path()
+                line.move(to: CGPoint(x: post - 24, y: ground))
+                line.addLine(to: CGPoint(x: min(along(noon + 2) + 6, size.width), y: ground))
+                context.stroke(line, with: .color(Color.secondary.opacity(0.5)), lineWidth: 1)
+
+                // The shadow on the ground.
+                let parts: [(from: Double, to: Double, ink: Color)] = [
+                    (0, noon, Color.primary.opacity(0.3)),
+                    (noon, noon + 1, Self.ink(0, accent: accent)),
+                    (noon + 1, noon + 2, Self.ink(1, accent: accent)),
+                ]
+                for part in parts where part.to > part.from {
+                    context.fill(Path(CGRect(x: along(part.from), y: ground + 0.5, width: along(part.to) - along(part.from), height: 7)),
+                                 with: .color(part.ink))
+                }
+                // What each measure runs from and to.
+                for span in [(from: noon, to: noon + 1, y: ground + 14), (from: noon, to: noon + 2, y: ground + 36)] {
+                    var path = Path()
+                    path.move(to: CGPoint(x: along(span.from) + 1, y: span.y - 3))
+                    path.addLine(to: CGPoint(x: along(span.from) + 1, y: span.y))
+                    path.addLine(to: CGPoint(x: along(span.to) - 1, y: span.y))
+                    path.addLine(to: CGPoint(x: along(span.to) - 1, y: span.y - 3))
+                    context.stroke(path, with: .color(Color.secondary), lineWidth: 1)
+                }
+                // The post.
+                context.fill(Path(roundedRect: CGRect(x: post - 3.5, y: top.y, width: 7, height: unit), cornerRadius: 2),
+                             with: .color(Color.primary))
+            }
+
+            ForEach(suns.indices, id: \.self) { index in
+                Image(systemName: "sun.max.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.orange)
+                    .position(suns[index].sun)
+            }
+
+            // The post is the length the other two are counted in.
+            measure(String(localized: "1 length"), room: Self.lead - 14, alignment: .trailing)
+                .position(x: post - 9 - (Self.lead - 14) / 2, y: top.y + unit * 0.62)
+            if CGFloat(noon) * unit > 14 {
+                measure(String(localized: "Noon"), room: 60)
+                    .foregroundStyle(.secondary)
+                    .position(x: along(noon / 2), y: ground + 22)
+            }
+            measure(String(localized: "1 length"), room: max(unit, 44))
+                .position(x: along(noon + 0.5), y: ground + 22)
+            measure(String(localized: "2 lengths"), room: max(unit * 2, 60))
+                .position(x: along(noon + 1), y: ground + 45)
+        }
+    }
+
+    private func measure(_ text: String, room: CGFloat, alignment: Alignment = .center) -> some View {
+        Text(text.localizedDigits)
+            .font(.caption2.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(width: room, alignment: alignment)
+    }
+}
+
+/// What each view on Asr rests on, one level under the picture. The narrations are the ones the scholars
+/// of each view cite, each opening in the app's own books.
+struct AsrProofs: View {
+    var body: some View {
+        DisclosureGroup {
+            VStack(alignment: .leading, spacing: 16) {
+                evidence(String(localized: "For one length"), [
+                    (String(localized: "Jibril came to the Prophet ﷺ for Asr when a man's shadow was as long as he is tall, and the next day when it was twice as long, then said the time of each prayer lies between the two."),
+                     "nasai:526", "Nasai 526, Sahih"),
+                    (String(localized: "The Prophet ﷺ also said that the time of Dhuhr is when the sun has passed its height and a man's shadow is as long as he is, as long as Asr has not come."),
+                     "muslim:612d", "Muslim 612"),
+                ])
+                evidence(String(localized: "For two lengths"), [
+                    (String(localized: "In strong heat the Prophet ﷺ had the call to Dhuhr held back until the shadows of the low hills could be seen. Hanafi scholars reason that this comes after the first length, so Dhuhr was still open then."),
+                     "bukhari:539", "Bukhari 539"),
+                    (String(localized: "He likened the nations to workers hired for parts of one day: until midday, from midday to Asr, and from Asr to sunset. The first two groups said they had worked more for less pay. Hanafi scholars reason that midday to Asr must then be longer than Asr to sunset, which fits two lengths."),
+                     "bukhari:2268", "Bukhari 2268"),
+                ])
+                Text("Scholars on each side have answered the other's evidence, and later Hanafi scholars have given fatwa on either time. By the later one, Asr has begun on both.")
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } label: {
+            Text("Why the schools differ")
+                .font(.subheadline.weight(.semibold))
+        }
+    }
+
+    private func evidence(_ title: String, _ proofs: [(text: String, link: String, cite: String)]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            ForEach(proofs, id: \.link) { proof in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(proof.text)
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    #if HAS_HADITH
+                    PictureSource(proof.link, proof.cite)
+                    #else
+                    Text(verbatim: proof.cite)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    #endif
+                }
+            }
+        }
+    }
+}
+
 // MARK: - The sun's path from above
 
 /// The sky as a map seen from above: the circle is the horizon, its centre the point straight
@@ -642,7 +1192,7 @@ struct SunPathDome: View {
         let sunrise = day.marker("Shurooq")
         let sunset = day.marker("Maghrib")
         let highest = path.max { $0.altitude < $1.altitude }
-        let nowPosition = SunQibla.position(at: now, latitude: day.latitude, longitude: day.longitude)
+        let nowPosition = day.sun(at: now)
         let moments = Self.qiblaMoments(day)
 
         return ZStack {
@@ -714,7 +1264,7 @@ struct SunPathDome: View {
 
             // Where the sun shows the way.
             ForEach(moments, id: \.date) { moment in
-                let position = SunQibla.position(at: moment.date, latitude: day.latitude, longitude: day.longitude)
+                let position = day.sun(at: moment.date)
                 Circle()
                     .strokeBorder(Color.primary, lineWidth: 1.5)
                     .frame(width: 13, height: 13)
@@ -775,7 +1325,7 @@ struct SunPathDome: View {
 
     @MainActor
     static func azimuth(_ date: Date, _ day: SunDay) -> Double {
-        SunQibla.position(at: date, latitude: day.latitude, longitude: day.longitude).azimuth
+        day.sun(at: date).azimuth
     }
 
     /// Today's moments the sun stands in the Qiblah's direction or right behind it.
@@ -784,10 +1334,11 @@ struct SunPathDome: View {
         guard let qibla = day.qibla, let close = day.marker("Maghrib")?.date,
               let open = day.marker("Shurooq")?.date else { return [] }
         var found: [SunQibla.Moment] = []
-        var after = open
+        // Looked for on the true clock, and written on the day's own.
+        var after = open.addingTimeInterval(-day.shift)
         while let next = SunQibla.next(after: after, latitude: day.latitude, longitude: day.longitude, qibla: qibla),
-              next.date < close, found.count < 4 {
-            found.append(next)
+              day.wall(next.date) < close, found.count < 4 {
+            found.append(SunQibla.Moment(date: day.wall(next.date), kind: next.kind))
             after = next.date
         }
         return found

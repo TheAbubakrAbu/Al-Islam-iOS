@@ -75,10 +75,19 @@ struct QuranSearchFilters: Equatable {
         }
     }
 
-    /// How each typed word has to sit in the ayah.
+    /// How each typed word has to sit in the ayah: by its letters (the first five), or by its root.
     enum Match: String, CaseIterable, Identifiable {
         case contains, wholeWord, startsWith, endsWith, exact
+        /// Every word of the typed word's root, whatever its letters (Abu, 2026-12-20: "allow me to
+        /// only search just for what I searched or all roots"). Arabic words only (`Compiled.root`);
+        /// Latin text reads it as Contains. Chosen with the Word | Root switch (`byRoot`), in the
+        /// whole-Quran search, the search inside a surah and page mode's find alike.
+        case root
         var id: String { rawValue }
+
+        /// The rules of a search by the WORD, which is what the Match menu lists: Root is the other
+        /// side of the Word | Root switch, never a sixth row of this menu (2026-12-21).
+        static let wordCases: [Match] = allCases.filter { $0 != .root }
 
         var title: String {
             switch self {
@@ -87,6 +96,7 @@ struct QuranSearchFilters: Equatable {
             case .startsWith: return String(localized: "Starts With")
             case .endsWith: return String(localized: "Ends With")
             case .exact: return String(localized: "Exact")
+            case .root: return String(localized: "Root")
             }
         }
 
@@ -97,6 +107,7 @@ struct QuranSearchFilters: Equatable {
             case .startsWith: return String(localized: "A word, or the ayah, begins with it")
             case .endsWith: return String(localized: "A word, or the ayah, ends with it")
             case .exact: return String(localized: "Letter for letter: tashkeel in Arabic, capitals in English")
+            case .root: return String(localized: "Every word from the same root: العلم also finds يعلمون and عليم. For Arabic words")
             }
         }
     }
@@ -210,6 +221,8 @@ struct QuranSearchFilters: Equatable {
 
     // Session filters: they shape ONE search, and reset with the Reset chip.
     var match: Match = .contains
+    /// The word rule Root stands in for while the switch is on Root, to go back to (`byRoot`).
+    var wordMatch: Match = .contains
     var combine: Combine = .phrase
     /// Words no result may carry, separated by spaces or commas.
     var excluded: String = ""
@@ -219,12 +232,42 @@ struct QuranSearchFilters: Equatable {
     var juzs: Set<Int> = []
     var lane: Lane = .all
     var libraries: Set<Library> = []
+    /// Exact Letters (`SearchLetters`): no letter stands in for another, so أن does not find ان. Off
+    /// by default, and off again with the Reset chip.
+    var exactLetters = false
 
     // Preferences: how results are laid out for EVERY search. Persisted (see `Stored`).
     var hiddenKinds: Set<Kind> = []
     var sort: Sort = .mushaf
 
     func shows(_ kind: Kind) -> Bool { !hiddenKinds.contains(kind) }
+
+    /// Word or Root, the switch at the top of every Quran search (Abu, 2026-12-21: "shouldnt word
+    /// and root also be at the top? by default word?"). Root is Match's own sixth value, so every
+    /// engine reads one field; the switch keeps the word rule it replaces and puts it back.
+    var byRoot: Bool {
+        get { match == .root }
+        set {
+            guard newValue != byRoot else { return }
+            if newValue {
+                wordMatch = match
+                match = .root
+            } else {
+                match = wordMatch
+                wordMatch = .contains
+            }
+        }
+    }
+
+    /// The Match menu's value: the word rule in force, or the one waiting under Root. Choosing a
+    /// rule is asking for the word, so it also puts the switch back on Word.
+    var wordRule: Match {
+        get { byRoot ? wordMatch : match }
+        set {
+            match = newValue == .root ? .contains : newValue
+            wordMatch = .contains
+        }
+    }
 
     var excludedWords: [String] {
         excluded
@@ -236,8 +279,9 @@ struct QuranSearchFilters: Equatable {
     /// Any filter that belongs to the search in hand (the Reset chip's trigger, and what keeps the bar
     /// on screen when the field is empty and unfocused).
     var hasSessionFilters: Bool {
-        match != .contains || combine != .phrase || !excludedWords.isEmpty || goTo != nil
+        wordRule != .contains || combine != .phrase || !excludedWords.isEmpty || goTo != nil
             || revelation != nil || !surahs.isEmpty || !juzs.isEmpty || lane != .all || !libraries.isEmpty
+            || exactLetters
     }
 
     /// Filters that narrow the SURAH LIST on their own, so they show results with nothing typed.
@@ -247,7 +291,9 @@ struct QuranSearchFilters: Equatable {
 
     var activeCount: Int {
         var count = 0
-        if match != .contains { count += 1 }
+        // Root is the Word | Root switch's own state, in plain sight where it is set: not a
+        // filter to count, and not a reason for the Reset chip.
+        if wordRule != .contains { count += 1 }
         if combine != .phrase { count += 1 }
         if !excludedWords.isEmpty { count += 1 }
         if goTo != nil { count += 1 }
@@ -256,15 +302,18 @@ struct QuranSearchFilters: Equatable {
         if !juzs.isEmpty { count += 1 }
         if lane != .all { count += 1 }
         if !libraries.isEmpty { count += 1 }
+        if exactLetters { count += 1 }
         if !hiddenKinds.isEmpty { count += 1 }
         if sort != .mushaf { count += 1 }
         return count
     }
 
     mutating func resetSession() {
-        let kept = (hiddenKinds, sort)
+        // Word | Root is a way of searching, not a filter: Reset leaves the switch where it is.
+        let kept = (hiddenKinds, sort, byRoot)
         self = QuranSearchFilters()
-        (hiddenKinds, sort) = kept
+        (hiddenKinds, sort) = (kept.0, kept.1)
+        byRoot = kept.2
     }
 
     // MARK: Persistence (preferences only)
@@ -290,13 +339,15 @@ struct QuranSearchFilters: Equatable {
     }
 
     /// The filters of a search INSIDE one surah or page (the reader's search bar, page mode's find
-    /// bar): only Match, Words, Without and Search In mean anything there, and nothing is persisted.
+    /// bar): only Word or Root, Match, Words, Without and Search In mean anything there, and
+    /// nothing is persisted.
     static func readerSession() -> QuranSearchFilters {
         var filters = QuranSearchFilters()
         #if DEBUG
         filters.applyDebugSeed()
         filters = QuranSearchFilters(match: filters.match, combine: filters.combine,
-                                     excluded: filters.excluded, lane: filters.lane)
+                                     excluded: filters.excluded, lane: filters.lane,
+                                     exactLetters: filters.exactLetters)
         #endif
         return filters
     }
@@ -323,6 +374,7 @@ struct QuranSearchFilters: Equatable {
             case "goTo": goTo = GoTo(rawValue: parts[1])
             case "without": excluded = values.joined(separator: " ")
             case "hide": hiddenKinds = Set(values.compactMap(Kind.init(rawValue:)))
+            case "letters": exactLetters = parts[1] == "1"
             case "library": libraries = Set(values.compactMap(Library.init(rawValue:)))
             default: break
             }
@@ -353,6 +405,10 @@ struct QuranSearchFilters: Equatable {
         let semantic: String
         /// True when the filters changed what the exact scan was asked.
         let isShaped: Bool
+        /// Match is Root and the text is Arabic words: the words, for the root search
+        /// (`QuranRankedSearch.rootSearch`), which then answers in place of the two lanes above.
+        /// Nil for any other search, Latin text under Root included.
+        var root: String? = nil
     }
 
     static let operatorCharacters = Set("&|!#^%$=")
@@ -391,25 +447,35 @@ struct QuranSearchFilters: Equatable {
         // (`SearchTags`). The ranked lane matches loose words and falls back to the most of them, which
         // is not what a list of terms asks, so it sits these out and the exact AND list is the answer.
         if let terms = SearchTags.terms(words) {
-            let excludedTerms = excludedWords.map { "!" + $0 }
+            let excludedTerms = foldedExcludedWords.map { "!" + $0 }
             let exact = (terms.map(applyingMatch(to:)) + excludedTerms).joined(separator: " & ")
             let plain = SearchTags.plain(words)
             return Compiled(navigation: plain, exact: exact, ranked: nil, semantic: plain, isShaped: true)
         }
 
         let exact = shapedExactQuery(words)
+        // Root: the root search reads the words, and applies Words and Without itself. It ranks
+        // too, so Best Match stays on offer (`ranked` is what the order menu asks about).
+        if match == .root, words.containsArabicLetters {
+            return Compiled(navigation: words, exact: exact, ranked: words, semantic: words,
+                            isShaped: exact != words, root: words)
+        }
         // The ranked lane matches word by word already (every word first, then the most of them),
         // which IS All Words and Any Word; a match mode or an exclusion is beyond it.
-        let rankedEligible = match == .contains && excludedWords.isEmpty
+        let rankedEligible = letterMatch == .contains && excludedWords.isEmpty
         return Compiled(navigation: words, exact: exact, ranked: rankedEligible ? words : nil,
                         semantic: words, isShaped: exact != words)
     }
 
+    /// The Match rule as the letter scans read it: Root is theirs to answer as Contains (Latin
+    /// text, a list of terms, a search inside one surah).
+    private var letterMatch: Match { match == .root ? .contains : match }
+
     /// The typed words with Match, Combine and Without folded in as operators: an OR of ANDs, the one
     /// shape `QuranBooleanQuery` reads.
     private func shapedExactQuery(_ words: String) -> String {
-        let excludedTerms = excludedWords.map { "!" + $0 }
-        guard match != .contains || combine != .phrase || !excludedTerms.isEmpty else { return words }
+        let excludedTerms = foldedExcludedWords.map { "!" + $0 }
+        guard letterMatch != .contains || combine != .phrase || !excludedTerms.isEmpty else { return words }
 
         let tokens = Self.tokens(of: words)
         let groups: [[String]]
@@ -455,10 +521,20 @@ struct QuranSearchFilters: Equatable {
     }
 
     /// The Match rule as the highlighter reads it, so the paint follows the rule that chose the ayahs.
-    /// Exact is about tashkeel and capitals, not word edges, so it paints like Contains.
+    /// Exact is about tashkeel and capitals, not word edges, so it paints like Contains. Root's own
+    /// rows paint whole words, which is theirs to ask for (`Outcome.wholeWordRows`).
     var highlightWordRule: SearchWordRule {
+        highlightWordRule(for: "")
+    }
+
+    /// The same for one search: with Exact Letters on, the typed letters go with the rule.
+    func highlightWordRule(for text: String) -> SearchWordRule {
+        SearchWordRule(edgeRule.edge, letters: letters(for: text))
+    }
+
+    private var edgeRule: SearchWordRule {
         switch match {
-        case .contains, .exact: return .anywhere
+        case .contains, .exact, .root: return .anywhere
         case .wholeWord: return .wholeWord
         case .startsWith: return .startsWith
         case .endsWith: return .endsWith
@@ -469,7 +545,7 @@ struct QuranSearchFilters: Equatable {
     private func applyingMatch(to term: String) -> String {
         if term.hasPrefix("=") { return term }
         switch match {
-        case .contains: return term
+        case .contains, .root: return term
         case .wholeWord: return "=" + term
         case .startsWith: return "^" + term
         case .endsWith: return term + "%"
@@ -477,12 +553,43 @@ struct QuranSearchFilters: Equatable {
         }
     }
 
+    // MARK: Exact Letters
+
+    /// The typed letters a result has to hold as typed, or nil: the switch is off, or the text is not
+    /// words (a number, a reference, a place to go) or is asked for by its root.
+    func letters(for rawText: String) -> SearchLetters? {
+        guard exactLetters, goTo == nil else { return nil }
+        let words = Self.plainWords(rawText.trimmingCharacters(in: .whitespacesAndNewlines))
+        guard !words.isEmpty, !words.unicodeScalars.contains(where: { CharacterSet.decimalDigits.contains($0) }) else { return nil }
+        if match == .root, words.containsArabicLetters { return nil }
+
+        let starts = match == .wholeWord || match == .startsWith
+        let ends = match == .wholeWord || match == .endsWith
+        func term(_ text: String) -> SearchLetters.Term? {
+            // A quoted run is whole words already (`tokens`).
+            let quoted = text.hasPrefix("=")
+            return SearchLetters.Term(quoted ? String(text.dropFirst()) : text, startsWord: starts || quoted, endsWord: ends || quoted)
+        }
+        let excluded = excludedWords.map { SearchLetters.Term($0) }
+        if let terms = SearchTags.terms(words) { return SearchLetters(terms.map(term), excluded: excluded) }
+        switch combine {
+        case .phrase: return SearchLetters([term(words)], excluded: excluded)
+        case .allWords: return SearchLetters(Self.tokens(of: words).map(term), excluded: excluded)
+        case .anyWord: return SearchLetters(Self.tokens(of: words).map(term), excluded: excluded, any: true)
+        }
+    }
+
+    /// The Without words the folded scan leaves out. Under Exact Letters it leaves none out, since it
+    /// would drop the ayahs with a look-alike too: `SearchLetters` leaves out the ones typed.
+    private var foldedExcludedWords: [String] { exactLetters ? [] : excludedWords }
+
     // MARK: Scope
 
     /// The scoping filters, resolved against the juz table and the reader's collections (bookmark ayah
     /// keys, favorite surah numbers). Nil when nothing narrows the search.
-    func scope(surahs quran: [Surah], bookmarkKeys: Set<Int> = [], favoriteSurahs: Set<Int> = []) -> QuranSearchScope? {
-        guard narrowsSurahList || lane != .all else { return nil }
+    func scope(surahs quran: [Surah], bookmarkKeys: Set<Int> = [], favoriteSurahs: Set<Int> = [],
+               letters: SearchLetters? = nil) -> QuranSearchScope? {
+        guard narrowsSurahList || lane != .all || letters != nil else { return nil }
 
         var allowed: Set<Int>? = nil
         if let revelation {
@@ -503,7 +610,7 @@ struct QuranSearchFilters: Equatable {
                 bookmarkSurahs: Set(keys.map { $0 / 1000 })
             )
         }
-        return QuranSearchScope(surahs: allowed, ranges: ranges, lane: lane, library: library)
+        return QuranSearchScope(surahs: allowed, ranges: ranges, lane: lane, library: library, letters: letters)
     }
 }
 
@@ -516,6 +623,9 @@ struct QuranSearchScope: Equatable, Sendable {
     let lane: QuranSearchFilters.Lane
     /// The Bookmarks / Favorites chips. Nil = no collection limit.
     var library: Library? = nil
+    /// Exact Letters: what an ayah's own text has to hold, asked of the ayahs the folded search found
+    /// (`VerseSearchSnapshot.holdsLetters`). `contains` cannot ask it, having no text.
+    var letters: SearchLetters? = nil
 
     /// What the collection chips allow: a bookmarked ayah, or any ayah of a favorite surah.
     struct Library: Equatable, Sendable {

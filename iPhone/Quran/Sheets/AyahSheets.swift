@@ -1028,8 +1028,9 @@ struct AyahActionsSheet: View {
     static let contentTopPadding: CGFloat = 8
     static let contentSpacing: CGFloat = 14
     /// The first strip of actions, which the medium detent has to show for the sheet to open there: a
-    /// strip with one-line titles is 69 pt tall, with two-line ones (a longer language) about 84.
-    static let firstActionRowHeight: CGFloat = 78
+    /// strip with one-line titles is 69 pt tall, with two-line ones about 84. The Listen row's titles
+    /// are two lines in English too since 2026-12-20 ("Play" over "This"), so it is counted at that.
+    static let firstActionRowHeight: CGFloat = 84
     /// How much of the accent a strip's glass carries: more than a pill's, since the strips lead.
     static let stripTint: Double = 0.16
     /// A pill's height; its ends are half of it.
@@ -1544,9 +1545,11 @@ struct AyahActionsSheet: View {
             short("play", String(localized: "Play This"), "play.fill"),
             // The menu of how far to carry on (page, surah, juz, on and on).
             short("playFrom", String(localized: "Play From"), "forward.fill"),
-            short("repeat", String(localized: "Repeat")),
-            short("customRange", String(localized: "Range")),
-            short("wordByWord", wordsPlaying ? String(localized: "Stop") : String(localized: "By Word"),
+            // Whole names, which is what the two lines are for (Abu, 2026-12-21: "Repeat ayah custom range
+            // word by word that's why I wanted two lines"); they were Repeat, Range and By Word.
+            short("repeat", String(localized: "Repeat Ayah")),
+            short("customRange", String(localized: "Custom Range")),
+            short("wordByWord", wordsPlaying ? String(localized: "Stop") : String(localized: "Word by Word"),
                   wordsPlaying ? "stop.fill" : nil),
         ].compactMap { $0 }
     }
@@ -1739,13 +1742,14 @@ struct AyahActionsSheet: View {
         }
     }
 
-    // MARK: The ▶ and ⋯ at the top right
+    // MARK: The ⋯ at the top right
     //
     // Abu, 2026-12-13: "Hold down ayah doesn't have the ellipses and play button I think we should add
-    // that top right". The reader's row carries the two beside its reference; here they sit in the
-    // toolbar, where a sheet keeps its controls. Each is the row's own menu, row for row, built from
+    // that top right". The reader's row carries the two beside its reference; here they sat in the
+    // toolbar, where a sheet keeps its controls. The ⋯ is the row's own menu, row for row, built from
     // this sheet's actions, so a menu row and the pill below it are the same action and cannot drift.
-    // The sheet's two switches, which had the toolbar's slider menu to themselves, end the ⋯.
+    // The sheet's two switches, which had the toolbar's slider menu to themselves, end it. The ▶ went
+    // on 2026-12-20, once the Listen panel held all of its rows.
 
     /// The face of a menu row that opens a submenu (Repeat Ayah, Highlight, Apply Settings, ...).
     private func menuLabel(_ item: AyahAction) -> some View {
@@ -1777,29 +1781,11 @@ struct AyahActionsSheet: View {
         }
     }
 
-    /// The row's ▶: Ayah Playback, Hafs only like every playback menu.
-    private var playMenu: some View {
-        let actions = playActions
-        func item(_ id: String) -> AyahAction? { actions.first { $0.id == id } }
-        return Menu {
-            Text("Ayah Playback")
-                .foregroundStyle(.secondary)
-            menuRow(item("play"))
-            menuRow(item("wordByWord"))
-            Divider()
-            menuRow(item("reciter"))
-            Divider()
-            menuRow(item("repeat"))
-            menuRow(item("customRange"))
-            menuRow(item("playFrom"))
-        } label: {
-            Image(systemName: "play.fill")
-                .accessibilityLabel(Text("Ayah Playback"))
-        }
-        .accessibilityIdentifier("ayahSheetPlayMenu")
-    }
+    // The toolbar's ▶ menu is gone (Abu, 2026-12-20: "I don't know if there's a point for the top right
+    // play button"): every row it held (Play This, By Word, Choose Reciter, Repeat, Range, Play From) is
+    // the Listen panel's now, right under the ayah.
 
-    /// The row's ⋯: mark, study, the text, Share; then this sheet's two switches.
+    /// The toolbar's ⋯: mark, study, the text, Share; then this sheet's two switches.
     private var moreMenu: some View {
         let mark = markActions
         let study = studyActions
@@ -1923,10 +1909,7 @@ struct AyahActionsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
             .toolbar {
-                ToolbarItemGroup(placement: .navigationBarTrailing) {
-                    if settings.isHafsDisplay {
-                        playMenu
-                    }
+                ToolbarItem(placement: .navigationBarTrailing) {
                     moreMenu
                 }
             }
@@ -2042,19 +2025,29 @@ struct ActionStripLabel: View {
 
     private static let sidePadding: CGFloat = 3
 
+    /// A title of two or more words on two lines, broken where its longer line is shortest ("Play" over
+    /// "This", "Custom" over "Range"); one word stays one line. Abu, 2026-12-20, of the Listen row: "make each
+    /// one two lines not one", so five across can carry their whole names.
+    static func lines(_ title: String, size: CGFloat = AyahSheetMetrics.titleBase(.caption1)) -> [String] {
+        let words = title.split(separator: " ").map(String.init)
+        guard words.count > 1 else { return [title] }
+        let cut = (1..<words.count).min { a, b in
+            func longer(_ cut: Int) -> CGFloat {
+                max(AyahSheetMetrics.textWidth(words[..<cut].joined(separator: " "), size: size),
+                    AyahSheetMetrics.textWidth(words[cut...].joined(separator: " "), size: size))
+            }
+            return longer(a) < longer(b)
+        } ?? 1
+        return [words[..<cut].joined(separator: " "), words[cut...].joined(separator: " ")]
+    }
+
     /// One size for a strip's titles: the caption's, or less where a long word would not fit its share
-    /// (German's "Wiederholen" five across). Two lines at most, so a title is measured at its best break.
+    /// (German's "Wiederholen" five across). Each title is measured at its break (`lines`).
     static func titleSize(for titles: [String], rowWidth: CGFloat) -> CGFloat {
         let base = AyahSheetMetrics.titleBase(.caption1)
         guard !titles.isEmpty else { return base }
         let needed = titles.map { title -> CGFloat in
-            let words = title.split(separator: " ").map(String.init)
-            let whole = AyahSheetMetrics.textWidth(title, size: base)
-            guard words.count > 1 else { return whole }
-            return (1..<words.count).map { cut in
-                max(AyahSheetMetrics.textWidth(words[..<cut].joined(separator: " "), size: base),
-                    AyahSheetMetrics.textWidth(words[cut...].joined(separator: " "), size: base))
-            }.min() ?? whole
+            lines(title, size: base).map { AyahSheetMetrics.textWidth($0, size: base) }.max() ?? 0
         }.max() ?? 0
         return AyahSheetMetrics.sharedSize(widest: needed, fitting: rowWidth / CGFloat(titles.count) - 2 * sidePadding,
                                            base: base, floor: 8.5)
@@ -2065,7 +2058,7 @@ struct ActionStripLabel: View {
             Image(systemName: systemImage)
                 .font(.system(size: 20, weight: .semibold))
                 .frame(height: 24)
-            Text(title)
+            Text(verbatim: Self.lines(title, size: titleSize).joined(separator: "\n"))
                 .font(.system(size: titleSize, weight: .semibold))
                 .multilineTextAlignment(.center)
                 .lineLimit(2)

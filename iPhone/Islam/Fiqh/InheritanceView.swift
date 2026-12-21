@@ -608,16 +608,7 @@ struct InheritanceCalculatorView: View {
     /// `heir.rawValue:count` pairs. One key rather than twenty-two: the set of heirs is likely to
     /// grow, and a stored dictionary does not need a schema migration each time it does.
     private var counts: [FaraidHeir: Int] {
-        get {
-            var out: [FaraidHeir: Int] = [:]
-            for pair in storedCounts.split(separator: ",") {
-                let parts = pair.split(separator: ":")
-                guard parts.count == 2, let heir = FaraidHeir(rawValue: String(parts[0])),
-                      let value = Int(parts[1]) else { continue }
-                out[heir] = max(0, min(value, heir.maximum))
-            }
-            return out
-        }
+        get { Self.family(storedCounts) }
         nonmutating set {
             storedCounts = newValue
                 .filter { $0.value > 0 }
@@ -625,6 +616,22 @@ struct InheritanceCalculatorView: View {
                 .sorted()
                 .joined(separator: ",")
         }
+    }
+
+    private static func family(_ stored: String) -> [FaraidHeir: Int] {
+        var out: [FaraidHeir: Int] = [:]
+        for pair in stored.split(separator: ",") {
+            let parts = pair.split(separator: ":")
+            guard parts.count == 2, let heir = FaraidHeir(rawValue: String(parts[0])),
+                  let value = Int(parts[1]) else { continue }
+            out[heir] = max(0, min(value, heir.maximum))
+        }
+        return out
+    }
+
+    /// The family last entered here, for the pictures opened from Islam Stats.
+    static var storedFamily: [FaraidHeir: Int] {
+        family(UserDefaults.standard.string(forKey: "faraidCounts") ?? "")
     }
 
     private func count(_ heir: FaraidHeir) -> Int { counts[heir] ?? 0 }

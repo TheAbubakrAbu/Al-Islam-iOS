@@ -79,8 +79,9 @@ final class SimpleTrimCatalogTests: XCTestCase {
     /// Day stayed the capsule under them in both modes. 45 since 2026-12-06: `.qadaRow`, the Qada
     /// Prayers row Simple Mode leaves out of the Adhan tab's PRAYER TRACKER until a count is set up.
     /// 44 since 2026-12-13: `.sortRow` went, when the Quran tab's sort row started showing in Simple
-    /// too and the ⋯ menu's copy of it was dropped.
+    /// too and the ⋯ menu's copy of it was dropped. 45 since 2026-12-20: `.hadithGrades`, the Hadith
+    /// tab's grades chart, which Simple Mode leaves to the Stats page until it is turned on.
     func testCatalogCount() {
-        XCTAssertEqual(SimpleTrim.allCases.count, 44)
+        XCTAssertEqual(SimpleTrim.allCases.count, 45)
     }
 }

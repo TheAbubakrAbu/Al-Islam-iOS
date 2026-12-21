@@ -176,6 +176,18 @@ struct SkyView: View {
     var height: CGFloat = SkyCard.standardHeight
     /// The charts (`DayAndNightView`), a button on the full-screen sky that a tap on the card opens.
     var onOpenDay: (() -> Void)? = nil
+    /// The tab's namespace, which the card and its two moons are matched in, so on iOS 18 the full sky
+    /// and the moon viewer grow out of what was touched and shrink back into it.
+    let zoom: Namespace.ID
+    /// True while something the tab raised covers the whole screen: nothing on the card moves then.
+    var isCovered = false
+    /// Open the sky full screen (`SkyViewer`) and the moon viewer. The tab presents them (`AdhanView`),
+    /// not this row: a cover raised from inside a List row was thrown away and built again whenever the
+    /// list redid its rows (the app inactive for a moment, a finger pulling at the top edge of the
+    /// screen, the first seconds after launch), and the sky's dragged moment and the moon's turn went
+    /// with it (2026-12-20).
+    let onOpenFullSky: () -> Void
+    let onOpenMoon: (MoonViewerRequest) -> Void
 
     @State private var isOnScreen = false
     /// Restarting the schedule from now on appear and on activation snaps the clock forward after
@@ -201,7 +213,8 @@ struct SkyView: View {
             // Still while the app is not in front, and started again with it, which is also what puts the
             // sky's steps back on the clock's seconds after the phone has slept (`SkyBeat`).
             SkyCard(now: Self.effectiveNow(context.date), isOnScreen: isOnScreen && scenePhase == .active, pageSky: pageSky,
-                    onOpenDay: onOpenDay, height: height)
+                    onOpenDay: onOpenDay, height: height, zoom: zoom, isCovered: isCovered,
+                    onOpenFullSky: onOpenFullSky, onOpenMoon: onOpenMoon)
         }
         // The two list themes give a row different built-in margins, so the card has to make up the
         // difference itself. Grouped rows already carry the list's 20pt margin - adding any more is what
@@ -415,16 +428,16 @@ struct SkyCard: View {
     /// which draws that one frame with the skyline's fractional layout.
     @State private var timeLineFrames: [CGRect] = []
 
-    /// The moon viewer while it is open (`MoonViewer`), and the namespace the moon it opened from is
-    /// matched in, so on iOS 18 the viewer grows out of that moon and shrinks back into it.
-    @State private var moonViewer: MoonViewerRequest?
-    @Namespace private var moonZoom
-    /// The sky full screen (`SkyViewer`), which grows out of the card; and whether its Day and Night
-    /// button closed it, since the page can only be pushed once it has gone.
-    @State private var showsFullSky = false
-    @State private var wantsDay = false
+    /// See `SkyView.zoom`: the card and its two moons are the sources the full sky and the moon viewer
+    /// grow out of on iOS 18, and shrink back into.
+    let zoom: Namespace.ID
+    /// See `SkyView.isCovered`.
+    var isCovered = false
+    /// See `SkyView.onOpenFullSky` and `SkyView.onOpenMoon`.
+    let onOpenFullSky: () -> Void
+    let onOpenMoon: (MoonViewerRequest) -> Void
     /// Nothing on the card moves while something covers it.
-    private var moves: Bool { isOnScreen && !showsFullSky && moonViewer == nil && !appearance.reduceAnimations }
+    private var moves: Bool { isOnScreen && !isCovered && !appearance.reduceAnimations }
     // (VoiceOver's focus on the arc is `DayPreviewFocus`'s, not the card's: see it for why.)
     /// The night's trough never dips closer than this to the card's bottom edge.
     private static let troughInset: CGFloat = 8
@@ -576,7 +589,7 @@ struct SkyCard: View {
         // Everything inside draws light-on-dark, whatever the phone's appearance.
         .environment(\.colorScheme, .dark)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .moonZoomSource("sky", in: moonZoom)
+        .moonZoomSource("sky", in: zoom)
         .overlay(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 // On the page sky the card has no edge of its own: its scrim is the only thing that
@@ -588,32 +601,14 @@ struct SkyCard: View {
         #if HAS_WEATHER
         .sheet(isPresented: $weatherSheet, onDismiss: { AppReviewManager.shared.notePause() }) { WeatherDetailSheet() }
         #endif
-        // Full screen, the "whole space" (Abu, 2026-09-25). On iOS 18 it zooms out of the moon that
-        // was touched; before that it rises like any full-screen cover.
-        .fullScreenCover(item: $moonViewer, onDismiss: { AppReviewManager.shared.notePause() }) { request in
-            MoonViewer(date: request.date, isLive: request.isLive)
-                .moonZoomTransition(request.source, in: moonZoom)
-        }
-        .fullScreenCover(isPresented: $showsFullSky, onDismiss: {
-            if wantsDay {
-                wantsDay = false
-                onOpenDay?()
-            } else {
-                AppReviewManager.shared.notePause()
-            }
-        }) {
-            SkyViewer(onOpenDay: onOpenDay == nil ? nil : {
-                wantsDay = true
-                showsFullSky = false
-            })
-            .moonZoomTransition("sky", in: moonZoom)
-        }
+        // The moon and the sky full screen are raised by the tab (`AdhanView`), not here: see
+        // `SkyView.onOpenFullSky`.
         #if DEBUG
         // `-openSkyViewer`: the full-screen sky, 1.5 s after the card first shows, for screenshot runs.
         .onAppear {
             guard !Self.debugSkyViewerOpened, ProcessInfo.processInfo.arguments.contains("-openSkyViewer") else { return }
             Self.debugSkyViewerOpened = true
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { showsFullSky = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { onOpenFullSky() }
         }
         // `-openMoonViewer [footer|arc]`: opens the viewer once, 1.5 s after the card first shows, for
         // screenshot runs (a tap cannot be scripted into a launch).
@@ -648,14 +643,15 @@ struct SkyCard: View {
     /// the browsed day, or now.
     ///
     /// One viewer at a time: a second request while one is up (two taps in one turn, or both moons at
-    /// once) is dropped. Each request is a new item, and a new item swapped into the zooming cover
+    /// once) is dropped, here and again by the tab, whose own state is the one that is current within
+    /// the turn. Each request is a new item, and a new item swapped into the zooming cover
     /// mid-presentation made SwiftUI dismiss it while UIKit was still morphing it out of the moon,
     /// which traps ("Cannot morph from a view that is not in the hierarchy", stress walk seed 35,
     /// 2026-10-13; reproduced by `-stressScript 'tab:adhan;wait:4;double:percent_illuminated'`).
     private func openMoonViewer(from source: String) {
-        guard moonViewer == nil, !showsFullSky else { return }
+        guard !isCovered else { return }
         settings.hapticFeedback()
-        moonViewer = MoonViewerRequest(date: selectedDay.date ?? now, isLive: selectedDay.date == nil, source: source)
+        onOpenMoon(MoonViewerRequest(date: selectedDay.date ?? now, isLive: selectedDay.date == nil, source: source))
     }
 
     private static let scrim = LinearGradient(
@@ -671,9 +667,9 @@ struct SkyCard: View {
     )
 
     private func openFullSky() {
-        guard !showsFullSky, moonViewer == nil, !scrubber.isScrubbing else { return }
+        guard !isCovered, !scrubber.isScrubbing else { return }
         settings.hapticFeedback()
-        showsFullSky = true
+        onOpenFullSky()
     }
 
     /// Everything drawn over the sky: the two prayer columns, the moon and clock, and the countdown.
@@ -868,7 +864,7 @@ struct SkyCard: View {
             HStack(spacing: 6) {
                 SkyMoonPicture(date: moonDate, diameter: 18, fades: !scrubber.isScrubbing)
                     .equatable()
-                    .moonZoomSource("footer", in: moonZoom)
+                    .moonZoomSource("footer", in: zoom)
 
                 // The name and, after a dot, how lit it actually is - the one thing the phase NAME
                 // can't tell you ("Waxing Crescent" spans a fingernail to nearly half). The glyph
@@ -1108,7 +1104,7 @@ struct SkyCard: View {
                     // glyph is the one that shows the real phase, and it names it (Abu, 2026-09-16).
                     SkyMoonPicture(date: moonDate, diameter: 20, alwaysFull: true, isOnOpenSky: false)
                         .equatable()
-                        .moonZoomSource("arc", in: moonZoom)
+                        .moonZoomSource("arc", in: zoom)
                         .opacity(1 - dayPresence)
                         .position(sunPoint)
                 }

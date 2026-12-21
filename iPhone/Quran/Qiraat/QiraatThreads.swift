@@ -6,6 +6,9 @@ import SwiftUI
 // thread in the colour of its city, and the ayah runs down the page. The threads go together as a rope
 // where the words are the same. At a word read more than one way they gather at the word as the first
 // copies wrote it, with no dots and no vowels, part into a lane for each reading, and come together again.
+// That word stands in two hands (Abu, 2026-12-20: "we have hijazi no dots or tashekel then underneath that
+// put the same arabic font as below but no dots or tashkeel"): the first copies' Hijazi, and under it the
+// face the readings below are set in, so the eye goes from the old letters to today's and on to each reading.
 //
 // It is drawn from the printed texts the word cards are drawn from (`QiraatPlace.sites`), so the two never
 // disagree about who reads what. Compare Two draws its two sides the same way, as two thick threads.
@@ -119,9 +122,29 @@ struct QiraatThreadsPlot: Equatable {
         let lane: Int
     }
 
+    /// The word the readings part from, bare of its dots and vowels, in the two hands of its one plate.
+    struct Root: Equatable {
+        /// One line of it: its face, its size, the height its ink is centered on, and how far that ink's
+        /// middle stands above its baseline (bare letters sit low in the tall line box of a Quran face).
+        struct Hand: Equatable {
+            let face: String
+            let size: CGFloat
+            let middle: CGFloat
+            let rise: CGFloat
+        }
+
+        let box: CGRect
+        /// The first copies' hand.
+        let old: Hand
+        /// The face the readings are printed in; nil where they are already set in the old hand.
+        let today: Hand?
+        /// Where the plate is ruled between the two.
+        let rule: CGFloat
+    }
+
     struct Band: Equatable {
         /// The old word's plate, where the knot has one.
-        let gather: CGRect?
+        let root: Root?
         let plates: [Plate]
         let top: CGFloat
         let bottom: CGFloat
@@ -140,8 +163,8 @@ struct QiraatThreadsPlot: Equatable {
     /// The stretches of words that are the same: where each stands and how many words it is.
     let stretches: [(y: CGFloat, words: Int)]
     let ropeEdge: CGFloat
-    /// The size the old word is set from, before it is fitted.
-    let oldSize: CGFloat
+    /// The first word with the room beside it to name its two hands: they are named once.
+    let named: Int?
     private let rows: [Row]
     private let model: QiraatThreadsModel
 
@@ -150,6 +173,8 @@ struct QiraatThreadsPlot: Equatable {
     }
 
     static let oldFace = Settings.hijaziFontName
+    /// The names of the two hands, beside the first word that has the room.
+    static var hands: (old: String, today: String) { (String(localized: "First copies"), String(localized: "Today's script")) }
 
     init(_ model: QiraatThreadsModel, width: CGFloat, scale: CGFloat) {
         self.model = model
@@ -164,7 +189,9 @@ struct QiraatThreadsPlot: Equatable {
         ropeEdge = center + CGFloat(count) * pitch / 2
         // Words that never part more than two ways have the room to be larger.
         let roomy = model.knots.allSatisfy { $0.lanes.count <= 2 }
-        oldSize = (roomy ? 28 : 23) * scale
+        let oldSize = (roomy ? 28 : 23) * scale, todaySize = (roomy ? 25 : 20) * scale
+        // The height the threads have to part in, and to come together in.
+        let turn: CGFloat = 32
 
         var rows: [Row] = [], bands: [Band] = [], stretches: [(y: CGFloat, words: Int)] = []
         var y: CGFloat = 0
@@ -179,13 +206,13 @@ struct QiraatThreadsPlot: Equatable {
         for (index, knot) in model.knots.enumerated() {
             stretch(model.alike.indices.contains(index) ? model.alike[index] : 0, edge: index == 0)
             let top = y
-            var gather: CGRect?
+            var root: Root?
             if let skeleton = knot.skeleton {
-                let points = Self.largest(skeleton, face: Self.oldFace, from: oldSize, least: 13, width: width * 0.8)
-                let wide = min(Self.measure(skeleton, face: Self.oldFace, size: points) + 26, width * 0.9)
-                let box = CGRect(x: center - wide / 2, y: y, width: wide, height: (roomy ? 44 : 36) * scale)
-                gather = box
-                y = box.maxY
+                let made = Self.root(skeleton, today: knot.lanes.first?.face, sizes: (oldSize, todaySize),
+                                     heights: ((roomy ? 46 : 38) * scale, (roomy ? 42 : 35) * scale),
+                                     center: center, top: y, width: width)
+                root = made
+                y = made.box.maxY
                 rows.append(Row(y: y, x: rope))
             }
 
@@ -198,7 +225,7 @@ struct QiraatThreadsPlot: Equatable {
             let room = deep == 1 ? lane - 8 : lane * 2 - 14 - bundle * CGFloat(min(knot.lanes.map(\.voices.count).max() ?? 1, 5))
             var xs = rope
             var plates: [Plate] = []
-            y += 26
+            y += turn
             var rowTop = y
             for row in 0..<deep {
                 var tall: CGFloat = 0
@@ -210,7 +237,7 @@ struct QiraatThreadsPlot: Equatable {
                         xs[thread] = middle + (rightToLeft ? -offset : offset)
                     }
                     let word = reading.text.isEmpty ? String(localized: "(none)") : reading.text
-                    let set = Self.set(word, face: reading.face, from: (roomy ? 25 : 20) * scale, width: room - 14)
+                    let set = Self.set(word, face: reading.face, from: todaySize, width: room - 14)
                     let name = min(DataTextWidth.widest([reading.names], size: 10 * scale, weight: .medium), room - 14)
                     let wide = min(max(set.width, name, 34) + 14, room)
                     let high = CGFloat(set.lines.count) * set.size * 1.62 + 16 * scale + 7
@@ -232,9 +259,9 @@ struct QiraatThreadsPlot: Equatable {
             rows.append(Row(y: y, x: xs))
             y = rowTop - 10
             rows.append(Row(y: y, x: xs))
-            y += 26
+            y += turn
             rows.append(Row(y: y, x: rope))
-            bands.append(Band(gather: gather, plates: plates, top: top, bottom: y))
+            bands.append(Band(root: root, plates: plates, top: top, bottom: y))
         }
         if model.knots.isEmpty {
             // Read alike from end to end: one rope, tall enough to be a picture.
@@ -244,10 +271,37 @@ struct QiraatThreadsPlot: Equatable {
         } else {
             stretch(model.alike.last ?? 0, edge: true)
         }
+        let label = DataTextWidth.widest([Self.hands.old, Self.hands.today], size: 10.5 * scale)
+        let edge = ropeEdge
+        named = bands.firstIndex { band in
+            guard let root = band.root, root.today != nil else { return false }
+            return max(root.box.maxX, edge) + 10 + label <= width
+        }
         self.rows = rows
         self.bands = bands
         self.stretches = stretches
         height = y
+    }
+
+    /// The bare word's plate: the first copies' hand, and today's under it.
+    private static func root(_ skeleton: String, today face: String?, sizes: (old: CGFloat, today: CGFloat),
+                             heights: (old: CGFloat, today: CGFloat), center: CGFloat, top: CGFloat, width: CGFloat) -> Root {
+        func hand(_ face: String, from size: CGFloat, middle: CGFloat) -> Root.Hand {
+            let points = largest(skeleton, face: face, from: size, least: 13, width: width * 0.8)
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: skeleton, attributes: [.font: font(face, points)]))
+            let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+            return Root.Hand(face: face, size: points, middle: middle, rise: ink.midY.isFinite ? ink.midY : 0)
+        }
+        let old = hand(oldFace, from: sizes.old, middle: top + heights.old / 2)
+        // Someone who reads the whole Quran in Hijazi has the readings in it too: once is enough.
+        var today: Root.Hand?
+        if let face, !Settings.isHijaziFontName(face) {
+            today = hand(face, from: sizes.today, middle: top + heights.old + heights.today / 2)
+        }
+        let widest = [old, today].compactMap { $0 }.map { measure(skeleton, face: $0.face, size: $0.size) }.max() ?? 0
+        let wide = min(widest + 26, width * 0.9)
+        return Root(box: CGRect(x: center - wide / 2, y: top, width: wide, height: heights.old + (today == nil ? 0 : heights.today)),
+                    old: old, today: today, rule: top + heights.old)
     }
 
     // MARK: The threads
@@ -428,10 +482,25 @@ private struct QiraatThreadsInk: View, Equatable {
             }
             for (index, band) in plot.bands.enumerated() {
                 let knot = model.knots[index]
-                if let gather = band.gather, let skeleton = knot.skeleton {
-                    plate(gather, stroke: .primary.opacity(0.22), in: context)
-                    let size = QiraatThreadsPlot.largest(skeleton, face: QiraatThreadsPlot.oldFace, from: plot.oldSize, least: 13, width: gather.width - 20)
-                    context.draw(context.mushafWord(skeleton, face: QiraatThreadsPlot.oldFace, size: size), at: CGPoint(x: gather.midX, y: gather.midY), anchor: .center)
+                if let root = band.root, let skeleton = knot.skeleton {
+                    plate(root.box, stroke: .primary.opacity(0.22), in: context)
+                    write(skeleton, in: root.old, of: root.box, on: context)
+                    if let today = root.today {
+                        let rule = Path { line in
+                            line.move(to: CGPoint(x: root.box.minX + 10, y: root.rule))
+                            line.addLine(to: CGPoint(x: root.box.maxX - 10, y: root.rule))
+                        }
+                        context.stroke(rule, with: .color(.primary.opacity(0.14)), lineWidth: 1)
+                        write(skeleton, in: today, of: root.box, on: context)
+                        if lit == nil, plot.named == index {
+                            let x = max(root.box.maxX, plot.ropeEdge) + 10
+                            let hands = QiraatThreadsPlot.hands
+                            for (name, y) in [(hands.old, root.old.middle), (hands.today, today.middle)] {
+                                context.inkLabel(name, at: CGPoint(x: rightToLeft ? plot.width - x : x, y: y),
+                                                 anchor: rightToLeft ? .trailing : .leading, size: 10.5 * scale)
+                            }
+                        }
+                    }
                 }
                 let mine = lit.map { knot.lane(of: model.voices[$0]) }
                 for set in band.plates where mine == nil || mine == set.lane {
@@ -451,6 +520,13 @@ private struct QiraatThreadsInk: View, Equatable {
             }
         }
         .accessibilityHidden(true)
+    }
+
+    /// The bare word in one of its two hands, its letters in the middle of their half of the plate.
+    private func write(_ skeleton: String, in hand: QiraatThreadsPlot.Root.Hand, of box: CGRect, on context: GraphicsContext) {
+        let word = context.mushafWord(skeleton, face: hand.face, size: hand.size)
+        let room = CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
+        context.draw(word, at: CGPoint(x: box.midX, y: hand.middle + hand.rise - word.firstBaseline(in: room)), anchor: .top)
     }
 
     private func plate(_ box: CGRect, stroke: Color, in context: GraphicsContext) {

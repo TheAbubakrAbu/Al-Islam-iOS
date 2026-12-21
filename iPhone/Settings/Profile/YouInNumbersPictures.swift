@@ -131,6 +131,11 @@ struct ScrubPicture<Spot: Hashable, Ink: View, Mark: View>: View {
     var anchor: ((Spot, CGSize) -> CGPoint)? = nil
     var callout: ((Spot) -> DataCallout)? = nil
     var tap: ((Spot) -> Void)? = nil
+    /// A round picture's ring, where a drag may start in any direction (`DataScrubSurface.turns`).
+    var turns: ((CGPoint, CGSize) -> Bool)? = nil
+    /// What was found stays when the finger lifts, and a tap picks a spot: for a picture whose words
+    /// stand in it. Finding nothing (a dial's centre) lets it go.
+    var stays = false
 
     @State private var spot: Spot?
 
@@ -143,17 +148,23 @@ struct ScrubPicture<Spot: Hashable, Ink: View, Mark: View>: View {
 
                 DataScrubSurface(
                     track: { location in
+                        if stays, location == nil { return }
                         let found = location.flatMap { find($0, size) }
                         DataScrubFeedback.step(from: spot.map { AnyHashable($0) }, to: found.map { AnyHashable($0) })
                         spot = found
                     },
-                    tap: tap.map { tap -> (CGPoint) -> Void in
+                    tap: stays ? { location in
+                        Settings.shared.hapticFeedback()
+                        let found = find(location, size)
+                        spot = found == spot ? nil : found
+                    } : tap.map { tap -> (CGPoint) -> Void in
                         { location in
                             guard let found = find(location, size) else { return }
                             Settings.shared.hapticFeedback()
                             tap(found)
                         }
-                    }
+                    },
+                    turns: turns.map { turns -> (CGPoint) -> Bool in { turns($0, size) } }
                 )
 
                 if let spot, let anchor, let callout {
@@ -554,7 +565,8 @@ struct YearSquares: View {
 // MARK: - The day as a dial
 
 /// A clock of 24 hours, noon at the top: a petal for each hour as large as the time spent in it, cut by
-/// tab, with today's prayers on the rim. The middle reads out the hour under the finger, or the busiest.
+/// tab, with today's prayers on the rim. The middle reads out the hour last touched, or the busiest: a
+/// tap on the middle goes back to it.
 struct DayRose: View {
     struct Prayer: Equatable {
         let name: String
@@ -595,6 +607,8 @@ struct DayRose: View {
             },
             find: { point, size -> Int? in
                 let frame = Frame(size, named: !prayers.isEmpty)
+                // The centre is the busiest hour's: a finger there reads that again.
+                guard hypot(point.x - frame.center.x, point.y - frame.center.y) > frame.hole * 0.7 else { return nil }
                 return (Int(YouRound.angle(of: point, from: frame.center) / 15) + 12) % 24
             },
             mark: { spot, size in
@@ -624,7 +638,13 @@ struct DayRose: View {
                     .allowsHitTesting(false)
                 }
                 #endif
-            }
+            },
+            turns: { point, size in
+                let frame = Frame(size, named: !prayers.isEmpty)
+                let distance = hypot(point.x - frame.center.x, point.y - frame.center.y)
+                return distance > frame.hole * 0.7 && distance < frame.rim + 12
+            },
+            stays: true
         )
         .aspectRatio(1.17, contentMode: .fit)
         .frame(maxWidth: 400)

@@ -231,7 +231,6 @@ struct SettingsQuranView: View {
         #endif
 
         Section(header: Text("READING").phoneHeader()) {
-            quranPageLink(.recitation) { recitationDestination }
             quranPageLink(.readingView) { readingViewsDestination }
             quranPageLink(.arabicText) { arabicTextDestination }
             quranPageLink(.englishText) { englishTextDestination }
@@ -240,19 +239,27 @@ struct SettingsQuranView: View {
                 quranPageLink(.otherLanguages, caption: chosenLanguageName) { TranslationLanguagesView() }
             }
             #if os(iOS)
-            quranPageLink(.testMode) { QuranTestModeSettingsView() }
-            #endif
-        }
-
-        #if os(iOS)
-        Section(header: Text("MORE")) {
             // Highlight Themes: the colour-coded passages, the legend, and the lit themes (ported from
             // Tilawa). While anything is lit the caption says what, so "why is my page tinted" has an
             // answer here (a trailing value truncated beside the caption).
             quranPageLink(.highlightThemes,
                           caption: themeHighlights.isEmpty ? nil : themeHighlights.summary) { ThemeHighlightsView() }
-            quranPageLink(.sunnahReminders) { SunnahRemindersView() }
+            #endif
+        }
+
+        Section(header: Text("LISTENING AND PRACTICE").phoneHeader()) {
+            quranPageLink(.recitation) { recitationDestination }
+            #if os(iOS)
+            quranPageLink(.testMode) { QuranTestModeSettingsView() }
+            #endif
+        }
+
+        #if os(iOS)
+        // Named for what it holds. It was MORE, with Highlight Themes in it, until 2026-12-21 (Abu: "there's
+        // reading then more ... I'm not a huge fan of that"; Design Grammar, section 8a).
+        Section(header: Text("SAVED AND REMINDERS")) {
             quranPageLink(.favorites) { favoritesAndBookmarksDestination }
+            quranPageLink(.sunnahReminders) { SunnahRemindersView() }
         }
 
         // The tab's foldable sections, a switch each (TabSections.swift): YOUR SUMMARY, here because
@@ -513,11 +520,19 @@ struct SettingsQuranView: View {
             recitationCaption
         }
 
-        Section(header: Text("RECITATION").phoneHeader()) {
+        // The switch is for the ordinary recitation, not Play Word by Word, which always lights the word it
+        // plays (Abu, 2026-12-20: "when is that used? when play word by word?"). It follows quran.com's word
+        // timings, which match the streamed ayah files and the downloaded surahs, never the mp3quran
+        // stream a whole surah plays from before it is downloaded: the footer says so.
+        Section {
             recitationEndingPicker
             SettingsPictureToggle(String(localized: "Highlight Words While Playing"),
-                                  caption: String(localized: "Each word lights up as it is recited"),
+                                  caption: String(localized: "Each word lights up as the reciter says it"),
                                   isOn: $quranDisplay.highlightPlayingWords, picture: .wordHighlight)
+        } header: {
+            Text("RECITATION").phoneHeader()
+        } footer: {
+            Text("Words light up for reciters with word timings, ayah by ayah, or a whole surah once it is downloaded. Play Word by Word lights its words either way.")
         }
     }
 
@@ -700,6 +715,7 @@ struct SettingsQuranView: View {
             Section(header: Text("FONT")) {
                 arabicFontPicker
                 #if os(iOS)
+                OneArabicFontToggle()
                 // Where each face comes from: it was this section's footer, about fifteen lines long.
                 ArabicScriptsHistoryLink(tint: SettingsTint.quran)
                 #else
@@ -826,9 +842,8 @@ struct SettingsQuranView: View {
         SettingsPreviewToggle(String(localized: "Highlight Allah"),
                               caption: String(localized: "Draws the name of Allah in red wherever it appears in the Quran."),
                               isOn: $quranDisplay.highlightAllahNames,
-                              offAttributed: AttributedString(Self.tashkeelSample),
-                              onAttributed: Text.islamHighlighted(Self.tashkeelSample, highlightAllah: true)
-                                  ?? AttributedString(Self.tashkeelSample),
+                              offAttributed: readerSample(1, 1, .first(2), fallback: Self.tashkeelSample, allah: false),
+                              onAttributed: readerSample(1, 1, .first(2), fallback: Self.tashkeelSample, allah: true),
                               fontName: previewQuranFace, size: previewArabicSize)
             .disabled(!settings.showArabicText)
         #else
@@ -851,11 +866,12 @@ struct SettingsQuranView: View {
         )
 
         #if os(iOS)
-        if let painted = tajweedPreviewSample {
+        if let painted = readerSample(1, 7, .last(2), tajweed: true) {
             SettingsPreviewToggle(String(localized: "Show Tajweed Colors"),
                                   caption: String(localized: "Colors the letters a tajweed rule applies to, so you see how to recite them."),
                                   isOn: tajweedToggleBinding,
-                                  offAttributed: AttributedString(String(painted.characters)), onAttributed: painted,
+                                  offAttributed: readerSample(1, 7, .last(2), tajweed: false) ?? AttributedString(String(painted.characters)),
+                                  onAttributed: painted,
                                   fontName: previewQuranFace, size: previewArabicSize)
                 .disabled(!tajweedCanRenderNow)
         } else {
@@ -931,7 +947,8 @@ struct SettingsQuranView: View {
         SettingsPreviewToggle(String(localized: "Hide Tashkeel and Signs"),
                               caption: String(localized: "Takes off the vowel marks and the mushaf's signs, leaving bare letters. Not recommended for reciting."),
                               isOn: $quranDisplay.cleanArabicText,
-                              off: Self.tashkeelSample, on: Self.tashkeelSample.removingArabicDiacriticsAndSigns,
+                              offAttributed: readerSample(1, 1, .first(2), fallback: Self.tashkeelSample, tashkeel: false),
+                              onAttributed: readerSample(1, 1, .first(2), fallback: Self.tashkeelSample.removingArabicDiacriticsAndSigns, tashkeel: true),
                               fontName: previewQuranFace, size: previewArabicSize)
 
         // No `.settingsDependent()` rail any more: that indent marks a row as belonging to the
@@ -939,7 +956,8 @@ struct SettingsQuranView: View {
         SettingsPreviewToggle(String(localized: "Hide Dots"),
                               caption: String(localized: "Draws the letters without their dots, the way the first mushafs were written."),
                               isOn: $quranDisplay.removeArabicDots,
-                              off: Self.dotsSample, on: Self.dotsSample.removingArabicDots,
+                              offAttributed: readerSample(2, 3, .at(2), fallback: Self.dotsSample, dots: false),
+                              onAttributed: readerSample(2, 3, .at(2), fallback: Self.dotsSample.removingArabicDots, dots: true),
                               fontName: previewQuranFace, size: previewArabicSize)
 
         // How each ayah's Arabic ends (Abu, 2026-12-01: "a setting off by default where instead of at
@@ -950,8 +968,10 @@ struct SettingsQuranView: View {
         SettingsPreviewToggle(String(localized: "English Ayah Numbers"),
                               caption: String(localized: "Ends each ayah with its number in English digits instead of Arabic ones in a ring."),
                               isOn: $quranDisplay.westernAyahNumbers,
-                              off: Self.ayahNumberSample + AyahNumberGlue.suffix(AyahNumberGlue.number(1, western: false)),
-                              on: Self.ayahNumberSample + AyahNumberGlue.suffix(AyahNumberGlue.number(1, western: true)),
+                              offAttributed: readerSample(1, 1, .last(1), fallback: Self.ayahNumberSample)
+                                  + AttributedString(AyahNumberGlue.suffix(AyahNumberGlue.number(1, western: false))),
+                              onAttributed: readerSample(1, 1, .last(1), fallback: Self.ayahNumberSample)
+                                  + AttributedString(AyahNumberGlue.suffix(AyahNumberGlue.number(1, western: true))),
                               fontName: previewQuranFace, size: previewArabicSize)
     }
 
@@ -1220,6 +1240,89 @@ struct SettingsQuranView: View {
         settings.quranArabicFontName(for: settings.displayQiraahForArabic)
     }
 
+    /// Which words of an ayah a preview shows.
+    enum SampleWords {
+        case first(Int), at(Int), last(Int)
+    }
+
+    /// Words of `surah:ayah` as the reader draws them NOW (Abu, 2026-12-20: "have previews actually
+    /// reflect current arabic text? even for tajweed and arabic beginner mode?"): Hide Tashkeel, Hide
+    /// Dots, Beginner Mode, the tajweed colors and Highlight Allah each as set, except the ones named
+    /// here. Every Off and On preview on the page is a pair of these with only its own switch changed,
+    /// so turning on Hide Dots shows the Beginner Mode preview without its dots too. The text is Hafs,
+    /// the words the samples were chosen from, in the reader's face (`previewQuranFace`). Nil when the
+    /// ayah is missing.
+    private func readerSample(_ surah: Int, _ ayah: Int, _ words: SampleWords,
+                              tashkeel: Bool? = nil, dots: Bool? = nil, beginner: Bool? = nil,
+                              tajweed: Bool? = nil, allah: Bool? = nil) -> AttributedString? {
+        guard let verse = QuranData.shared.ayah(surah: surah, ayah: ayah) else { return nil }
+        let clean = tashkeel ?? settings.cleanArabicText
+        let noDots = dots ?? settings.removeArabicDots
+        let spaced = beginner ?? settings.beginnerMode
+        let wasl = settings.waslSign(for: nil)
+        let base = verse.displayArabicText(surahId: surah, clean: clean, removeDots: noDots, qiraahOverride: "", waslSign: wasl)
+        let display = spaced ? base.beginnerSpaced : base
+        var attributed = AttributedString(display)
+        var painted = false
+        #if os(iOS)
+        if tajweed ?? (settings.showTajweedColors && settings.showArabicText),
+           let styled = TajweedStore.shared.attributedText(
+               surah: surah, ayah: ayah, text: verse.rawArabicText(surahId: surah, qiraahOverride: ""),
+               displayText: display, cleanDisplayText: clean, beginnerSpacing: spaced,
+               removeArabicDots: noDots, waslSign: wasl) {
+            attributed = styled
+            painted = true
+        }
+        #endif
+        let plain = String(attributed.characters)
+        if allah ?? settings.highlightAllahNames {
+            for range in HighlightedSnippet.arabicAllahRanges(in: plain) {
+                let name = attributed.scalarRange(range, of: plain)
+                #if os(iOS)
+                // As the reader paints it over tajweed: a letter a rule colored keeps its rule color.
+                if painted {
+                    let runs = attributed[name].runs
+                        .filter { !AllahNameInk.isRuleColor($0.uiKit.foregroundColor) }
+                        .map(\.range)
+                    for run in runs { attributed[run].foregroundColor = .red }
+                    continue
+                }
+                #endif
+                attributed[name].foregroundColor = .red
+            }
+        }
+        // The words: a beginner's letters are one space apart, its words three (`beginnerSpaced`).
+        let gap = spaced ? "   " : " "
+        var tokens: [Range<String.Index>] = []
+        var cursor = plain.startIndex
+        while cursor < plain.endIndex {
+            let next = plain.range(of: gap, range: cursor..<plain.endIndex)
+            let end = next?.lowerBound ?? plain.endIndex
+            let token = cursor..<end
+            if !plain[token].trimmingCharacters(in: .whitespaces).isEmpty { tokens.append(token) }
+            guard let next else { break }
+            cursor = next.upperBound
+        }
+        guard !tokens.isEmpty else { return attributed }
+        let picked: ClosedRange<Int>
+        switch words {
+        case .first(let count): picked = 0...min(max(count, 1), tokens.count) - 1
+        case .at(let index): picked = min(index, tokens.count - 1)...min(index, tokens.count - 1)
+        case .last(let count): picked = max(tokens.count - max(count, 1), 0)...(tokens.count - 1)
+        }
+        guard let start = AttributedString.Index(tokens[picked.lowerBound].lowerBound, within: attributed),
+              let end = AttributedString.Index(tokens[picked.upperBound].upperBound, within: attributed) else { return attributed }
+        return AttributedString(attributed[start..<end])
+    }
+
+    /// `readerSample`, or `fallback` as plain text when the ayah is missing.
+    private func readerSample(_ surah: Int, _ ayah: Int, _ words: SampleWords, fallback: String,
+                              tashkeel: Bool? = nil, dots: Bool? = nil, beginner: Bool? = nil,
+                              tajweed: Bool? = nil, allah: Bool? = nil) -> AttributedString {
+        readerSample(surah, ayah, words, tashkeel: tashkeel, dots: dots, beginner: beginner, tajweed: tajweed, allah: allah)
+            ?? AttributedString(fallback)
+    }
+
     /// بِسۡمِ ٱللَّهِ (1:1): Hide Tashkeel and Highlight Allah.
     private static let tashkeelSample = "\u{0628}\u{0650}\u{0633}\u{06E1}\u{0645}\u{0650} \u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"
     /// بِٱلۡغَيۡبِ (2:3): Hide Dots, five dotted letters in one word.
@@ -1228,21 +1331,6 @@ struct SettingsQuranView: View {
     private static let beginnerSample = "\u{0671}\u{0644}\u{0631}\u{0651}\u{064E}\u{062D}\u{06E1}\u{0645}\u{064E}\u{0670}\u{0646}\u{0650}"
     /// ٱلرَّحِيمِ, the last word of 1:1: English Ayah Numbers, with the number 1 after it.
     private static let ayahNumberSample = "\u{0671}\u{0644}\u{0631}\u{0651}\u{064E}\u{062D}\u{0650}\u{064A}\u{0645}\u{0650}"
-
-    #if os(iOS)
-    /// وَلَا ٱلضَّآلِّينَ, the end of 1:7, painted as the reader paints it: the Show Tajweed Colors
-    /// preview. Nil when the ayah or its paint is missing (the switch then shows alone).
-    private var tajweedPreviewSample: AttributedString? {
-        guard let ayah = QuranData.shared.ayah(surah: 1, ayah: 7) else { return nil }
-        let text = ayah.rawArabicText(surahId: 1, qiraahOverride: "")
-        guard let painted = TajweedStore.shared.attributedText(surah: 1, ayah: 7, text: text) else { return nil }
-        let characters = Array(painted.characters)
-        let spaces = characters.indices.filter { characters[$0] == " " }
-        guard spaces.count >= 2 else { return nil }
-        let start = painted.index(painted.startIndex, offsetByCharacters: spaces[spaces.count - 2] + 1)
-        return AttributedString(painted[start...])
-    }
-    #endif
 
     /// فِي ٱلۡأَرۡضِ (2:11), the preview of Dots Under the Last Yaa: فِي ends in a yaa.
     private static let lastYaaSample = "\u{0641}\u{0650}\u{064A} \u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}"
@@ -1281,7 +1369,8 @@ struct SettingsQuranView: View {
         SettingsPreviewToggle(String(localized: "Enable Arabic Beginner Mode"),
                               caption: String(localized: "Puts a space between the letters of every word, so a new reader can tell each one apart."),
                               isOn: $quranDisplay.beginnerMode,
-                              off: Self.beginnerSample, on: Self.beginnerSample.beginnerSpaced,
+                              offAttributed: readerSample(1, 3, .first(1), fallback: Self.beginnerSample, beginner: false),
+                              onAttributed: readerSample(1, 3, .first(1), fallback: Self.beginnerSample.beginnerSpaced, beginner: true),
                               fontName: previewQuranFace, size: previewArabicSize)
             .disabled(!settings.showArabicText)
     }

@@ -239,8 +239,67 @@ struct YouRecord {
     var trail: [(book: HadithCatalogBook, steps: [HadithTrailLane.Step])] = []
     #endif
 
+    /// The page as it last stood this launch: the record, the range's sums and the squares' measure.
+    /// Your Stats opens on it and refreshes underneath, so only the first visit of a launch waits for
+    /// `gather` (Abu, 2026-12-20: "little lag or delay for things to load"). Main thread only: written
+    /// by the page's `load`, read by its init.
+    struct PageCache {
+        var record: YouRecord
+        var range: YouRange
+        var span: YouSpan
+        var metric: YouMetric
+    }
+    static var page: PageCache?
+    /// A gather already under way (`prewarm`), which the page's first load joins instead of repeating,
+    /// and what it found once done, until the page takes it.
+    @MainActor private static var warming: Task<YouRecord, Never>?
+    private static var prewarmed: YouRecord?
+
+    /// Starts gathering before the page opens (the Settings tab's Your Stats card appearing), so the
+    /// first visit finds its record ready or nearly. Nothing when one is cached or under way.
+    @MainActor
+    static func prewarm() {
+        guard page == nil, warming == nil, prewarmed == nil else { return }
+        warming = Task { @MainActor in
+            let record = await gatherFresh()
+            prewarmed = record
+            warming = nil
+            return record
+        }
+    }
+
+    /// The page's state to open on: the last one, or one made from a finished prewarm (kept as the
+    /// last one, so the next init finds it).
+    static func openingPage(range: YouRange) -> PageCache? {
+        if let page { return page }
+        guard let ready = prewarmed else { return nil }
+        prewarmed = nil
+        let made = PageCache(record: ready, range: range, span: YouSpan.make(ready, range), metric: openingMetric(ready))
+        page = made
+        return made
+    }
+
+    /// The squares' first measure: the time once it has a month of days, else whichever has the most.
+    static func openingMetric(_ record: YouRecord) -> YouMetric {
+        guard record.days.values.filter({ $0.total > 0 }).count < 30 else { return .time }
+        return YouMetric.available.max { one, other in
+            record.days.values.filter { one.amount($0) > 0 }.count < record.days.values.filter { other.amount($0) > 0 }.count
+        } ?? .time
+    }
+
+    /// The record: the prewarmed one while a prewarm is still running, a fresh one otherwise.
     @MainActor
     static func gather() async -> YouRecord {
+        if let warming { return await warming.value }
+        return await gatherFresh()
+    }
+
+    @MainActor
+    private static func gatherFresh() async -> YouRecord {
+        #if DEBUG
+        let started = CFAbsoluteTimeGetCurrent()
+        defer { NSLog("YOU GATHER total %.0f ms", (CFAbsoluteTimeGetCurrent() - started) * 1000) }
+        #endif
         let usage = await UsageLog.shared.snapshot().days
         let activity = ActivityLog.shared.everyDay()
         let today = Settings.dayKey()
@@ -268,6 +327,9 @@ struct YouRecord {
             guard let book = HadithCatalogBook.bySlug[slug], let data = store.book(book) else { return nil }
             return (book, data)
         }
+        #endif
+        #if DEBUG
+        NSLog("YOU GATHER on main through the hadith books %.0f ms", (CFAbsoluteTimeGetCurrent() - started) * 1000)
         #endif
 
         return await Task.detached(priority: .userInitiated) {
@@ -799,6 +861,14 @@ struct YouInNumbersView: View {
         #endif
         _topic = State(initialValue: topic)
         _range = State(initialValue: range)
+        // The page as it last stood this launch (or as a prewarm found it), so it opens whole; `load`
+        // refreshes it.
+        if let cached = YouRecord.openingPage(range: range) {
+            _record = State(initialValue: cached.record)
+            _metric = State(initialValue: cached.metric)
+            if cached.range == range { _span = State(initialValue: cached.span) }
+            _streak = State(initialValue: ActivityLog.shared.summary.streak)
+        }
     }
 
     private var accent: Color { appearance.accent }
@@ -853,6 +923,12 @@ struct YouInNumbersView: View {
             }
         }
         .task {
+            // Opened whole from the warmed copy, the refresh waits out the push: its main-thread part
+            // (90 to 140 ms, measured 2026-12-20) dropped frames in the slide when it ran at once.
+            if record != nil {
+                try? await Task.sleep(nanoseconds: 450_000_000)
+                guard !Task.isCancelled else { return }
+            }
             await load()
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("-youRecording") { door = .recording }
@@ -869,15 +945,12 @@ struct YouInNumbersView: View {
         let next = await YouRecord.gather()
         // Coming with an update, the clock has a day and the rest has a past: the squares open on
         // whichever has the most days to show, and on the time once it has a month of them.
-        if record == nil, next.days.values.filter({ $0.total > 0 }).count < 30 {
-            metric = YouMetric.available.max { one, other in
-                next.days.values.filter { one.amount($0) > 0 }.count < next.days.values.filter { other.amount($0) > 0 }.count
-            } ?? .time
-        }
+        if record == nil { metric = YouRecord.openingMetric(next) }
         streak = ActivityLog.shared.summary.streak
         span = YouSpan.make(next, range)
         memo.clear()
         record = next
+        YouRecord.page = YouRecord.PageCache(record: next, range: range, span: span, metric: metric)
     }
 
     // MARK: The top

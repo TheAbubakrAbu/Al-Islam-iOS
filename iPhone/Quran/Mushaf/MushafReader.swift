@@ -316,6 +316,32 @@ enum MushafPagination {
     /// The same small LRU shape as `pageCache`: a single slot re-swept all ~604 pages on EVERY footer
     /// render while comparison mode flipped between qiraat.
     private static var juzCache: [(key: String, count: Int, ranges: [Int: (start: Int, count: Int)])] = []
+    private static var ayahPageCache: [(key: String, count: Int, pageOf: [Int: Int])] = []
+
+    /// The index of the page each ayah STARTS on, by `QuranSearchScope.key(surah:ayah:)`: the find's
+    /// whole-Quran matches are thousands of ayahs, and `pageIndex(surahID:ayahID:in:)` walks the
+    /// pages for each one. Built once per pagination and kept like the juz ranges.
+    static func ayahPages(_ pages: [MushafPage]) -> [Int: Int] {
+        let key = pages.first?.paginationKey ?? ""
+        if let index = ayahPageCache.firstIndex(where: { $0.key == key && $0.count == pages.count }) {
+            let hit = ayahPageCache.remove(at: index)
+            ayahPageCache.append(hit)
+            return hit.pageOf
+        }
+        var map: [Int: Int] = [:]
+        map.reserveCapacity(6400)
+        for (index, page) in pages.enumerated() {
+            for segment in page.segments {
+                for ayah in segment.ayahs {
+                    let ayahKey = QuranSearchScope.key(surah: segment.surah.id, ayah: ayah.id)
+                    if map[ayahKey] == nil { map[ayahKey] = index }
+                }
+            }
+        }
+        if ayahPageCache.count >= pageCacheLimit { ayahPageCache.removeFirst() }
+        ayahPageCache.append((key, pages.count, map))
+        return map
+    }
 
     /// For each juz, the ordinal of its first page and how many pages it spans, so a page can show its
     /// position within the current juz. Pages are in mushaf order, so the first occurrence is the start.
@@ -350,13 +376,59 @@ struct MushafFindMatch {
     let ref: HighlightedAyahRef
 }
 
-/// Single-slot memo for the find fold (file-scope: `SurahPageReader` is generic, and generic types can't hold
-/// static stored state). One slot suffices - consecutive evaluations ask for the same (scope, page, query);
-/// any change simply recomputes once.
+/// The live find, as the pages paint it: every matching ayah, the typed term, the Match rule the
+/// paint follows, and under Root each ayah's own words by place (`MushafWideFind.words`).
+typealias MushafLiveSearch = (matches: [HighlightedAyahRef], term: String, rule: SearchWordRule, words: [Int: [Int]])
+
+/// How far the find reaches: the page on screen, the surah it shows, or the whole Quran (Abu,
+/// 2026-12-21: "make mushaf search better whether searching on page or surah or global"). One
+/// switch in the find's card names all three, each with its count, and all three are stepped
+/// through in place with the same arrows.
+enum MushafFindScope: Hashable {
+    case page, surah, quran
+}
+
+/// What the find asks the whole-Quran engines (`ReaderQuranSearch`), as one value for `.task(id:)`:
+/// the root search when the switch is on Root, else the exact scan for the Quran scope, and the
+/// typed words' roots for offering the switch at all. Empty = nothing to ask.
+struct MushafWideAsk: Equatable {
+    /// The typed Arabic words, for their roots.
+    var words = ""
+    var byRoot = false
+    /// The exact scan's term (the filters folded in), or empty when no scan is wanted.
+    var term = ""
+    var lane = QuranSearchFilters.Lane.all
+    var letters: SearchLetters?
+    var anyWord = false
+    var without = ""
+    var riwayah = ""
+
+    var isEmpty: Bool { words.isEmpty && term.isEmpty }
+}
+
+/// The engines' answer: every match in the Quran, in the mushaf's order. Under Root each ayah
+/// also names the words that answered, by their place in it (`Outcome.rowWords`), which the page
+/// lights where they stand.
+struct MushafWideFind {
+    var ask = MushafWideAsk()
+    var refs: [HighlightedAyahRef] = []
+    /// By `QuranSearchScope.key(surah:ayah:)`.
+    var words: [Int: [Int]] = [:]
+    /// Counts the answers that have landed: the memo's key, cheaper than comparing the lists.
+    var stamp = 0
+}
+
+/// The find fold's memo (file-scope: `SurahPageReader` is generic, and generic types can't hold static
+/// stored state). A few slots, by (scope, page, query): the card counts all three scopes on every
+/// evaluation, and one slot made each of them throw the others' fold away.
 @MainActor
 private enum PageFindMemo {
-    static var key = ""
-    static var matches: [MushafFindMatch] = []
+    static var matches: [String: [MushafFindMatch]] = [:]
+
+    static func keep(_ found: [MushafFindMatch], for key: String) {
+        if matches.count >= 8 { matches.removeAll(keepingCapacity: true) }
+        matches[key] = found
+    }
 }
 
 /// Everything that names where the page reader should land, as ONE `onChange` value (see the handler).
@@ -408,14 +480,24 @@ private struct MushafPageLanding {
     var opensSurah = false
 }
 
-/// DEBUG-ONLY seed for the folded state, used by the `#Preview`s and the headless screenshot runs.
+/// The stored fold: whether page mode was left with its bars folded away. Written only by the reader's own
+/// chevron (`setBarsCollapsed`) and read as the reader opens, so the page comes back the way it was left
+/// (Abu, 2026-12-21: "Make collapse page app storage dont have it reset every time").
 ///
-/// It was the stored "bottom chrome folded" PREFERENCE until 2026-10-07, when the fold went back to being
-/// session state (Abu: revert the collapse to Save 1 of 4.6.5). Nothing writes it any more and release
-/// builds never read it; it survives only so a preview can open the reader already folded. `CloudManifest`
-/// still lists the key so an older backup carrying it is migrated rather than tripping the unknown-key
-/// audit. File scope: the reader is generic and cannot hold a static stored constant.
+/// It was stored once before (2026-09-19) and stopped being on 2026-10-07, because a fold hid the shared
+/// tab bar and the navigation bar then, so a reader mounted folded could hide the tab bar in other tabs.
+/// The fold touches neither bar now, only the reader's own header and controls, and its chevron is always
+/// on the page. File scope: the reader is generic and cannot hold a static stored constant.
 private let mushafBarsCollapsedKey = "mushafBottomBarsCollapsed"
+
+/// Whether the reader opens folded: as it was left, or `-mushafCollapseBars` (DEBUG screenshots, which
+/// fold without storing it).
+private var mushafOpensCollapsed: Bool {
+    #if DEBUG
+    if ProcessInfo.processInfo.arguments.contains("-mushafCollapseBars") { return true }
+    #endif
+    return UserDefaults.standard.bool(forKey: mushafBarsCollapsedKey)
+}
 
 /// The fold itself, as one modifier: height to nothing, clipped, faded, and untappable - with the view
 /// still MOUNTED. An `if` removal snapshots a Liquid Glass background as a hard black box on the way out
@@ -479,9 +561,9 @@ private struct MushafFoldedChrome: ViewModifier {
 ///   seeded from PERSISTED defaults, so a reader left folded mounted FOLDED and hid the bar with no
 ///   chevron on screen to reverse it.
 ///
-/// The fold is session-scoped again (`bottomBarsCollapsed`), which removes the third cause, but the first
-/// two are about the shared bar being this reader's to hide at all. It is not. Collapsing now buys the
-/// page the reader's own bands only.
+/// All three are about the shared bar being this reader's to hide at all. It is not. Collapsing now buys
+/// the page the reader's own bands only, which is what lets the fold be remembered again (2026-12-21,
+/// `mushafBarsCollapsedKey`): a reader that opens folded takes nothing from any other tab.
 
 /// The pager's last measured band (`SurahPageReader.updatePagerSize`). A class so writing it is not a
 /// state change: nothing in the reader's body reads the band itself.
@@ -825,7 +907,7 @@ struct SurahPageReader<Controls: View>: View {
     @Binding var chromeCollapsed: Bool
     /// The search-arrival snippet: the ayah the navigation targeted plus the term that matched it. The
     /// page colors the matched substring in accent until the reader's first touch clears it.
-    var arrivalHighlight: (ref: HighlightedAyahRef, term: String)? = nil
+    var arrivalHighlight: (ref: HighlightedAyahRef, term: String, words: [Int])? = nil
     var onClearArrival: (() -> Void)? = nil
     /// Multi-select (parent-owned): while on, taps toggle ayahs instead of marking them. Keyed by
     /// (surah, ayah) and NOT cleared on a page turn, so a selection can be built across several pages -
@@ -944,34 +1026,19 @@ struct SurahPageReader<Controls: View>: View {
     /// Bottom chrome folded away for a taller page (task: "collapse the bottom and bring it back").
     /// It folds the pinned surah header too - collapsed means the PAGE, nothing else.
     ///
-    /// PERSISTED, not session-scoped (Abu, 2026-09-19: "for collapsed in page make that app storage
-    /// dont always reset"). It used to reset to visible on every open, which meant a reader who wants
-    /// the whole screen for the mushaf had to re-collapse it every single time. It is a standing
-    /// preference, so it is stored like one: read here when the reader opens, written back by
-    /// `setBarsCollapsed` after every fold.
+    /// PERSISTED (Abu, 2026-09-19: "for collapsed in page make that app storage dont always reset", and
+    /// again on 2026-12-21, after it had been session state from 2026-10-07): a reader who wants the
+    /// whole screen for the mushaf should not have to fold it on every open. It is stored like any
+    /// standing preference: read here when the reader opens, written back by `setBarsCollapsed`.
     ///
     /// Plain state that SEEDS from the stored preference, not the `@AppStorage` value itself
     /// (2026-09-23). Folded straight off `@AppStorage`, the fold never animated: the bars popped in one
     /// frame. On state the header and bars animate; the pager itself deliberately does not (it takes
     /// the new band in one step, see `applyBarsCollapsed`).
     ///
-    /// `-mushafCollapseBars` (DEBUG) forces it collapsed for headless screenshots, in `.onAppear` and on
-    /// the state alone, so a screenshot run never writes the user's real preference.
-    ///
-    /// SESSION-SCOPED again (Abu, 2026-10-07: revert the collapse "from like save 1 of version 4.6.5"),
-    /// which is how it behaved before 2026-09-19 made it persist. Reopening the reader always starts with
-    /// its controls visible. That is also what killed the 10-07 report of the tab bar vanishing in other
-    /// tabs: a PERSISTED fold meant a reader the user left folded mounted folded - warm pass included -
-    /// and hid the shared tab bar with no chevron on screen to bring it back. In DEBUG it still honours
-    /// `mushafBarsCollapsedKey` so a `#Preview` can open already folded; release builds never read it.
-    @State private var bottomBarsCollapsed = {
-        #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-mushafCollapseBars")
-            || UserDefaults.standard.bool(forKey: mushafBarsCollapsedKey)
-        #else
-        false
-        #endif
-    }()
+    /// `-mushafCollapseBars` (DEBUG) forces it collapsed for headless screenshots on the state alone, so a
+    /// screenshot run never writes the user's real preference.
+    @State private var bottomBarsCollapsed = mushafOpensCollapsed
     /// The header and bars' OPACITY, held apart from their room (`bottomBarsCollapsed` is the room): a
     /// fold fades the chrome out first and only then takes its room away, an unfold gives the room back
     /// first and then fades the chrome into it (`applyBarsCollapsed`). It flips at the tap, so it is
@@ -980,14 +1047,7 @@ struct SurahPageReader<Controls: View>: View {
     /// Kept as a SEPARATE state from the room even though Save 1 had only one: the split is what makes a
     /// fold one ordered band change instead of a pop, and collapsing the two back together would undo
     /// the page-refit work it was introduced for ([[page-mode-chrome-bands]]).
-    @State private var barsFaded = {
-        #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-mushafCollapseBars")
-            || UserDefaults.standard.bool(forKey: mushafBarsCollapsedKey)
-        #else
-        false
-        #endif
-    }()
+    @State private var barsFaded = mushafOpensCollapsed
     /// The typed-number fast path: a number pad in a popover at the button that asked for it
     /// (`TypedJumpCard`), for jumping without scrolling the wheel. Not an inline field, because the whole
     /// reader ignores the keyboard inset by design (the page must never resize), so a field at the bottom
@@ -1021,6 +1081,15 @@ struct SurahPageReader<Controls: View>: View {
     /// when the reader asked for it. Captured rather than re-read from the visible page, because widening then
     /// stepping through the matches turns pages, which would otherwise keep moving the target underfoot.
     @State private var findSurahID: Int?
+    /// The find reaches the whole Quran (`MushafFindScope.quran`): every match in the mushaf, stepped
+    /// through in place as a surah's are. Like the surah scope it is this search's alone, and the
+    /// find reopens on the page.
+    @State private var findWide = false
+    /// What the whole-Quran engines last answered for the find (`landWideFind`): the Quran scope's
+    /// matches, or under Root every scope's.
+    @State private var wideFind = MushafWideFind()
+    /// What the corpus knows of the typed Arabic words' roots: the Word | Root switch is offered on them.
+    @State private var findRoots: QuranRankedSearch.Outcome?
 
     /// The mini player's ROOM in the bottom band and its OPACITY, split like the fold's and the find bar's
     /// (`barsFaded`, `findBarVisible`), with playback itself (`playerActive`) as the intent. Playback
@@ -1067,15 +1136,136 @@ struct SurahPageReader<Controls: View>: View {
     /// four lines into the two-line card's room (2026-11-21).
     @State private var playerLines = NowPlayingView.titleLines(QuranPlayer.shared.nowPlaying)
 
-    /// The ayahs matching the find query, in reading order - on the visible page, or across the whole surah
-    /// once the reader has widened the find (`findSurahID`). Matching is diacritic-insensitive over Arabic +
+    /// How far the find reaches now (`MushafFindScope`).
+    private var findScope: MushafFindScope {
+        findWide ? .quran : (findSurahID != nil ? .surah : .page)
+    }
+
+    /// The ayahs matching the find query in the scope in force, in reading order.
+    private func matchesOnPage(_ pages: [MushafPage]) -> [MushafFindMatch] {
+        matches(in: pages, scope: findScope, surahID: findSurahID)
+    }
+
+    /// The same for any scope, which is how the card counts all three. The page and the surah are
+    /// folded here, from the text on screen (`scannedMatches`). The whole Quran, and every scope of
+    /// a Root search, come from the engines the Quran tab runs (`wideMatches`).
+    private func matches(in pages: [MushafPage], scope: MushafFindScope, surahID: Int?) -> [MushafFindMatch] {
+        guard pages.indices.contains(pageIndex) else { return [] }
+        let compiled = findFilters.compile(pageSearchText)
+        if compiled.root != nil || scope == .quran {
+            return wideMatches(in: pages, scope: scope, surahID: surahID)
+        }
+        return scannedMatches(in: pages, compiled: compiled, surahID: scope == .surah ? surahID : nil)
+    }
+
+    /// What the find asks the whole-Quran engines for the text and filters in hand.
+    private func wideFindAsk() -> MushafWideAsk {
+        guard searchActive || findBarRoom else { return MushafWideAsk() }
+        let compiled = findFilters.compile(pageSearchText)
+        guard !compiled.navigation.isEmpty else { return MushafWideAsk() }
+        let arabic = compiled.semantic.containsArabicLetters
+        var ask = MushafWideAsk()
+        ask.riwayah = settings.displayQiraahForArabic ?? ""
+        if let root = compiled.root {
+            ask.words = root
+            ask.byRoot = true
+            ask.anyWord = findFilters.combine == .anyWord
+            ask.without = findFilters.excluded
+        } else {
+            ask.words = arabic ? compiled.semantic : ""
+            // The Quran scope's matches, and its count on the switch. Simple Mode has no Quran
+            // scope (`.findWholeQuran`), so it asks for no scan.
+            if !settings.hides(.findWholeQuran) {
+                ask.term = compiled.exact
+                ask.lane = arabic ? .all : findFilters.lane
+                ask.letters = findFilters.letters(for: pageSearchText)
+            }
+        }
+        return ask
+    }
+
+    /// True while the scope in force waits on the engines for the text now in the field: the list
+    /// in hand answers an older text, so the find shows it and acts on nothing until the new one lands.
+    private var widePending: Bool {
+        let compiled = findFilters.compile(pageSearchText)
+        guard compiled.root != nil || findScope == .quran else { return false }
+        return wideFind.ask != wideFindAsk()
+    }
+
+    /// Asks the engines and lands their answer (`.task(id:)`: a newer ask cancels this one).
+    /// Debounced like the Quran tab's own search. When the scope in force reads the answer, the
+    /// find takes its first match from it, as it does for newly typed text.
+    @MainActor
+    private func landWideFind(_ ask: MushafWideAsk, pages: [MushafPage]) async {
+        guard !ask.isEmpty else {
+            if findRoots != nil { findRoots = nil }
+            if !wideFind.ask.isEmpty || !wideFind.refs.isEmpty { wideFind = MushafWideFind(stamp: wideFind.stamp + 1) }
+            return
+        }
+        try? await Task.sleep(nanoseconds: 150_000_000)
+        guard !Task.isCancelled else { return }
+        var answer = MushafWideFind(ask: ask, stamp: wideFind.stamp + 1)
+        var roots: QuranRankedSearch.Outcome?
+        if ask.byRoot {
+            guard let outcome = await ReaderQuranSearch.roots(ask.words, filters: findFilters) else { return }
+            answer.refs = outcome.hits.map { HighlightedAyahRef(surahID: $0.surah, ayahID: $0.ayah) }
+            for hit in outcome.hits {
+                if let places = outcome.rowWords[hit.id] {
+                    answer.words[QuranSearchScope.key(surah: hit.surah, ayah: hit.ayah)] = places
+                }
+            }
+            roots = outcome
+        } else {
+            if !ask.term.isEmpty {
+                answer.refs = await ReaderQuranSearch.scan(ask.term, lane: ask.lane, letters: ask.letters)
+                    .map { HighlightedAyahRef(surahID: $0.surah, ayahID: $0.ayah) }
+            }
+            if !ask.words.isEmpty { roots = await ReaderQuranSearch.typedRoots(ask.words) }
+        }
+        guard !Task.isCancelled, ask == wideFindAsk() else { return }
+        answer.stamp = wideFind.stamp + 1
+        findRoots = roots
+        wideFind = answer
+        if ask.byRoot || findScope == .quran {
+            // After this update: the match list reads the answer just stored.
+            DispatchQueue.main.async { syncMatch(pages: pages, resetIndex: true) }
+        }
+    }
+
+    /// The engines' matches (`wideFind`), cut to the scope: the whole Quran as it stands, the surah
+    /// by its number, the page by the pages on screen. Each carries the page it starts on.
+    private func wideMatches(in pages: [MushafPage], scope: MushafFindScope, surahID: Int?) -> [MushafFindMatch] {
+        guard !wideFind.refs.isEmpty else { return [] }
+        let onScreen = visiblePageIndices(around: pageIndex, in: pages)
+        let scopeKey: String
+        switch scope {
+        case .quran: scopeKey = "quran"
+        case .surah: scopeKey = "surah\(surahID ?? 0)"
+        case .page: scopeKey = "page\(onScreen.map(String.init).joined(separator: "+"))"
+        }
+        let memoKey = "wide\(wideFind.stamp)|\(scopeKey)|\(pages[0].paginationKey)|\(pages.count)"
+        if let kept = PageFindMemo.matches[memoKey] { return kept }
+        let pageOf = MushafPagination.ayahPages(pages)
+        var result: [MushafFindMatch] = []
+        for ref in wideFind.refs {
+            if scope == .surah, ref.surahID != surahID { continue }
+            guard let index = pageOf[QuranSearchScope.key(surah: ref.surahID, ayah: ref.ayahID)] else { continue }
+            if scope == .page, !onScreen.contains(index) { continue }
+            result.append(MushafFindMatch(pageIndex: index, ref: ref))
+        }
+        PageFindMemo.keep(result, for: memoKey)
+        return result
+    }
+
+    /// The ayahs matching the find query, in reading order - on the visible page, or across one whole
+    /// surah (`surahID`). Matching is diacritic-insensitive over Arabic +
     /// transliteration + both English translations, so it finds the ayah whatever the page is showing.
     /// Memoized by (scope, page, folded query, qiraah): the body evaluates this on EVERY re-render while the
     /// find bar is open (including each recitation tick - the reader observes the player), and `syncMatch` /
     /// `goToMatch` ask again per event. The fold runs once per scope+page+query; every repeat is a hit.
-    private func matchesOnPage(_ pages: [MushafPage]) -> [MushafFindMatch] {
+    private func scannedMatches(in pages: [MushafPage], compiled: QuranSearchFilters.Compiled,
+                                surahID findSurahID: Int?) -> [MushafFindMatch] {
         // The filter buttons compile into the query; typed operator symbols are dropped on the way.
-        let compiled = findFilters.compile(pageSearchText)
         let query = settings.cleanSearch(compiled.navigation, whitespace: true)
             .removingArabicDiacriticsAndSigns
         guard !query.isEmpty, pages.indices.contains(pageIndex) else { return [] }
@@ -1093,6 +1283,8 @@ struct SurahPageReader<Controls: View>: View {
         let mushafQuery = SearchFoldTables.mushafReading(ofFolded: query)
         // A typed hamza means it: without this, نساء and نسى fold alike and يانساء found يَنسَىٰ.
         let hamzaFilter = Settings.HamzaPrecisionFilter(query: pageSearchText)
+        // Exact Letters: what the ayah's own text has to hold as typed (`SearchLetters`).
+        let letters = findFilters.letters(for: pageSearchText)
 
         // The hamza-preserving fold goes in the key too: `query` has the hamza folded AWAY, so ينساء and
         // ينسا produce the same `query` while now yielding different results - one key, two answers.
@@ -1105,7 +1297,8 @@ struct SurahPageReader<Controls: View>: View {
         let memoKey = "\(scopeKey)|\(settings.displayQiraahForArabic ?? "")|\(query)|\(compiled.exact)|\(lane.rawValue)|"
             + "\(settings.quranTranslationStamp)|"
             + (hamzaFilter != nil ? settings.cleanSearchKeepingHamza(pageSearchText, whitespace: true) : "")
-        if PageFindMemo.key == memoKey { return PageFindMemo.matches }
+            + (letters.map { "|letters" + $0.key + findFilters.excluded } ?? "")
+        if let kept = PageFindMemo.matches[memoKey] { return kept }
 
         // Widened to a surah: every page that carries any of that surah, in page order. Otherwise just the
         // page on screen - the find bar's default, and what the reader gets before asking for more.
@@ -1166,6 +1359,7 @@ struct SurahPageReader<Controls: View>: View {
                 guard matched else { continue }
                 // A hamza the reader actually typed has to be present in the ayah, not folded away.
                 if let hamzaFilter, !hamzaFilter.matches(anyOf: [rawArabic]) { continue }
+                if let letters, !letters.hold(in: letters.isArabic ? rawArabic : sources.joined(separator: " ")) { continue }
                 result.append(MushafFindMatch(
                     pageIndex: index,
                     ref: HighlightedAyahRef(surahID: segment.surah.id, ayahID: ayah.id)
@@ -1173,8 +1367,7 @@ struct SurahPageReader<Controls: View>: View {
             }
           }
         }
-        PageFindMemo.key = memoKey
-        PageFindMemo.matches = result
+        PageFindMemo.keep(result, for: memoKey)
         return result
     }
 
@@ -1333,7 +1526,7 @@ struct SurahPageReader<Controls: View>: View {
     /// One child of the pager at a leading index: the page, or with the book open the spread it leads.
     @ViewBuilder
     private func pagerChild(_ index: Int, pages: [MushafPage],
-                            liveSearch: (matches: [HighlightedAyahRef], term: String, rule: SearchWordRule)?) -> some View {
+                            liveSearch: MushafLiveSearch?) -> some View {
         if spreadActive {
             // The open book. `index` is the spread's leading (odd) page, which sits on the RIGHT; its
             // partner faces it on the left. Pinned to a left-to-right stack so "right" means right
@@ -1358,7 +1551,7 @@ struct SurahPageReader<Controls: View>: View {
     /// page and by both halves of a spread, which take half the band each.
     @ViewBuilder
     private func pagerPage(_ index: Int, pages: [MushafPage],
-                           liveSearch: (matches: [HighlightedAyahRef], term: String, rule: SearchWordRule)?) -> some View {
+                           liveSearch: MushafLiveSearch?) -> some View {
         Group {
             // The facsimile swaps only the page BODY. Everything the reader wraps around it -
             // the pinned surah header, the page/juz pickers and meters in the footer, search,
@@ -1472,7 +1665,10 @@ struct SurahPageReader<Controls: View>: View {
         // been held false since the navigation bar stopped folding (2026-10-07): every folded band
         // counted as plain, a session that ended folded persisted it, and the next launch fitted the
         // last-read pages for a band the reader does not open in.
-        let plain = !playerActive && !bottomBarsCollapsed && !chromeCollapsed && !isSelecting
+        // Since 2026-12-21 the reader opens as it was left, so the band the next launch opens in is the
+        // one with the bars as they are STORED: folded for a reader left folded, whole for the others.
+        let opensAsNow = bottomBarsCollapsed == mushafOpensCollapsed
+        let plain = !playerActive && opensAsNow && !chromeCollapsed && !isSelecting
         MushafPageRenderCache.noteVisibleGeometry(band: pageBand, plain: plain)
         // The band a fold (or the find bar) lands on. The pager takes either change in one step (see
         // its `.animation(nil, value:)` pair), so this one report is the whole change, and the page band
@@ -1514,16 +1710,16 @@ struct SurahPageReader<Controls: View>: View {
 
     /// Folds the bottom chrome (and the pinned header) away, or brings it back.
     ///
-    /// The fold is SESSION state again (Abu, 2026-10-07, reverting to Save 1), so nothing is written to
-    /// defaults here: reopening the reader starts expanded. It stays a function of its own rather than
-    /// collapsing into `applyBarsCollapsed` because the DEBUG `-pageTurnScript` "collapse" step and the
-    /// chevron both route through one place.
+    /// The chevron's own path, and the one place the fold is stored, so the next open starts as this one
+    /// was left. `applyBarsCollapsed` never stores it: the DEBUG `-pageTurnScript` "collapse" step uses
+    /// that alone.
     private func setBarsCollapsed(_ collapsed: Bool) {
         // The find bar sits over the controls row, which the fold takes away: folding ends the find.
         if collapsed, searchActive {
             withTransaction(mushafStillTransaction) { pageSearchFocused = false }
             searchActive = false
         }
+        UserDefaults.standard.set(collapsed, forKey: mushafBarsCollapsedKey)
         applyBarsCollapsed(collapsed)
     }
 
@@ -1604,9 +1800,11 @@ struct SurahPageReader<Controls: View>: View {
                 findBarVisible = false
                 findBarRoom = false
                 pageSearchText = ""
-                // The find always REOPENS scoped to the page you are on - widening to the surah is a
-                // deliberate per-search choice, not a mode that quietly persists into the next one.
+                // The find always REOPENS scoped to the page you are on - widening to the surah or
+                // the Quran is a deliberate per-search choice, not a mode that quietly persists into
+                // the next one.
                 findSurahID = nil
+                findWide = false
             }
         }
         if immediately {
@@ -1775,14 +1973,25 @@ struct SurahPageReader<Controls: View>: View {
         // grew the fading bar by 21 pt for a frame, the page's band dipping with it.
         let findShown = searchActive || findBarRoom
         let findMatches: [MushafFindMatch] = findShown ? matchesOnPage(pages) : []
-        let liveSearch: (matches: [HighlightedAyahRef], term: String, rule: SearchWordRule)? = {
+        let liveSearch: MushafLiveSearch? = {
             guard findShown else { return nil }
             // Plain words: a typed symbol is inert in the search, so it must not reach the paint either.
             let term = QuranSearchFilters.plainWords(pageSearchText)
             guard !term.isEmpty else { return nil }
             // Every match, whichever page it is on: a page only ever paints the refs it actually contains,
-            // so a surah-wide match set lights each page's own hits and nothing else.
-            return (findMatches.map(\.ref), term, findFilters.highlightWordRule)
+            // so a surah-wide match set lights each page's own hits and nothing else. A longer list (the
+            // whole Quran's can be thousands) is cut to the pages around the one on screen, which is
+            // every page that is mounted: each page keys its repaint on the list it is handed.
+            let near = findMatches.count > 60 ? findMatches.filter { abs($0.pageIndex - pageIndex) <= 16 } : findMatches
+            // Root: each match's own words, by place (`MushafWideFind.words`).
+            var words: [Int: [Int]] = [:]
+            if !wideFind.words.isEmpty, findFilters.compile(pageSearchText).root != nil {
+                for match in near {
+                    let key = QuranSearchScope.key(surah: match.ref.surahID, ayah: match.ref.ayahID)
+                    if let places = wideFind.words[key] { words[key] = places }
+                }
+            }
+            return (near.map(\.ref), term, findFilters.highlightWordRule(for: pageSearchText), words)
         }()
 
         Group {
@@ -2220,13 +2429,15 @@ struct SurahPageReader<Controls: View>: View {
             // Page-scoped matches are per-page, so turning the page re-runs the find against the new one. A
             // surah-wide find already holds every match and turning pages is how you STEP through it -
             // resyncing there would throw the position back to the first match on every step.
-            if searchActive, findSurahID == nil { syncMatch(pages: pages, resetIndex: true) }
+            if searchActive, findScope == .page { syncMatch(pages: pages, resetIndex: true) }
             // The last read is the position too: picking al-Falaq used to record al-Ikhlas.
             guard let position = readingPosition(on: index, in: pages, landing: landing) else { return }
             saveLastRead(surahID: position.surah.id, ayahID: position.ayah.id)
         }
         .onChange(of: pageSearchText) { _ in syncMatch(pages: pages, resetIndex: true) }
         .onChange(of: findFilters) { _ in syncMatch(pages: pages, resetIndex: true) }
+        // The whole-Quran engines, for the Quran scope and a Root search (`landWideFind`).
+        .task(id: wideFindAsk()) { await landWideFind(wideFindAsk(), pages: pages) }
         // Follow the recitation ACROSS page boundaries - the list reader's rule (SurahView scrolls on
         // every ayah advance). Without this the accent follow-along vanished the moment recitation
         // crossed onto the next page, and the reader had to be swiped by hand.
@@ -2529,8 +2740,16 @@ struct SurahPageReader<Controls: View>: View {
 
     /// Recompute the current page's matches and light up the active one (via the shared highlight).
     private func syncMatch(pages: [MushafPage], resetIndex: Bool) {
+        // The engines have not answered this text yet: the list in hand is an older text's, and
+        // nothing is lit or turned to from it (`landWideFind` calls back here).
+        guard !widePending else { return }
         let matches = matchesOnPage(pages)
-        if resetIndex { currentMatchIndex = 0 }
+        if resetIndex {
+            // A find that reaches past the page starts from where the reader IS: its first match on
+            // this page or after it, wrapping to the first of all. From the far start it threw the
+            // reader to the top of the surah, and of the whole Quran it would be al-Fatihah.
+            currentMatchIndex = findScope == .page ? 0 : (matches.firstIndex { $0.pageIndex >= pageIndex } ?? 0)
+        }
         guard !matches.isEmpty else {
             // A LIVE query with zero matches clears the selection outright - keeping the previous
             // keystroke's ayah lit read as "this still matches" when nothing does. An EMPTY query
@@ -2548,13 +2767,24 @@ struct SurahPageReader<Controls: View>: View {
         // reader there, the way tapping through the matches does. Through `turnPage`, which composes the
         // landing page before the animated write and defers the write out of this update (Quality
         // Guide G6).
-        if findSurahID != nil, match.pageIndex != pageIndex, pages.indices.contains(match.pageIndex) {
+        if findScope != .page, match.pageIndex != pageIndex, pages.indices.contains(match.pageIndex) {
             turnPage(to: match.pageIndex, in: pages, suppressClear: true)
-        } else if findSurahID != nil, match.pageIndex == pageIndex {
+        } else if findScope != .page, match.pageIndex == pageIndex {
             // The match is on this page: a turn to an earlier match, still waiting on its render, must
             // not carry the reader off it (`turnGeneration`).
             pagerBand.turnGeneration &+= 1
         }
+    }
+
+    /// Changes how far the find reaches, and takes its first match there. The surah is the one on
+    /// screen, captured (see `findSurahID`). Not animated: an animated selection makes a segmented
+    /// control's indicator slide, snap back and slide again.
+    private func setFindScope(_ scope: MushafFindScope, pages: [MushafPage]) {
+        guard scope != findScope else { return }
+        settings.hapticFeedback()
+        findWide = scope == .quran
+        findSurahID = scope == .surah && pages.indices.contains(pageIndex) ? pages[pageIndex].displayedSurah?.id : nil
+        syncMatch(pages: pages, resetIndex: true)
     }
 
     /// Step to the previous/next match, wrapping around, and light it up. In a surah-wide find the match may
@@ -2562,7 +2792,7 @@ struct SurahPageReader<Controls: View>: View {
     /// wipe the very selection the step just made.
     private func goToMatch(_ delta: Int, pages: [MushafPage]) {
         let matches = matchesOnPage(pages)
-        guard !matches.isEmpty else { return }
+        guard !matches.isEmpty, !widePending else { return }
         settings.hapticFeedback()
         currentMatchIndex = (currentMatchIndex + delta + matches.count) % matches.count
         let match = matches[currentMatchIndex]
@@ -2697,32 +2927,33 @@ struct SurahPageReader<Controls: View>: View {
             .allowsHitTesting(findBarVisible)
     }
 
-    /// The in-page find bar: a text field, a match counter with up/down, a close button, and the ways OUT
-    /// of this page: widen the find to the whole surah (in place, stepping through it turns pages), which
-    /// is offered in both modes, and hand the query to the whole-Quran search, which is Full Mode only
-    /// (Simple leaves that to the Quran tab's search). They are offered whether or not this page has a
-    /// match, which is the point: a page with nothing on it should never be a dead end.
+    /// The in-page find bar: a text field, a match counter with up/down and a close button. How far
+    /// it reaches (this page, the surah, the whole Quran) is one switch in the card that hangs over
+    /// it while the field is focused (`findCard`), each scope with its count, so a page with nothing
+    /// on it is never a dead end: the switch says where the matches are.
     /// `matches` comes from the body's shared fold, so it runs once per keystroke.
     private func pageFindBar(pages: [MushafPage], matches: [MushafFindMatch]) -> some View {
         let hasQuery = !pageSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         // The surah to widen INTO: the one the page on screen is showing.
         let scopeSurah = pages.indices.contains(pageIndex) ? pages[pageIndex].displayedSurah : nil
         let refTargets = hasQuery ? referenceJumpTargets(scope: scopeSurah) : []
-        let searchingSurah = findSurahID != nil
+        let scope = findScope
         // A phone in landscape has no height to spare (the page band under the bars is about 150 pt,
-        // and the full three-row bar took 120 of it, leaving the pages on their spinners): the chips
-        // row goes, and the scope buttons join the field's row, so the bar is one row there.
+        // and the full three-row bar took 120 of it, leaving the pages on their spinners): the card
+        // goes, and the scope switch and the filters button join the field's row, so the bar is one
+        // row there.
         let compact = verticalSizeClass == .compact
+        let placeholder: LocalizedStringKey = scope == .quran ? "Search the whole Quran"
+            : scope == .surah ? "Search this surah" : "Search this page"
 
-        // ONE row: the field, its counter and arrows, and the X (the scope buttons join it in compact
-        // height), drawn over the controls row (`findBarOverlay`). The filter chips and the scope row
-        // HANG above it, over the page, while the field is focused (`findHangingRows`); once the
-        // keyboard goes, this row alone stays.
+        // ONE row: the field, its counter and arrows, and the X, drawn over the controls row
+        // (`findBarOverlay`). The card HANGS above it, over the page, while the field is focused
+        // (`findHangingRows`); once the keyboard goes, this row alone stays.
         return HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
 
-            TextField(searchingSurah ? "Search this surah" : "Search this page", text: $pageSearchText)
+            TextField(placeholder, text: $pageSearchText)
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
                 .focused($pageSearchFocused)
@@ -2750,8 +2981,9 @@ struct SurahPageReader<Controls: View>: View {
             }
 
             if compact {
-                findScopeButtons(pages: pages, scopeSurah: scopeSurah, searchingSurah: searchingSurah,
-                                 maxWidth: 200)
+                findScopeSwitch(pages: pages, scopeSurah: scopeSurah, counts: nil)
+                    .frame(width: 230)
+                findFiltersButton
             }
 
             Button {
@@ -2772,14 +3004,12 @@ struct SurahPageReader<Controls: View>: View {
         .conditionalGlassEffect(rectangle: true)
         // The controls row's own side margin, so the bar lines up with the footer pill under it.
         .padding(.horizontal, Self.findBarSideMargin)
-        // What comes and goes (the chips and scope rows with the keyboard, the "Go to" rows and the
-        // no-matches note as you type) HANGS above the bar, over the page, the bar's own size never
-        // changing: the page-mode rule for anything transient (`jumpPickerOverlay` is the other).
+        // What comes and goes (the card with the keyboard, the "Go to" rows and the no-matches note
+        // as you type) HANGS above the bar, over the page, the bar's own size never changing: the
+        // page-mode rule for anything transient (`jumpPickerOverlay` is the other).
         .overlay(alignment: .top) {
-            findHangingRows(pages: pages, scopeSurah: scopeSurah, searchingSurah: searchingSurah,
-                            targets: refTargets,
-                            showsNoMatches: hasQuery && matches.isEmpty && refTargets.isEmpty,
-                            compact: compact)
+            findHangingRows(pages: pages, scopeSurah: scopeSurah, matches: matches,
+                            targets: refTargets, hasQuery: hasQuery, compact: compact)
                 .padding(.bottom, 6)
                 .alignmentGuide(.top) { $0[.bottom] }
         }
@@ -2789,40 +3019,43 @@ struct SurahPageReader<Controls: View>: View {
         }
     }
 
-    /// Everything that hangs below the find bar, over the page, never growing the bar's room. While the
-    /// field is focused: the filter chips and the scope row (the page / surah toggle, the whole-Quran
-    /// hand-off), the typing-time choices. Always: the typed-reference "Go to" rows and the no-matches
-    /// note (`findResultRows`). In compact height the scope buttons ride in the field's row and the chips
-    /// are not offered, as before.
+    /// How many matches each scope holds, for the switch: the page, the surah on screen (the one the
+    /// find was widened into, once it was), and the whole Quran. Nil where there is nothing to say
+    /// yet (the engines' answer for this text still on its way) or no such scope.
+    private func findCounts(in pages: [MushafPage], scopeSurah: Surah?) -> (page: Int?, surah: Int?, quran: Int?) {
+        let ask = wideFindAsk()
+        let answered = !ask.isEmpty && wideFind.ask == ask
+        // Under Root every scope reads the engines' answer.
+        let local = !ask.byRoot || answered
+        let surahID = findSurahID ?? scopeSurah?.id
+        return (
+            page: local ? matches(in: pages, scope: .page, surahID: nil).count : nil,
+            surah: local && surahID != nil ? matches(in: pages, scope: .surah, surahID: surahID).count : nil,
+            quran: answered && (ask.byRoot || !ask.term.isEmpty) ? wideMatches(in: pages, scope: .quran, surahID: nil).count : nil
+        )
+    }
+
+    /// Everything that hangs over the find bar, over the page, never growing the bar's room. Always:
+    /// the typed-reference "Go to" rows and the no-matches note (`findResultRows`). While the field
+    /// is focused: the card (`findCard`), the typing-time choices. In compact height the scope switch
+    /// rides in the field's row and there is no card.
     @ViewBuilder
-    private func findHangingRows(pages: [MushafPage], scopeSurah: Surah?, searchingSurah: Bool,
-                                 targets: [(surah: Surah, ayahID: Int?)], showsNoMatches: Bool,
+    private func findHangingRows(pages: [MushafPage], scopeSurah: Surah?, matches: [MushafFindMatch],
+                                 targets: [(surah: Surah, ayahID: Int?)], hasQuery: Bool,
                                  compact: Bool) -> some View {
-        // Read from the bar upward: the chips sit on it, the scope row above them, and the typed-reference
-        // rows and the no-matches note on top, where they come and go without moving the other two.
+        let showsCard = !compact && pageSearchFocused
+        let counts = hasQuery && (showsCard || matches.isEmpty) ? findCounts(in: pages, scopeSurah: scopeSurah) : nil
+        // Read from the bar upward: the card sits on it, and the typed-reference rows and the
+        // no-matches note on top, where they come and go without moving it.
         VStack(spacing: 5) {
-            findResultRows(pages: pages, targets: targets, showsNoMatches: showsNoMatches,
-                           searchingSurah: searchingSurah)
+            findResultRows(pages: pages, targets: targets,
+                           showsNoMatches: hasQuery && matches.isEmpty && targets.isEmpty && !widePending,
+                           // The card's switch already says where the matches are.
+                           counts: showsCard ? nil : counts,
+                           showsList: showsCard && findScope == .quran && !matches.isEmpty)
 
-            if !compact, pageSearchFocused {
-                // The scope row. The first button is a TOGGLE that always names where it will take you - "Search
-                // this Surah" while the find is on this page, "Search this Page" once it has been widened - so
-                // the label is the action, never a status line you can't act on. In Full Mode the whole-Quran
-                // button beside it hands the query off to the global search; Simple shows this toggle alone.
-                HStack(spacing: 6) {
-                    findScopeButtons(pages: pages, scopeSurah: scopeSurah, searchingSurah: searchingSurah,
-                                     maxWidth: .infinity)
-                }
-                // The pair one height when either title takes a second line.
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, Self.findBarSideMargin)
-
-                // The same buttons as the reader's search bar, edge to edge (the overlay is as wide as
-                // the bar, side padding included), so the row scrolls under the bar's side padding.
-                QuranSearchFilterBar(filters: $findFilters, surahs: [], inReader: true) {
-                    showFindFilterSheet = true
-                }
-                .padding(.vertical, -4)
+            if showsCard {
+                findCard(pages: pages, scopeSurah: scopeSurah, counts: counts)
             }
         }
         // The rows come and go with the keyboard on a fade of their own: the focus writes around them
@@ -2831,16 +3064,94 @@ struct SurahPageReader<Controls: View>: View {
         .animation(.easeInOut(duration: 0.15), value: pageSearchFocused)
     }
 
-    /// The find bar's transient rows, hung below it (`pageFindBar`). The typed-reference rows: "2:255" /
+    /// The find's choices, in ONE card over the bar (Abu, 2026-12-21: "make mushaf search better
+    /// whether searching on page or surah or global"). Where: the scope switch, with the filters
+    /// button that opens the Search Filters sheet. What: Word or Root, when the typed Arabic word
+    /// has a root. It replaced two scope buttons that named the OTHER state ("Search this Surah"
+    /// while on the page), a button that left the reader for the Quran tab, and a row of filter
+    /// chips: four separate pieces of glass with the page showing between them.
+    private func findCard(pages: [MushafPage], scopeSurah: Surah?, counts: (page: Int?, surah: Int?, quran: Int?)?) -> some View {
+        let known = findRoots?.asked == wideFindAsk().words ? findRoots : nil
+        let offersRoot = MorphologyStore.isBundled
+            && (findFilters.compile(pageSearchText).root != nil || !(known?.roots.isEmpty ?? true))
+        return VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                findFiltersButton
+                findScopeSwitch(pages: pages, scopeSurah: scopeSurah, counts: counts)
+            }
+            if offersRoot {
+                QuranWordRootSwitch(filters: $findFilters, known: known)
+            }
+        }
+        .padding(8)
+        .conditionalGlassEffect(rectangle: true)
+        .padding(.horizontal, Self.findBarSideMargin)
+    }
+
+    /// Where the find looks: Page, Surah, Quran, each with how many matches it holds. A state, shown
+    /// (`searching.md`: "Clearly display the current scope of a search"), where the old buttons
+    /// were actions named for the scope you were NOT in. Surah needs a surah on screen; Simple Mode
+    /// leaves the whole Quran to the Quran tab's own search (`.findWholeQuran`).
+    private func findScopeSwitch(pages: [MushafPage], scopeSurah: Surah?,
+                                 counts: (page: Int?, surah: Int?, quran: Int?)?) -> some View {
+        func title(_ name: String, _ count: Int?) -> String {
+            count.map { "\(name) \($0)".localizedDigits } ?? name
+        }
+        return Picker("Where to Search", selection: Binding(
+            get: { findScope },
+            set: { setFindScope($0, pages: pages) }
+        )) {
+            Text(title(String(localized: "Page"), counts?.page)).tag(MushafFindScope.page)
+            if scopeSurah != nil || findSurahID != nil {
+                Text(title(String(localized: "Surah"), counts?.surah)).tag(MushafFindScope.surah)
+            }
+            if !settings.hides(.findWholeQuran) {
+                Text(title(String(localized: "Quran"), counts?.quran)).tag(MushafFindScope.quran)
+            }
+        }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+    }
+
+    /// The door to the find's Search Filters sheet (Match, Several Words, Without, Search In, and
+    /// Word or Root): the filter row's own first button, with how many filters are set.
+    private var findFiltersButton: some View {
+        let active = findFilters.activeCount
+        return Button {
+            settings.hapticFeedback()
+            showFindFilterSheet = true
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: "slider.horizontal.3")
+                if active > 0 {
+                    Text("\(active)")
+                        .monospacedDigit()
+                }
+            }
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .foregroundStyle(active > 0 ? Color.white : settings.accentColor.color)
+            .background(Capsule().fill(active > 0 ? settings.accentColor.color : settings.accentColor.color.opacity(0.14)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("All search filters")
+    }
+
+    /// The find bar's transient rows, hung over it (`pageFindBar`). The typed-reference rows: "2:255" /
     /// "Baqarah 255" / a bare surah name offers a direct jump, the way the list search's SURAH / AYAH
     /// result sections answer the same queries, first because when one appears it is almost always what
     /// was meant. Then the dead-end note, once the reader has actually come up empty on whatever they
-    /// scoped to; not beside a reference jump ("Go to 2:255" plus "no matches" reads as a shrug). On glass,
-    /// since they sit over the page's text.
+    /// scoped to; not beside a reference jump ("Go to 2:255" plus "no matches" reads as a shrug). With
+    /// the card away (`counts`), the note comes with the one tap that widens the find to the nearest
+    /// scope that does hold a match. `showsList`: the whole Quran's matches, as the Quran tab's list.
+    /// On glass, since they sit over the page's text.
     @ViewBuilder
     private func findResultRows(pages: [MushafPage], targets: [(surah: Surah, ayahID: Int?)],
-                                showsNoMatches: Bool, searchingSurah: Bool) -> some View {
-        if !targets.isEmpty || showsNoMatches {
+                                showsNoMatches: Bool, counts: (page: Int?, surah: Int?, quran: Int?)?,
+                                showsList: Bool) -> some View {
+        if !targets.isEmpty || showsNoMatches || showsList {
             VStack(spacing: 5) {
                 ForEach(Array(targets.enumerated()), id: \.offset) { _, target in
                     Button {
@@ -2856,61 +3167,52 @@ struct SurahPageReader<Controls: View>: View {
                     .buttonStyle(.plain)
                 }
 
+                if showsList {
+                    // Every match as a list: the Quran tab's own search, with the text handed over.
+                    Button {
+                        settings.hapticFeedback()
+                        let query = pageSearchText
+                        pageSearchFocused = false
+                        QuranSearchHandoff.shared.request(query)
+                        // The bar leaves with the reader. Closing it here fitted the page again under the pop's
+                        // slide; beside the search on an iPad, where the reader stays, it closes a moment later.
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                            withAnimation(.easeInOut) { searchActive = false }
+                        }
+                    } label: {
+                        scopeButtonLabel(String(localized: "See All as a List"), systemImage: "list.bullet",
+                                         color: settings.accentColor.color)
+                    }
+                    .buttonStyle(.plain)
+                }
+
                 if showsNoMatches {
-                    Text(searchingSurah ? "No matches in this surah." : "No matches on this page.")
+                    let scope = findScope
+                    Text(scope == .quran ? "No matches in the Quran."
+                         : scope == .surah ? "No matches in this surah." : "No matches on this page.")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 5)
                         .conditionalGlassEffect()
+
+                    // The nearest wider scope that holds a match, one tap away.
+                    if scope == .page, let found = counts?.surah, found > 0 {
+                        Button { setFindScope(.surah, pages: pages) } label: {
+                            scopeButtonLabel("\(String(localized: "Search this Surah")) (\(found))".localizedDigits,
+                                             systemImage: "book.closed", color: settings.accentColor.color)
+                        }
+                        .buttonStyle(.plain)
+                    } else if scope != .quran, !settings.hides(.findWholeQuran), let found = counts?.quran, found > 0 {
+                        Button { setFindScope(.quran, pages: pages) } label: {
+                            scopeButtonLabel("\(String(localized: "Search the whole Quran")) (\(found))".localizedDigits,
+                                             systemImage: "text.magnifyingglass", color: settings.accentColor.color)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
             .padding(.horizontal, Self.findBarSideMargin)
-        }
-    }
-
-    /// The two scope buttons share a label so they read as one pair rather than two differently-sized pills.
-    /// The find bar's two scope buttons: the page/surah TOGGLE and the whole-Quran hand-off (Full Mode
-    /// only). Their own row under the field normally; beside it, capped in width, when the height is compact.
-    @ViewBuilder
-    private func findScopeButtons(pages: [MushafPage], scopeSurah: Surah?, searchingSurah: Bool,
-                                  maxWidth: CGFloat) -> some View {
-        if scopeSurah != nil {
-            Button {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) {
-                    findSurahID = searchingSurah ? nil : scopeSurah?.id
-                }
-                syncMatch(pages: pages, resetIndex: true)
-            } label: {
-                scopeButtonLabel(
-                    searchingSurah ? String(localized: "Search this Page") : String(localized: "Search this Surah"),
-                    systemImage: searchingSurah ? "doc.text.magnifyingglass" : "book.closed",
-                    color: settings.accentColor.accent1,
-                    maxWidth: maxWidth,
-                    fillsRowHeight: maxWidth == .infinity
-                )
-            }
-            .buttonStyle(.plain)
-        }
-
-        // Simple Mode leaves the whole-Quran search to the Quran tab's own search bar, as the list
-        // reader's controls row drops its Global button; this page and this surah stay.
-        if !settings.hides(.findWholeQuran) {
-            Button {
-                settings.hapticFeedback()
-                let query = pageSearchText
-                pageSearchFocused = false
-                withAnimation(.easeInOut) { searchActive = false }
-                QuranSearchHandoff.shared.request(query)
-            } label: {
-                scopeButtonLabel(String(localized: "Search the whole Quran"),
-                                 systemImage: "text.magnifyingglass",
-                                 color: settings.accentColor.color,
-                                 maxWidth: maxWidth,
-                                 fillsRowHeight: maxWidth == .infinity)
-            }
-            .buttonStyle(.plain)
         }
     }
 
@@ -3868,7 +4170,7 @@ struct SurahPageReader<Controls: View>: View {
                     }
                     .accessibilityLabel(target == .page ? "Type a page number" : "Type a juz number")
                     // The typed number, in a popover that points at this button (`TypedJumpCard`).
-                    .cardPopover(isPresented: $showTypedJump) {
+                    .cardPopover(isPresented: $showTypedJump, switches: false) {
                         TypedJumpCard(title: target == .page ? "Go to Page" : "Go to Juz",
                                       range: (target == .page ? "1 – \(pages.last?.page ?? pages.count)" : "1 – 30").localizedDigits,
                                       text: $typedJumpText, tint: settings.accentColor.accent2) {
@@ -4120,11 +4422,11 @@ private struct MushafPageContent: View {
     @Binding var highlightedAyah: HighlightedAyahRef?
     /// The search-arrival snippet (target ayah + matched term), colored in accent within the page text
     /// until the reader's first touch clears it.
-    var arrivalHighlight: (ref: HighlightedAyahRef, term: String)? = nil
+    var arrivalHighlight: (ref: HighlightedAyahRef, term: String, words: [Int])? = nil
     var onClearArrival: (() -> Void)? = nil
     /// The in-page find, while its query is live: every matching ayah's matched substrings in accent,
     /// tajweed flattened for the whole page (see `MushafPageTextView.searchHighlight`).
-    var searchHighlight: (matches: [HighlightedAyahRef], term: String, rule: SearchWordRule)? = nil
+    var searchHighlight: MushafLiveSearch? = nil
     /// Multi-select: while on, taps toggle whichever ayah was touched - of EITHER surah the page carries -
     /// instead of marking it; selected ayahs take the accent tint.
     var isSelecting: Bool = false
@@ -4660,10 +4962,10 @@ private struct MushafPageContent: View {
                     // Select mode shows the selection's tint and nothing else, as the list rows do
                     // (`AyahRow.wash`): a grey mark beside the checked ayahs reads as one more of them.
                     mark: isSelecting ? nil : (markedAyah ?? sheetAyahTint),
-                    termHighlight: arrivalHighlight.map { (surahID: $0.ref.surahID, ayahID: $0.ref.ayahID, term: $0.term) },
+                    termHighlight: arrivalHighlight.map { (surahID: $0.ref.surahID, ayahID: $0.ref.ayahID, term: $0.term, words: $0.words) },
                     searchHighlight: searchHighlight.map { highlight in
                         (matches: highlight.matches.map { (surahID: $0.surahID, ayahID: $0.ayahID) }, term: highlight.term,
-                         rule: highlight.rule)
+                         rule: highlight.rule, words: highlight.words)
                     },
                     selected: isSelecting ? selectedAyahs.map { (surahID: $0.surahID, ayahID: $0.ayahID) } : [],
                     bookmarked: bookmarkedAyahsOnPage,
@@ -7555,7 +7857,7 @@ enum MushafPageRenderCache {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: work)
     }
 
-    /// Whether `lastGeometry` is a PLAIN band (no mini player, find bar, fold or select mode), as the
+    /// Whether `lastGeometry` is a PLAIN band (no mini player or select mode, the bars as stored), as the
     /// reader reports it. Only a plain band is persisted for the next launch. The persisted seed itself
     /// was plain, so the flag starts true.
     private static var lastGeometryIsPlain = true
@@ -10397,12 +10699,17 @@ struct MushafPageTextView: UIViewRepresentable {
     /// both can be on screen at once.
     var mark: (surahID: Int, ayahID: Int)?
     /// A search-arrival term: the matched substrings WITHIN the given ayah render in the accent color -
-    /// the page-mode equivalent of the list's HighlightedSnippet coloring.
-    var termHighlight: (surahID: Int, ayahID: Int, term: String)? = nil
+    /// the page-mode equivalent of the list's HighlightedSnippet coloring. `words`: the same words by
+    /// their place in the ayah, when the search knew them that way (a Match: Root row); the page
+    /// then lights those words, whatever their spelling (`placeRanges`).
+    var termHighlight: (surahID: Int, ayahID: Int, term: String, words: [Int])? = nil
     /// The in-page find, while its query is live: EVERY matching ayah gets its matched substrings in the
     /// accent, and the WHOLE page drops its tajweed colors so the matches are the only color on it - the
     /// page-mode twin of how matched list rows render (accent snippet, tajweed off).
-    var searchHighlight: (matches: [(surahID: Int, ayahID: Int)], term: String, rule: SearchWordRule)? = nil
+    /// `words`: under Root, each matching ayah's own words by their place in it, by
+    /// `QuranSearchScope.key`; the page lights those where they stand (`placeRanges`), as it does
+    /// for an arrival, and looks for the term's spelling only where it cannot line them up.
+    var searchHighlight: (matches: [(surahID: Int, ayahID: Int)], term: String, rule: SearchWordRule, words: [Int: [Int]])? = nil
     /// Multi-select: every listed ayah carries the accent selection tint.
     var selected: [(surahID: Int, ayahID: Int)] = []
     /// Bookmarked ayahs on this page: each gets a small bookmark glyph drawn just ABOVE its number ornament,
@@ -10499,6 +10806,13 @@ struct MushafPageTextView: UIViewRepresentable {
         let termTarget: (ayahRange: NSRange, matches: [NSRange])? = {
             guard let termHighlight,
                   let ayahRange = range(of: (termHighlight.surahID, termHighlight.ayahID)) else { return nil }
+            // By place first: a root's words are not one spelling, and a page with its marks hidden
+            // spells some of them another way than the term does.
+            if !termHighlight.words.isEmpty,
+               let placed = Self.placeRanges(of: termHighlight.words, surahID: termHighlight.surahID, ayahID: termHighlight.ayahID,
+                                             in: text.string, within: ayahRange), !placed.isEmpty {
+                return (ayahRange, placed)
+            }
             let exact = Self.matchRanges(of: termHighlight.term, in: text.string, within: ayahRange)
             guard !exact.isEmpty else { return nil }
             return (ayahRange, exact)
@@ -10514,6 +10828,12 @@ struct MushafPageTextView: UIViewRepresentable {
             guard searchIsActive, let searchHighlight else { return [] }
             return searchHighlight.matches.compactMap { match in
                 guard let ayahRange = range(of: (match.surahID, match.ayahID)) else { return nil }
+                // By place first (a Root search): a root's words are not one spelling.
+                if let places = searchHighlight.words[QuranSearchScope.key(surah: match.surahID, ayah: match.ayahID)],
+                   let placed = Self.placeRanges(of: places, surahID: match.surahID, ayahID: match.ayahID,
+                                                 in: text.string, within: ayahRange), !placed.isEmpty {
+                    return (ayahRange, placed)
+                }
                 let exact = Self.matchRanges(of: searchTerm, in: text.string, within: ayahRange,
                                              wordRule: searchHighlight.rule)
                 guard !exact.isEmpty else { return nil }
@@ -10715,6 +11035,31 @@ struct MushafPageTextView: UIViewRepresentable {
             : UIColor(white: 0, alpha: 0.07)
     }
 
+    /// The page's ranges of an ayah's words named by PLACE: `places` count the words of the ayah's
+    /// Hafs text (`MorphologyStore`'s numbering, `Outcome.rowWords`). Both sides are read as the
+    /// recited word's tint reads them (`QuranWords`): the tokens that carry a letter, so the number
+    /// ornament and a standalone ۞ count on neither. Nil when the page does not show those same
+    /// words (a translation, a riwayah worded another way, an ayah that runs on to the next page):
+    /// the caller then looks for the spelling.
+    static func placeRanges(of places: [Int], surahID: Int, ayahID: Int, in fullText: String,
+                            within ayahRange: NSRange) -> [NSRange]? {
+        let full = fullText as NSString
+        guard !places.isEmpty, ayahRange.location >= 0, NSMaxRange(ayahRange) <= full.length,
+              let raw = QuranData.shared.ayah(surah: surahID, ayah: ayahID)?.textHafs else { return nil }
+        let shown = QuranWords.ranges(in: full.substring(with: ayahRange))
+        let wanted = Set(places)
+        var lit: [NSRange] = []
+        var word = 0
+        for (place, token) in WordTokens.tokens(in: raw).enumerated()
+        where token.unicodeScalars.contains(where: QuranWords.isArabicLetter) {
+            if wanted.contains(place), shown.indices.contains(word) {
+                lit.append(NSRange(location: ayahRange.location + shown[word].location, length: shown[word].length))
+            }
+            word += 1
+        }
+        return word == shown.count ? lit : nil
+    }
+
     /// Where `term` matches inside `ayahRange` of the page's plain text - using the EXACT SAME range ladder
     /// the list snippet uses (`HighlightedSnippet.matchRanges`: exact normalized substring → Arabic
     /// alef-insensitive skeleton → phrase-prefix), so a real match colors its word in page mode exactly as
@@ -10895,9 +11240,9 @@ struct MushafPageTextView: UIViewRepresentable {
         // immutable instance and the highlight is a value pair, so "did anything actually change" is an
         // identity + equality check; skip the relayout when nothing did.
         let key: ((surahID: Int, ayahID: Int)?) -> String = { $0.map { "\($0.surahID):\($0.ayahID)" } ?? "" }
-        let termKey = termHighlight.map { "\($0.surahID):\($0.ayahID):\($0.term)" } ?? ""
+        let termKey = termHighlight.map { "\($0.surahID):\($0.ayahID):\($0.term):\($0.words)" } ?? ""
         let selectedKey = selected.map { "\($0.surahID):\($0.ayahID)" }.sorted().joined(separator: ",")
-        let searchKey = searchHighlight.map { "\($0.term)#\($0.rule.rawValue)#\($0.matches.map { "\($0.surahID):\($0.ayahID)" }.joined(separator: ","))" } ?? ""
+        let searchKey = searchHighlight.map { "\($0.term)#\($0.rule.rawValue)#\($0.matches.map { "\($0.surahID):\($0.ayahID)" }.joined(separator: ","))#\($0.words.keys.sorted().map { "\($0)=\(searchHighlight?.words[$0] ?? [])" }.joined(separator: ","))" } ?? ""
         // The color is part of the key: recoloring a highlight changes the page's wash and its badge while
         // the bookmark set itself is unchanged, and without the color that repaint would be skipped.
         let bookmarkKey = bookmarked

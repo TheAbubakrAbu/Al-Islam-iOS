@@ -133,7 +133,8 @@ private struct MonthOfMoons: View {
                         let number = min(Int(YouRound.angle(of: point, from: center) / 360 * Double(days.count)) + 1, days.count)
                         let at = YouRound.point(center, radius, degrees(number))
                         return PictureSpot(id: number, frame: CGRect(x: at.x - moon / 2, y: at.y - moon / 2, width: moon, height: moon), corner: moon / 2)
-                    }, callout: { _ in nil }, tap: { chosen = $0 }, reached: { chosen = $0 }, ringed: false)
+                    }, callout: { _ in nil }, tap: { chosen = $0 }, reached: { chosen = $0 }, ringed: false,
+                       turns: { point in hypot(point.x - center.x, point.y - center.y) > radius * 0.7 })
                 }
             }
             .aspectRatio(1, contentMode: .fit)
@@ -251,7 +252,11 @@ private struct YearWheel: View {
                         let number = (1 ... 12).last { degrees(Double(before($0))) <= turned } ?? 1
                         let at = YouRound.point(center, outer, degrees(Double(before(number)) + Double(lengths[number - 1]) / 2))
                         return PictureSpot(id: number, frame: CGRect(x: at.x - 4, y: at.y - 4, width: 8, height: 8))
-                    }, callout: { _ in nil }, tap: { month = $0 }, reached: { month = $0 }, ringed: false)
+                    }, callout: { _ in nil }, tap: { month = $0 }, reached: { month = $0 }, ringed: false,
+                       turns: { point in
+                        let distance = hypot(point.x - center.x, point.y - center.y)
+                        return distance > inner - 16 && distance < outer + 20
+                    })
                 }
             }
             .aspectRatio(1, contentMode: .fit)
@@ -363,7 +368,11 @@ private struct RamadanWalk: View {
                         } ?? 0
                         let at = YouRound.point(center, ring(found), (months[found].from + months[found].length / 2) * 360)
                         return PictureSpot(id: found, frame: CGRect(x: at.x - 2, y: at.y - 2, width: 4, height: 4))
-                    }, callout: { _ in nil }, tap: { chosen = $0 }, reached: { chosen = $0 }, ringed: false)
+                    }, callout: { _ in nil }, tap: { chosen = $0 }, reached: { chosen = $0 }, ringed: false,
+                       turns: { point in
+                        let distance = hypot(point.x - center.x, point.y - center.y)
+                        return distance > hole && distance < outer + 8
+                    })
                 }
             }
             .aspectRatio(1, contentMode: .fit)

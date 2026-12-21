@@ -83,16 +83,18 @@ SLICES = {
     'HadithSettings': (
         'The Hadith tab: languages, sizes, Allah highlight, the daily hadith, search history.',
         {'showHadithArabic', 'showHadithEnglish', 'highlightAllahNamesHadith', 'showHadithChainCounts',
-         'showHadithArabicGrade', 'showHadithChapterHeadings', 'hideHadithTashkeel', 'hadithArabicFontSize',
+         'showHadithArabicGrade', 'hadithGrader', 'showHadithChapterHeadings', 'hideHadithTashkeel', 'hideHadithDots',
+         'hadithBeginnerMode', 'hadithArabicFontSize',
          'hadithEnglishFontSize', 'showHadithOfTheDay', 'hadithOfTheDayHiddenDate', 'hadithSearchHistoryData',
          'hadithChainFirst', 'hadithChainHidden'}),
     'IslamSettings': (
-        'The Islam tab: text size and face, Allah highlight, resource grouping and favorites, the '
+        'The Islam tab: Arabic size and face, Allah highlight, resource grouping and favorites, the '
         'Arabic alphabet screens, the 99 Names.',
-        {'islamTextSize', 'islamArabicFaceRaw', 'highlightAllahNamesIslam', 'islamGroupResources',
+        {'islamArabicSizeIndex', 'islamArabicFaceRaw', 'highlightAllahNamesIslam', 'islamGroupResources',
          'arabicLetterSizeIndex', 'hideEnglishInArabicLetters', 'quranicSukoonInLetterPractice', 'favoriteLetterData',
          'favoriteIslamResourcesRaw', 'favoriteNameNumbersData', 'showDescription',
-         'islamArticleLengthRaw', 'islamArticleLengthNoAsk', 'showTasbihStats'}),
+         'islamArticleLengthRaw', 'islamArticleLengthNoAsk', 'showTasbihStats', 'oneArabicFont', 'ownIslamArabicFaceRaw',
+         'quotesShowTajweed'}),
 }
 # Families assigned by prefix (the per-prayer notification, nagging, offset and adhan fields).
 PREFIX_RULES = [

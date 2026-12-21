@@ -1041,7 +1041,8 @@ struct HadithReadingPreview: View {
 
             if settings.showHadithArabic {
                 HighlightedSnippet(
-                    source: settings.hideHadithTashkeel ? Self.arabic.removingArabicDiacriticsAndSigns : Self.arabic,
+                    source: Settings.hadithLetters(Self.arabic, tashkeel: settings.hideHadithTashkeel,
+                                                   dots: settings.hideHadithDots, beginner: settings.hadithBeginnerMode),
                     term: "",
                     font: customFace ? Font.arabic(settings.nonQuranArabicFontName, size: arabicPoints) : .system(size: arabicPoints),
                     accent: settings.accentColor.color,
@@ -1089,50 +1090,44 @@ struct HadithReadingPreview: View {
     }
 }
 
-/// An Al-Islam article, as Islam Settings' Text Size previews it: a heading, a paragraph, and an
-/// Arabic card with its translation, in the tab's face, at the live size.
-struct IslamReadingPreview: View {
+/// A dhikr as the duas and the adhkar draw it, as Islam Settings' Arabic size previews it: the Arabic on
+/// the right in the tab's face at the live size, Allah's name as the tab highlights it, and the meaning
+/// under it at the reader's own text size, which this slider does not touch.
+struct IslamArabicSizePreview: View {
     private let settings = Settings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
-    @Environment(\.dynamicTypeSize) private var inherited
-    /// The size the Al-Islam tab reads at; nil follows the device.
-    let size: DynamicTypeSize?
+    /// The slider's scale (`Settings.islamArabicScales`), 1 at the size the dua rows were designed at.
+    let scale: CGFloat
+
+    /// أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ: the morning remembrance, long enough to wrap at the larger sizes.
+    private static let arabic = "\u{0623}\u{064E}\u{0635}\u{0652}\u{0628}\u{064E}\u{062D}\u{0652}\u{0646}\u{064E}\u{0627} \u{0648}\u{064E}\u{0623}\u{064E}\u{0635}\u{0652}\u{0628}\u{064E}\u{062D}\u{064E} \u{0627}\u{0644}\u{0652}\u{0645}\u{064F}\u{0644}\u{0652}\u{0643}\u{064F} \u{0644}\u{0650}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Morning Remembrance")
-                .font(.headline)
-
-            Text("Said after Fajr, before the day's first errand. The morning is given back to its Owner before anyone makes plans for it.")
-                .font(.body)
-                .foregroundStyle(.primary)
+        let custom = settings.islamUsesCustomArabicFace
+        VStack(alignment: .leading, spacing: 8) {
+            Text.islamArabic(Self.arabic, highlightAllah: islamSettings.highlightAllahNamesIslam)
+                .font(custom ? Font.arabic(settings.nonQuranArabicFontName, size: (26 * scale).rounded(), relativeTo: .title2)
+                             : .system(size: (22 * scale).rounded()))
+                .arabicFontDesign(custom: custom)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .environment(\.layoutDirection, .rightToLeft)
                 .fixedSize(horizontal: false, vertical: true)
 
-            VStack(spacing: 6) {
-                Text("أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ")
-                    .font(settings.scalableIslamArabicFont(base: 24, relativeTo: .title3))
-                    .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .environment(\.layoutDirection, .rightToLeft)
-
-                Text("We have reached the morning, and the dominion has reached the morning belonging to Allah.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(12)
-            .contentSurface(clear: true, rectangle: true)
+            Text("We have reached the morning, and the dominion has reached the morning belonging to Allah.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .dynamicTypeSize(size ?? inherited)
+        .padding(12)
+        .contentSurface(clear: true, rectangle: true)
         .padding(.vertical, 4)
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Preview of an article")
+        .accessibilityLabel("Preview of a dua")
     }
 }
 
@@ -1143,8 +1138,12 @@ struct AlphabetReadingPreview: View {
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
-    /// The size the letters read at (the floor the slider sets, over the tab's size).
-    let size: DynamicTypeSize
+    /// The size the rows read at before the slider: the device's.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The slider's position: the alphabet's own floor (`arabicLetterTypeFloor`), applied as the alphabet
+    /// screen applies it, to the Arabic alone. The whole preview used to be set at the floor, so the English
+    /// reading grew with an Arabic slider and the letter, held in a fixed badge, did not.
+    let steps: Int
 
     /// The first three letters: enough rows to read as the alphabet screen.
     private var letters: [LetterData] { Array(standardArabicLetters.prefix(3)) }
@@ -1160,16 +1159,18 @@ struct AlphabetReadingPreview: View {
                     Text(letter.letter.components(separatedBy: " - ").last ?? letter.letter)
                         .font(useFace ? Font.arabic(face, size: 24, relativeTo: .title2) : .title2)
                         .arabicFontDesign(custom: custom)
+                        .arabicLetterTypeFloor(steps: steps)
                         .foregroundColor(settings.accentColor.color)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .frame(width: 42, height: 38)
+                        .arabicLetterBadgeFrame(steps: steps, base: dynamicTypeSize)
                         .contentSurface(clear: true, rectangle: true)
 
                     VStack(alignment: .leading, spacing: 1) {
                         Text(letter.name)
                             .font(useFace ? Font.arabic(face, size: 16, relativeTo: .subheadline) : .subheadline)
                             .arabicFontDesign(custom: custom)
+                            .arabicLetterTypeFloor(steps: steps)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
 
@@ -1184,6 +1185,7 @@ struct AlphabetReadingPreview: View {
                     Text(letter.writtenForms.reversed().joined(separator: "\u{2002}"))
                         .font(useFace ? Font.arabic(face, size: 13, relativeTo: .caption) : .caption)
                         .arabicFontDesign(custom: custom)
+                        .arabicLetterTypeFloor(steps: steps)
                         .foregroundColor(.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -1191,7 +1193,6 @@ struct AlphabetReadingPreview: View {
                 .padding(.vertical, 6)
             }
         }
-        .dynamicTypeSize(size)
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Preview of the alphabet")

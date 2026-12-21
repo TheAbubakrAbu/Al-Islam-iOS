@@ -155,6 +155,8 @@ struct IslamSearchFilters: Equatable {
     var combine: Combine = .allWords
     /// Words no result may carry, typed in the sheet.
     var excluded: String = ""
+    /// Exact Letters (`SearchLetters`), off by default as on every search.
+    var exactLetters = false
 
     // Preferences: remembered between searches, as the Quran tab remembers its own.
     var sort: Sort = .index
@@ -168,12 +170,13 @@ struct IslamSearchFilters: Equatable {
 
     var hasSessionFilters: Bool {
         !homes.isEmpty || !groups.isEmpty || match != .contains || combine != .allWords || !excludedWords.isEmpty
+            || exactLetters
     }
 
     /// The count on the All Filters button: every filter set away from its default.
     var activeCount: Int {
         (homes.isEmpty ? 0 : 1) + (groups.isEmpty ? 0 : 1) + (match == .contains ? 0 : 1) + (combine == .allWords ? 0 : 1)
-            + (excludedWords.isEmpty ? 0 : 1) + (sort == .index ? 0 : 1) + (hiddenKinds.isEmpty ? 0 : 1)
+            + (excludedWords.isEmpty ? 0 : 1) + (exactLetters ? 1 : 0) + (sort == .index ? 0 : 1) + (hiddenKinds.isEmpty ? 0 : 1)
     }
 
     mutating func resetSession() {
@@ -182,6 +185,29 @@ struct IslamSearchFilters: Equatable {
         match = .contains
         combine = .allWords
         excluded = ""
+        exactLetters = false
+    }
+
+    /// The typed letters a result has to hold as typed (Exact Letters), or nil while the switch is off.
+    func letters(for query: String) -> SearchLetters? {
+        guard exactLetters else { return nil }
+        let words = query.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard !words.isEmpty else { return nil }
+        func term(_ text: String) -> SearchLetters.Term? {
+            SearchLetters.Term(text, startsWord: match != .contains, endsWord: match == .wholeWord)
+        }
+        let without = excludedWords.map { SearchLetters.Term($0) }
+        if let terms = SearchTags.terms(query) { return SearchLetters(terms.map(term), excluded: without) }
+        switch combine {
+        case .phrase: return SearchLetters([term(words.joined(separator: " "))], excluded: without)
+        case .allWords: return SearchLetters(words.map(term), excluded: without)
+        case .anyWord: return SearchLetters(words.map(term), excluded: without, any: true)
+        }
+    }
+
+    /// The highlight's rule for one search: the Match button's, with the typed letters under Exact Letters.
+    func wordRule(for query: String) -> SearchWordRule {
+        SearchWordRule(match.wordRule.edge, letters: letters(for: query))
     }
 
     /// The libraries a screen that searches `available` should search now.
@@ -236,6 +262,7 @@ struct IslamSearchFilters: Equatable {
             case "homes": homes = Set(values.compactMap(IslamArticleHome.init(rawValue:)))
             case "hide": hiddenKinds = Set(values.compactMap(Kind.init(rawValue:)))
             case "groups": groups = Set(values)
+            case "letters": exactLetters = parts[1] == "1"
             default: break
             }
         }
@@ -259,11 +286,15 @@ struct IslamSearchQuery: Sendable {
     /// Terms between commas ("buraq, aisha", `SearchTags`), each folded into its run of words: every
     /// term must be there, each as typed. Nil for a query without them.
     let terms: [[String]]?
+    /// Exact Letters: what a passage's own text has to hold, asked of the passages the fold found.
+    let letters: SearchLetters?
 
     init(_ raw: String, filters: IslamSearchFilters = IslamSearchFilters()) {
         self.raw = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         words = IslamArticles.fold(self.raw).split(separator: " ").map(String.init)
-        excluded = filters.excludedWords.flatMap { IslamArticles.fold($0).split(separator: " ").map(String.init) }
+        letters = filters.letters(for: raw)
+        // Under Exact Letters the fold leaves no word out: it would take a look-alike's passages too.
+        excluded = letters != nil ? [] : filters.excludedWords.flatMap { IslamArticles.fold($0).split(separator: " ").map(String.init) }
         match = filters.match
         combine = filters.combine
         reference = IslamScriptureReference.parse(self.raw)
@@ -575,7 +606,7 @@ enum IslamScriptureReference: Equatable, Sendable {
 
     /// Where each ayah and hadith is cited in the corpus: key -> (article id, section index, where in
     /// the section's text). Built once, off the main actor, the first time a reference is searched.
-    struct Citation: Sendable {
+    struct Citation: Sendable, Hashable {
         let article: String
         let section: Int
         let location: Int
@@ -595,6 +626,9 @@ enum IslamScriptureReference: Equatable, Sendable {
         }
         return out
     }
+
+    /// Every reference the articles cite ("q:2:255", "h:bukhari:1") and where: what Islam Stats counts.
+    static func citationsByReference() -> [String: [Citation]] { citationIndex() }
 
     private static func citationIndex() -> [String: [Citation]] {
         #if os(iOS)
@@ -664,6 +698,12 @@ struct IslamSearchFilterBar: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 allFiltersChip
+
+                // First, and always in the row, as on the Quran and Hadith searches.
+                chipButton(title: SearchLetters.title, systemImage: "equal", isOn: filters.exactLetters) {
+                    filters.exactLetters.toggle()
+                }
+                .accessibilityHint(SearchLetters.detail)
 
                 if filters.hasSessionFilters {
                     chipButton(title: String(localized: "Reset"), systemImage: "xmark", isOn: false) {
@@ -831,11 +871,11 @@ struct IslamSearchFilterBar: View {
 
     private var combineMenu: some View {
         Menu {
-            Picker("Words", selection: $filters.combine) {
+            Picker("Several Words", selection: $filters.combine) {
                 ForEach(IslamSearchFilters.Combine.allCases) { Text($0.title).tag($0) }
             }
         } label: {
-            chipLabel(title: filters.combine == .allWords ? String(localized: "Words") : filters.combine.title,
+            chipLabel(title: filters.combine == .allWords ? String(localized: "Several Words") : filters.combine.title,
                       systemImage: "text.word.spacing", isOn: filters.combine != .allWords, isMenu: true)
         }
     }
@@ -927,37 +967,44 @@ private extension View {
 
 // MARK: - The filter sheet
 
-/// Every filter on one page, each with a line saying what it does.
+/// The Islam search's settings, in the grammar every search's settings share (the kit in
+/// QuranSearchFilters.swift, Design Grammar section 14; Abu, 2026-12-20: "change search settings all
+/// over ... make things easy to understand"). The first page is a handful of rows in three cards,
+/// each saying where it stands: the WORDS, WHERE TO LOOK, and the RESULTS. The lists (the libraries,
+/// their topics, the result sections) are one door down. Nothing was removed.
 struct IslamSearchFilterSheet: View {
     @Environment(\.appearance) private var appearance
     @Binding var filters: IslamSearchFilters
     let homes: [IslamArticleHome]
     let kinds: [IslamSearchFilters.Kind]
     var translated = false
+    /// One page's own search: only the filters that shape the words apply, the WORDS card alone.
     var inPage = false
+
+    private let tint = SettingsTint.islam
+    private let secondaryTint = SettingsTint.islamSecondary
 
     var body: some View {
         SheetNavigationContainer {
-            List {
-                Group {
-                    if !inPage {
-                        showSection
-                        orderSection
-                    }
-                    matchSection
-                    combineSection
-                    withoutSection
-                    if !inPage {
-                        if homes.count > 1 { homesSection }
-                        topicsSections
-                    }
-                    resetSection
+            SearchSettingsPage(String(localized: "Search Filters")) {
+                wordsSection
+                if !inPage {
+                    whereSection
+                    resultsSection
                 }
-                .themedListRowBackground()
+                // The tab's sheet clears everything its button counts, the order and the kinds shown
+                // included, as the Quran's and the Hadith's do: a button that stayed gray while the
+                // count read 1 looked broken. A page's search has only the words to clear.
+                if inPage {
+                    SearchSettingsReset(title: String(localized: "Reset Filters"), isEnabled: filters.hasSessionFilters) {
+                        filters.resetSession()
+                    }
+                } else {
+                    SearchSettingsReset(title: String(localized: "Reset All Filters"), isEnabled: filters.activeCount > 0) {
+                        filters = IslamSearchFilters()
+                    }
+                }
             }
-            .applyConditionalListStyle()
-            .navigationTitle("Search Filters")
-            .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
         }
         .tint(appearance.accent)
@@ -965,148 +1012,164 @@ struct IslamSearchFilterSheet: View {
         .onChange(of: filters.hiddenKinds) { _ in filters.rememberPreferences() }
     }
 
-    private func header(_ text: String) -> some View {
-        Text(text).foregroundStyle(appearance.accent)
-    }
-
-    private func optionRow(title: String, detail: String?, isOn: Bool, action: @escaping () -> Void) -> some View {
-        Button {
-            Settings.shared.hapticFeedback()
-            action()
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .foregroundStyle(.primary)
-                    if let detail {
-                        Text(detail)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Spacer(minLength: 8)
-                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isOn ? appearance.accent : Color.secondary.opacity(0.5))
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var showSection: some View {
+    private var wordsSection: some View {
         Section {
-            ForEach(kinds) { kind in
-                optionRow(title: kind.title, detail: kind.detail, isOn: filters.shows(kind)) {
-                    if filters.hiddenKinds.contains(kind) {
-                        filters.hiddenKinds.remove(kind)
-                    } else if filters.hiddenKinds.intersection(kinds).count < kinds.count - 1 {
-                        filters.hiddenKinds.insert(kind)
-                    }
-                }
+            SearchSettingsMenuRow(String(localized: "Match"), systemImage: "character.cursor.ibeam", tint: tint, secondaryTint: secondaryTint,
+                            value: filters.match.title,
+                            selection: $filters.match) {
+                ForEach(IslamSearchFilters.Match.allCases) { Text($0.title).tag($0) }
             }
+            SearchSettingsLettersRow(isOn: $filters.exactLetters, tint: tint, secondaryTint: secondaryTint)
+            SearchSettingsMenuRow(String(localized: "Several Words"), systemImage: "text.word.spacing", tint: tint, secondaryTint: secondaryTint,
+                            value: filters.combine.title,
+                            selection: $filters.combine) {
+                ForEach(IslamSearchFilters.Combine.allCases) { Text($0.title).tag($0) }
+            }
+            SearchSettingsWithoutRow(text: $filters.excluded, tint: tint, secondaryTint: secondaryTint)
         } header: {
-            header(String(localized: "SHOW"))
+            Text("WORDS")
         } footer: {
-            Text("Which kinds of result a search lists. Remembered between searches.")
+            SearchSettingsWordsFooter(match: filters.match.detail)
         }
     }
 
-    private var orderSection: some View {
+    private var whereSection: some View {
         Section {
-            ForEach(IslamSearchFilters.Sort.allCases) { sort in
-                optionRow(title: sort.title, detail: sort.detail, isOn: filters.sort == sort) {
-                    filters.sort = sort
+            if homes.count > 1 {
+                SearchSettingsDoor(title: String(localized: "Search In"), systemImage: "books.vertical.fill", tint: tint,
+                                   secondaryTint: secondaryTint, value: homesValue) {
+                    IslamSearchHomesPage(filters: $filters, homes: homes, translated: translated)
+                }
+            }
+            SearchSettingsDoor(title: String(localized: "Topics"), systemImage: "list.bullet.indent", tint: tint,
+                               secondaryTint: secondaryTint, value: topicsValue) {
+                IslamSearchTopicsPage(filters: $filters, homes: homes, translated: translated)
+            }
+        } header: {
+            Text("WHERE TO LOOK")
+        }
+    }
+
+    /// One library by its name (the names are long), more as a count.
+    private var homesValue: String {
+        let chosen = homes.filter(filters.homes.contains)
+        switch chosen.count {
+        case 0: return SearchSettingsValue.all
+        case 1: return chosen[0].searchTitle(translated: translated)
+        default: return String(localized: "\(chosen.count) Chosen")
+        }
+    }
+
+    private var topicsValue: String {
+        switch filters.groups.count {
+        case 0: return SearchSettingsValue.all
+        case 1: return IslamSearchFilterBar.groupName(filters.groups.first ?? "")
+        default: return String(localized: "\(filters.groups.count) Topics")
+        }
+    }
+
+    private var resultsSection: some View {
+        Section {
+            SearchSettingsMenuRow(String(localized: "Order"), systemImage: "arrow.up.arrow.down", tint: tint, secondaryTint: secondaryTint,
+                            value: filters.sort.title,
+                            selection: $filters.sort) {
+                ForEach(IslamSearchFilters.Sort.allCases) { Text($0.title).tag($0) }
+            }
+            if kinds.count > 1 {
+                SearchSettingsDoor(title: String(localized: "Show"), systemImage: "eye.fill", tint: tint, secondaryTint: secondaryTint,
+                                   value: SearchSettingsValue.shown(kinds.filter(filters.shows).count, of: kinds.count)) {
+                    IslamSearchShowPage(filters: $filters, kinds: kinds)
                 }
             }
         } header: {
-            header(String(localized: "PASSAGE ORDER"))
+            Text("RESULTS")
         } footer: {
             Text("Remembered between searches.")
         }
     }
+}
 
-    private var matchSection: some View {
-        Section {
-            ForEach(IslamSearchFilters.Match.allCases) { match in
-                optionRow(title: match.title, detail: match.detail, isOn: filters.match == match) {
-                    filters.match = match
-                }
-            }
-        } header: {
-            header(String(localized: "MATCH"))
-        } footer: {
-            Text("Arabic is matched without its harakaat, so توحيد finds تَوحِيد.")
-        }
-    }
+/// Behind Search In: the libraries this screen searches.
+private struct IslamSearchHomesPage: View {
+    @Binding var filters: IslamSearchFilters
+    let homes: [IslamArticleHome]
+    let translated: Bool
 
-    private var combineSection: some View {
-        Section {
-            ForEach(IslamSearchFilters.Combine.allCases) { combine in
-                optionRow(title: combine.title, detail: combine.detail, isOn: filters.combine == combine) {
-                    filters.combine = combine
-                }
-            }
-        } header: {
-            header(String(localized: "SEVERAL WORDS"))
-        }
-    }
-
-    private var withoutSection: some View {
-        Section {
-            TextField("Words to leave out", text: $filters.excluded)
-                .autocorrectionDisabled(true)
-                .textInputAutocapitalization(.never)
-        } header: {
-            header(String(localized: "WITHOUT"))
-        } footer: {
-            Text("No result carries any of these words. Separate several with spaces.")
-        }
-    }
-
-    private var homesSection: some View {
-        Section {
-            ForEach(homes, id: \.self) { home in
-                optionRow(title: home.searchTitle(translated: translated),
-                          detail: nil, isOn: filters.homes.contains(home)) {
-                    if filters.homes.contains(home) { filters.homes.remove(home) } else { filters.homes.insert(home) }
-                }
-            }
-        } header: {
-            header(String(localized: "SEARCH IN"))
-        } footer: {
-            Text("None chosen searches every one.")
-        }
-    }
-
-    @ViewBuilder
-    private var topicsSections: some View {
-        ForEach(homes.filter { filters.searchedHomes(Set(homes)).contains($0) }, id: \.self) { home in
+    var body: some View {
+        SearchSettingsPage(String(localized: "Search In")) {
             Section {
-                ForEach(IslamArticleCatalog.groups(for: home)) { group in
-                    optionRow(title: IslamSearchFilterBar.groupName(group.id),
-                              detail: group.entries.count == 1 ? AppLanguage.article("1 article") : AppLanguage.article("\(group.entries.count) articles"),
-                              isOn: filters.groups.contains(group.id)) {
-                        if filters.groups.contains(group.id) { filters.groups.remove(group.id) } else { filters.groups.insert(group.id) }
+                ForEach(homes, id: \.self) { home in
+                    SearchSettingsOption(title: home.searchTitle(translated: translated), isOn: filters.homes.contains(home)) {
+                        if filters.homes.contains(home) { filters.homes.remove(home) } else { filters.homes.insert(home) }
                     }
                 }
-            } header: {
-                header(homes.count > 1 ? String(localized: "TOPICS: \(home.searchTitle(translated: translated).uppercased())")
-                                       : String(localized: "TOPICS"))
             } footer: {
-                Text("Only the articles under these headings. None chosen searches them all.")
+                Text("None chosen searches every one.")
             }
         }
     }
+}
 
-    private var resetSection: some View {
-        Section {
-            Button(role: .destructive) {
-                Settings.shared.hapticFeedback()
-                filters.resetSession()
-            } label: {
-                Text("Reset Filters")
+/// Behind Topics: the index headings of the libraries searched, a section for each library.
+private struct IslamSearchTopicsPage: View {
+    @Binding var filters: IslamSearchFilters
+    let homes: [IslamArticleHome]
+    let translated: Bool
+
+    var body: some View {
+        let searched = homes.filter { filters.searchedHomes(Set(homes)).contains($0) }
+        SearchSettingsPage(String(localized: "Topics")) {
+            if !filters.groups.isEmpty {
+                Section {
+                    Button("Clear \(filters.groups.count) Chosen") {
+                        Settings.shared.hapticFeedback()
+                        filters.groups = []
+                    }
+                }
             }
-            .disabled(!filters.hasSessionFilters)
+            ForEach(searched, id: \.self) { home in
+                Section {
+                    ForEach(IslamArticleCatalog.groups(for: home)) { group in
+                        SearchSettingsOption(title: IslamSearchFilterBar.groupName(group.id),
+                                             detail: group.entries.count == 1 ? AppLanguage.article("1 article") : AppLanguage.article("\(group.entries.count) articles"),
+                                             isOn: filters.groups.contains(group.id)) {
+                            if filters.groups.contains(group.id) { filters.groups.remove(group.id) } else { filters.groups.insert(group.id) }
+                        }
+                    }
+                } header: {
+                    // A lone library needs no name over its topics: the page is titled Topics.
+                    if searched.count > 1 { Text(home.searchTitle(translated: translated)) }
+                } footer: {
+                    if home == searched.last {
+                        Text("Only the articles under these headings. None chosen searches them all.")
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Behind Show: which kinds of result a search lists on this screen.
+private struct IslamSearchShowPage: View {
+    @Binding var filters: IslamSearchFilters
+    let kinds: [IslamSearchFilters.Kind]
+
+    var body: some View {
+        SearchSettingsPage(String(localized: "Show")) {
+            Section {
+                ForEach(kinds) { kind in
+                    SearchSettingsOption(title: kind.title, detail: kind.detail, isOn: filters.shows(kind)) {
+                        if filters.hiddenKinds.contains(kind) {
+                            filters.hiddenKinds.remove(kind)
+                        } else if filters.hiddenKinds.intersection(kinds).count < kinds.count - 1 {
+                            // Never the last one: a search that lists nothing reads as broken.
+                            filters.hiddenKinds.insert(kind)
+                        }
+                    }
+                }
+            } footer: {
+                Text("Which kinds of result a search lists. Remembered between searches.")
+            }
         }
     }
 }

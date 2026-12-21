@@ -150,6 +150,9 @@ struct SettingsHadithView: View {
                     Text("Hidden").tag(ChainPlacement.hidden)
                 }
 
+                // Explained on Reading View, where it stands again over its footer.
+                gradesPicker
+
                 SettingsToggle(String(localized: "Show Hadith of the Day"), systemImage: "sun.max.fill",
                                chipTint: SettingsTint.hadith, isOn: $hadithSettings.showHadithOfTheDay)
             }
@@ -160,8 +163,9 @@ struct SettingsHadithView: View {
                 hadithPageLink(.englishText) { englishTextDestination }
             }
 
-            // MORE, as on Quran Settings: the saved items to edit in bulk (2026-12-13).
-            Section(header: Text("MORE")) {
+            // The saved items to edit in bulk (2026-12-13), under what they are. This card was headed MORE
+            // until 2026-12-21, as was one on every settings page (Design Grammar, section 8a).
+            Section(header: Text("SAVED")) {
                 hadithPageLink(.favorites) { favoritesAndBookmarksDestination }
             }
 
@@ -173,6 +177,24 @@ struct SettingsHadithView: View {
             // the page).
             HelpAndTipsRow(area: .hadith, resolve: resolveSearchDestination)
         }
+    }
+
+    /// Whose grading the app goes by (Abu, 2026-12-20: "can we make it where i can choose which person
+    /// graded it like albani or maybe just have albani be the default?").
+    private var gradesPicker: some View {
+        SettingsMenuRow(String(localized: "Hadith Grades"), systemImage: "checkmark.seal.fill", tint: SettingsTint.hadith,
+                        selection: HadithGrader.choice) {
+            HadithGraderOptions()
+        }
+    }
+
+    /// The HADITH GRADES footer: what the choice made does.
+    private var gradesCaption: String {
+        let grader = HadithGrader(rawValue: hadithSettings.hadithGrader) ?? .albani
+        let rule = grader == .all
+            ? String(localized: "Every grader counts. Where they differ, a hadith shows the range, from the lowest grade to the highest.")
+            : String(localized: "Where graders differ, the app goes by \(grader.title), and by the next grader where \(grader.title) gave no grade. This is the grade the labels, filters and charts use.")
+        return rule + " " + String(localized: "A hadith still lists every grader's own words. Sahih al-Bukhari and Sahih Muslim are sahih whoever you choose.")
     }
 
     private func hadithPageLink<Destination: View>(
@@ -272,6 +294,10 @@ struct SettingsHadithView: View {
                     HadithReadingPreview(showsHeading: true)
                         .padding(.vertical, 4)
                 }
+
+                Section(header: Text("HADITH GRADES"), footer: Text(gradesCaption)) {
+                    gradesPicker
+                }
             }
             .themedListRowBackground()
         }
@@ -328,7 +354,12 @@ struct SettingsHadithView: View {
                     // Where each face comes from is a door, as on the Quran's Arabic Text page: it was this
                     // section's footer, about ten lines long.
                     Section(header: Text("FONT")) {
+                        #if os(iOS) && HAS_QURAN
+                        OneArabicFontToggle()
+                        if !islamSettings.oneArabicFont { IslamArabicFontPicker() }
+                        #else
                         IslamArabicFontPicker()
+                        #endif
                         #if os(iOS)
                         ArabicScriptsHistoryLink(tint: SettingsTint.hadith)
                         #endif
@@ -353,17 +384,33 @@ struct SettingsHadithView: View {
                     }
 
                     // The Quran's Arabic Text page ends the same way (2026-12-13, the Quran and Hadith
-                    // consistency pass): its most drastic, least recommended switch, last, under the
-                    // same header and in the same words.
+                    // consistency pass): its most drastic, least recommended switches, last, under the
+                    // same header and in the same words. Beginner Mode and Hide Dots joined Hide Tashkeel
+                    // (Abu, 2026-12-20), the Quran's three letter switches for the hadith books: the aid
+                    // first, then the two that take something away.
                     Section(header: Text("LETTERS AND MARKS")) {
-                        // Over its Off and On preview, in the hadith face and size, as on the Quran's
-                        // page (2026-12-13). الأَعْمَالُ بِالنِّيَّاتِ: actions are by their intentions.
+                        // Each over its Off and On preview, in the hadith face and size, as on the Quran's
+                        // page (2026-12-13), and with the other two switches as they are now: a preview is
+                        // the hadiths' own Arabic with only its own switch changing (Abu, 2026-12-20).
+                        SettingsPreviewToggle(String(localized: "Enable Arabic Beginner Mode"),
+                                              caption: String(localized: "Puts a space between the letters of every word, so a new reader can tell each one apart."),
+                                              isOn: $hadithSettings.hadithBeginnerMode,
+                                              off: letters(Self.wordSample, beginner: false), on: letters(Self.wordSample, beginner: true),
+                                              fontName: lettersPreviewFace, size: lettersPreviewSize)
+
+                        // الأَعْمَالُ بِالنِّيَّاتِ: actions are by their intentions.
                         SettingsPreviewToggle(String(localized: "Hide Tashkeel and Signs"),
                                               caption: String(localized: "Takes off the vowel marks and signs, leaving bare letters. Not recommended for new readers."),
                                               isOn: $hadithSettings.hideHadithTashkeel,
-                                              off: Self.tashkeelSample, on: Self.tashkeelSample.removingArabicDiacriticsAndSigns,
-                                              fontName: settings.hadithArabicWantsCustomFace ? settings.nonQuranArabicFontName : Settings.systemArabicFontName,
-                                              size: CGFloat(liveArabicSize ?? hadithSettings.hadithArabicFontSize))
+                                              off: letters(Self.tashkeelSample, tashkeel: false), on: letters(Self.tashkeelSample, tashkeel: true),
+                                              fontName: lettersPreviewFace, size: lettersPreviewSize)
+
+                        // بِالنِّيَّاتِ: five dotted letters in one word.
+                        SettingsPreviewToggle(String(localized: "Hide Dots"),
+                                              caption: String(localized: "Draws the letters without their dots, the way the first manuscripts were written."),
+                                              isOn: $hadithSettings.hideHadithDots,
+                                              off: letters(Self.wordSample, dots: false), on: letters(Self.wordSample, dots: true),
+                                              fontName: lettersPreviewFace, size: lettersPreviewSize)
                     }
                 }
             }
@@ -374,6 +421,24 @@ struct SettingsHadithView: View {
     }
 
     private static let tashkeelSample = "\u{0627}\u{0644}\u{0623}\u{064E}\u{0639}\u{0652}\u{0645}\u{064E}\u{0627}\u{0644}\u{064F} \u{0628}\u{0650}\u{0627}\u{0644}\u{0646}\u{0651}\u{0650}\u{064A}\u{0651}\u{064E}\u{0627}\u{062A}\u{0650}"
+    /// بِالنِّيَّاتِ, the sample's second word: Hide Dots and Beginner Mode, one word so its spaced
+    /// letters fit a tile.
+    private static let wordSample = "\u{0628}\u{0650}\u{0627}\u{0644}\u{0646}\u{0651}\u{0650}\u{064A}\u{0651}\u{064E}\u{0627}\u{062A}\u{0650}"
+
+    /// `sample` as the hadiths draw it now, with the one switch named set to Off or On.
+    private func letters(_ sample: String, tashkeel: Bool? = nil, dots: Bool? = nil, beginner: Bool? = nil) -> String {
+        Settings.hadithLetters(sample, tashkeel: tashkeel ?? hadithSettings.hideHadithTashkeel,
+                               dots: dots ?? hadithSettings.hideHadithDots,
+                               beginner: beginner ?? hadithSettings.hadithBeginnerMode)
+    }
+
+    private var lettersPreviewFace: String {
+        settings.hadithArabicWantsCustomFace ? settings.nonQuranArabicFontName : Settings.systemArabicFontName
+    }
+
+    private var lettersPreviewSize: CGFloat {
+        CGFloat(liveArabicSize ?? hadithSettings.hadithArabicFontSize)
+    }
 
     private var englishTextDestination: some View {
         List {
@@ -594,17 +659,21 @@ extension SettingsSearchEntry {
     static let hadithEntries: [SettingsSearchEntry] = [
         .init(title: "Hadith Settings", path: "Al-Hadith", keywords: "bukhari muslim books", destination: .hadithSettings),
         .init(title: "Your Summary on the Hadith Tab", path: "Hadith Settings", keywords: "your summary tiles show hide remove collapse fold put away hadith of the day last read today hadith tab", destination: .hadithSettings),
+        .init(title: "Grades Chart on the Hadith Tab", path: "Hadith Settings", keywords: "grades chart graded how each book is graded sahih hasan daif weak show hide remove collapse fold put away hadith tab stats", destination: .hadithSettings),
         .init(title: "Need a Hand? on the Hadith Tab", path: "Hadith Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide hadith tab one language arabic english allah red", destination: .helpAndTips(.hadith), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
         .init(title: "Show Hadith Arabic", path: "Hadith Settings → Arabic Text", keywords: "hadith arabic text toggle display", destination: .hadithPage(.arabicText)),
         .init(title: "Show Hadith Grading in Arabic", path: "Hadith Settings → Arabic Text", keywords: "grade grading graded verdict ruling authenticity sahih hasan daif da'if albani arabic الدرجة حكم صحيح حسن ضعيف", destination: .hadithPage(.arabicText)),
         .init(title: "Chain of Narrators: Above, Below or Hidden", path: "Hadith Settings → Arabic Text", keywords: "chain isnad narrators hide hidden show above below before after top bottom sanad", destination: .hadithPage(.arabicText)),
         .init(title: "Hadith Arabic Font & Size", path: "Hadith Settings → Arabic Text", keywords: "hadith arabic font face size slider system device", destination: .hadithPage(.arabicText)),
         .init(title: "Hide Tashkeel and Signs (Hadith)", path: "Hadith Settings → Arabic Text", keywords: "hide tashkeel harakat diacritics vowels marks fatha kasra damma clean plain hadith arabic", destination: .hadithPage(.arabicText)),
+        .init(title: "Hide Dots (Hadith)", path: "Hadith Settings → Arabic Text", keywords: "hide dots dotless rasm skeleton manuscript letters hadith arabic", destination: .hadithPage(.arabicText)),
+        .init(title: "Arabic Beginner Mode (Hadith)", path: "Hadith Settings → Arabic Text", keywords: "beginner mode letters spaced apart separate learn read new reader hadith arabic", destination: .hadithPage(.arabicText)),
         .init(title: "Show Hadith English", path: "Hadith Settings → English Text", keywords: "hadith english translation narrator toggle display", destination: .hadithPage(.englishText)),
         .init(title: "Hadith English Font Size", path: "Hadith Settings → English Text", keywords: "hadith english font size slider system device", destination: .hadithPage(.englishText)),
         .init(title: "Highlight Allah (Hadith)", path: "Hadith Settings → Reading View", keywords: "highlight name of allah red color hadith arabic english", destination: .hadithPage(.readingView)),
         .init(title: "Show Hadith of the Day", path: "Hadith Settings → Reading View", keywords: "hadith of the day daily tile summary show hide", destination: .hadithPage(.readingView)),
         .init(title: "Daily Cards Turn Over at Fajr (Hadith)", path: "Hadith Settings → Reading View", keywords: "midnight fajr rollover day change hadith of the day daily", destination: .hadithPage(.readingView)),
+        .init(title: "Hadith Grades", path: "Hadith Settings → Reading View", keywords: "grade grades grader graders grading graded verdict differ albani al-albani zubair ali zai darussalam shuaib arnaut abu ghuddah shakir sahih hasan daif da'if weak authentic strongest choose who", destination: .hadithPage(.readingView)),
         .init(title: "Show Chain Counts", path: "Hadith Settings → Reading View", keywords: "chains narrators books count ghareeb gharib azeez aziz mashhoor mashhur mutawaatir mutawatir ahad aahaad narrowest isnad", destination: .hadithPage(.readingView)),
         .init(title: "Favorites and Bookmarks (Hadith)", path: "Hadith Settings → Favorites and Bookmarks", keywords: "manage edit delete remove favorites bookmarks notes highlights books chapters hadiths saved", destination: .hadithPage(.favorites)),
         .init(title: "Show Chapter Headings", path: "Hadith Settings → Reading View", keywords: "chapter headings titles abwab bab baab babs sections kitab opening words bukhari tarajim tarjamah", destination: .hadithPage(.readingView)),

@@ -627,7 +627,10 @@ private struct PrayerRakahInfoView: View {
     var body: some View {
         Group {
             if prayer.rakah != "0" {
-                Text("Prayer Rakahs: \(prayer.rakah.localizedDisplay.localizedDigits)")
+                // Duhaa, the only optional prayer with a count, is not listed as if it were owed.
+                (isOptionalPrayer
+                    ? Text(String(localized: "Optional: 2 rakahs or more").localizedDigits)
+                    : Text("Prayer Rakahs: \(prayer.rakah.localizedDisplay.localizedDigits)"))
                     #if os(iOS)
                     .font(captionFont)
                     #else

@@ -73,7 +73,7 @@ enum TajweedLegendCategory: String, CaseIterable, Identifiable {
 
         switch self {
         case .lamShamsiyah: return "لَامٌ شَمسِيَّة"
-        case .droppedLetter: return "حَرفٌ غَيرُ مَنطُوق"
+        case .droppedLetter: return "حَرفٌ زَائِد"
         case .hamzatWaslSilent: return "هَمزَةُ الوَصل"
         case .idghamBilaGhunnah: return "إِدغَامٌ بِلَا غُنَّة"
             
@@ -101,12 +101,14 @@ enum TajweedLegendCategory: String, CaseIterable, Identifiable {
 
     var transliteration: String {
         switch self {
-        case .lamShamsiyah: return "Laam Shamiyyah"
-        case .droppedLetter: return "Harf Ghayr Mantuq"
+        case .lamShamsiyah: return "Laam Shamsiyyah"
+        // The Madinah mushaf's own notes call the letters its small circle marks "added" (ziyaadah): "added,
+        // so it is not pronounced". "Harf ghayr mantuq" describes them and is not their name (2026-12-21).
+        case .droppedLetter: return "Harf Zaa'id"
         case .hamzatWaslSilent: return "Hamzat al-Wasl"
-        case .idghamBilaGhunnah: return "Idgham Bilaa Ghunnah"
+        case .idghamBilaGhunnah: return "Idghaam Bilaa Ghunnah"
             
-        case .idghamGhunnah: return "Idgham Bighunnah"
+        case .idghamGhunnah: return "Idghaam Bighunnah"
         case .generalGhunnah: return "Ghunnah Aammah"
         case .ikhfaaLight: return "Ikhfaa (Light)"
         case .ikhfaaHeavy: return "Ikhfaa (Heavy)"
@@ -195,32 +197,6 @@ enum TajweedLegendCategory: String, CaseIterable, Identifiable {
 
         @unknown default:
             return String(localized: "Tajweed rule meaning")
-        }
-    }
-
-    /// The ayah the legend shows this rule in (Hafs an Asim's text): short, familiar, and carrying
-    /// the rule where the engine colors it; `TajweedLegendExampleTests` holds each to that. Several rules
-    /// share al-Fatihah on purpose, the surah every reader knows by heart.
-    var exampleAyah: (surah: Int, ayah: Int) {
-        switch self {
-        case .lamShamsiyah: return (91, 1)          // وَٱلشَّمْسِ
-        case .droppedLetter: return (103, 3)        // ءَامَنُواْ, the plural alif (2:5 also colored هُدٗى's ى, a hard first example)
-        case .hamzatWaslSilent: return (1, 2)       // لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ
-        case .idghamBilaGhunnah: return (104, 1)    // وَيۡلٞ لِّكُلِّ, a plain tanween before laam
-        case .idghamGhunnah: return (104, 8)        // عَلَيۡهِم مُّؤۡصَدَةٞ (the engine's ghunnah merge: the meem into meem)
-        case .generalGhunnah: return (114, 1)       // ٱلنَّاسِ
-        case .ikhfaaLight: return (2, 3)            // يُنفِقُونَ
-        case .ikhfaaHeavy: return (2, 4)            // مِن قَبْلِكَ
-        case .iqlaab: return (96, 15)               // لَنَسْفَعًا بِٱلنَّاصِيَةِ
-        case .qalqalah: return (85, 1)              // ٱلْبُرُوجِ
-        case .tafkhim: return (1, 1)                // ٱلرَّحْمَـٰنِ
-        case .maddNatural: return (1, 5)            // إِيَّاكَ (1:2's ٱلۡعَـٰلَمِينَ writes its alif as a dagger: a tiny mark)
-        case .maddNaturalMiniature: return (1, 1)   // the dagger alif of ٱلرَّحْمَـٰنِ
-        case .maddSukoon: return (1, 5)             // نَسْتَعِينُ
-        case .maddSeparated: return (108, 1)        // إِنَّآ أَعْطَيْنَـٰكَ
-        case .maddConnected: return (110, 1)        // جَآءَ
-        case .maddNecessary: return (1, 7)          // ٱلضَّآلِّينَ
-        @unknown default: return (1, 1)
         }
     }
 
@@ -1536,10 +1512,26 @@ struct TajweedRuleCause: Hashable {
         case sunLetter
         case bounceSukoon, bounceStop
         case heavyLetter, heavyRaa, heavyLaam
+        /// The same letter with a shaddah, stopped on: the strongest bounce.
+        case bounceStopDoubled
         case longVowel, smallLongVowel, maddSeparated, maddConnected, maddNecessary, maddNecessaryLetter
+        /// The haa of "him" joined to a small waaw or yaa. `afterSukoon`: فِيهِۦ مُهَانًا (25:69), the one
+        /// Hafs holds though the letter before the haa has no vowel.
+        case silah(afterSukoon: Bool)
+        /// The same haa before a hamzah, held as long as a separated madd.
+        case silahBeforeHamzah
+        /// يَٰٓأَيُّهَا, هَٰٓأَنتُمۡ: written as one word and still two, so the madd is separated, never joined
+        /// (Abu, 2026-12-21: "madd disconnected exceptions when written as one word but actually two like
+        /// haa antum"). `letters` are the two words. All 240 of them in the Hafs text open on one of these
+        /// two particles.
+        case maddSeparatedInOne(Particle)
+        /// ءَآللَّهُ, ءَآلذَّكَرَيۡنِ, ءَآلۡـَٰٔنَ: the asking hamzah before al-.
+        case maddQuestion
         case maddStop, leenStop
         case connectingAlif
         case silentPluralAlif, silentTanweenSeat, silentLetter
+        /// بِأَيۡيْدٖ (51:47).
+        case silentSecondYaa
         /// A long vowel dropped before a connecting alif (فِي ٱلۡأَرۡضِ).
         case droppedBeforeWasl
         /// The alif under the small upright zero (أَنَا۠), read only at a stop.
@@ -1552,6 +1544,14 @@ struct TajweedRuleCause: Hashable {
         /// then a long alif, madd badal (Abu, 2026-12-10: "الأخرة is ال ءا خرة"). All 277 of the Hafs
         /// text's أٓ sit after a laam; everywhere else the same sound is written ءَا.
         case hamzaThenAlif
+    }
+
+    /// The two particles the mushaf writes onto the word after them.
+    enum Particle: Hashable {
+        /// يَا, "O".
+        case call
+        /// هَا, "here".
+        case pointer
     }
 
     let kind: Kind
@@ -1567,8 +1567,15 @@ struct TajweedRuleCause: Hashable {
     /// The noon sound is a tanween, not a written noon.
     let isTanween: Bool
 
-    /// The letter's name, spelled as the Arabic alphabet pages spell it.
+    /// The letter's name, spelled as the Arabic alphabet pages spell it: "baa" in Latin letters, and in an
+    /// Arabic or Urdu interface the Arabic name those pages show there (بَاء, as `LetterData.displayName`
+    /// does), so a reason never reads «حرف baa».
     static func name(of letter: Character) -> String {
+        if AppLanguage.isArabicScript {
+            // The same letters the Latin names below give one name: ٱ is an alif, ى a yaa, the rest a hamza.
+            let base: Character = letter == "ٱ" ? "ا" : letter == "ى" ? "ي" : letter
+            return arabicNames[base] ?? arabicNames["ء"] ?? "هَمزَة"
+        }
         switch letter {
         case "ا", "ٱ": return "alif"
         case "ب": return "baa"
@@ -1603,10 +1610,45 @@ struct TajweedRuleCause: Hashable {
         }
     }
 
+    /// The 28 letters, taa marbuuTah and hamza by their Arabic names, from the alphabet pages' table.
+    private static let arabicNames: [Character: String] = {
+        var names: [Character: String] = [:]
+        for data in standardArabicLetters + otherArabicLetters.filter({ $0.letter == "ة" || $0.letter == "ء" })
+        where data.letter.count == 1 {
+            names[Character(data.letter)] = data.name
+        }
+        return names
+    }()
+
     /// The name of the letter that sets the rule off (the second letter), or of the letter itself.
     private var otherName: String {
         let index = letters.count > 1 ? (paintedIndex == 0 ? 1 : 0) : 0
         return bases.indices.contains(index) ? Self.name(of: bases[index]) : ""
+    }
+
+    /// The rule's own name where its color stands for several, for the word card's row: the color of the
+    /// separated madd is on يَٰٓأَيُّهَا, and the rule there is Munfasil Hukmi. Nil where the color's name says it.
+    var named: (name: String, arabic: String)? {
+        switch kind {
+        case .maddSeparatedInOne: return ("Madd Munfasil Hukmi", "مَدٌّ مُنفَصِلٌ حُكمِيّ")
+        case .silah: return ("Madd Silah Sughra", "مَدُّ الصِّلَةِ الصُّغرَى")
+        case .silahBeforeHamzah: return ("Madd Silah Kubra", "مَدُّ الصِّلَةِ الكُبرَى")
+        case .maddQuestion: return ("Madd al-Farq", "مَدُّ الفَرق")
+        case .maddNecessary: return ("Madd Laazim Kalimi", "مَدٌّ لَازِمٌ كَلِمِيّ")
+        case .maddNecessaryLetter: return ("Madd Laazim Harfi", "مَدٌّ لَازِمٌ حَرفِيّ")
+        case .maddStop: return ("Madd 'Aarid lis-Sukoon", "مَدٌّ عَارِضٌ لِلسُّكُون")
+        case .leenStop: return ("Madd Leen", "مَدُّ اللِّين")
+        case .hamzaThenAlif: return ("Madd Badal", "مَدُّ البَدَل")
+        case .bounceSukoon: return ("Qalqalah Sughra", "قَلقَلَةٌ صُغرَى")
+        case .bounceStop: return ("Qalqalah Kubra", "قَلقَلَةٌ كُبرَى")
+        case .bounceStopDoubled: return ("Qalqalah Akbar", "قَلقَلَةٌ أَكبَر")
+        case .meemMerge: return ("Idghaam Shafawi", "إِدغَامٌ شَفَوِيّ")
+        case .silentTanweenSeat: return (String(localized: "Alif of the Tanween"), "أَلِفُ تَنوِينِ الفَتح")
+        case .smallAlifSeat: return (String(localized: "Seat of the Small Alif"), "كُرسِيُّ الأَلِفِ الخَنجَرِيَّة")
+        case .droppedBeforeWasl: return ("Iltiqaa as-Saakinayn", "التِقَاءُ السَّاكِنَين")
+        case .stopOnlyAlif: return (String(localized: "One of the Seven Alifs"), "الأَلِفَاتُ السَّبع")
+        default: return nil
+        }
     }
 
     /// Why, in a sentence or two.
@@ -1648,10 +1690,13 @@ struct TajweedRuleCause: Hashable {
                 : String(localized: "The noon sound before it merges into this letter, so the ghunnah is heard here, held two counts.")
         case .sunLetter:
             return String(localized: "The laam of al- comes before a \(next), a sun letter, so the laam is not read and the \(next) is doubled.")
+                + " " + String(localized: "The marks tell you: the laam has none on it, and the letter after it has a shaddah.")
         case .bounceSukoon:
             return String(localized: "A \(next) is one of the five letters of قُطۡبُ جَدٍّ. It has a sukoon here, so it bounces lightly.")
         case .bounceStop:
             return String(localized: "A \(next) is one of the five letters of قُطۡبُ جَدٍّ. When you stop on it, it bounces, more strongly than inside a word.")
+        case .bounceStopDoubled:
+            return String(localized: "A \(next) is one of the five letters of قُطۡبُ جَدٍّ, and here it has a shaddah and you stop on it: the strongest bounce there is. Press on the doubled letter, then let it bounce.")
         case .heavyLetter:
             return String(localized: "The \(next) is one of the seven letters of خُصَّ ضَغۡطٍ قِظۡ, which are always heavy.")
         case .heavyRaa:
@@ -1664,8 +1709,22 @@ struct TajweedRuleCause: Hashable {
             return String(localized: "A small letter written over or after a letter is a long vowel too, held two counts.")
         case .maddSeparated:
             return String(localized: "The long vowel ends this word and the next word starts with a hamzah, so it is held longer.")
+        case .maddSeparatedInOne(let particle):
+            let word = letters.last ?? ""
+            return (particle == .call
+                ? String(localized: "It looks joined, but it is separated. يَا, \"O\", is a word of its own that the mushaf writes onto the word it calls, \(word). The long vowel ends the first word and the hamzah starts the second.")
+                : String(localized: "It looks joined, but it is separated. هَا, \"here\", is a word of its own that the mushaf writes onto the word after it, \(word). The long vowel ends the first word and the hamzah starts the second."))
+                + " " + String(localized: "Hold it as long as you hold your munfasil.")
         case .maddConnected:
             return String(localized: "A hamzah follows the long vowel in the same word, so it is held longer.")
+        case .silah(let afterSukoon):
+            return afterSukoon
+                ? String(localized: "The haa that means \"him\" is joined to a small yaa and held two counts. Elsewhere Hafs does this only when the letter before the haa has a vowel: this is the one exception.")
+                : String(localized: "The haa that means \"him\" or \"his\", between two letters with vowels, is joined to a small waaw or yaa and held two counts.")
+        case .silahBeforeHamzah:
+            return String(localized: "The haa that means \"him\" or \"his\" is joined to a small waaw or yaa, and the next word starts with a hamzah, so it is held as long as your munfasil.")
+        case .maddQuestion:
+            return String(localized: "A hamzah that asks a question meets al-. The connecting alif becomes a long aa, held six counts, so the question is still heard. It may also be softened instead, with no madd.")
         case .maddNecessary:
             return String(localized: "A shaddah or a sukoon follows the long vowel in the same word, so it is held six counts.")
         case .maddNecessaryLetter:
@@ -1681,7 +1740,11 @@ struct TajweedRuleCause: Hashable {
         case .silentTanweenSeat:
             return String(localized: "This letter only carries the \"an\" tanween: silent while you read on, read as a long aa when you stop.")
         case .silentLetter:
-            return String(localized: "Written in the mushaf but not read.")
+            let added = String(localized: "The small circle over it says this letter is added in the writing alone (zaa'id). It is never read, not when you read on and not when you stop.")
+            guard bases.first == "و" else { return added }
+            return added + " " + String(localized: "The damma before it stays short.")
+        case .silentSecondYaa:
+            return String(localized: "This word is written with two yaas and read with one: bi-aydin, \"with strength\". The small circle marks the second as added. Scholars of the script say it sets the word apart from أَيۡدِي, \"hands\".")
         case .droppedBeforeWasl:
             return String(localized: "The next word starts with a connecting alif, so reading on, this long vowel is dropped and the word runs straight into the next one. Stop on this word and it is read.")
         case .stopOnlyAlif:
@@ -1691,7 +1754,7 @@ struct TajweedRuleCause: Hashable {
         case .smallAlifSeat:
             return String(localized: "This letter only carries the small alif above it and is not read itself: read the small alif, a long aa.")
         case .hamzaThenAlif:
-            return String(localized: "A hamza, then its long vowel: madd badal, two counts in Hafs, like a natural madd. After a laam the mushaf writes the pair ءَا as أٓ, the madd sign meaning what آ means outside the Quran (قرآن read قرءان), not the Quran's four to six counts.")
+            return String(localized: "A hamza, then its long vowel: madd badal, two counts in Hafs, like a natural madd. After a laam the mushaf writes the pair ءَا on the one alif, as قرآن is read قرءان outside the Quran.")
         }
     }
 
@@ -1707,13 +1770,13 @@ struct TajweedRuleCause: Hashable {
         case .shaddahGhunnah: return ["ghunnah"]
         case .ghunnahReceived(let fromMeem): return [fromMeem ? "idghamShafawi" : "idghamGhunnah"]
         case .sunLetter: return ["sunLetters"]
-        case .bounceSukoon, .bounceStop: return ["qalqalah"]
+        case .bounceSukoon, .bounceStop, .bounceStopDoubled: return ["qalqalah"]
         case .heavyLetter: return ["heavy"]
-        case .longVowel, .maddSeparated, .maddConnected, .maddNecessary, .maddStop: return ["maddLetters"]
+        case .longVowel, .maddSeparated, .maddSeparatedInOne, .maddConnected, .maddNecessary, .maddQuestion, .maddStop: return ["maddLetters"]
         case .maddNecessaryLetter: return ["openersSix"]
         case .leenStop: return ["leen"]
         case .heavyRaa, .heavyLaam, .smallLongVowel, .connectingAlif, .silentPluralAlif, .silentTanweenSeat,
-             .silentLetter, .mergedLetter, .droppedBeforeWasl, .stopOnlyAlif, .smallAlifSeat, .hamzaThenAlif:
+             .silentLetter, .silentSecondYaa, .silah, .silahBeforeHamzah, .mergedLetter, .droppedBeforeWasl, .stopOnlyAlif, .smallAlifSeat, .hamzaThenAlif:
             return []
         }
     }

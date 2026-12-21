@@ -63,7 +63,7 @@ struct SufismAnswerView: View {
                     ArticleParagraph(verbatim: "The Companions understood this. In a drought, Umar (may Allah be pleased with him) did not go to the Prophet’s grave, a few steps away, to ask him; he asked the Prophet’s living uncle to supplicate:")
                     ScriptureQuote(hadith: "bukhari:1010", cite: "Sahih al-Bukhari 1010", arabic: 45...59, text: "“O Allah! We used to ask our Prophet to invoke You for rain, and You would bless us with rain, and now we ask his uncle to invoke You for rain. O Allah! Bless us with rain”")
                     ArticleVersus(ArticleVersus.Side("What Umar did not do", caption: "In a drought he did not go to the Prophet’s grave, a few steps away, to ask him."),
-                                  ArticleVersus.Side("What Umar did", caption: "He asked the Prophet’s living uncle to supplicate for rain."), quranic: false)
+                                  ArticleVersus.Side("What Umar did", caption: "He asked the Prophet’s living uncle to supplicate for rain."), quranic: false, correct: .right)
 
                     ArticleParagraph(verbatim: "And the Prophet (peace be upon him) taught Ibn Abbas:")
                     ScriptureQuote(hadith: "tirmidhi:2516", cite: "Jami‘ at-Tirmidhi 2516; graded Sahih by al-Albani", arabic: 72...79, english: 38...50)
@@ -406,7 +406,7 @@ struct ShiaAnswerView: View {
                         ArticleParagraph(articleMarkdown: "**Mawla** means beloved, ally, and supporter, the sense in which Allah is the mawla of the believers (Quran 47:11); it is not the word for ruler, and it was said to defend Ali’s honour, not to appoint him. In the same sermon the Prophet (peace be upon him) commanded holding fast to the Book of Allah and reminded the people of the rights of his household (Sahih Muslim 2408), which Ahl as-Sunnah do. If it had been an appointment, the Companions at Saqeefah would have raised it, and Ali, who was not among them there (Sahih al-Bukhari 6830), would have pressed it afterwards; instead he pledged allegiance to Abu Bakr, then Umar, then Uthman, and served under them.")
                         ScriptureQuote(hadith: "bukhari:6830", cite: "Sahih al-Bukhari 6830", arabic: 499...532, english: 869...912)
                         ArticleVersus(ArticleVersus.Side("“Mawla” does not mean", caption: "Ruler. The word was not said to appoint Ali."),
-                                      ArticleVersus.Side("“Mawla” means", caption: "Beloved, ally, and supporter. At Ghadeer Khumm it was said to defend Ali’s honour."), quranic: false)
+                                      ArticleVersus.Side("“Mawla” means", caption: "Beloved, ally, and supporter. At Ghadeer Khumm it was said to defend Ali’s honour."), quranic: false, correct: .right)
                     }
                 }
 
@@ -425,7 +425,7 @@ struct ShiaAnswerView: View {
 
                         ArticleParagraph(articleMarkdown: "**Mawla** means beloved, ally, and supporter; it is not the word for ruler, and it was said to defend Ali’s honour, not to appoint him. If it had been an appointment, the Companions at Saqeefah would have raised it, and Ali would have pressed it afterwards; instead he pledged allegiance to Abu Bakr, then Umar, then Uthman, and served under them.")
                         ArticleVersus(ArticleVersus.Side("“Mawla” does not mean", caption: "Ruler. The word was not said to appoint Ali."),
-                                      ArticleVersus.Side("“Mawla” means", caption: "Beloved, ally, and supporter. At Ghadeer Khumm it was said to defend Ali’s honour."), quranic: false)
+                                      ArticleVersus.Side("“Mawla” means", caption: "Beloved, ally, and supporter. At Ghadeer Khumm it was said to defend Ali’s honour."), quranic: false, correct: .right)
                     }
                 }
 
@@ -498,7 +498,7 @@ struct ShiaAnswerView: View {
 
                     ArticleParagraph(verbatim: "The Quran the Shia recite is the same muSHaf Uthman sent to the cities, which shows that the claim is false even by their own practice.")
                     ArticleVersus(ArticleVersus.Side("Some classical Twelver sources", caption: "Including narrations in al-Kulayni’s al-Kaafi: they claim the Quran was altered and that the true Quran is with the hidden imam."),
-                                  ArticleVersus.Side("Ahl as-Sunnah", caption: "Reject this absolutely and hold every Muslim to Allah’s promise (Quran 15:9). The Quran the Shia recite is the same muSHaf Uthman sent to the cities."), quranic: false)
+                                  ArticleVersus.Side("Ahl as-Sunnah", caption: "Reject this absolutely and hold every Muslim to Allah’s promise (Quran 15:9). The Quran the Shia recite is the same muSHaf Uthman sent to the cities."), quranic: false, correct: .right)
                 }
 
                 // What the imams said about the RaafiDah (Abu, 2026-11-30: "Include Bukhari and Tirmidhi
@@ -852,7 +852,7 @@ struct ChristianityAnswerView: View {
 
                     ScriptureQuote(quran: "39:53")
                     ArticleVersus(ArticleVersus.Side("Original sin", caption: "All mankind inherits Adam’s sin, and God had to sacrifice His son to forgive it."),
-                                  ArticleVersus.Side("The answer", caption: "Adam repented and was forgiven (Quran 2:37). No one carries another’s guilt, and Allah forgives whom He wills, without a victim."), quranic: false)
+                                  ArticleVersus.Side("The answer", caption: "Adam repented and was forgiven (Quran 2:37). No one carries another’s guilt, and Allah forgives whom He wills, without a victim."), quranic: false, correct: .right)
                 }
 
                 Section(header: ArticleHeader("5. JESUS FORETOLD MUHAMMAD")) {
@@ -1137,7 +1137,7 @@ struct JudaismAnswerView: View {
                     ArticleParagraph(verbatim: "Believing in Moses and rejecting Jesus and Muhammad is not faith in God; it is choosing among His messengers:")
                     ScriptureQuote(quran: "4:150-151")
                     ArticleVersus(ArticleVersus.Side("Choosing among His messengers", caption: "Believing in Moses and rejecting Jesus and Muhammad is not faith in God."),
-                                  ArticleVersus.Side("The covenant they gave", caption: "To believe in what Allah would send after Musa."), quranic: false)
+                                  ArticleVersus.Side("The covenant they gave", caption: "To believe in what Allah would send after Musa."), quranic: false, correct: .right)
                 }
 
                 Section(header: ArticleHeader("2. MUHAMMAD IS IN THEIR SCRIPTURE")) {
@@ -1165,7 +1165,7 @@ struct JudaismAnswerView: View {
                     ArticleParagraph(verbatim: "The Torah of Moses was revelation; the text that exists today was written down and transmitted by hands after him, as its own tradition concedes for its closing verses (Talmud, Bava Batra 15a) and as academic scholars of the text hold for much more, and it contains the account of Moses’ death and burial. The Quran, by contrast, is guarded by Allah (Quran 15:9), memorised in full by millions, and unchanged since it was revealed.")
                     ScriptureQuote(quran: "15:9")
                     ArticleVersus(ArticleVersus.Side("The Torah today", caption: "The Torah of Moses was revelation. The text that exists today was written down and transmitted by hands after him, and contains the account of his death and burial."),
-                                  ArticleVersus.Side("The Quran", caption: "Guarded by Allah (Quran 15:9), memorised in full by millions, and unchanged since it was revealed."), quranic: false)
+                                  ArticleVersus.Side("The Quran", caption: "Guarded by Allah (Quran 15:9), memorised in full by millions, and unchanged since it was revealed."), quranic: false, correct: .right)
                 }
 
                 Section(header: ArticleHeader("4. NO CHOSEN RACE")) {
@@ -1509,7 +1509,7 @@ struct HinduismAnswerView: View {
                     ScriptureQuote(quran: "2:186", words: 0...10)
 
                     ArticleVersus(ArticleVersus.Side("The excuse", caption: "The images are only “aids” to reach the one Brahman behind them."),
-                                  ArticleVersus.Side("The Quran’s answer", caption: "The very excuse of the pagans of Makkah, which the Quran rejected (Quran 39:3). Allah is reached directly, without images or intermediaries."), quranic: false)
+                                  ArticleVersus.Side("The Quran’s answer", caption: "The very excuse of the pagans of Makkah, which the Quran rejected (Quran 39:3). Allah is reached directly, without images or intermediaries."), quranic: false, correct: .right)
                 }
 
                 Section(header: ArticleHeader("3. RESURRECTION, NOT REBIRTH")) {
@@ -1824,7 +1824,7 @@ struct PaganismAnswerView: View {
                     ScriptureQuote(quran: "12:40", words: 15...31)
 
                     ArticleVersus(ArticleVersus.Side("The excuse", caption: "The idols are only a way to reach the High God, or the spirits carry prayers to Him."),
-                                  ArticleVersus.Side("The Quran", caption: "It quotes the excuse and rejects it (Quran 10:18). Allah hears without any intermediary."), quranic: false)
+                                  ArticleVersus.Side("The Quran", caption: "It quotes the excuse and rejects it (Quran 10:18). Allah hears without any intermediary."), quranic: false, correct: .right)
                 }
 
                 Section(header: ArticleHeader("4. THE END OF THE IDOLS")) {
@@ -2138,7 +2138,7 @@ struct BuddhismAnswerView: View {
                     ArticleParagraph(verbatim: "And the goal is not the extinction of the self but its fulfilment: a soul at peace, returning to its Lord, in a Paradise where craving is satisfied, not destroyed.")
 
                     ArticleVersus(ArticleVersus.Side("The Buddha’s middle way", caption: "He left extreme asceticism, yet his path still turned monks from marriage, property, and the world."),
-                                  ArticleVersus.Side("Islam’s middle way", caption: "Fuller: enjoy what Allah made lawful, in moderation, and worship Him in the midst of life."), quranic: false)
+                                  ArticleVersus.Side("Islam’s middle way", caption: "Fuller: enjoy what Allah made lawful, in moderation, and worship Him in the midst of life."), quranic: false, correct: .right)
                 }
 
                 Section(header: ArticleHeader("5. SALVATION IS BY MERCY, NOT BY SELF-EFFORT ALONE")) {
@@ -2361,7 +2361,7 @@ struct AtheismAnswerView: View {
             .ayah("45:24"),
             .text("Notice the verdict: “they are only assuming.” Atheism is not the result of knowledge; it is a claim that cannot be proved, since to know there is no God one would have to know everything."),
             .versus(ArticleVersus.Side("What atheism claims", caption: "There is no Creator. The universe has no cause, or caused itself, or has always existed."),
-                    ArticleVersus.Side("The Quran’s verdict", caption: "“They are only assuming” (Quran 45:24). The claim cannot be proved: to know there is no God, one would have to know everything."), quranic: false),
+                    ArticleVersus.Side("The Quran’s verdict", caption: "“They are only assuming” (Quran 45:24). The claim cannot be proved: to know there is no God, one would have to know everything."), quranic: false, correct: .right),
         ]),
         ArticleSection("1. THE ARGUMENT THAT SHOOK A HEART", [
             .text("Jubayr ibn MuT‘im, still a pagan, came to Madinah and heard the Prophet (peace be upon him) recite Surat at-Tur in the Maghrib prayer. He said that when the Prophet reached these verses, his heart nearly flew (Sahih al-Bukhari 4854):"),

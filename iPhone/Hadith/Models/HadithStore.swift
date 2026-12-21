@@ -707,6 +707,10 @@ final class HadithStore: ObservableObject {
             self.refreshCitationReferences()
             // The tab root's Last Read card opens straight into its chapter: have that text decoded.
             self.prewarmLastReadText()
+            // Each grader's verdicts, read out of the packs once for the counts and lists of grades.
+            if !AppPerformance.shouldAvoidBroadPrewarm {
+                Task.detached(priority: .utility) { HadithGraderTable.shared.prewarm() }
+            }
         }
     }
 

@@ -232,6 +232,7 @@ struct MoonViewer: View {
                 dismiss()
             }
             .accessibilityLabel("Close")
+            .accessibilityIdentifier("moonViewerClose")
         }
         .padding(.top, 8)
     }

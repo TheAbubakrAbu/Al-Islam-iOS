@@ -80,6 +80,7 @@ Since Simple Mode v2 (2026-10-20) the table of what Simple hides is generated fr
 | playTestMode | playback | Test Mode in the readers' play menus, while Test Mode is off | Settings › Quran Settings › Test Mode |
 | hadithTodayPill | hadith | The Today pill on the Hadith tab's YOUR SUMMARY | ⋯ menu › Today |
 | hadithNarrators | hadith | The Narrators capsule under the Hadith tab's summary | A narrator's name in any chain of narrators |
+| hadithGrades | hadith | GRADES under the Hadith tab's books, until it is turned on | Settings › Hadith Settings › On the Hadith Tab › Grades Chart |
 | bookStats | hadith | A book's stats and era lines on the tab | The book's own screen |
 | chapterStats | hadithBook | The CHAPTERS header's pills, each chapter's count and range | The reading screen's chapter header |
 | topChapterPair | hadithReader | The top Previous/Next chapter pair | The bottom pair |

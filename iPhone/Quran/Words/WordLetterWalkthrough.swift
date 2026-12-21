@@ -171,7 +171,10 @@ struct WordLetterWalkthrough: View {
                 .fixedSize(horizontal: false, vertical: true)
             letterStrip
             HStack(spacing: 10) {
-                foldedButton(String(localized: "Start"), system: "chevron.left", prominent: true) {
+                // The verb, as a button: plain "Start" in the catalog is the noun (a letter's first
+                // position, a page's start), so every other language read this button as "Beginning".
+                // counter.start is the verb key the rakah counter's Start button already uses.
+                foldedButton(String(localized: "counter.start", defaultValue: "Start"), system: "chevron.left", prominent: true) {
                     open(mode: .letters, at: 0)
                 }
                 if !steps.rules.isEmpty {
@@ -438,7 +441,7 @@ struct WordLetterWalkthrough: View {
                         QuotedArabicText(pair.caption, .caption)
                             .foregroundStyle(.secondary)
                     } else if let shape {
-                        Text(String(localized: "Its \(shape.position.label.lowercased()) shape"))
+                        Text(String(localized: "Its \(shape.position.label.lowercasedInSentence) shape"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -465,7 +468,7 @@ struct WordLetterWalkthrough: View {
             ForEach(facts) { fact in
                 infoRow(symbol: "lightbulb", title: fact.title, detail: fact.detail, tint: .secondary)
                 if !fact.pieces.isEmpty {
-                    WordPiecesSplit(pieces: fact.pieces, fontName: fontName)
+                    WordPiecesSplit(pieces: fact.pieces, fontName: fontName, steps: steps)
                         .padding(.leading, 32)
                 }
             }
@@ -479,13 +482,13 @@ struct WordLetterWalkthrough: View {
                 }
             }
             ForEach(weighed) { weight in
-                lessonLink(weight.lessonID) {
+                ExplainedRuleRow(ruleID: weight.legendRuleID, lessonID: weight.lessonID) {
                     infoRowContent(symbol: "scalemass", title: weight.title, detail: weight.reason,
                                    tint: weight.kind == .light ? .secondary : TajweedLegendCategory.tafkhim.color)
                 }
             }
             ForEach(mine) { note in
-                lessonLink(note.lessonID) {
+                ExplainedRuleRow(ruleID: note.legendRuleID, lessonID: note.lessonID) {
                     infoRowContent(symbol: Self.symbol(for: note.group),
                                    title: Self.noteTitle(note), detail: note.detail, tint: .secondary)
                 }
@@ -565,7 +568,7 @@ struct WordLetterWalkthrough: View {
     /// A rule: its color, names and lesson, then what sets it off and the letter groups behind it.
     private func ruleBlock(_ rule: TajweedWordRule) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            lessonLink(rule.lessonID) {
+            ExplainedRuleRow(ruleID: rule.legendRuleID(cause: causes[rule]), lessonID: rule.lessonID) {
                 HStack(alignment: .top, spacing: 10) {
                     Circle()
                         .fill(rule.color)
@@ -574,12 +577,12 @@ struct WordLetterWalkthrough: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(rule.englishTitle)
                             .font(.subheadline.weight(.medium))
-                        Text(rule.transliteration)
+                        Text(causes[rule]?.named?.name ?? rule.transliteration)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 0)
-                    Text(rule.arabicTitle)
+                    Text(causes[rule]?.named?.arabic ?? rule.arabicTitle)
                         .arabicName(.subheadline)
                         .foregroundStyle(rule.color)
                 }
@@ -647,27 +650,6 @@ struct WordLetterWalkthrough: View {
             .padding(.top, 2)
     }
 
-    /// A row that opens its lesson in the Tajweed course, inside the card's own stack.
-    @ViewBuilder
-    private func lessonLink<Row: View>(_ lessonID: String?, @ViewBuilder row: () -> Row) -> some View {
-        let content = row()
-        if let lessonID, TajweedLessonsStore.isBundled {
-            TajweedLessonLink(lessonID: lessonID) {
-                HStack(alignment: .center, spacing: 8) {
-                    content
-                    Image(systemName: "chevron.forward")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(Text("Opens its lesson in the Tajweed course"))
-        } else {
-            content.padding(.trailing, 20)
-        }
-    }
-
     // MARK: What a letter is
 
     /// A laam alif's two letters are drawn as one shape, so the tile of either draws both and says so:
@@ -692,14 +674,11 @@ struct WordLetterWalkthrough: View {
         return (text, caption)
     }
 
-    /// The mark in words, said for the letter it sits on where that changes it: the madd sign on أ is the
-    /// laam alif's way of writing ءَا, two counts, not the longer hold it asks for on a long vowel.
+    /// The mark in words. None for أٓ: that is the laam alif's way of writing ءَا, two letters and not a mark
+    /// to hold longer for, and `role` and the letters card's fact say so (Abu, 2026-12-20: "it says madd sign
+    /// but we removed it so no more madd sign").
     private static func markEntry(_ mark: UnicodeScalar, on letter: TajweedWordSteps.Letter) -> ArabicMarkGuide.Entry? {
-        if mark.value == maddah, letter.base == "أ" || letter.base == "آ" {
-            return ArabicMarkGuide.Entry(
-                title: String(localized: "Maddah on the Hamza"),
-                detail: String(localized: "Here it has its meaning outside the Quran: آ is short for ءَا, a hamza and then a long alif, as قرآن is read قرءان. Two counts, not the four to six it asks for over a long vowel."))
-        }
+        if mark.value == maddah, letter.base == "أ" || letter.base == "آ" { return nil }
         return ArabicMarkGuide.entry(for: mark)
     }
 
@@ -827,10 +806,18 @@ struct WordLetterWalkthrough: View {
 }
 
 private extension String {
+    /// A label taken into a sentence reads in lower case ("Its start shape", "Said from Saad: the tip of the
+    /// tongue"), except in German, which writes every noun with a capital ("Seine Form: Anfang").
     var lowercasedFirst: String {
-        guard let first else { return self }
+        guard let first, !Self.keepsNounCapitals else { return self }
         return first.lowercased() + dropFirst()
     }
+
+    var lowercasedInSentence: String {
+        Self.keepsNounCapitals ? self : lowercased()
+    }
+
+    private static var keepsNounCapitals: Bool { AppLanguage.code.hasPrefix("de") }
 }
 // MARK: - One word, letter by letter, anywhere
 

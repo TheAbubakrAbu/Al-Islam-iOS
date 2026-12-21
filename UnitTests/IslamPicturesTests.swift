@@ -14,6 +14,80 @@ final class IslamPicturesTests: XCTestCase {
         return quran
     }
 
+    // MARK: Islam Stats
+
+    /// The articles' figures (2026-12-20), against a count of the text made another way.
+    @MainActor
+    func testIslamNumbers() throws {
+        let articles = IslamArticles.all
+        let numbers = IslamNumbers.make(articles, citations: IslamScriptureReference.citationsByReference())
+        XCTAssertEqual(numbers.pages, articles.count)
+        XCTAssertGreaterThan(numbers.pages, 250)
+
+        let words = articles.reduce(0) { sum, article in
+            sum + article.sections.reduce(0) { $0 + $1.text.split(whereSeparator: \.isWhitespace).count }
+        }
+        // The split also breaks at the rare white space beyond ASCII (a no-break space).
+        XCTAssertEqual(Double(numbers.words), Double(words), accuracy: Double(words) / 500)
+
+        XCTAssertEqual(numbers.shelves.reduce(0) { $0 + $1.pages }, numbers.pages, "every page stands on a shelf")
+        XCTAssertEqual(numbers.shelves.reduce(0) { $0 + $1.words }, numbers.words)
+        XCTAssertEqual(numbers.shelves.count, IslamArticleHome.allCases.count)
+        for shelf in numbers.shelves { XCTAssertNotNil(IslamView.resourceInfo(shelf.id), "\(shelf.id) opens nothing") }
+        for page in numbers.longest { XCTAssertNotNil(IslamArticles.destination(for: page.id), "\(page.id) opens nothing") }
+
+        XCTAssertEqual(numbers.surahs.count, 114)
+        XCTAssertGreaterThan(numbers.quranCitations, 3_000)
+        XCTAssertEqual(numbers.ayahs.count, 10)
+        for ayah in numbers.ayahs {
+            XCTAssertTrue((1 ... ScriptureCitations.ayahCounts[ayah.surah - 1]).contains(ayah.ayah), ayah.id)
+            XCTAssertLessThanOrEqual(ayah.last, ScriptureCitations.ayahCounts[ayah.surah - 1], ayah.id)
+            // The pages that name it in so many words: never more than the pages counted (a list, "Quran 2:1,
+            // 2:255", is counted and not matched here), and never the pages that name a longer passage.
+            let name = ayah.last > ayah.ayah ? "\(ayah.surah):\(ayah.ayah)[-\u{2013}]\(ayah.last)" : ayah.id
+            let named = articles.filter { article in
+                article.sections.contains { $0.text.range(of: "Quran \(name)(?![0-9]|[-\u{2013}][0-9])", options: .regularExpression) != nil }
+            }.count
+            XCTAssertGreaterThanOrEqual(ayah.pages, named, ayah.id)
+            XCTAssertGreaterThan(named, 0, ayah.id)
+        }
+        XCTAssertEqual(Set(numbers.ayahs.map(\.id)).count, 10, "no ayah has two rows")
+        XCTAssertGreaterThan(numbers.hadithCitations, 2_500)
+        for book in numbers.books { XCTAssertNotNil(HadithCatalogBook.bySlug[book.id], book.id) }
+    }
+
+    /// A Bible verse is numbered like an ayah and is never counted as one.
+    func testIslamNumbersLeaveTheBibleOut() {
+        let bible = "nothing of himself (John 5:30), a great nation (Genesis 17:20), and Quran 5:30."
+        XCTAssertEqual(ScriptureCitations.uncachedHits(in: bible).count, 1)
+    }
+
+    func testIslamNumbersWordCount() {
+        XCTAssertEqual(IslamNumbers.wordCount(""), 0)
+        XCTAssertEqual(IslamNumbers.wordCount("  one\ntwo\t three  "), 3)
+        XCTAssertEqual(IslamNumbers.wordCount("قل هو الله أحد"), 4)
+    }
+
+    func testHisnNumbers() throws {
+        let library = try XCTUnwrap(HisnDuasStore.shared.loaded())
+        let hisn = HisnNumbers(library.entries)
+        XCTAssertEqual(hisn.times.reduce(0) { $0 + $1.duas }, library.entries.count, "every dua is said some number of times")
+        XCTAssertEqual(hisn.sources.map(\.id).sorted(), ["abudawud", "ahmed", "bukhari", "ibnmajah", "muslim", "nasai", "tirmidhi"])
+        for source in hisn.sources {
+            XCTAssertNotNil(HadithCatalogBook.bySlug[source.id], source.id)
+            XCTAssertGreaterThan(source.duas, 20, "\(source.id): the references spell it another way")
+        }
+        for category in library.categories {
+            XCTAssertEqual(category.count, library.entriesByCategory[category.id]?.count ?? 0, category.label)
+        }
+        // The page says most are said once, and that the repeated ones are most often the morning's and evening's.
+        XCTAssertGreaterThan(try XCTUnwrap(hisn.times.first { $0.count == 1 }).duas * 2, library.entries.count)
+        let repeated = Dictionary(grouping: library.entries.filter { $0.repeatCount > 1 }, by: \.categoryID).mapValues(\.count)
+        let most = try XCTUnwrap(repeated.max { $0.value < $1.value })
+        XCTAssertEqual(library.categories.first { $0.id == most.key }?.label, "In the morning and evening")
+        XCTAssertEqual(repeated.values.filter { $0 == most.value }.count, 1)
+    }
+
     // MARK: Arabic
 
     func testLetterBook() async throws {
@@ -323,6 +397,102 @@ final class IslamPicturesTests: XCTestCase {
         XCTAssertEqual(months.last?.days.count, 16, "days still to come have no square")
         XCTAssertEqual(months.last?.days.last?.amount, 4)
         XCTAssertEqual(months.flatMap(\.days).reduce(0) { $0 + $1.amount }, 6, "last December is past the year")
+    }
+
+    // MARK: Faith & Knowledge
+
+    /// Every article of the seven resources opens with a scene that is drawn, and names only pages that exist.
+    @MainActor
+    func testEveryArticleSceneIsDrawnForARealPage() {
+        for (id, placed) in ArticleScenes.opening {
+            XCTAssertTrue(IslamArticles.has(id), "\(id) is no article")
+            XCTAssertNotNil(ArticleScenes.all[placed.scene], "\(id) opens with \(placed.scene), which is not drawn")
+            XCTAssertFalse(placed.caption.isEmpty, id)
+        }
+        for group in SunnahView.Entry.Group.allCases {
+            let placed = ArticleScenes.sunnahs[group.rawValue]
+            XCTAssertNotNil(placed, "\(group.rawValue) has no scene")
+            if let placed { XCTAssertNotNil(ArticleScenes.all[placed.scene], placed.scene) }
+        }
+    }
+
+    /// A figure an article names is one that is written, and every figure is shown in an article. Read from the
+    /// articles' own source: a view-based page has no list of its blocks to ask.
+    func testEveryFigureAnArticleNamesIsWritten() throws {
+        let islam = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("iPhone/Islam")
+        let named = try NSRegularExpression(pattern: #"(?:\.figure|ArticleFigureCard)\("(\w+)"\)"#)
+        var shown = Set<String>()
+        let files = FileManager.default.enumerator(at: islam, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []
+        for file in files where file.pathExtension == "swift" && !file.path.contains("/Figures/") {
+            let text = try String(contentsOf: file, encoding: .utf8)
+            for match in named.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                let key = String(text[Range(match.range(at: 1), in: text)!])
+                shown.insert(key)
+                XCTAssertNotNil(ArticleFigures.all[key], "\(file.lastPathComponent) shows \(key), which is not written")
+            }
+        }
+        try XCTSkipIf(files.isEmpty, "the source is not beside the tests here")
+        XCTAssertGreaterThan(shown.count, 120)
+        XCTAssertEqual(Set(ArticleFigures.all.keys).subtracting(shown), [], "written but shown in no article")
+    }
+
+    /// What the figures draw stands inside its own scale, and no two of its parts share a name.
+    func testFiguresStandInsideTheirScales() {
+        for (key, figure) in ArticleFigures.all {
+            switch figure.kind {
+            case .map(let map):
+                for place in map.places {
+                    XCTAssertTrue((map.south ... map.north).contains(place.latitude) && (map.west ... map.east).contains(place.longitude), "\(key): \(place.name) is off its map")
+                }
+                for route in map.routes { XCTAssertTrue(route.points.count >= 4 && route.points.count % 2 == 0, key) }
+                XCTAssertEqual(Set(map.places.map(\.id)).count, map.places.count, key)
+            case .lives(let lives):
+                for row in lives.rows { XCTAssertTrue(row.from >= lives.from && row.to <= lives.to && row.from <= row.to, "\(key): \(row.name) runs off its scale") }
+                XCTAssertEqual(Set(lives.rows.map(\.id)).count, lives.rows.count, key)
+            case .ring(let ring):
+                for part in ring.parts { XCTAssertTrue(part.to > part.from && part.to - part.from <= 1, "\(key): \(part.name)") }
+            case .kin(let kin):
+                let ids = Set(kin.people.map(\.id))
+                XCTAssertEqual(ids.count, kin.people.count, key)
+                for person in kin.people {
+                    XCTAssertTrue((0 ... 1).contains(person.x), "\(key): \(person.name)")
+                    XCTAssertTrue(ids.isSuperset(of: person.parents), "\(key): \(person.name) hangs from nobody")
+                }
+            case .bars(let bars): XCTAssertFalse(bars.bars.isEmpty, key); XCTAssertTrue(bars.bars.allSatisfy { $0.value >= 0 }, key)
+            case .steps(let steps): XCTAssertFalse(steps.steps.isEmpty, key)
+            case .dots(let dots): XCTAssertFalse(dots.groups.isEmpty, key)
+            case .special: break
+            }
+        }
+    }
+
+    /// The bars of how often each prophet is named are the Quran's own counts.
+    func testNamedBarsMatchTheProphets() throws {
+        guard case .bars(let bars)? = ArticleFigures.all["namedBars"]?.kind else { return XCTFail("namedBars is not bars") }
+        for bar in bars.bars {
+            let name = bar.name.replacingOccurrences(of: " \u{FDFA}", with: "")
+            guard let prophet = ProphetFacts.all.first(where: { $0.name.filter(\.isLetter) == name.filter(\.isLetter) }) else { XCTFail("\(bar.name) is no prophet of the list"); continue }
+            XCTAssertEqual(Int(bar.value), prophet.times, bar.name)
+        }
+    }
+
+    /// Every one of the seven resources has its door, and every page of pictures in Islam Stats a section.
+    func testFaithPicturesDoors() {
+        XCTAssertEqual(FaithPictures.allCases.count, 7)
+        for home in [IslamArticleHome.stories, .companions, .preservation, .hadithScience, .pillars, .guides] { XCTAssertNotNil(FaithPictures(home: home), home.rawValue) }
+        XCTAssertEqual(SunnahClock.counts.values.reduce(0, +), SunnahView.entries.count, "every sunnah has its dot")
+        XCTAssertEqual(SunnahClock.counts.count, SunnahView.Entry.Group.allCases.count)
+    }
+
+    /// A timeline's years on a ruler only when its stops say them, in order, in one era.
+    func testYearRuler() {
+        func ruler(_ whens: [String]) -> ArticleYearRuler? { ArticleYearRuler(moments: whens.map { ArticleMoment($0, "x") }, accent: .green) }
+        XCTAssertEqual(ruler(["2 AH", "12 AH (633 CE) \u{B7} Abu Bakr", "c. 25 AH"])?.years, [2, 12, 25])
+        XCTAssertNil(ruler(["Then", "First", "7 AH"]))
+        XCTAssertNil(ruler(["7 AH", "5 AH", "9 AH"]), "out of order")
+        XCTAssertNil(ruler(["7 AH", "7 AH", "7 AH"]), "no length")
+        XCTAssertEqual(ArticleCountDots.columns(2, rows: [["Fajr", "2"], ["Dhuhr", "4"], ["Asr", "4"]]), [1])
+        XCTAssertEqual(ArticleCountDots.columns(2, rows: [["A", "3319"], ["B", "3477"], ["C", "3124"]]), [])
     }
 
     // MARK: Fitting words

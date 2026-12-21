@@ -1382,6 +1382,8 @@ private struct NameRow: View, Equatable {
     let customAccentHex: String
     let useFontArabic: Bool
     let fontArabic: String
+    /// Islam Settings' Arabic size, captured and compared like the face.
+    let arabicScale: CGFloat
     /// Islam Settings' "Highlight Allah", captured like every other appearance input and folded
     /// into `==` (this row observes nothing).
     let highlightAllah: Bool
@@ -1409,6 +1411,7 @@ private struct NameRow: View, Equatable {
         self.customAccentHex = Settings.shared.customAccentColorHex
         self.useFontArabic = useFontArabic
         self.fontArabic = fontArabic
+        self.arabicScale = Settings.shared.islamArabicScale
         self.highlightAllah = Settings.shared.highlightAllahNamesIslam
         self.searchQuery = searchQuery
         self.onTap = onTap
@@ -1605,7 +1608,8 @@ private struct NameRow: View, Equatable {
                         HighlightedSnippet(
                             source: displayArabicName,
                             term: searchQuery,
-                            font: useFontArabic ? Font.arabic(fontArabic, size: 24) : .title3,
+                            font: useFontArabic ? Font.arabic(fontArabic, size: (24 * arabicScale).rounded())
+                                                : Font.arabicStyle(.title3, scale: arabicScale),
                             accent: accentColor.color,
                             fg: .primary,
                             highlightAllahNames: highlightAllah,
@@ -1695,6 +1699,7 @@ private struct NameRow: View, Equatable {
         lhs.customAccentHex == rhs.customAccentHex &&
         lhs.useFontArabic == rhs.useFontArabic &&
         lhs.fontArabic == rhs.fontArabic &&
+        lhs.arabicScale == rhs.arabicScale &&
         lhs.highlightAllah == rhs.highlightAllah &&
         lhs.searchQuery == rhs.searchQuery
     }
@@ -1889,6 +1894,8 @@ private struct NameGridTile: View, Equatable {
     var customAccentHex: String = Settings.shared.customAccentColorHex
     /// Islam Settings' "Highlight Allah", captured and compared like the rest.
     var highlightAllah: Bool = Settings.shared.highlightAllahNamesIslam
+    /// Islam Settings' Arabic size, captured and compared like the rest.
+    var arabicScale: CGFloat = Settings.shared.islamArabicScale
 
     /// Every appearance input is a stored value, so equality of the values means the drawn tile is identical.
     static func == (lhs: Self, rhs: Self) -> Bool {
@@ -1898,7 +1905,8 @@ private struct NameGridTile: View, Equatable {
         lhs.accentColor == rhs.accentColor &&
         lhs.customAccentHex == rhs.customAccentHex &&
         lhs.useFontArabic == rhs.useFontArabic &&
-        lhs.fontArabic == rhs.fontArabic
+        lhs.fontArabic == rhs.fontArabic &&
+        lhs.arabicScale == rhs.arabicScale
     }
 
     var body: some View {
@@ -1936,7 +1944,7 @@ private struct NameGridTile: View, Equatable {
     private var tile: some View {
         VStack(spacing: 3) {
             Text.islamArabic(name.displayArabicName, highlightAllah: highlightAllah)
-                .font(useFontArabic ? Font.arabic(fontArabic, size: 20) : .title3)
+                .font(useFontArabic ? Font.arabic(fontArabic, size: (20 * arabicScale).rounded()) : Font.arabicStyle(.title3, scale: arabicScale))
                 .arabicFontDesign(custom: useFontArabic && fontArabic != Settings.systemArabicFontName)
                 .foregroundColor(accentColor.color)
                 .multilineTextAlignment(.center)

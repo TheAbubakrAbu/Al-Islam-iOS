@@ -32,6 +32,7 @@ struct HadithSciencesView: View {
         ArticleSection("SUMMARY", [
             .text("In short: the sciences of hadith (muSTalaH al-hadith) are the rules by which Muslims tell what the Prophet (peace and blessings be upon him) actually said from what was falsely put in his mouth. Every report is weighed by its chain of narrators and by its text, graded on a scale from Sahih (authentic) down to mawDoo‘ (fabricated), and only what passes is taken as religion."),
             .root("hadith"),
+            .figure("hadithSpread"),
         ]),
         ArticleSection("WHY EVERY REPORT IS CHECKED", [
             .text("A Muslim who follows the Sunnah has to know which reports are really part of it, and the command to verify a report is in the Quran itself. Allah (Glorified and Exalted be He) says:"),
@@ -72,6 +73,7 @@ struct HadithSciencesView: View {
                 ArticleBranch("Isnaad", arabic: "إِسنَاد", "The chain of narrators: who told whom, back to the Prophet ﷺ."),
                 ArticleBranch("Matn", arabic: "مَتن", "What the chain carries: his words or a description of what he did."),
             ]),
+            .figure("hadithParts"),
             .door(.article("HadithPreservationView")),
         ]),
         ArticleSection("THE FIVE CONDITIONS OF A SAHIH HADITH", [
@@ -94,6 +96,7 @@ struct HadithSciencesView: View {
             .longOnly(.text("No irregularity means that a reliable narrator does not contradict those more reliable than him. Ash-Shafi‘i drew the line exactly:")),
             .longOnly(.quote(text: "“Shaadh is not that a trustworthy narrator relates what no one else relates. Shaadh is only that a trustworthy narrator relates a hadith that contradicts what the people have related.” (ash-Shafi‘i, related by Ibn aS-Salaah in Uloom al-Hadith, type 13)", arabic: "لَيسَ الشَّاذُّ مِنَ الحَدِيثِ أَن يَروِيَ الثِّقَةُ مَا لَا يَروِي غَيرُهُ، إِنَّمَا الشَّاذُّ أَن يَروِيَ الثِّقَةُ حَدِيثًا يُخَالِفُ مَا رَوَى النَّاسُ", dimmed: true)),
             .markdown("The hidden defect has its own section below. A hadith that meets all five conditions is **Sahih**. When its only shortfall is that a narrator’s precision is a little lighter, though still sound, it is **hasan**; when any condition fails, it is **Da‘if**. Ibn aS-Salaah adds a caution worth keeping: calling a hadith “not Sahih” is not a verdict that it is a lie in reality, only that its chain did not meet the standard."),
+            .figure("sahihTests"),
         ]),
         ArticleSection("THE SCALE OF GRADES", [
             .markdown("Every report ends in one of two verdicts: **maqbool (مَقبُول)**, accepted, or **mardood (مَردُود)**, rejected. The early imams called the two sides simply Sahih and Da‘if; at-Tirmidhi was the first known to make hasan a grade of its own, as Ibn Taymiyyah noted, and it sits on the accepted side. Inside each side are its grades and their kinds:"),
@@ -147,7 +150,7 @@ struct HadithSciencesView: View {
             .longOnly(.quote(text: "“The way to know the hidden defect of a hadith is to gather its routes together, look at how its narrators differ, and weigh their standing in memory, mastery, and precision.” (al-KhaTeeb al-Baghdaadi, related by Ibn aS-Salaah in Uloom al-Hadith, type 18)", arabic: "السَّبِيلُ إِلَى مَعرِفَةِ عِلَّةِ الحَدِيثِ أَن يُجمَعَ بَينَ طُرُقِهِ، وَيُنظَرَ فِي اختِلَافِ رُوَاتِهِ، وَيُعتَبَرَ بِمَكَانِهِم مِنَ الحِفظِ وَمَنزِلَتِهِم فِي الإِتقَانِ وَالضَّبطِ", dimmed: true)),
             .shortOnly(.markdown("An **‘illah (عِلَّة)** is a concealed cause that damages a report which looks sound: a chain that was really broken, a Companion’s own words passed off as the words of the Prophet (peace and blessings be upon him), two hadiths run together, a slip of memory. The only way to find one is to collect every route of the report and compare them.")),
             .longOnly(.text("Ibn aS-Salaah gives a clear example. The trustworthy Ya‘la ibn Ubayd narrated the hadith of the buyer’s and seller’s option from Sufyan ath-Thawri, from Amr ibn Dinar, from Ibn Umar. Every man in it is trustworthy and every link is connected. But the leading students of Sufyan all narrated it from Sufyan, from Abdullah ibn Dinar, from Ibn Umar. Ya‘la had slipped from one Ibn Dinar to the other:")),
-            .longOnly(.versus(ArticleVersus.Side("Ya‘la ibn Ubayd", arabic: "عَمرُو بنُ دِينَارٍ", caption: "Sufyan → **Amr** ibn Dinar → Ibn Umar: every narrator trustworthy, and the chain still wrong"), ArticleVersus.Side("Sufyan’s other students", arabic: "عَبدُ اللَّهِ بنُ دِينَارٍ", caption: "Sufyan → **Abdullah** ibn Dinar → Ibn Umar: the chain as it really ran"), quranic: false)),
+            .longOnly(.versus(ArticleVersus.Side("Ya‘la ibn Ubayd", arabic: "عَمرُو بنُ دِينَارٍ", caption: "Sufyan → **Amr** ibn Dinar → Ibn Umar: every narrator trustworthy, and the chain still wrong"), ArticleVersus.Side("Sufyan’s other students", arabic: "عَبدُ اللَّهِ بنُ دِينَارٍ", caption: "Sufyan → **Abdullah** ibn Dinar → Ibn Umar: the chain as it really ran"), quranic: false, correct: .right)),
             .longOnly(.text("Here the defect lay in the chain alone, and the text itself is sound through the right one: al-Bukhari records it through Sufyan from Abdullah ibn Dinar (Sahih al-Bukhari 2113). The great books of hidden defects, among them the Ilal of Ibn Abi Haatim and that of ad-DaaraquTni (d. 385 AH), are made of thousands of such comparisons.")),
             .longOnly(.hadith("bukhari:2113", cite: "Sahih al-Bukhari 2113", arabic: 5...37, english: [0...34])),
             .longOnly(.text("A defect can also sit in the text, and a forged report often betrays itself. Ibn aS-Salaah says fabrication is known by the forger’s own confession or by signs in the narrator or in the report, for long reports have been forged whose poor wording and meaning testify against them. The forgers he calls the most harmful were men with a name for piety who invented reports, as they claimed, for the sake of reward. One of them, Nuh ibn Abi Maryam, admitted forging hadiths on the virtue of each surah of the Quran because he saw people turning away from it. Imam Ahmad, for his part, named sayings that circulated “in the markets” in the Prophet’s name with no basis at all.")),
@@ -188,7 +191,7 @@ struct HadithSciencesView: View {
         ]),
         ArticleSection("HOW THIS APP GRADES", only: .long, [
             .text("Every hadith in the Hadith tab carries its grade line under the text, exactly as the graders gave it and with each grader’s name: al-Albani, Ahmad Shaakir, Shu‘ayb al-Arnaa’ooT, Zubayr Ali Zai, the Darussalam editors, Bashshaar Awwaad Ma‘roof, and others. These are the published verdicts that sunnah.com quotes (see Credits in Settings). The line is part of the hadith, not a display option: it always shows, and it travels with every hadith you share."),
-            .text("The two Sahihs carry no grade line, because the Ummah received the books of al-Bukhari and Muslim with acceptance. Where graders disagree, the app does not overrule them: a hadith graded Sahih by one scholar and Da‘if by another shows both verdicts, and the search filters list it under every grade it was given."),
+            .text("The two Sahihs carry no grade line, because the Ummah received the books of al-Bukhari and Muslim with acceptance. Where graders disagree, the app does not overrule them: a hadith graded Sahih by one scholar and Da‘if by another shows both verdicts. Its label, the search filters and the charts go by one grader, al-Albani unless you choose another, or all of them, under Hadith Grades in Hadith Settings."),
             .text("The articles of this library are stricter. They quote only narrations from the two Sahihs, or narrations the graders on the shelf call Sahih or hasan, and every citation names its grader; when graders differ, a narration is quoted only if al-Albani grades it Sahih or hasan, and the citation names him. Weak and fabricated reports are left out, however well known."),
             .callout("A grade is a scholar’s verdict on a chain and a text, reached by the rules on this page. The rules are shared; applying them to a particular narrator is expert judgment, which is why two careful scholars can grade the same report differently. What the rules never allow is accepting a report because it is popular, beautiful, or useful to an argument.", title: "What a Grade Is", icon: "scalemass.fill"),
         ]),
@@ -257,6 +260,7 @@ struct HadithPreservationView: View {
         ArticleSection("SUMMARY", [
             .text("In short: the hadith were not first written down two centuries after the Prophet (peace and blessings be upon him). His Companions memorized them, and some wrote them down in his lifetime; their students kept written collections; a caliph ordered them gathered around the year 100 AH; and the great books of the third century drew on all of this, naming at every step the men who handed each report on."),
             .root("hadith"),
+            .figure("writtenAges"),
         ]),
         ArticleSection("WRITTEN IN HIS LIFETIME", [
             .text("Some of the Sunnah was written down in the lifetime of the Prophet (peace and blessings be upon him) himself. Abu Hurayrah (may Allah be pleased with him), the Companion with the most hadith in the collections, said:"),
@@ -339,6 +343,7 @@ struct HadithPreservationView: View {
             .longOnly(.quote(text: "“I know of no book of knowledge on earth that is more often right than the book of Malik.” (ash-Shafi‘i, related by Ibn aS-Salaah in Uloom al-Hadith, type 1, p. 18, who notes he said it before the books of al-Bukhari and Muslim existed)", arabic: "مَا أَعلَمُ فِي الأَرضِ كِتَابًا فِي العِلمِ أَكثَرَ صَوَابًا مِن كِتَابِ مَالِكٍ", dimmed: true)),
             .longOnly(.isnad("Malik from Naafi‘ from Ibn Umar, the chain al-Bukhari called the soundest of all. Carried on to ash-Shafi‘i, Malik’s student, and to Ahmad ibn Hanbal, ash-Shafi‘i’s, the later scholars called it the golden chain (silsilat adh-dhahab).", .goldenChain)),
             .longOnly(.markdown("Then came the great collections of the early third century: the **MuSannaf** of Abd ar-Razzaaq of San‘a (d. 211 AH), which also preserves the older **Jaami‘** of his teacher Ma‘mar ibn Raashid; the **MuSannaf** of Ibn Abi Shaybah (d. 235 AH); the **Musnad** of al-Humaydi (d. 219 AH), al-Bukhari’s teacher; and the vast **Musnad** of Ahmad ibn Hanbal (d. 241 AH). All of them are in print today, and the compilers of the six books narrate from these men or from their students.")),
+            .figure("shortChains"),
         ]),
         ArticleSection("THE SIX BOOKS", [
             .text("The third century produced the collections Muslims still turn to first. Their compilers gathered what the earlier books and their own teachers held, sifted it by the rules of the science, and arranged it for use. Six became the core of the shelf:"),
@@ -364,6 +369,8 @@ struct HadithPreservationView: View {
                 ArticleStat("7,397", "its connected hadiths counting repeats, by Ibn Hajar’s count"),
                 ArticleStat("2,602", "its distinct connected hadiths without repeats, by Ibn Hajar’s count"),
             ])),
+            .figure("sixLives"),
+            .figure("sixMap"),
         ]),
         ArticleSection("AL-BUKHAARI'S METHOD", only: .long, [
             .markdown("Al-Bukhari named his book **al-Jami‘ al-Musnad as-Sahih al-Mukhtasar min Umoor Rasool Allah wa Sunanihi wa Ayyaamihi**, “the comprehensive, connected, authentic abridgement of the affairs of the Messenger of Allah (peace and blessings be upon him), his Sunnah, and his days.” Every word is a promise: comprehensive of every subject, connected in its chains, authentic, and abridged, because he never claimed to include every Sahih hadith. Ibn aS-Salaah relates that he said:"),
@@ -371,6 +378,7 @@ struct HadithPreservationView: View {
             .markdown("His condition for a connected chain was stricter than Muslim’s. Ibn Hajar explains that al-Bukhari required proof that each narrator had **met** the one he narrated from, at least once, while Muslim accepted two trustworthy narrators who lived at the same time and could have met, provided the narrator was not known to conceal his sources. Al-Bukhari studied under masters of the field such as Ali ibn al-Madeeni and Ahmad ibn Hanbal, and he taught Muslim; ad-DaaraquTni said that were it not for al-Bukhari, Muslim would neither have come nor gone."),
             .versus(ArticleVersus.Side("Muslim’s condition", caption: "For a connected chain: two trustworthy narrators who lived at the same time and **could have met**, the narrator not being known to conceal his sources."), ArticleVersus.Side("Al-Bukhari’s condition", caption: "For a connected chain: proof that each narrator had **met** the one he narrated from, at least once. The stricter of the two."), quranic: false),
             .text("The limits are just as well known, because the scholars recorded them. Reports that al-Bukhari cites without a chain at the head of a chapter, like Jabir’s journey above, are not part of his condition, as Ibn aS-Salaah points out. And Ibn Hajar lists 110 of al-Bukhari’s connected hadiths that ad-DaaraquTni and other critics questioned, answers them one by one, and notes that most of the objections do not touch the substance of the book, while conceding that a few answers are not convincing. The criticism is not hidden; it is part of the literature."),
+            .figure("bukhariMap"),
         ]),
         ArticleSection("TWO HUNDRED YEARS LATER?", [
             .text("A common claim is that the hadith were first written down two hundred years after the Prophet (peace and blessings be upon him), so that no one can know what he really said. The claim confuses the date of the most famous books with the date the hadith were first recorded. Set out in order, the record looks like this:"),
@@ -617,7 +625,7 @@ struct HadithRejectorsView: View {
             .longOnly(.ayah("62:9", words: 3...5)),
             .longOnly(.text("So those who take the Quran alone have never agreed on the prayer: five for Chakralawi, two for his contemporary, three for some Quranist writers today, a social order for Parwez. Rashaad Khaleefah’s followers pray five, saying the form was preserved from Ibrahim (peace be upon him) because Muslims all over the world perform the same steps. That is the Sunnah under another name.")),
             .shortOnly(.text("So those who take the Quran alone have never agreed on the prayer: one counted five, another two a day, some Quranist writers today three, and another recast the prayer as a social order.")),
-            .versus(ArticleVersus.Side("The Quran alone", caption: "Prayer commanded at times named in general terms; readers who refuse the Sunnah have counted **two, three or five** prayers."), ArticleVersus.Side("The Quran with the Sunnah", caption: "**Five** prayers at times Jibril demonstrated, **seventeen** obligatory rak‘ahs a day, one form prayed from Morocco to Indonesia."), quranic: false),
+            .versus(ArticleVersus.Side("The Quran alone", caption: "Prayer commanded at times named in general terms; readers who refuse the Sunnah have counted **two, three or five** prayers."), ArticleVersus.Side("The Quran with the Sunnah", caption: "**Five** prayers at times Jibril demonstrated, **seventeen** obligatory rak‘ahs a day, one form prayed from Morocco to Indonesia."), quranic: false, correct: .right),
             .longOnly(.text("Ibn Hazm (may Allah have mercy on him) drew the conclusion:")),
             .longOnly(.quote(text: "“Were a man to say, ‘We take only what we find in the Quran’, he would be a disbeliever by the consensus of the Ummah, and he would owe no more than one rak‘ah between the decline of the sun and the darkness of night, and another at dawn, since that is the least that can be called a prayer, with no limit set on anything more.” (Ibn Hazm, al-IHkaam fi USool al-AHkaam 2/80)", arabic: "ولو أن امرأ قال: لا نأخذ إلا ما وجدنا في القرآن لكان كافراً بإجماع الأمة، ولكان لا يلزمه إلا ركعة ما بين دلوك الشمس إلى غسق الليل، وأخرى عند الفجر، لأن ذلك هو أقل ما يقع عليه اسم صلاة، ولا حد للأكثر في ذلك", dimmed: true)),
         ]),

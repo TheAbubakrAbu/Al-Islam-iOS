@@ -22,8 +22,7 @@ struct SettingsIslamView: View {
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
-    /// The size this screen reads at: the device's own, or the Islam tab's Text Size when the gear's
-    /// sheet opened it from there (the sheet inherits the tab's `dynamicTypeSize`).
+    /// The size this screen reads at: the device's own. The alphabet's slider counts its steps from it.
     @Environment(\.dynamicTypeSize) private var deviceSize
     /// True when presented as a sheet (its own NavigationView + dismiss X); false when PUSHED from the
     /// Settings tab, where the surrounding navigation already provides the chrome.
@@ -36,6 +35,8 @@ struct SettingsIslamView: View {
     /// The alphabet size step while its slider's thumb is down, for the preview above it; nil reads
     /// the setting.
     @State private var liveLetterSteps: Int?
+    /// The Arabic size position while its slider's thumb is down, for the dua above it; nil reads the setting.
+    @State private var liveArabicSize: Int?
 
     #if DEBUG
     /// Headless visual verification (no tap access on the dev machine): `-launchIslamSettingsArabic`
@@ -72,13 +73,9 @@ struct SettingsIslamView: View {
     private var settingsList: some View {
         SettingsScopedSearch(scope: .islam, resolve: resolveSearchDestination) {
             EssentialsSection {
-                NavigationLink(destination: LazyDestination { IslamTextSizeSettingsView() }) {
-                    SettingsRowLabel(title: SettingsIslamPage.textSize.title, systemImage: SettingsIslamPage.textSize.systemImage,
-                                     tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary,
-                                     value: textSizeValue)
-                }
-
-                // The Arabic Text page's face picker, as a menu.
+                // The Arabic Text page's face picker, as a menu. (A Text Size for the whole tab led this
+                // card until 2026-12-20; the tab follows the phone's text size, and the Arabic Text page
+                // sizes the Arabic.)
                 SettingsMenuRow(String(localized: "Arabic Font"), systemImage: "character.book.closed.ar",
                                 tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary, selection: arabicFace) {
                     Text("Uthmani").tag(Settings.IslamArabicFace.uthmani)
@@ -105,15 +102,12 @@ struct SettingsIslamView: View {
             Section(header: Text("READING")) {
                 islamPageLink(.arabicText) { arabicTextDestination }
                 islamPageLink(.alphabet) { alphabetDestination }
+                islamPageLink(.libraries) { librariesDestination }
             }
 
-            // READING, then MORE, as on Quran Settings (2026-11-25, Design Grammar section 8). The
-            // second card was headed ISLAM TAB, the words the Adhan and Hadith pages use for their
-            // section of switches (ON THE ADHAN TAB), over a card of doors; and Sunnah Reminders
-            // stood alone under REMINDERS, a header for one row.
-            Section(header: Text("MORE")) {
-                islamPageLink(.libraries) { librariesDestination }
-
+            // The card that is about the person, not the pages. It was MORE until 2026-12-21, with Libraries
+            // in it, which is how the pages read (Design Grammar, section 8a: a header names what it holds).
+            Section(header: Text("FOR YOU")) {
                 // The same screen Quran Settings and Notifications open (Abu, 2026-09-20: "sunnah
                 // reminders should also be in islam settings"). The reminders are acts of worship
                 // across the whole day, not only Quran reading, so this is a door they were missing,
@@ -131,12 +125,6 @@ struct SettingsIslamView: View {
             // the page).
             HelpAndTipsRow(area: .islam, resolve: resolveSearchDestination)
         }
-    }
-
-    /// The Text Size row's value: the size's name, or Device while it follows the device's own.
-    private var textSizeValue: String {
-        guard let size = IslamTextSize.size(for: settings.islamTextSize) else { return String(localized: "Device") }
-        return IslamTextSize.name(size)
     }
 
     /// The face, written plainly: the menu row sounds the haptic.
@@ -166,7 +154,6 @@ struct SettingsIslamView: View {
     private func islamPageDestination(_ page: SettingsIslamPage) -> some View {
         switch page {
         case .arabicText: arabicTextDestination
-        case .textSize: IslamTextSizeSettingsView()
         case .alphabet: alphabetDestination
         case .libraries: librariesDestination
         #if HAS_QURAN
@@ -192,9 +179,13 @@ struct SettingsIslamView: View {
                 // Text pages (it was this footer, about ten lines). The footer keeps only the one thing
                 // a reader could get wrong: the Quran and the hadith books do not follow this face.
                 Section(header: Text("FONT"), footer: Text(IslamSettingsCopy.ownFonts)) {
+                    #if os(iOS) && HAS_QURAN
+                    OneArabicFontToggle()
+                    #endif
                     // The picker over a dhikr in the face it picks (Abu, 2026-12-13: previews everywhere).
+                    // Following the Quran's font, there is nothing here to pick.
                     VStack(alignment: .leading, spacing: 8) {
-                        IslamArabicFontPicker()
+                        if !islamSettings.oneArabicFont { IslamArabicFontPicker() }
                         SettingsPreviewTiles([
                             SettingsPreviewSample(0, label: String(localized: "Preview"),
                                                   attributed: Text.islamHighlighted(Self.dhikrSample,
@@ -203,9 +194,34 @@ struct SettingsIslamView: View {
                                                   fontName: settings.nonQuranArabicFontName),
                         ], size: 28)
                     }
+                    #if os(iOS) && HAS_QURAN
+                    // The preview's centered words, on their own, drew the line under them half-way across.
+                    .rowSeparatorAtTitle(inset: 0)
+                    #endif
                     #if os(iOS)
                     ArabicScriptsHistoryLink(tint: SettingsTint.islam)
                     #endif
+                }
+
+                // The size of the Arabic a person reads on the tab (Abu, 2026-12-20: "an Arabic font size could
+                // be good for duas and dhikr and whatnot similar to Arabic alphabet"): a dua as the preview,
+                // moving with the thumb, the slider and its read-out, then the device-size switch, the shape
+                // of the Quran's and the hadith books' size controls. The alphabet keeps its own.
+                Section(header: Text("SIZE"), footer: Text(IslamSettingsCopy.ownArabicSizes)) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        IslamArabicSizePreview(scale: Settings.islamArabicScales[min(max(liveArabicSize ?? islamSettings.islamArabicSizeIndex, 0),
+                                                                                      Settings.islamArabicScales.count - 1)])
+                            .onChange(of: islamSettings.islamArabicSizeIndex) { _ in liveArabicSize = nil }
+
+                        FontSizeSlider(String(localized: "Arabic Size"), value: arabicSizeBinding,
+                                       in: 0...Double(Settings.islamArabicScales.count - 1),
+                                       sample: nil,
+                                       fontName: settings.nonQuranArabicFontName, glyph: "\u{0628}",
+                                       label: { Settings.islamArabicSizeName(Int($0.rounded())) },
+                                       onLiveChange: { liveArabicSize = Int($0.rounded()) })
+
+                        SettingsToggle(String(localized: "Use Device Text Size"), isOn: arabicSizeFollowsDeviceBinding)
+                    }
                 }
 
                 // The Islam tab's own switch (Abu, 2026-09-20), beside the Quran's and the hadith
@@ -218,12 +234,37 @@ struct SettingsIslamView: View {
                                           onAttributed: Text.islamHighlighted(Self.bismillahSample, highlightAllah: true)
                                               ?? AttributedString(Self.bismillahSample),
                                           fontName: settings.nonQuranArabicFontName, size: 28)
+
+                    #if os(iOS) && HAS_QURAN
+                    // The reader's colors in the ayahs an article quotes, while the reader has them on.
+                    SettingsToggle(String(localized: "Tajweed Colors in Quotes"),
+                                   caption: quranDisplay.showTajweedColors
+                                       ? String(localized: "Colors the ayahs quoted in articles the way the Quran tab does.")
+                                       : String(localized: "Colors the ayahs quoted in articles while the Quran tab's tajweed colors are on. They are off now."),
+                                   isOn: $islamSettings.quotesShowTajweed)
+                        .disabled(!quranDisplay.showTajweedColors)
+                    #endif
                 }
             }
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
         .navigationTitle("Arabic Text")
+    }
+
+    private var arabicSizeBinding: Binding<Double> {
+        Binding(
+            get: { Double(min(max(islamSettings.islamArabicSizeIndex, 0), Settings.islamArabicScales.count - 1)) },
+            set: { islamSettings.islamArabicSizeIndex = min(max(Int($0.rounded()), 0), Settings.islamArabicScales.count - 1) }
+        )
+    }
+
+    /// Position 0 is each screen's own size. Off starts one step up, as the alphabet's switch does.
+    private var arabicSizeFollowsDeviceBinding: Binding<Bool> {
+        Binding(
+            get: { islamSettings.islamArabicSizeIndex <= 0 },
+            set: { islamSettings.islamArabicSizeIndex = $0 ? 0 : 1 }
+        )
     }
 
     /// بِسْمِ اللَّهِ: Highlight Allah's Off and On, short enough for two tiles side by side.
@@ -247,13 +288,13 @@ struct SettingsIslamView: View {
                 Section(header: Text("SIZE"),
                         footer: Text("How large the letters read on the alphabet screens")) {
                     VStack(alignment: .leading, spacing: 12) {
-                        AlphabetReadingPreview(size: letterTypeSize(steps: liveLetterSteps ?? settings.arabicLetterSizeIndex))
+                        AlphabetReadingPreview(steps: liveLetterSteps ?? settings.arabicLetterSizeIndex)
                             .onChange(of: islamSettings.arabicLetterSizeIndex) { _ in liveLetterSteps = nil }
 
                         FontSizeSlider(String(localized: "Arabic Size"), value: letterStepsBinding, in: 0...Double(Settings.arabicLetterSizeSteps),
                                        sample: nil,
                                        fontName: settings.nonQuranArabicFontName, glyph: "ب",
-                                       label: { IslamTextSize.name(letterTypeSize(steps: Int($0.rounded()))) },
+                                       label: { letterTypeSize(steps: Int($0.rounded())).settingsName },
                                        onLiveChange: { liveLetterSteps = Int($0.rounded()) })
 
                         SettingsToggle(String(localized: "Use Device Text Size"), isOn: letterFollowsDeviceBinding)
@@ -277,13 +318,9 @@ struct SettingsIslamView: View {
         .navigationTitle("Arabic Alphabet")
     }
 
-    /// The size the alphabet screens read at before their floor: the Al-Islam tab's Text Size, or
-    /// the device's own while that follows the device.
-    private var alphabetBaseSize: DynamicTypeSize { IslamTextSize.size(for: settings.islamTextSize) ?? deviceSize }
-
-    /// The floor one slider position sets, as the size the letters then read at.
+    /// The floor one slider position sets over the device's size, as the size the letters then read at.
     private func letterTypeSize(steps: Int) -> DynamicTypeSize {
-        Settings.arabicLetterTypeSize(steps: steps, above: alphabetBaseSize)
+        Settings.arabicLetterTypeSize(steps: steps, above: deviceSize)
     }
 
     private var letterStepsBinding: Binding<Double> {
@@ -383,25 +420,12 @@ struct SettingsIslamView: View {
     }
 }
 
-// MARK: - Text Size
+// MARK: - Sizes, by name
 
-/// The sizes the Islam tab can be set to, smallest first: the standard Dynamic Type steps and the
-/// first two accessibility sizes. The Quran and hadith readers size their text in points, from their
-/// own settings; the Islam tab's hundreds of article pages use text STYLES, so the one control that
-/// sizes all of them is a Dynamic Type override (Abu, 2026-09-25: "for settings in Islam have a text
-/// size").
-enum IslamTextSize {
-    static let steps: [DynamicTypeSize] = [
-        .xSmall, .small, .medium, .large, .xLarge, .xxLarge, .xxxLarge, .accessibility1, .accessibility2,
-    ]
-
-    /// The stored index as a size; nil (index -1) follows the device.
-    static func size(for index: Int) -> DynamicTypeSize? {
-        steps.indices.contains(index) ? steps[index] : nil
-    }
-
-    static func name(_ size: DynamicTypeSize) -> String {
-        switch size {
+extension DynamicTypeSize {
+    /// A Dynamic Type size as the size sliders read it out ("Default", "Larger", "Accessibility 2").
+    var settingsName: String {
+        switch self {
         case .xSmall: return String(localized: "Extra Small")
         case .small: return String(localized: "Small")
         case .medium: return String(localized: "Medium")
@@ -419,91 +443,16 @@ enum IslamTextSize {
     }
 }
 
-extension View {
-    /// Renders the Al-Islam tab at Islam Settings' Text Size. Applied once, at `IslamView`'s root:
-    /// every resource and article opens inside that stack, so one modifier covers them all.
-    func islamTextSize() -> some View {
-        modifier(IslamTextSizeModifier())
-    }
-}
-
-/// Reads its own `@AppStorage` rather than observing `Settings`, so the tab root does not re-render
-/// on every Settings publish for one integer. It always applies ONE `dynamicTypeSize` (the chosen
-/// size, or the environment's own when following the device) so switching between the two never
-/// changes the tab's view identity, which would throw away its navigation stack.
-private struct IslamTextSizeModifier: ViewModifier {
-    @AppStorage("islamTextSize") private var index = -1
-    @Environment(\.dynamicTypeSize) private var inherited
-    @Environment(\.unboostedDynamicTypeSize) private var unboosted
-
-    func body(content: Content) -> some View {
-        let chosen = IslamTextSize.size(for: index)
-        content
-            .dynamicTypeSize(chosen ?? inherited)
-            // A size the reader chose here is theirs everywhere on the tab: the iPad sidebar restores
-            // `unboostedDynamicTypeSize` (`splitSidebarColumn`), which would otherwise hand it the
-            // device's size instead. Following the device, the sidebar still sheds the pad boost.
-            .environment(\.unboostedDynamicTypeSize, chosen ?? unboosted)
-    }
-}
-
-/// Islam Settings -> Text Size: the slider with its sample, then the device-size switch, exactly the
-/// shape of the Quran's and the hadith books' size controls (Abu, 2026-10-25: "needs to be like how it
-/// works everywhere else: the toggle resets it but the slider is still there, and show an example").
-/// The slider never leaves: following the device, it rests at the device's own step, and the switch
-/// is what sends it back there.
-struct IslamTextSizeSettingsView: View {
-    private let settings = Settings.shared
-    @ObservedObject private var islamSettings = IslamSettings.shared
-    @Environment(\.dynamicTypeSize) private var deviceSize
-    /// The slider's step while its thumb is down, for the article preview above it; nil reads the setting.
-    @State private var liveIndex: Int?
-
-    private var followsDevice: Bool { IslamTextSize.size(for: settings.islamTextSize) == nil }
-    /// The device's own size as a slider step: where the thumb rests while following it, and where
-    /// the switch leaves it when turned off, so nothing jumps until the slider moves. Read only while
-    /// following: with a size chosen, the gear's sheet inherits that size as its environment.
-    private var deviceIndex: Int { IslamTextSize.steps.firstIndex(of: deviceSize) ?? 3 }
-
-    private var indexBinding: Binding<Double> {
-        Binding(
-            get: { Double(followsDevice ? deviceIndex : settings.islamTextSize) },
-            set: { settings.islamTextSize = Int($0.rounded()) }
-        )
-    }
-
-    private var followsDeviceBinding: Binding<Bool> {
-        Binding(
-            get: { followsDevice },
-            set: { settings.islamTextSize = $0 ? -1 : deviceIndex }
-        )
-    }
-
-    var body: some View {
-        List {
-            Group {
-                Section(header: Text("SIZE"),
-                        footer: Text(IslamSettingsCopy.ownTextSizes)) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        // An article of the tab as the preview (`IslamReadingPreview`), moving with the
-                        // thumb; following the device it reads at the device's size.
-                        IslamReadingPreview(size: liveIndex.map { IslamTextSize.size(for: $0) ?? .large }
-                                                ?? IslamTextSize.size(for: settings.islamTextSize))
-                            .onChange(of: islamSettings.islamTextSize) { _ in liveIndex = nil }
-
-                        FontSizeSlider(String(localized: "Text Size"), value: indexBinding, in: 0...Double(IslamTextSize.steps.count - 1),
-                                       sample: nil,
-                                       label: { IslamTextSize.name(IslamTextSize.size(for: Int($0.rounded())) ?? .large) },
-                                       onLiveChange: { liveIndex = Int($0.rounded()) })
-
-                        SettingsToggle(String(localized: "Use Device Text Size"), isOn: followsDeviceBinding)
-                    }
-                }
-            }
-            .themedListRowBackground()
-        }
-        .applyConditionalListStyle()
-        .navigationTitle("Text Size")
+extension Settings {
+    /// Islam Settings' Arabic size as its slider reads it out: "Default" at each screen's own size, then
+    /// how much larger, as a percentage ("130%").
+    static func islamArabicSizeName(_ index: Int) -> String {
+        let clamped = min(max(index, 0), islamArabicScales.count - 1)
+        guard clamped > 0 else { return String(localized: "Default") }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .percent
+        formatter.maximumFractionDigits = 0
+        return formatter.string(from: NSNumber(value: Double(islamArabicScales[clamped]))) ?? "\(Int(islamArabicScales[clamped] * 100))%"
     }
 }
 
@@ -598,9 +547,9 @@ extension View {
 extension SettingsSearchEntry {
     static let islamEntries: [SettingsSearchEntry] = [
         .init(title: "Islam Settings", path: "Al-Islam", keywords: "islam arabic font dua dhikr names alphabet libraries sunnah reminders", destination: .islamSettings),
-        .init(title: "Need a Hand? on the Islam Tab", path: "Islam Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide islam tab getting started text size fajr day begin", destination: .helpAndTips(.islam), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
+        .init(title: "Need a Hand? on the Islam Tab", path: "Islam Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide islam tab getting started arabic size fajr day begin", destination: .helpAndTips(.islam), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
         .init(title: "Highlight Allah (Islam)", path: "Islam Settings → Arabic Text", keywords: "highlight allah name red color dua dhikr adhkar tasbih articles islam", destination: .islamPage(.arabicText)),
-        .init(title: "Text Size (Islam)", path: "Islam Settings → Text Size", keywords: "text size font bigger smaller larger dynamic type articles guides duas islam reading device sample", destination: .islamPage(.textSize)),
+        .init(title: "Arabic Size (Islam)", path: "Islam Settings → Arabic Text", keywords: "arabic size text size font bigger smaller larger dua dhikr adhkar tasbih names quotes islam reading device sample", destination: .islamPage(.arabicText)),
         .init(title: "Arabic Font (Islam)", path: "Islam Settings → Arabic Text", keywords: "arabic font face uthmani indopak hijazi kufi basic dua dhikr adhkar names alphabet islam", destination: .islamPage(.arabicText)),
         .init(title: "Arabic Size (Alphabet)", path: "Islam Settings → Arabic Alphabet", keywords: "arabic size slider letters alphabet bigger larger floor device sample", destination: .islamPage(.alphabet)),
         .init(title: "Hide English Readings", path: "Islam Settings → Arabic Alphabet", keywords: "hide english transliteration readings tashkeel letters practice ba bi bu", destination: .islamPage(.alphabet)),
@@ -613,6 +562,8 @@ extension SettingsSearchEntry {
     /// The Libraries and Reminders controls of the domains an app may not ship.
     #if HAS_QURAN
     private static let quranIslamEntries: [SettingsSearchEntry] = [
+        .init(title: "Same Font Everywhere", path: "Islam Settings → Arabic Text", keywords: "same font everywhere one font match sync share quran hadith dua names articles uthmani indopak", destination: .islamPage(.arabicText)),
+        .init(title: "Tajweed Colors in Quotes", path: "Islam Settings → Arabic Text", keywords: "tajweed colors articles quotes ayahs verses islam resources", destination: .islamPage(.arabicText)),
         .init(title: "Word of the Day", path: "Islam Settings → Libraries", keywords: "word of the day arabic daily vocabulary root", destination: .islamPage(.libraries)),
         .init(title: "Sunnah Reminders (Islam)", path: "Islam Settings → Sunnah Reminders", keywords: "al-kahf friday al-mulk sleep muawwidhat reminder notification dua", destination: .islamPage(.sunnahReminders)),
     ]
@@ -630,18 +581,18 @@ extension SettingsSearchEntry {
 
 #endif
 
-/// The readers that keep their own font and text size, named by what this app ships: the hadith
+/// The readers that keep their own font and size, named by what this app ships: the hadith
 /// books are HAS_HADITH (Al-Quran and Al-Adhan have no Hadith Settings to point at), the Quran
 /// reader HAS_QURAN.
 enum IslamSettingsCopy {
     #if HAS_QURAN && HAS_HADITH
-    static let ownFonts = String(localized: "The Quran and the hadith books keep their own fonts, in Quran Settings and Hadith Settings.")
-    static let ownTextSizes = String(localized: "The Quran and the hadith books keep their own text sizes, in Quran Settings and Hadith Settings.")
+    static let ownFonts = String(localized: "The hadith books use this font too.")
+    static let ownArabicSizes = String(localized: "For the duas, the dhikr and the 99 Names. The Quran, the hadith books and the alphabet keep their own sizes.")
     #elseif HAS_QURAN
-    static let ownFonts = String(localized: "The Quran keeps its own fonts, in Quran Settings.")
-    static let ownTextSizes = String(localized: "The Quran keeps its own text sizes, in Quran Settings.")
+    static let ownFonts = ""
+    static let ownArabicSizes = String(localized: "For the duas, the dhikr and the 99 Names. The Quran and the alphabet keep their own sizes.")
     #else
     static let ownFonts = ""
-    static let ownTextSizes = ""
+    static let ownArabicSizes = String(localized: "For the duas, the dhikr and the 99 Names. The alphabet keeps its own size.")
     #endif
 }

@@ -44,9 +44,6 @@ struct QiraatExplorerView: View {
     /// The pair this screen was opened to compare (a narrator's page walks him against Hafs; the
     /// comparison sheet's Compare Two hands over its two sides), until the first build writes it.
     @State private var pendingPair: (a: String, b: String)?
-    /// Opened from the reader's own comparison sheet, which already stands on the ayah: the door back
-    /// to the reader would only stack a second copy of it.
-    private let openedFromReader: Bool
     /// Counts builds, so a superseded build's `defer` cannot put away the spinner its successor raised.
     @State private var buildGeneration = 0
 
@@ -75,6 +72,12 @@ struct QiraatExplorerView: View {
     @AppStorage("qiraatExplorerLetters") private var showLetters = true
     @State private var showPicker = false
     @State private var showUnlock = false
+    /// Qiraat Stats, pushed from the capsule over the page (`statsSection`).
+    @State private var statsOpen = false
+    /// The screens open behind the Explorer: the capsule is greyed while Qiraat Stats is one of them, and
+    /// the page it pushes is handed the set, since a pushed page takes the stack's environment.
+    @Environment(\.openScreens) private var openScreens
+    @Environment(\.openScreenInstances) private var openScreenInstances
     @State private var warmTask: Task<Void, Never>?
     @State private var bandMemo = BandMemo()
     @State private var pictures = PictureMemo()
@@ -91,7 +94,6 @@ struct QiraatExplorerView: View {
         _surahID = State(initialValue: surah)
         _hafsAyah = State(initialValue: anchor)
         _seekFirstPlace = State(initialValue: false)
-        openedFromReader = originTag != nil
         // The reader's comparison sheet built this very place (`QiraatPlaceCache`).
         _place = State(initialValue: Self.seeded(mode: .ayah, at: QiraatPlaceRef(surah: surah, ayah: anchor), pair: nil).place)
     }
@@ -127,7 +129,6 @@ struct QiraatExplorerView: View {
         _surahID = State(initialValue: remembered?.surah ?? 1)
         _hafsAyah = State(initialValue: remembered?.ayah ?? 4)
         _seekFirstPlace = State(initialValue: remembered == nil)
-        openedFromReader = false
         if let remembered {
             let seeded = Self.seeded(mode: mode, at: remembered, pair: nil)
             _place = State(initialValue: seeded.place)
@@ -252,6 +253,10 @@ struct QiraatExplorerView: View {
             ToolbarItem(placement: .primaryAction) { optionsMenu }
         }
         .openScreen(.qiraatExplorer)
+        .pushDestination(isPresented: $statsOpen) {
+            StatsHost(.qiraat)
+                .carryingOpenScreens(openScreens.union([.qiraatExplorer]), openScreenInstances)
+        }
         .sheet(isPresented: $showPicker) { placePicker }
         .sheet(isPresented: $showUnlock) { QiraatExplorerUnlockSheet() }
         .task(id: buildKey) { await rebuild() }
@@ -585,14 +590,34 @@ struct QiraatExplorerView: View {
         }
     }
 
+    /// Qiraat Stats as a capsule over the page, a tab's Stats door (Abu, 2026-12-20: "Put qiraat stats in
+    /// qiraat explorer"): until then its one door was the first row of LEARN THE QIRAAT, at the foot. It
+    /// stands above the Real | Every picker, the row a step scrolls back to, so it is there as the Explorer
+    /// opens and out of the way while stepping. The toolbar has no room: a second button beside the options
+    /// pushes All Riwayat | Compare Two off the middle. Greyed while Qiraat Stats is open behind.
+    private var statsSection: some View {
+        let isOpen = openScreens.contains(.qiraatNumbers)
+        return Section {
+            TabDoorCapsules(doors: [TabDoorCapsule(String(localized: "Stats"), systemImage: "chart.bar.xaxis") {
+                if !statsOpen { statsOpen = true }
+            }])
+            .disabled(isOpen)
+            .opacity(isOpen ? 0.55 : 1)
+            .accessibilityHint(isOpen ? OpenScreen.qiraatNumbers.alreadyHereCaption : "")
+            .listRowBackground(Color.clear)
+        }
+    }
+
     @ViewBuilder
     private var allSections: some View {
         introSection
+        statsSection
         tierSection
 
         if let place, isShowable(place.key) {
             Section {
                 ayahCard(place)
+                openInQuranRow
             } footer: {
                 // The twelve beta riwayat are one tap away where the count is read (Abu, 2026-11-29: "Qiraat
                 // explorer doesn't support beta riwayaat?"): they were offered only in the options menu
@@ -640,6 +665,7 @@ struct QiraatExplorerView: View {
             // 2026-11-30: "when I open qiraat explorer STILL PROGRESS VIEW FOR LOADING").
             Section {
                 pendingAyahCard
+                openInQuranRow
             }
             if showBusy {
                 Section {
@@ -647,6 +673,24 @@ struct QiraatExplorerView: View {
                 }
             }
         }
+    }
+
+    /// The way from a place to the page itself, right under the ayah it opens (Abu, 2026-12-20: "in Qiraat
+    /// explorer have a button to open the ayah in quran"): until then it was the first row of MORE, at the
+    /// foot of the page. The Quran tab opens the reader at the ayah, numbered as the riwayah the reader
+    /// shows numbers it. From the reader's own comparison sheet too: the sheets close and the reader turns
+    /// to the ayah the steps have led to (`AppLinkRouter`).
+    private var openInQuranRow: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            AppLinkRouter.open(.ayah(surah: surahID, ayah: readerAyahObject?.id ?? hafsAyah))
+        } label: {
+            SettingsRowLabel(title: OpenInTab.quranTitle, systemImage: OpenInTab.quranSymbol)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Open \(ayahSheetTitle(surahNumber: surahID, ayahNumber: hafsAyah)) in the reader"))
     }
 
     private func ayahCard(_ place: QiraatPlace) -> some View {
@@ -769,10 +813,14 @@ struct QiraatExplorerView: View {
             return String(localized: "Each thread is a riwayah, in the color of its city. Here they run together from the first word to the last.")
         }
         var note = String(localized: "Each thread is a riwayah, in the color of its city. They run together where the words are the same and part where a word is read another way.")
-        if model.knots.contains(where: { $0.skeleton != nil }) {
+        let bare = model.knots.filter { $0.skeleton != nil }
+        if bare.contains(where: { !Settings.isHijaziFontName($0.lanes.first?.face ?? Settings.hijaziFontName) }) {
+            note += " " + String(localized: "They part from the word with no dots or vowels: as the first copies wrote it, and under it the same letters in today's script.")
+        } else if !bare.isEmpty {
+            // Read in the Hijazi face, the readings are in the first copies' hand already: one line.
             note += " " + String(localized: "They part from the word as the first copies wrote it, with no dots or vowels.")
         }
-        return note
+        return note + " " + String(localized: "Tap a word for its card.")
     }
 
     /// Nothing to show under the chosen tier, and what the other one would: an ayah whose words are all the
@@ -1037,19 +1085,6 @@ struct QiraatExplorerView: View {
     @ViewBuilder
     private func moreSection(hasReference: Bool) -> some View {
         Section {
-            // The way from a place to the page itself: the Quran tab opens the reader at this ayah, in
-            // the riwayah the reader displays. Not from the reader's own sheet, which stands on it.
-            if !openedFromReader {
-                Button {
-                    Settings.shared.hapticFeedback()
-                    AppNavigation.shared.open(.ayah(surahID, readerAyahObject?.id ?? hafsAyah))
-                } label: {
-                    SettingsRowLabel(title: OpenInTab.quranTitle, systemImage: OpenInTab.quranSymbol,
-                                     subtitle: String(localized: "Open \(ayahSheetTitle(surahNumber: surahID, ayahNumber: hafsAyah)) in the reader"))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
             // The place as a link: it opens the reader at this ayah with its Qiraah Comparison over it
             // (`AppLink.qiraah`), where every riwayah's reading of it is side by side.
             Button {
@@ -1146,12 +1181,14 @@ struct QiraatExplorerView: View {
     @ViewBuilder
     private var duelSections: some View {
         introSection
+        statsSection
         tierSection
 
         if let duel, isShowable(duel.place.key), (duel.a == duelA && duel.b == duelB) || !showBusy {
             Section {
                 duelTextRow(duel, tag: duel.a, tinted: duel.aTint)
                 duelTextRow(duel, tag: duel.b, tinted: duel.bTint)
+                openInQuranRow
             } footer: {
                 // Either side beta: what its BETA badge means (2026-12-05).
                 if Settings.Riwayah.isBeta(duel.a) || Settings.Riwayah.isBeta(duel.b) {
@@ -1197,6 +1234,7 @@ struct QiraatExplorerView: View {
                 } else {
                     pendingAyahCard
                 }
+                openInQuranRow
             }
         }
     }
@@ -1752,7 +1790,9 @@ struct QiraatReadersFlow: View {
             HStack(spacing: 5) {
                 Text(qiraah.name)
                     .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
-                    .lineLimit(1)
+                    // One line, but for a name wider than the space beside the words (`LeadingChipFlow`).
+                    .lineLimit(compact ? 1 : 2)
+                    .multilineTextAlignment(.leading)
                 if qiraah.beta, showsBeta {
                     BetaBadge()
                 }
@@ -1766,7 +1806,7 @@ struct QiraatReadersFlow: View {
         .buttonStyle(.plain)
         // The card's arrow at the chip that asked.
         .cardPopover(isPresented: Binding(get: { explaining == qiraah.id },
-                                          set: { if !$0, explaining == qiraah.id { explaining = nil } })) {
+                                          set: { if $0 { explaining = qiraah.id } else if explaining == qiraah.id { explaining = nil } })) {
             QiraahCard(qiraah: qiraah, accent: accent) { profile in
                 explaining = nil
                 // The page rises once the card has gone.
@@ -2296,7 +2336,7 @@ struct QiraatSiteHeader: View {
         }
         .buttonStyle(.plain)
         .cardPopover(isPresented: Binding(get: { explaining == term },
-                                          set: { if !$0, explaining == term { explaining = nil } })) {
+                                          set: { if $0 { explaining = term } else if explaining == term { explaining = nil } })) {
             QiraatSiteTermCard(term: term, accent: accent)
                 .qiraahCardPresentation()
         }

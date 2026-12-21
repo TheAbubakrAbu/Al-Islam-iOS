@@ -619,6 +619,8 @@ extension View {
 /// on the 17 Pro simulator, 2026-12-09; the other reading sent a lower-half chip's card off the bottom).
 private struct VerticalCardPopover<Card: View>: ViewModifier {
     @Binding var isPresented: Bool
+    /// False for a control that does more than show its card (`cardPopover(isPresented:switches:)`).
+    let switches: Bool
     let card: () -> Card
     @State private var opensBelow = true
 
@@ -629,9 +631,143 @@ private struct VerticalCardPopover<Card: View>: ViewModifier {
             let middle = UIScreen.main.bounds.height / 2
             content
                 .onGeometryChange(for: Bool.self) { $0.frame(in: .global).midY < middle } action: { opensBelow = $0 }
-                .popover(isPresented: $isPresented, arrowEdge: opensBelow ? .top : .bottom, content: card)
+                .overlay { marker }
+                .popover(isPresented: $isPresented, arrowEdge: opensBelow ? .top : .bottom, content: probedCard)
         } else {
-            content.popover(isPresented: $isPresented, content: card)
+            content
+                .overlay { marker }
+                .popover(isPresented: $isPresented, content: probedCard)
+        }
+    }
+
+    @ViewBuilder
+    private var marker: some View {
+        if switches { CardControlMarker(isPresented: $isPresented).accessibilityHidden(true) }
+    }
+
+    private func probedCard() -> some View {
+        card().background { CardPassthroughProbe().accessibilityHidden(true) }
+    }
+}
+
+// MARK: One tap from card to card
+
+/// A view over each control that opens a card, so a tap on one control while another's card is up
+/// closes that card AND opens its own.
+///
+/// iOS takes the first tap outside a popover for closing it and never hands it on, so in a grid of
+/// tiles every second tile took two taps (Abu, 2026-12-21: "Sometimes I have to double tap a button for
+/// the popover to pull up like for tajweed legend"). Apple asks for one: "let people close one popover
+/// and open another with a single click or tap" (HIG, Popovers). UIKit has the door for it: the views in
+/// a popover's `passthroughViews` still take touches while it is up. A SwiftUI button is no view of its
+/// own, so this one stands over it, at its exact frame, and answers for it only then: with no card up it
+/// is not there to a touch (`point(inside:)`), and the button takes it. Over it, not behind: iOS passes a
+/// tap on only when the window's own hit test lands on one of those views, and in a List row that test
+/// found the row (the Legend's Themes page). A tap anywhere else still only closes the card.
+private struct CardControlMarker: UIViewRepresentable {
+    @Environment(\.cardControlsReachable) private var isReachable
+    @Binding var isPresented: Bool
+
+    func makeUIView(context: Context) -> CardControlView { CardControlView() }
+
+    func updateUIView(_ view: CardControlView, context: Context) {
+        view.isOpen = isPresented
+        view.isReachable = isReachable
+        view.setOpen = { isPresented = $0 }
+    }
+}
+
+private struct CardControlsReachableKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /// False on a page kept mounted but not shown (the Legend's other two): its controls lie under the
+    /// finger all the same, and a tap meant for the page on screen would open a card on the hidden one.
+    var cardControlsReachable: Bool {
+        get { self[CardControlsReachableKey.self] }
+        set { self[CardControlsReachableKey.self] = newValue }
+    }
+}
+
+final class CardControlView: UIView {
+    var isOpen = false
+    var isReachable = true
+    var setOpen: (Bool) -> Void = { _ in }
+
+    /// Every one alive, in every window. Weak: a tile scrolled out of a lazy stack leaves by itself.
+    private static let all = NSHashTable<CardControlView>.weakObjects()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .clear
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
+        Self.all.add(self)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        guard isReachable, !isOpen, let window else { return false }
+        return super.point(inside: point, with: event) && Self.all.allObjects.contains { $0.isOpen && $0.window === window }
+    }
+
+    /// The controls a tap may reach while a card is up over `screen`: every one on it but the card's own,
+    /// whose tap closes its card as a tap outside does. Never one the screen covers (the reader under a sheet).
+    static func reachable(on screen: UIView?) -> [UIView] {
+        guard let screen else { return [] }
+        return all.allObjects.filter { $0.isReachable && !$0.isOpen && $0.window != nil && $0.isDescendant(of: screen) }
+    }
+
+    /// The card on screen, told by the probe inside it.
+    static weak var openCard: UIViewController?
+
+    @objc private func tapped() {
+        Settings.shared.hapticFeedback()
+        for other in Self.all.allObjects where other !== self && other.isOpen && other.window === window {
+            other.setOpen(false)
+        }
+        // Its own card once the other has left: asked for in the same moment, SwiftUI drops it when the two
+        // controls share a List row (the Legend's Themes page), and the tile took a second tap after all.
+        Self.whenGone(Self.openCard) { [weak self] in self?.setOpen(true) }
+    }
+
+    private static func whenGone(_ card: UIViewController?, tries: Int = 40, then open: @escaping () -> Void) {
+        guard let card, card.presentingViewController != nil, tries > 0 else { return open() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.025) { whenGone(card, tries: tries - 1, then: open) }
+    }
+}
+
+/// Inside a card: hands its popover the controls that may still be tapped. Asked again whenever the card
+/// moves to a window or lays out, since the tiles under it can change while it is up.
+private struct CardPassthroughProbe: UIViewRepresentable {
+    func makeUIView(context: Context) -> ProbeView { ProbeView() }
+    func updateUIView(_ view: ProbeView, context: Context) { view.connect() }
+
+    final class ProbeView: UIView {
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            connect()
+        }
+
+        func connect() {
+            guard window != nil else { return }
+            var responder: UIResponder? = self
+            while let next = responder?.next {
+                responder = next
+                guard let controller = next as? UIViewController, let screen = controller.presentingViewController,
+                      let popover = controller.popoverPresentationController else { continue }
+                CardControlView.openCard = controller
+                popover.passthroughViews = CardControlView.reachable(on: screen.view)
+                return
+            }
         }
     }
 }
@@ -656,8 +792,14 @@ private struct VerticalCardItemPopover<Item: Identifiable, Card: View>: ViewModi
 
 extension View {
     /// A card's popover above or below this control, never beside it (`VerticalCardPopover`).
-    func cardPopover<Card: View>(isPresented: Binding<Bool>, @ViewBuilder card: @escaping () -> Card) -> some View {
-        modifier(VerticalCardPopover(isPresented: isPresented, card: card))
+    ///
+    /// While one card is up, a tap on another such control closes it and opens the other's
+    /// (`CardControlMarker`), by setting `isPresented` true: a binding made from a shared selection has
+    /// to take a true as well as a false. `switches: false` keeps a control out of that, for one whose
+    /// tap does more than show its card.
+    func cardPopover<Card: View>(isPresented: Binding<Bool>, switches: Bool = true,
+                                 @ViewBuilder card: @escaping () -> Card) -> some View {
+        modifier(VerticalCardPopover(isPresented: isPresented, switches: switches, card: card))
     }
 
     /// A card's popover for `item`, above or below this control, never beside it.

@@ -361,12 +361,13 @@ struct SettingsAdhanView: View {
         }
 
         #if os(iOS)
-        // What is neither a prayer time nor a notification, as on Quran Settings: the sky, and the
+        // What is neither a prayer time nor a notification, named for what it is (MORE until 2026-12-21,
+        // Design Grammar section 8a): the sky, and the
         // tracker's own page (History & Insights). Simple Mode shows the tab's tracker only to
         // someone who marked a prayer in the last fourteen days, and ON THE ADHAN TAB below can put
         // it away in either mode, so this is its door the rest of the time (Docs/Product/Simple Mode
         // Guide.md, rule 3); with the tracker on the tab it is a second way in.
-        Section(header: Text("MORE")) {
+        Section(header: Text("SKY AND TRACKER")) {
             adhanPageLink(.sky, tint: SettingsTint.sky) { skyDestination }
 
             NavigationLink(destination: LazyDestination { PrayerTrackerView() }) {
@@ -1184,7 +1185,7 @@ struct NotificationView: View {
 
                 // The two doors that are not the prayers' own alerts (2026-12-13: they shared the
                 // first card with Prayer Notifications).
-                Section(header: Text("MORE")) {
+                Section(header: Text("REMINDERS")) {
                     NavigationLink(destination: LazyDestination { NaggingModeView() }) {
                         SettingsRowLabel(title: String(localized: "Nagging Mode"),
                                          systemImage: SettingsNotificationsPage.naggingMode.systemImage,

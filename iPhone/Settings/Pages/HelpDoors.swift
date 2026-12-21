@@ -436,14 +436,17 @@ enum HelpDoorCatalog {
                                                 systemImage: "rectangle.compress.vertical") { on in
                                   withAnimation(.easeInOut) { settings.simpleMode = on }
                               }]))
-        let textSize = IslamTextSize.size(for: settings.islamTextSize)
+        // Islam Settings' Arabic size (2026-12-20); it took the place of a Text Size for the whole tab.
+        let arabicSized = settings.islamArabicSizeIndex > 0
         doors.append(HelpDoor(id: "islam.textsize", title: String(localized: "Text Too Small?"),
-                              caption: String(localized: "A text size just for the Al-Islam tab."),
-                              answerName: String(localized: "Text Size"),
+                              caption: String(localized: "Make the Arabic of the duas, dhikr and Names larger."),
+                              answerName: String(localized: "Arabic Text"),
                               systemImage: "textformat.size", tint: SettingsTint.islam,
                               secondaryTint: SettingsTint.islamSecondary,
-                              landing: .screen { AnyView(IslamTextSizeSettingsView()) },
-                              value: textSize.map(IslamTextSize.name) ?? String(localized: "Device"), isOn: textSize != nil))
+                              landing: .page(.islamPage(.arabicText)),
+                              value: arabicSized ? Settings.islamArabicSizeName(settings.islamArabicSizeIndex)
+                                  : String(localized: "Device"),
+                              isOn: arabicSized))
         // The face the duas, dhikr, Names and letters share (2026-12-01).
         doors.append(HelpDoor(id: "islam.font", tipID: "islam.font", title: String(localized: "Want Another Arabic Font?"),
                               caption: String(localized: "One Arabic font for the duas, dhikr, Names and letters."),
@@ -766,7 +769,7 @@ struct HelpDoorsSheet: View {
                         }
                     }
 
-                    Section(header: Text("MORE")) {
+                    Section(header: Text("TUTORIAL AND TIPS")) {
                         TutorialDoorRow(tab: TutorialTab(helpDoorArea: area))
 
                         ForEach(HelpDoorFeatures.tipAreas(for: area)) { tipArea in

@@ -83,7 +83,7 @@ let commonDhikrItems: [CommonDhikr] = [
                 source: "Muslim 601"),
     CommonDhikr(arabicText: "سُبحَانَ المَلِكِ القُدُّوسِ", transliteration: "SubHaanal-Malikil-Quddoos", translation: "Glory be to the King, the Most Holy",
                 source: "Abu Dawud 1430, Sahih"),
-    CommonDhikr(arabicText: "سُبحَانَكَ اللَّهُمَّ وَبِحَمدِكَ، أَشهَدُ أَن لَا إِلَٰهَ إِلَّا أَنتَ، أَستَغفِرُكَ وَأَتُوبُ إِلَيكَ", transliteration: "SubHaanakallahumma wa biHamdika, ashhadu an la ilaaha illa anta, astaghfiruka wa atoobu ilayk", translation: "Glory be to You, O Allah, and praise be to You. I bear witness that there is no deity worthy of worship except You. I seek Your forgiveness and turn to You in repentance",
+    CommonDhikr(arabicText: "سُبحَانَكَ اللَّهُمَّ وَبِحَمدِكَ، أَشهَدُ أَن لَا إِلَٰهَ إِلَّا أَنتَ، أَستَغفِرُكَ وَأَتُوبُ إِلَيكَ", transliteration: "SubHaanakallahumma wa biHamdika, ashhadu allaa ilaaha illa anta, astaghfiruka wa atoobu ilayk", translation: "Glory be to You, O Allah, and praise be to You. I bear witness that there is no deity worthy of worship except You. I seek Your forgiveness and turn to You in repentance",
                 source: "Tirmidhi 3433, Sahih"),
     CommonDhikr(arabicText: "اللَّهُمَّ أَعِنِّي عَلَىٰ ذِكرِكَ وَشُكرِكَ وَحُسنِ عِبَادَتِكَ", transliteration: "Allahumma a‘inni ‘ala dhikrika wa shukrika wa Husni ‘ibaadatik", translation: "O Allah, help me to remember You, to thank You, and to worship You well",
                 source: "Abu Dawud 1522, Sahih"),
@@ -402,8 +402,9 @@ struct AdhkarRow: View, Equatable {
     #endif
 
     private var arabicFont: Font {
-        useQuranicFont ? Font.arabic(appearance.islamArabicFontName, size: WatchMetric.pick(30, watch: 20))
-                       : WatchMetric.pick(.title2, watch: .body)
+        // Islam Settings' Arabic size grows the phone's cards; the watch keeps its own.
+        useQuranicFont ? Font.arabic(appearance.islamArabicFontName, size: WatchMetric.pick((30 * appearance.islamArabicScale).rounded(), watch: 20))
+                       : WatchMetric.pick(Font.arabicStyle(.title2, scale: appearance.islamArabicScale), watch: .body)
     }
 
     /// Whether `arabicFont` resolves to a bundled face, and so must opt out of the app-wide rounded design.

@@ -74,7 +74,7 @@ struct QuranInNumbersView: View {
             ResourceHeroSection(ResourceHero(
                 eyebrow: String(localized: "QURAN STATS"),
                 systemImage: "chart.bar.xaxis",
-                headline: String(localized: "114 surahs at a glance"),
+                headline: String(localized: "114 surahs at a glance").localizedDigits,
                 message: String(localized: "The whole mushaf as a wheel; how it is divided into manzils, juz and pages, and where its middle falls; how long each surah and each ayah is; the order of revelation, and how the Makki surahs, revealed before the Hijrah, differ from the Madani ones revealed after it; how the surahs open, the basmalah, the letters that open 29 surahs, the places of prostration, and the ayahs said again word for word. Every figure is counted from the text the reader uses. Slide a finger across any picture to read it.")
             ).folding(.message))
 
@@ -97,8 +97,12 @@ struct QuranInNumbersView: View {
                 lettersSection(numbers)
                 prostrationSection(numbers)
                 refrainSection(numbers)
-                // The other book of pictures about the same text: how the ten recite it.
-                Section { QiraatNumbersDoorRow() }
+                // The other book of pictures about the same text: how the ten recite it. Only while the
+                // Quran tab shows the qiraat (Show Riwayah / Qiraah), like its Qiraat door (Abu, 2026-12-20:
+                // "Put qiraat stats in qiraat explorer and im Quran if show qiraah is true").
+                if Settings.shared.showQiraahDetails {
+                    Section { QiraatNumbersDoorRow() }
+                }
             }
         }
         .applyConditionalListStyle()

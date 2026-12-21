@@ -542,13 +542,38 @@ final class HadithPack: @unchecked Sendable {
     /// verdict the data carries, in its stored order. Empty means "no grading is known" - never
     /// "ungraded by scholars" (and Bukhari/Muslim carry none by design; the collections are sahih).
     func grades(row: Int) -> [(name: String, grade: String)] {
-        let raw = string(row: row, field: 3)
+        Self.gradings(in: string(row: row, field: 3))
+    }
+
+    private static func gradings(in raw: String) -> [(name: String, grade: String)] {
         guard !raw.isEmpty else { return [] }
         return raw.split(separator: "\u{1E}").compactMap { entry in
             let parts = entry.split(separator: "\u{1F}", maxSplits: 1, omittingEmptySubsequences: false)
             guard let grade = parts.last, !grade.isEmpty else { return nil }
             let name = parts.count == 2 ? String(parts[0]) : ""
             return (name, String(grade))
+        }
+    }
+
+    /// The gradings of every row `wanted` asks for, for a background pass over a whole book
+    /// (`HadithGraderTable`): a block with no such row is never unpacked, only the grade strings are
+    /// made, and nothing is left in the cache.
+    func readGradings(where wanted: (Int) -> Bool, _ found: (Int, [(name: String, grade: String)]) -> Void) {
+        for index in blocks.indices {
+            let block = blocks[index]
+            let lower = max(block.firstRow, 0)
+            let upper = min(index + 1 < blocks.count ? blocks[index + 1].firstRow : rows.count, rows.count)
+            guard lower < upper, (lower..<upper).contains(where: wanted) else { continue }
+            autoreleasepool {
+                guard let raw = Self.decompress(data, offset: block.textOffset, length: block.textLength,
+                                                rawLength: block.textRawLength, codec: textCodec) else { return }
+                var reader = PackReader(bytes: raw)
+                for row in lower..<upper {
+                    for _ in 0..<3 { reader.skipString() }
+                    let line = reader.string()
+                    if wanted(row) { found(row, Self.gradings(in: line)) }
+                }
+            }
         }
     }
 
@@ -1070,6 +1095,12 @@ private struct PackReader {
         let low = UInt64(UInt32(truncatingIfNeeded: u32()))
         let high = UInt64(UInt32(truncatingIfNeeded: u32()))
         return low | (high << 32)
+    }
+
+    /// Past the string at the cursor, without making it.
+    mutating func skipString() {
+        let length = u32()
+        cursor = min(cursor + max(length, 0), count)
     }
 
     mutating func string() -> String {

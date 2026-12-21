@@ -42,6 +42,8 @@ struct PillarsView: View {
                                 .articleCardRow()
                         }
 
+                        FaithPicturesSection(pictures: .pillars)
+
                         IslamArticleIndexSections(groups: IslamArticleCatalog.pillarsGroups, unfolded: $unfoldedGroups)
 
                         // The libraries that carry these beliefs on: the case that they are true, the
@@ -341,17 +343,62 @@ enum QuoteMarks {
 /// not an observation of `QuranData`, so a load step never re-evaluates every quote on a page). In
 /// the one case the text is not there yet, an article opened in the first moments of a cold launch,
 /// the citation shows alone and the words follow once the Quran has loaded.
+#if os(iOS) && HAS_QURAN
+private enum QuranQuoteTajweed {
+    /// The cited ayahs painted from the cache, or nil after asking for the ones that are not in it.
+    @MainActor
+    static func text(_ reference: QuranQuoteReference, ready: @escaping @MainActor () -> Void) -> AttributedString? {
+        var whole = AttributedString()
+        var isWhole = true
+        for number in reference.ayahs {
+            guard let ayah = QuranData.shared.ayah(surah: reference.surah, ayah: number) else { return nil }
+            // The same Hafs line `QuranQuoteSource` quotes.
+            let raw = ayah.rawArabicText(surahId: reference.surah, qiraahOverride: "")
+            let shown = ayah.displayArabicText(surahId: reference.surah, clean: false, qiraahOverride: "")
+            if !whole.characters.isEmpty { whole.append(AttributedString(" ")) }
+            switch TajweedStore.shared.cachedAttributedText(surah: reference.surah, ayah: number, text: raw, displayText: shown) {
+            case .painted(let text): whole.append(text)
+            case .nothing: whole.append(AttributedString(shown))
+            case nil:
+                isWhole = false
+                TajweedStore.shared.paintOffMain(surah: reference.surah, ayah: number, text: raw, displayText: shown, completion: ready)
+            }
+        }
+        return isWhole ? whole : nil
+    }
+}
+#endif
+
 private struct QuranQuoteView: View {
     let reference: QuranQuoteReference
     let words: ClosedRange<Int>?
 
     @State private var late: QuranQuoteText?
+    #if os(iOS) && HAS_QURAN
+    @Environment(\.appearance) private var appearance
+    /// Bumped when a paint this quote was waiting for is ready.
+    @State private var paints = 0
+    #endif
+
+    /// The Arabic in the reader's tajweed colors, or nil for the plain line (they are off, or the paint has
+    /// not run yet: it runs off the main thread and the quote draws again when it is done, as a row of the
+    /// reader does).
+    private var painted: AttributedString? {
+        #if os(iOS) && HAS_QURAN
+        guard !appearance.quoteTajweed.isEmpty else { return nil }
+        // Read here, or a bump would not draw the quote again.
+        _ = paints
+        return QuranQuoteTajweed.text(reference) { paints &+= 1 }
+        #else
+        return nil
+        #endif
+    }
 
     var body: some View {
         let resolved = late ?? QuranQuoteSource.resolve(reference)
         if let resolved {
             ScriptureQuoteBody(text: "\(QuoteMarks.wrapped(resolved.english)) (\(reference.citation))",
-                               arabic: resolved.arabic, dimmed: false, emphasis: words, opens: .quran(reference))
+                               arabic: resolved.arabic, painted: painted, dimmed: false, emphasis: words, opens: .quran(reference))
                 .equatable()
         } else {
             ScriptureQuoteBody(text: "(\(reference.citation))", arabic: nil, dimmed: false, opens: .quran(reference))
@@ -372,6 +419,9 @@ private struct ScriptureQuoteBody: View, Equatable {
     /// The Arabic original: the ayah, or the hadith's matn (the Prophet's words, or the Companion's
     /// report), without the chain of narrators.
     let arabic: String?
+    /// The same words in the reader's tajweed colors, drawn instead of `arabic`: the letters no rule colors
+    /// are in full ink, as in the reader, since the accent would read as one more rule.
+    var painted: AttributedString? = nil
     /// Hadith and the words of the Companions render slightly softened (0.85 opacity) so ayat keep
     /// the fullest accent, and their Arabic is set in the Islam tab's face rather than the mushaf face.
     let dimmed: Bool
@@ -396,7 +446,40 @@ private struct ScriptureQuoteBody: View, Equatable {
 
     static func == (lhs: ScriptureQuoteBody, rhs: ScriptureQuoteBody) -> Bool {
         lhs.text == rhs.text && lhs.arabic == rhs.arabic && lhs.dimmed == rhs.dimmed && lhs.emphasis == rhs.emphasis
-            && lhs.opens == rhs.opens
+            && lhs.opens == rhs.opens && lhs.painted == rhs.painted
+    }
+
+    /// The painted line, its words outside `emphasis` at half strength.
+    private func paintedText(_ painted: AttributedString) -> Text {
+        #if os(iOS)
+        guard let emphasis else { return Text(painted) }
+        var line = painted
+        var token = 0
+        var start: AttributedString.Index?
+        func soften(_ range: Range<AttributedString.Index>) {
+            for run in painted[range].runs {
+                // The painter writes its colors in UIKit's scope.
+                let ink = run.swiftUI.foregroundColor ?? run.uiKit.foregroundColor.map { Color(uiColor: $0) } ?? .primary
+                line[run.range].uiKit.foregroundColor = nil
+                line[run.range].swiftUI.foregroundColor = ink.opacity(0.45)
+            }
+        }
+        for index in painted.characters.indices {
+            if painted.characters[index] == " " {
+                if let begin = start {
+                    if !emphasis.contains(token) { soften(begin..<index) }
+                    token += 1
+                    start = nil
+                }
+            } else if start == nil {
+                start = index
+            }
+        }
+        if let begin = start, !emphasis.contains(token) { soften(begin..<painted.endIndex) }
+        return Text(line)
+        #else
+        return Text(painted)
+        #endif
     }
 
     /// The Arabic as one `Text`: plain, or with the tokens outside `emphasis` lightened.
@@ -505,13 +588,13 @@ private struct ScriptureQuoteBody: View, Equatable {
         let parts = quoteAndCitation
         let quote = VStack(alignment: .leading, spacing: WatchMetric.pick(10, watch: 4)) {
             if let arabic, !arabic.isEmpty {
-                arabicText(arabic)
+                (painted.map(paintedText) ?? arabicText(arabic))
                     .font(arabicFont)
                     .arabicFontDesign(custom: arabicUsesCustomFace)
                     .lineSpacing(WatchMetric.pick(6, watch: 2))
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: .infinity, alignment: .trailing)
-                    .foregroundColor(accent)
+                    .foregroundColor(painted == nil ? accent : .primary)
                     // The AyahRow rule: a long Arabic line must WRAP, never clamp to "…". Inside a List
                     // row the text is otherwise free to take a single-line height and truncate.
                     .lineLimit(nil)

@@ -12,6 +12,8 @@ import Adhan
 // (`Settings.getPrayerTimes`, the last third from `optionalPrayers`), and the sun's height is the NOAA
 // position the Qiblah by the Sun tile already uses (`SunQibla.position`), so the curve and the times
 // always agree.
+//
+// The page can also look at any other city, and set two days side by side (AdhanStatsPlace.swift).
 
 /// Today at one place: the sun's height every five minutes, each prayer on that curve, and the spans.
 struct SunDay {
@@ -82,6 +84,22 @@ struct SunDay {
     let longitude: Double
     /// The Qiblah's bearing, nil within a kilometre of the Kaaba.
     let qibla: Double?
+    /// The day's Asr by the school the prayer list does not follow, as the Asr detail gives it.
+    var otherAsr: Date? = nil
+    /// How far the place's clock stands from the phone's, in seconds: 0 at the reader's own place. Every
+    /// date above is already moved by it, so the phone's calendar writes the place's hours, and only the
+    /// sun's position asks for the true moment (`sun(at:)`).
+    var shift: TimeInterval = 0
+
+    /// A true moment, on this day's clock.
+    func wall(_ moment: Date) -> Date { moment.addingTimeInterval(shift) }
+
+    /// Where the sun stands at `date`, read on this day's clock.
+    @MainActor
+    func sun(at date: Date) -> (altitude: Double, azimuth: Double) {
+        let position = SunQibla.position(at: date.addingTimeInterval(-shift), latitude: latitude, longitude: longitude)
+        return (position.altitude, position.azimuth)
+    }
 
     func marker(_ key: String) -> Marker? { markers.first { $0.key == key } }
 
@@ -120,51 +138,70 @@ struct SunDay {
             .filter { $0 >= start && $0 <= end }
     }
 
+    /// `place`: another city, on its own clock and by its country's method. nil is the reader's own place,
+    /// on the phone's clock and by their own method, exactly as the prayer list has it.
     @MainActor
-    static func make(settings: Settings, location: Location, now: Date = Date()) -> SunDay? {
+    static func make(settings: Settings, location: Location, place: StatsPlace? = nil, now moment: Date = Date()) -> SunDay? {
         let calendar = Calendar.current
+        let shift = place?.shift(at: moment) ?? 0
+        let now = moment.addingTimeInterval(shift)
+        /// The list for the day `date` falls in, its times moved onto the place's clock.
+        func times(_ date: Date) -> [Prayer]? {
+            settings.getPrayerTimes(for: date, at: location, fullPrayers: true, calculationOverride: place?.method)
+        }
         func prayer(_ name: String, in prayers: [Prayer]) -> Prayer? {
             prayers.first { $0.nameTransliteration == name }
         }
-        func altitude(_ date: Date) -> Double {
-            SunQibla.position(at: date, latitude: location.latitude, longitude: location.longitude).altitude
+        func time(_ name: String, in prayers: [Prayer]) -> Date? {
+            prayer(name, in: prayers)?.time.addingTimeInterval(shift)
+        }
+        func sun(_ date: Date) -> (altitude: Double, azimuth: Double) {
+            let position = SunQibla.position(at: date.addingTimeInterval(-shift), latitude: location.latitude, longitude: location.longitude)
+            return (position.altitude, position.azimuth)
         }
 
         var anchor = calendar.startOfDay(for: now)
-        if let todaysFajr = settings.getPrayerTimes(for: now, fullPrayers: true).flatMap({ prayer("Fajr", in: $0)?.time }),
+        if let todaysFajr = times(now).flatMap({ time("Fajr", in: $0) }),
            now < todaysFajr, let yesterday = calendar.date(byAdding: .day, value: -1, to: anchor) {
             anchor = yesterday
         }
         // Noon of each day, so a clock change at 2 AM cannot tip the lookup into the wrong day.
         guard let anchorNoon = calendar.date(byAdding: .hour, value: 12, to: anchor),
               let nextNoon = calendar.date(byAdding: .day, value: 1, to: anchorNoon),
-              let today = settings.getPrayerTimes(for: anchorNoon, fullPrayers: true),
-              let tomorrow = settings.getPrayerTimes(for: nextNoon, fullPrayers: true),
-              let fajr = prayer("Fajr", in: today)?.time else { return nil }
-        let nextFajr = prayer("Fajr", in: tomorrow)?.time
+              let today = times(anchorNoon),
+              let tomorrow = times(nextNoon),
+              let fajr = time("Fajr", in: today) else { return nil }
+        let nextFajr = time("Fajr", in: tomorrow)
+        /// The middle of this night, or where its last third begins.
+        func nightTime(midnight: Bool) -> Date? {
+            settings.optionalPrayers(for: anchorNoon, at: location, calculationOverride: place?.method,
+                                     duha: false, islamicMidnight: midnight, lastThird: !midnight).first?.time.addingTimeInterval(shift)
+        }
 
         let last = nextFajr ?? fajr.addingTimeInterval(86_400)
         let start = Date(timeIntervalSinceReferenceDate: (fajr.addingTimeInterval(-1800).timeIntervalSinceReferenceDate / 3600).rounded(.down) * 3600)
         let end = Date(timeIntervalSinceReferenceDate: (last.addingTimeInterval(1800).timeIntervalSinceReferenceDate / 3600).rounded(.up) * 3600)
 
         var samples: [Sample] = []
-        var time = start
-        while time <= end {
-            let position = SunQibla.position(at: time, latitude: location.latitude, longitude: location.longitude)
-            samples.append(Sample(date: time, altitude: position.altitude, azimuth: position.azimuth))
-            time = time.addingTimeInterval(300)
+        var step = start
+        while step <= end {
+            let position = sun(step)
+            samples.append(Sample(date: step, altitude: position.altitude, azimuth: position.azimuth))
+            step = step.addingTimeInterval(300)
         }
 
         var markers: [Marker] = []
         for key in ["Fajr", "Shurooq", "Dhuhr", "Asr", "Maghrib", "Isha"] {
             // Friday's Dhuhr is listed as Jumuah.
             let found = key == "Dhuhr" ? (prayer("Dhuhr", in: today) ?? prayer("Jumuah", in: today)) : prayer(key, in: today)
-            guard let found, found.time >= start, found.time <= end else { continue }
-            markers.append(Marker(key: key, name: found.displayName, date: found.time, altitude: altitude(found.time)))
+            guard let found else { continue }
+            let date = found.time.addingTimeInterval(shift)
+            guard date >= start, date <= end else { continue }
+            markers.append(Marker(key: key, name: found.displayName, date: date, altitude: sun(date).altitude))
         }
 
-        let sunrise = prayer("Shurooq", in: today)?.time
-        let maghrib = prayer("Maghrib", in: today)?.time
+        let sunrise = time("Shurooq", in: today)
+        let maghrib = time("Maghrib", in: today)
         var spans: [Span] = []
         if let sunrise, let maghrib, maghrib > sunrise {
             spans.append(Span(key: "daylight", title: String(localized: "Daylight"), start: sunrise, end: maghrib))
@@ -175,8 +212,7 @@ struct SunDay {
         if let maghrib, let nextFajr, nextFajr > maghrib {
             spans.append(Span(key: "night", title: String(localized: "Night"), start: maghrib, end: nextFajr))
             // The list's own Last Third, rounded as the list rounds it.
-            if let third = settings.optionalPrayers(for: anchorNoon, at: location, duha: false, islamicMidnight: false,
-                                                    lastThird: true).first?.time,
+            if let third = nightTime(midnight: false),
                third > maghrib, third < nextFajr {
                 spans.append(Span(key: "lastThird", title: String(localized: "Last Third"), start: third, end: nextFajr))
             }
@@ -184,8 +220,7 @@ struct SunDay {
 
         // The middle of the night, as the list's own optional time reckons it.
         let isha = markers.first { $0.key == "Isha" }?.date
-        var midnight = settings.optionalPrayers(for: anchorNoon, at: location, duha: false, islamicMidnight: true,
-                                                lastThird: false).first?.time
+        var midnight = nightTime(midnight: true)
         if let found = midnight, isha.map({ found <= $0 }) ?? true || nextFajr.map({ found >= $0 }) ?? true {
             midnight = nil
         }
@@ -210,7 +245,11 @@ struct SunDay {
         guard markers.count >= 2 else { return nil }
         return SunDay(start: start, end: end, anchor: anchor, samples: samples, markers: markers,
                       nextFajr: nextFajr, spans: spans, windows: windows, midnight: midnight,
-                      latitude: location.latitude, longitude: location.longitude, qibla: qibla)
+                      latitude: location.latitude, longitude: location.longitude, qibla: qibla,
+                      otherAsr: markers.contains { $0.key == "Asr" }
+                          ? settings.otherMadhabAsrTime(onSameDayAs: anchorNoon, at: location, calculationOverride: place?.method)?
+                              .addingTimeInterval(shift) : nil,
+                      shift: shift)
     }
 }
 
@@ -227,16 +266,32 @@ struct DayAndNightView: View {
     /// What `day` was worked out from (`source`).
     @State private var builtFrom: Int?
     @State private var progressDoor: TabProgressDoor?
+    /// The city the page looks at, nil for the reader's own place, and the one set beside it. Not kept
+    /// between visits: the page opens on today where the reader is.
+    @State private var place: StatsPlace?
+    @State private var other: StatsPlace?
+    @State private var otherDay: SunDay?
+
+    /// The place shown, by name.
+    private var shown: Location? { place?.location ?? live.currentLocation }
 
     var body: some View {
         List {
             ResourceHeroSection(ResourceHero(
                 eyebrow: String(localized: "ADHAN STATS"),
                 systemImage: "chart.bar.xaxis",
-                headline: live.currentLocation.map { String(localized: "Today in \($0.displayCity)") }
+                headline: shown.map { String(localized: "Today in \($0.displayCity)") }
                     ?? String(localized: "Today"),
                 message: String(localized: "Every prayer time follows the sun. This is its path today, and how the day and the night divide.")
             ).folding(.message))
+
+            StatsPlaceSection(place: $place, other: $other)
+
+            if let day, let other, let otherDay, let shown {
+                StatsComparison(place: StatsPlace.shortName(shown), day: day,
+                                other: StatsPlace.shortName(other.location), otherDay: otherDay,
+                                hoursAhead: (otherDay.shift - day.shift) / 3600)
+            }
 
             if !dayLeads { TabProgressSections(tab: .adhan, door: $progressDoor) }
 
@@ -251,11 +306,14 @@ struct DayAndNightView: View {
                 }
                 if let shadows = ShadowDay(day: day, hanafi: settings.hanafiMadhab) {
                     shadowSection(day, shadows)
+                    if let views = AsrViews(shadows: shadows, accent: appearance.accent) {
+                        asrSection(views)
+                    }
                 }
                 if day.samples.contains(where: { $0.altitude > 0 }) {
                     pathSection(day)
                 }
-            } else if live.currentLocation == nil {
+            } else if shown == nil {
                 EmptyStateView("Prayer times need a location before a calendar can be built.", symbol: "location.slash")
             }
 
@@ -264,7 +322,7 @@ struct DayAndNightView: View {
             if day != nil {
                 Section {
                     NavigationLink {
-                        PrayerYearView()
+                        PrayerYearView(place: place, other: other)
                     } label: {
                         Label("The Year in Prayer Times", systemImage: "chart.xyaxis.line")
                     }
@@ -293,17 +351,25 @@ struct DayAndNightView: View {
         hasher.combine(live.prayersData)
         hasher.combine(live.currentPrayer?.nameTransliteration)
         hasher.combine(settings.hanafiMadhab)
+        for city in [place, other] {
+            hasher.combine(city?.location.latitude)
+            hasher.combine(city?.location.longitude)
+            hasher.combine(city?.zone.identifier)
+            hasher.combine(city?.method)
+        }
         return hasher.finalize()
     }
 
     /// `source` is passed in: an `onChange` closure belongs to the view before the change.
     private func build(_ source: Int) {
-        guard let location = live.currentLocation else { day = nil; return }
+        guard let location = shown else { day = nil; otherDay = nil; return }
         // Again once the next Fajr has come, when the page was left open overnight.
-        let isOver = day?.nextFajr.map { Date() >= $0 } ?? true
+        func ended(_ day: SunDay?) -> Bool { day.flatMap { day in day.nextFajr.map { day.wall(Date()) >= $0 } } ?? true }
+        let isOver = ended(day) || (other != nil && ended(otherDay))
         guard builtFrom != source || isOver else { return }
         builtFrom = source
-        day = SunDay.make(settings: settings, location: location)
+        day = SunDay.make(settings: settings, location: location, place: place)
+        otherDay = other.flatMap { SunDay.make(settings: settings, location: $0.location, place: $0) }
     }
 
     // MARK: The sun
@@ -313,7 +379,7 @@ struct DayAndNightView: View {
         Section {
             TimelineView(.everyMinute) { context in
                 DataChartBlock(title: String(localized: "How high the sun is"), note: sunNote(day)) {
-                    sunChart(day, now: context.date)
+                    sunChart(day, now: day.wall(context.date))
                 }
             }
         } header: {
@@ -459,7 +525,7 @@ struct DayAndNightView: View {
         Section {
             TimelineView(.everyMinute) { context in
                 DataChartBlock(title: String(localized: "Daylight, fasting and night")) {
-                    DaySpansChart(day: day, spans: day.spans, now: context.date, accent: appearance.accent)
+                    DaySpansChart(day: day, spans: day.spans, now: day.wall(context.date), accent: appearance.accent)
                 }
             }
         } header: {
@@ -474,7 +540,7 @@ struct DayAndNightView: View {
             TimelineView(.everyMinute) { context in
                 DataChartBlock(title: String(localized: "The day as a clock"),
                                note: String(localized: "Noon is at the top and midnight at the bottom, and the ring takes the sky's color hour by hour. Fajr and Isha both fall in twilight, when the sky is lit but the sun is down.")) {
-                    DayClockDial(day: day, now: context.date, accent: appearance.accent)
+                    DayClockDial(day: day, now: day.wall(context.date), accent: appearance.accent)
                 }
             }
         } header: {
@@ -488,7 +554,7 @@ struct DayAndNightView: View {
         Section {
             TimelineView(.everyMinute) { context in
                 DataChartBlock(title: String(localized: "How long each prayer's time lasts"), note: windowsNote(day)) {
-                    DaySpansChart(day: day, spans: day.windows, now: context.date, accent: appearance.accent)
+                    DaySpansChart(day: day, spans: day.windows, now: day.wall(context.date), accent: appearance.accent)
                 }
             }
         } header: {
@@ -510,11 +576,31 @@ struct DayAndNightView: View {
         Section {
             TimelineView(.everyMinute) { context in
                 DataChartBlock(title: String(localized: "How long a shadow is"), note: shadows.note(settings: settings)) {
-                    ShadowChart(day: day, shadows: shadows, now: context.date, accent: appearance.accent)
+                    ShadowChart(day: day, shadows: shadows, now: day.wall(context.date), accent: appearance.accent)
                 }
             }
         } header: {
             Text("SHADOWS AND ASR")
+        }
+    }
+
+    // MARK: The two views on Asr
+
+    /// The picture and the two times, then what each view rests on, then the setting that chooses between
+    /// them.
+    private func asrSection(_ views: AsrViews) -> some View {
+        Section {
+            views
+            AsrProofs()
+            NavigationLink(destination: LazyDestination { SettingsAdhanView(showNotifications: false, standalonePage: .prayerCalculation) }) {
+                SettingsRowLabel(title: String(localized: "Asr Time"), systemImage: "sun.max.fill",
+                                 subtitle: String(localized: "The one your prayer times use"), tint: SettingsTint.prayer,
+                                 value: settings.hanafiMadhab ? String(localized: "asr.hanafi", defaultValue: "Hanafi")
+                                                              : String(localized: "asr.standard", defaultValue: "Standard"))
+            }
+            .tint(settings.accentColor.color)
+        } header: {
+            Text("WHEN ASR BEGINS")
         }
     }
 
@@ -524,7 +610,7 @@ struct DayAndNightView: View {
         Section {
             TimelineView(.everyMinute) { context in
                 DataChartBlock(title: String(localized: "The sun's path, seen from above"), note: SunPathDome.note(day, settings: settings)) {
-                    SunPathDome(day: day, now: context.date, accent: appearance.accent)
+                    SunPathDome(day: day, now: day.wall(context.date), accent: appearance.accent)
                 }
             }
         } header: {

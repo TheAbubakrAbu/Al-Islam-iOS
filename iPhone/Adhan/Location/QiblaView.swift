@@ -310,8 +310,8 @@ struct QiblaView: View {
     /// The compass, drawn (Abu, 2026-12-19: "maybe instead of using an emoji lets make a custom thing
     /// and make it look prettier when small, bigger, and full screen"): the Kaaba itself rides the dial
     /// in the direction of the Qiblah, always upright, with the needle behind it, and the mark at the top
-    /// is where it has to come to. From 90 points up the dial also carries a compass scale that turns with
-    /// the world, and an arc along the rim for how far there is left to turn.
+    /// is where it has to come to. An arc along the rim, at every size, is how far there is left to turn,
+    /// and from 70 points up the dial also carries a compass scale that turns with the world.
     ///
     /// It is 50 points, 100 or the whole screen, and the Kaaba, the needle and the mark are the same
     /// views at each, so the row's compass grows into the big one rather than being replaced by it.
@@ -334,9 +334,12 @@ struct QiblaView: View {
                 if size >= 100, let north = northAngle {
                     cardinalLetters(north: north)
                 }
-
-                turnArc(accent)
             }
+
+            // At every size: the row's resting compass shows how far there is to turn as well (Abu,
+            // 2026-12-20: "for the big qibla I love how far we are is accent color but it's not there for
+            // small qibla").
+            turnArc(accent)
 
             if isAtKaaba {
                 // No direction to point in: the needle would only chase noise (see `isAtKaaba`).

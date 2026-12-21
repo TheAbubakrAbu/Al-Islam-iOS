@@ -44,6 +44,9 @@ enum TabSection: CaseIterable, Identifiable {
     #if HAS_HADITH
     /// YOUR SUMMARY, the Hadith of the Day and Last Read tiles at the top of the Hadith tab.
     case hadithSummary
+    /// GRADES, how each book's hadiths are graded, under the books (Abu, 2026-12-20: "that is so sick that
+    /// should be on the main page").
+    case hadithGrades
     #endif
 
     /// The stored name, "tab.section". Never shown, never translated.
@@ -58,6 +61,7 @@ enum TabSection: CaseIterable, Identifiable {
         #endif
         #if HAS_HADITH
         case .hadithSummary: return "hadith.summary"
+        case .hadithGrades: return "hadith.grades"
         #endif
         }
     }
@@ -74,7 +78,7 @@ enum TabSection: CaseIterable, Identifiable {
         case .quranSummary: return .quran
         #endif
         #if HAS_HADITH
-        case .hadithSummary: return .hadith
+        case .hadithSummary, .hadithGrades: return .hadith
         #endif
         }
     }
@@ -91,6 +95,7 @@ enum TabSection: CaseIterable, Identifiable {
         #endif
         #if HAS_HADITH
         case .hadithSummary: return String(localized: "YOUR SUMMARY")
+        case .hadithGrades: return String(localized: "GRADES")
         #endif
         }
     }
@@ -107,6 +112,7 @@ enum TabSection: CaseIterable, Identifiable {
         #endif
         #if HAS_HADITH
         case .hadithSummary: return String(localized: "Your Summary")
+        case .hadithGrades: return String(localized: "Grades Chart")
         #endif
         }
     }
@@ -122,6 +128,7 @@ enum TabSection: CaseIterable, Identifiable {
         #endif
         #if HAS_HADITH
         case .hadithSummary: return "sparkles"
+        case .hadithGrades: return "checkmark.seal.fill"
         #endif
         }
     }
@@ -139,6 +146,7 @@ enum TabSection: CaseIterable, Identifiable {
         #endif
         #if HAS_HADITH
         case .hadithSummary: return true
+        case .hadithGrades: return false
         #endif
         }
     }
@@ -159,6 +167,8 @@ enum TabSection: CaseIterable, Identifiable {
         #if HAS_HADITH
         case .hadithSummary:
             return String(localized: "The Hadith of the Day and the hadith you last read, at the top of the tab. Turned off, the History button at the top of the tab still lists what you read.")
+        case .hadithGrades:
+            return String(localized: "How each book's hadiths are graded, under the books. Turned off, the chart is still on the Stats page.")
         #endif
         }
     }
@@ -189,6 +199,9 @@ enum TabSection: CaseIterable, Identifiable {
         // and About capsules now, TabAbout.swift.)
         case .hadithSummary:
             return false
+        // Simple keeps to the books; the chart is on the Stats page in both modes.
+        case .hadithGrades:
+            return settings.hides(.hadithGrades)
         #endif
         }
     }

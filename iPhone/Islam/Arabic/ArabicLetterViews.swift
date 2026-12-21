@@ -3888,6 +3888,8 @@ struct ArabicExampleRow: View {
 
 struct ArabicLetterRow: View, Equatable {
 
+    /// The size the row reads at before the slider's floor: the badge grows from it with the letter.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let sizeIndex: Int
     let letterData: LetterData
     let isFavorite: Bool
@@ -3961,7 +3963,9 @@ struct ArabicLetterRow: View, Equatable {
                 .arabicLetterTypeFloor(steps: sizeIndex)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .frame(width: 42, height: 38)
+                // The badge grows with the letter: at a fixed 42 by 38 the letter was squeezed back to the
+                // same size at every slider position (Abu, 2026-12-20).
+                .arabicLetterBadgeFrame(steps: sizeIndex, base: dynamicTypeSize)
                 .contentSurface(
                     clear: !isFavorite,
                     rectangle: true,
@@ -4247,8 +4251,20 @@ struct StopSignInfo: Identifiable {
     /// the word that carries one. U+06D9 (لا) and U+06DD (۝) never occur in the app's Hafs text; their
     /// examples add the sign to the cut words (`Example.addsMark`, `Example.endsWithNumber`).
     var marks: Set<UInt32> = []
+    /// How many times the app's Hafs text prints it (`StopSignTests` counts them); a pair of triplets is
+    /// one time, and the small seen counts only where it is a pause.
+    var count: Int = 0
+    /// Every ayah it stands in, for a sign printed fewer than five times.
+    var places: [Place] = []
+    /// What else the same mark says, where it has a second use.
+    var also: String? = nil
     /// Where the Hafs mushaf prints it. Every sign has one since 2026-11-18 (Abu: "give examples for each").
     var example: Example? = nil
+
+    struct Place: Hashable {
+        let surah: Int
+        let ayah: Int
+    }
 
     /// A place the sign is printed. The WORDS are always cut by token from the app's own Hafs text
     /// (never typed here); only a sign that text does not carry is added to them.
@@ -4275,23 +4291,23 @@ struct StopSignInfo: Identifiable {
         StopSignInfo(key: "mandatory", title: String(localized: "Mandatory Stop"), symbol: "مـ",
                      meaning: String(localized: "Stop here. Joining this word to the next would change or confuse the meaning."),
                      gist: String(localized: "Stop here"),
-                     arabicName: "الوَقفُ اللَّازِم", transliteration: "Waqf Laazim", marks: [0x06D8],
+                     arabicName: "الوَقفُ اللَّازِم", transliteration: "Waqf Laazim", marks: [0x06D8], count: 21,
                      example: Example(surah: 36, ayah: 76, words: 0...4,
                                       note: String(localized: "Read on without stopping, and “Indeed, We know” would sound like part of what they say."))),
         StopSignInfo(key: "preferred", title: String(localized: "Preferred Stop"), symbol: "قلى",
                      meaning: String(localized: "Stopping is better than continuing, though both are allowed."),
                      gist: String(localized: "Better to stop"),
-                     arabicName: "الوَقفُ أَولَى", transliteration: "Al-Waqf Awlaa", marks: [0x06D7],
+                     arabicName: "الوَقفُ أَولَى", transliteration: "Al-Waqf Awlaa", marks: [0x06D7], count: 511,
                      example: Example(surah: 2, ayah: 255, words: 16...22)),
         StopSignInfo(key: "permissible", title: String(localized: "Permissible Stop"), symbol: "ج",
                      meaning: String(localized: "Stop or continue as you like; both are equally fine."),
                      gist: String(localized: "Stop or read on"),
-                     arabicName: "الوَقفُ الجَائِز", transliteration: "Waqf Jaa’iz", marks: [0x06DA],
+                     arabicName: "الوَقفُ الجَائِز", transliteration: "Waqf Jaa’iz", marks: [0x06DA], count: 2_083,
                      example: Example(surah: 2, ayah: 255, words: 5...9)),
         StopSignInfo(key: "preferContinue", title: String(localized: "Prefer Continue"), symbol: "صلى",
                      meaning: String(localized: "Continuing is better than stopping, though stopping is allowed."),
                      gist: String(localized: "Better to read on"),
-                     arabicName: "الوَصلُ أَولَى", transliteration: "Al-Wasl Awlaa", marks: [0x06D6],
+                     arabicName: "الوَصلُ أَولَى", transliteration: "Al-Wasl Awlaa", marks: [0x06D6], count: 1_651,
                      example: Example(surah: 2, ayah: 255, words: 26...33)),
         StopSignInfo(key: "mustContinue", title: String(localized: "Must Continue"), symbol: "لا",
                      meaning: String(localized: "Do not stop here. If you run out of breath, go back a word or two and join the words again."),
@@ -4302,15 +4318,18 @@ struct StopSignInfo: Identifiable {
                                       note: String(localized: "The angels take them while saying “Peace be upon you”, so the reciter reads on. The text in this app does not print this sign; it is shown where the prints that use it set it."),
                                       addsMark: (word: 3, scalar: 0x06D9))),
         StopSignInfo(key: "stopAtOne", title: String(localized: "Stop at One"), symbol: "∴ ∴",
-                     meaning: String(localized: "Two triplets close together: stop at one of them or the other, never at both."),
-                     gist: String(localized: "Never at both"),
+                     meaning: String(localized: "Two triplets close together: stop at one of them or the other, never at both. You may also read on through both without stopping."),
+                     gist: String(localized: "One or neither"),
                      arabicName: "تَعَانُقُ الوَقف", transliteration: "Ta'aanuq al-Waqf", marks: [0x06DB],
+                     count: 3, places: [Place(surah: 2, ayah: 2), Place(surah: 5, ayah: 26), Place(surah: 5, ayah: 41)],
                      example: Example(surah: 2, ayah: 2, words: 0...6,
                                       note: String(localized: "Stop after rayb or after feeh, never at both. Either way the meaning is whole: “no doubt; in it is guidance”, or “no doubt in it; a guidance for those conscious of Allah”."))),
         StopSignInfo(key: "shortPause", title: String(localized: "Short Pause"), symbol: "س",
                      meaning: String(localized: "Hold the sound for a moment without taking a breath, then continue. Hafs has four: 18:1, 36:52, 75:27 and 83:14."),
                      gist: String(localized: "Pause, no breath"),
                      arabicName: "السَّكت", transliteration: "Sakt", marks: [0x06DC],
+                     count: 4, places: [Place(surah: 18, ayah: 1), Place(surah: 36, ayah: 52), Place(surah: 75, ayah: 27), Place(surah: 83, ayah: 14)],
+                     also: String(localized: "At the end of 69:28 the same small س means pause or merge, either one. Over a ص it is not a pause: in 2:245 and 7:69 the ص is read as a س, and in 52:37 it may be read either way."),
                      example: Example(surah: 75, ayah: 27, words: 0...2,
                                       note: String(localized: "Without the pause the noon would merge into the raa, and man raaq would run together as one word."))),
         StopSignInfo(key: "ayahEnd", title: String(localized: "Ayah End"), symbol: "۝",
@@ -4318,18 +4337,19 @@ struct StopSignInfo: Identifiable {
                      gist: String(localized: "Fine to stop"),
                      // The Quran face draws an Arabic-Indic number as the ring, so the digits are its marks too.
                      arabicName: "رَأسُ الآيَة", transliteration: "Ra’s al-Aayah", marks: Set([UInt32(0x06DD)] + Array(UInt32(0x0660)...UInt32(0x0669))),
+                     count: 6_236,
                      example: Example(surah: 112, ayah: 1, words: 0...3,
                                       note: String(localized: "The ring holds the number of the ayah it closes."),
                                       endsWithNumber: true)),
         StopSignInfo(key: "sujood", title: String(localized: "Make Sujood"), symbol: "۩",
                      meaning: String(localized: "A prostration of recitation is recommended here, for the reciter and anyone listening: stop, prostrate once, then carry on."),
                      gist: String(localized: "Prostrate once"),
-                     arabicName: "سَجدَةُ التِّلَاوَة", transliteration: "Sajdat at-Tilaawah", marks: [0x06E9],
+                     arabicName: "سَجدَةُ التِّلَاوَة", transliteration: "Sajdat at-Tilaawah", marks: [0x06E9], count: 15,
                      example: Example(surah: 96, ayah: 19, words: 0...4)),
         StopSignInfo(key: "hizb", title: String(localized: "Hizb Marker"), symbol: "۞",
                      meaning: String(localized: "Marks a quarter of a hizb (half a juz). A place marker for memorizing and reviewing, not a stop sign."),
                      gist: String(localized: "Not a stop"),
-                     arabicName: "رُبعُ الحِزب", transliteration: "Rub' al-Hizb", marks: [0x06DE],
+                     arabicName: "رُبعُ الحِزب", transliteration: "Rub' al-Hizb", marks: [0x06DE], count: 199,
                      example: Example(surah: 2, ayah: 142, words: 0...4,
                                       note: String(localized: "The second juz begins here.")))
     ]
@@ -4753,6 +4773,13 @@ extension View {
         modifier(ArabicLetterTypeFloor(steps: steps))
     }
 
+    /// The glass badge a letter row leads with (42 by 38 at `.large`), grown by as much as the slider grows
+    /// the letter inside it over `base`, so the letter has room to get larger (`Settings.arabicLetterScale`).
+    func arabicLetterBadgeFrame(steps: Int, base: DynamicTypeSize) -> some View {
+        let scale = max(1, Settings.arabicLetterScale(steps: steps, above: base))
+        return frame(width: (42 * scale).rounded(), height: (38 * scale).rounded())
+    }
+
     /// Starts the List row separator under this row at the row's leading edge. A List aligns the
     /// separator to the row's first TEXT, so under a centered specimen or a tile-led card the line
     /// started part-way across the row and read as a broken rule.
@@ -4774,19 +4801,25 @@ extension View {
 // MARK: - The article on a hamza
 
 /// What the alif of a laam alif is doing when it carries a hamza: only its seat (ٱلۡأَرۡضِ, ٱلۡإِنسَٰنَ) or,
-/// under the madd sign, a hamza AND a long alif (ٱلۡأٓخِرَةِ), each word cut where it is read: ٱلۡ + أَ + رۡضِ
+/// written أٓ, a hamza AND a long alif (ٱلۡأٓخِرَةِ), each word cut where it is read: ٱلۡ + أَ + رۡضِ
 /// against ٱلۡ + ءَا + خِرَةِ (Abu, 2026-12-10: "write it what it means ... الأرض is الـ أ رض While الأخرة is
 /// ال ءا خرة"). Then why the mushaf writes ءَا that way after a laam, and only there. Lives on the laam
 /// alif letter page and on `LaamAlifShapesView` (Abu, 2026-09-22: "add Ala and Alaa from laam alif").
 ///
 /// Before 2026-12-10 these were two sections, AL + HAMZA WITH FATHAH and AL + ALIF MAdd, each drawing the
-/// bare shape large (2026-09-20) with a sentence: they showed that the pair differ by the madd sign but not
-/// what the sign does to the alif. The spellings are escaped from the Hafs text, never typed.
+/// bare shape large (2026-09-20) with a sentence: they showed that the pair differ by a mark but not what
+/// the mark does to the alif. The spellings are escaped from the Hafs text, never typed.
+///
+/// The words are in the reader's tajweed colors, read from their own ayahs, and the text never calls أٓ a
+/// madd sign: it is drawn cut into ءَا, where no such sign stands (Abu, 2026-12-20: "it says madd sign but we
+/// removed it so no more madd sign. Also give it tajweed coloring too").
 struct LaamAlifHamzaSections: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
+    /// The words in their tajweed colors, once painted; plain until then.
+    @State private var painted: [String: AttributedString] = [:]
 
     /// A word, cut into what is read before the alif, the alif's own sound and the rest.
     private struct Split: Identifiable {
@@ -4826,7 +4859,7 @@ struct LaamAlifHamzaSections: View {
               title: String(localized: "A Hamza, Then a Long Alif"),
               symbol: "arrow.left.and.right",
               citation: String(localized: "al-aakhirati, the Hereafter (2:102)"),
-              detail: String(localized: "The madd sign here means what آ means outside the Quran: two letters, a hamza with a fatha and then a long alif, ءَا. Read ʾaa, two counts. A hamza before its long vowel is madd badal."),
+              detail: String(localized: "After a laam the mushaf writes two letters on the one alif: a hamza with a fatha and then a long alif, ءَا. Read ʾaa, two counts. A hamza before its long vowel is madd badal."),
               surah: 2, ayah: 102),
         Split(word: "\u{0671}\u{0644}\u{06E1}\u{0625}\u{0650}\u{0646}\u{0633}\u{064E}\u{0670}\u{0646}\u{064E}",
               pieces: ["\u{0671}\u{0644}\u{06E1}", "\u{0625}\u{0650}", "\u{0646}\u{0633}\u{064E}\u{0670}\u{0646}\u{064E}"],
@@ -4839,9 +4872,45 @@ struct LaamAlifHamzaSections: View {
     ]
 
     private var accent: Color { settings.accentColor.color }
+    /// The color of a two-count madd: the long alif of ءَا, and everything on the page about it.
+    private var maddColor: Color { TajweedLegendCategory.maddNatural.color }
 
     private func arabicFont(base: CGFloat, relativeTo style: Font.TextStyle) -> Font {
         settings.useFontArabic ? settings.scalableIslamArabicFont(base: base, relativeTo: style) : .system(style)
+    }
+
+    /// Paints one word as the reader paints it in its ayah, off the main thread. Every rule shows, one hidden
+    /// in the reader too: here the color is the lesson. All but the silent joining alif, since the word is
+    /// read on its own here, and starting on it that alif is said ("al").
+    @MainActor
+    private func paint(_ word: String, surah: Int, ayah: Int) async {
+        guard painted[word] == nil else { return }
+        await QuranData.shared.waitUntilLoaded()
+        let styled = await Task.detached(priority: .userInitiated) { () -> AttributedString? in
+            guard let verse = QuranData.shared.ayah(surah: surah, ayah: ayah) else { return nil }
+            let text = verse.rawArabicText(surahId: surah, qiraahOverride: "")
+            let words = text.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }
+            guard let index = words.firstIndex(of: word) else { return nil }
+            return TajweedStore.legendExamples.phraseText(
+                surah: surah, ayah: ayah, text: text, first: index, last: index,
+                categories: TajweedLegendCategory.allCases.filter { $0 != .hamzatWaslSilent }
+            )
+        }.value
+        guard let styled else { return }
+        painted[word] = styled
+    }
+
+    /// One piece of a split word in its colors: the rest of the word as it is painted whole, and of ءَا the
+    /// hamza plain and the madd's color on the alif alone (Abu, 2026-12-13: "don't color the Hamza only the Alif").
+    private func piece(_ index: Int, of split: Split) -> Text {
+        let piece = split.pieces[index]
+        if index == split.lit, split.isLong, let alif = piece.last {
+            return Text(verbatim: String(piece.dropLast())) + Text(verbatim: String(alif)).foregroundColor(maddColor)
+        }
+        guard index == split.pieces.count - 1, let whole = painted[split.word].map({ NSAttributedString($0) }),
+              whole.string.hasSuffix(piece) else { return Text(verbatim: piece) }
+        let length = (piece as NSString).length
+        return Text(AttributedString(whole.attributedSubstring(from: NSRange(location: whole.length - length, length: length))))
     }
 
     var body: some View {
@@ -4853,10 +4922,10 @@ struct LaamAlifHamzaSections: View {
             } header: {
                 SectionIconHeader(String(localized: "A SEAT, OR A SECOND LETTER?"), icon: "chair")
             } footer: {
-                Text("Look at the mark on the alif. A hamza with a vowel: the alif is only its seat. The madd sign: a hamza, then a long alif, ءَا.")
+                Text("Look at the alif. A hamza with a vowel, أَ or إِ: the alif is only its seat. Written أٓ after a laam: a hamza, then a long alif, ءَا.")
             }
 
-            // The madd sign has two meanings (Abu, 2026-12-12: "آ means something else in the Quran and outside
+            // آ has two meanings (Abu, 2026-12-12: "آ means something else in the Quran and outside
             // of the Quran. In Quran it means four five or six counts outside of Quran it means ءا. So like
             // قرءان even though written as قرآن").
             Section {
@@ -4875,38 +4944,42 @@ struct LaamAlifHamzaSections: View {
 
                 ArticleCallout(
                     paragraphs: [
-                        String(localized: "After a laam the mushaf uses the second meaning. A laam alif has room for only one alif, so the hamza sits on it and the madd sign stands for the long alif after it: ٱلۡأٓخِرَةِ is read ٱلۡءَاخِرَةِ, two counts (madd badal), like a natural madd."),
+                        String(localized: "After a laam the mushaf uses the second meaning. A laam alif has room for only one alif, so the hamza and the long alif after it share it: ٱلۡأٓخِرَةِ is read ٱلۡءَاخِرَةِ, two counts (madd badal), like a natural madd."),
                         String(localized: "Everywhere else the mushaf writes the pair out, a hamza on the line and then the alif: ءَامَنُواْ\u{200E} (2:9), ٱلۡقُرۡءَانُ\u{200E} (2:185). All 277 of the Quran's أٓ come straight after a laam: ٱلۡأٓخِرَةِ, لَأٓيَٰتٖ, لِأٓدَمَ."),
                     ],
                     title: String(localized: "Which One After a Laam"),
                     systemImage: "questionmark.circle")
             } header: {
-                SectionIconHeader(String(localized: "THE MADD SIGN HAS TWO MEANINGS"), icon: "arrow.left.and.right")
+                SectionIconHeader(String(localized: "THE TWO MEANINGS OF آ"), icon: "arrow.left.and.right")
             }
         }
     }
 
-    /// ٱلضَّآلِّينَ (1:7), the madd sign over a long vowel before a shaddah: six counts.
+    /// ٱلضَّآلِّينَ (1:7), a long vowel before a shaddah: six counts.
     private static let dualleen = "\u{0671}\u{0644}\u{0636}\u{0651}\u{064E}\u{0627}\u{0653}\u{0644}\u{0651}\u{0650}\u{064A}\u{0646}\u{064E}"
 
     @ViewBuilder
     private var maddTiles: some View {
-        maddTile(Self.dualleen, title: String(localized: "In the Quran"),
+        maddTile(painted[Self.dualleen].map { Text($0) } ?? Text(verbatim: Self.dualleen),
+                 title: String(localized: "In the Quran"),
                  note: String(localized: "Over a long vowel: hold it longer, four, five or six counts."),
-                 tint: .purple)
-        maddTile("\u{0642}\u{0631}\u{0622}\u{0646} = \u{0642}\u{0631}\u{0621}\u{0627}\u{0646}",
+                 tint: TajweedLegendCategory.maddNecessary.color)
+            .task { await paint(Self.dualleen, surah: 1, ayah: 7) }
+        maddTile(Text(verbatim: "\u{0642}\u{0631}\u{0622}\u{0646} = \u{0642}\u{0631}\u{0621}")
+                    + Text(verbatim: "\u{0627}").foregroundColor(maddColor)
+                    + Text(verbatim: "\u{0646}"),
                  title: String(localized: "Outside the Quran"),
                  note: String(localized: "Short for ءا, a hamza and then a long alif: قرآن is read قرءان."),
-                 tint: .orange)
+                 tint: maddColor)
     }
 
-    /// One meaning of the madd sign: an example, where it applies, what it asks for.
-    private func maddTile(_ arabic: String, title: String, note: String, tint: Color) -> some View {
+    /// One meaning of آ: an example in its tajweed colors, where it applies, what it asks for.
+    private func maddTile(_ arabic: Text, title: String, note: String, tint: Color) -> some View {
         VStack(spacing: 4) {
-            Text(arabic)
+            arabic
                 .font(arabicFont(base: WatchMetric.pick(30, watch: 22), relativeTo: .title))
                 .arabicFontDesign(custom: settings.useFontArabic && settings.islamUsesCustomArabicFace)
-                .foregroundColor(tint)
+                .foregroundColor(.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .frame(height: WatchMetric.pick(46, watch: 34))
@@ -4925,9 +4998,10 @@ struct LaamAlifHamzaSections: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The word, then the word cut where it is read, the alif's piece tinted, each piece's sound under it.
+    /// The word, then the word cut where it is read, the alif's piece in a tinted box, each piece's sound
+    /// under it. The letters wear their tajweed colors; the box says which piece the card is about.
     private func splitRow(_ split: Split) -> some View {
-        let tint = split.isLong ? Color.orange : accent
+        let tint = split.isLong ? maddColor : accent
         let length = split.isLong ? String(localized: "2 COUNTS") : String(localized: "1 COUNT")
         return VStack(alignment: .leading, spacing: WatchMetric.pick(10, watch: 4)) {
             #if os(watchOS)
@@ -4958,7 +5032,7 @@ struct LaamAlifHamzaSections: View {
             }
             #endif
 
-            Text(split.word)
+            (painted[split.word].map { Text($0) } ?? Text(verbatim: split.word))
                 .font(arabicFont(base: WatchMetric.pick(44, watch: 30), relativeTo: .largeTitle))
                 .arabicFontDesign(custom: settings.useFontArabic && settings.islamUsesCustomArabicFace)
                 .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
@@ -4967,7 +5041,7 @@ struct LaamAlifHamzaSections: View {
                 .frame(maxWidth: .infinity)
 
             HStack(alignment: .top, spacing: 6) {
-                ForEach(Array(split.pieces.enumerated()), id: \.offset) { index, piece in
+                ForEach(split.pieces.indices, id: \.self) { index in
                     if index > 0 {
                         Text("+")
                             .font(WatchMetric.pick(Font.subheadline, watch: .footnote).weight(.semibold))
@@ -4976,10 +5050,10 @@ struct LaamAlifHamzaSections: View {
                             .accessibilityHidden(true)
                     }
                     VStack(spacing: 3) {
-                        Text(piece)
+                        piece(index, of: split)
                             .font(arabicFont(base: WatchMetric.pick(28, watch: 20), relativeTo: .title))
                             .arabicFontDesign(custom: settings.useFontArabic && settings.islamUsesCustomArabicFace)
-                            .foregroundColor(index == split.lit ? tint : .primary)
+                            .foregroundColor(.primary)
                             .lineLimit(1)
                             .fixedSize()
                             .padding(.horizontal, WatchMetric.pick(10, watch: 7))
@@ -5021,6 +5095,7 @@ struct LaamAlifHamzaSections: View {
         // the divider starts at the text, not at the Letter by Letter button's label
         .rowSeparatorFromLeadingEdge()
         .accessibilityElement(children: .contain)
+        .task { await paint(split.word, surah: split.surah, ayah: split.ayah) }
     }
 }
 

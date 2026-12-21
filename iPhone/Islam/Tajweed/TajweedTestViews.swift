@@ -59,8 +59,10 @@ struct TajweedTestView: View {
                                     StudyTierRow(number: tier.number, systemImage: tier.legend == nil ? "graduationcap" : "paintpalette",
                                                  tint: tier.accent(fallback: accent),
                                                  title: tier.title, summary: tier.lessons.count == 1 ? String(localized: "1 lesson") : String(localized: "\(tier.lessons.count) lessons \u{00B7} \(tier.subtitle)"),
-                                                 record: progress.record(for: tier), isNext: progress.nextTier(in: tiers) == tier)
+                                                 record: progress.record(for: tier), isNext: progress.nextTier(in: tiers) == tier,
+                                                 path: .of(tier, in: group.tiers) { progress.record(for: $0).passed })
                                 }
+                                .studyPathRow()
                             }
                         }
                     }

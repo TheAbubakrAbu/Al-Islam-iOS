@@ -925,19 +925,17 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(actionsSheetSwitch(app).waitForExistence(timeout: 5), "closing the reciter list also closed the actions sheet")
     }
 
-    /// The actions sheet's square buttons and pills (Abu, 2026-12-09: "i like pills but some of the
-    /// buttons look chopped take inspiratin from what it looked like before", then "Make copy and share
-    /// ayahs take up full width and have play this ayah and play from ayah instead there and have it be
-    /// square instead of circle"), in the Quran tab hold menu's order: Bookmark, Note, Play This Ayah and
-    /// Play From Ayah as one row of equal squares; Copy Ayah and Share Ayah as one row under them, as wide
-    /// as the squares' row; then the Listen pills two to a row at one width, every row edge to edge (Play
-    /// Word by Word and the reciter, Repeat Ayah and Play Custom Range); Select Text and Select Ayahs under
-    /// them; and Share Ayah ONCE.
+    /// The actions sheet's rows, each of one kind (Abu, 2026-12-19: "Put choose reciter underneath play this
+    /// and play from ... maybe put all the listen stuff in the first row"): every way to play the ayah in
+    /// one row of equal shares, Play This Ayah and Play From Ayah first; who recites right under them, as
+    /// wide as that row; then Bookmark, Note, Copy and Share in one row; the pills two to a row at one width
+    /// (2026-12-09), every row edge to edge; and Share Ayah ONCE.
     func testActionsSheetTilesFillTheirRowsInTheMenuOrder() {
         let app = launchActionsSheet(keepOpenOnPlay: false)
         XCTAssertTrue(app.buttons["Play This Ayah"].waitForExistence(timeout: 10), "the actions sheet has no Play This Ayah button")
         let reciter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Reciter:")).firstMatch
-        XCTAssertTrue(reciter.exists, "the actions sheet has no Choose Reciter pill")
+        XCTAssertTrue(reciter.exists, "the actions sheet has no Choose Reciter row")
+        XCTAssertGreaterThan(reciter.label.count, "Reciter: ".count, "the Choose Reciter row names nobody")
 
         func frame(_ title: String) -> CGRect {
             // No scrolling between reads: every frame comes from one position of the sheet (its
@@ -955,25 +953,22 @@ final class SimpleModeUITests: XCTestCase {
             }
         }
 
-        let squares = ["Bookmark Ayah", "Add Note", "Play This Ayah", "Play From Ayah"].map(frame)
-        assertOneRow(squares, "Bookmark, Note, Play and Play From")
-        let copyShare = [frame("Copy Ayah"), frame("Share Ayah")]
-        assertOneRow(copyShare, "Copy Ayah and Share Ayah")
-
-        let wordRow = [frame("Play Word by Word"), reciter.frame]
-        let rangeRow = [frame("Repeat Ayah"), frame("Play Custom Range")]
+        let listen = ["Play This Ayah", "Play From Ayah", "Repeat Ayah", "Play Custom Range", "Play Word by Word"].map(frame)
+        assertOneRow(listen, "the ways to play")
+        let strip = ["Bookmark Ayah", "Add Note", "Copy Ayah", "Share Ayah"].map(frame)
+        assertOneRow(strip, "Bookmark, Note, Copy and Share")
+        let studyRow = [frame("See Tafsir"), frame("Surah Info")]
         let textRow = [frame("Select Text"), frame("Select Ayahs")]
-        assertOneRow(wordRow, "Play Word by Word and Choose Reciter")
-        assertOneRow(rangeRow, "Repeat Ayah and Play Custom Range")
+        assertOneRow(studyRow, "See Tafsir and Surah Info")
         assertOneRow(textRow, "Select Text and Select Ayahs")
-        XCTAssertLessThan(squares[0].maxY, copyShare[0].minY, "Copy and Share are not under the squares")
-        XCTAssertLessThan(copyShare[0].maxY, wordRow[0].minY, "the pills are not under Copy and Share")
-        XCTAssertLessThan(wordRow[0].maxY, rangeRow[0].minY, "the Repeat row is not under the Word by Word row")
-        XCTAssertLessThan(rangeRow[0].maxY, textRow[0].minY, "Select Text and Select Ayahs are not under the playback pills")
+        XCTAssertLessThan(listen[0].maxY, reciter.frame.minY + 2, "Choose Reciter is not under Play This and Play From")
+        XCTAssertLessThan(reciter.frame.maxY, strip[0].minY, "Bookmark, Note, Copy and Share are not under the reciter")
+        XCTAssertLessThan(strip[0].maxY, studyRow[0].minY, "the pills are not under the strip")
+        XCTAssertLessThan(studyRow[0].maxY, textRow[0].minY, "Select Text and Select Ayahs are not the last pills")
 
-        // Every row runs edge to edge, the squares' row included.
-        let leading = wordRow[0].minX, trailing = wordRow[1].maxX
-        for (row, what) in [(squares, "the squares"), (copyShare, "Copy and Share"), (rangeRow, "the Repeat row"),
+        // Every row runs edge to edge, the strips' rows included.
+        let leading = studyRow[0].minX, trailing = studyRow[1].maxX
+        for (row, what) in [(listen, "the ways to play"), ([reciter.frame], "Choose Reciter"), (strip, "the strip"),
                             (textRow, "the Select Text row")] {
             XCTAssertEqual(row.first!.minX, leading, accuracy: 1.5, "\(what) does not start at the rows' edge")
             XCTAssertEqual(row.last!.maxX, trailing, accuracy: 1.5, "\(what) does not reach the rows' edge")
@@ -981,7 +976,7 @@ final class SimpleModeUITests: XCTestCase {
 
         let shares = app.buttons.matching(identifier: "Share Ayah")
         XCTAssertEqual(shares.count, 1, "Share Ayah is on the sheet \(shares.count) times")
-        attachScreenshot("Actions sheet squares and pills")
+        attachScreenshot("Actions sheet strips and pills")
     }
 
     private func launchActionsSheet(keepSheetOpen: Bool) -> XCUIApplication {

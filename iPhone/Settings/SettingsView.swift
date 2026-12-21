@@ -183,6 +183,8 @@ struct SettingsSearchEntry: Identifiable {
         case tutorials
         /// Settings › Widgets (2026-12-06): how to place one, what changes them, and every widget.
         case widgets
+        /// Settings › Reset All Settings (2026-12-20): the two resets, each with what it keeps.
+        case reset
         case credits
         /// What's New (WhatsNew.swift): every release's notes, as a page.
         case whatsNew
@@ -235,6 +237,7 @@ struct SettingsSearchEntry: Identifiable {
             case .featureList(let list): return list.systemImage
             case .tutorial, .tutorials: return TutorialTab.doorSymbol
             case .widgets: return WidgetsSettingsDoor.systemImage
+            case .reset: return ResetSettingsView.systemImage
             case .credits: return "scroll.fill"
             case .whatsNew: return "sparkles"
             case .credit: return "link"
@@ -272,8 +275,6 @@ struct SettingsView: View {
     /// Bumped when the SAME sidebar row is re-tapped: the detail stack is keyed on it, so the tap
     /// always lands (pops the section back to its root) instead of dying against unchanged state.
     @State private var settingsDetailRefreshToken = 0
-    @State private var showResetConfirmation = false
-    @State private var confirmEraseEverything = false
     @State private var settingsSearchText = ""
 
     #if os(iOS)
@@ -501,6 +502,7 @@ struct SettingsView: View {
         case tips
         case tutorials
         case about
+        case reset
     }
 
     /// What re-identifies the iPad detail stack: the selected destination, or a re-tap of the same
@@ -759,11 +761,11 @@ struct SettingsView: View {
         #endif
         #if HAS_HADITH
         case "hadith": return .hadithSettings
+        case "hadithArabic": return .hadithPage(.arabicText)
         #endif
         case "islam": return .islamSettings
         // The Islam sub-pages, so each can be screenshotted without a tap.
         case "islamArabic": return .islamPage(.arabicText)
-        case "islamTextSize": return .islamPage(.textSize)
         case "islamAlphabet": return .islamPage(.alphabet)
         case "islamLibraries": return .islamPage(.libraries)
         case "aboutYou": return .aboutYou
@@ -771,6 +773,7 @@ struct SettingsView: View {
         case "usageRecording": return .usageRecording
         case "simpleMode": return .simpleMode
         case "widgets": return .widgets
+        case "reset": return .reset
         #if HAS_ICLOUD_BACKUP
         case "cloudBackup": return .cloudBackup
         #endif
@@ -968,7 +971,7 @@ struct SettingsView: View {
     }
 
     /// The app itself: who made it and how to reach him (the ⓘ's page, pushed), a review, and the
-    /// reset, a row with its explanation and two confirmations, never a tile's one tap.
+    /// door to the reset page.
     private func aboutSection(split: Bool) -> some View {
         Section(header: SectionIconHeader(String(localized: "ABOUT"), icon: "info.circle.fill")) {
             homeDoor(String(localized: "about.app", defaultValue: "About \(AppIdentifiers.displayName)"),
@@ -981,7 +984,12 @@ struct SettingsView: View {
             .id(Self.creditsAnchor)
 
             leaveReviewButton
-            resetButton
+
+            homeDoor(String(localized: "Reset All Settings"), systemImage: ResetSettingsView.systemImage,
+                     subtitle: String(localized: "Keep what you made, or erase everything"),
+                     tint: .red, split: split, selection: .reset) {
+                ResetSettingsView()
+            }
         }
     }
     #endif
@@ -1019,6 +1027,8 @@ struct SettingsView: View {
                 TutorialsSettingsView()
             case .about:
                 AboutAppView(presentedAsSheet: false)
+            case .reset:
+                ResetSettingsView()
             }
         }
     }
@@ -1305,70 +1315,6 @@ struct SettingsView: View {
                               tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary, value: .islamSettings)
         }
     }
-
-    @ViewBuilder
-    private var resetButton: some View {
-        #if os(iOS)
-        Group {
-            Button(role: .destructive) {
-                settings.hapticFeedback()
-                showResetConfirmation = true
-            } label: {
-                toolLabel(String(localized: "Reset All Settings"), systemImage: "arrow.counterclockwise", chipTint: .red)
-            }
-            // Two very different things, so they're two buttons rather than one that quietly picks for you:
-            // the everyday "put the options back" and the "make it as if I'd never installed this".
-            .confirmationDialog(
-                "Reset All Settings?",
-                isPresented: $showResetConfirmation,
-                titleVisibility: .visible
-            ) {
-                Button("Reset Settings, Keep My Content") {
-                    settings.hapticFeedback()
-                    withAnimation {
-                        settings.resetAllSettings(keepingContent: true)
-                    }
-                }
-
-                Button("Erase Everything", role: .destructive) {
-                    settings.hapticFeedback()
-                    confirmEraseEverything = true
-                }
-
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                #if HAS_ICLOUD_BACKUP
-                // Generated from the same table the iCloud page's What's Included reads, so a new
-                // kind of content is named here without a second edit.
-                Text("Reset puts every setting back to its default (appearance, prayer, notification, Quran, hadith and Islam options) and keeps everything you made: \(ContentCategory.listSentence). It also keeps your saved location and this \(CloudDevice.kind)'s iCloud Backup.\n\nErase removes all of that too.")
-                #else
-                // A companion app has no iCloud Backup and no content table (ContentCategories measures
-                // a backup, so it is Al-Islam's too): the sentence is written out.
-                Text("Reset puts every setting back to its default and keeps everything you made, like bookmarks, favorites, progress and counters, and your saved location.\n\nErase removes all of that too.")
-                #endif
-            }
-            // The second confirmation, and a held one, because nothing brings this back.
-            .holdToConfirm(String(localized: "Erase Everything?"), isPresented: $confirmEraseEverything,
-                           action: String(localized: "Erase Everything"), message: eraseEverythingMessage) {
-                // Everything means everything: an Undo still on offer would put one thing back.
-                AppNotice.shared.dismiss()
-                withAnimation {
-                    settings.resetAllSettings(keepingContent: false)
-                }
-            }
-        }
-        #endif
-    }
-
-    #if os(iOS)
-    private var eraseEverythingMessage: String {
-        #if HAS_ICLOUD_BACKUP
-        String(localized: "This deletes everything you made on this \(CloudDevice.kind): \(ContentCategory.listSentence), plus your search history and saved locations. The app is left as it was on a fresh install, and this \(CloudDevice.kind) forgets its iCloud Backup profile (the backup already in iCloud stays until you delete it there). This cannot be undone.")
-        #else
-        String(localized: "This deletes everything you made on this device, like bookmarks, favorites, progress and counters, plus your search history and saved locations. The app is left as it was on a fresh install. This cannot be undone.")
-        #endif
-    }
-    #endif
 
     #if !os(iOS)
     /// The watch's theme and accent, on its one list: the phone's are behind GENERAL's Appearance door.
@@ -2314,7 +2260,7 @@ struct ProfileTilesSection: View {
             #if HAS_ICLOUD_BACKUP
             case .cloudBackup: CloudBackupSettingsView()
             #endif
-            case .numbers: YouInNumbersView()
+            case .numbers: StatsHost(.you)
             }
         }
     }
@@ -2494,6 +2440,177 @@ struct SimpleModeSettingsView: View {
         .navigationTitle("Simple Mode")
     }
 }
+
+// MARK: - Reset All Settings
+
+#if os(iOS)
+/// Settings › Reset All Settings (Abu, 2026-12-20: "Reset all settings should maybe be another screen
+/// rather than just a confirmation dialog"). Two very different things, so two sections: the everyday
+/// "put the options back", and "as if I had never installed this". Each says what goes, what stays and
+/// what is on this device now, then asks: a dialog for the first, a held ring for the second. Until then
+/// both sets of words were one long message in a dialog, over buttons that already asked for the answer.
+struct ResetSettingsView: View {
+    static let systemImage = "arrow.counterclockwise"
+
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var confirmsReset = false
+    @State private var confirmsErase = false
+    #if HAS_ICLOUD_BACKUP
+    /// What this device holds, counted when the page opens. Nil until then.
+    @State private var inventory: ContentInventory?
+    #endif
+
+    var body: some View {
+        List {
+            Group {
+                resetSection
+                eraseSection
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Reset All Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        #if HAS_ICLOUD_BACKUP
+        .task { if inventory == nil { inventory = ContentInventory.current() } }
+        #endif
+    }
+
+    private var resetSection: some View {
+        Section {
+            fact(String(localized: "Every setting goes back to its default"), systemImage: "slider.horizontal.3",
+                 detail: String(localized: "Appearance, prayer, notification, Quran, hadith and Islam options."))
+
+            fact(String(localized: "Everything you made stays"), systemImage: "checkmark.circle.fill", tint: .green,
+                 detail: keptDetail)
+
+            Button {
+                settings.hapticFeedback()
+                confirmsReset = true
+            } label: {
+                SettingsActionLabel(title: String(localized: "Reset Settings, Keep My Content"), systemImage: Self.systemImage)
+            }
+            .confirmationDialog("Reset All Settings?", isPresented: $confirmsReset, titleVisibility: .visible) {
+                Button("Reset Settings", role: .destructive) {
+                    settings.hapticFeedback()
+                    withAnimation {
+                        settings.resetAllSettings(keepingContent: true)
+                    }
+                    AppNotice.shared.done(String(localized: "Settings reset"))
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Every option goes back to its default. Everything you made stays.")
+            }
+        } header: {
+            SectionIconHeader(String(localized: "RESET SETTINGS"), icon: Self.systemImage)
+        }
+    }
+
+    private var eraseSection: some View {
+        Section {
+            fact(String(localized: "Everything you made is deleted"), systemImage: "trash.fill", tint: .red,
+                 detail: erasedDetail, now: heldNow)
+
+            #if HAS_ICLOUD_BACKUP
+            fact(String(localized: "The backup in iCloud stays"), systemImage: "icloud.fill",
+                 detail: String(localized: "This \(CloudDevice.kind) forgets its iCloud Backup profile, and the backup already in iCloud stays until you delete it there."))
+            #endif
+
+            Button(role: .destructive) {
+                settings.hapticFeedback()
+                confirmsErase = true
+            } label: {
+                SettingsActionLabel(title: String(localized: "Erase Everything"), systemImage: "trash", tint: .red)
+            }
+            // Held, because nothing brings this back.
+            .holdToConfirm(String(localized: "Erase Everything?"), isPresented: $confirmsErase,
+                           action: String(localized: "Erase Everything"),
+                           message: String(localized: "Every setting and everything you made on this device is deleted. This cannot be undone.")) {
+                // Everything means everything: an Undo still on offer would put one thing back.
+                AppNotice.shared.dismiss()
+                withAnimation {
+                    settings.resetAllSettings(keepingContent: false)
+                }
+                dismiss()
+            }
+        } header: {
+            SectionIconHeader(String(localized: "ERASE EVERYTHING"), icon: "trash.fill")
+        } footer: {
+            Text("Every setting goes back to its default too, and the app is left as it was on a fresh install. This cannot be undone.")
+        }
+    }
+
+    /// One thing a choice does: its symbol, the fact, and the particulars under it.
+    private func fact(_ title: String, systemImage: String, tint: Color? = nil, detail: String, now: String? = nil) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: systemImage)
+                .foregroundStyle(tint ?? settings.accentColor.color)
+                .frame(width: 26)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+
+                Text(detail)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if let now {
+                    Text(now)
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 2)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+
+    // The sentences are generated from the table the iCloud page's What's Included reads, so a new kind
+    // of content is named here without a second edit. A companion app has no iCloud Backup and no content
+    // table (ContentCategories measures a backup, so it is Al-Islam's too): there they are written out.
+
+    private var keptDetail: String {
+        #if HAS_ICLOUD_BACKUP
+        String(localized: "Your \(ContentCategory.listSentence). Your saved location and this \(CloudDevice.kind)'s iCloud Backup stay too.")
+        #else
+        String(localized: "Your bookmarks, favorites, progress and counters, and your saved location.")
+        #endif
+    }
+
+    private var erasedDetail: String {
+        #if HAS_ICLOUD_BACKUP
+        String(localized: "Your \(ContentCategory.listSentence), your search history and your saved locations.")
+        #else
+        String(localized: "Your bookmarks, favorites, progress and counters, your search history and your saved locations.")
+        #endif
+    }
+
+    /// "On this iPhone now: 212 bookmarks, 30 prayer days", or nothing where nothing has been made yet.
+    private var heldNow: String? {
+        #if HAS_ICLOUD_BACKUP
+        guard let inventory, inventory.rows.contains(where: { !$0.isEmpty && $0.category.summaryRank != nil }) else { return nil }
+        return String(localized: "On this \(CloudDevice.kind) now: \(inventory.summaryLine)")
+        #else
+        return nil
+        #endif
+    }
+}
+
+extension SettingsSearchEntry {
+    static let resetEntries: [SettingsSearchEntry] = [
+        .init(title: "Reset All Settings", path: "Settings", keywords: "reset default defaults restore factory start over clear options", destination: .reset),
+        .init(title: "Erase Everything", path: "Settings → Reset All Settings", keywords: "erase delete wipe clear all data fresh install start over remove everything", destination: .reset),
+    ]
+}
+#endif
 
 // MARK: - Advanced Settings
 

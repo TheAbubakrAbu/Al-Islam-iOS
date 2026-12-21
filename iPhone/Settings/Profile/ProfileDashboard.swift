@@ -76,7 +76,11 @@ struct ActivityDashboardCard: View {
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                NavigationLink(destination: LazyDestination { YouInNumbersView() }) {
+                // Greyed while Your Stats is open behind this page: from a Stats page's View All, its title
+                // menu and this door would otherwise walk into each other forever.
+                OpenScreenLink(screen: .yourStats, captionless: true) {
+                    StatsHost(.you)
+                } label: {
                     HStack(spacing: 3) {
                         Text("Your Stats")
                         Image(systemName: "chevron.forward")
@@ -98,6 +102,7 @@ struct ActivityDashboardCard: View {
                     }
                 }
                 .frame(width: 96, height: 96)
+                .placedAsOnePiece()
 
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(Array(rings.enumerated()), id: \.offset) { _, ring in
@@ -125,6 +130,11 @@ struct ActivityDashboardCard: View {
             }
             .onAppear {
                 log.refreshSummaryIfDayChanged()
+            }
+            .task {
+                // Before iOS 17 the rings wait for the first layout, or they slide in from the corner
+                // (`placedAsOnePiece`).
+                if #unavailable(iOS 17.0) { try? await Task.sleep(nanoseconds: 80_000_000) }
                 if !animatedIn { animatedIn = true }
             }
 
@@ -233,13 +243,14 @@ struct ActivityRing: View {
     var body: some View {
         ZStack {
             Circle().stroke(color.opacity(0.18), lineWidth: lineWidth)
-            if fraction > 0 {
-                Circle()
-                    .trim(from: 0, to: fraction)
-                    .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(animated ? .easeOut(duration: 0.55) : nil, value: fraction)
-            }
+            // Hidden at zero, not left out: an empty trim's round cap is a stray dot, and a ring that is
+            // added when its fraction arrives is drawn at once instead of filling.
+            Circle()
+                .trim(from: 0, to: fraction)
+                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .animation(animated ? .easeOut(duration: 0.55) : nil, value: fraction)
+                .opacity(fraction > 0 ? 1 : 0)
         }
         // A ring fills from the top, clockwise, in every language: read right to left, the turn above is
         // mirrored and the ring started at its foot.

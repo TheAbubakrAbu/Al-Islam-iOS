@@ -263,7 +263,7 @@ ROOT_RELATIVE_RE = re.compile(r"\.init\(\s*(" + STR + r")\s*,\s*(" + STR + r")\s
 # ArticleLength.swift keeps the same list). By block case, and by the card a view-based page draws for it.
 VISUAL_CASES = ["term", "root", "stats", "chain", "timeline", "table", "tree", "isnad", "checklist", "versus",
                 "gradeLadder", "countLadder", "readings", "facts", "scriptStages", "letterShapes",
-                "qiraatJourney", "sevenAndSeven", "ahrufStair", "qiraatWithinAhruf"]
+                "qiraatJourney", "sevenAndSeven", "ahrufStair", "qiraatWithinAhruf", "figure"]
 VISUAL_VIEWS = {"ArticleTermCard": "term", "ArticleRootCard": "root", "ArticleStatGrid": "stats", "ArticleChainDiagram": "chain",
                 "ArticleTimelineCard": "timeline", "ArticleTableCard": "table", "ArticleTreeCard": "tree", "ArticleIsnadCard": "isnad",
                 "ArticleChecklist": "checklist", "ArticleVersus": "versus", "HadithGradeLadder": "gradeLadder",
@@ -273,14 +273,16 @@ VISUAL_VIEWS = {"ArticleTermCard": "term", "ArticleRootCard": "root", "ArticleSt
                 # the paragraphs beside them say, so they add no words of their own to the corpus.
                 "QiraatJourneyCard": "qiraatJourney", "SevenAndSevenCard": "sevenAndSeven",
                 "AhrufStairCard": "ahrufStair",
-                "QiraatWithinAhrufCard": "qiraatWithinAhruf"}
+                "QiraatWithinAhrufCard": "qiraatWithinAhruf",
+                # The pictures, maps and charts of Figures/ (2026-12-21): no words of their own either.
+                "ArticleFigureCard": "figure"}
 VISUAL_CASE_RE = re.compile(r"(?<!\w)\.(" + "|".join(VISUAL_CASES) + r")\b(?=\(|[\s,)\]])")
 VISUAL_VIEW_RE = re.compile(r"(?<![\w.])(" + "|".join(VISUAL_VIEWS) + r")\(")
 # The words a card's arguments may hold besides its literals: the kit's own types and argument labels. Anything
 # else is a value the page works out as it runs, which a generated table cannot carry.
 VISUAL_WORDS = {"ArticleStat", "ArticleChainLink", "ArticleVersus", "Side", "ArticleBranch", "ArticleMoment", "arabic", "caption",
                 "title", "icon", "systemImage", "meaning", "quranic", "true", "false", "nil", "columns", "rows", "note", "isnad",
-                "branches", "prophet", "reference", "index", "rasm"}
+                "branches", "prophet", "reference", "index", "rasm", "correct"}
 # The page's opening card, plain or with its key term in bold (`ArticleLead(articleMarkdown:)`, the how-to
 # guides' spelling: missed at first, so 24 guides opened their Diagrams version with no summary).
 LEAD_RE = re.compile(r"(?<![\w.])ArticleLead\(\s*(?:verbatim:\s*|articleMarkdown:\s*)?(" + STR + r")\s*\)", re.S)
@@ -1252,9 +1254,9 @@ def view_block(case: str, args: str):
     if case in ("gradeLadder", "countLadder", "scriptStages", "letterShapes", "qiraatJourney", "sevenAndSeven",
                 "ahrufStair", "qiraatWithinAhruf"):
         return f".{case}"
-    if case == "facts":
+    if case in ("facts", "figure"):
         key = re.search(STR, args, re.S)
-        return f".facts({key.group(0)})" if key else None
+        return f".{case}({key.group(0)})" if key else None
 
     def relabel(old, new):
         nonlocal args, masked

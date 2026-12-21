@@ -40,11 +40,15 @@ struct PrayerYear {
 
     /// From the 1st of this month, thirteen months, every third day. `getPrayerTimes` is main-thread
     /// only (its cache is), so this stays on the main actor and yields every ten days, as the
-    /// calendar's own month builder does.
+    /// calendar's own month builder does. `place` is another city, on its own clock and by its country's
+    /// method (Adhan Stats); nil is the reader's own.
     @MainActor
-    static func make(settings: Settings) async -> PrayerYear {
+    static func make(settings: Settings, place: StatsPlace? = nil) async -> PrayerYear {
         var year = PrayerYear()
         let calendar = Calendar.current
+        var clock = calendar
+        if let place { clock.timeZone = place.zone }
+        guard let location = place?.location ?? settings.currentLocation else { return year }
         let today = Date()
         guard let start = calendar.date(from: calendar.dateComponents([.year, .month], from: today)),
               let end = calendar.date(byAdding: .month, value: 13, to: start) else { return year }
@@ -53,13 +57,13 @@ struct PrayerYear {
         var step = 0
         while date < end {
             guard !Task.isCancelled else { return year }
-            if let prayers = settings.getPrayerTimes(for: date, fullPrayers: true) {
+            if let prayers = settings.getPrayerTimes(for: date, at: location, fullPrayers: true, calculationOverride: place?.method) {
                 var hours: [String: Double] = [:]
                 var moments: [String: Date] = [:]
                 for prayer in prayers {
                     let name = prayer.nameTransliteration == "Jumuah" ? "Dhuhr" : prayer.nameTransliteration
                     guard columns.contains(name) else { continue }
-                    let parts = calendar.dateComponents([.hour, .minute], from: prayer.time)
+                    let parts = clock.dateComponents([.hour, .minute], from: prayer.time)
                     hours[name] = Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60
                     moments[name] = prayer.time
                 }
@@ -102,15 +106,22 @@ struct PrayerYearView: View {
     @Environment(\.appearance) private var appearance
     @ObservedObject private var live = LiveState.shared
 
+    /// The city shown, nil for the reader's own place, and the one whose fasts stand beside its.
+    var place: StatsPlace? = nil
+    var other: StatsPlace? = nil
+
     @State private var year: PrayerYear?
+    @State private var otherYear: PrayerYear?
+
+    private var shown: Location? { place?.location ?? live.currentLocation }
 
     var body: some View {
         List {
             ResourceHeroSection(ResourceHero(
                 eyebrow: String(localized: "THE YEAR IN PRAYER TIMES"),
                 systemImage: "chart.xyaxis.line",
-                headline: live.currentLocation?.city.isEmpty == false
-                    ? String(localized: "\(live.currentLocation?.city ?? "") through the seasons")
+                headline: shown?.city.isEmpty == false
+                    ? String(localized: "\(shown?.displayCity ?? "") through the seasons")
                     : String(localized: "Your prayer times through the seasons"),
                 message: String(localized: "The calendar's thirteen months as lines, one point every third day. The prayers follow the sun, so they slide through the year: the summer stretches the day and the fast, the winter squeezes them. A clock change shows as a step: the clock moved, not the sun.")
             ).folding(.message))
@@ -118,7 +129,7 @@ struct PrayerYearView: View {
             if let year, !year.days.isEmpty {
                 timesSection(year)
                 fastSection(year)
-            } else if live.currentLocation == nil {
+            } else if shown == nil {
                 EmptyStateView("Prayer times need a location before a calendar can be built.", symbol: "location.slash")
             }
         }
@@ -127,8 +138,9 @@ struct PrayerYearView: View {
         .navigationTitle("The Year in Prayer Times")
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            guard year == nil, live.currentLocation != nil else { return }
-            year = await PrayerYear.make(settings: settings)
+            guard year == nil, shown != nil else { return }
+            year = await PrayerYear.make(settings: settings, place: place)
+            if let other { otherYear = await PrayerYear.make(settings: settings, place: other) }
         }
     }
 
@@ -268,7 +280,9 @@ struct PrayerYearView: View {
         let last = year.days.last?.date ?? today
         let edge = Calendar.current.date(byAdding: .day, value: 64, to: last) ?? last
         let span = max(edge.timeIntervalSince(first), 1)
-        let fasts = year.days.compactMap(\.fast)
+        // The other city's fasts, when the page came from a comparison.
+        let beside = (otherYear?.days ?? []).filter { $0.fast != nil }
+        let fasts = (year.days + beside).compactMap(\.fast)
         let low = max(0, floor((fasts.min() ?? 10) - 1))
         let high = ceil((fasts.max() ?? 16) + 1)
         let longest = year.longestFast
@@ -277,6 +291,9 @@ struct PrayerYearView: View {
         return Section {
             DataChartBlock(title: String(localized: "Hours from Fajr to Maghrib"),
                            note: fastNote(year)) {
+                if let other, let shown, !beside.isEmpty {
+                    StatsCityKey(first: StatsPlace.shortName(shown), second: StatsPlace.shortName(other.location))
+                }
                 Chart {
                     if let ramadan = year.ramadan {
                         RectangleMark(xStart: .value("Start", ramadan.lowerBound), xEnd: .value("End", ramadan.upperBound),
@@ -295,11 +312,17 @@ struct PrayerYearView: View {
                             AreaMark(x: .value("Day", day.date), yStart: .value("Base", low), yEnd: .value("Hours", fast))
                                 .foregroundStyle(accent.opacity(0.14))
                                 .interpolationMethod(.monotone)
-                            LineMark(x: .value("Day", day.date), y: .value("Hours", fast))
+                            LineMark(x: .value("Day", day.date), y: .value("Hours", fast), series: .value("City", "first"))
                                 .foregroundStyle(accent)
                                 .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round))
                                 .interpolationMethod(.monotone)
                         }
+                    }
+                    ForEach(beside) { day in
+                        LineMark(x: .value("Day", day.date), y: .value("Hours", day.fast ?? 0), series: .value("City", "second"))
+                            .foregroundStyle(StatsCityKey.secondInk)
+                            .lineStyle(StatsCityKey.stroke(second: true))
+                            .interpolationMethod(.monotone)
                     }
                     ForEach([longest, shortest].compactMap { $0 }) { day in
                         if let fast = day.fast {
@@ -342,11 +365,23 @@ struct PrayerYearView: View {
                     let fasting = year.days.filter { $0.fast != nil }
                     guard let near = proxy.dataNearest(fasting, toX: location.x, at: \.date),
                           let fast = near.item.fast else { return nil }
+                    let title = near.item.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year())
+                    guard let other, let shown, let there = beside.first(where: { $0.date == near.item.date })?.fast else {
+                        return DataScrubPoint(
+                            id: near.item.date, x: near.x,
+                            dots: proxy.position(forY: fast).map { [DataScrubPoint.Dot(y: $0, color: accent)] } ?? [],
+                            callout: DataCallout(title, value: Self.duration(fast))
+                        )
+                    }
                     return DataScrubPoint(
                         id: near.item.date, x: near.x,
-                        dots: proxy.position(forY: fast).map { [DataScrubPoint.Dot(y: $0, color: accent)] } ?? [],
-                        callout: DataCallout(near.item.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year()),
-                                             value: Self.duration(fast))
+                        dots: [(fast, accent), (there, StatsCityKey.secondInk)].compactMap { hours, ink in
+                            proxy.position(forY: hours).map { DataScrubPoint.Dot(y: $0, color: ink) }
+                        },
+                        callout: DataCallout(title, lines: [
+                            DataCallout.Line(label: StatsPlace.shortName(shown), value: Self.duration(fast), color: accent),
+                            DataCallout.Line(label: StatsPlace.shortName(other.location), value: Self.duration(there), color: StatsCityKey.secondInk),
+                        ])
                     )
                 }
                 .frame(height: 190)

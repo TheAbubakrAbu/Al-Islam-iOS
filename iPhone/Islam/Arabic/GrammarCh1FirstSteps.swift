@@ -61,7 +61,11 @@ private enum GrammarCh1 {
                 ],
                 check: GrammarCheck(prompt: String(localized: "What does Allah call the Arabic of the Quran?"),
                                     arabic: "بِلِسَانٍ عَرَبِيّٖ مُّبِينٖ", reference: "26:195",
-                                    choices: [String(localized: "Clear"), String(localized: "Ancient"), String(localized: "Difficult")],
+                                    // The adjective (mubeen): plain "Clear" in the catalog is the button
+                                    // that empties a field, and read as "Delete" in every other language.
+                                    choices: [String(localized: "grammar.answer.clear", defaultValue: "Clear",
+                                                     comment: "Quiz answer, the adjective: Allah calls the Arabic of the Quran clear (mubeen). Not the Clear button."),
+                                              String(localized: "Ancient"), String(localized: "Difficult")],
                                     answer: 0,
                                     explain: String(localized: "Mubeen means clear, making plain. Grammar is the way a learner who did not grow up with the language comes to hear that clarity."))),
             GrammarStep(
@@ -514,7 +518,13 @@ private enum GrammarCh1 {
                 ],
                 check: GrammarCheck(prompt: String(localized: "How many letters does the root of zulzilat have?"),
                                     arabic: "إِذَا زُلۡزِلَتِ ٱلۡأَرۡضُ زِلۡزَالَهَا", reference: "99:1",
-                                    choices: [String(localized: "Three"), String(localized: "Four"), String(localized: "Five")],
+                                    // Counts of letters: plain "Three" and "Four" in the catalog count rakahs and
+                                    // places ("أربعة مواضع", "تین بار"), so they read wrongly here.
+                                    choices: [String(localized: "grammar.answer.three", defaultValue: "Three",
+                                                     comment: "Quiz answer: how many letters a root has"),
+                                              String(localized: "grammar.answer.four", defaultValue: "Four",
+                                                     comment: "Quiz answer: how many letters a root has"),
+                                              String(localized: "Five")],
                                     answer: 1,
                                     explain: String(localized: "Four: zaay, laam, zaay, laam, a sound said twice. Its scale is fa\u{2018}lala."))),
         ],

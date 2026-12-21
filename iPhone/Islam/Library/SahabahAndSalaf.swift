@@ -27,6 +27,7 @@ struct CompanionsIntroView: View {
         ArticleSection("SUMMARY", [
             .text("In short: a Companion (SaHaabi) is anyone who met the Prophet Muhammad (peace and blessings be upon him) believing in him and died a Muslim. Allah praised them in the Quran while they lived and declared Himself pleased with them, and the Prophet called his generation the best of people. They differ in rank, were not free of sin, and some fought one another; yet Ahl as-Sunnah hold all of them upright, withhold from their disputes, and take the religion as they understood it, because it reached the world through them."),
             .root("sahabah"),
+            .figure("generations"),
         ]),
         ArticleSection("WHO COUNTS AS A COMPANION", [
             .markdown("The word **SaHaabi (صَحَابِيّ)** comes from **SuHbah**, keeping someone’s company. The scholars of hadith needed something exact, because a whole branch of their science depends on knowing who saw the Prophet (peace be upon him) and who only heard of him. The definition they settled on is the one Ibn Hajar al-Asqalaani (may Allah have mercy on him, d. 852 AH) gives at the opening of **al-ISaabah fi Tamyeez aS-SaHaabah**, his encyclopaedia of the Companions:"),
@@ -95,6 +96,7 @@ struct CompanionsIntroView: View {
                 ["4", "The people of the Pledge of RiDwaan, under the tree"],
                 ["5", "Those who spent and fought before the conquest, then those who came after it"],
             ], note: "In general the Muhajirun come before the Ansar, as Allah names them first."),
+            .figure("ranksStair"),
             .door(.article("CompanionTenView")),
             .longOnly(.text("The rank of Badr shows in a story that could have ended in an execution. Before the conquest of Makkah, HaaTib ibn Abi Balta‘ah (may Allah be pleased with him) secretly wrote to warn Quraysh that the Prophet was coming, hoping they would protect his family in return. The letter was intercepted; HaaTib said he had acted from fear for his family, not from disbelief, and Umar asked to strike the neck of “this hypocrite.” The Prophet answered:")),
             .longOnly(.hadith("bukhari:3007", cite: "Sahih al-Bukhari 3007", arabic: 210...231, english: [261...290])),
@@ -231,6 +233,7 @@ struct CompanionAbuBakrView: View {
             .text("Allah kept that moment in the Quran, and gave Abu Bakr a title no one else holds, the second of two, the one the Prophet called his companion:"),
             .ayah("9:40", words: 9...22),
             .text("The scholars have long pointed out that this is a companionship named by Allah Himself. Whoever denies that Abu Bakr was a Companion denies the Quran, since there was no one else in the cave."),
+            .figure("hijrahMap"),
         ]),
         ArticleSection("WITH HIS COMPANY AND HIS WEALTH", [
             .text("In Madinah he was at the Prophet’s side at every battle, from Badr to Tabuk. Near the end of his life, the Prophet told the people from the pulpit that Allah had given a servant the choice between this world and what is with Him, and the servant had chosen what is with Allah. Only Abu Bakr understood, and he wept:"),
@@ -282,6 +285,7 @@ struct CompanionAbuBakrView: View {
             .longOnly(.ayah("5:54", words: 3...27)),
             .longOnly(.text("With Arabia secured, he sent armies toward Iraq and Syria, the beginning of the conquests that Umar would complete.")),
             .shortOnly(.text("The armies he sent under Khalid ibn al-Walid and others brought the tribes back within about a year, and with Arabia secured he sent armies toward Iraq and Syria, the beginning of the conquests that Umar would complete.")),
+            .figure("abuBakrYear"),
             .door(.article("CaliphatesView")),
         ]),
         ArticleSection("THE QURAN IN ONE VOLUME", [
@@ -352,6 +356,7 @@ struct CompanionUmarView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: Umar ibn al-KhaTTaab (may Allah be pleased with him) was a fierce opponent of Islam until the Prophet Muhammad (peace and blessings be upon him) prayed for him by name, and from the day he accepted it the Muslims prayed openly. The Quran came down more than once in agreement with his opinion, the Prophet called him inspired and said Satan avoided his path, and he was second only to Abu Bakr in rank. In ten years as caliph he brought Persia, Syria, Jerusalem and Egypt under Islam, founded the register of stipends and the Hijri calendar, and governed with a justice that became proverbial. He was stabbed at the dawn prayer in 23 AH and buried beside his two companions."),
+            .figure("caliphYears"),
         ]),
         ArticleSection("THE ENEMY OF THE EARLY MUSLIMS", [
             .shortOnly(.text("Umar (may Allah be pleased with him) was of Banu Adi, a small clan of Quraysh, known for his strength, his wrestling and his blunt speech, and when the call to Islam began he was among its harshest opponents.")),
@@ -425,6 +430,7 @@ struct CompanionUmarView: View {
             .hadith("bukhari:3700", cite: "Sahih al-Bukhari 3700", arabic: 72...84, english: [92...112]),
             .longOnly(.text("He gathered the people in Ramadan behind one reciter, Ubayy ibn Ka‘b (may Allah be pleased with him), for the night prayer, which the Prophet had led for a few nights and then left for fear it would be made obligatory, and seeing them he said, “What an excellent bid‘ah this is” (Sahih al-Bukhari 2010). The scholars explain that he meant it in the language’s sense, something renewed; it was the Prophet’s own practice revived, not a new act of worship.")),
             .longOnly(.hadith("bukhari:2010", cite: "Sahih al-Bukhari 2010", arabic: 15...81, english: [6...135])),
+            .figure("umarMap"),
         ]),
         ArticleSection("HIS FAITH UNDER TRIAL", only: .long, [
             .text("In 18 AH Arabia suffered a famine so severe it was called the Year of Ashes, and Umar (may Allah be pleased with him) forbade himself meat and butter until the people had them again, so that the historians describe his complexion darkening. When drought came he did not pray at the Prophet’s grave. He took al-Abbas (may Allah be pleased with him), the Prophet’s living uncle, out with the people and asked him to pray:"),
@@ -548,12 +554,14 @@ struct CompanionUthmanView: View {
             .longOnly(.text("He was gentle, and he was criticised for it, above all for appointing men of his own clan as governors. But when his own half-brother al-Walid ibn Uqbah, governor of Kufah, was proved to have drunk wine, Uthman had him flogged, and he gave the task to Ali:")),
             .longOnly(.hadith("bukhari:3696", cite: "Sahih al-Bukhari 3696", arabic: 208...227, english: [317...356])),
             .shortOnly(.text("He was gentle, and he was criticised for it, above all for appointing men of his own clan as governors. But when his own half-brother al-Walid ibn Uqbah, governor of Kufah, was proved to have drunk wine, Uthman had him flogged.")),
+            .figure("caliphLands"),
         ]),
         ArticleSection("ONE MUSHAF FOR THE UMMAH", [
             .text("The deed for which every Muslim since owes him most came in about 25 AH. Hudhayfah ibn al-Yamaan (may Allah be pleased with him) returned from campaigning in Armenia and Azerbaijan alarmed at how the soldiers from Syria and Iraq were disputing over the recitation of the Quran:"),
             .hadith("bukhari:4987", cite: "Sahih al-Bukhari 4987", arabic: 38...142, english: [50...217]),
             .shortOnly(.text("The sheets gathered under Abu Bakr were the source, Zayd ibn Thaabit (may Allah be pleased with him) led the work, and the copies went to the great cities with reciters to teach from them. The ummah has recited from that text ever since.")),
             .longOnly(.text("The sheets gathered under Abu Bakr were the source; Zayd ibn Thaabit (may Allah be pleased with him), who had written the revelation for the Prophet and had gathered those sheets, led the work; and the copies went to the great cities with reciters to teach from them. Burning the rest was a protection, not a loss: private copies held a Companion’s own notes and explanations beside the text, or aayaat whose recitation had later been lifted, and once the agreed copies existed, nothing could be confused with them. Ali (may Allah be pleased with him) later forbade people to speak of Uthman except with good, saying that he had done nothing about the copies except in consultation with the Companions; Ibn Abi Dawud (may Allah have mercy on him) records it in Kitaab al-MaSaaHif, and Ibn Hajar graded its chain Sahih. The ummah has recited from that text ever since. How these copies relate to the seven aHruf in which the Quran was revealed is explained in its own chapter.")),
+            .figure("uthmanCopies"),
             .door(.article("CompileView")),
             .door(.article("AhrufView")),
         ]),
@@ -638,6 +646,7 @@ struct CompanionAliView: View {
             .longOnly(.hadith("bukhari:1127", cite: "Sahih al-Bukhari 1127, Sahih Muslim 775", arabic: 57...77, english: [51...79])),
             .longOnly(.text("The Prophet did not scold him. He turned away striking his thigh, reciting the end of 18:54, that man is the most argumentative of things. And Ali told the story against himself, and his son al-Husayn passed it on.")),
             .longOnly(.ayah("18:54", words: 9...13)),
+            .figure("cloakFamily"),
         ]),
         ArticleSection("THE BANNER AT KHAYBAR", [
             .shortOnly(.text("Ali fought at the front of every battle from Badr on, and in 7 AH, when the Muslims had besieged the fortresses of Khaybar for days, the Prophet said:")),
@@ -680,7 +689,7 @@ struct CompanionAliView: View {
             .shortOnly(.markdown("**Mawla (مَولَى)** is one of the widest words in Arabic: it can mean master, freed slave, cousin, ally, helper, neighbour, beloved and more. The Prophet was telling the ummah, at the moment some had turned against Ali, that loving and supporting him is part of loving and supporting the Prophet.")),
             .shortOnly(.text("What the hadith does not say is that Ali was appointed caliph. The Prophet said it to a crowd of thousands; had it been an appointment to rule, it would have been raised at the Saqeefah less than three months later, by Ali himself. Instead Ali gave his pledge to Abu Bakr, counselled Umar, and served Uthman.")),
             .versus(ArticleVersus.Side("The hadith does not say", caption: "That Ali was appointed caliph. Instead he gave his pledge to Abu Bakr, counselled Umar, and served Uthman."),
-                    ArticleVersus.Side("The hadith says", caption: "That loving and supporting Ali is part of loving and supporting the Prophet ﷺ."), quranic: false),
+                    ArticleVersus.Side("The hadith says", caption: "That loving and supporting Ali is part of loving and supporting the Prophet ﷺ."), quranic: false, correct: .right),
             .door(.article("ShiaAnswerView")),
         ]),
         ArticleSection("HIS KNOWLEDGE AND HIS JUDGMENT", [
@@ -700,6 +709,7 @@ struct CompanionAliView: View {
             .shortOnly(.text("After Uthman was murdered in 35 AH, the people of Madinah pledged to Ali (may Allah be pleased with him), and he became the fourth caliph, inheriting a crime he had not committed and an ummah divided over how to answer it. In 36 AH came the Battle of the Camel against A’ishah, Talhah and az-Zubayr, which the leaders on both sides had been working to avoid, and in 37 AH Siffeen against Mu‘awiyah and the people of Syria, where the fighting ended in a call for arbitration.")),
             .longOnly(.text("After Uthman was murdered in Dhul-Hijjah 35 AH, the people of Madinah pledged to Ali (may Allah be pleased with him), and he became the fourth caliph. He inherited a crime he had not committed and an ummah divided over how to answer it. A’ishah, Talhah and az-Zubayr (may Allah be pleased with them) went to Basrah demanding that Uthman’s killers be punished, and in 36 AH the armies met at the Battle of the Camel, a battle the leaders on both sides had been working to avoid. Talhah and az-Zubayr were killed; Ali treated A’ishah with honour and sent her back to Madinah under escort. In 37 AH he faced Mu‘awiyah and the people of Syria at Siffeen; the fighting ended in a call for arbitration by the Quran. He moved his capital to Kufah, and never ruled without war.")),
             .text("Ahl as-Sunnah hold that Ali was the rightful caliph and nearer to the truth, that those who fought him were mujtahids who erred, and that the blood shed between them is a matter they leave to Allah while loving all of them. That position, and the reasons for it, is set out in the chapter on who the Companions are."),
+            .figure("aliMap"),
             .door(.article("CompanionsIntroView")),
         ]),
         ArticleSection("THE KHAWAARIJ", [
@@ -768,6 +778,7 @@ struct CompanionTenView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: in a single saying the Prophet Muhammad (peace and blessings be upon him) named ten of his Companions as people of Paradise: Abu Bakr, Umar, Uthman, Ali, Talhah, az-Zubayr, Abd ar-RaHmaan ibn Awf, Sa‘d ibn Abi Waqqas, Sa‘id ibn Zayd and Abu Ubaydah ibn al-JarraaH. All ten were men of Quraysh who believed in the first years at Makkah and emigrated for Allah’s sake. This chapter gives the hadith, the life of each of the six who are not among the four caliphs, and the many others whom the Prophet promised Paradise by name. It ends with what the promise asks of a Muslim: to testify to Paradise for those he testified for and for no one else by name, to love all of them, and to keep silent about what passed between them."),
+            .figure("tenPromised"),
         ]),
         ArticleSection("ONE SAYING, TEN NAMES", [
             .markdown("The ten are known as **al-Asharah al-Mubashsharoon bil-Jannah (العَشَرَةُ المُبَشَّرُونَ بِالجَنَّةِ)**, “the ten given the glad tidings of Paradise.” They are not the only people the Prophet (peace be upon him) promised Paradise, but they are the ones he named together in one list, and so the books of creed mention them as a group. Abd ar-RaHmaan ibn Awf (may Allah be pleased with him), himself one of them, narrated it:"),
@@ -966,6 +977,7 @@ struct CompanionKhadijahAishahView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: Khadijah bint Khuwaylid and A’ishah bint Abi Bakr (may Allah be pleased with them) are the two wives of the Prophet Muhammad (peace and blessings be upon him) whom the sound texts praise most. Khadijah was the first to believe, steadied him on the night the revelation began, gave him all his children but one, and received a greeting of peace from her Lord. A’ishah was the wife in whose room the revelation came and in whose arms he died, the woman whose innocence Allah declared in ten aayaat, and the most learned woman this ummah has known. This chapter tells both lives from the Quran and sound hadith, and ends with the Sunni position on the Battle of the Camel and on anyone who attacks a Mother of the Believers."),
+            .figure("wivesLives"),
         ]),
         ArticleSection("KHADIJAH BINT KHUWAYLID", [
             .shortOnly(.text("Khadijah bint Khuwaylid, of Banu Asad of Quraysh, was a widow of rank in Makkah who traded through hired agents. She proposed marriage to the young Muhammad, already known among his people as al-Ameen, the trustworthy; by the best-known account he was twenty-five and she about forty, and he took no other wife while she lived. She bore all of his children but one, and the Prophet’s line continued through her daughter Fatimah alone.")),
@@ -1117,6 +1129,7 @@ struct CompanionFatimahView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: Fatimah (may Allah be pleased with her) was the youngest daughter of the Prophet Muhammad (peace and blessings be upon him) and Khadijah, the wife of Ali, the mother of al-Hasan and al-Husayn, and the leader of the women of Paradise. She lived simply, was told a secret on her father’s deathbed, and followed him six months later. Her sons are the leaders of the youth of Paradise: al-Hasan gave up the caliphate in 41 AH to unite the Muslims, as his grandfather had foretold, and al-Husayn was killed unjustly at Karbala in 61 AH. This chapter tells their lives from sound reports, explains the hadith of the cloak and the ayah of purification, and sets out the Sunni position on Karbala: grief and patience, without wailing and without excess."),
+            .figure("propheticFamily"),
         ]),
         ArticleSection("THE YOUNGEST DAUGHTER", [
             .shortOnly(.text("Fatimah grew up in the years of persecution at Makkah, and in Madinah she married Ali ibn Abi Talib (may Allah be pleased with him), the Prophet’s cousin, who had nothing to give her as a dowry but his coat of mail. They had al-Hasan, al-Husayn, Zaynab and Umm Kulthoom.")),
@@ -1161,6 +1174,7 @@ struct CompanionFatimahView: View {
                 ArticleBranch("His wives", "First, by its context: the ayah is addressed to them."),
                 ArticleBranch("Those he gathered", "Ali, Fatimah, al-Hasan and al-Husayn, by the Prophet’s own act."),
             ]),
+            .figure("cloakFamily"),
         ]),
         ArticleSection("THE SECRET AND THE SIX MONTHS", [
             .shortOnly(.text("In the Prophet’s last illness Fatimah came in, walking with his own gait. He told her a secret that made her weep, that his death was near and that she would be the first of his family to follow him, and then another that made her laugh, that she would be the leader of the women of Paradise. She lived six months after him, exactly as he had told her, and Ali buried her at night.")),
@@ -1219,6 +1233,7 @@ struct CompanionFatimahView: View {
             .longOnly(.hadith("bukhari:3748", cite: "Sahih al-Bukhari 3748", arabic: 24...56, english: [4...76])),
             .text("And Abdullah ibn Umar (may Allah be pleased with them), asked by a man from Iraq whether a pilgrim in iHraam may kill a fly, answered with the bitterest sentence in this chapter:"),
             .hadith("bukhari:3753", cite: "Sahih al-Bukhari 3753", arabic: 31...57, english: [18...58]),
+            .figure("karbalaMap"),
         ]),
         ArticleSection("THE SUNNI POSITION ON KARBALA", [
             .text("Ahl as-Sunnah hold that al-Husayn (may Allah be pleased with him) was killed unjustly and died a martyr, honoured by Allah with that death, and that his killing is among the greatest crimes committed in this ummah; whoever killed him, helped in it or was pleased with it deserves Allah’s anger. They grieve for him as Allah allows grief, with the heart and the eyes, and say what Allah taught for every calamity:"),
@@ -1275,6 +1290,7 @@ struct CompanionUnclesView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: four of the paternal uncles of the Prophet Muhammad (peace and blessings be upon him) lived to hear his call. Two believed: Hamzah, who fell at UHud, and al-Abbas, through whose prayer the Companions asked Allah for rain after the Prophet’s death. Two did not: Abu Talib, who protected him and died on the religion of his fathers, and Abu Lahab, whom a whole surah condemns. Beside them stands his cousin Ja‘far ibn Abi Talib, who spoke for the Muslims before the Negus of Abyssinia and died at Mu’tah, and whom the Prophet called like himself in form and character. This chapter tells their stories from sound reports, and draws two lessons from them: that kinship with the Prophet saves no one without faith, and that seeking a righteous man’s prayer is not the same as calling on the dead."),
+            .figure("propheticFamily"),
         ]),
         ArticleSection("FOUR UNCLES, TWO PATHS", [
             .shortOnly(.text("Abd al-Muttalib, the Prophet’s grandfather, had many sons, and four lived to hear the revelation: Abu Talib, who raised and shielded him and refused to believe; Abu Lahab, his loudest enemy; Hamzah, his foster brother, who believed in Makkah and died a martyr; and al-Abbas, who came to Islam late and lived long. The Quran’s command to warn his nearest kin was carried out on exactly these people. Abu Hurayrah (may Allah be pleased with him) narrated:")),
@@ -1360,6 +1376,7 @@ struct CompanionUnclesView: View {
             .longOnly(.hadith("abudawud:3132", cite: "Sunan Abi Dawud 3132; graded hasan by al-Albani", arabic: 25...33, english: [6...23])),
             .longOnly(.hadith("abudawud:4192", cite: "Sunan Abi Dawud 4192; graded Sahih by al-Albani", arabic: 35...75, english: [0...65])),
             .shortOnly(.text("In Madinah, six hundred miles away, the Prophet announced the deaths of the three commanders one after another with his eyes full of tears.")),
+            .figure("mutahMap"),
             .door(.prophecy("mutah-martyrs")),
             .text("He also told them where Ja‘far was:"),
             .hadith("tirmidhi:3763", cite: "Jami‘ at-Tirmidhi 3763; graded Sahih by al-Albani", arabic: 30...36, english: [7...15]),
@@ -1545,6 +1562,7 @@ struct CompanionFirstBelieversView: View {
             ], title: "The life of MuS‘ab ibn Umayr")),
             .text("Allah describes men like MuS‘ab:"),
             .ayah("33:23"),
+            .figure("musabYears"),
         ]),
         ArticleSection("ABU DHARR IN THE SANCTUARY", [
             .shortOnly(.text("Not every early believer was a Makkan. Abu Dharr (may Allah be pleased with him), of the tribe of Ghifaar on the trade road to Syria, came to Makkah to find the man who claimed to be a prophet, and lived in the Sanctuary for days on nothing but the water of Zamzam until Ali brought him to the Prophet (peace be upon him). The Prophet told him to go home and keep his Islam quiet, out of mercy for him, but Abu Dharr chose to proclaim the testimony aloud in the Sanctuary and paid for it with his blood, until al-Abbas, the Prophet’s uncle, saved him with a merchant’s argument: Quraysh could not afford a feud with the tribe that sat on their caravan road. Abu Dharr went back to Ghifaar, and the tribe accepted Islam.")),
@@ -1560,6 +1578,7 @@ struct CompanionFirstBelieversView: View {
             .longOnly(.hadith("bukhari:3872", cite: "Sahih al-Bukhari 3872", arabic: 138...151, english: [189...223])),
             .longOnly(.hadith("bukhari:3905", cite: "Sahih al-Bukhari 3905", arabic: 54...128, english: [44...189])),
             .text("How Ja‘far ibn Abi Talib answered for the emigrants before the king is told in his own chapter:"),
+            .figure("abyssiniaMap"),
             .door(.article("CompanionUnclesView")),
             .longOnly(.text("Some of the emigrants stayed in Abyssinia for more than ten years and reached Madinah only in 7 AH (628 CE), after the conquest of Khaybar, together with believers from Yemen whose ship had carried them there. The Prophet told these “people of the ship” that they had the reward of two migrations (Sahih al-Bukhari 3876). The king who sheltered them, an-Najaashi, accepted Islam himself, and on the day he died the Prophet announced his death to the people and led them in the funeral prayer for him (Sahih al-Bukhari 1245).")),
             .longOnly(.hadith("bukhari:3876", cite: "Sahih al-Bukhari 3876", arabic: 23...70, english: [0...79])),
@@ -1630,6 +1649,7 @@ struct CompanionAbuHurayrahView: View {
             .longOnly(.hadith("bukhari:99", cite: "Sahih al-Bukhari 99", arabic: 29...63, english: [6...50])),
             .longOnly(.hadith("bukhari:113", cite: "Sahih al-Bukhari 113", arabic: 23...48, english: [0...33])),
             .longOnly(.hadith("abudawud:3646", cite: "Sunan Abi Dawud 3646; graded Sahih by al-Albani", arabic: 33...91, english: [0...88])),
+            .figure("narratorYears"),
         ]),
         ArticleSection("HIS MOTHER", only: .long, [
             .text("His mother was still a polytheist when he came to Madinah, and she would not hear of Islam. One day she said something about the Prophet (peace be upon him) that her son could not bear:"),
@@ -1672,6 +1692,7 @@ struct CompanionAbuHurayrahView: View {
                 ["Jabir ibn Abdullah", "Kept a teaching circle in the Prophet’s mosque"],
                 ["Abu Sa‘id al-Khudri", "Too young to fight at UHud; lived to be one of the jurists of Madinah"],
             ], note: "Almost all of them were young when the Prophet ﷺ died, lived long afterwards, and settled where students came to them.")),
+            .figure("narratorBars"),
             .door(.article("SahabahScholarsView")),
         ]),
         ArticleSection("ANSWERING THE ATTACKS", [
@@ -1746,6 +1767,7 @@ struct CompanionWomenView: View {
                 ArticleChainLink("The revelation (60:10)", "Believing women were to be examined, and were not to be returned."),
                 ArticleChainLink("The ruling", "Their belief was theirs: once it was known, no treaty between men could send them back."),
             ], caption: "Why the women emigrants were not sent back"),
+            .figure("abyssiniaMap"),
         ]),
         ArticleSection("UMM SALAMAH'S COUNSEL", [
             .shortOnly(.text("Umm Salamah, Hind bint Abi Umayyah (may Allah be pleased with her), emigrated with her first husband, Abu Salamah, to Abyssinia and then to Madinah, and after his death the Prophet married her.")),
@@ -1788,6 +1810,7 @@ struct CompanionWomenView: View {
                 ArticleMoment("28 AH", "The first Muslim fleet", "In the caliphate of Uthman, Mu‘awiyah led it against Cyprus (649 CE). Umm Haraam sailed with it in her old age beside her husband."),
                 ArticleMoment("After landing", "She dies there", "She fell from her mount."),
             ], title: "The promise and the voyage"),
+            .figure("cyprusMap"),
         ]),
         ArticleSection("NURSES, TEACHERS AND QUESTIONERS", [
             .text("Women went with the army to cook, carry water and treat the wounded. Ar-Rubayyi‘ bint Mu‘awwidh said that they gave the fighters water, treated them and carried the dead back to Madinah (Sahih al-Bukhari 2882)."),
@@ -1862,6 +1885,7 @@ struct CompanionTabiunView: View {
         ArticleSection("SUMMARY", [
             .text("In short: the Taabi‘oon, the Successors, are the Muslims who met a Companion as believers and died upon Islam. They are the second of the three generations the Prophet called the best, and those who followed them with excellence in 9:100. They sat with the Companions in every city, asked them, were corrected by them, and handed the religion on with the names of those they took it from. The Prophet named one of them, Uways al-Qarani, the best of them; Sa‘id ibn al-Musayyib led the jurists of Madinah, al-Hasan al-BaSri preached in Basrah, Ibn Seereen guarded the isnaad, Mujaahid carried the tafsir of Ibn Abbas, Sa‘id ibn Jubayr was killed by al-Hajjaaj, and Umar ibn Abd al-Azeez renewed justice and ordered the hadith written down. Their students, among them Sufyan ath-Thawri, al-Awzaa‘i, al-Layth and Ibn al-Mubaarak, completed the three generations of the Salaf."),
             .root("tabiun"),
+            .figure("generations"),
         ]),
         ArticleSection("THOSE WHO FOLLOWED WITH EXCELLENCE", [
             .text("When Allah declared His pleasure with the first believers, He did not close the door behind them:"),
@@ -1898,6 +1922,7 @@ struct CompanionTabiunView: View {
             .longOnly(.text("The young man read the words alone; the Companion read them with the occasion on which they came down and with the Sunnah that explained them. That is the method the Taabi‘oon inherited: the Quran as the Companions understood it, with the Prophet’s practice beside it. And they inherited the Companions’ fear for their own souls along with their knowledge. Abdullah ibn Abi Mulaykah, a Taabi‘i of Makkah, said:")),
             .longOnly(.quote(text: "“I met thirty of the Companions of the Prophet (peace be upon him), and every one of them feared hypocrisy for himself; not one of them said that his faith was like the faith of Jibril and Mika’il” (Ibn Abi Mulaykah, related by al-Bukhari in the chapter heading over Sahih al-Bukhari 48).", arabic: "أَدرَكتُ ثَلَاثِينَ مِن أَصحَابِ النَّبِيِّ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ كُلُّهُم يَخَافُ النِّفَاقَ عَلَى نَفسِهِ، مَا مِنهُم أَحَدٌ يَقُولُ إِنَّهُ عَلَى إِيمَانِ جِبرِيلَ وَمِيكَائِيلَ", dimmed: true)),
             .shortOnly(.text("The young learned by asking and by being corrected, and the method they inherited was the Quran as the Companions understood it, with the Prophet’s practice beside it. They inherited the Companions’ fear for their own souls along with their knowledge.")),
+            .figure("companionCities"),
         ]),
         ArticleSection("SA‘EED IBN AL-MUSAYYIB", [
             .longOnly(.text("Sa‘id ibn al-Musayyib (may Allah have mercy on him) was born in Madinah in 15 AH (636 CE), in the caliphate of Umar, of the clan of Makhzoom of Quraysh, and he died there in 94 AH (713 CE). He married the daughter of Abu Hurayrah and learned his hadith at home, and he was known above all others for his knowledge of the judgements of Umar. Ali ibn al-Madeeni, one of the great critics of narrators, said he knew of no one among the Taabi‘oon wider in knowledge.")),
@@ -1982,6 +2007,7 @@ struct CompanionFourImamsView: View {
         ArticleSection("SUMMARY", [
             .text("In short: Abu Hanifah of Kufah (80–150 AH), Malik of Madinah (93–179 AH), ash-Shafi‘i (150–204 AH) and Ahmad ibn Hanbal of Baghdad (164–241 AH) were imams of the generations nearest the Salaf, joined to one another as teachers and students, and their students turned their teaching into the four schools of fiqh. They differed in method and in many rulings, yet held one creed, the creed of the Salaf, and each told those who followed him to leave his word for an authentic hadith. Every one of them suffered at the hands of rulers, and Ahmad’s stand in the MiHnah, when the state tried to force the doctrine that the Quran is created, made him the imam of Ahl as-Sunnah. Some famous words attributed to them are weakly attested; this chapter relies on what is sound."),
             .root("imam"),
+            .figure("fourImams"),
         ]),
         ArticleSection("FOUR MEN AND ONE CHAIN", [
             .longOnly(.text("Allah did not ask every believer to become a scholar, but He did ask that some should:")),
@@ -1989,6 +2015,7 @@ struct CompanionFourImamsView: View {
             .longOnly(.text("The four imams were such men, and they did not stand apart from one another. Abu Hanifah and Malik were contemporaries. Ash-Shafi‘i studied with Malik in Madinah and with Muhammad ibn al-Hasan ash-Shaybaani, Abu Hanifah’s student, in Baghdad. Ahmad studied with ash-Shafi‘i in Baghdad. So the four schools are, at their root, one conversation carried across three generations, each imam knowing what the one before him had said and why.")),
             .longOnly(.text("None of them founded a school in the sense of an institution. Each taught a method and a body of answers; his students wrote them down, argued with them and refined them, and over the following generations the schools took shape around their names. The page on the madhaahib tells that history, and this chapter tells the lives:")),
             .shortOnly(.text("The four imams did not stand apart from one another. Abu Hanifah and Malik were contemporaries; ash-Shafi‘i studied with Malik in Madinah and with Abu Hanifah’s student Muhammad ibn al-Hasan ash-Shaybaani in Baghdad; Ahmad studied with ash-Shafi‘i. None of them founded a school in the sense of an institution: their students wrote down their teaching, and over the following generations the schools took shape around their names.")),
+            .figure("imamsChain"),
             .door(.article("MadhabView")),
             .table("How the four imams are joined", columns: ["Imam", "Years (AH)", "Tie to the others"], rows: [
                 ["Abu Hanifah of Kufah", "80–150", "A contemporary of Malik"],
@@ -2063,6 +2090,7 @@ struct CompanionFourImamsView: View {
             .longOnly(.text("Their followers prayed behind one another despite their differences in the rules of prayer. Ibn Taymiyyah relates in Majmoo‘ al-Fataawa that Ahmad, who held that bleeding breaks ablution, was asked whether one should pray behind an imam who did not renew his ablution after being cupped, and answered: how could I not pray behind Malik and Sa‘id ibn al-Musayyib? That is the spirit of a school of fiqh: a method of understanding shared by teachers and students, not a separate religion with its own loyalty and enmity.")),
             .longOnly(.text("What the scholars condemned was partisanship, ta‘aSSub: treating an imam as infallible, setting aside an authentic hadith for his sake, or making agreement with him the basis of love and enmity among Muslims. That turns a school into a sect, and it is exactly what the four imams forbade in the words quoted above. The great Salafi scholars after them followed the schools in this spirit: Ibn Taymiyyah and Ibn al-Qayyim were Hanbalis, Ibn Kathir and adh-Dhahabi Shafi‘is, Ibn Abd al-Barr a Maliki and aT-TaHaawi a Hanafi, and each of them, where he found the evidence against his school, said so and followed the evidence.")),
             .shortOnly(.text("The imams spoke of one another with respect, and their followers prayed behind one another despite their differences in the rules of prayer. What the scholars condemned was partisanship, ta‘aSSub: treating an imam as infallible, setting aside an authentic hadith for his sake, or making agreement with him the basis of love and enmity among Muslims. That turns a school into a sect, and it is exactly what the four imams forbade.")),
+            .figure("imamsMap"),
             .door(.article("SalafScholarsView")),
         ]),
         ArticleSection("IN SUMMARY", [

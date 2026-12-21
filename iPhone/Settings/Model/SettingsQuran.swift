@@ -480,6 +480,8 @@ extension Settings {
             fontArabic = Self.hijaziFontName
         }
 
+        seedOneArabicFont()
+
         if defaults?.object(forKey: "quranSortMode") == nil,
            let legacyGroupBySurah = defaults?.object(forKey: "groupBySurah") as? Bool {
             quranSortModeRaw = legacyGroupBySurah ? QuranSortMode.surah.rawValue : QuranSortMode.juz.rawValue

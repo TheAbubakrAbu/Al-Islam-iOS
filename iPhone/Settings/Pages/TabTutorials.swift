@@ -416,8 +416,7 @@ enum TutorialCatalog {
                      title: InterfaceText("Make it readable"),
                      detail: readableDetail,
                      place: InterfaceText("Settings › Islam Settings"),
-                     actions: [.setting(.islamPage(.textSize), label: InterfaceText("Text Size")),
-                               .setting(.islamPage(.arabicText), label: InterfaceText("Arabic Text"))]),
+                     actions: [.setting(.islamPage(.arabicText), label: InterfaceText("Arabic Text"))]),
         TutorialStep(id: "islam.further", tab: .islam, systemImage: "lightbulb.fill",
                      title: InterfaceText("Go further"),
                      detail: InterfaceText("“Today” gathers the day's picks. “Show All” beside TODAY at the top of the tab opens it, or the ⋯ menu in Simple Mode. Tips & Tricks has everything else, each with where to find it."),
@@ -448,11 +447,11 @@ enum TutorialCatalog {
     /// Worded by the books this app has, as the Arabic font's tip is (`islamFontDetail`).
     private static var readableDetail: InterfaceText {
         #if HAS_QURAN && HAS_HADITH
-        return InterfaceText("“Text Size” sizes everything on the Islam tab. “Arabic Font” sets the face for the duas, the dhikr, the 99 Names and the alphabet; the Quran and the hadith books keep their own. The gear at the top of the tab opens Islam Settings.")
+        return InterfaceText("“Arabic Text” sets the face and size of the Arabic in the duas, the dhikr and the 99 Names; the Quran and the hadith books keep their own. The rest of the tab follows your phone’s text size. The gear at the top of the tab opens Islam Settings.")
         #elseif HAS_QURAN
-        return InterfaceText("“Text Size” sizes everything on the Islam tab. “Arabic Font” sets the face for the duas, the dhikr, the 99 Names and the alphabet; the Quran keeps its own. The gear at the top of the tab opens Islam Settings.")
+        return InterfaceText("“Arabic Text” sets the face and size of the Arabic in the duas, the dhikr and the 99 Names; the Quran keeps its own. The rest of the tab follows your phone’s text size. The gear at the top of the tab opens Islam Settings.")
         #else
-        return InterfaceText("“Text Size” sizes everything on the Islam tab, and “Arabic Font” sets the face for the duas, the dhikr, the 99 Names and the alphabet. The gear at the top of the tab opens Islam Settings.")
+        return InterfaceText("“Arabic Text” sets the face and size of the Arabic in the duas, the dhikr and the 99 Names. The rest of the tab follows your phone’s text size. The gear at the top of the tab opens Islam Settings.")
         #endif
     }
 }

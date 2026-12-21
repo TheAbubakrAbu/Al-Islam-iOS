@@ -816,9 +816,9 @@ private struct RingHero: View {
                     .accessibilityHidden(true)
             }
             .frame(width: 150, height: 150)
+            .placedAsOnePiece()
             .padding(.top, 4)
-            .onAppear { appeared = true }
-            .onDisappear { appeared = false }
+            .fillOnceSettled($appeared)
 
             HStack(spacing: 16) {
                 ForEach(Array(rings.enumerated()), id: \.offset) { _, ring in
@@ -852,21 +852,20 @@ private struct RingHero: View {
                 Circle()
                     .stroke(color.opacity(0.18), lineWidth: 9)
 
-                // Nothing drawn at zero. A `max(0.001, ...)` floor to keep the trim non-empty renders the
-                // round line cap as a stray dot floating at the top of the track - which on a fresh
-                // install reads as a rendering glitch rather than as "no progress yet".
-                if fraction > 0 {
-                    Circle()
-                        .trim(from: 0, to: fraction)
-                        .stroke(
-                            LinearGradient(colors: [color.opacity(0.75), color],
-                                           startPoint: .topLeading, endPoint: .bottomTrailing),
-                            style: StrokeStyle(lineWidth: 9, lineCap: .round)
-                        )
-                        .ringFromTop()
-                        // The stagger makes the three rings land as a cascade rather than one blob.
-                        .animation(.easeOut(duration: 0.55).delay(delay), value: fraction)
-                }
+                // Nothing drawn at zero: a round line cap on an empty trim is a stray dot at the top of
+                // the track, which on a fresh install reads as a rendering glitch. Hidden rather than
+                // left out, so the ring is there to sweep when its fraction arrives.
+                Circle()
+                    .trim(from: 0, to: fraction)
+                    .stroke(
+                        LinearGradient(colors: [color.opacity(0.75), color],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing),
+                        style: StrokeStyle(lineWidth: 9, lineCap: .round)
+                    )
+                    .ringFromTop()
+                    // The stagger makes the three rings land as a cascade rather than one blob.
+                    .animation(.easeOut(duration: 0.55).delay(delay), value: fraction)
+                    .opacity(fraction > 0 ? 1 : 0)
             }
         }
     }
@@ -1065,6 +1064,8 @@ struct BadgeDetailSheet: View {
                         .ringFromTop()
                         .frame(width: 118, height: 118)
                         .animation(.easeOut(duration: 0.6), value: appeared)
+                        // An empty trim's round cap is a stray dot, so nothing is drawn at zero.
+                        .opacity(appeared && (earned || badge.fraction(stats) > 0) ? 1 : 0)
 
                     Image(systemName: badge.systemImage)
                         .font(.system(size: 40, weight: .semibold))
@@ -1082,8 +1083,9 @@ struct BadgeDetailSheet: View {
                         )
                         .shadow(color: earned ? tint.opacity(0.35) : .clear, radius: 8, y: 3)
                 }
+                .placedAsOnePiece()
                 .padding(.top, 20)
-                .onAppear { appeared = true }
+                .fillOnceSettled($appeared)
 
                 VStack(spacing: 6) {
                     Text(badge.family.title.localizedUppercase)

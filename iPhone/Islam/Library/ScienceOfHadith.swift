@@ -27,6 +27,7 @@ struct HadithScienceTermsView: View {
         ArticleSection("SUMMARY", [
             .text("In short: the hadith scholars describe every report with a small, exact vocabulary, and once a reader knows it, a grading note such as “mawqoof with a Sahih chain” or “hasan ghareeb” stops being code. This glossary sets the terms out in families: who is speaking at the end of a report, the shape of its chain, how many carried it, the grades, how a lone report is checked for support, the defects that hide in chains and texts, and the words narrators used to pass a report on. Each term is shown at work in a real narration, so that the word and the thing it names can be seen together."),
             .root("hadith"),
+            .figure("hadithParts"),
         ]),
         ArticleSection("WHO IS SPEAKING", [
             .text("The first question asked of any report is whose words it ends with. A chain can be flawless and the report still not be a hadith of the Prophet Muhammad (peace and blessings be upon him), because the last man in it was a Companion speaking for himself, or a Successor giving his own view."),
@@ -70,6 +71,7 @@ struct HadithScienceTermsView: View {
             .longOnly(.hadith("abudawud:1522", cite: "Sunan Abi Dawud 1522; graded Sahih by al-Albani", arabic: 45...85, english: [0...50])),
             .longOnly(.text("In the books devoted to musalsal reports, each narrator in turn tells the one below him that he loves him before passing the supplication on, and teachers still hand this hadith on in that form.")),
             .longOnly(.markdown("Two signs in the chains are worth knowing. The letter **ح** (for taHweel, “turning”) marks the point where a collector leaves one chain and begins another for the same text. And **“with this chain”** (bi-haadha al-isnaad) means he is repeating a chain already given, so that only the new names need to be written out.")),
+            .figure("hadithSpread"),
         ]),
         ArticleSection("HOW MANY CARRIED IT", [
             .text("The third family counts. The count is taken at the narrowest point of the chain, the generation where the fewest people carried the report. It measures how widely a report travelled, not how true it is."),
@@ -82,6 +84,7 @@ struct HadithScienceTermsView: View {
             .term("Mutawaatir lafDhi and ma‘nawi", arabic: "مُتَوَاتِر لَفظِيّ وَمَعنَوِيّ", meaning: "Mass transmission of **the same words**, like “whoever lies about me deliberately”, or of **the same meaning** told in many separate incidents, like his raising his hands in supplication."),
             .term("Ghareeb muTlaq and nisbi", arabic: "غَرِيب مُطلَق وَنِسبِيّ", meaning: "**Absolutely** single, when one Companion or one Successor alone carries it, like the hadith of intentions; or single **relative** to a teacher, when only one student carries it from him though others carry it from elsewhere. At-Tirmidhi’s “ghareeb from this route” is usually the second kind."),
             .markdown("**Mashhoor** in this technical sense is not the same as famous. Many sayings that are famous on people’s tongues have no chain at all, and the scholars wrote whole books to sort them out; fame of that kind proves nothing."),
+            .figure("ahadLadder"),
             .door(.article("HadithScienceFabricationView")),
         ]),
         ArticleSection("THE GRADES", [
@@ -203,6 +206,7 @@ struct HadithScienceBreaksView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: a chain can fail at any link, and the hadith scholars named each gap by where it falls. A chain cut at the collector’s end is mu‘allaq; a Successor quoting the Prophet Muhammad (peace and blessings be upon him) with no Companion named is mursal; one man missing lower down is munqaTi‘, and two in a row mu‘Dal. Harder to see are the hidden breaks: tadlees, where a narrator passes over the man he really heard from, and the hidden mursal, a report from a contemporary he never met. This chapter explains each, how the critics found them, and why the chains of the two Sahihs are known to be whole."),
+            .figure("gradeLines"),
         ]),
         ArticleSection("WHERE THE GAP FALLS", [
             .text("A connected chain is the first condition of a Sahih hadith, so the critics needed to know exactly where a chain could break and what each kind of break did to it. Ibn Hajar (may Allah have mercy on him) set the visible gaps out by position in Nukhbat al-Fikar, and their names follow the chain from the collector down to the Prophet (peace be upon him):"),
@@ -350,6 +354,7 @@ struct HadithScienceRijalView: View {
         ArticleSection("SUMMARY", [
             .text("In short: a chain is only as strong as its weakest man, so the hadith scholars built a science of the men themselves. Every narrator had to be upright in his religion and precise in what he carried. The critics tested both, spoke openly about what they found because the religion depended on it, ranked every narrator on a scale from the Companions down to the forgers, and wrote their verdicts into great dictionaries of narrators. They also bound themselves by rules, so that an unexplained remark, a rivalry or a difference of school could not decide a man’s standing."),
             .root("jarh"),
+            .figure("hadithSpread"),
         ]),
         ArticleSection("TWO QUALITIES IN EVERY NARRATOR", [
             .text("The Quran gives the starting point: news is weighed by the one who brings it."),
@@ -415,6 +420,7 @@ struct HadithScienceRijalView: View {
                 ["7", "The narrator of unknown condition"],
                 ["8 to 12", "The weak, the unknown, the abandoned, the accused and the named liar"],
             ], note: "Ranks 2 and 3 are the men of the Sahih, and 4 usually the men of the hasan. From 7 down a narrator cannot stand alone."),
+            .figure("narratorRanks"),
         ]),
         ArticleSection("THE GREAT CRITICS", [
             .longOnly(.text("The science passed from teacher to student like the hadiths themselves, each generation of critics learning from the one before:")),
@@ -503,6 +509,7 @@ struct HadithScienceAhadView: View {
         ArticleSection("SUMMARY", [
             .text("In short: a mutawaatir report is carried at every stage by so many that a shared lie is impossible; every other report is aaHaad, however sound. The Companions and the imams after them acted on a sound aaHaad report in belief and in law alike: the Prophet Muhammad (peace and blessings be upon him) sent single men to teach tawHeed, and whole congregations turned their qiblah on one man’s word. Later theologians of the kalaam schools held that such reports give only probability and kept them out of creed. The scholars of the Sunnah answered them from the Quran, the Sunnah and the practice of the Companions, and held that a sound report the Ummah has received, above all in the two Sahihs, yields knowledge."),
             .root("ahad"),
+            .figure("ahadLadder"),
         ]),
         ArticleSection("TWO KINDS OF REPORT", [
             .text("Every report the Muslims hold from the Prophet (peace be upon him) reached them in one of two ways. Either it was carried by such numbers that its truth is beyond doubt for anyone who hears it, or it was carried by fewer, and its truth rests on the men who carried it."),
@@ -604,7 +611,7 @@ struct HadithScienceAhadView: View {
             .step("4. **Its result condemns it.** Applied consistently, the rule would strip from the creed much that every Muslim of the first centuries believed, and the creeds of the Salaf list exactly these matters, from the questioning in the grave to the intercession, as part of belief."),
             .text("Even many who held that an aaHaad report gives only probability agreed that it must be acted on. The Ahl as-Sunnah go further: a sound report from the Prophet (peace be upon him) is believed and acted on alike, because it is his word, and he does not speak from desire (53:3-4)."),
             .ayah("53:3-4"),
-            .versus(ArticleVersus.Side("The kalaam schools", caption: "An aaHaad report gives **only probability**: it may be used in law, but not in creed."), ArticleVersus.Side("The Ahl as-Sunnah", caption: "A sound report from the Prophet ﷺ is **believed and acted on alike**, because it is his word."), quranic: false),
+            .versus(ArticleVersus.Side("The kalaam schools", caption: "An aaHaad report gives **only probability**: it may be used in law, but not in creed."), ArticleVersus.Side("The Ahl as-Sunnah", caption: "A sound report from the Prophet ﷺ is **believed and acted on alike**, because it is his word."), quranic: false, correct: .right),
         ]),
         ArticleSection("WHEN A SINGLE REPORT YIELDS CERTAINTY", [
             .longOnly(.text("A further question divided even the scholars of hadith: does a sound aaHaad report give certain knowledge, or a strong probability that must be acted on? Ibn aS-Salaah held that what al-Bukhari and Muslim narrated is known with certainty to be authentic, apart from the few hadiths the critics questioned, because the Ummah received the two books with acceptance, and the Ummah as a whole is protected from agreeing on an error. An-Nawawi disagreed, saying most scholars held that such reports give probability unless they are mutawaatir.")),
@@ -702,6 +709,7 @@ struct HadithScienceFabricationView: View {
             ]),
             .text("The excuse of the well-meaning forger deserves its own answer, and Ibn al-Qayyim gave it:"),
             .quote(text: "“One of the ignorant forgers said of this kind: ‘We lie for the Messenger of Allah, not against him.’ This ignorant man did not know that whoever says of him what he did not say has lied against him and earned the severe threat.” (Ibn al-Qayyim, al-Manaar al-Muneef, pp. 114–115)", arabic: "وَقَالَ بَعضُ جُهَلَاءِ الوَضَّاعِينَ فِي هَذَا النَّوعِ: نَحنُ نَكذِبُ لِرَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ وَلَا نَكذِبُ عَلَيهِ. وَلَم يَعلَم هَذَا الجَاهِلُ أَنَّهُ مَن قَالَ عَلَيهِ مَا لَم يَقُل فَقَد كَذَبَ عَلَيهِ وَاستَحَقَّ الوَعِيدَ الشَّدِيدَ", dimmed: true),
+            .figure("forgeryWhy"),
         ]),
         ArticleSection("HOW THEY WERE CAUGHT", [
             .text("A forger could invent a sentence, but not the world around it, and that is where the critics looked."),
@@ -841,6 +849,7 @@ struct HadithScienceQudsiView: View {
         ArticleSection("SUMMARY", [
             .text("In short: a hadith qudsi is a saying in which the Prophet Muhammad (peace and blessings be upon him) relates words from his Lord, with Allah speaking in the first person: “O My servants.” It is revelation, but it is not the Quran. It is not recited in the prayer, carries no challenge, may be narrated by its meaning, and reaches us through chains graded like any other hadith, so a report presented as qudsi can be Sahih, hasan, weak or even forged. The scholars of the Sunnah differ over whether its wording is from Allah as well as its meaning. Its authentic texts hold some of the most beloved words in the religion, on mercy, justice, sincerity and drawing near to Allah."),
             .root("qudsi"),
+            .figure("qudsiThree"),
         ]),
         ArticleSection("WHAT MAKES A HADITH QUDSI", [
             .markdown("**Qudsi (قُدسِي)** means “holy,” from **al-quds**, purity: the hadith is attributed to **al-Quddoos**, the Most Pure, Allah Himself. The scholars also call it **al-hadith al-ilaahi** (the divine hadith) or **ar-rabbaani** (the hadith of the Lord). Its mark is the speaker. In an ordinary hadith the Prophet (peace be upon him) speaks in his own voice; in a hadith qudsi he reports Allah speaking, and Allah says “I,” “Me,” “My servant.”"),
@@ -1019,6 +1028,7 @@ struct HadithScienceGradesView: View {
                 ["“Its men are the men of the Sahih”", "Al-Haythami’s phrase describes the narrators, not whether each heard from the next"],
                 ["“Sound on the condition of the two shaykhs”", "Al-Haakim judged its narrators to meet the standard of al-Bukhari and Muslim, not that either narrated it"],
             ]),
+            .figure("sahihTests"),
         ]),
         ArticleSection("AT-TIRMIDHI'S HASAN SAHIH", [
             .longOnly(.text("At-Tirmidhi (d. 279 AH) made hasan a common grade, and he defined what he meant by it at the end of his book:")),
@@ -1064,6 +1074,7 @@ struct HadithScienceGradesView: View {
                 ["Mustadrak of al-Haakim", "Lenient"],
             ], note: "Outside the two Sahihs, a citation carries the verdict and the name of the one who gave it.")),
             .shortOnly(.text("Not every book stands at the same height. The hadiths of al-Bukhari and Muslim are cited without a grade, because both authors set out to include only sound hadith and the Ummah received their books with acceptance. In the Sunan of Abu Dawud, at-Tirmidhi, an-Nasa’i and Ibn Majah, every report is graded on its own, and the Sunan of Ibn Majah holds the most weak reports of the six, and a few forged ones.")),
+            .figure("hadithBooks"),
             .door(.article("HadithPreservationView")),
         ]),
         ArticleSection("WEAK HADITH AND DEEDS OF VIRTUE", [
@@ -1130,6 +1141,7 @@ struct HadithScienceOrientalistsView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: from the late nineteenth century, European scholars argued that most hadith were not the words of the Prophet Muhammad (peace and blessings be upon him) but the products of later disputes, projected back onto him with invented chains. Ignaz Goldziher made the case in 1890; Joseph Schacht sharpened it for legal hadith in 1950 with his theories of chains that grew backwards, the “common link” and the argument from silence; G. H. A. Juynboll carried it further. They were answered from the sources by MuSTafa as-Sibaa‘i and Muhammad MuSTafa al-A‘Dhami, from the early documents by Fuat Sezgin and Nabia Abbott, and from within Western method itself by Harald Motzki and Gregor Schoeler, whose work traced reports back into the first century. The documents, above all the SaHeefah of Hammaam ibn Munabbih, now stand against the sceptics’ central claim."),
+            .figure("orientalistYears"),
         ]),
         ArticleSection("THE QUESTION THEY ASKED", [
             .longOnly(.markdown("The **orientalists (المُستَشرِقُون)** were European scholars of the languages and history of the East. The best of them read the Arabic sources with great learning, and their work on hadith deserves to be stated fairly before it is answered. They approached the hadith as historians who do not accept prophethood, using the methods of source criticism developed for the Bible and the classics, and their question was a historian’s question: when can a given report first be shown to exist, and who put it into circulation?")),
@@ -1174,7 +1186,7 @@ struct HadithScienceOrientalistsView: View {
             .longOnly(.markdown("The muHaddithoon knew the phenomenon long before Schacht. They called the narrator on whom the routes of a report converge its **madaar (مَدَار)**, its pivot, and said “this hadith turns on so-and-so.” They knew too that a report could be singular at one level, and that a Companion’s own words could be mistakenly raised to the Prophet; whole books of hidden defects decide, case by case, whether the raised or the stopped version is right. The difference lies in the question. The critic asks whether the man at the pivot was trustworthy and precise. The sceptic assumes that the man at the pivot made it up.")),
             .shortOnly(.text("The Dutch scholar G. H. A. Juynboll (1935–2010) built Schacht’s common link into a method, treating the narrator where a hadith’s chains converge as its probable originator.")),
             .shortOnly(.markdown("The muHaddithoon knew the phenomenon long before Schacht. They called the narrator on whom the routes of a report converge its **madaar (مَدَار)**, its pivot, and said “this hadith turns on so-and-so.” The difference lies in the question. The critic asks whether the man at the pivot was trustworthy and precise. The sceptic assumes that the man at the pivot made it up.")),
-            .versus(ArticleVersus.Side("The sceptic’s common link", caption: "He assumes that the man on whom the routes converge **made the report up**."), ArticleVersus.Side("The critic’s madaar", caption: "He asks whether the man at the pivot was **trustworthy and precise**."), quranic: false),
+            .versus(ArticleVersus.Side("The sceptic’s common link", caption: "He assumes that the man on whom the routes converge **made the report up**."), ArticleVersus.Side("The critic’s madaar", caption: "He asks whether the man at the pivot was **trustworthy and precise**."), quranic: false, correct: .right),
         ]),
         ArticleSection("THE ANSWER FROM THE SOURCES", [
             .longOnly(.text("Muhammad MuSTafa al-A‘Dhami (1930–2017), born in India and trained at al-Azhar and Cambridge, wrote the most thorough replies. His Cambridge thesis, published as Studies in Early Hadith Literature (1968), gathered the evidence for written collections kept by Companions and Successors, and he received the King Faisal International Prize for Islamic Studies in 1980. In On Schacht’s Origins of Muhammadan Jurisprudence (Riyadh, 1985) he went through Schacht’s own examples. His main points:")),
@@ -1201,6 +1213,7 @@ struct HadithScienceOrientalistsView: View {
                 ArticleChainLink("Hammaam ibn Munabbih", "Wrote it in his SaHeefah, in the first century AH (7th century CE)"),
                 ArticleChainLink("Abu Hurayrah", "Died around 58 AH (678 CE)"),
             ], caption: "Sahih al-Bukhari 7498: a text written in the first century, quoted word for word in the third"),
+            .figure("writtenAges"),
         ]),
         ArticleSection("THE ANSWER FROM THEIR OWN METHOD", [
             .longOnly(.text("The most telling replies came from Western scholars who accepted the historian’s rules and applied them more carefully.")),

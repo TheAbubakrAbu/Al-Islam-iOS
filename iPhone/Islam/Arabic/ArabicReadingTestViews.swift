@@ -78,12 +78,15 @@ struct ReadingTestView: View {
 
                 ForEach(ReadingStage.allCases) { stage in
                     Section(header: StudyStageHeader(systemImage: stage.systemImage, title: stage.title, arabic: stage.arabic, blurb: stage.blurb)) {
-                        ForEach(ReadingTier.tiers(in: stage)) { tier in
+                        let tiers = ReadingTier.tiers(in: stage)
+                        ForEach(tiers) { tier in
                             NavigationLink(destination: LazyDestination { ReadingTierView(tier: tier) }) {
                                 StudyTierRow(number: tier.number, specimen: tier.drawnSpecimen, specimenPlain: tier.display == .unmarked,
                                              title: tier.title, arabic: tier.arabic, summary: tier.summary,
-                                             record: progress.record(for: tier), isNext: progress.nextTier == tier)
+                                             record: progress.record(for: tier), isNext: progress.nextTier == tier,
+                                             path: .of(tier, in: tiers) { progress.record(for: $0).passed })
                             }
+                            .studyPathRow()
                         }
                     }
                 }

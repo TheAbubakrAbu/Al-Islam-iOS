@@ -328,7 +328,7 @@ final class SimpleModeTests: XCTestCase {
     func testTabSectionsPerTab() {
         XCTAssertEqual(TabSection.sections(on: .adhan), [.adhanTracker, .adhanGlance])
         XCTAssertEqual(TabSection.sections(on: .quran), [.quranSummary])
-        XCTAssertEqual(TabSection.sections(on: .hadith), [.hadithSummary])
+        XCTAssertEqual(TabSection.sections(on: .hadith), [.hadithSummary, .hadithGrades])
         XCTAssertEqual(Set(TabSection.allCases.map(\.key)).count, TabSection.allCases.count, "every key is its own")
     }
 

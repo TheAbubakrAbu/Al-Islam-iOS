@@ -221,16 +221,21 @@ struct TabAboutView: View {
         case .quran:
             numbersDoor(String(localized: "Quran Stats"),
                         subtitle: String(localized: "The mushaf as a wheel, surah and ayah lengths, the order of revelation, the broken letters")) {
-                QuranInNumbersView()
+                StatsHost(.quran)
             }
         #endif
         #if HAS_HADITH
         case .hadith:
             numbersDoor(String(localized: "Hadith Stats"),
                         subtitle: String(localized: "Chain lengths, kinds and narrators as charts")) {
-                HadithInNumbersView()
+                StatsHost(.hadith)
             }
         #endif
+        case .islam:
+            numbersDoor(String(localized: "Islam Stats"),
+                        subtitle: String(localized: "The articles, the duas and every resource\u{2019}s pictures")) {
+                StatsHost(.islam)
+            }
         default:
             EmptyView()
         }

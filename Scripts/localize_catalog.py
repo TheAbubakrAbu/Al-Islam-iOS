@@ -79,6 +79,8 @@ ARTICLE_SOURCES = ("iPhone/Islam/Beliefs/", "iPhone/Islam/Proofs/", "iPhone/Isla
 SPEC = re.compile(r"%(?:(\d+)\$)?[-+#0]*\d*(?:\.\d+)?(ll|l|h|hh|q|z|t|j)?([@dDiuUxXoOfFeEgGcsSpaA%])")
 # App Shortcuts parameter tokens ("Open ${surah}") stay literal in every language.
 PARAM_TOKEN = re.compile(r"\$\{[A-Za-z_]+\}")
+# The opening of a grammar job mark, "{doer|": its role name is code in every language.
+JOB_MARK = re.compile(r"\{([A-Za-z]+)\|")
 INT_CONV = set("dDiuUxXoO")
 EM_DASH = chr(0x2014)
 # CLDR's plural categories per language (Urdu has only one and other), and "zero", which is optional.
@@ -430,6 +432,10 @@ def problems(key, value, may_drop_count=False, english=None, arabic=None):
     quoted = set(quoted_latin(value))
     key_words = {w.lower() for w in re.findall(r"[A-Za-z]+", reference)}
     scanned = PARAM_TOKEN.sub(" ", SPEC.sub(" ", value))
+    # The grammar course's job marks ("{doer|Allah} {verb|spoke}", GrammarMarkup) keep their role names in
+    # every language: code, not words. A role name may stay when the key has the same mark (2026-12-20).
+    key_roles = set(JOB_MARK.findall(reference))
+    scanned = JOB_MARK.sub(lambda m: "{|" if m.group(1) in key_roles else m.group(0), scanned)
     # A URL or a repository name (opendatacommons.org/licenses/odbl, Hadith-JSON-Engine) is a name, not a
     # word to translate: it may stay when the key spells it the same way. A non-breaking hyphen (U+2011),
     # which keeps such a name on one line inside right-to-left text, counts as a hyphen.

@@ -132,8 +132,10 @@ struct SurahRow: View, Equatable {
         self.cleanArabicKey = "\(Settings.shared.cleanArabicText ? 1 : 0)\(Settings.shared.removeArabicDots ? 1 : 0)" + Settings.shared.waslSignRaw
     }
 
-    private var revelationEmoji: String {
-        surah.type == "makkan" ? "🕋" : "🕌"
+    /// The Makkan or Madinan symbol after a name or a meaning, a step over the words it follows: at a
+    /// caption's own size the Green Dome and its minaret were a smudge.
+    private var revelationMark: Text {
+        surah.revelationSymbolText.font(.footnote).foregroundColor(.secondaryOnGlass)
     }
 
     private var revelationName: String {
@@ -162,8 +164,8 @@ struct SurahRow: View, Equatable {
         surah.pageStart ?? surah.ayahs.compactMap(\.page).min() ?? 1
     }
 
-    private var ayahAndRevelationLine: String {
-        String(localized: "\(surah.numberOfAyahs) Ayahs \(revelationEmoji)")
+    private var ayahAndRevelationLine: Text {
+        Text("\(surah.numberOfAyahs) Ayahs \(surah.revelationSymbolText)")
     }
 
     private var sortedMetricLine: String? {
@@ -292,8 +294,8 @@ struct SurahRow: View, Equatable {
         Group {
             if grid { gridBody } else { listBody }
         }
-        // One sentence per surah. Read child by child it was "١, الفَاتِحَة, 1:, Al-Fatihah, The Opener
-        // 🕋": an Arabic digit, a bare colon, and "Kaaba" where the tile means Makkan.
+        // One sentence per surah. Read child by child it was "١, الفَاتِحَة, 1:, Al-Fatihah, The Opener,
+        // Kaaba": an Arabic digit, a bare colon, and "Kaaba" where the tile means Makkan.
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenLabel)
         // The number pill's tap (list rows) favorites the surah; VoiceOver reaches it here.
@@ -372,7 +374,8 @@ struct SurahRow: View, Equatable {
                 } else {
                     // The 40 mm face leaves the Kaaba and the mosque to the reader's header: with them
                     // beside the Arabic name each row shrank its line by a different amount.
-                    Text(verbatim: sortedMetricLine ?? (WatchScreen.isNarrow ? String(localized: "\(surah.numberOfAyahs) Ayahs") : ayahAndRevelationLine))
+                    (sortedMetricLine.map { Text(verbatim: $0) }
+                        ?? (WatchScreen.isNarrow ? Text("\(surah.numberOfAyahs) Ayahs") : ayahAndRevelationLine))
                 }
             }
             .monospacedDigit()
@@ -409,7 +412,7 @@ struct SurahRow: View, Equatable {
 
                 if AppLanguage.isArabicScript {
                     // The Arabic interface names the surah once: the Arabic name leads the column
-                    // (carrying the revelation emoji the English meaning line carries), and neither
+                    // (carrying the revelation symbol the English meaning line carries), and neither
                     // the transliteration, the meaning nor the trailing name and number are drawn.
                     HighlightedSnippet(
                         source: Settings.shared.cleanedQuranArabic(surah.nameArabic),
@@ -417,8 +420,9 @@ struct SurahRow: View, Equatable {
                         font: Font.arabic(fontArabic, size: textStyleSize(.title3)),
                         accent: accentColor.color,
                         fg: .primary,
-                        trailingSuffix: showInfo ? "" : " \(revelationEmoji)",
+                        trailingSuffix: showInfo ? "" : " ",
                         trailingSuffixFont: .caption,
+                        trailingText: showInfo ? nil : revelationMark,
                         lineLimit: 1
                     )
                     .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
@@ -445,7 +449,8 @@ struct SurahRow: View, Equatable {
                         fg: showInfo ? .primary : .secondaryOnGlass,
                         // A space that does not break: the picture wraps with the last word, never onto
                         // a line of its own (an iPad's portrait sidebar).
-                        trailingSuffix: showInfo ? "" : "\u{00A0}\(revelationEmoji)",
+                        trailingSuffix: showInfo ? "" : "\u{00A0}",
+                        trailingText: showInfo ? nil : revelationMark,
                         lineLimit: 2
                     )
                 }
@@ -455,7 +460,7 @@ struct SurahRow: View, Equatable {
                         .font(.caption2)
                         .foregroundColor(.secondaryOnGlass)
 
-                    Text(ayahAndRevelationLine)
+                    ayahAndRevelationLine
                         .font(.caption2)
                         .foregroundColor(.secondaryOnGlass)
 
@@ -540,10 +545,9 @@ struct SurahRow: View, Equatable {
                 )
                 .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
 
-                // The Arabic interface has no meaning line below to carry the revelation emoji.
+                // The Arabic interface has no meaning line below to carry the revelation symbol.
                 if AppLanguage.isArabicScript && !showInfo {
-                    Text(revelationEmoji)
-                        .font(.caption)
+                    revelationMark
                 }
             }
             .lineLimit(1)
@@ -588,7 +592,8 @@ struct SurahRow: View, Equatable {
                     font: .caption,
                     accent: accentColor.color,
                     fg: showInfo ? .primary : .secondaryOnGlass,
-                    trailingSuffix: showInfo ? "" : " \(revelationEmoji)",
+                    trailingSuffix: showInfo ? "" : "\u{00A0}",
+                    trailingText: showInfo ? nil : revelationMark,
                     lineLimit: 2
                 )
                 .minimumScaleFactor(0.85)
@@ -600,7 +605,7 @@ struct SurahRow: View, Equatable {
                     .foregroundColor(.secondaryOnGlass)
                     .lineLimit(2)
 
-                Text(ayahAndRevelationLine)
+                ayahAndRevelationLine
                     .font(.caption2)
                     .foregroundColor(.secondaryOnGlass)
                     .lineLimit(2)
@@ -1314,6 +1319,11 @@ struct AyahSearchRow: View, Equatable {
     /// not as the tab's, whose swipes play or scroll to the surah it is already in. Nil in the tabs.
     var reader: ReaderSearch? = nil
 
+    /// Match: Root. The words this row is listed for, by their place in the ayah's Hafs text
+    /// (`QuranRankedSearch.Outcome.rowWords`): the row lights those words where they stand, and
+    /// what renders them in the lines under it, instead of looking for `query` by its spelling.
+    var litWords: [Int]? = nil
+
     struct ReaderSearch {
         /// Nil outside select mode; in it, whether this ayah is picked. The circle takes the ⋯ slot and
         /// the row's own controls stand down, as in every reader row.
@@ -1654,6 +1664,30 @@ struct AyahSearchRow: View, Equatable {
         #endif
     }
 
+    /// A Match: Root row's own words (`litWords`), lit by place. Nil for every other row, and for a
+    /// text that cannot be lined up with the Hafs words: the row then paints `query` by spelling.
+    private func litWordSpans()
+    -> (arabic: [NSRange], saheeh: [NSRange], mustafa: [NSRange], transliteration: [NSRange])? {
+        #if os(iOS)
+        guard let litWords, !litWords.isEmpty else { return nil }
+        let source = settings.cleanArabicText || !settings.isHafsDisplay ? QuranData.shared.ayah(surah: surah, ayah: ayah) : nil
+        let rawText = settings.cleanArabicText ? (source?.displayArabicText(surahId: surah, clean: false) ?? arabic) : arabic
+        // The places count the Hafs words: another riwayah keeps them only where it has as many.
+        if !settings.isHafsDisplay {
+            guard let source, WordTokens.count(in: rawText) == WordTokens.count(in: source.textHafs) else { return nil }
+        }
+        // The lines under the Arabic follow the cross-language highlight's own guards.
+        let lightsMeaning = settings.isHafsDisplay && !settings.beginnerMode && WordByWordStore.isBundled
+        return CrossLanguageWordHighlight.quranSpans(
+            litWords: litWords, surah: surah, ayah: ayah, rawText: rawText, displayText: arabicDisplayText(),
+            beginnerSpaced: settings.beginnerMode,
+            saheeh: lightsMeaning ? englishSaheeh : "", mustafa: lightsMeaning ? englishMustafa : "",
+            transliteration: lightsMeaning && settings.showTransliteration ? transliteration : "")
+        #else
+        return nil
+        #endif
+    }
+
     /// The ayah in the language the reader chose.
     @ViewBuilder
     private func otherLine(_ visibility: SearchVisibility) -> some View {
@@ -1673,7 +1707,9 @@ struct AyahSearchRow: View, Equatable {
     @ViewBuilder
     private func buildCompactSearchRow() -> some View {
         let visibility = searchVisibility()
-        let cross = crossLanguageSpans()
+        // A root's row lights its own words by place; every other row, what the query finds.
+        let lit = litWordSpans()
+        let cross = lit ?? crossLanguageSpans()
 
         VStack(alignment: .leading, spacing: 8) {
             // The HadithRow header grammar: the reference pill leading, the ellipsis actions button
@@ -1708,14 +1744,14 @@ struct AyahSearchRow: View, Equatable {
             if visibility.showArabicLine || !cross.arabic.isEmpty {
                 HighlightedSnippet(
                     source: arabicDisplayText(),
-                    term: (visibility.mArabic || visibility.forceArabicHighlight) ? query : "",
+                    term: lit == nil && (visibility.mArabic || visibility.forceArabicHighlight) ? query : "",
                     font: .custom(searchArabicFontName, size: textStyleSize(.body)),
                     accent: settings.accentColor.color,
                     fg: .primary,
                     preStyledSource: arabicTajweedText(),
                     beginnerMode: settings.beginnerMode,
                     lineLimit: nil,
-                    guaranteeMatch: visibility.forceArabicHighlight,
+                    guaranteeMatch: lit == nil && visibility.forceArabicHighlight,
                     extraHighlightRanges: cross.arabic
                 )
                 .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
@@ -1778,7 +1814,9 @@ struct AyahSearchRow: View, Equatable {
     @ViewBuilder
     private func buildFullSearchRow() -> some View {
         let visibility = searchVisibility()
-        let cross = crossLanguageSpans()
+        // A root's row lights its own words by place; every other row, what the query finds.
+        let lit = litWordSpans()
+        let cross = lit ?? crossLanguageSpans()
 
         VStack(alignment: .leading, spacing: 8) {
             HStack {
@@ -1794,14 +1832,14 @@ struct AyahSearchRow: View, Equatable {
             if visibility.showArabicLine || !cross.arabic.isEmpty {
                 HighlightedSnippet(
                     source: arabicDisplayText(),
-                    term: (visibility.mArabic || visibility.forceArabicHighlight) ? query : "",
+                    term: lit == nil && (visibility.mArabic || visibility.forceArabicHighlight) ? query : "",
                     font: .custom(searchArabicFontName, size: textStyleSize(.body)),
                     accent: settings.accentColor.color,
                     fg: .primary,
                     preStyledSource: arabicTajweedText(),
                     beginnerMode: settings.beginnerMode,
                     lineLimit: nil,
-                    guaranteeMatch: visibility.forceArabicHighlight,
+                    guaranteeMatch: lit == nil && visibility.forceArabicHighlight,
                     extraHighlightRanges: cross.arabic
                 )
                 .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
@@ -1971,6 +2009,7 @@ struct AyahSearchRow: View, Equatable {
         l.juz == r.juz &&
         l.favoriteSurahs == r.favoriteSurahs &&
         l.bookmarkedAyahs == r.bookmarkedAyahs &&
+        l.litWords == r.litWords &&
         l.renderSettingsSignature == r.renderSettingsSignature
     }
 }

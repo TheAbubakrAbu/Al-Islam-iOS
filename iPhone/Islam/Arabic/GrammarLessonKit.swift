@@ -97,9 +97,8 @@ struct GrammarLessonView: View {
                 }
                 .themedListRowBackground()
             }
-            // English until the translation round: in Arabic and Urdu the lesson reads left to right,
-            // and the hero says it is in English only. The word blocks keep their own right to left.
-            .englishArticle()
+            // Translated into every language since 2026-12-20, so no "English only" notice and no left to
+            // right pin: in Arabic and Urdu the lesson reads right to left like the rest of the app.
             // Builds On opens the earlier lesson over this one (one destination for the row's capsules).
             .pushDestination(item: $reviewing) { $0.pagedDestination }
             // The page search at the foot with its share circle, the AI at the top right, as the
@@ -434,39 +433,121 @@ struct GrammarFormula: View {
     let roles: [GrammarRole]
 
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(Array(roles.enumerated()), id: \.offset) { index, role in
-                if index > 0 {
-                    Image(systemName: "plus")
-                        .font(.caption.weight(.heavy))
-                        .foregroundStyle(.secondary)
-                        .accessibilityHidden(true)
+        // One row while every name fits whole; otherwise whole parts wrap onto a second line. Five parts in
+        // one row (the five objects) squeezed each to "Rea-son", "When or w…" and "مَفْعُول…" (Abu,
+        // 2026-12-20: "cant even read anything").
+        ViewThatFits(in: .horizontal) {
+            FormulaRow(spacing: 6) {
+                ForEach(Array(roles.enumerated()), id: \.offset) { index, role in
+                    if index > 0 { plus }
+                    part(role)
+                        // Fills the width and height the row gives it, so every ground is one size.
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(role.color.opacity(0.12)))
                 }
-                VStack(spacing: 2) {
-                    Text(role.arabic)
-                        .font(appearance.islamArabicFont(base: 20, relativeTo: .title3))
-                        .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
-                        .foregroundColor(role.color)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Text(role.english)
-                        .font(.caption.weight(.bold))
-                        .lineLimit(2)
-                        .multilineTextAlignment(.center)
+            }
+
+            // Each part keeps its "+" before it, so a line that wraps starts with the join it continues.
+            // Every part is one Arabic line over one English line, so a line's parts are one height.
+            WrappingHStack(spacing: 6, lineSpacing: 8, alignment: .center) {
+                ForEach(Array(roles.enumerated()), id: \.offset) { index, role in
+                    HStack(spacing: 6) {
+                        if index > 0 { plus }
+                        part(role)
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(role.color.opacity(0.12)))
+                    }
                 }
-                .environment(\.layoutDirection, .leftToRight)
-                // Every part as tall as the tallest, whichever name takes two lines.
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .padding(.vertical, 8)
-                .padding(.horizontal, 4)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(role.color.opacity(0.12)))
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
         .environment(\.layoutDirection, .rightToLeft)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(roles.map(\.english).joined(separator: " + "))
+    }
+
+    private var plus: some View {
+        Image(systemName: "plus")
+            .font(.caption.weight(.heavy))
+            .foregroundStyle(.secondary)
+            .accessibilityHidden(true)
+    }
+
+    /// A part's Arabic over its English, each on one line and never cut: the row above is only chosen
+    /// when every name fits whole.
+    private func part(_ role: GrammarRole) -> some View {
+        VStack(spacing: 2) {
+            Text(role.arabic)
+                .font(appearance.islamArabicFont(base: 20, relativeTo: .title3))
+                .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                .foregroundColor(role.color)
+                .lineLimit(1)
+                .fixedSize()
+            Text(role.english)
+                .font(.caption.weight(.bold))
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 8)
+    }
+}
+
+/// A formula's parts in one row: every part one width (the widest part's at least, more when the row is
+/// wider) and one height, the "+" between them at its own size. The subviews alternate part, plus, part. An
+/// HStack handed its width out part by part, so an early short part could take the room a later long one
+/// needed and the row ran off the edge; here the row is never narrower than every part at its full width,
+/// which is what lets `ViewThatFits` choose the wrapped lines instead.
+private struct FormulaRow: Layout {
+    var spacing: CGFloat = 6
+
+    private func widths(_ subviews: Subviews) -> (widestPart: CGFloat, joins: CGFloat, parts: Int) {
+        var widest: CGFloat = 0, joins: CGFloat = 0, parts = 0
+        for (index, subview) in subviews.enumerated() {
+            let width = subview.sizeThatFits(.unspecified).width
+            if index.isMultiple(of: 2) { widest = max(widest, width); parts += 1 } else { joins += width }
+        }
+        return (widest, joins, parts)
+    }
+
+    private func naturalWidth(_ subviews: Subviews) -> CGFloat {
+        let measured = widths(subviews)
+        return measured.widestPart * CGFloat(measured.parts) + measured.joins
+            + spacing * CGFloat(max(subviews.count - 1, 0))
+    }
+
+    private func partWidth(_ subviews: Subviews, rowWidth: CGFloat) -> CGFloat {
+        let measured = widths(subviews)
+        guard measured.parts > 0 else { return 0 }
+        let room = rowWidth - measured.joins - spacing * CGFloat(max(subviews.count - 1, 0))
+        return max(measured.widestPart, room / CGFloat(measured.parts))
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let natural = naturalWidth(subviews)
+        let width = proposal.width.map { $0.isFinite ? max($0, natural) : natural } ?? natural
+        let part = partWidth(subviews, rowWidth: width)
+        let height = subviews.enumerated().map { index, subview in
+            index.isMultiple(of: 2) ? subview.sizeThatFits(ProposedViewSize(width: part, height: nil)).height
+                                    : subview.sizeThatFits(.unspecified).height
+        }.max() ?? 0
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let part = partWidth(subviews, rowWidth: bounds.width)
+        var x = bounds.minX
+        for (index, subview) in subviews.enumerated() {
+            if index.isMultiple(of: 2) {
+                subview.place(at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading,
+                              proposal: ProposedViewSize(width: part, height: bounds.height))
+                x += part + spacing
+            } else {
+                let size = subview.sizeThatFits(.unspecified)
+                subview.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+        }
     }
 }
 
@@ -1168,7 +1249,6 @@ struct GrammarLessonWatchView: View {
                 }
                 // A new lesson's questions start unanswered.
                 .id(topic)
-                .englishArticle()
                 .applyConditionalListStyle()
             }
             .navigationTitle(topic.title)

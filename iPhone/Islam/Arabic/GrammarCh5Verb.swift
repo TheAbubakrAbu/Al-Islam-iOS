@@ -83,7 +83,7 @@ private enum GrammarCh5 {
                     .text(String(localized: "These endings are the pronoun endings of My, Your, His, written onto a verb: -tu is I, -naa is we.")),
                 ],
                 check: GrammarCheck(prompt: String(localized: "Who wrote, in كَتَبۡنَا?"),
-                                    choices: [String(localized: "I"), String(localized: "We"), String(localized: "They")],
+                                    choices: [String(localized: "grammar.choice.i", defaultValue: "I", comment: "Quiz choice button, a pronoun beside He, We, They: capitalized. Plain I is the lowercase gloss beside we."), String(localized: "We"), String(localized: "They")],
                                     answer: 1,
                                     explain: String(localized: "-naa is we: katabnaa, we wrote. I wrote is katabtu, and they wrote kataboo."))),
             GrammarStep(
@@ -113,7 +113,7 @@ private enum GrammarCh5 {
                 ],
                 check: GrammarCheck(prompt: String(localized: "Who did the wronging in this ayah?"),
                                     arabic: "قَالَ رَبِّ إِنِّي ظَلَمۡتُ نَفۡسِي", reference: "28:16",
-                                    choices: [String(localized: "He"), String(localized: "You"), String(localized: "I")],
+                                    choices: [String(localized: "He"), String(localized: "You"), String(localized: "grammar.choice.i", defaultValue: "I", comment: "Quiz choice button, a pronoun beside He, We, They: capitalized. Plain I is the lowercase gloss beside we.")],
                                     answer: 2,
                                     explain: String(localized: "Zalamtu ends in -tu, I: I have wronged myself. Qaala, the bare verb, is he: he said it."))),
         ],
@@ -134,7 +134,8 @@ private enum GrammarCh5 {
             GrammarTerm(id: "mudaari", arabic: "فِعۡلٌ مُضَارِعٌ", english: String(localized: "Present verb"),
                         gloss: String(localized: "an action now or to come, opened by a-, na-, ya- or ta-: yaktubu"),
                         reading: "fi\u{2018}l muDaari\u{2018}", role: .verb),
-            GrammarTerm(id: "amr", arabic: "فِعۡلُ أَمۡرٍ", english: String(localized: "Command"),
+            // The verb kind: plain "Command" in the catalog is the lam of command (لام الأمر, Emir Lamı).
+            GrammarTerm(id: "amr", arabic: "فِعۡلُ أَمۡرٍ", english: String(localized: "grammar.command", defaultValue: "Command"),
                         gloss: String(localized: "do it!: the present without its first letter, ending on a sukoon: uktub"),
                         reading: "fi\u{2018}lu amr", role: .verb),
             GrammarTerm(id: "majhool", arabic: "مَبۡنِيٌّ لِلۡمَجۡهُولِ", english: String(localized: "Passive"),
@@ -167,7 +168,7 @@ private enum GrammarCh5 {
                                     why: String(localized: "Na-, we: na\u{2018}budu, we worship."))),
                 ],
                 check: GrammarCheck(prompt: String(localized: "Who does it, in نَعۡبُدُ?"),
-                                    choices: [String(localized: "I"), String(localized: "He"), String(localized: "We")],
+                                    choices: [String(localized: "grammar.choice.i", defaultValue: "I", comment: "Quiz choice button, a pronoun beside He, We, They: capitalized. Plain I is the lowercase gloss beside we."), String(localized: "He"), String(localized: "We")],
                                     answer: 2,
                                     explain: String(localized: "Na- is we: na\u{2018}budu, we worship. I would be a\u{2018}budu, and he ya\u{2018}budu."))),
             GrammarStep(

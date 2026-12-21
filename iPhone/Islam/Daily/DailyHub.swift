@@ -313,7 +313,7 @@ struct DailyHubView: View {
                     }
 
                     Text.islamArabic(dua.saidArabic, highlightAllah: settings.highlightAllahNamesIslam)
-                        .font(.custom(settings.nonQuranArabicFontName, size: 24))
+                        .font(.custom(settings.nonQuranArabicFontName, size: settings.islamArabicSize(24)))
                         .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                         .multilineTextAlignment(.trailing)
                         .lineSpacing(8)
@@ -368,7 +368,7 @@ struct DailyHubView: View {
             Section(header: SectionIconHeader(String(localized: "NAME OF ALLAH · \(name.number) OF 99").localizedDigits, icon: "signature")) {
                 VStack(spacing: 6) {
                     Text(name.displayArabicName.replacingOccurrences(of: "\n", with: " "))
-                        .font(.custom(settings.nonQuranArabicFontName, size: 40))
+                        .font(.custom(settings.nonQuranArabicFontName, size: settings.islamArabicSize(40)))
                         .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                         .foregroundColor(accent)
                         .lineLimit(1)
@@ -589,6 +589,8 @@ enum IslamTodayDoor {
     case today
     /// About Islam (TabAbout.swift), from the section's About capsule.
     case about
+    /// Islam Stats (IslamStatsView.swift), from the section's Stats capsule, as on the other tabs.
+    case stats
     case dua(DuaCollection)
     #if HAS_QURAN
     case word(WordOfDayEntry)
@@ -682,7 +684,10 @@ struct IslamTodaySection: View {
             // The tab's Tutorial and About (Abu, 2026-12-01: "Put tutorial in summary for Quran Hadith
             // and adhan and Islam"): TODAY is this tab's summary, so they close it as they close the
             // Quran and Hadith summaries.
-            TabCapsuleRow(tab: .islam, doors: [], underTiles: hasContent) { open(.about, haptic: false) }
+            // The last one or two of them move up beside Show All (`capsulesRideInHeader`).
+            ForEach(capsulesRideInHeader ? [] : ["doors"], id: \.self) { _ in
+                TabCapsuleRow(tab: .islam, doors: [statsDoor], underTiles: hasContent) { open(.about, haptic: false) }
+            }
         }
         .task {
             if hisnLibrary == nil, HisnDuasStore.isBundled {
@@ -700,6 +705,11 @@ struct IslamTodaySection: View {
             if args.contains("-islamOpenToday") {
                 try? await Task.sleep(nanoseconds: 600_000_000)
                 openDoor = .today
+            }
+            // `-openIslamNumbers`: Islam Stats through the Stats capsule.
+            if args.contains("-openIslamNumbers") {
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                openDoor = .stats
             }
             #if HAS_QURAN
             if args.contains("-openWordOfDay"), let word {
@@ -745,10 +755,34 @@ struct IslamTodaySection: View {
         SectionHeaderLine(String(localized: "TODAY"), icon: "sun.horizon.fill", accentTitle: true,
                           forceStacked: dynamicTypeSize.isAccessibilitySize) {
             if showsTodayDoor {
-                SectionHeaderAction(String(localized: "Show All")) { open(.today, haptic: false) }
-                    .accessibilityHint("Everything of the day on one screen")
+                HStack(spacing: 6) {
+                    if capsulesRideInHeader {
+                        ForEach(capsuleDoors) { door in
+                            SectionHeaderPill(door.title, systemImage: door.systemImage, action: door.action)
+                        }
+                    }
+                    SectionHeaderPill(String(localized: "Show All")) { open(.today, haptic: false) }
+                        .accessibilityHint("Everything of the day on one screen")
+                }
             }
         }
+    }
+
+    /// The tab's Tutorial, About, Need a Hand? and Stats, whichever are still offered.
+    private var capsuleDoors: [TabDoorCapsule] {
+        TabHelpCapsules.doors(for: .islam) { open(.about, haptic: false) } + [statsDoor]
+    }
+
+    private var statsDoor: TabDoorCapsule {
+        TabDoorCapsule(String(localized: "Stats"), systemImage: "chart.bar.xaxis") { open(.stats, haptic: false) }
+    }
+
+    /// Once the Tutorial and Need a Hand? have been opened and gone, the short doors left stand beside
+    /// Show All and the section loses its last row (Abu, 2026-12-20: "if about is the only tool left lets
+    /// put it next to show all"). Not where there is no Show All to stand beside (Simple Mode), nothing
+    /// else in the section, or an accessibility text size, where the header is stacked already.
+    private var capsulesRideInHeader: Bool {
+        showsTodayDoor && hasContent && !dynamicTypeSize.isAccessibilitySize && capsuleDoors.count <= 2
     }
 
     // MARK: Layout
@@ -1001,6 +1035,7 @@ struct IslamTodayPage: View {
         switch door {
         case .today: DailyHubView()
         case .about: TabAboutView(tab: .islam)
+        case .stats: LazyDestination { StatsHost(.islam) }
         case .dua(let collection): DuaCollectionView(collection: collection)
         #if HAS_QURAN
         case .word(let word):
@@ -1038,18 +1073,8 @@ extension View {
 /// section headers it is a plain NavigationLink; inside a card that is itself a List row it goes
 /// through `chevronlessLink`, or the row grows a chevron.
 struct DailyHubDoorLabel: View {
-    @Environment(\.appearance) private var appearance
-
     var body: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "sun.horizon.fill")
-            Text("Today")
-        }
-        .font(.caption.weight(.semibold))
-        .foregroundColor(appearance.accent)
-        .padding(.horizontal, 9)
-        .padding(.vertical, 5)
-        .background(Capsule().fill(appearance.accent.opacity(0.12)))
+        SectionHeaderPillLabel(String(localized: "Today"), systemImage: "sun.horizon.fill")
         // One element named by what it says: the label used to land on the symbol AND the word, so
         // VoiceOver read "Everything of the day, Everything of the day". What it opens is the hint.
         .accessibilityElement(children: .ignore)

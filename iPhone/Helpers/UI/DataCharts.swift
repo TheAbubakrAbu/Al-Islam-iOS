@@ -802,15 +802,95 @@ struct DataCalloutView: View {
     }
 }
 
+/// Where the finger reading a chart is, for the callout over it (Abu, 2026-12-20: "Sometimes the popover
+/// is covered by my finger so be smart about it"). Every chart reads the finger through one
+/// `DataScrubSurface`, which keeps this, and every callout is placed by one `DataCalloutPlacement`, which
+/// stays clear of it.
+@MainActor
+final class DataScrubFinger: ObservableObject {
+    static let shared = DataScrubFinger()
+
+    struct Place: Equatable {
+        /// In the window, which is SwiftUI's global space.
+        var point: CGPoint
+        /// What a callout can be drawn on there without being cut: the card the chart is on, inside
+        /// what the page shows between its bars.
+        var room: CGRect
+    }
+
+    /// Nil while no finger is reading a chart.
+    @Published private(set) var place: Place?
+
+    func follow(_ recognizer: UIGestureRecognizer) {
+        guard let view = recognizer.view, view.window != nil else { return }
+        let next = Place(point: recognizer.location(in: nil), room: Self.room(around: view))
+        if next != place { place = next }
+    }
+
+    func lift() {
+        if place != nil { place = nil }
+    }
+
+    /// The window, cut down by everything round the chart that clips: a List's card, the page's scroll
+    /// view short of its bars.
+    private static func room(around view: UIView) -> CGRect {
+        guard let window = view.window else { return .infinite }
+        var room = window.bounds
+        var ancestor = view.superview
+        while let next = ancestor, next !== window {
+            if let scroll = next as? UIScrollView {
+                room = room.intersection(scroll.convert(scroll.bounds.inset(by: scroll.adjustedContentInset), to: nil))
+            } else if next.clipsToBounds || next is UICollectionViewCell || next is UITableViewCell {
+                room = room.intersection(next.convert(next.bounds, to: nil))
+            }
+            ancestor = next.superview
+        }
+        return room.isNull ? window.bounds : room
+    }
+}
+
 /// Places a callout over what it marks, inside its container's width: centred on `x` just above `top`,
 /// or, where that would rise past `ceiling`, at the ceiling beside `x` (after it where it fits, else
-/// before it). A List cell clips what leaves it, so a chart gives its own top as the ceiling and the
-/// callout never leaves the chart.
-struct DataCalloutPlacement: Layout {
+/// before it). A List cell clips what leaves it, so a chart gives its own top as the ceiling.
+///
+/// Where that place is under the finger, the callout rises over the fingertip instead, past the chart's
+/// top and up to the card's where it must, and with no room there it stands beside the finger, on the
+/// left first: a right hand covers what is to its right.
+struct DataCalloutPlacement<Callout: View>: View {
+    private let x: CGFloat
+    private let top: CGFloat
+    private let ceiling: CGFloat?
+    private let callout: () -> Callout
+    @ObservedObject private var finger = DataScrubFinger.shared
+
+    /// `top`: the top of what the callout marks (a row, a square, the plot).
+    init(x: CGFloat, top: CGFloat, ceiling: CGFloat? = nil, @ViewBuilder callout: @escaping () -> Callout) {
+        self.x = x
+        self.top = top
+        self.ceiling = ceiling
+        self.callout = callout
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let frame = geometry.frame(in: .global)
+            let place = finger.place
+            DataCalloutLayout(x: x, top: top, ceiling: ceiling,
+                              finger: place.map { CGPoint(x: $0.point.x - frame.minX, y: $0.point.y - frame.minY) },
+                              roof: place.map { $0.room.minY - frame.minY + 2 }) {
+                callout()
+            }
+        }
+    }
+}
+
+struct DataCalloutLayout: Layout {
     var x: CGFloat
-    /// The top of what the callout marks: a row, a square, the plot.
     var top: CGFloat
-    var ceiling: CGFloat? = nil
+    var ceiling: CGFloat?
+    /// The finger, and the highest a callout may start, both in the container's space.
+    var finger: CGPoint?
+    var roof: CGFloat?
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         proposal.replacingUnspecifiedDimensions()
@@ -821,13 +901,46 @@ struct DataCalloutPlacement: Layout {
         let widest = max(min(bounds.width, 260), 120)
         var size = callout.sizeThatFits(.unspecified)
         if size.width > widest { size = callout.sizeThatFits(ProposedViewSize(width: widest, height: nil)) }
-        var origin = CGPoint(x: x - size.width / 2, y: top - 6 - size.height)
-        if let ceiling, origin.y < ceiling {
-            origin = CGPoint(x: x + 10 + size.width <= bounds.width ? x + 10 : x - 10 - size.width, y: ceiling + 2)
-        }
-        origin.x = min(max(origin.x, 0), max(bounds.width - size.width, 0))
+        let origin = Self.origin(of: size, width: bounds.width, x: x, top: top, ceiling: ceiling, finger: finger, roof: roof)
         callout.place(at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
                       anchor: .topLeading, proposal: ProposedViewSize(size))
+    }
+
+    /// How far over the point it reports a fingertip still covers the screen, and how far to each side:
+    /// a fingertip is about 16 mm wide, some 90 points, and lies pointing up from the hand.
+    static let fingertip: CGFloat = 44
+    static let fingerSide: CGFloat = 46
+
+    static func origin(of size: CGSize, width: CGFloat, x: CGFloat, top: CGFloat, ceiling: CGFloat?,
+                       finger: CGPoint?, roof: CGFloat?) -> CGPoint {
+        func inside(_ left: CGFloat) -> CGFloat { min(max(left, 0), max(width - size.width, 0)) }
+
+        var origin = CGPoint(x: inside(x - size.width / 2), y: top - 6 - size.height)
+        if let ceiling, origin.y < ceiling {
+            origin = CGPoint(x: inside(x + 10 + size.width <= width ? x + 10 : x - 10 - size.width), y: ceiling + 2)
+        }
+        guard let finger else { return origin }
+
+        let left = finger.x - fingerSide, right = finger.x + fingerSide
+        let tip = finger.y - fingertip
+        let covered = origin.x < right && origin.x + size.width > left && origin.y + size.height > tip
+        guard covered else { return origin }
+
+        // Over the fingertip, as high as the card allows.
+        let roof = roof ?? ceiling ?? 0
+        let raised = tip - size.height
+        if raised >= roof { return CGPoint(x: inside(x - size.width / 2), y: raised) }
+
+        // No room over it: beside it, at the top.
+        let beside: CGFloat
+        if left - size.width >= 0 {
+            beside = left - size.width
+        } else if right + size.width <= width {
+            beside = right
+        } else {
+            beside = finger.x > width / 2 ? 0 : width - size.width
+        }
+        return CGPoint(x: inside(beside), y: roof)
     }
 }
 
@@ -855,6 +968,10 @@ struct DataScrubSurface: UIViewRepresentable {
     /// The finger's place in this view, nil when it lifts.
     var track: (CGPoint?) -> Void
     var tap: ((CGPoint) -> Void)? = nil
+    /// Where a drag that starts up or down reads the picture too: the ring of a round one, which runs that
+    /// way at both its sides, so following it there used to scroll the page from under the finger (Abu,
+    /// 2026-12-20: "its beautiful but moving it around is annoying"). A quick flick still scrolls.
+    var turns: ((CGPoint) -> Bool)? = nil
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -885,20 +1002,28 @@ struct DataScrubSurface: UIViewRepresentable {
     func updateUIView(_ view: UIView, context: Context) {
         context.coordinator.track = track
         context.coordinator.tap = tap
+        context.coordinator.turns = turns
         context.coordinator.tapRecognizer?.isEnabled = tap != nil
     }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         var track: ((CGPoint?) -> Void)?
         var tap: ((CGPoint) -> Void)?
+        var turns: ((CGPoint) -> Bool)?
+        /// Where the finger came down: by the time the pan asks to begin, it has already moved off.
+        private var landed = CGPoint.zero
         weak var pan: UIPanGestureRecognizer?
         weak var hold: UILongPressGestureRecognizer?
         weak var tapRecognizer: UITapGestureRecognizer?
 
         @objc func follow(_ recognizer: UIGestureRecognizer) {
             switch recognizer.state {
-            case .began, .changed: track?(recognizer.location(in: recognizer.view))
-            default: track?(nil)
+            case .began, .changed:
+                DataScrubFinger.shared.follow(recognizer)
+                track?(recognizer.location(in: recognizer.view))
+            default:
+                DataScrubFinger.shared.lift()
+                track?(nil)
             }
         }
 
@@ -911,7 +1036,16 @@ struct DataScrubSurface: UIViewRepresentable {
             // By the finger's speed, not how far it has come: at this moment the pan still reports no
             // translation at all (iOS 26 and 27), and a test on that turned every sideways slide away.
             let speed = pan.velocity(in: pan.view)
-            return abs(speed.x) > abs(speed.y)
+            if abs(speed.x) > abs(speed.y) { return true }
+            return abs(speed.y) < Self.flick && turns?(landed) == true
+        }
+
+        /// Points a second: an up or down swipe faster than this is a scroll, wherever it starts.
+        static let flick: CGFloat = 350
+
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            landed = touch.location(in: recognizer.view)
+            return true
         }
 
         func gestureRecognizer(_ recognizer: UIGestureRecognizer,

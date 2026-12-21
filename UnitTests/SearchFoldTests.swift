@@ -216,18 +216,18 @@ final class HadithMatchRuleTests: XCTestCase {
         XCTAssertEqual(filters.activeCount, 1)
         XCTAssertEqual(filters.activeCount(in: .oneChapter), 1)
         XCTAssertEqual(filters.needles(for: "mercy").rule, .wholeWord)
-        XCTAssertEqual(filters.highlightWordRule, .wholeWord)
+        XCTAssertEqual(filters.highlightWordRule(for: "mercy"), .wholeWord)
         filters.match = .exact
         XCTAssertEqual(filters.needles(for: "mercy").rule, .wholeWord, "Exact is whole words on the fold, letters on the row")
-        XCTAssertEqual(filters.highlightWordRule, .wholeWord)
+        XCTAssertEqual(filters.highlightWordRule(for: "mercy"), .wholeWord)
         filters.match = .startsWith
         XCTAssertEqual(filters.needles(for: "mer").rule, .startsWith)
-        XCTAssertEqual(filters.highlightWordRule, .startsWith)
+        XCTAssertEqual(filters.highlightWordRule(for: "mercy"), .startsWith)
         filters.resetSession()
         XCTAssertEqual(filters.match, .contains)
         XCTAssertFalse(filters.hasSessionFilters)
         XCTAssertEqual(filters.needles(for: "mercy").rule, .contains)
-        XCTAssertEqual(filters.highlightWordRule, .anywhere)
+        XCTAssertEqual(filters.highlightWordRule(for: "mercy"), .anywhere)
     }
 
     // MARK: Exact: letter for letter on the row
@@ -308,5 +308,151 @@ final class HadithTashkeelSpanTests: XCTestCase {
         XCTAssertEqual(shown.spans.map { (shown.text as NSString).substring(with: $0) }, ["رسول"])
         // A span past the end is dropped, not trapped on.
         XCTAssertTrue(HadithTashkeel.shown(full, spans: [NSRange(location: 40, length: 3)]).spans.isEmpty)
+    }
+
+    /// Beginner Mode and Hide Dots for the hadiths (2026-12-20): the spans ride through the dotless swap
+    /// and the letter spacing onto the very letters they held, never the gap after the last one, and
+    /// a search's own text (`spacing: false`, `dots: false`) is left as the search matched it.
+    func testSpansFollowBeginnerSpacingAndHiddenDots() {
+        let settings = Settings.shared
+        let was = (settings.hideHadithTashkeel, settings.hideHadithDots, settings.hadithBeginnerMode)
+        defer { (settings.hideHadithTashkeel, settings.hideHadithDots, settings.hadithBeginnerMode) = was }
+
+        let full = "قَالَ رَسُولُ ٱللَّهِ"
+        let word = (full as NSString).range(of: "رَسُولُ")
+
+        settings.hideHadithTashkeel = true
+        settings.hideHadithDots = false
+        settings.hadithBeginnerMode = true
+        let spaced = HadithTashkeel.shown(full, spans: [word])
+        XCTAssertEqual(spaced.text, "ق ا ل   ر س و ل   ا ل ل ه")
+        XCTAssertEqual(spaced.spans.map { (spaced.text as NSString).substring(with: $0) }, ["ر س و ل"])
+        XCTAssertEqual(HadithTashkeel.shown(full, spacing: false), "قال رسول الله")
+
+        settings.hideHadithDots = true
+        let dotless = HadithTashkeel.shown(full, spans: [word])
+        XCTAssertEqual(dotless.text, "قال رسول الله".removingArabicDots.beginnerSpaced)
+        XCTAssertEqual(dotless.spans.map { (dotless.text as NSString).substring(with: $0) }, ["ر س و ل"])
+        XCTAssertEqual(HadithTashkeel.shown(full, dots: false, spacing: false), "قال رسول الله")
+
+        // The settings page's samples vary one switch at a time.
+        XCTAssertEqual(Settings.hadithLetters("بِالنِّيَّاتِ", tashkeel: true, dots: false, beginner: true), "ب ا ل ن ي ا ت")
+    }
+
+    // MARK: Exact Letters
+
+    private func letters(_ words: String..., without: [String] = [], any: Bool = false) throws -> SearchLetters {
+        try XCTUnwrap(SearchLetters(words.map { .init($0) }, excluded: without.map { .init($0) }, any: any))
+    }
+
+    /// Exact Letters (Abu, 2026-12-20: "if I search up أن I don't want example of ان showing up and vice
+    /// versa where basically no letter gets replaced").
+    func testExactLettersReplaceNoLetter() throws {
+        XCTAssertTrue(try letters("أن").hold(in: "أَنَّ ٱللَّهَ"))
+        XCTAssertFalse(try letters("أن").hold(in: "إِنَّ ٱللَّهَ"))
+        XCTAssertFalse(try letters("أن").hold(in: "ان الله"))
+        XCTAssertFalse(try letters("ان").hold(in: "أن الله"))
+        XCTAssertTrue(try letters("ان").hold(in: "ان الله"))
+        XCTAssertFalse(try letters("رحمه").hold(in: "رَحۡمَة"))
+        XCTAssertFalse(try letters("على").hold(in: "علي"))
+        // Tashkeel, the mushaf's signs and capitals are no letters.
+        XCTAssertTrue(try letters("الله").hold(in: "ٱللَّهِ"))
+        XCTAssertTrue(try letters("mercy").hold(in: "Mercy"))
+        // One letter written two ways: the wasl alif, the madd's alif, the hamza over a tatweel.
+        XCTAssertTrue(try letters("آمنوا").hold(in: "ءَامَنُواْ"))
+        XCTAssertTrue(try letters("شيئا").hold(in: "شَيۡـًٔا"))
+        // The small alif reads with an alif or without one.
+        XCTAssertTrue(try letters("الكتاب").hold(in: "ٱلۡكِتَٰبُ"))
+        XCTAssertTrue(try letters("الرحمن").hold(in: "ٱلرَّحۡمَٰنِ"))
+        XCTAssertTrue(try letters("الرحمان").hold(in: "ٱلرَّحۡمَٰنِ"))
+    }
+
+    func testExactLettersHoldTheMatchRuleAndTheWithoutWords() throws {
+        let whole = try XCTUnwrap(SearchLetters([.init("أن", startsWord: true, endsWord: true)]))
+        XCTAssertTrue(whole.hold(in: "قال أن يفعل"))
+        XCTAssertFalse(whole.hold(in: "أنزل"))
+        XCTAssertFalse(try letters("قال", without: ["أن"]).hold(in: "قال أن يفعل"))
+        XCTAssertTrue(try letters("قال", without: ["أن"]).hold(in: "قال ان يفعل"))
+        XCTAssertTrue(try letters("أن", "قال", any: true).hold(in: "قال ان"))
+        XCTAssertFalse(try letters("أن", "قال").hold(in: "قال ان"))
+        XCTAssertNil(SearchLetters([.init("ًٌ")]))
+    }
+
+    /// What is lit is what was typed, whole letters with the marks on them.
+    func testExactLettersLightWhatWasTyped() throws {
+        let text = "إِنَّ أَنَّ أَن"
+        XCTAssertEqual(try letters("أن").ranges(in: text).map { String(text[$0]) }, ["أَنَّ", "أَن"])
+        let book = "ذَٰلِكَ ٱلۡكِتَٰبُ"
+        XCTAssertEqual(try letters("الكتاب").ranges(in: book).map { String(book[$0]) }, ["ٱلۡكِتَٰبُ"])
+    }
+
+    /// Against the shipped Quran: أن and إن never answer for each other, and together they are what the
+    /// ordinary search finds.
+    @MainActor
+    func testExactLettersNarrowTheQuranSearch() async throws {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        data.ensureVerseSearchIndex()
+        for await ready in data.$isVerseSearchReady.values where ready { break }
+        let snapshot = try XCTUnwrap(data.verseSearchSnapshot())
+
+        var filters = QuranSearchFilters()
+        filters.exactLetters = true
+        func found(_ word: String, exact: Bool) -> Set<String> {
+            let scope = filters.scope(surahs: snapshot.surahs, letters: exact ? filters.letters(for: word) : nil)
+            return Set(snapshot.search(term: word, limit: .max, scope: scope).map { "\($0.surah):\($0.ayah)" })
+        }
+        let plain = found("إن", exact: false), below = found("إن", exact: true), above = found("أن", exact: true)
+        XCTAssertFalse(below.isEmpty)
+        XCTAssertFalse(above.isEmpty)
+        XCTAssertLessThan(below.count, plain.count)
+        XCTAssertTrue(below.isSubset(of: plain))
+        // 108:1 opens with إِنَّآ and has no أن; 72:1 has both. 2:6 has إِنَّ, and أن inside ءَأَنذَرۡتَهُمۡ.
+        XCTAssertTrue(below.contains("108:1"))
+        XCTAssertFalse(above.contains("108:1"))
+        XCTAssertTrue(below.contains("72:1") && above.contains("72:1"))
+        XCTAssertTrue(below.contains("2:6") && above.contains("2:6"))
+        // The mushaf writes إِسۡرَٰٓءِيلَ with a hamza on the line, so the everyday spelling is another word here.
+        XCTAssertTrue(found("إسرائيل", exact: true).isEmpty)
+        for word in ["الكتاب", "الرحمن", "آمنوا", "في", "على", "شيئا", "إسرءيل", "موسى"] {
+            let exact = found(word, exact: true)
+            XCTAssertFalse(exact.isEmpty, "\(word) finds nothing with Exact Letters")
+        }
+    }
+
+    // MARK: A chart's callout and the finger
+
+    /// Abu, 2026-12-20: "Sometimes the popover is covered by my finger so be smart about it".
+    func testACalloutStaysClearOfTheFinger() {
+        let size = CGSize(width: 140, height: 40), width: CGFloat = 340
+        func origin(x: CGFloat, top: CGFloat, finger: CGPoint?, roof: CGFloat = -200) -> CGPoint {
+            DataCalloutLayout.origin(of: size, width: width, x: x, top: top, ceiling: nil, finger: finger, roof: roof)
+        }
+        /// A callout too wide to stand on either side of a finger in the middle may touch its edge.
+        func covered(_ origin: CGPoint, by finger: CGPoint) -> Bool {
+            let side = DataCalloutLayout.fingerSide - 16
+            return origin.x < finger.x + side && origin.x + size.width > finger.x - side
+                && origin.y + size.height > finger.y - DataCalloutLayout.fingertip
+        }
+
+        // No finger (a tap has lifted, VoiceOver): over what it marks, as before.
+        XCTAssertEqual(origin(x: 170, top: 100, finger: nil), CGPoint(x: 100, y: 54))
+        // A finger well below leaves it there.
+        XCTAssertEqual(origin(x: 170, top: 100, finger: CGPoint(x: 170, y: 160)), CGPoint(x: 100, y: 54))
+        // On the mark itself, it rises over the fingertip.
+        let on = CGPoint(x: 170, y: 104)
+        XCTAssertEqual(origin(x: 170, top: 100, finger: on).y, 20)
+        // Wherever the finger is, and however little room there is over it, it is never underneath.
+        for roof in [CGFloat(-200), 0] {
+            for x in stride(from: CGFloat(0), through: width, by: 10) {
+                for y in stride(from: CGFloat(0), through: 200, by: 10) {
+                    let finger = CGPoint(x: x, y: y)
+                    let place = origin(x: x, top: y, finger: finger, roof: roof)
+                    XCTAssertFalse(covered(place, by: finger), "covered at \(finger), roof \(roof)")
+                    XCTAssertGreaterThanOrEqual(place.x, 0)
+                    XCTAssertLessThanOrEqual(place.x + size.width, width)
+                }
+            }
+        }
     }
 }

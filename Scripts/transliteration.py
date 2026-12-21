@@ -567,7 +567,10 @@ KEEP_MARKED = {'‘Ad', '‘AD'}
 AD = {"'ad": '‘Ad', "'aad": '‘Ad', '‘aad': '‘Ad', 'aad': '‘Ad'}   # the people of Hud: bare, it reads "ad"
 
 SUN = re.compile(r'^([Aa])l-(Th|Dh|Sh|[TDRZSN])(?=[a-z‘’])')
-DHIKR_LESSONS = ('runs together as', 'Ash-hadu an la ilaha illa Allah, wa ash-hadu')
+DHIKR_LESSONS = ('runs together as', 'Ash-hadu allaa ilaaha illallah, wa ash-hadu')
+# The testimony is written as it is said (Abu, 2026-12-21): the resting noon of "an" goes into the laam
+# after it with no hum (idghaam bilaa ghunnah), so it is "allaa ilaaha", never "an la ilaaha".
+TESTIMONY = re.compile(r'(?<=hadu )an la{1,2} (?=ila)')
 # Also held as written (2026-11-29): one of two readings set side by side (Maliki, King / Maaliki, Owner, in
 # 1:4), and a mispronunciation quoted as one (“Aallahu”, “Akbaar” in the Adhan page). Restyling had made each
 # pair read the same, so the sentence no longer showed the difference it was about.
@@ -1391,7 +1394,7 @@ def restyle_hisn(root):
     for c in root.get('collections', []):
         c['label'] = prose(c['label']); c['subtitle'] = prose(c['subtitle'])
     for e in root.get('entries', []):
-        e['transliteration'] = recitation(e.get('transliteration', ''), 'hisn', e.get('arabic', ''))
+        e['transliteration'] = TESTIMONY.sub('allaa ', recitation(e.get('transliteration', ''), 'hisn', e.get('arabic', '')))
         for k in ('title', 'notes', 'benefits', 'reference'):
             if e.get(k):
                 e[k] = prose(e[k])

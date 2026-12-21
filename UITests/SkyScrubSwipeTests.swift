@@ -140,12 +140,13 @@ final class SkyScrubSwipeTests: XCTestCase {
         }
 
         app.buttons["Show Only the Sky"].firstMatch.tap()
-        // Not the X: the tab underneath has Close buttons of its own.
+        // Not the X: the tab underneath has Close buttons of its own. And not whether it exists: the words
+        // fade out and cannot be touched, VoiceOver no longer finds them, but XCUITest still lists them.
         let stats = app.buttons["skyViewerStats"].firstMatch
-        XCTAssertTrue(stats.waitForNonExistence(timeout: 4), "the eye left the buttons up")
+        XCTAssertTrue(becomes(stats, hittable: false, within: 4), "the eye left the buttons up")
         let corner = sky.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.95))
         corner.tap()
-        XCTAssertTrue(stats.waitForExistence(timeout: 4), "a tap did not bring the words back")
+        XCTAssertTrue(becomes(stats, hittable: true, within: 4), "a tap did not bring the words back")
         Thread.sleep(forTimeInterval: 0.6)
         corner.tap()
         XCTAssertTrue(sky.waitForNonExistence(timeout: 5), "a tap on the sky did not close it")
@@ -178,11 +179,20 @@ final class SkyScrubSwipeTests: XCTestCase {
 
     // MARK: Helpers
 
+    private func becomes(_ element: XCUIElement, hittable: Bool, within timeout: TimeInterval) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == %@", NSNumber(value: hittable)),
+                                                    object: element)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
+    }
+
     private func launch(_ arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-launchTabAdhan",
                                "-seedBool", "simpleMode=0,THEfirstLaunch=0,showSkyView=1",
                                "-skyScrubProbe"] + arguments
+        // `-skyNow` is a time on the phone's clock, and the sun's place at it is worked out for the
+        // simulator's location (Irvine). A Mac on another continent's time would put the sun elsewhere.
+        app.launchEnvironment["TZ"] = "America/Los_Angeles"
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
         // The launch cover sits over the tab for its first seconds (the other UI tests wait the same).

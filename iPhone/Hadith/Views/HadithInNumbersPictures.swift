@@ -169,7 +169,8 @@ struct HadithShelfPicture: View {
 
     private func callout(_ book: HadithNumbers.ShelfBook) -> DataCallout {
         DataCallout(book.book.displayTitle, lines: [
-            DataCallout.Line(value: String(localized: "\(book.hadiths) hadiths"), color: accent),
+            DataCallout.Line(value: HadithShare.adding(to: String(localized: "\(book.hadiths) hadiths"), book.hadiths,
+                                                       of: books.reduce(0) { $0 + $1.hadiths }), color: accent),
             DataCallout.Line(value: String(localized: "\(book.chapters.count) chapters")),
             DataCallout.Line(value: book.book.displayAuthor)
         ])
@@ -560,7 +561,7 @@ struct BookChapterRibbons: View {
         let book = books[spot.book]
         let chapter = book.chapters[spot.item]
         return DataCallout(chapter.title, lines: [
-            DataCallout.Line(value: String(localized: "\(chapter.count) hadiths"), color: accent),
+            DataCallout.Line(value: HadithShare.adding(to: String(localized: "\(chapter.count) hadiths"), chapter.count, of: book.hadiths), color: accent),
             DataCallout.Line(value: book.book.displayTitle)
         ])
     }
@@ -630,7 +631,7 @@ struct HadithMarkLanes: View {
 
     private func figure(_ book: HadithNumbers.ShelfBook) -> String {
         kind == .agreed
-            ? String(localized: "\(book.agreed) of \(book.hadiths)")
+            ? HadithShare.adding(to: String(localized: "\(book.agreed) of \(book.hadiths)"), book.agreed, of: book.hadiths)
             : book.qudsi.count.formatted()
     }
 
@@ -733,7 +734,8 @@ struct HadithMarkLanes: View {
         case .agreed:
             let chapter = book.chapters[spot.item]
             return DataCallout(chapter.title, lines: [
-                DataCallout.Line(value: String(localized: "\(chapter.agreed) of \(chapter.count) agreed upon"), color: accent),
+                DataCallout.Line(value: HadithShare.adding(to: String(localized: "\(chapter.agreed) of \(chapter.count) agreed upon"),
+                                                           chapter.agreed, of: chapter.count), color: accent),
                 DataCallout.Line(value: book.book.displayTitle)
             ])
         case .qudsi:
@@ -851,6 +853,7 @@ struct HadithKindColumn: Identifiable {
 /// the names of the reach figure's rungs stand in a column before the first.
 struct HadithKindPicture: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var typeSize
     let columns: [HadithKindColumn]
     let accent: Color
     var rungs: [String] = []
@@ -890,7 +893,20 @@ struct HadithKindPicture: View {
         }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
-        .accessibilityValue(columns.map { "\($0.title), " + String(localized: "\($0.count) hadiths") }.joined(separator: "; "))
+        .accessibilityValue(columns.map {
+            "\($0.title), " + HadithShare.adding(to: String(localized: "\($0.count) hadiths"), $0.count, of: total)
+        }.joined(separator: "; "))
+    }
+
+    /// The hadiths of every kind drawn, which each kind's share is of.
+    private var total: Int { columns.reduce(0) { $0 + $1.count } }
+
+    /// Each kind's count with its share, where every column has room for its own; otherwise the counts
+    /// alone, and the shares in the callout.
+    private func figures(slot: CGFloat) -> [String] {
+        let shared = columns.map { HadithShare.adding(to: $0.count.formatted(), $0.count, of: total) }
+        let size = textStylePointSize(.caption2, at: typeSize)
+        return DataTextWidth.widest(shared, size: size, weight: .semibold) <= slot ? shared : columns.map { $0.count.formatted() }
     }
 
     private func slotWidth(_ width: CGFloat) -> CGFloat {
@@ -900,6 +916,7 @@ struct HadithKindPicture: View {
     private func kinds(width: CGFloat) -> some View {
         let slot = slotWidth(width)
         let most = max(columns.map(\.count).max() ?? 1, 1)
+        let written = figures(slot: slot)
         return ZStack(alignment: .topLeading) {
             if let finger {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -909,7 +926,7 @@ struct HadithKindPicture: View {
             }
             HStack(alignment: .top, spacing: spacing) {
                 ForEach(columns.indices, id: \.self) { index in
-                    column(columns[index], most: most, lit: finger == nil || finger == index)
+                    column(columns[index], figure: written[index], most: most, lit: finger == nil || finger == index)
                         .frame(width: slot)
                 }
             }
@@ -932,7 +949,8 @@ struct HadithKindPicture: View {
                 DataCalloutPlacement(x: CGFloat(finger) * (slot + spacing) + slot / 2, top: 0, ceiling: 0) {
                     DataCalloutView(callout: DataCallout(columns[finger].title, lines: [
                         DataCallout.Line(value: columns[finger].meaning),
-                        DataCallout.Line(value: String(localized: "\(columns[finger].count) hadiths"), color: accent)
+                        DataCallout.Line(value: HadithShare.adding(to: String(localized: "\(columns[finger].count) hadiths"),
+                                                                   columns[finger].count, of: total), color: accent)
                     ]))
                     .calloutDirection()
                 }
@@ -946,7 +964,7 @@ struct HadithKindPicture: View {
         return min(max(Int((x + spacing / 2) / (slot + spacing)), 0), max(columns.count - 1, 0))
     }
 
-    private func column(_ column: HadithKindColumn, most: Int, lit: Bool) -> some View {
+    private func column(_ column: HadithKindColumn, figure: String, most: Int, lit: Bool) -> some View {
         VStack(spacing: 3) {
             Canvas { context, size in
                 switch column.figure {
@@ -965,8 +983,10 @@ struct HadithKindPicture: View {
                 .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                 .lineLimit(1)
                 .foregroundStyle(.secondary)
-            Text(column.count.formatted())
+            Text(verbatim: figure)
                 .font(.caption2.weight(.semibold))
+                .lineLimit(1)
+                .fixedSize()
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
             GeometryReader { geometry in

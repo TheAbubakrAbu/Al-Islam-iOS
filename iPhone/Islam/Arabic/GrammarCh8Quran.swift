@@ -289,7 +289,10 @@ private enum GrammarCh8 {
                         emphasized: nil)),
                 ],
                 check: GrammarCheck(prompt: String(localized: "Which kind of verb is about one in ten?"),
-                                    choices: [String(localized: "Past"), String(localized: "Present"), String(localized: "Command")],
+                                    // The same three names as the rows above (plain "Command" is the lam of command).
+                                    choices: [String(localized: "grammar.past", defaultValue: "Past"),
+                                              String(localized: "grammar.present", defaultValue: "Present"),
+                                              String(localized: "grammar.command", defaultValue: "Command")],
                                     answer: 2,
                                     explain: String(localized: "The command, many of them Allah\u{2019}s own: say, establish the prayer, fear Allah."))),
             GrammarStep(

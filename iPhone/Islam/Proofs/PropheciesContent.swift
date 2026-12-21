@@ -955,7 +955,7 @@ extension PropheciesView {
                   SignSection("WHAT HAPPENED", [
                       .text("They took it literally and compared the length of their arms. A’ishah continues:"),
                       .hadith("muslim:2452", cite: "Sahih Muslim 2452", arabic: 42...59, english: 13...60),
-                      .card(.versus(ArticleVersus.Side("Read literally", caption: "They compared the length of their arms"), ArticleVersus.Side("What it meant", caption: "Zaynab’s hand: she worked with it and **spent on charity**"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Read literally", caption: "They compared the length of their arms"), ArticleVersus.Side("What it meant", caption: "Zaynab’s hand: she worked with it and **spent on charity**"), quranic: false, correct: .right)),
                       .text("Zaynab bint JaHsh died in 20 AH, in the caliphate of Umar: the first of his wives to die after him. The long hand was the open one. The prediction does not clash with the one given to Fatimah, since these words were spoken to his wives."),
                       .card(.stats([ArticleStat("20 AH", "Zaynab bint JaHsh dies, in the caliphate of Umar"), ArticleStat("First", "of his wives to die after him")])),
                   ]),
@@ -1488,7 +1488,7 @@ extension PropheciesView {
                   SignSection("A NOTE", [
                       .text("The Quran itself tells its readers to obey the Messenger, and the form of the prayer, the rates of zakaah and the rites of Hajj are known in detail only through his Sunnah."),
                       .quran("4:80"),
-                      .card(.versus(ArticleVersus.Side("The man on his couch", caption: "Keep to the Quran: permit what it permits, forbid what it forbids"), ArticleVersus.Side("The Quran itself", caption: "Obey the Messenger (4:80); the prayer, zakaah and Hajj are known in detail only through his Sunnah"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("The man on his couch", caption: "Keep to the Quran: permit what it permits, forbid what it forbids"), ArticleVersus.Side("The Quran itself", caption: "Obey the Messenger (4:80); the prayer, zakaah and Hajj are known in detail only through his Sunnah"), quranic: false, correct: .right)),
                   ]),
               ]),
         .init(id: "nations-dish", title: "Nations called to a dish",
@@ -1844,7 +1844,7 @@ extension PropheciesView {
                       .text("Abu Musa al-Ash‘ari heard him describe the same thing by its Arabic name, harj. The Companions at first took it to mean the fighting they already knew, and he corrected them."),
                       .card(.term("Harj", arabic: "الْهَرْجُ", meaning: "Its Arabic name, and his own answer when asked what it is: **killing**.")),
                       .hadith("ibnmajah:3959", cite: "Sunan Ibn Majah 3959", arabic: 29...91, english: 0...76),
-                      .card(.versus(ArticleVersus.Side("What they thought", caption: "The fighting they already knew: so many idolaters killed in a year"), ArticleVersus.Side("What he meant", caption: "You will kill one another, until a man kills his neighbour, his cousin and his kin"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("What they thought", caption: "The fighting they already knew: so many idolaters killed in a year"), ArticleVersus.Side("What he meant", caption: "You will kill one another, until a man kills his neighbour, his cousin and his kin"), quranic: false, correct: .right)),
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("The first part came early. About twenty-five years after his death, Muslim armies met each other at the Camel and at Siffeen (36–37 AH), and Abu Musa himself served as one of the two arbiters after Siffeen."),

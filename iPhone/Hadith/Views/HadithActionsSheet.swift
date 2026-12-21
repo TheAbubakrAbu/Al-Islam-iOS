@@ -366,6 +366,8 @@ struct HadithActionsSheet: View {
 
     /// A hadith longer than this many characters in either language opens folded to its start.
     private static let foldLength = 220
+    /// The card's Arabic, a size up from the English under it, as the ayah card's is.
+    private static let arabicSize: CGFloat = 21
 
     /// The narration without its chain, when the chain index knows where the chain ends; else all of it.
     private static func matn(of arabic: String, book: HadithCatalogBook, hadith: HadithBookData.Hadith) -> String {
@@ -386,17 +388,28 @@ struct HadithActionsSheet: View {
         let folds = !expanded && (text.arabic.count > Self.foldLength || english.count > Self.foldLength)
         let arabic = folds ? Self.matn(of: text.arabic, book: book, hadith: hadith) : text.arabic
 
+        // In the reader's face, through the reader's own renderers (Abu, 2026-12-20: "why not use Arabic
+        // font??"): the Names of Allah painted as the reader paints them, and a long hadith opened here
+        // drawn in chunks, which keeps the chosen face past the length a single Text can shape.
+        let customFace = settings.hadithArabicWantsCustomFace
+        let arabicFont: Font = customFace
+            ? Font.arabic(settings.nonQuranArabicFontName, size: Self.arabicSize)
+            : .system(size: Self.arabicSize)
+
         return VStack(alignment: .leading, spacing: 10) {
             if !arabic.isEmpty {
-                Text(HadithTashkeel.shown(arabic))
-                    .font(settings.hadithArabicWantsCustomFace
-                          ? Font.arabic(settings.nonQuranArabicFontName, size: 21)
-                          : .system(size: 21))
-                    .lineSpacing(6)
-                    .multilineTextAlignment(.trailing)
-                    .lineLimit(folds ? 3 : nil)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .environment(\.layoutDirection, .leftToRight)
+                if folds {
+                    HighlightedSnippet(source: HadithTashkeel.shown(HadithArabicChunks.preview(arabic)), term: "",
+                                       font: arabicFont, accent: settings.accentColor.color, fg: .primary,
+                                       lineLimit: 3, highlightAllahNames: settings.highlightAllahNamesHadith)
+                        .arabicFontDesign(custom: customFace)
+                        .lineSpacing(6)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .environment(\.layoutDirection, .leftToRight)
+                } else {
+                    HadithArabicText(text: arabic, term: "", font: arabicFont, lineSpacing: 6)
+                }
             }
             if !english.isEmpty {
                 Text(english)

@@ -4,8 +4,8 @@ import SwiftUI
 /// rather than a run of Arabic letters. Only the bismillah is used: it's drawn as the single calligraphic
 /// ornament a mushaf prints at the head of a surah, which no text font can reproduce.
 ///
-/// The font also carries Makkah/Madinah symbols at U+FC22 / U+FC23, but the app deliberately shows the 🕋 / 🕌
-/// emoji for those instead - they read at small sizes and in a list, where the glyphs did not.
+/// The font also carries Makkah/Madinah symbols at U+FC22 / U+FC23, but the app draws its own
+/// (`Surah.revelationSymbolName`): they read at small sizes and in a list, where the glyphs did not.
 enum QuranGlyphFont {
     static let commonName = "quran-common"
 

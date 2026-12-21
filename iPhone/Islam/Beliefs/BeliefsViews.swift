@@ -28,6 +28,9 @@ struct HaramView: View {
                         ArticleParagraph(articleMarkdown: "The Ka‘bah was built by **Prophet Ibrahim** (Abraham, peace be upon him) and his son **Prophet Isma‘il** (Ishmael, peace be upon him) as a place of monotheistic worship. Allah says in the Quran:")
                         ScriptureQuote(quran: "2:127")
                         ArticleTermCard("Ka‘bah", arabic: "ٱلكَعبَة", meaning: "“The Cube”: the symbolic House of Allah and the **Qiblah**, the direction of every Muslim’s prayer. Prophet Ibrahim and his son Prophet Isma‘il built it as a place of monotheistic worship.")
+                        #if os(iOS)
+                        ArticleFigureCard("tawafPlan")
+                        #endif
                     }
                 }
 
@@ -43,7 +46,10 @@ struct HaramView: View {
                         ScriptureQuote(hadith: "tirmidhi:877", cite: "Jami‘ at-Tirmidhi 877; graded Sahih by al-Albani", arabic: 25...38, english: 5...30)
                         ScriptureQuote(hadith: "bukhari:1597", cite: "Sahih al-Bukhari 1597, Sahih Muslim 1270", arabic: 21...46, english: 0...42)
                         ArticleVersus(ArticleVersus.Side("Not for benefit", caption: "The Black Stone is not touched or kissed to seek benefit from the stone itself."),
-                                      ArticleVersus.Side("To follow the Prophet ﷺ", caption: "Touching or kissing it during Tawaaf is a Sunnah, not obligatory, done only to follow him."), quranic: false)
+                                      ArticleVersus.Side("To follow the Prophet ﷺ", caption: "Touching or kissing it during Tawaaf is a Sunnah, not obligatory, done only to follow him."), quranic: false, correct: .right)
+                        #if os(iOS)
+                        ArticleFigureCard("tawafPlan")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE WELL OF ZAMZAM")) {
@@ -58,6 +64,9 @@ struct HaramView: View {
                         ArticleStep("2. **Forgiveness of Sins**: Performing Hajj or Umrah with sincerity cleanses one’s sins. The Prophet Muhammad (peace and blessings be upon him) said:")
                         ScriptureQuote(hadith: "bukhari:1521", cite: "Sahih al-Bukhari 1521", arabic: 31...41, english: 4...41)
                         ArticleStep("3. **Unity of the Ummah**: Millions of Muslims from diverse cultures and backgrounds gather in Masjid Al-Haraam, symbolizing the unity and equality of the Muslim Ummah under the worship of Allah.")
+                        #if os(iOS)
+                        ArticleFigureCard("mosqueReward")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("QURANIC VERSES ABOUT MAKKAH")) {
@@ -140,7 +149,7 @@ struct NabawiView: View {
 
                         ArticleParagraph(verbatim: "So love him, follow him, and send Salaah and salaam upon him abundantly. But direct every act of worship to Allah alone. That is what he taught, and honouring him means obeying him.")
                         ArticleVersus(ArticleVersus.Side("Forbidden", caption: "Asking the Prophet ﷺ for help or intercession is shirk. Praying toward his grave, circling it, or touching it seeking blessing is a doorway to shirk."),
-                                      ArticleVersus.Side("Honouring him", caption: "Love him, follow him, and send Salaah and salaam upon him abundantly, while every act of worship is directed to Allah alone."), quranic: false)
+                                      ArticleVersus.Side("Honouring him", caption: "Love him, follow him, and send Salaah and salaam upon him abundantly, while every act of worship is directed to Allah alone."), quranic: false, correct: .right)
                     }
                 }
 
@@ -170,13 +179,16 @@ struct NabawiView: View {
 
                         ArticleParagraph(verbatim: "So love him, follow him, and send Salaah and salaam upon him abundantly. But direct every act of worship to Allah alone. That is what he taught, and honouring him means obeying him.")
                         ArticleVersus(ArticleVersus.Side("Forbidden", caption: "Asking the Prophet ﷺ for help or intercession is shirk. Praying toward his grave, circling it, or touching it seeking blessing is a doorway to shirk."),
-                                      ArticleVersus.Side("Honouring him", caption: "Love him, follow him, and send Salaah and salaam upon him abundantly, while every act of worship is directed to Allah alone."), quranic: false)
+                                      ArticleVersus.Side("Honouring him", caption: "Love him, follow him, and send Salaah and salaam upon him abundantly, while every act of worship is directed to Allah alone."), quranic: false, correct: .right)
                     }
 
                     Section(header: ArticleHeader("SPIRITUAL BENEFITS")) {
                         ArticleStep("1. **Multiplied Rewards**: Prayers in Masjid An-Nabawi are rewarded 1,000 times more than prayers in other mosques (except Masjid Al-Haraam).")
                         ArticleStep("2. **Connection to the Prophet**: Standing in a place where the Prophet Muhammad (peace and blessings be upon him) worshipped and led his companions strengthens one’s faith and love for him.")
                         ArticleStep("3. **RawDah Visit**: Visiting the RawDah and praying there is considered highly virtuous.")
+                        #if os(iOS)
+                        ArticleFigureCard("mosqueReward")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("QURANIC VERSES ABOUT THE MOSQUE")) {
@@ -231,6 +243,9 @@ struct AqsaView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Masjid al-AqSa in Jerusalem is the third holiest mosque, the first Qiblah, and the destination of the Prophet's Night Journey (Isra and Mi‘raaj).")
                     ArticleRootCard("aqsa")
+                    #if os(iOS)
+                    ArticleFigureCard("holyThree").articleCardRow()
+                    #endif
                 }
 
                 ArticleOnly(.short) {
@@ -289,7 +304,10 @@ struct AqsaView: View {
 
                         ArticleParagraph(verbatim: "A report giving a specific figure for Masjid Al-AqSa (fifty thousand prayers) is narrated in Sunan Ibn Majah 1413, but its chain is weak (Da‘if), and its figure for Masjid An-Nabawi contradicts the authentic hadith above, so it is not relied upon.")
                         ArticleVersus(ArticleVersus.Side("Not relied upon", caption: "The report of fifty thousand prayers for Masjid Al-AqSa (Sunan Ibn Majah 1413). Its chain is weak (Da‘if)."),
-                                      ArticleVersus.Side("Established", caption: "The authentic narration on prayer in the sacred mosques (Sahih al-Bukhari 1190)."), quranic: false)
+                                      ArticleVersus.Side("Established", caption: "The authentic narration on prayer in the sacred mosques (Sahih al-Bukhari 1190)."), quranic: false, correct: .right)
+                        #if os(iOS)
+                        ArticleFigureCard("mosqueReward")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("STRUCTURE AND FEATURES")) {
@@ -349,6 +367,9 @@ struct WudhuView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: WuDu is the minor ablution. It is a condition for the validity of the prayer, and it wipes away sins as it is performed.")
                     ArticleRootCard("wudu")
+                    #if os(iOS)
+                    ArticleFigureCard("wuduSteps").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -367,7 +388,7 @@ struct WudhuView: View {
                         ArticleStep("6. Wash the **right arm** to and including the elbow, three times. Then the **left arm**, three times.")
                         ArticleStep("7. **Wipe the head once**, not three times: pass wet hands from the front of the head to the back and return them to the front. Then, with the same water, **wipe the ears**, index fingers inside and thumbs behind.")
                         ArticleStep("8. Wash the **right foot** to and including the ankle, three times, running the fingers between the toes. Then the **left foot**, three times.")
-                        ArticleStep("9. Then say: **“Ash-hadu an la ilaaha illallah, waHdahu la shareeka lah, wa ash-hadu anna Muhammadan abduhu wa rasooluh.”**")
+                        ArticleStep("9. Then say: **“Ash-hadu allaa ilaaha illallah, waHdahu la shareeka lah, wa ash-hadu anna Muhammadan abduhu wa rasooluh.”**")
 
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) said about that closing testimony:")
                         ScriptureQuote(hadith: "muslim:234a", cite: "Sahih Muslim 234", arabic: 111...144, english: 116...171)
@@ -404,7 +425,7 @@ struct WudhuView: View {
                         ArticleStep("6. Wash the **right arm** to and including the elbow, three times. Then the **left arm**, three times.")
                         ArticleStep("7. **Wipe the head once**, not three times: pass wet hands from the front of the head to the back and return them to the front. Then, with the same water, **wipe the ears**, index fingers inside and thumbs behind.")
                         ArticleStep("8. Wash the **right foot** to and including the ankle, three times, running the fingers between the toes. Then the **left foot**, three times.")
-                        ArticleStep("9. Then say: **“Ash-hadu an la ilaaha illallah, waHdahu la shareeka lah, wa ash-hadu anna Muhammadan abduhu wa rasooluh.”**")
+                        ArticleStep("9. Then say: **“Ash-hadu allaa ilaaha illallah, waHdahu la shareeka lah, wa ash-hadu anna Muhammadan abduhu wa rasooluh.”**")
 
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) said about that closing testimony:")
                         ScriptureQuote(hadith: "muslim:234a", cite: "Sahih Muslim 234", arabic: 111...144, english: 116...171)
@@ -484,6 +505,9 @@ struct GhuslView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ghusl is the full-body wash that lifts major ritual impurity. Until it is performed, the prayer cannot be prayed.")
                     ArticleRootCard("ghusl")
+                    #if os(iOS)
+                    ArticleFigureCard("ghuslSteps").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -567,6 +591,9 @@ struct GhuslView: View {
                         ArticleParagraph(articleMarkdown: "If water cannot be found, or using it would cause harm or illness, then **Tayammum (تَيَمُّم)**, dry purification, takes its place for both wuDu and ghusl. Allah says in the same verse:")
                         ScriptureQuote(quran: "5:6", words: 36...45)
                         ArticleParagraph(verbatim: "Strike clean earth once with both palms, then wipe the face, then wipe the hands. That is all.")
+                        #if os(iOS)
+                        ArticleFigureCard("tayammumSteps")
+                        #endif
                     }
                 }
 
@@ -594,6 +621,9 @@ struct JumuahView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Jumuah is the Friday congregational prayer that takes the place of Dhuhr: two khutbahs, then two rak‘ah recited aloud. It is an obligation on every Muslim man who is adult, sane, resident and free of an excuse, and it is only Jumuah when it is prayed in its time, in congregation, in a settled community, after the khuTbah.")
                     ArticleRootCard("jumuah")
+                    #if os(iOS)
+                    ArticleFigureCard("jumuahSteps").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -613,6 +643,9 @@ struct JumuahView: View {
                     ScriptureQuote(hadith: "muslim:854a", cite: "Sahih Muslim 854", arabic: 30...45, english: 0...30)
 
                     ArticleParagraph(verbatim: "Friday is considered the best day of the week in Islam. It unites the community, strengthens social bonds, and serves as a weekly reminder of our responsibilities toward Allah (Glorified and Exalted be He) and humanity.")
+                    #if os(iOS)
+                    ArticleFigureCard("earlyFriday")
+                    #endif
                 }
 
                 ArticleOnly(.short) {
@@ -824,6 +857,9 @@ struct AdhanOtherView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Adhan is the call that announces each of the five daily prayers, first given in Madinah by Bilal ibn RabaaH. It counts when it is called after the prayer's time has entered, in its own Arabic words and order, without a break, aloud, by a Muslim man. On Friday it is called as the imam sits on the minbar.")
                     ArticleRootCard("adhan")
+                    #if os(iOS)
+                    ArticleFigureCard("adhanCount").articleCardRow()
+                    #endif
                 }
 
                 ArticleOnly(.short) {
@@ -883,8 +919,8 @@ struct AdhanOtherView: View {
                     Allahu Akbar, Allahu Akbar
                     Allahu Akbar, Allahu Akbar
 
-                    Ashhadu an la ilaaha illallah
-                    Ashhadu an la ilaaha illallah
+                    Ashhadu allaa ilaaha illallah
+                    Ashhadu allaa ilaaha illallah
 
                     Ashhadu anna Muhammadan rasool Allah
                     Ashhadu anna Muhammadan rasool Allah
@@ -915,10 +951,15 @@ struct AdhanOtherView: View {
                     """)
                     .font(.prose)
 
-                    ArticleCallout("The noon of “an” melts into the laam after it (idghaam), so “an la ilaaha” is said “allaa ilaaha”, and “illa Allah” runs together as “illallah”: Ashhadu allaa ilaaha illallah. “Rasool Allah” joins the same way, rasoolullah, and so does the closing line, La ilaaha illallah.", title: "How it is said", systemImage: "waveform")
+                    ArticleVersus(ArticleVersus.Side("Not “an laa”", arabic: "أَن لَا", caption: "The noon said clearly, then the laam: **incorrect**"),
+                                  ArticleVersus.Side("Say “allaa”", arabic: "أَلَّا", caption: "The noon gone into a **doubled laam**, with no hum"), quranic: false, correct: .right)
+                    ArticleCallout("The words are written “an” and then “laa”, but saying them apart as “an laa” is incorrect. The noon of “an” is a resting noon (it carries a sukoon), and a resting noon before a laam or a raa goes into that letter completely, with no hum. This is the tajweed rule idghaam bilaa ghunnah. The noon is not heard at all and the laam is doubled: Ashhadu allaa ilaaha illallah. The meaning does not change, since “an” (that) is still there, joined to the word after it.", title: "Say allaa, not an laa", systemImage: "waveform")
+                    ArticleParagraph(verbatim: "The Quran reads the same words this way in the call of Yunus (peace be upon him), and prints them with a shaddah on the laam to show it:")
+                    ScriptureQuote(quran: "21:87", words: 10...17)
+                    ArticleParagraph(verbatim: "The rest joins the same way: “illa Allah” is said “illallah”, and “rasool Allah” is said “rasoolullah”.")
                     ArticleTableCard("The Adhan, phrase by phrase", columns: ["Phrase", "Meaning", "Times"], rows: [
                         ["Allahu Akbar", "Allah is the greatest", "4"],
-                        ["Ashhadu an la ilaaha illallah", "I bear witness that there is no deity but Allah", "2"],
+                        ["Ashhadu allaa ilaaha illallah", "I bear witness that there is no deity but Allah", "2"],
                         ["Ashhadu anna Muhammadan rasool Allah", "I bear witness that Muhammad is the Messenger of Allah", "2"],
                         ["Hayya 'ala aS-Salaah", "Come to prayer", "2"],
                         ["Hayya 'ala al-falaaH", "Come to success", "2"],
@@ -1088,6 +1129,9 @@ struct IqamahView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Iqaamah is the second, shorter call, given when the imam is ready and the prayer is about to begin. Like the Adhan, it counts only after the time has entered, in its Arabic words and order, without a break; it is joined to the prayer that follows it.")
                     ArticleRootCard("iqamah")
+                    #if os(iOS)
+                    ArticleFigureCard("adhanCount").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -1119,7 +1163,7 @@ struct IqamahView: View {
                     Text(verbatim: """
                     Allahu Akbar, Allahu Akbar
 
-                    Ashhadu an la ilaaha illallah
+                    Ashhadu allaa ilaaha illallah
 
                     Ashhadu anna Muhammadan rasool Allah
 
@@ -1152,7 +1196,12 @@ struct IqamahView: View {
                     """)
                     .font(.prose)
 
-                    ArticleCallout("The noon of “an” melts into the laam after it (idghaam), so “an la ilaaha” is said “allaa ilaaha”, and “illa Allah” runs together as “illallah”: Ashhadu allaa ilaaha illallah. “Rasool Allah” joins the same way, rasoolullah, and so does the closing line, La ilaaha illallah.", title: "How it is said", systemImage: "waveform")
+                    ArticleVersus(ArticleVersus.Side("Not “an laa”", arabic: "أَن لَا", caption: "The noon said clearly, then the laam: **incorrect**"),
+                                  ArticleVersus.Side("Say “allaa”", arabic: "أَلَّا", caption: "The noon gone into a **doubled laam**, with no hum"), quranic: false, correct: .right)
+                    ArticleCallout("The words are written “an” and then “laa”, but saying them apart as “an laa” is incorrect. The noon of “an” is a resting noon (it carries a sukoon), and a resting noon before a laam or a raa goes into that letter completely, with no hum. This is the tajweed rule idghaam bilaa ghunnah. The noon is not heard at all and the laam is doubled: Ashhadu allaa ilaaha illallah. The meaning does not change, since “an” (that) is still there, joined to the word after it.", title: "Say allaa, not an laa", systemImage: "waveform")
+                    ArticleParagraph(verbatim: "The Quran reads the same words this way in the call of Yunus (peace be upon him), and prints them with a shaddah on the laam to show it:")
+                    ScriptureQuote(quran: "21:87", words: 10...17)
+                    ArticleParagraph(verbatim: "The rest joins the same way: “illa Allah” is said “illallah”, and “rasool Allah” is said “rasoolullah”.")
                 }
 
                 ArticleOnly(.short) {
@@ -1260,6 +1309,9 @@ struct TakbiratView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Eid prayer is two rak‘ah with extra takbeers, prayed in congregation after sunrise with no Adhan and no Iqaamah, followed by the khuTbah.")
                     ArticleRootCard("eid")
+                    #if os(iOS)
+                    ArticleFigureCard("eidTakbirs").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("BEFORE YOU GO")) {
@@ -1283,6 +1335,8 @@ struct TakbiratView: View {
 
                     ArticleParagraph(articleMarkdown: "It is **two rak‘ah**, prayed in congregation behind the imam, and the recitation is out loud.")
 
+                    ArticleParagraph(verbatim: "Scholars differ on whether it is obligatory. The Maliki and Shafi‘i schools count it a confirmed Sunnah, the Hanbali school an obligation on the community as a whole, and the Hanafi school waajib on every man who must pray Jumuah. Ibn Taymiyyah, Ibn Baz and Ibn al-Uthaymin also held it obligatory on each man.")
+
                     ArticleParagraph(articleMarkdown: "**First rak‘ah:**")
                     ArticleStep("1. Make the intention in the heart, then the opening takbeer, **Takbeerat al-IHraam (تَكبِيرَة الإِحرَام)**, raising the hands.")
                     ArticleStep("2. Say the opening supplication (**dua al-istiftaaH**).")
@@ -1293,6 +1347,8 @@ struct TakbiratView: View {
                     ArticleParagraph(articleMarkdown: "**Second rak‘ah:**")
                     ArticleStep("6. Stand, and before reciting, say **five takbeers**, raising the hands with each. These are apart from the takbeer you said when standing up from prostration.")
                     ArticleStep(verbatim: "7. Recite al-FaatiHah and a surah, then complete the rak‘ah, sit for the tashahhud, and give the salaam.")
+
+                    ArticleParagraph(verbatim: "The Hanafi school says three extra takbeers in each rak‘ah instead: in the first after the opening takbeer, and in the second after the recitation, before the ruku.")
 
                     ArticleParagraph(articleMarkdown: "There is **no nafl prayer** before or after the Eid prayer at the muSalla.")
 
@@ -1421,6 +1477,9 @@ struct HijriCalendarView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Hijri calendar is the Islamic lunar calendar of twelve months, dated from the Prophet's migration (Hijrah) to Madinah in 622 CE.")
                     ArticleRootCard("hijrah")
+                    #if os(iOS)
+                    ArticleFigureCard("yearRing").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -1500,6 +1559,9 @@ struct SacredMonthsView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: four of the twelve Hijri months are sacred (Dhul-Qadah, Dhul-Hijjah, Muharram, and Rajab), and Allah singled them out for honour, forbade fighting in them, and warned against wronging oneself in them.")
                     ArticleRootCard("haram")
+                    #if os(iOS)
+                    ArticleFigureCard("sacredYear").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -1534,7 +1596,7 @@ struct SacredMonthsView: View {
 
                         ArticleParagraph(verbatim: "What is not from the Sunnah is anything else built onto this day: no mourning, no celebration, no special dish, no gathering. The day is a fast, and that is all that was given.")
                         ArticleVersus(ArticleVersus.Side("Not from the Sunnah", caption: "Anything else built onto the day: mourning, celebration, a special dish, a gathering."),
-                                      ArticleVersus.Side("The day of Ashura", caption: "The tenth of Muharram is a fast. The Prophet ﷺ fasted it and told the Muslims to fast it."), quranic: false)
+                                      ArticleVersus.Side("The day of Ashura", caption: "The tenth of Muharram is a fast. The Prophet ﷺ fasted it and told the Muslims to fast it."), quranic: false, correct: .right)
                     }
 
                     Section(header: ArticleHeader("DHUL-HIJJAH AND ITS FIRST TEN DAYS")) {
@@ -1618,7 +1680,7 @@ struct SacredMonthsView: View {
 
                         ArticleParagraph(verbatim: "He died before that year came, so the scholars hold it recommended to fast the ninth with the tenth. What is not from the Sunnah is anything else built onto this day: no mourning, no celebration, no special dish, no gathering. The day is a fast, and that is all that was given.")
                         ArticleVersus(ArticleVersus.Side("Not from the Sunnah", caption: "Anything else built onto the day: mourning, celebration, a special dish, a gathering."),
-                                      ArticleVersus.Side("The day of Ashura", caption: "The tenth of Muharram is a fast. The Prophet ﷺ fasted it and told the Muslims to fast it."), quranic: false)
+                                      ArticleVersus.Side("The day of Ashura", caption: "The tenth of Muharram is a fast. The Prophet ﷺ fasted it and told the Muslims to fast it."), quranic: false, correct: .right)
                     }
 
                     Section(header: ArticleHeader("DHUL-HIJJAH AND ITS FIRST TEN DAYS")) {
@@ -1689,6 +1751,9 @@ struct MoonSightingView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: a Hijri month begins when the new crescent is sighted, and if it cannot be seen the month before is completed as thirty days. Sighting, not calculation, is what the Sunnah made the sign.")
                     ArticleRootCard("hilal")
+                    #if os(iOS)
+                    ArticleFigureCard("monthDays").articleCardRow()
+                    #endif
                 }
 
                 ArticleOnly(.short) {
@@ -1839,6 +1904,9 @@ struct CompileView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Quran was preserved from the start by mass memorization and careful writing, gathered into one volume under Abu Bakr, and standardized under Uthman.")
                     ArticleRootCard("jam")
+                    #if os(iOS)
+                    ArticleFigureCard("quranPath").articleCardRow()
+                    #endif
                 }
 
                 #if os(iOS)
@@ -1895,6 +1963,9 @@ struct CompileView: View {
                     ], title: "How Zayd verified each verse")
 
                     ArticleParagraph(verbatim: "This compiled muSHaf was kept with Abu Bakr, then with Umar, and after Umar with Hafsah bint Umar (may Allah be pleased with them).")
+                    #if os(iOS)
+                    ArticleFigureCard("yamamahMap")
+                    #endif
                 }
 
                 ArticleOnly(.short) {
@@ -1905,6 +1976,9 @@ struct CompileView: View {
                         ArticleParagraph(verbatim: "Uthman sent official copies to all the major cities (Makkah, Kufah, Basrah, Sham, and others, with one kept in Madinah) and asked that non-verified personal materials be retired to prevent confusion between private notes/duas and the Quranic text. The Companions agreed with this measure, preserving unity upon the authenticated text.")
 
                         ArticleParagraph(verbatim: "This standardization lost nothing of the Quran; it unified the community upon the verified muSHaf, which holds the whole of the final review, and ensured consistent public recitation.")
+                        #if os(iOS)
+                        ArticleFigureCard("uthmanCopies")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("CONSENSUS OF THE COMPANIONS")) {
@@ -1926,6 +2000,9 @@ struct CompileView: View {
                         ArticleParagraph(verbatim: "Uthman sent official copies to all the major cities (Makkah, Kufah, Basrah, Sham, and others, with one kept in Madinah) and asked that non-verified personal materials be retired to prevent confusion between private notes/duas and the Quranic text. The Companions agreed with this measure, preserving unity upon the authenticated text.")
 
                         ArticleParagraph(verbatim: "This standardization lost nothing of the Quran; it unified the community upon the verified muSHaf, which holds the whole of the final review, and ensured consistent public recitation.")
+                        #if os(iOS)
+                        ArticleFigureCard("uthmanCopies")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("FROM THE PROPHET ﷺ TO THE CITIES")) {
@@ -2187,6 +2264,9 @@ struct JuzView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Quran is divided into thirty roughly equal parts called Juz, making it easy to read over a month, especially in Ramadan.")
                     ArticleRootCard("juz")
+                    #if os(iOS)
+                    ArticleFigureCard("juzParts").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -2730,6 +2810,9 @@ struct QiraatView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the ten Qiraat are the authentic, mass-transmitted ways of reciting the Quran, each traced through a continuous chain to the Prophet.")
                     ArticleRootCard("qiraat")
+                    #if os(iOS)
+                    ArticleFigureCard("tenCities").articleCardRow()
+                    #endif
                 }
 
                 #if os(iOS)
@@ -3215,7 +3298,7 @@ struct QiraatView: View {
         .debugPushDestination(isPresented: $debugOpenNumbers) {
             if ProcessInfo.processInfo.arguments.contains("-openQiraatStatistics") { QiraatTextAnalysisView() }
             else if ProcessInfo.processInfo.arguments.contains("-openQiraatMadds") { QiraatMaddsView() }
-            else { QiraatInNumbersView() }
+            else { StatsHost(.qiraat) }
         }
         #endif
         .debugPushDestination(isPresented: $debugOpenImam) {
@@ -3315,7 +3398,7 @@ struct QiraatContradictView: View {
         ArticleSection("VARIETY, NOT CONTRADICTION", [
             .markdown("The scholars name the two kinds of difference. **Ikhtilaaf at-tanawwu‘ (اختِلَاف التَّنَوُّع)** is a difference of variety: two things, both true, that sit together. **Ikhtilaaf at-taDaadd (اختِلَاف التَّضَادّ)** is a difference of contradiction: two claims where one must be false. Every difference between the canonical readings is of the first kind."),
             .versus(ArticleVersus.Side("Contradiction", arabic: "اختِلَاف التَّضَادّ", caption: "**Ikhtilaaf at-taDaadd**: two claims where one must be false."),
-                    ArticleVersus.Side("Variety", arabic: "اختِلَاف التَّنَوُّع", caption: "**Ikhtilaaf at-tanawwu‘**: two things, both true, that sit together. Every difference between the canonical readings is of this kind."), quranic: false),
+                    ArticleVersus.Side("Variety", arabic: "اختِلَاف التَّنَوُّع", caption: "**Ikhtilaaf at-tanawwu‘**: two things, both true, that sit together. Every difference between the canonical readings is of this kind."), quranic: false, correct: .right),
             .longOnly(.text("Ibn Taymiyyah (may Allah have mercy on him), in his fatwa on the seven aHruf, put the readings in the first kind:")),
             .longOnly(.quote(text: "“Sometimes the meaning of one is not the meaning of the other, but both meanings are true; and this is a difference of variety and diversity, not a difference of opposition and contradiction” (Ibn Taymiyyah, Majmoo‘ al-Fataawa 13/391).", arabic: "وَقَد يَكُونُ مَعنَى أَحَدِهِمَا لَيسَ هُوَ مَعنَى الآخَرِ، لَكِن كِلَا المَعنَيَينِ حَقٌّ، وَهَذَا اختِلَافُ تَنَوُّعٍ وَتَغَايُرٍ، لَا اختِلَافُ تَضَادٍّ وَتَنَاقُضٍ", dimmed: true)),
             .longOnly(.text("And he gave the rule for how a Muslim treats them:")),
@@ -3445,6 +3528,9 @@ struct FarewellView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Farewell Sermon was the Prophet's final address to the Ummah at Arafaat, summarizing the core teachings of Islam for all time.")
+                    #if os(iOS)
+                    ArticleFigureCard("farewellDays").articleCardRow()
+                    #endif
                 }
 
                 ArticleOnly(.short) {
@@ -3545,6 +3631,9 @@ struct SahabahView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the SaHaabah are the Companions who accompanied the Prophet, believed in him, and carried Islam to the world, the best generation of this Ummah.")
                     ArticleRootCard("sahabah")
+                    #if os(iOS)
+                    ArticleFigureCard("caliphYears").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -3650,6 +3739,9 @@ struct SahabahView: View {
                         ArticleParagraph(verbatim: "The SaHaabah preserved the Quran and Hadith, established justice and governance, and exemplified the moral and ethical teachings of Islam.")
 
                         ArticleParagraph(verbatim: "Their legacy continues to inspire faith, sacrifice, knowledge, and courage in Muslims to this day.")
+                        #if os(iOS)
+                        ArticleFigureCard("companionCities")
+                        #endif
                     }
                 }
 
@@ -3676,6 +3768,9 @@ struct WivesView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the wives of the Prophet are the “Mothers of the Believers,” honored for their faith, and several became key teachers of Islam.")
+                    #if os(iOS)
+                    ArticleFigureCard("wivesLives").articleCardRow()
+                    #endif
                 }
 
                 ArticleOnly(.short) {
@@ -3867,6 +3962,9 @@ struct CaliphatesView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Caliphate is the leadership that continued the Prophet's mission, beginning with the Rightly Guided Caliphs Abu Bakr, Umar, Uthman, and Ali.")
                     ArticleRootCard("khalifah")
+                    #if os(iOS)
+                    ArticleFigureCard("caliphYears").articleCardRow()
+                    #endif
                 }
 
                 ArticleOnly(.short) {
@@ -3889,6 +3987,9 @@ struct CaliphatesView: View {
                         ArticleParagraph(verbatim: "Umar (may Allah be pleased with him) was appointed by Abu Bakr before his death and accepted by the Muslims as the second caliph. He was renowned for justice, strength, and fear of Allah (Glorified and Exalted be He).")
 
                         ArticleParagraph(articleMarkdown: "His 10-year reign witnessed the rapid expansion of Islam into the **Byzantine and Persian Empires**, including Jerusalem and Egypt. He established **public registers**, **courts**, **salaries for soldiers**, and the **Islamic calendar**.")
+                        #if os(iOS)
+                        ArticleFigureCard("umarMap")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("UTHMAN IBN AFFAN (644–656 CE)")) {
@@ -3901,6 +4002,9 @@ struct CaliphatesView: View {
                         ArticleParagraph(verbatim: "Ali (may Allah be pleased with him), the cousin and son-in-law of the Prophet Muhammad (peace be upon him), was chosen as the fourth caliph after Uthman’s martyrdom.")
 
                         ArticleParagraph(articleMarkdown: "His caliphate was challenged by internal strife, including the **Battle of the Camel** and **Battle of Siffeen**. Despite the trials, he remained committed to justice and truth.")
+                        #if os(iOS)
+                        ArticleFigureCard("aliMap")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("LEGACY OF THE RAASHIDOON")) {
@@ -3911,6 +4015,15 @@ struct CaliphatesView: View {
                             ["Uthman", "644–656", "Through a council of six appointed by Umar"],
                             ["Ali", "656–661", "Chosen after Uthman’s martyrdom"],
                         ], note: "Safeenah counted the thirty years: two for Abu Bakr, ten for Umar, twelve for Uthman, and the remainder for Ali.")
+                        #if os(iOS)
+                        ArticleFigureCard("caliphLands")
+                        #endif
+                        #if os(iOS)
+                        ArticleFigureCard("caliphateAges")
+                        #endif
+                        #if os(iOS)
+                        ArticleFigureCard("caliphateCapitals")
+                        #endif
                     }
                 }
 
@@ -3947,6 +4060,9 @@ struct CaliphatesView: View {
                         ScriptureQuote(hadith: "tirmidhi:3682", cite: "Jami‘ at-Tirmidhi 3682; graded Sahih by al-Albani", arabic: 30...37, english: 10...24)
 
                         ArticleParagraph(verbatim: "He was assassinated while praying in the masjid and is buried beside the Prophet Muhammad (peace be upon him).")
+                        #if os(iOS)
+                        ArticleFigureCard("umarMap")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("UTHMAN IBN AFFAN (644–656 CE)")) {
@@ -3969,6 +4085,9 @@ struct CaliphatesView: View {
                         ScriptureQuote(hadith: "muslim:2404a", cite: "Sahih Muslim 2404", arabic: 58...68, english: 0...29)
 
                         ArticleParagraph(verbatim: "Ali was struck by Ibn Muljam in Kufah on his way to lead the Fajr prayer, in Ramadan 40 AH, and died of the wound. His legacy lives on in scholarship, courage, and moral leadership.")
+                        #if os(iOS)
+                        ArticleFigureCard("aliMap")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("LEGACY OF THE RAASHIDOON")) {
@@ -3983,6 +4102,15 @@ struct CaliphatesView: View {
                         ], note: "Safeenah counted the thirty years: two for Abu Bakr, ten for Umar, twelve for Uthman, and the remainder for Ali.")
 
                         ArticleParagraph(verbatim: "Despite this shift, many later caliphs still contributed greatly to Islamic knowledge, architecture, and global influence.")
+                        #if os(iOS)
+                        ArticleFigureCard("caliphLands")
+                        #endif
+                        #if os(iOS)
+                        ArticleFigureCard("caliphateAges")
+                        #endif
+                        #if os(iOS)
+                        ArticleFigureCard("caliphateCapitals")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE UMAYYAD CALIPHATE (661–750 CE)")) {
@@ -4034,6 +4162,7 @@ struct MadhabView: View {
         ArticleSection("SUMMARY", [
             .text("In short: the four madhaahib (Hanafi, Maliki, Shafi‘i, and Hanbali) are the accepted schools of fiqh, the practical rulings of Islam, where more than one opinion can be valid. They differ in fiqh and are one in aqeedah."),
             .root("madhhab"),
+            .figure("madhabTree"),
         ]),
         ArticleSection("OVERVIEW", [
             .markdown("A **madhhab (مَذهَب)** is a school of Islamic jurisprudence that provides structured guidance on how to derive and apply rulings from the Quran and Sunnah. The plural is **madhaahib (مَذَاهِب)**."),
@@ -4109,6 +4238,9 @@ struct MadhabView: View {
                         meta: "Hanbali (الحَنبَلِي) · Baghdad (بَغدَاد) · 164–241 AH / 780–855 CE",
                         description: "The Imam of Ahl al-Hadith (أَهل الحَدِيث), renowned for his steadfastness during the MiHnah (المِحنَة, the Inquisition) and his firm adherence to the Quran and Sunnah, using analogy only when necessary. Mainly followed in Saudi Arabia and the Gulf."
                     )
+                    #if os(iOS)
+                    ArticleFigureCard("fourImams")
+                    #endif
                 }
 
                 ArticleSectionsView(sections: Self.sections2)
@@ -4334,6 +4466,9 @@ struct AhlulBaytView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Ahlul Bayt are the family of the Prophet; loving, honoring, and upholding their rights is part of the religion.")
+                    #if os(iOS)
+                    ArticleFigureCard("propheticFamily").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -4371,6 +4506,9 @@ struct AhlulBaytView: View {
                             ArticleBranch("His wives", "The Mothers of the Believers, addressed first and foremost."),
                             ArticleBranch("Family of the cloak", "Fatimah, Ali, and their sons al-Hasan and al-Husayn."),
                         ])
+                        #if os(iOS)
+                        ArticleFigureCard("cloakFamily")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE COMMAND TO LOVE THEM")) {
@@ -4387,7 +4525,7 @@ struct AhlulBaytView: View {
 
                         ScriptureQuote(quran: "59:10")
                         ArticleVersus(ArticleVersus.Side("The two errors", caption: "**Neglecting** their rights, or **exaggerating** beyond bounds: elevating them past the station Allah gave them, or using love of them as a pretext to curse the Companions."),
-                                      ArticleVersus.Side("The straight path", caption: "Love and honor them without exaggeration, and love all the Companions of the Prophet ﷺ alongside them."), quranic: false)
+                                      ArticleVersus.Side("The straight path", caption: "Love and honor them without exaggeration, and love all the Companions of the Prophet ﷺ alongside them."), quranic: false, correct: .right)
                     }
                 }
 
@@ -4430,6 +4568,9 @@ struct AhlulBaytView: View {
 
                         ArticleParagraph(verbatim: "And of Fatimah (may Allah be pleased with her) he said:")
                         ScriptureQuote(hadith: "bukhari:3714", cite: "Sahih al-Bukhari 3714", arabic: 28...33, english: 4...18)
+                        #if os(iOS)
+                        ArticleFigureCard("cloakFamily")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE BANU HAASHIM AND THE PROPHET’S KIN")) {
@@ -4471,7 +4612,7 @@ struct AhlulBaytView: View {
 
                         ScriptureQuote(quran: "59:10")
                         ArticleVersus(ArticleVersus.Side("The two errors", caption: "**Neglecting** their rights, or **exaggerating** beyond bounds: elevating them past the station Allah gave them, or using love of them as a pretext to curse the Companions."),
-                                      ArticleVersus.Side("The straight path", caption: "Love and honor them without exaggeration, and love all the Companions of the Prophet ﷺ alongside them."), quranic: false)
+                                      ArticleVersus.Side("The straight path", caption: "Love and honor them without exaggeration, and love all the Companions of the Prophet ﷺ alongside them."), quranic: false, correct: .right)
 
                         ArticleParagraph(verbatim: "Ali, al-Hasan, and al-Husayn (may Allah be pleased with them) themselves loved, prayed behind, married into, and named their children after Abu Bakr, Umar, and Uthman (may Allah be pleased with them): Ali said that the best of this ummah after its Prophet is Abu Bakr, then Umar (Sahih al-Bukhari 3671), Umar married Ali’s daughter Umm Kulthoom (Sahih al-Bukhari 2881), and Ali named sons Abu Bakr, Umar, and Uthman (Ibn Sa‘d, aT-Tabaqaat 3/19–20). Their example is the proof of this unity.")
                         ScriptureQuote(hadith: "bukhari:3671", cite: "Sahih al-Bukhari 3671", arabic: 19...53, english: 0...49)
@@ -4506,6 +4647,9 @@ struct AhlusSunnahView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ahl as-Sunnah wal-Jamaa‘ah are those who hold to the Sunnah of the Prophet upon the understanding of his Companions, united in creed.")
                     ArticleRootCard("sunnah")
+                    #if os(iOS)
+                    ArticleFigureCard("generations").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -4645,6 +4789,9 @@ struct SeerahView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Seerah is the life story of Prophet Muhammad: his character, mission, and example, drawn from the Quran and authentic reports.")
                     ArticleRootCard("seerah")
+                    #if os(iOS)
+                    ArticleFigureCard("seerahYears").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -4668,14 +4815,29 @@ struct SeerahView: View {
 
                     Section(header: ArticleHeader("THE MAKKAN PERIOD")) {
                         ArticleParagraph(articleMarkdown: "For about thirteen years in Makkah he called people to **TawHeed (تَوحِيد)**, the worship of Allah alone, and bore persecution with patience.")
+                        #if os(iOS)
+                        ArticleFigureCard("seerahMap")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE HIJRAH")) {
                         ArticleParagraph(articleMarkdown: "In 622 CE he made the **Hijrah (هِجرَة)** to **Madinah (المَدِينَة)**, and the Hijri calendar begins from it.")
+                        #if os(iOS)
+                        ArticleFigureCard("hijrahMap")
+                        #endif
+                        #if os(iOS)
+                        ArticleFigureCard("hijrahDays")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE MADINAN PERIOD")) {
                         ArticleParagraph(articleMarkdown: "In Madinah he built the first Muslim community, tested at **Badr (بَدر)** and **UHud (أُحُد)**, and in 630 CE Makkah was entered peacefully.")
+                        #if os(iOS)
+                        ArticleFigureCard("battlesMap")
+                        #endif
+                        #if os(iOS)
+                        ArticleFigureCard("badrCount")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE FAREWELL AND HIS PASSING")) {
@@ -4689,6 +4851,9 @@ struct SeerahView: View {
                             ArticleMoment("10 AH", "The Farewell Pilgrimage"),
                             ArticleMoment("11 AH / 632 CE", "His passing in Madinah", "Aged sixty-three, leaving the Quran and his Sunnah as guidance."),
                         ], title: "His life in order")
+                        #if os(iOS)
+                        ArticleFigureCard("farewellDays")
+                        #endif
                     }
                 }
 
@@ -4712,16 +4877,31 @@ struct SeerahView: View {
 
                         ArticleParagraph(articleMarkdown: "In this period he was honoured with the **Isra and Mi‘raaj (الإِسرَاء وَالمِعرَاج)**, the night journey to Jerusalem and the ascension through the heavens, during which the five daily prayers were made obligatory.")
                         ArticleTermCard("Isra and Mi‘raaj", arabic: "الإِسرَاء وَالمِعرَاج", meaning: "The night journey to Jerusalem and the ascension through the heavens, during which the five daily prayers were made obligatory.")
+                        #if os(iOS)
+                        ArticleFigureCard("seerahMap")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE HIJRAH")) {
                         ArticleParagraph(articleMarkdown: "In 622 CE, by Allah’s command, the Prophet (peace be upon him) made the **Hijrah (هِجرَة)**, the migration from Makkah to **Madinah (المَدِينَة)**. This event was so pivotal that the Islamic (Hijri) calendar begins from it.")
+                        #if os(iOS)
+                        ArticleFigureCard("hijrahMap")
+                        #endif
+                        #if os(iOS)
+                        ArticleFigureCard("hijrahDays")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE MADINAN PERIOD")) {
                         ArticleParagraph(verbatim: "In Madinah he established the first Muslim community: building the mosque, joining the emigrants (Muhajirun) and the helpers (Ansar) in brotherhood, and governing by revelation.")
 
                         ArticleParagraph(articleMarkdown: "The community was tested and defended in major events such as **Badr (بَدر)**, **UHud (أُحُد)**, and the Battle of the Trench, **Al-Khandaq (الخَندَق)**. The **Treaty of Hudaybiyah (الحُدَيبِيَة)** opened the way for peace, and in 630 CE Makkah was entered peacefully and cleansed of idols.")
+                        #if os(iOS)
+                        ArticleFigureCard("battlesMap")
+                        #endif
+                        #if os(iOS)
+                        ArticleFigureCard("badrCount")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE FAREWELL AND HIS PASSING")) {
@@ -4738,6 +4918,9 @@ struct SeerahView: View {
                             ArticleMoment("10 AH", "The Farewell Pilgrimage", "He delivered his Farewell Sermon before a great gathering of believers."),
                             ArticleMoment("11 AH / 632 CE", "His passing in Madinah", "At the age of sixty-three. He is buried there."),
                         ], title: "His life in order")
+                        #if os(iOS)
+                        ArticleFigureCard("farewellDays")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("HIS CHARACTER")) {
@@ -4783,7 +4966,7 @@ struct TafsirView: View {
                     ArticleParagraph(verbatim: "Allah (Glorified and Exalted be He) says:")
                     ScriptureQuote(quran: "38:29", words: 0...5)
                     ArticleVersus(ArticleVersus.Side("Tafsir bir-Ra’y", arabic: "تَفسِير بِالرَّأي", caption: "In the censured sense: interpreting the Quran by mere opinion, away from its established meaning and the understanding of the Salaf."),
-                                  ArticleVersus.Side("Tafsir", arabic: "تَفسِير", caption: "Explaining and clarifying the meanings of the Quran: its words, rulings, and wisdoms."), quranic: false)
+                                  ArticleVersus.Side("Tafsir", arabic: "تَفسِير", caption: "Explaining and clarifying the meanings of the Quran: its words, rulings, and wisdoms."), quranic: false, correct: .right)
                 }
 
                 Section(header: ArticleHeader("HOW THE QURAN IS EXPLAINED")) {

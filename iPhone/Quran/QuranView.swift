@@ -579,7 +579,8 @@ struct QuranView: View {
             bookmarkKeys: libraries.contains(.bookmarks)
                 ? Set(settings.bookmarkedAyahs.map { QuranSearchScope.key(surah: $0.surah, ayah: $0.ayah) })
                 : [],
-            favoriteSurahs: libraries.contains(.favorites) ? Set(settings.favoriteSurahs) : []
+            favoriteSurahs: libraries.contains(.favorites) ? Set(settings.favoriteSurahs) : [],
+            letters: searchFilters.letters(for: searchText)
         )
     }
     /// The bookmarks and favorites the Library chips scope the search to, empty while neither chip
@@ -600,6 +601,13 @@ struct QuranView: View {
     /// The ranked lane (`QuranRankedSearch`): the same query matched word by word with stems, spelling
     /// correction and transliteration, scored and ordered by fit. Nil until the debounced search lands.
     @State private var rankedOutcome: QuranRankedSearch.Outcome?
+    /// Match: Root in the mushaf's order: `verseHits` are then the root search's own page
+    /// (`QuranRankedSearch.rootSearch`), and this is the rest of its answer: what each row paints,
+    /// and how many ayahs there are in all. Nil in every other search.
+    @State private var rootRows: QuranRankedSearch.Outcome?
+    /// What the corpus knows of the typed words' roots (`Outcome.roots`, `words`, `asked`), from
+    /// whichever engine answered last: it decides whether the Word | Root switch is offered.
+    @State private var typedRoots: QuranRankedSearch.Outcome?
     private let hitPageSize = 5
     /// Which list fills the page when BOTH the AI and the keyword lanes answered (one segmented switch,
     /// never both stacked). Opens on the keyword lists unless the reader chose AI first
@@ -1019,6 +1027,10 @@ struct QuranView: View {
     }
     /// Bumped to move the keyboard into the search bar - see `QuranSearchHandoff`.
     @State private var searchFocusRequestID = 0
+    #if os(iOS)
+    /// A search a reader handed over, waiting for that reader to leave (`runHandedOffSearch`).
+    @State private var handedOffSearch: Task<Void, Never>?
+    #endif
     /// True while the page-mode toggle is paginating in the background (the button shows a spinner).
     @State private var isPreparingPageMode = false
     /// Drives the "Switch to Page/List View?" confirmation before the reading mode actually flips.
@@ -1059,12 +1071,24 @@ struct QuranView: View {
     /// reader (AyahArrivalTerm ignores reference queries like "5:5" itself).
     private func stashArrivalTerm(for route: QuranRoute?) {
         guard case let .ayahs(surahID, ayahID?) = route else { return }
-        AyahArrivalTerm.shared.set(term: searchText, surahID: surahID, ayahID: ayahID)
+        // A Match: Root row is about the ayah's own words of that root, which the typed word may
+        // not be among (ٱلۡوَزۡنُ under "الميزان"): the reader lights the words the row did, by
+        // their place in the ayah where the row knew it, and by their spelling otherwise.
+        let row = compiledSearch.root == nil ? nil : (rootRows ?? rankedOutcome)
+        let id = "\(surahID):\(ayahID)"
+        AyahArrivalTerm.shared.set(term: row?.rowHighlights[id] ?? searchText, surahID: surahID, ayahID: ayahID,
+                                   words: row?.rowWords[id] ?? [])
     }
     #endif
 
+    /// The reader leaves first and the search starts once it has gone (Abu, 2026-12-21: "lot of lag as it
+    /// dismisses and goes to Quran view"). Both used to happen in one pass: the pop's slide, the list
+    /// changing from 114 surahs to results, the ayah search and the keyboard coming up, all over the
+    /// same few frames. With a query in hand the keyboard stays down: the reader typed it already, and
+    /// what they asked for is the results it would cover.
     private func runHandedOffSearch(_ query: String) {
         #if os(iOS)
+        let leavesReader = !path.isEmpty && !usesColumnNavigation
         path.removeAll()
         // Column mode keeps the detail where it is: the search lands in the SIDEBAR, which is already
         // on screen - nilling the route would just re-point the detail at the default (and un-latch
@@ -1072,10 +1096,21 @@ struct QuranView: View {
         if !usesColumnNavigation {
             selectedRoute = nil
         }
-        #endif
+        searchHandoff.clear()
+        handedOffSearch?.cancel()
+        handedOffSearch = Task { @MainActor in
+            if leavesReader { try? await Task.sleep(nanoseconds: 450_000_000) }
+            guard !Task.isCancelled else { return }
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) { searchText = query }
+            if query.isEmpty { searchFocusRequestID += 1 }
+        }
+        #else
         searchText = query
         searchFocusRequestID += 1
         searchHandoff.clear()
+        #endif
     }
 
     func push(surahID: Int, ayahID: Int? = nil) {
@@ -1353,6 +1388,111 @@ struct QuranView: View {
         }
     }
 
+    #if os(iOS)
+    /// Match: Root (`QuranRankedSearch.rootSearch`), on the same immutable snapshot and off main. One
+    /// engine for both orders, a page of it at a time. With `rootsOnly`, only what the corpus knows
+    /// of the typed words' roots (`typedRoots`), for the Word | Root switch.
+    private func fetchRootOffMain(words: String, scope: QuranSearchScope?, ranked: Bool, descending: Bool,
+                                  limit: Int, offset: Int, rootsOnly: Bool = false) async -> QuranRankedSearch.Outcome? {
+        let quranData = self.quranData
+        guard let snapshot = await MainActor.run(body: { quranData.verseSearchSnapshot() }) else {
+            return nil
+        }
+        let anyWord = searchFilters.combine == .anyWord
+        let without = searchFilters.excludedWords
+        let cleanText = settings.cleanArabicText
+        let scan = Task.detached(priority: .userInitiated) {
+            rootsOnly
+                ? QuranRankedSearch.typedRoots(words, snapshot: snapshot)
+                : QuranRankedSearch.rootSearch(words, snapshot: snapshot, anyWord: anyWord, without: without, scope: scope,
+                                               ranked: ranked, descending: descending, cleanText: cleanText,
+                                               limit: limit, offset: offset)
+        }
+        return await withTaskCancellationHandler {
+            await scan.value
+        } onCancel: {
+            scan.cancel()
+        }
+    }
+
+    /// Match: Root, asked from the top. Best Match is the ranked list (`rankedOutcome`), a page of
+    /// 30; the mushaf's order fills the surah-grouped list (`verseHits`) a few at a time, as the
+    /// scan does, with `rootRows` holding what its rows paint and how many there are in all.
+    private func runRootSearch(_ words: String, compiled: QuranSearchFilters.Compiled, scope: QuranSearchScope?, debounce: Bool) {
+        let ranked = searchFilters.sort == .relevance
+        let limit = ranked ? rankedLimit : hitPageSize
+        let descending = searchListsDescending
+        ayahSearchTask = Task {
+            if debounce { try? await Task.sleep(nanoseconds: 150_000_000) }
+            guard !Task.isCancelled else { return }
+            let answer = await fetchRootOffMain(words: words, scope: scope, ranked: ranked, descending: descending,
+                                                limit: limit, offset: 0)
+            guard !Task.isCancelled, let answer else { return }
+            await MainActor.run {
+                guard compiled == compiledSearch, scope == searchScope, descending == searchListsDescending,
+                      ranked == (searchFilters.sort == .relevance) else { return }
+                // Not animated, like every other search-driven List mutation (see `handleAyahSearchChange`).
+                prewarmHighlightCaches(for: answer.hits)
+                typedRoots = answer
+                if ranked {
+                    verseHits = []
+                    hasMoreHits = false
+                    rootRows = nil
+                    rankedOutcome = answer
+                } else {
+                    verseHits = dedupedHits(answer.hits)
+                    hasMoreHits = answer.total > answer.hits.count
+                    rootRows = answer
+                    rankedOutcome = nil
+                }
+            }
+        }
+    }
+
+    /// The next rows of Match: Root in the mushaf's order (`amount` nil = all that are left).
+    private func loadMoreRootMatches(_ words: String, amount: Int?) {
+        let compiled = compiledSearch
+        let scope = searchScope
+        let descending = searchListsDescending
+        let offset = verseHits.count
+        ayahLoadMoreTask = Task {
+            let answer = await fetchRootOffMain(words: words, scope: scope, ranked: false, descending: descending,
+                                                limit: amount ?? .max, offset: offset)
+            guard !Task.isCancelled, let answer else { return }
+            await MainActor.run {
+                guard compiled == compiledSearch, scope == searchScope, descending == searchListsDescending,
+                      searchFilters.sort != .relevance, offset == verseHits.count else { return }
+                let existing = Set(verseHits.map(\.id))
+                let fresh = answer.hits.filter { !existing.contains($0.id) }
+                verseHits.append(contentsOf: fresh)
+                hasMoreHits = answer.total > verseHits.count
+                var merged = rootRows ?? answer
+                merged.total = answer.total
+                merged.rowHighlights.merge(answer.rowHighlights) { _, new in new }
+                merged.rowWords.merge(answer.rowWords) { _, new in new }
+                merged.wholeWordRows.formUnion(answer.wholeWordRows)
+                rootRows = merged
+                prewarmHighlightCaches(for: fresh)
+            }
+        }
+    }
+
+    /// The typed Arabic words' roots, for the Word | Root switch, when the ranked lane (which names
+    /// them on its way) sat the search out. Not on the reduced tier, which spends nothing it was not
+    /// asked for: Match still offers Root there.
+    private func landTypedRoots(for compiled: QuranSearchFilters.Compiled, scope: QuranSearchScope?) async {
+        guard MorphologyStore.isBundled, !AppPerformance.shouldAvoidBroadPrewarm, compiled.root == nil,
+              compiled.semantic.containsArabicLetters, !Task.isCancelled else { return }
+        let answer = await fetchRootOffMain(words: compiled.semantic, scope: scope, ranked: false, descending: false,
+                                            limit: 0, offset: 0, rootsOnly: true)
+        guard !Task.isCancelled, let answer else { return }
+        await MainActor.run {
+            guard compiled == compiledSearch else { return }
+            typedRoots = answer
+        }
+    }
+    #endif
+
     /// The ranked lane's corpus lanes, built off-main once the verse index is there (a no-op once
     /// cached): the full tier does this in the post-reveal schedule; the reduced tier here, on the
     /// search field's focus, the earliest sign a search is coming.
@@ -1392,6 +1532,8 @@ struct QuranView: View {
         verseHits = []
         hasMoreHits = false
         rankedOutcome = nil
+        rootRows = nil
+        typedRoots = nil
     }
 
     private var shouldShowSearchHelpOverlay: Bool {
@@ -1510,7 +1652,7 @@ struct QuranView: View {
                         QuotedArabicText(String(localized: "Arabic, English or transliteration, spelled any way: sabr, tawbah, رب"), .caption2)
                         Text("A named ayah opens by its name: Ayatul Kursi")
                         QuotedArabicText(String(localized: "\u{201C}Quotes\u{201D} keep a phrase together; a bare root (رحم) lists every word built on it"), .caption2)
-                        Text("More, in the buttons above, adds Match (whole word and more), Words and Without")
+                        Text("More, in the buttons above, adds Match (whole word and more), Several Words and Without")
                     }
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -1872,10 +2014,11 @@ struct QuranView: View {
         }
     }
 
-    /// Quran Stats, where a tap on a surah or an ayah opens it in the reader.
+    /// Quran Stats, where a tap on a surah or an ayah opens it in the reader, and its title switches to
+    /// any other Stats page.
     private var quranNumbersDestination: some View {
         LazyDestination {
-            QuranInNumbersView { surahID, ayahID in
+            StatsHost(.quran) { surahID, ayahID in
                 push(surahID: surahID, ayahID: ayahID)
             }
         }
@@ -2101,6 +2244,14 @@ struct QuranView: View {
 
             List {
                 Group {
+                    #if os(iOS)
+                    // Word or Root, first on the page and straight under the filter buttons (Abu,
+                    // 2026-12-21: "shouldnt word and root also be at the top?"). It sat over the ayah
+                    // lists, under Ask AI, the roots and the topics: off the screen with the keyboard up.
+                    if !isPicker, context.isSearching, searchFilters.shows(.ayahs), rootSwitchShows {
+                        boxed(rootSwitchSection)
+                    }
+                    #endif
                     // Choose Surah: no summary, bookmarks or favorites; the list and its search only.
                     if !isPicker {
                         boxed(primaryHistorySections(context: context))
@@ -2495,7 +2646,7 @@ struct QuranView: View {
                 .smallMediumSheetPresentation()
         }
         // The result rows paint by the Match button's rule, not only filter by it.
-        .environment(\.searchWordRule, searchFilters.highlightWordRule)
+        .environment(\.searchWordRule, searchFilters.highlightWordRule(for: searchText))
         .safeAreaInset(edge: .bottom) {
             nowPlayingInset
         }
@@ -5357,7 +5508,10 @@ struct QuranView: View {
         if !context.isExactAyahReference, query.count >= 2,
            query.rangeOfCharacter(from: .decimalDigits) == nil,
            query.rangeOfCharacter(from: CharacterSet(charactersIn: "&|!#^%$=")) == nil {
-            let roots = MorphologyStore.isBundled ? MorphologyStore.shared.roots(matching: query) : []
+            let named = MorphologyStore.isBundled ? MorphologyStore.shared.roots(matching: query) : []
+            // ...and the root of a typed WORD: "الميزان" spells no root and no dictionary form, and
+            // the ranked lane has asked the corpus which root that word is filed under (و ز ن).
+            let roots = named + typedWordRoots(besides: named)
             let lemmas = MorphologyStore.isBundled ? MorphologyStore.shared.lemmas(matching: query) : []
             if !roots.isEmpty || !lemmas.isEmpty {
                 Section(header: pageSearchHeader(title: String(localized: "ROOTS AND WORDS"), valueText: "\(roots.count + lemmas.count)")) {
@@ -5478,6 +5632,17 @@ struct QuranView: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(settings.accentColor.color)
+    }
+
+    /// The roots the corpus files the one word typed under (`typedRoots`), once the answer for THIS
+    /// text is in, less the ones the text names by its own letters.
+    private func typedWordRoots(besides named: [(id: Int, root: MorphologyStore.Root)]) -> [(id: Int, root: MorphologyStore.Root)] {
+        guard MorphologyStore.isBundled, let outcome = typedRoots, outcome.words == 1, !outcome.roots.isEmpty,
+              outcome.asked == compiledSearch.semantic else { return [] }
+        return outcome.roots.compactMap { id in
+            guard !named.contains(where: { $0.id == id }), let root = MorphologyStore.shared.root(id: id) else { return nil }
+            return (id, root)
+        }
     }
 
     private func morphologyRow(arabic: String, kind: String, locations: [WordLocation], title: String) -> some View {
@@ -5667,6 +5832,7 @@ struct QuranView: View {
                 boxed(aiResultsSection)
             }
 
+            // (Word or Root heads the whole page now: `rootSwitchSection`, first in `content`.)
             let keywordVisible = searchFilters.shows(.ayahs) && (!showResultsPicker || showKeywordResults)
             #else
             let keywordVisible = true
@@ -5736,6 +5902,7 @@ struct QuranView: View {
                             EmptyStateView(aiHits.isEmpty ? "No ayahs match your search." : "No keyword matches. See the AI results above.",
                                            symbol: "text.magnifyingglass", size: aiHits.isEmpty ? .page : .row)
                         }
+                        ExactLettersOffRow(isOn: $searchFilters.exactLetters, searchesQuran: true)
                         #else
                         EmptyStateView("No ayahs match your search.", symbol: "text.magnifyingglass", size: .page)
                         #endif
@@ -5746,7 +5913,9 @@ struct QuranView: View {
                     Section {
                         ForEach(group.hits.paired { surahAndAyah($0.surah, $0.ayah) }, id: \.item.id) { pair in
                             ayahHitRow(hit: pair.item, surah: pair.found.surah, ayah: pair.found.ayah, context: context,
-                                       section: "grouped")
+                                       section: "grouped", highlight: rootRows?.rowHighlights[pair.item.id],
+                                       wholeWords: rootRows?.wholeWordRows.contains(pair.item.id) ?? false,
+                                       litWords: rootRows?.rowWords[pair.item.id])
                         }
                     } header: {
                         surahSearchSectionHeader(surahId: group.surahId, matchCount: group.hits.count)
@@ -5900,7 +6069,9 @@ struct QuranView: View {
             rankedSearchNotice
             ForEach(outcome.hits.paired { surahAndAyah($0.surah, $0.ayah) }, id: \.item.id) { pair in
                 ayahHitRow(hit: pair.item, surah: pair.found.surah, ayah: pair.found.ayah, context: context,
-                           section: "ranked", highlight: outcome.highlight(for: pair.item))
+                           section: "ranked", highlight: outcome.highlight(for: pair.item),
+                           wholeWords: outcome.wholeWordRows.contains(pair.item.id),
+                           litWords: outcome.rowWords[pair.item.id])
             }
         }
 
@@ -5984,6 +6155,35 @@ struct QuranView: View {
         }
     }
 
+    #if os(iOS)
+    /// Whether the search in hand can be asked by root: Match is Root already, or the typed Arabic
+    /// words are filed under one (`typedRoots`, once the answer for this text is in).
+    private var rootSwitchShows: Bool {
+        if compiledSearch.root != nil { return true }
+        guard MorphologyStore.isBundled, searchFilters.goTo == nil, let known = typedRoots, !known.roots.isEmpty else { return false }
+        return known.asked == compiledSearch.semantic
+    }
+
+    /// Word or Root (Abu, 2026-12-20: "allow me to only search just for what I searched or all
+    /// roots"), the first row of the results since 2026-12-21. The switch and its caption are the
+    /// shared ones (`QuranWordRootSwitch`, `QuranWordRootCaption`), the same in the reader's search,
+    /// page mode's find and the Search Filters sheet. A bare row, like every segmented switch that
+    /// heads a list here (`IslamLibraryView`, `ArabicView`). Root answers in the keyword lists, so
+    /// a tap also brings those forward when the AI's list was the one showing.
+    private var rootSwitchSection: some View {
+        let known = typedRoots?.asked == compiledSearch.semantic ? typedRoots : nil
+        return Section {
+            QuranWordRootSwitch(filters: $searchFilters, known: known) { _ in
+                if !showKeywordResults { showKeywordResults = true }
+            }
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+        } footer: {
+            QuranWordRootCaption(byRoot: compiledSearch.root != nil, known: known)
+        }
+    }
+    #endif
+
     @ViewBuilder
     private func surahSearchSectionHeader(surahId: Int, matchCount: Int? = nil) -> some View {
         Group {
@@ -6057,7 +6257,7 @@ struct QuranView: View {
 
     @ViewBuilder
     private func ayahHitRow(hit: VerseIndexEntry, surah: Surah, ayah: Ayah, context: SearchDisplayContext, section: String,
-                            highlight: String? = nil) -> some View {
+                            highlight: String? = nil, wholeWords: Bool = false, litWords: [Int]? = nil) -> some View {
         let row = AyahSearchRow(
             surahName: surah.nameTransliteration,
             surah: hit.surah,
@@ -6077,13 +6277,18 @@ struct QuranView: View {
             scrollToSurahID: $scrollToSurahID,
             qiraahRefreshKey: settings.displayQiraah,
             compact: true,
-            disableTajweedColors: true
+            disableTajweedColors: true,
+            litWords: litWords
         )
         // Section-scoped id: the same ayah can appear in both "best" and "grouped" sections, and
         // duplicate List identities cause scroll jank. No per-row .animation here - that previously
         // re-animated every visible row whenever verseHits.count changed (e.g. while loading more
         // results during scroll), which is what made scrolling feel laggy versus SurahView.
         .id("ayah-results-\(section)-\(surah.id)-\(ayah.id)")
+        // A root's row lights the ayah's own words by place (`litWords`). Where the text cannot be
+        // lined up with them it paints their spelling, whole (`Outcome.wholeWordRows`): قُلۡ is two
+        // letters, and as a run it is also inside قَلِيلٗا.
+        .environment(\.searchWordRule, wholeWords ? .wholeWord : searchFilters.highlightWordRule(for: searchText))
 
         quranNavigationLink(route: .ayahs(surahID: surah.id, ayah: ayah.id)) {
             row
@@ -6132,6 +6337,12 @@ struct QuranView: View {
 
     private func loadAllAyahMatches() {
         ayahLoadMoreTask?.cancel()
+        #if os(iOS)
+        if let words = compiledSearch.root {
+            loadMoreRootMatches(words, amount: nil)
+            return
+        }
+        #endif
         let query = compiledSearch.exact
         let scope = searchScope
         let descending = searchListsDescending
@@ -6139,7 +6350,8 @@ struct QuranView: View {
             let allHits = await fetchAllHitsOffMain(query: query, scope: scope, descending: descending)
             guard !Task.isCancelled else { return }
             await MainActor.run {
-                guard query == compiledSearch.exact, scope == searchScope, descending == searchListsDescending else { return }
+                guard query == compiledSearch.exact, compiledSearch.root == nil, scope == searchScope,
+                      descending == searchListsDescending else { return }
                 verseHits = dedupedHits(allHits)
                 hasMoreHits = false
             }
@@ -6161,6 +6373,12 @@ struct QuranView: View {
 
     private func loadMoreAyahMatches(_ amount: Int) {
         ayahLoadMoreTask?.cancel()
+        #if os(iOS)
+        if let words = compiledSearch.root {
+            loadMoreRootMatches(words, amount: amount)
+            return
+        }
+        #endif
         let query = compiledSearch.exact
         let scope = searchScope
         let descending = searchListsDescending
@@ -6171,7 +6389,8 @@ struct QuranView: View {
                                                                descending: descending)
             guard !Task.isCancelled else { return }
             await MainActor.run {
-                guard query == compiledSearch.exact, scope == searchScope, descending == searchListsDescending else { return }
+                guard query == compiledSearch.exact, compiledSearch.root == nil, scope == searchScope,
+                      descending == searchListsDescending else { return }
                 // Append only entries not already shown - the index can be rebuilt between pages, which
                 // shifts offsets and lets a page overlap the last one (duplicate ids crash the List diff).
                 let existing = Set(verseHits.map(\.id))
@@ -6224,6 +6443,14 @@ struct QuranView: View {
             return
         }
 
+        #if os(iOS)
+        // Match: Root has one engine for both orders, in place of the scan and the ranked lane.
+        if let words = compiled.root {
+            runRootSearch(words, compiled: compiled, scope: scope, debounce: debounce)
+            return
+        }
+        #endif
+
         ayahSearchTask = Task {
             if debounce {
                 #if os(watchOS)
@@ -6244,7 +6471,7 @@ struct QuranView: View {
             // The exact page lands the moment it is back; the ranked lane (which on a cold index also
             // builds its corpus lanes) used to hold it until both were done (Tilawa Guide, Phase 4).
             await MainActor.run {
-                guard query == compiledSearch.exact, scope == searchScope else { return }
+                guard query == compiledSearch.exact, compiledSearch.root == nil, scope == searchScope else { return }
                 // NOT animated - like every other searchText-driven List mutation (see the SearchBar
                 // binding note): the keyword and AI pipelines land in separate passes, and an animated
                 // apply racing another in-flight animated diff is the collection-view assertion crash.
@@ -6252,11 +6479,18 @@ struct QuranView: View {
                 verseHits = dedupedHits(first)
                 hasMoreHits = more
                 rankedOutcome = nil
+                rootRows = nil
             }
             // The reduced tier runs the lane only where the exact list cannot answer alone: two or
             // more words, or a single word the exact scan found nothing for (a likely typo).
             // Best Match asked for the ranked list by name, so that tier's economy does not apply to it.
-            guard let rankedQuery else { return }
+            guard let rankedQuery else {
+                #if os(iOS)
+                // A Match rule or a Without the lane cannot read: the switch still wants the roots.
+                await landTypedRoots(for: compiled, scope: scope)
+                #endif
+                return
+            }
             // Typed tashkeel is the ranked lane's to answer (`TashkeelRank`), so that tier runs it too.
             if AppPerformance.shouldAvoidBroadPrewarm, !first.isEmpty, rankedAsked == Self.rankedHitLimit,
                rankedQuery.split(whereSeparator: { $0.isWhitespace }).count < 2,
@@ -6265,9 +6499,10 @@ struct QuranView: View {
             let ranked = await fetchRankedOffMain(query: rankedQuery, scope: scope, limit: rankedAsked, descending: descending)
             guard !Task.isCancelled else { return }
             await MainActor.run {
-                guard query == compiledSearch.exact, scope == searchScope else { return }
+                guard query == compiledSearch.exact, compiledSearch.root == nil, scope == searchScope else { return }
                 if let ranked { prewarmHighlightCaches(for: ranked.hits) }
                 rankedOutcome = ranked
+                typedRoots = ranked
             }
         }
     }
@@ -6282,7 +6517,7 @@ struct QuranView: View {
         var filteredSurahs = quranData.filteredSurahs(for: navigation, countQuery: surahCountQuery)
         // The Match button governs the surah NAMES too, not only the ayahs.
         if surahCountQuery == nil {
-            filteredSurahs = quranData.surahs(filteredSurahs, namedBy: navigation, rule: searchFilters.highlightWordRule)
+            filteredSurahs = quranData.surahs(filteredSurahs, namedBy: navigation, rule: searchFilters.highlightWordRule(for: navigation))
         }
         if let scope = searchScope {
             filteredSurahs = filteredSurahs.filter { scope.contains(surah: $0.id, ayahCount: $0.numberOfAyahs) }
@@ -6321,6 +6556,11 @@ struct QuranView: View {
             ayahCountDisplayText: {
                 if exactMatch.surah != nil && exactMatch.ayah != nil {
                     return SearchResultCount.grouped(1, .ayah, groups: 1, .surah)
+                }
+                // Match: Root knows how many ayahs there are before they are all loaded.
+                if let total = rootRows?.total, compiledSearch.root != nil, !verseHits.isEmpty {
+                    return SearchResultCount.grouped(verseHits.count, .ayah,
+                        groups: Set(verseHits.map(\.surah)).count, .surah, total: total)
                 }
                 return SearchResultCount.grouped(verseHits.count, .ayah,
                     groups: Set(verseHits.map(\.surah)).count, .surah,

@@ -621,6 +621,9 @@ struct ArticleTableCard: View {
 
     private func grid(accent: Color) -> some View {
         let tight = tight
+        #if os(iOS)
+        let counted = ArticleCountDots.columns(columns.count, rows: rows)
+        #endif
         return Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 8) {
             GridRow {
                 ForEach(Array(columns.enumerated()), id: \.offset) { index, column in
@@ -642,11 +645,18 @@ struct ArticleTableCard: View {
 
                 GridRow {
                     ForEach(columns.indices, id: \.self) { column in
-                        Text(ArticleMarkdownCache.attributed(cell(row, column)))
-                            .font(column == 0 ? .subheadline.weight(.semibold) : .subheadline)
-                            .foregroundColor(column == 0 ? accent : .primary)
-                            .fixedSize(horizontal: tight.contains(column), vertical: true)
-                            .frame(maxWidth: tight.contains(column) ? nil : .infinity, alignment: .leading)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(ArticleMarkdownCache.attributed(cell(row, column)))
+                                .font(column == 0 ? .subheadline.weight(.semibold) : .subheadline)
+                                .foregroundColor(column == 0 ? accent : .primary)
+                                .fixedSize(horizontal: tight.contains(column), vertical: true)
+                            #if os(iOS)
+                            if counted.contains(column), let count = Int(cell(row, column)) {
+                                ArticleCountDots(count: count, accent: accent)
+                            }
+                            #endif
+                        }
+                        .frame(maxWidth: tight.contains(column) ? nil : .infinity, alignment: .leading)
                     }
                 }
             }
@@ -956,6 +966,12 @@ struct ArticleTimelineCard: View {
                     .padding(.bottom, WatchMetric.pick(12, watch: 6))
             }
 
+            #if os(iOS)
+            if let ruler = ArticleYearRuler(moments: moments, accent: accent) {
+                ruler.padding(.bottom, 14)
+            }
+            #endif
+
             ForEach(Array(moments.enumerated()), id: \.offset) { index, moment in
                 let last = index == moments.count - 1
                 VStack(alignment: .leading, spacing: WatchMetric.pick(3, watch: 1)) {
@@ -985,9 +1001,10 @@ struct ArticleTimelineCard: View {
                 // `ArticleRootCard.meaning`).
                 .background(alignment: .topLeading) {
                     VStack(spacing: 0) {
+                        // The rail fills as it goes: the first stop lightest, the last one full.
                         Circle()
                             .strokeBorder(accent, lineWidth: WatchMetric.pick(3, watch: 2))
-                            .background(Circle().fill(accent.opacity(0.2)))
+                            .background(Circle().fill(accent.opacity(0.15 + 0.85 * Double(index + 1) / Double(max(moments.count, 1)))))
                             .frame(width: WatchMetric.pick(14, watch: 9), height: WatchMetric.pick(14, watch: 9))
                             .padding(.top, 4)
                         if !last {
@@ -1009,3 +1026,84 @@ struct ArticleTimelineCard: View {
         .articleCardMargin()
     }
 }
+
+#if os(iOS)
+/// A timeline's years on one line, true to scale: how long each stretch between its stops was, which the list
+/// under it cannot show. Drawn only when at least three stops, and all but two of them, say a year of one era.
+struct ArticleYearRuler: View {
+    let years: [Double]
+    let era: String
+    let accent: Color
+
+    init?(moments: [ArticleMoment], accent: Color) {
+        self.accent = accent
+        for era in ["AH", "CE"] {
+            let years = moments.compactMap { Self.year(in: $0.when, era: era) }
+            guard years.count >= 3, years.count >= moments.count - 2, years == years.sorted(), let first = years.first, let last = years.last, last > first else { continue }
+            self.years = years
+            self.era = era
+            return
+        }
+        return nil
+    }
+
+    /// The year a stop says: the digits right before its era ("c. 25 AH", "To 11 AH", "12 AH (633 CE)").
+    static func year(in when: String, era: String) -> Double? {
+        guard let end = when.range(of: " " + era) else { return nil }
+        let digits = when[..<end.lowerBound].reversed().prefix { $0.isASCII && $0.isNumber }
+        return Double(String(digits.reversed()))
+    }
+
+    var body: some View {
+        let first = years.first ?? 0, last = years.last ?? 1
+        VStack(spacing: 3) {
+            Canvas { context, size in
+                let inset: CGFloat = 7, wide = size.width - inset * 2, middle = size.height / 2
+                func x(_ year: Double) -> CGFloat { inset + wide * CGFloat((year - first) / (last - first)) }
+                context.fill(Path(roundedRect: CGRect(x: inset, y: middle - 2, width: wide, height: 4), cornerRadius: 2),
+                             with: .linearGradient(Gradient(colors: [accent.opacity(0.25), accent]), startPoint: CGPoint(x: inset, y: 0), endPoint: CGPoint(x: inset + wide, y: 0)))
+                for year in years {
+                    let dot = CGRect(x: x(year) - 5.5, y: middle - 5.5, width: 11, height: 11)
+                    context.fill(Path(ellipseIn: dot), with: .color(Color(uiColor: .secondarySystemGroupedBackground)))
+                    context.stroke(Path(ellipseIn: dot.insetBy(dx: 1.2, dy: 1.2)), with: .color(accent), lineWidth: 2.4)
+                }
+            }
+            .frame(height: 14)
+            HStack {
+                Text(verbatim: "\(Int(first)) \(era)")
+                Spacer(minLength: 6)
+                let span = Int(last - first)
+                Text(verbatim: span == 1 ? "1 year, to scale" : "\(span) years, to scale").foregroundColor(.secondary)
+                Spacer(minLength: 6)
+                Text(verbatim: "\(Int(last)) \(era)")
+            }
+            .font(.caption2.weight(.semibold).monospacedDigit())
+            .foregroundColor(accent)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "From \(Int(first)) to \(Int(last)) \(era)"))
+    }
+}
+
+/// A small count drawn as that many dots, for a table's column of counts (rak'ahs, how many times).
+struct ArticleCountDots: View {
+    let count: Int
+    let accent: Color
+
+    /// The columns whose every cell is a count of ten or less: the ones worth seeing as well as reading.
+    static func columns(_ count: Int, rows: [[String]]) -> Set<Int> {
+        guard rows.count >= 3 else { return [] }
+        return Set((1 ..< max(count, 1)).filter { column in
+            rows.allSatisfy { row in column < row.count && (Int(row[column]).map { (1 ... 10).contains($0) } ?? false) }
+        })
+    }
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(0 ..< count, id: \.self) { _ in Circle().fill(accent).frame(width: 6, height: 6) }
+        }
+        .accessibilityHidden(true)
+    }
+}
+#endif

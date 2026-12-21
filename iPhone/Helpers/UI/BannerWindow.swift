@@ -103,6 +103,12 @@ final class AppNotice: ObservableObject {
         show(Notice(id: next(), title: String(localized: "Copied"), systemImage: "checkmark.circle.fill"))
     }
 
+    /// Something that leaves no other trace on the screen just finished (the settings were reset).
+    func done(_ title: String) {
+        Settings.shared.hapticSuccess()
+        show(Notice(id: next(), title: title, systemImage: "checkmark.circle.fill"))
+    }
+
     /// Something the reader made was just deleted. `undo` puts it back, and is offered for a few seconds.
     func removed(_ title: String, undo: @escaping () -> Void) {
         show(Notice(id: next(), title: title, systemImage: "trash.fill", undo: undo))

@@ -51,6 +51,10 @@ struct IslamLibraryView: View {
                     if query.isEmpty {
                         ResourceHeroSection(hero.folding(.message))
 
+                        if let pictures = FaithPictures(home: home) {
+                            FaithPicturesSection(pictures: pictures)
+                        }
+
                         if home == .stories {
                             storiesSwitch
                         }

@@ -3,15 +3,36 @@ import SwiftUI
 /// Which part of a word a search term has to cover before it is painted. The Quran search's Match
 /// button decides which ayahs come back; this keeps the PAINT honest to the same rule, so Whole Word
 /// for رب lights the word رب and leaves أربعة and ربهم alone in the same ayah.
-enum SearchWordRule: String {
-    case anywhere, wholeWord, startsWith, endsWith
+///
+/// With Exact Letters on it carries the typed letters as well (`letters`), and then the letters alone
+/// decide what is lit, word edges included.
+struct SearchWordRule: Equatable, Sendable {
+    enum Edge: String, Sendable {
+        case anywhere, wholeWord, startsWith, endsWith
+    }
+
+    var edge: Edge
+    var letters: SearchLetters?
+
+    init(_ edge: Edge, letters: SearchLetters? = nil) {
+        self.edge = edge
+        self.letters = letters
+    }
+
+    static let anywhere = SearchWordRule(.anywhere)
+    static let wholeWord = SearchWordRule(.wholeWord)
+    static let startsWith = SearchWordRule(.startsWith)
+    static let endsWith = SearchWordRule(.endsWith)
+
+    /// For the cache keys.
+    var rawValue: String { letters.map { edge.rawValue + "\u{0001}" + $0.key } ?? edge.rawValue }
 
     /// True when `match` sits in `text` the way this rule asks: a word edge at its start, its end, or both.
     func accepts(_ match: Range<String.Index>, in text: String) -> Bool {
         let startsWord = match.lowerBound == text.startIndex
             || !Self.isWordCharacter(text[text.index(before: match.lowerBound)])
         let endsWord = match.upperBound == text.endIndex || !Self.isWordCharacter(text[match.upperBound])
-        switch self {
+        switch edge {
         case .anywhere: return true
         case .wholeWord: return startsWord && endsWord
         case .startsWith: return startsWord
@@ -460,6 +481,9 @@ struct HighlightedSnippet: View {
     /// below, behind the two content-keyed caches.
     private static func matchedRanges(in source: String, normalizedTerm: String, guaranteeMatch: Bool,
                                       wordRule: SearchWordRule = .anywhere) -> [Range<String.Index>] {
+        // Exact Letters lights the typed letters and nothing the fold would have taken for them, a row
+        // it kept for its other lane included.
+        if let letters = wordRule.letters { return letters.ranges(in: source) }
         // --- Step 1: normalizedSource + UTF-16 map, cached per source CONTENT ---
         let sourceKey = source as NSString
         let normEntry: SourceNormEntry
@@ -689,6 +713,7 @@ struct HighlightedSnippet: View {
         guaranteeMatch: Bool = false,
         wordRule: SearchWordRule = .anywhere
     ) -> [Range<String.Index>] {
+        if let letters = wordRule.letters { return letters.ranges(in: source) }
         let normalizedTerm = normalizeForSearchText(term, trimWhitespace: true)
         guard !normalizedTerm.isEmpty else { return [] }
         let built = normalizedSourceAndMap(for: source)
@@ -994,21 +1019,20 @@ struct HighlightedSnippet: View {
 
     private func highlightArabicAllah(source: String, attributed: inout AttributedString) {
         for range in Self.arabicAllahRanges(in: source) {
-            guard let start = AttributedString.Index(range.lowerBound, within: attributed),
-                  let end = AttributedString.Index(range.upperBound, within: attributed) else { continue }
+            let name = attributed.scalarRange(range, of: source)
             #if os(iOS)
             // Over tajweed, a letter of the name a rule colored (the heavy laam of اللَّه after a fatha
             // or damma) keeps its rule color; only the plain letters turn red. The painters color
             // through NSAttributedString, so their colors are in the UIKit scope (see `renderDigest`).
             if preStyledSource != nil {
-                let plainRuns = attributed[start..<end].runs
+                let plainRuns = attributed[name].runs
                     .filter { !AllahNameInk.isRuleColor($0.uiKit.foregroundColor) }
                     .map(\.range)
                 for run in plainRuns { attributed[run].foregroundColor = .red }
                 continue
             }
             #endif
-            attributed[start..<end].foregroundColor = .red
+            attributed[name].foregroundColor = .red
         }
     }
 
@@ -1018,11 +1042,15 @@ struct HighlightedSnippet: View {
     /// `HighlightedSnippet`, and a second copy of this scan would be a second thing to keep in sync.
     nonisolated static func arabicAllahRanges(in source: String) -> [Range<String.Index>] {
         let cacheKey = source as NSString
-        // Cached as instance-free UTF-16 spans; a nil materialization (can't happen for equal content)
-        // falls through to a fresh scan rather than being trusted.
-        if let cached = allahRangeCache.object(forKey: cacheKey),
-           let materialized = ranges(fromUTF16Spans: cached.spans, in: source) {
-            return materialized
+        // Cached as instance-free UTF-16 spans, which are the same places in any string of equal content.
+        // Through the utf16 view, not `ranges(fromUTF16Spans:)`: a name under a pause sign ends inside
+        // its haa's character, which that character walk cannot land on.
+        if let cached = allahRangeCache.object(forKey: cacheKey) {
+            let units = source.utf16
+            return cached.spans.map { low, high in
+                let start = units.index(units.startIndex, offsetBy: low)
+                return start..<units.index(start, offsetBy: high - low)
+            }
         }
 
         var found: [Range<String.Index>] = []
@@ -1133,7 +1161,10 @@ struct HighlightedSnippet: View {
             scalarCursor = source.unicodeScalars.index(after: scalarCursor)
         }
 
-        return scalarCursor.samePosition(in: source) ?? source.index(after: index)
+        // Kept as the scalar's own place, even where that is inside the haa's character: a pause sign
+        // (ٱللَّهِۚ) is one character with the letter under it, so rounding up to the character's end
+        // painted the sign red with the name (Abu, 2026-12-21).
+        return scalarCursor
     }
 
     /// Builds the folded source and its index map TOGETHER, in one pass, with the same whitespace collapsing
@@ -1304,6 +1335,21 @@ private extension UnicodeScalar {
     }
 }
 
+extension AttributedString {
+    /// Where `range` of `text`, the string this one was made from, falls here. Through the scalars when a
+    /// bound is inside a character (a name of Allah that ends under a pause sign), where
+    /// `AttributedString.Index(_:within:)` has no answer.
+    func scalarRange(_ range: Range<String.Index>, of text: String) -> Range<AttributedString.Index> {
+        if let low = AttributedString.Index(range.lowerBound, within: self),
+           let high = AttributedString.Index(range.upperBound, within: self) {
+            return low..<high
+        }
+        let all = text.unicodeScalars
+        let low = unicodeScalars.index(startIndex, offsetBy: all.distance(from: all.startIndex, to: range.lowerBound))
+        return low..<unicodeScalars.index(low, offsetBy: all.distance(from: range.lowerBound, to: range.upperBound))
+    }
+}
+
 #if os(iOS)
 /// "Highlight Allah" over tajweed colors (Abu, 2026-10-14: "if highlight Allah and a tajweed color
 /// appears in Allah's name then put the tajweed color on it"). The tajweed and riwayah painters lay
@@ -1378,10 +1424,7 @@ extension Text {
         guard !ranges.isEmpty else { return nil }
         var attributed = AttributedString(source)
         for range in ranges {
-            if let start = AttributedString.Index(range.lowerBound, within: attributed),
-               let end = AttributedString.Index(range.upperBound, within: attributed) {
-                attributed[start..<end].foregroundColor = .red
-            }
+            attributed[attributed.scalarRange(range, of: source)].foregroundColor = .red
         }
         return attributed
     }

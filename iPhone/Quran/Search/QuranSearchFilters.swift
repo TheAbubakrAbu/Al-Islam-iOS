@@ -24,6 +24,13 @@ struct QuranSearchFilterBar: View {
             HStack(spacing: 8) {
                 allFiltersChip
 
+                // First, and always in the row, so it is easy to spot (Abu, 2026-12-20: "an easy button
+                // for all search filters near the beginning").
+                chipButton(title: SearchLetters.title, systemImage: "equal", isOn: filters.exactLetters) {
+                    filters.exactLetters.toggle()
+                }
+                .accessibilityHint(SearchLetters.detail)
+
                 if filters.hasSessionFilters {
                     chipButton(title: String(localized: "Reset"), systemImage: "xmark", isOn: false) {
                         filters.resetSession()
@@ -78,7 +85,7 @@ struct QuranSearchFilterBar: View {
         divider
         revelationChips
 
-        if filters.match != .contains { matchMenu }
+        if !filters.byRoot, filters.wordRule != .contains { matchMenu }
         if filters.combine != .phrase { combineMenu }
         if !filters.excludedWords.isEmpty { withoutChip }
         if !filters.juzs.isEmpty { juzMenu }
@@ -164,24 +171,28 @@ struct QuranSearchFilterBar: View {
         .accessibilityLabel("All search filters")
     }
 
+    /// The word rules. Root is the other side of the Word | Root switch, not a row here; while it
+    /// is on, this button reads plain "Match", and choosing a rule from it is asking for the word
+    /// again (`QuranSearchFilters.wordRule`).
     private var matchMenu: some View {
-        Menu {
-            Picker("Match", selection: $filters.match) {
-                ForEach(QuranSearchFilters.Match.allCases) { Text($0.title).tag($0) }
+        let lit = !filters.byRoot && filters.wordRule != .contains
+        return Menu {
+            Picker("Match", selection: $filters.wordRule) {
+                ForEach(QuranSearchFilters.Match.wordCases) { Text($0.title).tag($0) }
             }
         } label: {
-            chipLabel(title: filters.match == .contains ? String(localized: "Match") : filters.match.title,
-                      systemImage: "character.cursor.ibeam", isOn: filters.match != .contains, isMenu: true)
+            chipLabel(title: lit ? filters.wordRule.title : String(localized: "Match"),
+                      systemImage: "character.cursor.ibeam", isOn: lit, isMenu: true)
         }
     }
 
     private var combineMenu: some View {
         Menu {
-            Picker("Words", selection: $filters.combine) {
+            Picker("Several Words", selection: $filters.combine) {
                 ForEach(QuranSearchFilters.Combine.allCases) { Text($0.title).tag($0) }
             }
         } label: {
-            chipLabel(title: filters.combine == .phrase ? String(localized: "Words") : filters.combine.title,
+            chipLabel(title: filters.combine == .phrase ? String(localized: "Several Words") : filters.combine.title,
                       systemImage: "text.word.spacing", isOn: filters.combine != .phrase, isMenu: true)
         }
     }
@@ -310,58 +321,297 @@ private extension View {
     }
 }
 
-// MARK: - The filter sheet
+// MARK: - Word or Root
 
-/// Every filter on one page, each with a line saying what it does.
-struct QuranSearchFilterSheet: View {
-    @Environment(\.appearance) private var appearance
-    @AppStorage(SearchFilterBar.everyButtonKey) private var showsEveryButton = false
-    @AppStorage(SearchFilterBar.aiFirstKey) private var opensOnAI = false
+/// Word or Root: the one switch at the top of every Quran search (the Quran tab's results, the
+/// search inside a surah, page mode's find, and the Search Filters sheet of each). Word, the
+/// default, is the typed word; Root is every word of its root (`QuranSearchFilters.byRoot`).
+/// Abu, 2026-12-20: "allow me to only search just for what I searched or all roots", and
+/// 2026-12-21: "shouldnt word and root also be at the top? by default word?".
+struct QuranWordRootSwitch: View {
     @Binding var filters: QuranSearchFilters
-    let surahs: [Surah]
-    var inReader = false
-
-    @State private var surahQuery = ""
-    @State private var showAllSurahs = false
+    /// What is known of the typed text (`QuranRankedSearch.typedRoots`): two words read "Words",
+    /// two roots "Roots". Nil reads as one of each.
+    var known: QuranRankedSearch.Outcome? = nil
+    /// Runs after a tap changed the side, for a screen with something of its own to do then.
+    var onChange: ((Bool) -> Void)? = nil
 
     var body: some View {
-        SheetNavigationContainer {
-            List {
-                Group {
-                    if !inReader {
-                        showSection
-                        orderSection
-                    }
-                    matchSection
-                    combineSection
-                    withoutSection
-                    laneSection
-                    if !inReader {
-                        librarySection
-                        revelationSection
-                        juzSection
-                        surahSection
-                        goToSection
-                        openingSection
-                        barSection
-                    }
-                    resetSection
-                }
-                .themedListRowBackground()
+        Picker("Word or Root", selection: Binding(
+            get: { filters.byRoot },
+            // A plain assignment: an animated selection makes the segmented indicator slide, snap
+            // back and slide again (the rule at `SettingsQuranView.arabicFontPicker`).
+            set: { byRoot in
+                guard byRoot != filters.byRoot else { return }
+                Settings.shared.hapticFeedback()
+                filters.byRoot = byRoot
+                onChange?(byRoot)
             }
-            .applyConditionalListStyle()
-            .navigationTitle("Search Filters")
-            .navigationBarTitleDisplayMode(.inline)
-            .sheetDismissToolbar()
+        )) {
+            Text((known?.words ?? 1) > 1 ? "Words" : "Word").tag(false)
+            Text((known?.roots.count ?? 1) > 1 ? "Roots" : "Root").tag(true)
         }
-        .tint(appearance.accent)
+        .pickerStyle(.segmented)
+        .labelsHidden()
+    }
+}
+
+/// What the chosen side lists, in one line under the switch: the typed word, or the root by its
+/// letters. A typed word the corpus gives no root (a name, a particle) is matched as typed under
+/// Root, and the line says so. One line on either side, so the list under it holds still.
+struct QuranWordRootCaption: View {
+    let byRoot: Bool
+    let known: QuranRankedSearch.Outcome?
+
+    var body: some View {
+        if !byRoot {
+            Text((known?.words ?? 1) > 1 ? "The words you typed." : "The word you typed.")
+        } else if let known {
+            let letters = known.roots.compactMap { MorphologyStore.shared.root(id: $0)?.letters }
+            let unrooted = known.rootless.map { "\u{201C}\($0)\u{201D}" }.formatted(.list(type: .and))
+            if letters.isEmpty {
+                Text("No root is known for \(unrooted). Matched as typed.")
+            } else if known.rootless.isEmpty {
+                Text(letters.count == 1 ? "Every word from the root \(letters[0])."
+                                        : "Every word from the roots \(letters.formatted(.list(type: .and))).")
+            } else {
+                Text(letters.count == 1 ? "Every word from the root \(letters[0]). \(unrooted) has no root and is matched as typed."
+                                        : "Every word from the roots \(letters.formatted(.list(type: .and))). \(unrooted) has no root and is matched as typed.")
+            }
+        } else {
+            Text("Every word from the same root.")
+        }
+    }
+}
+
+/// The whole-Quran engines, asked from INSIDE the reader: the search inside a surah and page
+/// mode's find answer a Root search, and the find its Quran scope, from the same root search and
+/// exact scan the Quran tab runs, so the three never disagree on what a word's root holds. Each
+/// call waits for the ayah index (built on the first ask), hands the engine its immutable
+/// snapshot on the main actor and runs it detached, as `QuranView`'s own fetchers do.
+enum ReaderQuranSearch {
+    @MainActor
+    private static func snapshot() async -> QuranData.VerseSearchSnapshot? {
+        let quranData = QuranData.shared
+        quranData.ensureVerseSearchIndex()
+        if !quranData.isVerseSearchReady {
+            for await ready in quranData.$isVerseSearchReady.values where ready { break }
+        }
+        guard !Task.isCancelled else { return nil }
+        return quranData.verseSearchSnapshot()
     }
 
-    private func header(_ text: String) -> some View {
-        Text(text).foregroundStyle(appearance.accent)
+    /// What the corpus knows of the typed Arabic words' roots: whether the switch is offered, and
+    /// what its caption names.
+    static func typedRoots(_ words: String) async -> QuranRankedSearch.Outcome? {
+        guard MorphologyStore.isBundled, words.containsArabicLetters, let snapshot = await snapshot() else { return nil }
+        let scan = Task.detached(priority: .userInitiated) {
+            QuranRankedSearch.typedRoots(words, snapshot: snapshot)
+        }
+        return await withTaskCancellationHandler {
+            await scan.value
+        } onCancel: {
+            scan.cancel()
+        }
     }
 
-    private func optionRow(title: String, detail: String?, isOn: Bool, action: @escaping () -> Void) -> some View {
+    /// Root: every ayah holding a word of each typed word's root, in the mushaf's order, with the
+    /// words that answered by place (`Outcome.rowWords`). `surah` keeps it to one surah.
+    static func roots(_ words: String, filters: QuranSearchFilters, surah: Int? = nil) async -> QuranRankedSearch.Outcome? {
+        guard MorphologyStore.isBundled, let snapshot = await snapshot() else { return nil }
+        let anyWord = filters.combine == .anyWord
+        let without = filters.excludedWords
+        let scope = surah.map { QuranSearchScope(surahs: [$0], ranges: [], lane: .all) }
+        let scan = Task.detached(priority: .userInitiated) {
+            QuranRankedSearch.rootSearch(words, snapshot: snapshot, anyWord: anyWord, without: without, scope: scope,
+                                         ranked: false, limit: .max)
+        }
+        return await withTaskCancellationHandler {
+            await scan.value
+        } onCancel: {
+            scan.cancel()
+        }
+    }
+
+    /// The exact scan over the whole Quran, in the mushaf's order: page mode's Quran scope.
+    static func scan(_ term: String, lane: QuranSearchFilters.Lane, letters: SearchLetters?) async -> [VerseIndexEntry] {
+        guard let snapshot = await snapshot() else { return [] }
+        let scope: QuranSearchScope? = lane == .all && letters == nil
+            ? nil : QuranSearchScope(surahs: nil, ranges: [], lane: lane, letters: letters)
+        let scan = Task.detached(priority: .userInitiated) {
+            snapshot.search(term: term, limit: .max, offset: 0, scope: scope)
+        }
+        return await withTaskCancellationHandler {
+            await scan.value
+        } onCancel: {
+            scan.cancel()
+        }
+    }
+}
+
+// MARK: - The search settings kit
+//
+// The parts every search's settings sheet is built from: the Quran's here, the Hadith tab's
+// (HadithSearchFilters.swift) and the Islam tab's (IslamSearchFilters.swift), so the three read as one
+// screen with different content (Abu, 2026-12-20: "change search settings all over ... make things
+// easy to understand"). The rows are the Settings pages' own (Design Grammar section 8b): a chip,
+// a title and where the row stands, with a menu for a short choice, a switch, and a door for a list
+// that needs its own page. The grammar itself is Design Grammar section 14.
+
+/// One page of a search's settings: the sheet's first page, or the page behind one of its doors.
+struct SearchSettingsPage<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: () -> Content
+
+    init(_ title: String, @ViewBuilder content: @escaping () -> Content) {
+        self.title = title
+        self.content = content
+    }
+
+    var body: some View {
+        List {
+            Group {
+                content()
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// A door on a search settings page: the chip, the title, what is chosen behind it in gray, and the
+/// chevron. The value is what makes the first page readable at a glance: every filter says where
+/// it stands without being opened.
+struct SearchSettingsDoor<Destination: View>: View {
+    let title: String
+    let systemImage: String
+    let tint: Color
+    var secondaryTint: Color? = nil
+    let value: String
+    @ViewBuilder let destination: () -> Destination
+
+    var body: some View {
+        NavigationLink(destination: LazyDestination(build: destination)) {
+            SettingsRowLabel(title: title, systemImage: systemImage, tint: tint, secondaryTint: secondaryTint, value: value)
+        }
+    }
+}
+
+/// A short choice made in place: the chip and the title, then the chosen value in the accent with
+/// its up and down chevrons, and the choices in a menu. The Settings pages' `SettingsMenuRow` to the
+/// eye, but the value is drawn here and not by a menu `Picker`: over the glass of a sheet at its half
+/// height iOS 26 draws a picker's value in white and only its chevrons in the tint (measured
+/// 2026-12-21: white at the medium detent, the accent at the large one, the same sheet), and half
+/// height is how these sheets open. A white value reads as plain text, not as "choose here".
+struct SearchSettingsMenuRow<Selection: Hashable, Options: View>: View {
+    let title: String
+    let systemImage: String
+    let tint: Color
+    var secondaryTint: Color? = nil
+    /// The chosen option's own name.
+    let value: String
+    @Binding var selection: Selection
+    @ViewBuilder let options: () -> Options
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    init(_ title: String, systemImage: String, tint: Color, secondaryTint: Color? = nil, value: String,
+         selection: Binding<Selection>, @ViewBuilder options: @escaping () -> Options) {
+        self.title = title
+        self.systemImage = systemImage
+        self.tint = tint
+        self.secondaryTint = secondaryTint
+        self.value = value
+        self._selection = selection
+        self.options = options
+    }
+
+    var body: some View {
+        Menu {
+            Picker(title, selection: hapticBinding) {
+                options()
+            }
+        } label: {
+            Group {
+                // Under the title at the accessibility sizes, as iOS Settings stacks a row there.
+                if dynamicTypeSize.isAccessibilitySize {
+                    SearchSettingsStackedRow(title: title, systemImage: systemImage, tint: tint, secondaryTint: secondaryTint) {
+                        chosen(.leading)
+                    }
+                } else {
+                    HStack(spacing: 12) {
+                        SettingsControlLabel(title: title, systemImage: systemImage, chipTint: tint, chipSecondaryTint: secondaryTint)
+                        Spacer(minLength: 8)
+                        chosen(.trailing)
+                    }
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func chosen(_ alignment: TextAlignment) -> some View {
+        HStack(spacing: 4) {
+            Text(value)
+                .multilineTextAlignment(alignment)
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.footnote.weight(.semibold))
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(appearance.accent)
+    }
+
+    /// A haptic on every real change, written plainly: a picker's binding never carries an animation.
+    private var hapticBinding: Binding<Selection> {
+        Binding(
+            get: { selection },
+            set: { newValue in
+                guard newValue != selection else { return }
+                Settings.shared.hapticFeedback()
+                selection = newValue
+            }
+        )
+    }
+}
+
+/// A row with its value in place (a menu, a field) at the accessibility sizes: the chip, then the
+/// title with the value under it and starting where the title starts, the way a door
+/// (`SettingsRowLabel`) stacks there. Under the chip instead, the value read as a row of its own.
+struct SearchSettingsStackedRow<Value: View>: View {
+    let title: String
+    let systemImage: String
+    let tint: Color
+    var secondaryTint: Color? = nil
+    @ViewBuilder let value: () -> Value
+
+    var body: some View {
+        HStack(spacing: 12) {
+            AccentIconChip(systemImage: systemImage, tint: tint, secondaryTint: secondaryTint)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title.localizedDigits)
+                    .foregroundColor(.primary)
+                value()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// One choice on a page behind a door: its name, a line saying what it does, and a check.
+struct SearchSettingsOption: View {
+    let title: String
+    var detail: String? = nil
+    let isOn: Bool
+    let action: () -> Void
+
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
         Button {
             Settings.shared.hapticFeedback()
             action()
@@ -370,7 +620,7 @@ struct QuranSearchFilterSheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .foregroundStyle(.primary)
-                    if let detail {
+                    if let detail, !detail.isEmpty {
                         QuotedArabicText(detail.localizedDigits, .caption)
                             .foregroundStyle(.secondary)
                     }
@@ -382,259 +632,476 @@ struct QuranSearchFilterSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
+}
 
-    private var showSection: some View {
-        Section {
-            ForEach(QuranSearchFilters.Kind.allCases) { kind in
-                optionRow(title: kind.title, detail: kind.detail, isOn: filters.shows(kind)) {
-                    if filters.hiddenKinds.contains(kind) {
-                        filters.hiddenKinds.remove(kind)
-                    } else if filters.hiddenKinds.count < QuranSearchFilters.Kind.allCases.count - 1 {
-                        filters.hiddenKinds.insert(kind)
-                    }
-                }
+/// Without: the chip and the title, with the words to leave out typed at the row's trailing edge,
+/// the way iOS Settings sets a field beside its name. Under the title at the accessibility sizes.
+struct SearchSettingsWithoutRow: View {
+    @Binding var text: String
+    let tint: Color
+    var secondaryTint: Color? = nil
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private let title = String(localized: "Without")
+    private let systemImage = "minus.circle.fill"
+
+    var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            SearchSettingsStackedRow(title: title, systemImage: systemImage, tint: tint, secondaryTint: secondaryTint) {
+                field
             }
-        } header: {
-            header(String(localized: "SHOW"))
-        } footer: {
-            Text("Which kinds of result a search lists. Remembered between searches.")
+        } else {
+            HStack(spacing: 12) {
+                SettingsControlLabel(title: title, systemImage: systemImage, chipTint: tint, chipSecondaryTint: secondaryTint)
+                    .layoutPriority(1)
+                field
+                    .multilineTextAlignment(.trailing)
+            }
         }
     }
 
-    private var orderSection: some View {
-        Section {
-            ForEach(QuranSearchFilters.Sort.allCases) { sort in
-                optionRow(title: sort.title, detail: sort.detail, isOn: filters.sort == sort) {
-                    filters.sort = sort
+    private var field: some View {
+        TextField("Words to leave out", text: $text)
+            .autocorrectionDisabled(true)
+            .textInputAutocapitalization(.never)
+    }
+}
+
+/// Exact Letters (`SearchLetters`), the same switch on every search.
+struct SearchSettingsLettersRow: View {
+    @Binding var isOn: Bool
+    let tint: Color
+    var secondaryTint: Color? = nil
+
+    var body: some View {
+        SettingsToggle(SearchLetters.title, systemImage: "equal", chipTint: tint, chipSecondaryTint: secondaryTint, isOn: $isOn)
+    }
+}
+
+/// Under a search that found nothing with Exact Letters on: why, and the one tap that lets the search read
+/// other spellings again. The mushaf writes many words its own way (ٱلصَّلَوٰة), so the everyday spelling can
+/// come up empty for a word the Quran is full of.
+struct ExactLettersOffRow: View {
+    @Environment(\.appearance) private var appearance
+    @Binding var isOn: Bool
+    /// The mushaf's own spellings are the reason only where the mushaf is what was searched.
+    var searchesQuran = false
+
+    var body: some View {
+        if isOn {
+            VStack(alignment: .leading, spacing: 8) {
+                QuotedArabicText(searchesQuran
+                                 ? String(localized: "\(SearchLetters.title) is on, and the mushaf writes some words its own way: الصلاة is ٱلصَّلَوٰة there.")
+                                 : String(localized: "\(SearchLetters.title) is on, so another spelling of the word does not count."), .footnote)
+                    .foregroundStyle(.secondary)
+                Button {
+                    Settings.shared.hapticFeedback()
+                    isOn = false
+                } label: {
+                    Label(String(localized: "Turn Off \(SearchLetters.title)"), systemImage: "equal")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(appearance.accent)
                 }
+                .buttonStyle(.plain)
+            }
+            .padding(.vertical, 4)
+        }
+    }
+}
+
+/// The lines under a WORDS card: what the chosen Match does, then what Exact Letters does, then
+/// anything the search adds. One line for each, so a reader learns a choice by making it (Design
+/// Grammar 8c: a footer reads the chosen value) and not from a page of every choice at once.
+struct SearchSettingsWordsFooter: View {
+    let match: String
+    var more: [String] = []
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            QuotedArabicText(match.localizedDigits, .footnote)
+            QuotedArabicText(String(localized: "\(SearchLetters.title) keeps every letter as you typed it: أن does not find ان, and ة does not find ه."), .footnote)
+            ForEach(more, id: \.self) { Text($0) }
+        }
+    }
+}
+
+/// The red row that closes a search settings page.
+struct SearchSettingsReset: View {
+    let title: String
+    let isEnabled: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Section {
+            Button(role: .destructive) {
+                Settings.shared.hapticFeedback()
+                action()
+            } label: {
+                Text(title)
+                    .frame(maxWidth: .infinity)
+            }
+            .disabled(!isEnabled)
+        }
+    }
+}
+
+/// OPEN ON, the one preference the Quran and the Hadith searches share: which list leads when both
+/// the words and the meaning answered.
+struct SearchSettingsOpenOnSection: View {
+    @AppStorage(SearchFilterBar.aiFirstKey) private var opensOnAI = false
+    let keywordDetail: String
+    let aiDetail: String
+    let footer: String
+
+    var body: some View {
+        Section {
+            SearchSettingsOption(title: String(localized: "Keyword Results"), detail: keywordDetail, isOn: !opensOnAI) {
+                opensOnAI = false
+            }
+            SearchSettingsOption(title: String(localized: "AI Results"), detail: aiDetail, isOn: opensOnAI) {
+                opensOnAI = true
             }
         } header: {
-            header(String(localized: "AYAH ORDER"))
+            Text("OPEN ON")
+        } footer: {
+            Text(footer)
+        }
+    }
+}
+
+/// THE ROW OVER THE RESULTS, the other preference the two searches share: how many of the filters
+/// stand as buttons over the results.
+struct SearchSettingsButtonRowSection: View {
+    @AppStorage(SearchFilterBar.everyButtonKey) private var showsEveryButton = false
+    let footer: String
+
+    var body: some View {
+        Section {
+            SettingsToggle(String(localized: "Every Filter as a Button"),
+                           caption: String(localized: "The row over the results shows all of these, not only the common ones"),
+                           isOn: $showsEveryButton)
+        } header: {
+            Text("THE ROW OVER THE RESULTS")
+        } footer: {
+            Text(footer)
+        }
+    }
+}
+
+/// What a door says is chosen behind it.
+enum SearchSettingsValue {
+    /// Nothing narrowed: the door leaves everything in.
+    static var all: String { String(localized: "All") }
+
+    /// "All" while every one of `total` shows, else "3 of 5".
+    static func shown(_ shown: Int, of total: Int) -> String {
+        shown >= total ? all : String(localized: "\(shown) of \(total)")
+    }
+
+    /// "All" with nothing picked, the one or two picked by name, else "3 Chosen".
+    static func picked(_ names: [String]) -> String {
+        switch names.count {
+        case 0: return all
+        case 1, 2: return names.joined(separator: AppLanguage.isArabicScript ? "\u{060C} " : ", ")
+        default: return String(localized: "\(names.count) Chosen")
+        }
+    }
+}
+
+// MARK: - The filter sheet
+
+/// The Quran search's settings (Abu, 2026-12-20: "change search settings all over ... make things easy
+/// to understand"). It was one page of fifteen sections and some forty captioned rows, every choice
+/// of every filter spelled out at once. Now the first page is a dozen rows in three cards, each
+/// saying where it stands: the WORDS (how what was typed is matched), WHERE TO LOOK, and the
+/// RESULTS. The long lists (the juz, the surahs, the result sections) and the rarely used (Go To,
+/// which list a search opens on) are one door down, where each choice keeps its line of explanation.
+/// Nothing was removed.
+struct QuranSearchFilterSheet: View {
+    @Environment(\.appearance) private var appearance
+    @Binding var filters: QuranSearchFilters
+    let surahs: [Surah]
+    /// Inside one surah or page only the filters that shape the words apply: the WORDS card alone.
+    var inReader = false
+
+    private let tint = SettingsTint.quran
+
+    var body: some View {
+        SheetNavigationContainer {
+            SearchSettingsPage(String(localized: "Search Filters")) {
+                wordsSection
+                if !inReader {
+                    whereSection
+                    resultsSection
+                    MoreOptionsSection(caption: String(localized: "Go To, which results open first, the row of buttons"), tint: tint) {
+                        QuranSearchMoreOptionsPage(filters: $filters)
+                    }
+                }
+                SearchSettingsReset(title: String(localized: "Reset All Filters"), isEnabled: filters.activeCount > 0) {
+                    filters = QuranSearchFilters()
+                }
+            }
+            .sheetDismissToolbar()
+        }
+        .tint(appearance.accent)
+    }
+
+    /// Word or Root first, the same switch that heads the results (Abu, 2026-12-21: "shouldnt word
+    /// and root also be at the top? by default word?"), then the WORDS card. Match and Exact
+    /// Letters are rules for a word's letters, so they leave the card while Root is on.
+    @ViewBuilder
+    private var wordsSection: some View {
+        Section {
+            QuranWordRootSwitch(filters: $filters)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+        } footer: {
+            QuotedArabicText(String(localized: "Word finds what you typed. Root finds every word from the same root: العلم also finds يعلمون and عليم."), .footnote)
+        }
+
+        Section {
+            if !filters.byRoot {
+                SearchSettingsMenuRow(String(localized: "Match"), systemImage: "character.cursor.ibeam", tint: tint,
+                                value: filters.wordRule.title,
+                                selection: $filters.wordRule) {
+                    ForEach(QuranSearchFilters.Match.wordCases) { Text($0.title).tag($0) }
+                }
+                SearchSettingsLettersRow(isOn: $filters.exactLetters, tint: tint)
+            }
+            SearchSettingsMenuRow(String(localized: "Several Words"), systemImage: "text.word.spacing", tint: tint,
+                            value: filters.combine.title,
+                            selection: $filters.combine) {
+                ForEach(QuranSearchFilters.Combine.allCases) { Text($0.title).tag($0) }
+            }
+            SearchSettingsWithoutRow(text: $filters.excluded, tint: tint)
+            SearchSettingsMenuRow(String(localized: "Search In"), systemImage: "character.book.closed.fill", tint: tint,
+                            value: filters.lane.title,
+                            selection: $filters.lane) {
+                ForEach(QuranSearchFilters.Lane.allCases) { Text($0.title).tag($0) }
+            }
+        } header: {
+            Text("WORDS")
+        } footer: {
+            if !filters.byRoot {
+                SearchSettingsWordsFooter(match: filters.wordRule.detail)
+            }
+        }
+    }
+
+    private var whereSection: some View {
+        Section {
+            ForEach(QuranSearchFilters.Library.allCases) { library in
+                SettingsToggle(library.title, systemImage: library.systemImage, chipTint: tint, isOn: Binding(
+                    get: { filters.libraries.contains(library) },
+                    set: { isOn in
+                        if isOn { filters.libraries.insert(library) } else { filters.libraries.remove(library) }
+                    }
+                ))
+            }
+            SearchSettingsMenuRow(String(localized: "Revelation"), systemImage: "mappin.and.ellipse", tint: tint,
+                            value: filters.revelation?.title ?? String(localized: "Makki and Madani"),
+                            selection: $filters.revelation) {
+                Text("Makki and Madani").tag(QuranSearchFilters.Revelation?.none)
+                ForEach(QuranSearchFilters.Revelation.allCases) { place in
+                    Text(place.title).tag(QuranSearchFilters.Revelation?.some(place))
+                }
+            }
+            SearchSettingsDoor(title: String(localized: "Juz"), systemImage: "square.stack.3d.up.fill", tint: tint,
+                               value: filters.juzs.isEmpty ? SearchSettingsValue.all : QuranSearchFilterBar.summary(of: filters.juzs, noun: "Juz")) {
+                QuranSearchJuzPage(filters: $filters)
+            }
+            SearchSettingsDoor(title: String(localized: "Surahs"), systemImage: "book.closed.fill", tint: tint, value: surahValue) {
+                QuranSearchSurahsPage(filters: $filters, surahs: surahs)
+            }
+        } header: {
+            Text("WHERE TO LOOK")
+        } footer: {
+            Text("Bookmarks and Favorites keep a search to your own. With nothing typed, they list everything in them.")
+        }
+    }
+
+    /// One chosen surah by its name; more as "Surah 2, 18" and then a count, the filter row's own summary.
+    private var surahValue: String {
+        if filters.surahs.isEmpty { return SearchSettingsValue.all }
+        if filters.surahs.count == 1, let id = filters.surahs.first, let surah = surahs.first(where: { $0.id == id }) {
+            return surah.displayName
+        }
+        return QuranSearchFilterBar.summary(of: filters.surahs, noun: "Surah")
+    }
+
+    private var resultsSection: some View {
+        Section {
+            SearchSettingsMenuRow(String(localized: "Order"), systemImage: "arrow.up.arrow.down", tint: tint,
+                            value: filters.sort.title,
+                            selection: $filters.sort) {
+                ForEach(QuranSearchFilters.Sort.allCases) { Text($0.title).tag($0) }
+            }
+            SearchSettingsDoor(title: String(localized: "Show"), systemImage: "eye.fill", tint: tint,
+                               value: SearchSettingsValue.shown(QuranSearchFilters.Kind.allCases.filter(filters.shows).count,
+                                                                of: QuranSearchFilters.Kind.allCases.count)) {
+                QuranSearchShowPage(filters: $filters)
+            }
+        } header: {
+            Text("RESULTS")
         } footer: {
             Text("Remembered between searches.")
         }
     }
+}
 
-    private var matchSection: some View {
-        Section {
-            ForEach(QuranSearchFilters.Match.allCases) { match in
-                optionRow(title: match.title, detail: match.detail, isOn: filters.match == match) {
-                    filters.match = match
-                }
-            }
-        } header: {
-            header(String(localized: "MATCH"))
-        }
-    }
+/// Behind Juz: the thirty, any number of them.
+private struct QuranSearchJuzPage: View {
+    @Environment(\.appearance) private var appearance
+    @Binding var filters: QuranSearchFilters
 
-    private var combineSection: some View {
-        Section {
-            ForEach(QuranSearchFilters.Combine.allCases) { combine in
-                optionRow(title: combine.title, detail: combine.detail, isOn: filters.combine == combine) {
-                    filters.combine = combine
-                }
-            }
-        } header: {
-            header(String(localized: "SEVERAL WORDS"))
-        }
-    }
-
-    private var withoutSection: some View {
-        Section {
-            TextField("Words to leave out", text: $filters.excluded)
-                .autocorrectionDisabled(true)
-                .textInputAutocapitalization(.never)
-        } header: {
-            header(String(localized: "WITHOUT"))
-        } footer: {
-            Text("No result carries any of these words. Separate several with spaces.")
-        }
-    }
-
-    private var laneSection: some View {
-        Section {
-            ForEach(QuranSearchFilters.Lane.allCases) { lane in
-                optionRow(title: lane.title, detail: lane.detail, isOn: filters.lane == lane) {
-                    filters.lane = lane
-                }
-            }
-        } header: {
-            header(String(localized: "SEARCH IN"))
-        } footer: {
-            Text("For searches typed in Latin letters. Arabic script always searches the Arabic.")
-        }
-    }
-
-    private var librarySection: some View {
-        Section {
-            ForEach(QuranSearchFilters.Library.allCases) { library in
-                optionRow(title: library.title, detail: library.detail, isOn: filters.libraries.contains(library)) {
-                    if filters.libraries.contains(library) {
-                        filters.libraries.remove(library)
-                    } else {
-                        filters.libraries.insert(library)
+    var body: some View {
+        SearchSettingsPage(String(localized: "Juz")) {
+            Section {
+                // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
+                // each self-sizing pass, which iOS 26 traps on.
+                SummaryTileGrid(columns: 6, spacing: 8) {
+                    ForEach(QuranData.juzList) { juz in
+                        let isOn = filters.juzs.contains(juz.id)
+                        Button {
+                            Settings.shared.hapticFeedback()
+                            if isOn { filters.juzs.remove(juz.id) } else { filters.juzs.insert(juz.id) }
+                        } label: {
+                            Text("\(juz.id)")
+                                .font(.subheadline.weight(.semibold))
+                                .monospacedDigit()
+                                .frame(maxWidth: .infinity, minHeight: 36)
+                                .foregroundStyle(isOn ? Color.white : appearance.accent)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .fill(isOn ? appearance.accent : appearance.accent.opacity(0.12))
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Juz \(juz.id)")
+                        .accessibilityAddTraits(isOn ? .isSelected : [])
                     }
                 }
+                .padding(.vertical, 4)
+            } footer: {
+                Text(filters.juzs.isEmpty ? String(localized: "Tap any number of juz to search inside them only.")
+                                          : String(localized: "Searching inside \(QuranSearchFilterBar.summary(of: filters.juzs, noun: "Juz"))."))
             }
-        } header: {
-            header(String(localized: "YOUR COLLECTIONS"))
-        } footer: {
-            Text("With nothing typed, lists everything in them. With both on, a result may come from either.")
-        }
-    }
 
-    private var revelationSection: some View {
-        Section {
-            optionRow(title: String(localized: "Makki and Madani"), detail: String(localized: "Every surah"), isOn: filters.revelation == nil) {
-                filters.revelation = nil
-            }
-            optionRow(title: String(localized: "Makki"), detail: String(localized: "The 86 surahs revealed before the Hijrah. Typed: makki"),
-                      isOn: filters.revelation == .makkan) {
-                filters.revelation = .makkan
-            }
-            optionRow(title: String(localized: "Madani"), detail: String(localized: "The 28 surahs revealed after the Hijrah. Typed: madani"),
-                      isOn: filters.revelation == .madinan) {
-                filters.revelation = .madinan
-            }
-        } header: {
-            header(String(localized: "REVELATION"))
-        }
-    }
-
-    private var juzSection: some View {
-        Section {
-            // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
-            // each self-sizing pass, which iOS 26 traps on.
-            SummaryTileGrid(columns: 6, spacing: 8) {
-                ForEach(QuranData.juzList) { juz in
-                    let isOn = filters.juzs.contains(juz.id)
-                    Button {
+            if !filters.juzs.isEmpty {
+                Section {
+                    Button("Clear \(filters.juzs.count) Chosen") {
                         Settings.shared.hapticFeedback()
-                        if isOn { filters.juzs.remove(juz.id) } else { filters.juzs.insert(juz.id) }
-                    } label: {
-                        Text("\(juz.id)")
-                            .font(.subheadline.weight(.semibold))
-                            .monospacedDigit()
-                            .frame(maxWidth: .infinity, minHeight: 36)
-                            .foregroundStyle(isOn ? Color.white : appearance.accent)
-                            .background(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(isOn ? appearance.accent : appearance.accent.opacity(0.12))
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Juz \(juz.id)")
-                    .accessibilityAddTraits(isOn ? .isSelected : [])
-                }
-            }
-            .padding(.vertical, 4)
-        } header: {
-            header(String(localized: "WITHIN JUZ"))
-        } footer: {
-            Text(filters.juzs.isEmpty ? String(localized: "Tap any number of juz to search inside them only.")
-                                      : String(localized: "Searching inside \(QuranSearchFilterBar.summary(of: filters.juzs, noun: "Juz"))."))
-        }
-    }
-
-    private var matchingSurahs: [Surah] {
-        let query = surahQuery.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return surahs }
-        let found = QuranData.shared.filteredSurahs(for: query, countQuery: nil)
-        return found
-    }
-
-    private var surahSection: some View {
-        Section {
-            if !filters.surahs.isEmpty {
-                Button("Clear \(filters.surahs.count) Chosen") {
-                    Settings.shared.hapticFeedback()
-                    filters.surahs = []
-                }
-            }
-            TextField("Find a surah", text: $surahQuery)
-                .autocorrectionDisabled(true)
-            let list = matchingSurahs
-            let visible = (showAllSurahs || !surahQuery.isEmpty) ? list : list.filter { filters.surahs.contains($0.id) }
-            ForEach(visible, id: \.id) { surah in
-                // The surah list's own "2 - Al-Baqarah" (2026-12-13; was "2. Al-Baqarah").
-                optionRow(title: "\(surah.id) - \(surah.displayName)".localizedDigits, detail: surah.displayMeaning,
-                          isOn: filters.surahs.contains(surah.id)) {
-                    if filters.surahs.contains(surah.id) {
-                        filters.surahs.remove(surah.id)
-                    } else {
-                        filters.surahs.insert(surah.id)
+                        filters.juzs = []
                     }
                 }
             }
-            if surahQuery.isEmpty {
-                Button(showAllSurahs ? String(localized: "Show Chosen Only") : String(localized: "Show All 114 Surahs").localizedDigits) {
-                    showAllSurahs.toggle()
+        }
+    }
+}
+
+/// Behind Surahs: the 114, with a field to find one.
+private struct QuranSearchSurahsPage: View {
+    @Binding var filters: QuranSearchFilters
+    let surahs: [Surah]
+
+    @State private var query = ""
+
+    private var matching: [Surah] {
+        let trimmed = query.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return surahs }
+        return QuranData.shared.filteredSurahs(for: trimmed, countQuery: nil)
+    }
+
+    var body: some View {
+        SearchSettingsPage(String(localized: "Surahs")) {
+            Section {
+                TextField("Find a surah", text: $query)
+                    .autocorrectionDisabled(true)
+                if !filters.surahs.isEmpty {
+                    Button("Clear \(filters.surahs.count) Chosen") {
+                        Settings.shared.hapticFeedback()
+                        filters.surahs = []
+                    }
+                }
+            } footer: {
+                Text("Ayah results come from the chosen surahs only.")
+            }
+
+            Section {
+                ForEach(matching, id: \.id) { surah in
+                    // The surah list's own "2 - Al-Baqarah" (2026-12-13; was "2. Al-Baqarah").
+                    SearchSettingsOption(title: "\(surah.id) - \(surah.displayName)".localizedDigits, detail: surah.displayMeaning,
+                                         isOn: filters.surahs.contains(surah.id)) {
+                        if filters.surahs.contains(surah.id) {
+                            filters.surahs.remove(surah.id)
+                        } else {
+                            filters.surahs.insert(surah.id)
+                        }
+                    }
                 }
             }
-        } header: {
-            header(String(localized: "WITHIN SURAHS"))
-        } footer: {
-            Text("Ayah results come from the chosen surahs only.")
         }
     }
+}
 
-    private var goToSection: some View {
-        Section {
-            optionRow(title: String(localized: "Off"), detail: String(localized: "A number offers its surah, page and juz together"),
-                      isOn: filters.goTo == nil) {
-                filters.goTo = nil
-            }
-            ForEach(QuranSearchFilters.GoTo.allCases) { place in
-                optionRow(title: place.title, detail: String(localized: "\(place.placeholder). Typed: \(place.rawValue) 5"),
-                          isOn: filters.goTo == place) {
-                    filters.goTo = place
+/// Behind Show: which kinds of result a search lists.
+private struct QuranSearchShowPage: View {
+    @Binding var filters: QuranSearchFilters
+
+    var body: some View {
+        SearchSettingsPage(String(localized: "Show")) {
+            Section {
+                ForEach(QuranSearchFilters.Kind.allCases) { kind in
+                    SearchSettingsOption(title: kind.title, detail: kind.detail, isOn: filters.shows(kind)) {
+                        if filters.hiddenKinds.contains(kind) {
+                            filters.hiddenKinds.remove(kind)
+                        } else if filters.hiddenKinds.count < QuranSearchFilters.Kind.allCases.count - 1 {
+                            // Never the last one: a search that lists nothing reads as broken.
+                            filters.hiddenKinds.insert(kind)
+                        }
+                    }
                 }
+            } footer: {
+                Text("Which kinds of result a search lists. Remembered between searches.")
             }
-        } header: {
-            header(String(localized: "GO TO"))
-        } footer: {
-            Text(String(localized: "Reads what you type as one kind of place. Counting from the end works everywhere: -1 is the last.").localizedDigits)
         }
     }
+}
 
-    private var openingSection: some View {
-        Section {
-            optionRow(title: String(localized: "Keyword Results"), detail: String(localized: "The ayahs carrying your words, closest match first"),
-                      isOn: !opensOnAI) { opensOnAI = false }
-            optionRow(title: String(localized: "AI Results"), detail: String(localized: "The ayahs closest in meaning, found on this device"),
-                      isOn: opensOnAI) { opensOnAI = true }
-        } header: {
-            header(String(localized: "OPEN ON"))
-        } footer: {
-            Text("When both answer a search, one switch chooses between them. This is the side it starts on. For the Hadith search too.")
-        }
-    }
+/// Behind More Options: what few searches need. Go To, which list a search opens on, and how much
+/// of the row of buttons over the results shows.
+private struct QuranSearchMoreOptionsPage: View {
+    @Binding var filters: QuranSearchFilters
 
-    private var barSection: some View {
-        Section {
-            optionRow(title: String(localized: "Every Filter as a Button"),
-                      detail: String(localized: "The row over the results shows all of these, not only the common ones"),
-                      isOn: showsEveryButton) {
-                showsEveryButton.toggle()
+    var body: some View {
+        SearchSettingsPage(String(localized: "More Options")) {
+            Section {
+                SearchSettingsOption(title: String(localized: "Off"), detail: String(localized: "A number offers its surah, page and juz together"),
+                                     isOn: filters.goTo == nil) {
+                    filters.goTo = nil
+                }
+                ForEach(QuranSearchFilters.GoTo.allCases) { place in
+                    SearchSettingsOption(title: place.title, detail: String(localized: "\(place.placeholder). Typed: \(place.rawValue) 5"),
+                                         isOn: filters.goTo == place) {
+                        filters.goTo = place
+                    }
+                }
+            } header: {
+                Text("GO TO")
+            } footer: {
+                Text(String(localized: "Reads what you type as one kind of place. Counting from the end works everywhere: -1 is the last.").localizedDigits)
             }
-        } header: {
-            header(String(localized: "THE ROW OVER THE RESULTS"))
-        } footer: {
-            Text("Off, the row keeps to your collections and Makki and Madani, plus any filter set here. The More button in the row does the same. For the Hadith search too.")
-        }
-    }
 
-    private var resetSection: some View {
-        Section {
-            Button(role: .destructive) {
-                Settings.shared.hapticFeedback()
-                filters = QuranSearchFilters()
-            } label: {
-                Text("Reset All Filters")
-                    .frame(maxWidth: .infinity)
-            }
-            .disabled(filters.activeCount == 0)
+            SearchSettingsOpenOnSection(
+                keywordDetail: String(localized: "The ayahs carrying your words, closest match first"),
+                aiDetail: String(localized: "The ayahs closest in meaning, found on this device"),
+                footer: String(localized: "When both answer a search, one switch chooses between them. This is the side it starts on. For the Hadith search too."))
+
+            SearchSettingsButtonRowSection(
+                footer: String(localized: "Off, the row keeps to your collections and Makki and Madani, plus any filter set here. The More button in the row does the same. For the Hadith search too."))
         }
     }
 }

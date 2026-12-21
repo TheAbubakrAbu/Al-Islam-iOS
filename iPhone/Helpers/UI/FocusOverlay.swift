@@ -31,6 +31,15 @@ struct FocusItem: Identifiable, Equatable {
     /// (Abu, 2026-09-23: "when I click on a name I want it to do the same thing that list mode does").
     /// Nil for every other kind of focus item, which has no such second half.
     let nameDetail: NameOfAllah?
+    /// Whether the details under the caption carry the footnote: a Name's first ayah is named in its
+    /// View First Found door.
+    var footnoteInDetails: Bool {
+        #if HAS_QURAN
+        nameDetail?.firstFoundSurah != nil && nameDetail?.firstFoundAyah != nil
+        #else
+        false
+        #endif
+    }
     /// One of the 99 Names, whatever way the overlay was opened: its Share button then opens the Share
     /// Name sheet (the card, the text or the link, and what goes on it) instead of the system sheet
     /// with one line of text (Abu, 2026-12-01: "when I click share name it just shares text I want it
@@ -157,38 +166,34 @@ struct FocusNameDetails: View {
         // Centered under the centered hero and caption (Abu, 2026-09-25: "make other names and the
         // description look prettier and centered"): the old block was the LIST row's layout,
         // leading-aligned, which read as a different page pasted under the name.
-        VStack(spacing: 14) {
+        //
+        // The mix since 2026-12-21 (Abu: "mix of 99 names before and after"): the Name keeps its card and
+        // the words under it stand on the screen. The two doors are rows of one card, not two more pills:
+        // with the other names as chips and Copy and Share under them, pills made three rows of the same
+        // shape, and only one of the three acts on the Name.
+        VStack(spacing: 18) {
+            Text.islamText(name.desc, highlightAllah: settings.highlightAllahNamesIslam)
+                .font(.body)
+                .foregroundColor(.primary.opacity(0.9))
+                .multilineTextAlignment(.center)
+                .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity)
+                .keepsFocusOverlayOpen()
+
             if !name.otherNames.isEmpty {
                 VStack(spacing: 8) {
                     Text("ALSO CALLED")
-                        .font(.caption2.weight(.bold))
-                        .tracking(AppLanguage.letterSpacing(0.8))
-                        .foregroundColor(settings.accentColor.color)
+                        .font(.caption.weight(.semibold))
+                        .tracking(AppLanguage.letterSpacing(0.6))
+                        .foregroundStyle(.secondary)
                         .keepsFocusOverlayOpen()
 
                     otherNames
                         .keepsFocusOverlayOpen()
                 }
             }
-
-            Text.islamText(name.desc, highlightAllah: settings.highlightAllahNamesIslam)
-                .font(.callout)
-                .foregroundColor(.primary.opacity(0.85))
-                .multilineTextAlignment(.center)
-                .lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
-                .frame(maxWidth: .infinity)
-                .background(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .fill(settings.accentColor.color.opacity(0.08))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(settings.accentColor.color.opacity(0.18), lineWidth: 1)
-                )
-                .keepsFocusOverlayOpen()
 
             doors
         }
@@ -208,11 +213,11 @@ struct FocusNameDetails: View {
             CenteredChipFlow(spacing: 6) {
                 ForEach(name.otherNames, id: \.self) { other in
                     Text(other)
-                        .font(.subheadline.weight(.medium))
-                        .foregroundColor(.primary)
+                        .font(.subheadline)
+                        .foregroundColor(.primary.opacity(0.9))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(settings.accentColor.color.opacity(0.12)))
+                        .background(Capsule().fill(Color.primary.opacity(0.08)))
                 }
             }
         } else {
@@ -223,7 +228,7 @@ struct FocusNameDetails: View {
         }
     }
 
-    /// "More about this name" and "View First Found", side by side and the same width.
+    /// "More about this name" and "View First Found", the rows of one card.
     @ViewBuilder
     private var doors: some View {
         let hasDetail = NamesDetailsStore.isBundled
@@ -235,20 +240,22 @@ struct FocusNameDetails: View {
         let firstFound: (surah: Int, ayah: Int)? = nil
         #endif
         if hasDetail || firstFound != nil {
-            // Both as tall as the taller, should one name take two lines.
-            HStack(spacing: 10) {
+            VStack(spacing: 0) {
                 if hasDetail {
                     Button {
                         settings.hapticFeedback()
                         showsDetail = true
                     } label: {
-                        detailLabel(String(localized: "More about this name"), systemImage: "text.book.closed")
+                        doorRow(String(localized: "More about this name"), systemImage: "text.book.closed")
                     }
                     .buttonStyle(.plain)
                 }
 
                 #if HAS_QURAN
                 if let firstFound {
+                    if hasDetail {
+                        Divider().padding(.leading, 46)
+                    }
                     Button {
                         settings.hapticFeedback()
                         // Close the overlay FIRST: the tab switch happens under it, and a layer left up
@@ -256,33 +263,48 @@ struct FocusNameDetails: View {
                         FocusOverlayPresenter.shared.dismiss()
                         AppNavigation.shared.pendingQuran = .ayah(firstFound.surah, firstFound.ayah)
                     } label: {
-                        detailLabel(String(localized: "View First Found"), systemImage: "book")
+                        // The row carries the ayah, so the caption above does not repeat it.
+                        doorRow(String(localized: "View First Found"),
+                                value: "\(firstFound.surah):\(firstFound.ayah)", systemImage: "book")
                     }
                     .buttonStyle(.plain)
                 }
                 #endif
             }
-            .fixedSize(horizontal: false, vertical: true)
+            .background(Self.doorCard.fill(Color.primary.opacity(0.06)))
+            .overlay(Self.doorCard.strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+            .clipShape(Self.doorCard)
         }
     }
 
-    private func detailLabel(_ title: String, systemImage: String) -> some View {
-        HStack(spacing: 6) {
+    private static let doorCard = RoundedRectangle(cornerRadius: 18, style: .continuous)
+
+    /// A door as a settings row draws one: its symbol in the accent, its name, its value in gray, and the
+    /// chevron that says it leads somewhere.
+    private func doorRow(_ title: String, value: String? = nil, systemImage: String) -> some View {
+        HStack(spacing: 12) {
             Image(systemName: systemImage)
-                .font(.caption.weight(.semibold))
-            // Wraps rather than shrinking: shrunk one at a time, the two doors' names came out at two
-            // sizes side by side (Abu, 2026-12-10: "it's chopped").
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(settings.accentColor.color)
+                .frame(width: 22)
             Text(title)
-                .font(.caption.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.leading)
+            Spacer(minLength: 8)
+            if let value {
+                Text(value)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
         }
-        .foregroundColor(settings.accentColor.color)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.vertical, 10)
         .padding(.horizontal, 12)
-        .contentShape(Capsule())
-        .conditionalGlassEffect(useColor: 0.2)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
     }
 }
 
@@ -363,32 +385,31 @@ struct FocusOverlayHost: View {
     var body: some View {
         if let item = presenter.item {
             ZStack {
+                // The page behind shows as a wash of its colors and no more. Under the thinnest material
+                // alone its rows came through as grey and green patches behind the words (Abu,
+                // 2026-12-21: "it still look sugly").
                 Rectangle()
                     .fill(.ultraThinMaterial)
+                    .overlay(Color(.systemBackground).opacity(0.45))
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
                     closeRow
 
-                    Spacer(minLength: 0)
-
-                    hero(item)
-
-                    Spacer(minLength: 0)
-
-                    caption(item)
-
-                    // A Name's second half, when it has one. In its own scroller so a long
-                    // description can never push the Copy/Share buttons off the screen.
-                    if let name = item.nameDetail {
-                        ScrollView {
-                            FocusNameDetails(name: name)
-                        }
-                        .frame(maxHeight: 260)
-                        .padding(.bottom, 16)
+                    if item.imageName != nil {
+                        Spacer(minLength: 0)
+                        hero(item)
+                        Spacer(minLength: 0)
+                        caption(item)
+                            .padding(.top, 16)
+                            .padding(.bottom, 20)
+                    } else {
+                        middle(item)
                     }
 
+                    // Its own air: a column that scrolls ends right on top of it.
                     actions(item)
+                        .padding(.top, 10)
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
@@ -439,69 +460,145 @@ struct FocusOverlayHost: View {
         .padding(.top, 12)
     }
 
+    /// The card, and what a Name says under it: in the middle of the screen where it fits, scrolling
+    /// under the close button where it does not (a long description, a small phone, a phone on its side),
+    /// so nothing here can push Copy and Share off the screen.
     @ViewBuilder
-    private func hero(_ item: FocusItem) -> some View {
-        if let imageName = item.imageName {
-            ZoomableImage(imageName: imageName, marks: item.imageMarks)
+    private func middle(_ item: FocusItem) -> some View {
+        let column = VStack(spacing: 20) {
+            card(item)
+            if let name = item.nameDetail {
+                FocusNameDetails(name: name)
+            }
+        }
+        .padding(.vertical, 12)
+
+        if #available(iOS 16.0, *) {
+            ViewThatFits(in: .vertical) {
+                column.frame(maxHeight: .infinity)
+                ScrollView(showsIndicators: false) { column }
+            }
+            .frame(maxHeight: .infinity)
         } else {
-            textHero(item)
+            ScrollView(showsIndicators: false) { column }
         }
     }
 
     @ViewBuilder
-    private func textHero(_ item: FocusItem) -> some View {
-        VStack(spacing: 20) {
-            Text(item.arabic)
-                .font(useQuranicFont ? Font.arabic(settings.fontArabic, size: 130) : .system(size: 110))
-                .arabicFontDesign(custom: usesCustomArabicFace)
-                .foregroundStyle(settings.accentColor.color)
-                .multilineTextAlignment(.center)
-                .minimumScaleFactor(0.15)
-                .lineLimit(3)
-                .textSelection(.enabled)
-                .keepsFocusOverlayOpen()
+    private func hero(_ item: FocusItem) -> some View {
+        if let imageName = item.imageName {
+            ZoomableImage(imageName: imageName, marks: item.imageMarks)
+        }
+    }
 
+    /// The Arabic and the words that name it, on one card lit from the top as the word card's is. Until
+    /// 2026-12-20 the card held the Arabic alone and the words stood under it; for a day after that there
+    /// was no card and the Arabic floated. Together they read as one thing (Abu, 2026-12-21: "mix of 99
+    /// names before and after").
+    private func card(_ item: FocusItem) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+        let accent = settings.accentColor.color
+        return VStack(spacing: 0) {
+            arabic(item.arabic)
+                .arabicFontDesign(custom: usesCustomArabicFace)
+                .foregroundStyle(accent)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity)
+
+            caption(item)
+                .padding(.top, 6)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 20)
+        .padding(.bottom, 22)
+        .background(shape.fill(LinearGradient(colors: [accent.opacity(0.20), accent.opacity(0.06)],
+                                              startPoint: .top, endPoint: .bottom)))
+        .overlay(shape.strokeBorder(accent.opacity(0.24), lineWidth: 1))
+        .contentShape(shape)
+        .keepsFocusOverlayOpen()
+    }
+
+    /// The Arabic on one line, as large as the card is wide: a Name of three words (ذُو الجَلَالِ وَالإِكرَام)
+    /// at the one size every Name had took three lines and pushed its own meaning off the screen. Only what
+    /// one line cannot hold at a readable size (a book's whole title) runs on to a second.
+    @ViewBuilder
+    private func arabic(_ text: String) -> some View {
+        // A Name of several words breaks after each one, for its tile in the grid (`displayArabicName`).
+        let line = text.replacingOccurrences(of: "\n", with: " ")
+        if #available(iOS 16.0, *) {
+            ViewThatFits(in: .horizontal) {
+                arabicLine(line, size: 124)
+                arabicLine(line, size: 108)
+                arabicLine(line, size: 94)
+                arabicLine(line, size: 82)
+                arabicLine(line, size: 71)
+                arabicLine(line, size: 62)
+                arabicLine(line, size: 54)
+                arabicLine(line, size: 46)
+                arabicLines(text)
+            }
+        } else {
+            arabicLines(text)
+        }
+    }
+
+    private func arabicFont(_ size: CGFloat) -> Font {
+        useQuranicFont ? Font.arabic(settings.fontArabic, size: size) : .system(size: (size * 0.89).rounded())
+    }
+
+    private func arabicLine(_ text: String, size: CGFloat) -> some View {
+        Text(text)
+            .font(arabicFont(size))
+            .lineLimit(1)
+            .fixedSize()
+            // A Quran face keeps about a third of its line over and under a word, for the stacked marks:
+            // without part of it the card is as much air as Name.
+            .padding(.vertical, useQuranicFont ? -(size * 0.2).rounded() : 0)
+    }
+
+    private func arabicLines(_ text: String) -> some View {
+        Text(text)
+            .font(arabicFont(54))
+            .multilineTextAlignment(.center)
+            .minimumScaleFactor(0.4)
+            .lineLimit(3)
+    }
+
+    @ViewBuilder
+    private func caption(_ item: FocusItem) -> some View {
+        VStack(spacing: 4) {
             if let secondaryArabic = item.secondaryArabic {
                 Text(secondaryArabic)
-                    .font(useQuranicFont ? Font.arabic(settings.fontArabic, size: 34) : .system(size: 30))
+                    .font(useQuranicFont ? Font.arabic(settings.fontArabic, size: 32) : .system(size: 30))
                     .arabicFontDesign(custom: usesCustomArabicFace)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
-                    .keepsFocusOverlayOpen()
+                    .padding(.bottom, 2)
             }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
-        .padding(.horizontal, 16)
-        .conditionalGlassEffect(rectangle: true, useColor: 0.12)
-    }
 
-    @ViewBuilder
-    private func caption(_ item: FocusItem) -> some View {
-        VStack(spacing: 6) {
             Text(item.title)
-                .font(.title3.weight(.semibold))
+                .font(.title2.weight(.bold))
                 .multilineTextAlignment(.center)
 
             if let subtitle = item.subtitle {
                 Text(subtitle)
-                    .font(.subheadline)
+                    .font(.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
 
-            if let footnote = item.footnote {
+            // A Name with its details names its first ayah in the View First Found door instead.
+            if let footnote = item.footnote, !item.footnoteInDetails {
                 Text(footnote)
                     .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .keepsFocusOverlayOpen()
-        .padding(.top, 24)
-        .padding(.bottom, 20)
     }
 
     private func actions(_ item: FocusItem) -> some View {

@@ -17,9 +17,69 @@ import SwiftUI
 
 // MARK: - One narrator
 
+/// A narrator's narrations by the grader the reader goes by (`HadithGrader`). The pack counted their
+/// grades over every grader at once, which is what All Graders shows.
+@MainActor
+enum HadithNarratorGrading {
+    /// Every narration naming him, each with its grade.
+    static func refs(id: Int) -> [HadithNarratorRef] {
+        let refs = HadithNarratorStore.shared.refs(id: id)
+        guard HadithGrader.current != .all else { return refs }
+        var books: [String: Book] = [:]
+        return refs.map { ref in
+            let book = books[ref.slug] ?? Book(slug: ref.slug)
+            books[ref.slug] = book
+            guard let grade = book.grade(numbered: ref.idInBook) else { return ref }
+            return HadithNarratorRef(slug: ref.slug, idInBook: ref.idInBook, role: ref.role, grade: grade)
+        }
+    }
+
+    /// A book's grades by the hadith's number, which is its row but in the later volumes of Musnad Ahmad:
+    /// the rows there are found through a map made once, not by a walk of the book each.
+    @MainActor
+    private final class Book {
+        private let data: HadithBookData?
+        private let grades: [UInt8]
+        private lazy var rows: [Int: Int] = Dictionary((data?.hadiths ?? []).map { ($0.idInBook, $0.row) },
+                                                       uniquingKeysWith: { first, _ in first })
+
+        init(slug: String) {
+            data = HadithCatalogBook.bySlug[slug].flatMap { HadithStore.shared.cachedBook(slug) ?? HadithStore.shared.book($0) }
+            grades = data.flatMap { HadithPictureData.shared.book(slug, rows: $0.hadiths.count)?.grades } ?? []
+        }
+
+        func grade(numbered number: Int) -> HadithGradeCategory? {
+            guard let data else { return nil }
+            let index = number - 1
+            let straight = data.hadiths.indices.contains(index) && data.hadiths[index].idInBook == number
+            guard let row = straight ? index : rows[number], grades.indices.contains(row) else { return nil }
+            return HadithGradeCategory(rawValue: Int(grades[row]))
+        }
+    }
+
+    static func profile(_ profile: HadithNarratorProfile, refs: [HadithNarratorRef]) -> HadithNarratorProfile {
+        guard HadithGrader.current != .all else { return profile }
+        var counts = [Int](repeating: 0, count: HadithGradeCategory.allCases.count)
+        for ref in refs { counts[ref.grade.rawValue] += 1 }
+        return profile.graded(counts)
+    }
+
+    /// The narrator last asked for: a popover's body asks each time it is drawn.
+    private static var last: (grader: HadithGrader, profile: HadithNarratorProfile)?
+
+    static func profile(id: Int) -> HadithNarratorProfile? {
+        let grader = HadithGrader.current
+        if let last, last.grader == grader, last.profile.id == id { return last.profile }
+        guard let pack = HadithNarratorStore.shared.profile(id: id) else { return nil }
+        let graded = profile(pack, refs: grader == .all ? [] : refs(id: id))
+        last = (grader, graded)
+        return graded
+    }
+}
+
 /// What a narrator's page shows, read as the page is made: his profile and the list of every
-/// narration naming him, each row knowing where he stands in its chain and how the pack counted its
-/// grade.
+/// narration naming him, each row knowing where he stands in its chain and what grade it is counted
+/// under.
 @MainActor
 final class HadithNarratorPage: ObservableObject {
     let profile: HadithNarratorProfile?
@@ -31,10 +91,10 @@ final class HadithNarratorPage: ObservableObject {
     /// held to it, his narrations there and no others, one tap from all of them: the book through
     /// its own chip in BOOKS, a chapter through the row that says so (`HadithListModel.held`).
     init(narratorID: Int, scope: HadithNarratorScope? = nil) {
-        let store = HadithNarratorStore.shared
-        let profile = store.profile(id: narratorID)
+        let found = HadithNarratorStore.shared.profile(id: narratorID)
+        let refs = found == nil ? [] : HadithNarratorGrading.refs(id: narratorID)
+        let profile = found.map { HadithNarratorGrading.profile($0, refs: refs) }
         self.profile = profile
-        let refs = profile == nil ? [] : store.refs(id: narratorID)
         // A row says where he stands when it is an end of the chain; a middle link says nothing.
         let badges = Dictionary(uniqueKeysWithValues: HadithListModel.places.map { ($0.role, $0.title) })
         list = HadithListModel(requests: refs.map { ref in
@@ -58,6 +118,19 @@ final class HadithNarratorPage: ObservableObject {
 /// that narrow the list under them, the books he is found in, the other ways the shelf writes him,
 /// then every narration naming him.
 struct HadithNarratorView: View {
+    let narratorID: Int
+    var scope: HadithNarratorScope? = nil
+
+    @AppStorage(HadithGrader.settingKey) private var grader = HadithGrader.albani.rawValue
+
+    var body: some View {
+        // Made again when the reader goes by another grader: every count and every row's grade follow it.
+        HadithNarratorScreen(narratorID: narratorID, scope: scope)
+            .id(grader)
+    }
+}
+
+private struct HadithNarratorScreen: View {
     let narratorID: Int
 
     @StateObject private var page: HadithNarratorPage
@@ -101,7 +174,7 @@ private struct HadithNarratorContent: View {
         HadithResolvedList(
             model: list,
             emptyText: String(localized: "No narration naming this narrator could be read."),
-            footnote: String(localized: "Counted ahead of time from the chains the app can read, about two thirds of the narrations in the eleven books that carry them. A narrator is matched by his name as each narration writes it; the written forms of one man are joined only where a title, a case ending, a shorter form of his name under his own student, or a nisba tells them apart and nothing else does, and each joined form is listed above with its count. A name that could be two men is left apart. A grade is the strongest word of each grader's verdict; Sahih al-Bukhari and Sahih Muslim carry no grade line and count as sahih, as the collections are.")
+            footnote: String(localized: "Counted ahead of time from the chains the app can read, about two thirds of the narrations in the eleven books that carry them. A narrator is matched by his name as each narration writes it; the written forms of one man are joined only where a title, a case ending, a shorter form of his name under his own student, or a nisba tells them apart and nothing else does, and each joined form is listed above with its count. A name that could be two men is left apart.") + " " + HadithGrader.current.countingRule + " " + String(localized: "Sahih al-Bukhari and Sahih Muslim carry no grade line and count as sahih, as the collections are.")
         ) {
             hero
             NarratorRiverSection(profile: profile, from: streams.from, onto: streams.onto, door: $door)
@@ -160,7 +233,7 @@ private struct HadithNarratorContent: View {
                     DataSplitBar(parts: grades.map { category in
                         DataSplitBar.Part(id: "\(category.rawValue)", value: Double(profile.count(category)),
                                           color: Self.gradeColor(category),
-                                          spoken: "\(profile.count(category).formatted()) \(category.title)")
+                                          spoken: HadithShare.graded(profile.count(category), category, of: profile.narrations))
                     }, height: 8)
                 }
                 if !grades.isEmpty {
@@ -170,7 +243,7 @@ private struct HadithNarratorContent: View {
                                 settings.hapticFeedback()
                                 withAnimation(.easeInOut) { list.grade = list.grade == category ? nil : category }
                             } label: {
-                                Text(verbatim: "\(profile.count(category).formatted()) \(category.title)")
+                                Text(verbatim: HadithShare.graded(profile.count(category), category, of: profile.narrations))
                                     .monospacedDigit()
                             }
                             .buttonStyle(.accentChip(filled: list.grade == category))
@@ -1013,7 +1086,7 @@ struct HadithNarratorsHubView: View {
             case .mostChains: HadithMostChainsView()
             case .shortest: LazyDestination { HadithClassView(kind: .shortestChains) }
             case .kinds: LazyDestination { HadithKindsView() }
-            case .numbers: LazyDestination { HadithInNumbersView() }
+            case .numbers: LazyDestination { StatsHost(.hadith) }
             }
         }
         #if DEBUG
@@ -1190,7 +1263,7 @@ struct HadithNarratorCard: View {
                     ForEach(present, id: \.rawValue) { category in
                         HStack(spacing: 4) {
                             Circle().fill(Self.color(category)).frame(width: 7, height: 7)
-                            Text(verbatim: "\(profile.count(category).formatted()) \(category.title)")
+                            Text(verbatim: HadithShare.graded(profile.count(category), category, of: total))
                                 .font(.caption)
                                 .monospacedDigit()
                         }
@@ -1247,7 +1320,7 @@ struct HadithNarratorCardPopover: View {
 
     var body: some View {
         Group {
-            if let profile = HadithNarratorStore.shared.profile(id: narratorID) {
+            if let profile = HadithNarratorGrading.profile(id: narratorID) {
                 HadithNarratorCard(profile: profile, open: open)
             } else {
                 EmptyStateView("This narrator's page could not be opened.",

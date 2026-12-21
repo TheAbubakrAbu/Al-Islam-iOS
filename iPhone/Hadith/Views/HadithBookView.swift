@@ -684,7 +684,10 @@ struct HadithBookView: View {
         // that was normalized at build time - no per-chapter Arabic fold on the main thread.
         // (Skipped when the filter row hides chapter matches; a number below still answers.)
         let folded = HadithFold.query(query)
-        let byText = searchFilters.shows(.chapters, in: .oneBook) ? data.chapters.filter { data.matches($0, folded) } : []
+        let letters = searchFilters.letters(for: query)
+        let byText = searchFilters.shows(.chapters, in: .oneBook) ? data.chapters.filter {
+            data.matches($0, folded) && (letters?.hold(in: $0.arabic + " " + $0.english) ?? true)
+        } : []
         // A number names a chapter by its position too: "15" lists chapter 15 above the hadith cited
         // 15, and "1:4" lists chapter 1 above its fourth hadith (Abu, 2026-09-21).
         let local = localQuery
@@ -802,11 +805,12 @@ struct HadithBookView: View {
         }
         let slug = book.slug
         let folded = HadithFold.query(query)
+        let letters = searchFilters.letters(for: query)
         headingSearchTask = Task {
             try? await Task.sleep(nanoseconds: 200_000_000)
             guard !Task.isCancelled else { return }
             let found = await Task.detached(priority: .userInitiated) {
-                HadithChapterHeadingIndex.shared.search(slug: slug, query: folded, limit: 200)
+                HadithChapterHeadingIndex.shared.search(slug: slug, query: folded, letters: letters, limit: 200)
             }.value
             guard !Task.isCancelled else { return }
             await MainActor.run {
@@ -833,7 +837,7 @@ struct HadithBookView: View {
                                   chapter: HadithBookData.Chapter, data: HadithBookData) -> some View {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         let arabic = HadithFold.isArabicScript(query) || (AppLanguage.isArabicScript && !match.heading.arabic.isEmpty)
-        let title = arabic ? HadithTashkeel.shown(match.heading.arabic) : match.heading.english
+        let title = arabic ? HadithTashkeel.shown(match.heading.arabic, dots: false, spacing: false) : match.heading.english
         return chapterLink(chapter, data: data, scrollToHadithId: hadith.idInBook) {
             VStack(alignment: arabic ? .trailing : .leading, spacing: 3) {
                 HighlightedSnippet(source: title, term: query, font: .subheadline.weight(.semibold),
@@ -962,7 +966,8 @@ struct HadithBookView: View {
             showHadithSettings: $showHadithSettings,
             listForJump: $listForJump
         ))
-        .sheet(isPresented: $showHadithSettings) {
+        // Another grader chosen in there is another question of the grade filters.
+        .sheet(isPresented: $showHadithSettings, onDismiss: { searchFilters.adoptStoredPreferences() }) {
             SettingsHadithView()
                 .smallMediumSheetPresentation()
         }
@@ -1221,6 +1226,7 @@ struct HadithBookView: View {
                                            ? (searchFilters.hasSessionFilters ? "No matches with these filters." : "No matches found.")
                                            : "No keyword matches. See the AI results above.",
                                            symbol: "text.magnifyingglass", size: aiHits.isEmpty ? .page : .row)
+                            ExactLettersOffRow(isOn: $searchFilters.exactLetters)
                         } footer: {
                             if searchFilters.hasSessionFilters, aiHits.isEmpty {
                                 Text("The filters above narrow this search. Reset them to search the whole book.")
@@ -1432,7 +1438,7 @@ struct HadithBookView: View {
             }
         }
         // The result rows paint by the Match button's rule, not only filter by it.
-        .environment(\.searchWordRule, searchFilters.highlightWordRule)
+        .environment(\.searchWordRule, searchFilters.highlightWordRule(for: searchText))
         .environment(\.hadithSearchPart, searchFilters.part)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
@@ -3631,9 +3637,10 @@ struct HadithChapterView: View {
                 .smallMediumSheetPresentation()
         }
         // The match rows paint by the Match button's rule, not only filter by it.
-        .environment(\.searchWordRule, searchFilters.highlightWordRule)
+        .environment(\.searchWordRule, searchFilters.highlightWordRule(for: searchText))
         .environment(\.hadithSearchPart, searchFilters.part)
-        .sheet(isPresented: $showChapterSettings) {
+        // Another grader chosen in there is another question of the grade filters.
+        .sheet(isPresented: $showChapterSettings, onDismiss: { searchFilters.adoptStoredPreferences() }) {
             SettingsHadithView()
                 .smallMediumSheetPresentation()
         }
@@ -4032,6 +4039,7 @@ struct HadithChapterView: View {
                             if matches.isEmpty {
                                 EmptyStateView(chapterEmptyMessage, symbol: "text.magnifyingglass",
                                                size: chapterAIHits.isEmpty ? .page : .row)
+                                ExactLettersOffRow(isOn: $searchFilters.exactLetters)
                             } else if let notice {
                                 Text(notice)
                                     .font(.caption)

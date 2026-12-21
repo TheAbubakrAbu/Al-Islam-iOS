@@ -291,7 +291,7 @@ struct BooksTogether: View {
             .prefix(4)
             .map { other in
                 DataCallout.Line(label: sharing.nodes[other].book.displayTitle,
-                                 value: sharing.share(of: index, in: other).formatted(.percent.precision(.fractionLength(0))))
+                                 value: HadithShare.percent(sharing.counts[index][other], of: sharing.nodes[index].hadiths))
             }
     }
 
@@ -366,9 +366,45 @@ private struct BooksTogetherInk: View {
     }
 }
 
+// MARK: - A count and its share
+
+/// A count beside its share of the whole it is part of: "3,481 Sahih (69%)" (Abu, 2026-12-20: "would be cool
+/// whenever mentioning numbers to also put percemtage too maybe on the bar itself if it fits else with the
+/// popover"). Whole percents, honest at both ends: a part that is there never reads 0%, and one that is not
+/// all of it never reads 100%.
+enum HadithShare {
+    static func percent(_ count: Int, of total: Int) -> String {
+        func written(_ whole: Int) -> String {
+            (Double(whole) / 100).formatted(.percent.precision(.fractionLength(0)))
+        }
+        guard count > 0, total > 0 else { return written(0) }
+        let whole = Int((Double(count) / Double(total) * 100).rounded())
+        let short: String
+        if whole < 1 {
+            short = "<" + written(1)
+        } else if whole >= 100, count < total {
+            short = ">" + written(99)
+        } else {
+            return written(min(whole, 100))
+        }
+        // The sign and its number stay in that order in a right-to-left interface.
+        return AppLanguage.isRightToLeft ? "\u{2066}" + short + "\u{2069}" : short
+    }
+
+    /// `text`, which already says the count, with its share after it.
+    static func adding(to text: String, _ count: Int, of total: Int) -> String {
+        "\(text) (\(percent(count, of: total)))"
+    }
+
+    /// "3,481 Sahih (69%)".
+    static func graded(_ count: Int, _ category: HadithGradeCategory, of total: Int) -> String {
+        adding(to: "\(count.formatted()) \(category.title)", count, of: total)
+    }
+}
+
 // MARK: - The grades
 
-/// How many of a book's hadiths have each grade.
+/// How many of a book's hadiths have each grade, by the grader the reader goes by (`HadithGrader`).
 struct HadithBookGrades: Identifiable {
     let book: HadithCatalogBook
     let counts: [(category: HadithGradeCategory, count: Int)]
@@ -392,46 +428,230 @@ struct HadithBookGrades: Identifiable {
     }
 }
 
-/// A book's hadiths as one bar in the colours of the grades. A finger reads out each part; a tap opens
-/// the hadiths it stands for.
+/// A book's hadiths as one bar in the colours of the grades, each part's share of the book written in it
+/// where it fits. A finger reads out each part, its count and its share; a tap opens the hadiths it
+/// stands for.
 struct HadithGradeBar: View {
     let grades: HadithBookGrades
-    var height: CGFloat = 12
     let open: (HadithGradeCategory) -> Void
+
+    @ScaledMetric(relativeTo: .caption2) private var textSize: CGFloat = 11
+    /// Past this a figure would outgrow what a bar is for; the counts beside it carry on growing.
+    private var figureSize: CGFloat { min(textSize, 20) }
 
     var body: some View {
         DataSplitBar(parts: grades.counts.map { entry in
             DataSplitBar.Part(id: "\(entry.category.rawValue)", value: Double(entry.count),
                               color: HadithNarratorCard.color(entry.category),
-                              spoken: "\(entry.count.formatted()) \(entry.category.title)")
-        }, height: height) { part in
+                              spoken: HadithShare.graded(entry.count, entry.category, of: grades.total))
+        }, height: figureSize + 9) { part in
             Int(part.id).flatMap(HadithGradeCategory.init(rawValue:)).map(open)
+        }
+        .overlay(shares)
+    }
+
+    /// The shares, each over its own part of `DataSplitBar`, which lays its parts out by the same rule. A
+    /// part its figure does not fit in goes without: never a figure cut short or shrunk.
+    private var shares: some View {
+        GeometryReader { geometry in
+            let room = geometry.size.width - 2 * CGFloat(max(grades.counts.count - 1, 0))
+            HStack(spacing: 2) {
+                ForEach(grades.counts, id: \.category.rawValue) { entry in
+                    let width = max(1, room * CGFloat(entry.count) / CGFloat(max(grades.total, 1)))
+                    let share = HadithShare.percent(entry.count, of: grades.total)
+                    ZStack {
+                        if DataTextWidth.widest([share], size: figureSize, weight: .semibold) + 10 <= width {
+                            Text(verbatim: share)
+                                .font(.system(size: figureSize, weight: .semibold))
+                                .monospacedDigit()
+                                .foregroundColor(Self.ink(on: entry.category))
+                                .fixedSize()
+                        }
+                    }
+                    .frame(width: width, height: geometry.size.height)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// The three grades are drawn deep on a light page and bright on a dark one, so what reads on them is
+    /// the page's own colour; the greys are faint on both.
+    private static func ink(on category: HadithGradeCategory) -> Color {
+        switch category {
+        case .sahih, .hasan, .daif: return Color(.systemBackground)
+        case .differ, .other, .none: return .primary
         }
     }
 }
 
-/// The colours of the grades, named.
+/// The colours of the grades, named, with how many hadiths have each and their share.
 struct HadithGradeLegend: View {
-    let categories: [HadithGradeCategory]
+    let counts: [(category: HadithGradeCategory, count: Int)]
+    let total: Int
 
     var body: some View {
         FlowLayout(spacing: 12) {
-            ForEach(categories, id: \.rawValue) { category in
-                InkKey(title: category.title) {
+            ForEach(counts, id: \.category.rawValue) { entry in
+                InkKey(title: HadithShare.graded(entry.count, entry.category, of: total)) {
                     RoundedRectangle(cornerRadius: 2, style: .continuous)
-                        .fill(HadithNarratorCard.color(category))
+                        .fill(HadithNarratorCard.color(entry.category))
                         .frame(width: 10, height: 10)
                 }
             }
         }
         .font(.caption)
+        .monospacedDigit()
         .foregroundStyle(.secondary)
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// How every book of the shelf is graded, for the chart on the Hadith tab and on Hadith Stats.
+struct HadithShelfGrades: Identifiable {
+    /// The same row of a list whoever's grades it holds.
+    var id: String { Self.rowID }
+    static let rowID = "hadith-shelf-grades"
+    /// The books most of whose hadiths have a grade, in the shelf's order.
+    let books: [HadithBookGrades]
+    /// The others, by title.
+    let ungraded: [String]
+    let grader: HadithGrader
+
+    /// Those books' hadiths together, by grade.
+    let counts: [(category: HadithGradeCategory, count: Int)]
+    let total: Int
+
+    /// Counted from the grades the app ships, so no book is opened for it. Off the main thread.
+    static func make() -> HadithShelfGrades {
+        let grader = HadithGrader.current
+        let every = HadithCatalogBook.all.compactMap { book in
+            HadithPictureData.shared.rowCount(book.slug).flatMap { HadithBookGrades.make(book, hadiths: $0) }
+        }
+        let books = every.filter(\.isWorthDrawing)
+        let counts = HadithGradeCategory.allCases.compactMap { category -> (category: HadithGradeCategory, count: Int)? in
+            let count = books.reduce(0) { sum, book in
+                sum + (book.counts.first { $0.category == category }?.count ?? 0)
+            }
+            return count > 0 ? (category, count) : nil
+        }
+        return HadithShelfGrades(books: books, ungraded: every.filter { !$0.isWorthDrawing }.map(\.book.displayTitle),
+                                 grader: grader, counts: counts, total: books.reduce(0) { $0 + $1.total })
+    }
+}
+
+/// What the charts and lists of grades count by, in a sentence.
+extension HadithGrader {
+    var countingRule: String {
+        self == .all
+            ? String(localized: "A grade is the strongest word of each grader's verdict, and where the graders do not agree the hadith counts under Graders differ.")
+            : String(localized: "The grades are \(title)'s, and the next grader's where \(title) gave none.")
+    }
+
+    /// The setting, for a picker.
+    @MainActor
+    static var choice: Binding<HadithGrader> {
+        Binding(get: { current }, set: { Settings.shared.hadithGrader = $0.rawValue })
+    }
+}
+
+/// The graders to choose from, for a picker over `HadithGrader`.
+struct HadithGraderOptions: View {
+    var body: some View {
+        ForEach(HadithGrader.allCases) { grader in
+            Text(verbatim: grader.title).tag(grader)
+        }
+    }
+}
+
+/// Whose grades a chart counts, and the Hadith Grades setting in the same words: changed here, the chart is
+/// counted again in place.
+struct HadithGraderMenu: View {
+    @Environment(\.appearance) private var appearance
+    @AppStorage(HadithGrader.settingKey) private var stored = HadithGrader.albani.rawValue
+
+    var body: some View {
+        let grader = HadithGrader(rawValue: stored) ?? .albani
+        Menu {
+            Picker("Hadith Grades", selection: Binding(get: { grader }, set: { picked in
+                guard picked != grader else { return }
+                Settings.shared.hapticFeedback()
+                HadithGrader.choice.wrappedValue = picked
+            })) {
+                HadithGraderOptions()
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(verbatim: grader == .all ? grader.title : String(localized: "Graded by \(grader.title)"))
+                    .multilineTextAlignment(.leading)
+                Image(systemName: "chevron.up.chevron.down")
+                    .imageScale(.small)
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundColor(appearance.accent)
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .padding(.vertical, -6)
+        .accessibilityHint(Text("Chooses whose grading the app goes by"))
+    }
+}
+
+/// How each book's hadiths are graded, a bar a book under one key (Abu, 2026-12-20: "for how each books
+/// hadiths are graded that is so sick that should be on the main page"): the Hadith tab's section and the
+/// first chart of Hadith Stats are this one view.
+struct HadithGradesChart: View {
+    let shelf: HadithShelfGrades
+    /// On the tab: the note keeps to whose grades they are.
+    var brief = false
+    let open: (String, HadithGradeCategory) -> Void
+
+    var body: some View {
+        DataChartBlock(title: String(localized: "How each book's hadiths are graded"), note: note) {
+            VStack(alignment: .leading, spacing: 12) {
+                HadithGraderMenu()
+                HadithGradeLegend(counts: shelf.counts, total: shelf.total)
+                ForEach(shelf.books) { book in
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(book.book.displayTitle).font(.caption.weight(.semibold))
+                            Spacer(minLength: 8)
+                            Text(String(localized: "\(book.total) hadiths")).font(.caption2).monospacedDigit().foregroundStyle(.secondary)
+                        }
+                        HadithGradeBar(grades: book) { open(book.id, $0) }
+                    }
+                }
+            }
+        }
+    }
+
+    private var note: String {
+        var parts = [String(localized: "Each bar is a book, and each percentage is of that book; the key counts these books together."),
+                     shelf.grader.countingRule,
+                     String(localized: "The two Sahihs carry no grade line and count as sahih. Tap a part to see its hadiths.")]
+        if brief { parts.removeFirst() }
+        if !brief, !shelf.ungraded.isEmpty {
+            parts.append(String(localized: "Left out, having no grade for most of their hadiths: \(shelf.ungraded.formatted(.list(type: .and)))."))
+        }
+        return parts.joined(separator: " ")
     }
 }
 
 /// Every hadith of a book with one grade.
 struct HadithGradeListView: View {
+    let book: HadithCatalogBook
+    let category: HadithGradeCategory
+    @AppStorage(HadithGrader.settingKey) private var grader = HadithGrader.albani.rawValue
+
+    var body: some View {
+        // Another grader's list is another list.
+        HadithGradeList(book: book, category: category)
+            .id(grader)
+    }
+}
+
+private struct HadithGradeList: View {
     let book: HadithCatalogBook
     let category: HadithGradeCategory
     @StateObject private var list: HadithListModel
@@ -455,7 +675,7 @@ struct HadithGradeListView: View {
         HadithResolvedList(
             model: list,
             emptyText: String(localized: "No hadith of this book has this grade."),
-            footnote: String(localized: "A grade is the strongest word of each grader's verdict; where the graders do not agree, the hadith counts under Graders differ. Sahih al-Bukhari and Sahih Muslim carry no grade line and count as sahih, as the collections are.")
+            footnote: HadithGrader.current.countingRule + " " + String(localized: "Sahih al-Bukhari and Sahih Muslim carry no grade line and count as sahih, as the collections are.")
         ) {
             EmptyView()
         }
@@ -607,6 +827,8 @@ struct HadithBookNumbersView: View {
 
     @State private var numbers: HadithBookNumbers?
     @State private var door: HadithBookNumbersDoor?
+    @AppStorage(HadithGrader.settingKey) private var grader = HadithGrader.albani.rawValue
+    @State private var countedBy: String?
 
     var body: some View {
         List {
@@ -627,10 +849,14 @@ struct HadithBookNumbersView: View {
         .navigationTitle(String(localized: "Stats"))
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(item: $door) { door in destination(door) }
-        .task {
-            guard numbers == nil else { return }
+        // Counted once, and again when the reader goes by another grader.
+        .task(id: grader) {
+            guard countedBy != grader else { return }
             let book = book, data = bookData
-            numbers = await Task.detached(priority: .userInitiated) { HadithBookNumbers.make(book, data: data) }.value
+            let made = await Task.detached(priority: .userInitiated) { HadithBookNumbers.make(book, data: data) }.value
+            guard !Task.isCancelled else { return }
+            numbers = made
+            countedBy = grader
         }
     }
 
@@ -709,7 +935,8 @@ struct HadithBookNumbersView: View {
                                note: String(localized: "By how many hadiths each holds. Tap one to open it.")) {
                     DataRowChart(bars: ranked.map { chapter in
                         DataBar(id: "\(chapter.id)", label: Self.shortTitle(chapter.title), value: Double(chapter.count),
-                                spoken: String(localized: "\(chapter.count) hadiths"))
+                                spoken: HadithShare.adding(to: String(localized: "\(chapter.count) hadiths"), chapter.count,
+                                                           of: numbers.shelf.hadiths))
                     }, rowHeight: 28, select: { bar in
                         if let id = Int(bar.id) { open(id, nil) }
                     })
@@ -733,9 +960,10 @@ struct HadithBookNumbersView: View {
         if let grades = numbers.grades, grades.isWorthDrawing, grades.counts.count > 1 {
             Section {
                 DataChartBlock(title: String(localized: "How its hadiths are graded"),
-                               note: String(localized: "A grade is the strongest word of each grader's verdict, and where the graders do not agree the hadith counts under Graders differ. Tap a grade to see its hadiths.")) {
+                               note: HadithGrader.current.countingRule + " " + String(localized: "Tap a grade to see its hadiths.")) {
                     VStack(alignment: .leading, spacing: 12) {
-                        HadithGradeBar(grades: grades, height: 14) { door = .grade($0) }
+                        HadithGraderMenu()
+                        HadithGradeBar(grades: grades) { door = .grade($0) }
                         FlowLayout(spacing: 6) {
                             ForEach(grades.counts, id: \.category.rawValue) { entry in
                                 Button {
@@ -744,7 +972,7 @@ struct HadithBookNumbersView: View {
                                 } label: {
                                     HStack(spacing: 5) {
                                         Circle().fill(HadithNarratorCard.color(entry.category)).frame(width: 8, height: 8)
-                                        Text(verbatim: "\(entry.count.formatted()) \(entry.category.title)").monospacedDigit()
+                                        Text(verbatim: HadithShare.graded(entry.count, entry.category, of: grades.total)).monospacedDigit()
                                     }
                                 }
                                 .buttonStyle(.accentChip)
@@ -767,8 +995,9 @@ struct HadithBookNumbersView: View {
                                note: String(localized: "How much of \(book.displayTitle) each other book carries too, in the same words or nearly.")) {
                     DataRowChart(bars: numbers.shared.map { entry in
                         DataBar(id: entry.book.slug, label: entry.book.displayTitle, value: Double(entry.count) / total,
-                                spoken: String(localized: "\(entry.count) hadiths"))
-                    }, figure: { $0.value.formatted(.percent.precision(.fractionLength(0))) })
+                                spoken: HadithShare.adding(to: String(localized: "\(entry.count) hadiths"), entry.count,
+                                                           of: numbers.shelf.hadiths))
+                    }, figure: { HadithShare.percent(Int(($0.value * total).rounded()), of: numbers.shelf.hadiths) })
                 }
             } header: {
                 Text("SHARED WITH OTHER BOOKS")
@@ -802,7 +1031,8 @@ struct HadithBookNumbersView: View {
                                note: String(localized: "Those the compiler heard the most hadiths of this book from himself, the last name in their chains. Tap one to open the narrator's page.")) {
                     DataRowChart(bars: numbers.teachers.map { teacher in
                         DataBar(id: "\(teacher.id)", label: teacher.name, value: Double(teacher.count),
-                                spoken: String(localized: "\(teacher.count) hadiths"))
+                                spoken: HadithShare.adding(to: String(localized: "\(teacher.count) hadiths"), teacher.count,
+                                                           of: numbers.shelf.hadiths))
                     }, rowHeight: 28, select: { bar in
                         if let id = Int(bar.id) { door = .narrator(id) }
                     })
@@ -816,12 +1046,13 @@ struct HadithBookNumbersView: View {
     @ViewBuilder
     private func lengthsSection(_ numbers: HadithBookNumbers) -> some View {
         if numbers.lengths.count > 1 {
+            let counted = numbers.lengths.reduce(0) { $0 + $1.count }
             Section {
                 DataChartBlock(title: String(localized: "Hadiths by narrators to the Prophet ﷺ"),
                                note: String(localized: "The hadiths of this book with a whole chain, by how many narrators stand between the compiler and the Prophet ﷺ.")) {
                     DataColumnChart(bars: numbers.lengths.map { entry in
                         DataBar(id: "\(entry.length)", label: "\(entry.length)", value: Double(entry.count),
-                                spoken: String(localized: "\(entry.count) hadiths"))
+                                spoken: HadithShare.adding(to: String(localized: "\(entry.count) hadiths"), entry.count, of: counted))
                     }, selected: numbers.lengths.max { $0.count < $1.count }.map { "\($0.length)" },
                        height: 140, xTitle: String(localized: "Narrators in the chain"))
                 }

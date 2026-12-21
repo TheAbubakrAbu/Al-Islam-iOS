@@ -195,7 +195,7 @@ enum SettingsHadithPage: String, CaseIterable, Hashable {
     var caption: String {
         switch self {
         case .readingView: return String(localized: "The Hadith tab, the name of Allah in red, chain counts")
-        case .arabicText: return String(localized: "Show Arabic, its face and size")
+        case .arabicText: return String(localized: "Show Arabic, face, size, beginner mode")
         case .englishText: return String(localized: "Show English, its size")
         case .favorites: return String(localized: "Edit books, chapters, hadiths")
         }
@@ -206,7 +206,7 @@ enum SettingsHadithPage: String, CaseIterable, Hashable {
 /// A sub-screen of Islam Settings - the fourth area, for everything that is not the Quran, the prayer
 /// times or the hadith books.
 enum SettingsIslamPage: String, CaseIterable, Hashable {
-    case arabicText, textSize, alphabet, libraries
+    case arabicText, alphabet, libraries
     #if HAS_QURAN
     case sunnahReminders
     #endif
@@ -214,7 +214,6 @@ enum SettingsIslamPage: String, CaseIterable, Hashable {
     var title: String {
         switch self {
         case .arabicText: return String(localized: "Arabic Text")
-        case .textSize: return String(localized: "Text Size")
         case .alphabet: return String(localized: "Arabic Alphabet")
         case .libraries: return String(localized: "Libraries")
         #if HAS_QURAN
@@ -226,7 +225,6 @@ enum SettingsIslamPage: String, CaseIterable, Hashable {
     var systemImage: String {
         switch self {
         case .arabicText: return "textformat.ar"
-        case .textSize: return "textformat.size"
         // An Arabic letter in both languages: "abc" drew Latin letters for the Arabic alphabet.
         case .alphabet: return "character.ar"
         case .libraries: return "square.grid.2x2"
@@ -238,8 +236,7 @@ enum SettingsIslamPage: String, CaseIterable, Hashable {
 
     var caption: String {
         switch self {
-        case .arabicText: return String(localized: "The face for duas, dhikr, names, letters; Highlight Allah")
-        case .textSize: return String(localized: "How large the Islam tab's text reads")
+        case .arabicText: return String(localized: "Face and size for duas, dhikr, names; Highlight Allah")
         case .alphabet: return String(localized: "Arabic size, English readings, sukoon")
         #if HAS_ADHAN && HAS_QURAN
         case .libraries: return String(localized: "Article length, grid or rows, Word of the Day, Fajr")
@@ -337,6 +334,9 @@ struct SettingsRowLabel: View {
     var secondaryTint: Color? = nil
     /// A short state read-out ("On", "3 passages") at the trailing edge.
     var value: String? = nil
+    /// The value's colour on a row that opens a menu, the accent, as `SettingsMenuRow` draws its choice.
+    /// nil is the gray of a door's value.
+    var valueTint: Color? = nil
     /// A chip of the row's own in place of the accent symbol chip (the theme legend's rainbow).
     var chip: AnyView? = nil
     /// A trailing accessory after the value: a count pill, a title in Arabic. Every door row in the
@@ -404,10 +404,12 @@ struct SettingsRowLabel: View {
             if stacks, let value {
                 Text(value)
                     .font(valueFont)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(valueStyle)
             }
         }
     }
+
+    private var valueStyle: AnyShapeStyle { valueTint.map { AnyShapeStyle($0) } ?? AnyShapeStyle(.secondary) }
 
     /// The value at the title's own size, in gray, the way iOS Settings draws a row's value and the
     /// way a menu row (`SettingsMenuRow`) draws its choice: in a caption's size the Reciter door's name
@@ -440,7 +442,7 @@ struct SettingsRowLabel: View {
                 } value: {
                     Text(value)
                         .font(valueFont)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(valueStyle)
                         .lineLimit(2)
                 }
                 .layoutPriority(1)
@@ -636,7 +638,7 @@ extension SettingsSearchEntry.Destination {
             #endif
             case .islam: return .islam
             }
-        case .tutorials, .widgets: return .general
+        case .tutorials, .widgets, .reset: return .general
         case .credits, .credit, .whatsNew: return .credits
         }
     }
@@ -655,7 +657,7 @@ extension SettingsSearchEntry {
         #if HAS_HADITH
         entries += hadithEntries
         #endif
-        return entries + islamEntries + appearanceEntries + aboutYouEntries + youInNumbersEntries + backupEntries + tipsEntries + featureListEntries + tutorialEntries + widgetEntries + creditEntries + whatsNewEntries
+        return entries + islamEntries + appearanceEntries + aboutYouEntries + youInNumbersEntries + backupEntries + tipsEntries + featureListEntries + tutorialEntries + widgetEntries + resetEntries + creditEntries + whatsNewEntries
     }()
 
     /// iCloud Backup's entries, which only Al-Islam has (`HAS_ICLOUD_BACKUP`): the companion apps never
@@ -785,7 +787,7 @@ enum SettingsSearchDestinationView {
         case .appearance: AppearanceSettingsScreen()
         case .appearancePage(let page): AppearancePageView(page: page)
         case .aboutYou: AboutYouSettingsView()
-        case .youInNumbers: YouInNumbersView()
+        case .youInNumbers: StatsHost(.you)
         case .usageRecording: UsageRecordingView()
         case .simpleMode: SimpleModeSettingsView()
         #if HAS_ICLOUD_BACKUP
@@ -798,6 +800,7 @@ enum SettingsSearchDestinationView {
         case .tutorial(let tab): TabTutorialView(tab: tab)
         case .tutorials: TutorialsSettingsView()
         case .widgets: WidgetsSettingsView()
+        case .reset: ResetSettingsView()
         case .credits: CreditsView(presentedAsSheet: false)
         case .whatsNew: WhatsNewView(releases: WhatsNewCatalog.releases, isSheet: false)
         case .credit(let id): CreditsView(presentedAsSheet: false, scrollTo: id)

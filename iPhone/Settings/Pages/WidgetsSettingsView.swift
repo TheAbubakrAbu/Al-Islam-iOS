@@ -77,7 +77,7 @@ struct WidgetsSettingsView: View {
                         subtitle: String(localized: "The color the widgets are drawn in"),
                         destination: .appearance)
         } header: {
-            Text("MORE")
+            Text("SETTINGS THEY FOLLOW")
         } footer: {
             Text("The widgets follow your city, your prayer calculation and these settings. A change here reaches them within a few seconds.")
         }

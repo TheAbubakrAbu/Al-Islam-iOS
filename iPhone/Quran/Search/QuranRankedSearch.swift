@@ -10,6 +10,10 @@ import Foundation
 //
 //   1. the words as typed (a whole-word hit beats a substring hit)
 //   2. stemmed and spell-corrected forms ("praying" -> "pray", "رحمته" -> "رحمة", "mercyful" -> "merciful")
+//      An Arabic stem is a few letters, so it counts only as a form of the typed word: behind
+//      affixes ("الميزان" does not reach يَمِيزَ), and never in a word the morphology pack files
+//      under another root (`WordRoots`: "المال" does not reach مَٰلِكِ). Every OTHER word of the
+//      typed word's root is the Match: Root search's to list (`rootSearch`), not this lane's.
 //   3. for a romanised word, the SOUND OUTLINE of the app's own transliteration ("tawbah" reaches
 //      "tawbatu", "dhikr" reaches "zikr", "shaytan" reaches "Shaitaana": see `romanKey`)
 //   4. the consonant skeleton, a poor man's root search for Arabic ("صبر" -> "الصابرين") and the
@@ -60,6 +64,28 @@ enum QuranRankedSearch {
         /// word's STEM paints that stem, the letters it really carries. Painting the typed word there
         /// found nothing and lit the "closest" word instead (2026-12-19: الميزان lit ٱللَّهُ in 8:37).
         var rowHighlights: [String: String] = [:]
+        /// An Arabic query: for each typed word, the roots of the Quran's words that are that word
+        /// (`MorphologyStore` ids, in the order typed, each once). "الميزان" names no root as typed,
+        /// and the corpus files it under و ز ن. The screen offers Match: Root on these, and shows a
+        /// one-word query's in its ROOTS AND WORDS rows. Nothing for a particle (`rootIDs`).
+        var roots: [Int] = []
+        /// How many words the query was read as.
+        var words = 0
+        /// The text these roots answer, as it was handed to the search (trimmed), so a screen holding
+        /// the last answer while the next is on its way does not show it against the new text.
+        var asked = ""
+        /// Match: Root (`rootSearch`). For each row, by entry id: the words that answered, by their
+        /// place in the ayah's Hafs text (word n as `MorphologyStore` counts them, in order, each
+        /// once). The row lights these words where they stand. Their spelling is not enough to go
+        /// by: مَنَّ ("He bestowed", م ن ن) is spelled like every مِن of its ayah, and the text
+        /// with its marks hidden spells مَوَٰزِينُهُۥ another way than the text with them.
+        var rowWords: [String: [Int]] = [:]
+        /// Match: Root. The rows whose `rowHighlights` are whole written words of the ayah, for a
+        /// screen that can only paint by spelling (it paints them as whole words: قُلۡ is two
+        /// letters, which as a run is also inside قَلِيلٗا and قُلُوبِهِمۡ).
+        var wholeWordRows: Set<String> = []
+        /// Match: Root. The typed words the corpus gives no root, which were matched as typed.
+        var rootless: [String] = []
 
         var isEmpty: Bool { hits.isEmpty }
 
@@ -673,12 +699,17 @@ enum QuranRankedSearch {
         let hamza: Settings.HamzaPrecisionFilter?
         /// Arabic script: its stems are matched where they stand as a word's stem (`stemStands`).
         let isArabic: Bool
+        /// What the corpus knows of the word's root (`WordRoots.family`): its roots, and the words
+        /// of other roots that only look like it. Nil off iOS, for Latin script, and for a word the
+        /// Quran does not hold or gives no root.
+        let family: Family?
 
         init(text: String, stems: [String], fuzzy: String?, skeleton: String?, rawSkeleton: String,
              isArabic: Bool, romanised: Bool, highlight: String,
-             alternates: [String] = [], hamza: Settings.HamzaPrecisionFilter? = nil) {
+             alternates: [String] = [], hamza: Settings.HamzaPrecisionFilter? = nil, family: Family? = nil) {
             self.text = text
             self.isArabic = isArabic
+            self.family = family
             alternateBytes = alternates.map { Array($0.utf8) }
             alternatePadded = alternates.map { Array(" \($0) ".utf8) }
             self.hamza = hamza
@@ -889,7 +920,11 @@ enum QuranRankedSearch {
     /// Best Match list (Abu, 2026-12-19); "المتقين" reached "متقبل". So the letters around the run
     /// have to be affixes: clitics before it, endings after it. A word that only shares the letters
     /// is not counted; an inflection of the typed word still is (المؤمنون finds بِمُؤۡمِنِينَ).
-    private static func stemStands(_ stem: [UInt8], in text: [UInt8]) -> Int? {
+    ///
+    /// With a `family` (the typed word's root is known, see `WordRoots`), a word the corpus files
+    /// under ANOTHER root never counts, even behind the right affixes: مَٰلِكِ ("master") reads as
+    /// مال and ك under "المال", and ٱمۡرَأَتُهُۥ ("his wife") as أمر and its endings under "الأمر".
+    private static func stemStands(_ stem: [UInt8], in text: [UInt8], family: Family? = nil) -> Int? {
         guard !stem.isEmpty else { return nil }
         var from = 0
         while let at = find(stem, in: text, from: from) {
@@ -897,10 +932,8 @@ enum QuranRankedSearch {
             while start > 0, text[start - 1] != 0x20 { start -= 1 }
             var end = at + stem.count
             while end < text.count, text[end] != 0x20 { end += 1 }
-            let lead = text[start..<at]
-            if stemLeads.contains(where: { $0.elementsEqual(lead) })
-                || (presentOpenings.contains { stem.starts(with: $0) } && stemFutureLeads.contains { $0.elementsEqual(lead) }),
-               stemTails.contains(Array(text[(at + stem.count)..<end])) {
+            if affixes(lead: text[start..<at], tail: text[(at + stem.count)..<end], around: stem),
+               !(family?.strangers.contains(Array(text[start..<end])) ?? false) {
                 return at
             }
             // UTF-8 resynchronises: the stem opens on a lead byte, so the next hit is a whole letter on.
@@ -908,6 +941,274 @@ enum QuranRankedSearch {
         }
         return nil
     }
+
+    /// Whether the letters around a stem are affixes: `lead` before it, `tail` after it.
+    private static func affixes(lead: ArraySlice<UInt8>, tail: ArraySlice<UInt8>, around stem: [UInt8]) -> Bool {
+        (stemLeads.contains { $0.elementsEqual(lead) }
+            || (presentOpenings.contains { stem.starts(with: $0) } && stemFutureLeads.contains { $0.elementsEqual(lead) }))
+            && stemTails.contains(Array(tail))
+    }
+
+    // MARK: - Roots
+
+    /// What the morphology pack says about one typed Arabic word (`WordRoots.family`).
+    struct Family {
+        /// The roots of the Quran's words that ARE the typed word (`MorphologyStore` ids).
+        let roots: [Int]
+        /// Those roots and the ones the corpus files apart from them though they are one family of
+        /// words (`WordRoots.siblingRoots`): a word of any of these is never a look-alike.
+        let kin: Set<Int>
+        /// Written words of OTHER roots in which a stem stands by its affixes, the look-alikes, each
+        /// also as the stems lane writes it.
+        let strangers: Set<[UInt8]>
+    }
+
+    #if os(iOS)
+    /// The root of every written word of the Quran, by the word as the search lanes spell it.
+    ///
+    /// The morphology pack names the root of every word of the Hafs text (`MorphologyStore`, one id
+    /// per word). Here each word is folded the three ways the Arabic lane folds an ayah and filed
+    /// under its root, so a TYPED word can be asked what it is. Two things read the answer:
+    ///
+    ///  - Best Match's stems (`stemStands`): a stem is letters, and letters alone cannot tell a
+    ///    word's own forms from a word of another root that wears them behind the right affixes.
+    ///  - Match: Root (`rootSearch`): the typed word's roots, whose every word it lists.
+    ///
+    /// 2026-12-20, twice the same day. First a word of the same root counted wherever the stem sat
+    /// in it ("العلم" reached يَعۡلَمُونَ but not عَلِيم, "الميزان" not ٱلۡوَزۡن): a rule nobody could
+    /// say in a sentence. Abu: "allow me to only search just for what I searched or all roots". So
+    /// the lane keeps to the typed word, and the whole root is a choice of its own.
+    ///
+    /// Built once, on the first Arabic query, from the Hafs text whatever riwayah is on screen: a
+    /// riwayah's word that Hafs spells the same way is found, any other is a word of unknown root.
+    final class WordRoots {
+        /// Every distinct folded word between spaces, to find a typed word standing as one.
+        let blob: [UInt8]
+        /// Folded word to its roots: up to three ids of 16 bits each (there are 1,642 roots), none
+        /// for a word the corpus gives no root (particles, most names). One id, but for the few
+        /// spellings two words share.
+        let packs: [[UInt8]: UInt64]
+        /// Hafs ayahs whose words could not be counted against the pack's (a test holds this at 0).
+        let unaligned: Int
+        /// Roots the corpus files apart that are one family of words (`siblingRoots`), by id.
+        private let siblings: [Int: [Int]]
+
+        /// Roots the corpus keeps apart though they are one family: ٱلنَّاس is filed under ن و س, and
+        /// أُنَاس, إِنس and إِنسَان under ء ن س (the lexicons derive the first from the second).
+        private static let siblingRoots: [[String]] = [["\u{0646} \u{0648} \u{0633}", "\u{0621} \u{0646} \u{0633}"]]
+
+        init?(surahs: [Surah]) {
+            guard MorphologyStore.isBundled else { return nil }
+            var packs: [[UInt8]: UInt64] = [:]
+            // The same written word recurs (77,430 words, about 19,000 spellings): each is folded
+            // once, and filed again only under a root it has not been seen with. Keyed by its bytes:
+            // a String key is compared and hashed as Unicode, several times the cost for Arabic.
+            var known: [[UInt8]: (forms: [[UInt8]], roots: UInt64)] = [:]
+            var unaligned = 0
+            var rooted = 0
+            for surah in surahs {
+                for ayah in surah.ayahs where !ayah.textHafs.isEmpty {
+                    // The pack's own word breaks (`WordTokens.ranges`), read off the scalars: the
+                    // count below is checked against the pack's for every ayah.
+                    let words = ayah.textHafs.unicodeScalars.split(whereSeparator: Self.isBreak)
+                    guard let ids = MorphologyStore.shared.ids(surah: surah.id, ayah: ayah.id),
+                          ids.roots.count == words.count else {
+                        unaligned += 1
+                        continue
+                    }
+                    for (index, scalars) in words.enumerated() {
+                        let root = ids.roots[index]
+                        if root > 0 { rooted += 1 }
+                        let word = Substring(scalars)
+                        let key = Array(word.utf8)
+                        let entry: (forms: [[UInt8]], roots: UInt64)
+                        if let seen = known[key] {
+                            let wider = Self.adding(root, to: seen.roots)
+                            if wider == seen.roots { continue }
+                            entry = (seen.forms, wider)
+                        } else {
+                            entry = (Self.folds(of: String(word)), Self.adding(root, to: 0))
+                        }
+                        known[key] = entry
+                        for form in entry.forms {
+                            packs[form] = Self.adding(root, to: packs[form] ?? 0)
+                        }
+                    }
+                }
+            }
+            guard rooted > 0 else { return nil }
+            var blob: [UInt8] = [0x20]
+            blob.reserveCapacity(packs.count * 16)
+            for form in packs.keys {
+                blob.append(contentsOf: form)
+                blob.append(0x20)
+            }
+            self.blob = blob
+            self.packs = packs
+            self.unaligned = unaligned
+            var byLetters: [String: Int] = [:]
+            var id = 1
+            while let root = MorphologyStore.shared.root(id: id) {
+                byLetters[root.letters] = id
+                id += 1
+            }
+            var siblings: [Int: [Int]] = [:]
+            for family in Self.siblingRoots {
+                let ids = family.compactMap { byLetters[$0] }
+                for id in ids { siblings[id] = ids.filter { $0 != id } }
+            }
+            self.siblings = siblings
+        }
+
+        /// The written words of an ayah's Hafs text, in the pack's own order: place n is the word
+        /// `MorphologyStore` numbers n.
+        static func words(of hafs: String) -> [String] {
+            hafs.unicodeScalars.split(whereSeparator: isBreak).map { String(Substring($0)) }
+        }
+
+        /// The separators between the words of an ayah, as `WordTokens` reads them.
+        private static func isBreak(_ scalar: Unicode.Scalar) -> Bool {
+            switch scalar.value {
+            case 0x20, 0x09, 0x0A, 0x0D, 0xA0, 0x2009, 0x200A, 0x202F: return true
+            default: return false
+            }
+        }
+
+        /// One word the three ways the index folds an ayah (`QuranData.makeVerseIndexEntry`): the fold
+        /// of the marks-free text, the fold with the dagger alif dropped, and the raw fold (a dagger
+        /// alif reads as ا). Usually two spellings; one for a word with no dagger alif.
+        static func folds(of word: String) -> [[UInt8]] {
+            var out: [[UInt8]] = []
+            for text in [word.removingArabicDiacriticsAndSigns, word.removingDaggerAlifForSearch, word] {
+                let fold = Settings.shared.cleanSearch(text, whitespace: true)
+                guard !fold.isEmpty, !fold.contains(" ") else { continue }
+                let form = Array(fold.utf8)
+                if !out.contains(form) { out.append(form) }
+            }
+            return out
+        }
+
+        private static func adding(_ root: Int, to pack: UInt64) -> UInt64 {
+            guard root > 0, root <= 0xFFFF else { return pack }
+            for slot in 0..<3 {
+                let held = (pack >> UInt64(slot * 16)) & 0xFFFF
+                if held == UInt64(root) { return pack }
+                if held == 0 { return pack | (UInt64(root) << UInt64(slot * 16)) }
+            }
+            return pack
+        }
+
+        static func ids(in pack: UInt64) -> [Int] {
+            var out: [Int] = []
+            for slot in 0..<3 {
+                let held = Int((pack >> UInt64(slot * 16)) & 0xFFFF)
+                if held != 0 { out.append(held) }
+            }
+            return out
+        }
+
+        /// The roots of a folded word, empty for a word with none, nil for no word of the Quran.
+        func roots(of folded: String) -> [Int]? {
+            packs[Array(folded.utf8)].map(Self.ids(in:))
+        }
+
+        /// Every place `needle` sits in a written word: the word, and what stands before and after it.
+        private func words(holding needle: [UInt8],
+                           _ body: (_ word: ArraySlice<UInt8>, _ lead: ArraySlice<UInt8>, _ tail: ArraySlice<UInt8>) -> Void) {
+            guard !needle.isEmpty else { return }
+            var from = 0
+            while let at = QuranRankedSearch.find(needle, in: blob, from: from) {
+                var start = at
+                while start > 0, blob[start - 1] != 0x20 { start -= 1 }
+                var end = at + needle.count
+                while end < blob.count, blob[end] != 0x20 { end += 1 }
+                body(blob[start..<end], blob[start..<at], blob[(at + needle.count)..<end])
+                from = at + 1
+            }
+        }
+
+        /// What the corpus says about a typed word, or nil when it knows no root for it.
+        ///
+        /// The word's roots are those of the Quran's words that ARE it: written exactly so (or as
+        /// one of `alternates`, the mushaf's spelling among them); failing that, the word behind
+        /// clitics and endings; failing that, its stem standing the same way. The first of these
+        /// that finds any word decides, so a word the Quran holds with no root (فِرۡعَوۡن) is not
+        /// handed the root of another word its stem happens to spell.
+        ///
+        /// Its strangers are the words of any OTHER root (its `siblingRoots` aside) in which one of
+        /// its stems stands by its affixes.
+        func family(text: String, alternates: [String], stems: [String]) -> Family? {
+            var own: Set<Int> = []
+            var found = false
+            let spellings = ([text] + alternates).map { Array($0.utf8) }
+            for spelling in spellings {
+                guard let pack = packs[spelling] else { continue }
+                found = true
+                own.formUnion(Self.ids(in: pack))
+            }
+            let stemBytes = stems.map { Array($0.utf8) }
+            for needles in [spellings, stemBytes] where !found {
+                for needle in needles {
+                    words(holding: needle) { word, lead, tail in
+                        guard QuranRankedSearch.affixes(lead: lead, tail: tail, around: needle) else { return }
+                        found = true
+                        own.formUnion(Self.ids(in: packs[Array(word)] ?? 0))
+                    }
+                }
+            }
+            guard !own.isEmpty else { return nil }
+            var wide = own
+            for root in own { wide.formUnion(siblings[root] ?? []) }
+            var strangers: Set<[UInt8]> = []
+            for stem in stemBytes {
+                words(holding: stem) { word, lead, tail in
+                    guard QuranRankedSearch.affixes(lead: lead, tail: tail, around: stem) else { return }
+                    let key = Array(word)
+                    let theirs = Self.ids(in: packs[key] ?? 0)
+                    guard !theirs.isEmpty, !theirs.contains(where: wide.contains) else { return }
+                    strangers.insert(key)
+                    strangers.insert(Array(QuranRankedSearch.stemArabic(String(decoding: key, as: UTF8.self)).utf8))
+                }
+            }
+            return Family(roots: own.sorted(), kin: wide, strangers: strangers)
+        }
+    }
+
+    private static let wordRootsLock = NSLock()
+    private static var cachedWordRoots: WordRoots?
+    private static var wordRootsUnavailable = false
+
+    /// The table, built here by the first Arabic query. The lock is held through the build, so a
+    /// second query in flight waits for it instead of building its own.
+    static func wordRoots(surahs: [Surah]) -> WordRoots? {
+        wordRootsLock.lock(); defer { wordRootsLock.unlock() }
+        if let cachedWordRoots { return cachedWordRoots }
+        if wordRootsUnavailable { return nil }
+        #if DEBUG
+        let started = DispatchTime.now().uptimeNanoseconds
+        #endif
+        guard let built = WordRoots(surahs: surahs) else {
+            wordRootsUnavailable = true
+            return nil
+        }
+        #if DEBUG
+        if RenderCounter.enabled {
+            NSLog("RANKED quran word roots built %.1f ms (%d words, %d unaligned ayahs)",
+                  Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000, built.packs.count, built.unaligned)
+        }
+        #endif
+        cachedWordRoots = built
+        return built
+    }
+
+    /// Memory pressure: the table goes with the morphology pack it was read from, and is built again
+    /// by the next Arabic query.
+    static func purgeWordRoots() {
+        wordRootsLock.lock(); defer { wordRootsLock.unlock() }
+        cachedWordRoots = nil
+        wordRootsUnavailable = false
+    }
+    #endif
 
     /// The corpus word a mistyped one most likely meant, or nil. Anything the translations already use
     /// as a substring is left alone: a half-typed "merc" is a prefix, not a typo for "merciful".
@@ -995,7 +1296,7 @@ enum QuranRankedSearch {
         return row[b.count]
     }
 
-    private static func parse(_ raw: String, lanes: Lanes) -> Query? {
+    private static func parse(_ raw: String, lanes: Lanes, surahs: [Surah]) -> Query? {
         let isArabic = raw.containsArabicLetters
         var rest = raw
         var required: [String] = []
@@ -1111,11 +1412,19 @@ enum QuranRankedSearch {
                     if paint == text, !lanes.arabic.contains(where: { contains(typed, in: $0) }) { paint = mushaf }
                 }
             }
+            // The word's root, where the corpus names one: a word of another root that wears the
+            // stem behind the right affixes is not a form of this word (`stemStands`).
+            #if os(iOS)
+            let family = isArabic
+                ? wordRoots(surahs: surahs)?.family(text: text, alternates: alternates, stems: stems) : nil
+            #else
+            let family: Family? = nil
+            #endif
             return Token(text: text, stems: stems, fuzzy: fuzzy,
                          skeleton: skeleton.count >= minimum ? skeleton : nil, rawSkeleton: skeleton,
                          isArabic: isArabic,
                          romanised: !isArabic && !contains(Array(text.utf8), in: lanes.translationBlob),
-                         highlight: paint, alternates: alternates, hamza: hamzaFilters[text])
+                         highlight: paint, alternates: alternates, hamza: hamzaFilters[text], family: family)
         }
         required.forEach(remember)
         return Query(isArabic: isArabic, phrase: phrase, required: required, tokens: tokens,
@@ -1222,7 +1531,11 @@ enum QuranRankedSearch {
             return FieldScore(score: weight, matched: 1, position: units(before: at, in: text))
         }
         for stem in token.stemBytes {
-            if let at = token.isArabic ? stemStands(stem, in: text) : find(stem, in: text) {
+            if token.isArabic {
+                if let at = stemStands(stem, in: text, family: token.family) {
+                    return FieldScore(score: weight - stemPenalty, matched: 1, position: units(before: at, in: text), stem: true)
+                }
+            } else if let at = find(stem, in: text) {
                 return FieldScore(score: weight - stemPenalty, matched: 1, position: units(before: at, in: text), stem: true)
             }
         }
@@ -1435,7 +1748,7 @@ enum QuranRankedSearch {
         #if DEBUG
         let parseStarted = DispatchTime.now().uptimeNanoseconds
         #endif
-        let parsed = parse(trimmed, lanes: lanes)
+        let parsed = parse(trimmed, lanes: lanes, surahs: snapshot.surahs)
         #if DEBUG
         parseMs = Double(DispatchTime.now().uptimeNanoseconds - parseStarted) / 1_000_000
         #endif
@@ -1574,6 +1887,14 @@ enum QuranRankedSearch {
                                         viaStem: viaStem, skeletonWhole: skeletonWhole))
         }
 
+        // Exact Letters: this lane is forgiving of spelling by design, so only the rows whose own text
+        // holds the typed letters stay, and what is best is asked again of those.
+        if scope?.letters != nil {
+            candidates = candidates.filter { snapshot.holdsLetters(entries[$0.index], scope) }
+            best = candidates.map(\.matched).max() ?? 0
+            guard !candidates.isEmpty else { return Outcome() }
+        }
+
         // Everything carrying the WHOLE query, or, when nothing does, the rows covering the most of it.
         //
         // For an ARABIC query the skeleton is the LAST resort: when any ayah carries the words themselves
@@ -1663,32 +1984,302 @@ enum QuranRankedSearch {
                                             descending: descending, inTheAppsWords: true) { return fetched }
         // The typed words with their corrections applied: what the rows should paint.
         outcome.highlightQuery = query.tokens.map { romanised ? $0.text : $0.highlight }.joined(separator: " ")
-        // A row reached through a stem carries the stem and not the typed word: it paints the stem.
-        // Unless the word is there with only its alifs written another way (السموات for ٱلسَّمَٰوَٰتِ):
-        // the row's highlight reads past alifs (`HighlightedSnippet.arabicLooseRanges`) and lights
-        // the whole word, which the stem's three letters would not.
+        if query.isArabic {
+            outcome.roots = roots(of: query)
+            outcome.words = query.tokens.count
+            outcome.asked = trimmed
+        }
+        // A row reached through a stem carries the stem and not the typed word: it paints the stem
+        // (`paint`).
         if query.isArabic {
             for candidate in kept.prefix(limit) where candidate.viaStem {
                 let row = lanes.arabic[candidate.index]
                 var bare: [UInt8]?
-                let paint = query.tokens.map { token -> String in
-                    if contains(token.textBytes, in: row) || token.alternateBytes.contains(where: { contains($0, in: row) }) {
-                        return token.highlight
-                    }
-                    let rowBare = bare ?? withoutAlifs(row)
-                    bare = rowBare
-                    if contains(withoutAlifs(token.textBytes), in: rowBare) { return token.text }
-                    for (offset, stem) in token.stemBytes.enumerated()
-                    where stemStands(stem, in: row) != nil || stemStands(stem, in: lanes.arabicStems[candidate.index]) != nil {
-                        return token.stems[offset]
-                    }
-                    return token.highlight
-                }.joined(separator: " ")
+                let paint = query.tokens
+                    .map { paint($0, row: row, stems: lanes.arabicStems[candidate.index], bare: &bare) }
+                    .joined(separator: " ")
                 if paint != outcome.highlightQuery { outcome.rowHighlights[entries[candidate.index].id] = paint }
             }
         }
         return outcome
     }
+
+    /// What a row paints for one typed Arabic word: the word, or the stem the row really carries.
+    /// Unless the word is there with only its alifs written another way (السموات for ٱلسَّمَٰوَٰتِ):
+    /// the row's highlight reads past alifs (`HighlightedSnippet.arabicLooseRanges`) and lights the
+    /// whole word, which the stem's three letters would not. `bare` is the row without its alifs,
+    /// made once per row.
+    private static func paint(_ token: Token, row: [UInt8], stems: [UInt8], bare: inout [UInt8]?) -> String {
+        if contains(token.textBytes, in: row) || token.alternateBytes.contains(where: { contains($0, in: row) }) {
+            return token.highlight
+        }
+        let rowBare = bare ?? withoutAlifs(row)
+        bare = rowBare
+        if contains(withoutAlifs(token.textBytes), in: rowBare) { return token.text }
+        for (offset, stem) in token.stemBytes.enumerated()
+        where stemStands(stem, in: row, family: token.family) != nil
+            || stemStands(stem, in: stems, family: token.family) != nil {
+            return token.stems[offset]
+        }
+        return token.highlight
+    }
+
+    // MARK: - Match: Root
+
+    /// The roots one typed Arabic word is searched by and shown with: those of the Quran's words
+    /// that are it (`WordRoots.family`). None for a particle: "من" is also مَنَّ ("to bestow"), and
+    /// nobody typing it means that.
+    private static func rootIDs(of token: Token) -> [Int] {
+        guard token.isArabic, token.text.count >= 2, !arabicStopwords.contains(token.text) else { return [] }
+        return token.family?.roots ?? []
+    }
+
+    /// The roots of every typed word, in the order typed, each once.
+    private static func roots(of query: Query) -> [Int] {
+        var out: [Int] = []
+        for token in query.tokens {
+            for root in rootIDs(of: token) where !out.contains(root) { out.append(root) }
+        }
+        return out
+    }
+
+    #if os(iOS)
+    /// What the corpus knows of the typed Arabic words' roots, and nothing else (`Outcome.roots`,
+    /// `words`, `asked`): for a screen that offers Match: Root on a search the ranked lane sat out
+    /// (a Match rule or a Without it cannot read).
+    static func typedRoots(_ raw: String, snapshot: QuranData.VerseSearchSnapshot) -> Outcome {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.containsArabicLetters, trimmed.rangeOfCharacter(from: .decimalDigits) == nil,
+              !snapshot.verseIndex.isEmpty else { return Outcome() }
+        let (lanes, _) = lanes(for: snapshot)
+        guard let query = parse(trimmed, lanes: lanes, surahs: snapshot.surahs), query.isArabic else { return Outcome() }
+        var outcome = Outcome()
+        outcome.roots = roots(of: query)
+        outcome.words = query.tokens.count
+        outcome.asked = trimmed
+        return outcome
+    }
+
+    /// Match: Root. Every ayah holding a word from the root of each typed word, whatever the word's
+    /// letters (Abu, 2026-12-20: "allow me to only search just for what I searched or all roots").
+    ///
+    /// A typed word's roots are those of the Quran's words that are it (`WordRoots.family`), and an
+    /// ayah answers the word when one of its words is filed under one of them: "الميزان" lists
+    /// ٱلۡوَزۡنُ and مَوَٰزِينُهُۥ beside ٱلۡمِيزَانَ. A word the corpus gives no root (a name, a
+    /// particle: `Outcome.rootless`) is answered the way Best Match answers it, by the word itself or
+    /// a form of it. Several words: an ayah has to answer each of them, or any one under `anyWord`;
+    /// never side by side, since a root is not a spelling to keep in order.
+    /// `without`: words no listed ayah may carry, read as the exact scan reads them.
+    ///
+    /// A word that has a root is never answered by a word of ANOTHER root, however alike the letters
+    /// (2026-12-20). It used to be, through Best Match's own test: "الأمر" listed 20:85 for
+    /// ٱلسَّامِرِيُّ, "النهار" 9:109 for فَٱنۡهَارَ, and "المن" 3:17 for وَٱلۡمُنفِقِينَ, none of them a
+    /// word of the root the caption names. What still answers beside the root's words is a written
+    /// word that is the typed one (`holders`) and that the corpus files under NO root (the particle
+    /// عَلَى under "على", whose root is that of the verb عَلَا) or under a root of the same family
+    /// (أُنَاس under "الناس": `Family.kin`).
+    ///
+    /// The list is the same ayahs in both orders, so the order is all `ranked` changes: the ayahs
+    /// Best Match itself finds first and in its order (the word, then its forms), then the rest of
+    /// the root, the ayahs holding the most of its words first and the shorter before the longer.
+    /// Not ranked, the mushaf's order, from the end under `descending`. `offset` and `limit` page it.
+    ///
+    /// Every row says which of its words answered: by place (`Outcome.rowWords`), and by spelling
+    /// (`rowHighlights`, whole written words: `wholeWordRows`) for a screen that paints by spelling.
+    /// `cleanText`: the screen shows the Arabic without its marks, which spells a word with a small
+    /// alif or a pronoun's small waw another way; the spellings are then that text's.
+    static func rootSearch(_ raw: String, snapshot: QuranData.VerseSearchSnapshot, anyWord: Bool = false,
+                           without: [String] = [], scope: QuranSearchScope? = nil, ranked: Bool,
+                           descending: Bool = false, cleanText: Bool = false, limit: Int, offset: Int = 0) -> Outcome {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.containsArabicLetters, trimmed.rangeOfCharacter(from: .decimalDigits) == nil,
+              !snapshot.verseIndex.isEmpty else { return Outcome() }
+        let (lanes, _) = lanes(for: snapshot)
+        guard let query = parse(trimmed, lanes: lanes, surahs: snapshot.surahs), query.isArabic else { return Outcome() }
+        let entries = snapshot.verseIndex
+
+        // Each typed word's roots, and where their words are: entry -> places in the ayah's Hafs text.
+        var entryOf: [Int: Int] = [:]
+        entryOf.reserveCapacity(entries.count)
+        for (index, entry) in entries.enumerated() {
+            entryOf[QuranSearchScope.key(surah: entry.surah, ayah: entry.ayah)] = index
+        }
+        let places: [[Int: [Int]]] = query.tokens.map { token in
+            var held: [Int: [Int]] = [:]
+            for root in rootIDs(of: token) {
+                for location in MorphologyStore.shared.occurrences(ofRoot: root) {
+                    guard let index = entryOf[QuranSearchScope.key(surah: location.surah, ayah: location.ayah)] else { continue }
+                    held[index, default: []].append(location.token)
+                }
+            }
+            return held
+        }
+
+        // Without: the exact scan's own reading of "none of these words", one script at a time (it
+        // reads a query against the Arabic or the Latin text, never both).
+        var allowed: Set<String>?
+        let excluded = without.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        for group in [excluded.filter(\.containsArabicLetters), excluded.filter { !$0.containsArabicLetters }] where !group.isEmpty {
+            let term = group.map { "!" + $0 }.joined(separator: " & ")
+            let kept = Set(snapshot.search(term: term, limit: .max, scope: scope).map(\.id))
+            allowed = allowed.map { $0.intersection(kept) } ?? kept
+        }
+
+        // The word itself or a form of it, the ranked lane's own test for one row (a word typed
+        // with a bare ء counts only where the row's hamza lane carries it).
+        func carries(_ token: Token, at index: Int) -> Bool {
+            if let hamza = token.hamza, !hamza.matches(lanes: entries[index].hamzaArabicBlob) { return false }
+            return tokenHit(lanes.arabic[index], token: token, weight: arabicWeight, latin: false) != nil
+                || tokenHit(lanes.arabicStems[index], token: token, weight: arabicWeight, latin: false) != nil
+        }
+
+        // The written words of a row, in the corpus's own order.
+        let surahs = Dictionary(snapshot.surahs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        func writtenWords(at index: Int) -> [String] {
+            let entry = entries[index]
+            let ayahs = surahs[entry.surah]?.ayahs ?? []
+            let ayah = ayahs.indices.contains(entry.ayah - 1) && ayahs[entry.ayah - 1].id == entry.ayah
+                ? ayahs[entry.ayah - 1] : ayahs.first { $0.id == entry.ayah }
+            return ayah.map { WordRoots.words(of: $0.textHafs) } ?? []
+        }
+        // Which written words answer a typed word that no word of its root answered in this row:
+        // those that are it or a form of it. For a word that HAS a root, only among the words the
+        // corpus files under none or under its family's; a word of another root is a look-alike
+        // and never counts.
+        let rooted = query.tokens.map { !rootIDs(of: $0).isEmpty }
+        func holders(_ place: Int, at index: Int, in words: [String]) -> [Int] {
+            let token = query.tokens[place]
+            guard rooted[place] else { return words.indices.filter { holds(token, word: words[$0]) } }
+            let entry = entries[index]
+            guard let roots = MorphologyStore.shared.ids(surah: entry.surah, ayah: entry.ayah)?.roots,
+                  roots.count == words.count else { return [] }
+            let kin = token.family?.kin ?? []
+            return words.indices.filter { (roots[$0] == 0 || kin.contains(roots[$0])) && holds(token, word: words[$0]) }
+        }
+
+        var rows: [(index: Int, held: Int)] = []
+        for index in entries.indices {
+            if index & 0x1FF == 0, Task.isCancelled { return Outcome() }
+            let entry = entries[index]
+            if let scope, !scope.contains(surah: entry.surah, ayah: entry.ayah) { continue }
+            if let allowed, !allowed.contains(entry.id) { continue }
+            var answered = 0
+            var held = 0
+            for (place, token) in query.tokens.enumerated() {
+                if let found = places[place][index] {
+                    answered += 1
+                    held += found.count
+                } else if carries(token, at: index),
+                          !rooted[place] || !holders(place, at: index, in: writtenWords(at: index)).isEmpty {
+                    answered += 1
+                }
+            }
+            guard anyWord ? answered > 0 : answered == query.tokens.count else { continue }
+            rows.append((index, held))
+        }
+
+        if ranked {
+            // Best Match's own list leads, in its order. A list it had to relax or correct is a
+            // guess at other words, and leads nothing.
+            let word = search(trimmed, snapshot: snapshot, limit: .max, scope: scope, descending: descending)
+            var rank: [String: Int] = [:]
+            if !word.relaxed, word.corrections.isEmpty {
+                for (place, hit) in word.hits.enumerated() { rank[hit.id] = place }
+            }
+            rows.sort { first, second in
+                switch (rank[entries[first.index].id], rank[entries[second.index].id]) {
+                case let (one?, other?): return one < other
+                case (_?, nil): return true
+                case (nil, _?): return false
+                case (nil, nil):
+                    if first.held != second.held { return first.held > second.held }
+                    let lengths = (lanes.wordCounts[first.index], lanes.wordCounts[second.index])
+                    if lengths.0 != lengths.1 { return lengths.0 < lengths.1 }
+                    return descending ? first.index > second.index : first.index < second.index
+                }
+            }
+        } else if descending {
+            rows.reverse()
+        }
+
+        var outcome = Outcome()
+        outcome.total = rows.count
+        outcome.roots = roots(of: query)
+        outcome.words = query.tokens.count
+        outcome.asked = trimmed
+        // Named as typed ("موسى"), not as the lanes fold it ("موسا").
+        let quotes = CharacterSet(charactersIn: "\"\u{201C}\u{201D}")
+        var typed: [String: String] = [:]
+        for word in trimmed.split(whereSeparator: \.isWhitespace).map({ String($0).trimmingCharacters(in: quotes) }) {
+            let fold = Settings.shared.cleanSearch(word, whitespace: true)
+            if typed[fold] == nil { typed[fold] = word }
+        }
+        outcome.rootless = query.tokens.filter { rootIDs(of: $0).isEmpty }.map { typed[$0.text] ?? $0.text }
+        outcome.highlightQuery = query.tokens.map(\.highlight).joined(separator: " ")
+        let page = rows.dropFirst(Swift.max(0, offset)).prefix(limit)
+        outcome.hits = page.map { entries[$0.index] }
+
+        // What each row paints: the words that answered, each as the ayah writes it.
+        for row in page {
+            let entry = entries[row.index]
+            let written = writtenWords(at: row.index)
+            var painted: [String] = []
+            var lit: [Int] = []
+            var whole = true
+            var bare: [UInt8]?
+            func add(_ term: String) {
+                if !term.isEmpty, !painted.contains(term) { painted.append(term) }
+            }
+            func light(_ position: Int) {
+                guard written.indices.contains(position) else { return }
+                if !lit.contains(position) { lit.append(position) }
+                let word = cleanText ? written[position].removingArabicDiacriticsAndSigns : written[position]
+                add(Settings.shared.cleanSearch(word, whitespace: true))
+            }
+            for (place, token) in query.tokens.enumerated() {
+                if let found = places[place][row.index] {
+                    found.forEach(light)
+                } else if carries(token, at: row.index) {
+                    // The written words that hold the typed one, so this row too lights by place.
+                    var found = holders(place, at: row.index, in: written)
+                    if found.isEmpty, !rooted[place] {
+                        // A rootless word the lanes found where no one written word reads as it: the
+                        // words spelling what the row carries. Only failing that, by spelling.
+                        let term = paint(token, row: lanes.arabic[row.index], stems: lanes.arabicStems[row.index], bare: &bare)
+                        let needle = Array(Settings.shared.cleanSearch(term, whitespace: true).utf8)
+                        found = written.indices.filter { position in
+                            WordRoots.folds(of: written[position]).contains { contains(needle, in: $0) }
+                        }
+                        if found.isEmpty {
+                            add(term)
+                            whole = false
+                        }
+                    }
+                    found.forEach(light)
+                }
+            }
+            guard !painted.isEmpty else { continue }
+            outcome.rowHighlights[entry.id] = painted.joined(separator: " ")
+            if whole {
+                outcome.wholeWordRows.insert(entry.id)
+                outcome.rowWords[entry.id] = lit.sorted()
+            }
+        }
+        return outcome
+    }
+
+    /// Whether one written word of an ayah is the typed word or a form of it, in any of the three
+    /// spellings the lanes keep of it.
+    private static func holds(_ token: Token, word: String) -> Bool {
+        WordRoots.folds(of: word).contains { fold in
+            if contains(token.textBytes, in: fold) || token.alternateBytes.contains(where: { contains($0, in: fold) }) {
+                return true
+            }
+            let padded = [0x20] + fold + [0x20]
+            return token.stemBytes.contains { stemStands($0, in: padded, family: token.family) != nil }
+        }
+    }
+    #endif
 
     // MARK: - The reader's own translation
 
@@ -1735,6 +2326,7 @@ enum QuranRankedSearch {
             if plain { weakestPlain = Swift.min(weakestPlain ?? kind, kind) }
             rows.append((index, kind, text.length(at: place)))
         }
+        if scope?.letters != nil { rows = rows.filter { snapshot.holdsLetters(snapshot.verseIndex[$0.index], scope) } }
         guard !rows.isEmpty else { return nil }
         // Half a word that may yet become an English one ("patien"): the ordinary answer, rather than the other
         // language's for a letter or two and the ordinary one again when the word is whole.

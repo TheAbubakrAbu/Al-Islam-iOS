@@ -217,7 +217,6 @@ struct SkyViewer: View {
     let onOpenDay: (() -> Void)?
 
     @State private var clockAnchor = Date()
-    @State private var wasAway = false
 
     var body: some View {
         // The card's clock (`SkyView`): a minute is all the sun can show.
@@ -225,15 +224,8 @@ struct SkyViewer: View {
             let now = SkyView.effectiveNow(context.date)
             SkyViewerPage(now: now, almanac: SkyAlmanac(around: now, settings: settings), isInFront: scenePhase == .active, onOpenDay: onOpenDay)
         }
-        // A new schedule starts the page over, at now. Right after the app has been left; but a finger that
-        // brushes the top edge of the screen also stops it being active for a moment, and the sky has to stay
-        // where it was dragged.
         .onChange(of: scenePhase) { phase in
-            if phase == .background { wasAway = true }
-            if phase == .active, wasAway {
-                wasAway = false
-                clockAnchor = Date()
-            }
+            if phase == .active { clockAnchor = Date() }
         }
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)

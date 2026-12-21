@@ -780,7 +780,7 @@ struct AboutAppView: View {
                 }
             }
 
-            Section(header: Text("MORE")) {
+            Section(header: Text("SHARE AND CONTACT")) {
                 Button {
                     settings.hapticFeedback()
                     if let url = URL(string: "itms-apps://itunes.apple.com/app/id\(AppIdentifiers.appStoreID)?action=write-review") {

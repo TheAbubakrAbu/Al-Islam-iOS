@@ -388,27 +388,36 @@ final class AyahDisplayOverrides: ObservableObject {
 final class AyahArrivalTerm {
     static let shared = AyahArrivalTerm()
     private var term: String?
+    private var words: [Int] = []
     private var surahID: Int?
     private var ayahID: Int?
 
     private init() {}
 
-    func set(term: String, surahID: Int, ayahID: Int) {
+    /// `words`: where the answering words stand in the ayah's Hafs text, when the search knows them
+    /// by place (a Match: Root row, `QuranRankedSearch.Outcome.rowWords`). The reader then lights
+    /// those very words, as the row did: a root's words are not one spelling to look for, and the
+    /// text with its marks hidden spells some of them another way than the term does.
+    func set(term: String, surahID: Int, ayahID: Int, words: [Int] = []) {
         let trimmed = term.trimmingCharacters(in: .whitespacesAndNewlines)
         // Reference queries ("5:3", "page 22") carry no text to highlight - only real text terms travel.
         guard !trimmed.isEmpty, trimmed.rangeOfCharacter(from: .decimalDigits) == nil else { return }
         self.term = trimmed
+        self.words = words
         self.surahID = surahID
         self.ayahID = ayahID
     }
 
-    /// The pending term if it targets exactly this ayah - cleared on read so it can't fire twice.
-    func consume(surahID: Int, ayahID: Int) -> String? {
+    /// The pending term (and its words by place, if it has them) if it targets exactly this ayah -
+    /// cleared on read so it can't fire twice.
+    func consume(surahID: Int, ayahID: Int) -> (term: String, words: [Int])? {
         guard self.surahID == surahID, self.ayahID == ayahID, let term else { return nil }
+        let arrival = (term, words)
         self.term = nil
+        self.words = []
         self.surahID = nil
         self.ayahID = nil
-        return term
+        return arrival
     }
 }
 
@@ -764,6 +773,71 @@ struct SurahView: View {
     @State private var surahAIHits: [(ayah: Int, score: Float)] = []
     @State private var surahAISearchTask: Task<Void, Never>?
     #if os(iOS)
+    /// What the corpus knows of the typed Arabic words' roots (`ReaderQuranSearch.typedRoots`): the
+    /// Word | Root switch is offered on them, and its caption names them.
+    @State private var searchRoots: QuranRankedSearch.Outcome?
+    /// Root, in this surah (Abu, 2026-12-21: Word or Root at the top of every Quran search): the
+    /// ayahs holding a word of the typed word's root, each with the words that answered by their
+    /// place in the ayah (`Outcome.rowWords`), so a row lights them where they stand. Nil until
+    /// the first answer lands, and whenever the search is by the word.
+    @State private var rootRowWords: [Int: [Int]]?
+
+    /// What this search asks the root engine, as one value for `.task(id:)`.
+    private struct SurahRootAsk: Equatable {
+        let surah: Int
+        /// The typed Arabic words; empty when there is nothing to ask.
+        let words: String
+        let byRoot: Bool
+        let anyWord: Bool
+        let without: String
+        let riwayah: String
+    }
+
+    private var surahRootAsk: SurahRootAsk {
+        let compiled = searchFilters.compile(searchText)
+        let words = compiled.root ?? (compiled.semantic.containsArabicLetters ? compiled.semantic : "")
+        return SurahRootAsk(surah: surah.id, words: words, byRoot: compiled.root != nil,
+                            anyWord: searchFilters.combine == .anyWord, without: searchFilters.excluded,
+                            riwayah: settings.displayQiraahForArabic ?? "")
+    }
+
+    /// Lands the roots of what was typed, and under Root this surah's rows of them. Debounced like
+    /// the tab's own search; a newer ask cancels this one (`.task(id:)`).
+    @MainActor
+    private func landSurahRoots(_ ask: SurahRootAsk) async {
+        guard !ask.words.isEmpty else {
+            if searchRoots != nil { searchRoots = nil }
+            if rootRowWords != nil { rootRowWords = nil }
+            return
+        }
+        try? await Task.sleep(nanoseconds: 150_000_000)
+        guard !Task.isCancelled else { return }
+        if ask.byRoot {
+            let answer = await ReaderQuranSearch.roots(ask.words, filters: searchFilters, surah: ask.surah)
+            guard !Task.isCancelled, let answer, ask == surahRootAsk else { return }
+            var rows: [Int: [Int]] = [:]
+            for hit in answer.hits where hit.surah == ask.surah { rows[hit.ayah] = answer.rowWords[hit.id] ?? [] }
+            searchRoots = answer
+            rootRowWords = rows
+        } else {
+            let known = await ReaderQuranSearch.typedRoots(ask.words)
+            guard !Task.isCancelled, ask == surahRootAsk else { return }
+            searchRoots = known
+            rootRowWords = nil
+        }
+    }
+
+    /// The roots of the text now in the field, or nil while the answer in hand is for another text.
+    private var knownSearchRoots: QuranRankedSearch.Outcome? {
+        guard let known = searchRoots, known.asked == surahRootAsk.words else { return nil }
+        return known
+    }
+
+    /// The words a Root row lights, by place; none for a search by the word.
+    private func rootWords(for ayahID: Int) -> [Int] {
+        guard searchFilters.byRoot, !searchText.isEmpty else { return [] }
+        return rootRowWords?[ayahID] ?? []
+    }
     /// The ASK AI row's chat: a surah's search asks as the Quran tab's and a hadith book's do (Abu,
     /// 2026-12-13: consistency between the Quran and the Hadith).
     @State private var showAskAI = false
@@ -813,6 +887,8 @@ struct SurahView: View {
     /// The search term that travelled with this navigation (a tapped text-search hit): the target ayah
     /// renders its matched snippet in ACCENT - no background tint - until the reader touches it.
     @State private var arrivalTerm: String? = nil
+    /// The arrival's words by place (`AyahArrivalTerm.set(words:)`); read only beside `arrivalTerm`.
+    @State private var arrivalWords: [Int] = []
     @State private var arrivalAyahID: Int? = nil
     @State private var showingSettingsSheet = false
     @State private var showingLanguagesSheet = false
@@ -1857,6 +1933,7 @@ struct SurahView: View {
             if count == 0 {
                 EmptyStateView(surahAIHits.isEmpty ? "No ayahs match your search." : "No keyword matches. See the AI results above.",
                                symbol: "text.magnifyingglass", size: surahAIHits.isEmpty ? .page : .row)
+                ExactLettersOffRow(isOn: $searchFilters.exactLetters, searchesQuran: true)
             }
         }
         .padding(.bottom, count == 0 ? 0 : -12)
@@ -1901,7 +1978,9 @@ struct SurahView: View {
                 scrollDown: { withAnimation { scrollDown = ayah.id } },
                 share: { presentRowSheet(.secondary(.share), surah: surah, ayah: ayah) },
                 toggleSelection: { toggleSelection(surahID: surah.id, ayahID: ayah.id) }
-            )
+            ),
+            // A Root row lights its own words by place, as the tab's does.
+            litWords: rootWords(for: ayah.id).isEmpty ? nil : rootWords(for: ayah.id)
         )
         .equatable()
         .onTapGesture {
@@ -1939,6 +2018,8 @@ struct SurahView: View {
                                 scrollDown: $scrollDown,
                                 searchText: $searchText,
                                 arrivalTerm: arrivalTerm(for: ayah.id),
+                                arrivalWords: arrivalWords(for: ayah.id),
+                                searchWords: rootWords(for: ayah.id),
                                 isHighlighted: isAyahHighlighted(ayah.id),
                                 onToggleHighlight: { toggleListHighlight(ayah.id) },
                                 isSelecting: isSelectingAyahs,
@@ -2009,6 +2090,10 @@ struct SurahView: View {
 
     private func arrivalTerm(for ayahID: Int) -> String {
         arrivalAyahID == ayahID ? (arrivalTerm ?? "") : ""
+    }
+
+    private func arrivalWords(for ayahID: Int) -> [Int] {
+        arrivalAyahID == ayahID && arrivalTerm != nil ? arrivalWords : []
     }
 
     private func isSelectedAyah(_ ayahID: Int) -> Bool {
@@ -2357,7 +2442,7 @@ struct SurahView: View {
                 chromeCollapsed: $pageChromeCollapsed,
                 arrivalHighlight: {
                     guard let term = arrivalTerm, let target = arrivalAyahID else { return nil }
-                    return (ref: HighlightedAyahRef(surahID: surah.id, ayahID: target), term: term)
+                    return (ref: HighlightedAyahRef(surahID: surah.id, ayahID: target), term: term, words: arrivalWords)
                 }(),
                 onClearArrival: {
                     withAnimation(.easeInOut(duration: 0.15)) {
@@ -2561,8 +2646,9 @@ struct SurahView: View {
             }
             // A text-search hit travels with its query: the target ayah shows the matched snippet in
             // accent (list and page alike) until the reader touches it.
-            if let target = ayah, let term = AyahArrivalTerm.shared.consume(surahID: surah.id, ayahID: target) {
-                arrivalTerm = term
+            if let target = ayah, let arrival = AyahArrivalTerm.shared.consume(surahID: surah.id, ayahID: target) {
+                arrivalTerm = arrival.term
+                arrivalWords = arrival.words
                 arrivalAyahID = target
             }
             // Opening to a specific ayah SELECTS it, in page AND list mode alike - a bookmark, a
@@ -2847,6 +2933,19 @@ struct SurahView: View {
     }
 
     /// Everything `ayahListScreen` derives from the query text alone.
+    /// The text an ayah is asked for the typed letters in (Exact Letters): its Arabic for an Arabic
+    /// query, else its Latin texts, or the one Search In names.
+    private func ownText(of ayah: Ayah, for letters: SearchLetters, lane: QuranSearchFilters.Lane?) -> String {
+        if letters.isArabic { return ayah.textArabic(for: settings.displayQiraahForArabic, surahID: surah.id) }
+        let other = settings.otherTranslation?.text.text(surah: surah.id, ayah: ayah.id).map { [$0] } ?? []
+        let translations = [ayah.textEnglishSaheeh, ayah.textEnglishMustafa] + other
+        switch lane {
+        case .translation: return translations.joined(separator: " ")
+        case .transliteration: return ayah.textTransliteration
+        default: return (translations + [ayah.textTransliteration]).joined(separator: " ")
+        }
+    }
+
     private struct ParsedSurahQuery {
         let cleanQuery: String
         let silentQuery: String?
@@ -2855,9 +2954,14 @@ struct SurahView: View {
         /// The query as the mushaf spells its waw nouns (`SearchFoldTables.mushafReading`), or nil.
         let mushafQuery: String?
         let hamzaFilter: Settings.HamzaPrecisionFilter?
+        /// Exact Letters: what an ayah's own text has to hold as typed, or nil.
+        let letters: SearchLetters?
         let booleanQuery: QuranBooleanQuery?
         /// Search In: a Latin query reads this lane alone (nil = every text).
         let lane: QuranSearchFilters.Lane?
+        /// Root (the Word | Root switch) over Arabic words: the words, which the root engine then
+        /// answers in place of the letter tests (`rootRowWords`). Nil for a search by the word.
+        let rootWords: String?
         let pageJuzQuery: PageJuzQuery
         let ayahNumberQuery: Int?
         let dividerKeywordMode: DividerKeywordMode?
@@ -2876,6 +2980,8 @@ struct SurahView: View {
         // operator symbols are dropped on the way: `typed` is the words alone.
         let compiled = searchFilters.compile(searchText)
         let memoKey = searchText + "\u{1F}" + compiled.exact + "\u{1F}" + searchFilters.lane.rawValue
+            + (searchFilters.exactLetters ? "\u{1F}letters" + searchFilters.excluded : "")
+            + (compiled.root != nil ? "\u{1F}root" : "")
         if parsedQueryMemo.key == memoKey, let value = parsedQueryMemo.value { return value }
         let typed = compiled.navigation
         let cleanQuery = settings.cleanSearch(typed, whitespace: true)
@@ -2911,8 +3017,10 @@ struct SurahView: View {
             // A typed hamza means it: the main fold drops ء, so نساء and نسى collapse together and
             // searching يانساء pulled in يَنسَىٰ. Only ever removes results, and only when a bare ء was typed.
             hamzaFilter: Settings.HamzaPrecisionFilter(query: typed),
+            letters: searchFilters.letters(for: searchText),
             booleanQuery: QuranBooleanQuery(compiled.exact),
             lane: searchFilters.lane == .all || typed.containsArabicLetters ? nil : searchFilters.lane,
+            rootWords: compiled.root,
             pageJuzQuery: parsePageJuzQuery(from: typed),
             ayahNumberQuery: parseAyahNumberQuery(from: typed),
             dividerKeywordMode: dividerKeywordMode
@@ -2934,6 +3042,7 @@ struct SurahView: View {
         let joinedSilentQuery = parsed.joinedSilentQuery
         let mushafQuery = parsed.mushafQuery
         let hamzaFilter = parsed.hamzaFilter
+        let letters = parsed.letters
         let booleanQuery = parsed.booleanQuery
         let lane = parsed.lane
         let pageJuzQuery = parsed.pageJuzQuery
@@ -2968,9 +3077,17 @@ struct SurahView: View {
                 ? cachedSearchBlobByAyahID
                 : Self.preparedSearchCache(for: surah, settings: settings, ayahs: ayahsForQiraah).searchBlobByAyahID)
             : [:]
+        #if os(iOS)
+        // Root: the surah's ayahs holding a word of the typed word's root, as the root engine names
+        // them. Until its first answer lands the letter tests below stand in.
+        let rootRows = parsed.rootWords != nil ? rootRowWords : nil
+        #else
+        let rootRows: [Int: [Int]]? = nil
+        #endif
         let matchedAyahs: [Ayah] = {
             guard !cleanQuery.isEmpty else { return ayahsForQiraah }
             if isDividerKeywordSearch { return [] }
+            if let rootRows { return ayahsForQiraah.filter { rootRows[$0.id] != nil } }
 
             return ayahsForQiraah.filter { a in
                 if isPageOrJuzSearch {
@@ -2989,6 +3106,9 @@ struct SurahView: View {
                    !hamzaFilter.matches(anyOf: [a.textArabic(for: settings.displayQiraahForArabic, surahID: surah.id)]) {
                     return false
                 }
+
+                // Exact Letters rejects too, and only that: the folded tests below still have to pass.
+                if let letters, !letters.hold(in: ownText(of: a, for: letters, lane: lane)) { return false }
 
                 // Search In: one Latin lane, folded once per ayah and lane (`SurahLaneBlobs`).
                 if let lane {
@@ -3272,6 +3392,18 @@ struct SurahView: View {
                 }
 
                 #if os(iOS)
+                // Word or Root, first, as on the Quran tab's results (`QuranWordRootSwitch`): offered
+                // when the typed Arabic word has a root, and whenever Root is the side in force.
+                if listsResults, !isDividerKeywordSearch, parsed.rootWords != nil || !(knownSearchRoots?.roots.isEmpty ?? true) {
+                    Section {
+                        QuranWordRootSwitch(filters: $searchFilters, known: knownSearchRoots)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets())
+                    } footer: {
+                        QuranWordRootCaption(byRoot: parsed.rootWords != nil, known: knownSearchRoots)
+                    }
+                }
+
                 // ASK AI first, the tabs' rule (2026-12-13): from three letters, never for a bare
                 // number or reference, which names a place and asks nothing.
                 if !searchText.isEmpty, !isDividerKeywordSearch, surahAskAIApplies {
@@ -3438,6 +3570,8 @@ struct SurahView: View {
                 let isTextQuery = !trimmedQuery.isEmpty && trimmedQuery.rangeOfCharacter(from: .decimalDigits) == nil
                 if isTextQuery {
                     arrivalTerm = trimmedQuery
+                    // A Root row's words go with it by place, as they do from the tab's search.
+                    arrivalWords = rootWords(for: target)
                     arrivalAyahID = target
                 }
                 // Reference queries ("5:3") get the selection tint too - the landing alone is easy to
@@ -3468,6 +3602,7 @@ struct SurahView: View {
             .onChange(of: searchText) { newValue in
                 runSurahAISearch(query: newValue)
             }
+            .task(id: surahRootAsk) { await landSurahRoots(surahRootAsk) }
             .onChange(of: semanticEngine.readyCorpora) { ready in
                 guard ready.contains(QuranSemanticCorpus.id), !searchText.isEmpty else { return }
                 runSurahAISearch(query: searchText)
@@ -3552,8 +3687,9 @@ struct SurahView: View {
                 visibility.setAnchor(target)
                 didScrollDown = true
                 scrollToAyah(target, proxy: proxy)
-                if let term = AyahArrivalTerm.shared.consume(surahID: surah.id, ayahID: newValue) {
-                    arrivalTerm = term
+                if let arrival = AyahArrivalTerm.shared.consume(surahID: surah.id, ayahID: newValue) {
+                    arrivalTerm = arrival.term
+                    arrivalWords = arrival.words
                     arrivalAyahID = target
                 }
                 // A route re-target (another search hit while this surah is open) selects its ayah; a
@@ -3704,7 +3840,7 @@ struct SurahView: View {
                     .minimizedBarStyle(barsCollapsed && !isAyahSearchFocused)
             }
             // The rows paint by the Match button's rule, not only filter by it.
-            .environment(\.searchWordRule, searchFilters.highlightWordRule)
+            .environment(\.searchWordRule, searchFilters.highlightWordRule(for: searchText))
             #endif
     }
 
@@ -4552,7 +4688,8 @@ struct SurahView: View {
             // isn't enough, it is the one that shrinks, scaling its label down first.
             if flanks.legend {
                 ReaderLegendMenu(tajweedApplies: flanks.tajweedApplies, themesApply: flanks.themesApply,
-                                 tajweedPossible: flanks.tajweedPossible, onOpenAyah: openFromLegend)
+                                 tajweedPossible: flanks.tajweedPossible, surahID: displayedSurah.id,
+                                 onOpenAyah: openFromLegend)
                     .layoutPriority(1)
             }
 
@@ -4630,7 +4767,8 @@ struct SurahView: View {
                 // fills the leftover and is the first to shrink when the row runs tight.
                 if legendVisible {
                     ReaderLegendMenu(tajweedApplies: tajweedCanRenderNow, themesApply: themesApply,
-                                     tajweedPossible: tajweedPossible, onOpenAyah: openFromLegend)
+                                     tajweedPossible: tajweedPossible, surahID: displayedSurah.id,
+                                     onOpenAyah: openFromLegend)
                         .layoutPriority(1)
                 }
 
@@ -5948,11 +6086,14 @@ struct ArabicTextRiwayahPicker: View {
 }
 
 #if os(iOS)
-/// Which of the reader's two color codes the legend sheet is showing.
+/// The legend sheet's pages, in the picker's order: what is on the letters, what is printed over the
+/// words, then the washes behind the ayahs, from the smallest thing on the page to the largest (Abu,
+/// 2026-12-21: "should it be tajeeed signs themes?").
 enum ReaderLegendPage: String, CaseIterable {
-    case tajweed, themes
+    case tajweed
     /// The mushaf's stop and pause signs (Abu, 2026-11-01: "a third tajweed legend, stopping signs").
     case signs
+    case themes
 }
 
 /// The reader's Legend button. It explains BOTH color codes a page can wear, the tajweed rules on the
@@ -5978,6 +6119,8 @@ private struct ReaderLegendMenu: View {
     let themesApply: Bool
     /// The page could show tajweed if it were on: it carries Arabic the tajweed painter can color.
     var tajweedPossible: Bool = true
+    /// The surah on screen, whose passages the Themes page opens on.
+    let surahID: Int
     /// Turns the reader this button belongs to, to an ayah the Themes page asked to read (surah,
     /// ayah). Called once the sheet has gone; see `pendingAyah`.
     var onOpenAyah: (Int, Int) -> Void = { _, _ in }
@@ -6182,7 +6325,7 @@ private struct ReaderLegendMenu: View {
             // at full height so the whole grid is up at once, where the medium detent would cut it in
             // half. On every page since 2026-11-18: opened on Themes it stood at half height, and the
             // picker then led to the two tile pages squeezed into that half.
-            ReaderLegendSheet(initialPage: openingPage) { surahID, ayahID in
+            ReaderLegendSheet(initialPage: openingPage, surahID: surahID) { surahID, ayahID in
                 pendingAyah = (surahID, ayahID)
             }
             .smallMediumSheetPresentation(startLarge: true)
@@ -6205,8 +6348,8 @@ private struct ReaderLegendMenu: View {
 /// Compact / Detailed switch. Each page used to bring its own trailing button, and Themes has none,
 /// so picking Themes took the button away and the bar laid the picker out again 16 points to the
 /// right, under the finger that had just tapped it; picking another page slid it back (Abu: "when I
-/// switch between tajweed, themes and signs it has a weird glitch"). The switch's place is now held
-/// on Themes too (`LegendModeToolbar`), and the two tile pages take their switch from here.
+/// switch between tajweed, themes and signs it has a weird glitch"). All three have the switch since
+/// 2026-12-21 (Abu: "Consistency between all 3"), and take it from here.
 private struct ReaderLegendSheet: View {
     private let settings = Settings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -6214,10 +6357,12 @@ private struct ReaderLegendSheet: View {
 
     @State private var page: ReaderLegendPage
     @AppStorage("readerLegendPage") private var lastPage = ReaderLegendPage.tajweed.rawValue
-    /// Each tile page's Compact / Detailed switch. Kept here, so a page comes back the way it was
-    /// left when the picker returns to it; every open of the sheet starts both on their tiles.
+    /// Each page's Compact / Detailed switch. Kept here, so a page comes back the way it was
+    /// left when the picker returns to it; every open of the sheet starts all three on their tiles.
     @State private var tajweedDetailed = false
     @State private var signsDetailed = false
+    @State private var themesDetailed = false
+    private let surahID: Int
     /// Records an ayah the Themes page asked to read (surah, ayah). The presenter opens it once this
     /// sheet has gone (`ReaderLegendMenu.pendingAyah`).
     private let onOpenAyah: (Int, Int) -> Void
@@ -6229,18 +6374,19 @@ private struct ReaderLegendSheet: View {
     /// chopped"). Now every page waits behind the shown one and a switch is a short fade.
     @State private var mounted: Set<ReaderLegendPage>
 
-    init(initialPage: ReaderLegendPage, onOpenAyah: @escaping (Int, Int) -> Void) {
+    init(initialPage: ReaderLegendPage, surahID: Int, onOpenAyah: @escaping (Int, Int) -> Void) {
+        self.surahID = surahID
         _page = State(initialValue: initialPage)
         _mounted = State(initialValue: [initialPage])
         self.onOpenAyah = onOpenAyah
     }
 
-    /// The switch of the page on screen; nil on Themes, which has one form.
-    private var pageDetailed: Binding<Bool>? {
+    /// The switch of the page on screen.
+    private var pageDetailed: Binding<Bool> {
         switch page {
         case .tajweed: return $tajweedDetailed
         case .signs: return $signsDetailed
-        case .themes: return nil
+        case .themes: return $themesDetailed
         }
     }
 
@@ -6253,6 +6399,7 @@ private struct ReaderLegendSheet: View {
                         pageView(candidate)
                             .opacity(shown ? 1 : 0)
                             .allowsHitTesting(shown)
+                            .environment(\.cardControlsReachable, shown)
                             .accessibilityHidden(!shown)
                             .zIndex(shown ? 1 : 0)
                     }
@@ -6271,14 +6418,19 @@ private struct ReaderLegendSheet: View {
                     // Never an animated binding: the segmented indicator bounces under one.
                     Picker("Legend", selection: $page) {
                         Text("Tajweed").tag(ReaderLegendPage.tajweed)
-                        Text("Themes").tag(ReaderLegendPage.themes)
                         Text("Signs").tag(ReaderLegendPage.signs)
+                        Text("Themes").tag(ReaderLegendPage.themes)
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 280)
                 }
             }
-            .modifier(LegendModeToolbar(detailed: pageDetailed))
+            // One button for the three pages, so the bar's layout never changes between them.
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    LegendModeButton(showsDetailed: pageDetailed.wrappedValue, toggle: pageDetailed)
+                }
+            }
             .sheetDismissToolbar()
         }
         .onChange(of: page) { newPage in
@@ -6293,7 +6445,7 @@ private struct ReaderLegendSheet: View {
         case .tajweed:
             TajweedLegendView(showsDismissButton: false, detailed: $tajweedDetailed)
         case .themes:
-            ThemeHighlightsView { surahID, ayahID in
+            ThemeHighlightsView(legendSurahID: surahID, detailed: $themesDetailed) { surahID, ayahID in
                 // The reader is under this sheet: the ayah is recorded, the sheet closes, and
                 // the reader turns to it once the sheet has gone.
                 onOpenAyah(surahID, ayahID)
@@ -6302,30 +6454,6 @@ private struct ReaderLegendSheet: View {
         case .signs:
             QuranStopSignsLegendView(detailed: $signsDetailed)
         }
-    }
-}
-
-/// The legend sheet's trailing toolbar item: the Compact / Detailed switch of the page on screen, the
-/// same item on every page so the bar's layout never changes between them. On a page without one
-/// (`detailed` nil, Themes) it stays, dimmed and disabled, glass and all. It used to empty out there
-/// and hide its glass, and the glass circle then vanished and came back in a single frame on every
-/// switch, one of the pops that made the picker feel broken (Abu, 2026-11-30).
-private struct LegendModeToolbar: ViewModifier {
-    let detailed: Binding<Bool>?
-
-    func body(content: Content) -> some View {
-        content.toolbar {
-            ToolbarItem(placement: .primaryAction) { button }
-        }
-    }
-
-    private var button: some View {
-        LegendModeButton(showsDetailed: detailed?.wrappedValue ?? false) {
-            guard let detailed else { return }
-            withAnimation(.easeInOut(duration: 0.2)) { detailed.wrappedValue.toggle() }
-        }
-        .disabled(detailed == nil)
-        .animation(.easeInOut(duration: 0.2), value: detailed == nil)
     }
 }
 

@@ -180,7 +180,7 @@ extension ArticleBlock {
         switch self {
         case .term, .root, .stats, .chain, .timeline, .table, .tree, .isnad, .checklist, .versus,
              .gradeLadder, .countLadder, .readings, .facts, .scriptStages, .letterShapes,
-             .qiraatJourney, .sevenAndSeven, .ahrufStair, .qiraatWithinAhruf:
+             .qiraatJourney, .sevenAndSeven, .ahrufStair, .qiraatWithinAhruf, .figure:
             return true
         case .longOnly(let block), .shortOnly(let block):
             return block.isVisual
@@ -220,6 +220,15 @@ struct ArticleLengthSection: View {
 
     var body: some View {
         // Branches round whole Sections: the List still counts the page's rows off their types.
+        #if os(iOS)
+        // The picture that opens the page (Figures/ScenePlaces.swift).
+        if let control, let scene = ArticleScenes.placed(for: control.article) {
+            Section {
+                ArticleSceneCard(scene: scene)
+            }
+            .modifier(ArticleTopSpacing())
+        }
+        #endif
         if let control, control.versions.count > 1 {
             Section {
                 ArticleLengthSwitch()

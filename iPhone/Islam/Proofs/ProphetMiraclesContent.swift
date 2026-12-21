@@ -82,7 +82,7 @@ extension ProphetMiraclesView {
                       .text("The Quran describes the ark plainly, as planks and nails, and says it was left behind as a sign:"),
                       .quran("54:13-15"),
                       .text("It says the same of the rescue, calling it a sign for the worlds (29:15). Some early commentators took this to mean the ship itself was left to be seen; others, that every ship afloat since recalls the first. Either way the sign was not only for the people who drowned. It is told to every audience after them: the few who believed were carried, and the many who laughed were not."),
-                      .card(.versus(ArticleVersus.Side("The many who laughed", caption: "They were **not** carried"), ArticleVersus.Side("The few who believed", caption: "They were **carried** through the flood"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("The many who laughed", caption: "They were **not** carried"), ArticleVersus.Side("The few who believed", caption: "They were **carried** through the flood"), quranic: false, correct: .right)),
                       .quran("29:15"),
                   ]),
               ]),
@@ -97,7 +97,7 @@ extension ProphetMiraclesView {
                       .text("When Hud called them to worship Allah alone, they gave him their answer, and he gave them his:"),
                       .quran("11:53-56"),
                       .text("The Quran names no wonder for Hud like the she-camel or the staff. Many commentators point to this instead: one man, alone among a powerful and hostile people, told all of them to plot against him together and give him no respite, and he came to no harm. The proof they said he lacked was standing in front of them."),
-                      .card(.versus(ArticleVersus.Side("‘Ad’s boast", caption: "They asked who could be stronger than they were"), ArticleVersus.Side("Hud’s answer", caption: "One man told them all to plot against him together, and **came to no harm**"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("‘Ad’s boast", caption: "They asked who could be stronger than they were"), ArticleVersus.Side("Hud’s answer", caption: "One man told them all to plot against him together, and **came to no harm**"), quranic: false, correct: .right)),
                   ]),
                   SignSection("WHAT THEY DID WITH IT", [
                       .text("They kept their gods. When a cloud at last came towards their valleys, they welcomed it as rain (46:24)."),
@@ -106,7 +106,7 @@ extension ProphetMiraclesView {
                       .quran("69:6-8"),
                       .text("Hud and those who believed with him were saved (11:58)."),
                       .quran("11:58"),
-                      .card(.versus(ArticleVersus.Side("What they saw", caption: "A cloud coming towards their valleys, welcomed as rain"), ArticleVersus.Side("What it was", caption: "A **wind**; Hud and those who believed with him were saved"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("What they saw", caption: "A cloud coming towards their valleys, welcomed as rain"), ArticleVersus.Side("What it was", caption: "A **wind**; Hud and those who believed with him were saved"), quranic: false, correct: .right)),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The Prophet set the two winds side by side, the one that helped him and the one that ended Ad:"),
@@ -331,7 +331,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("WHAT THEY DID WITH IT", [
                       .text("The court called it magic and answered it with magic. Every skilled sorcerer in the land was summoned, and Musa set the contest for the morning of a festival day, when the whole people would be gathered. The magicians threw their ropes and staffs, and to the crowd they seemed to move."),
-                      .card(.versus(ArticleVersus.Side("Magic against magic", caption: "Every skilled sorcerer summoned; their ropes and staffs seemed to move"), ArticleVersus.Side("The staff", caption: "It swallowed their work, and the magicians **believed on the spot**"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Magic against magic", caption: "Every skilled sorcerer summoned; their ropes and staffs seemed to move"), ArticleVersus.Side("The staff", caption: "It swallowed their work, and the magicians **believed on the spot**"), quranic: false, correct: .right)),
                       .quran("20:69-70"),
                       .text("Pharaoh threatened them with severed limbs and crucifixion. They answered him:"),
                       .quran("26:50-51"),
@@ -390,7 +390,7 @@ extension ProphetMiraclesView {
                   SignSection("PHARAOH'S LAST WORDS", [
                       .text("The man who had called himself a god declared his faith only when the water reached him, and was answered with a rebuke:"),
                       .quran("10:90-92"),
-                      .card(.versus(ArticleVersus.Side("A man who called himself a god", caption: "He declared his faith only when the water reached him"), ArticleVersus.Side("The answer", caption: "A **rebuke**"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("A man who called himself a god", caption: "He declared his faith only when the water reached him"), ArticleVersus.Side("The answer", caption: "A **rebuke**"), quranic: false, correct: .right)),
                   ]),
                   SignSection("WHAT THE PROPHET SAID", [
                       .text("The day was still being kept when the Prophet reached Madinah:"),
@@ -659,7 +659,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("THE CRADLE", [
                       .text("She came back carrying him and was accused at once. She had vowed silence for the day, so she pointed to the child. His first words were a sign in themselves, spoken as an infant in arms in answer to the accusation against his mother:"),
-                      .card(.versus(ArticleVersus.Side("The accusation", caption: "She was accused at once, having vowed silence for the day"), ArticleVersus.Side("The sign", caption: "An infant in arms **answered for his mother**"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("The accusation", caption: "She was accused at once, having vowed silence for the day"), ArticleVersus.Side("The sign", caption: "An infant in arms **answered for his mother**"), quranic: false, correct: .right)),
                       .quran("19:29-30"),
                       .text("The Prophet counted him among only three who ever spoke in the cradle:"),
                       .hadith("muslim:2550b", cite: "Sahih Muslim 2550b", arabic: 27...37, english: 0...19),
@@ -1383,7 +1383,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("WHY IT IS WEAK", [
                       .text("Machamaddim is not a name. It is a plural noun from machmad, a delight or a desirable thing, and the Bible uses the word a dozen times, always as a common noun and never as a name: “all our pleasant things are laid waste” (Isaiah 64:11), “the desire of thine eyes” (Ezekiel 24:16), “the beloved fruit of their womb” (Hosea 9:16). The same verse has another plural of the same kind: “his mouth is most sweet” is chikko mamtaqqim, “his palate is sweetnesses”. The -im is the poem's way of praising qualities, not a plural of honour on a proper name."),
-                      .card(.versus(ArticleVersus.Side("The claim", caption: "**Machamaddim** is the name Muhammad, with -im a plural of honour, as Elohim is used of the One God"), ArticleVersus.Side("The Hebrew", caption: "A plural noun from machmad, “a delight”: the Bible uses it a dozen times, always a common noun, never a name"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("The claim", caption: "**Machamaddim** is the name Muhammad, with -im a plural of honour, as Elohim is used of the One God"), ArticleVersus.Side("The Hebrew", caption: "A plural noun from machmad, “a delight”: the Bible uses it a dozen times, always a common noun, never a name"), quranic: false, correct: .right)),
                       .text("The root is shared, but its sense is not. In Hebrew h-m-d is to desire, and it is the verb of the commandment “Thou shalt not covet” (Exodus 20:17); in Arabic it is to praise. A name built from one is not the name built from the other."),
                       .card(.table("One root, two senses", columns: ["h-m-d", "Hebrew", "Arabic"], rows: [
                           ["Means", "To desire", "To praise"],
@@ -1418,7 +1418,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("WHY IT IS WEAK", [
                       .text("The Hebrew verb “shall come” is plural, u-va'u, “they shall come”, so most modern translations take chemdah as a collective, the precious things of the nations: “the treasures of all nations shall come in”. The next verse supports them: “The silver is mine, and the gold is mine.” The word is the same root as the Hebrew “covet”, and its sense is desirable things, not praise."),
-                      .card(.versus(ArticleVersus.Side("The claim", caption: "“And the **Ahmed** of all nations will come”: chemdah read as a name"), ArticleVersus.Side("The Hebrew", caption: "“They shall come” is plural: **the treasures of all nations**; next verse: “The silver is mine, and the gold is mine”"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("The claim", caption: "“And the **Ahmed** of all nations will come”: chemdah read as a name"), ArticleVersus.Side("The Hebrew", caption: "“They shall come” is plural: **the treasures of all nations**; next verse: “The silver is mine, and the gold is mine”"), quranic: false, correct: .right)),
                       .text("Christians read the desire of all nations as the Messiah, who came to the second house before it was destroyed, and Jewish readers as the wealth of the nations brought to adorn it. No classical Muslim scholar used the verse."),
                       .card(.table("Readings", columns: ["Reader", "“The desire of all nations”"], rows: [
                           ["Abdul-AHad Dawud", "Ahmad"],
@@ -1494,7 +1494,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("WHY THE TEST MATTERS", [
                       .text("This is the one sign he was made to defend in public, on the spot, to people who wanted him discredited. A liar says as little as possible; he answered a demand for verifiable detail about a place he had no way of having seen. When it was put to Abu Bakr he said that if the Prophet said it then it is true, and he was called aS-Siddeeq, the one who affirms (al-Haakim, al-Mustadrak 4407, from A’ishah; graded Sahih by al-Albani in as-Silsilah as-Sahihah 306)."),
-                      .card(.versus(ArticleVersus.Side("A liar", caption: "Says as little as possible"), ArticleVersus.Side("He answered", caption: "A demand for **verifiable detail** about a place he had no way of having seen"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("A liar", caption: "Says as little as possible"), ArticleVersus.Side("He answered", caption: "A demand for **verifiable detail** about a place he had no way of having seen"), quranic: false, correct: .right)),
                   ]),
               ]),
         .init(id: "chest-opened", title: "The opening of his chest",
@@ -1953,7 +1953,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("The people who concluded that no human hand had done it were his new community, the ones with every reason to blame the Muslims, and they tested that explanation twice before giving it up. His boast was that the revelation came from his pen. The answer did not come as an argument; it came in a form his own side could inspect on three separate mornings."),
-                      .card(.versus(ArticleVersus.Side("His boast", caption: "The revelation came **from his pen**"), ArticleVersus.Side("The answer", caption: "A form his own side could inspect on **three separate mornings**"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("His boast", caption: "The revelation came **from his pen**"), ArticleVersus.Side("The answer", caption: "A form his own side could inspect on **three separate mornings**"), quranic: false, correct: .right)),
                   ]),
               ]),
     ]
@@ -2362,7 +2362,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("WHAT THEY DID WITH IT", [
                       .text("They called him bewitched and a liar, and dared him to make good on his warning by dropping a piece of the sky on them:"),
-                      .card(.versus(ArticleVersus.Side("Their dare", caption: "Drop **a piece of the sky** on them"), ArticleVersus.Side("The answer", caption: "Punishment **from above**, on the day of the cloud"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Their dare", caption: "Drop **a piece of the sky** on them"), ArticleVersus.Side("The answer", caption: "Punishment **from above**, on the day of the cloud"), quranic: false, correct: .right)),
                       .quran("26:185-189"),
                       .text("Surat al-A‘raf names the earthquake, and Surat Hud the blast. The commentators reconcile the three as one punishment described three ways, and report that the shade was a cloud they ran to for relief from a burning heat."),
                       .card(.table("One punishment, three names", columns: ["Named as", "What it is"], rows: [
@@ -2477,7 +2477,7 @@ extension ProphetMiraclesView {
               sections: [
                   SignSection("THE SIGN", [
                       .text("Those of the Children of Israel who rejected Isa went on to boast that they had killed him. The Quran answers the boast in one ayah and gives the truth in the next:"),
-                      .card(.versus(ArticleVersus.Side("The boast", caption: "They said they had **killed him**"), ArticleVersus.Side("The Quran", caption: "They did not kill him; **Allah raised him to Himself**"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("The boast", caption: "They said they had **killed him**"), ArticleVersus.Side("The Quran", caption: "They did not kill him; **Allah raised him to Himself**"), quranic: false, correct: .right)),
                       .quran("4:157-158"),
                       .text("The plot is named in Al Imran, and so is the plan that overruled it. Allah's words to Isa were a promise of what He would do with him, and of what would become of those who followed him:"),
                       .quran("3:54-55"),

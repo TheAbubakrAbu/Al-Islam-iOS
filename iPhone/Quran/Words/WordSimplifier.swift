@@ -550,6 +550,8 @@ enum WordLetterBreakdown {
         /// How the alif's piece sounds.
         var reading: String? = nil
         var isLit = false
+        /// The word's letters it is cut from, by place, for their tajweed colors.
+        var units: Range<Int> = 0..<0
     }
 
     private struct Unit {
@@ -587,6 +589,11 @@ enum WordLetterBreakdown {
     }
 
     static func name(of letter: Character) -> String {
+        // An Arabic or Urdu interface names the letter in Arabic (هَمزَة عَلَى أَلِف), as the alphabet pages
+        // do; the 28 letters fall through to TajweedRuleCause, which does the same.
+        if AppLanguage.isArabicScript, let special = otherArabicLetters.first(where: { $0.letter == String(letter) }) {
+            return special.name
+        }
         switch letter {
         case "أ": return "hamza on alif"
         case "إ": return "hamza under alif"
@@ -704,7 +711,7 @@ enum WordLetterBreakdown {
     }
 
     /// A laam alif, said for what its alif does: a seat for a hamza (ٱلۡأَرۡضِ), a hamza AND a long alif
-    /// under the madd sign (ٱلۡأٓخِرَةِ, which the mushaf writes أٓ only after a laam), silent (لِٱبۡنِهِۦ), a
+    /// on the one alif (ٱلۡأٓخِرَةِ, which the mushaf writes أٓ only after a laam), silent (لِٱبۡنِهِۦ), a
     /// tanween's carrier (مَثَلٗا), read only at a stop (ٱلرَّسُولَا۠), or the plain long aa. The pieces cut the
     /// word around it the way Abu wrote it out: ٱلۡ + أَ + رۡضِ, ٱلۡ + ءَا + خِرَةِ.
     private static func laamAlifFact(_ units: [Unit], at index: Int) -> Fact {
@@ -720,10 +727,11 @@ enum WordLetterBreakdown {
             detail = String(localized: "This alif is a connecting alif, never read in the middle of speech: the laam's vowel runs straight on into the next letter.")
             reading = String(localized: "silent")
         } else if alif.base == "آ" || (alif.base == "أ" && carries(0x0653)) {
-            // ءَا, written out as the reader hears it.
+            // ءَا, written out as the reader hears it. The card draws no madd sign here, so its words name
+            // none (Abu, 2026-12-20: "it says madd sign but we removed it so no more madd sign").
             middle = "\u{0621}\u{064E}\u{0627}"
             title = String(localized: "Laam Alif: a Hamza, Then a Long Alif")
-            detail = String(localized: "The madd sign here means what آ means outside the Quran: ءَا, a hamza with a fatha and then a long alif, as قرآن is read قرءان. Read ʾaa, two counts (madd badal), not the four to six it asks for over a long vowel. Elsewhere the mushaf writes ءَا itself; a laam alif has room for one alif only, so the hamza sits on it.")
+            detail = String(localized: "Two letters on the one alif: ءَا, a hamza with a fatha and then a long alif, as قرآن is read قرءان. Read ʾaa, two counts (madd badal). Elsewhere the mushaf writes ءَا itself; a laam alif has room for one alif only, so the hamza sits on it.")
             reading = "\u{02BE}aa"
         } else if alif.base == "أ" || alif.base == "إ" {
             title = String(localized: "Laam Alif: the Alif Is a Seat")
@@ -767,8 +775,9 @@ enum WordLetterBreakdown {
 
         let before = units[..<index].map(\.text).joined() + laam.text
         let after = units[(index + 2)...].map(\.text).joined()
-        var pieces = [Piece(text: before), Piece(text: middle, reading: reading, isLit: true)]
-        if !after.isEmpty { pieces.append(Piece(text: after)) }
+        var pieces = [Piece(text: before, units: 0..<(index + 1)),
+                      Piece(text: middle, reading: reading, isLit: true, units: (index + 1)..<(index + 2))]
+        if !after.isEmpty { pieces.append(Piece(text: after, units: (index + 2)..<units.count)) }
         return Fact(id: "laamAlif\(index)", letters: "\(laam.text)\(alif.text)", title: title, detail: detail,
                     link: .laamAlif, pieces: pieces)
     }
@@ -794,6 +803,8 @@ struct WordLettersCard: View {
     let word: String
     let endsAyah: Bool
     let fontName: String
+    /// The word's letters and who paints them, for the colors of a word cut into pieces.
+    var steps: TajweedWordSteps? = nil
 
     var body: some View {
         let letters = WordLetterBreakdown.letters(of: word)
@@ -900,7 +911,7 @@ struct WordLettersCard: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !fact.pieces.isEmpty {
-                    WordPiecesSplit(pieces: fact.pieces, fontName: fontName)
+                    WordPiecesSplit(pieces: fact.pieces, fontName: fontName, steps: steps)
                         .padding(.top, 6)
                 }
             }
@@ -925,12 +936,38 @@ struct WordLettersCard: View {
     }
 }
 
-/// A word cut where it is read around its laam alif, ٱلۡ + ءَا + خِرَةِ, right to left, the alif's piece tinted
-/// with its sound under it. Shared by the letters card and the letter by letter walkthrough.
+/// A word cut where it is read around its laam alif, ٱلۡ + ءَا + خِرَةِ, right to left, the alif's piece in a
+/// tinted box with its sound under it, and every letter in its tajweed color (Abu, 2026-12-20: "Also give it
+/// tajweed coloring too"). Shared by the letters card and the letter by letter walkthrough.
 struct WordPiecesSplit: View {
     private let settings = Settings.shared
     let pieces: [WordLetterBreakdown.Piece]
     let fontName: String
+    /// Who paints each letter; nil leaves them plain.
+    var steps: TajweedWordSteps? = nil
+
+    /// A piece in the colors the reader paints its letters in. A letter keeps only its own color here, not
+    /// the one it shares while a laam and its alif are drawn as one glyph.
+    private func colored(_ piece: WordLetterBreakdown.Piece) -> Text {
+        // ءَا, written out for أٓ: the hamza plain, the madd's color on the alif alone (Abu, 2026-12-13:
+        // "don't color the Hamza only the Alif").
+        if piece.isLit, piece.text.unicodeScalars.first?.value == 0x0621, let alif = piece.text.last {
+            return Text(verbatim: String(piece.text.dropLast()))
+                + Text(verbatim: String(alif)).foregroundColor(TajweedLegendCategory.maddNatural.color)
+        }
+        guard let steps, piece.units.upperBound <= steps.letters.count,
+              steps.painters.count == steps.word.utf16.count else { return Text(verbatim: piece.text) }
+        let letters = steps.letters[piece.units]
+        guard letters.map(\.text).joined() == piece.text else { return Text(verbatim: piece.text) }
+        let word = steps.word as NSString
+        let text = NSMutableAttributedString()
+        for slot in letters.flatMap(\.range) where !(0x06D6...0x06DB).contains(word.character(at: slot)) {
+            let color = steps.painters[slot].map { UIColor($0.color) } ?? .label
+            text.append(NSAttributedString(string: word.substring(with: NSRange(location: slot, length: 1)),
+                                           attributes: [.foregroundColor: color]))
+        }
+        return Text(AttributedString(text))
+    }
 
     var body: some View {
         let accent = settings.accentColor.color
@@ -944,10 +981,10 @@ struct WordPiecesSplit: View {
                         .accessibilityHidden(true)
                 }
                 VStack(spacing: 2) {
-                    Text(piece.text)
+                    colored(piece)
                         .font(Font.arabic(fontName, size: 22))
                         .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
-                        .foregroundStyle(piece.isLit ? accent : Color.primary)
+                        .foregroundColor(.primary)
                         .lineLimit(1)
                         .fixedSize()
                         .padding(.horizontal, 8)

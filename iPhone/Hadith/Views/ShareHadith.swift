@@ -110,7 +110,7 @@ struct HadithShareSource {
         enum Kind {
             /// One rung of the grading, in its colour.
             case grade(HadithVerdictTier)
-            /// Where its graders differ: the lowest rung to the highest, each end in its colour.
+            /// Where its graders differ, by All Graders: the lowest rung to the highest, each end in its colour.
             case range(HadithVerdictTier, HadithVerdictTier)
             /// Its chains, hadiths and books.
             case counts
@@ -164,7 +164,7 @@ enum HadithShareLoader {
             let attribution = hadith.row >= 0 ? HadithAttributionIndex.shared.attribution(slug: slug, row: hadith.row) : nil
             let qudsi = hadith.row >= 0 && HadithAttributionIndex.shared.isQudsi(slug: slug, row: hadith.row)
             let agreed = hadith.row >= 0 && HadithAttributionIndex.shared.isAgreedUpon(slug: slug, row: hadith.row)
-            let verdicts = HadithVerdicts(slug: slug, grades: hadith.grades, chapterId: hadith.chapterId)
+            let verdicts = HadithVerdicts(slug: slug, grades: hadith.grades, chapterId: hadith.chapterId, grader: .current)
             // The reading row's chips, in its order.
             if let verdicts {
                 source.tags.append(.init(kind: verdicts.agree ? .grade(verdicts.lowest) : .range(verdicts.lowest, verdicts.highest),
@@ -477,7 +477,8 @@ enum HadithShareText {
         // In Arabic too when the share carries the Arabic (HadithArabicGrades.bin) and the reader has
         // the Arabic grading on (`showHadithArabicGrade`, off by default): the text reads as the page does.
         if includeArabic, Settings.shared.showHadithArabicGrade, hadith.row >= 0 {
-            let arabicGrades = HadithArabicGradeIndex.shared.verdicts(slug: book.slug, row: hadith.row)
+            let arabicGrades = HadithArabicGradeLine.ordered(HadithArabicGradeIndex.shared.verdicts(slug: book.slug, row: hadith.row),
+                                                             english: grades).verdicts
             if !arabicGrades.isEmpty { parts.append(HadithArabicGradeLine.label + HadithArabicGradeLine.joined(arabicGrades)) }
         }
         if !grades.isEmpty { parts.append(String(localized: "Grade: \(HadithGradeLine.joined(grades))")) }
@@ -584,6 +585,8 @@ enum HadithShareCard {
         /// The narrations after the first, on a card of several (the Select Hadiths bar): each drawn
         /// whole under its own reference, the first's fields above being the first of them.
         var more: [Item] = []
+        /// Whose verdict leads the grading (`HadithGrader.ordered`).
+        var grader: HadithGrader = .current
     }
 
     /// One narration of a card of several: what its block draws.
@@ -703,7 +706,8 @@ enum HadithShareCard {
         // title in the share's face, the digits in the rounded one); the English, parted from the Arabic
         // by the rule, its narrator line leading it; the note; and the grading, ALWAYS (whoever receives
         // a hadith must be able to tell sahih from da'if), each verdict verbatim in the colour of the
-        // rung it names, its grader beside it. On a card of several each narration after the first
+        // rung it names, its grader beside it, the one the app goes by first and alone in bold
+        // (`HadithGradeLine`). On a card of several each narration after the first
         // stands well apart, and each closes on its own citation where the card carries English.
         func addNarration(_ item: Item, opening: Bool) {
             let start = pieces.count
@@ -738,11 +742,12 @@ enum HadithShareCard {
             if !item.grades.isEmpty {
                 let line = NSMutableAttributedString(string: String(localized: "Grade: "), attributes: captionAttr)
                 if let isolate = HadithGradeLine.verdictRunIsolate { line.append(NSAttributedString(string: isolate.open, attributes: captionAttr)) }
-                for (index, entry) in item.grades.enumerated() {
+                let (grades, marked) = input.grader.ordered(item.grades)
+                for (index, entry) in grades.enumerated() {
                     if index > 0 { line.append(NSAttributedString(string: " · ", attributes: captionAttr)) }
                     var verdict = captionAttr
                     verdict[.foregroundColor] = HadithVerdictTier.of(entry.grade).map(tierInk) ?? palette.text.withAlphaComponent(0.85)
-                    verdict[.font] = UIFont.roundedSystemFont(ofSize: captionSize, weight: .semibold)
+                    if !marked || index == 0 { verdict[.font] = UIFont.roundedSystemFont(ofSize: captionSize, weight: .semibold) }
                     line.append(NSAttributedString(string: entry.grade, attributes: verdict))
                     if !entry.name.isEmpty { line.append(NSAttributedString(string: " (\(entry.name))", attributes: captionAttr)) }
                 }

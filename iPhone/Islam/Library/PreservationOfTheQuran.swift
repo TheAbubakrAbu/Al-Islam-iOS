@@ -27,6 +27,7 @@ struct PreservationStagesView: View {
         ArticleSection("SUMMARY", [
             .text("In short: the Quran did not arrive as a finished book. Allah sent it down on a single blessed night in Ramadan, and then to the Prophet Muhammad (peace and blessings be upon him) a few aayaat at a time over about twenty-three years, beginning with five aayaat in the cave of Hira and ending in his final months. Much of it came in answer to events and questions, some of it before the Hijrah and some after, and its laws arrived step by step, as the ban on wine shows. Knowing how it came down explains why it reads as it does, and why the people who first heard it could carry it."),
             .root("wahy"),
+            .figure("quranYears"),
         ]),
         ArticleSection("TWENTY-THREE YEARS", [
             .text("The revelation began when the Prophet Muhammad (peace and blessings be upon him) was forty years old and ended shortly before his death. Abdullah ibn Abbas (may Allah be pleased with them both), who was born in Makkah a few years before the Hijrah and was a youth in Madinah when it ended, summed up the whole span in one sentence:"),
@@ -130,6 +131,7 @@ struct PreservationStagesView: View {
                 ["Its aayaat", "Often short and strong", "Often long"],
                 ["Surahs", "86 in the usual count", "28 in the usual count"],
             ], note: "The soundest definition goes by time, not by place."),
+            .figure("makkiMadani"),
             .door(.article("PreservationNaskhView")),
         ]),
         ArticleSection("STEP BY STEP", [
@@ -242,6 +244,7 @@ struct PreservationMemoryView: View {
             .shortOnly(.text("Abu Hurayrah (may Allah be pleased with him) confirms that in the last year of the Prophet’s life the review was doubled:")),
             .hadith("bukhari:4998", cite: "Sahih al-Bukhari 4998", arabic: 17...46, english: [0...59]),
             .callout("The review came every Ramadan and covered what had come down so far. No passage of the Quran went more than a year without being recited by the Prophet to Jibril and by Jibril to the Prophet, and the last review covered the whole.", title: "A Yearly Check", icon: "moon.stars.fill"),
+            .figure("ramadanReview"),
         ]),
         ArticleSection("FROM HIS MOUTH TO THEIRS", [
             .text("The Companions learned the Quran the way the Prophet had: by hearing it recited and reciting it back. Abdullah ibn Mas‘ud (may Allah be pleased with him), who had tended sheep in Makkah and became one of the four the Prophet named as teachers of the Quran, stood up to say how he had learned it:"),
@@ -290,6 +293,7 @@ struct PreservationMemoryView: View {
             .hadith("bukhari:4986", cite: "Sahih al-Bukhari 4986", arabic: 49...73, english: [51...114]),
             .longOnly(.text("Umar’s fear was not that the Quran had been lost. Zayd ibn Thaabit went on to gather it, and he found every ayah. It was a fear about the future: that if the reciters kept dying in battle, a time might come when part of it was held by too few. So the Companions, who had memorised it and written it, now bound the written pieces into one volume, checked against the memories of the living. The story of that gathering, and of Uthman’s copies after it, has its own page.")),
             .shortOnly(.text("Umar’s fear was not that the Quran had been lost; Zayd ibn Thaabit went on to gather it, and he found every ayah. It was a fear about the future, so the Companions bound the written pieces into one volume, checked against the memories of the living. That story has its own page.")),
+            .figure("yamamahMap"),
         ]),
         ArticleSection("MADE EASY TO REMEMBER", [
             .text("No other book of its length is carried word for word in the memories of so many people, many of whom do not speak its language. Allah says it was made so:"),
@@ -371,6 +375,7 @@ struct PreservationWritingView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the Quran was written down as it came, not gathered from memory after the fact. The Prophet Muhammad (peace and blessings be upon him) could not read or write, so he kept scribes, and when an ayah came down he called one of them with a board and ink and dictated it. They wrote on whatever would hold ink: palm stalks, flat stones, leather, shoulder blades. For a time he forbade writing anything from him but the Quran, so that nothing would mix with it. By his death all of it was written, spread over many pieces in many hands, and not yet bound into one volume, because revelation could come until his final days."),
+            .figure("quranPath"),
         ]),
         ArticleSection("A BOOK FROM THE BEGINNING", [
             .root("kitab"),
@@ -429,6 +434,7 @@ struct PreservationWritingView: View {
             ], title: "The Materials", icon: "scroll.fill"),
             .longOnly(.markdown("The word Zayd used, **nu’allifu (نُؤَلِّفُ)**, means more than writing: it means putting together, arranging. Al-Bayhaqi and other scholars read it as the Companions composing the pieces into their surahs in the Prophet’s presence, each ayah set where he directed, which is the subject of the next chapter. And the list ends with something that is not a material at all: “the chests of men.” Even when Zayd gathered the written Quran, the writing was checked against memory.")),
             .shortOnly(.text("The Companions also put the pieces together into their surahs in the Prophet’s presence, each ayah set where he directed. And Zayd’s list ends with something that is not a material at all: “the chests of men.” Even when he gathered the written Quran, the writing was checked against memory.")),
+            .figure("writtenOn"),
         ]),
         ArticleSection("DO NOT WRITE FROM ME ANYTHING BUT THE QURAN", [
             .text("While the Quran was still coming down, the Prophet guarded the written page from anything else. Abu Sa‘id al-Khudri (may Allah be pleased with him) reports:"),
@@ -507,6 +513,7 @@ struct PreservationOrderView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the Quran is not arranged in the order it came down, and it was never meant to be. The order of the aayaat inside each surah was set by the Prophet Muhammad (peace and blessings be upon him) as revelation came, by the consensus of the scholars, and the Companions would not move a single ayah, not even one whose ruling had been lifted. The order of the surahs is the order the Companions agreed upon in Uthman’s copies: the scholars differ over how much of it came from the Prophet and how much from their judgment, and either way the Ummah has been united upon it ever since. This chapter explains both orders, the old groupings of the surahs, and why at-Tawbah alone begins without the basmalah."),
+            .figure("threeOrders"),
         ]),
         ArticleSection("THREE DIFFERENT ORDERS", [
             .text("Three different orders are easily confused. The first is the order of revelation: which passage came down when. The second is the order of the aayaat within each surah. The third is the order of the surahs in the written copy, from al-FaatiHah to an-Naas. They are not the same, and a glance at any copy shows it."),
@@ -583,6 +590,7 @@ struct PreservationOrderView: View {
             .longOnly(.text("And Abu Hurayrah (may Allah be pleased with him) described a prayer that most resembled the Prophet’s:")),
             .longOnly(.hadith("nasai:983", cite: "Sunan an-Nasa’i 983; graded Sahih by al-Albani", arabic: 45...75, english: [20...77])),
             .shortOnly(.text("The Companions and the scholars after them spoke of the surahs in four great groups, which follow their order in the copy and their length: the seven long surahs, the hundreds, the oft-repeated (al-mathaani), and the many short surahs at the end, the mufaSSal.")),
+            .figure("surahGroups"),
         ]),
         ArticleSection("WHY NOT IN THE ORDER OF REVELATION", [
             .text("A modern reader sometimes wishes the Quran had been printed in the order it came down, like a diary. The question assumes it is a record of events. It is not; it is guidance, addressed to every reader in every age, and its order serves that purpose."),
@@ -648,6 +656,7 @@ struct PreservationScriptView: View {
         ArticleSection("SUMMARY", [
             .text("In short: the copies that Uthman (may Allah be pleased with him) sent to the cities were written in the Arabic script of their day: letter shapes with few dots and no vowel signs, a written reminder for people who had already learned the words from a teacher. Over the next century and a half, scholars added the vowel dots of Abu al-Aswad ad-Du’ali, the letter dots of his students and the vowel signs of al-Khaleel ibn Ahmad, and later copyists marked the aayaat, the parts and the pauses. None of them changed a letter of the Uthmaani writing, which the scholars ruled must be copied as it was first written, and which the printed muSHaf of today still keeps."),
             .root("rasm"),
+            .figure("scriptYears"),
         ]),
         ArticleSection("A SCRIPT THAT ASSUMED A TEACHER", [
             .longOnly(.text("Arabic in the time of the Prophet Muhammad (peace and blessings be upon him) was written with far fewer marks than it is today. Several letters shared one shape. In the middle of a word, the small tooth that is now ba, ta, tha, noon or ya was a single stroke, and jeem, ha and kha looked alike, as did dal and dhal, ra and zaay, sin and shin. Dots that tell such letters apart were known, but scribes used them sparingly, and there were no signs at all for the short vowels. It was a script for letters, contracts and records, not yet for books.")),
@@ -830,6 +839,7 @@ struct PreservationManuscriptsView: View {
         ArticleSection("SUMMARY", [
             .text("In short: a handful of Quran manuscripts survive from the first Islamic century, and radiocarbon places some of their parchment within a few decades of the Prophet Muhammad (peace and blessings be upon him). They show the Uthmaani text in use almost at once, with the same peculiar spellings in the same places, and only one copy from outside it, erased and written over in San‘a. They cannot show how the text was pronounced, they date parchment rather than ink, and the copies that legend ascribes to Uthman are later than the legend. Their value is as an independent witness to a text that was carried, first of all, in memory."),
             .root("mushaf"),
+            .figure("manuscriptAges"),
         ]),
         ArticleSection("WHAT A MANUSCRIPT CAN PROVE", [
             .longOnly(.text("The Quran calls itself a recitation first, and the Muslims kept it first in memory. But it also speaks of itself as written, in honoured pages:")),
@@ -903,6 +913,7 @@ struct PreservationManuscriptsView: View {
             .longOnly(.text("Corpus Coranicum has put images and transcriptions of many early manuscripts online, with a database of the variant readings reported in the classical books, and the joint French and German project Coranica carried out radiocarbon tests on early copies, the Tübingen manuscript among them. Its scholars do not write as Muslims, and Muslims need not accept their interpretations. But the archive they built has shown in detail what the Muslim sources had said all along: a single text, standardised within a generation of the Prophet (peace be upon him), copied ever since. The Quran itself invites that kind of examination:")),
             .shortOnly(.text("Western projects such as Corpus Coranicum in Berlin have since put images of many early manuscripts online. Their scholars do not write as Muslims, but the archive they built shows in detail what the Muslim sources had said all along: a single text, standardised within a generation of the Prophet (peace be upon him), copied ever since. The Quran itself invites that kind of examination:")),
             .ayah("4:82"),
+            .figure("manuscriptMap"),
         ]),
         ArticleSection("COMMON QUESTIONS", only: .long, [
             .markdown("**Why don’t Uthman’s own copies survive?**"),
@@ -941,6 +952,7 @@ struct PreservationNaskhView: View {
         ArticleSection("SUMMARY", [
             .text("In short: naskh is Allah lifting a ruling He had revealed and putting another in its place, at a time He knew from the beginning. The Quran names it (2:106, 16:101), the Companions reported its cases, and the scholars found three kinds: a ruling lifted while its words are still recited, words lifted while the ruling remains, and both lifted together. It touches commands and prohibitions, never what Allah tells of Himself, the unseen or history; it is known only from the Prophet Muhammad (peace and blessings be upon him) and his Companions; and it ended with his death. It is not Allah changing His mind."),
             .root("naskh"),
+            .figure("naskhCount"),
         ]),
         ArticleSection("WHAT THE WORD MEANS", [
             .longOnly(.markdown("In Arabic, **naskh (نَسخ)** has two senses. It means to remove, as the Arabs said that the sun removed the shade, and it means to copy, as a scribe copies a book; the Quran uses the second sense for the record of deeds (45:29) and the writing on the tablets of Musa (7:154). The scholars of law took the first. In their definition, naskh is **the lifting of a ruling established by revelation, by a later revelation**.")),
@@ -1013,7 +1025,7 @@ struct PreservationNaskhView: View {
         ArticleSection("NOT A CHANGE OF MIND", [
             .markdown("The commonest objection to abrogation, raised first by some of the Jews of Madinah, is that it would mean Allah changed His mind. The Arabic for that is **badaa’ (بَدَاء)**: something becoming apparent that was not known before. It is impossible for Allah, whose knowledge has no beginning and no gap. When He revealed the first ruling, He knew that He would lift it, when He would lift it and what He would put in its place. What changes is what He commands at each time, by a decree written before any of it happened."),
             .versus(ArticleVersus.Side("Badaa’", caption: "A change of mind: something becoming apparent that was not known before. Impossible for Allah, whose knowledge has no beginning and no gap."),
-                    ArticleVersus.Side("Naskh", caption: "What He commands changes at each time, by a decree written before any of it happened."), quranic: false),
+                    ArticleVersus.Side("Naskh", caption: "What He commands changes at each time, by a decree written before any of it happened."), quranic: false, correct: .right),
             .text("A good teacher plans a whole course before the first lesson and moves the class to the next exercise when it is ready, and no one says he changed his mind on the day the class moved on. The comparison falls short, as every comparison with Allah does, because a teacher’s plan can fail and Allah’s cannot; but it shows why a later instruction does not imply ignorance earlier."),
             .longOnly(.text("Ibn Kathir (may Allah have mercy on him) answers the objection under 2:106 from the earlier scripture itself. The children of Adam married brother to sister, which was later forbidden; Nuh was permitted every animal after the ark, and later laws forbade some; Ya‘qub was married to two sisters at once, which the Torah later prohibited. A law that moves with the stages of a people is no contradiction in its Lawgiver.")),
             .longOnly(.text("Badaa’ has a chapter of its own in al-Kulayni’s al-Kaafi, the main hadith collection of the Twelver Shia, who apply it among other things to the succession of their imams. Ahl as-Sunnah reject attributing badaa’ to Allah in any form. What He commands changes by His wisdom; what He knows never changes.")),
@@ -1097,6 +1109,7 @@ struct PreservationClaimsView: View {
         ArticleSection("SUMMARY", [
             .text("In short: every claim that the Quran was altered rests on a handful of reports, most of them about the Companions (may Allah be pleased with them), that the Muslims themselves recorded and examined: Ibn Mas‘ud’s copy without the two surahs of refuge, Ubayy’s copy with two prayers of qunoot, Uthman’s burning of the other copies, a sheet eaten by an animal, al-AHzaab once longer, the Shia narrations of taHreef, and al-Hajjaaj’s supposed changes. Read in full, each is a recitation Allah lifted in the lifetime of the Prophet Muhammad (peace and blessings be upon him), a private note in a private copy, one Companion’s view that the others corrected, or a report too weak to carry any claim. Against them stands a text carried by whole generations at once, which no single report can add to or take from."),
             .root("tahrif"),
+            .figure("quranPath"),
         ]),
         ArticleSection("WHO MUST BRING THE PROOF", [
             .text("Every claim that the Quran was changed is, in the end, a claim about evidence, and the Prophet (peace be upon him) laid down the rule for claims:"),
@@ -1150,6 +1163,7 @@ struct PreservationClaimsView: View {
             .shortOnly(.text("Uthman did not compose a text. He had the sheets gathered under Abu Bakr copied by a committee under Zayd ibn Thaabit, sent the copies to the cities, and ordered the other written materials burned: private copies and pages that mixed the Quran with explanations, prayers and lifted recitations, which would have kept alive the very quarrel Hudhayfah feared. Burning was a respectful way to dispose of them, and the Companions, Ali among them, agreed.")),
             .versus(ArticleVersus.Side("What was burned", caption: "Private copies, and pages that mixed the Quran with explanations, prayers and lifted recitations."),
                     ArticleVersus.Side("What was copied", caption: "The sheets gathered under Abu Bakr, copied by a committee under Zayd ibn Thaabit and sent to the cities."), quranic: false),
+            .figure("uthmanCopies"),
             .door(.article("CompileView")),
         ]),
         ArticleSection("A SHEET, AN ANIMAL AND THE LENGTH OF AL-AHZAAB", [

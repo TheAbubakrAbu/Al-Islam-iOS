@@ -104,7 +104,7 @@ extension MiracleArticle {
                 ["89:10", "Pharaoh, the owner of the stakes"],
                 ["20:71", "Crucified on the trunks of palm trees"],
             ], note: "Hands and feet cut off on alternate sides: a stake, the article argues, not a T-shaped cross.")),
-            MiracleCard(after: 15, .versus(ArticleVersus.Side("The skeptics’ claim", caption: "The Romans invented crucifixion, so Yusuf’s time could not know it"), ArticleVersus.Side("What is known now", caption: "Assyrians and Babylonians used it **long before Rome**, and an Egyptian papyrus shows the stake"), quranic: false)),
+            MiracleCard(after: 15, .versus(ArticleVersus.Side("The skeptics’ claim", caption: "The Romans invented crucifixion, so Yusuf’s time could not know it"), ArticleVersus.Side("What is known now", caption: "Assyrians and Babylonians used it **long before Rome**, and an Egyptian papyrus shows the stake"), quranic: false, correct: .right)),
         ],
         "deities": [
             MiracleCard(after: 1, .table("Who says what", columns: ["View", "Pharaohs were"], rows: [["Skeptics", "Respected and obeyed"], ["Egyptologists", "Worshiped like gods"], ["The Quran", "Claiming divinity"]], note: "The article says the skeptics held that Pharaohs were never worshiped like gods.")),
@@ -232,7 +232,7 @@ extension MiracleArticle {
         ],
         "moonlight": [
             MiracleCard(after: 1, .checklist(["The moon doesn’t shine", "Visible light from the moon is actually reflected sunlight"], title: "What we know today", icon: "moon.stars.fill")),
-            MiracleCard(after: 3, .versus(ArticleVersus.Side("The Bible says", caption: "The moon shines like the sun (Genesis 1:16-18)"), ArticleVersus.Side("The Quran", caption: "**Only the sun shines**: no mistake, as the moon reflects sunlight"), quranic: false)),
+            MiracleCard(after: 3, .versus(ArticleVersus.Side("The Bible says", caption: "The moon shines like the sun (Genesis 1:16-18)"), ArticleVersus.Side("The Quran", caption: "**Only the sun shines**: no mistake, as the moon reflects sunlight"), quranic: false, correct: .right)),
         ],
         "mountains": [
             MiracleCard(after: 5, .checklist(["Pegs fix tents", "Pegs have some parts above ground and other parts below ground", "The Quran correctly claims that mountains have parts below ground"], title: "Pegs and mountains", icon: "list.bullet")),
@@ -259,7 +259,7 @@ extension MiracleArticle {
             MiracleCard(after: 6, .versus(ArticleVersus.Side("The Quran", caption: "Created **in pairs all things**"), ArticleVersus.Side("What is known now", caption: "**All matter is in pairs**: matter and antimatter"), quranic: false)),
         ],
         "pharaoh": [
-            MiracleCard(after: 3, .versus(ArticleVersus.Side("The Bible says", caption: "Abraham and Joseph interacted with **Pharaohs**"), ArticleVersus.Side("The Quran", caption: "The ruler at Joseph’s time is a **King**; at Moses’ time a **Pharaoh**"), quranic: false)),
+            MiracleCard(after: 3, .versus(ArticleVersus.Side("The Bible says", caption: "Abraham and Joseph interacted with **Pharaohs**"), ArticleVersus.Side("The Quran", caption: "The ruler at Joseph’s time is a **King**; at Moses’ time a **Pharaoh**"), quranic: false, correct: .right)),
             MiracleCard(after: 7, .table("Who was called what", columns: ["Time", "Ruler called"], rows: [["Abraham, Joseph", "King"], ["Moses", "Pharaoh"], ["New Kingdom", "Pharaoh (a title)"]], note: "Pharaoh is a title given to rulers in the Egyptian New Kingdom, not before.")),
         ],
         "photic_zone": [

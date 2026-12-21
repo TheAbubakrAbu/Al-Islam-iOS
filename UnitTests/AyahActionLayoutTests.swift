@@ -85,4 +85,49 @@ final class AyahActionLayoutTests: XCTestCase {
         XCTAssertEqual(AyahActionLayout.rows(of: ["a", "b", "c", "d"]), [["a", "b"], ["c", "d"]])
         XCTAssertEqual(AyahActionLayout.rows(of: [String]()), [])
     }
+
+    // MARK: One size for a row's titles
+
+    /// The default phone's row: 402 pt less the sheet's inset and padding.
+    private let phoneRow: CGFloat = 362
+
+    /// Side by side, labels shrink as one or not at all: the English titles keep the caption's size, and a
+    /// word too long for its fifth of the row (German's "Wiederholen") takes the whole strip down with it.
+    func testAStripsTitlesShareOneSizeThatFits() {
+        let english = ActionStripLabel.titleSize(for: ["Play This", "Play From", "Repeat Ayah", "Custom Range", "Word by Word"], rowWidth: phoneRow)
+        XCTAssertEqual(english, AyahSheetMetrics.titleBase(.caption1), "the English strip shrank")
+
+        let longest = "Wiederholungsmodus"
+        let long = ActionStripLabel.titleSize(for: ["Ab hier", longest, "Bereich", "Stoppen", "Notiz"], rowWidth: phoneRow)
+        XCTAssertLessThan(long, english)
+        XCTAssertGreaterThanOrEqual(long, 8.5)
+        // Two words break onto two lines, so together they ask for no more than the longer one.
+        XCTAssertEqual(ActionStripLabel.titleSize(for: ["Repeat Repeat"], rowWidth: 60),
+                       ActionStripLabel.titleSize(for: ["Repeat"], rowWidth: 60))
+    }
+
+    /// A strip's title of two words or more is drawn on two lines, broken where the longer line is
+    /// shortest; one word stays on one line.
+    func testAStripsTitlesBreakOntoTwoLines() {
+        XCTAssertEqual(ActionStripLabel.lines("Play This"), ["Play", "This"])
+        XCTAssertEqual(ActionStripLabel.lines("Repeat Ayah"), ["Repeat", "Ayah"])
+        XCTAssertEqual(ActionStripLabel.lines("Custom Range"), ["Custom", "Range"])
+        XCTAssertEqual(ActionStripLabel.lines("Word by Word").count, 2)
+        XCTAssertEqual(ActionStripLabel.lines("Repeat"), ["Repeat"])
+        // Three words: the break that leaves the longer line shortest, not always after the first word.
+        XCTAssertEqual(ActionStripLabel.lines("A B Wiederholung"), ["A B", "Wiederholung"])
+        XCTAssertEqual(ActionStripLabel.lines("Lire à partir"), ["Lire à", "partir"])
+    }
+
+    /// The pills in a pair take one size too, and a count beside a title counts against its line.
+    func testPairedPillsShareOneSizeThatFits() {
+        let base = AyahSheetMetrics.titleBase(.subheadline)
+        XCTAssertEqual(AyahSheetPillLabel.pairedTitleSize(for: [("See Tafsir", false), ("Surah Info", false)], rowWidth: phoneRow), base)
+        let long = AyahSheetPillLabel.pairedTitleSize(for: [("See Tafsir", false), ("Vergleiche diesen Vers genau", false)], rowWidth: phoneRow)
+        XCTAssertLessThan(long, base)
+        XCTAssertGreaterThanOrEqual(long, 10.5)
+        let plain = AyahSheetPillLabel.pairedTitleSize(for: [("Summarize with AI", false)], rowWidth: phoneRow)
+        let counted = AyahSheetPillLabel.pairedTitleSize(for: [("Summarize with AI", true)], rowWidth: phoneRow)
+        XCTAssertLessThan(counted, plain)
+    }
 }

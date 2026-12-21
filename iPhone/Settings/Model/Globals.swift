@@ -1054,7 +1054,41 @@ extension Font {
             ? .system(size: size, design: .rounded)
             : .custom(drawable(name), size: size, relativeTo: style)
     }
+
+    /// A text style for Arabic in the system face, `scale` times larger (Islam Settings' Arabic size):
+    /// the style itself at 1, so a screen that sets its Arabic at a style is unchanged until the slider
+    /// moves. Larger, it is the style's point size at the device's text size, times `scale`.
+    static func arabicStyle(_ style: Font.TextStyle, scale: CGFloat, weight: Font.Weight? = nil) -> Font {
+        #if os(iOS)
+        if scale > 1 {
+            let point = UIFont.preferredFont(forTextStyle: style.uiKitStyle).pointSize
+            return .system(size: (point * scale).rounded(), weight: weight ?? (style == .headline ? .semibold : .regular))
+        }
+        #endif
+        return weight.map { Font.system(style).weight($0) } ?? Font.system(style)
+    }
 }
+
+#if os(iOS)
+extension Font.TextStyle {
+    /// The UIKit style of the same name, for its point size at the device's text size.
+    var uiKitStyle: UIFont.TextStyle {
+        switch self {
+        case .largeTitle: return .largeTitle
+        case .title: return .title1
+        case .title2: return .title2
+        case .title3: return .title3
+        case .headline: return .headline
+        case .subheadline: return .subheadline
+        case .callout: return .callout
+        case .footnote: return .footnote
+        case .caption: return .caption1
+        case .caption2: return .caption2
+        default: return .body
+        }
+    }
+}
+#endif
 
 // MARK: - Quranic marks inside other text
 

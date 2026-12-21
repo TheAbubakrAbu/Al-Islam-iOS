@@ -1238,6 +1238,44 @@ struct PrayerRingTimer: View {
     }
 }
 
+/// `PrayerRingTimer` in a slot exactly as wide as the countdown reads at this entry's start, for a
+/// countdown that hugs its own width beside something that takes the rest of the row (a bar).
+///
+/// NEVER fix a live timer text's own width in a widget (`.fixedSize()`, or `horizontal: true`). On
+/// iOS 27 its ideal width is not a number once the system's widget renderer lays the row out, and when
+/// that reaches a live `ProgressView(timerInterval:)` bar in the same stack SwiftUI stops the renderer
+/// ("view origin is invalid: (nan, 3.0)"). That one process draws every app's widgets, so all of them,
+/// lock screen and home screen, blank and come back again and again (4.6.8 to 4.6.9; found 2026-12-19
+/// from 82 `WidgetRenderer_Default` crash reports on Abu's phone). Fixing only its height is safe.
+/// The width comes from still text instead: the same time left written out once, hidden, with the live
+/// countdown drawn over it.
+@available(iOS 16.0, *)
+struct PrayerRingTimerSlot: View {
+    let entry: PrayersProvider.Entry
+    let next: Prayer
+
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        Text(widest)
+            .fixedSize()
+            .hidden()
+            .accessibilityHidden(true)
+            .overlay(alignment: .trailing) {
+                PrayerRingTimer(entry: entry, next: next)
+                    .multilineTextAlignment(.trailing)
+            }
+    }
+
+    /// The countdown as it reads when this entry begins, which is its longest: it only loses digits
+    /// from there ("1:59:12", then "59:59", then "9:59"), and it stays against the slot's far edge.
+    private var widest: String {
+        let left = max(next.time.timeIntervalSince(entry.date), 0)
+        return Duration.seconds(left).formatted(
+            .time(pattern: left >= 3600 ? .hourMinuteSecond : .minuteSecond).locale(locale))
+    }
+}
+
 @available(iOS 16.0, *)
 struct PrayerRingLockWidget: Widget {
     let kind: String = AdhanWidgetKind.PrayerRingLockWidget.rawValue

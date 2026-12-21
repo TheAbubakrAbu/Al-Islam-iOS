@@ -102,7 +102,7 @@ enum QiraatNumbersTopic: String, CaseIterable, Identifiable {
 struct QiraatNumbersDoorRow: View {
     var body: some View {
         OpenScreenLink(screen: .qiraatNumbers) {
-            QiraatInNumbersView()
+            StatsHost(.qiraat)
         } label: {
             QiraatDoorRow(systemImage: "chart.bar.xaxis", title: String(localized: "Qiraat Stats"),
                           subtitle: String(localized: "Pictures of the ten: who they were, where they part, how they sound and count"))
@@ -112,6 +112,11 @@ struct QiraatNumbersDoorRow: View {
 
 struct QiraatInNumbersView: View {
     @Environment(\.appearance) private var appearance
+    /// Handed on to the Explorer and the readers' pages its pictures open, whose doors back to this page
+    /// are greyed then: without it, Qiraat Stats, a place, the Explorer's Qiraat Stats door, a place...
+    /// went on forever (a pushed page takes the stack's environment, not the link's).
+    @Environment(\.openScreens) private var openScreens
+    @Environment(\.openScreenInstances) private var openScreenInstances
     private let settings = Settings.shared
 
     @State private var topic: QiraatNumbersTopic
@@ -189,7 +194,10 @@ struct QiraatInNumbersView: View {
         .navigationTitle("Qiraat Stats")
         .navigationBarTitleDisplayMode(.inline)
         .openScreen(.qiraatNumbers)
-        .pushDestination(item: $door) { QiraatNumbersDestination(door: $0) }
+        .pushDestination(item: $door) {
+            QiraatNumbersDestination(door: $0)
+                .carryingOpenScreens(openScreens.union([.qiraatNumbers]), openScreenInstances)
+        }
         .task(id: topic) { await load() }
     }
 

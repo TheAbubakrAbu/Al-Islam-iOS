@@ -2279,9 +2279,11 @@ extension Settings {
     /// The Asr time computed with the *opposite* madhab to the user's current setting (Hanafi ↔ Standard),
     /// for the day of `referenceTime` at the current location, using the same calculation method and Asr
     /// offset as the shown times. Used to display "the other Asr" in the Asr detail. Nil if no valid location.
-    func otherMadhabAsrTime(onSameDayAs referenceTime: Date) -> Date? {
-        guard let loc = currentLocation, loc.latitude != 1000, loc.longitude != 1000 else { return nil }
-        var params = calculationParameters(forStoredLabel: prayerCalculation)
+    /// `location` and `calculationOverride` are for a page showing another city (Adhan Stats).
+    func otherMadhabAsrTime(onSameDayAs referenceTime: Date, at location: Location? = nil,
+                            calculationOverride: String? = nil) -> Date? {
+        guard let loc = location ?? currentLocation, loc.latitude != 1000, loc.longitude != 1000 else { return nil }
+        var params = calculationParameters(forStoredLabel: calculationOverride ?? prayerCalculation)
         params.madhab = hanafiMadhab ? Madhab.shafi : Madhab.hanafi
         let comps = Self.gregorian.dateComponents([.year, .month, .day], from: referenceTime)
         guard let raw = Self.resolvedPrayerTimes(
@@ -2343,7 +2345,8 @@ extension Settings {
                 // that minute is rounded down, so counting from its start could open Duha early.
                 time: sunrise.addingTimeInterval(16 * 60),
                 image: "sun.haze.fill",
-                rakah: "2–8",
+                // Two at the least; scholars differ on the most. Optional, so no screen calls it fard.
+                rakah: "2+",
                 sunnahBefore: "0",
                 sunnahAfter: "0"
             ))

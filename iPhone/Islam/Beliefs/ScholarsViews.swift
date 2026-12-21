@@ -257,6 +257,9 @@ struct SahabahScholarsView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the first scholars of Islam were the Companions, taught directly by the Prophet. Every chain of knowledge in the religion passes through them.")
                     ArticleRootCard("sahabah")
+                    #if os(iOS)
+                    ArticleFigureCard("narratorBars").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHY SCHOLARS MATTER")) {
@@ -368,6 +371,9 @@ struct SahabahScholarsView: View {
                         ArticleStat("5,000+", "hadith through Abu Hurayrah"),
                         ArticleStat("10 yrs", "Anas served the Prophet ﷺ"),
                     ])
+                    #if os(iOS)
+                    ArticleFigureCard("companionCities")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
@@ -483,6 +489,9 @@ struct SalafScholarsView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Taabi‘oon learned from the Companions, their students became the imams of fiqh and hadith, and together these three generations are the Salaf whose understanding defines Ahl as-Sunnah.")
                     ArticleRootCard("salaf")
+                    #if os(iOS)
+                    ArticleFigureCard("scholarAges").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("THE TAABI‘OON (SUCCESSORS)")) {
@@ -552,6 +561,9 @@ struct SalafScholarsView: View {
                     ScholarEntry(name: "Sufyan ibn Uyaynah, Wakee‘, al-FuDayl ibn IyaaD", arabic: "ابنُ عُيَينَةَ، وَكِيعٌ، الفُضَيلُ", meta: "d. 198, 197, 187 AH · Makkah and Kufah", description: "Sufyan ibn Uyaynah, the hadith master of Makkah and teacher of ash-Shafi‘i and Ahmad; Wakee‘ ibn al-JarraaH, the teacher of ash-Shafi‘i and Ahmad in Kufah; and al-FuDayl ibn IyaaD, the repentant highwayman who became the worshipper of the Haram, whose words on sincerity the Salaf passed down.", books: [
                         ScholarBook("Az-Zuhd", "الزُّهد", "Detachment from the World", .heart, by: "Wakee‘"),
                     ])
+                    #if os(iOS)
+                    ArticleFigureCard("imamsMap")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("THE IMAMS OF HADITH")) {
@@ -624,6 +636,9 @@ struct SalafScholarsView: View {
                         ScholarBook("Sharaf ASHaab al-Hadith", "شَرَفُ أَصحَابِ الحَدِيث", "The Honour of the People of Hadith", .creed, by: "al-KhaTeeb"),
                         ScholarBook("IqtiDaa’ al-Ilm al-Amal", "اقتِضَاءُ العِلمِ العَمَلَ", "Knowledge Demands Action", .heart, by: "al-KhaTeeb"),
                     ])
+                    #if os(iOS)
+                    ArticleFigureCard("sixMap")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHAT MADE THEM THE SALAF")) {
@@ -661,6 +676,9 @@ struct TabariView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ibn Jareer at-Tabari (224–310 AH) wrote the greatest early tafsir and the great early history of Islam, gathering the explanations of the Companions and Taabi‘oon with their chains.")
+                    #if os(iOS)
+                    ArticleFigureCard("tabariMap").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("HIS LIFE")) {
@@ -726,6 +744,9 @@ struct IbnTaymiyyahView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ibn Taymiyyah (661–728 AH) is Shaykh al-Islam, the reviver who defended the creed of the Salaf against the sects and the philosophers, fought the Mongols, and died in prison for the truth. His students carried his knowledge to the whole nation.")
+                    #if os(iOS)
+                    ArticleFigureCard("taymiyyahMap").articleCardRow()
+                    #endif
                 }
 
                 ArticleOnly(.long) {
@@ -791,6 +812,9 @@ struct IbnTaymiyyahView: View {
                         ])
 
                         ArticleParagraph(verbatim: "Adh-Dhahabi wrote that he had not seen anyone like him, and Ibn Hajar al-Asqalaani, who differed with him on some matters, endorsed the book defending him and wrote that his fame needs no description. Like every scholar after the Prophet (peace be upon him), he could err, and the scholars of the Sunnah accepted from him what agreed with the evidence and left what did not, which is exactly what he asked of them.")
+                        #if os(iOS)
+                        ArticleFigureCard("damascusCircle")
+                        #endif
                     }
                 }
 
@@ -817,6 +841,9 @@ struct IbnTaymiyyahView: View {
 
                     Section(header: ArticleHeader("HIS STUDENTS")) {
                         ArticleParagraph(articleMarkdown: "His greatest legacy is the men he taught and who kept his company: **Ibn al-Qayyim**, **adh-Dhahabi**, **Ibn Kathir**, and **al-Mizzi**. Like every scholar after the Prophet (peace be upon him), he could err, and the scholars of the Sunnah took from him what agreed with the evidence, as he asked of them.")
+                        #if os(iOS)
+                        ArticleFigureCard("damascusCircle")
+                        #endif
                     }
                 }
 
@@ -841,6 +868,9 @@ struct IbnQayyimView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ibn al-Qayyim (691–751 AH) was the closest student of Ibn Taymiyyah and the scholar who turned the creed of the Salaf into books on the heart, worship, and law that Muslims still read every day.")
+                    #if os(iOS)
+                    ArticleFigureCard("damascusCircle").articleCardRow()
+                    #endif
                 }
 
                 ArticleOnly(.long) {
@@ -939,6 +969,9 @@ struct DhahabiView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: adh-Dhahabi (673–748 AH) was the hadith master and historian who wrote the biographies of the whole nation, judging every narrator and scholar by the standard of the Salaf.")
+                    #if os(iOS)
+                    ArticleFigureCard("damascusCircle").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("HIS LIFE")) {
@@ -1005,6 +1038,9 @@ struct IbnKathirView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ibn Kathir (701–774 AH) wrote the most widely read tafsir of the Quran and the great history al-Bidaayah wan-Nihaayah, following the method of his teacher Ibn Taymiyyah: the Quran by the Quran, then the Sunnah, then the Salaf.")
+                    #if os(iOS)
+                    ArticleFigureCard("damascusCircle").articleCardRow()
+                    #endif
                 }
 
                 ArticleOnly(.long) {
@@ -1089,6 +1125,9 @@ struct LaterScholarsView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: after Ibn Taymiyyah's circle, the creed and the hadith of the Salaf were carried by scholars such as Ibn Rajab, Ibn Hajar, Muhammad ibn Abd al-Wahhaab, and, in our own era, Ibn Baz, al-Albani, and Ibn al-Uthaymin.")
+                    #if os(iOS)
+                    ArticleFigureCard("scholarAges").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("THE EIGHTH AND NINTH CENTURIES")) {
@@ -1141,6 +1180,9 @@ struct LaterScholarsView: View {
                         ScholarBook("Al-Fawaa’id al-Majmoo‘ah", "الفَوَائِدُ المَجمُوعَة", "The Gathered Benefits", .narrators, note: "On fabricated hadith."),
                         ScholarBook("Al-Badr at-Taali‘", "البَدرُ الطَّالِع", "The Rising Full Moon", .history, note: "The lives of the scholars after the seventh century."),
                     ])
+                    #if os(iOS)
+                    ArticleFigureCard("najdMap")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("THE SCHOLARS OF OUR ERA")) {

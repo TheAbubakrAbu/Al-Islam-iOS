@@ -100,6 +100,19 @@ struct HadithListEntry: Identifiable {
         return line.isEmpty && HadithSearchFilters.sahihayn.contains(book.slug) ? String(localized: "Sahih") : line
     }
 
+    /// Where the Grade sort and the Grade grouping put the row, and the title it stands under. By one
+    /// grader (`HadithGrader`): the grade the app goes by, the strongest first, then the verdicts that name
+    /// none as they are printed. By All Graders: its verdicts as printed, in no order of strength.
+    func gradeFiling(_ grader: HadithGrader) -> (place: Int, title: String) {
+        let grades = self.grades
+        if let picked = grader.pick(grades), let tier = HadithVerdictTier.of(grades[picked].grade) {
+            return (HadithVerdictTier.sahih.rawValue - tier.rawValue, tier.title)
+        }
+        let title = gradeGroup
+        if title.isEmpty { return (9, "") }
+        return (grader == .all || grades.isEmpty ? 0 : 8, title)
+    }
+
     /// What a list asks for: a row by its key, with the decoration the list wants on it.
     struct Request {
         let slug: String
@@ -150,8 +163,9 @@ struct HadithListEntry: Identifiable {
 @MainActor
 final class HadithListModel: ObservableObject {
     /// The order within a group: the closest match first (the pack's own order), the shelf's order,
-    /// by grade, or the hadiths that come down by the most chains first. The verdicts are never
-    /// ranked (see `HadithBookData.Hadith.grades`): the grade sort only keeps equal verdicts together.
+    /// by grade, or the hadiths that come down by the most chains first. The verdicts of several graders
+    /// are never ranked (see `HadithBookData.Hadith.grades`): by All Graders the grade sort only keeps equal
+    /// verdicts together. By one grader (`HadithGrader`) a row has one grade, and the strongest comes first.
     enum Sort: String, CaseIterable, Identifiable {
         case match, book, grade, chains, hadiths, books, shortest
 
@@ -338,6 +352,12 @@ final class HadithListModel: ObservableObject {
 
     // MARK: Shaping
 
+    /// The reader chose another grader while the list was open (`HadithGrader`): the order and the groups
+    /// made by grade are made again.
+    func graderChanged() {
+        if sort == .grade || grouping == .grade { rebuild() }
+    }
+
     private func rebuild() {
         var rows = entries
         if !hiddenBooks.isEmpty { rows = rows.filter { !hiddenBooks.contains($0.book.slug) } }
@@ -396,12 +416,16 @@ final class HadithListModel: ObservableObject {
                         < ($1.category?.rawValue ?? 9, $1.bookOrder, $1.hadith.idInBook)
                 }
             }
-            // Graded rows first, alphabetically by their line (the two Sahihs under "Sahih"); within a
-            // line, the shelf's order. The lines are read once, here.
-            let keyed = rows.map { (row: $0, line: $0.gradeGroup) }
+            // Graded rows first, by one grader's grade or alphabetically by their line (`gradeFiling`; the
+            // two Sahihs under "Sahih"); within a line, the shelf's order. The lines are read once, here.
+            let grader = HadithGrader.current
+            let keyed = rows.map { row -> (row: HadithListEntry, place: Int, line: String) in
+                let filing = row.gradeFiling(grader)
+                return (row, filing.place, filing.title)
+            }
             return keyed.sorted {
-                ($0.line.isEmpty ? 1 : 0, $0.line, $0.row.tier?.rawValue ?? 0, -$0.row.score, $0.row.bookOrder, $0.row.hadith.idInBook)
-                    < ($1.line.isEmpty ? 1 : 0, $1.line, $1.row.tier?.rawValue ?? 0, -$1.row.score, $1.row.bookOrder, $1.row.hadith.idInBook)
+                ($0.place, $0.line, $0.row.tier?.rawValue ?? 0, -$0.row.score, $0.row.bookOrder, $0.row.hadith.idInBook)
+                    < ($1.place, $1.line, $1.row.tier?.rawValue ?? 0, -$1.row.score, $1.row.bookOrder, $1.row.hadith.idInBook)
             }.map(\.row)
         }
     }
@@ -477,18 +501,23 @@ final class HadithListModel: ObservableObject {
                     return members.isEmpty ? nil : Bucket(id: "grade-\(category.rawValue)", title: category.title, rows: members)
                 }
             }
+            let grader = HadithGrader.current
             var order: [String] = []
+            var places: [String: Int] = [:]
             var byGrade: [String: [HadithListEntry]] = [:]
             for row in rows {
-                let line = row.gradeGroup
+                let (place, line) = row.gradeFiling(grader)
                 if byGrade[line] == nil { order.append(line) }
+                places[line] = min(places[line] ?? place, place)
                 byGrade[line, default: []].append(row)
             }
-            // The largest groups first; the rows whose book records no grade last. Al-Bukhari's and
-            // Muslim's are not among those: they stand under "Sahih" (`gradeGroup`).
+            // By one grader the strongest grade first; otherwise the largest groups first. The rows whose
+            // book records no grade last. Al-Bukhari's and Muslim's are not among those: they stand under
+            // "Sahih" (`gradeGroup`).
             return order
                 .sorted { a, b in
-                    if a.isEmpty != b.isEmpty { return b.isEmpty }
+                    let placeA = places[a] ?? 9, placeB = places[b] ?? 9
+                    if placeA != placeB { return placeA < placeB }
                     let countA = byGrade[a]?.count ?? 0, countB = byGrade[b]?.count ?? 0
                     return countA != countB ? countA > countB : a < b
                 }
@@ -669,6 +698,7 @@ struct HadithResolvedList<Header: View>: View {
             .padding(.bottom, BottomBarCushion.standard)
             .background(Color.white.opacity(0.00001))
         }
+        .onChange(of: hadithSettings.hadithGrader) { _ in model.graderChanged() }
         // On the List, not on a row: a lazy row's own destination goes with the row.
         .pushDestination(item: $pushedTree) { entry in
             if let tree = entry.tree {
@@ -1125,8 +1155,8 @@ struct HadithReachLine: View {
         (reach?.chains ?? 0) > 0 || attribution != nil || verdicts != nil || qudsi || agreed
     }
 
-    /// What the grade chip says: the one rung, or where graders differ the range from the lowest to
-    /// the highest ("Da'if to Sahih"). Abu chose the range (2026-11-30, "I guess range is best") over
+    /// What the grade chip says: the one rung, or by All Graders where they differ the range from the
+    /// lowest to the highest ("Da'if to Sahih"). Abu chose the range (2026-11-30, "I guess range is best") over
     /// "Graders differ" and "Lowest: Da'if": it hides no grader's verdict and takes no side.
     static func gradeWords(_ verdicts: HadithVerdicts) -> String {
         if verdicts.agree { return verdicts.lowest.title }
@@ -1289,8 +1319,8 @@ struct HadithReachLine: View {
         .accessibilityHint(Text("Explains what it means"))
     }
 
-    /// The grading, in the colour of what it says: one rung in its own tint, or where graders differ
-    /// the range, each end in its colour.
+    /// The grading, in the colour of what it says: one rung in its own tint, or by All Graders where they
+    /// differ the range, each end in its colour.
     private func gradeChip(_ verdicts: HadithVerdicts) -> some View {
         let lowest = verdicts.lowest, highest = verdicts.highest
         return Button(action: explain(.grade)) {
@@ -1457,17 +1487,30 @@ struct HadithTermCard: View {
                         here(String(localized: "Its book is one of the two Sahihs: the scholars accept every connected hadith in it as Sahih."))
                     } else {
                         VStack(alignment: .leading, spacing: 4) {
-                            ForEach(Array(verdicts.entries.enumerated()), id: \.offset) { _, entry in
+                            ForEach(Self.listed(verdicts), id: \.self) { index in
+                                let entry = verdicts.entries[index]
+                                let used = verdicts.entries.count > 1 && index == verdicts.chosen
                                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                                     Circle().fill(entry.tier?.color ?? Color.secondary).frame(width: 7, height: 7)
                                     (Text(verbatim: entry.verdict).fontWeight(.semibold).foregroundColor(entry.tier?.color ?? .secondary)
-                                     + Text(verbatim: entry.grader.isEmpty ? "" : "  " + entry.grader).foregroundColor(.secondary))
+                                     + Text(verbatim: entry.grader.isEmpty ? "" : "  " + entry.grader).foregroundColor(used ? .primary : .secondary))
                                         .font(.subheadline)
+                                    if used {
+                                        Text("In use", comment: "Beside the grader's verdict the app goes by")
+                                            .font(.caption2.weight(.semibold))
+                                            .foregroundColor(accent)
+                                            .padding(.horizontal, 7)
+                                            .padding(.vertical, 2)
+                                            .background(Capsule().fill(accent.opacity(0.14)))
+                                            .fixedSize()
+                                    }
                                 }
+                                .accessibilityElement(children: .combine)
                             }
                         }
                     }
                     gradeLadder(verdicts)
+                    if let chosenNote = Self.chosenNote(verdicts) { note(chosenNote) }
                     note(verdicts.agree
                          ? String(localized: "The verdicts are the graders' own, as sunnah.com records them; the colour is the rung each names.")
                          : String(localized: "Graders weigh a chain differently. The app shows every verdict it has and does not choose between them; the chip runs from the lowest to the highest."))
@@ -1585,7 +1628,27 @@ struct HadithTermCard: View {
         return over + " " + String(localized: "The chains beside it also take in similar wording, such as another Companion's narration of the same meaning: to the scholars of hadith that is a separate hadith (a witness, shaahid), so it is counted apart.")
     }
 
-    /// The four rungs, the ones this hadith's graders name filled in their colours.
+    /// Every verdict's place, the one the app goes by first.
+    private static func listed(_ verdicts: HadithVerdicts) -> [Int] {
+        guard let chosen = verdicts.chosen else { return Array(verdicts.entries.indices) }
+        return [chosen] + verdicts.entries.indices.filter { $0 != chosen }
+    }
+
+    /// Why the app goes by the verdict it does, where that is not plain: its graders differ, or the grader
+    /// chosen in Hadith Settings named no grade for it. Nil when all agree, and by All Graders.
+    private static func chosenNote(_ verdicts: HadithVerdicts) -> String? {
+        guard let chosen = verdicts.chosen else { return nil }
+        let name = verdicts.entries[chosen].grader
+        let used = HadithGrader.named(name)
+        guard used != verdicts.grader else {
+            return verdicts.everyTier.count > 1
+                ? String(localized: "Its graders differ. The app goes by \(verdicts.grader.title), as chosen in Hadith Settings.") : nil
+        }
+        guard !name.isEmpty else { return nil }
+        return String(localized: "\(verdicts.grader.title) named no grade for this one, so the app goes by \(used?.title ?? name).")
+    }
+
+    /// The four rungs, the one the app goes by filled in its colour; by All Graders, all its graders name.
     private func gradeLadder(_ verdicts: HadithVerdicts) -> some View {
         let named = Set(verdicts.tiers)
         return rungs(HadithVerdictTier.allCases.count) {

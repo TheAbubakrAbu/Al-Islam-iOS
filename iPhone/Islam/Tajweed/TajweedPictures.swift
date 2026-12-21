@@ -580,38 +580,43 @@ struct StopSignRoad: View {
     var body: some View {
         SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 3, spacing: 8) {
             ForEach(StopSignInfo.all.filter { Self.shown.contains($0.key) }) { sign in
-                let color = Self.colors[sign.key] ?? .gray
-                VStack(spacing: 7) {
-                    ZStack {
-                        if sign.key == "mandatory" {
-                            StopOctagon().fill(color)
-                            StopOctagon().stroke(.white, lineWidth: 2).padding(4)
-                        } else if sign.key == "preferContinue" || sign.key == "stopAtOne" {
-                            Circle().fill(color)
-                            Circle().stroke(.white, lineWidth: 2).padding(4)
-                        } else {
-                            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(color).rotationEffect(.degrees(45)).padding(7)
-                            RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(.white, lineWidth: 2).rotationEffect(.degrees(45)).padding(11)
-                        }
-                        Text(verbatim: sign.symbol)
-                            .font(.arabic(Settings.hafsUthmaniProseFontName, size: 20))
-                            .arabicFontDesign(custom: true)
-                            .foregroundStyle(.white)
-                            .fixedSize()
-                    }
-                    .frame(width: 58, height: 58)
-                    Text(sign.gist).font(.caption.weight(.semibold)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    Text((counts[sign.key] ?? 0).formatted()).font(.caption2).monospacedDigit().foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .padding(.vertical, 10).padding(.horizontal, 5)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.05)))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(sign.title)
-                .accessibilityValue("\(sign.gist), \((counts[sign.key] ?? 0).formatted())")
+                // A tap says what the sign asks, with the sign in an ayah.
+                ExplainButton(term: .sign(sign.key)) { tile(sign) }
             }
         }
+    }
+
+    private func tile(_ sign: StopSignInfo) -> some View {
+        let color = Self.colors[sign.key] ?? .gray
+        return VStack(spacing: 7) {
+            ZStack {
+                if sign.key == "mandatory" {
+                    StopOctagon().fill(color)
+                    StopOctagon().stroke(.white, lineWidth: 2).padding(4)
+                } else if sign.key == "preferContinue" || sign.key == "stopAtOne" {
+                    Circle().fill(color)
+                    Circle().stroke(.white, lineWidth: 2).padding(4)
+                } else {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(color).rotationEffect(.degrees(45)).padding(7)
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(.white, lineWidth: 2).rotationEffect(.degrees(45)).padding(11)
+                }
+                Text(verbatim: sign.symbol)
+                    .font(.arabic(Settings.hafsUthmaniProseFontName, size: 20))
+                    .arabicFontDesign(custom: true)
+                    .foregroundStyle(.white)
+                    .fixedSize()
+            }
+            .frame(width: 58, height: 58)
+            Text(sign.gist).font(.caption.weight(.semibold)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Text((counts[sign.key] ?? 0).formatted()).font(.caption2).monospacedDigit().foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.vertical, 10).padding(.horizontal, 5)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.05)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(sign.title)
+        .accessibilityValue("\(sign.gist), \((counts[sign.key] ?? 0).formatted())")
     }
 
     /// The signs the Hafs text of this app prints. The triplets come in twos, a pair to a place; the pause is

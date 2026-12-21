@@ -148,7 +148,8 @@ final class HadithArabicGradeIndex: @unchecked Sendable {
 /// The grade line in Arabic, the twin of `HadithGradeLine`: "الدرجة: حسن صحيح (الألباني) · إسناده حسن
 /// (زبير علي زئي)", each verdict in the colour of the rung its English names, so the two lines of one
 /// hadith can never be coloured apart. Right-aligned and right to left in every interface, as the
-/// Arabic it stands under is. Renders nothing for a row with no Arabic grading.
+/// Arabic it stands under is. Renders nothing for a row with no Arabic grading. The verdict the app goes by
+/// comes first and stands out as it does in the English line.
 struct HadithArabicGradeLine: View {
     let verdicts: [HadithArabicGradeIndex.Verdict]
     /// The row's English verdicts (`HadithBookData.Hadith.grades`), for the rung each names.
@@ -165,6 +166,15 @@ struct HadithArabicGradeLine: View {
     /// "حسن صحيح (الألباني) · إسناده حسن (زبير علي زئي)": the shared and copied text's line.
     static func joined(_ verdicts: [HadithArabicGradeIndex.Verdict]) -> String {
         verdicts.map { "\($0.grade) (\($0.name))" }.joined(separator: " · ")
+    }
+
+    /// The verdicts with the one the app goes by first, as `HadithGrader.ordered` puts the English line it
+    /// stands with. Not `marked` where that verdict has no Arabic.
+    static func ordered(_ verdicts: [HadithArabicGradeIndex.Verdict],
+                        english: [(name: String, grade: String)]) -> (verdicts: [HadithArabicGradeIndex.Verdict], marked: Bool) {
+        guard verdicts.count > 1, let chosen = HadithGrader.current.pick(english),
+              let first = verdicts.firstIndex(where: { $0.english == chosen }) else { return (verdicts, false) }
+        return ([verdicts[first]] + verdicts.indices.filter { $0 != first }.map { verdicts[$0] }, true)
     }
 
     /// The four rungs' own terms, which say their rung themselves.
@@ -187,12 +197,14 @@ struct HadithArabicGradeLine: View {
     private func line(_ face: Font) -> Text {
         func words(_ text: String) -> Text { Text(verbatim: text).font(face) }
         func sign(_ text: String) -> Text { Text(verbatim: text).foregroundColor(.secondary) }
+        let (verdicts, marked) = Self.ordered(self.verdicts, english: english)
         var result = words(Self.label.trimmingCharacters(in: CharacterSet(charactersIn: ": "))).foregroundColor(.secondary) + sign(": ")
         for (index, entry) in verdicts.enumerated() {
             if index > 0 { result = result + sign(" · ") }
             let tier = Self.tier(entry, english: english)
-            result = result + words(entry.grade).foregroundColor(tier?.color ?? .secondary).fontWeight(tier == nil ? nil : .semibold)
-            result = result + sign(" (") + words(entry.name).foregroundColor(.secondary) + sign(")")
+            let bold = tier != nil && (!marked || index == 0)
+            result = result + words(entry.grade).foregroundColor(tier?.color ?? .secondary).fontWeight(bold ? .semibold : nil)
+            result = result + sign(" (") + words(entry.name).foregroundColor(marked && index == 0 ? .primary : .secondary) + sign(")")
         }
         return result
     }
@@ -219,7 +231,7 @@ struct HadithArabicGradeLine: View {
                 // `.trailing` is the right edge only left to right: the line hugs the right edge in the
                 // Arabic interface too, as the hadith's Arabic does.
                 .environment(\.layoutDirection, .leftToRight)
-                .accessibilityLabel(Text(verbatim: Self.label + Self.joined(verdicts)))
+                .accessibilityLabel(Text(verbatim: Self.label + Self.joined(Self.ordered(verdicts, english: english).verdicts)))
                 .environment(\.locale, Locale(identifier: "ar"))
         }
     }

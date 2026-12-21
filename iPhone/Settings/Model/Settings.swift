@@ -3657,6 +3657,13 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// shows only while `showHadithArabic` is on, and a shared or copied hadith carries it by the
     /// same two switches.
     @Setting("showHadithArabicGrade") var showHadithArabicGrade: Bool = false
+    /// Whose grading the app goes by where graders differ over a hadith, as a `HadithGrader` raw value (Abu,
+    /// 2026-12-20: "for hadiths so many ahdith differ so can we make it where i can choose which person
+    /// graded it like albani or maybe just have albani be the default?"). Al-Albani by default; a hadith the
+    /// chosen grader gave no grade goes by the next who did, and "all" weighs every grader at once, so a
+    /// disagreement reads "Graders differ" as it did before the choice. The badge, the search's grade filter,
+    /// the grade charts and lists, and what is shared all follow it; the grade line still names every grader.
+    @Setting("hadithGrader") var hadithGrader: String = "albani"
     /// The compilers' chapter headings (abwab) in the chapter reader (HadithChapterHeadings.bin; Abu,
     /// 2026-12-13: "Should we include chapter headings?", then "I'm sure go ahead"): al-Bukhari's "How
     /// the Divine Revelation started" above the first hadith it holds, in nine books, its opening words
@@ -3668,6 +3675,21 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// a hadith's Arabic follows it (`HadithTashkeel`), and the share and Select Text sheets start
     /// from it.
     @Setting("hideHadithTashkeel") var hideHadithTashkeel: Bool = false
+    /// Hide Dots and Beginner Mode for the hadiths' Arabic (Abu, 2026-12-20: "should we support arabic
+    /// beginner mode and hide dots for hadith too?", then "Both"): the Quran's two switches of the same
+    /// names, for the Hadith tab alone. OFF by default. Applied with Hide Tashkeel, by `HadithTashkeel`.
+    @Setting("hideHadithDots") var hideHadithDots: Bool = false
+    @Setting("hadithBeginnerMode") var hadithBeginnerMode: Bool = false
+
+    /// `text` with the hadiths' three letter switches applied as given, in the order `HadithTashkeel`
+    /// runs them: the marks, then the dots, then the letters spaced apart. For the Settings previews,
+    /// which draw each switch Off and On with the other two as they are.
+    static func hadithLetters(_ text: String, tashkeel: Bool, dots: Bool, beginner: Bool) -> String {
+        var out = tashkeel ? text.removingArabicDiacriticsAndSigns : text
+        if dots { out = out.removingArabicDots }
+        if beginner { out = out.beginnerSpaced }
+        return out
+    }
     /// Hadith's own "Highlight Allah" toggle, split from the Quran's `highlightAllahNames` so the two
     /// readers can differ. Seeded from the Quran toggle once in `init` so the split changes nothing
     /// until the user actually flips it.
@@ -3678,10 +3700,26 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// reason the hadith one exists, each area of the app decides for itself; ON by default like the
     /// other two. Set in Islam Settings, Arabic Text.
     @Setting("highlightAllahNamesIslam") var highlightAllahNamesIslam: Bool = true
-    /// Islam Settings -> Text Size (Abu, 2026-09-25: "for settings in Islam have a text size"): the
-    /// Dynamic Type size the whole Islam tab renders at, as an index into `IslamTextSize.steps`.
-    /// -1 (the default) follows the device's own text size. See `islamTextSize()`.
-    @Setting("islamTextSize") var islamTextSize: Int = -1
+    /// Islam Settings -> Arabic Text -> Size (Abu, 2026-12-20: "an Arabic font size could be good for duas
+    /// and dhikr and whatnot similar to Arabic alphabet"): how much larger the Arabic of the duas, the
+    /// adhkar, the dhikr, the 99 Names, the daily cards and the articles' quotes reads, as a position in
+    /// `islamArabicScales`. 0, the default, is the size each screen was designed at, following the
+    /// device's text size wherever the screen does. It replaced Islam Settings' Text Size, which sized
+    /// the whole tab, English included, and duplicated the phone's own setting.
+    @Setting("islamArabicSizeIndex") var islamArabicSizeIndex: Int = 0
+
+    /// The Islam tab's Arabic sizes, smallest first: what each slider position multiplies by.
+    static let islamArabicScales: [CGFloat] = [1, 1.15, 1.3, 1.45, 1.6, 1.8, 2]
+
+    /// The chosen position's multiplier.
+    var islamArabicScale: CGFloat {
+        Self.islamArabicScales[min(max(islamArabicSizeIndex, 0), Self.islamArabicScales.count - 1)]
+    }
+
+    /// `base`, the size a screen sets its Arabic at, at the chosen size.
+    func islamArabicSize(_ base: CGFloat) -> CGFloat {
+        (base * islamArabicScale).rounded()
+    }
     /// Hadith text sizes, independent of the Quran's own sliders. The Arabic starts 2 pt over the body
     /// size (it was 4, and the Arabic read large beside the English; Abu, 2026-10-31: "by default make
     /// the Hadith Arabic smaller"). Only the default: a size the reader has set is kept.
@@ -3833,7 +3871,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         defaults.set(true, forKey: sentinel)
     }
     
-    @Setting("THEfontArabic") var fontArabic: String = "KFGQPCHAFSUthmanicScript-Regula"
+    @Setting("THEfontArabic") var fontArabic: String = "KFGQPCHAFSUthmanicScript-Regula" {
+        didSet { shareQuranFont() }
+    }
     #if os(watchOS)
     @Setting("fontArabicSize") var fontArabicSize: Double = 28
     #else
@@ -3915,11 +3955,65 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             return face == .basic ? .uthmani : face
         }
         set {
-            islamArabicFaceRaw = newValue.rawValue
-            // The flag is half of the choice (the getter above), and all the watch's picker sets.
-            useFontArabic = newValue != .basic
+            // A face picked for this side of the app alone: it stops following the Quran's.
+            if oneArabicFont { oneArabicFont = false }
+            writeIslamArabicFace(newValue)
         }
     }
+
+    private func writeIslamArabicFace(_ face: IslamArabicFace) {
+        islamArabicFaceRaw = face.rawValue
+        // The flag is half of the choice (the getter above), and all the watch's picker sets.
+        useFontArabic = face != .basic
+    }
+
+    /// Same Font Everywhere (Abu, 2026-12-21: "there's gotta be a way to like sync everything with the same
+    /// font and settings ... but also I don't want to get rid of people's choices"): the hadith books, the
+    /// duas, the names and the articles are written in the Quran's font. The two faces stay two stored
+    /// values and this one keeps them equal (`shareQuranFont`), so every screen, the widgets and the watch go
+    /// on reading the one they always read. Set through `setOneArabicFont`.
+    @Setting("oneArabicFont") var oneArabicFont: Bool = false
+    /// The face this side had before Same Font Everywhere was turned on, given back when it goes off.
+    @Setting("ownIslamArabicFontFace") var ownIslamArabicFaceRaw: String = ""
+
+    /// The Quran's font as a face of the other side's picker.
+    var quranFontAsIslamFace: IslamArabicFace {
+        if fontArabic == Self.systemArabicFontName { return .basic }
+        if fontArabic == Self.indopakFontName { return .indopak }
+        if fontArabic == Self.kufiFontName { return .kufi }
+        if Self.isHijaziFontName(fontArabic) { return .hijazi }
+        return .uthmani
+    }
+
+    func setOneArabicFont(_ on: Bool) {
+        guard on != oneArabicFont else { return }
+        if on {
+            ownIslamArabicFaceRaw = islamArabicFace.rawValue
+            oneArabicFont = true
+            shareQuranFont()
+        } else {
+            oneArabicFont = false
+            if let own = IslamArabicFace(rawValue: ownIslamArabicFaceRaw) { writeIslamArabicFace(own) }
+        }
+    }
+
+    /// While Same Font Everywhere is on, the other side takes the Quran's face.
+    func shareQuranFont() {
+        guard oneArabicFont, islamArabicFace != quranFontAsIslamFace else { return }
+        writeIslamArabicFace(quranFontAsIslamFace)
+    }
+
+    /// On from the start for a reader whose two fonts already are the same, so nothing on screen changes;
+    /// someone who picked them apart keeps them apart.
+    func seedOneArabicFont() {
+        if UserDefaults.standard.object(forKey: "oneArabicFont") == nil {
+            oneArabicFont = islamArabicFace == quranFontAsIslamFace
+        }
+        shareQuranFont()
+    }
+
+    /// The ayahs quoted in the articles wear the reader's tajweed colors, while those are on.
+    @Setting("quotesShowTajweed") var quotesShowTajweed: Bool = true
 
     /// True when the Quran Arabic font picker is set to "Basic" (the standard Apple system font).
     var quranUsesSystemArabicFont: Bool { fontArabic == Settings.systemArabicFontName }
@@ -4069,15 +4163,36 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// reads at, so every position grows the Arabic on every device until the largest size is reached.
     static let arabicLetterSizeSteps = 9
 
-    /// The Dynamic-Type floor for one slider position: `steps` sizes above `base` (the size the view reads
-    /// at without the floor, from `@Environment(\.dynamicTypeSize)`), clamped to the largest size there is.
-    /// Position 0 is `base` itself, i.e. no floor at all - the alphabet then renders at whatever size the
-    /// device is set to, never smaller.
+    /// The Dynamic-Type floor for one slider position: the sizes between `base` (the size the view reads at
+    /// without the floor, from `@Environment(\.dynamicTypeSize)`) and the largest there is, spread over the
+    /// slider's positions. Position 0 is `base` itself, i.e. no floor at all - the alphabet then renders at
+    /// whatever size the device is set to, never smaller - and the last position is the largest size.
+    ///
+    /// Spread, not counted one size a position (Abu, 2026-12-20: "only changes before halfway, once it's past
+    /// halfway it doesn't even move"): from `.large` there are 8 sizes above, so the 9 positions nearly matched
+    /// them, but on a phone set to a larger text size there were only 5 or 6, and every position past them
+    /// clamped to the same largest size.
     static func arabicLetterTypeSize(steps: Int, above base: DynamicTypeSize) -> DynamicTypeSize {
         let all = DynamicTypeSize.allCases
         let baseIndex = all.firstIndex(of: base) ?? all.firstIndex(of: .large) ?? 0
         let clampedSteps = min(max(steps, 0), arabicLetterSizeSteps)
-        return all[min(baseIndex + clampedSteps, all.count - 1)]
+        let headroom = all.count - 1 - baseIndex
+        guard headroom > 0 else { return all[baseIndex] }
+        let spread = (Double(clampedSteps) * Double(headroom) / Double(arabicLetterSizeSteps)).rounded()
+        return all[min(baseIndex + Int(spread), all.count - 1)]
+    }
+
+    /// How much larger than at `.large` the alphabet's Arabic reads at one slider position, for what holds
+    /// that Arabic in a fixed frame (the glass badge a letter row leads with): `UIFontMetrics` for `style`
+    /// at the size the slider gives over `base`. Text alone needs none of this; its font follows the floor.
+    static func arabicLetterScale(steps: Int, above base: DynamicTypeSize, relativeTo style: UIFont.TextStyle = .title2) -> CGFloat {
+        #if os(iOS)
+        let size = arabicLetterTypeSize(steps: steps, above: base)
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
+        return UIFontMetrics(forTextStyle: style).scaledValue(for: 100, compatibleWith: traits) / 100
+        #else
+        return 1
+        #endif
     }
 
     /// The Islam tab's Arabic face (`nonQuranArabicFontName`), scaling with Dynamic Type so the Arabic
@@ -4919,6 +5034,147 @@ extension UserDefaults {
 
 // MARK: - Search fold tables (2026-10-03)
 
+/// Exact Letters, the switch at the front of every search's filter row (Abu, 2026-12-20: "an easy button
+/// ... to choose whether or not to normalize words like if I search up أن I don't want example of ان
+/// showing up and vice versa where basically no letter gets replaced (by default off obviously)").
+///
+/// A search otherwise folds letters together so that any spelling finds the word. This is a filter over
+/// what that search found, so nothing can be missing from its list that the switch would have let through:
+/// a row stays only where its own text holds the typed letters as they were typed. The tashkeel is still
+/// not asked for, nor are capitals; `SearchFoldTables.letters` says exactly what counts as a letter. The
+/// highlights read the same rule, so what is lit is what was typed.
+struct SearchLetters: Equatable, Sendable {
+    struct Term: Equatable, Sendable {
+        let letters: [UnicodeScalar]
+        /// The Match rule: the term has to begin a word, or end one.
+        var startsWord = false
+        var endsWord = false
+
+        init?(_ text: String, startsWord: Bool = false, endsWord: Bool = false) {
+            letters = SearchFoldTables.letters(text.unicodeScalars).letters.filter { $0 != SearchFoldTables.optionalAlif }
+            self.startsWord = startsWord
+            self.endsWord = endsWord
+            if letters.isEmpty { return nil }
+        }
+    }
+
+    /// The switch's name and what it does, the same words on every search.
+    static var title: String { String(localized: "Exact Letters") }
+    static var detail: String {
+        String(localized: "Every letter as you typed it: أن does not find ان, and ة does not find ه. Tashkeel and capitals never matter")
+    }
+
+    let terms: [Term]
+    /// The Without words, held to the same letters: Without أن keeps the ayahs that have only ان.
+    var excluded: [Term] = []
+    /// One of the terms is enough (Any Word), or all of them are asked.
+    var any = false
+
+    /// Nil when there is nothing to ask for.
+    init?(_ terms: [Term?], excluded: [Term?] = [], any: Bool = false) {
+        self.terms = terms.compactMap { $0 }
+        self.excluded = excluded.compactMap { $0 }
+        self.any = any
+        if self.terms.isEmpty { return nil }
+    }
+
+    /// For the highlighters' cache keys.
+    var key: String {
+        terms.map { term in
+            (term.startsWord ? "^" : "") + String(String.UnicodeScalarView(term.letters)) + (term.endsWord ? "$" : "")
+        }.joined(separator: "|") + (any ? "?" : "")
+    }
+
+    var isArabic: Bool {
+        terms.contains { $0.letters.contains { (0x0600...0x06FF).contains($0.value) } }
+    }
+
+    /// Whether a text holds the typed letters, and none of the ones left out.
+    func hold(in text: String) -> Bool {
+        let letters = SearchFoldTables.letters(text.unicodeScalars).letters
+        let found = { (term: Term) in !Self.matches(of: term, in: letters, limit: 1).isEmpty }
+        if excluded.contains(where: found) { return false }
+        return any ? terms.contains(where: found) : terms.allSatisfy(found)
+    }
+
+    /// Where the typed letters stand in a text, for the highlight: each term, and each of its words
+    /// where the text holds them apart.
+    func ranges(in text: String) -> [Range<String.Index>] {
+        let scalars = text.unicodeScalars
+        let (letters, places) = SearchFoldTables.letters(scalars)
+        func painted(_ term: Term) -> [Range<String.Index>] {
+            Self.matches(of: term, in: letters, limit: .max).map { match in
+                let last = places[match.upperBound - 1]
+                // To the end of the last letter with the marks on it.
+                var end = scalars.index(after: last)
+                while end < scalars.endIndex, scalars[end].properties.isGraphemeExtend { end = scalars.index(after: end) }
+                return places[match.lowerBound]..<end
+            }
+        }
+        var all: [Range<String.Index>] = []
+        for term in terms {
+            var spans = painted(term)
+            if spans.isEmpty {
+                spans = term.letters.split(separator: " ").flatMap { word in
+                    painted(Term(String(String.UnicodeScalarView(word)), startsWord: term.startsWord, endsWord: term.endsWord) ?? term)
+                }
+            }
+            all += spans
+        }
+        // The highlighters work in whole characters.
+        return all.compactMap { range in
+            let lower = range.lowerBound.samePosition(in: text)
+                ?? text.rangeOfComposedCharacterSequence(at: range.lowerBound).lowerBound
+            return lower < range.upperBound ? lower..<range.upperBound : nil
+        }
+        .sorted { $0.lowerBound < $1.lowerBound }
+    }
+
+    /// Runs of `letters` that read as the term. A small alif in the text is an alif where the term has
+    /// one, and nothing where it has none.
+    private static func matches(of term: Term, in letters: [UnicodeScalar], limit: Int) -> [Range<Int>] {
+        let pattern = term.letters
+        guard let first = pattern.first, letters.count >= 1 else { return [] }
+        let optional = SearchFoldTables.optionalAlif, alif = UnicodeScalar(0x0627)!, space = UnicodeScalar(0x20)!
+        var found: [Range<Int>] = []
+        var start = 0
+        search: while start < letters.count {
+            let opens = letters[start] == first || (letters[start] == optional && first == alif)
+            guard opens, !term.startsWord || start == 0 || letters[start - 1] == space else {
+                start += 1
+                continue
+            }
+            var at = start, next = 0
+            while next < pattern.count {
+                guard at < letters.count else { break }
+                if letters[at] == pattern[next] || (letters[at] == optional && pattern[next] == alif) {
+                    at += 1
+                    next += 1
+                } else if letters[at] == optional {
+                    at += 1
+                } else {
+                    start += 1
+                    continue search
+                }
+            }
+            guard next == pattern.count else {
+                start += 1
+                continue
+            }
+            var after = at
+            while after < letters.count, letters[after] == optional { after += 1 }
+            guard !term.endsWord || after == letters.count || letters[after] == space else {
+                start += 1
+                continue
+            }
+            found.append(start..<at)
+            if found.count >= limit { return found }
+            start = at
+        }
+        return found
+    }
+}
+
 /// The table-driven body of `Settings.cleanSearch` and `cleanSearchKeepingHamza`. Built once per map from
 /// the same `CharacterSet`s and scalar dictionaries the old loop consulted per scalar, so the output is
 /// the same string by construction:
@@ -5044,6 +5300,83 @@ enum SearchFoldTables {
             built = built.trimmingCharacters(in: .whitespacesAndNewlines)
         }
         return built
+    }
+
+    /// A small alif the mushaf writes over a letter: a long aa a reader types with an alif or without
+    /// one (الكتاب for ٱلۡكِتَٰبُ, الرحمن for ٱلرَّحۡمَٰنِ). `letters` keeps it as this mark and
+    /// `SearchLetters` reads it either way.
+    static let optionalAlif = UnicodeScalar(0x0670)!
+
+    /// The text's letters and nothing else, each with the scalar it came from: the fold that REPLACES no
+    /// letter, for Exact Letters. Tashkeel, the mushaf's signs, punctuation, capitals and accents go;
+    /// أ, إ, آ, ا, ؤ, ئ, ء, ة, ه, ى and ي all stay themselves. Only two spellings are one here, being one
+    /// letter written two ways: the hamzat waSl's alif (ٱ, which no keyboard types) is an alif, and آ is
+    /// the mushaf's ءَا. A hamza over a tatweel (شَيۡـًٔا) is the hamza on a yaa of today's spelling.
+    static func letters(_ text: String.UnicodeScalarView) -> (letters: [UnicodeScalar], places: [String.Index]) {
+        var out: [UnicodeScalar] = []
+        var places: [String.Index] = []
+        out.reserveCapacity(text.count)
+        places.reserveCapacity(text.count)
+        var pendingSpace: String.Index?
+        /// The last scalar that was no mark, a tatweel included: what a floating hamza sits on.
+        var carrier: UInt32 = 0
+
+        func add(_ scalar: UnicodeScalar, at place: String.Index) {
+            if let space = pendingSpace {
+                out.append(" ")
+                places.append(space)
+                pendingSpace = nil
+            }
+            out.append(scalar)
+            places.append(place)
+        }
+
+        for place in text.indices {
+            let scalar = text[place]
+            switch scalar.value {
+            case 0x0670:
+                // Over a yaa or a waw it only says how that letter is read (عَلَىٰ, ٱلصَّلَوٰةَ).
+                if carrier != 0x0649, carrier != 0x0648, !out.isEmpty { add(optionalAlif, at: place) }
+            case 0x0671:
+                add("\u{0627}", at: place)
+                carrier = 0x0627
+            case 0x0622:
+                add("\u{0621}", at: place)
+                add("\u{0627}", at: place)
+                carrier = 0x0627
+            case 0x0654, 0x0655:
+                let below = scalar.value == 0x0655
+                let seated: UnicodeScalar? = switch carrier {
+                case 0x0627: below ? "\u{0625}" : "\u{0623}"
+                case 0x0648: "\u{0624}"
+                case 0x0649, 0x064A: "\u{0626}"
+                default: nil
+                }
+                if let seated, let last = out.lastIndex(where: { $0 != optionalAlif }) {
+                    out[last] = seated
+                } else {
+                    add("\u{0626}", at: place)
+                }
+                carrier = 0x0626
+            case 0x0640, 0x0674, 0x06E5, 0x06E6:
+                carrier = scalar.value
+            case 0x2013, 0x2014:
+                if !out.isEmpty { pendingSpace = place }
+            default:
+                if isWhitespace(scalar.value, scalar) {
+                    if !out.isEmpty { pendingSpace = place }
+                } else if LatinFold.isDropped(scalar) || isUnwanted(scalar.value, scalar) {
+                    continue
+                } else if lowercaseIsIdentity(scalar.value) || (scalar.value < 0x80 && !(0x41...0x5A).contains(scalar.value)) {
+                    add(scalar, at: place)
+                    carrier = scalar.value
+                } else {
+                    for letter in String(LatinFold.base(scalar) ?? scalar).lowercased().unicodeScalars { add(letter, at: place) }
+                    carrier = scalar.value
+                }
+            }
+        }
+        return (out, places)
     }
 
     /// Other ways the mushaf may spell an Arabic query that is typed the modern way, as RAW text

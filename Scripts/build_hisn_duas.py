@@ -39,6 +39,16 @@ def strip(s):
     return re.sub(r"\s+", " ", (s or "")).strip()
 
 
+def clean_arabic(s):
+    """The book's Arabic as the app's face can draw it. The import stretches letters with tatweel
+    (قِنـي, عَذابَـكَ, the 1,784 of them all inside words), and the KFGQPC face draws a final ya after one
+    broken, its dots in the wrong place (Abu, 2026-12-20: "the yaa in the second word ... look at the
+    dots"). It also sets a space before its punctuation (عِبادَك ., اللهِ ، تَوَ), which leaves the mark
+    alone at the edge of a line. Both go; the words are unchanged."""
+    s = strip(s).replace("\u0640", "")
+    return re.sub(r"(?<=[\u0600-\u06FF]) +(?=[.،؛:!؟])", "", s)
+
+
 def drop_footnotes(text):
     """The book's footnote markers, which the import kept as bare numbers inside the English ("We have
     entered a new day 1 upon the natural religion"): a lone 1 to 4 after a word or a mark, before a space
@@ -62,13 +72,13 @@ def main():
                     "(Jamil Hammoudeh) with permission",
             "url": "https://docs.islamic.app/docs/dhikr-api",
         },
-        "categories": [{"id": c["id"], "number": c["number"], "label": c["label"], "arabic": c["arabicLabel"],
+        "categories": [{"id": c["id"], "number": c["number"], "label": c["label"], "arabic": clean_arabic(c["arabicLabel"]),
                         "count": c["count"]} for c in cats],
-        "collections": [{"id": c["id"], "label": c["label"], "arabic": c["arabicLabel"], "subtitle": c["subtitle"],
+        "collections": [{"id": c["id"], "label": c["label"], "arabic": clean_arabic(c["arabicLabel"]), "subtitle": c["subtitle"],
                          "icon": c["iconKey"], "tint": c["tint"], "entryIds": c["entryIds"],
                          "categoryNumbers": c["categoryNumbers"]} for c in cols],
         "entries": [{"id": e["id"], "number": e["entryNumber"], "category": e["categoryId"], "title": e["title"],
-                     "arabic": strip(e["arabic"]), "transliteration": strip(e["transliteration"].replace("\n", " ")),
+                     "arabic": clean_arabic(e["arabic"]), "transliteration": strip(e["transliteration"].replace("\n", " ")),
                      "translation": drop_footnotes(strip(e["translation"])), "notes": strip(e["notes"]),
                      "benefits": strip(e["benefits"]), "repeat": e["repeat"], "reference": strip(e["reference"]),
                      "audio": audio.get(e["id"], "")} for e in ents],

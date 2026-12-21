@@ -373,10 +373,10 @@ extension SunnahView {
                       .hadith("muslim:234b", cite: "Sahih Muslim 234b", arabic: 52...71, english: 21...54),
                   ]),
                   SignSection("HOW TO KEEP IT", [
-                      .text("Finish the wuDu properly first; the narration begins with wuDu made complete, and the words are its seal, not a substitute for care. Then, with the water still on your face, say Ashhadu an la ilaaha illallah waHdahu la shareeka lah, wa ashhadu anna Muhammadan ‘abduhu wa rasooluh (I bear witness that there is no god but Allah alone, with no partner, and I bear witness that Muhammad is His servant and His Messenger)."),
+                      .text("Finish the wuDu properly first; the narration begins with wuDu made complete, and the words are its seal, not a substitute for care. Then, with the water still on your face, say Ashhadu allaa ilaaha illallah waHdahu la shareeka lah, wa ashhadu anna Muhammadan ‘abduhu wa rasooluh (I bear witness that there is no god but Allah alone, with no partner, and I bear witness that Muhammad is His servant and His Messenger)."),
                       .text("Say it once, standing or as you are. The narration fixes no posture and no direction; what it asks for is wuDu made well and the testimony said after it. Mean the words as you say them: Umar called this the better of the two, and it is the whole of the religion in a single breath."),
                       .text("Teach it to the children of the house along with the wuDu itself, so that the words and the wash grow up together and every wuDu for the rest of a life ends with the gates opened. Keep it in the same place each time, at the end, so that it is never crowded out by the hurry to pray."),
-                      .card(.checklist(["Finish the wuDu properly first: the words are its seal, not a substitute for care", "Then say: Ashhadu an la ilaaha illallah waHdahu la shareeka lah, wa ashhadu anna Muhammadan ‘abduhu wa rasooluh", "Say it once, standing or as you are, and mean the words", "Teach it to the children along with the wuDu itself", "Keep it at the end each time, so the hurry to pray never crowds it out"], title: "How to keep it", icon: "checkmark.circle.fill")),
+                      .card(.checklist(["Finish the wuDu properly first: the words are its seal, not a substitute for care", "Then say: Ashhadu allaa ilaaha illallah waHdahu la shareeka lah, wa ashhadu anna Muhammadan ‘abduhu wa rasooluh", "Say it once, standing or as you are, and mean the words", "Teach it to the children along with the wuDu itself", "Keep it at the end each time, so the hurry to pray never crowds it out"], title: "How to keep it", icon: "checkmark.circle.fill")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The reward named is among the largest in the Sunnah for so short an act: the eight gates of Paradise opened, with the choice of which to enter. The scholars say the testimony crowns the wuDu because the purity of the water is completed by the purity of tawHeed; a person washed clean then declares the faith he is about to pray with."),
@@ -456,7 +456,7 @@ extension SunnahView {
                   SignSection("WHAT HE DID", [
                       .text("Jabir heard the Prophet describe what happens at a front door. A man comes home and mentions Allah as he steps in, and again as he sits down to his food; the devil who followed him tells his companions that there is nowhere here to sleep tonight and nothing to eat. Leave Allah unmentioned at the door and ShayTaan has a bed; leave Him unmentioned at the table and ShayTaan has his supper as well."),
                       .hadith("muslim:2018a", cite: "Sahih Muslim 2018a", arabic: 33...73, english: 0...89),
-                      .card(.versus(ArticleVersus.Side("Allah left unmentioned", caption: "At the door ShayTaan has a bed; at the table he has his supper"), ArticleVersus.Side("Allah mentioned", caption: "ShayTaan finds **no lodging and no supper**"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Allah left unmentioned", caption: "At the door ShayTaan has a bed; at the table he has his supper"), ArticleVersus.Side("Allah mentioned", caption: "ShayTaan finds **no lodging and no supper**"), quranic: false, correct: .right)),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("At the door, as your hand reaches the handle, say Bismillah (in the name of Allah). The narration asks only that Allah be mentioned and fixes no formula, so Bismillah is the least of it; the scholars count the greeting of salaam to whoever is inside along with it, and the next page is about that greeting."),
@@ -726,7 +726,7 @@ extension SunnahView {
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("Every step is a degree raised and a sin removed, and the walker is counted as being in prayer before he has said the takbeer. Ibn Uthaymin draws out the sense of the command: a person who runs arrives breathless and distracted, and has traded the calm of the prayer for a rak‘ah he might have caught anyway. Composure on the way is how the prayer is entered in the state it should be prayed in."),
-                      .card(.versus(ArticleVersus.Side("Running", caption: "Arrives **breathless and distracted**"), ArticleVersus.Side("Walking calmly", caption: "**A degree raised and a sin removed** with every step"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Running", caption: "Arrives **breathless and distracted**"), ArticleVersus.Side("Walking calmly", caption: "**A degree raised and a sin removed** with every step"), quranic: false, correct: .right)),
                   ]),
                   SignSection("A NOTE", [
                       .text("Reaching the imam while he is still bowing catches that rak‘ah, with the majority of scholars, so what is completed afterwards is whole rak‘ahs. Ibn Uthaymin allowed walking a little faster, short of running and without loss of dignity, for someone about to miss the rak‘ah."),
@@ -945,7 +945,7 @@ extension SunnahView {
                       .text("Each morning, the Prophet said, a charity is owed for every joint in the body. Words of remembrance pay it, enjoining good and forbidding wrong pay it, and so does one short prayer in the forenoon, after the sun is up and before Dhuhr: the prayer of DuHa."),
                       .card(.root("duha")),
                       .hadith("muslim:720", cite: "Sahih Muslim 720", arabic: 45...77, english: 0...88),
-                      .text("Abu Hurayrah counted it among three things the Prophet told him never to leave:"),
+                      .text("Abu Hurayrah counted it among three things the Prophet advised him to do, and said he would not leave them until he died:"),
                       .hadith("bukhari:1178", cite: "Sahih al-Bukhari 1178", arabic: 25...42, english: 0...37),
                       .text("Its best hour is late in the forenoon, when the ground has grown hot:"),
                       .hadith("muslim:748a", cite: "Sahih Muslim 748a", arabic: 50...54, english: 18...36),
@@ -1078,7 +1078,7 @@ extension SunnahView {
                       .text("The name of Allah over food shuts ShayTaan out of the meal. The Prophet said that ShayTaan counts as lawful for himself any food over which the name of Allah has not been mentioned (Sahih Muslim 2017), and that when a man names Allah on entering his house and on eating, ShayTaan tells his companions there is no lodging and no supper for them there (Sahih Muslim 2018). The right hand marks the believer apart from ShayTaan, who eats and drinks with his left."),
                       .hadith("muslim:2017a", cite: "Sahih Muslim 2017a", arabic: 83...92, english: 98...109),
                       .hadith("muslim:2018a", cite: "Sahih Muslim 2018a", arabic: 33...73, english: 0...89),
-                      .card(.versus(ArticleVersus.Side("Without the name of Allah", caption: "ShayTaan counts the food **lawful for himself**"), ArticleVersus.Side("With the name of Allah", caption: "ShayTaan tells his companions there is **no lodging and no supper**"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Without the name of Allah", caption: "ShayTaan counts the food **lawful for himself**"), ArticleVersus.Side("With the name of Allah", caption: "ShayTaan tells his companions there is **no lodging and no supper**"), quranic: false, correct: .right)),
                   ]),
                   SignSection("A NOTE", [
                       .text("The right hand is more than good manners. The Prophet forbade eating with the left, and a man who refused his instruction out of pride could never again raise his right hand to his mouth (Sahih Muslim 2021); so Ibn Baz and Ibn Uthaymin held eating and drinking with the right hand to be obligatory for anyone able to, and the left to be allowed only for a real excuse."),
@@ -1242,7 +1242,7 @@ extension SunnahView {
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The scholars read this as mercy for the one who cooked and gratitude to the One who provided. Food is Allah's provision, and to fault it is to fault a gift; and the cook has usually done what they could. An-Nawawi notes that what is forbidden here is faulting the food itself, as too salty or too thin or undercooked, which is a different thing from declining a lawful dish one does not care for, as the Prophet did with the lizard."),
-                      .card(.versus(ArticleVersus.Side("Declining", caption: "A lawful dish one does not care for, as the Prophet did with the lizard"), ArticleVersus.Side("Faulting", caption: "Disparaging the food itself as too salty, too thin or undercooked: **what is forbidden**"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Declining", caption: "A lawful dish one does not care for, as the Prophet did with the lizard"), ArticleVersus.Side("Faulting", caption: "Disparaging the food itself as too salty, too thin or undercooked: **what is forbidden**"), quranic: false, correct: .left)),
                   ]),
                   SignSection("A NOTE", [
                       .text("Warning a host that a dish has gone off or will harm someone is advice, not fault-finding; what the narration rules out is disparaging good food over taste."),
@@ -1504,10 +1504,10 @@ extension SunnahView {
                       .hadith("abudawud:4859", cite: "Sunan Abi Dawud 4859; graded hasan Sahih by al-Albani", arabic: 32...82, english: 0...83),
                   ]),
                   SignSection("HOW TO KEEP IT", [
-                      .text("As the gathering breaks up, before you stand, say: SubHaanaka Allahumma wa biHamdika, ashhadu an la ilaaha illa anta, astaghfiruka wa atoobu ilayk (glory be to You, O Allah, and praise; I bear witness that there is no god but You; I seek Your forgiveness and I turn to You in repentance)."),
+                      .text("As the gathering breaks up, before you stand, say: SubHaanaka Allahumma wa biHamdika, ashhadu allaa ilaaha illa anta, astaghfiruka wa atoobu ilayk (glory be to You, O Allah, and praise; I bear witness that there is no god but You; I seek Your forgiveness and I turn to You in repentance)."),
                       .card(.tree("What the words contain", note: "One sentence, said before you stand.", branches: [
                           ArticleBranch("Glory and praise", "SubHaanaka Allahumma wa biHamdika"),
-                          ArticleBranch("The testimony of faith", "ashhadu an la ilaaha illa anta"),
+                          ArticleBranch("The testimony of faith", "ashhadu allaa ilaaha illa anta"),
                           ArticleBranch("Forgiveness", "astaghfiruka"),
                           ArticleBranch("Repentance", "wa atoobu ilayk"),
                       ])),
@@ -1788,7 +1788,7 @@ extension SunnahView {
                   ]),
                   SignSection("A NOTE", [
                       .text("The dua many recite before eating, Allahumma laka Sumtu wa 'ala rizqika afTartu (O Allah, for You I fasted and on Your provision I break my fast), comes through a chain al-Albani graded weak (Sunan Abi Dawud 2358); the words above are the sound ones. Breaking the fast on something else when there are no dates is fine; the order in the hadith is his preference, not a condition."),
-                      .card(.versus(ArticleVersus.Side("Allahumma laka Sumtu", caption: "A chain al-Albani graded weak (Sunan Abi Dawud 2358)"), ArticleVersus.Side("Dhahaba aDh-Dhama’u", caption: "The words the entry calls **the sound ones**"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Allahumma laka Sumtu", caption: "A chain al-Albani graded weak (Sunan Abi Dawud 2358)"), ArticleVersus.Side("Dhahaba aDh-Dhama’u", caption: "The words the entry calls **the sound ones**"), quranic: false, correct: .right)),
                   ]),
               ]),
         .init(id: "daily-charity", title: "Give something every day",
@@ -1960,7 +1960,7 @@ extension SunnahView {
                   ]),
                   SignSection("A NOTE", [
                       .text("The correction at the end is the lesson the scholars draw: al-Baraa’ said Your Messenger and was told to say Your Prophet, so the remembrances are passed on in the words he taught and not in a paraphrase, even where the meaning seems the same. Nothing here is a condition: one who sleeps without wuDu or on another side has missed a sunnah, not committed a sin."),
-                      .card(.versus(ArticleVersus.Side("Al-Baraa’ said", caption: "Your Messenger"), ArticleVersus.Side("He was corrected", caption: "**Your Prophet** whom You sent"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Al-Baraa’ said", caption: "Your Messenger"), ArticleVersus.Side("He was corrected", caption: "**Your Prophet** whom You sent"), quranic: false, correct: .right)),
                   ]),
               ]),
         .init(id: "dust-the-bed", title: "Dust the bed before lying down",
@@ -2153,7 +2153,7 @@ extension SunnahView {
                   ]),
                   SignSection("A NOTE", [
                       .text("The well-known report that he would not sleep until he had recited as-Sajdah and al-Mulk is graded weak by the graders this app's collection lists, so this page rests on the two sound reports above. The scholars still recommend the surah every night, and the sound reports fix no time, so the night is their counsel, not a condition."),
-                      .card(.versus(ArticleVersus.Side("Weak", caption: "The report that he would not sleep until he had recited as-Sajdah and al-Mulk"), ArticleVersus.Side("What the page rests on", caption: "The **two sound reports**; the night is the scholars’ counsel, not a condition"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Weak", caption: "The report that he would not sleep until he had recited as-Sajdah and al-Mulk"), ArticleVersus.Side("What the page rests on", caption: "The **two sound reports**; the night is the scholars’ counsel, not a condition"), quranic: false, correct: .right)),
                   ]),
               ]),
         .init(id: "waking-at-night-dua", title: "The words when you stir at night",
@@ -2397,7 +2397,7 @@ extension SunnahView {
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("He made a straight row part of establishing the prayer, and warned the Companions that if they did not straighten their rows Allah would set their faces at odds (Sahih al-Bukhari 717), which the scholars read as division among their hearts following division in their lines. The first row carries a reward he compared to a prize worth drawing lots over, and it is also the row of those who came early and the one nearest the imam's recitation."),
-                      .card(.versus(ArticleVersus.Side("Not straightened", caption: "Allah would set their faces at odds"), ArticleVersus.Side("Straightened", caption: "A straight row is **part of the prayer**"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Not straightened", caption: "Allah would set their faces at odds"), ArticleVersus.Side("Straightened", caption: "A straight row is **part of the prayer**"), quranic: false, correct: .right)),
                       .hadith("bukhari:717", cite: "Sahih al-Bukhari 717", arabic: 35...41, english: 0...12),
                   ]),
                   SignSection("A NOTE", [
@@ -2634,7 +2634,7 @@ extension SunnahView {
                   ]),
                   SignSection("A NOTE", [
                       .text("The narration that tells the angry man to make wuDu because anger is from fire (Sunan Abi Dawud 4784) is graded weak by al-Albani, so it is not among the steps here; wuDu does no harm, but the sunnah rests on the refuge, the sitting and the lying down. Anger for the sake of Allah, when His limits are crossed, is not what the advice forbids."),
-                      .card(.versus(ArticleVersus.Side("Weak", caption: "Make wuDu because anger is from fire (Sunan Abi Dawud 4784; graded weak by al-Albani, as-Silsilah ad-Da‘ifah 582)"), ArticleVersus.Side("What the sunnah rests on", caption: "The **refuge**, the sitting and the lying down"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Weak", caption: "Make wuDu because anger is from fire (Sunan Abi Dawud 4784; graded weak by al-Albani, as-Silsilah ad-Da‘ifah 582)"), ArticleVersus.Side("What the sunnah rests on", caption: "The **refuge**, the sitting and the lying down"), quranic: false, correct: .right)),
                   ]),
               ]),
         .init(id: "calamity-dua", title: "The words for a loss",
@@ -3296,7 +3296,7 @@ extension SunnahView {
                       .hadith("ibnmajah:3723", cite: "Sunan Ibn Majah 3723; graded Sahih by al-Albani", arabic: 23...52, english: 0...39),
                       .text("Abu Dharr tells the same of himself, with the harder word:"),
                       .hadith("ibnmajah:3724", cite: "Sunan Ibn Majah 3724; graded Sahih by al-Albani", arabic: 29...53, english: 0...29),
-                      .card(.versus(ArticleVersus.Side("On the stomach", caption: "A way of lying Allah dislikes; Abu Dharr called it the lying of the people of the Fire"), ArticleVersus.Side("On the right side", caption: "The position he kept and told al-Baraa’ to keep"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("On the stomach", caption: "A way of lying Allah dislikes; Abu Dharr called it the lying of the people of the Fire"), ArticleVersus.Side("On the right side", caption: "The position he kept and told al-Baraa’ to keep"), quranic: false, correct: .right)),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("Lie down on your right side, as the pages on the bedtime sunnahs describe, with the words he taught; that is the sleeping position he kept and told al-Baraa’ to keep. On the back is permitted: he was seen lying on his back in the masjid with one leg over the other (Sahih al-Bukhari 475)."),
@@ -3498,7 +3498,7 @@ extension SunnahView {
                   SignSection("HOW TO KEEP IT", [
                       .text("At the door, knock or ring, and stand to one side so that you do not look in when it opens. Then say the greeting and ask: as-salaamu ‘alaykum, may I come in? The greeting comes before the request in the ayah and in the form he taught, so it is the first thing the house hears."),
                       .text("When they ask who it is, give your name, or something that identifies you: it is Ahmad, your neighbour. Do not answer with a bare me, which tells them nothing; that is what he disliked in Jabir's answer. On the phone and at an intercom the same manners apply."),
-                      .card(.versus(ArticleVersus.Side("Just me", caption: "Tells the house nothing: the Prophet repeated it back to Jabir"), ArticleVersus.Side("It is Ahmad, your neighbour", caption: "Give your name, or something that identifies you"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Just me", caption: "Tells the house nothing: the Prophet repeated it back to Jabir"), ArticleVersus.Side("It is Ahmad, your neighbour", caption: "Give your name, or something that identifies you"), quranic: false, correct: .right)),
                       .text("Ask up to three times, with a pause between, and if no one answers or you are told to go back, go back without offence, as the next ayah of the passage says (24:28). An unanswered door may mean sleep, prayer, illness or a wish to be alone, and all of those are the household's right."),
                       .card(.checklist(["Knock or ring, and stand to one side", "Say the greeting and ask: as-salaamu ‘alaykum, may I come in?", "Give your name when asked", "Ask up to three times, with a pause between", "If no one answers or you are told to go back, go back without offence"], title: "At the door", icon: "checkmark.circle.fill")),
                       .quran("24:28"),

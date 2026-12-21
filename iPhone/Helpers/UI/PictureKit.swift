@@ -39,6 +39,8 @@ struct PictureScrub<ID: Hashable>: View {
     /// Told each spot the finger reaches, for a picture whose words stand beside it rather than over it.
     var reached: ((ID) -> Void)? = nil
     var ringed = true
+    /// A round picture's ring, where a drag may start in any direction (`DataScrubSurface.turns`).
+    var turns: ((CGPoint) -> Bool)? = nil
 
     @Environment(\.layoutDirection) private var direction
     @State private var shown: PictureSpot<ID>?
@@ -58,7 +60,7 @@ struct PictureScrub<ID: Hashable>: View {
                     Settings.shared.hapticFeedback()
                     tap(spot.id)
                 }
-            })
+            }, turns: turns)
             if let shown {
                 if ringed {
                     RoundedRectangle(cornerRadius: shown.corner + 2, style: .continuous)
@@ -102,25 +104,36 @@ struct SurahColumns: View {
 
     var body: some View {
         let top = max(values.max() ?? 0, 0.000001)
-        HeightFromWidth(height: { _ in height }) {
-            GeometryReader { geometry in
-                let size = geometry.size, step = size.width / CGFloat(max(values.count, 1))
-                ZStack(alignment: .topLeading) {
-                    Canvas { context, _ in
-                        for (index, value) in values.enumerated() {
-                            let tall = max(size.height * CGFloat(value / top), value > 0 ? 1.5 : 0.6)
-                            context.fill(Path(roundedRect: CGRect(x: size.width - step * CGFloat(index + 1) + 0.35, y: size.height - tall, width: step - 0.7, height: tall), cornerRadius: 0.8),
-                                         with: .color(color.opacity(0.85)))
+        VStack(spacing: 4) {
+            HeightFromWidth(height: { _ in height }) {
+                GeometryReader { geometry in
+                    let size = geometry.size, step = size.width / CGFloat(max(values.count, 1))
+                    ZStack(alignment: .topLeading) {
+                        Canvas { context, _ in
+                            for (index, value) in values.enumerated() {
+                                let tall = max(size.height * CGFloat(value / top), value > 0 ? 1.5 : 0.6)
+                                context.fill(Path(roundedRect: CGRect(x: size.width - step * CGFloat(index + 1) + 0.35, y: size.height - tall, width: step - 0.7, height: tall), cornerRadius: 0.8),
+                                             with: .color(color.opacity(0.85)))
+                            }
                         }
+                        PictureScrub<Int>(find: { point in
+                            let index = Int((size.width - point.x) / step)
+                            guard values.indices.contains(index) else { return nil }
+                            let tall = max(size.height * CGFloat(values[index] / top), 2)
+                            return PictureSpot(id: index, frame: CGRect(x: size.width - step * CGFloat(index + 1), y: size.height - tall, width: step, height: tall), corner: 1)
+                        }, callout: callout)
                     }
-                    PictureScrub<Int>(find: { point in
-                        let index = Int((size.width - point.x) / step)
-                        guard values.indices.contains(index) else { return nil }
-                        let tall = max(size.height * CGFloat(values[index] / top), 2)
-                        return PictureSpot(id: index, frame: CGRect(x: size.width - step * CGFloat(index + 1), y: size.height - tall, width: step, height: tall), corner: 1)
-                    }, callout: callout)
                 }
             }
+            // Its two ends numbered: in a left-to-right language nothing else says it starts at the right.
+            HStack {
+                Text(verbatim: values.count.formatted())
+                Spacer(minLength: 0)
+                Text(verbatim: 1.formatted())
+            }
+            .font(.caption2)
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
         }
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)

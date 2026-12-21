@@ -197,6 +197,8 @@ struct LibraryTagFlow: View {
 struct ProphetFactsCard: View {
     @Environment(\.appearance) private var appearance
     let facts: ProphetFacts
+    /// Drawn as a card of its own rather than a row of the page's (`ArticleBlockView.Role.summary`).
+    var isCard = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
@@ -219,7 +221,11 @@ struct ProphetFactsCard: View {
             }
             LibraryTagFlow(tags: facts.tags)
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, isCard ? WatchMetric.pick(13, watch: 8) : 4)
+        .padding(.horizontal, isCard ? WatchMetric.pick(14, watch: 10) : 0)
+        .background {
+            if isCard { ArticleCardGround(accent: appearance.accent, strength: 0.7) }
+        }
         .accessibilityElement(children: .combine)
     }
 }

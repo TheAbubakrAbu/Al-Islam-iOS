@@ -12,6 +12,9 @@ struct TawhidView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: tawHeed is to single Allah out in everything that belongs to Him alone: in His lordship, in His worship, and in His names and attributes. It is why the messengers were sent and the meaning of “there is no deity except Allah.” Its opposite, shirk, is the one sin Allah has said He will never forgive for the one who dies upon it.")
                     ArticleRootCard("tawhid")
+                    #if os(iOS)
+                    ArticleFigureCard("tawhidThree").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHAT IS TAWHEED?")) {
@@ -470,6 +473,7 @@ struct SalafiyyahView: View {
         ArticleSection("SUMMARY", [
             .text("In short: Salafiyyah is following the Quran and the Sunnah upon the understanding of the Salaf, the first three generations. It is not a new sect or a party; it is the name for the original Islam, and its creed is the Athari creed."),
             .root("salaf"),
+            .figure("generations"),
         ]),
         ArticleSection("WHO ARE THE SALAF?", [
             .markdown("**Salaf (سَلَف)** means “those who came before.” In the religion it means **as-Salaf as-Salih (السَّلَف الصَّالِح)**, the Righteous Predecessors: the Companions (**SaHaabah**), their students (**Taabi‘oon**), and the students of those (**Atbaa‘ at-Taabi‘een**), the three generations the Prophet (peace be upon him) praised:"),
@@ -592,7 +596,7 @@ struct SalafiyyahView: View {
             .longOnly(.text("In his letters he stated that he was, by Allah’s grace, a follower and not an innovator; that in the branches of fiqh he was upon the madhhab of Imam Ahmad; and that he did not censure anyone who followed one of the four imams (ad-Durar as-Saniyyah, vol. 1). The accusations circulated against him are answered by his own pen in the same collection: he denied claiming prophethood, denied denying the intercession of the Prophet (peace be upon him), denied burning books of praise for the Prophet, and denied making takfeer of the Muslims in general, writing that he did not declare a person a disbeliever except where the proof had been established against him, and calling such reports the invention of his enemies.")),
             .shortOnly(.text("In his letters he stated that he was a follower and not an innovator, upon the madhhab of Imam Ahmad in the branches of fiqh, and he denied the charges circulated against him, among them making takfeer of the Muslims in general, calling such reports the invention of his enemies (ad-Durar as-Saniyyah, vol. 1).")),
             .versus(ArticleVersus.Side("What opponents reported", caption: "The charges circulated against him, among them making takfeer of the Muslims in general."),
-                    ArticleVersus.Side("What he wrote himself", caption: "He stated that he was a follower and not an innovator, and denied the charges, calling such reports the invention of his enemies."), quranic: false),
+                    ArticleVersus.Side("What he wrote himself", caption: "He stated that he was a follower and not an innovator, and denied the charges, calling such reports the invention of his enemies."), quranic: false, correct: .right),
             .text("He is judged, as any scholar is, by his own books and letters, not by what later men did in his name, and not by what his opponents reported of him. That is the rule Allah gave for accepting any report:"),
             .ayah("49:6", words: 0...7),
             .ayah("17:36"),
@@ -600,6 +604,7 @@ struct SalafiyyahView: View {
             .longOnly(.ayah("5:8", words: 0...18)),
             .longOnly(.text("A Salafi still does not accept the label “Wahhaabi,” for the two reasons given in the Key Terms: al-Wahhaab is a name of Allah, not of the Shaykh, and Salafiyyah is ascribed to the Salaf and to no later man however great. He was one of many revivers of the call, not its founder, and the same call was made before him by Ibn Taymiyyah, and before him by Ibn BaTTah and al-Barbahaari, and before them by Imam Ahmad.")),
             .shortOnly(.text("So a Salafi does not accept the label “Wahhaabi” that his opponents coined: al-Wahhaab is a name of Allah, not of the Shaykh, and Salafiyyah is ascribed to the Salaf and to no later man however great. He was one of many revivers of the call, not its founder, and the same call was made before him by Ibn Taymiyyah, and before him by Ibn BaTTah and al-Barbahaari, and before them by Imam Ahmad.")),
+            .figure("najdMap"),
         ]),
         ArticleSection("“BUT THE HORN OF SATAN RISES FROM NAJD”", [
             .text("The commonest objection raised against him is a hadith. It is authentic, it is in Sahih al-Bukhari, and it says nothing of what is claimed for it."),
@@ -851,6 +856,9 @@ struct QuranSunnahView: View {
                         ArticleBranch("Da‘if", "**Weak:** a condition fails."),
                         ArticleBranch("MawDoo‘", "**Fabricated:** it is a lie."),
                     ])
+                    #if os(iOS)
+                    ArticleFigureCard("sahihTests")
+                    #endif
                 }
 
                 ArticleOnly(.long) {
@@ -1035,6 +1043,7 @@ struct ShirkView: View {
             .hadith("bukhari:4497", cite: "Sahih al-Bukhari 4497", arabic: 30...39, english: [14...31]),
             .text("And Jabir (may Allah be pleased with him) narrated:"),
             .hadith("muslim:93a", cite: "Sahih Muslim 93", arabic: 36...50, english: [12...37]),
+            .figure("shirkScale"),
         ]),
         ArticleSection("THE RIGHT OF ALLAH", [
             .text("Mu‘adh ibn Jabal (may Allah be pleased with him) was riding behind the Prophet (peace be upon him) when he asked him:"),
@@ -1544,6 +1553,9 @@ struct BidahView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: bid‘ah is a newly invented matter in the religion, in belief or in worship, that the Prophet and his Companions were not upon. Every bid‘ah is misguidance, however good it looks, because the religion was completed.")
                     ArticleRootCard("bidah")
+                    #if os(iOS)
+                    ArticleFigureCard("bidahLine").articleCardRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHAT IS BID‘AH?")) {
@@ -1989,7 +2001,7 @@ struct MawlidView: View {
 
                     ArticleParagraph(verbatim: "So the Sunnah of honouring his birth is to fast on Mondays, every week of the year. Whoever wants to mark his birth has been shown how.")
                     ArticleVersus(ArticleVersus.Side("The Mawlid", caption: "A celebration on a date that is **not even certain**."),
-                                  ArticleVersus.Side("The Sunnah", caption: "**Fasting on Mondays**, every week of the year. Monday is the day that is established."), quranic: false)
+                                  ArticleVersus.Side("The Sunnah", caption: "**Fasting on Mondays**, every week of the year. Monday is the day that is established."), quranic: false, correct: .right)
 
                     ArticleParagraph(verbatim: "The Muslims have two festivals only. When the Prophet (peace be upon him) came to Madinah and found the people celebrating two days from before Islam, he said:")
                     ScriptureQuote(hadith: "abudawud:1134", cite: "Sunan Abi Dawud 1134; graded Sahih by al-Albani", arabic: 45...55, english: 50...71)
@@ -2291,6 +2303,7 @@ struct EvilEyeView: View {
             .step("4. **Have the one it came from wash**, when he is known, and pour the water over the one struck, as he commanded in the hadith above: when you are asked to wash, wash (Sahih Muslim 2188)."),
             .step("5. **Trust Allah.** The means are taken with the hands and the tongue, and the heart rests on Him alone."),
             .text("Each step, with its words and how to do it, is in the How-To Guides:"),
+            .figure("evilEyeSteps"),
             .door(.article("EvilEyeGuideView")),
         ]),
         ArticleSection("COMMON QUESTIONS", [

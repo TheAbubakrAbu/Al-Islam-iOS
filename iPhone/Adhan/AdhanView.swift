@@ -45,9 +45,15 @@ struct AdhanView: View {
     @State private var pushedCalendar: GlancePush?
     /// The Earth over the whole screen, from the glance card's Earth tile (`EarthViewer`).
     @State private var showingEarth = false
-    /// Tonight's moon over the whole screen, from the glance card's Moon tile (`MoonViewer`).
+    /// The moon over the whole screen (`MoonViewer`): tonight's from the glance card's Moon tile, or the
+    /// one either moon on the sky card shows.
     @State private var glanceMoon: MoonViewerRequest?
-    /// Where the Earth and Moon tiles' globes are, for their viewers to grow out of.
+    /// The sky over the whole screen (`SkyViewer`), from a tap on the sky card; and whether its Stats
+    /// button closed it, since the charts can only be pushed once it has gone.
+    @State private var showsFullSky = false
+    @State private var fullSkyWantsDay = false
+    /// Where the Earth and Moon tiles' globes, the sky card and its moons are, for their viewers to grow
+    /// out of.
     @Namespace private var globeZoom
     /// iPad and Mac: what goes where in this window (`SideBySideColumns` keeps it current).
     @State private var plan = AdhanColumnPlan(window: WideLayout.windowSize)
@@ -390,7 +396,9 @@ struct AdhanView: View {
                         Section {
                             SkyView(pageSky: fillsSky, height: plan.skyHeight, onOpenDay: {
                                 if pushedCalendar == nil { pushedCalendar = .dayCharts }
-                            })
+                            }, zoom: globeZoom, isCovered: coversWholeScreen,
+                            onOpenFullSky: { if !isPresentingOver { showsFullSky = true } },
+                            onOpenMoon: { request in if !isPresentingOver { glanceMoon = request } })
                                 .listRowBackground(Color.clear)
                         }
                     }
@@ -655,10 +663,27 @@ struct AdhanView: View {
             EarthViewer()
                 .moonZoomTransition("earth", in: globeZoom)
         }
-        // The Moon tile opens the moon the sky card opens, grown out of the tile's moon (iOS 18).
+        // The Moon tile and the sky card's two moons open the same moon, grown out of the moon that was
+        // touched (iOS 18).
         .fullScreenCover(item: $glanceMoon, onDismiss: { AppReviewManager.shared.notePause() }) { request in
             MoonViewer(date: request.date, isLive: request.isLive)
                 .moonZoomTransition(request.source, in: globeZoom)
+        }
+        // The sky full screen, grown out of the card (iOS 18). Raised here and not by the card: see
+        // `SkyView.onOpenFullSky`.
+        .fullScreenCover(isPresented: $showsFullSky, onDismiss: {
+            if fullSkyWantsDay {
+                fullSkyWantsDay = false
+                if pushedCalendar == nil { pushedCalendar = .dayCharts }
+            } else {
+                AppReviewManager.shared.notePause()
+            }
+        }) {
+            SkyViewer(onOpenDay: {
+                fullSkyWantsDay = true
+                showsFullSky = false
+            })
+            .moonZoomTransition("sky", in: globeZoom)
         }
         // The compass full screen. Held in the location row it grows out of the compass that was held
         // (iOS 18) and shrinks back into it; from a tile or Control Center it rises, since there is no
@@ -765,7 +790,12 @@ struct AdhanView: View {
     /// Anything this tab has raised over itself. One at a time (see the gear button): a second request
     /// while one is up is dropped, the way a second tap on a door is dropped everywhere else in the app.
     private var isPresentingOver: Bool {
-        settingsSheet != nil || glanceSheet != nil || qiblaCover != nil || showingEarth || glanceMoon != nil
+        settingsSheet != nil || glanceSheet != nil || coversWholeScreen
+    }
+
+    /// One of the full-screen pictures is up, so nothing under it can be seen.
+    private var coversWholeScreen: Bool {
+        qiblaCover != nil || showingEarth || glanceMoon != nil || showsFullSky
     }
 
     private func handleGlance(_ action: GlanceAction) {
@@ -1995,8 +2025,8 @@ private struct GlanceCalendarPushes: ViewModifier {
             content
                 .navigationDestination(isPresented: binding(.prayerCalendar)) { LazyDestination { PrayerCalendarView() } }
                 .navigationDestination(isPresented: binding(.hijriCalendar)) { LazyDestination { CalendarView() } }
-                .navigationDestination(isPresented: binding(.dayAndNight)) { LazyDestination { DayAndNightView() } }
-                .navigationDestination(isPresented: binding(.dayCharts)) { LazyDestination { DayAndNightView(dayLeads: true) } }
+                .navigationDestination(isPresented: binding(.dayAndNight)) { LazyDestination { StatsHost(.adhan) } }
+                .navigationDestination(isPresented: binding(.dayCharts)) { LazyDestination { StatsHost(.adhan, dayLeads: true) } }
         } else {
             content.background(GlanceCalendarLegacyLinks(pushed: $pushed))
         }

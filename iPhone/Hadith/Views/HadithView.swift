@@ -137,6 +137,11 @@ struct HadithView: View {
     #if os(iOS)
     /// The Islam-tab resource a capsule at the end of the summary's row opened (TabAbout.swift).
     @State private var openResource: TabResource?
+    /// The part of the GRADES chart tapped: its book's hadiths of that grade.
+    @State private var openGrade: GradeDoor?
+    /// How the books are graded, by the grader the reader goes by; counted once the tab has settled, and again
+    /// when another grader is chosen (`gradesKey`).
+    @State private var shelfGrades: HadithShelfGrades?
     #endif
     /// The wide column on iPad and Mac, as the doors and the search rows of this sidebar open pages in it.
     @State private var detailColumn = DetailColumn()
@@ -577,6 +582,9 @@ struct HadithView: View {
                     } else if let resource = openResource {
                         openResource = nil
                         detailColumn.open { TabResourceScreen(resource: resource) }
+                    } else if let grade = openGrade {
+                        openGrade = nil
+                        detailColumn.open { HadithGradeListView(book: grade.book, category: grade.category) }
                     }
                     // Stack → columns: a book still pending in the request state becomes the content
                     // column's path. (The interceptors on `content` only fire on assignment, and these
@@ -857,6 +865,10 @@ struct HadithView: View {
                                                   footer: group == lastGroup ? shelfTotalLine : nil))
                             }
                         }
+
+                        if settings.showsTabSection(.hadithGrades) {
+                            boxed(gradesSection)
+                        }
                     }
 
                     // NARRATORS and ABOUT HADITH & THE SUNNAH sat here until 2026-12-01; each is a
@@ -881,6 +893,7 @@ struct HadithView: View {
             // The row's Hadith Resources capsule (its page lists the related resources), on the same List.
             .pushDestination(item: $openResource) { TabResourceScreen(resource: $0) }
             #endif
+            .pushDestination(item: $openGrade) { HadithGradeListView(book: $0.book, category: $0.category) }
             .compactListSectionSpacing()
             // The grid/list flip animates the whole catalog, same as the Quran tab.
             .animation(.easeInOut, value: showsGrid)
@@ -1012,7 +1025,7 @@ struct HadithView: View {
                     .smallMediumSheetPresentation()
             }
             // The result rows paint by the Match button's rule, not only filter by it (the Quran tab's rule).
-            .environment(\.searchWordRule, searchFilters.highlightWordRule)
+            .environment(\.searchWordRule, searchFilters.highlightWordRule(for: searchText))
             .environment(\.hadithSearchPart, searchFilters.part)
             .adaptiveSafeArea(edge: .bottom) {
                 // The Quran tab's exact bottom-bar grammar: just the field. (Recent searches used to
@@ -1184,6 +1197,27 @@ struct HadithView: View {
                 // work (Al-IslamApp's schedule), not this tab's: the under-cover tab walk realizes this
                 // view too, and both used to start here, inside the launch window, un-gated.
             }
+            // The GRADES chart, off the main thread and never under the launch cover. No book is opened for it.
+            .task(id: gradesKey) {
+                guard let gradesKey, shelfGrades?.grader.rawValue != gradesKey else { return }
+                await AppReveal.waitUntilRevealed()
+                await LaunchWarmup.shared.waitUntilWarm(maxWaitNanos: 10_000_000_000)
+                guard !Task.isCancelled else { return }
+                let counted = await Task.detached(priority: .utility) { HadithShelfGrades.make() }.value
+                guard !Task.isCancelled else { return }
+                shelfGrades = counted
+                #if DEBUG
+                // Headless visual verification: `-hadithScrollToGrades` lands on the chart, which stands
+                // under every book.
+                if ProcessInfo.processInfo.arguments.contains("-hadithScrollToGrades") {
+                    try? await Task.sleep(nanoseconds: 800_000_000)
+                    scrollProxy.scrollTo(HadithShelfGrades.rowID, anchor: .top)
+                }
+                #endif
+            }
+            // Another grader is another question of the grade filters, asked where the choice was made over
+            // this screen (its settings sheet); a choice made elsewhere arrives with `onAppear`.
+            .onChange(of: hadithSettings.hadithGrader) { _ in searchFilters.adoptStoredPreferences() }
             .onChange(of: searchText) { text in
                 // Newly TYPED text starts back on the AI list. Here and not inside `restartSearch`:
                 // a filter change re-runs the SAME words, and resetting there threw the reader off
@@ -1430,6 +1464,41 @@ struct HadithView: View {
         }
     }
 
+    // MARK: Grades
+
+    /// One book's hadiths of one grade.
+    private struct GradeDoor {
+        let book: HadithCatalogBook
+        let category: HadithGradeCategory
+    }
+
+    /// Whose grades the chart is to show, or nil while it is folded or off the tab and nothing need be counted.
+    private var gradesKey: String? {
+        settings.showsTabSection(.hadithGrades) && settings.tabSectionExpanded(.hadithGrades) ? hadithSettings.hadithGrader : nil
+    }
+
+    /// How each book's hadiths are graded, under the books themselves (Abu, 2026-12-20: "for how each books
+    /// hadiths are graded that is so sick that should be on the main page"): the first chart of Hadith Stats.
+    private var gradesSection: some View {
+        let shelves = settings.tabSectionExpanded(.hadithGrades) ? [shelfGrades].compactMap { $0 } : []
+        return Section(header: TabSectionHeader(.hadithGrades)) {
+            // One row or none, never a bare branch, as in the summary.
+            ForEach(shelves) { shelf in
+                HadithGradesChart(shelf: shelf, brief: true, open: openGradeList)
+            }
+        }
+    }
+
+    /// Pushed on the phone, in the wide column beside a sidebar, as the summary's doors are (`raiseDoor`).
+    private func openGradeList(_ slug: String, _ category: HadithGradeCategory) {
+        guard !bookPushInFlight, let book = HadithCatalogBook.bySlug[slug] else { return }
+        if usesColumnNavigation {
+            detailColumn.open { HadithGradeListView(book: book, category: category) }
+        } else if openDoor == nil, openResource == nil, openGrade == nil {
+            openGrade = GradeDoor(book: book, category: category)
+        }
+    }
+
     /// Whether there is anything to put in the tile grid at all; the section renders only then.
     private var showSummaryTiles: Bool {
         dailyHadith != nil || store.lastRead != nil
@@ -1601,7 +1670,7 @@ struct HadithView: View {
         case .daily:        LazyDestination { DailyHubView() }
         case .about:        TabAboutView(tab: .hadith)
         case .narrators:    HadithNarratorsHubView()
-        case .numbers:      LazyDestination { HadithInNumbersView() }
+        case .numbers:      LazyDestination { StatsHost(.hadith) }
         case .none:         EmptyView()
         }
     }
@@ -2056,6 +2125,7 @@ struct HadithView: View {
                                                                        : "No chapter or hadith matches in any collection.",
                                        symbol: "text.magnifyingglass", size: .page)
                     }
+                    ExactLettersOffRow(isOn: $searchFilters.exactLetters)
                 }
             }
         }
@@ -2397,6 +2467,7 @@ struct HadithView: View {
             var chapterHits = knownChapters
             if !loadMore, sweepChapters {
                 let heldTo = library.map { entry in entry.flatMap { filters.bookmarkedChapters(for: $0.book, data: $0.data) } }
+                let letters = filters.letters(for: query)
                 let matched = await Task.detached(priority: .userInitiated) { () -> [(Int, [HadithBookData.Chapter])] in
                     var found: [(Int, [HadithBookData.Chapter])] = []
                     for (index, entry) in library.enumerated() {
@@ -2404,6 +2475,7 @@ struct HadithView: View {
                         let chapters = entry.data.chapters.filter { chapter in
                             (heldTo[index]?.contains(chapter.id) ?? true)
                                 && chapterNeedles.allSatisfy { entry.data.matches(chapter, $0) }
+                                && (letters?.hold(in: chapter.arabic + " " + chapter.english) ?? true)
                         }
                         if !chapters.isEmpty { found.append((index, chapters)) }
                     }

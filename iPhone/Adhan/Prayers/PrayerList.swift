@@ -736,7 +736,7 @@ struct PrayerList: View {
     private static let rowCellSpacing: CGFloat = 3
 
     /// The cells on `lines` even lines (`BalancedLinesLayout`): every cell as wide as one on the longest
-    /// line, a shorter line centred under it. Asked their ideal they ask for the widest cell's width once
+    /// line, in columns that line up. Asked their ideal they ask for the widest cell's width once
     /// per place on the longest line, which is what `ShrinkTogether` measures.
     private func rowBoard(prayers: [Prayer], lines: Int, isComparisonBaseline: Bool,
                           highlightsCurrent: Bool) -> some View {
@@ -1365,15 +1365,6 @@ struct PrayerList: View {
             It is an odd number of rak'ah: one, three, five, seven, or nine. The simplest and most common are a single rak'ah, or three. How the three are prayed differs between the madhahib (three joined with one tashahhud, or two then one), and all of these are established. If you fear you will not wake, pray it before you sleep; if you expect to wake, the last third of the night is better.
             """)
         }
-        if prayer.nameTransliteration == "Duhaa" {
-            return String(localized: """
-            Duhaa is a voluntary prayer prayed after the sun has risen to the height of a spear, roughly 15 minutes after sunrise, until shortly before Dhuhr. Its best time is later in the morning, when the heat of the sun becomes stronger.
-
-            "The forenoon prayer of the penitent is when young camels can feel the heat of the sun" (Muslim 784).
-
-            "My friend (the Prophet (ﷺ) ) advised me to observe three things: (1) to fast three days a month; (2) to pray two rak`at of Duha prayer (forenoon prayer); and (3) to pray witr before sleeping." (Bukhari 1981).
-            """)
-        }
         if prayer.nameTransliteration == "Islamic Midnight" {
             return String(localized: """
             Islamic Midnight is halfway between Maghrib and the next Fajr. It marks the end of Isha and is used for calculating parts of the night.
@@ -1383,17 +1374,7 @@ struct PrayerList: View {
             "When you pray Isha, its time is until half of the night has passed" (Muslim 612a).
             """)
         }
-        if prayer.nameTransliteration == "Last Third" {
-            return String(localized: """
-            Tahajjud is commonly prayed during the last third of the night. A voluntary night prayer offered after Isha and before Fajr, its most virtuous time is during the final third of the night.
-
-            The final third of the night before Fajr is a blessed time for prayer, dua, and seeking forgiveness.
-
-            Formula: Last third starts = Fajr - ((Fajr - Maghrib) / 3)
-
-            "Allah descends every night to the lowest heaven when one-third of the first part of the night is over and says: I am the Lord; I am the Lord: who is there to supplicate Me so that I answer him? Who is there to beg of Me so that I grant him? Who is there to beg forgiveness from Me so that I forgive him? He continues like this till the day breaks" (Muslim 758b).
-            """)
-        }
+        // Duhaa and the last third are explained in parts, by `OptionalPrayerGuide`.
         return nil
     }
 
@@ -1569,7 +1550,8 @@ struct RakaahGuideTable: View {
                 note("building.columns", accent: accent,
                      Text("Jumuah replaces Dhuhr on Fridays; pray its 2 sunnah after as 4 (2 then 2) at the masjid, or 2 at home."))
                 note("airplane", accent: accent,
-                     Text("While traveling, the sunnah prayers are left except the 2 before Fajr."))
+                     Text("While traveling, the sunnah prayers are left except the 2 before Fajr.")
+                         + Text(verbatim: " " + String(localized: "Witr is still prayed (Bukhari 1000).").localizedDigits))
             }
         }
     }
@@ -1909,12 +1891,15 @@ private struct PrayerDetailBlock: View {
             // The window this time slot spans - from this prayer's own start to the next one, so it reads
             // the same whether the row is expanded before, during or after the prayer.
             if let timeWindowText {
-                Label {
-                    Text(timeWindowText)
-                        .fixedSize(horizontal: false, vertical: true)
-                } icon: {
+                // In the title line's two columns, so the clock stands under the chip and the words under
+                // the name, a second line too (a `Label` kept columns of its own, a little off them).
+                HStack(alignment: .firstTextBaseline, spacing: chipSpacing) {
                     Image(systemName: "clock")
                         .foregroundColor(accent)
+                        .frame(width: chipSize)
+                        .accessibilityHidden(true)
+                    Text(timeWindowText)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(.footnote)
                 .foregroundColor(.primary)
@@ -1955,10 +1940,21 @@ private struct PrayerDetailBlock: View {
                 Text("Midnight is not a prayer, but marks the end of Isha.")
                     .foregroundColor(.primary)
                     .font(.footnote)
+            } else if prayer.nameTransliteration == "Last Third" {
+                Text("The last third is not a prayer of its own, but the best time of the night for tahajjud, Witr and dua.")
+                    .foregroundColor(.primary)
+                    .font(.footnote)
+                    .fixedSize(horizontal: false, vertical: true)
             } else if prayer.rakah != "0" {
-                // The rakahs as three counts side by side, the fard first, rather than three sentences.
-                RakahCounts(fard: prayer.rakah, before: prayer.sunnahBefore, after: prayer.sunnahAfter,
-                            accent: accent)
+                if isOptionalPrayer {
+                    Text("An optional prayer: there is reward in praying it, and no sin in leaving it.")
+                        .foregroundColor(.primary)
+                        .font(.footnote)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                // The rakahs as counts side by side, the fard first, rather than three sentences.
+                RakahCounts(prayer, accent: accent)
             }
 
             // The sunnah caveat rides on the Prayer value (today only Jumuah's masjid/home split), so
@@ -1989,6 +1985,12 @@ private struct PrayerDetailBlock: View {
                     .foregroundColor(.secondary)
                     .font(.caption2)
                     .fixedSize(horizontal: false, vertical: true)
+
+                // Both schools leave the noon shadow out; a winter noon's alone is longer than the post.
+                Text("The shadow it already has at noon is not counted.")
+                    .foregroundColor(.secondary)
+                    .font(.caption2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if let referenceText {
@@ -1999,37 +2001,192 @@ private struct PrayerDetailBlock: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
             }
+
+            if isOptionalPrayer {
+                OptionalPrayerGuide(prayer: prayer.nameTransliteration)
+            }
         }
+    }
+}
+
+/// An optional prayer explained in a few short parts under a name each: its time, how many rakahs, why it is
+/// prayed. On Duhaa's card the other optional prayers follow, a line or two each, and on the phone each opens
+/// its guide (Abu, 2026-12-20: "explain more about it and the optional prayers").
+private struct OptionalPrayerGuide: View {
+    /// The canonical name (`Prayer.nameTransliteration`).
+    let prayer: String
+
+    private struct Part: Identifiable {
+        let title: String
+        let text: String
+        /// The Islam tab's guide to it, by its article id.
+        var article: String? = nil
+        var id: String { title }
+    }
+
+    #if os(iOS)
+    private struct Guide: Identifiable { let id: String }
+    @State private var guide: Guide?
+    #endif
+
+    private var parts: [Part] {
+        switch prayer {
+        case "Duhaa":
+            return [
+                Part(title: String(localized: "Its Time"),
+                     text: String(localized: "From about 15 minutes after sunrise, when the sun is fully up, until shortly before Dhuhr. Prayer is forbidden while the sun is rising and while it stands at its height (Muslim 831). The best time is late in the morning, \"when your weaned camels feel the heat of the sun\" (Muslim 748).")),
+                Part(title: String(localized: "How Many Rakahs"),
+                     text: String(localized: "At least two. Aishah said the Prophet (peace be upon him) prayed \"four rak'ahs, but sometimes more as he pleased\" (Muslim 719), and he prayed eight on the day Makkah was opened (Bukhari 1176). Scholars differ on the most: most say eight, the Hanafi school says twelve, and others set no limit.")),
+                Part(title: String(localized: "Why Pray It"),
+                     text: String(localized: "Every morning charity is due for every joint of the body, and two rakahs of Duhaa are enough for all of it (Muslim 720). The Prophet (peace be upon him) advised Abu Hurayrah to pray it, along with fasting three days a month and praying Witr before sleeping (Bukhari 1981).")),
+            ]
+        case "Last Third":
+            return [
+                Part(title: String(localized: "Its Time"),
+                     text: String(localized: "The night, from Maghrib to Fajr, is cut into three equal parts, and this is where the last one begins.")),
+                Part(title: String(localized: "Why It Matters"),
+                     text: String(localized: "\"Our Lord, the Blessed, the Superior, comes every night down on the nearest Heaven to us when the last third of the night remains, saying: Is there anyone to invoke Me, so that I may respond to invocation? Is there anyone to ask Me, so that I may grant him his request? Is there anyone seeking My forgiveness, so that I may forgive him?\" (Bukhari 1145).")),
+                Part(title: String(localized: "Tahajjud"),
+                     text: String(localized: "The optional prayer of the night, from after Isha until Fajr: two rakahs at a time, with Witr to close it (Bukhari 990). The Prophet (peace be upon him) called prayer at night the most excellent after the fard prayers (Muslim 1163).")),
+            ]
+        default:
+            return []
+        }
+    }
+
+    private var others: [Part] {
+        guard prayer == "Duhaa" else { return [] }
+        return [
+            Part(title: String(localized: "Sunnah Prayers"),
+                 text: String(localized: "Twelve rakahs a day beside the fard: 2 before Fajr, 4 before Dhuhr and 2 after it, 2 after Maghrib and 2 after Isha (Tirmidhi 415)."),
+                 article: "RawatibView"),
+            Part(title: String(localized: "Witr"),
+                 text: String(localized: "An odd number, most often 1 or 3, as the last prayer of the night (Bukhari 998).")
+                     + " " + String(localized: "Witr is wajib in the Hanafi school and sunnah in the others."),
+                 article: "WitrView"),
+            Part(title: String(localized: "Tahajjud"),
+                 text: String(localized: "The night prayer, two rakahs at a time after Isha (Bukhari 990), best in the last third of the night."),
+                 article: "TahajjudView"),
+        ]
+    }
+
+    var body: some View {
+        if !parts.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(parts) { part in
+                    words(part)
+                        .accessibilityElement(children: .combine)
+                }
+
+                #if os(iOS)
+                LearnMoreButton { guide = Guide(id: prayer == "Duhaa" ? "DuhaView" : "TahajjudView") }
+                #endif
+
+                if !others.isEmpty {
+                    Text("Other Optional Prayers")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .padding(.top, 4)
+                        .accessibilityAddTraits(.isHeader)
+
+                    ForEach(others) { other in
+                        #if os(iOS)
+                        Button {
+                            Settings.shared.hapticFeedback()
+                            guide = other.article.map(Guide.init(id:))
+                        } label: {
+                            HStack(spacing: 8) {
+                                words(other)
+                                Spacer(minLength: 0)
+                                Image(systemName: "chevron.forward")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundColor(.secondary)
+                                    .accessibilityHidden(true)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        #else
+                        words(other)
+                            .accessibilityElement(children: .combine)
+                        #endif
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 2)
+            #if os(iOS)
+            .sheet(item: $guide) { guide in
+                SheetNavigationContainer {
+                    IslamArticleCatalog.destination(id: guide.id)
+                        .sheetDismissToolbar()
+                }
+                .smallMediumSheetPresentation()
+            }
+            #endif
+        }
+    }
+
+    private func words(_ part: Part) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(part.title)
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.primary)
+            Text(part.text.localizedDigits)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
 /// A prayer's rakahs at a glance: the fard and the sunnah before and after it, each a number over
 /// what it is, with how emphasised a sunnah is ("primary", "secondary") under it.
+///
+/// Duhaa is optional, so its counts are never called fard nor drawn in the fard's accent. The card read
+/// "2–8 Fard" until 2026-12-20 (Abu: "Duha says 2-8 fard but its not"), in one tile across the card with its
+/// number centred under lines that all lead ("I hate the misalignment looks horrible"). It now has a tile
+/// for each number reported of it, as the fard prayers have: two is the least (Muslim 720), four and more as
+/// he pleased (Muslim 719), eight on the day Makkah was opened (Bukhari 1176).
 private struct RakahCounts: View {
-    let fard: String
-    let before: String
-    let after: String
-    let accent: Color
+    private struct Count: Identifiable {
+        let number: String
+        let title: String
+        var isFard = false
+        var id: String { title }
+    }
+
+    private let counts: [Count]
+    private let accent: Color
+
+    init(_ prayer: Prayer, accent: Color) {
+        self.accent = accent
+        if Settings.optionalPrayerNames.contains(prayer.nameTransliteration) {
+            counts = [
+                Count(number: "2", title: String(localized: "At Least")),
+                Count(number: "4", title: String(localized: "The Prophet Prayed")),
+                Count(number: "8", title: String(localized: "The Day Makkah Opened")),
+            ]
+        } else {
+            counts = [Count(number: prayer.rakah, title: String(localized: "Fard"), isFard: true)]
+                + (prayer.sunnahBefore == "0" ? [] : [Count(number: prayer.sunnahBefore, title: String(localized: "Sunnah Before"))])
+                + (prayer.sunnahAfter == "0" ? [] : [Count(number: prayer.sunnahAfter, title: String(localized: "Sunnah After"))])
+        }
+    }
 
     var body: some View {
         #if os(watchOS)
         // One under the other: a third of a watch face broke "Sunnah" and "secondary" mid-word.
-        VStack(spacing: 3) { counts }
+        VStack(spacing: 3) { tiles }
         #else
-        HStack(alignment: .top, spacing: 8) { counts }
+        HStack(alignment: .top, spacing: 8) { tiles }
             .fixedSize(horizontal: false, vertical: true)
         #endif
     }
 
-    @ViewBuilder
-    private var counts: some View {
-        count(fard, title: String(localized: "Fard"), highlighted: true)
-        if before != "0" {
-            count(before, title: String(localized: "Sunnah Before"))
-        }
-        if after != "0" {
-            count(after, title: String(localized: "Sunnah After"))
-        }
+    private var tiles: some View {
+        ForEach(counts) { count($0.number, title: $0.title, highlighted: $0.isFard) }
     }
 
     /// "4 (secondary)" splits into "4" and "secondary", read in the interface's language.
@@ -2300,9 +2457,10 @@ private struct PrayerGridCell: View {
 }
 
 /// Compact Rows' board: its cells on `lines` lines as even as they go, the longer lines first (nine on
-/// two = 5 + 4, seven on three = 3 + 2 + 2). Every cell is as wide as one on the longest line, and a
-/// shorter line sits centred under it, so the columns stagger like bricks instead of leaving a hole at
-/// the end of the last line. Lines are as tall as their tallest cell. Asked its ideal width it asks for
+/// two = 5 + 4, seven on three = 3 + 2 + 2). Every cell is as wide as one on the longest line, and every
+/// line starts at the same edge, so the columns line up down the board and a shorter line ends early.
+/// (Until 2026-12-20 a shorter line sat centred, half a cell off the one over it: "I hate the misalignment
+/// looks horrible".) Lines are as tall as their tallest cell. Asked its ideal width it asks for
 /// the widest cell once per place on the longest line, which is what `ViewThatFits` measures. Mirrors
 /// itself in a right-to-left interface, as every `Layout` does.
 @available(iOS 16.0, watchOS 9.0, *)
@@ -2356,10 +2514,8 @@ struct BalancedLinesLayout: Layout {
         var start = 0
         var y = bounds.minY
         for (line, count) in counts.enumerated() {
-            // A shorter line starts half a cell (or more) in, so it sits centred under the longest.
-            let inset = CGFloat(places - count) * (width + spacing) / 2
             for column in 0..<count {
-                let x = bounds.minX + inset + CGFloat(column) * (width + spacing) + width / 2
+                let x = bounds.minX + CGFloat(column) * (width + spacing) + width / 2
                 subviews[start + column].place(at: CGPoint(x: x, y: y + heights[line] / 2), anchor: .center,
                                                proposal: ProposedViewSize(width: width, height: heights[line]))
             }

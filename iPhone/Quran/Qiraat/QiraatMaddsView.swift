@@ -192,9 +192,69 @@ private struct QiraatMaddRows: View {
                 .padding(.horizontal, 2)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .frame(width: stacked ? nil : box)
-                .background(appearance.accent.opacity(0.06 + 0.085 * Double(length.longest - 2) + (length.longest == 2 ? 0 : 0.06)),
-                            in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .background(appearance.accent.opacity(length.wash), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             }
+        }
+    }
+}
+
+private extension QiraatMaddLength {
+    /// How strong its box is: the longer it is held, the stronger.
+    var wash: Double { 0.06 + 0.085 * Double(longest - 2) + (longest == 2 ? 0 : 0.06) }
+}
+
+/// One riwayah's madds in a row of boxes, the table's boxes with each madd's name over its counts: for the
+/// tajweed legend and its comparison (Abu, 2026-12-20: "Mention madd lengths in tajweed legend and in
+/// comparing"). The lengths are that riwayah's own (`QiraatMaddLengths`), so Warsh has his fifth box.
+struct QiraatMaddStrip: View {
+    @Environment(\.appearance) private var appearance
+
+    let tag: String
+
+    private struct Held: Identifiable {
+        let kind: QiraatMaddKind
+        let length: QiraatMaddLength
+        var id: QiraatMaddKind { kind }
+    }
+
+    private var held: [Held] {
+        let tag = Settings.Riwayah.canonicalTag(tag)
+        return QiraatMaddKind.allCases.compactMap { kind in
+            QiraatMaddLengths.length(kind, tag).map { Held(kind: kind, length: $0) }
+        }
+    }
+
+    var body: some View {
+        let held = held
+        // The names are equals, so they shrink as one and never one by one.
+        ShrinkTogether {
+            SummaryTileGrid(columns: held.count, spacing: 4) { boxes(held, fitEach: false) }
+        } fallback: {
+            SummaryTileGrid(columns: 2, spacing: 4) { boxes(held, fitEach: true) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Madd Lengths"))
+        .accessibilityValue(held.map { "\($0.kind.name): \($0.length.label)" }.joined(separator: ", "))
+    }
+
+    private func boxes(_ held: [Held], fitEach: Bool) -> some View {
+        ForEach(held) { madd in
+            VStack(spacing: 0) {
+                Text(madd.kind.name)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                Text(madd.length.short)
+                    .font(.footnote.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundColor(.primary)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(fitEach ? 0.6 : 1)
+            .padding(.vertical, 5)
+            .padding(.horizontal, 2)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(appearance.accent.opacity(madd.length.wash), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
     }
 }

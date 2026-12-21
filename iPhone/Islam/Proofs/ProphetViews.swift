@@ -55,6 +55,9 @@ struct ProphetAdamView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Adam (peace be upon him) is the first man and the first prophet, whom Allah created with His own hand and taught the names of all things.")
+                    #if os(iOS)
+                    ArticleFigureCard("adamSteps").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -105,7 +108,7 @@ struct ProphetAdamView: View {
                         ScriptureQuote(hadith: "muslim:2749", cite: "Sahih Muslim 2749", english: 8...44)
 
                         ArticleVersus(ArticleVersus.Side("Iblis", caption: "He sinned, and refused to repent."),
-                                      ArticleVersus.Side("Adam", caption: "He sinned, and he repented. His repentance restored him."), quranic: false)
+                                      ArticleVersus.Side("Adam", caption: "He sinned, and he repented. His repentance restored him."), quranic: false, correct: .right)
                     }
                 }
 
@@ -134,7 +137,7 @@ struct ProphetAdamView: View {
                         ArticleStep("1. **Repentance is the way back.** Adam's sin did not end him; his repentance restored him. The difference between Adam and Iblis is not that one sinned and the other did not, it is that one repented and the other refused.")
 
                         ArticleVersus(ArticleVersus.Side("Iblis", caption: "He sinned, and refused to repent."),
-                                      ArticleVersus.Side("Adam", caption: "He sinned, and he repented. His repentance restored him."), quranic: false)
+                                      ArticleVersus.Side("Adam", caption: "He sinned, and he repented. His repentance restored him."), quranic: false, correct: .right)
                     }
                 }
 
@@ -194,7 +197,7 @@ struct ProphetIdrisView: View {
                         ArticleParagraph(verbatim: "Idris is commonly identified with Enoch, and he is often said to have been the first to write with the pen, the first to sew garments, and to have been raised alive to the heavens. None of that is established from the Quran or from an authentic narration. It comes from the reports of the People of the Scripture, and the position of the Salaf toward such reports is neither to affirm nor to deny them. What is authentic is that the Prophet ﷺ met him in the fourth heaven on the night of the Mi‘raaj (Sahih Muslim 162).")
 
                         ArticleVersus(ArticleVersus.Side("Not established", caption: "That he is Enoch, that he was the first to write with the pen and the first to sew garments, and that he was raised alive to the heavens."),
-                                      ArticleVersus.Side("Authentic", caption: "The Prophet ﷺ met him in the fourth heaven on the night of the Mi‘raaj (Sahih Muslim 162)."), quranic: false)
+                                      ArticleVersus.Side("Authentic", caption: "The Prophet ﷺ met him in the fourth heaven on the night of the Mi‘raaj (Sahih Muslim 162)."), quranic: false, correct: .right)
 
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) said about these reports:")
                         ScriptureQuote(hadith: "bukhari:7362", cite: "Sahih al-Bukhari 7362", english: 28...56)
@@ -255,6 +258,9 @@ struct ProphetNuhView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Nuh (peace be upon him) called his people to Allah alone for 950 years, and when they refused, Allah saved him and the believers in the ark and drowned the rest.")
+                    #if os(iOS)
+                    ArticleFigureCard("nuhMap").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -374,6 +380,9 @@ struct ProphetHudView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Hud (peace be upon him) was sent to the people of ‘Ad, who were the strongest of their age, and their strength is what destroyed them.")
+                    #if os(iOS)
+                    ArticleFigureCard("hudMap").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -399,7 +408,7 @@ struct ProphetHudView: View {
                         ArticleParagraph(verbatim: "They saw a cloud coming toward their valleys and said it was rain. It was a wind Allah loosed against them for seven nights and eight days, and it left them fallen as though they were hollow trunks of palm trees. Hud and those who believed with him were saved.")
 
                         ArticleVersus(ArticleVersus.Side("What they saw", caption: "A cloud coming toward their valleys. They said it was rain."),
-                                      ArticleVersus.Side("What it was", caption: "A wind Allah loosed against them for seven nights and eight days."), quranic: false)
+                                      ArticleVersus.Side("What it was", caption: "A wind Allah loosed against them for seven nights and eight days."), quranic: false, correct: .right)
 
                         ArticleChainDiagram([
                             ArticleChainLink("Their strength", "a physique and a power no people before them had"),
@@ -423,7 +432,7 @@ struct ProphetHudView: View {
                         ArticleParagraph(verbatim: "‘Ad were given a power no people before them had. They answered Hud that their fathers did this, and dared him to bring the punishment. When they saw a cloud coming toward their valleys they said it was rain; it was a wind Allah loosed against them for seven nights and eight days, and Hud and those who believed with him were saved.")
 
                         ArticleVersus(ArticleVersus.Side("What they saw", caption: "A cloud coming toward their valleys. They said it was rain."),
-                                      ArticleVersus.Side("What it was", caption: "A wind Allah loosed against them for seven nights and eight days."), quranic: false)
+                                      ArticleVersus.Side("What it was", caption: "A wind Allah loosed against them for seven nights and eight days."), quranic: false, correct: .right)
                     }
                 }
 
@@ -465,6 +474,9 @@ struct ProphetSalihView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Salih (peace be upon him) was sent to Thamud with a she-camel as a clear sign, and when they hamstrung her the punishment came.")
+                    #if os(iOS)
+                    ArticleFigureCard("salihMap").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -565,6 +577,9 @@ struct ProphetIbrahimView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ibrahim (peace be upon him) is the friend of Allah and the father of the prophets, who broke his people's idols, was thrown into the fire, and was ready to sacrifice his son.")
                     ArticleRootCard("khalil")
+                    #if os(iOS)
+                    ArticleFigureCard("ibrahimMap").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -704,6 +719,9 @@ struct ProphetLutView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Lut (peace be upon him) was sent to a people who invented an obscenity no nation had committed before, and they were destroyed for it.")
+                    #if os(iOS)
+                    ArticleFigureCard("lutMap").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -805,6 +823,9 @@ struct ProphetIsmailView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Isma‘il (peace be upon him) is the son Ibrahim was commanded to sacrifice, who helped him raise the Ka‘bah, and the forefather of Prophet Muhammad.")
+                    #if os(iOS)
+                    ArticleFigureCard("ibrahimTree").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -912,6 +933,9 @@ struct ProphetIshaqView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ishaq (peace be upon him) was the son given to Ibrahim and Sarah in old age as glad tidings, and a prophet from whose line came the prophets of the Children of Israel.")
+                    #if os(iOS)
+                    ArticleFigureCard("ibrahimTree").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -993,6 +1017,9 @@ struct ProphetYaqubView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ya‘qub (peace be upon him), also called Isra’il, is the father of the twelve tribes, whose patience at losing Yusuf the Quran holds up as beautiful patience.")
                     ArticleRootCard("sabr")
+                    #if os(iOS)
+                    ArticleFigureCard("yaqubMap").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1091,6 +1118,9 @@ struct ProphetYusufView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Yusuf (peace be upon him) was thrown in a well by his brothers, sold as a slave, imprisoned though innocent, raised to authority over Egypt, and then forgave them all.")
+                    #if os(iOS)
+                    ArticleFigureCard("yusufSteps").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1193,6 +1223,9 @@ struct ProphetAyyubView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ayyub (peace be upon him) lost his health, his wealth and his children, and the Quran names him the model of patience because he never complained of his Lord.")
                     ArticleRootCard("sabr")
+                    #if os(iOS)
+                    ArticleFigureCard("ayyubSteps").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1285,6 +1318,9 @@ struct ProphetShuaybView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Shu‘ayb (peace be upon him) was sent to Madyan, a people who cheated in weights and measures, and he tied honest trade directly to faith.")
+                    #if os(iOS)
+                    ArticleFigureCard("shuaybMap").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1305,7 +1341,7 @@ struct ProphetShuaybView: View {
                         ScriptureQuote(quran: "11:87")
 
                         ArticleVersus(ArticleVersus.Side("Madyan", caption: "They mocked him for thinking prayer had anything to do with their wealth."),
-                                      ArticleVersus.Side("Shu‘ayb", caption: "Worship and honest dealing are one religion, not two."), quranic: false)
+                                      ArticleVersus.Side("Shu‘ayb", caption: "Worship and honest dealing are one religion, not two."), quranic: false, correct: .right)
 
                         ArticleParagraph(verbatim: "He told them plainly that he was not asking them for anything, and that he did not want to do himself what he forbade them from. When they refused, the punishment took them:")
                         ScriptureQuote(quran: "11:94")
@@ -1314,7 +1350,7 @@ struct ProphetShuaybView: View {
                         ScriptureQuote(quran: "28:27")
 
                         ArticleVersus(ArticleVersus.Side("Commonly said", caption: "That the father of the two women in Madyan, whom Musa served ten years, was Shu‘ayb."),
-                                      ArticleVersus.Side("What the Quran says", caption: "It does not name that father. The identification of him as Shu‘ayb is not established."), quranic: false)
+                                      ArticleVersus.Side("What the Quran says", caption: "It does not name that father. The identification of him as Shu‘ayb is not established."), quranic: false, correct: .right)
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -1331,7 +1367,7 @@ struct ProphetShuaybView: View {
                         ArticleParagraph(verbatim: "Their sin was not idolatry alone. They short-changed people in the scales, and Shu‘ayb made the connection that the Quran keeps making: worship and honest dealing are one religion, not two. They mocked him for thinking prayer had anything to do with their wealth, and when they refused, the punishment took them.")
 
                         ArticleVersus(ArticleVersus.Side("Madyan", caption: "They mocked him for thinking prayer had anything to do with their wealth."),
-                                      ArticleVersus.Side("Shu‘ayb", caption: "Worship and honest dealing are one religion, not two."), quranic: false)
+                                      ArticleVersus.Side("Shu‘ayb", caption: "Worship and honest dealing are one religion, not two."), quranic: false, correct: .right)
                     }
                 }
 
@@ -1374,6 +1410,9 @@ struct ProphetMusaView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Musa (peace be upon him) is the prophet Allah spoke to directly, who confronted Pharaoh, brought the Children of Israel out of Egypt, and received the Torah.")
                     ArticleRootCard("kalim")
+                    #if os(iOS)
+                    ArticleFigureCard("musaMap").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1514,6 +1553,9 @@ struct ProphetHarunView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Harun (peace be upon him) was the brother Musa asked for, sent with him to Pharaoh, and left in charge when Musa went to the mountain.")
+                    #if os(iOS)
+                    ArticleFigureCard("imranTree").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1627,7 +1669,7 @@ struct ProphetDhulKiflView: View {
                     ArticleParagraph(verbatim: "None of that is established from the Quran or from an authentic narration. Scholars even differed over whether he was a prophet at all or a righteous man, though the apparent meaning of the verses, since he is listed among prophets, is that he was one.")
 
                     ArticleVersus(ArticleVersus.Side("Not established", caption: "The explanations of his name, that he was Ezekiel, and the pledge to fast by day, stand by night and judge without anger."),
-                                  ArticleVersus.Side("What the Quran gives", caption: "His name, twice, each time in a list of prophets Allah praises: among the patient and the excellent. No episode of his life is related."), quranic: false)
+                                  ArticleVersus.Side("What the Quran gives", caption: "His name, twice, each time in a list of prophets Allah praises: among the patient and the excellent. No episode of his life is related."), quranic: false, correct: .right)
 
                     ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) gave the rule for reports like these:")
                     ScriptureQuote(hadith: "bukhari:7362", cite: "Sahih al-Bukhari 7362", english: 28...56)
@@ -1671,6 +1713,9 @@ struct ProphetDawudView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Dawud (peace be upon him) killed Jalut as a young man, was given kingship and the Zabur, and the mountains and birds joined him when he praised Allah.")
+                    #if os(iOS)
+                    ArticleFigureCard("dawudNight").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1772,6 +1817,9 @@ struct ProphetSulaymanView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Sulayman (peace be upon him) was given a kingdom like no one after him, understood the speech of birds and ants, and ruled over the jinn and the wind.")
+                    #if os(iOS)
+                    ArticleFigureCard("sulaymanMap").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1822,7 +1870,7 @@ struct ProphetSulaymanView: View {
                         ArticleParagraph(articleMarkdown: "Magic is **kufr**, disbelief, and Sulayman did not disbelieve. Any amulet, seal or ring sold in his name is a lie against a prophet.")
 
                         ArticleVersus(ArticleVersus.Side("The false association", caption: "Magic, and talismans bearing his name."),
-                                      ArticleVersus.Side("The truth", caption: "Magic is **kufr**, disbelief, and Sulayman did not disbelieve. Any amulet, seal or ring sold in his name is a lie against a prophet."), quranic: false)
+                                      ArticleVersus.Side("The truth", caption: "Magic is **kufr**, disbelief, and Sulayman did not disbelieve. Any amulet, seal or ring sold in his name is a lie against a prophet."), quranic: false, correct: .right)
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -1853,7 +1901,7 @@ struct ProphetSulaymanView: View {
                         ArticleParagraph(articleMarkdown: "Sulayman is falsely associated with magic and with talismans bearing his name. Magic is **kufr**, disbelief, and Sulayman did not disbelieve: any amulet, seal or ring sold in his name is a lie against a prophet.")
 
                         ArticleVersus(ArticleVersus.Side("The false association", caption: "Magic, and talismans bearing his name."),
-                                      ArticleVersus.Side("The truth", caption: "Magic is **kufr**, disbelief, and Sulayman did not disbelieve. Any amulet, seal or ring sold in his name is a lie against a prophet."), quranic: false)
+                                      ArticleVersus.Side("The truth", caption: "Magic is **kufr**, disbelief, and Sulayman did not disbelieve. Any amulet, seal or ring sold in his name is a lie against a prophet."), quranic: false, correct: .right)
                     }
                 }
 
@@ -1896,6 +1944,9 @@ struct ProphetIlyasView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ilyas (peace be upon him) was sent to a people who worshipped an idol called Ba‘l, and he called them back to Allah alone.")
+                    #if os(iOS)
+                    ArticleFigureCard("ilyasMap").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1917,7 +1968,7 @@ struct ProphetIlyasView: View {
                     ArticleParagraph(verbatim: "Beyond this the Quran and the authentic Sunnah give nothing. The many stories told of him, including that he is still alive, are not established.")
 
                     ArticleVersus(ArticleVersus.Side("Not established", caption: "The many stories told of him, including that he is still alive."),
-                                  ArticleVersus.Side("What the Quran gives", caption: "He called a people who had taken the idol Ba‘l beside Allah, and they denied him. Allah names him among the guided, in the line of Ibrahim."), quranic: false)
+                                  ArticleVersus.Side("What the Quran gives", caption: "He called a people who had taken the idol Ba‘l beside Allah, and they denied him. Allah names him among the guided, in the line of Ibrahim."), quranic: false, correct: .right)
                 }
 
                 Section(header: ArticleHeader("LESSONS")) {
@@ -1958,6 +2009,9 @@ struct ProphetAlyasaView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Alyasa (peace be upon him) is named twice in the Quran, both times among the chosen and the excellent, with no episode of his life related.")
+                    #if os(iOS)
+                    ArticleFigureCard("holyLandMap").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1978,7 +2032,7 @@ struct ProphetAlyasaView: View {
                     ArticleParagraph(verbatim: "What Allah does state is his rank, and He states it twice: chosen above the worlds, and among the excellent.")
 
                     ArticleVersus(ArticleVersus.Side("Not established", caption: "That he was the companion and successor of Ilyas. It is neither affirmed nor denied."),
-                                  ArticleVersus.Side("What Allah states", caption: "His rank, stated twice: chosen above the worlds, and among the excellent."), quranic: false)
+                                  ArticleVersus.Side("What Allah states", caption: "His rank, stated twice: chosen above the worlds, and among the excellent."), quranic: false, correct: .right)
                 }
 
                 Section(header: ArticleHeader("LESSONS")) {
@@ -2019,6 +2073,9 @@ struct ProphetYunusView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Yunus (peace be upon him) left his people without permission, was swallowed by the whale, and the dua he made in that darkness is answered for anyone who says it.")
+                    #if os(iOS)
+                    ArticleFigureCard("yunusMap").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -2121,6 +2178,9 @@ struct ProphetZakariyaView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Zakariya (peace be upon him) was an old man with a barren wife who asked Allah for an heir in private, and was given Yahya.")
+                    #if os(iOS)
+                    ArticleFigureCard("imranTree").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -2212,6 +2272,9 @@ struct ProphetYahyaView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Yahya (peace be upon him) was given wisdom as a child, and Allah greeted him with peace on the day he was born, the day he dies, and the day he is raised.")
+                    #if os(iOS)
+                    ArticleFigureCard("imranTree").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -2293,6 +2356,9 @@ struct ProphetIsaView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Isa (peace be upon him) was born to Maryam without a father, given the Injil, raised up by Allah before he could be killed, and will return before the Hour. He is a servant of Allah, not His son.")
                     ArticleRootCard("masih")
+                    #if os(iOS)
+                    ArticleFigureCard("isaReturn").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -2347,7 +2413,7 @@ struct ProphetIsaView: View {
                         ScriptureQuote(quran: "4:171")
 
                         ArticleVersus(ArticleVersus.Side("What Muslims reject", caption: "That he is Allah, or the son of Allah, or one of three. To claim it is **shirk**."),
-                                      ArticleVersus.Side("What Muslims hold", caption: "He is a servant of Allah, not His son. Loving and honouring him is part of Islam."), quranic: false)
+                                      ArticleVersus.Side("What Muslims hold", caption: "He is a servant of Allah, not His son. Loving and honouring him is part of Islam."), quranic: false, correct: .right)
 
                         ArticleParagraph(verbatim: "And Allah will ask him on the Day of Judgement, and his answer clears him of all of it:")
                         ScriptureQuote(quran: "5:116")
@@ -2396,7 +2462,7 @@ struct ProphetIsaView: View {
                         ArticleParagraph(articleMarkdown: "Loving and honouring Isa is part of Islam. Claiming he is Allah, or the son of Allah, or one of three, is **shirk**.")
 
                         ArticleVersus(ArticleVersus.Side("What Muslims reject", caption: "That he is Allah, or the son of Allah, or one of three. To claim it is **shirk**."),
-                                      ArticleVersus.Side("What Muslims hold", caption: "He is a servant of Allah, not His son. Loving and honouring him is part of Islam."), quranic: false)
+                                      ArticleVersus.Side("What Muslims hold", caption: "He is a servant of Allah, not His son. Loving and honouring him is part of Islam."), quranic: false, correct: .right)
                     }
                 }
 
@@ -2440,6 +2506,9 @@ struct ProphetMuhammadView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Muhammad (peace and blessings be upon him) is the final Messenger, sent to all of humanity, given the Quran, and the example every Muslim follows.")
                     ArticleRootCard("muhammad")
+                    #if os(iOS)
+                    ArticleFigureCard("seerahYears").articleCardRow()
+                    #endif
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -2485,7 +2554,7 @@ struct ProphetMuhammadView: View {
                         ScriptureQuote(quran: "33:56")
 
                         ArticleVersus(ArticleVersus.Side("Not for him", caption: "He is never called upon, never asked for help, and never sought for rescue. Those belong to Allah alone."),
-                                      ArticleVersus.Side("For him", caption: "He is loved, obeyed, and sent blessings upon, and Allah commands that."), quranic: false)
+                                      ArticleVersus.Side("For him", caption: "He is loved, obeyed, and sent blessings upon, and Allah commands that."), quranic: false, correct: .right)
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {

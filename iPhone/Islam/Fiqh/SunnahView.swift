@@ -148,6 +148,10 @@ struct SunnahView: View {
                         SunnahDayDialArt()
                     }.folding(.message))
 
+                    #if os(iOS)
+                    FaithPicturesSection(pictures: .sunnahs)
+                    #endif
+
                     StrongestSection(
                         title: "MOST EMPHASISED",
                         icon: "star.fill",
@@ -240,6 +244,12 @@ struct SunnahArticlePage: View {
     var body: some View {
         List {
             Group {
+                #if os(iOS)
+                // The picture of the hour this sunnah falls in, as every article opens with one.
+                if let scene = ArticleScenes.sunnahs[entry.group.rawValue] {
+                    Section { ArticleSceneCard(scene: scene) }
+                }
+                #endif
                 SignArticleSections(sections: entry.sections, lead: entry.summary)
 
                 ArticlePagerSection(article: entry.id)

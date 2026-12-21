@@ -131,9 +131,6 @@ struct HadithNumbers {
     var usualWords = 0
     /// The longest stories of the two Sahihs, with their words.
     var stories: [(story: HadithLongStory, row: Int, idInBook: Int, words: Int)] = []
-    /// How each book's hadiths are graded, where most of them are; and the books where most are not.
-    var grades: [HadithBookGrades] = []
-    var ungraded: [String] = []
     var flow = GenerationFlow()
     var roads: [HadithPictureData.Road] = []
 
@@ -187,10 +184,6 @@ struct HadithNumbers {
 
         numbers.sharing = HadithSharing.make(numbers.shelf)
         numbers.measureWords(opened)
-        for entry in opened {
-            guard let grades = HadithBookGrades.make(entry.book, hadiths: entry.data.hadiths.count) else { continue }
-            if grades.isWorthDrawing { numbers.grades.append(grades) } else { numbers.ungraded.append(entry.book.displayTitle) }
-        }
         numbers.flow = GenerationFlow.make(numbers.narrators)
         numbers.roads = HadithPictureData.shared.roads
         return numbers
@@ -394,8 +387,8 @@ enum HadithNumbersTopic: String, CaseIterable, Identifiable {
     /// What its pictures show, under the next part's door.
     var summary: String {
         switch self {
-        case .books: return String(localized: "The shelf, when and where they were written, and the hadiths they share")
-        case .hadiths: return String(localized: "How long they are, the longest stories, and their grades")
+        case .books: return String(localized: "How each is graded, when and where they were written, and the hadiths they share")
+        case .hadiths: return String(localized: "How long they are, the longest stories, and where al-Bukhari and Muslim agree")
         case .chains: return String(localized: "How the hadiths travelled, and by how many narrators")
         case .narrators: return String(localized: "Every narrator, and the Companions who narrated most")
         }
@@ -412,6 +405,9 @@ struct HadithInNumbersView: View {
     private let settings = Settings.shared
 
     @State private var numbers: HadithNumbers?
+    /// The grades on their own: counted again when the reader goes by another grader.
+    @State private var grades: HadithShelfGrades?
+    @AppStorage(HadithGrader.settingKey) private var grader = HadithGrader.albani.rawValue
     @State private var door: HadithNumbersDoor?
     @State private var topic: HadithNumbersTopic
     @State private var showsEveryRoad = false
@@ -441,6 +437,10 @@ struct HadithInNumbersView: View {
                 // With the part the page opens on. Another part is asked for by name, and starts under the chips.
                 if topic == .books { TabProgressSections(tab: .hadith, door: $progressDoor) }
 
+                // The first chart of the page (Abu, 2026-12-20: "that is so sick that should be on the main
+                // page"); on the Hadith tab too.
+                if topic == .books, let grades { gradesSection(grades) }
+
                 if let numbers {
                     switch topic {
                     case .books:
@@ -452,7 +452,6 @@ struct HadithInNumbersView: View {
                     case .hadiths:
                         wordsSection(numbers)
                         storiesSection(numbers)
-                        gradesSection(numbers)
                         agreedSection(numbers)
                         qudsiSection(numbers)
                         attributionSection(numbers)
@@ -487,6 +486,11 @@ struct HadithInNumbersView: View {
             let store = HadithStore.shared
             let opened = HadithCatalogBook.all.compactMap { book in store.book(book).map { (book: book, data: $0) } }
             numbers = await Task.detached(priority: .userInitiated) { HadithNumbers.make(opened) }.value
+        }
+        .task(id: grader) {
+            guard grades?.grader.rawValue != grader else { return }
+            let made = await Task.detached(priority: .userInitiated) { HadithShelfGrades.make() }.value
+            if !Task.isCancelled { grades = made }
         }
     }
 
@@ -675,6 +679,7 @@ struct HadithInNumbersView: View {
     private func wordsSection(_ numbers: HadithNumbers) -> some View {
         if !numbers.words.isEmpty {
             let most = numbers.words.max { $0.count < $1.count }
+            let total = numbers.words.reduce(0) { $0 + $1.count }
             Section {
                 DataChartBlock(title: String(localized: "How long a hadith is"),
                                note: String(localized: "Every hadith on the shelf by the Arabic words of its text, its chain of narrators set aside, counted in tens. The usual hadith is short: half of them have fewer than \(numbers.usualWords) words.")) {
@@ -686,7 +691,7 @@ struct HadithInNumbersView: View {
                                     : (entry.from == 100 ? "100+" : "\(entry.from)"),
                                 value: Double(entry.count),
                                 spoken: (entry.from == 100 ? String(localized: "100 words or more") : String(localized: "\(entry.from) to \(entry.from + 9) words"))
-                                    + ": " + String(localized: "\(entry.count) hadiths"))
+                                    + ": " + HadithShare.adding(to: String(localized: "\(entry.count) hadiths"), entry.count, of: total))
                     }, selected: most.map { "\($0.from)" }, xTitle: String(localized: "Words"))
                 }
             } header: {
@@ -725,29 +730,10 @@ struct HadithInNumbersView: View {
     }
 
     @ViewBuilder
-    private func gradesSection(_ numbers: HadithNumbers) -> some View {
-        if numbers.grades.count > 1 {
-            let shown = HadithGradeCategory.allCases.filter { category in
-                numbers.grades.contains { $0.counts.contains { $0.category == category } }
-            }
-            let note = String(localized: "Each bar is a book, cut by the grades of its hadiths. A grade is the strongest word of each grader's verdict, and where the graders do not agree the hadith counts under Graders differ; the two Sahihs carry no grade line and count as sahih. Tap a part to see its hadiths.")
-                + (numbers.ungraded.isEmpty ? "" : " " + String(localized: "Left out, having no grade for most of their hadiths: \(numbers.ungraded.formatted(.list(type: .and)))."))
+    private func gradesSection(_ grades: HadithShelfGrades) -> some View {
+        if grades.books.count > 1 {
             Section {
-                DataChartBlock(title: String(localized: "How each book's hadiths are graded"), note: note) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HadithGradeLegend(categories: shown)
-                        ForEach(numbers.grades) { book in
-                            VStack(alignment: .leading, spacing: 5) {
-                                HStack(alignment: .firstTextBaseline) {
-                                    Text(book.book.displayTitle).font(.caption.weight(.semibold))
-                                    Spacer(minLength: 8)
-                                    Text(String(localized: "\(book.total) hadiths")).font(.caption2).monospacedDigit().foregroundStyle(.secondary)
-                                }
-                                HadithGradeBar(grades: book) { door = .grade(book.id, $0) }
-                            }
-                        }
-                    }
-                }
+                HadithGradesChart(shelf: grades) { door = .grade($0, $1) }
             } header: {
                 Text("GRADES")
             }
@@ -873,7 +859,7 @@ struct HadithInNumbersView: View {
                 DataColumnChart(
                     bars: numbers.lengths.map { entry in
                         DataBar(id: "\(entry.length)", label: "\(entry.length)", value: Double(entry.count),
-                                spoken: String(localized: "\(entry.count) hadiths"))
+                                spoken: HadithShare.adding(to: String(localized: "\(entry.count) hadiths"), entry.count, of: total))
                     },
                     selected: numbers.lengths.max { $0.count < $1.count }.map { "\($0.length)" },
                     xTitle: String(localized: "Narrators in the chain"),
@@ -953,7 +939,7 @@ struct HadithInNumbersView: View {
                                note: String(localized: "\(total.formatted()) hadiths came down by three different chains or more; the most by \(numbers.mostChains) chains.")) {
                     DataColumnChart(bars: numbers.chains.map { entry in
                         DataBar(id: entry.label, label: entry.label, value: Double(entry.count),
-                                spoken: String(localized: "\(entry.count) hadiths"))
+                                spoken: HadithShare.adding(to: String(localized: "\(entry.count) hadiths"), entry.count, of: total))
                     }, xTitle: String(localized: "Chains"))
                 }
             } header: {
@@ -976,12 +962,14 @@ struct HadithInNumbersView: View {
     }
 
     private func generationSection(_ numbers: HadithNumbers) -> some View {
-        Section {
+        let total = numbers.generations.reduce(0) { $0 + $1.count }
+        return Section {
             DataChartBlock(title: String(localized: "Narrators by generation"),
                            note: String(localized: "1 is the Companions, 2 the Successors, and so on down to the compilers' teachers. A narrator stands where his chains most often put him. \(numbers.unplacedNarrators.formatted()) whose chains never reach the Prophet ﷺ are left out.")) {
                 DataColumnChart(bars: numbers.generations.map { entry in
                     DataBar(id: "\(entry.generation)", label: "\(entry.generation)", value: Double(entry.count),
-                            spoken: String(localized: "\(HadithNarratorGeneration.title(entry.generation)): \(entry.count) narrators"))
+                            spoken: HadithShare.adding(to: String(localized: "\(HadithNarratorGeneration.title(entry.generation)): \(entry.count) narrators"),
+                                                       entry.count, of: total))
                 }, xTitle: String(localized: "Generation"))
             }
         } header: {

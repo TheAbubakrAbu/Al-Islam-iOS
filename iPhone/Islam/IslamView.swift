@@ -926,9 +926,6 @@ struct IslamView: View {
             // letters backwards, and an English locale pin leaked into the translated sheets this tab opens
             // (Settings, Learn More). English content pins its own text (`leftToRightContent()`).
             #if os(iOS)
-            // Islam Settings' Text Size, for the whole tab: every resource and article opens inside
-            // this container, so this one modifier sizes them all (see `islamTextSize()`).
-            .islamTextSize()
             // A Reminder of the Day card's "Open": the resource pushed onto this tab's stack (or
             // selected in the iPad sidebar), then the request cleared so it never replays.
             .onReceive(AppNavigation.shared.$pendingIslam) { target in
@@ -1272,7 +1269,10 @@ struct IslamView: View {
         let compiled = IslamSearchQuery(query, filters: searchFilters)
         guard !compiled.words.isEmpty else { return [] }
         let matched = IslamDestination.available.filter { item in
-            compiled.matches(item.searchBlob)
+            // Exact Letters is about Arabic letters here: the keywords are English, already folded.
+            guard compiled.matches(item.searchBlob) else { return false }
+            guard let letters = compiled.letters, letters.isArabic else { return true }
+            return letters.hold(in: ([item.title, item.subtitle] + item.localizedSearchNames).joined(separator: " \u{2013} "))
         }
         // A resource NAMED for the query leads the ones that carry it as a keyword. The translated names
         // come after the English ones, so an English query ranks exactly as it always did.
@@ -1324,6 +1324,7 @@ struct IslamView: View {
                     scrollToResource(IslamDestination.resource(for: entry.home))
                 },
                 filters: searchFilters,
+                exactLetters: $searchFilters.exactLetters,
                 reference: articleSearch.reference
             )
         }
@@ -1898,6 +1899,10 @@ struct IslamView: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, place.joined ? 13 : 3)
         .padding(.leading, Self.startHereMarkWidth + 12)
+        // The whole row, not just the words: the List's row floor (about 52 pt on iOS 26) is taller
+        // than a one-line step, and a label that stopped at its words left the line a few points
+        // short of each row's edge, so the path read as a dashed one (2026-12-20).
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .overlay(alignment: .leading) { startHereMark(step, place: place) }
         .accessibilityLabel(place.mark == .done ? String(localized: "\(step.title). \(step.subtitle). Opened")
                                                 : String(localized: "\(step.title). \(step.subtitle)"))
@@ -1911,8 +1916,9 @@ struct IslamView: View {
     private func startHereMark(_ step: StartHereStep, place: StartHerePlace) -> some View {
         let accent = settings.accentColor.color
 
+        // Square ends: two rows' halves meet at the rows' edge, where rounded ends pinched the line.
         func line(shown: Bool, reached: Bool) -> some View {
-            Capsule()
+            Rectangle()
                 .fill(reached ? accent.opacity(0.55) : Color.secondary.opacity(0.25))
                 .frame(width: 2)
                 .frame(maxHeight: .infinity)
@@ -2288,6 +2294,9 @@ struct IslamView: View {
         return destination.systemImage
     }
 
+    /// How many resources the tab lists, Ask AI aside: a conversation, not a page (Islam Stats).
+    static var resourceCount: Int { IslamDestination.available.filter { $0 != .askAI }.count }
+
     /// What another tab's Resources page shows for a resource (`TabResourcesView`, TabAbout.swift): the
     /// name and caption the Islam tab's full row shows, and the Islam-tab section it lives in, so that
     /// page groups its rows under the same headers in the same order. Nil when this build does not list
@@ -2316,7 +2325,6 @@ struct IslamView: View {
                     resourceScreen(for: destination).islamSettingsToolbar()
                 }
             }
-            .islamTextSize()
             .onAppear { StartHere.markVisited(resource: raw) }
             .countsOpening(.resource(raw))
         }

@@ -279,6 +279,7 @@ struct EarthViewer: View {
                 dismiss()
             }
             .accessibilityLabel("Close")
+            .accessibilityIdentifier("earthViewerClose")
         }
         .padding(.top, 8)
     }

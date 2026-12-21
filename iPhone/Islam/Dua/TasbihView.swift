@@ -919,8 +919,8 @@ struct ActiveTasbihCard: View {
                                  highlightAllah: settings.highlightAllahNamesIslam)
                     .font(
                         selectedDhikr != nil && usesCustomArabicFace
-                            ? Font.arabic(settings.nonQuranArabicFontName, size: 26, relativeTo: .title3)
-                            : .title3.weight(.bold)
+                            ? Font.arabic(settings.nonQuranArabicFontName, size: settings.islamArabicSize(26), relativeTo: .title3)
+                            : Font.arabicStyle(.title3, scale: selectedDhikr != nil ? settings.islamArabicScale : 1, weight: .bold)
                     )
                     .arabicFontDesign(custom: selectedDhikr != nil && usesCustomArabicFace)
                     // A dhikr in ink, as on its row; the accent is for the free counter's own name.
@@ -1179,8 +1179,8 @@ struct TasbihRow: View {
                 // instead of wrapping in a narrow column.
                 .font(
                     settings.islamUsesCustomArabicFace
-                        ? Font.arabic(settings.nonQuranArabicFontName, size: 22, relativeTo: .headline)
-                        : .headline
+                        ? Font.arabic(settings.nonQuranArabicFontName, size: settings.islamArabicSize(22), relativeTo: .headline)
+                        : Font.arabicStyle(.headline, scale: settings.islamArabicScale)
                 )
                 .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                 // Ink, as on a dua's card (`AdhkarRow`): the accent beside the red Name read as two

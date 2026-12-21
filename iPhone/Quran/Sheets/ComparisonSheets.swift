@@ -62,6 +62,8 @@ struct AyahQiraahComparisonSheet: View {
     @AppStorage("qiraatExplorerEveryDifference") private var everyDifference = false
     /// WHAT CHANGES HERE open or folded, remembered.
     @AppStorage("qiraahCompareShowSites") private var showSites = true
+    /// HOW LONG THE MADDS ARE HELD open or folded, remembered.
+    @AppStorage("qiraahCompareShowMadds") private var showMadds = true
     /// This ayah worked out word by word, the Explorer's place: built off the main thread per
     /// ayah, tier and riwayah set (`placeKey`); nil while it builds.
     @State private var place: QiraatPlace?
@@ -516,6 +518,7 @@ struct AyahQiraahComparisonSheet: View {
         // The words first, then the whole texts. A search is for a riwayah's row, so it steps aside.
         if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             sitesSection(place?.sites, label: nil)
+            maddsSection(tags: [Settings.Riwayah.hafsTag] + placeTags)
         }
 
         if !favorites.isEmpty {
@@ -560,6 +563,10 @@ struct AyahQiraahComparisonSheet: View {
 
         sitesSection(duelSites) { reading in
             sideName(reading.tags.first ?? "")
+        }
+
+        if let pair = duelPair {
+            maddsSection(tags: [pair.a, pair.b])
         }
     }
 
@@ -681,6 +688,32 @@ struct AyahQiraahComparisonSheet: View {
             SectionPillHeader(title: String(localized: "WHAT CHANGES HERE"), count: sites?.count ?? 0,
                               icon: "text.word.spacing", isExpanded: $showSites,
                               countText: sites == nil ? "…" : nil)
+        }
+    }
+
+    /// The ayah's madds and how many counts each reader holds them (Abu, 2026-12-20: "Mention madd lengths
+    /// in tajweed legend and in comparing"), as the Explorer and the word card say it. Under the words that
+    /// change: a length is no change of word, so WHAT CHANGES HERE never shows one. An ayah with only
+    /// natural vowels has nothing to compare and shows nothing.
+    @ViewBuilder
+    private func maddsSection(tags: [String]) -> some View {
+        if let place {
+            let compared = tags.filter { place.madds[$0] != nil }
+            let entries = QiraatMaddEntry.entries(place.madds, tags: compared)
+            if !entries.isEmpty {
+                Section {
+                    if showMadds {
+                        ForEach(entries) { entry in
+                            QiraatMaddsInAyah(entry: entry, compared: compared, accent: settings.accentColor.color,
+                                              face: { settings.quranArabicFontName(for: $0) },
+                                              customFace: settings.quranDisplayUsesCustomArabicFace, fontSize: shownFontSize)
+                        }
+                    }
+                } header: {
+                    SectionPillHeader(title: String(localized: "HOW LONG THE MADDS ARE HELD"),
+                                      count: entries.reduce(0) { $0 + $1.count }, icon: "waveform.path", isExpanded: $showMadds)
+                }
+            }
         }
     }
 

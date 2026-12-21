@@ -92,14 +92,16 @@ final class TipsCatalogTests: XCTestCase {
         // 169 since 2026-11-19: the recitation speed (a reader's request).
         // 170 since 2026-12-15: tapping the sky opens it full screen; 171 the same day: Your Stats;
         // 172 the same day: Qiraat Stats; 173 the same day: the madds of the ten; 174 on 12-16: the explorer's threads;
-        // 178 the same day: the pictures pages, the family tree, the locators' radar and the wallpaper maker.
+        // 178 the same day: the pictures pages, the family tree, the locators' radar and the wallpaper maker;
+        // 179 since 2026-12-20: whose grades to go by.
         XCTAssertNotNil(tip("quran.speed"))
         XCTAssertNotNil(tip("adhan.skyday"))
         XCTAssertNotNil(tip("app.numbers"))
         XCTAssertNotNil(tip("quran.qiraatnumbers"))
         XCTAssertNotNil(tip("quran.madds"))
         for id in ["islam.pictures", "islam.familytree", "islam.radar", "islam.wallpapermaker"] { XCTAssertNotNil(tip(id), id) }
-        XCTAssertEqual(TipCatalog.all.count, 178)
+        XCTAssertNotNil(tip("hadith.grader"))
+        XCTAssertEqual(TipCatalog.all.count, 179)
         for id in ["adhan.trackerweek", "adhan.trackerwholeday", "adhan.trackermakeup", "adhan.trackerextras",
                    "adhan.trackerwidget"] {
             XCTAssertNotNil(tip(id), id)

@@ -372,6 +372,8 @@ enum MemoryTrim {
         // topic and passage-theme tables, the qiraat variants table, the riwayah tajweed paints. Each
         // reloads on its next use; none is read by a body that cannot wait a frame.
         MorphologyStore.shared.unload()
+        // The ranked search's word-to-root table is read out of that pack (rebuilt by the next Arabic query).
+        QuranRankedSearch.purgeWordRoots()
         QuranTopicsStore.shared.unload()
         AyahThemesStore.shared.unload()
         QiraatVariantsStore.shared.unload()

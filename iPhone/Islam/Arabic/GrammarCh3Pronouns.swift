@@ -31,7 +31,11 @@ private enum GrammarCh3 {
                         gloss: String(localized: "a word that stands in for a name: I, you, he"), reading: "Dameer"),
             GrammarTerm(id: "munfasil", arabic: "ضَمِير مُنۡفَصِل", english: String(localized: "Pronoun on its own"),
                         gloss: String(localized: "a pronoun written as a word by itself: huwa, he"), reading: "Dameer munfaSil"),
-            GrammarTerm(id: "mutakallim", arabic: "مُتَكَلِّم", english: String(localized: "Speaker"),
+            // The grammar's first person, beside "Spoken to" and "Spoken about": plain "Speaker" in the
+            // catalog is the journal's lecturer (Redner, Ponente, المتحدّث).
+            GrammarTerm(id: "mutakallim", arabic: "مُتَكَلِّم",
+                        english: String(localized: "grammar.term.speaker", defaultValue: "Speaker",
+                                        comment: "Grammar term: the one speaking (mutakallim, I and we), beside Spoken to and Spoken about. Not a lecturer."),
                         gloss: String(localized: "I and we"), reading: "mutakallim"),
             GrammarTerm(id: "mukhaatab", arabic: "مُخَاطَب", english: String(localized: "Spoken to"),
                         gloss: String(localized: "you, in all its forms"), reading: "mukhaaTab"),

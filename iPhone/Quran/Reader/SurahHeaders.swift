@@ -81,6 +81,8 @@ struct JuzHeader: View {
     @State private var randomSurah: Surah?
     #if os(iOS)
     @State private var showInfo = false
+    /// The juz names in Latin letters instead of Arabic, in every juz header at once, remembered.
+    @AppStorage("juzHeaderShowsTransliteration") private var showsTransliteration = false
     #endif
 
     /// Every surah the juz runs through, except in the two lists that file a surah under the juz it
@@ -101,37 +103,30 @@ struct JuzHeader: View {
                 .lineLimit(1)
                 .layoutPriority(1)
 
-            // The Arabic interface names the juz once, in Arabic.
+            // The juz is named once, in one script. Its transliteration in small capitals beside the Arabic
+            // took a line of its own whenever the name was long ("WAMAN YAQNUT ·" over "وَمَن يَقْنُتْ"), two
+            // faces and two heights in one header (Abu, 2026-12-20: "only show the arabic for juz headers").
+            #if os(iOS)
+            nameSwitch
+            #else
             Group {
                 if AppLanguage.isArabicScript {
                     Text(verbatim: juz.displayName)
                         .arabicName(.footnote, face: .quran)
                 } else {
-                    #if os(watchOS)
                     // The number, and the name in Arabic at the far edge, as the surah rows under it: the
                     // two scripts beside "JUZ 3" shrank to 8 pt (2026-12-15).
                     Text(verbatim: Settings.shared.cleanedQuranArabic(juz.nameArabic))
                         .arabicName(.caption, face: .quran)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .accessibilityLabel(Text(verbatim: juz.nameTransliteration))
-                    #else
-                    PairedName(english: juz.nameTransliteration.localizedUppercase,
-                               arabic: Settings.shared.cleanedQuranArabic(juz.nameArabic), face: .quran)
-                    #endif
                 }
             }
-            #if os(iOS)
-            // A long name takes a second line rather than shrinking to half beside a short one in the
-            // next header (Abu, 2026-12-10: "it's chopped").
-            .lineLimit(2)
-            #else
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             #endif
 
             #if os(iOS)
-            Spacer()
-
             // Simple Mode drops the count and the shuffle, as `SurahsHeader` does; the info button stays.
             if surahCount > 0 {
                 surahCountBadge
@@ -161,6 +156,48 @@ struct JuzHeader: View {
     }
 
     #if os(iOS)
+    /// The juz's name, Arabic or transliterated. A tap switches every juz header to the other script
+    /// (Abu, 2026-12-20: "If I touch the Arabic juz header make it switch to English and vice versa").
+    /// It fills the header between the number and the count, so the space beside a short name is part
+    /// of the tap too, and a long name still takes a second line rather than shrinking beside a short one
+    /// in the next header (Abu, 2026-12-10: "it's chopped").
+    private var nameSwitch: some View {
+        Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut(duration: 0.2)) {
+                showsTransliteration.toggle()
+            }
+        } label: {
+            Group {
+                if showsTransliteration {
+                    // Written as the surah names are, and every one a size below the Arabic: in capitals
+                    // at the Arabic's size, "QAALA FAMAA KHATBUKUM" took two lines on an iPhone 17 Pro.
+                    // All thirty share the size, so no header shrinks alone beside the next one.
+                    Text(verbatim: juz.nameTransliteration)
+                        .font(.system(.caption, design: .rounded))
+                        .transition(.opacity)
+                } else if AppLanguage.isArabicScript {
+                    Text(verbatim: juz.displayName)
+                        .arabicName(.footnote, face: .quran)
+                        .transition(.opacity)
+                } else {
+                    Text(verbatim: Settings.shared.cleanedQuranArabic(juz.nameArabic))
+                        .arabicName(.footnote, face: .quran)
+                        .transition(.opacity)
+                }
+            }
+            .lineLimit(2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // Read in the interface's own script whichever one is showing: an English voice cannot say the
+        // Arabic, and an Arabic voice reads the Arabic best.
+        .accessibilityLabel(Text(verbatim: AppLanguage.isArabicScript ? juz.displayName : juz.nameTransliteration))
+        .accessibilityValue(showsTransliteration ? Text("Transliteration") : Text("Arabic"))
+        .accessibilityHint(Text("Switches every juz name between Arabic and transliteration"))
+    }
+
     private var infoMessage: String {
         let stats = quranData.juzStats(for: juz)
         return String(localized: """
@@ -293,8 +330,8 @@ struct SurahSectionHeader: View {
         // One line: the surah's length, then its star and its play button. The two controls had a line
         // of their own under it until 2026-12-15, a quarter of the first screen with the line.
         HStack(spacing: 4) {
-            Text(verbatim: "\(surah.type == "makkan" ? "🕋" : "🕌") " + surah.ayahCountLabel(for: settings.displayQiraahForArabic)
-                 + (WatchScreen.isNarrow ? "" : JoinSeparator.dot + surah.pageCountLabel))
+            (surah.revelationSymbolText + Text(verbatim: " " + surah.ayahCountLabel(for: settings.displayQiraahForArabic)
+                 + (WatchScreen.isNarrow ? "" : JoinSeparator.dot + surah.pageCountLabel)))
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.secondary)
                 .textCase(nil)
@@ -377,7 +414,7 @@ struct SurahSectionHeader: View {
     private var symbolFont: Font {
         #if os(iOS)
         // Micro sizes are absolute, a step under caption2/caption: the strip has to sit comfortably
-        // inside its hairline pill (user rule: "make the text and the emoji and the star a little
+        // inside its hairline pill (user rule: "make the text and the [symbol] and the star a little
         // smaller to fit comfortably inside").
         micro ? .system(size: 9) : (compact ? .caption : .subheadline)
         #else
@@ -385,7 +422,7 @@ struct SurahSectionHeader: View {
         #endif
     }
 
-    /// The favorite star is a touch larger than the revelation emoji; on the watch it is the size of the
+    /// The favorite star is a touch larger than the revelation symbol; on the watch it is the size of the
     /// play button beside it.
     private var starFont: Font {
         #if os(iOS)
@@ -396,9 +433,10 @@ struct SurahSectionHeader: View {
     }
 
     private var revelationSymbol: some View {
-        Text(surah.type == "makkan" ? "🕋" : "🕌")
+        Image(surah.revelationSymbolName)
             .font(symbolFont)
-            .lineLimit(1)
+            .foregroundStyle(.secondary)
+            .accessibilityLabel(surah.type == "makkan" ? Text("Makkan") : Text("Madinan"))
     }
 
     private var ayahSummary: some View {
@@ -681,9 +719,13 @@ struct SurahFactsCard: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 12) {
             heading
-            Text(isMakki ? String(localized: "Makki: it came down before the Hijrah.") : String(localized: "Madani: it came down after the Hijrah."))
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(accent)
+            Label {
+                Text(isMakki ? String(localized: "Makki: it came down before the Hijrah.") : String(localized: "Madani: it came down after the Hijrah."))
+            } icon: {
+                Image(surah.revelationSymbolName)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(accent)
             tiles
             Text(verbatim: String(localized: "\(surah.wordCount) words") + JoinSeparator.dot + String(localized: "\(surah.letterCount) letters"))
                 .font(.caption)

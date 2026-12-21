@@ -142,6 +142,15 @@ struct AyahRow: View, Equatable {
     /// matched snippet in accent (exactly like an active search) without any filtering, until the reader
     /// touches the row and the parent clears it. Empty for every row but the arrival target.
     var arrivalTerm: String = ""
+    /// The arrival's words by their place in the ayah's Hafs text, when the search knew them that
+    /// way (a Match: Root row; `AyahArrivalTerm.set(words:)`). The row then lights those words and
+    /// what renders them, as the search row did, and never looks for `arrivalTerm`'s spelling in
+    /// the Arabic: a root's words are not one spelling.
+    var arrivalWords: [Int] = []
+    /// The surah's own search, by Root: the words of this ayah that answered, by their place in
+    /// its Hafs text (`SurahView.rootRowWords`). They are lit as an arrival's are, in place of
+    /// looking for the typed word's spelling. Empty for a search by the word.
+    var searchWords: [Int] = []
     /// The words a list OUTSIDE the reader is about (a root's or a form's occurrences, the Word of the
     /// Day's, a repeated phrase): 0-based tokens of the Hafs text, painted in the accent over plain
     /// text, in every renderer (`markedWordsText`). Hafs only: another riwayah's text counts its words
@@ -330,6 +339,8 @@ struct AyahRow: View, Equatable {
         lhs.isPlayingThis == rhs.isPlayingThis &&
         lhs.isLastListened == rhs.isLastListened &&
         lhs.arrivalTerm == rhs.arrivalTerm &&
+        lhs.arrivalWords == rhs.arrivalWords &&
+        lhs.searchWords == rhs.searchWords &&
         lhs.markedWords == rhs.markedWords &&
         lhs.contrastWords == rhs.contrastWords &&
         lhs.isSelecting == rhs.isSelecting &&
@@ -1245,12 +1256,16 @@ struct AyahRow: View, Equatable {
         // Arabic term (typed in the in-surah search, or riding a search-arrival) also lights its aligned
         // ENGLISH words, and an English term lights the Arabic tokens whose gloss carries it.
         #if os(iOS)
-        let cross = hasSearch ? crossLanguageSpans(query: activeTerm)
-                              : (arabic: [NSRange](), saheeh: [NSRange](), mustafa: [NSRange](),
-                                 transliteration: [NSRange]())
+        // An arrival that names its words by place lights those, not a spelling (`arrivalWords`).
+        let placed = hasSearch ? arrivalWordSpans() : nil
+        let cross = placed ?? (hasSearch ? crossLanguageSpans(query: activeTerm)
+                                         : (arabic: [NSRange](), saheeh: [NSRange](), mustafa: [NSRange](),
+                                            transliteration: [NSRange]()))
+        let arabicByPlace = placed != nil
         #else
         let cross: (arabic: [NSRange], saheeh: [NSRange], mustafa: [NSRange], transliteration: [NSRange])
             = ([], [], [], [])
+        let arabicByPlace = false
         #endif
 
         // Cross spans FORCE the opposite-language line visible (the search rows' rule): an Arabic hit
@@ -1495,6 +1510,7 @@ struct AyahRow: View, Equatable {
                     other: other,
                     fontSizeEN: fontSizeEN,
                     highlightQuery: highlightQuery,
+                    arabicByPlace: arabicByPlace,
                     matchedArabic: mArabic,
                     matchedTranslit: mTranslit,
                     matchedSaheeh: mSaheeh,
@@ -1714,6 +1730,37 @@ struct AyahRow: View, Equatable {
     }
     #endif
 
+    #if os(iOS)
+    /// What a search lights when it names its words by place: an arrival's (`arrivalWords`), or
+    /// the surah's own Root search's (`searchWords`, which lead while a term is typed). Those
+    /// words of the Arabic, and what renders them in the lines under it, the search row's own
+    /// lighting (`AyahSearchRow.litWordSpans`). Nil with a term typed by the word (that term
+    /// leads an arrival), in a comparison column, and when the text on screen cannot be lined up
+    /// with the Hafs words; the row then looks for the term's spelling, as before.
+    private func arrivalWordSpans()
+    -> (arabic: [NSRange], saheeh: [NSRange], mustafa: [NSRange], transliteration: [NSRange])? {
+        let typing = !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let arrivalWords = typing ? searchWords : self.arrivalWords
+        guard !arrivalWords.isEmpty, comparisonQiraahOverride == nil else { return nil }
+        let displayText = arabicDisplayText()
+        let rawText = displayChoices.hideTashkeel
+            ? ayah.rawArabicText(surahId: surah.id, qiraahOverride: nil)
+            : (displayChoices.beginner ? arabicDisplayText(beginner: false) : displayText)
+        // The places count the Hafs words: another riwayah keeps them only where it has as many.
+        if !settings.isHafsDisplay {
+            guard WordTokens.count(in: rawText) == WordTokens.count(in: ayah.textHafs) else { return nil }
+        }
+        // The lines under the Arabic follow the cross-language highlight's own guards.
+        let lightsMeaning = settings.isHafsDisplay && !displayChoices.beginner && WordByWordStore.isBundled
+        let showsLine = settings.showTransliteration || latchedForcedLines[0]
+        return CrossLanguageWordHighlight.quranSpans(
+            litWords: arrivalWords, surah: surah.id, ayah: ayah.id, rawText: rawText, displayText: displayText,
+            beginnerSpaced: displayChoices.beginner,
+            saheeh: lightsMeaning ? ayah.textEnglishSaheeh : "", mustafa: lightsMeaning ? ayah.textEnglishMustafa : "",
+            transliteration: lightsMeaning && showsLine ? ayah.textTransliteration : "")
+    }
+    #endif
+
     /// Whether a normalized field carries the normalized query: the whole phrase, or, for a query of
     /// several words, every word of it somewhere in the field (short Latin words aside), the search
     /// rows' rule (`AyahSearchRow.sourceMatchesQuery`). The list's filter found the row by its words,
@@ -1825,6 +1872,7 @@ struct AyahRow: View, Equatable {
         other: AyahMeaning? = nil,
         fontSizeEN: CGFloat,
         highlightQuery: String,
+        arabicByPlace: Bool = false,
         matchedArabic: Bool = false,
         matchedTranslit: Bool = false,
         matchedSaheeh: Bool = false,
@@ -1928,7 +1976,8 @@ struct AyahRow: View, Equatable {
                 // search, an arrival and a multi-select instead of swapping to the snippet and back.
                 let hasTerm = !highlightQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 let searchRanges: [NSRange] = {
-                    var spans: [NSRange] = hasTerm
+                    // Words named by place (`arabicByPlace`) are `crossArabic` already: no spelling is looked for.
+                    var spans: [NSRange] = hasTerm && !arabicByPlace
                         ? HighlightedSnippet.matchRanges(of: highlightQuery, in: arabicSource, guaranteeMatch: matchedArabic, wordRule: wordRule)
                             .map { NSRange($0, in: arabicSource) }
                         : []
@@ -2096,7 +2145,8 @@ struct AyahRow: View, Equatable {
                 } else {
                     arabicSnippet(source: arabicSource, font: arabicFont, preStyled: preStyled,
                                   beginner: beginner, suffixFont: suffixFont,
-                                  highlightQuery: highlightQuery, matchedArabic: matchedArabic,
+                                  highlightQuery: arabicByPlace ? "" : highlightQuery,
+                                  matchedArabic: matchedArabic && !arabicByPlace,
                                   extraRanges: crossArabic,
                                   washRanges: playingToken.flatMap { token in
                                       let ranges = WordTokens.ranges(in: arabicSource, beginnerSpaced: beginner)
@@ -2107,7 +2157,8 @@ struct AyahRow: View, Equatable {
                 #else
                 arabicSnippet(source: arabicSource, font: arabicFont, preStyled: preStyled,
                               beginner: beginner, suffixFont: suffixFont,
-                              highlightQuery: highlightQuery, matchedArabic: matchedArabic,
+                              highlightQuery: arabicByPlace ? "" : highlightQuery,
+                              matchedArabic: matchedArabic && !arabicByPlace,
                               extraRanges: crossArabic)
                 #endif
             }

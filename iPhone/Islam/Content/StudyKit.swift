@@ -812,6 +812,46 @@ struct StudySectionHeader: View {
     }
 }
 
+/// Where a tier stands on its stage's path. A ladder is drawn as the Start Here path is (Design Grammar,
+/// "A path of steps"): one line runs down through the tiles, the accent's where the tier above it is
+/// passed. Abu, 2026-12-20, of Start Here: "looks great now anywhere else we can incorporate that"; a
+/// ladder is the app's other path, tiers taken in order with some passed and one next.
+struct StudyPathPlace {
+    let isFirst: Bool
+    let isLast: Bool
+    /// The tier above it is passed, so the line down to it is the accent's.
+    let reached: Bool
+
+    /// `item`'s place in `run`, the tiers one stage lists.
+    static func of<T: Equatable>(_ item: T, in run: [T], passed: (T) -> Bool) -> StudyPathPlace {
+        let index = run.firstIndex(of: item) ?? 0
+        return StudyPathPlace(isFirst: index == 0, isLast: index == run.count - 1,
+                              reached: index > 0 && passed(run[index - 1]))
+    }
+
+    /// The line runs on from row to row from iOS 26, where a row can give up its air above and below
+    /// (`studyPathRow`). Before it a row keeps that air, the line would stop short at each row's edge,
+    /// and so it is left out, as Start Here leaves it out.
+    static var joinsRows: Bool {
+        if #available(iOS 26.0, *) { return true }
+        return false
+    }
+}
+
+extension View {
+    /// A tier on a ladder's path: on iOS 26 no rule under it and no air above or below, so the line
+    /// through the tiles runs on from one row to the next. Earlier systems keep the plain rows.
+    @ViewBuilder
+    func studyPathRow() -> some View {
+        if #available(iOS 26.0, *) {
+            listRowInsets(.vertical, 0)
+                .listRowSeparator(.hidden)
+        } else {
+            self
+        }
+    }
+}
+
 /// One tier on a ladder: its number, a glyph or a symbol, its name in both languages, one line about
 /// it, and where the learner stands.
 struct StudyTierRow: View {
@@ -830,6 +870,13 @@ struct StudyTierRow: View {
     let summary: String
     let record: StudyRecord
     let isNext: Bool
+    /// Its place on the stage's path, for the line through the tiles; nil draws no line. Give the row
+    /// `studyPathRow()` too.
+    var path: StudyPathPlace? = nil
+
+    private static let tileSide: CGFloat = 46
+
+    private var joinsPath: Bool { path != nil && StudyPathPlace.joinsRows }
 
     var body: some View {
         let accent = tint ?? appearance.accent
@@ -847,7 +894,7 @@ struct StudyTierRow: View {
                     }
                 }
                 .foregroundColor(accent)
-                .frame(width: 46, height: 46)
+                .frame(width: Self.tileSide, height: Self.tileSide)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(accent.opacity(isNext ? 0.22 : 0.12))
@@ -889,9 +936,38 @@ struct StudyTierRow: View {
 
             StudyRecordBadge(record: record, isNext: isNext, tint: accent)
         }
-        .padding(.vertical, 4)
+        // On the path the row has no air of its own (`studyPathRow`), so it keeps the List's here (19 pt
+        // keeps the ladder's rhythm as it was, measured on iOS 26.5), and fills the whole row: the line
+        // meets the rows' edges only if the row it is drawn in reaches them.
+        .padding(.vertical, joinsPath ? 19 : 4)
+        .frame(maxHeight: .infinity)
+        .background(alignment: .leading) {
+            if let path, joinsPath {
+                pathLine(path)
+            }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Tier \(number), \(title). \(summary). \(StudyRecordBadge.label(record, isNext: isNext))")
+    }
+
+    /// The line above the tile and the line below it, each to the row's edge, so a stage's rows draw one
+    /// line down through their tiles. Square ends, so two rows' halves meet without a pinch; the app's
+    /// accent (not a tier's own colour) where the tier above is passed, the faint grey ahead.
+    private func pathLine(_ path: StudyPathPlace) -> some View {
+        func segment(shown: Bool, reached: Bool) -> some View {
+            Rectangle()
+                .fill(reached ? appearance.accent.opacity(0.55) : Color.secondary.opacity(0.25))
+                .frame(width: 2)
+                .frame(maxHeight: .infinity)
+                .opacity(shown ? 1 : 0)
+        }
+        return VStack(spacing: 3) {
+            segment(shown: !path.isFirst, reached: path.reached)
+            Color.clear.frame(width: Self.tileSide, height: Self.tileSide)
+            segment(shown: !path.isLast, reached: record.passed)
+        }
+        .frame(width: Self.tileSide)
+        .accessibilityHidden(true)
     }
 }
 

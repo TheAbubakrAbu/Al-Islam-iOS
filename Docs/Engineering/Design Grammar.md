@@ -138,7 +138,9 @@ screens open with the article kit's lead card, Browse by Theme and Browse by Top
 | A grid tile (Settings, the profile tiles, the Explore shelf) | `SettingsGridTile`, on the content surface: a 32 pt chip, the title, a one-line caption in `.secondaryOnGlass` (`captionLines: 2` where the caption is an answer the reader gave). |
 | A floating bar (search, Now Playing, the reader's legend) | Glass (`conditionalGlassEffect`), `BottomBarCushion.standard` under it, `adaptiveSafeArea`. On iOS 26 a bottom bar stands on the hard scroll-edge ground, so rows end behind the bar and never show through the search field; `groundsBar: false` only for one large card (the Tasbih counter) or a bar over a map. |
 | A full-width call to action (a notice, a welcome page, Share Ayah, a dua session's Next) | `.buttonStyle(.glassAction)`: Liquid Glass carrying the accent at 16%, the label in the accent, a capsule at least 50 pt tall (`WelcomeActionBar`, `BetaTextConsentCard`, the location ask). A second full-width choice is `.glassAction(tinted: false)`, plain glass; `cornerRadius:` squares it off where it closes a block of tiles (the ayah actions sheet). Never a solid accent fill under a white label, and never `.borderedProminent` (both until 2026-11-18). A text link under the primary ("Skip", "Back") is `.subheadline.weight(.medium)` on the accent. |
-| An action tile in a sheet's grid (the ayah actions sheet) | Glass (it is a button that acts) at the tile's own colour, 10%, 18 pt corner, `inRow: true`; rows from `AyahActionLayout`, so every row fills the width and no tile stands alone. |
+| A row of actions of ONE kind in a sheet (the ayah and hadith sheets: the ways to play, then Bookmark, Note, Copy, Share) | One glass panel (`actionStripGlass`, the accent at 16%, 18 pt corner) with an `ActionStripLabel` per action: the symbol over a short title, in equal shares, every title at one size (`ActionStripLabel.titleSize`), and a title of two words or more on two lines ("Repeat" over "Ayah", `ActionStripLabel.lines`), so it says its whole name: "Custom Range", not "Range". Never two kinds in one row, and the full name goes to VoiceOver. The ayah sheet's toolbar keeps only its ⋯: a ▶ there repeated the Listen panel. |
+| An action pill in a sheet | `AyahSheetPillLabel` on `ayahSheetPillGlass()` (the accent at 10%), rows from `AyahActionLayout`, so every row fills the width. Two to a row (`paired: true`), the symbols stand in one column down the rows and the titles share one size (`pairedTitleSize`); a pill with a row to itself is centred (Abu, 2026-12-19). |
+| Choose Reciter, anywhere | It names the reciter chosen now (Abu, 2026-12-19): `ChooseReciterMenuLabel` in a menu, `ChooseReciterRowLabel` on a page, `currentReciterDisplayName` as a settings row's caption. Where it sits beside play buttons, it goes right under them. |
 | A toolbar button | A bare symbol, `.body.weight(.semibold)`, tinted the accent; a menu of options is `slider.horizontal.3`. |
 
 Never `.bordered` for a small chip in a row, and never a hand-drawn capsule at 0.08, 0.14 or 0.15: the chip style is
@@ -298,7 +300,10 @@ A page leaves out what it does not have; it never reorders.
    of its own, as the iOS Settings app does.
 2. **ESSENTIALS** on an area page, the **everyday settings** on a sub-page: what most people come for, three to
    five rows (`EssentialsSection`).
-3. **The doors**, under the headers the page has always had (PRAYER TIMES, READING, MORE).
+3. **The doors**, in two or three groups, each under a header that names what is in it. **Never MORE**
+   (2026-12-21, Abu: "I'm not a huge fan of that"): the word says only that something is left over, so a
+   reader has to open every door to learn what is there. A door that fits no group joins the nearest one.
+   A group holds at least two doors.
 4. **ON THE X TAB**, the switches that decide what the tab shows (`TabSectionsSettingsSection`).
 5. **More Options** on a sub-page that runs past about one screen (`MoreOptionsSection`): an `ellipsis` chip in
    the area's tint and a caption naming what is behind it. Always the last section above Help & Tips. On the
@@ -308,11 +313,11 @@ A page leaves out what it does not have; it never reorders.
 
 | Page | ESSENTIALS | Doors | Controls |
 | --- | --- | --- | --- |
-| Notifications | Prayer Notifications, Adhan Sound | MORE | ADHAN, ALERT TONE, THE ISLAMIC CALENDAR |
-| Prayer Settings | Notifications, Calculation Method, Asr Time, Adhan Sound, Layout | PRAYER TIMES, MORE | ON THE ADHAN TAB |
-| Quran Settings | Reciter, Layout, Show Translation, Tajweed Colors | READING, MORE | |
-| Hadith Settings | Show English, Chain of Narrators, Show Hadith of the Day | READING | ON THE HADITH TAB |
-| Islam Settings | Text Size, Arabic Font, Article Length, Grid Mode | READING, MORE | |
+| Notifications | Prayer Notifications, Adhan Sound | REMINDERS | ADHAN, ALERT TONE, THE ISLAMIC CALENDAR |
+| Prayer Settings | Notifications, Calculation Method, Asr Time, Adhan Sound, Layout | PRAYER TIMES, SKY AND TRACKER | ON THE ADHAN TAB |
+| Quran Settings | Reciter, Layout, Show Translation, Tajweed Colors | READING, LISTENING AND PRACTICE, SAVED AND REMINDERS | |
+| Hadith Settings | Show English, Chain of Narrators, Show Hadith of the Day | READING, SAVED | ON THE HADITH TAB |
+| Islam Settings | Text Size, Arabic Font, Article Length, Grid Mode | READING, FOR YOU | |
 
 - **A page is titled as its door is named.** The Prayer Settings door opens "Prayer Settings", Notifications
   opens "Notifications". The search breadcrumbs and the page's own search field use the same name.
@@ -466,8 +471,16 @@ the resource, so the resource's first layer stays the simple one.
 
 - **The name** (Abu, 2026-12-16: "a consistent name for it everywhere", then "maybe call it charts or stats"): a
   page of numbers and charts is **Stats** on its capsule, with `chart.bar.xaxis`, and "<Whose> Stats" at the top
-  of the page: Quran Stats, Hadith Stats, Adhan Stats, Qiraat Stats, Grammar Stats, Your Stats. **In Pictures**
+  of the page: Quran Stats, Hadith Stats, Adhan Stats, Islam Stats, Qiraat Stats, Grammar Stats, Your Stats. **In Pictures**
   is a resource's page of drawings, this section's. No third name ("In Numbers" and "Day and Night" are gone).
+- **One Stats page leads to all of them** (Abu, 2026-12-20: "Allow me to switch to all different stats no matter
+  where I am"): every door to one opens `StatsHost`, whose title is a menu of the others; a pick swaps the page in
+  place, and a page already open further back is greyed there. A new tab's Stats page joins `StatsPage`.
+  Grammar Stats is a lesson of the course, so it is not in the menu: Islam Stats has the door to it.
+- **Islam Stats** (Abu, 2026-12-20: "have an Islam stats too to see all that stuff") counts what the tab holds in
+  four parts: Overview, Articles, Duas, Pictures. Pictures is one list of every resource's In Pictures page under
+  the tab's own section headers, so a new In Pictures page adds its row there. Quran verses and hadiths are counted
+  from the citation index, never by a pattern of digits, which would count Bible verses as ayahs.
 - **A tab's Stats page begins with the person**: `TabProgressSections(tab:door:)`, three figures and three badges
   of that tab, each header with a View All into Your Progress, then the charts. Opened for its charts (a day
   tile, the sky), the charts come first. The numbers are `ProfileStats` and the badges `AlIslamBadge`, never
@@ -497,6 +510,31 @@ the resource, so the resource's first layer stays the simple one.
 - **A map has no list to hold a door**: the two locators open theirs ("Around You") from a round button in the
   results panel's header. The wallpapers' is MAKE YOUR OWN, since it makes something.
 - No one unseen is drawn, and no people: a prayer is a line at the height of the head, a family is names.
+
+### 9f. Pictures inside the articles (2026-12-21)
+
+Abu: "we need way more diagrams and artworks and charts, there's barely any and a lot of them suck". They sucked
+because nearly every one was words in a tinted box. A figure now shows something words cannot: where, how long,
+how many, who from whom.
+
+- **An article opens with a scene** (`ArticleSceneCard`, `ArticleScenes.opening` by its catalog id, a sunnah's by
+  its group): a painted place or thing with one line under it. `ArticleLengthSection` puts it there for every page,
+  so an article never adds its own. A new Faith & Knowledge article adds its line to `ScenePlaces.swift`.
+- **A figure is data, written once** in `Figures/Figures*.swift` and named by its key: `.figure("nuhMap")` in a
+  data-backed page, `ArticleFigureCard("nuhMap")` in a view-based one (under `#if os(iOS)` where the watch compiles
+  the file). The kinds are `map`, `lives` (spans of years on one scale), `ring` (a day or a year), `kin` (a family),
+  `steps`, `bars`, `dots`, and `special` for a drawing of its own. A new figure takes the kind that shows its point;
+  a new kind only when none does.
+- **Where it goes**: the figure that sums the page up ends its SUMMARY, so all three versions show it; the others end
+  the section they belong to, before its doors.
+- **What is never drawn**: a prophet, a Companion, an angel, anything unseen, any person or animal; and nothing stands
+  beside a Name of Allah. Places, dates, counts, names and objects only.
+- **A date or a lineage the scholars differ over says so in the note**, and a hadith a figure rests on is cited there
+  by its book and number, sahih or hasan.
+- **The old cards draw too**: a timeline whose stops say their years has them on a ruler, true to scale
+  (`ArticleYearRuler`), and a table's column of small counts has its dots (`ArticleCountDots`).
+- **On an In Pictures page the same figures are doors**: `FaithFigure(key, opens:)` gives a part's name the article it
+  opens (`figureDoor`). `IslamPicturesTests` checks every key, scene, scale and door.
 
 ## 10. The watch (2026-12-15)
 
@@ -624,6 +662,20 @@ not on the device yet. `Settings.oneMeaning(of:surah:)` is the single meaning to
 - `Scripts/qa/quran_translations_check.py` asks the sources for every text and voice in the tables. Run it before
   a release.
 
+### A path of steps (Start Here, 2026-12-19)
+
+Steps taken in order are drawn as a path, not as five equal rows: one line runs down through them, a done step is a
+small check with its title in the secondary colour, the next one alone has its icon chip, a semibold title and a
+caption, and the ones ahead are numbered. The header is `SectionHeaderLine` with the count pill ("4 of 5") and Hide.
+Each row draws its own half of the line, so the halves only meet if the row's label fills the row: give it
+`.frame(maxHeight: .infinity)` (the List's row floor, about 52 pt on iOS 26, is taller than a one-line step) and draw
+the line with square ends. A label that stopped at its words, or rounded ends, made the path read as dashed.
+
+The study ladders (Reading Test, Tajweed Test, Quran Words) are the same path since 2026-12-20: `StudyTierRow(path:)`
+draws the line through its 46 pt tiles, one run per stage, and the row takes `studyPathRow()`. Their tiles, NEXT
+badge and checks stay as they were; only the line is added. Both paths join their rows from iOS 26 only, and draw the
+line in the app's accent where the step above is done (a Tajweed tier's own colour stays on its tile).
+
 ## 13. Big screens: iPad and Mac (2026-12-16)
 
 The rule: **the width a view is given decides, never the device.** An iPad window dragged narrow is a phone, and a
@@ -690,3 +742,99 @@ keeps its phone size and the field its height.
 A 13-inch, an 11-inch and a mini, both ways up (`xcrun devicectl device orientation set`), in light, in Arabic and at
 the largest text. Then drag the window's corner from wide to narrow and back with a surah, a hadith, an article and a
 settings page open: it must come back to the same place.
+
+## 14. Search settings (2026-12-20)
+
+Abu, 2026-12-20: "change search settings all over. REMEMBER our motto make things easy to understand." The Quran,
+Hadith and Islam searches each open a Search Filters sheet from the sliders chip. Each was one long page: the Quran's
+ran fifteen sections and about forty captioned rows, every choice of every filter spelled out at once. Now the three
+are one screen with different content, built from one kit (`SearchSettings…` in `QuranSearchFilters.swift`) out of
+the Settings rows of section 8b.
+
+### 14a. One order on every sheet
+
+A sheet leaves out what it does not have; it never reorders.
+
+0. **Word | Root** (Quran sheets only, 14d): the switch, alone at the top, with one line saying what each finds.
+1. **WORDS**: how what was typed is matched. Match, Exact Letters, Several Words, Without, Search In. Under Root,
+   Match and Exact Letters leave the card: they are rules about a word's spelling, and a root is not a spelling.
+2. **WHERE TO LOOK**: the part of the library a search is held to. Bookmarks and Favorites, Revelation, Juz, Surahs
+   (Quran); Bookmarks, Books (Hadith); Search In, Topics (Islam).
+3. **WHICH HADITHS** (Hadith only): Grading, Narrowest Point, Attribution.
+4. **RESULTS**: Order and Show. Footer: "Remembered between searches."
+5. **More Options** (`MoreOptionsSection`): what few searches need. Go To, Open On, The Row Over the Results.
+6. **Reset All Filters**, red and centred (`SearchSettingsReset`). It clears everything the sliders chip counts,
+   the order and the kinds shown included, on all three tabs: the Islam tab's once skipped those two, so the
+   button stayed gray while the chip read 1.
+
+A search inside one surah, page or article shows the WORDS card and Reset only (and Word | Root, in the Quran's).
+
+### 14b. Rows
+
+| Row | Look | Part |
+| --- | --- | --- |
+| A short choice (Match, Several Words, Search In, Revelation, Order) | Chip, title, a menu showing the value in the accent | `SearchSettingsMenuRow` |
+| On or off (Exact Letters, Bookmarks, Favorites) | Chip, title, the switch | `SettingsToggle(chipTint:)`, `SearchSettingsLettersRow` |
+| Words typed in (Without) | Chip, title, the field at the trailing edge; under the title at the accessibility sizes | `SearchSettingsWithoutRow` |
+| A list (Juz, Surahs, Books, Grading, Topics, Show) | Chip, title, what is chosen in gray, chevron | `SearchSettingsDoor` |
+| A choice on a page behind a door | Title, one line saying what it does, a check | `SearchSettingsOption` |
+
+- **Every row on the first page says where it stands.** A door reads "All" with nothing narrowed, the one or two
+  chosen by name, then a count ("3 Chosen", "2 of 5"): `SearchSettingsValue`. Nobody opens a door to learn whether
+  a filter is set.
+- **A menu's value is drawn by the row, not by a menu `Picker`.** A sheet opens at its half height, where iOS 26
+  draws it as glass, and there a picker's value came out white with only its chevrons in the tint (measured
+  2026-12-21 on the Quran sheet: white at the medium detent, the accent at the large one). A white value reads as
+  plain text. `SearchSettingsMenuRow` is `SettingsMenuRow` to the eye, told the chosen name so it can colour it.
+- **At the accessibility text sizes a row stacks, and its value starts where its title starts.** A menu's value
+  and the Without field go under the title, beside the chip (`SearchSettingsStackedRow`), exactly as a door's
+  value does in `SettingsRowLabel`. Under the chip instead, the value read as a row of its own, and a value of
+  two lines ("Makki and Madani") wrapped against the trailing edge.
+- **Menu or door, as in section 8b.** A menu for a short list whose names explain themselves; a door for a list that
+  is long (the surahs, the books) or whose choices each need a line (the gradings, Narrowest Point).
+- **The first page explains one thing at a time.** The WORDS footer reads the chosen Match and Exact Letters
+  (`SearchSettingsWordsFooter`); it never lists every choice. The line for each choice lives on the page behind the
+  door, or in the menu's own names.
+- **Headers are plain gray**, as on every sheet (section 1). Chips wear the tab's colour: `SettingsTint.quran`,
+  `.hadith`, `.islam` with `.islamSecondary`.
+- **A page behind a door** is a `SearchSettingsPage` titled with the row's own name, so the back button and the
+  title say where the reader is. A list that can be emptied carries "Clear N Chosen".
+- **The row of buttons over the results is unchanged**: it is the shortcut, the sheet is the full set.
+
+### 14c. Adding a filter
+
+Put it in the card it belongs to, with the look its kind has in 14b, on all three sheets if all three searches have
+it. A filter that needs more than a line of explanation gets a door. Nothing new goes on the first page as a section
+of its own.
+
+### 14d. Word or Root, and where a search looks (2026-12-21)
+
+Abu, 2026-12-21: "shouldnt word and root also be at the top? by default word?" and "can we make mushaf search better
+whether searching on page or surah or global?"
+
+- **Word | Root is the first thing under the search, everywhere the Quran is searched.** One segmented switch
+  (`QuranWordRootSwitch`), Word by default, with its caption (`QuranWordRootCaption`): the first row of the Quran
+  tab's results, straight under the filter chips (it sat under Ask AI, Roots and Words, and Topics, off screen with
+  the keyboard up); the first row of the surah search's results; in the page find's card; and alone at the top of
+  every Quran Search Filters sheet. It shows only when it can do something: the typed Arabic word has a root.
+- **Root is a way of searching, not a filter.** It is not in the Match menu (Match lists the five word rules,
+  `Match.wordCases`), it raises no chip and no Reset, the Filters button does not count it, and Reset leaves it where
+  it is. The model keeps it in `match` for the engines; the UI reads and writes `byRoot` and `wordRule`, which
+  remember the word rule to go back to.
+- **Root lights words by place wherever it lists them**: the Quran tab, the surah search (`AyahRow.searchWords`,
+  `AyahSearchRow.litWords`) and the page (`MushafLiveSearch.words`, painted by `placeRanges`).
+- **The page find says where it looks, as a state.** One switch, Page | Surah | Quran, each segment carrying its
+  match count (`findScopeSwitch`), in one glass card with the filters button and Word | Root (`findCard`).
+  `searching.md`: "Clearly display the current scope of a search"; `search-fields.md`: "Use a scope bar to filter
+  among clearly defined search categories". It replaced two buttons named for the scope you were NOT in, one of
+  which left the reader, and a row of filter chips.
+- **All three scopes behave the same.** The arrows step through the matches in place, turning pages as they go,
+  starting from the page the reader is on (the first match on it or after it), never from the far start.
+  `segmented-controls.md`: "Don't assign actions to segments in a control that otherwise represents selection
+  state", which is why Quran is a scope and not a hand-off; "See All as a List" is the separate, named way to the
+  Quran tab's list.
+- **The find opens on Page.** The HIG's "Default to a broader scope and let people refine it" is not followed here on
+  purpose: a wider scope turns the page under the reader while they type. The counts on the other two segments give
+  the broader picture without moving anything.
+- **With the keyboard down the card is away**, and the bar alone stays. A scope that came up empty then shows its
+  note with one button that widens to the nearest scope holding a match, with its count.

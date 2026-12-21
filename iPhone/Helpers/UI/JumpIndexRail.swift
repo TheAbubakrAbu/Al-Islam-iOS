@@ -303,6 +303,11 @@ struct JumpIndexRail: View {
 /// rows present among them. A 1 pt probe at the middle of the rail's area looks for the list among
 /// the views beside it: the scroll view under that point at least half the rail's height (a row's
 /// horizontal strip never is).
+///
+/// It looks until it finds the list, and again whenever the rail is laid out or its list scrolls: in
+/// Choose Surah the sheet mounts the rail before the list has a size, and nothing redraws the rail
+/// after that, so the one look it used to take found nothing and the indicator stayed (Abu,
+/// 2026-12-21). SwiftUI may also turn the indicator back on when it updates its list.
 private struct ScrollIndicatorHider: UIViewRepresentable {
     let listMinimumHeight: CGFloat
 
@@ -325,22 +330,49 @@ private struct ScrollIndicatorHider: UIViewRepresentable {
     final class ProbeView: UIView {
         var listMinimumHeight: CGFloat = 0
         private weak var list: UIScrollView?
+        private var scrolling: NSKeyValueObservation?
+        /// When to look again for a list that was not there yet, in seconds after the last look.
+        private var looks: [TimeInterval] = []
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
             guard window != nil else { return release() }
+            looks = [0, 0.1, 0.3, 0.6, 1.2]
             attach()
-            // The list can join the window a pass after the overlay does.
-            DispatchQueue.main.async { [weak self] in self?.attach() }
+            lookAgain()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            attach()
+        }
+
+        /// The list can join the window, or take its size, some passes after the overlay does.
+        private func lookAgain() {
+            guard list == nil, !looks.isEmpty else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + looks.removeFirst()) { [weak self] in
+                self?.attach()
+                self?.lookAgain()
+            }
         }
 
         func attach() {
             guard window != nil else { return }
-            if list == nil { list = OverlaidList.find(from: self, minimumHeight: listMinimumHeight) }
+            if list == nil, let found = OverlaidList.find(from: self, minimumHeight: listMinimumHeight) {
+                list = found
+                scrolling = found.observe(\.contentOffset) { [weak self] _, _ in self?.hide() }
+            }
+            hide()
+        }
+
+        private func hide() {
             if list?.showsVerticalScrollIndicator == true { list?.showsVerticalScrollIndicator = false }
         }
 
         func release() {
+            scrolling?.invalidate()
+            scrolling = nil
+            looks = []
             list?.showsVerticalScrollIndicator = true
             list = nil
         }

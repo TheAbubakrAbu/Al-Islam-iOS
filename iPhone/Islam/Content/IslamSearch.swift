@@ -1855,8 +1855,8 @@ enum ArticleBlock {
     case isnad(String, ArticleIsnad)
     /// A short list in one card under a heading; each item markdown.
     case checklist([String], title: String, icon: String = "checkmark.circle.fill")
-    /// Two things side by side (two spellings, two claims).
-    case versus(ArticleVersus.Side, ArticleVersus.Side, quranic: Bool = true)
+    /// Two things side by side (two spellings, two claims); `correct` tints the right one of a right and wrong pair.
+    case versus(ArticleVersus.Side, ArticleVersus.Side, quranic: Bool = true, correct: ArticleVersus.Correct? = nil)
     /// The scale of hadith grades (`HadithGradeLadder`).
     case gradeLadder
     /// The classes of report by how many carried it, counted at the narrowest point
@@ -1888,6 +1888,9 @@ enum ArticleBlock {
     /// One, two, three, then seven: the steps of Sahih Muslim 821 (`AhrufStairCard`).
     case ahrufStair
     case qiraatWithinAhruf
+    /// A picture, map or chart of `ArticleFigures` by its key (Figures/, 2026-12-21). iPhone only; a figure
+    /// adds no words to the corpus, the paragraphs beside it carry them.
+    case figure(String)
 
     // The diagrams of 2026-11-29 (ArticleDiagrams.swift; Abu: "I want more diagrams and explanations
     // and prettier stuff rather than a wall of text"). A view-based page writes the same arguments to
@@ -1999,7 +2002,7 @@ struct ArticleSectionsView: View {
     /// The first block a version shows of SUMMARY is the page's lead card, and of IN SUMMARY its
     /// closing card.
     static func role(heading: String, isFirst: Bool) -> ArticleBlockView.Role {
-        guard isFirst else { return .body }
+        guard isFirst else { return heading == "SUMMARY" ? .summary : .body }
         switch heading {
         case "SUMMARY": return .lead
         case "IN SUMMARY": return .closing
@@ -2012,6 +2015,9 @@ struct ArticleBlockView: View {
     /// Where the block sits, for the two paragraphs a page's structure promotes to cards.
     enum Role {
         case body, lead, closing
+        /// Under SUMMARY's lead card, where every row is a card on the page's own ground: a figure or the
+        /// facts between two of them would otherwise be a grey row with square corners.
+        case summary
     }
 
     let block: ArticleBlock
@@ -2028,7 +2034,7 @@ struct ArticleBlockView: View {
                 switch role {
                 case .lead: ArticleLead(prose)
                 case .closing: ArticleClosing(prose)
-                case .body:
+                case .body, .summary:
                     ArticleParagraph(verbatim: prose)
                 }
             case .markdown(let prose):
@@ -2059,8 +2065,8 @@ struct ArticleBlockView: View {
                 ArticleIsnadCard(caption, isnad: isnad)
             case .checklist(let items, let title, let icon):
                 ArticleChecklist(items, title: title, systemImage: icon)
-            case .versus(let left, let right, let quranic):
-                ArticleVersus(left, right, quranic: quranic)
+            case .versus(let left, let right, let quranic, let correct):
+                ArticleVersus(left, right, quranic: quranic, correct: correct)
             case .gradeLadder:
                 HadithGradeLadder()
             case .countLadder:
@@ -2070,7 +2076,7 @@ struct ArticleBlockView: View {
             case .door(let door):
                 ArticleDoorRow(door: door)
             case .facts(let key):
-                if let facts = ProphetFacts.named(key) { ProphetFactsCard(facts: facts) }
+                if let facts = ProphetFacts.named(key) { ProphetFactsCard(facts: facts, isCard: role == .summary) }
             case .mentions(let key):
                 if let facts = ProphetFacts.named(key) { ProphetMentionsCard(facts: facts) }
             #if os(iOS)
@@ -2086,8 +2092,10 @@ struct ArticleBlockView: View {
                 AhrufStairCard()
             case .qiraatWithinAhruf:
                 QiraatWithinAhrufCard()
+            case .figure(let key):
+                ArticleFigureCard(key)
             #else
-            case .scriptStages, .letterShapes, .qiraatJourney, .sevenAndSeven, .ahrufStair, .qiraatWithinAhruf:
+            case .scriptStages, .letterShapes, .qiraatJourney, .sevenAndSeven, .ahrufStair, .qiraatWithinAhruf, .figure:
                 EmptyView()
             #endif
             case .root(let key):
@@ -2114,6 +2122,7 @@ struct ArticleBlockView: View {
         switch block {
         case .lead, .root: return true
         case .text: return role == .lead
+        case .figure, .facts: return role == .summary
         default: return false
         }
     }
@@ -2127,6 +2136,12 @@ extension ArticleBlock {
         case .door(let door): return door.opens
         case .facts(let key), .mentions(let key): return ProphetFacts.named(key) != nil
         case .root(let key): return ArticleWordRoots.named(key) != nil
+        case .figure(let key):
+            #if os(iOS)
+            return ArticleFigures.all[key] != nil
+            #else
+            return false
+            #endif
         case .scriptStages, .letterShapes, .qiraatJourney, .sevenAndSeven, .ahrufStair, .qiraatWithinAhruf:
             #if os(iOS)
             return true
@@ -2470,7 +2485,7 @@ enum IslamArticleSearch {
     static func titleHits(_ query: String, homes: Set<IslamArticleHome>,
                           filters: IslamSearchFilters = IslamSearchFilters()) -> [IslamArticleEntry] {
         let key = [query, homes.map(\.rawValue).sorted().joined(separator: "+"), filters.match.rawValue,
-                   filters.combine.rawValue, filters.excludedWords.joined(separator: "+"),
+                   filters.combine.rawValue, filters.excludedWords.joined(separator: "+"), filters.exactLetters ? "letters" : "",
                    filters.groups.sorted().joined(separator: "+")].joined(separator: "|")
         titleHitsLock.lock()
         if let memo = titleHitsMemo, memo.key == key { titleHitsLock.unlock(); return memo.hits }
@@ -2486,14 +2501,14 @@ enum IslamArticleSearch {
         guard !compiled.words.isEmpty else { return [] }
         let candidates = IslamArticleCatalog.all.filter { IslamArticleCatalog.covers(homes, $0) && filters.admits($0) }
         let direct = candidates.filter { entry in
-            guard let haystack = IslamArticleCatalog.foldedHaystacks[entry.id] else { return false }
-            return compiled.matches(haystack)
+            guard let haystack = IslamArticleCatalog.foldedHaystacks[entry.id], compiled.matches(haystack) else { return false }
+            return compiled.letters?.hold(in: ([entry.title] + entry.aliases).joined(separator: " \u{2013} ")) ?? true
         }
         // The article titled for the query leads the ones that carry it in a section name or alias.
         guard direct.isEmpty else { return SearchRank.sorted(direct, by: query) { [$0.title] + $0.aliases } }
         // No row spelled that way: fold the spelling and ask again. A fallback only, and only under the
         // default word rules (Whole Word or Without means what was typed).
-        guard filters.match == .contains, filters.combine == .allWords, compiled.excluded.isEmpty else { return [] }
+        guard filters.match == .contains, filters.combine == .allWords, compiled.excluded.isEmpty, compiled.letters == nil else { return [] }
         return SpellingFold.matches(query, in: candidates) {
             IslamArticleCatalog.spellings[$0.id] ?? SpellingFold.Entry(names: [])
         }
@@ -2551,7 +2566,8 @@ enum IslamArticleSearch {
             var scored: [(index: Int, fit: IslamSearchQuery.Fit)] = []
             for (index, section) in article.sections.enumerated() {
                 let heading = headings.indices.contains(index) ? headings[index] : ""
-                if let fit = query.fit(section.folded, section.foldedArabic, heading: heading, context: context) {
+                if let fit = query.fit(section.folded, section.foldedArabic, heading: heading, context: context),
+                   holdsLetters(query, section, title: several ? article.title : "") {
                     scored.append((index, fit))
                 }
             }
@@ -2623,10 +2639,16 @@ enum IslamArticleSearch {
         }
         var hits: [ContentHit] = []
         for (index, section) in article.sections.enumerated() where !section.heading.isEmpty || section.anchor != nil {
-            guard query.matches(section.folded, section.foldedArabic) else { continue }
+            guard query.matches(section.folded, section.foldedArabic), holdsLetters(query, section) else { continue }
             hits.append(hit(in: article, at: index, for: query))
         }
         return hits
+    }
+
+    /// Whether a passage the fold found holds the typed letters as typed (Exact Letters).
+    private static func holdsLetters(_ query: IslamSearchQuery, _ section: IslamArticle.Section, title: String = "") -> Bool {
+        guard let letters = query.letters else { return true }
+        return letters.hold(in: [title, section.heading, section.text, section.arabic].joined(separator: " \u{2013} "))
     }
 
     /// The hit for one matching section, its window cut around the match: in the prose when the
@@ -2635,6 +2657,17 @@ enum IslamArticleSearch {
                             context: String = "") -> ContentHit {
         let section = article.sections[index]
         let flat = section.text.replacingOccurrences(of: "\n", with: " ")
+        // Exact Letters: the window opens on the typed letters, not on a look-alike before them.
+        if let letters = query.letters {
+            if let range = letters.ranges(in: flat).first {
+                return ContentHit(article: article, section: section, sectionIndex: index, snippet: window(flat, around: range))
+            }
+            let arabic = section.arabic.replacingOccurrences(of: "\n", with: " \u{2022} ")
+            if let range = letters.ranges(in: arabic).first {
+                return ContentHit(article: article, section: section, sectionIndex: index,
+                                  snippet: window(arabic, around: range, radius: 70), snippetIsArabic: true)
+            }
+        }
         if let range = locate(query, in: flat, context: context) {
             return ContentHit(article: article, section: section, sectionIndex: index, snippet: window(flat, around: range))
         }
@@ -3022,6 +3055,8 @@ struct IslamArticleSearchSections: View {
     /// The screen's search filters (`IslamSearchFilterBar`): Search In and Topics narrow the titles
     /// as they narrow the passages, Match and Words shape both, and Show hides a kind.
     var filters: IslamSearchFilters = IslamSearchFilters()
+    /// Exact Letters, for the button a search that found nothing offers.
+    var exactLetters: Binding<Bool>? = nil
     /// The ayah or hadith the query names (`IslamArticleSearchModel.reference`): a row on top opens it.
     var reference: IslamScriptureReference? = nil
 
@@ -3045,7 +3080,7 @@ struct IslamArticleSearchSections: View {
                 ForEach(titleHits) { entry in
                     IslamArticleTitleRow(entry: entry, query: query, showHome: showHome, openViaHome: openViaHome,
                                          scrollLabel: scrollLabel(entry), onScrollTo: scrollAction(for: entry))
-                        .environment(\.searchWordRule, filters.match.wordRule)
+                        .environment(\.searchWordRule, filters.wordRule(for: query))
                 }
             }
         }
@@ -3060,7 +3095,7 @@ struct IslamArticleSearchSections: View {
                                            scrollLabel: hit.entry.map(scrollLabel) ?? "Scroll To Article",
                                            onScrollTo: hit.entry.flatMap(scrollAction))
                         // The colour follows the Match button, as the Quran tab's does.
-                        .environment(\.searchWordRule, filters.match.wordRule)
+                        .environment(\.searchWordRule, filters.wordRule(for: query))
                 }
             }
         }
@@ -3070,6 +3105,7 @@ struct IslamArticleSearchSections: View {
                 EmptyStateView(openViaHome ? String(localized: "No articles match your search.")
                                            : AppLanguage.article("No articles match your search."),
                                symbol: "text.magnifyingglass", size: .page)
+                if let exactLetters { ExactLettersOffRow(isOn: exactLetters) }
             }
         }
     }
@@ -3341,13 +3377,14 @@ private struct ArticleSearchResults: View {
                             EmptyStateView(translated ? String(localized: "No matches on this page.")
                                                       : AppLanguage.article("Nothing in this article matches your search."),
                                            symbol: "text.magnifyingglass")
+                            ExactLettersOffRow(isOn: $filters.exactLetters)
                         }
 
                         ForEach(search.articleHits) { hit in
                             ArticleSectionHitRow(hit: hit, query: query, translated: translated) {
                                 onScrollTo(hit.section)
                             }
-                            .environment(\.searchWordRule, filters.match.wordRule)
+                            .environment(\.searchWordRule, filters.wordRule(for: query))
                         }
                     }
                 }
@@ -4571,6 +4608,7 @@ enum ArticleSources {
             ArticleSource(title: "Ash-SharH al-Mumti'", subtitle: "Ibn al-Uthaymin, commentary on Zad al-Mustaqni'"),
             ArticleSource(title: "How to Pray Witr", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/46544"),
             ArticleSource(title: "When to Pray Witr?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/32577"),
+            ArticleSource(title: "The Schools on the Qunoot in Witr and Fajr", subtitle: "Dar al-Ifta al-MiSriyyah, in Arabic", url: "https://www.dar-alifta.org/ar/fatwa/details/15984"),
         ],
         "TahajjudView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
@@ -4701,6 +4739,7 @@ enum ArticleSources {
             ArticleSource(title: "Ash-SharH al-Mumti'", subtitle: "Ibn al-Uthaymin, commentary on Zad al-Mustaqni'"),
             ArticleSource(title: "AHkaam al-UDHiyah wadh-Dhakaah", subtitle: "Ibn al-Uthaymin"),
             ArticleSource(title: "How to Pray Eid Prayer", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/36491"),
+            ArticleSource(title: "Is Eid Prayer Obligatory?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/48983"),
             ArticleSource(title: "Eid Takbeer: What Are the Different Formulas?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/158543"),
         ],
         "UdhiyahView": [

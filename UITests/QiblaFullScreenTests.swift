@@ -59,7 +59,8 @@ final class QiblaFullScreenTests: XCTestCase {
     func testATapOnTheSkyClosesTheEarthAndTheMoon() {
         for globe in ["earth", "moon"] {
             let app = launch(["-glanceAction", globe])
-            let close = app.buttons["Close"].firstMatch
+            // By its own name: the tab underneath has a Close of its own (the Turn On Notifications card's).
+            let close = app.buttons["\(globe)ViewerClose"]
             XCTAssertTrue(close.waitForExistence(timeout: 10), "the \(globe) did not open")
             Thread.sleep(forTimeInterval: 1.5)
 

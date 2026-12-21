@@ -11,10 +11,14 @@ import XCTest
 /// `QA_ORIENTATION=landscape` turns the device first (a simulator only: the app's own DEBUG
 /// "-landscape" request is ignored on iPadOS 27, which leaves the orientation to the device).
 /// `QA_SWIPES=6` then scrolls each screen six times, with a screenshot after each ("name-1" to "name-6"), for
-/// the long pages nothing headless can scroll.
+/// the long pages nothing headless can scroll. A screen's `-qaTap "The Names in Pictures"` is not passed to the
+/// app: the sweep taps the first button whose label starts with those words, for a page no launch flag opens.
+/// `-qaTap 0.5,0.49` taps that point of the screen instead, for a page too full to search in time.
 final class ScreenSweepTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
+        // A page with an endless animation (the sky, a turning picture) never goes idle.
+        MonkeyTests.skipQuiescenceWait()
     }
 
     func testEveryScreenSurvivesLaunch() throws {
@@ -31,19 +35,36 @@ final class ScreenSweepTests: XCTestCase {
         var dead: [String] = []
         for screen in screens {
             let app = XCUIApplication()
-            app.launchArguments = ["-skipNotificationPrompt"] + screen.arguments
+            var arguments = screen.arguments
+            var tap: String?
+            if let at = arguments.firstIndex(of: "-qaTap"), arguments.indices.contains(at + 1) {
+                tap = arguments[at + 1]
+                arguments.removeSubrange(at ... at + 1)
+            }
+            app.launchArguments = ["-skipNotificationPrompt"] + arguments
             app.launch()
             // The cover lifts after 4-6 s; the per-screen wait is the shell sweep's, which already
             // allows for it. Waiting on `.runningForeground` first keeps a slow launch from reading
             // as a crash.
             _ = app.wait(for: .runningForeground, timeout: 20)
             Thread.sleep(forTimeInterval: screen.seconds)
+            if let tap, let point = Self.point(tap) {
+                app.coordinate(withNormalizedOffset: point).tap()
+                Thread.sleep(forTimeInterval: 3)
+            } else if let tap {
+                let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", tap)).firstMatch
+                if button.waitForExistence(timeout: 10) {
+                    button.tap()
+                    Thread.sleep(forTimeInterval: 3)
+                } else {
+                    XCTFail("\(screen.name): no button starting \"\(tap)\"")
+                }
+            }
             keep(screen.name)
             for swipe in 0 ..< swipes where app.state == .runningForeground {
                 // Down the page's side margin, where no chart takes the finger, and slowly enough to stop where the finger does.
-                let window = app.windows.firstMatch
-                window.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.80))
-                    .press(forDuration: 0.02, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.18)),
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.80))
+                    .press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.18)),
                            withVelocity: .fast, thenHoldForDuration: 0.1)
                 Thread.sleep(forTimeInterval: 0.8)
                 keep("\(screen.name)-\(swipe + 1)")
@@ -63,6 +84,13 @@ final class ScreenSweepTests: XCTestCase {
         summary.name = "sweep summary"
         summary.lifetime = .keepAlways
         add(summary)
+    }
+
+    /// "0.5,0.49" as a point of the screen, each a share of its side.
+    private static func point(_ text: String) -> CGVector? {
+        let parts = text.split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+        guard parts.count == 2, text.allSatisfy({ $0.isNumber || $0 == "." || $0 == "," || $0 == " " }) else { return nil }
+        return CGVector(dx: parts[0], dy: parts[1])
     }
 
     private func keep(_ name: String) {

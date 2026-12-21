@@ -25,7 +25,8 @@ final class HadithPictureData: @unchecked Sendable {
         var id: [Int] { narrators }
     }
 
-    /// Per hadith of a book, by row: the words of its text after the chain, and its grade.
+    /// Per hadith of a book, by row: the words of its text after the chain, and its grade
+    /// (`HadithGradeCategory`) by the grader the reader goes by (`HadithGrader`).
     struct Book: Sendable {
         let words: [UInt16]
         let grades: [UInt8]
@@ -189,6 +190,20 @@ final class HadithPictureData: @unchecked Sendable {
 
     /// A book's lengths and grades, or nil when they were counted on other rows than its `rows`.
     func book(_ slug: String, rows: Int) -> Book? {
+        guard let counted = packBook(slug, rows: rows) else { return nil }
+        return Book(words: counted.words,
+                    grades: HadithGraderTable.shared.categories(slug: slug, pack: counted.grades, grader: .current))
+    }
+
+    /// How many hadiths the file counted in a book, for a caller that has not opened it.
+    func rowCount(_ slug: String) -> Int? {
+        lock.lock()
+        defer { lock.unlock() }
+        return parts[slug].flatMap { $0.rawLength > 4 ? ($0.rawLength - 4) / 3 : nil }
+    }
+
+    /// The book as the file has it, its grades weighed over every grader.
+    private func packBook(_ slug: String, rows: Int) -> Book? {
         lock.lock()
         defer { lock.unlock() }
         if let book = books[slug] { return book.words.count == rows ? book : nil }
@@ -204,6 +219,7 @@ final class HadithPictureData: @unchecked Sendable {
         links = nil
         books = [:]
         lock.unlock()
+        HadithGraderTable.shared.purge()
     }
 
     private static func u16(_ raw: [UInt8], _ at: Int) -> Int { Int(raw[at]) | Int(raw[at + 1]) << 8 }

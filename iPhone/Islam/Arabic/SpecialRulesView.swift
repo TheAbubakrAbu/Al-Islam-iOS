@@ -567,7 +567,10 @@ struct SpecialRuleView: View {
             Section {
                 HStack(alignment: .top, spacing: 8) {
                     contrastCard(titles.first, usual, highlighted: false)
-                    contrastCard(titles.second, here, highlighted: true)
+                    // HERE is tinted as the way to read this place; the two ways of ضَعۡف are both
+                    // right, so neither is (Abu, 2026-12-20: a coloured side "generally means that one
+                    // is correct and the other isn't").
+                    contrastCard(titles.second, here, highlighted: rule != .fathaOrDamma)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 4)

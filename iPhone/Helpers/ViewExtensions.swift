@@ -75,9 +75,15 @@ struct AppearanceEnvironment: Equatable {
     /// on every publish (a location tick, a countdown) while the reader scrolled.
     var islamArabicFontName: String
     var islamUsesCustomArabicFace: Bool
+    /// `Settings.islamArabicScale`: Islam Settings' Arabic size, for the duas, dhikr and quotes that read
+    /// their face from here (`islamReadingArabicFont`).
+    var islamArabicScale: CGFloat
     /// `Settings.highlightAllahNamesIslam`: the name of Allah in red across the Islam tab's Arabic.
     /// Rides here for the same reason the faces do; `Text.islamArabic` is what spends it.
     var highlightAllahIslam: Bool
+    /// The tajweed colors an ayah quoted on those pages wears, as the reader's own signature of them (which
+    /// rules show, in which colors); empty while they are off in the reader or in Islam Settings.
+    var quoteTajweed: String
     /// The Quran face (`Settings.fontArabic`) for the ayat quoted on those pages, and its custom flag.
     var quranArabicFontName: String
     var quranUsesCustomArabicFace: Bool
@@ -99,6 +105,12 @@ struct AppearanceEnvironment: Equatable {
     /// `Settings.scalableIslamArabicFont(base:relativeTo:)` off the snapshot.
     func islamArabicFont(base: CGFloat, relativeTo style: Font.TextStyle) -> Font {
         Font.arabic(islamArabicFontName, size: base, relativeTo: style)
+    }
+
+    /// `islamArabicFont` at Islam Settings' Arabic size: for the Arabic a person READS on the Islam tab (a
+    /// dua, a dhikr, a quote), not for labels, chips or the alphabet, which has a size of its own.
+    func islamReadingArabicFont(base: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        Font.arabic(islamArabicFontName, size: (base * islamArabicScale).rounded(), relativeTo: style)
     }
 
     /// The Quran face at `size`, scaling with `style`.
@@ -155,7 +167,9 @@ struct AppearanceEnvironment: Equatable {
             glassEverywhere: glassEverywhere(settings),
             islamArabicFontName: settings.nonQuranArabicFontName,
             islamUsesCustomArabicFace: settings.islamUsesCustomArabicFace,
+            islamArabicScale: settings.islamArabicScale,
             highlightAllahIslam: settings.highlightAllahNamesIslam,
+            quoteTajweed: settings.showTajweedColors && settings.quotesShowTajweed ? settings.tajweedCategoryVisibilitySignature : "",
             quranArabicFontName: settings.quranDisplayFontName,
             quranUsesCustomArabicFace: settings.quranUsesCustomArabicFace,
             quranDisplayFace: settings.quranArabicFontName(for: nil),
@@ -4084,6 +4098,42 @@ extension View {
     func ringFromTop() -> some View {
         rotationEffect(.degrees(-90)).environment(\.layoutDirection, .leftToRight)
     }
+
+    /// For a ring that fills as its screen opens: placed by its parent as one piece, outside the fill's
+    /// animation, so only the fill moves (Abu, 2026-12-20, on the badge sheet: "the circle comes later
+    /// from top left"). Without it the sheet's first layout lands in the same update as the fill, and the
+    /// ring slides in from the corner while it fills. iOS 17; before that, start the fill once the screen
+    /// has settled (`fillOnceSettled`).
+    @ViewBuilder
+    func placedAsOnePiece() -> some View {
+        if #available(iOS 17.0, watchOS 10.0, *) {
+            geometryGroup()
+        } else {
+            self
+        }
+    }
+
+    /// Fills a ring from empty when its screen appears and empties it when it goes. On iOS 17 the ring is
+    /// placed as one piece (`placedAsOnePiece`), so it can start at once; before that it waits for the
+    /// screen's first layout, or the ring would slide in from the corner.
+    func fillOnceSettled(_ filled: Binding<Bool>) -> some View {
+        modifier(FillOnceSettled(filled: filled))
+    }
+}
+
+private struct FillOnceSettled: ViewModifier {
+    @Binding var filled: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .task {
+                if #unavailable(iOS 17.0, watchOS 10.0) {
+                    try? await Task.sleep(nanoseconds: 80_000_000)
+                }
+                filled = true
+            }
+            .onDisappear { filled = false }
+    }
 }
 
 #if os(watchOS)
@@ -4783,6 +4833,26 @@ struct IslamArabicFontPicker: View {
         .pickerStyle(.segmented)
     }
 }
+
+#if HAS_QURAN
+/// Same Font Everywhere (`Settings.oneArabicFont`): one switch, under every Arabic font picker of the app.
+struct OneArabicFontToggle: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+
+    private var caption: String {
+        #if HAS_HADITH
+        return String(localized: "The hadith books, duas, names and articles use the Quran's font. Off, they keep their own.")
+        #else
+        return String(localized: "The duas, names and articles use the Quran's font. Off, they keep their own.")
+        #endif
+    }
+
+    var body: some View {
+        SettingsToggle(String(localized: "Same Font Everywhere"), caption: caption,
+                       isOn: Binding(get: { islamSettings.oneArabicFont }, set: { Settings.shared.setOneArabicFont($0) }))
+    }
+}
+#endif
 #endif
 
 extension Color {
@@ -5993,6 +6063,67 @@ struct SectionHeaderAction: View {
             .textCase(nil)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// A header's DOOR ("Show All", "View All", the summaries' Today): the accent pill the Quran and Hadith
+/// summaries' headers have always carried (Abu, 2026-12-20: "Make show all button at the top of Al Islam
+/// look like a pill"). A page opens from a pill; an action on the section itself (Hide, Clear All, Attach)
+/// stays `SectionHeaderAction`'s words.
+struct SectionHeaderPill: View {
+    let title: String
+    var systemImage: String? = nil
+    let action: () -> Void
+
+    init(_ title: String, systemImage: String? = nil, action: @escaping () -> Void) {
+        self.title = title
+        self.systemImage = systemImage
+        self.action = action
+    }
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            action()
+        } label: {
+            SectionHeaderPillLabel(title, systemImage: systemImage)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The pill itself, for a header whose door is a link of its own.
+struct SectionHeaderPillLabel: View {
+    @Environment(\.appearance) private var appearance
+
+    let title: String
+    let systemImage: String?
+
+    init(_ title: String, systemImage: String? = nil) {
+        self.title = title
+        self.systemImage = systemImage
+    }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .accessibilityHidden(true)
+            }
+            Text(title)
+                .lineLimit(1)
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundColor(appearance.accent)
+        // A List uppercases its header; a door reads in title case.
+        .textCase(nil)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 5)
+        .background(Capsule().fill(appearance.accent.opacity(0.2)))
+        // The edge the count pills and the tab capsules have, so it reads as one of them on a dark ground.
+        .overlay(Capsule().strokeBorder(appearance.accent.opacity(0.3), lineWidth: 0.75))
+        // Taller to the finger than to the eye.
+        .contentShape(Rectangle().inset(by: -5))
     }
 }
 

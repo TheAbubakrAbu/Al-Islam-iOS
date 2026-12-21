@@ -1252,32 +1252,41 @@ struct ArticleVersus: View {
         }
     }
 
+    /// The side that is right where the other is wrong.
+    enum Correct: Hashable { case left, right }
+
     @Environment(\.appearance) private var appearance
 
     let left: Side
     let right: Side
     /// The Arabic is Quran text (set in the Quran face) rather than a term (the Islam face).
     var quranic: Bool = true
+    /// Only a pair of right and wrong tints a side: a falsehood beside the truth, a weak report beside a
+    /// sound one, a practice to avoid beside the Sunnah. Most pairs set two true things side by side (two
+    /// wordings of the Shahaadah, the adhan and the iqaamah, two schools), and both are drawn alike (Abu,
+    /// 2026-12-20: a coloured side "generally means that one is correct and the other isn't").
+    var correct: Correct? = nil
 
-    init(_ left: Side, _ right: Side, quranic: Bool = true) {
+    init(_ left: Side, _ right: Side, quranic: Bool = true, correct: Correct? = nil) {
         self.left = left
         self.right = right
         self.quranic = quranic
+        self.correct = correct
     }
 
     var body: some View {
         #if os(watchOS)
         // One over the other: half a wrist broke the label itself ("MAKHAAR IJ").
         VStack(spacing: 4) {
-            side(left, emphasized: false)
-            side(right, emphasized: true)
+            side(left, emphasized: correct == .left)
+            side(right, emphasized: correct == .right)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, 2)
         #else
         HStack(alignment: .top, spacing: 8) {
-            side(left, emphasized: false)
-            side(right, emphasized: true)
+            side(left, emphasized: correct == .left)
+            side(right, emphasized: correct == .right)
         }
         // Both cards as tall as the taller one (Abu, 2026-12-07: "if u see 2 rows/grids/whatever in the
         // same row make them both the same height"): the row takes its height from the taller side, and

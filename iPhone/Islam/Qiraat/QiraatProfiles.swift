@@ -1151,8 +1151,11 @@ struct LeadingChipFlow: Layout {
         var rows: [[(index: Int, size: CGSize)]] = [[]]
         var x: CGFloat = 0
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
+            var size = subviews[index].sizeThatFits(.unspecified)
             let limit = rows.count == 1 ? width - firstRowTrailing : width
+            // One chip wider than the whole row (a long reader's name beside his words) wraps inside it
+            // instead of running over what stands next to it.
+            if size.width > width { size = subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil)) }
             if !rows[rows.count - 1].isEmpty, x + size.width > limit {
                 rows.append([])
                 x = 0

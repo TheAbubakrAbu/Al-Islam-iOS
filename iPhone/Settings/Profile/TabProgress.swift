@@ -117,7 +117,7 @@ struct TabProgressSections: View {
             .padding(.vertical, 4)
         } header: {
             SectionHeaderLine(String(localized: "YOUR PROGRESS"), accentTitle: true) {
-                SectionHeaderAction(String(localized: "View All")) { open(.progress) }
+                SectionHeaderPill(String(localized: "View All")) { open(.progress) }
                     .accessibilityLabel(String(localized: "View All Progress"))
             }
         } footer: {
@@ -199,7 +199,9 @@ struct TabProgressSections: View {
         #endif
         case .islam:
             return [
-                Figure(label: String(localized: "Counted on the tasbih"), value: count(stats.dhikrTotal), systemImage: "circle.hexagonpath.fill"),
+                // One word: a third of a row has no room for the whole of it, and all three would stack.
+                Figure(label: String(localized: "Dhikr"), value: count(stats.dhikrTotal), systemImage: "circle.hexagonpath.fill",
+                       spokenLabel: String(localized: "Counted on the tasbih")),
                 Figure(label: String(localized: "Day streak"), value: count(stats.dhikrStreak), systemImage: "flame.fill"),
                 Figure(label: String(localized: "Days with dhikr"), value: count(stats.dhikrActiveDays), systemImage: "calendar"),
             ]
@@ -253,7 +255,7 @@ struct TabProgressSections: View {
             .padding(.vertical, 4)
         } header: {
             SectionHeaderLine(String(localized: "ACHIEVEMENTS"), accentTitle: true) {
-                SectionHeaderAction(String(localized: "View All")) { open(.achievements) }
+                SectionHeaderPill(String(localized: "View All")) { open(.achievements) }
                     .accessibilityLabel(String(localized: "View All Achievements"))
             }
         }
@@ -273,6 +275,9 @@ extension View {
 
 private struct TabProgressDoors: ViewModifier {
     @Binding var door: TabProgressDoor?
+    /// Handed on to Your Progress, whose Your Stats door is greyed while Your Stats is open behind it.
+    @Environment(\.openScreens) private var openScreens
+    @Environment(\.openScreenInstances) private var openScreenInstances
 
     /// The page behind a badge's sheet is read once, as the sheet opens.
     private var stats: ProfileStats {
@@ -298,11 +303,184 @@ private struct TabProgressDoors: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .pushDestination(isPresented: pushed(.progress)) { LazyDestination { ProfileView() } }
-            .pushDestination(isPresented: pushed(.achievements)) { LazyDestination { ProfileView(landsOnAchievements: true) } }
+            .pushDestination(isPresented: pushed(.progress)) {
+                LazyDestination { ProfileView() }.carryingOpenScreens(openScreens, openScreenInstances)
+            }
+            .pushDestination(isPresented: pushed(.achievements)) {
+                LazyDestination { ProfileView(landsOnAchievements: true) }.carryingOpenScreens(openScreens, openScreenInstances)
+            }
             .sheet(item: badge) { badge in
                 BadgeDetailSheet(badge: badge, stats: stats)
             }
+    }
+}
+
+// MARK: - Every Stats page from any of them
+
+// Abu, 2026-12-20: "Allow me to switch to all different stats no matter where I am". Every Stats page wears
+// its title as a menu of the others, and a pick swaps the page in place: moving between them never stacks
+// one page on another, and Back still leads to where the first one opened from.
+
+/// The Stats pages the title menu lists, in the tabs' order. Grammar Stats is a lesson of the grammar
+/// course, with the course's own Previous and Next, so it stays there; Islam Stats has a door to it.
+enum StatsPage: String, CaseIterable, Identifiable {
+    #if HAS_ADHAN
+    case adhan
+    #endif
+    #if HAS_QURAN
+    case quran
+    case qiraat
+    #endif
+    #if HAS_HADITH
+    case hadith
+    #endif
+    case islam
+    case you
+
+    var id: String { rawValue }
+
+    /// The page's own title, the words its navigation bar shows.
+    var title: String {
+        switch self {
+        #if HAS_ADHAN
+        case .adhan: return String(localized: "Adhan Stats")
+        #endif
+        #if HAS_QURAN
+        case .quran: return String(localized: "Quran Stats")
+        case .qiraat: return String(localized: "Qiraat Stats")
+        #endif
+        #if HAS_HADITH
+        case .hadith: return String(localized: "Hadith Stats")
+        #endif
+        case .islam: return String(localized: "Islam Stats")
+        case .you: return String(localized: "Your Stats")
+        }
+    }
+
+    /// The tab bar's symbol for a tab's page, the Quran tab's Qiraat door's for Qiraat Stats, and Your
+    /// Progress's for Your Stats.
+    var systemImage: String {
+        switch self {
+        #if HAS_ADHAN
+        case .adhan:
+            if #available(iOS 26.0, *) { return "mecca" }
+            return "safari"
+        #endif
+        #if HAS_QURAN
+        case .quran: return "character.book.closed.ar"
+        case .qiraat: return "arrow.left.and.right.text.vertical"
+        #endif
+        #if HAS_HADITH
+        case .hadith: return "books.vertical"
+        #endif
+        case .islam: return "moon.stars"
+        case .you: return "person.crop.circle"
+        }
+    }
+
+    /// What says the page is open, for the doors to it further along (`OpenScreenLink`).
+    var screen: OpenScreen {
+        switch self {
+        #if HAS_ADHAN
+        case .adhan: return .adhanStats
+        #endif
+        #if HAS_QURAN
+        case .quran: return .quranStats
+        case .qiraat: return .qiraatNumbers
+        #endif
+        #if HAS_HADITH
+        case .hadith: return .hadithStats
+        #endif
+        case .islam: return .islamStats
+        case .you: return .yourStats
+        }
+    }
+}
+
+/// A Stats page with the others a tap on its title away (`toolbarTitleMenu`). Every door to a Stats page
+/// opens one of these. A page further back on the stack is greyed in the menu: with Your Progress
+/// offering Your Stats, and Quran Stats offering Qiraat Stats, two hosts could otherwise walk into each
+/// other forever (the no-infinite-chains rule).
+struct StatsHost: View {
+    @State private var page: StatsPage
+    /// The page it opened on: Qiraat Stats stays in the menu after a switch away from it, even while
+    /// Show Riwayah / Qiraah is off.
+    private let start: StatsPage
+    /// Opened from a day tile or the sky, Adhan Stats leads with the day's charts; picked from the menu,
+    /// with the person's progress, like the other pages.
+    @State private var dayLeads: Bool
+    /// Quran Stats on the Quran tab opens a tapped surah or ayah in the reader.
+    private let openInReader: ((Int, Int?) -> Void)?
+
+    /// The screens open further back (read before this host adds its own page).
+    @Environment(\.openScreens) private var openBehind
+
+    init(_ page: StatsPage, dayLeads: Bool = false, openInReader: ((Int, Int?) -> Void)? = nil) {
+        _page = State(initialValue: page)
+        start = page
+        _dayLeads = State(initialValue: dayLeads)
+        self.openInReader = openInReader
+    }
+
+    var body: some View {
+        if #available(iOS 16.0, *) {
+            content
+                .openScreen(page.screen)
+                .toolbarTitleMenu { menu }
+        } else {
+            // The siblings' iOS 15 floor has no title menu: the page opens on its own there.
+            content
+                .openScreen(page.screen)
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch page {
+        #if HAS_ADHAN
+        case .adhan: DayAndNightView(dayLeads: dayLeads)
+        #endif
+        #if HAS_QURAN
+        case .quran: QuranInNumbersView(open: openInReader)
+        case .qiraat: QiraatInNumbersView()
+        #endif
+        #if HAS_HADITH
+        case .hadith: HadithInNumbersView()
+        #endif
+        case .islam: IslamStatsView()
+        case .you: YouInNumbersView()
+        }
+    }
+
+    /// Qiraat Stats only while the Quran tab shows the qiraat, unless this host is about them.
+    private var listed: [StatsPage] {
+        StatsPage.allCases.filter { candidate in
+            #if HAS_QURAN
+            if candidate == .qiraat {
+                return Settings.shared.showQiraahDetails || start == .qiraat || page == .qiraat
+            }
+            #endif
+            return true
+        }
+    }
+
+    /// Each page as a checkable item, the open one checked.
+    @ViewBuilder
+    private var menu: some View {
+        ForEach(listed) { candidate in
+            Toggle(isOn: Binding(get: { candidate == page }, set: { isOn in
+                guard isOn, candidate != page else { return }
+                Settings.shared.hapticFeedback()
+                dayLeads = false
+                page = candidate
+            })) {
+                Label(candidate.title, systemImage: candidate.systemImage)
+            }
+            // The app's switches are drawn as rows elsewhere; in a menu a Toggle must stay the system's
+            // checkmark (`menu-toggle-style-trap`).
+            .toggleStyle(.automatic)
+            .disabled(candidate != page && openBehind.contains(candidate.screen))
+        }
     }
 }
 #endif

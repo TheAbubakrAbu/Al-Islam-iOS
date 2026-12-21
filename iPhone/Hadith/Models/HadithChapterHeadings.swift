@@ -209,7 +209,8 @@ final class HadithChapterHeadingIndex: @unchecked Sendable {
     /// are in all. The titles only, Arabic for an Arabic query and English otherwise (the chapter
     /// search's rule): an opening verse matches as the hadiths' own text does, in the hadith search.
     /// Off the main thread: the first search of a book folds its titles (al-Bukhari's 4,083).
-    func search(slug: String, query: HadithFold.Query, limit: Int) -> (matches: [Match], total: Int) {
+    /// `letters` (Exact Letters) holds a title to the letters as typed.
+    func search(slug: String, query: HadithFold.Query, letters: SearchLetters? = nil, limit: Int) -> (matches: [Match], total: Int) {
         guard !query.isEmpty, books[slug] != nil else { return ([], 0) }
         lock.lock()
         var folded = foldCache[slug]
@@ -226,6 +227,10 @@ final class HadithChapterHeadingIndex: @unchecked Sendable {
         var matches: [Match] = []
         var total = 0
         for entry in folded ?? [] where (query.isArabic ? entry.arabic : entry.english).contains(query.folded) {
+            if let letters {
+                guard let title = heading(slug: slug, index: entry.index),
+                      letters.hold(in: query.isArabic ? title.arabic : title.english) else { continue }
+            }
             total += 1
             if matches.count < limit, let heading = heading(slug: slug, index: entry.index) {
                 matches.append(Match(heading: heading, row: entry.row))
@@ -498,7 +503,9 @@ struct HadithChapterHeadingArabic: View {
 
     var body: some View {
         let custom = settings.hadithArabicWantsCustomFace
-        let words = Text(verbatim: HadithTashkeel.shown(text))
+        // A heading takes Hide Tashkeel and Hide Dots but keeps its letters joined: Beginner Mode spaces
+        // out the narrations a person practises reading, not the titles over them.
+        let words = Text(verbatim: HadithTashkeel.shown(text, spacing: false))
             .font(custom ? Font.arabic(settings.nonQuranArabicFontName, size: size) : .system(size: size, weight: weight))
             .arabicFontDesign(custom: custom)
             // A title is the divider's label; a note's Arabic is a paragraph, as quiet as its own.

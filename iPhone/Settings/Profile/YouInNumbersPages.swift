@@ -410,7 +410,11 @@ struct YouInNumbersCard: View {
                 .accessibilityAddTraits(.isButton)
             }
         }
-        .onAppear { refresh() }
+        .onAppear {
+            refresh()
+            // Your Stats' record, gathered while this card is on screen, so the page opens whole.
+            YouRecord.prewarm()
+        }
         .onChange(of: scenePhase) { phase in if phase == .active { refresh() } }
     }
 

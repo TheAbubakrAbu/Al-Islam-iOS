@@ -663,9 +663,10 @@ struct AyahWaveform: View {
             }
             .environment(\.layoutDirection, .leftToRight)
             HStack {
-                Text("1")
+                // Both ends formatted alike: the catalog's "1" is an Arabic-Indic ١ beside a Western 6,236.
+                Text(verbatim: 1.formatted())
                 Spacer()
-                Text(atlas.flatWords.count.formatted())
+                Text(verbatim: atlas.flatWords.count.formatted())
             }
             .font(.caption2)
             .monospacedDigit()

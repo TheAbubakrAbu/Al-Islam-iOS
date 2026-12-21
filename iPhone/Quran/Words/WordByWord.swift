@@ -527,6 +527,78 @@ enum CrossLanguageWordHighlight {
         return spans
     }
 
+    /// What a Quran row lights when its words are known by their PLACE in the ayah, not by a query.
+    /// Match: Root lists an ayah for its words of a root, and their spelling is no guide to them:
+    /// مَنَّ ("He bestowed") is spelled like every مِن beside it, and the text with its marks hidden
+    /// spells مَوَٰزِينُهُۥ another way than the text with them. `places` count the words of
+    /// `rawText` (the ayah with its marks, in the order `MorphologyStore` numbers them).
+    ///
+    /// Nil when `displayText` cannot be lined up with those words (a riwayah worded another way):
+    /// the row then paints by spelling. The translation and transliteration lines light what
+    /// renders the words, by the pack and then the words' own glosses (sources 1 and 2 above, never
+    /// the lexicon's guess); pass "" for a line the row does not light.
+    static func quranSpans(litWords places: [Int], surah: Int, ayah: Int, rawText: String, displayText: String,
+                           beginnerSpaced: Bool = false, saheeh: String, mustafa: String,
+                           transliteration: String = "") -> QuranSpans? {
+        let key = "w\(places)\u{0000}\(surah):\(ayah)\u{0000}\(displayText.hashValue)\u{0000}\(saheeh.hashValue)\u{0000}\(mustafa.hashValue)\u{0000}\(transliteration.hashValue)" as NSString
+        if let cached = quranSpansCache.object(forKey: key) { return cached.spans }
+        let ranges = WordTokens.ranges(in: displayText, beginnerSpaced: beginnerSpaced)
+        guard let shown = displayTokens(ofRawPlaces: places, rawText: rawText, displayCount: ranges.count),
+              !shown.isEmpty else { return nil }
+        let tokens = Set(shown)
+
+        var glossTerms: [String]?
+        func ownTerms() -> [String] {
+            if let glossTerms { return glossTerms }
+            var terms: [String] = []
+            if let glosses = WordByWordStore.shared.glosses(surah: surah, ayah: ayah, rawText: rawText, displayText: displayText),
+               glosses.count == ranges.count {
+                let ns = displayText as NSString
+                var seen = Set<String>()
+                for index in shown {
+                    let named = namedWords(contentWords(of: glosses[index]),
+                                           foldedToken: lookupFold(ns.substring(with: ranges[index])))
+                    for word in named where seen.insert(word).inserted { terms.append(word) }
+                }
+            }
+            glossTerms = terms
+            return terms
+        }
+        func line(_ text: String, _ translation: WordAlignmentStore.Translation) -> [NSRange] {
+            guard !text.isEmpty else { return [] }
+            if let alignment = WordAlignmentStore.shared.arabicTokens(
+                surah: surah, ayah: ayah, translation: translation, english: text,
+                rawArabic: rawText, displayArabic: displayText) {
+                let spans = englishSpans(rendering: tokens, alignment: alignment, in: text)
+                if !spans.isEmpty { return spans }
+            }
+            return wordSpans(of: ownTerms(), in: text)
+        }
+        let spans: QuranSpans = (
+            shown.map { ranges[$0] }, line(saheeh, .saheeh), line(mustafa, .mustafa),
+            transliterationSpans(of: tokens, transliteration: transliteration, surah: surah, ayah: ayah,
+                                 rawText: rawText, displayText: displayText))
+        quranSpansCache.setObject(QuranSpansEntry(spans), forKey: key)
+        return spans
+    }
+
+    /// Where the words at `places` of the raw text stand among the DISPLAYED text's words: the same
+    /// place, unless hiding the signs deleted a standalone ۞ before them (`WordByWordStore.entries`'
+    /// rule). In order, each once. Nil when the two texts are not the same words.
+    private static func displayTokens(ofRawPlaces places: [Int], rawText: String, displayCount: Int) -> [Int]? {
+        let raw = WordTokens.tokens(in: rawText)
+        let wanted = Set(places)
+        if raw.count == displayCount { return wanted.filter { $0 >= 0 && $0 < displayCount }.sorted() }
+        var shown: [Int] = []
+        var next = 0
+        for (place, token) in raw.enumerated()
+        where !token.removingArabicDiacriticsAndSigns.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if wanted.contains(place) { shown.append(next) }
+            next += 1
+        }
+        return next == displayCount ? shown : nil
+    }
+
     private static func computeQuranSpans(query: String, surah: Int, ayah: Int, rawText: String, displayText: String,
                                           saheeh: String, mustafa: String, transliteration: String,
                                           wordRule: SearchWordRule) -> QuranSpans {
@@ -3675,6 +3747,28 @@ private enum WordAcrossRiwayat {
         return out
     }
 
+    /// The Hafs ayah a word stands in, its words there, and how many words that ayah has.
+    struct HafsPlace: Hashable {
+        let surah: Int
+        let ayah: Int
+        let words: Range<Int>
+        let count: Int
+    }
+
+    static func hafsPlace(_ context: Context) -> HafsPlace? {
+        guard let range = context.hafsRange else { return nil }
+        var start = 0
+        for ayah in context.hafsSpan {
+            let count = hafsTokens(surah: context.surah, span: ayah...ayah).count
+            if range.lowerBound < start + count {
+                return HafsPlace(surah: context.surah, ayah: ayah,
+                                 words: (range.lowerBound - start)..<min(range.upperBound - start, count), count: count)
+            }
+            start += count
+        }
+        return nil
+    }
+
     /// One word's answer for the Qiraat tab, under both of the Qiraat Explorer's tiers, so its
     /// Every Difference switch changes the block at once.
     struct Found {
@@ -3686,6 +3780,8 @@ private enum WordAcrossRiwayat {
         let real: Grouping
         /// Every spelling apart.
         let every: Grouping
+        /// Where Hafs has the word, for its madds.
+        let hafsPlace: HafsPlace?
 
         func grouping(everyDifference: Bool) -> Grouping { everyDifference ? every : real }
 
@@ -3747,7 +3843,7 @@ private enum WordAcrossRiwayat {
                 cells: byQiraah(pairs, currentTag: context.tag, hafsSpelling: hafs, keyOf: keyOf)
             )
         }
-        let value = Found(real: grouping(realKey), every: grouping(spellingKey))
+        let value = Found(real: grouping(realKey), every: grouping(spellingKey), hafsPlace: hafsPlace(context))
         store.put(value, for: key)
         return value
     }
@@ -3936,6 +4032,9 @@ private struct WordAcrossRiwayatSection: View {
     /// The card opens at once; this block fills in when the comparison lands.
     @State private var comparing = false
     @State private var compareTask: Task<Void, Never>?
+    /// The madds in this word, with who has them and how long each holds them, and everyone asked.
+    @State private var madds: [QiraatMaddEntry] = []
+    @State private var maddReaders: [String] = []
 
     private var readings: [WordRiwayahReading] { found?.grouping(everyDifference: everyDifference).readings ?? [] }
     private var cells: [WordQiraahCell] { found?.grouping(everyDifference: everyDifference).cells ?? [] }
@@ -4018,6 +4117,8 @@ private struct WordAcrossRiwayatSection: View {
                 // measured for one word must not carry to the next).
                 WordByQiraahGrid(cells: cells)
                     .id(cells.map(\.id).joined(separator: "|") + (everyDifference ? "|every" : "|real"))
+
+                maddLengths
             } else if comparing {
                 Divider()
                     .padding(.bottom, 4)
@@ -4030,6 +4131,45 @@ private struct WordAcrossRiwayatSection: View {
             compareTask?.cancel()
             compareTask = nil
         }
+        .task(id: found?.hafsPlace) { await findMadds() }
+    }
+
+    /// A word with a madd says how long each riwayah holds it (Abu, 2026-12-20: "Mention madd lengths in
+    /// tajweed legend and in comparing"), as the Explorer says it for a whole ayah. Last, so nothing on the
+    /// card moves when it lands; a word with only natural vowels has nothing to compare and shows nothing.
+    @ViewBuilder
+    private var maddLengths: some View {
+        if !madds.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("HOW LONG THE MADDS ARE HELD")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.secondary)
+                ForEach(madds) { entry in
+                    QiraatMaddsInAyah(entry: entry, compared: maddReaders, accent: accent,
+                                      face: { settings.quranArabicFontName(for: $0) },
+                                      customFace: settings.quranUsesCustomArabicFace, fontSize: Double(wordFontSize))
+                }
+            }
+            .padding(.top, 4)
+        }
+    }
+
+    /// The madds that begin in this word, out of the ayah's as the Explorer finds them, each in its own
+    /// riwayah's text. The place is built off the main thread and shared with the Explorer.
+    @MainActor
+    private func findMadds() async {
+        guard let at = found?.hafsPlace else { return }
+        let tags = QiraatPlacesStore.shared.enabledTags, every = everyDifference, data = QuranData.shared
+        let key = QiraatPlaceCache.key(surah: at.surah, ayah: at.ayah, tags: tags, everyDifference: every)
+        let place = await QiraatPlaceCache.shared.place(key) {
+            await QiraatPlaceBuilder.build(surah: at.surah, hafsAyah: at.ayah, tags: tags, everyDifference: every, quranData: data)
+        }
+        guard !Task.isCancelled, place.hafsTokens.count == at.count else { return }
+        let here = place.madds.mapValues { spots in spots.filter { at.words.contains($0.word) } }
+        let compared = ([Settings.Riwayah.hafsTag] + place.sides.map(\.tag)).filter { here[$0] != nil }
+        maddReaders = compared
+        madds = QiraatMaddEntry.entries(here, tags: compared)
     }
 
     /// One reading: its readers as qiraah chips and how many riwayat that is, the word across from
@@ -4689,11 +4829,30 @@ struct WordMeaningSheet: View {
             StudyCard(title: signs.count == 1 ? String(localized: "SIGN ON THIS WORD") : String(localized: "SIGNS ON THIS WORD")) {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(signs) { sign in
-                        StopSignDetail(sign: sign, accent: settings.accentColor.color, showsExample: false)
+                        // What it asks, here; how often and where it comes, the sign in an ayah and the
+                        // door to every other one, on a tap.
+                        ExplainButton(term: .sign(sign.key)) {
+                            ExplainMark(alignment: .top) { signRow(sign) }
+                        }
                     }
                 }
             }
             .padding(.top, 2)
+        }
+    }
+
+    private func signRow(_ sign: StopSignInfo) -> some View {
+        let accent = settings.accentColor.color
+        return VStack(alignment: .leading, spacing: 10) {
+            // In Arabic and Urdu the title already is the Arabic term.
+            LegendCardHeader(title: sign.title,
+                             arabic: AppLanguage.isArabicScript ? nil : sign.arabicName,
+                             subtitle: AppLanguage.isArabicScript ? nil : sign.transliteration,
+                             color: accent) {
+                StopSignGlyph(sign: sign, size: 36, fallback: .title.weight(.semibold), accent: accent)
+            }
+            QuotedArabicText(sign.meaning, .subheadline)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -5096,7 +5255,7 @@ struct WordMeaningSheet: View {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(rules) { rule in
                         VStack(alignment: .leading, spacing: 8) {
-                            lessonRow(rule.lessonID) {
+                            ExplainedRuleRow(ruleID: rule.legendRuleID(cause: causes[rule]), lessonID: rule.lessonID) {
                                 HStack(alignment: .top, spacing: 10) {
                                     Circle()
                                         .fill(rule.color)
@@ -5105,7 +5264,7 @@ struct WordMeaningSheet: View {
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(rule.englishTitle)
                                             .font(.subheadline.weight(.medium))
-                                        Text(rule.transliteration)
+                                        Text(causes[rule]?.named?.name ?? rule.transliteration)
                                             .font(.caption)
                                             .foregroundColor(.secondary)
                                         // How long it is held (2026-12-13), the legend's own count.
@@ -5121,7 +5280,7 @@ struct WordMeaningSheet: View {
                                         }
                                     }
                                     Spacer()
-                                    Text(rule.arabicTitle)
+                                    Text(causes[rule]?.named?.arabic ?? rule.arabicTitle)
                                         .arabicName(.subheadline)
                                         .foregroundColor(rule.color)
                                 }
@@ -5148,7 +5307,9 @@ struct WordMeaningSheet: View {
         if settings.isHafsDisplay {
             WordLettersCard(word: focus.rawToken,
                             endsAyah: focus.location.token == focus.rawTokens.count - 1,
-                            fontName: hafsFontName)
+                            fontName: hafsFontName,
+                            steps: TajweedStore.shared.wordSteps(surah: focus.surah.id, ayah: focus.ayah.id, text: focus.rawText,
+                                                                 wordRange: focus.range, painted: true))
                 .background(Color.clear.id(wordLettersAnchorID))
         }
         // Every raa, heavy letter and laam of Allah's name in the word, heavy or light and why, colors
@@ -5158,7 +5319,7 @@ struct WordMeaningSheet: View {
                 StudyCard(title: String(localized: "HEAVY AND LIGHT")) {
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(weights) { weight in
-                            lessonRow(weight.lessonID) {
+                            ExplainedRuleRow(ruleID: weight.legendRuleID, lessonID: weight.lessonID) {
                                 weightRow(weight)
                             }
                         }
@@ -5185,39 +5346,11 @@ struct WordMeaningSheet: View {
             StudyCard(title: title) {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(notes) { note in
-                        lessonRow(note.lessonID) {
+                        ExplainedRuleRow(ruleID: note.legendRuleID, lessonID: note.lessonID) {
                             noteRow(note)
                         }
                     }
                 }
-            }
-        }
-    }
-
-    /// A row of the Tajweed page as a door to the lesson that teaches it (Abu, 2026-12-08: "tap a
-    /// note to open its lesson"). The lesson is pushed inside the card's own stack, so Back returns
-    /// to the word. A row with no lesson keeps the chevron's room, so the Arabic names down the
-    /// card's edge stay in one line.
-    @ViewBuilder
-    private func lessonRow<Row: View>(_ lessonID: String?, @ViewBuilder row: () -> Row) -> some View {
-        let content = row()
-        let chevron = Image(systemName: "chevron.forward")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.tertiary)
-        if let lessonID, TajweedLessonsStore.isBundled {
-            TajweedLessonLink(lessonID: lessonID) {
-                HStack(alignment: .center, spacing: 8) {
-                    content
-                    chevron
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(Text("Opens its lesson in the Tajweed course"))
-        } else {
-            HStack(alignment: .center, spacing: 8) {
-                content
-                chevron.hidden()
             }
         }
     }

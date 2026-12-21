@@ -550,7 +550,7 @@ struct ShareAyahSheet: View {
 
         if settings.showSurahInformation {
             if settings.showQiraahDetails && shareSettings.includeQiraah, !s.isEmpty { s += "\n" } else { sepIfNeeded() }
-            s += "\(surah.ayahCountLabel()) – \(surah.pageCountLabel) – \(surah.type.capitalized.localizedDisplay) \(surah.type == "makkan" ? "🕋" : "🕌")"
+            s += "\(surah.ayahCountLabel()) – \(surah.pageCountLabel) – \(surah.type.capitalized.localizedDisplay)"
         }
 
         return s
@@ -1538,7 +1538,7 @@ extension ShareAyahSheet {
         }
         if settings.showSurahInformation {
             if shareSettings.includeQiraah, !s.isEmpty { s += "\n" } else { sepIfNeeded() }
-            s += "\(surah.ayahCountLabel()) – \(surah.pageCountLabel) – \(surah.type.capitalized.localizedDisplay) \(surah.type == "makkan" ? "🕋" : "🕌")"
+            s += "\(surah.ayahCountLabel()) – \(surah.pageCountLabel) – \(surah.type.capitalized.localizedDisplay)"
         }
         return s
     }
@@ -1826,7 +1826,7 @@ extension ShareAyahSheet {
         if settings.showSurahInformation, groups.count == 1 {
             let only = groups[0].surah
             addText(NSAttributedString(
-                string: "\(only.ayahCountLabel()) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay) \(only.type == "makkan" ? "🕋" : "🕌")",
+                string: "\(only.ayahCountLabel()) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay)",
                 attributes: captionAttr), gap: hasCitation ? 4 : 20)
         }
 
@@ -1960,7 +1960,7 @@ extension ShareAyahSheet {
         if settings.showSurahInformation, groups.count == 1 {
             let only = groups[0].surah
             if includeRiwayah, !s.isEmpty { s += "\n" } else { sepIfNeeded() }
-            s += "\(only.ayahCountLabel()) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay) \(only.type == "makkan" ? "🕋" : "🕌")"
+            s += "\(only.ayahCountLabel()) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay)"
         }
         return s
     }

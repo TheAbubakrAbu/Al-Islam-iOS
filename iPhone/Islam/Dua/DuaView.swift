@@ -1554,7 +1554,7 @@ private enum DuaCollections {
             DuaItem(hadith: "bukhari:834", cite: "Sahih al-Bukhari 834", arabic: 47...67, english: 49...82, transliteration: "Allahumma inni Dhalamtu nafsi Dhulman katheeran, wa la yaghfirudh-dhunooba illa anta, faghfir li maghfiratan min ‘indika, warHamni, innaka antal-Ghafoorur-RaHeem", note: "Taught by the Prophet ﷺ to Abu Bakr to say in prayer"),
             DuaItem(hadith: "abudawud:1517", cite: "Sunan Abi Dawud 1517", arabic: 46...56, english: 7...28, transliteration: "Astaghfirullahal-ladhi la ilaaha illa huwal-Hayyul-Qayyoomu wa atoobu ilayh", note: "Whoever says it is forgiven, even if he had fled from battle"),
             DuaItem(hadith: "muslim:483", cite: "Sahih Muslim 483", arabic: 43...53, english: 11...26, transliteration: "Allahumma-ghfir li dhanbi kullah, diqqahu wa jillah, wa awwalahu wa aakhirah, wa ‘alaaniyatahu wa sirrah", note: "Said by the Prophet ﷺ in prostration"),
-            DuaItem(hadith: "abudawud:4859", cite: "Sunan Abi Dawud 4859", arabic: 48...59, english: 20...51, transliteration: "SubHaanakallahumma wa biHamdika, ashhadu an la ilaaha illa anta, astaghfiruka wa atoobu ilayk", note: "Said on rising from a gathering, an expiation for whatever happened in it")
+            DuaItem(hadith: "abudawud:4859", cite: "Sunan Abi Dawud 4859", arabic: 48...59, english: 20...51, transliteration: "SubHaanakallahumma wa biHamdika, ashhadu allaa ilaaha illa anta, astaghfiruka wa atoobu ilayk", note: "Said on rising from a gathering, an expiation for whatever happened in it")
         ]
     )
 
@@ -2485,7 +2485,7 @@ struct HisnDuaOfTheDayCard: View {
             }
 
             Text.islamArabic(entry.saidArabic, highlightAllah: settings.highlightAllahNamesIslam)
-                .font(.custom(settings.nonQuranArabicFontName, size: 28))
+                .font(.custom(settings.nonQuranArabicFontName, size: settings.islamArabicSize(28)))
                 .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                 // The Arabic sits on the right in both interfaces: there the leading edge is the right.
                 .multilineTextAlignment(layoutDirection == .rightToLeft ? .leading : .trailing)
@@ -2634,7 +2634,7 @@ struct DuaSourceSheet: View {
         case .narration(let narration):
             eyebrow(narration.isExcerpt ? String(localized: "THE FULL NARRATION") : String(localized: "AS HISN AL-MUSLIM GIVES IT"))
             arabic(Text.islamArabic(narration.arabic, highlightAllah: settings.highlightAllahNamesIslam)
-                    .font(.custom(settings.nonQuranArabicFontName, size: 24)),
+                    .font(.custom(settings.nonQuranArabicFontName, size: settings.islamArabicSize(24))),
                    custom: settings.islamUsesCustomArabicFace)
             if !narration.transliteration.isEmpty, narration.transliteration != "--" {
                 Text(narration.transliteration)
@@ -2679,7 +2679,7 @@ struct DuaSourceSheet: View {
             eyebrow(String(localized: "THE FULL NARRATION"))
             if let hadith {
                 arabic(Text.islamArabic(hadith.arabic, highlightAllah: settings.highlightAllahNamesIslam)
-                        .font(.custom(settings.nonQuranArabicFontName, size: 22)),
+                        .font(.custom(settings.nonQuranArabicFontName, size: settings.islamArabicSize(22))),
                        custom: settings.islamUsesCustomArabicFace)
                 if !hadith.narrator.isEmpty {
                     Text(hadith.narrator)

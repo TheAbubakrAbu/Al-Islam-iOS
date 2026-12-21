@@ -206,7 +206,7 @@ func ayahPlayFromMenuItems(
 /// its own words ("Play 2×", "Play Forever", a RECITER card with "Change"); one list means the rows,
 /// their order and their wording cannot drift apart again.
 ///
-/// Choose Reciter leads, then Other Options, Play Ayah by Ayah, Play Last Listened, and Play Surah
+/// Choose Reciter leads, then Other Options, Play Ayah by Ayah, Play Last Listened (naming the surah), and Play Surah
 /// at the bottom (the user-picked order; hosts keep declared order with `fixedMenuOrder`). With more
 /// than one surah on screen (`onScreen`: page 604 carries 112, 113 and 114), Play Surah and Play Ayah
 /// by Ayah ask which. Test Mode is not here: it is a way of READING, so it sits with the other reading
@@ -363,14 +363,17 @@ struct SurahPlaybackMenuItems: View {
             }
         }
 
-        if canResumeLast, let last = settings.lastListenedSurah {
+        // Always there once something has been listened to, named, whichever surah is on screen (Abu,
+        // 2026-12-20: "always have play last listened (X) where X is surah name no matter what"). It
+        // used to show only on the surah it would resume.
+        if let last = settings.lastListenedSurah {
             Button {
                 settings.hapticFeedback()
                 quranPlayer.playSurah(surahNumber: last.surahNumber, surahName: last.surahName,
                                       certainReciter: true)
                 onStarted?()
             } label: {
-                Label("Play Last Listened", systemImage: "play.fill")
+                Label("Play Last Listened (\(last.displaySurahName))", systemImage: "play.fill")
             }
         }
 

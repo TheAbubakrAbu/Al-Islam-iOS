@@ -624,22 +624,10 @@ final class TajweedPaintTests: XCTestCase {
 
 // MARK: - Legend examples
 
-/// Every Hafs rule's example ayah (`TajweedLegendCategory.exampleAyah`) must carry the rule where the
-/// engine colors it, or the legend would show an example with nothing colored (2026-11-01).
+/// The Hafs rules' short examples must carry their rules where the engine colors them, or a card would
+/// show an example with nothing colored (2026-11-01).
 @MainActor
 final class TajweedLegendExampleTests: XCTestCase {
-    func testEveryRuleExamplePaintsItsRule() async throws {
-        let data = QuranData.shared
-        await data.waitUntilLoaded()
-        for item in TajweedLegendCategory.allCases {
-            let place = item.exampleAyah
-            let ayah = try XCTUnwrap(data.ayah(surah: place.surah, ayah: place.ayah), "\(item.rawValue): no ayah \(place.surah):\(place.ayah)")
-            let text = ayah.rawArabicText(surahId: place.surah, qiraahOverride: "")
-            let styled = TajweedStore.legendExamples.exampleText(surah: place.surah, ayah: place.ayah, text: text, category: item)
-            XCTAssertNotNil(styled, "\(item.rawValue): \(place.surah):\(place.ayah) paints nothing of the rule")
-        }
-    }
-
     /// Every short example under a rule's kinds (`TajweedLegendCategory.kinds`, 2026-12-09) shows the
     /// colors it lists inside its own words, and a phrase listed with no color has none of the rule it
     /// stands beside (the moon-letter laam).

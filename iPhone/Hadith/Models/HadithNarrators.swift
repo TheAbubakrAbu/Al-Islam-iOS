@@ -18,7 +18,8 @@ import Foundation
 
 /// The six counts a profile carries, in the pack's order (`grade_category` in the script): the
 /// strongest word of each grader's verdict, "graders differ" when they disagree, "none" for a book
-/// that records no grading. The two Sahihs carry no grade line by design and count as sahih.
+/// that records no grading. The pack weighs every grader, which the app shows for All Graders alone; by
+/// one grader (`HadithGrader`) the counts are made again and nothing is "graders differ". The two Sahihs carry no grade line by design and count as sahih.
 enum HadithGradeCategory: Int, CaseIterable {
     case sahih = 0, hasan, daif, differ, other, none
 
@@ -31,6 +32,213 @@ enum HadithGradeCategory: Int, CaseIterable {
         case .other: return String(localized: "Other verdicts")
         case .none: return String(localized: "No grade recorded")
         }
+    }
+
+    /// Where one grader's verdict is counted: a fabricated report with the weak.
+    init(tier: HadithVerdictTier) {
+        switch tier {
+        case .sahih: self = .sahih
+        case .hasan: self = .hasan
+        case .daif, .mawdoo: self = .daif
+        }
+    }
+}
+
+/// Whose grading the app goes by where graders differ over a hadith: the Hadith Grades setting (Abu,
+/// 2026-12-20: "for hadiths so many ahdith differ so can we make it where i can choose which person graded
+/// it like albani or maybe just have albani be the default?"). Of the 27,567 graded hadiths on the shelf
+/// 17,797 have more than one grader, and on 5,633 of those the graders name different grades, so the badge
+/// read a range ("Da'if to Sahih") and the counts filed the hadith under "Graders differ".
+///
+/// With one grader chosen every hadith has one grade: that scholar's, or, where they gave none, the next
+/// grader's in line. The two Sahihs carry no grader's verdict and are sahih whoever is chosen.
+enum HadithGrader: String, CaseIterable, Identifiable, Sendable {
+    /// In the order a hadith falls back through them, which is how many of the shelf's hadiths each has
+    /// graded, from al-Albani's 23,255 down to 2,304.
+    case albani, zubair, darussalam, shuaib, abuGhuddah, fouad, muhyi, shakir, bashar
+    /// Every grader weighed at once: one grade where they agree, "Graders differ" where they do not.
+    case all
+
+    static let settingKey = "hadithGrader"
+
+    /// The reader's choice, readable from any thread: the counts and the searches run off the main one.
+    static var current: HadithGrader {
+        UserDefaults.standard.string(forKey: settingKey).flatMap(HadithGrader.init(rawValue:)) ?? .albani
+    }
+
+    /// The graders themselves, in fallback order.
+    static let scholars: [HadithGrader] = allCases.filter { $0 != .all }
+
+    var id: String { rawValue }
+
+    /// The name as the packs write it, and so as the grade line prints it.
+    private var packName: String {
+        switch self {
+        case .albani: return "Al-Albani"
+        case .zubair: return "Zubair Ali Zai"
+        case .darussalam: return "Darussalam"
+        case .shuaib: return "Shuaib Al Arnaut"
+        case .abuGhuddah: return "Abu Ghuddah"
+        case .fouad: return "Muhammad Fouad Abd al-Baqi"
+        case .muhyi: return "Muhammad Muhyi Al-Din Abdul Hamid"
+        case .shakir: return "Ahmad Muhammad Shakir"
+        case .bashar: return "Bashar Awad Maarouf"
+        case .all: return ""
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .albani: return String(localized: "Al-Albani")
+        case .zubair: return String(localized: "Zubair Ali Zai")
+        case .darussalam: return String(localized: "Darussalam")
+        case .shuaib: return String(localized: "Shuaib Al Arnaut")
+        case .abuGhuddah: return String(localized: "Abu Ghuddah")
+        case .fouad: return String(localized: "Muhammad Fouad Abd al-Baqi")
+        case .muhyi: return String(localized: "Muhammad Muhyi Al-Din Abdul Hamid")
+        case .shakir: return String(localized: "Ahmad Muhammad Shakir")
+        case .bashar: return String(localized: "Bashar Awad Maarouf")
+        case .all: return String(localized: "All Graders")
+        }
+    }
+
+    private static let byPackName = Dictionary(uniqueKeysWithValues: scholars.map { ($0.packName, $0) })
+
+    /// The grader a verdict's name is, nil for one who graded a single book or a hadith or two (Salim
+    /// al-Hilali on the Muwatta, at-Tirmidhi): there is no other grader there to choose them over, and a
+    /// hadith still falls back to them.
+    static func named(_ name: String) -> HadithGrader? { byPackName[name] }
+
+    /// Where a grader comes in line under this choice: the chosen one, the others in order, then anyone else.
+    fileprivate static func place(of grader: HadithGrader?, choosing choice: HadithGrader) -> Int {
+        guard let grader else { return scholars.count }
+        return grader == choice ? -1 : (scholars.firstIndex(of: grader) ?? scholars.count)
+    }
+
+    /// Which of a hadith's verdicts the app goes by, as its place among them: the first grader in line whose
+    /// verdict names a grade ("Mauquf" says whose words they are and names none). Nil for All Graders, and
+    /// where no verdict names one.
+    func pick(_ verdicts: [(name: String, grade: String)]) -> Int? {
+        guard self != .all else { return nil }
+        return verdicts.indices
+            .filter { HadithVerdictTier.of(verdicts[$0].grade) != nil }
+            .min { Self.place(of: Self.named(verdicts[$0].name), choosing: self)
+                < Self.place(of: Self.named(verdicts[$1].name), choosing: self) }
+    }
+
+    /// A hadith's verdicts for a line that prints every one of them: the one the app goes by first, the rest
+    /// as they stood. `marked` is whether the first is to stand out: a lone verdict has nothing to stand out
+    /// from, and All Graders prefers none.
+    func ordered(_ verdicts: [(name: String, grade: String)]) -> (verdicts: [(name: String, grade: String)], marked: Bool) {
+        guard verdicts.count > 1, let first = pick(verdicts) else { return (verdicts, false) }
+        return ([verdicts[first]] + verdicts.indices.filter { $0 != first }.map { verdicts[$0] }, true)
+    }
+}
+
+/// Every grader's verdict on every graded hadith, a byte each, so a book can be counted by whichever grader
+/// the reader chooses without its text being read again. Read from the packs once, off the main thread (the
+/// pages that count grades load that way), and kept in Caches after that.
+final class HadithGraderTable: @unchecked Sendable {
+    static let shared = HadithGraderTable()
+
+    /// A byte per grader in `HadithGrader.scholars`, then one for anyone else. 0: no verdict; 1 to 4: the
+    /// grade it names (`HadithVerdictTier`, weakest first); 5: a verdict that names none.
+    private static let slots = HadithGrader.scholars.count + 1
+    private static let namesNone: UInt8 = 5
+    /// Raise it when `HadithVerdictTier` reads a verdict differently, so no table read the old way is kept.
+    private static let rule = 1
+
+    private struct Key: Hashable {
+        let slug: String
+        let grader: HadithGrader
+    }
+
+    private let lock = NSLock()
+    /// The categories counted so far, a byte a hadith. The table they are counted from is not kept: another
+    /// choice reads its file again.
+    private var counts: [Key: [UInt8]] = [:]
+
+    /// A book's `HadithGradeCategory` per row by the chosen grader. `pack` is the same as
+    /// Scripts/build_hadith_chains.py counted it over every grader, which is what All Graders shows, and
+    /// what the two Sahihs and the books that record no grading are either way.
+    func categories(slug: String, pack: [UInt8], grader: HadithGrader) -> [UInt8] {
+        let none = UInt8(HadithGradeCategory.none.rawValue)
+        guard grader != .all, slug != "bukhari", slug != "muslim", pack.contains(where: { $0 != none }) else { return pack }
+        lock.lock()
+        defer { lock.unlock() }
+        let key = Key(slug: slug, grader: grader)
+        if let ready = counts[key] { return ready }
+        guard let verdicts = table(slug: slug, pack: pack) else { return pack }
+
+        let order = HadithGrader.scholars.indices.sorted {
+            HadithGrader.place(of: HadithGrader.scholars[$0], choosing: grader)
+                < HadithGrader.place(of: HadithGrader.scholars[$1], choosing: grader)
+        } + [Self.slots - 1]
+        var counted = pack
+        for row in pack.indices where pack[row] != none {
+            let start = row * Self.slots
+            let named = order.lazy.map { verdicts[start + $0] }.first { $0 >= 1 && $0 < Self.namesNone }
+            let tier = named.flatMap { HadithVerdictTier(rawValue: Int($0) - 1) }
+            counted[row] = UInt8((tier.map(HadithGradeCategory.init(tier:)) ?? .other).rawValue)
+        }
+        counts[key] = counted
+        return counted
+    }
+
+    /// The book's bytes: from Caches, or read out of its pack, which takes the four large graded books a few
+    /// tenths of a second between them. Called with the lock held.
+    private func table(slug: String, pack: [UInt8]) -> [UInt8]? {
+        let size = pack.count * Self.slots
+        let file = Self.fileURL(slug: slug)
+        if let file, let packed = try? Data(contentsOf: file),
+           let raw = try? (packed as NSData).decompressed(using: .lzfse), raw.length == size {
+            return [UInt8](raw as Data)
+        }
+        guard let url = HadithPack.bundledURL(slug), let book = HadithPack(slug: slug, url: url),
+              book.rows.count == pack.count else { return nil }
+        let none = UInt8(HadithGradeCategory.none.rawValue)
+        var table = [UInt8](repeating: 0, count: size)
+        book.readGradings(where: { pack[$0] != none }) { row, verdicts in
+            for verdict in verdicts {
+                let slot = HadithGrader.named(verdict.name).flatMap { HadithGrader.scholars.firstIndex(of: $0) } ?? Self.slots - 1
+                let at = row * Self.slots + slot
+                // A grader named twice on one hadith goes by the first of the two that names a grade,
+                // as in `HadithGrader.pick`.
+                guard table[at] == 0 || table[at] == Self.namesNone else { continue }
+                table[at] = HadithVerdictTier.of(verdict.grade).map { UInt8($0.rawValue + 1) } ?? Self.namesNone
+            }
+        }
+        if let file, let packed = try? (Data(table) as NSData).compressed(using: .lzfse) {
+            try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? (packed as Data).write(to: file, options: .atomic)
+        }
+        return table
+    }
+
+    /// Every book read into Caches, once a shelf, so the first page to count grades finds them there: a
+    /// narrator's page counts his on its first frame. Off the main thread.
+    func prewarm() {
+        guard HadithGrader.current != .all,
+              let folder = Self.fileURL(slug: "")?.deletingLastPathComponent(),
+              !FileManager.default.fileExists(atPath: folder.path) else { return }
+        for book in HadithCatalogBook.all {
+            guard let rows = HadithPictureData.shared.rowCount(book.slug) else { continue }
+            _ = HadithPictureData.shared.book(book.slug, rows: rows)
+        }
+    }
+
+    /// By the shelf it was read from, so an update that brings new packs reads its own.
+    private static func fileURL(slug: String) -> URL? {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("hadith-graders-\(HadithVocabulary.shelfFingerprint)-\(rule)", isDirectory: true)
+            .appendingPathComponent("\(slug).bin")
+    }
+
+    /// Memory pressure: the next count reads the files in Caches.
+    func purge() {
+        lock.lock()
+        counts = [:]
+        lock.unlock()
     }
 }
 
@@ -165,6 +373,14 @@ struct HadithNarratorProfile: Identifiable {
 
     func count(_ grade: HadithGradeCategory) -> Int {
         grades.indices.contains(grade.rawValue) ? grades[grade.rawValue] : 0
+    }
+
+    /// The same narrator with other grade counts: the pack's are over every grader
+    /// (`HadithNarratorGrading`).
+    func graded(_ grades: [Int]) -> HadithNarratorProfile {
+        HadithNarratorProfile(id: id, name: name, english: english, key: key, generation: generation, forms: forms,
+                              narrations: narrations, fromProphet: fromProphet, teacher: teacher, ends: ends,
+                              grades: grades, books: books)
     }
 }
 

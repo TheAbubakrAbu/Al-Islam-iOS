@@ -176,8 +176,10 @@ struct QuranWordsView: View {
                     StudyTierRow(number: tier.number, specimen: tier.words.first?.arabic,
                                  title: tier.title,
                                  summary: String(localized: "\(QuranWordsFormat.percent(vocabulary.share(of: tier))) of the Quran \u{00B7} \(known.knownCount(in: tier.words)) of \(tier.words.count) known"),
-                                 record: progress.record(for: tier), isNext: next == tier)
+                                 record: progress.record(for: tier), isNext: next == tier,
+                                 path: .of(tier, in: vocabulary.tiers) { progress.record(for: $0).passed })
                 }
+                .studyPathRow()
             }
         } header: {
             StudySectionHeader(String(localized: "THE WORDS"), systemImage: "list.number")

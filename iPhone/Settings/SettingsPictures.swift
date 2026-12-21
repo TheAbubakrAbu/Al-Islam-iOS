@@ -230,19 +230,58 @@ private struct SettingsPictureView: View {
     // MARK: Prayer
 
     #if HAS_ADHAN
+    /// The top of the Adhan tab: the countdown card over one row of prayer times. With the sky the
+    /// countdown is drawn over it; without, the same countdown stands on a plain card (Abu, 2026-12-20:
+    /// "there's still a countdown, it's just not a sky countdown"), so the only thing the Show Sky
+    /// tiles differ by is the sky.
     private func skyCard(shown: Bool, fills: Bool) -> some View {
         MiniScreen {
             if fills { SettingsSkyPicture(prayer: "Maghrib", style: nil, ground: 1) }
             VStack(spacing: 5) {
-                if shown {
-                    SettingsSkyPicture(prayer: "Maghrib", style: .pyramidsMosque, ground: 0.74, bare: fills)
-                        .frame(height: 36)
-                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                ZStack {
+                    if shown {
+                        SettingsSkyPicture(prayer: "Maghrib", style: .pyramidsMosque, ground: 0.74, bare: fills)
+                    } else {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.primary.opacity(0.08))
+                    }
+                    miniCountdown(onSky: shown)
                 }
-                MiniPrayerTimes(layout: .tiles, rows: shown ? 1 : 2, light: fills)
+                .frame(height: 40)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                MiniPrayerTimes(layout: .tiles, rows: 1, light: fills)
             }
             .padding(7)
         }
+    }
+
+    /// The countdown card in miniature: CURRENT on the left and UPCOMING on the right, the time left
+    /// between them, and its bar. White over the sky, in the text's own color on the plain card.
+    private func miniCountdown(onSky: Bool) -> some View {
+        let ink: Color = onSky ? .white : .primary
+        return VStack(spacing: 3) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Capsule().fill(onSky ? Color.white : accent).frame(width: 20, height: 3.5)
+                    Capsule().fill(ink.opacity(0.45)).frame(width: 28, height: 2.5)
+                }
+                Spacer(minLength: 4)
+                VStack(alignment: .trailing, spacing: 2) {
+                    Capsule().fill(onSky ? Color.white : accent).frame(width: 24, height: 3.5)
+                    Capsule().fill(ink.opacity(0.45)).frame(width: 28, height: 2.5)
+                }
+            }
+            Text(verbatim: "2:10".localizedDigits)
+                .font(.system(size: 10, weight: .bold).monospacedDigit())
+                .foregroundStyle(ink)
+                .shadow(color: onSky ? .black.opacity(0.35) : .clear, radius: 1.5)
+            ZStack(alignment: .leading) {
+                Capsule().fill(ink.opacity(0.22))
+                Capsule().fill(onSky ? Color.white : accent).frame(width: 16)
+            }
+            .frame(height: 2.5)
+        }
+        .padding(.horizontal, 7)
+        .padding(.vertical, 5)
     }
 
     private var weather: some View {
@@ -319,27 +358,39 @@ private struct SettingsPictureView: View {
 
     // MARK: Quran
 
+    /// The list reader as the switch changes it: the pinned header (the surah's name, and with the
+    /// dividers on the page and juz it has reached under it) and a divider where a page begins, in the
+    /// reader's own words ("Page 2 • Juz 1", page in the accent, juz quieter in the list). It drew a
+    /// book icon and a bare number, which the reader never shows (Abu, 2026-12-20: "not very accurate").
     private var pageDividers: some View {
         MiniScreen {
-            VStack(spacing: 7) {
-                MiniAyah(width: 92, tint: accent)
-                if on {
-                    HStack(spacing: 5) {
-                        Rectangle().fill(accent.opacity(0.5)).frame(height: 1)
-                        HStack(spacing: 3) {
-                            Image(systemName: "book.pages")
-                            Text(verbatim: "2".localizedDigits)
-                        }
-                        .font(.system(size: 8, weight: .bold))
-                        .foregroundColor(accent)
-                        .fixedSize()
-                        Rectangle().fill(accent.opacity(0.5)).frame(height: 1)
-                    }
+            VStack(spacing: 6) {
+                VStack(spacing: 3) {
+                    Capsule().fill(Color.primary.opacity(0.55)).frame(width: 38, height: 4.5)
+                    if on { pageJuzLine(pinned: true) }
                 }
+                MiniAyah(width: 92, tint: accent)
+                if on { pageJuzLine(pinned: false) }
                 MiniAyah(width: 76, tint: accent)
                 if !on { MiniAyah(width: 88, tint: accent) }
             }
             .padding(.horizontal, 9)
+        }
+    }
+
+    /// One page-and-juz line between two rules, as `SurahView.boundaryDivider` draws it.
+    private func pageJuzLine(pinned: Bool) -> some View {
+        HStack(spacing: 4) {
+            Rectangle().fill(accent.opacity(pinned ? 0.55 : 0.45)).frame(height: 0.75)
+            (Text(String(localized: "Page \(2)")).foregroundColor(accent)
+                + Text(verbatim: " \u{2022} ").foregroundColor(accent)
+                + Text(String(localized: "Juz \(1)")).foregroundColor(pinned ? accent : .secondary))
+                .font(.system(size: 7, weight: .semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .layoutPriority(1)
+            Rectangle().fill(accent.opacity(pinned ? 0.55 : 0.45)).frame(height: 0.75)
         }
     }
 

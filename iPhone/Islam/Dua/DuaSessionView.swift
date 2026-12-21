@@ -321,8 +321,8 @@ struct DuaSessionView: View {
             Text.islamArabic(item.arabicText, highlightAllah: settings.highlightAllahNamesIslam)
                 .font(
                     settings.islamUsesCustomArabicFace
-                        ? Font.arabic(settings.nonQuranArabicFontName, size: 26, relativeTo: .title2)
-                        : .title2
+                        ? Font.arabic(settings.nonQuranArabicFontName, size: settings.islamArabicSize(26), relativeTo: .title2)
+                        : Font.arabicStyle(.title2, scale: settings.islamArabicScale)
                 )
                 .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                 .multilineTextAlignment(.center)
