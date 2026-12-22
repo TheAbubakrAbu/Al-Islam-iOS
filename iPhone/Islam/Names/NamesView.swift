@@ -1832,35 +1832,21 @@ private struct VerseReflectionCard: View {
 /// `GridTileMenu`: one list of actions, in one order, whichever mode the screen is in.
 @ViewBuilder
 func nameContextItems(_ name: NameOfAllah, isFavorite: Bool, onScrollTo: (() -> Void)? = nil) -> some View {
-    Text("Name Actions")
-        .foregroundStyle(.secondary)
-
-    Button {
-        Settings.shared.hapticFeedback()
-        FocusOverlayPresenter.shared.present(.name(name))
-    } label: {
-        Label("View Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
-    }
-
-    // ONE entry where six Copy items used to sit (Abu, 2026-09-23). The sheet asks which parts you
-    // want, previews them, and its own Copy button is what replaced "Copy All" and the rest - so
-    // this is both the share AND the copy door. See `NameShareSheet`.
-    Button {
-        Settings.shared.hapticFeedback()
-        NameSharePresenter.shared.present(name)
-    } label: {
-        Label("Share Name", systemImage: "square.and.arrow.up")
-    }
-
-    Divider()
-
-    Button(role: isFavorite ? .destructive : nil) {
-        Settings.shared.hapticFeedback()
-        withAnimation(.easeInOut) {
-            Settings.shared.toggleNameFavoriteOrConfirm(number: name.number, transliteration: name.transliteration)
+    MenuRow(String(localized: "Name Actions")) {
+        MenuRowToggle(String(localized: "Favorite"), systemImage: isFavorite ? "star.fill" : "star", isOn: isFavorite) {
+            withAnimation(.easeInOut) {
+                Settings.shared.toggleNameFavoriteOrConfirm(number: name.number, transliteration: name.transliteration)
+            }
         }
-    } label: {
-        Label(isFavorite ? String(localized: "Unfavorite") : String(localized: "Favorite"), systemImage: isFavorite ? "star.fill" : "star")
+        // ONE entry where six Copy items used to sit (Abu, 2026-09-23). The sheet asks which parts you
+        // want, previews them, and its own Copy button is what replaced "Copy All" and the rest - so
+        // this is both the share AND the copy door. See `NameShareSheet`.
+        MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
+            NameSharePresenter.shared.present(name)
+        }
+        MenuRowButton(String(localized: "View Fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right") {
+            FocusOverlayPresenter.shared.present(.name(name))
+        }
     }
 
     // Only while searching: the row's own tap already does this, and the grid tile has no other way.

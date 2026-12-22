@@ -133,6 +133,8 @@ struct PropheciesView: View {
                         PropheciesTimelineArt()
                     }.folding(.message))
 
+                    FaithPicturesSection(pictures: .prophecies)
+
                     StrongestSection(
                         noun: "Prophecies",
                         items: Self.strongest,

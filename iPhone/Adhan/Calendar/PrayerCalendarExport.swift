@@ -25,7 +25,7 @@ enum PrayerCalendarExport {
         var lines = [String(localized: "Date") + "," + titles.map(escapeCSV).joined(separator: ",")]
         for month in months {
             for day in month.days {
-                let cells = columns.map { day.times[$0] ?? "" }
+                let cells = columns.map { day.time($0) ?? "" }
                 lines.append(dateFormatter.string(from: day.date) + "," + cells.map(escapeCSV).joined(separator: ","))
             }
         }
@@ -83,7 +83,7 @@ enum PrayerCalendarExport {
                         y += headerHeight
                         drawSeparator(at: y - 4)
                     }
-                    let cells = [String(day.dayOfMonth).localizedDigits] + columns.map { day.times[$0] ?? "- " }
+                    let cells = [String(day.dayOfMonth).localizedDigits] + columns.map { day.time($0) ?? "- " }
                     drawRow(cells, y: y,
                             font: day.isToday ? .boldSystemFont(ofSize: 9) : .systemFont(ofSize: 9),
                             color: .black)

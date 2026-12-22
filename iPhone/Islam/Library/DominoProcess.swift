@@ -26,6 +26,7 @@ struct DominoIntroView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the Domino Process is a way of reasoning from the plain fact that something exists to the testimony that there is no god but Allah and that Muhammad is His Messenger, one step at a time and without assuming Islam at the start. Seven claims stand in a row like dominoes, and each falls only when the one before it has fallen. The method is taken from two aayaat of Surah Ali ‘Imran: look, think, conclude, submit. This chapter sets out the seven dominoes, the rules of honest argument the whole series keeps, and what each of its three parts is for."),
+            .figure("dominoAll"),
         ]),
         ArticleSection("WHY ARE YOU MUSLIM?", [
             .text("Begin with a question, and answer it honestly, even if only to yourself: why are you Muslim? Asked without warning, most people give one of a handful of answers. My parents are Muslim. The community is where I belong. It feels right. Allah answered a dua of mine once, or I saw a dream."),
@@ -38,6 +39,7 @@ struct DominoIntroView: View {
             .longOnly(.text("Dawah begins at the centre and moves outward: first to oneself, then to other Muslims, then to everyone. How can a Muslim convince anyone else when he cannot say why he is convinced himself? The Quran rebuked people who commanded righteousness while forgetting themselves, and it ended the rebuke with a question this series will keep hearing:")),
             .longOnly(.ayah("2:44", words: 9...10)),
             .longOnly(.text("The ayah was addressed to the scholars of Bani Isra’il, but its principle reaches every caller. A Muslim friend who comes one night and asks, honestly, how anyone knows any of this is true deserves better than a shrug.")),
+            .figure("dawahReach"),
         ]),
         ArticleSection("WHOSE EXPERIENCE WINS?", [
             .longOnly(.text("Before asking how Islam is shown to be true, it helps to look at how others defend their own faith, because a sensible person learns from his own mistakes and a wise one learns from everyone’s. Abdullah ibn Mas‘ud (may Allah be pleased with him) put it in one line:")),
@@ -53,6 +55,7 @@ struct DominoIntroView: View {
             .markdown("So the series draws a line between two kinds of evidence. **Private evidence** is what only its owner can see: the answered dua, the dream, the peace felt in prayer. It can be real, and it can strengthen iman, but it cannot settle a disagreement between two people who each have their own. **Publicly examinable evidence** is what anyone can check, whoever they are: logic, history, the universe itself, the text of a revelation, and whether a message contradicts itself. The whole series runs on the second kind. The Quran names the weakness of the first when it is all a person has:"),
             .ayah("10:36", words: 5...11),
             .versus(ArticleVersus.Side("Private evidence", caption: "What only its owner can see: the answered dua, the dream, the peace felt in prayer. It can be real, but it cannot settle a disagreement between two people."), ArticleVersus.Side("Public evidence", caption: "Publicly examinable, by anyone: logic, history, the universe itself, the text of a revelation, and whether a message contradicts itself. The whole series runs on this kind."), quranic: false),
+            .figure("experienceGrid"),
         ]),
         ArticleSection("THE QURAN ASKS FOR PROOF", [
             .text("Asking for evidence is not an idea imported into Islam from outside. When people claimed that only their own group would enter Paradise, the Quran did not answer them with a feeling. It answered with a demand:"),
@@ -198,6 +201,7 @@ struct DominoRealityView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the first two dominoes begin with what nobody denies, that something exists, and ask what kind of thing it is. Everything we meet depends on something else and could have failed to exist. A chain of such dependent things, however long, even endless, never explains why there is anything at all, so something must exist that depends on nothing and on which everything else depends. The Quran gives the argument as a single question (52:35-36) and names both of its sides in one verse: you are the ones in need of Allah, and Allah is the Free of need (35:15)."),
+            .figure("domino12"),
         ]),
         ArticleSection("HOW DO WE KNOW ANYTHING?", [
             .longOnly(.text("Before arguing for anything, it helps to agree on how anyone knows anything at all. There are three basic ways, and everyone already relies on all of them. The senses: I see this wall. Reason: two and two make four, and nothing can exist and not exist at the same time in the same respect. And reliable testimony: most people have never been to Japan, yet nobody doubts that it exists.")),
@@ -236,6 +240,7 @@ struct DominoRealityView: View {
                 ArticleChainLink("A chain of dependent things is not enough", "Even an endless one never explains why there is anything at all. Every link is borrowing."),
                 ArticleChainLink("So something must exist necessarily", "It depends on nothing, and everything else depends on it."),
             ], caption: "The second domino, in four lines"),
+            .figure("borrowedBook"),
         ]),
         ArticleSection("THE QURAAN'S THREE OPTIONS", [
             .text("The Quran makes the argument as a question, with no premise taken from scripture, and lets the listener choose:"),
@@ -261,6 +266,7 @@ struct DominoRealityView: View {
                 ArticleMoment("2003", "No infinite past for an expanding universe", "Arvind Borde, Alan Guth and Alexander Vilenkin showed that a universe which has, on average, been expanding cannot be extended into the infinite past."),
             ], title: "Evidence that the universe began"),
             .text("Fairness requires the caveat the physicists give themselves. Some propose models without an absolute beginning, and what, if anything, came before the expanding universe is debated. The series does not hang its case on any one model, because physics changes. That is why contingency comes first: even if it were shown tomorrow that the universe had always existed, the question would remain why this universe exists at all rather than nothing. An eternal chain of borrowers still never produces the book."),
+            .figure("cosmicAges"),
             .door(.article("ProvingGodView")),
         ]),
         ArticleSection("WHAT THE SOURCE MUST BE", [
@@ -325,6 +331,7 @@ struct DominoCreatorView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the necessary source of everything is not a blind force. It brought about this particular universe out of countless possible ones, and selecting is what a will does; a cause that had always existed and worked automatically would always have produced its effect, yet the world began; and chance is a name for causes we cannot track, not a power that makes anything. Three observations strengthen the conclusion: a universe set for life, a universe minds can read, and the minds themselves. Reason can say that the Creator is living, knowing, willing, powerful and wise, and the Quran said it first. What reason cannot say is His names and what He wants of us."),
+            .figure("domino3"),
         ]),
         ArticleSection("A FORCE, OR ONE WHO CHOOSES?", [
             .text("Two dominoes have fallen: something exists, and it rests on something that exists necessarily and depends on nothing. Now the question is what that source is like. Is it a blind force, like gravity with no mind behind it, or does it choose?"),
@@ -346,6 +353,7 @@ struct DominoCreatorView: View {
                 ArticleChainLink("A cause without a beginning, an effect with one", "An automatic cause would have had its effect for as long as it existed. Yet, on the evidence, the universe began."),
                 ArticleChainLink("The best explanation: it acts by choice", "It created when it willed. The Maker of the world is not a machine but One who does what He wills."),
             ], caption: "Two lines of reasoning show that the source has a will"),
+            .figure("causeSplit"),
         ]),
         ArticleSection("CHANCE IS NOT A CAUSE", [
             .text("Someone will say that it is all random: chance did it. But chance is not a thing with power. It is a word for outcomes whose causes we cannot track. When a coin is tossed, chance does not flip it; the thumb, the air and gravity do, and we simply cannot follow them closely enough to predict the result. To say that chance made the universe is to say that nothing made it, and the first domino has already ruled that out: something cannot come from absolutely nothing."),
@@ -369,6 +377,7 @@ struct DominoCreatorView: View {
                 ArticleBranch("A multiverse", "No other universe has been observed, and a process that generates universes would itself need finely set laws."),
                 ArticleBranch("Design", "The pattern is the point, not any single number."),
             ]),
+            .figure("fineTuned"),
         ]),
         ArticleSection("A UNIVERSE YOU CAN READ", [
             .longOnly(.text("The second reinforcement is intelligibility. The universe runs on laws that can be written in mathematics, and human minds can discover them. Equations worked out on a whiteboard predict how galaxies move and where a planet will be in a thousand years. Einstein wrote that the eternal mystery of the world is its comprehensibility, and the physicist Eugene Wigner ended a famous essay with this:")),
@@ -422,6 +431,7 @@ struct DominoCreatorView: View {
             .text("Sunlight fades with depth: most of it is gone within about two hundred metres, and below about a thousand metres the ocean is dark. There are also waves beneath the surface waves, internal waves along the boundaries between layers of water, first explained scientifically by Vagn Walfrid Ekman in 1904. The verse is a parable, not an oceanography lesson, and it came from a man of Makkah and Madinah with no report of his ever having sailed; the point is only that its imagery is accurate in ways no one then could check. The same care applies to the joined heavens and earth (21:30) and the heaven Allah expands (51:47), which the classical commentators read in more than one way. Numerical patterns, word counts and contested claims about embryology are left out altogether."),
             .ayah("21:30"),
             .ayah("51:47"),
+            .figure("seaLight"),
             .door(.article("ProvingScienceView")),
         ]),
         ArticleSection("COMMON QUESTIONS", [
@@ -463,6 +473,7 @@ struct DominoOneView: View {
         ArticleSection("SUMMARY", [
             .text("In short: once reason has reached a necessary, living, willing Creator, the fourth domino asks whether there could be more than one. There cannot. Two ultimate beings would differ, so that one lacks what the other has and is not ultimate, or they would not differ, and then they are not two. Two all-powerful wills would block each other, or one would prevail and the other was never all-powerful. The Quran gives the argument in a few words (21:22, 23:91, 17:42), Surah al-Ikhlas gathers all four dominoes into four lines, and the fiTrah knows Him as One. But knowing that there is one Creator is not yet Islam: the idolaters of Makkah knew it too."),
             .root("tawhid"),
+            .figure("domino4"),
         ]),
         ArticleSection("COULD THERE BE TWO?", [
             .text("Three dominoes have fallen: something exists, it rests on a necessary source, and that source is a living Creator with will and knowledge. Could there be two such beings, or a committee of them, as many ancient religions held and some people still suggest?"),
@@ -483,6 +494,7 @@ struct DominoOneView: View {
             .longOnly(.text("Ibn Kathir (may Allah have mercy on him) explains the ayah this way:")),
             .longOnly(.quote(text: "“That is, were there supposed to be several gods, each would keep to himself what he had created, and existence would not hold together. But what we see is an existence ordered and harmonious, its upper and lower worlds bound to one another in the utmost perfection.” (Ibn Kathir, Tafsir al-Quran al-Azim, under 23:91).", arabic: "أَي: لَو قُدِّرَ تَعَدُّدُ الآلِهَةِ لَانفَرَدَ كُلٌّ مِنهُم بِمَا خَلَقَ، فَمَا كَانَ يَنتَظِمُ الوُجُودُ، وَالمُشَاهَدُ أَنَّ الوُجُودَ مُنتَظِمٌ مُتَّسِقٌ، كُلٌّ مِنَ العَالَمِ العُلوِيِّ وَالسُّفلِيِّ مُرتَبِطٌ بَعضُهُ بِبَعضٍ فِي غَايَةِ الكَمَالِ", dimmed: true)),
             .longOnly(.markdown("He adds that the theologians stated the same meaning and called it **daleel at-tamanu‘ (دَلِيل التَّمَانُع)**, the proof from mutual hindrance: if one god willed a body to move and another willed it to rest, either neither would get his will, and both would be powerless, or one would prevail, and the defeated one would be dependent, which is not fitting for the Necessary Being. The universe bears the mark of one will, not two: the same laws hold in the farthest galaxy as in a falling apple.")),
+            .figure("twoWills"),
         ]),
         ArticleSection("WHAT 21:22 ADDS", [
             .text("The best-known ayah on this subject says more still:"),
@@ -536,6 +548,7 @@ struct DominoOneView: View {
             .longOnly(.text("One man lived it. Ikrimah (may Allah be pleased with him), the son of Abu Jahl, was among the few excluded from the amnesty on the day Makkah was conquered, and he fled by sea:")),
             .longOnly(.hadith("nasai:4067", cite: "Sunan an-Nasa’i 4067; graded Sahih by al-Albani", arabic: 105...167, english: [115...214])),
             .longOnly(.text("The idolaters on that ship knew in the storm what they denied on land, and Ikrimah drew the conclusion the dominoes draw: if only sincerity to the One can save at sea, nothing else can save on land. Ibn Taymiyyah held that knowledge of the Creator is rooted in the fiTrah of every soul, and that arguments are needed only where something has been laid over it. The storm lifts what was laid over it for a moment; the dominoes try to lift it for good.")),
+            .figure("shipCycle"),
         ]),
         ArticleSection("ONE CREATOR IS NOT YET ISLAM", [
             .text("There is a trap at this point, and the Quran points it out. The idolaters of Makkah were not atheists. Asked who owned the earth, who was Lord of the seven heavens and of the Great Throne, and in whose hand was the realm of all things, they answered without hesitation:"),
@@ -590,6 +603,7 @@ struct DominoWorldviewsView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: Part 1 ends by examining the three places where people most often stop short of a Creator who has spoken. Atheism, usually resting on naturalism, says the physical world is all there is; agnosticism says it does not know; deism grants a Creator but says He is silent. Each is stated here as its own holders would state it, and then answered, along with the objections a sharp sceptic is most likely to raise: who created God, the multiverse, science and its gaps, suffering, and why God is not more obvious. The deist already accepts all four dominoes, which leaves the question Part 2 begins with: did God speak?"),
+            .figure("whereStops"),
         ]),
         ArticleSection("THREE PLACES TO STOP", [
             .text("Four dominoes have fallen: something exists, it rests on a necessary source, that source is a living Creator with will and knowledge, and He is one. Now it is time to be fair to those who disagree. There are three common stopping points. Atheism, or naturalism: physical reality is all there is. Agnosticism: I do not know, or it cannot be known. Deism: God exists, but He never revealed anything."),
@@ -635,6 +649,7 @@ struct DominoWorldviewsView: View {
             .text("The Prophet (peace be upon him) foretold that the question would come, and taught what to do with it:"),
             .hadith("bukhari:3276", cite: "Sahih al-Bukhari 3276, Sahih Muslim 134", arabic: 31...50, english: [4...40]),
             .text("This is not a ban on thinking. It is the recognition that the chain has reached a question with no sense in it, the impossible regress of makers that reason itself rejects, and the right response is to stop following it."),
+            .figure("stopsSplit"),
             .door(.article("ProvingGodView")),
         ]),
         ArticleSection("THE MULTIVERSE AND THE GAPS", [
@@ -690,7 +705,7 @@ struct DominoWorldviewsView: View {
             .longOnly(.text("Deism grew in Europe in the seventeenth and eighteenth centuries among thinkers who believed in a Creator but distrusted every claim to revelation. Its best-known voice, Thomas Paine, wrote in The Age of Reason (1794) that the word of God is the creation we behold: God speaks through nature alone, never through a book or a prophet. The deist’s God made the world, set its laws in motion, and stepped back, like a watchmaker who builds a perfect watch and then throws away the manual.")),
             .shortOnly(.text("Deism grew in Europe in the seventeenth and eighteenth centuries among thinkers who believed in a Creator but distrusted every claim to revelation. The deist’s God made the world, set its laws in motion, and stepped back, like a watchmaker who builds a perfect watch and then throws away the manual.")),
             .text("Here is the striking thing. A deist accepts everything in Part 1: something exists, it rests on a necessary source, that source is an intelligent Creator, and He is one. So the only question left is the biggest one. This Creator made beings who can reason, who feel the weight of moral obligation, and who lie awake asking why they are here. Would He build creatures to ask that question and never answer it? Would the One who measured out a universe for life leave that life with no idea what it is for?"),
-            .longOnly(.text("Fourteen hundred years before deism had a name, the Quran gave its verdict on the claim at its heart:")),
+            .longOnly(.text("A thousand years before deism had a name, the Quran gave its verdict on the claim at its heart:")),
             .longOnly(.ayah("6:91", words: 0...13)),
             .longOnly(.text("To say that God never speaks is to underestimate who God is. And the Lord the Quran describes is the opposite of absent: He is near, and He answers.")),
             .longOnly(.ayah("2:186", words: 0...10)),
@@ -698,6 +713,7 @@ struct DominoWorldviewsView: View {
             .longOnly(.text("But that is to answer the deist from the Quran, and the Quran’s authority is exactly what he does not yet accept. So Part 1 does not resolve deism; it raises it and leaves it standing, because it is the bridge to everything that follows. Does man think he will be left without purpose (75:36)? If a wise Creator made rational, moral beings who ask why they exist, would He leave them without guidance? Did God speak?")),
             .shortOnly(.text("So Part 1 does not resolve deism; it raises it and leaves it standing, because it is the bridge to everything that follows. Does man think he will be left without purpose (75:36)? If a wise Creator made rational, moral beings who ask why they exist, would He leave them without guidance? Did God speak?")),
             .ayah("75:36"),
+            .figure("objectionYears"),
             .door(.article("DominoRevelationView")),
         ]),
         ArticleSection("THREE MINUTES TO A CREATOR", only: .long, [
@@ -749,6 +765,7 @@ struct DominoRevelationView: View {
         ArticleSection("SUMMARY", [
             .text("In short: Part 1 reached one necessary Creator with knowledge and will, and stopped at the deist’s question: has He ever spoken? He most probably has. A wise Creator who made beings that ask why they exist, feel bound by right and wrong, and long for justice is not the kind of being who stays silent. Reason can find Him, but it cannot tell us His names, His will, or what follows death, and the many rival claims to revelation are a reason to test, not a reason to give up. Revelation is a reasonable expectation, not a debt He owes; and because the claims exist, the next domino tests them."),
             .root("wahy"),
+            .figure("domino5"),
         ]),
         ArticleSection("THE QUESTION PART 1 LEFT OPEN", [
             .longOnly(.text("Four dominoes are down. Something exists that did not have to; so something exists that depends on nothing; that source chose this universe over countless possible ones, so it has knowledge and will; and there can be only one such being. A deist agrees with every word of that. The deist’s Creator made the world, set its laws running and stepped back, like a watchmaker who winds the watch and walks away. The view was fashionable among Enlightenment writers such as Voltaire and Thomas Paine, and people still arrive at it for understandable reasons: religions contradict each other, religious institutions have failed people, and “reason is enough” sounds modest and safe.")),
@@ -801,6 +818,7 @@ struct DominoRevelationView: View {
             .longOnly(.ayah("4:165")),
             .longOnly(.ayah("17:15")),
             .shortOnly(.text("The scholars of the Sunnah drew the line in the same place. Reason and the fiTrah recognise the Creator, and the goodness of justice and truthfulness in general terms; the details of how He is worshipped, and the news of the unseen, come only through messengers.")),
+            .figure("reasonReach"),
         ]),
         ArticleSection("BUT THE RELIGIONS CONTRADICT EACH OTHER", [
             .text("The deist’s second card is the disagreement of the religions. Every religion claims revelation, they contradict one another, and so, he says, none of them comes from God. The premise is true. The conclusion does not follow from it. If ten students give ten different answers to a mathematics problem, they cannot all be right, but no teacher concludes that the problem has no answer. And nobody forges a currency that does not exist; counterfeits are a sign that something real is worth copying."),
@@ -818,6 +836,7 @@ struct DominoRevelationView: View {
             .longOnly(.ayah("35:24")),
             .longOnly(.ayah("16:36")),
             .shortOnly(.text("If the Creator speaks to humanity, His message reaches everyone else through a human messenger, and that matters for the test that comes next. A message carried by a human being can be examined: his life before his claim, his motives, whether he kept his word, whether what he foretold came true. A message meant for people after him has to outlive him, so we can ask whether it was preserved. And a Creator who made every people would be expected to address every people. Each of these expectations becomes one of the tests of Domino 6.")),
+            .figure("threeWays"),
         ]),
         ArticleSection("REASONABLE, NOT OWED", [
             .longOnly(.text("One word needs care here. It is tempting to say that God must send revelation. That is a bigger leap than any other domino, and it is not what the scholars of the Sunnah say. Allah owes His creatures nothing, and a creature’s reasoning makes nothing binding on Him; that was the claim of the Mu‘tazilah, who held that reason obliges Allah to do what is best for His servants. What Allah has made binding on Himself, He bound Himself to by His own word, as when He says that your Lord has decreed mercy upon Himself (6:54).")),
@@ -878,6 +897,7 @@ struct DominoTestView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: if the Creator has spoken, a fair test should show where. The test is built before any religion is named, from what the earlier dominoes established: a true revelation describes God as reason found Him, agrees with itself, reached us intact through a credible messenger, and speaks to all humanity as final guidance. Run fairly, it removes the traditions with no Creator at the centre, the many gods, the religions of one people and the newer prophets, each described as its own followers would describe it. Islam faces the same questions and passes them on its own evidence, and one serious claimant is left: Christianity."),
+            .figure("domino6"),
         ]),
         ArticleSection("BUILD THE TEST BEFORE NAMING ANYONE", [
             .text("Before naming a single religion, ask the question that decides everything else: if God really revealed guidance to humanity, what would we expect it to look like, and what would make us suspicious? Agreeing on the answer first matters, because a test built after the verdict is known is not a test. Every item below comes from a domino already down, not from any religion’s own scripture."),
@@ -938,6 +958,7 @@ struct DominoTestView: View {
             .longOnly(.ayah("5:48", words: 4...11)),
             .shortOnly(.text("An ethnic religion, by its own account, is not claiming that role, and saying so is no insult: Zoroastrianism, the Druze faith, the Yazidis and Shinto each belong to one people.")),
             .shortOnly(.text("Judaism is the closest of all to Islam on the earlier dominoes and deserves real respect: strict monotheism, one God worshipped alone, and Ibrahim, Musa and the prophets held in common. But it understands itself as the covenant of one people, Israel, and for the rest of humanity it teaches the seven Noahide laws rather than conversion. So the question between Judaism and Islam is not whether God is one. It is whether prophethood continued after the prophets of Israel.")),
+            .figure("worldShares"),
             .door(.article("JudaismAnswerView")),
             .door(.article("ReligionsZoroastrianismView")),
         ]),
@@ -956,6 +977,7 @@ struct DominoTestView: View {
             .text("The scholars of Islam are agreed that the Baha’i and Ahmadi claims place their followers outside Islam, and that God appearing in the form of a man, or a prophet after Muhammad (peace be upon him), is disbelief. That is said plainly and without hostility: the people are owed kindness, and the claims are owed an answer."),
             .longOnly(.text("Beyond these are countless smaller and newer movements, and someone always asks about the ones they have never heard of. A just God holds people to what actually reached them (17:15). That does not prove any small movement false; it means a sincere person is not required to track down every obscure claim, only to weigh honestly the serious ones that reach him. Reach is also a fair test of probability, though never a proof: if the Creator speaks in order to guide humanity, and He governs history, His guidance would be expected to reach humanity and to last. The old gods died out; deism faded within a century; Sikhs are about a third of one percent of the world. Christians and Muslims together are more than half of everyone alive.")),
             .longOnly(.ayah("17:15")),
+            .figure("religionYears"),
             .door(.article("ReligionsSikhismView")),
             .door(.article("ReligionsNewProphetsView")),
         ]),
@@ -979,7 +1001,8 @@ struct DominoTestView: View {
                 ["Messenger", "Its messenger lived in the full light of history: born in Makkah around 570 CE and buried in Madinah in 632."],
             ]),
             .shortOnly(.text("So two claimants are left that make the whole claim: one Creator, a revelation meant for everyone, a real messenger, and a message that reached the world. They are Christianity and Islam, and both will face the same bar: at the very least, a preserved book with no contradictions. That is necessary, not sufficient, but failing it rules a religion out.")),
-            .callout("One tradition has not been touched in this chapter. It is the largest religion in the world. It believes in one Creator, in prophets, in revelation and in judgement; it is universal, and it has reached a third of humanity. And it puts one man at the centre of everything: Jesus. So who was Jesus?", title: "But What About Christianity?", icon: "questionmark.circle.fill"),
+            .callout("One tradition has not been touched in this chapter. It is the largest religion in the world. It believes in one Creator, in prophets, in revelation and in judgement; it is universal, and it has reached nearly a third of humanity. And it puts one man at the centre of everything: Jesus. So who was Jesus?", title: "But What About Christianity?", icon: "questionmark.circle.fill"),
+            .figure("testFunnel"),
             .door(.article("DominoChristianityView")),
         ]),
         ArticleSection("IN SUMMARY", [
@@ -1012,6 +1035,7 @@ struct DominoChristianityView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: Christianity deserves to be tested as a well-read Christian would state it, not as a caricature. It confesses one God in three persons and Jesus (peace be upon him) as God incarnate, and it rests that faith on the Bible and the cross. Traced honestly, its creed was defined over centuries and contested at every step; its scripture has no single canon and no original copies; the Trinity is hard to state without contradiction and is not taught by Jesus in his own words; and the four accounts of the crucifixion disagree. The Quran’s Jesus, a messenger raised alive by Allah, fits the evidence better."),
+            .figure("claimsGrid"),
         ]),
         ArticleSection("CHRISTIANITY AS CHRISTIANS DEFINE IT", [
             .text("If Christianity has to be misrepresented to be defeated, it has not been defeated; something Christians do not believe has. So it is stated here as the Catholic, Orthodox and most Protestant churches state it. There is one God, one divine essence, existing eternally as three distinct persons, the Father, the Son and the Holy Spirit, each fully God: not three gods, not three parts of God, and not three roles of one person. The Son took on a full human nature, so that Jesus is one person with two natures, fully God and fully human, as the Council of Chalcedon defined in 451."),
@@ -1043,6 +1067,8 @@ struct DominoChristianityView: View {
             ], title: "A creed defined over centuries")),
             .shortOnly(.text("Nicaea did not invent the belief that Jesus is God: Christian writers call him God early in the second century. What the councils did was define, over centuries and amid bitter conflict, how the Son relates to the Father. Nicaea (325) declared the Son of one essence with the Father; Constantinople (381) declared the Spirit fully God; Chalcedon (451) defined the two natures; and definition after definition split the church.")),
             .text("Christians answer that the councils put into words what the church already believed. The follow-up: clarified from what? Arius and Athanasius, Nicaea’s great defender, read the same Gospels. Had Jesus taught the doctrine clearly, it is hard to see why defining it took three centuries, several emperors and a string of councils."),
+            .figure("trinityYears"),
+            .figure("churchTree"),
             .door(.article("ProvingJesusView")),
         ]),
         ArticleSection("ONE BIBLE OR MANY?", [
@@ -1060,6 +1086,7 @@ struct DominoChristianityView: View {
             .longOnly(.ayah("5:48", words: 4...11)),
             .shortOnly(.text("Muslims have one Quran of 114 surahs, the same in every mosque on earth.")),
             .shortOnly(.text("The Islamic view is precise. Allah gave the Injil to Isa (peace be upon him) himself, guidance and light. The four Gospels are books about him, written by others, decades later. The Bible is not worthless, but it mixes revealed truth with human writing, editing and loss, and the Quran confirms what came before it and stands as the criterion over it.")),
+            .figure("bibleBooks"),
         ]),
         ArticleSection("A PRESERVED BOOK?", [
             .longOnly(.text("The bar was a preserved book with no contradictions, so begin with the Gospels. Mark, the earliest, is commonly dated around 65 to 75; Matthew and Luke, around 80 to 90, both draw on Mark; John, around 90 to 110. Conservative scholars date the first three before 70. All four are formally anonymous; the traditional names appear in second-century writers such as Papias and Irenaeus, and Christians defend them while many critical scholars doubt them. Jesus preached mainly in Aramaic, a few of whose words the Gospels keep, such as “Talitha cumi” (Mark 5:41), but the Gospels are in Greek. Even the earliest gives his teaching in translation, decades later.")),
@@ -1068,6 +1095,7 @@ struct DominoChristianityView: View {
             .longOnly(.quote(text: "“For there are three that bear record in heaven, the Father, the Word, and the Holy Ghost: and these three are one.” (1 John 5:7, KJV)", dimmed: true)),
             .shortOnly(.text("The bar was a preserved book with no contradictions, so begin with the Gospels. All four are formally anonymous, and they are in Greek, though Jesus preached mainly in Aramaic: even the earliest gives his teaching in translation, decades later. No original of any New Testament book survives, and some 5,800 Greek manuscripts carry about 500,000 differences, not counting spelling. Fairness requires saying that most are trivial. A few are not: the longer ending of Mark is absent from the two oldest complete manuscripts, and the most explicit Trinitarian verse of the King James Version, “there are three that bear record in heaven,” is absent from every Greek manuscript’s main text before the fourteenth century.")),
             .text("Christians answer that the sheer number of manuscripts lets the original wording be reconstructed, and that no core doctrine rests on a disputed passage. Grant it. A perfectly reconstructed Mark is still a text written decades after Jesus, in a language other than his, by an author whose identity is debated. Reconstructing the text of Mark is not reconstructing the words of Jesus."),
+            .figure("writtenAfter"),
         ]),
         ArticleSection("THE TRINITY AND ITS STRONGEST VERSES", [
             .text("The doctrine affirms seven statements together: the Father is God; the Son is God; the Spirit is God; the Father is not the Son; the Son is not the Spirit; the Father is not the Spirit; and there is exactly one God. If “is God” means “is identical to God,” they cannot all be true at once. Christian philosophers answer with refined theories of identity, or by saying that “is God” means “is divine,” which critics say slides toward three gods, or by appealing to mystery. Ask rather than lecture: what does “one God” mean, if three are each fully God? A mystery may be beyond reason; the question is whether this one is against it."),
@@ -1165,6 +1193,7 @@ struct DominoIslamView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the last claimant faces exactly the bar Christianity faced, a preserved book with no contradictions and a messenger who can be examined, and the Quran set that bar for itself. It was memorised and written in the lifetime of the Prophet Muhammad (peace and blessings be upon him), gathered within two years of his death, and survives in manuscripts from within a generation of him, with readings he taught himself. Its challenge to produce one surah went unmet by the people best equipped to meet it, and its messenger’s character and predictions hold up. With all seven dominoes down, what remains is not another argument but a testimony: there is no god but Allah, and Muhammad is the Messenger of Allah."),
+            .figure("domino7"),
         ]),
         ArticleSection("THE SAME BAR", [
             .text("Six dominoes are down. Christianity was tested the same way as everything else, and it did not pass the bar of a preserved book with no contradictions. One claimant is left, and it gets no favours. Islam has to clear exactly the same bar, and an argument that excused it would be worthless."),
@@ -1188,6 +1217,8 @@ struct DominoIslamView: View {
                 ArticleMoment("c. 25 AH (645 CE) · Uthman", "Standard copies sent to the major cities", "Made from that collection."),
             ], title: "Three stages of preservation"),
             .versus(ArticleVersus.Side("The Gospels", caption: "Written **decades after** Jesus, in **Greek** rather than his Aramaic, by authors who **do not name themselves**; the earliest complete New Testament is from the **fourth century**."), ArticleVersus.Side("The Quran", caption: "Recited and written **in his lifetime**, in the **language it came down in**, by the people who **heard it from him**, and memorised by millions ever since."), quranic: false, correct: .right),
+            .figure("quranPath"),
+            .figure("writtenAfter"),
             .door(.article("ProvingPreservationView")),
         ]),
         ArticleSection("THE READINGS, TAUGHT FIRST", [
@@ -1212,6 +1243,7 @@ struct DominoIslamView: View {
             .longOnly(.hadith("bukhari:4023", cite: "Sahih al-Bukhari 4023", arabic: 18...34, english: [0...23])),
             .longOnly(.ayah("74:24-25")),
             .shortOnly(.text("The challenge went to the most eloquent Arabs of the age, poets who competed in public, and to his fiercest enemies, who had every motive to meet it. They chose boycott, exile and war instead. A specific challenge, given to the people best equipped and most motivated to meet it, went unmet.")),
+            .figure("challengeStair"),
             .door(.article("ProvingIjazView")),
         ]),
         ArticleSection("THE MESSENGER, EXAMINED", [
@@ -1255,6 +1287,7 @@ struct DominoIslamView: View {
                 ["Fatimah", "She will be the first of his family to follow him.", "She died about six months after him."],
                 ["Shepherds", "Barefoot, destitute shepherds will compete in tall buildings.", "Recorded more than a thousand years before the race to build the world’s tallest towers on the Arabian Peninsula."],
             ])),
+            .figure("prophecyAges"),
             .door(.library(.propheciesOfProphet)),
             .door(.article("ProvingProphecyView")),
         ]),
@@ -1332,6 +1365,7 @@ struct DominoDawahView: View {
         ArticleSection("SUMMARY", [
             .text("In short: an argument that only works when the other side is misrepresented, or when the evidence is overstated, loses the very people it is meant to reach. The pairs below replace easy, attackable lines with ones that survive a well-read opponent and still make the point. Then come the manner the Quran commands, with wisdom, good counsel and the best kind of argument; the honesty of saying “I do not know” and returning with an answer; the exercises that turn the method into a habit; and the reward of conveying even one ayah."),
             .root("dawah"),
+            .figure("dawahThree"),
         ]),
         ArticleSection("WHY THE WORDING MATTERS", [
             .text("Every line in this chapter comes from one conviction: only arguments that survive a well-read opponent are worth using. A weak line does double damage. It fails with the listener who knows better, and it teaches the Muslim who used it that the case for Islam is weaker than it is, when in truth the case is strong enough to need no exaggeration."),
@@ -1339,6 +1373,7 @@ struct DominoDawahView: View {
             .ayah("5:8", words: 8...18),
             .longOnly(.text("Describing another faith falsely is an injustice to its followers; overstating the evidence for Islam is an injustice to Islam. Both are answered the same way, by saying exactly what the evidence supports, which is already more than enough. Each pair below sets an easy line beside a stronger one that still makes the point, with the reason the first one fails.")),
             .shortOnly(.text("Describing another faith falsely is an injustice to its followers; overstating the evidence for Islam is an injustice to Islam. Each pair below sets an easy line beside a stronger one that still makes the point.")),
+            .figure("sayTest"),
         ]),
         ArticleSection("ON GOD AND CERTAINTY", [
             .versus(ArticleVersus.Side("Instead of", caption: "“We can’t know God is real 100%, but we’ll prove it without a shadow of a doubt.”"), ArticleVersus.Side("Say", caption: "“Almost nothing is proven like mathematics. The question is which explanation best fits the evidence, and by the end nothing else comes close.”"), quranic: false, correct: .right),
@@ -1418,6 +1453,7 @@ struct DominoDawahView: View {
                 "Ask **more questions** than you make statements",
                 "**Never mock** what they love",
             ], title: "Five habits in any conversation"),
+            .figure("callOrder"),
         ]),
         ArticleSection("WHEN YOU DO NOT KNOW", [
             .text("Sooner or later someone asks a question you cannot answer. The honest response has three steps: acknowledge, research, return. Acknowledge that you do not know, plainly and without embarrassment. Research it, by asking the people of knowledge, as the Quran commands (16:43), and by reading the scholars rather than the first video that agrees with you. Then return, to the same person, with the answer. A conversation resumed a week later with a careful answer does more good than a confident guess that falls apart."),

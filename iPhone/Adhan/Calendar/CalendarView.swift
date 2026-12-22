@@ -179,7 +179,7 @@ struct CalendarView: View {
                             HijriCalendarView()
                         } label: {
                             HStack(spacing: 8) {
-                                Image(systemName: "book.pages")
+                                Image(systemName: NewerSymbol.named("book.pages"))
                                 Text("Learn About the Hijri Calendar")
                             }
                             .font(.caption.weight(.semibold))

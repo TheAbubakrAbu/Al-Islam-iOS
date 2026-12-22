@@ -95,6 +95,17 @@ final class TajweedPaintTests: XCTestCase {
         XCTAssertEqual(other, [], "\(thunoona.reference): found \(other.map(\.rawValue))")
     }
 
+    /// The last letter of a stop is the last one READ (2026-12-21): the alif of تَعُولُواْ (4:3) is silent, so its waaw is
+    /// two counts and no ending madd; and the alif of شَيۡـٔٗا, whose tanween sits on a hamza with no letter under it,
+    /// is silent in the middle of an ayah (2:48) and two counts at its end (19:9).
+    func testTheLastLetterRead() async throws {
+        let taooloo = "\u{062A}\u{064E}\u{0639}\u{064F}\u{0648}\u{0644}\u{064F}\u{0648}\u{0627}\u{0652}"
+        try await assertRule(Site(surah: 4, ayah: 3, word: taooloo, scalar: 0x0648, occurrence: 1), is: .maddNatural)
+        let shayan = "\u{0634}\u{064E}\u{064A}\u{06E1}\u{0640}\u{0654}\u{0657}\u{0627}"
+        try await assertRule(Site(surah: 2, ayah: 48, word: shayan, scalar: 0x0627), is: .droppedLetter)
+        try await assertRule(Site(surah: 19, ayah: 9, word: shayan, scalar: 0x0627), is: .maddNatural)
+    }
+
     /// J4 and J5: a saakin raa is heavy after hamzatul-wasl, and after a kasra when an open isti'la
     /// letter follows it in the same word. A kasra on that letter leaves the choice open, and the
     /// painter keeps it light.

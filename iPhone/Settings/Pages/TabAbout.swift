@@ -49,7 +49,7 @@ extension TutorialTab {
         switch self {
         #if HAS_ADHAN
         case .adhan:
-            return (String(localized: "ABOUT PRAYER"), "sun.horizon.fill",
+            return (String(localized: "ABOUT PRAYER"), NewerSymbol.named("sun.horizon.fill"),
                     String(localized: "Why these times, and how to pray in them"),
                     String(localized: "Salaah is the second pillar of Islam, five prayers at times set by the sun. These pages explain the prayer, the adhan, praying away from home and the Islamic calendar."))
         #endif
@@ -115,7 +115,7 @@ extension TutorialTab {
                 TabAboutGroup(header: String(localized: "PRESERVATION"), articles: [
                     TabAboutArticle(id: "CompileView", title: String(localized: "Compilation of the Quran"), systemImage: "books.vertical.fill"),
                     TabAboutArticle(id: "PreservationMemoryView", title: String(localized: "Preserved in the Hearts"), systemImage: "heart.fill"),
-                    TabAboutArticle(id: "PreservationWritingView", title: String(localized: "Written in His Lifetime"), systemImage: "pencil.and.scribble"),
+                    TabAboutArticle(id: "PreservationWritingView", title: String(localized: "Written in His Lifetime"), systemImage: NewerSymbol.named("pencil.and.scribble")),
                     TabAboutArticle(id: "PreservationManuscriptsView", title: String(localized: "The Oldest Manuscripts"), systemImage: "scroll.fill"),
                     TabAboutArticle(id: "PreservationClaimsView", title: String(localized: "Answering the Claims of Corruption"), systemImage: "checkmark.shield.fill"),
                 ]),

@@ -339,6 +339,10 @@ struct ProphetMentionsSection: View {
         if let facts = ProphetFacts.named(prophet) {
             Section(header: ArticleHeader("NAMED IN THE QURAN")) {
                 ProphetMentionsCard(facts: facts)
+                #if os(iOS)
+                // His row of the 114 surahs: "namedMusa" (FiguresMoreStories.swift).
+                ArticleFigureCard("named" + prophet.prefix(1).uppercased() + prophet.dropFirst())
+                #endif
             }
         }
     }

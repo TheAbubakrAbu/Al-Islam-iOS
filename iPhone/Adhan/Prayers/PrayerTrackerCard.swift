@@ -275,9 +275,8 @@ struct PrayerMarkDot: View {
     }
 }
 
-/// The chooser inside every press-and-hold menu: a checkmarked picker of the three marks plus
-/// "Not Marked" to clear. A Picker rather than plain buttons, so the current answer shows its
-/// checkmark in the menu. With congregation tracked, the menu ends with that switch.
+/// The chooser inside every press-and-hold menu: the three marks side by side, the current one lit, and
+/// "Not Marked" under them to clear it. With congregation tracked, the menu ends with that switch.
 struct TrackerMarkPicker: View {
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
@@ -287,19 +286,19 @@ struct TrackerMarkPicker: View {
     let date: Date
 
     var body: some View {
-        Picker("Status", selection: Binding<PrayerMark?>(
-            get: { settings.prayerMark(for: prayerName, on: date) },
-            set: { newValue in
+        MenuChoiceRows(
+            String(localized: "Status"), showsTitle: false,
+            choices: PrayerMark.allCases.map { MenuChoice(Optional($0), $0.title, systemImage: $0.symbol) },
+            selection: settings.prayerMark(for: prayerName, on: date)
+        ) { record($0) }
+
+        if settings.prayerMark(for: prayerName, on: date) != nil {
+            Button {
                 settings.hapticFeedback()
-                withAnimation(.easeInOut(duration: 0.15)) {
-                    settings.recordTrackerMark(newValue, for: prayerName, on: date)
-                }
+                record(nil)
+            } label: {
+                Label("Not Marked", systemImage: "circle")
             }
-        )) {
-            ForEach(PrayerMark.allCases, id: \.self) { mark in
-                Label(mark.title, systemImage: mark.symbol).tag(Optional(mark))
-            }
-            Label("Not Marked", systemImage: "circle").tag(PrayerMark?.none)
         }
 
         if settings.trackerCongregationEnabled {
@@ -317,6 +316,12 @@ struct TrackerMarkPicker: View {
             }
             .toggleStyle(.automatic)
             .disabled(!settings.isPrayerMarkedPrayed(prayerName, on: date))
+        }
+    }
+
+    private func record(_ mark: PrayerMark?) {
+        withAnimation(.easeInOut(duration: 0.15)) {
+            settings.recordTrackerMark(mark, for: prayerName, on: date)
         }
     }
 }

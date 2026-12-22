@@ -102,7 +102,6 @@ enum EarthGlobe {
 /// (`MoonViewer`), the X on the right and the way back on the left, a panel under the globe.
 struct EarthViewer: View {
     private let settings = Settings.shared
-    @Environment(\.dismiss) private var dismiss
 
     /// Where you are, as it was when the screen opened, moved on only by a real move. Not the live
     /// value: the live state publishes for things this screen never shows (the altitude, every few
@@ -111,6 +110,119 @@ struct EarthViewer: View {
 
     /// The night is drawn as it was when the screen opened.
     private let opened = Date()
+
+    var body: some View {
+        let here = EarthGlobe.here(location)
+        let home = EarthGlobe.home(settings.homeLocation, here: here)
+        GlobeScreen(scene: EarthGlobe.scene(here: here, hereLabel: location?.displayCity, home: home, date: opened),
+                    marksYou: true, closeIdentifier: "earthViewerClose") {
+            panel(here)
+        }
+        .onReceive(LiveState.shared.$currentLocation) { latest in
+            guard let latest, let now = location else {
+                if location == nil { location = latest }
+                return
+            }
+            let moved = FlightGeometry.distance(from: FlightCoordinate(latitude: now.latitude, longitude: now.longitude),
+                                                to: FlightCoordinate(latitude: latest.latitude, longitude: latest.longitude))
+            if moved > 1_000 || latest.displayCity != now.displayCity { location = latest }
+        }
+    }
+
+    @ViewBuilder
+    private func panel(_ here: FlightCoordinate?) -> some View {
+        let qibla = here.map { GlanceCard.qiblaValues(latitude: $0.latitude, longitude: $0.longitude) }
+        GlobePanelTitle(title: location?.displayCity ?? String(localized: "Earth"),
+                        detail: here.map(FlightFormat.position))
+
+        if let qibla, let bearing = qibla.bearing, let distance = qibla.distance {
+            // Both tiles as tall as the taller, like the moon's.
+            HStack(spacing: 10) {
+                GlobeValueTile(title: String(localized: "Qiblah"), value: bearing)
+                GlobeValueTile(title: String(localized: "Distance to Makkah"), value: distance)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+
+        // The beam is drawn only where there is a compass to steer it, so only there is it explained.
+        Group {
+            if CLLocationManager.headingAvailable() {
+                Text(String(localized: "The dotted line is the shortest way to Makkah, and your Qiblah is the direction it sets out in. The beam from your dot shows where your phone points, and the shaded side of the Earth is in night right now.").namingThisDevice)
+            } else {
+                Text("The dotted line is the shortest way to Makkah, and your Qiblah is the direction it sets out in. The shaded side of the Earth is in night right now.")
+            }
+        }
+        .modifier(GlobePanelNote())
+    }
+}
+
+/// The flight's globe over the whole screen (Abu, 2026-12-21: "Touching the globe does nothing and
+/// just reopen the exact same thing instead open the globe full screen and allow me to play with it"):
+/// the Earth of At a Glance with the plane on it, the way it came, the way ahead, and the way to
+/// Makkah from where it is now. It keeps up with the plane until a finger turns it away.
+struct FlightGlobeViewer: View {
+    /// The flight as it was when the screen opened: what is shown on should it land meanwhile.
+    let timeline: FlightTimeline
+    @ObservedObject private var flight = FlightMode.shared
+    private let opened = Date()
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 15)) { context in
+            let latest = flight.timeline ?? timeline
+            if let reading = latest.reading(at: context.date) {
+                screen(latest, reading, now: context.date)
+            } else if let reading = timeline.reading(at: opened) {
+                screen(timeline, reading, now: opened)
+            }
+        }
+    }
+
+    private func screen(_ timeline: FlightTimeline, _ reading: FlightReading, now: Date) -> some View {
+        GlobeScreen(scene: .flight(timeline, reading: reading, at: now, detailed: true),
+                    marksYou: false, closeIdentifier: "flightGlobeClose") {
+            panel(timeline, reading, now: now)
+        }
+    }
+
+    @ViewBuilder
+    private func panel(_ timeline: FlightTimeline, _ reading: FlightReading, now: Date) -> some View {
+        GlobePanelTitle(title: timeline.plan.destination.map { String(localized: "Flying to \($0.spokenCity.cityDisplay)") }
+                            ?? String(localized: "In the air"),
+                        detail: timeline.plan.hasDestination ? FlightFormat.landing(of: timeline, at: now)
+                                                             : FlightFormat.position(reading.coordinate))
+
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                GlobeValueTile(title: String(localized: "Speed"), value: FlightFormat.speed(reading.speed))
+                GlobeValueTile(title: String(localized: "Altitude"), value: FlightFormat.altitude(reading.altitude))
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                GlobeValueTile(title: String(localized: "Qiblah"),
+                               value: FlightFormat.qiblaPhrase(relative: timeline.qiblaFromNose(at: now) ?? 0))
+                GlobeValueTile(title: String(localized: "Distance to Makkah"),
+                               value: FlightFormat.distance(FlightGeometry.distance(from: reading.coordinate, to: FlightGeometry.kaaba)))
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+
+        Text("The solid line is the way flown and the white dots the way ahead. The colored dots are the way to Makkah, and the Qiblah is the direction they set out in. The shaded side of the Earth is in night right now.")
+            .modifier(GlobePanelNote())
+    }
+}
+
+/// The Earth over the whole screen with a panel under it (beside it on a wide screen), the X on the
+/// right and the way back on the left: one screen for At a Glance's Earth and for a flight's.
+private struct GlobeScreen<Panel: View>: View {
+    let scene: FlightGlobeScene
+    /// The scene's start is where you are standing (a tinted dot), not the airport a flight left.
+    let marksYou: Bool
+    let closeIdentifier: String
+    @ViewBuilder let panel: () -> Panel
+
+    private let settings = Settings.shared
+    @Environment(\.dismiss) private var dismiss
+
     /// Bumped to send the globe back to where it opened.
     @State private var resetToken = 0
     /// True once the globe has been turned or zoomed away from rest, which shows the way back.
@@ -128,9 +240,6 @@ struct EarthViewer: View {
     @State private var hintFrame: CGRect = .zero
 
     var body: some View {
-        let here = EarthGlobe.here(location)
-        let home = EarthGlobe.home(settings.homeLocation, here: here)
-        let scene = EarthGlobe.scene(here: here, hereLabel: location?.displayCity, home: home, date: opened)
         let tint = settings.accentColor.color
         GeometryReader { root in
             let wide = root.size.width > root.size.height * 1.1
@@ -148,14 +257,14 @@ struct EarthViewer: View {
                     // grows out of the tile with this one in it, and it gives way to the globe when
                     // the first frame is up.
                     if !standInGone {
-                        FlightGlobe(scene: scene, hereTint: tint, disc: disc)
+                        FlightGlobe(scene: scene, hereTint: marksYou ? tint : nil, disc: disc)
                             .opacity(globeReady ? 0 : 1)
                             .allowsHitTesting(false)
                     }
                 }
                 .ignoresSafeArea()
 
-                chrome(wide: wide, here: here)
+                chrome(wide: wide)
             }
         }
         .background(Color.black.ignoresSafeArea())
@@ -167,15 +276,6 @@ struct EarthViewer: View {
         .task {
             try? await Task.sleep(nanoseconds: 5_000_000_000)
             hideHint()
-        }
-        .onReceive(LiveState.shared.$currentLocation) { latest in
-            guard let latest, let now = location else {
-                if location == nil { location = latest }
-                return
-            }
-            let moved = FlightGeometry.distance(from: FlightCoordinate(latitude: now.latitude, longitude: now.longitude),
-                                                to: FlightCoordinate(latitude: latest.latitude, longitude: latest.longitude))
-            if moved > 1_000 || latest.displayCity != now.displayCity { location = latest }
         }
     }
 
@@ -220,7 +320,7 @@ struct EarthViewer: View {
     // MARK: Chrome
 
     @ViewBuilder
-    private func chrome(wide: Bool, here: FlightCoordinate?) -> some View {
+    private func chrome(wide: Bool) -> some View {
         VStack(spacing: 0) {
             topBar
                 .reportingFrame(into: $topBarFrame)
@@ -229,7 +329,7 @@ struct EarthViewer: View {
 
             if wide {
                 HStack(alignment: .bottom, spacing: 0) {
-                    panel(here)
+                    card
                         .frame(width: 350)
                         .reportingFrame(into: $panelFrame)
                     Spacer(minLength: 0)
@@ -238,7 +338,7 @@ struct EarthViewer: View {
                 hint
                     .reportingFrame(into: $hintFrame)
                     .padding(.bottom, 10)
-                panel(here)
+                card
                     .frame(maxWidth: 560)
                     .reportingFrame(into: $panelFrame)
             }
@@ -250,6 +350,14 @@ struct EarthViewer: View {
                 hint.padding(.bottom, 16)
             }
         }
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 12, content: panel)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .conditionalGlassEffect(rectangle: true)
+            .isNotBackground(Rectangle())
     }
 
     private var hint: some View {
@@ -279,7 +387,7 @@ struct EarthViewer: View {
                 dismiss()
             }
             .accessibilityLabel("Close")
-            .accessibilityIdentifier("earthViewerClose")
+            .accessibilityIdentifier(closeIdentifier)
         }
         .padding(.top, 8)
     }
@@ -298,52 +406,36 @@ struct EarthViewer: View {
         }
         .buttonStyle(.plain)
     }
+}
 
-    // MARK: Panel
+// MARK: The panel's parts
 
-    private func panel(_ here: FlightCoordinate?) -> some View {
-        let qibla = here.map { GlanceCard.qiblaValues(latitude: $0.latitude, longitude: $0.longitude) }
-        return VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(location?.displayCity ?? String(localized: "Earth"))
-                    .font(.title3.weight(.bold))
-                    .foregroundColor(.primary)
+/// What the globe is of, and a line under it.
+private struct GlobePanelTitle: View {
+    let title: String
+    let detail: String?
 
-                if let here {
-                    Text(FlightFormat.position(here))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title)
+                .font(.title3.weight(.bold))
+                .foregroundColor(.primary)
+
+            if let detail {
+                Text(detail.localizedDigits)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
             }
-
-            if let qibla, let bearing = qibla.bearing, let distance = qibla.distance {
-                // Both tiles as tall as the taller, like the moon's.
-                HStack(spacing: 10) {
-                    valueTile(String(localized: "Qiblah"), bearing)
-                    valueTile(String(localized: "Distance to Makkah"), distance)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            }
-
-            // The beam is drawn only where there is a compass to steer it, so only there is it explained.
-            Group {
-                if CLLocationManager.headingAvailable() {
-                    Text(String(localized: "The dotted line is the shortest way to Makkah, and your Qiblah is the direction it sets out in. The beam from your dot shows where your phone points, and the shaded side of the Earth is in night right now.").namingThisDevice)
-                } else {
-                    Text("The dotted line is the shortest way to Makkah, and your Qiblah is the direction it sets out in. The shaded side of the Earth is in night right now.")
-                }
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .conditionalGlassEffect(rectangle: true)
-        .isNotBackground(Rectangle())
+        .fixedSize(horizontal: false, vertical: true)
     }
+}
 
-    private func valueTile(_ title: String, _ value: String) -> some View {
+private struct GlobeValueTile: View {
+    let title: String
+    let value: String
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title.localizedUppercase)
                 .font(.caption2.weight(.semibold))
@@ -360,6 +452,15 @@ struct EarthViewer: View {
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.07)))
         .accessibilityElement(children: .combine)
+    }
+}
+
+private struct GlobePanelNote: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -435,6 +536,9 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
     private let earthMaterial = SCNMaterial()
     private let glowMaterial = SCNMaterial()
     private let routeNode = SCNNode()
+    /// A flight's way behind the plane, and the way from it to Makkah.
+    private let flownNode = SCNNode()
+    private let qiblaNode = SCNNode()
     private let marksNode = SCNNode()
     private weak var view: EarthGlobeView?
     private var link: CADisplayLink?
@@ -476,6 +580,10 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
     /// The heading beam: rides your dot, in the plane of the ground there.
     private let beamNode = SCNNode()
     private let beamTurn = SCNNode()
+    /// The plane, lying flat on the Earth where it is, its nose along its course.
+    private let planeNode = SCNNode()
+    private let planeTurn = SCNNode()
+    private var planeUnit: SIMD3<Float>?
     private var heading: Double?
     private let compass = LocalQiblaCompass { Settings.shared.currentLocation }
     private var compassWatch: AnyCancellable?
@@ -529,7 +637,6 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
                 }
             }
         }
-        startCompass()
         return view
     }
 
@@ -594,8 +701,10 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
         glow.renderingOrder = 1
         pitchNode.addChildNode(glow)
 
-        routeNode.renderingOrder = 5
-        scene.rootNode.addChildNode(routeNode)
+        for node in [routeNode, flownNode, qiblaNode] {
+            node.renderingOrder = 5
+            scene.rootNode.addChildNode(node)
+        }
         scene.rootNode.addChildNode(marksNode)
 
         beamNode.addChildNode(beamTurn)
@@ -607,6 +716,16 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
         beamTurn.addChildNode(beamPlane)
         beamNode.opacity = 0
         scene.rootNode.addChildNode(beamNode)
+
+        planeNode.addChildNode(planeTurn)
+        let picture = Self.planeImage()
+        let planeCard = SCNPlane(width: picture.size.width, height: picture.size.height)
+        planeCard.firstMaterial = Self.flatMaterial(picture)
+        let plane = SCNNode(geometry: planeCard)
+        plane.renderingOrder = 30
+        planeTurn.addChildNode(plane)
+        planeNode.opacity = 0
+        scene.rootNode.addChildNode(planeNode)
     }
 
     /// The Earth's colours, from a map whose red is land, green the coastline and blue the grid
@@ -700,22 +819,33 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
             longitude = rest.longitude
         }
 
-        // The marks: Makkah, home, and you on top with the beam under you.
+        // The marks: Makkah, home, and you on top with the beam under you. A flight's two ends are
+        // airports, and the plane stands where you would.
         marksNode.childNodes.forEach { $0.removeFromParentNode() }
         marks = []
         hereMark = nil
+        let isFlight = scene.course != nil
         if let destination = scene.destination {
-            marks.append(Mark(at: destination, icon: Self.makkahImage(), label: scene.destinationLabel, order: 12))
+            marks.append(Mark(at: destination, icon: isFlight ? Self.airportImage() : Self.makkahImage(),
+                              label: scene.destinationLabel, order: 12))
+        }
+        if let makkah = scene.makkah {
+            marks.append(Mark(at: makkah, icon: Self.makkahImage(), label: scene.makkahLabel, order: 11))
         }
         if let home = scene.home {
             marks.append(Mark(at: home, icon: Self.homeImage(tint: tint), label: scene.homeLabel, order: 11))
         }
-        if let origin = scene.origin {
+        if let origin = scene.origin, isFlight {
+            marks.append(Mark(at: origin, icon: Self.airportImage(), label: scene.originLabel, order: 13))
+        } else if let origin = scene.origin {
             let mark = Mark(at: origin, icon: Self.hereImage(tint: tint), label: scene.originLabel, order: 13)
             marks.append(mark)
             hereMark = mark
             placeBeam(at: origin, tint: tint)
+            // The beam is the compass's: a flight's globe has no use for one.
+            if compassWatch == nil { startCompass() }
         }
+        placePlane(at: scene.center, course: scene.course)
         marks.forEach { marksNode.addChildNode($0.node) }
 
         routeLevel = nil
@@ -723,15 +853,29 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
         updateAway()
     }
 
-    private func placeBeam(at place: FlightCoordinate, tint: UIColor) {
-        // The ground's own axes there: east, north and up, so the beam lies flat on the Earth and
-        // leans away as the place turns toward the edge.
+    /// The ground's own axes at a place: east, north and up, so what is drawn in them lies flat on
+    /// the Earth and leans away as the place turns toward the edge.
+    private static func ground(at place: FlightCoordinate) -> simd_float4x4 {
         let lat = place.latitude * .pi / 180, lon = place.longitude * .pi / 180
-        let up = Self.point(place) * 1.003
+        let normal = point(place)
         let east = SIMD3<Float>(Float(cos(lon)), 0, Float(-sin(lon)))
         let north = SIMD3<Float>(Float(-sin(lat) * sin(lon)), Float(cos(lat)), Float(-sin(lat) * cos(lon)))
-        let normal = Self.point(place)
-        beamNode.simdTransform = simd_float4x4(SIMD4(east, 0), SIMD4(north, 0), SIMD4(normal, 0), SIMD4(up, 1))
+        return simd_float4x4(SIMD4(east, 0), SIMD4(north, 0), SIMD4(normal, 0), SIMD4(normal * 1.003, 1))
+    }
+
+    private func placePlane(at place: FlightCoordinate, course: Double?) {
+        guard let course else {
+            planeUnit = nil
+            return
+        }
+        planeUnit = Self.point(place)
+        planeNode.simdTransform = Self.ground(at: place)
+        // Clockwise from north, seen from above (`applyHeading`).
+        planeTurn.simdEulerAngles = SIMD3(0, 0, Float(-course * .pi / 180))
+    }
+
+    private func placeBeam(at place: FlightCoordinate, tint: UIColor) {
+        beamNode.simdTransform = Self.ground(at: place)
         if let plane = beamTurn.childNodes.first?.geometry {
             plane.firstMaterial = Self.flatMaterial(Self.beamImage(tint: tint))
         }
@@ -816,22 +960,34 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
         guard level != routeLevel || restRadius != routeRadius else { return }
         routeLevel = level
         routeRadius = restRadius
-        guard let scene = shown, let first = scene.ahead.first, let last = scene.ahead.last else {
-            routeNode.geometry = nil
-            return
-        }
-        let spacing = 5 / (Double(restRadius) * pow(2, Double(level)))
-        let span = FlightGeometry.angle(from: first, to: last)
-        let count = max(Int(span / spacing), 2)
+        guard let scene = shown else { return }
+        // Scene units to a point on screen, at the zoom this level stands for.
+        let point = 1 / (Double(restRadius) * pow(2, Double(level)))
+        let white = UIColor(white: 1, alpha: 0.9)
+        routeNode.geometry = dots(along: scene.ahead, apart: 5 * point, color: white)
+        // Closer than a dot is wide: a line.
+        flownNode.geometry = dots(along: scene.flown, apart: 1.2 * point, color: white)
+        qiblaNode.geometry = dots(along: scene.qibla, apart: 6 * point, color: tint ?? .white)
+    }
+
+    /// Dots a steady distance apart (in Earth radii) along a line of places, each 1.6 points across at
+    /// any zoom, as the flat drawing's dash is.
+    private func dots(along places: [FlightCoordinate], apart spacing: Double, color: UIColor) -> SCNGeometry? {
+        guard places.count > 1 else { return nil }
         var positions: [SCNVector3] = []
-        positions.reserveCapacity(count + 1)
-        for index in 0...count {
-            let place = FlightGeometry.interpolate(from: first, to: last, fraction: Double(index) / Double(count))
-            let at = Self.point(place) * 1.003
-            positions.append(SCNVector3(at.x, at.y, at.z))
+        /// How far into the next step the next dot falls.
+        var ahead = 0.0
+        for (from, to) in zip(places, places.dropFirst()) {
+            let span = FlightGeometry.angle(from: from, to: to)
+            while ahead < span {
+                let at = Self.point(FlightGeometry.interpolate(from: from, to: to, fraction: ahead / span)) * 1.003
+                positions.append(SCNVector3(at.x, at.y, at.z))
+                ahead += spacing
+            }
+            ahead -= span
         }
+        guard !positions.isEmpty else { return nil }
         let element = SCNGeometryElement(indices: Array(0..<Int32(positions.count)), primitiveType: .point)
-        // A dot 1.6 points across at any zoom, as the flat drawing's dash is.
         let radius = 1.1 * (view?.contentScaleFactor ?? UIScreen.main.scale)
         element.pointSize = 0.001
         element.minimumPointScreenSpaceRadius = radius
@@ -839,10 +995,10 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
         let geometry = SCNGeometry(sources: [SCNGeometrySource(vertices: positions)], elements: [element])
         let material = SCNMaterial()
         material.lightingModel = .constant
-        material.diffuse.contents = UIColor(white: 1, alpha: 0.9)
+        material.diffuse.contents = color
         material.writesToDepthBuffer = false
         geometry.firstMaterial = material
-        routeNode.geometry = geometry
+        return geometry
     }
 
     /// Keeps every mark the same size on screen, hides the ones on the far side (fading them at the
@@ -865,6 +1021,10 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
         }
         beamNode.simdScale = SIMD3(repeating: perPoint)
         beamNode.opacity = heading == nil ? 0 : (hereMark?.node.opacity ?? 0)
+        planeNode.simdScale = SIMD3(repeating: perPoint)
+        planeNode.opacity = planeUnit.map { unit in
+            CGFloat(min(max(((unit * toward).sum() - 0.02) / 0.08, 0), 0.999))
+        } ?? 0
     }
 
     func reset(token: Int) {
@@ -1181,6 +1341,30 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
             UIColor.white.setStroke()
             context.cgContext.setLineWidth(1.8)
             context.cgContext.strokeEllipse(in: dot)
+        }
+    }
+
+    /// An airport: the flat drawing's white dot.
+    private static func airportImage() -> UIImage {
+        ringImage(diameter: 7) { _, _ in }
+    }
+
+    /// The plane from above, nose up, white with a dark halo so it reads over land and night.
+    private static func planeImage() -> UIImage {
+        let side: CGFloat = 34
+        let format = UIGraphicsImageRendererFormat()
+        format.opaque = false
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { context in
+            let configuration = UIImage.SymbolConfiguration(pointSize: 22, weight: .bold)
+            guard let plane = UIImage(systemName: "airplane", withConfiguration: configuration)?
+                .withTintColor(.white, renderingMode: .alwaysOriginal) else { return }
+            let cg = context.cgContext
+            cg.setShadow(offset: .zero, blur: 3, color: UIColor.black.withAlphaComponent(0.6).cgColor)
+            // The symbol points east as drawn; north is a quarter turn back.
+            cg.translateBy(x: side / 2, y: side / 2)
+            cg.rotate(by: -.pi / 2)
+            plane.draw(in: CGRect(x: -plane.size.width / 2, y: -plane.size.height / 2,
+                                  width: plane.size.width, height: plane.size.height))
         }
     }
 

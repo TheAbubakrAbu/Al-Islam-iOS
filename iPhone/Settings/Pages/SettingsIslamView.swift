@@ -178,7 +178,7 @@ struct SettingsIslamView: View {
                 // Where each face comes from is a door, as on the Quran's and the hadith books' Arabic
                 // Text pages (it was this footer, about ten lines). The footer keeps only the one thing
                 // a reader could get wrong: the Quran and the hadith books do not follow this face.
-                Section(header: Text("FONT"), footer: Text(IslamSettingsCopy.ownFonts)) {
+                Section {
                     #if os(iOS) && HAS_QURAN
                     OneArabicFontToggle()
                     #endif
@@ -201,6 +201,11 @@ struct SettingsIslamView: View {
                     #if os(iOS)
                     ArabicScriptsHistoryLink(tint: SettingsTint.islam)
                     #endif
+                } header: {
+                    Text("FONT")
+                } footer: {
+                    // Same Font Everywhere already says it in its own caption.
+                    if !islamSettings.oneArabicFont { Text(IslamSettingsCopy.ownFonts) }
                 }
 
                 // The size of the Arabic a person reads on the tab (Abu, 2026-12-20: "an Arabic font size could

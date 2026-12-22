@@ -992,14 +992,11 @@ struct PlaceLocatorView: View {
                 }
                 .pickerStyle(.inline)
 
-                Picker(selection: $sortRaw) {
-                    ForEach(SortOrder.allCases, id: \.rawValue) { order in
-                        Label(order.title, systemImage: order.systemImage).tag(order.rawValue)
-                    }
-                } label: {
-                    Text("Sort")
-                }
-                .pickerStyle(.inline)
+                MenuChoiceRows(
+                    String(localized: "Sort"),
+                    choices: SortOrder.allCases.map { MenuChoice($0.rawValue, $0.title, systemImage: $0.systemImage) },
+                    selection: sortOrder.rawValue
+                ) { sortRaw = $0 }
             } label: {
                 Image(systemName: "line.3.horizontal.decrease")
                     .font(.subheadline.weight(.semibold))
@@ -1284,14 +1281,16 @@ struct PlaceLocatorView: View {
     private func actionRow(_ item: MKMapItem, prominent: Bool) -> some View {
         HStack(spacing: 8) {
             Menu {
-                Button { openInMaps(item, mode: MKLaunchOptionsDirectionsModeDriving) } label: {
-                    Label("Driving", systemImage: "car.fill")
-                }
-                Button { openInMaps(item, mode: MKLaunchOptionsDirectionsModeWalking) } label: {
-                    Label("Walking", systemImage: "figure.walk")
-                }
-                Button { openInMaps(item, mode: MKLaunchOptionsDirectionsModeTransit) } label: {
-                    Label("Transit", systemImage: "tram.fill")
+                MenuRow {
+                    Button { openInMaps(item, mode: MKLaunchOptionsDirectionsModeDriving) } label: {
+                        Label("Driving", systemImage: "car.fill")
+                    }
+                    Button { openInMaps(item, mode: MKLaunchOptionsDirectionsModeWalking) } label: {
+                        Label("Walking", systemImage: "figure.walk")
+                    }
+                    Button { openInMaps(item, mode: MKLaunchOptionsDirectionsModeTransit) } label: {
+                        Label("Transit", systemImage: "tram.fill")
+                    }
                 }
             } label: {
                 actionLabel(String(localized: "Directions"), systemImage: "arrow.triangle.turn.up.right.diamond.fill",

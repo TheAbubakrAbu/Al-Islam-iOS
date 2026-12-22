@@ -3440,3 +3440,54 @@ struct Setting<Value: SettingStorable>: SettingKeyed {
         }
     }
 }
+
+/// The SF Symbols the app uses that are newer than its floor (iOS 16.0, watchOS 9.0), each with the stand-in
+/// drawn where it does not exist yet. A name the system does not know draws NOTHING, not even a gap of the
+/// right size: on iOS 16 Fajr's prayer row, the Today doors and the duas led with a blank, and on iOS 16 and
+/// 17 so did Arabic Text in Settings (Abu, 2026-12-21: "fix the iOS 16 blank icons too").
+///
+/// Every newer name goes through `named(_:)`, where it is written: `NewerSymbol.named("flask")`.
+/// `NewerSymbolTests` reads the app's source against Apple's own list of when each symbol arrived and fails
+/// on a newer name written bare, so a new one needs its line here first. Each stand-in is the nearest
+/// picture that exists back to iOS 16.0.
+enum NewerSymbol {
+    static func named(_ name: String) -> String {
+        guard let entry = standIns[name] else { return name }
+        return entry.since.isHere ? name : entry.standIn
+    }
+
+    enum Since {
+        case iOS16_1, iOS17, iOS18
+
+        var isHere: Bool {
+            switch self {
+            case .iOS16_1: if #available(iOS 16.1, watchOS 9.1, *) { return true }
+            case .iOS17: if #available(iOS 17.0, watchOS 10.0, *) { return true }
+            case .iOS18: if #available(iOS 18.0, watchOS 11.0, *) { return true }
+            }
+            return false
+        }
+    }
+
+    static let standIns: [String: (since: Since, standIn: String)] = [
+        "arrow.down.left.and.arrow.up.right": (.iOS17, "arrow.up.left.and.arrow.down.right"),
+        "book.pages": (.iOS17, "book"),
+        "book.pages.fill": (.iOS17, "book.fill"),
+        "calendar.badge.checkmark": (.iOS17, "calendar"),
+        "character.magnify": (.iOS17, "text.magnifyingglass"),
+        "character.square.ar": (.iOS18, "character.textbox.ar"),
+        "ear.badge.waveform": (.iOS17, "ear.and.waveform"),
+        "flask": (.iOS17, "testtube.2"),
+        "gauge.with.dots.needle.33percent": (.iOS17, "gauge.medium"),
+        "hands.and.sparkles": (.iOS17, "hands.sparkles"),
+        "hands.and.sparkles.fill": (.iOS17, "hands.sparkles.fill"),
+        "mountain.2": (.iOS16_1, "figure.hiking"),
+        "mountain.2.fill": (.iOS16_1, "triangle.fill"),
+        "pencil.and.scribble": (.iOS17, "pencil.line"),
+        "point.topleft.down.to.point.bottomright.curvepath": (.iOS17, "point.topleft.down.curvedto.point.bottomright.up"),
+        "slider.horizontal.2.square": (.iOS17, "slider.horizontal.below.square.filled.and.square"),
+        "sun.horizon": (.iOS17, "sunrise"),
+        "sun.horizon.fill": (.iOS17, "sunrise.fill"),
+        "textformat.ar": (.iOS18, "textformat.size.ar"),
+    ]
+}

@@ -322,6 +322,33 @@ private struct DayPreviewFocus: ViewModifier {
     }
 }
 
+/// The arc, or the dial, for VoiceOver, which cannot drag: an adjustable element, on which a swipe up or
+/// down moves the sun to the next or previous prayer, the same preview a drag gives (the sky, the moon and
+/// the list's highlight all follow). "Back to Now", or leaving it, returns to live, the way lifting a
+/// finger does.
+private struct DayPreviewElement: ViewModifier {
+    let value: String
+    let step: (AccessibilityAdjustmentDirection) -> Void
+    let backToNow: () -> Void
+    let openSky: () -> Void
+    let openStats: () -> Void
+    let onLeave: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier("skyDayPreview")
+            .accessibilityLabel("Day Preview")
+            .accessibilityValue(value)
+            .accessibilityHint("Swipe up or down to move the sun to each prayer time.")
+            .accessibilityAdjustableAction { direction in step(direction) }
+            .accessibilityAction(named: "Back to Now") { backToNow() }
+            .accessibilityAction { openSky() }
+            .accessibilityAction(named: "Adhan Stats") { openStats() }
+            .modifier(DayPreviewFocus(onLeave: onLeave))
+    }
+}
+
 /// The sky card's drawing, for one moment `now`. See `SkyView`.
 struct SkyCard: View {
     @Environment(\.appearance) private var appearance
@@ -523,10 +550,12 @@ struct SkyCard: View {
         let skyColors = settings.skyGradientColors(forPrayer: skyPeriod, weather: weather)
         // What the gradient's retint animates on: the period, and the weather's look with it.
         let tintKey = "\(skyPeriod ?? "")|\(weather?.look.signature ?? "")"
+        // The day as a ring, when that is the look chosen and there is a day to draw.
+        let dialDay = SkyCountdownStyle.chosen == .dial ? SkyDialDay.current(now: now) : nil
 
         ZStack {
             if !pageSky {
-                SkyGradient.fill(skyColors, ground: (groundLineTop ?? Self.estimatedGroundLineTop + extraHeight) / height)
+                SkyGradient.fill(skyColors, ground: dialDay != nil ? 1 : (groundLineTop ?? Self.estimatedGroundLineTop + extraHeight) / height)
                 // Re-tint both when the period changes and when the user edits that prayer's colors. The
                 // period's change takes a leisurely second so the first paint, and the turn at each prayer,
                 // ease between the two gradients instead of snapping (Abu, 2026-09-16: "smoother").
@@ -539,26 +568,42 @@ struct SkyCard: View {
                 .animation(.easeInOut(duration: 0.25), value: settings.skyGradientsJSON)
 
                 StarFieldView(opacity: starOpacity, moment: displayedDate, paused: !moves)
-
-                if let weather, !weather.look.isClear {
-                    SkyWeatherLayers(look: weather.look, night: starOpacity > 0.4 || !weather.isDaylight,
-                                     moves: moves)
-                        .transition(.opacity)
-                }
             }
 
-            arc(curve: curve, window: window, skyColors: skyColors, clarity: weather?.look.starFactor ?? 1,
-                showsWeather: weather != nil)
+            // The weather falls here and nowhere else, over the whole-tab sky too: behind the rows it ran
+            // through their words (`SkyPageBackground`).
+            if let weather, !weather.look.isClear {
+                SkyWeatherLayers(look: weather.look, night: starOpacity > 0.4 || !weather.isDaylight,
+                                 moves: moves)
+                    .transition(.opacity)
+            }
 
-            // Legibility scrim, weighted to the two text bands. A soft gradient rather than a hard seam: it
-            // reads as dusk gathering at the horizon, and it keeps white text readable over whichever two
-            // colors the user picked - a pale midday cyan included. The top band now fades out at 40%
-            // rather than 26%: the columns' "Started at" lines sit at about 30%, just past where it used
-            // to end (2.4:1 on a midday blue). The sun's peak, at 34%, is dimmed by about 7%.
-            Self.scrim
-                .allowsHitTesting(false)
+            // One look fades into the other under the card's button.
+            if let dialDay {
+                ZStack {
+                    Color.black.opacity(pageSky ? 0.30 : 0.22)
+                        .allowsHitTesting(false)
 
-            content
+                    dial(dialDay, isNight: SkyStars.opacity(forPeriod: skyPeriod) > 0.4, weather: weather)
+                }
+                .transition(.opacity)
+            } else {
+                ZStack {
+                    arc(curve: curve, window: window, skyColors: skyColors, clarity: weather?.look.starFactor ?? 1,
+                        showsWeather: weather != nil)
+
+                    // Legibility scrim, weighted to the two text bands. A soft gradient rather than a hard seam:
+                    // it reads as dusk gathering at the horizon, and it keeps white text readable over whichever
+                    // two colors the user picked - a pale midday cyan included. The top band now fades out at 40%
+                    // rather than 26%: the columns' "Started at" lines sit at about 30%, just past where it used
+                    // to end (2.4:1 on a midday blue). The sun's peak, at 34%, is dimmed by about 7%.
+                    Self.scrim
+                        .allowsHitTesting(false)
+
+                    content
+                }
+                .transition(.opacity)
+            }
         }
         .coordinateSpace(name: Self.groundSpace)
         .onPreferenceChange(SkyDigitsTopKey.self) { top in
@@ -570,11 +615,15 @@ struct SkyCard: View {
         .onPreferenceChange(SkyTimeLineFramesKey.self) { frames in
             if frames != timeLineFrames { timeLineFrames = frames }
         }
+        // The dial says the moment under the finger in its own middle, and keeps the weather in its corner.
         .overlay(alignment: .top) {
-            if scrubber.isScrubbing {
-                scrubReadout
-            } else if let weather {
-                weatherChip(weather)
+            if dialDay == nil {
+                if scrubber.isScrubbing {
+                    scrubReadout
+                } else if let weather {
+                    weatherChip(weather)
+                        .padding(.top, 6)
+                }
             }
         }
         .animation(.easeInOut(duration: 0.15), value: scrubber.isScrubbing)
@@ -675,24 +724,7 @@ struct SkyCard: View {
     /// Everything drawn over the sky: the two prayer columns, the moon and clock, and the countdown.
     private var content: some View {
         VStack(spacing: 0) {
-            SkyPrayerColumns(
-                current: SkyPrayerColumn(
-                    title: String(localized: "CURRENT"),
-                    displayName: live.currentPrayer?.displayName,
-                    image: live.currentPrayer?.image,
-                    timeText: live.currentPrayer.map { settings.formatDate($0.time) },
-                    trailing: false
-                ),
-                upcoming: SkyPrayerColumn(
-                    title: String(localized: "UPCOMING"),
-                    displayName: live.nextPrayer?.displayName,
-                    image: live.nextPrayer?.image,
-                    timeText: live.nextPrayer.map { settings.formatDate($0.time) },
-                    trailing: true
-                )
-            )
-            .equatable()
-            .allowsHitTesting(false)
+            prayerColumns()
 
             Spacer(minLength: 0)
 
@@ -719,6 +751,40 @@ struct SkyCard: View {
         // Only the footer's moon and the adhan's stop button take touches; the columns and the
         // countdown are decoration over the drag area (each opts out above), and so is the rest of
         // the footer line, so a drag can still start almost anywhere on the card.
+    }
+
+    /// The prayer that is on and the one coming, at the card's top corners. `room` is what a corner has beside
+    /// the dial; nil is half the card each.
+    private func prayerColumns(room: CGFloat? = nil) -> some View {
+        // Two names of one size: "Maghrib/Isha" does not get small beside a full "Fajr".
+        let title = UIFont.systemFont(ofSize: 20, weight: .semibold)
+        let widest = [live.currentPrayer, live.nextPrayer].compactMap { $0?.displayName }
+            .map { ($0 as NSString).size(withAttributes: [.font: title]).width }.max() ?? 0
+        let nameSize: CGFloat? = room.flatMap { widest > $0 ? max(title.pointSize * $0 / widest, 13).rounded(.down) : nil }
+        return SkyPrayerColumns(
+            current: SkyPrayerColumn(
+                title: String(localized: "CURRENT"),
+                displayName: live.currentPrayer?.displayName,
+                image: live.currentPrayer?.image,
+                timeText: live.currentPrayer.map { settings.formatDate($0.time) },
+                spokenTime: live.currentPrayer.map { ClockFormat.spoken($0.time) },
+                trailing: false,
+                room: room,
+                nameSize: nameSize
+            ),
+            upcoming: SkyPrayerColumn(
+                title: String(localized: "UPCOMING"),
+                displayName: live.nextPrayer?.displayName,
+                image: live.nextPrayer?.image,
+                timeText: live.nextPrayer.map { settings.formatDate($0.time) },
+                spokenTime: live.nextPrayer.map { ClockFormat.spoken($0.time) },
+                trailing: true,
+                room: room,
+                nameSize: nameSize
+            )
+        )
+        .equatable()
+        .allowsHitTesting(false)
     }
 
     /// The header, drawn once with its shadows: they were blurred live, again and again for as long as a
@@ -752,7 +818,14 @@ struct SkyCard: View {
         let displayName: String?
         let image: String?
         let timeText: String?
+        /// The same time for VoiceOver, always with AM or PM.
+        let spokenTime: String?
         let trailing: Bool
+        /// Beside the dial there is a corner's width and no more: the name has its line to itself, and its
+        /// symbol goes to the time, which needs no "Started at" under CURRENT. Nil beside nothing.
+        let room: CGFloat?
+        /// Both names' size where one of them is too long for a corner.
+        let nameSize: CGFloat?
 
         var body: some View {
             VStack(alignment: trailing ? .trailing : .leading, spacing: 3) {
@@ -763,7 +836,23 @@ struct SkyCard: View {
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.8))
 
-                if let displayName, let image, let timeText {
+                if let displayName, let image, let timeText, room != nil {
+                    Text(displayName)
+                        .font(nameSize.map { .system(size: $0, weight: .semibold) } ?? .title3.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+
+                    HStack(spacing: 4) {
+                        Image(systemName: image)
+                        Text(timeText)
+                            .monospacedDigit()
+                    }
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                } else if let displayName, let image, let timeText {
                     HStack(spacing: 6) {
                         if trailing { Text(displayName).font(.title3.weight(.semibold)) }
                         Image(systemName: image)
@@ -785,6 +874,7 @@ struct SkyCard: View {
                         })
                 }
             }
+            .frame(maxWidth: room, alignment: trailing ? .trailing : .leading)
             // One element per column: "Current prayer, Dhuhr, started at 1:01 PM" (the symbol and
             // the all-caps eyebrow were read as separate items).
             .accessibilityElement(children: .ignore)
@@ -793,8 +883,8 @@ struct SkyCard: View {
 
         private var accessibilityText: String {
             let role = trailing ? String(localized: "Upcoming prayer") : String(localized: "Current prayer")
-            guard let displayName, let timeText else { return role }
-            return trailing ? String(localized: "\(role), \(displayName), starts at \(timeText)") : String(localized: "\(role), \(displayName), started at \(timeText)")
+            guard let displayName, let spokenTime else { return role }
+            return trailing ? String(localized: "\(role), \(displayName), starts at \(spokenTime)") : String(localized: "\(role), \(displayName), started at \(spokenTime)")
         }
     }
 
@@ -831,14 +921,17 @@ struct SkyCard: View {
                 Spacer(minLength: 8)
 
                 if let next = live.nextPrayer {
-                    // A tap anywhere on the sky opens it full screen, and nothing else says so.
-                    SkyCaption(text: PrayerCountdown.untilLabel(for: next), weight: .semibold, opacity: 0.9,
-                               symbol: "arrow.up.left.and.arrow.down.right")
+                    // No expand symbol after it: beside the look button it read as a second button (Abu,
+                    // 2026-12-21). A tap anywhere on the sky still opens it full screen; Tips and the
+                    // tutorial say so.
+                    SkyCaption(text: PrayerCountdown.untilLabel(for: next), weight: .semibold, opacity: 0.9)
                         .equatable()
                         .allowsHitTesting(false)
                     // The countdown above already says "until Asr".
                     .accessibilityHidden(true)
                 }
+
+                SkyCountdownSwitch(style: .horizon)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -919,7 +1012,6 @@ struct SkyCard: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .padding(.top, 6)
         .accessibilityLabel("Weather, \(weather.conditionText), \(weather.temperatureText)")
         .accessibilityHint("Shows the full weather")
         .transition(.opacity)
@@ -1132,22 +1224,7 @@ struct SkyCard: View {
                     }
                 }
             )
-            // VoiceOver cannot drag, so the arc is also an adjustable element: a swipe up or down moves
-            // the sun to the next or previous prayer, the same preview a drag gives (the sky, the moon
-            // and the list's highlight all follow). "Back to Now", or leaving the arc, returns to live.
-            .accessibilityElement(children: .ignore)
-            .accessibilityIdentifier("skyDayPreview")
-            .accessibilityLabel("Day Preview")
-            .accessibilityValue(dayPreviewValue)
-            .accessibilityHint("Swipe up or down to move the sun to each prayer time.")
-            .accessibilityAdjustableAction { direction in stepDayPreview(direction) }
-            .accessibilityAction(named: "Back to Now") { scrubber.end() }
-            .accessibilityAction { openFullSky() }
-            .accessibilityAction(named: "Adhan Stats") { onOpenDay?() }
-            // Leaving the arc returns the sky to now, the way lifting a finger does (`stepDayPreview`).
-            .modifier(DayPreviewFocus {
-                if scrubber.isScrubbing { scrubber.end() }
-            })
+            .modifier(dayPreview)
         }
         // The day runs left to right in every language, like the Day and Night charts. Right to left,
         // SwiftUI mirrors `.position` but neither a Path nor a touch: the sun moved away from the finger
@@ -1155,14 +1232,136 @@ struct SkyCard: View {
         .environment(\.layoutDirection, .leftToRight)
     }
 
+    // MARK: The dial
+
+    /// The day as a ring with the countdown inside it (`SkyDial`), and the horizon card's words in the four
+    /// corners a circle leaves: the prayer on, the one coming, the moon, and the weather by the button.
+    private func dial(_ day: SunDay, isNight: Bool, weather: SkyWeather?) -> some View {
+        GeometryReader { geo in
+            let reach = SkyDialRing.reach(in: geo.size)
+            // The ring's half width at the foot of the name, the column's widest line.
+            let across = max(geo.size.height / 2 - 52, 0)
+            let room = geo.size.width / 2 - 16 - 6 - (max(reach * reach - across * across, 0)).squareRoot()
+
+            ZStack {
+                SkyDial(day: day, now: now, current: live.currentPrayer?.time, next: live.nextPrayer?.time,
+                        accent: settings.accentColor.color, moonDate: moonDate, clarity: weather?.look.starFactor ?? 1,
+                        turnedTo: scrub(to:), released: { scrubber.end() },
+                        tapped: { onKnob in
+                            // At night the knob is the moon, as the marker on the arc is.
+                            if onKnob, isNight { openMoonViewer(from: "footer") } else { openFullSky() }
+                        },
+                        spoken: dayPreview) { shown, isHeld in
+                    dialCentre(shown: shown, isHeld: isHeld, reach: reach)
+                }
+
+                VStack(spacing: 0) {
+                    prayerColumns(room: max(room, 40))
+
+                    Spacer(minLength: 0)
+
+                    dialFooter(weather)
+                        .animation(.easeInOut(duration: 0.35), value: footerAdhanState)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+            }
+        }
+    }
+
+    /// The dial's bottom corners. While the adhan sounds its button takes the line, as it does under the horizon.
+    @ViewBuilder
+    private func dialFooter(_ weather: SkyWeather?) -> some View {
+        if footerAdhanState != nil {
+            SkyAdhanButton()
+                .frame(maxWidth: .infinity)
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
+        } else {
+            HStack(alignment: .bottom, spacing: 8) {
+                Button {
+                    openMoonViewer(from: "footer")
+                } label: {
+                    dialMoon
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(moonAccessibilityLabel)
+                .accessibilityHint("Opens the moon in 3D")
+
+                Spacer(minLength: 8)
+
+                HStack(spacing: 8) {
+                    if let weather { weatherChip(weather) }
+                    SkyCountdownSwitch(style: .dial)
+                }
+                .frame(height: 18)
+            }
+            .lineLimit(1)
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        }
+    }
+
+    /// The moon over the name of its phase, on two lines where the horizon card has one: a corner is narrow.
+    private var dialMoon: some View {
+        let phase = MoonPhase.on(moonDate)
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                SkyMoonPicture(date: moonDate, diameter: 18, fades: !scrubber.isScrubbing)
+                    .equatable()
+                    .moonZoomSource("footer", in: zoom)
+                SkyCaption(text: "\(phase.illuminationPercent)%".localizedDigits, weight: .semibold)
+                    .equatable()
+            }
+            SkyCaption(text: phase.name, opacity: 0.85)
+                .equatable()
+        }
+    }
+
+    /// What is left of the prayer that is on; while the knob is held, the prayer and the time it is on.
+    private func dialCentre(shown: Date, isHeld: Bool, reach: CGFloat) -> some View {
+        let digits = min(max(26 * reach / 90, 18), 40)
+        return ZStack {
+            // Kept in place under the readout: it holds the timer that turns the prayers over.
+            PrayerCountdown(presentation: .skyDial, digitsSize: digits)
+                .equatable()
+                .opacity(isHeld ? 0 : 1)
+
+            if isHeld {
+                VStack(spacing: 2) {
+                    if let prayer = displayedPrayer {
+                        HStack(spacing: 5) {
+                            Image(systemName: prayer.image)
+                                .font(.footnote.weight(.semibold))
+                            Text(prayer.displayName)
+                                .font(.subheadline.weight(.semibold))
+                        }
+                    }
+                    Text(settings.formatDate(shown))
+                        .font(.system(size: digits * 0.92, weight: .bold, design: .rounded).monospacedDigit())
+                }
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            }
+        }
+        .animation(nil, value: isHeld)
+        .environment(\.layoutDirection, AppLanguage.isRightToLeft ? .rightToLeft : .leftToRight)
+    }
+
     /// The arc in words: the previewed prayer and its time, or now and the prayer in effect.
     private var dayPreviewValue: String {
         if let date = scrubber.scrubbedDate {
-            return [scrubber.previewPrayer?.displayName, settings.formatDate(date)]
+            return [scrubber.previewPrayer?.displayName, ClockFormat.spoken(date)]
                 .compactMap { $0 }.joined(separator: ", ")
         }
-        return [String(localized: "Now"), settings.formatDate(now), live.currentPrayer?.displayName]
+        return [String(localized: "Now"), ClockFormat.spoken(now), live.currentPrayer?.displayName]
             .compactMap { $0 }.joined(separator: ", ")
+    }
+
+    private var dayPreview: DayPreviewElement {
+        DayPreviewElement(value: dayPreviewValue, step: stepDayPreview, backToNow: { scrubber.end() },
+                          openSky: openFullSky, openStats: { onOpenDay?() },
+                          onLeave: { if scrubber.isScrubbing { scrubber.end() } })
     }
 
     /// One VoiceOver swipe on the arc: the sun to the next (or previous) prayer time today. The stops are
@@ -1202,6 +1401,10 @@ struct SkyCard: View {
 
     /// One step of a scrub: the sun to the moment under the finger's x.
     private func scrub(toX x: CGFloat, in rect: CGRect, window: SolarWindow) {
+        scrub(to: window.date(atFraction: fractionOf(x: x, in: rect)))
+    }
+
+    private func scrub(to date: Date) {
         if !scrubber.isScrubbing {
             settings.hapticFeedback()
             scrubber.begin(timeline: highlightTimeline)
@@ -1210,7 +1413,7 @@ struct SkyCard: View {
             #endif
         }
         let before = scrubber.previewPrayer?.nameTransliteration
-        scrubber.scrub(to: window.date(atFraction: fractionOf(x: x, in: rect)))
+        scrubber.scrub(to: date)
         // A tick under the finger as the sun crosses into each prayer's time.
         if let before, before != scrubber.previewPrayer?.nameTransliteration { settings.hapticFeedback() }
     }
@@ -1231,22 +1434,13 @@ struct SkyCaption: View, Equatable {
     var font: Font.TextStyle = .caption2
     var weight: Font.Weight = .regular
     var opacity: Double = 1
-    /// A small symbol after it.
-    var symbol: String? = nil
 
     var body: some View {
-        HStack(spacing: 4) {
-            Text(text)
-                .foregroundStyle(.white.opacity(opacity))
-            if let symbol {
-                Image(systemName: symbol)
-                    .foregroundStyle(.white.opacity(0.7))
-                    .imageScale(.small)
-            }
-        }
-        .font(.system(font).weight(weight))
-        .skyLegibility()
-        .flattened()
+        Text(text)
+            .foregroundStyle(.white.opacity(opacity))
+            .font(.system(font).weight(weight))
+            .skyLegibility()
+            .flattened()
     }
 }
 

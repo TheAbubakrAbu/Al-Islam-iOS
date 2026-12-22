@@ -367,7 +367,7 @@ struct WidgetGalleryView: View {
             ("Asr, short city", ringSample("Asr", arabic: "العَصر", image: "sun.min", hour: 15, minute: 45, elapsed: 0.2, city: "Mecca")),
             ("Maghrib, long city", ringSample("Maghrib", arabic: "المَغرِب", image: "sunset", hour: 17, minute: 45, elapsed: 0.85, city: "Rancho Santa Margarita, CA")),
             ("Dhuhr, widest clock", ringSample("Dhuhr", arabic: "الظُهر", image: "sun.max", hour: 12, minute: 45, elapsed: 0.5, city: "Irvine, CA")),
-            ("Fajr", ringSample("Fajr", arabic: "الفَجر", image: "sun.horizon", hour: 5, minute: 12, elapsed: 0.65, city: "San Francisco, CA")),
+            ("Fajr", ringSample("Fajr", arabic: "الفَجر", image: NewerSymbol.named("sun.horizon"), hour: 5, minute: 12, elapsed: 0.65, city: "San Francisco, CA")),
             ("Traveling, combined", ringSample("Maghrib/Isha", arabic: "المَغرِب/العِشَاء", image: "sunset", hour: 18, minute: 30, elapsed: 0.4, city: "Thiruvananthapuram, India")),
             ("Shurooq, no city", ringSample("Shurooq", arabic: "الشُرُوق", image: "sunrise", hour: 6, minute: 38, elapsed: 0.95, city: "")),
         ]

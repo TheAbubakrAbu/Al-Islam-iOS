@@ -116,6 +116,7 @@ struct HadithSciencesView: View {
             ])),
             .longOnly(.markdown("So aaHaad is a count, not a weakness, and Ahl as-Sunnah act on a Sahih aaHaad report in belief as well as in law: al-Bukhari gave a whole book of his Sahih (Akhbaar al-AaHaad) to accepting the report of a single truthful narrator, and the Prophet sent Mu‘adh alone to call the people of Yemen to the tawHeed of Allah (Sahih al-Bukhari 7372). Ibn Hajar records that the demand for two narrators at every level came from the Mu‘tazili Abu Ali al-Jubbaa’i, and that the very first hadith in al-Bukhari’s book refutes anyone who claims al-Bukhari required it. The highest rank of all is **muttafaq ‘alayh (مُتَّفَق عَلَيه)**, “agreed upon,” a hadith narrated by both al-Bukhari and Muslim, as the hadith of intentions is. Ibn aS-Salaah explains that the phrase means the agreement of those two imams, and that the Ummah’s agreement follows from it, because the Ummah received their two books with acceptance.")),
             .shortOnly(.markdown("So aaHaad is a count, not a weakness. The hadith of intentions, the first in al-Bukhari’s book, came through a single narrator at each of its first four links, and it is still Sahih by agreement, because each of the four was trustworthy and precise; Ahl as-Sunnah act on a Sahih aaHaad report in belief as well as in law. The highest rank of all is **muttafaq ‘alayh (مُتَّفَق عَلَيه)**, “agreed upon,” a hadith narrated by both al-Bukhari and Muslim, as the hadith of intentions is.")),
+            .figure("gradeAsk"),
         ]),
         ArticleSection("WEIGHING THE NARRATORS", [
             .longOnly(.markdown("The study of the men in the chains is **‘ilm ar-rijaal (عِلم الرِّجَال)**, the knowledge of the men, and its verdicts are **al-jarH wat-ta‘deel (الجَرح وَالتَّعدِيل)**: jarH, “wounding,” is criticism of a narrator, and ta‘deel, “declaring upright,” is his vindication. Ibn Hajar’s one-line entry on Muhammad ibn Ibrahim at-Taymi, the fourth man in the chain above, shows how much a single verdict holds:")),
@@ -526,6 +527,7 @@ struct HadithRejectorsView: View {
             .longOnly(.text("It commands obedience to him and promises guidance to those who obey: delivering was his duty, and obeying is ours. Nor did the duty end with his life. The verse that sends every dispute back to Allah and the Messenger binds every generation, and after his death that can only mean his Sunnah, as ash-Shafi‘i put it to the man who rejected all reports:")),
             .shortOnly(.text("It commands obedience to him and promises guidance to those who obey: delivering was his duty, and obeying is ours. Nor did the duty end with his life. The verse that sends every dispute back to Allah and the Messenger binds every generation, and after his death that can only mean his Sunnah.")),
             .longOnly(.quote(text: "“Do you find any way for you, or for anyone before or after you who did not see the Messenger of Allah (peace and blessings be upon him), to carry out the obligation Allah laid down of following his commands, except through the report from the Messenger of Allah?” (ash-Shafi‘i, Jimaa‘ al-Ilm, para. 46)", arabic: "فهل تجد السبيل إلى تأدية فرض الله عز وجل في اتباع أوامر رسول الله ﷺ أو أحد قبلك أو بعدك ممن لم يشاهد رسول الله ﷺ إلا بالخبر عن رسول الله ﷺ", dimmed: true)),
+            .figure("obeyMentions"),
         ]),
         ArticleSection("THE BOOK AND THE WISDOM", [
             .text("The Quran also names the work of the Prophet (peace and blessings be upon him). Allah (Glorified and Exalted be He) sent the Reminder down to him to make it clear:"),
@@ -628,6 +630,7 @@ struct HadithRejectorsView: View {
             .versus(ArticleVersus.Side("The Quran alone", caption: "Prayer commanded at times named in general terms; readers who refuse the Sunnah have counted **two, three or five** prayers."), ArticleVersus.Side("The Quran with the Sunnah", caption: "**Five** prayers at times Jibril demonstrated, **seventeen** obligatory rak‘ahs a day, one form prayed from Morocco to Indonesia."), quranic: false, correct: .right),
             .longOnly(.text("Ibn Hazm (may Allah have mercy on him) drew the conclusion:")),
             .longOnly(.quote(text: "“Were a man to say, ‘We take only what we find in the Quran’, he would be a disbeliever by the consensus of the Ummah, and he would owe no more than one rak‘ah between the decline of the sun and the darkness of night, and another at dawn, since that is the least that can be called a prayer, with no limit set on anything more.” (Ibn Hazm, al-IHkaam fi USool al-AHkaam 2/80)", arabic: "ولو أن امرأ قال: لا نأخذ إلا ما وجدنا في القرآن لكان كافراً بإجماع الأمة، ولكان لا يلزمه إلا ركعة ما بين دلوك الشمس إلى غسق الليل، وأخرى عند الفجر، لأن ذلك هو أقل ما يقع عليه اسم صلاة، ولا حد للأكثر في ذلك", dimmed: true)),
+            .figure("prayersCounted"),
         ]),
         ArticleSection("THE SAME CHAINS CARRIED THE QURAN", [
             .text("A Quranist knows that his muSHaf came through Muhammad (peace and blessings be upon him), which verses belong to it, their order and their pronunciation, only because Muslims passed it on from teacher to student. The reading most of the world recites has a chain like any hadith:"),
@@ -638,6 +641,7 @@ struct HadithRejectorsView: View {
             .longOnly(.text("Where that trust is thrown away, the text gives way too: Rashaad Khaleefah removed two verses that every muSHaf and all ten readings contain. And five prayers prayed in public every day since the Prophet’s own mosque are a transmission wider than any single report. Whoever accepts the Quran because multitudes handed it down cannot reject the prayer they handed down the same way.")),
             .shortOnly(.text("Whoever accepts the Quran because multitudes handed it down cannot reject the prayer they handed down the same way: five prayers prayed in public every day since the Prophet’s own mosque are a transmission wider than any single report.")),
             .callout("Everything a Quranist knows about the Quran reached him through the same Muslims, and often the same men, who carried the Sunnah. A method that throws out their reports cannot keep their Quran: **rejecting reliable transmission saws off the branch the Quranist sits on.**", title: "The Branch They Sit On", icon: "exclamationmark.triangle.fill"),
+            .figure("oneTeacherTwoTrusts"),
             .door(.article("QiraatView")),
         ]),
         ArticleSection("WHAT THE COMPANIONS AND THE SALAF SAID", [
@@ -663,6 +667,7 @@ struct HadithRejectorsView: View {
             .longOnly(.hadith("bukhari:1454", cite: "Sahih al-Bukhari 1454", arabic: 44...61, english: [26...52])),
             .longOnly(.text("Umar ibn Abd al-Azeez (caliph 99–101 AH) ordered the hadith written down lest knowledge vanish with the scholars, as al-Bukhari records, and Malik (d. 179 AH) compiled the MuwaTTa’ before al-Bukhari was born. Al-Bukhari (d. 256 AH) selected from written collections his teachers had received with their chains.")),
             .shortOnly(.text("The figure confuses the date of the famous collections with the date of the first writing. Companions wrote hadith down in the Prophet’s own lifetime; Umar ibn Abd al-Azeez (caliph 99–101 AH) ordered the hadith written down lest knowledge vanish with the scholars; and Malik (d. 179 AH) compiled the MuwaTTa’ before al-Bukhari was born. Al-Bukhari (d. 256 AH) selected from written collections his teachers had received with their chains.")),
+            .figure("writtenAges"),
             .door(.article("HadithPreservationView")),
             .markdown("**“Nothing was left out of the Book (Quran 6:38).”**"),
             .ayah("6:38", words: 12...17),

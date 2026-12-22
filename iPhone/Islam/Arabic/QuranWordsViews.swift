@@ -541,18 +541,13 @@ struct QuranWordRow: View {
         }
         .padding(.vertical, 2)
         .contextMenu {
-            Button {
-                Settings.shared.hapticFeedback()
-                presentSystemShareSheet(items: [sharedText])
-            } label: {
-                Label("Share Word", systemImage: "square.and.arrow.up")
-            }
-
-            Button {
-                Settings.shared.hapticFeedback()
-                AppClipboard.copy(word.arabic)
-            } label: {
-                Label("Copy Arabic", systemImage: "doc.on.doc")
+            MenuRow {
+                MenuRowButton(String(localized: "Copy Arabic"), systemImage: "doc.on.doc", columns: 2) {
+                    AppClipboard.copy(word.arabic)
+                }
+                MenuRowButton(String(localized: "Share Word"), systemImage: "square.and.arrow.up", columns: 2) {
+                    presentSystemShareSheet(items: [sharedText])
+                }
             }
         }
     }

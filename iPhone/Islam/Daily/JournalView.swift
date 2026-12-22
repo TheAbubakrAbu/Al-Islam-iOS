@@ -37,7 +37,7 @@ enum JournalKind: String, Codable, CaseIterable, Identifiable {
         case .classNotes: return "graduationcap"
         case .study: return "book"
         case .reflection: return "sparkles"
-        case .dua: return "hands.and.sparkles"
+        case .dua: return NewerSymbol.named("hands.and.sparkles")
         }
     }
 
@@ -288,6 +288,7 @@ final class JournalStore: ObservableObject {
         }
         var out = "# " + String(localized: "Islamic Journal") + "\n\n"
         let formatter = DateFormatter()
+        formatter.locale = ClockFormat.locale
         formatter.dateStyle = .long
         formatter.timeStyle = .short
         for entry in ordered {
@@ -856,7 +857,7 @@ struct JournalView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Text(entry.createdAt, style: .time)
+                Text(ClockFormat.string(entry.createdAt))
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
@@ -1034,23 +1035,20 @@ struct JournalEntryView: View {
             ToolbarItem(placement: .primaryAction) {
                 if let entry {
                     Menu {
+                        MenuRow {
+                            MenuRowToggle(String(localized: "Favorite"), systemImage: entry.pinned ? "star.fill" : "star",
+                                          isOn: entry.pinned) { store.togglePin(id: entry.id) }
+                            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
+                                AppClipboard.copy(Self.shareText(entry))
+                            }
+                            MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
+                                presentSystemShareSheet(items: [Self.shareText(entry)])
+                            }
+                        }
                         Button {
                             Settings.shared.hapticFeedback()
                             editing = entry
                         } label: { Label("Edit", systemImage: "pencil") }
-                        Button {
-                            Settings.shared.hapticFeedback()
-                            store.togglePin(id: entry.id)
-                        } label: { Label(entry.pinned ? String(localized: "Unfavorite") : String(localized: "Favorite"), systemImage: entry.pinned ? "star.fill" : "star") }
-                        Divider()
-                        Button {
-                            Settings.shared.hapticFeedback()
-                            AppClipboard.copy(Self.shareText(entry))
-                        } label: { Label("Copy", systemImage: "doc.on.doc") }
-                        Button {
-                            Settings.shared.hapticFeedback()
-                            presentSystemShareSheet(items: [Self.shareText(entry)])
-                        } label: { Label("Share", systemImage: "square.and.arrow.up") }
                         Divider()
                         Button(role: .destructive) { confirmDelete = true } label: { Label("Delete", systemImage: "trash") }
                     } label: {
@@ -1218,7 +1216,7 @@ struct JournalAttachmentCard: View {
         switch attachment.kind {
         case .ayah: return "book.closed"
         case .hadith: return "text.book.closed"
-        case .dua: return "hands.and.sparkles"
+        case .dua: return NewerSymbol.named("hands.and.sparkles")
         case .name: return "star.circle"
         }
     }

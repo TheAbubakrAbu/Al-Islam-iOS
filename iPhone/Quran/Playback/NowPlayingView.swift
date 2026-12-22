@@ -151,7 +151,9 @@ struct NowPlayingView: View {
                     CustomRangeAyahsSheet()
                 }
                 .cornerRadius(24)
-                .padding(.horizontal, 8)
+                // No side padding of its own: the rows inside bring 12, where the page reader's footer under
+                // this card starts too. 8 more here put the title 20 in, out of line with it (Abu,
+                // 2026-12-22: "is the horizontal padding for now playing too much").
                 // Always use the rounded-rectangle glass so the shape never morphs between a capsule and a
                 // rectangle when expanding/collapsing. Animating the glass shape change crashed the glass
                 // renderer (and caused the temporary Quran-layout shift), so we keep one stable shape.
@@ -1012,6 +1014,17 @@ struct NowPlayingView: View {
 
         Divider()
 
+        #if os(iOS)
+        // One is the surah's and one the ayah's, so each says which.
+        MenuRow {
+            MenuRowToggle(String(localized: "Favorite Surah"), systemImage: isFavorite ? "star.fill" : "star",
+                          isOn: isFavorite, columns: 2) {
+                settings.toggleSurahFavoriteOrConfirm(surah: context.surah.id)
+            }
+            MenuRowToggle(String(localized: "Bookmark Ayah"), systemImage: isBookmarked ? "bookmark.fill" : "bookmark",
+                          isOn: isBookmarked, columns: 2) { toggleBookmarkOrConfirm() }
+        }
+        #else
         Button(role: isFavorite ? .destructive : nil) {
             settings.hapticFeedback()
             settings.toggleSurahFavoriteOrConfirm(surah: context.surah.id)
@@ -1031,6 +1044,7 @@ struct NowPlayingView: View {
                 systemImage: isBookmarked ? "bookmark.fill" : "bookmark"
             )
         }
+        #endif
 
         #if os(iOS)
         // In a reader the play button is Stop while this bar is up, which takes Test Mode's usual home

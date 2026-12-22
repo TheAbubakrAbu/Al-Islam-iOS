@@ -19,15 +19,16 @@ struct LockScreen2EntryView: View {
             Text("Open app to get prayer times")
                 .font(.caption)
         } else if let current = entry.currentPrayer, let next = entry.nextPrayer {
+            let whole = { (time: Date) in ClockFormat.string(time) }, bare = { (time: Date) in ClockFormat.parts(time).digits }
             VStack(alignment: .leading, spacing: 3) {
                 // AM and PM go before the size drops below 13: a traveler's "Maghrib/Isha" in a long
                 // language is the widest pair, and the last step lets its name truncate rather than
                 // run off the widget's edge.
                 ViewThatFits(in: .horizontal) {
-                    rows(current, next, size: 15, clock: Self.clock)
-                    rows(current, next, size: 13, clock: Self.clock)
-                    rows(current, next, size: 13, clock: Self.bareClock)
-                    rows(current, next, size: 12, clock: Self.bareClock, truncates: true)
+                    rows(current, next, size: 15, clock: whole)
+                    rows(current, next, size: 13, clock: whole)
+                    rows(current, next, size: 13, clock: bare)
+                    rows(current, next, size: 12, clock: bare, truncates: true)
                 }
 
                 HStack(spacing: 6) {
@@ -46,10 +47,7 @@ struct LockScreen2EntryView: View {
         }
     }
 
-    private static let clock = Date.FormatStyle(date: .omitted, time: .shortened)
-    private static let bareClock = Date.FormatStyle.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()
-
-    private func rows(_ current: Prayer, _ next: Prayer, size: CGFloat, clock: Date.FormatStyle,
+    private func rows(_ current: Prayer, _ next: Prayer, size: CGFloat, clock: (Date) -> String,
                       truncates: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             row(current, size: size, weight: .bold, clock: clock, truncates: truncates)
@@ -58,7 +56,7 @@ struct LockScreen2EntryView: View {
         }
     }
 
-    private func row(_ prayer: Prayer, size: CGFloat, weight: Font.Weight, clock: Date.FormatStyle,
+    private func row(_ prayer: Prayer, size: CGFloat, weight: Font.Weight, clock: (Date) -> String,
                      truncates: Bool) -> some View {
         HStack(spacing: 5) {
             // A traveler's combined row ("Dhuhr/Asr") has no one symbol, as on every lock widget.
@@ -71,7 +69,7 @@ struct LockScreen2EntryView: View {
             Text(prayer.displayName.localizedDisplay)
                 .fixedSize(horizontal: !truncates, vertical: false)
             Spacer(minLength: 6)
-            Text(prayer.time, format: clock)
+            Text(clock(prayer.time))
                 .monospacedDigit()
                 .fixedSize()
         }

@@ -699,17 +699,10 @@ final class ExtraRemindersStore: ObservableObject {
         var components = DateComponents()
         components.hour = minutes / 60
         components.minute = minutes % 60
-        let time = Calendar.current.date(from: components).map { Self.timeFormatter.string(from: $0) } ?? ""
+        let time = Calendar.current.date(from: components).map { ClockFormat.string($0) } ?? ""
         if let weekday { return String(localized: "Every \(SunnahReminderStore.weekdayName(weekday)) at \(time)") }
         return String(localized: "Every day at \(time)")
     }
-
-    private static let timeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        formatter.dateStyle = .none
-        return formatter
-    }()
 }
 
 // MARK: - The launch pass
@@ -886,6 +879,7 @@ struct ExtraReminderSections: View {
                         get: { Self.date(minutes: minutes) },
                         set: { setMinutes(Self.minutes(of: $0)) }
                     ), displayedComponents: .hourAndMinute)
+                    .environment(\.locale, ClockFormat.locale)
                     .labelsHidden()
                 }
                 .settingsDependent()
@@ -1159,6 +1153,7 @@ private struct CustomReminderEditor: View {
                         get: { ExtraReminderSections.date(minutes: draft.minutes) },
                         set: { draft.minutes = ExtraReminderSections.minutes(of: $0) }
                     ), displayedComponents: .hourAndMinute)
+                    .environment(\.locale, ClockFormat.locale)
 
                     Picker("Repeat", selection: Binding(
                         get: { draft.weekday ?? 0 },

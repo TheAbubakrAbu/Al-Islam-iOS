@@ -257,6 +257,8 @@ struct DayAndNightView: View {
     private let settings = Settings.shared
     @Environment(\.appearance) private var appearance
     @ObservedObject private var live = LiveState.shared
+    /// For Time Format: the page can stand open under another tab while it is changed.
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
 
     /// Opened from a day tile or the sky: the day's charts come first, the tab's progress after them.
     var dayLeads = false
@@ -329,6 +331,8 @@ struct DayAndNightView: View {
                 }
             }
         }
+        // Every chart writes its times again on the new clock.
+        .id(ClockFormat.style)
         .applyConditionalListStyle()
         .themedListRowBackground()
         .navigationTitle("Adhan Stats")
@@ -454,7 +458,7 @@ struct DayAndNightView: View {
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
                 // Not at the two ends, where the label would spill out of the card.
                 if let date = value.as(Date.self), (0.07...0.93).contains(day.fraction(date)) {
-                    AxisValueLabel(format: .dateTime.hour())
+                    AxisValueLabel(format: ClockFormat.hourFormat)
                 }
             }
         }
@@ -729,7 +733,7 @@ private struct DaySpansChart: View {
                 ForEach(hours, id: \.self) { hour in
                     let at = fraction(hour)
                     if at > 0.07, at < 0.93 {
-                        Text(hour.formatted(.dateTime.hour()))
+                        Text(ClockFormat.hour(hour))
                             .font(.caption2)
                             .foregroundColor(.secondary)
                             .fixedSize()

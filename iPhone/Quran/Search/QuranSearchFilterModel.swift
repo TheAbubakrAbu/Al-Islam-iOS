@@ -57,7 +57,7 @@ struct QuranSearchFilters: Equatable {
         var systemImage: String {
             switch self {
             case .surahs: return "list.bullet"
-            case .jumps: return "book.pages"
+            case .jumps: return NewerSymbol.named("book.pages")
             case .topics: return "leaf"
             case .ai: return "sparkles"
             case .ayahs: return "text.quote"
@@ -279,9 +279,15 @@ struct QuranSearchFilters: Equatable {
     /// Any filter that belongs to the search in hand (the Reset chip's trigger, and what keeps the bar
     /// on screen when the field is empty and unfocused).
     var hasSessionFilters: Bool {
-        wordRule != .contains || combine != .phrase || !excludedWords.isEmpty || goTo != nil
+        spellingRulesSet || combine != .phrase || !excludedWords.isEmpty || goTo != nil
             || revelation != nil || !surahs.isEmpty || !juzs.isEmpty || lane != .all || !libraries.isEmpty
-            || exactLetters
+    }
+
+    /// Match and Exact Letters, the rules about a word's spelling. They wait while the switch is on
+    /// Root (a root is not a spelling): out of the row and the sheet, and out of the count and the
+    /// Reset chip, until the switch is back on Word, where they come back as they were left.
+    private var spellingRulesSet: Bool {
+        !byRoot && (wordRule != .contains || exactLetters)
     }
 
     /// Filters that narrow the SURAH LIST on their own, so they show results with nothing typed.
@@ -293,7 +299,7 @@ struct QuranSearchFilters: Equatable {
         var count = 0
         // Root is the Word | Root switch's own state, in plain sight where it is set: not a
         // filter to count, and not a reason for the Reset chip.
-        if wordRule != .contains { count += 1 }
+        if !byRoot, wordRule != .contains { count += 1 }
         if combine != .phrase { count += 1 }
         if !excludedWords.isEmpty { count += 1 }
         if goTo != nil { count += 1 }
@@ -302,7 +308,7 @@ struct QuranSearchFilters: Equatable {
         if !juzs.isEmpty { count += 1 }
         if lane != .all { count += 1 }
         if !libraries.isEmpty { count += 1 }
-        if exactLetters { count += 1 }
+        if !byRoot, exactLetters { count += 1 }
         if !hiddenKinds.isEmpty { count += 1 }
         if sort != .mushaf { count += 1 }
         return count

@@ -97,6 +97,9 @@ def main():
     import subprocess
     subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "hisn_dua_words.py")],
                    check=True)
+    # Where each stands on the app's own hadith shelf, its grades, and its source note put right.
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "hisn_grades.py")],
+                   check=True)
 
 
 if __name__ == "__main__":

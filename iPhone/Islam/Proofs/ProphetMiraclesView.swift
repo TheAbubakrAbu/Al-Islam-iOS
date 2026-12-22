@@ -134,6 +134,8 @@ struct ProphetMiraclesView: View {
                         ProphetsLastBrickArt()
                     }.folding(.message))
 
+                    FaithPicturesSection(pictures: .prophetMiracles)
+
                     StrongestSection(
                         noun: "Miracles",
                         items: Self.strongest,

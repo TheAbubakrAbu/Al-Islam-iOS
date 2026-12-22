@@ -215,7 +215,7 @@ struct IslamArticleGroup: Identifiable {
         case "MUSA AND BANI ISRAA’EEL":           return "water.waves"
         case "THE PROPHETS OF ARABIA":          return "sun.dust"
         case "THE KINGS AND PROPHETS OF BANI ISRAA’EEL": return "crown"
-        case "THE LAST OF BANI ISRAA’EEL":        return "star.and.crescent"
+        case "THE LAST OF BANI ISRAA’EEL":        return "sunset"   // the last before the Seal; "star.and.crescent" is no symbol and drew nothing
         case "BEYOND THE QURAN":                return "questionmark.folder"
         case "THE SEAL OF THE PROPHETS":        return "seal"
         case "WHO THEY ARE":                    return "person.3"
@@ -2317,7 +2317,7 @@ struct ArticleDoorRow: View {
                 } label: {
                     label(title: AppLanguage.article("Sunnahs of the Prophet"),
                           subtitle: AppLanguage.article("What he did each day, from waking to sleeping"),
-                          systemImage: "sun.horizon")
+                          systemImage: NewerSymbol.named("sun.horizon"))
                 }
             }
             #else

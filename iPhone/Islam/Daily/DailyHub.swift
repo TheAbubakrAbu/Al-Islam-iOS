@@ -159,7 +159,7 @@ struct DailyHubView: View {
     private var heroSection: some View {
         ResourceHeroSection(ResourceHero(
             eyebrow: String(localized: "TODAY"),
-            systemImage: "sun.horizon.fill",
+            systemImage: NewerSymbol.named("sun.horizon.fill"),
             // The GREGORIAN date, said explicitly: a device on the Islamic calendar would otherwise print
             // a Hijri date here, above the Hijri line.
             headline: Date().formatted(Date.FormatStyle(date: .complete, time: .omitted, calendar: Calendar(identifier: .gregorian))),
@@ -307,6 +307,9 @@ struct DailyHubView: View {
             let category = library.categories.first { $0.id == dua.categoryID }
             Section(header: SectionIconHeader(String(localized: "DUA OF THE DAY"), icon: "hands.sparkles.fill")) {
                 VStack(alignment: .leading, spacing: 12) {
+                    if let scene = category.flatMap({ DuaScenes.chapter($0.id) }) {
+                        SceneBanner(scene: scene, corner: 14)
+                    }
                     if let category {
                         // The category's Arabic name in an Arabic interface.
                         referencePill(AppLanguage.isArabicScript && !category.arabic.isEmpty ? category.arabic : category.label)
@@ -338,6 +341,7 @@ struct DailyHubView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    DuaGradeLine(grades: dua.grades, font: .caption2)
 
                     capsuleRow {
                         if let category {
@@ -752,7 +756,7 @@ struct IslamTodaySection: View {
     private var header: some View {
         // Accent, as the Quran and Hadith tabs' YOUR SUMMARY: gray, it was the one gray header over
         // START HERE and FAVORITES, which left them in the middle (Abu, 2026-12-19).
-        SectionHeaderLine(String(localized: "TODAY"), icon: "sun.horizon.fill", accentTitle: true,
+        SectionHeaderLine(String(localized: "TODAY"), icon: NewerSymbol.named("sun.horizon.fill"), accentTitle: true,
                           forceStacked: dynamicTypeSize.isAccessibilitySize) {
             if showsTodayDoor {
                 HStack(spacing: 6) {
@@ -1074,7 +1078,7 @@ extension View {
 /// through `chevronlessLink`, or the row grows a chevron.
 struct DailyHubDoorLabel: View {
     var body: some View {
-        SectionHeaderPillLabel(String(localized: "Today"), systemImage: "sun.horizon.fill")
+        SectionHeaderPillLabel(String(localized: "Today"), systemImage: NewerSymbol.named("sun.horizon.fill"))
         // One element named by what it says: the label used to land on the symbol AND the word, so
         // VoiceOver read "Everything of the day, Everything of the day". What it opens is the hint.
         .accessibilityElement(children: .ignore)

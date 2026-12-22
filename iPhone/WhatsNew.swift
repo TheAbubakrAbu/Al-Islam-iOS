@@ -397,7 +397,7 @@ private struct WhatsNewItemRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
-            AccentIconChip(systemImage: item.symbol, tint: item.tint, size: 42)
+            AccentIconChip(systemImage: NewerSymbol.named(item.symbol), tint: item.tint, size: 42)
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.title)
                     .font(.headline)

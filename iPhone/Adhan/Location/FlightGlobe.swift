@@ -119,6 +119,51 @@ struct FlightGlobeScene: Equatable {
     /// ring, named.
     var home: FlightCoordinate? = nil
     var homeLabel: String? = nil
+    /// A flight's globe full screen (`FlightGlobeViewer`): Makkah, and the shortest way to it from the
+    /// plane, whose first step is the Qiblah.
+    var makkah: FlightCoordinate? = nil
+    var makkahLabel: String? = nil
+    var qibla: [FlightCoordinate] = []
+
+    /// How far ahead the course is drawn for a flight with nowhere to land: far enough to show past
+    /// the aircraft's own symbol which way it is heading, not the six hours the times are worked out for.
+    private static let courseShown: TimeInterval = 2 * 60 * 60
+
+    /// A flight as it stands at `now`, turned to the aircraft: the way it came drawn solid, the way
+    /// ahead dotted. `detailed` names the two ends and adds Makkah, where there is room for them.
+    static func flight(_ timeline: FlightTimeline, reading: FlightReading, at now: Date, detailed: Bool = false) -> FlightGlobeScene {
+        let plan = timeline.plan
+        let path = plan.path
+        func route(from start: Date, to end: Date) -> [FlightCoordinate] {
+            let span = end.timeIntervalSince(start)
+            guard span > 0 else { return [] }
+            return (0...40).compactMap { path.state(at: start.addingTimeInterval(span * Double($0) / 40))?.coordinate }
+        }
+        let aheadUntil = plan.hasDestination ? timeline.landing
+                                             : min(timeline.landing, now.addingTimeInterval(courseShown))
+        var scene = FlightGlobeScene(
+            center: reading.coordinate, course: reading.course ?? 0,
+            origin: plan.origin?.coordinate, destination: plan.destination?.coordinate,
+            flown: route(from: timeline.takeoff, to: now), ahead: route(from: now, to: aheadUntil),
+            sun: subsolarPoint(at: now))
+        guard detailed else {
+            scene.course = reading.course
+            return scene
+        }
+        func letters(_ place: FlightPlace?) -> String? {
+            place.map { $0.isAirport ? $0.code : $0.spokenCity.cityDisplay }
+        }
+        scene.originLabel = letters(plan.origin)
+        scene.destinationLabel = letters(plan.destination)
+        let kaaba = FlightGeometry.kaaba
+        scene.qibla = (0...48).map { FlightGeometry.interpolate(from: reading.coordinate, to: kaaba, fraction: Double($0) / 48) }
+        // A flight landing in Jeddah ends on the mark itself.
+        if plan.destination.map({ FlightGeometry.distance(from: $0.coordinate, to: kaaba) > 200_000 }) ?? true {
+            scene.makkah = kaaba
+            scene.makkahLabel = String(localized: "Makkah")
+        }
+        return scene
+    }
 
     /// The point on the Earth the sun is over at an instant.
     static func subsolarPoint(at date: Date) -> FlightCoordinate {
@@ -271,6 +316,16 @@ struct FlightGlobe: View, Equatable {
     private static let landEdge = Color(red: 0.80, green: 0.95, blue: 0.82)
 
     var body: some View {
+        if let disc {
+            GeometryReader { frame in
+                globe(offset: CGSize(width: disc.midX - frame.size.width / 2, height: disc.midY - frame.size.height / 2))
+            }
+        } else {
+            globe(offset: .zero)
+        }
+    }
+
+    private func globe(offset: CGSize) -> some View {
         ZStack {
             Canvas(rendersAsynchronously: false) { context, size in
                 draw(in: &context, size: size)
@@ -282,6 +337,8 @@ struct FlightGlobe: View, Equatable {
                     .foregroundColor(.white)
                     .rotationEffect(.degrees(course - 90))
                     .shadow(color: .black.opacity(0.55), radius: 3, y: 1)
+                    // In the middle of the Earth, wherever in the view the Earth sits.
+                    .offset(x: offset.width, y: offset.height)
             }
         }
         // A map never mirrors: east stays on the right in a right-to-left language.

@@ -569,6 +569,17 @@ enum YouRange: String, CaseIterable, Identifiable {
         case .all: return 1_850
         }
     }
+
+    /// The range last chosen, which Your Stats opens on.
+    private static let rememberedKey = "youInNumbersRange"
+
+    static func remembered(in defaults: UserDefaults = .standard) -> YouRange {
+        defaults.string(forKey: rememberedKey).flatMap(YouRange.init(rawValue:)) ?? .month
+    }
+
+    func remember(in defaults: UserDefaults = .standard) {
+        defaults.set(rawValue, forKey: Self.rememberedKey)
+    }
 }
 
 /// What a range adds up to, worked out once when the range or the record changes.
@@ -848,7 +859,7 @@ struct YouInNumbersView: View {
 
     init() {
         var topic = YouTopic.days
-        var range = YouRange.month
+        var range = YouRange.remembered()
         #if DEBUG
         // `-youTopic quran`, `-youRange year` (with `-settingsOpen youInNumbers`): the part and the range it opens on.
         // Headless verification only.
@@ -982,7 +993,12 @@ struct YouInNumbersView: View {
                     get: { range },
                     set: { next in
                         range = next
-                        if let record { span = YouSpan.make(record, next) }
+                        next.remember()
+                        if let record {
+                            span = YouSpan.make(record, next)
+                            // The page reopens on this range, so its cached sums are this range's too.
+                            YouRecord.page = YouRecord.PageCache(record: record, range: next, span: span, metric: metric)
+                        }
                     }
                 )) {
                     ForEach(YouRange.allCases) { Text($0.title).tag($0) }

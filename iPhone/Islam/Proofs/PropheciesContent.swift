@@ -56,6 +56,7 @@ extension PropheciesView {
                       ], title: "The war, year by year")),
                       .text("Abu Bakr had staked a wager on it with some of Quraysh, before wagering was forbidden. The narrations say the term he named was too short, and that the victory still came within the three to nine years. Sufyan, a narrator of the report above, heard that it came on the day of Badr, and many scholars read 'that day the believers will rejoice' as the two victories arriving together."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Said in Makkah while Persia was winning: the Byzantines would overcome **within three to nine years**"), ArticleVersus.Side("Fulfilled", caption: "627 CE: a Persian army destroyed near Nineveh and Persia sued for peace, within the three to nine years"), quranic: false)),
+                      .card(.figure("romeMap")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("It named the losing side of a war between two empires as the winner, with a span of years, when nothing pointed that way. And it was said publicly, to people who bet against it."),
@@ -81,6 +82,7 @@ extension PropheciesView {
                   SignSection("WHAT HAPPENED", [
                       .text("The surah says of a living man, by name, that he would end in the Fire: that he would die without believing. It was recited in Makkah for years while he was alive to hear it. He died there shortly after the battle of Badr, in 2 AH, still an idolater."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "A surah said of his living uncle, by name, that he would end in the Fire: that he would die without believing"), ArticleVersus.Side("Fulfilled", caption: "After years of hearing it recited, he died in Makkah shortly after Badr, in 2 AH, **still an idolater**"), quranic: false)),
+                      .card(.figure("abuLahabYears")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("Refuting it would have cost him one sentence. Had he declared himself a Muslim, even without meaning it, the verses would have been shown false in front of everyone. Many of the Prophet's fiercest enemies did later accept Islam; the one man the Quran had named never did."),
@@ -112,6 +114,7 @@ extension PropheciesView {
                       ], title: "Driven out")),
                       .text("In Ramadan of 8 AH he came back at the head of ten thousand men. Makkah was taken with little fighting, its people were declared safe, and the idols around the Ka‘bah were broken. The man who had been driven out returned as the ruler of the city that drove him out."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Forced out of his city, he was told he would be brought back to it"), ArticleVersus.Side("Fulfilled", caption: "Ramadan 8 AH: back at the head of ten thousand men, he entered Makkah **as its ruler**"), quranic: false)),
+                      .card(.figure("hijrahMap")),
                   ]),
               ]),
         .init(id: "badr-assembly", title: "Their host would be routed",
@@ -136,6 +139,7 @@ extension PropheciesView {
                       .text("The army of Quraysh broke and fled. Seventy of them were killed, their leaders among them, and seventy were taken captive. The words had waited years in a Makkan surah for the day they described."),
                       .card(.versus(ArticleVersus.Side("Foretold", arabic: "سَيُهۡزَمُ ٱلۡجَمۡعُ وَيُوَلُّونَ ٱلدُّبُرَ", caption: "A Makkan surah: their host would be defeated and **turn their backs**"), ArticleVersus.Side("Fulfilled", caption: "Ramadan 2 AH: at Badr the army of Quraysh **broke and fled**"), quranic: true)),
                       .card(.stats([ArticleStat("3×", "Quraysh’s army, roughly, to the Muslims’ number"), ArticleStat("Seventy", "of Quraysh killed, their leaders among them"), ArticleStat("Seventy", "of Quraysh taken captive")])),
+                      .card(.figure("badrCount")),
                   ]),
               ]),
         .init(id: "hudaybiyah-victory", title: "A treaty called a clear victory",
@@ -162,6 +166,7 @@ extension PropheciesView {
                       ], title: "From the truce to Makkah")),
                       .hadith("bukhari:4281", cite: "Sahih al-Bukhari 4281", arabic: 16...32, english: 0...22),
                       .card(.versus(ArticleVersus.Side("Foretold", arabic: "إِنَّا فَتَحۡنَا لَكَ فَتۡحٗا مُّبِينٗا", caption: "On the road home from a truce that grieved them: “a clear conquest”"), ArticleVersus.Side("Fulfilled", caption: "8 AH: he entered Makkah with ten thousand men, where two years earlier he had come with fourteen hundred"), quranic: true)),
+                      .card(.figure("truceBars")),
                   ]),
               ]),
         .init(id: "enter-masjid-haram", title: "You will enter the Sacred Mosque",
@@ -189,6 +194,7 @@ extension PropheciesView {
                           ["One reading", "The truce itself"],
                           ["Another reading", "Khaybar"],
                       ], note: "Many commentators read it one of these two ways; both came before the entry into Makkah.")),
+                      .card(.figure("hudaybiyahMap")),
                   ]),
               ]),
         .init(id: "protected-from-people", title: "Protected from the people",
@@ -212,6 +218,7 @@ extension PropheciesView {
                           ["Khaybar", "He is served poisoned meat"],
                           ["Najd", "His sword taken as he slept"],
                       ], note: "None of them succeeded: he delivered the message to the end and died of an illness in 11 AH.")),
+                      .card(.figure("attemptsMap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("Scholars understand the promise as protection from being killed or stopped before the message was complete, not from every hurt: he was wounded at UHud, and he wore armour in battle. What it ruled out was the one thing any determined enemy could have done."),
@@ -247,6 +254,7 @@ extension PropheciesView {
                       ], title: "From fear to security")),
                       .text("The promise carries a condition, and the commentators read it with its condition: it is made to those who believe, do good, and worship Allah alone. Ibn Kathir, explaining the verse, traced its fulfilment step by step, from the Prophet's own lifetime through the caliphates that followed."),
                       .card(.checklist(["Made to those who **believe**", "Who **do good**", "Who **worship Allah alone**"], title: "The promise carries a condition", icon: "checkmark.circle.fill")),
+                      .card(.figure("caliphLands")),
                   ]),
               ]),
         .init(id: "challenge-never-met", title: "And you will never be able to",
@@ -266,6 +274,7 @@ extension PropheciesView {
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Produce one surah like it, “and you will never be able to”"), ArticleVersus.Side("Never answered", caption: "The best judges of Arabic opposed him some twenty years, at great cost, and never produced one surah"), quranic: false)),
                       .text("Jubayr ibn MuT‘im, a nobleman of Quraysh, came to Madinah about the prisoners of Badr while still an unbeliever. He later said:"),
                       .hadith("bukhari:4854", cite: "Sahih al-Bukhari 4854", arabic: 22...63, english: 0...78),
+                      .card(.figure("challengeStair")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("Unlike a prophecy about a battle, this one is still open. Anyone can test it today, and one convincing surah would refute it. It has stood for fourteen centuries."),
@@ -295,6 +304,7 @@ extension PropheciesView {
                       .text("It has been memorised whole in every generation since, in every Muslim land, and a slip in public recitation is corrected by the people praying behind. The physical record agrees. In 2015 the University of Birmingham announced that two leaves in its collection, holding parts of Surahs 18 to 20, were written on parchment radiocarbon-dated to 568–645 CE, a span that includes the Prophet's lifetime. Their words follow the standard text read today."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Allah would guard it: said while it lived in the memories of a persecuted few"), ArticleVersus.Side("Fulfilled", caption: "Memorised whole in every generation since, in every Muslim land, and recited today as then"), quranic: false)),
                       .card(.stats([ArticleStat("2015", "Birmingham announces two leaves in its collection"), ArticleStat("568–645", "CE: the radiocarbon span of their parchment"), ArticleStat("18–20", "Surahs they hold; the words follow today’s text")])),
+                      .card(.figure("quranPath")),
                   ]),
               ]),
     ]
@@ -324,6 +334,7 @@ extension PropheciesView {
                           ArticleMoment("11 AH", "Arabia under one authority", "Most of it, by his death, for the first time in its history"),
                           ArticleMoment("37 AH", "Khabbaab dies in Kufah", "The religion he was tortured for now rules from Egypt to Persia"),
                       ], title: "From the shade of the Ka‘bah to Yemen")),
+                      .card(.figure("yemenMap")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("It was said to men asking only for a prayer, when the Muslims could not keep their own people safe in their own city. He answered with a safety that would reach the far end of Yemen, and told them their only fault was impatience."),
@@ -349,6 +360,7 @@ extension PropheciesView {
                       .hadith("bukhari:3595", cite: "Sahih al-Bukhari 3595", arabic: 192...212, english: 308...349),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Safety from al-Heera to the Ka‘bah, and the treasures of Chosroes opened"), ArticleVersus.Side("Fulfilled", caption: "Adi saw such a woman circle the Ka‘bah, and was among those who opened the treasures of Chosroes"), quranic: false)),
                       .text("Both halves were fulfilled in the lifetime of the man who heard them."),
+                      .card(.figure("hiraMap")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("The prophecy is specific in a way that could have failed: a named road, a named empire, a named man told he would live to see it. It is reported by that same man against himself, which is the opposite of how invented stories are told."),
@@ -377,6 +389,7 @@ extension PropheciesView {
                       .text("The Quran records what some inside the city were saying during that same siege:"),
                       .quran("33:12"),
                       .card(.versus(ArticleVersus.Side("Said in the siege", caption: "Some inside the city: “Allah and His Messenger did not promise us except delusion”"), ArticleVersus.Side("Within twelve years", caption: "Damascus fell in 14 AH, most of Syria after Yarmook in 15 AH, and Ctesiphon in 16 AH"), quranic: false)),
+                      .card(.figure("empiresMap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("The third blow was different. He was shown Abyssinia, whose king had sheltered the first Muslim emigrants, and this time he said something else:"),
@@ -402,6 +415,7 @@ extension PropheciesView {
                           ["al-Hudaybiyah, 6 AH", "The Muslims"],
                           ["Makkah, 8 AH", "Muslims, almost no fighting"],
                       ], note: "He said the pattern had turned on the day the siege lifted, when no one could yet know it.")),
+                      .card(.figure("battlesMap")),
                   ]),
               ]),
         .init(id: "chosroes-torn", title: "The letter Chosroes tore",
@@ -432,6 +446,7 @@ extension PropheciesView {
                           ArticleMoment("632 CE", "Yazdegerd III crowned", "The empire exhausted and divided"),
                           ArticleMoment("Twenty years", "Fallen to the Muslims", "Within twenty years; Yazdegerd the last of its kings"),
                       ], title: "An empire torn apart")),
+                      .card(.figure("khosrowYears")),
                   ]),
                   SignSection("A NOTE", [
                       .text("Strictly this is a prayer answered, not a prophecy, and the report of the prayer comes from Sa‘id ibn al-Musayyab rather than a Companion. Al-Bukhari recorded it, and the empire that tore the letter was itself torn apart within a few years."),
@@ -458,6 +473,7 @@ extension PropheciesView {
                           ["Persia: Chosroes", "Yazdegerd III", "The dynasty, with him, 651"],
                           ["Rome: Caesar", "Heraclius, over Syria", "Syria, Palestine, Egypt lost"],
                       ], note: "Caesar’s half is read, with ash-Shafi‘i and other early scholars, as his rule over Syria.")),
+                      .card(.figure("empiresMap")),
                   ]),
               ]),
         .init(id: "white-palace", title: "The white palace of Chosroes",
@@ -482,6 +498,7 @@ extension PropheciesView {
                           ArticleMoment("The treasury", "It falls to them", "The share owed to the state is sent to Umar in Madinah"),
                           ArticleMoment("The palace", "Sa‘d prays there", "The historians report he recited verses about Pharaoh’s people"),
                       ], title: "The taking of al-Madaa’in")),
+                      .card(.figure("ctesiphonMap")),
                   ]),
               ]),
         .init(id: "yemen-sham-iraq", title: "Yemen, Syria and Iraq, and the people who would leave",
@@ -512,6 +529,7 @@ extension PropheciesView {
                           ArticleBranch("The people", "Did move to them, with their families"),
                           ArticleBranch("The order", "The conquests came in the order given"),
                       ])),
+                      .card(.figure("threeLands")),
                   ]),
               ]),
         .init(id: "egypt-conquest", title: "Egypt, and how to treat its people",
@@ -531,6 +549,7 @@ extension PropheciesView {
                           ["You will conquer Egypt", "Amr ibn al-As, under Umar"],
                           ["Leave when two men quarrel", "Abu Dharr saw it, and left"],
                       ], note: "The quarrel was over the space of a brick; the second was fulfilled for the man who narrated it.")),
+                      .card(.figure("umarMap")),
                   ]),
               ]),
         .init(id: "umm-haram-sea", title: "Umm Haraam and the first fleet",
@@ -559,6 +578,7 @@ extension PropheciesView {
                           ArticleMoment("Cyprus", "She dies there", "Thrown from her mount after the voyage"),
                           ArticleMoment("Later", "First campaign on Constantinople", "In Mu‘awiyah’s own caliphate; she is not with it"),
                       ], title: "Umm Haraam and the sea")),
+                      .card(.figure("cyprusMap")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("The first campaign against Constantinople, Caesar's city, came about twenty years later, in Mu‘awiyah's own caliphate; Abu Ayyub al-AnSaari died on it and was buried by its walls. Umm Haraam had been told she would sail with the first army and would not be with the second. Both halves could have failed, and neither did."),
@@ -588,6 +608,7 @@ extension PropheciesView {
                           ["an-Nasa’i", "Nasa"],
                           ["Ibn Majah", "Qazvin"],
                       ], note: "Seebawayh, of Arabic grammar, and at-Tabari, historian and commentator, came from there too.")),
+                      .card(.figure("sixMap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("This is a reading of the words, and scholars have made it for centuries. As-SuyooTi applied the hadith to Abu Hanifah, whose family was Persian; others saw it in the scholars of Persia and Khuraasaan as a whole. The words themselves were specific: of all the peoples he might have named, he put his hand on Salman."),
@@ -613,6 +634,7 @@ extension PropheciesView {
                           ArticleMoment("656 AH", "Baghdad sacked", "1258 CE: Hulagu puts the Abbasid caliph to death"),
                           ArticleMoment("An-Nawawi", "Seen in his own time", "He wrote that a people with all these features had appeared, and were fought"),
                       ], title: "The reading many scholars give")),
+                      .card(.figure("steppeMap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("He listed this among the signs before the Hour. He did not say when it would come, and he did not say it would come only once. Nor is it a judgment on a people: within forty years of the fall of Baghdad, Ghazan, the Mongol ruler of Persia, had accepted Islam."),
@@ -648,6 +670,7 @@ extension PropheciesView {
                           ArticleMoment("656 AH", "Baghdad falls", "Safar (February 1258 CE): Hulagu’s army camps on the river; the caliph put to death"),
                           ArticleMoment("Awn al-Ma‘bood", "The commentator’s reading", "Baghdad, named by one of its parts; QanTooraa', forefather of the Turks"),
                       ], title: "As the commentators read it")),
+                      .card(.figure("steppeMap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("The narration names al-Basrah, and some read it of Basrah itself; the reading as Baghdad is the commentators', built on the river, the bridge and the quarter that bore Basrah's name. It is quoted here as that reading, alongside “Faces like hammered shields” in this library, which describes the same people from a stronger chain."),
@@ -682,6 +705,7 @@ extension PropheciesView {
                       ], caption: "Who reports it")),
                       .text("Seventy of Quraysh were killed that day, Abu Jahl among them. Any commander might hope to win a battle. He said, the day before, where each named man would fall, and Anas and Umar both report that not one of them fell anywhere else."),
                       .card(.stats([ArticleStat("3 to 1", "about: Quraysh’s army against the Muslims"), ArticleStat("Seventy", "of Quraysh killed, Abu Jahl among them"), ArticleStat("Not one", "fell anywhere other than where he marked")])),
+                      .card(.figure("battlesMap")),
                   ]),
               ]),
         .init(id: "umayyah-khalaf", title: "Umayyah ibn Khalaf, warned in Makkah",
@@ -710,6 +734,7 @@ extension PropheciesView {
                       ], title: "Trying not to march")),
                       .text("He was killed at Badr by a party of the Ansar whom Bilal had called to him, although Abd ar-RaHmaan ibn Awf tried to shield him with his own body, as Abd ar-RaHmaan himself narrates. The verdict on the warning was Umayyah's own, given in Makkah before any of it happened: when Muhammad says a thing, he does not lie."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Told in Makkah, after the Hijrah, that he would be killed"), ArticleVersus.Side("Fulfilled", caption: "Killed at Badr in 2 AH, though Abd ar-RaHmaan ibn Awf tried to shield him with his own body"), quranic: false)),
+                      .card(.figure("badrRoutes")),
                   ]),
               ]),
         .init(id: "quzman", title: "The man who fought hardest",
@@ -737,6 +762,7 @@ extension PropheciesView {
                           ArticleBranch("What people see", "The deeds of the people of Paradise"),
                           ArticleBranch("What he is", "Of the people of the Fire"),
                       ])),
+                      .card(.figure("quzmanGrid")),
                   ]),
               ]),
         .init(id: "khaybar-banner", title: "The banner at Khaybar",
@@ -763,6 +789,7 @@ extension PropheciesView {
                           ArticleMoment("Night", "The camp guesses", "Umar: the only day he ever wished for command"),
                           ArticleMoment("Morning", "Ali, whom no one expected", "He had stayed behind for his eyes; cured, he is given the banner"),
                       ], title: "One night at Khaybar")),
+                      .card(.figure("battlesMap")),
                   ]),
               ]),
         .init(id: "hatib-letter", title: "The letter hidden at RawDat Khaakh",
@@ -787,6 +814,7 @@ extension PropheciesView {
                       .quran("60:1"),
                       .text("Nothing about it was public: not that the letter existed, who carried it, or where she would be. The woman herself denied having it until they said they would search her."),
                       .card(.checklist(["That **the letter existed**", "**Who** carried it", "**Where** she would be"], title: "Nothing about it was public", icon: "xmark.circle.fill")),
+                      .card(.figure("khakhMap")),
                   ]),
               ]),
         // From Proving Islam's "Where Could He Have Learned It?" (2026-10-02): knowledge he could not
@@ -801,6 +829,7 @@ extension PropheciesView {
                       .text("When the Prophet arrived in Madinah, Abdullah ibn Salaam, whom the Jews of the city called the most learned among them, came to test him. Anas narrates:"),
                       .hadith("bukhari:3329", cite: "Sahih al-Bukhari 3329", arabic: 16...74, english: 0...81),
                       .card(.checklist(["What is **the first portent of the Hour**?", "What will be **the first meal** of the people of Paradise?", "Why does a child resemble **its father**, or **its maternal uncle**?"], title: "Three questions only a prophet could answer", icon: "quote.bubble.fill")),
+                      .card(.figure("salamSplit")),
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("He answered all three, and Abdullah ibn Salaam testified then and there that he was the Messenger of Allah. Knowing his people, he asked the Prophet to question them about him before they heard of his Islam, and hid in the house while they came:"),
@@ -836,6 +865,7 @@ extension PropheciesView {
                           ArticleChainLink("Khalid ibn al-Walid", "Took it unappointed; victory came through him"),
                       ], caption: "The banner, as he announced it from Madinah")),
                       .card(.versus(ArticleVersus.Side("Announced in Madinah", caption: "The battle as it happened, his eyes filling with tears"), ArticleVersus.Side("The news, later", caption: "It reached Madinah afterwards, and **it matched**"), quranic: false)),
+                      .card(.figure("mutahMap")),
                   ]),
               ]),
         .init(id: "najashi", title: "The death of the Negus, announced the same day",
@@ -862,6 +892,7 @@ extension PropheciesView {
                       ], title: "One day, two lands")),
                       .text("No rider or ship could have carried that news from Abyssinia to Madinah in a day, yet the Companions who narrate it say it was the very day he died. He called the king 'your brother', and the prayer he led over a man buried far away is the main precedent jurists cite for the funeral prayer in absentia."),
                       .card(.versus(ArticleVersus.Side("Any messenger", caption: "No rider or ship could have carried the news from Abyssinia to Madinah in a day"), ArticleVersus.Side("He announced it", caption: "On the very day the king died, the Companions say, and led the funeral prayer for “your brother” (Sahih al-Bukhari 3877)"), quranic: false)),
+                      .card(.figure("abyssiniaMap")),
                   ]),
               ]),
         .init(id: "tabuk-wind", title: "The wind at Tabuk",
@@ -876,6 +907,7 @@ extension PropheciesView {
                   SignSection("WHAT HAPPENED", [
                       .text("The wind came that night as he said. A man who stood up in it was carried away and thrown onto the two mountains of Tayyi'."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "A strong wind tonight: no one should stand"), ArticleVersus.Side("Fulfilled", caption: "The wind came that night; a man who stood up in it was thrown onto the two mountains of Tayyi'"), quranic: false)),
+                      .card(.figure("tabukRoad")),
                   ]),
               ]),
         .init(id: "farewell-hajj", title: "Learn your rites from me",
@@ -894,6 +926,7 @@ extension PropheciesView {
                       .hadith("bukhari:4402", cite: "Sahih al-Bukhari 4402", arabic: 25...40, english: 0...18),
                       .card(.term("The Farewell Hajj", arabic: "حَجَّةُ الْوَدَاعِ", meaning: "The Companions spoke of it by this name **before its meaning was clear**.")),
                       .text("He put it as a possibility ('I do not know'), not a certainty. But he said it in public, to the people he was teaching the rites to, and he did not live to see another pilgrimage season."),
+                      .card(.figure("farewellDays")),
                   ]),
               ]),
         .init(id: "fatimah-first", title: "Two secrets told to Fatimah",
@@ -914,6 +947,7 @@ extension PropheciesView {
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "He would die of this illness; she would be the first of his family to follow him"), ArticleVersus.Side("Fulfilled", caption: "He died of it in 11 AH; she died about six months later, before his wives, al-Abbas and Ali"), quranic: false)),
                       .text("Both halves could have failed: nothing in an illness tells a man it will be his last, and nothing marked his daughter out to die before older members of his family. Another of A’ishah's narrations orders the two secrets differently, but it carries the same prediction."),
                       .card(.checklist(["Nothing in an illness tells a man **it will be his last**", "Nothing marked his daughter out to die **before older members** of his family", "His wives, his uncle and her husband **all outlived her**, most by decades"], title: "Why it could have failed", icon: "checkmark.circle.fill")),
+                      .card(.figure("propheticFamily")),
                   ]),
               ]),
         .init(id: "abu-bakr-succession", title: "Allah and the believers will accept only Abu Bakr",
@@ -940,6 +974,7 @@ extension PropheciesView {
                           ArticleMoment("Next day", "The mosque", "All the people pledge to Abu Bakr"),
                           ArticleMoment("Months later", "Ali pledges", "Having held back at first"),
                       ], title: "No other candidate accepted")),
+                      .card(.figure("caliphYears")),
                   ]),
               ]),
         .init(id: "longest-arm", title: "The wife with the longest arm",
@@ -958,6 +993,7 @@ extension PropheciesView {
                       .card(.versus(ArticleVersus.Side("Read literally", caption: "They compared the length of their arms"), ArticleVersus.Side("What it meant", caption: "Zaynab’s hand: she worked with it and **spent on charity**"), quranic: false, correct: .right)),
                       .text("Zaynab bint JaHsh died in 20 AH, in the caliphate of Umar: the first of his wives to die after him. The long hand was the open one. The prediction does not clash with the one given to Fatimah, since these words were spoken to his wives."),
                       .card(.stats([ArticleStat("20 AH", "Zaynab bint JaHsh dies, in the caliphate of Umar"), ArticleStat("First", "of his wives to die after him")])),
+                      .card(.figure("wivesAfter")),
                   ]),
               ]),
         .init(id: "uwais", title: "Uways of Qaran",
@@ -987,6 +1023,7 @@ extension PropheciesView {
                           ArticleMoment("That day", "He prays for Umar", "For his forgiveness, as Umar asked"),
                           ArticleMoment("After", "To Kufah", "He turns down a letter to its governor and lives among the poor"),
                       ], title: "Years later")),
+                      .card(.figure("uwaisMap")),
                   ]),
               ]),
         .init(id: "sad-lives", title: "The sick man who would live",
@@ -1012,6 +1049,7 @@ extension PropheciesView {
                           ["Some will benefit by you", "Muslims his conquests helped"],
                           ["Others will be harmed", "The Persian armies he defeated"],
                       ], note: "He died in about 55 AH (675 CE), some forty-five years after the illness he expected to die of.")),
+                      .card(.figure("ctesiphonMap")),
                   ]),
               ]),
         .init(id: "uhud-martyrs", title: "A prophet, a Siddeeq and two martyrs",
@@ -1038,6 +1076,7 @@ extension PropheciesView {
                       .text("Neither died in battle, where a martyr's death would be looked for. Both were killed in Madinah itself, far from any front, and Umar had asked Allah for exactly that: martyrdom, and a death in the city of the Prophet (Sahih al-Bukhari 1890)."),
                       .hadith("bukhari:1890", cite: "Sahih al-Bukhari 1890", arabic: 29...42, english: 0...20),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "On UHud: a Prophet, a Siddeeq and **two martyrs**"), ArticleVersus.Side("Fulfilled", caption: "Umar and Uthman were both killed, not in battle but in Madinah itself; Umar had asked for exactly that"), quranic: false)),
+                      .card(.figure("uhudLives")),
                   ]),
               ]),
         .init(id: "umar-door", title: "The door that would be broken",
@@ -1065,6 +1104,7 @@ extension PropheciesView {
                           ArticleMoment("Twelve years", "Uthman besieged and killed", "In his own house"),
                           ArticleMoment("Then", "The Camel and Siffeen", "Muslim armies set against each other"),
                       ], title: "What came through the door")),
+                      .card(.figure("trialYears")),
                   ]),
               ]),
         .init(id: "uthman-calamity", title: "Paradise, and a calamity first",
@@ -1085,6 +1125,7 @@ extension PropheciesView {
                       .text("Uthman became the third caliph after Umar. In his last years, rebels from Egypt, Kufah and Basrah came to Madinah with grievances against his governors, surrounded his house for weeks, and in Dhu al-Hijjah 35 AH (656 CE) broke in and killed him."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Paradise, with **a calamity** that would befall him"), ArticleVersus.Side("Fulfilled", caption: "Rebels besieged his house for weeks and killed him in Dhu al-Hijjah 35 AH (656 CE)"), quranic: false)),
                       .text("Umar had been killed too, but suddenly, at prayer. Uthman's trial was of another kind: accusation from his own people, a long siege in his own house, and a death at the hands of men who called themselves Muslims. He met it as he met the news that day, with praise of Allah and patience."),
+                      .card(.figure("caliphYears")),
                   ]),
                   SignSection("A NOTE", [
                       .text("In a longer narration, Abu Bakr and Umar sat on either side of the Prophet on the edge of the well. Sa‘id ibn al-Musayyib, of the next generation, saw more in where Uthman sat:"),
@@ -1114,6 +1155,7 @@ extension PropheciesView {
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "If they want you to take off the shirt Allah has clothed you with, **do not**"), ArticleVersus.Side("Fulfilled", caption: "Besieged in 35 AH, he refused to step down, forbade fighting on his account, and was killed still in office"), quranic: false)),
                       .text("He was killed still holding the office. The instruction had assumed three things that were not yet true when it was given: that Uthman would rule, that people would try to make him give it up, and that he would be in a position to refuse."),
                       .card(.checklist(["That Uthman **would rule**", "That people **would try to make him give it up**", "That he **would be in a position to refuse**"], title: "Not yet true when it was said", icon: "checkmark.circle.fill")),
+                      .card(.figure("uthmanYears")),
                   ]),
               ]),
         .init(id: "khawarij", title: "Worshippers who would leave the religion",
@@ -1140,6 +1182,7 @@ extension PropheciesView {
                           ArticleMoment("Then", "They kill Muslims who disagree"),
                           ArticleMoment("40 AH", "One of them kills Ali"),
                       ], title: "Those who went out")),
+                      .card(.figure("aliMap")),
                   ]),
                   SignSection("WHO WOULD FIGHT THEM", [
                       .text("He had also said when they would appear, and who would fight them:"),
@@ -1165,6 +1208,7 @@ extension PropheciesView {
                       .text("Ammar ibn Yasir was one of the earliest Muslims; his mother Sumayyah had been killed for her faith in Makkah. He lived to be very old, over ninety by most reports. In Safar 37 AH (657 CE), at Siffeen on the Euphrates, he was fighting in Ali's army against the army of Syria, and he was killed there."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "As the mosque was built: Ammar will be killed by **the transgressing party**"), ArticleVersus.Side("Fulfilled", caption: "Killed at Siffeen in Safar 37 AH (657 CE), fighting in Ali’s army against the army of Syria"), quranic: false)),
                       .text("The words were known long before the battle. They are one of the main proofs Ahl as-Sunnah give for holding that Ali was in the right at Siffeen."),
+                      .card(.figure("aliMap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("The word he used, baaghiyah, comes from the root the Quran uses for a party of believers that wrongs another:"),
@@ -1193,6 +1237,7 @@ extension PropheciesView {
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Among them would be a man with a maimed arm"), ArticleVersus.Side("Fulfilled", caption: "Found among the dead; Ali said: Allah told the truth, and His Messenger conveyed it"), quranic: false)),
                       .text("Abeedah as-Salmaani, one of the leading scholars of Kufah, then asked him to swear by Allah that he had heard this from the Prophet himself. He asked three times, and three times Ali swore."),
                       .card(.stats([ArticleStat("38 AH", "an-Nahrawaan (658 CE)"), ArticleStat("2", "of Ali’s men killed, Zayd says")])),
+                      .card(.figure("aliMap")),
                   ]),
                   SignSection("OTHER WITNESSES", [
                       .text("Abu Sa‘id al-Khudri had heard the same description from the Prophet decades earlier, and he was at an-Nahrawaan:"),
@@ -1220,6 +1265,7 @@ extension PropheciesView {
                       .text("About thirty years later, in 41 AH, with two Muslim armies facing each other, al-Hasan gave up the caliphate to Mu‘awiyah and ended the war. The year is still called the Year of Unity. The prophecy named the child, the act, and that both sides would be Muslims: the detail that makes it hard to read backwards."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Through this son of mine Allah may reconcile **two great parties of Muslims**"), ArticleVersus.Side("Fulfilled", caption: "In 41 AH al-Hasan gave up the caliphate to Mu‘awiyah and ended the war: the Year of Unity"), quranic: false)),
                       .card(.checklist(["**The child**, then very young", "**The act**: reconciling two armies", "**That both sides would be Muslims**"], title: "What it named", icon: "checkmark.circle.fill")),
+                      .card(.figure("caliphYears")),
                   ]),
               ]),
         .init(id: "thaqif-liar", title: "A liar and a destroyer from Thaqeef",
@@ -1252,6 +1298,7 @@ extension PropheciesView {
                       ], title: "The liar and the destroyer")),
                       .text("At-Tirmidhi, recording the same prophecy, notes that the liar is said to be al-Mukhtaar and the destroyer al-Hajjaaj, and reports that those al-Hajjaaj put to death in captivity were counted at 120,000. Asmaa’ named him while he held power over her city."),
                       .card(.stats([ArticleStat("120,000", "put to death in captivity, at-Tirmidhi reports"), ArticleStat("Twenty", "years al-Hajjaaj governed Iraq")])),
+                      .card(.figure("thaqifMap")),
                   ]),
               ]),
     ]
@@ -1268,6 +1315,7 @@ extension PropheciesView {
                       .text("At Tabuk, sitting in a leather tent, he told Awf ibn Malik to count six things."),
                       .hadith("bukhari:3176", cite: "Sahih al-Bukhari 3176", arabic: 46...98, english: 21...115),
                       .card(.stats([ArticleStat("6", "signs he told Awf ibn Malik to count"), ArticleStat("5", "came in the order given"), ArticleStat("1", "still awaited")])),
+                      .card(.figure("sixSigns")),
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("Five came in the order given, inside one generation. He died in 11 AH. Jerusalem was opened under Umar a few years later. The plague of Amwaas struck Syria in 18 AH and took tens of thousands, Abu Ubaydah and Mu‘adh ibn Jabal among them. Wealth poured in with the conquests until, under Uthman, a hundred dinars could leave a man dissatisfied. Then Uthman was killed in 35 AH, and the civil strife that followed reached every Arab household."),
@@ -1304,6 +1352,7 @@ extension PropheciesView {
                   SignSection("WHAT HAPPENED", [
                       .text("Within about a century of his death, Muslim rule ran from al-Andalus in the west to Sind and Central Asia, on the borders of China, in the east. An-Nawawi, commenting on this hadith, read the naming of east and west as the direction of that reach, and observed that the expansion did run mostly east and west, and far less north and south."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "His ummah’s rule would reach the east and west of the earth he was shown"), ArticleVersus.Side("Fulfilled", caption: "Within about a century: from al-Andalus in the west to Sind and Central Asia in the east"), quranic: false)),
+                      .card(.figure("eastWest")),
                   ]),
                   SignSection("THE PROMISE", [
                       .text("Famines have struck Muslim lands, but none has taken the whole ummah. The nearest an outside enemy came was the Mongol invasion: Baghdad fell in 656 AH (1258 CE) and the caliph was put to death. Two years later the Mamluks stopped the Mongols at 'Ayn Jalut, and within forty years the Mongol rulers of Persia had themselves become Muslim."),
@@ -1338,6 +1387,7 @@ extension PropheciesView {
                       ], title: "Counting the thirty, as Ibn Kathir did")),
                       .text("Then came kingship. Mu‘awiyah, a Companion, was the first to name his own son as his successor, and from then on rule passed within dynasties. Sunni scholars read the word as a description of the kind of rule that followed, not as a verdict on him."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "The caliphate of prophethood would last **thirty years**, then kingship"), ArticleVersus.Side("Fulfilled", caption: "From 11 AH to al-Hasan’s handover in 41 AH; then rule passed within dynasties"), quranic: false)),
+                      .card(.figure("caliphYears")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("A number is the easiest kind of prophecy to get wrong. Abu Bakr died of illness, and Umar, Uthman and Ali were all killed, at times no one could have planned; the reigns still add up to the thirty years he gave."),
@@ -1360,6 +1410,7 @@ extension PropheciesView {
                       ], title: "A day given over to it")),
                       .text("He spoke again until sunset. In Amr's words, he told them of what had been and what would be, and the most knowledgeable of them afterwards was the one who remembered it best. Hudhayfah ibn al-Yamaan describes an address of the same kind:"),
                       .hadith("bukhari:6604", cite: "Sahih al-Bukhari 6604", arabic: 19...41, english: 0...35),
+                      .card(.figure("sermonRing")),
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("Hudhayfah's testimony is about what followed. He does not claim to have kept every detail; he says that the events, when they came, were ones he had been told of:"),
@@ -1390,6 +1441,7 @@ extension PropheciesView {
                           ["TulayHah ibn Khuwaylid", "Banu Asad", "Led forces in apostasy wars"],
                           ["SajaaH", "Banu Tameem", "Led forces in apostasy wars"],
                       ], note: "The narrators of the dream name the first two as its bracelets.")),
+                      .card(.figure("liarsMap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("The Quran calls him the last of the prophets, which makes every later claim of prophethood the kind of lie this hadith describes."),
@@ -1419,6 +1471,7 @@ extension PropheciesView {
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Liars would bring narrations that neither you nor your fathers had heard"), ArticleVersus.Side("Fulfilled", caption: "Forgers came, and from the demand “name for us your men” the science of the isnaad grew up"), quranic: false)),
                       .text("From that demand grew a whole discipline: the study of narrators' lives and reliability, the grading of chains, and the sound collections themselves. The same introduction records Abdullah ibn al-Mubaarak's summary of it: without the isnaad, anyone could say whatever he wished."),
                       .card(.checklist(["The study of narrators’ lives and reliability", "The grading of chains", "The sound collections themselves", "Ibn al-Mubaarak: without the isnaad, anyone could say whatever he wished"], title: "What grew from the isnaad", icon: "book.fill")),
+                      .card(.figure("forgeryWhy")),
                   ]),
               ]),
         .init(id: "charity-refused", title: "Charity with no one to take it",
@@ -1436,6 +1489,7 @@ extension PropheciesView {
                       .card(.checklist(["A woman travelling safely from al-Heera to the Ka‘bah: he saw it", "The treasures of Chosroes opened: he saw it", "Charity with no one to take it: still to come, he said"], title: "Three promises Adi heard", icon: "list.bullet")),
                       .text("The historians report that it came within a century. In the short caliphate of Umar ibn Abd al-Azeez (99–101 AH), the accounts describe a zakaah collector who could find no one poor enough to take it, and men who brought wealth to be given to the poor and carried it home again. These reports come from the early accounts of his reign, and are given here as the historians give them."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "A man would carry his charity about and find no one who needs it"), ArticleVersus.Side("Fulfilled", caption: "Under Umar ibn Abd al-Azeez (99–101 AH), the historians report, a zakaah collector found no one poor enough"), quranic: false)),
+                      .card(.figure("charityYears")),
                   ]),
                   SignSection("A NOTE", [
                       .text("Commentators have also held that the saying will be fulfilled more fully near the end of time, when wealth overflows again. The words set no date, and both readings can stand."),
@@ -1458,6 +1512,7 @@ extension PropheciesView {
                           ["Al-Bukhari 7320", "Jews and Christians"],
                           ["Al-Bukhari 7319", "Persians and Byzantines"],
                       ], note: "In both: span by span, cubit by cubit.")),
+                      .card(.figure("nationsBefore")),
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("A lizard's burrow is narrow and cramped: no one would follow another into it except out of pure imitation, and the commentators took the image that way. An-Nawawi explained that the following meant is in sins and departures from the religion, not in disbelief itself."),
@@ -1489,6 +1544,7 @@ extension PropheciesView {
                       .text("The Quran itself tells its readers to obey the Messenger, and the form of the prayer, the rates of zakaah and the rites of Hajj are known in detail only through his Sunnah."),
                       .quran("4:80"),
                       .card(.versus(ArticleVersus.Side("The man on his couch", caption: "Keep to the Quran: permit what it permits, forbid what it forbids"), ArticleVersus.Side("The Quran itself", caption: "Obey the Messenger (4:80); the prayer, zakaah and Hajj are known in detail only through his Sunnah"), quranic: false, correct: .right)),
+                      .card(.figure("onlyQuranGrid")),
                   ]),
               ]),
         .init(id: "nations-dish", title: "Nations called to a dish",
@@ -1513,6 +1569,7 @@ extension PropheciesView {
                       ], title: "Where many modern scholars see it")),
                       .text("Through all of it the Muslims numbered in the hundreds of millions. That is the hadith's point: it places the weakness in the heart, not in the count."),
                       .card(.versus(ArticleVersus.Side("The count", caption: "Not few: through all of it, the Muslims numbered in the hundreds of millions"), ArticleVersus.Side("The heart", caption: "Where the hadith places the weakness: froth on a torrent, with wahn in the heart"), quranic: false)),
+                      .card(.figure("caliphateAges")),
                   ]),
               ]),
         .init(id: "wine-renamed", title: "Wine by another name",
@@ -1537,6 +1594,7 @@ extension PropheciesView {
                       ], note: "Every intoxicant is forbidden, whatever it is called (Sahih al-Bukhari 4343).")),
                       .text("Today intoxicants circulate under more names than ever, from trade names to the language of medicine and recreation, and the word wine is seldom the one used. What intoxicates has not changed; the names have, as he said they would."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Some of his ummah would drink wine while **calling it by another name**"), ArticleVersus.Side("Fulfilled", caption: "From bit' and mizr to trade names and medical language: what intoxicates has not changed, the names have"), quranic: false)),
+                      .card(.figure("wineAsk")),
                   ]),
               ]),
         .init(id: "four-made-lawful", title: "Four things considered lawful",
@@ -1559,6 +1617,7 @@ extension PropheciesView {
                       .card(.term("YastaHilloon", arabic: "يَسْتَحِلُّونَ", meaning: "**They will consider lawful**: not that they would commit these sins, but that they would come to treat them as permitted.")),
                       .text("All four are now openly accepted in much of the world, and treated as lawful by some who count themselves among his followers. The narration continues with a warning of punishment for some of them; this article quotes only its first sentence."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Some of his followers would consider lawful four things he had forbidden"), ArticleVersus.Side("Seen now", caption: "All four openly accepted in much of the world, treated as lawful by some who count themselves his followers"), quranic: false)),
+                      .card(.figure("lawfulSplit")),
                   ]),
               ]),
         .init(id: "money-lawful-or-not", title: "Not caring where money comes from",
@@ -1576,6 +1635,7 @@ extension PropheciesView {
                       .card(.versus(ArticleVersus.Side("Not the prophecy", caption: "That people would take unlawful wealth: people had always done that"), ArticleVersus.Side("The prophecy", caption: "That they would **stop asking** whether their money came by lawful or unlawful means"), quranic: false)),
                       .text("That outlook is now common everywhere: a living is measured by how much it brings in, and its source is treated as a private matter. Interest and speculation run through ordinary finance, so that even a person who does care can find the question hard to answer."),
                       .card(.checklist(["A living measured by how much it brings in", "Its source treated as a private matter", "Interest and speculation run through ordinary finance", "Even one who cares can find the question hard to answer"], title: "Common everywhere now", icon: "exclamationmark.triangle.fill")),
+                      .card(.figure("moneyGrid")),
                   ]),
               ]),
         .init(id: "mosques-adorned", title: "Vying with one another over mosques",
@@ -1598,6 +1658,7 @@ extension PropheciesView {
                           ArticleBranch("The building", "A virtue: its like in Paradise"),
                           ArticleBranch("The rivalry", "What he foretold"),
                       ])),
+                      .card(.figure("masjidGrid")),
                   ]),
               ]),
         .init(id: "whips-and-clothed", title: "Two kinds he had never seen",
@@ -1623,6 +1684,7 @@ extension PropheciesView {
                           ["Or else", "So thin it shows the body"],
                           ["Camels’ humps", "Hair or wrappings built high"],
                       ], note: "The first is an-Nawawi’s reading; for the second the commentators gave several.")),
+                      .card(.figure("whipsYears")),
                   ]),
               ]),
         .init(id: "obesity", title: "Fatness would appear among them",
@@ -1638,6 +1700,7 @@ extension PropheciesView {
                           ArticleChainLink("Those after them", "Two generations or three: Imran was unsure"),
                           ArticleChainLink("Then a people", "Of broken trust and broken vows, and fatness appears among them"),
                       ], caption: "Generation after generation")),
+                      .card(.figure("generations")),
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("Fatness is set beside broken trust and broken vows, as a mark of people given over to ease. For most of history it was rare, the condition of the few who could eat without limit. It is now common enough to rank among the world's major health problems: the World Health Organization reported that in 2022 one person in eight was living with obesity."),
@@ -1667,6 +1730,7 @@ extension PropheciesView {
                   SignSection("WHAT HAPPENED", [
                       .text("The mechanism is the striking part: knowledge would not vanish from the page, it would leave with the people who carried it. The texts of Islamic learning are now more available than at any time in history, printed, translated and searchable on any phone, yet a sound verdict still needs a person who has mastered them. Rulings are given freely today by people without that training, to audiences larger than any scholar of the past addressed."),
                       .card(.versus(ArticleVersus.Side("The texts", caption: "More available than ever: printed, translated and searchable on any phone"), ArticleVersus.Side("The scholars", caption: "A sound verdict still needs a person who has mastered them; rulings are given freely without that"), quranic: false)),
+                      .card(.figure("scholarAges")),
                   ]),
                   SignSection("A NOTE", [
                       .text("In its full form, a world with no scholar left in it, this is a sign still to come. Scholars remain, and the hadith describes a process, one death at a time, rather than a single event."),
@@ -1698,6 +1762,7 @@ extension PropheciesView {
                       .card(.term("Amaanah", arabic: "الأَمَانَةُ", meaning: "Trust in its widest sense, including **every charge placed in someone’s hands**.")),
                       .text("Appointment by family, loyalty or money rather than fitness is now a complaint heard in almost every country, and in every kind of institution, from governments to small offices. The hadith names no place and no people; it describes a pattern, and the pattern is easy to find."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Trust lost when authority is given to those unfit for it"), ArticleVersus.Side("Seen now", caption: "Appointment by family, loyalty or money rather than fitness: a complaint in almost every country"), quranic: false)),
+                      .card(.figure("trustAsk")),
                   ]),
               ]),
         .init(id: "ruwaybidah", title: "The years of deceit",
@@ -1722,6 +1787,7 @@ extension PropheciesView {
                       .card(.term("RuwaybiDah", arabic: "الرُّوَيْبِضَةُ", meaning: "A diminutive of raabiDah, one who lies down: **the insignificant man who holds forth on the affairs of the public**.")),
                       .text("Each clause is an inversion: trust placed in the wrong people, and the least qualified speaking on the public's affairs. A world where any voice can address millions on matters of state, and where the honest and the dishonest are hard to tell apart, fits these words closely."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "The liar believed, the honest doubted, and the least qualified speaking on public affairs"), ArticleVersus.Side("Seen now", caption: "Any voice can address millions on matters of state, and the honest and dishonest are hard to tell apart"), quranic: false)),
+                      .card(.figure("deceitOverlap")),
                   ]),
               ]),
     ]
@@ -1746,6 +1812,7 @@ extension PropheciesView {
                           ArticleChainLink("Ibn Kathir and others", "Recorded reports of its glow at BuSra, hundreds of miles north"),
                           ArticleChainLink("Geologists", "The most recent eruption of Harrat RahaaT; its lava flow is still there"),
                       ], caption: "Who recorded it")),
+                      .card(.figure("busraMap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("This is one of the few signs of the Hour with a date attached to it by people who watched it happen and knew the hadith. It is quoted here as they reported it, not as proof that the Hour is near: he himself said no one knows when that is."),
@@ -1778,6 +1845,7 @@ extension PropheciesView {
                       ], title: "An idol-house, twice destroyed")),
                       .text("In Rabi‘ ath-Thaani 1344 AH (late 1925 CE) an expedition sent under King Abd al-Azeez reached the mountains of Daws. A first-hand account printed in a note to the modern edition of al-Azraqi's Akhbaar Makkah records that at Thuruq the walls of the house of Dhul-KhalaSa were standing, beside a tree the people venerated; the expedition burned the tree, pulled the building down and threw its stones into the valley. One who went with it said a single stone of it could not be moved by fewer than forty men."),
                       .card(.checklist(["The walls of the house still standing", "Beside them, a tree the people venerated", "The tree burned and the building pulled down", "Its stones thrown into the valley", "A single stone, one man said, too heavy for fewer than forty men"], title: "At Thuruq, by a first-hand account", icon: "list.bullet")),
+                      .card(.figure("idolsMap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("Many scholars hold that the sign in its fullest sense comes near the Hour itself, when the religion has been forgotten; what happened at Thuruq shows how such a return begins, in a land where tawHeed had once seemed secure. Proving Islam drew attention to this account."),
@@ -1803,6 +1871,7 @@ extension PropheciesView {
                       .text("For centuries much of Arabia lived by herding, fishing, pearling and trade, and within living memory its towns were built of mud brick, coral stone and palm frond. Oil changed that inside a single lifetime. The tallest building in the world, the Burj Khaleefah in Dubai (828 metres, opened in 2010), stands on that coast, and a tower in Jeddah was announced with the stated aim of overtaking it."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Barefoot, destitute herders competing over who can build higher"), ArticleVersus.Side("Seen now", caption: "Within a single lifetime, oil turned towns of mud brick into towers; the world’s tallest stands on that coast"), quranic: false)),
                       .card(.stats([ArticleStat("828 m", "the Burj Khaleefah in Dubai, the world’s tallest"), ArticleStat("2010", "the year it opened")])),
+                      .card(.figure("towerBars")),
                   ]),
                   SignSection("A NOTE", [
                       .text("In the same answer he said he knew no more of the Hour's time than the one asking. A fulfilled sign is a mark of his truthfulness, not a clock."),
@@ -1828,6 +1897,7 @@ extension PropheciesView {
                           ArticleMoment("1980s", "Center-pivot irrigation", "Thousands of green circles, fed by groundwater from those wetter ages"),
                           ArticleMoment("For a time", "Saudi Arabia grows wheat to export"),
                       ], title: "Green once, green again")),
+                      .card(.figure("meadowsMap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("Whether these fields are what he meant, or only the beginning of something still to come, the hadith does not say. What the first sense of the verb implies, that Arabia had once been meadows and rivers, agrees with what geology has found. Like every sign of the Hour, it tells what will come, not when."),
@@ -1845,6 +1915,7 @@ extension PropheciesView {
                       .card(.term("Harj", arabic: "الْهَرْجُ", meaning: "Its Arabic name, and his own answer when asked what it is: **killing**.")),
                       .hadith("ibnmajah:3959", cite: "Sunan Ibn Majah 3959", arabic: 29...91, english: 0...76),
                       .card(.versus(ArticleVersus.Side("What they thought", caption: "The fighting they already knew: so many idolaters killed in a year"), ArticleVersus.Side("What he meant", caption: "You will kill one another, until a man kills his neighbour, his cousin and his kin"), quranic: false, correct: .right)),
+                      .card(.figure("killingReach")),
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("The first part came early. About twenty-five years after his death, Muslim armies met each other at the Camel and at Siffeen (36–37 AH), and Abu Musa himself served as one of the two arbiters after Siffeen."),
@@ -1876,6 +1947,7 @@ extension PropheciesView {
                           ArticleChainLink("A day", "like an hour"),
                           ArticleChainLink("An hour", "like the flare of a fire"),
                       ], caption: "Time constricted, as Anas reported it")),
+                      .card(.figure("sixInOne")),
                   ]),
                   SignSection("TIME", [
                       .text("Classical scholars read this in more than one way. A common reading is that time would lose its blessing, so that days pass with little to show for them. Many today also see it in how travel and communication have compressed time: a journey that took a month now takes hours, and news crosses the world in seconds."),
@@ -1904,6 +1976,7 @@ extension PropheciesView {
                       .hadith("ibnmajah:4019", cite: "Sunan Ibn Majah 4019", arabic: 53...74, english: 34...63),
                       .text("The claim is specific in one respect: not more of the old illnesses, but diseases that had never been known among those who came before."),
                       .card(.term("Never known before", arabic: "لَمْ تَكُنْ مَضَتْ فِي أَسْلاَفِهِمُ", meaning: "Diseases **never known among their forebears**: not more of the old illnesses, but new ones.")),
+                      .card(.figure("fiveTests")),
                   ]),
                   SignSection("WHAT IS SEEN NOW", [
                       .text("Medicine in the last half century has described one new disease after another. The World Health Organization reported in 2007 that nearly forty diseases then known had been unknown a generation earlier, some of them sexually transmitted. Many Muslims read the hadith in that light."),
@@ -1931,6 +2004,7 @@ extension PropheciesView {
                       .hadith("bukhari:5671", cite: "Sahih al-Bukhari 5671", arabic: 24...49, english: 4...51),
                       .card(.checklist(["Do not wish for death because of a hardship", "If you must, say: O Allah, keep me alive as long as life is better for me", "And let me die if death is better for me"], title: "What he taught instead", icon: "checkmark.circle.fill")),
                       .text("The man in the prophecy is not longing for the next life. He is at another man's grave, envying its occupant because this world has become too heavy to carry."),
+                      .card(.figure("patienceMentions")),
                   ]),
                   SignSection("WHAT IS SEEN NOW", [
                       .text("This is a sign of a state of mind rather than an event, so it has no date. It is recognisable all the same: people who lived through the sieges, famines and wars of recent history have described this, envying the dead. He gave it as a sign of the Hour, and left the Hour's time with Allah."),
@@ -1971,6 +2045,7 @@ extension PropheciesView {
                       .text("On the smoke, the scholars record a disagreement among the Companions themselves. Ibn Mas‘ud read the smoke of Surah ad-Dukhan (44:10) as the famine that struck Quraysh in the Prophet's lifetime, when a hungry man looked at the sky and saw it as smoke; Hudhayfah's narration counts a smoke still to come. Ibn Kathir takes both to be true: one smoke seen, and one awaited."),
                       .quran("44:10"),
                       .card(.versus(ArticleVersus.Side("Ibn Mas‘ud", caption: "The smoke of 44:10 was the famine that struck Quraysh in the Prophet’s lifetime"), ArticleVersus.Side("Hudhayfah’s narration", caption: "A smoke still to come; Ibn Kathir takes both as true: one smoke seen, and one awaited"), quranic: false)),
+                      .card(.figure("tenGrid")),
                   ]),
                   SignSection("A NOTE", [
                       .text("This group gathers the signs the Prophet said would come before the Hour that have not yet come: they are believed as part of faith in the Last Day, and they are kept out of this library's strongest list because a sign still to come proves nothing yet. What is known of the ten is what the narrations say; what is not known is when any of them begins. He said more than once that the Hour's time is with Allah alone."),
@@ -1992,6 +2067,7 @@ extension PropheciesView {
                       .card(.term("Kaafir", arabic: "ك ف ر", meaning: "Written **between his eyes**: a mark every believer reads, whether or not he can read.")),
                       .text("Hudhayfah heard which eye, and what he brings with him:"),
                       .hadith("muslim:2934a", cite: "Sahih Muslim 2934a", arabic: 37...49, english: 0...31),
+                      .text("Ibn Umar’s narration names the right eye (Sahih al-Bukhari 3439). The scholars read the two together: both of his eyes are flawed, one of them blind and the other bulging."),
                       .text("Hishaam ibn Aamir heard him say there is no trial like him between the creation of Adam and the Hour:"),
                       .hadith("muslim:2946a", cite: "Sahih Muslim 2946a", arabic: 72...82, english: 61...81),
                       .text("Two cities are closed to him:"),
@@ -2010,6 +2086,7 @@ extension PropheciesView {
                       ])),
                       .text("The defence he gave is small and specific: seek refuge from Dajjal's trial in prayer, and, as the long narration of an-Nawwaas ibn Sam‘aan quoted under the descent of Isa says, recite the opening verses of Surah al-Kahf over him and hold firm. Ibn Baz counted the hadiths about him as mutawaatir, Ibn Kathir devotes the longest section of an-Nihaayah to them, and Ibn Hajar gathers them in the book of tribulations in Fath al-Bari."),
                       .card(.checklist(["Seek refuge from his trial in every prayer, in the tashahhud before the salaam", "Recite the opening verses of Surah al-Kahf over him", "Hold firm"], title: "The defence he gave", icon: "checkmark.circle.fill")),
+                      .card(.figure("dajjalDays")),
                   ]),
                   SignSection("A NOTE", [
                       .text("What is known is what the narrations give: who he is, what he looks like, what he will do, how long he stays and how he dies. What is not known is when he comes, or where he is now; the narration of Tameem ad-Daari in Sahih Muslim describes a chained man on an island, and the scholars leave it there. Guesses that name him in a living person, a nation or a machine are not the reading of Ahl as-Sunnah. He is believed as part of faith in the Last Day, not offered as a sign already fulfilled."),
@@ -2034,6 +2111,7 @@ extension PropheciesView {
                       .text("Abu Hurayrah also recorded how he is to be recognised, what he does, and how his stay ends:"),
                       .hadith("abudawud:4324", cite: "Sunan Abi Dawud 4324; graded Sahih by al-Albani", arabic: 27...84, english: 4...107),
                       .card(.checklist(["A man of medium height, reddish fair", "Two light yellow garments", "As if drops were falling from his head, though it is not wet", "He comes down at the white minaret in the eastern side of Damascus", "His hands on the wings of two angels"], title: "How he is recognised", icon: "list.bullet")),
+                      .card(.figure("isaReturn")),
                   ]),
                   SignSection("WHAT THE SCHOLARS SAY", [
                       .text("Ibn Kathir writes that the hadiths of his descent are mutawaatir, and Ibn Baz and Ibn Uthaymin say the same: it is established by the Quran, the Sunnah and the agreement of Ahl as-Sunnah. He descends as a man of this ummah, not with a new law: he rules by the Sharee‘ah of Muhammad, and when he comes down the Muslims' commander invites him to lead the prayer and he declines (Sahih Muslim 156, under the Mahdi). Breaking the cross and killing the swine end the claims made in his name; ending the jizyah means that in his time no religion but Islam is accepted."),
@@ -2089,6 +2167,7 @@ extension PropheciesView {
                   SignSection("A NOTE", [
                       .text("What is known is what the Quran and the narrations give: that they exist, that they are held back, and what their release will look like. What is not known is where the barrier stands; the early geographers' guesses and the modern ones are not part of the creed, and no sound text names the place. Believed as part of faith in the Last Day; not a sign already fulfilled."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Two peoples walled in by Dhul-Qarnayn will break out near the end; he saw the first opening in the wall"), ArticleVersus.Side("Still to come", caption: "Their release has not come, and where the barrier stands is not known: no sound text names the place."), quranic: false)),
+                      .card(.figure("gogGrid")),
                   ]),
               ]),
         .init(id: "mahdi", title: "The Mahdi",
@@ -2117,6 +2196,7 @@ extension PropheciesView {
                       .text("The Mahdi of Ahl as-Sunnah is a righteous ruler, not a prophet and not a hidden man: a descendant of the Prophet through Fatimah, bearing his name and his father's name, who appears at the end of time, rules the Muslims with justice, and is alive when Dajjal comes out and Isa descends. Ibn Baz said the hadiths about him are sound and mutawaatir in meaning, and the Permanent Committee and Ibn Uthaymin affirm the same; Ibn Kathir lists the narrations in an-Nihaayah and Ibn Hajar accepts them in Fath al-Bari."),
                       .text("That is also what he is not. He is not the twelfth imam of the Shia, said to have gone into hiding as a child in the third century and to be alive still; the Sunni texts describe a man born and raised among his people. And he is not any of the men who have claimed the title since, whose claims ended with them; the narrations make his sign his justice and his time, not his announcement."),
                       .card(.checklist(["Not a prophet", "Not a hidden man", "Not the twelfth imam of the Shia, said to have gone into hiding as a child", "Not any of the men who have claimed the title since"], title: "What he is not", icon: "xmark.circle.fill")),
+                      .card(.figure("mahdiOverlap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("What is known is his name, his line, his justice and his place in the order of the signs. What is not known is when he comes or how he is recognised, and the scholars warn that much of what circulates about him beyond this rests on weak or invented reports. Believed as part of faith in what the Prophet foretold; not a sign already fulfilled, and not a man to be sought out."),
@@ -2140,6 +2220,7 @@ extension PropheciesView {
                           ["Faith", "Accepted", "No gain if not held before"],
                           ["Repentance", "Allah turns to him", "A sinner gains nothing"],
                       ], note: "Faith and repentance are accepted until then, and sealed with it.")),
+                      .card(.figure("sunAsk")),
                   ]),
                   SignSection("WHAT THE SCHOLARS SAY", [
                       .text("Ahl as-Sunnah take this as it reads: the sun will rise one morning from the place of its setting, by Allah's command over His creation, and everyone alive will believe at the sight of it. Ibn Kathir in his tafsir of the verse gathers the narrations and the words of the Companions that this is the sign the verse means, and an-Nawawi, Ibn Hajar and Ibn Uthaymin follow them. From that day a person who had not believed before gains nothing by believing, and a sinner gains nothing by repenting; faith and repentance are accepted until then and sealed with it."),
@@ -2178,6 +2259,7 @@ extension PropheciesView {
                           ["Sayings of the Salaf", "Given as reports"],
                           ["Musa’s staff, Sulayman’s ring", "Weak: not quoted"],
                       ], note: "What is known is the verse and the two sound hadiths.")),
+                      .card(.figure("tenGrid")),
                   ]),
                   SignSection("A NOTE", [
                       .text("What is known is the verse and the two sound hadiths: a creature, from the earth, speaking, near the sun's rising from the west. What is not known is its form, where it comes out, or what exactly it says; readings that make it a machine or a disease are guesses the scholars do not make. Believed as part of faith in the Last Day; not offered as a sign fulfilled."),
@@ -2240,6 +2322,7 @@ extension PropheciesView {
                           ["What", "Makkah sacked in the Hajj", "Pulled down stone by stone"],
                           ["The House", "Restored; the Hajj resumed", "No longer visited"],
                       ], note: "The sign the hadith describes has not happened.")),
+                      .card(.figure("kaabahYears")),
                   ]),
                   SignSection("A NOTE", [
                       .text("What is known is the man's description, his land, and his place at the end of the order. What is not known is when, or who; no one in history has been him, and the scholars do not name a people or a state as his. Believed as part of faith in the Last Day; not offered as a sign fulfilled."),
@@ -2262,6 +2345,7 @@ extension PropheciesView {
                           ArticleChainLink("The dead", "Ninety-nine of every hundred die"),
                           ArticleChainLink("The hope", "Each thinks he may be the one saved"),
                       ], caption: "What the gold does to people")),
+                      .card(.figure("euphratesMap")),
                   ]),
                   SignSection("WHAT THE SCHOLARS SAY", [
                       .text("Ibn Hajar and an-Nawawi take the words as they stand: the river's water draws back from a real mass of gold, people hear of it and fight, and nearly all who fight die. The command is the point of the hadith for a believer: whoever is present should not take any of it, and a narrator of Muslim's text adds that his father told him not even to go near it. Ibn Kathir lists it among the signs in an-Nihaayah without a date; the scholars do not say whether it comes before or after the greater signs."),
@@ -2294,6 +2378,7 @@ extension PropheciesView {
                   SignSection("A NOTE", [
                       .text("What is known is his tribe and that he will rule. What is not known is his name, his time beyond the words before the Hour, or his character; the texts give nothing more, and the scholars add nothing more. Believed as part of faith in what the Prophet foretold; not offered as a sign fulfilled."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "A man from QaHTaan will drive the people with his staff before the Hour"), ArticleVersus.Side("Still to come", caption: "Known: his tribe, and that he will rule. Not known: his name, his time or his character."), quranic: false)),
+                      .card(.figure("twoRulersGrid")),
                   ]),
               ]),
         .init(id: "jahjah", title: "Al-Jahjaah",
@@ -2314,6 +2399,7 @@ extension PropheciesView {
                   SignSection("A NOTE", [
                       .text("What is known is the name, his origin among the mawaali, and that he will rule. Nothing else is known, and nothing else is claimed here. Believed because the Prophet said it, as part of faith in what he foretold; not offered as a sign fulfilled."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Night and day will not end until a man of the freed slaves called al-Jahjaah rules"), ArticleVersus.Side("Still to come", caption: "No one in the record has borne the name and ruled; the texts give neither a time nor a place."), quranic: false)),
+                      .card(.figure("twoRulersGrid")),
                   ]),
               ]),
         .init(id: "constantinople-takbir", title: "The city on land and sea, taken with takbeer",
@@ -2341,6 +2427,7 @@ extension PropheciesView {
                           ["Most Salafi scholars", "Not it: none of its marks", "Still to come"],
                           ["Ibn Kathir", "Died before it", "Shortly before Dajjal"],
                       ], note: "Muhammad al-FaatiH took the city in 857 AH (1453 CE) with cannon, after a siege.")),
+                      .card(.figure("takbirGrid")),
                   ]),
                   SignSection("A NOTE", [
                       .text("What is known is the manner of the taking and what follows it. What is not known is when, and whether the city is the one taken in 1453 or that city in a later age; the scholars say both, and this entry says both and stops. Believed as part of faith in what the Prophet foretold; not offered as a sign fulfilled."),
@@ -2367,6 +2454,7 @@ extension PropheciesView {
                   SignSection("WHAT THE SCHOLARS SAY", [
                       .text("The scholars read the hadith as it stands: a sign in which Allah makes animals and lifeless things speak, as He made the wolf speak to the shepherd and as the stone and the tree will speak on the day of Isa. Ibn Kathir lists it in an-Nihaayah among the signs still to come, and the commentators on at-Tirmidhi explain the whip, the strap and the thigh as things of a man's own that will tell him, by Allah's power, what was done in his absence. None of them reads it as a figure of speech."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Wild beasts will speak to people, and a man’s whip, sandal strap and thigh will tell him what his family did"), ArticleVersus.Side("Still to come", caption: "Ibn Kathir lists it among the signs still to come; when is not known, and the how is left to Allah."), quranic: false)),
+                      .card(.figure("beastsSplit")),
                   ]),
                   SignSection("A NOTE", [
                       .text("Modern readers have made the whip a telephone, the strap a camera, the thigh a message on a screen. The scholars do not; the hadith says the things themselves speak, and the Prophet swore to it in those words. What is known is what it says. What is not known is when, and the scholars leave the how to Allah. Believed as part of faith in what he foretold; not offered as a sign fulfilled."),
@@ -2396,6 +2484,7 @@ extension PropheciesView {
                       .text("Anas was there when a man of the desert asked the only question people ever ask about it, and got a different question back:"),
                       .hadith("bukhari:6167", cite: "Sahih al-Bukhari 6167", arabic: 10...49, english: 0...63),
                       .card(.versus(ArticleVersus.Side("The Bedouin asked", caption: "When will the Hour be established?"), ArticleVersus.Side("He asked back", caption: "What have you prepared for it? He had only love of Allah and His Messenger: **you will be with those whom you love**."), quranic: false)),
+                      .card(.figure("hourMentions")),
                   ]),
                   SignSection("WHAT THE SCHOLARS SAY", [
                       .text("Ibn Hajar and an-Nawawi read the three pictures literally: the Hour will open on people in the middle of what they are doing, with no time to finish it. Ibn Kathir in an-Nihaayah closes the signs with this, as the texts do: once the last of them has come, the end comes in an instant. The scholars take the reply to the Bedouin as the rule for every question about timing: he was not told when, he was asked what he had prepared, and what he had prepared was love of Allah and His Messenger, which was enough."),
@@ -2440,6 +2529,7 @@ extension PropheciesView {
                           ArticleMoment("c. 220 AH", "The third generation ends"),
                       ], title: "Where the line fell")),
                       .text("The second half of the saying was the part the narrators themselves took hardest. Ibrahim an-Nakha‘i, a scholar of Kufah in the second generation, adds in al-Bukhari's text that as boys they were beaten for taking oaths and giving testimony lightly. A witness who swears before he is asked, and takes an oath as readily as he gives evidence, is a man who has stopped weighing his words, and that habit has been common in every age since."),
+                      .card(.figure("generations")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("He ranked three generations while only the first was alive, and the ranking held: the ummah's own scholars, counting back centuries later, drew the line where he had drawn it. Then he described what the fourth would bring, and the historians of his community wrote it down as it happened."),
@@ -2457,6 +2547,7 @@ extension PropheciesView {
                       .text("Awf ibn Malik heard it with its end: the fate of the sects, and the name of the one that is safe."),
                       .hadith("ibnmajah:3992", cite: "Sunan Ibn Majah 3992; graded Sahih by al-Albani", arabic: 38...90, english: 0...78),
                       .card(.stats([ArticleStat("71", "sects of the Jews"), ArticleStat("72", "sects of the Christians"), ArticleStat("73", "sects of his ummah"), ArticleStat("1", "of them in Paradise: “the main body”")])),
+                      .card(.figure("sectDots")),
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("The sects came, and they came early. The Khawaarij broke away in 37 AH and have two articles of their own in this library. Before the first century was out, Ma‘bad al-Juhani was denying the divine decree in Basrah, the dispute that opens the hadith of Jibril in Sahih Muslim, and the Murji’ah, who set deeds apart from faith, had appeared in Kufah."),
@@ -2499,6 +2590,7 @@ extension PropheciesView {
                           ArticleBranch("Anyone since", "Who leaves what his people are on, to hold to it"),
                           ArticleBranch("In Ibn Rajab’s words", "Those who hold to the Sunnah when their own people have left it"),
                       ])),
+                      .card(.figure("strangersRound")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("It was said when Islam was winning. Its shape is a circle, and history has drawn one: a Muslim can live today in a city of Muslims and still be a stranger for keeping to what the first Muslims kept to. The saying does not complain about that; it congratulates the strangers."),
@@ -2531,6 +2623,7 @@ extension PropheciesView {
                           ["An-Nawawi", "Possibly scattered"],
                           ["Ibn Baz", "People of knowledge and faith"],
                       ], note: "The scholars identified the group by what it does, not where it sits.")),
+                      .card(.figure("caliphateAges")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("Religions and empires have gone out, and the one that said of itself that it would never go out was, when he said it, a few thousand people in one town. He added that abandonment would not harm them, which rules out the easy reading that the group is whoever happens to be strong."),
@@ -2554,6 +2647,7 @@ extension PropheciesView {
                           ArticleMoment("Later", "Each century, its candidates", "The lists disagree"),
                       ], title: "Named by the scholars, not by the hadith")),
                       .text("That is where the record stops. The hadith promises a renewer; it does not name one, and no narration says who any of them was. The identifications are the scholars' reading of their own history, offered with respect and sometimes with disagreement, and they are given here as that and nothing more."),
+                      .card(.figure("scholarAges")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("The religion was new and its people few; nothing suggested it would need reviving, let alone a hundred years at a time. The saying assumes a long future in which the religion wears down and is restored again and again, and that is the shape its history has taken."),
@@ -2592,6 +2686,7 @@ extension PropheciesView {
                           ["And", "Up to the civil war", "Some of the Abbasids"],
                           ["Ends", "126 AH: unity never returned", "Not yet: the Mahdi to come"],
                       ], note: "The scholars differ on the count; they share the kind of ruler meant.")),
+                      .card(.figure("caliphateAges")),
                   ]),
                   SignSection("A NOTE", [
                       .text("Ahl as-Sunnah do not read this hadith as naming twelve infallible imams: its subject is rule, its condition is that the people's affairs run well under them, and Jabir heard it with no names attached. Where the count falls is a matter on which the scholars differ, and this article leaves it there."),
@@ -2622,6 +2717,7 @@ extension PropheciesView {
                   SignSection("A NOTE", [
                       .text("The scholars allow both readings and do not force a choice, and this article does not either. What is not in doubt is the setting: he was asked for the Hour's time, said he did not know it, and gave signs instead. Everything in the hadith turns on that honesty."),
                       .card(.versus(ArticleVersus.Side("Asked", caption: "Jibril asks about the Hour"), ArticleVersus.Side("Answered", caption: "The one asked knows no more than the asker: he gave its signs instead."), quranic: false)),
+                      .card(.figure("jibrilGrid")),
                   ]),
               ]),
         .init(id: "rulers-after-me", title: "Rulers after me, and what to do with them",
@@ -2647,6 +2743,7 @@ extension PropheciesView {
                       .text("The line he drew held too. The scholars who refused those doors, or entered them and spoke the truth there, are the ones the ummah remembers, Sa‘id ibn al-Musayyib and Ahmad ibn Hanbal among many. The hadith made the test one of lies and oppression, not of attendance: a man could enter and keep his place with the Prophet, or stay away and still lose it."),
                       .text("The duty it carries is the part Ahl as-Sunnah have held to. Hudhayfah was told to hear and obey even when his back was beaten and his wealth taken, and in the other narration to cling to the body of the Muslims and their leader. From this and its like the scholars drew the rule that a Muslim does not rebel against a ruler who still prays and shows no open disbelief, however much he wrongs, because the blood that rebellion spills is the greater harm. Ibn Baz and Ibn Uthaymin stated it in those terms in our time."),
                       .card(.checklist(["Hear and obey the ruler", "Even when your back is beaten and your wealth taken", "Cling to the body of the Muslims and their leader", "Do not rebel against a ruler who still prays and shows no open disbelief"], title: "The duty it carries", icon: "checkmark.circle.fill")),
+                      .card(.figure("rulersMiddle")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("He ruled a state whose governors he appointed himself, and he described the rulers of his people as liars and oppressors in the same breath as he gave the rule for living under them. A founder who expects his successors to be good does not leave instructions for when they are not."),
@@ -2672,6 +2769,7 @@ extension PropheciesView {
                           ArticleChainLink("63 AH", "The sack of Madinah at al-Harrah"),
                       ], caption: "Within a generation, one night after another")),
                       .text("An-Nawawi explains the image: trials so dark that a man cannot see his way in them, and so fast that his state changes between morning and evening. The selling is the point. A religion given up not for an argument but for a price: a post, a payment, safety. The scholars read the hadith as a description of every age of trial since, not of one, and as the reason for the command that opens it."),
+                      .card(.figure("trialYears")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("It was said to people who had paid for their faith with their homes and were not about to sell it. He told them a time would come when faith changed hands in a day, and the first such time came while some of them were still alive to see it."),
@@ -2704,6 +2802,7 @@ extension PropheciesView {
                           ArticleMoment("40 AH", "Ali killed in Kufah"),
                           ArticleMoment("61 AH", "Al-Husayn killed at Karbala"),
                       ], title: "What rose in the east")),
+                      .card(.figure("aliMap")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("Iraq was under Persian rule when he said it. He blessed two lands that became the first homes of Islam outside Arabia, set a third apart as the source of trials, and the first great trials of the ummah rose where he had pointed."),
@@ -2731,6 +2830,7 @@ extension PropheciesView {
                           ArticleMoment("Twenty years", "Persia, Syria and Egypt pour in", "Within twenty years of his death, their treasuries and revenues reach Madinah"),
                           ArticleMoment("37 AH", "Khabbaab dies", "In the years of the ummah’s first war with itself"),
                       ], title: "How the wealth came")),
+                      .card(.figure("wealthMap")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("He said it to people who were poor, and he said poverty was not what he feared for them. The threat he named was the one thing they wanted, and it arrived in the lifetime of the people he said it to."),
@@ -2761,6 +2861,7 @@ extension PropheciesView {
                           ["His sons", "None lived to manhood", "Amr, who became a Muslim"],
                           ["His name now", "In every adhan, every prayer", "Remembered because of him"],
                       ], note: "The commentators report that it was al-As ibn Waa’il who called him abtar.")),
+                      .card(.figure("propheticFamily")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("It was said to a man with no living son, in a city that measured a man by his sons, and it staked the opposite claim: that his mention would last and his enemy's would not. Nothing in his situation in Makkah pointed that way. Fourteen centuries later the claim can be checked against any adhan."),
@@ -2789,6 +2890,7 @@ extension PropheciesView {
                       .text("The caravan was gone and the army was there, camped across the wells of Badr. On the morning of 17 Ramadan the two sides met. Quraysh broke; seventy of them were killed, Abu Jahl among them, and seventy were taken captive. What the ayahs say Allah intended by the choice, that the truth be established and the root of the disbelievers cut off, was done by nightfall."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "One of the two groups would be theirs; they wished for the unarmed one"), ArticleVersus.Side("Fulfilled", caption: "The army, at Badr, 17 Ramadan: seventy of Quraysh killed, Abu Jahl among them, and seventy taken captive."), quranic: false)),
                       .text("The men who set out had hoped for the group that carried goods and no weapons; the ayah says so plainly. Of the two outcomes the promise allowed, Allah chose the one they feared, and it was the one that mattered. The caravan would have fed Madinah for a season. Badr changed what the Muslims were."),
+                      .card(.figure("badrRoutes")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("The promise was one of two, and it would have been kept by either. It was kept by the harder one, and the surah says why. Quraysh, who lost that day, could not say afterwards that the Muslims had gone out looking for a battle: all of Arabia knew they had gone out for a caravan."),
@@ -2820,6 +2922,7 @@ extension PropheciesView {
                           ArticleMoment("16 AH", "Ctesiphon and Jerusalem", "With the treasury of Persia"),
                           ArticleMoment("By 21 AH", "Egypt"),
                       ], title: "The spoils, as they came")),
+                      .card(.figure("empiresMap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("Ibn Kathir reads 'this one He has hastened for you' as Khaybar, and reports the commentators divided over the 'others': Persia and Byzantium according to al-Hasan and aD-DaHHaak, Makkah according to Qataadah, and every conquest until the Day of Judgement according to Mujaahid. The general reading takes the words at their widest, and the record does not make it choose: all three came."),
@@ -2854,6 +2957,7 @@ extension PropheciesView {
                           ArticleMoment("Last months", "The surah comes down", "As the commentators report"),
                           ArticleMoment("11 AH", "He dies, in Rabi‘ al-Awwal", "Less than three years after the conquest"),
                       ], title: "The crowds, then the farewell")),
+                      .card(.figure("delegationsMap")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("A surah of three verses carried two forecasts: a change in the whole of Arabia, and the end of the life of the man reciting it. Ibn Abbas took the second from the words themselves, and Umar, who knew the Prophet as well as any man alive, agreed with him."),
@@ -2883,6 +2987,7 @@ extension PropheciesView {
                           ArticleMoment("14–16 AH", "Iraq taken"),
                           ArticleMoment("By 21 AH", "Egypt taken", "The revenue of all three, in those coins and measures, reaches Madinah"),
                       ], title: "The first part, within a decade")),
+                      .card(.figure("threeLands")),
                   ]),
                   SignSection("A NOTE", [
                       .text("What the withholding means is not a matter of record. An-Nawawi gives the readings: that the peoples of those lands would stop paying what they owed, whether by accepting Islam, so that the tax lapsed, or by refusing it; or that the Muslims would lose those lands near the end of time and be driven back to where they began. The hadith is given here for what it assumed and for what the scholars say of it, not as a fulfilment claimed."),
@@ -2921,6 +3026,7 @@ extension PropheciesView {
                           ArticleMoment("Shawwal 3 AH", "UHud", "Seventy killed, Hamzah among them; the Prophet wounded"),
                           ArticleMoment("After", "The recovery", "The Muslims regather, and the victories come"),
                       ], title: "The dream, answered")),
+                      .card(.figure("palmsMap")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("A dream he reported without understanding it is the hardest kind to fake. He guessed al-Yamaamah or Hajar and was wrong, and said so; history answered with a city he had not thought of. And he spoke of a notched sword and slaughtered cows before a battle, to the men about to fight it, at a council where any commander would have promised a win."),
@@ -2953,6 +3059,7 @@ extension PropheciesView {
                           ["Ended", "Killed in his palace", "Killed at al-Yamaamah, 12 AH"],
                           ["By", "Fayrooz ad-Daylami and others", "Battle: Khalid ibn al-Walid"],
                       ], note: "The Prophet led no campaign against either man.")),
+                      .card(.figure("liarsMap")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("The dream fixed a number, two, and a place for each, and it was told while both men ruled, in the last months of the Prophet's life. Either could have outlived the Muslim state, which many in Arabia expected to break up at his death. Neither outlived the year, and he had not lifted a hand against them."),
@@ -2983,6 +3090,7 @@ extension PropheciesView {
                       .text("He was told one thing about his future: that he would die on Islam. He did not take it as a licence to be called a man of Paradise, and he corrected the people who said so. No one should say what he does not know, he told Qays; he knew the dream, and he knew what he had been told."),
                       .text("He lived on in Madinah through the apostasy wars, the siege of Uthman and the wars that followed, and died there in 43 AH, in the caliphate of Mu‘awiyah, a Muslim as he had been since the days of the Hijrah. The promise had been kept across three decades of trial."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "“You will hold to Islam until you die”"), ArticleVersus.Side("Fulfilled", caption: "Through the apostasy wars, the siege of Uthman and the wars after, he died a Muslim in Madinah in 43 AH."), quranic: false)),
+                      .card(.figure("handholdLives")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("A promise about a man's last state is the kind a prophet alone can make, because no one else knows it. Hearts turn, and Islam does not call a man saved on the strength of his present state. It was made to a convert whose own people had called him the worst of them on the day he believed, and his end came as it was promised."),
@@ -3011,6 +3119,7 @@ extension PropheciesView {
                           ArticleMoment("41 AH", "The Umayyads rule from Damascus", "Posts, commands and treasury go to their own kin"),
                           ArticleMoment("63 AH", "Madinah sacked after al-Harrah", "Many of the Ansar killed in the city they had given him"),
                       ], title: "How it came to pass")),
+                      .card(.figure("trialYears")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("It is a prophecy against the interest of the people it was told to, delivered to their faces, and it asked them to accept it in advance. A man seeking a following flatters his supporters; he told his that they would be set aside, and they stayed loyal. And they kept the words: the narrators who carry them, Anas and Usayd ibn HuDayr, were Ansar themselves."),
@@ -3040,6 +3149,7 @@ extension PropheciesView {
                           ArticleMoment("Under al-Walid", "Anas weeps in Damascus", "The prayer is being lost"),
                       ], title: "From the warning to the weeping")),
                       .text("Abu Dharr passed the instruction on, and the scholars take the ruling from his hadith to this day: the prayer at its time, and then the congregation behind such a ruler, counted as voluntary, so that neither the time nor the community is abandoned."),
+                      .card(.figure("delayLives")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("It foretold a corruption from the top, in the one duty every Muslim performs five times a day, within a community that then prayed exactly as he prayed; and it gave the remedy before the disease. No preacher inventing prophecies for his movement would have told it that its own rulers would neglect the prayer."),
@@ -3071,6 +3181,7 @@ extension PropheciesView {
                           ArticleMoment("64 AH", "Makkah besieged", "The Ka‘bah damaged by fire"),
                       ], title: "The years Ibn Hajar reads it on")),
                       .text("Sa‘id ibn Amr, who had heard Abu Hurayrah, watched the boys of Banu Marwaan grow up in Syria and pointed at them. Abu Hurayrah had said he could name the clans and did not, which is how the Companions spoke of what they knew: enough to be understood, not enough to be a weapon."),
+                      .card(.figure("trialYears")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("It was said when Quraysh was the Prophet's own tribe and his enemies were mostly its old men. It named the young as the danger and a tribe as the source, and an Umayyad narrator carried it to an Umayyad prince and was not contradicted. Marwaan's response was a curse, not a denial."),
@@ -3099,6 +3210,7 @@ extension PropheciesView {
                           ArticleMoment("40 AH", "Ali killed"),
                           ArticleMoment("63 AH", "Madinah sacked after al-Harrah", "The trials came into those very houses"),
                       ], title: "As rain follows the first drop")),
+                      .card(.figure("trialYears")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("He said it in Madinah at the height of its unity, about Madinah, to men who could not see what he saw and said so. He did not name a culprit or take a side; he described the pattern, many trials, close together, falling among the houses of his own Companions, and that is the pattern the next thirty years took."),

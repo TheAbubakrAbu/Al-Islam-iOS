@@ -22,6 +22,17 @@ enum TrackerRange: String, CaseIterable, Identifiable {
         case .all: return nil
         }
     }
+
+    /// The span last chosen on the tracker, which it opens on.
+    private static let rememberedKey = "prayerTrackerInsightsRange"
+
+    static func remembered(in defaults: UserDefaults = .standard) -> TrackerRange {
+        defaults.string(forKey: rememberedKey).flatMap(TrackerRange.init(rawValue:)) ?? .month
+    }
+
+    func remember(in defaults: UserDefaults = .standard) {
+        defaults.set(rawValue, forKey: Self.rememberedKey)
+    }
 }
 
 struct PrayerTrackerInsights: Equatable {

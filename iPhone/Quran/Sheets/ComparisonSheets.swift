@@ -341,7 +341,7 @@ struct AyahQiraahComparisonSheet: View {
                 Button {
                     showUnlock = true
                 } label: {
-                    Label("Compare All 20 Riwayat", systemImage: "flask")
+                    Label("Compare All 20 Riwayat", systemImage: NewerSymbol.named("flask"))
                 }
             }
         } label: {

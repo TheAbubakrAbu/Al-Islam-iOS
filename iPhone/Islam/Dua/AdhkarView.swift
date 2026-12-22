@@ -213,7 +213,9 @@ extension Settings {
             islamUsesCustomArabicFace ? "1" : "0",
             highlightAllahNamesIslam ? "1" : "0",
             accentColor.rawValue,
-            customAccentColorHex
+            customAccentColorHex,
+            // Whose verdict a Hisn al-Muslim dua's grade line puts first.
+            hadithGrader
         ].joined(separator: "|")
     }
 }
@@ -335,6 +337,8 @@ struct AdhkarRow: View, Equatable {
     /// What the citation opens (`DuaItem.sourceTarget`): set, the citation is a button to the whole
     /// narration or ayah the dua is taken from (Abu, 2026-12-01).
     var sourceTarget: DuaSourceTarget? = nil
+    /// The graders' verdicts on a Hisn al-Muslim dua's narration, under its citation.
+    var grades: [DuaGrade] = []
     /// Captured at construction; see `Settings.adhkarRenderSettingsSignature`.
     var renderSettingsSignature: String = Settings.shared.adhkarRenderSettingsSignature
     /// The row's id in its list, so "Scroll To" can land on it. Nil on rows that are not scroll
@@ -371,6 +375,7 @@ struct AdhkarRow: View, Equatable {
         l.badges == r.badges &&
         l.recitation == r.recitation &&
         l.sourceTarget == r.sourceTarget &&
+        l.grades == r.grades &&
         l.sameShare(as: r) &&
         l.renderSettingsSignature == r.renderSettingsSignature
     }
@@ -598,6 +603,7 @@ struct AdhkarRow: View, Equatable {
                 } else {
                     citationText(citation, color: .secondary)
                 }
+                DuaGradeLine(grades: grades)
             }
             #else
             // The watch's closing line: the citation, then the worded Listen pill. Without a citation the
@@ -642,31 +648,7 @@ struct AdhkarRow: View, Equatable {
                 Label(shareContent.title, systemImage: "square.and.arrow.up")
             }
 
-            Divider()
-
-            Text("Copy")
-                .foregroundStyle(.secondary)
-
-            Button {
-                Settings.shared.hapticFeedback()
-                AppClipboard.copy(arabicText)
-            } label: {
-                Label("Copy Arabic", systemImage: "doc.on.doc")
-            }
-
-            Button {
-                Settings.shared.hapticFeedback()
-                AppClipboard.copy(transliteration)
-            } label: {
-                Label("Copy Transliteration", systemImage: "doc.on.doc")
-            }
-
-            Button {
-                Settings.shared.hapticFeedback()
-                AppClipboard.copy(translation)
-            } label: {
-                Label("Copy Translation", systemImage: "doc.on.doc")
-            }
+            CopyPartsMenuRow(arabic: arabicText, transliteration: transliteration, translation: translation)
 
             if let onScrollTo {
                 Divider()

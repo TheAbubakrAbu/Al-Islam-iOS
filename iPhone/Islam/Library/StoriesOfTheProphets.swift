@@ -46,6 +46,7 @@ struct StoryProphetsView: View {
             .longOnly(.text("Other scholars put the difference in other words. A common textbook definition says a messenger is given a law and commanded to convey it, while a prophet is given revelation and not commanded to convey it; later scholars objected that a prophet who conveyed nothing would warn no one, and every prophet taught. Others said a messenger brings a new book or law and a prophet renews an old one, which is close to Ibn Taymiyyah’s view. All of them agree on the rule the Quran’s own usage shows: every messenger is a prophet, and not every prophet is a messenger. The Quran even joins the two words for one man, rasoolan nabiyya, a messenger and a prophet, for Musa and for Isma‘il (peace be upon them):")),
             .longOnly(.ayah("19:51, 54")),
             .shortOnly(.text("Every messenger, then, is a prophet, and not every prophet is a messenger. Nuh was a messenger, sent to a people who had fallen into idolatry, while most of the prophets of Bani Isra’il after Musa (peace be upon them) were prophets in the narrower sense, judging by the Torah among a people who already believed.")),
+            .figure("nabiRasul"),
         ]),
         ArticleSection("WHY ALLAH SENT THEM", only: .long, [
             .text("Allah gave every person a fiTrah, a natural disposition that knows its Creator, and a mind that can read His signs. He did not leave people to those alone. The Quran says that the messengers were sent so that no one would have an argument against Allah, and that He does not punish a people until a messenger has come to them:"),
@@ -93,6 +94,7 @@ struct StoryProphetsView: View {
                 ArticleStat("18", "named together in one passage"),
                 ArticleStat("7", "named elsewhere"),
             ]),
+            .figure("eighteenNames"),
             .door(.article("StoryIsraeliyyatView")),
         ]),
         ArticleSection("MEN CHOSEN FROM AMONG MEN", [
@@ -436,6 +438,7 @@ struct StoryIntroView: View {
             .longOnly(.markdown("His student Ibn Kathir (may Allah have mercy on him) repeats this rule in the introduction to his tafsir, and his history **al-Bidaayah wan-Nihaayah**, from which his well-known Stories of the Prophets is taken, often names a report as one of the **Israa’eeliyyaat** and adds that Allah knows best. Because his method was to gather, his books also carry many such reports, and weak narrations beside them, so they are read with care: where Ibn Kathir flags a report the flag is kept, and where a report has no sound chain it is left. Ibn Taymiyyah said of the commentator ath-Tha‘labi, whose Araa’is al-Majaalis is a popular book of prophets’ stories, that there was good and religion in him but he was like a man gathering firewood by night, taking whatever his hand fell on, sound, weak and invented alike. Books of that kind are not used here.")),
             .callout("When a chapter of this library gives a detail known only from the People of the Book, it says so in the same sentence: “the Torah names her Leah”, “in the Israa’eeliyyaat he is called …”, or “this is reported from the People of the Book, neither confirmed nor denied.” When it gives a name or a date from the Muslim historians, it says that too, and how sure it is.", title: "How Sources Are Labelled", icon: "tag.fill"),
             .markdown("Where a famous story rests on a weak chain, the chapters leave it out or say so in a short note. Some of these stories are very widespread: the giant **Ooj ibn Anaaq** who waded through the flood, the worms of Ayyub, the devil who sat on Sulayman’s throne, Dawud and the wife of Uriah. None of them has a sound chain to the Prophet (peace be upon him), and several of them contradict what the Quran says of the prophets."),
+            .figure("sourcesRank"),
         ]),
         ArticleSection("STORIES THE PROPHET TOLD", only: .long, [
             .text("One kind of story about Bani Isra’il is not Israa’eeliyyaat at all: the stories the Prophet (peace be upon him) told himself. What he related of earlier peoples is true because he related it, and the scholars of hadith gathered these accounts with care; al-Bukhari placed many of them at the close of his Book of the Prophets. They are short, the people in them are seldom named, and each carries one lesson. There was the man who had killed ninety-nine people and went looking for repentance:"),
@@ -722,6 +725,7 @@ struct StoryFamilyView: View {
             .shortOnly(.text("Ibn Kathir writes that there is no disagreement that Maryam was of the line of Dawud. Isa had no father, so he belongs to this line through his mother alone.")),
             .longOnly(.text("Zakariyya’s wife was old and barren, and the Quran says that Allah set her right for him and gave them Yahya. The Gospel of Luke calls her Elizabeth (Luke 1:5-7), a name the Quran and the Sunnah do not give:")),
             .longOnly(.ayah("21:90", words: 0...7)),
+            .figure("tribesSplit"),
         ]),
         ArticleSection("FROM ONE BRANCH TO THE OTHER", only: .long, [
             .text("From Ishaq to Isa, almost every prophet of whom we know came from one branch of Ibrahim’s house. Bani Isra’il were reminded again and again that they had been favoured, and their prophets came one after another until Isa (peace be upon him), the last of them. Then it passed to the other branch, as Ibrahim himself had asked when he and Isma‘il raised the foundations of the Ka‘bah:"),
@@ -897,6 +901,7 @@ struct StoryNationsView: View {
             .longOnly(.ayah("91:11-14")),
             .longOnly(.text("The Prophet described that man in a sermon:")),
             .longOnly(.hadith("bukhari:4942", cite: "Sahih al-Bukhari 4942, Sahih Muslim 2855", arabic: 24...50, english: [9...63])),
+            .figure("nationsRecords"),
             .door(.article("StorySalihView")),
         ]),
         ArticleSection("THE PEOPLE OF IBRAHIM AND THE KING", [
@@ -1255,6 +1260,7 @@ struct StoryMuhammadView: View {
             .longOnly(.text("And it includes the jinn. A company of them was turned toward him while he recited, and they went back to their people as warners; Surah al-Jinn opens with their words.")),
             .longOnly(.ayah("46:29-30")),
             .shortOnly(.text("And he was sent to the jinn as well: a company of them heard him recite and went back to their people as warners.")),
+            .figure("lettersMap"),
         ]),
         ArticleSection("FORETOLD BEFORE HIM", [
             .text("The Quran says his coming was asked for and announced. Ibrahim and Isma‘il (peace be upon them), raising the House, prayed for a messenger from their offspring who would recite Allah’s verses, teach the Book and wisdom, and purify them:"),
@@ -1411,6 +1417,7 @@ struct StoryMuhammadView: View {
                 ArticleMoment("8 AH", "He entered Makkah", "He marched with ten thousand, gave its people safety, and cleared the Ka‘bah of its idols."),
                 ArticleMoment("9 AH", "The march to Tabuk", "After Hunayn and the siege of Ta’if. Delegations of the tribes now came to accept Islam."),
             ], title: "Ten years in Madinah"),
+            .figure("truceBars"),
         ]),
         ArticleSection("THE FAREWELL AND HIS DEATH", only: .long, [
             .text("In 10 AH he made his one Hajj after the hijrah, with a great multitude. At Arafah he addressed them:"),
@@ -1496,6 +1503,7 @@ struct StoryMuhammadView: View {
             .text("He is named Muhammad four times in the Quran, each time in a statement about him and never in a call to him, and Ahmad once, in the glad tidings of Isa. Surah 47 bears his name: Surah Muhammad, also called Surah al-Qitaal, whose second ayah names him as the one upon whom the revelation was sent down."),
             .ayah("47:2", words: 4...8),
             .mentions("muhammad"),
+            .figure("namedMuhammad"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Was he created from light, before Adam?**"),
@@ -1565,6 +1573,7 @@ struct StoryIsraeliyyatView: View {
             .longOnly(.text("Salman al-Faarisi (may Allah be pleased with him), who had searched for the truth among the Christians before he found Islam, put the gap between the two at six hundred years:")),
             .longOnly(.hadith("bukhari:3948", cite: "Sahih al-Bukhari 3948", arabic: 20...29, english: [0...9])),
             .callout("Is the person named a prophet in the Quran? Then he is one, and every Muslim believes in him. Does a sound hadith name him as a prophet, as with Yusha‘ ibn Noon? Then he is one. Is the only source the People of the Book, a storyteller or a weak narration? Then his prophethood is neither affirmed nor denied, and nothing told of him that contradicts the Quran or a prophet’s protection is accepted. Is he said to have come after Muhammad (peace be upon him)? Then the claim is false, whoever makes it.", title: "Meeting a Name", icon: "person.fill.questionmark"),
+            .figure("nameAsk"),
         ]),
         ArticleSection("PROPHETS THE SUNNAH DESCRIBES WITHOUT NAMING", [
             .shortOnly(.text("Several sound hadith tell of prophets without naming them, and a Muslim leaves them unnamed: one bitten by an ant, one for whom the sun was held back, and one beaten by his people until he bled, who prayed for them as he wiped the blood away. Abdullah ibn Mas‘ud (may Allah be pleased with him) remembered the Prophet telling it:")),
@@ -1619,6 +1628,7 @@ struct StoryIsraeliyyatView: View {
         ArticleSection("DAANYAAL AND THE GRAVE AT TUSTAR", [
             .shortOnly(.text("Daanyaal (Daniel) is not named in the Quran or the sound Sunnah. The Book of Daniel places him in Babylon during the exile, interpreting the dreams of Nebuchadnezzar, and its vision of a stone that fills the earth is one of the passages Muslims have read as glad tidings:")),
             .longOnly(.text("Daanyaal (Daniel) is not named in the Quran or the sound Sunnah. The Book of Daniel places him in Babylon during the exile, interpreting the dreams of Nebuchadnezzar, and its vision of a stone that becomes a mountain and fills the earth is one of the passages Muslims have read as glad tidings:")),
+            .figure("daanyaalMap"),
             .door(.prophetMiracle("daniel-stone")),
             .longOnly(.text("The same book tells that he was carried to Babylon as a youth, kept the food laws at the king’s court, read the writing on the wall at Belshazzar’s feast, and was thrown to the lions and spared. This is the People of the Book’s account: neither believed nor denied, and nothing in it is needed to understand the Quran.")),
             .longOnly(.text("Muslims also know of him through one report from the time of the Companions. When the Muslims took Tustar in Khuzistan in the caliphate of Umar (may Allah be pleased with him), they found in the treasury a dead man on a bed, his body unchanged, with a book at his head. Abu al-Aaliyah, who was there, related that the people called him Daanyaal, that the people of the land used to bring out his bed to pray for rain, and that the Muslims dug thirteen graves by day, buried him in one of them by night, and levelled them all, so that no one would know which it was and dig him up. Ibn Kathir said the chain to Abu al-Aaliyah is Sahih.")),
@@ -1642,6 +1652,7 @@ struct StoryIsraeliyyatView: View {
             .longOnly(.ayah("3:21")),
             .longOnly(.text("The histories, drawing on the People of the Book, say that Sha‘ya was sawn in two inside a tree where he had hidden from his people, and the Book of Jeremiah tells of Irmiya let down into a pit for his warnings (Jeremiah 38:6). This is Israa’eeliyyaat, neither believed nor denied.")),
             .shortOnly(.text("Muslims identify him with Ezra, the scribe who, the Bible says, brought the law of Moses back to Jerusalem after the exile. The other prophets of Bani Isra’il after Musa found in the histories, Irmiya (Jeremiah), Hizqeel (Ezekiel), Sha‘ya (Isaiah) and the twelve shorter books of the Hebrew Bible, come by way of the People of the Book; of that list only Jonah, Yunus (peace be upon him), is named in the Quran. The rest are neither affirmed nor denied, and what their books say is weighed by the Quran.")),
+            .figure("namedWhere"),
         ]),
         ArticleSection("THE MAN WHO WAS GIVEN OUR SIGNS", only: .long, [
             .text("Some names enter the stories of the prophets by mistake. The Quran tells of a man who was given Allah’s signs and cast them off:"),
@@ -1830,7 +1841,7 @@ struct StoryAdamView: View {
             .hadith("muslim:2611a", cite: "Sahih Muslim 2611a", arabic: 28...55, english: [0...51]),
             .text("The first enemy began by studying his target, and he found the weakness he would use: a being with an inside, with wants that could be pulled. When Adam stood, Allah taught him the greeting that would be his and his children’s:"),
             .hadith("bukhari:3326", cite: "Sahih al-Bukhari 3326", arabic: 29...72, english: [4...106]),
-            .text("Sixty cubits is about thirty metres. The hadith says that the people of Paradise will enter it in Adam’s form, and that his children have been growing smaller ever since. Longer reports about the size of his sons, or of later giants, go beyond this sound hadith and are not relied on."),
+            .text("Sixty cubits is about twenty-seven metres. The hadith says that the people of Paradise will enter it in Adam’s form, and that his children have been growing smaller ever since. Longer reports about the size of his sons, or of later giants, go beyond this sound hadith and are not relied on."),
             .figure("adamHeight"),
         ]),
         ArticleSection("CLAY AND SPIRIT", only: .short, [
@@ -1869,6 +1880,7 @@ struct StoryAdamView: View {
             .text("He swore by the might of the Lord he was disobeying. That is why the scholars of creed hold him up as the plainest case of disbelief through refusal and arrogance, as opposed to disbelief through denial: he knew his Lord, he believed in the Resurrection, he asked for respite until it, and he refused anyway. Surah al-Baqarah says it in three verbs:"),
             .ayah("2:34"),
             .text("What he was before is reported in several ways. Al-Hasan al-BaSri (may Allah have mercy on him) said that Iblis was never one of the angels for the blink of an eye, and that he is the origin of the jinn as Adam is the origin of mankind; Ibn Kathir, who reports it, calls its chain Sahih, and it agrees with the Quran’s he was of the jinn (18:50). Reports from Ibn Abbas that his name had been Azaazeel or al-Haarith and that he was among the noblest of the angels came through chains that Ibn Kathir says carry much Israa’eeliyyaat; this is Israa’eeliyyaat, neither confirmed nor denied. The name Iblis itself takes no tanween and is probably foreign; some explained it by the Arabic verb ablasa, since Allah made him despair of all good."),
+            .figure("adamSurahs"),
         ]),
         ArticleSection("THE GARDEN AND THE TREE", [
             .text("Surah Taha opens its account with the whole episode in a single line:"),
@@ -1941,11 +1953,13 @@ struct StoryAdamView: View {
             .text("The scholars discussed how the testimony of 7:172 relates to what every person knows within himself. The early reports describe the drawing out of Adam’s offspring, and many scholars, Ibn Kathir among them, also explain the testimony as the fiTrah, the natural knowledge of the Creator with which every child is born:"),
             .hadith("bukhari:1385", cite: "Sahih al-Bukhari 1385", arabic: 31...41, english: [4...31]),
             .text("The two do not conflict: the covenant was taken, and its trace is the fiTrah. The ayah closes the two excuses people would otherwise offer, that they never knew and that they only followed their fathers."),
+            .figure("dawudGift"),
         ]),
         ArticleSection("THE COVENANT IN HIS BACK", only: .short, [
             .text("Every human being who will ever live was, in a sense, present at the beginning. Allah says:"),
             .ayah("7:172-173"),
             .text("Many scholars, Ibn Kathir among them, also explain the testimony as the fiTrah, the knowledge of the Creator with which every child is born, and the two do not conflict: the covenant was taken, and its trace is the fiTrah. The ayah closes the two excuses people would otherwise offer, that they never knew and that they only followed their fathers."),
+            .figure("dawudGift"),
         ]),
         ArticleSection("THE TWO SONS OF ADAM", only: .long, [
             .text("The first death the Quran records among Adam’s children was a murder:"),
@@ -2025,6 +2039,7 @@ struct StoryAdamView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Adam is named 25 times in the Quran, in 25 aayaat across nine surahs, and no surah bears his name. Five of those times the Quran speaks to all mankind through him, O children of Adam, and once it calls the prophets the descendants of Adam (19:58)."),
             .mentions("adam"),
+            .figure("namedAdam"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Were there people before Adam, or did man descend from an earlier creature?**"),
@@ -2114,11 +2129,13 @@ struct StoryIdrisView: View {
             .longOnly(.text("That last is not established. The Quran states the raising of Isa (peace be upon him) in plain words, and it says nothing of the kind about Idris:")),
             .longOnly(.ayah("4:158")),
             .longOnly(.text("The prophets the Prophet met in the heavens on that night included Adam, Ibrahim and Musa, all of whom had died, so meeting Idris there tells nothing of how he left the earth. As-Sa‘di explains the high station as Allah’s raising of his mention among the worlds and of his rank among those brought near: high in name, and high in station.")),
+            .figure("heavensGreeting"),
         ]),
         ArticleSection("THE HIGH STATION", only: .short, [
             .text("Allah says that He raised him to a high station, which the commentators took as a high rank with Allah and a high place. The Prophet (peace be upon him) joined the ayah to a place when he described the night of the Mi‘raaj:"),
             .hadith("muslim:162a", cite: "Sahih Muslim 162, Sahih al-Bukhari 3207", arabic: 235...284, english: [346...443]),
             .text("Both Sahihs place him in the fourth heaven, and Ibn Kathir (may Allah have mercy on him) held that to be the soundest of what is said about the place. When he lived, the sound texts do not say."),
+            .figure("heavensGreeting"),
         ]),
         ArticleSection("THE PROPHET WHO DREW LINES", only: .long, [
             .text("A sound hadith speaks of an unnamed prophet whom some later writers took to be Idris. Mu‘awiyah ibn al-Hakam as-Sulami (may Allah be pleased with him), newly come to Islam, asked the Prophet about the practices his people had kept from the days of ignorance:"),
@@ -2156,6 +2173,7 @@ struct StoryIdrisView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Idris is named twice, in two aayaat of two surahs, Maryam and al-Anbiyaa’, and both times in praise; no surah bears his name."),
             .mentions("idris"),
+            .figure("namedIdris"),
         ]),
         ArticleSection("IN SUMMARY", [
             .text("Idris is a prophet of whom the Quran says little and all of it praise: truthful, patient, righteous, raised to a high station, and the Prophet met him in the fourth heaven and recited that ayah of him. His name is foreign, not from dars. His identification with Enoch, his place in the Torah’s line as Nuh’s great-grandfather, his writing and sewing and his being taken up alive all come from the People of the Book and are held at arm’s length, and when he lived the sound texts do not say."),
@@ -2294,6 +2312,7 @@ struct StoryNuhView: View {
             .longOnly(.text("That is why Islam closes this road at its first step. When Umm Salamah (may Allah be pleased with her) described to the Prophet a church she had seen in Abyssinia with pictures in it, he said:")),
             .longOnly(.hadith("bukhari:434", cite: "Sahih al-Bukhari 434", arabic: 46...70, english: [36...69])),
             .text("The religion of Nuh’s people did not begin with a denial of Allah. It began with exaggeration about His servants."),
+            .figure("idolSteps"),
         ]),
         ArticleSection("NINE HUNDRED AND FIFTY YEARS", [
             .text("His message opened as every prophet’s message would open, and his people’s reply already held every objection the Quran would meet again:"),
@@ -2447,6 +2466,7 @@ struct StoryNuhView: View {
             .ayah("49:13"),
             .bullet("**Rejected as fabrication.** The tale of the giant Ooj ibn Anaaq, so tall that the flood did not cover him, who lived on until the time of Musa. Ibn Kathir calls these tales lies and fabrication: Nuh prayed that no disbeliever be left on the earth (71:26), and his own disbelieving son was drowned, so how could Ooj have been spared?"),
             .bullet("**The flood stories of other peoples.** Clay tablets from Mesopotamia tell of a great flood survived by one man in a boat: Ziusudra in a Sumerian text, Atrahasis and Utnapishtim in later Babylonian poems. Many Muslims see in them a memory of the true event, worn down and mixed with idolatry as it passed from generation to generation. That is a reasonable thought, but a thought, not a proof, and the Quran’s account, with a messenger, a warning, a people who refused and a punishment for the refusal, stands on its own."),
+            .figure("nuhArk"),
         ]),
         ArticleSection("HIS MIRACLES", [
             .text("The ark itself is his sign: built in the open under mockery, carried through a flood that drowned everything else, and left, the Quran says, as a sign for the worlds."),
@@ -2466,6 +2486,7 @@ struct StoryNuhView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Nuh is named 43 times in the Quran, in 43 aayaat across 28 surahs, a wider spread than any prophet’s name but Musa’s, and Surah 71 bears his name."),
             .mentions("nuh"),
+            .figure("namedNuh"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Did Nuh really call his people for nine hundred and fifty years?**"),
@@ -2695,6 +2716,7 @@ struct StoryHudView: View {
             .longOnly(.text("The name of ‘Ad stayed in his speech as the image of a people wiped out. Of the Khawaarij, who would recite the Quran without it passing their throats, he said:")),
             .longOnly(.hadith("bukhari:3344", cite: "Sahih al-Bukhari 3344", arabic: 121...155, english: [190...279])),
             .longOnly(.text("In some wordings of the same narration he named Thamud instead. The meaning is one: a killing that leaves none of them, as the wind left none of ‘Ad.")),
+            .figure("twoWinds"),
         ]),
         ArticleSection("WERE THOSE DAYS UNLUCKY?", only: .long, [
             .text("Two aayaat describe the time of the wind with the word naHs, misfortune: days of misfortune in Surah Fussilat (41:16), and a day of continuous misfortune in Surah al-Qamar. From them grew the belief that certain days, Wednesday above all, carry bad luck."),
@@ -2738,6 +2760,7 @@ struct StoryHudView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Hud is named seven times in the Quran, in seven aayaat of three surahs: al-A‘raaf, Hud and ash-Shu‘araa’. Five of the seven are in the surah that bears his name, and one of those five is in Shu‘ayb’s warning to Madyan, which names the people of Hud. Surah al-Ahqaf, named after his people’s land, tells his story without his name, calling him the brother of ‘Ad. Because the same letters also spell the word for the Jews in other aayaat, the list below is drawn by ayah."),
             .mentions("hud"),
+            .figure("namedHud"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Were ‘Ad giants?**"),
@@ -2821,7 +2844,8 @@ struct StorySalihView: View {
             .longOnly(.hadith("bukhari:2116", cite: "Sahih al-Bukhari 2116", arabic: 30...82, english: [0...116])),
             .text("The site the Arabs called al-Hijr is known today as Madaa’in Salih, the towns of Salih, or by its ancient name Hegra, north of al-Oola in Saudi Arabia. In 2008 it became the country’s first World Heritage site. Its famous façades, 111 monumental tombs cut into outcrops of sandstone, are the work of the Nabataeans between the first century BCE and the first century CE, a people who came long after Thamud and built in the same rock. What a visitor photographs there is mostly Nabataean. The valley is still the one the Quran names, and the Prophet (peace be upon him) treated it as such."),
             .longOnly(.text("The name Thamud is also found outside the Quran. An inscription of the Assyrian king Sargon II, who reigned 722–705 BCE, lists Thamud among the Arabian peoples he fought, and Greek and Roman geographers later name the Thamudeni in north-western Arabia. Whether these were descendants of the believers who were saved or a later tribe that kept the name, the records show that the name was real in that land. Salih and the she-camel are known by revelation, and a believer’s faith does not wait on stones.")),
-            .longOnly(.text("The name lasted for centuries more. At Ruwafa, in the Hisma desert of north-western Arabia, a temple bears inscriptions in Greek and Nabataean from about 165 to 169 CE, set up by a confederation of Thamud in honour of the Roman emperors Marcus Aurelius and Lucius Verus; Thamud horsemen later appear among the auxiliary troops of the Roman army. These Thamud lived long after the destroyed nation of the Quran, and nothing shows how they were related to it. They are a reminder that the Quran’s first hearers knew the name as a real people of their own land, not as a legend.")),
+            .longOnly(.text("The name lasted for centuries more. At Ruwafa, in the Hisma desert of north-western Arabia, a temple bears inscriptions in Greek and Nabataean from about 166 to 169 CE, set up by a confederation of Thamud in honour of the Roman emperors Marcus Aurelius and Lucius Verus; Thamud horsemen later appear among the auxiliary troops of the Roman army. These Thamud lived long after the destroyed nation of the Quran, and nothing shows how they were related to it. They are a reminder that the Quran’s first hearers knew the name as a real people of their own land, not as a legend.")),
+            .figure("adThamud"),
             .door(.article("StoryNationsView")),
         ]),
         ArticleSection("WHERE THE QURAN TELLS IT", only: .long, [
@@ -3009,6 +3033,7 @@ struct StorySalihView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Salih is named nine times in the Quran, in nine aayaat of four surahs: al-A‘raaf, Hud, ash-Shu‘araa’ and an-Naml; one of them is in Shu‘ayb’s warning to Madyan, which names the people of Salih. Surah ash-Shams tells of him without his name, as the messenger of Allah. No surah is named after him, but Surah 15 is named al-Hijr after his people’s valley. Because Salih is also the ordinary word for righteous, which the Quran uses many times, the list below is drawn by ayah."),
             .mentions("salih"),
+            .figure("namedSalih"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Did all of Thamud perish?**"),
@@ -3121,6 +3146,7 @@ struct StoryShuaybView: View {
             .text("And in Surah al-Qasas Allah reminds the Prophet (peace be upon him) how he came to know any of this:"),
             .ayah("28:45"),
             .text("Ibn Kathir explains it: you were not living among the people of Madyan, reciting Our verses to them, when you told of their prophet Shu‘ayb, what he said to his people and what they answered him; it was We who revealed it to you. A man of Makkah who had never lived in Madyan or read its people’s books recited their arguments word for word."),
+            .figure("shuaybSurahs"),
         ]),
         ArticleSection("THE SCALE AND THE CREED", [
             .text("Shu‘ayb began with Allah alone, and then went straight to the market:"),
@@ -3237,6 +3263,7 @@ struct StoryShuaybView: View {
             .text("Surah al-A‘raf ends its five stories of Nuh, Hud, Salih, Lut and Shu‘ayb with a law that explains all of them, and Madyan, the prosperous nation, illustrates it best:"),
             .ayah("7:94-96"),
             .text("Ibn Kathir explains the pattern. Allah tried the nations with hardship in their bodies and poverty in their means so that they would humble themselves and call on Him; when they did not, He turned their state to ease to test them with that too, until they said that good and bad times had always come and gone, and then He seized them suddenly. Had they believed and feared Him, He would have opened on them the blessings of the sky and the earth, the rain of the one and the growth of the other. Shu‘ayb had seen Madyan in prosperity and feared for them; the aayaat explain why. Ease that does not lead to gratitude is not a reward. It is the last stage of the test."),
+            .figure("twoTests"),
         ]),
         ArticleSection("THE OLD MAN OF MADYAN", [
             .text("When Musa fled Egypt, he turned toward Madyan, watered the flocks of two women at its well, and was invited to their father’s house. The old man married him to one of his daughters for eight or ten years of service:"),
@@ -3275,6 +3302,7 @@ struct StoryShuaybView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Shu‘ayb is named eleven times in the Quran, in ten aayaat of four surahs: al-A‘raaf, Hud, ash-Shu‘araa’ and al-Ankaboot. One ayah of al-A‘raaf names him twice: those who denied Shu‘ayb, it says, and again, those who denied Shu‘ayb were the losers. No surah is named after him, and in Surah Hud he is the one who names two other prophets of Arabia, Hud and Salih, in his warning to Madyan."),
             .mentions("shuayb"),
+            .figure("namedShuayb"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Was Shu‘ayb blind?**"),
@@ -3594,6 +3622,7 @@ struct StoryIbrahimView: View {
             .longOnly(.ayah("6:161")),
             .longOnly(.text("And the believers are told that it is the religion of their father Ibrahim, and that it was Allah who named them Muslims, before and in this revelation:")),
             .longOnly(.ayah("22:78")),
+            .figure("beforeBoth"),
         ]),
         ArticleSection("HIS MIRACLES", [
             .text("Miracles of the Prophets gives each of his signs its own page: the fire that was commanded to be coolness and safety; the four birds that came flying back to him; the guests who were angels and the son promised to an old couple; and the ram that ransomed his son."),
@@ -3618,6 +3647,7 @@ struct StoryIbrahimView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Ibrahim is named 69 times in 63 aayaat across 25 surahs, more often than any other prophet except Musa, and Surah Ibrahim, the fourteenth, bears his name, though it gives only his prayer at Makkah and not the story of his life. The places are listed below."),
             .mentions("ibrahim"),
+            .figure("namedIbrahim"),
             .door(.article("ProphetIbrahimView")),
         ]),
         ArticleSection("COMMON QUESTIONS", only: .long, [
@@ -3837,6 +3867,7 @@ struct StoryLutView: View {
             .longOnly(.ayah("51:37")),
             .longOnly(.text("The Quran does not draw a map, and it does not need one. Belief in the story does not wait on any excavation. What the aayaat ask for is the gaze of the mutawassimeen, people who look closely at what they see and read its meaning. The Prophet (peace be upon him) taught the manner of passing such places when his army went by the ruins of Thamud at al-Hijr:")),
             .longOnly(.hadith("bukhari:433", cite: "Sahih al-Bukhari 433", arabic: 33...52, english: [4...47])),
+            .figure("lowestGround"),
             .door(.article("StoryNationsView")),
         ]),
         ArticleSection("WHAT THE SHAREE‘AH SAYS OF THE DEED", [
@@ -3867,6 +3898,7 @@ struct StoryLutView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Lut is named 27 times in 27 aayaat across 14 surahs, and his story is told at length in about ten of them, from al-A‘raaf to al-Qamar. No surah is named after him. His people are usually called qawm Lut, the people of Lut, and their towns al-Mu’tafikaat."),
             .mentions("lut"),
+            .figure("namedLut"),
             .door(.article("ProphetLutView")),
         ]),
         ArticleSection("COMMON QUESTIONS", [
@@ -4042,7 +4074,8 @@ struct StoryKabahView: View {
             ], caption: "Why the scholars held that it was Isma‘il"),
             .longOnly(.text("Ibn al-Qayyim adds that he heard his teacher Ibn Taymiyyah (may Allah have mercy on him) say that the other view was received from the People of the Book, and that it is refuted by their own book, which speaks of the only son. Some early Muslims did report the other view, which is why the scholars argued it out at length; but for those who follow the Quran’s sequence closely, the question is settled.")),
             .longOnly(.text("Ibn Kathir set out the whole dispute in his Tafsir of these aayaat. He notes that the view that it was Ishaq is the choice of Ibn Jareer at-Tabari, and that he found at-Tabari’s reasoning weak; and he writes of the reports behind it that these sayings, and Allah knows best, are all taken from Ka‘b al-AHbaar, the Yemeni rabbi who became a Muslim in the time of Umar and narrated from the books of his people. He lists those who held that it was Isma‘il: Ibn Abbas in a report through ATaa’, Ibn Umar, Sa‘id ibn al-Musayyib, Sa‘id ibn Jubayr, ash-Sha‘bi, Mujaahid, Yusuf ibn Mihraan and ATaa’, and he calls it the correct view, decided with certainty.")),
-            .longOnly(.text("He also relates, through Muhammad ibn Ishaq, a scene at the court of Umar ibn Abd al-Azeez (may Allah have mercy on him). Muhammad ibn Ka‘b al-QuraDhi had argued for Isma‘il from the order of the aayaat, and the caliph sent for a man who had been one of the Jewish scholars and had become a good Muslim, and asked him which son it was. Isma‘il, by Allah, O Commander of the Faithful, he said, and the Jews know it; but they envy you Arabs that it should be your father, and they claim it was Ishaq because Ishaq is their father. It is a report, not a proof; the proof is the Quran’s order of events."))
+            .longOnly(.text("He also relates, through Muhammad ibn Ishaq, a scene at the court of Umar ibn Abd al-Azeez (may Allah have mercy on him). Muhammad ibn Ka‘b al-QuraDhi had argued for Isma‘il from the order of the aayaat, and the caliph sent for a man who had been one of the Jewish scholars and had become a good Muslim, and asked him which son it was. Isma‘il, by Allah, O Commander of the Faithful, he said, and the Jews know it; but they envy you Arabs that it should be your father, and they claim it was Ishaq because Ishaq is their father. It is a report, not a proof; the proof is the Quran’s order of events.")),
+            .figure("onlySon"),
         ]),
         ArticleSection("RAISING THE FOUNDATIONS", [
             .text("Ibrahim stayed away as long as Allah willed and came again. This time he found Isma‘il under a tree near Zamzam, sharpening his arrows:"),
@@ -4121,6 +4154,7 @@ struct StoryKabahView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Isma‘il is named 12 times in 12 aayaat across 8 surahs, nearly always beside his father or in the lists of the prophets. No surah is named after him, and the passage of the sacrifice, his greatest moment, does not name him at all."),
             .mentions("ismail"),
+            .figure("namedIsmail"),
             .door(.article("ProphetIsmailView")),
         ]),
         ArticleSection("COMMON QUESTIONS", only: .long, [
@@ -4241,6 +4275,7 @@ struct StoryIshaqView: View {
             .ayah("19:49-50"),
             .longOnly(.text("The announcement of a grandson bears on another question as well. A father told that his son will live to have a son is not then commanded to sacrifice that son as a boy, and the scholars who held that the son of the sacrifice was Isma‘il counted this among their proofs.")),
             .longOnly(.text("Ibn Kathir draws a further conclusion from Surah Maryam: since the ayah singles out Ya‘qub with Ishaq as gifts to Ibrahim, Ya‘qub was already a prophet in his grandfather’s lifetime, a comfort Ibrahim lived to see. Some early Muslims nonetheless held that Ishaq was the son of the sacrifice, and at-Tabari (may Allah have mercy on him) chose that view; the chapter of Isma‘il sets out why the scholars of the Sunnah who examined it held the opposite.")),
+            .figure("genesisLives"),
             .door(.article("StoryKabahView")),
         ]),
         ArticleSection("HIS RELIGION AND HIS RANK", [
@@ -4275,6 +4310,7 @@ struct StoryIshaqView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Ishaq is named 17 times in 16 aayaat across 12 surahs, and never alone: always beside Ibrahim, Isma‘il or Ya‘qub, or in the lists of the prophets. No surah is named after him."),
             .mentions("ishaq"),
+            .figure("namedIshaq"),
             .door(.article("ProphetIshaqView")),
         ]),
         ArticleSection("IN SUMMARY", [
@@ -4363,7 +4399,8 @@ struct StoryYaqubView: View {
             .text("The Quran gives one clue to his life before Egypt. When the family was reunited, Yusuf thanked Allah for bringing them from al-badw, the open country of herdsmen (12:100). The Torah fills in the rest: born in Canaan, twenty years with his uncle Laban in Haran, back to Canaan with his wives, children and flocks, and down to Egypt in old age, where he died at 147 (Genesis 47:28) and was carried back to be buried at Hebron. Those details are the Torah’s, neither confirmed nor denied. The Quran names no people he was sent to. Its record of him is the record of a prophet among his own household, calling them to the religion of Ibrahim to his last breath."),
             .longOnly(.text("The Torah also tells that on his way to Haran he slept at a place he named Bethel, the house of God, and dreamed of a ladder reaching to heaven with angels going up and down on it (Genesis 28:10-19). This is Israa’eeliyyaat, neither confirmed nor denied. A question closer to the Sunnah is who first founded the mosque of Jerusalem. The Prophet (peace be upon him) said that al-Masjid al-AqSa was set on the earth forty years after al-Masjid al-Haraam:")),
             .longOnly(.hadith("bukhari:3366", cite: "Sahih al-Bukhari 3366, Sahih Muslim 520", arabic: 28...55, english: [6...52])),
-            .longOnly(.text("Sulayman, who is often said to have built it, lived many centuries after Ibrahim, so the scholars explained that he renewed it and did not found it. Ibn Kathir notes in al-Bidaayah wan-Nihaayah that according to the People of the Book it was Ya‘qub who founded al-AqSa, and he found that consistent with the hadith; later scholars, az-Zarkashi among them, stated it as their view. Others said it was Ibrahim himself, or Adam. The hadith gives the interval and not the builder, so the founder is held as the scholars’ best judgment, not as certainty."))
+            .longOnly(.text("Sulayman, who is often said to have built it, lived many centuries after Ibrahim, so the scholars explained that he renewed it and did not found it. Ibn Kathir notes in al-Bidaayah wan-Nihaayah that according to the People of the Book it was Ya‘qub who founded al-AqSa, and he found that consistent with the hadith; later scholars, az-Zarkashi among them, stated it as their view. Others said it was Ibrahim himself, or Adam. The hadith gives the interval and not the builder, so the founder is held as the scholars’ best judgment, not as certainty.")),
+            .figure("yaqubLands"),
         ]),
         ArticleSection("THE GIFT AFTER ISHAQ", [
             .text("Ya‘qub was promised before he was born, in the same good news that announced his father, and the Quran calls him a gift given in addition, naafilah: Ibrahim had asked for a son, and was given a grandson as well:"),
@@ -4473,6 +4510,7 @@ struct StoryYaqubView: View {
             .text("Ya‘qub is named 16 times in 16 aayaat across 10 surahs, and twice more as Isra’il (3:93, 19:58). The phrase Bani Isra’il, the Children of Isra’il, occurs another forty-one times. No surah is named after him, but Surah al-Israa (17) was known to the Companions as the surah of Bani Isra’il:"),
             .hadith("bukhari:4739", cite: "Sahih al-Bukhari 4739", arabic: 21...33, english: [0...26]),
             .mentions("yaqub"),
+            .figure("namedYaqub"),
             .door(.article("ProphetYaqubView")),
         ]),
         ArticleSection("COMMON QUESTIONS", only: .long, [
@@ -4570,6 +4608,7 @@ struct StoryYusufView: View {
             .longOnly(.text("The names are the historians’: Ibn Ishaq called his master ITfeer (the Torah’s Potiphar) and the king ar-Rayyaan ibn al-Walid; the Quran says only al-Azeez and the king. It does tell what the Egyptians did with his message: they doubted it while he lived and buried it with him. And it was through Yusuf that Bani Isra’il came to live in Egypt, when he told his family to enter it safe, if Allah willed (12:99). Their descendants were still there when Musa was born.")),
             .shortOnly(.text("It was through Yusuf that Bani Isra’il came to live in Egypt, and their descendants were still there when Musa was born.")),
             .figure("yaqubMap"),
+            .figure("pharaohTitle"),
             .door(.article("StoryMusaEarlyView")),
         ]),
         ArticleSection("THE BEST OF STORIES", [
@@ -4778,6 +4817,7 @@ struct StoryYusufView: View {
                 ArticleMoment("The famine", "His brothers come for grain", "He tests them, keeps his full brother with him, and on their third visit forgives them all."),
                 ArticleMoment("The dream fulfilled", "His family comes to Egypt", "His parents and his eleven brothers fall down before him in prostration."),
             ], title: "From the dream to its fulfilment"),
+            .figure("yusufDream"),
         ]),
         ArticleSection("THE SOORAH'S LAST TEN AAYAAT", only: .long, [
             .text("Between the prayer and that closing ayah lie nine more, which turn from Yusuf to the Prophet and to everyone who hears the story, and tell them what it was for. It was news of the unseen that he could not have known (12:102), and still most people would not believe:"),
@@ -4817,6 +4857,7 @@ struct StoryYusufView: View {
             .text("Yusuf is named 27 times in 26 aayaat across three surahs: twenty-five times in Surat Yusuf, which bears his name (twice in one ayah, when his brothers ask whether he is Yusuf and he answers that he is), once in Surat Ghafir (40:34, quoted above), and once among the prophets Allah guided:"),
             .ayah("6:84", words: 10...17),
             .mentions("yusuf"),
+            .figure("namedYusuf"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Were Yusuf’s brothers prophets?**"),
@@ -4918,6 +4959,7 @@ struct StoryAyyubView: View {
             .longOnly(.text("The Prophet said more on the same theme, and each saying explains a part of Ayyub’s years:")),
             .longOnly(.hadith("bukhari:5645", cite: "Sahih al-Bukhari 5645", arabic: 40...46, english: [4...16])),
             .longOnly(.hadith("tirmidhi:2396", cite: "Jami‘ at-Tirmidhi 2396; graded hasan Sahih by al-Albani", arabic: 59...78, english: [52...88])),
+            .figure("ayyubYears"),
         ]),
         ArticleSection("A NOTE ON THE WORMS AND THE DUNGHILL", [
             .longOnly(.text("Popular retellings of his story are full of details that are not in the Quran or the sound Sunnah: that worms ate his flesh until only his heart and tongue were left, that he was thrown on a rubbish heap outside the town, that his wife sold her braids to buy him bread. None of it has a sound chain to the Prophet. These are reports from the People of the Book passed on by early storytellers; Ibn Kathir traces the braids to as-Suddi.")),
@@ -4972,6 +5014,7 @@ struct StoryAyyubView: View {
                 ArticleMoment("The oath", "Kept with a single stroke", "He takes a bundle of stalks in his hand, strikes once with it, and does not break his oath (38:44)."),
                 ArticleMoment("The verdict", "We found him patient", "An excellent servant. He was one who kept turning back."),
             ], title: "From the trial to the verdict"),
+            .figure("hundredStalks"),
         ]),
         ArticleSection("THE GOLDEN LOCUSTS", [
             .text("The Prophet told one more scene from Ayyub’s life, after the relief had come:"),
@@ -4999,6 +5042,7 @@ struct StoryAyyubView: View {
             .ayah("4:163", words: 19...19),
             .ayah("6:84", words: 14...14),
             .mentions("ayyub"),
+            .figure("namedAyyub"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Can Satan touch a prophet’s body?**"),
@@ -5072,6 +5116,7 @@ struct StoryYunusView: View {
             .longOnly(.text("Qataadah said the people of Yunus lived in the land of Mosul, and Ibn Kathir (may Allah have mercy on him) names them the people of Nineveh, the ancient city on the Tigris across from today’s Mosul. The name Nineveh comes from the People of the Book and the historians; the Quran does not name the town. The Seerah tells that at Ta’if a Christian servant named Addas said he was from Nineveh, and the Prophet answered that it was the town of the righteous man Yunus ibn Matta. The story is well known, but its chain is not sound, so it is not told here as the Prophet’s words.")),
             .longOnly(.text("Nineveh was one of the oldest cities of Mesopotamia and, from about 700 BCE, the capital of the Assyrian empire, until an alliance of Babylonians and Medes destroyed it in 612 BCE. Its two mounds, Kuyunjik and Nebi Yunus, still stand on the east bank of the Tigris inside modern Mosul. If the Bible’s dating is right, Yunus came to it while Assyria was rising, generations before its fall; the Quran’s word for what his people were given after they believed is enjoyment for a time.")),
             .shortOnly(.text("Ibn Kathir (may Allah have mercy on him) names them the people of Nineveh, on the Tigris across from today’s Mosul; the name comes from the People of the Book and the historians, not the Quran.")),
+            .figure("ninevehYears"),
         ]),
         ArticleSection("THE MAN WHO LEFT", [
             .text("They resisted him, and he left them. Surat al-Anbya describes the leaving in one clause:"),
@@ -5184,6 +5229,7 @@ struct StoryYunusView: View {
             .ayah("4:163", words: 20...20),
             .ayah("6:86", words: 2...2),
             .mentions("yunus"),
+            .figure("namedYunus"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**If the prophets are protected from sin, how could Yunus leave without permission?**"),
@@ -5266,7 +5312,7 @@ struct StoryMusaEarlyView: View {
                 ArticleBranch("His brother Harun", "Made a prophet at his request."),
                 ArticleBranch("His wife", "A daughter of the old man of Madyan."),
             ]),
-            .figure("imranTree"),
+            .figure("twoImrans"),
             .door(.article("StoryHarunView")),
         ]),
         ArticleSection("HIS FAMILY", only: .long, [
@@ -5275,7 +5321,7 @@ struct StoryMusaEarlyView: View {
             .bullet("**His mother.** Allah inspired her, steadied her heart and kept His promise to her, as the story below tells, but the Quran never names her. The Torah calls her Jochebed (Exodus 6:20), and the commentators give her name in several different forms, a sign that they had no firm report of it."),
             .bullet("**His sister.** She followed the chest along the river bank and brought her brother back to their mother (28:11-12, 20:40). The Quran does not name her. The Torah calls her Miriam (Exodus 15:20); some of the commentators give her the same name, Maryam, and others call her Kulthoom."),
             .bullet("**His brother Harun.** Given to him as a prophet at his own request (19:53), and his partner in the whole mission. The Torah makes Harun the elder by three years (Exodus 7:7). He has a chapter of his own."),
-            .figure("imranTree"),
+            .figure("twoImrans"),
             .door(.article("StoryHarunView")),
             .bullet("**His wife.** One of the two daughters of the old man of Madyan, married on the condition of eight or ten years’ work (28:27). The Quran does not name her. The Torah calls her Zipporah (Exodus 2:21), and the commentators, following the People of the Book, call her Safoora."),
             .bullet("**His father-in-law.** Unnamed in the Quran. Many commentators said he was the prophet Shu‘ayb, and others denied it; the question is weighed below. The Torah calls him Reuel in one place and Jethro in another (Exodus 2:18, 3:1)."),
@@ -5343,6 +5389,7 @@ struct StoryMusaEarlyView: View {
             ], caption: "How Allah’s promise to his mother was kept"),
             .longOnly(.text("The commentators add that Pharaoh’s household paid her to nurse her own son. It is a report, and the Quran’s point does not need it.")),
             .longOnly(.markdown("Ibn Kathir explains **We had forbidden him the wet nurses** as a prohibition of decree, not of law: the infant was made to refuse every breast but one, as an honour from Allah and as the means of returning him to his mother, so that she could nurse him in safety after nursing him in fear. He also reports from Ibn Abbas (may Allah be pleased with him) that when the girl offered her household, the palace seized her and asked how she could vouch for their sincerity, and she answered that they hoped for the king’s favour. As-Sa‘di admires how gently it was all arranged: the household she named truly was sincere to him, and the matter was settled without a lie.")),
+            .figure("nurseRiver"),
         ]),
         ArticleSection("A BLOW IN THE CITY", [
             .longOnly(.text("Musa grew up in the palace, and when he reached his full strength Allah gave him judgment and knowledge. The Prophet (peace be upon him) later described how he looked:")),
@@ -5479,6 +5526,7 @@ struct StoryMusaEarlyView: View {
             .longOnly(.hadith("bukhari:3408", cite: "Sahih al-Bukhari 3408, Sahih Muslim 2373", arabic: 80...107, english: [63...132])),
             .longOnly(.text("Ahl as-Sunnah do not take this to lower the Prophet’s rank. The scholars explain that he said it out of humility, and to forbid preferring one prophet over another in a way that belittles him, as the man in the quarrel had done.")),
             .shortOnly(.text("Fifty prayers became five, rewarded as fifty, because a prophet who had spent his life with Bani Isra’il knew what a people can carry.")),
+            .figure("fiftyToFive"),
         ]),
         ArticleSection("MUSA IN THE SUNNAH", only: .long, [
             .text("Musa appears in the Prophet’s words more often than any prophet before him. On the night of the Mi‘raaj, after Musa had welcomed him in the sixth heaven as a righteous brother and a righteous prophet, something happened that the Prophet himself reported:"),
@@ -5513,6 +5561,7 @@ struct StoryMusaEarlyView: View {
                 ["Al-Kahf", "The journey to al-Khidr"],
             ], note: "Each telling serves its surah.")),
             .mentions("musa"),
+            .figure("namedMusa"),
         ]),
         ArticleSection("COMMON QUESTIONS", only: .long, [
             .markdown("**Was the mother of Musa a prophet?**"),
@@ -5714,6 +5763,7 @@ struct StoryMusaPharaohView: View {
             .ayah("10:88-89"),
             .longOnly(.text("The supplication of you both has been answered, so be steadfast. The answer and the command came together, and the fulfilment came later: Ibn Kathir reports from Ibn Jurayj that the early scholars used to say Pharaoh lived forty years after this prayer, while Muhammad ibn Ali ibn al-Husayn said forty days. Either way, an answered prayer is not always an immediate one, and what was asked of the two brothers in the meantime was steadfastness.")),
             .figure("musaSigns"),
+            .figure("musaRounds"),
             .door(.prophetMiracle("musa-nine-signs")),
         ]),
         ArticleSection("THE SEA AND PHARAOH'S LAST WORDS", [
@@ -5823,7 +5873,7 @@ struct StoryHarunView: View {
         ArticleSection("SUMMARY", [
             .text("In short: Harun (peace be upon him) was the brother Musa asked his Lord for, and Allah made him a prophet and a messenger beside him. He stood with Musa before Pharaoh, was left over Bani Isra’il when Musa went to the mountain, and held them together while they turned to a calf; the Quran clears him of the calf that the Torah lays at his door. The Prophet Muhammad (peace and blessings be upon him) took him as the measure of the place of Ali (may Allah be pleased with him), met him in the fifth heaven, and married one of his descendants. This chapter gathers what the Quran and the sound Sunnah say of him, and marks what is known only from the People of the Book."),
             .facts("harun"),
-            .figure("imranTree"),
+            .figure("twoImrans"),
         ]),
         ArticleSection("THE NAME", only: .short, [
             .markdown("**Harun (هَارُون)** is the Arabic form of the Hebrew **Aharon**, Aaron in English. Its meaning is not known: the Torah explains the names of Musa, Ishaq, Ya‘qub and Yusuf but gives none for his, and the suggested Egyptian and Hebrew origins are guesses. It is not an Arabic name."),
@@ -5952,6 +6002,7 @@ struct StoryHarunView: View {
             .text("On the night of the Mi‘raaj the Prophet (peace be upon him) passed through the heavens and was greeted by a prophet in each. Harun was in the fifth:"),
             .hadith("bukhari:3393", cite: "Sahih al-Bukhari 3393, Sahih Muslim 162a", arabic: 28...48, english: [0...53]),
             .text("Welcome, the righteous brother and the righteous prophet: the words his brother Musa used one heaven above him. A prophet of Bani Isra’il called the last Prophet his brother."),
+            .figure("heavensGreeting"),
         ]),
         ArticleSection("HIS DEATH", [
             .longOnly(.text("The Quran does not tell how or where Harun died, and no sound hadith describes it. The Torah says he died on Mount Hor in the fortieth year after the Exodus, aged a hundred and twenty-three, and that his son Eleazar took his garments (Numbers 20:22-29, 33:38-39). The Muslim historians, drawing on the People of the Book, also say that he died in the wilderness before his brother. That may be so, and it is neither affirmed nor denied. The Quran’s last word on him is the peace Allah left upon the two brothers among the generations after them:")),
@@ -5972,6 +6023,7 @@ struct StoryHarunView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Harun is named twenty times in the Quran, in twenty aayaat across thirteen surahs, almost always beside Musa: in the lists of the prophets, in the call at the fire, before Pharaoh, and at the calf. Once the name belongs to a title of Maryam, sister of Harun. No surah bears his name."),
             .mentions("harun"),
+            .figure("namedHarun"),
         ]),
         ArticleSection("COMMON QUESTIONS", only: .long, [
             .markdown("**Was Harun older than Musa?**"),
@@ -6159,6 +6211,7 @@ struct StoryWildernessView: View {
             .longOnly(.text("The episode ends with a diagnosis rather than a moral:")),
             .longOnly(.ayah("2:74")),
             .longOnly(.text("They had watched a dead man rise and name his killer, and their hearts hardened after it, like stones or harder. Even stones, the ayah says, split for rivers, let water seep out, or fall down in fear of Allah. A sign does not soften a heart that has decided not to be softened.")),
+            .figure("cowFunnel"),
             .door(.prophetMiracle("musa-cow")),
         ]),
         ArticleSection("QARUN", [
@@ -6339,6 +6392,7 @@ struct StoryKhidrView: View {
             .text("They came to a town, hungry, and asked its people for food. They were refused even the hospitality owed to strangers. In that same town they found a wall leaning and about to fall, and al-Khidr set it straight with his own hands. Musa, who had just been turned away hungry, could not help saying what anyone would say:"),
             .ayah("18:77-78"),
             .text("The third objection was the gentlest of the three; it was hardly an objection at all, only the suggestion of a wage. But a condition is a condition, and Musa had set this one himself. Al-Khidr kept his word and explained everything before they parted."),
+            .figure("khidrRounds"),
         ]),
         ArticleSection("WHAT THE THREE DEEDS MEANT", [
             .text("Each deed was the opposite of what it seemed:"),
@@ -6406,6 +6460,7 @@ struct StoryKhidrView: View {
             .text("The deeper error is not the claim that he lives but what is built on it: that a saint may receive knowledge outside the Sharee‘ah, as al-Khidr knew what Musa’s law did not. Ibn Taymiyyah answered this in al-Furqaan bayna Awliyaa’ ar-RaHmaan wa Awliyaa’ ash-ShayTaan. Musa was sent to Bani Isra’il, not to al-Khidr, so al-Khidr was not bound by his law. Muhammad (peace be upon him) was sent to all mankind:"),
             .hadith("bukhari:335", cite: "Sahih al-Bukhari 335", arabic: 74...83, english: [111...128]),
             .text("So there is no one, saint or otherwise, whom the law of Muhammad does not bind. Ibn Taymiyyah states that whoever believes someone may stand outside it, as al-Khidr stood outside the law of Musa, is a disbeliever."),
+            .figure("hundredYears"),
             .door(.article("SufismAnswerView")),
         ]),
         ArticleSection("IN SUMMARY", [
@@ -6520,6 +6575,7 @@ struct StoryDawudView: View {
             .text("He takes one more point from the ayah that closes the passage, addressed to the Prophet (peace be upon him):"),
             .ayah("2:252"),
             .text("Were it not for Allah telling him, as-Sa‘di says, he would have had no knowledge of Talut, Jalut and the river, and none of his people knew anything of such things; that he told the story truly is one of the proofs of his message."),
+            .figure("talutArmy"),
         ]),
         ArticleSection("THE ZABUR", [
             .markdown("**Zabur (زَبُور)** is an Arabic word for a written book, from zabara, to write, and its plural, zubur, is used in the Quran for scriptures in general. Dawud’s Zabur was a book of praise and counsel more than of law. Al-Qurtubi (may Allah have mercy on him) wrote:"),
@@ -6650,6 +6706,7 @@ struct StoryDawudView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Dawud is named sixteen times in the Quran, in sixteen aayaat across nine surahs, five of them in Surah Sad, which tells of his strength, his trial and his repentance. No surah is named after him."),
             .mentions("dawud"),
+            .figure("namedDawud"),
         ]),
         ArticleSection("COMMON QUESTIONS", only: .long, [
             .markdown("**Is the Zabur the same as the Book of Psalms?**"),
@@ -6792,6 +6849,7 @@ struct StorySulaymanView: View {
                 ArticleBranch("Qudoor raasiyaat", arabic: "قُدُورٌ رَاسِيَات", "Cauldrons too heavy to be moved from their places."),
             ]),
             .text("The devils served him too, every builder and diver among them, and others bound together in fetters, al-aSfaad, which al-Bukhari glosses as bonds (38:37-38). In Surah al-Anbya Allah adds that He was guarding them (21:82): they could neither escape his command nor harm him. None of it was magic, and none of it passed to anyone after him; the last Prophet held back from even a share of it, out of regard for his brother’s prayer."),
+            .figure("windMap"),
         ]),
         ArticleSection("THE ANT", [
             .text("Sulayman’s armies of jinn, men and birds marched in ranks. In a valley of ants, one ant warned the others to go into their homes, lest Sulayman and his soldiers crush them without noticing:"),
@@ -6898,6 +6956,7 @@ struct StorySulaymanView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Sulayman is named seventeen times in the Quran, in sixteen aayaat across seven surahs, twice in one ayah of Surah al-Baqarah that clears him of sorcery, and seven times in Surah an-Naml, the surah named after the ant, which tells his longest story. No surah is named after him."),
             .mentions("sulayman"),
+            .figure("namedSulayman"),
         ]),
         ArticleSection("COMMON QUESTIONS", only: .long, [
             .markdown("**Did Sulayman marry the queen of Saba’?**"),
@@ -7016,6 +7075,7 @@ struct StoryIlyasView: View {
             .longOnly(.text("A report from Ibn Mas‘ud (may Allah be pleased with him) says that Ilyas is Idris, and a few of the early generations held it. Ibn Kathir said the correct view is that they are two different prophets. The Quran names Idris on his own (19:56) and counts Ilyas among the descendants in the line of Nuh and Ibrahim (6:85), while most place Idris before Nuh.")),
             .longOnly(.ayah("19:56")),
             .longOnly(.door(.article("StoryIdrisView"))),
+            .figure("hundredYears"),
         ]),
         ArticleSection("LESSONS", [
             .step("1. **Name the idol.** Ilyas did not speak of shirk in the abstract; he asked his people why they called on Ba‘l. Clear dawah names the thing it calls away from."),
@@ -7027,6 +7087,7 @@ struct StoryIlyasView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Ilyas is named twice in the Quran, in Surah al-An‘am and Surah aS-Saaffaat, and once more by the second form of his name, Il-Yaaseen, in the greeting of peace that ends his story (37:130). No surah is named after him; Surah Ya-Sin is named after its opening letters, not after him."),
             .mentions("ilyas"),
+            .figure("namedIlyas"),
         ]),
         ArticleSection("COMMON QUESTIONS", only: .long, [
             .markdown("**Is Ilyas the same as al-Khidr?**"),
@@ -7111,6 +7172,7 @@ struct StoryAlyasaView: View {
             ], note: "He is among those to whom Allah gave the Scripture, judgment and prophethood, and whose guidance the Prophet ﷺ was commanded to follow."),
             .longOnly(.text("As-Sa‘di (may Allah have mercy on him) explains the command: mention these prophets with the finest mention and praise them with the finest praise, for each of them is among the chosen whom Allah selected from creation, and for whom He chose the most perfect of states, deeds, manners and praiseworthy qualities. The passage then closes the list:")),
             .longOnly(.ayah("38:49")),
+            .figure("eighteenNames"),
         ]),
         ArticleSection("WHAT THE PEOPLE OF THE BOOK ADD", only: .short, [
             .text("The Bible tells that Elijah cast his mantle on Elisha, and that Elisha worked many wonders, from parting the Jordan to the healing of Naaman the Syrian from leprosy. None of this is in the Quran or the sound Sunnah, so it is neither affirmed nor denied, and no miracle of his is known from revelation."),
@@ -7133,6 +7195,7 @@ struct StoryAlyasaView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Al-Yasa‘ is named twice in the Quran, once in Surah al-An‘am and once in Surah Sad, and both times right after Isma‘il. No surah is named after him."),
             .mentions("alyasa"),
+            .figure("namedAlyasa"),
         ]),
         ArticleSection("COMMON QUESTIONS", only: .long, [
             .markdown("**Is al-Yasa‘ the Elisha of the Bible?**"),
@@ -7207,6 +7270,7 @@ struct StoryDhulKiflView: View {
                     ArticleVersus.Side("The stronger view", caption: "A prophet, since Allah lists him among the prophets."), quranic: false),
             .longOnly(.text("The scholars even count the majority differently. Abu Hayyaan (may Allah have mercy on him) wrote in al-BaHr al-MuHeeT that most said he was a prophet, and Ibn Kathir in al-Bidaayah wan-Nihaayah called it the well-known view; al-Qurtubi wrote that the majority held he was not, and reported al-Hasan al-BaSri’s view that he was a prophet sent before Ilyas. When the counting itself differs, the evidence decides, and the evidence is the company Allah placed him in.")),
             .longOnly(.text("Each of the two passages gives him something. Surah al-Anbya calls him patient, which al-Qurtubi explains as patience in carrying out Allah’s command, obeying Him and keeping away from what He forbade, and then says, and We admitted them into Our mercy; indeed, they were of the righteous. Surah Sad counts him among al-akhyaar, which as-Sa‘di explains as those Allah chose from His creation and for whom He chose the most perfect deeds, manners and qualities. Ibn Kathir opens his account of Dhul-Kifl by noting that both passages come right after the story of Ayyub.")),
+            .figure("kiflViews"),
         ]),
         ArticleSection("THE PLEDGE HE KEPT", [
             .shortOnly(.text("At-Tabari and Ibn Kathir report from Mujaahid how he earned the name. When al-Yasa‘ grew old he asked who would take on three things: to fast by day, to pray by night and never to become angry. A man whom people thought little of accepted, and Iblis came to him day after day at his midday rest, as an old man with a grievance, and could not make him angry. So he was called Dhul-Kifl, because he took on a matter and fulfilled it. This is a report from the early generations, not a hadith of the Prophet, told for its lesson and not presented as established.")),
@@ -7226,6 +7290,7 @@ struct StoryDhulKiflView: View {
             .longOnly(.text("The commentators knew a Hizqeel, but not from these aayaat. Under the ayah about those who left their homes in their thousands, fearing death, whom Allah caused to die and then revived, several of the early generations said, as Ibn Kathir reports, that they were the people of a town of Bani Isra’il who fled a plague, and that long afterwards a prophet of Bani Isra’il named Hizqeel passed their bones and asked Allah to revive them, and He did. The Bible’s Ezekiel sees a valley of dry bones come together and live (Ezekiel 37). This is Israa’eeliyyaat, neither confirmed nor denied, and it tells us nothing about who Dhul-Kifl was.")),
             .longOnly(.ayah("2:243")),
             .longOnly(.text("Modern writers have proposed still other identifications, even the Buddha, through a likeness of sounds between kifl and Kapilavastu, his birthplace. A resemblance of sounds is not evidence, and it pulls a prophet of the Quran away from the company Allah placed him in. As for the tomb at al-Kifl, no scholar recorded a sound basis for it, and the shrines raised over graves are what the hadith above forbids.")),
+            .figure("kiflTomb"),
         ]),
         ArticleSection("LESSONS", [
             .step("1. **Patience is a title.** Of everything Allah could have preserved about him, He chose this: kullun min aS-Saabireen, all of them among the patient."),
@@ -7237,6 +7302,7 @@ struct StoryDhulKiflView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Dhul-Kifl is named twice in the Quran, in Surah al-Anbya and Surah Sad, and both times beside Isma‘il. No surah is named after him."),
             .mentions("dhulkifl"),
+            .figure("namedDhulkifl"),
         ]),
         ArticleSection("IN SUMMARY", [
             .text("Dhul-Kifl is two aayaat and a title. The aayaat call him patient, righteous, admitted into Allah’s mercy and among the best; the title calls him the man of the portion or the pledge. The well-known view is that he was a prophet, because Allah lists him with the prophets. The report of the pledge he kept to al-Yasa‘ is told for its lesson and held at arm’s length, the weak narration about al-Kifl the sinner is about another man, and the tomb at al-Kifl proves nothing. What remains is enough: Allah remembered him, and He remembered him for his patience."),
@@ -7443,6 +7509,7 @@ struct StoryZakariyyaView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Zakariyya is named seven times, in six aayaat across four surahs: Al Imran (twice in one ayah, 3:37, and once more), al-An‘aam, Maryam and al-Anbiyaa’. No surah bears his name, but Surat Maryam opens with his story before it turns to Maryam’s, and his prayer is told at length in each of the three surahs that tell it."),
             .mentions("zakariyya"),
+            .figure("namedZakariyya"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Is Zakariyya the prophet of the Book of Zechariah in the Bible?**"),
@@ -7457,6 +7524,7 @@ struct StoryZakariyyaView: View {
             .longOnly(.text("Yes. The prayers of the prophets in the Quran are taught so that believers will pray them, and Zakariyya’s words, my Lord, do not leave me alone, while You are the best of inheritors, and grant me from Yourself a good offspring, You are the Hearer of supplication, are among the most prayed by those who long for children. The Quran adds a prayer of its own for every believer: that Allah grant them spouses and offspring who are the comfort of their eyes (25:74).")),
             .longOnly(.markdown("**Is he the Saint Zechariah of the churches?**")),
             .longOnly(.text("He is the same man in the Christians’ telling: Zacharias, father of John the Baptist, whom the churches honour as a saint, and to whom Luke gives a long hymn of praise sung at his son’s naming, known as the Benedictus (Luke 1:68-79). For the Muslim he is more than a saint: a prophet of Allah. The hymn and its words are the People of the Book’s account, neither confirmed nor denied.")),
+            .figure("templeYears"),
         ]),
         ArticleSection("IN SUMMARY", [
             .text("Zakariyya, whose name means that God remembers, was remembered with mercy. A carpenter and a man of the house of worship, he was given charge of Maryam by Allah’s decree and the casting of pens, saw provision with her that no one had brought, and asked in secret for an heir to the religion when every ordinary reason said it was too late. Allah answered him in the miHraab, named his son, made his silence a sign, set his wife right for him, and praised the whole household for hastening to good and calling on Him in hope and fear. How he died is not known for certain; how he prayed is preserved word for word."),
@@ -7554,6 +7622,7 @@ struct StoryYahyaView: View {
             .longOnly(.markdown("**Tenderness from Us (حَنَانًا)**: Ibn Abbas (may Allah be pleased with him) explained it as mercy from Allah, Mujaahid as Allah’s tender care for him, and Ikrimah as love; in one report Ibn Abbas said, by Allah, he did not know what Hanaan meant. **Purity (زَكَاة)**: freedom from sin and the growth of goodness. **God-fearing, dutiful to his parents, not a disobedient tyrant**: his duty to his parents comes directly after his fear of Allah.")),
             .longOnly(.text("The passage closes with a greeting of peace on the three days a person is most alone. Ibn Kathir reports Sufyan ibn Uyaynah (may Allah have mercy on him) saying that people are never more desolate than in three places: the day they are born and leave what they knew, the day they die, and the day they are raised; and that Allah honoured Yahya with peace in all three. His cousin Isa speaks the same greeting over himself in the cradle. Ibn Kathir also reports from al-Hasan that when the two met, each asked the other to seek forgiveness for him, and Isa said, “You are better than me: I greeted myself with peace, and Allah greeted you” (Ibn Kathir, Tafsir, at Quran 19:15; with its chain in Ahmad, az-Zuhd 394, and at-Tabari, Jami‘ al-Bayan 15/482). It is al-Hasan’s report, not the Prophet’s words.")),
             .shortOnly(.text("The passage closes with peace upon him on the day he was born, the day he dies and the day he is raised. Sufyan ibn Uyaynah (may Allah have mercy on him) said those are the three places where a person is most alone, and Allah honoured Yahya with peace in all three.")),
+            .figure("yahyaIsa"),
         ]),
         ArticleSection("SAYYID AND HASOOR", [
             .markdown("Before his birth the angels gave him two words of praise. **Sayyid (سَيِّد)** is one who is noble and leads, whose people look to him. **HaSoor (حَصُور)** comes from a root meaning to confine or hold back. Many early commentators, among them Ibn Abbas (may Allah be pleased with him), Mujaahid and Ikrimah, explained it as one who did not go to women: a man who held himself back."),
@@ -7622,6 +7691,7 @@ struct StoryYahyaView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Yahya is named five times, in five aayaat across four surahs: Al Imran, al-An‘aam, Maryam (twice) and al-Anbiyaa’. The same Arabic letters also spell the verb “he lives” in a few other aayaat, and those are not counted. No surah bears his name, but the opening of Surat Maryam is his and his father’s."),
             .mentions("yahya"),
+            .figure("namedYahya"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Is Yahya the John the Baptist of the Gospels?**"),
@@ -7821,6 +7891,7 @@ struct StoryMaryamView: View {
             .markdown("Islam honours her without either excess. She was protected from Satan’s touch at birth, as the hadith of her mother’s prayer says, but Islam knows no original sin from which anyone needs to be kept free: every child is born upon the **fiTrah**, the natural disposition toward its Lord, as the Prophet (peace be upon him) said:"),
             .hadith("bukhari:1385", cite: "Sahih al-Bukhari 1385, Sahih Muslim 2658", arabic: 31...41, english: [4...31]),
             .text("She is the best of women and a servant who ate food, prayed and bowed. And nothing sound is narrated of her death or of any taking up into heaven; the Quran’s last word on her is her faith."),
+            .figure("maryamYears"),
         ]),
         ArticleSection("A SIDDEEQAH, NOT A PROPHET", [
             .root("siddiq"),
@@ -7850,6 +7921,7 @@ struct StoryMaryamView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Maryam is named thirty-four times, in thirty-one aayaat across twelve surahs, more often than in the whole of the New Testament, an observation Christian writers make as well as Muslim ones. She is the only woman the Quran calls by name; every other woman in it is described rather than named: the wife of Nuh, the mother of Musa, the queen of Saba’. Surah 19 bears her name, and Surat Ali ‘Imran her family’s. Most of the mentions are in her son’s name: the Quran calls him Isa son of Maryam, or the Messiah son of Maryam, again and again, so that her name is joined to his wherever he is named."),
             .mentions("maryam"),
+            .figure("namedMaryam"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Does the Quran confuse Maryam with Miriam, the sister of Musa?**"),
@@ -7952,13 +8024,14 @@ struct StoryIsaView: View {
             .text("The annunciation and the birth under the palm tree are told in his mother’s chapter. Her question to the angel, and its answer, are the key to everything said about him afterwards:"),
             .ayah("3:47"),
             .text("He was created by the word Be, and he is not that word: the word is Allah’s, and the child is His creation."),
+            .figure("fourWays"),
             .door(.article("StoryMaryamView")),
             .text("When a delegation of Christians from Najraan came to Madinah and argued that a son without a father must be the son of God, Allah answered with one comparison:"),
             .ayah("3:59-61"),
             .chain([
                 ArticleChainLink("The claim", "A son without a father must be the son of God"),
                 ArticleChainLink("The comparison", "Adam had neither father nor mother: his claim would be stronger"),
-                ArticleChainLink("The fact", "No one says that of Adam"),
+                ArticleChainLink("The fact", "No one worships Adam for it"),
                 ArticleChainLink("The answer", "Isa was created as Adam was, by Allah’s word Be"),
             ], caption: "Allah’s answer to the Christians of Najraan (3:59)"),
             .longOnly(.text("If a man without a father must be divine, then a man without father or mother has the stronger claim, and no one says that of Adam. Both were created by the word Be. Allah then commanded the Prophet to invite them to the mubaahalah: to bring their families and his, and call down Allah’s curse on whichever side was lying. Hudhayfah (may Allah be pleased with him) told what happened:")),
@@ -8135,6 +8208,7 @@ struct StoryIsaView: View {
             .longOnly(.hadith("bukhari:3446", cite: "Sahih al-Bukhari 3446, Sahih Muslim 154", arabic: 57...64, english: [29...46])),
             .text("Isa himself foretold the messenger who would come after him:"),
             .ayah("61:6"),
+            .figure("isaMiddle"),
             .door(.prophetMiracle("paraclete")),
             .text("And the Prophet warned his own followers against the excess that had overtaken Isa’s:"),
             .hadith("bukhari:3445", cite: "Sahih al-Bukhari 3445", arabic: 36...49, english: [6...35]),
@@ -8164,6 +8238,7 @@ struct StoryIsaView: View {
         ArticleSection("NAMED IN THE QURAN", [
             .text("Isa is named twenty-five times, in twenty-five aayaat across eleven surahs. The Quran also calls him al-MaseeH, the Messiah, eleven times, and son of Maryam twenty-three times, usually together with his name. No surah bears his name, but three are bound to him: Al Imran, named after his mother’s family; Maryam, named after his mother; and al-Maa’idah, named after the table his disciples asked for."),
             .mentions("isa"),
+            .figure("namedIsa"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Is the crucifixion not a fact of history?**"),

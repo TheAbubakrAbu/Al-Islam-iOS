@@ -451,4 +451,134 @@ final class CompactRowsLayoutTests: XCTestCase {
         XCTAssertEqual(BalancedLinesLayout.counts(2, lines: 5), [1, 1], "never an empty line")
         XCTAssertEqual(BalancedLinesLayout.counts(0, lines: 2), [0])
     }
+
+    /// A traveler's five with midnight on (Abu, 2026-12-21: "why doesn't that fit in a row"): "Maghrib/Isha"
+    /// needs more than a fifth of the board, and the others leave it the room.
+    func testColumnsAreEqualUntilANameNeedsMore() {
+        guard #available(iOS 16.0, *) else { return }
+        XCTAssertEqual(BalancedLinesLayout.columnWidths(needs: [40, 50, 45, 40, 50, 40], available: 330),
+                       [55, 55, 55, 55, 55, 55], "six that fit share evenly")
+        let travel = BalancedLinesLayout.columnWidths(needs: [40, 54, 64, 84, 58], available: 340)
+        XCTAssertEqual(travel, [48, 62, 72, 92, 66], "each its need and an equal part of the rest")
+        XCTAssertEqual(travel.reduce(0, +), 340, accuracy: 0.01)
+        let tight = BalancedLinesLayout.columnWidths(needs: [100, 300], available: 200)
+        XCTAssertEqual(tight, [50, 150], "too little room: scaled together")
+        XCTAssertEqual(BalancedLinesLayout.columnWidths(needs: [], available: 200), [])
+    }
+}
+
+/// Time Format (`ClockFormat`): the phone's clock unless the reader chose one, AM and PM where they are
+/// wanted, and every time in the app through the one place.
+@MainActor
+final class ClockFormatTests: XCTestCase {
+    private var stored = (hours: "automatic", period: true)
+    private let group = UserDefaults(suiteName: AppIdentifiers.appGroupSuiteName)
+    private var evening: Date { Calendar.current.date(bySettingHour: 17, minute: 31, second: 0, of: Date())! }
+
+    override func setUp() async throws {
+        stored = (Settings.shared.clockHours, Settings.shared.clockShowsPeriod)
+    }
+
+    override func tearDown() async throws {
+        Settings.shared.clockHours = stored.hours
+        Settings.shared.clockShowsPeriod = stored.period
+    }
+
+    private func plain(_ text: String) -> String { text.replacingOccurrences(of: "\u{202F}", with: " ") }
+
+    func testTheClocks() throws {
+        try XCTSkipUnless(Locale.current.identifier.hasPrefix("en"), "written for an English simulator")
+        XCTAssertEqual(plain(ClockFormat.string(evening, style: .init(hours: .twelve))), "5:31 PM")
+        XCTAssertEqual(ClockFormat.string(evening, style: .init(hours: .twelve, showsPeriod: false)), "5:31")
+        XCTAssertEqual(ClockFormat.string(evening, style: .init(hours: .twentyFour)), "17:31")
+        XCTAssertEqual(ClockFormat.string(evening, style: .init(hours: .twentyFour, showsPeriod: false)), "17:31")
+
+        let phone = DateFormatter()
+        phone.timeStyle = .short
+        XCTAssertEqual(ClockFormat.string(evening, style: .init()), phone.string(from: evening), "Automatic is the phone's own")
+    }
+
+    func testAMAndPMOnTheirOwn() throws {
+        try XCTSkipUnless(Locale.current.identifier.hasPrefix("en"), "written for an English simulator")
+        let twelve = ClockFormat.parts(evening, style: .init(hours: .twelve))
+        XCTAssertEqual(twelve.digits, "5:31")
+        XCTAssertEqual(twelve.period, "PM")
+        XCTAssertNil(ClockFormat.parts(evening, style: .init(hours: .twelve, showsPeriod: false)).period)
+        XCTAssertNil(ClockFormat.parts(evening, style: .init(hours: .twentyFour)).period)
+    }
+
+    /// The letters some languages write before the digits, the narrow space beside them, and quoted words.
+    func testTakingThePeriodOutOfAPattern() {
+        XCTAssertEqual(ClockFormat.withoutPeriod("h:mm\u{202F}a"), "h:mm")
+        XCTAssertEqual(ClockFormat.withoutPeriod("B h:mm"), "h:mm")
+        XCTAssertEqual(ClockFormat.withoutPeriod("ah:mm"), "h:mm")
+        XCTAssertEqual(ClockFormat.withoutPeriod("HH:mm"), "HH:mm")
+        XCTAssertEqual(ClockFormat.withoutPeriod("h 'bara' mm a"), "h 'bara' mm")
+    }
+
+    /// The two settings, their copy for the widgets, and VoiceOver, which always hears AM or PM.
+    func testTheChoiceReachesEveryTime() throws {
+        try XCTSkipUnless(Locale.current.identifier.hasPrefix("en"), "written for an English simulator")
+        Settings.shared.clockHours = "12"
+        Settings.shared.clockShowsPeriod = false
+        XCTAssertEqual(group?.string(forKey: ClockFormat.hoursKey), "12")
+        XCTAssertEqual(group?.object(forKey: ClockFormat.showsPeriodKey) as? Bool, false)
+        XCTAssertEqual(Settings.shared.formatDate(evening), "5:31")
+        XCTAssertEqual(plain(ClockFormat.spoken(evening)), "5:31 PM")
+        XCTAssertEqual(ClockFormat.hour(evening), "5")
+        Settings.shared.clockHours = "24"
+        XCTAssertEqual(Settings.shared.formatDate(evening), "17:31")
+        XCTAssertEqual(ClockFormat.hour(evening), "17")
+        let utc = TimeZone(identifier: "UTC")!
+        XCTAssertEqual(ClockFormat.string(Date(timeIntervalSinceReferenceDate: 63_060), in: utc), "17:31", "another place's clock")
+    }
+}
+
+/// The dial (`SkyDial`) and the countdown's three looks: where the finger's angle falls on today's clock.
+@MainActor
+final class SkyDialTests: XCTestCase {
+    func testAnAngleIsAMinuteOfToday() {
+        let calendar = Calendar.current
+        let now = calendar.date(bySettingHour: 2, minute: 10, second: 0, of: Date())!
+        func time(_ angle: Double) -> String {
+            let date = SkyDialDay.time(at: angle, on: now)
+            XCTAssertTrue(calendar.isDate(date, inSameDayAs: now), "\(angle)")
+            let parts = calendar.dateComponents([.hour, .minute], from: date)
+            return String(format: "%02d:%02d", parts.hour ?? -1, parts.minute ?? -1)
+        }
+        XCTAssertEqual(time(0), "12:00", "noon at the top")
+        XCTAssertEqual(time(90), "18:00")
+        XCTAssertEqual(time(-90), "06:00")
+        XCTAssertEqual(time(180), "00:00", "midnight at the foot, of the same day")
+        XCTAssertEqual(time(450), "18:00", "a second turn is the same clock")
+        XCTAssertEqual(time(-630), "18:00")
+    }
+
+    func testTheButtonGoesThroughAllThreeLooksAndNoneKeepsTheOneBefore() {
+        let settings = Settings.shared
+        let before = (settings.showSkyView, settings.skyCountdownStyle)
+        defer { (settings.showSkyView, settings.skyCountdownStyle) = before }
+
+        SkyCountdownStyle.horizon.choose()
+        XCTAssertEqual(SkyCountdownStyle.chosen, .horizon)
+        SkyCountdownStyle.chosen.next.choose()
+        XCTAssertEqual(SkyCountdownStyle.chosen, .dial)
+        SkyCountdownStyle.chosen.next.choose()
+        XCTAssertEqual(SkyCountdownStyle.chosen, .plain)
+        XCTAssertFalse(settings.showSkyView)
+
+        settings.showSkyView = true
+        XCTAssertEqual(SkyCountdownStyle.chosen, .dial, "Show Sky brings back the look that was on")
+        SkyCountdownStyle.plain.choose()
+        SkyCountdownStyle.chosen.next.choose()
+        XCTAssertEqual(SkyCountdownStyle.chosen, .horizon)
+    }
+
+    func testTheDialFitsTheHorizonCardAndLeavesTheCornersTheirWords() {
+        for width: CGFloat in [288, 343, 370, 398] {
+            let reach = SkyDialRing.reach(in: CGSize(width: width, height: SkyCard.standardHeight))
+            XCTAssertLessThanOrEqual(reach * 2, SkyCard.standardHeight - 20)
+            XCTAssertGreaterThanOrEqual(width / 2 - reach, 70, "\(width)")
+        }
+    }
 }

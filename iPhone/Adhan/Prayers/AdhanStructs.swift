@@ -311,22 +311,181 @@ extension Character {
     }
 }
 
-extension DateFormatter {
-    private static func configuredTimeFormatter(localeIdentifier: String? = nil) -> DateFormatter {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        // Auto-updating: `.current` froze the zone of first use into every time string (P1).
-        formatter.timeZone = .autoupdatingCurrent
+/// How the app writes a time of day: in the app, its notifications, its widgets and the watch.
+///
+/// Out of the box it is the phone's own short time ("5:31 PM", or "17:31" on a 24-hour phone). Prayer
+/// Settings' Time Format can ask for the 12-hour or the 24-hour clock whatever the phone uses, and can
+/// leave AM and PM out (Abu, 2026-12-21: "should have settings to customize showing AM/PM and military
+/// time (default is what the phone has)"). Every time the app prints comes through here: a
+/// `Text(_, style: .time)` or a formatter of its own would keep to the phone's clock and disagree with
+/// the time beside it.
+///
+/// The choice is `Settings.clockHours` and `clockShowsPeriod`. The widgets and the complications write
+/// times in their own processes and read the copy those two keep in the app group.
+enum ClockFormat {
+    enum Hours: String, CaseIterable, Identifiable, Codable {
+        /// The phone's own clock.
+        case automatic
+        case twelve = "12"
+        case twentyFour = "24"
 
-        if let localeIdentifier {
-            formatter.locale = Locale(identifier: localeIdentifier)
-        }
-
-        return formatter
+        var id: String { rawValue }
     }
 
-    static let timeAR = configuredTimeFormatter(localeIdentifier: "ar")
-    static let timeEN = configuredTimeFormatter()
+    struct Style: Hashable, Codable {
+        var hours: Hours = .automatic
+        /// AM and PM after the 12-hour clock; a 24-hour clock has none to show.
+        var showsPeriod = true
+    }
+
+    static let hoursKey = "clockHours"
+    static let showsPeriodKey = "clockShowsPeriod"
+
+    private static let store = Settings.isAppProcess ? UserDefaults.standard : UserDefaults(suiteName: AppIdentifiers.appGroupSuiteName)
+
+    /// The reader's choice.
+    static var style: Style {
+        Style(hours: store?.string(forKey: hoursKey).flatMap(Hours.init(rawValue:)) ?? .automatic,
+              showsPeriod: store?.object(forKey: showsPeriodKey) as? Bool ?? true)
+    }
+
+    /// "5:31 PM", "5:31" or "17:31". `zone`: another place's clock (nil is the phone's).
+    static func string(_ date: Date, in zone: TimeZone? = nil, style: Style = ClockFormat.style) -> String {
+        formatter(style, .whole, zone).string(from: date)
+    }
+
+    /// The reader's clock as a formatter, for a caller that has to change its time zone first.
+    static var formatter: DateFormatter { formatter(style, .whole, nil) }
+
+    /// The time for VoiceOver and Siri, which always say AM or PM: heard on its own, "5:31" could be either.
+    static func spoken(_ date: Date) -> String {
+        string(date, style: Style(hours: style.hours))
+    }
+
+    /// The digits, and AM or PM on its own for a layout that sets it apart; nil when the clock has none
+    /// or the reader left it out.
+    static func parts(_ date: Date, style: Style = ClockFormat.style) -> (digits: String, period: String?) {
+        let digits = string(date, style: Style(hours: style.hours, showsPeriod: false))
+        guard style.showsPeriod else { return (digits, nil) }
+        let period = formatter(style, .period, nil).string(from: date)
+        return (digits, period.isEmpty ? nil : period)
+    }
+
+    /// True where AM or PM is written before the digits (Urdu, Hindi, Turkish).
+    static var periodLeads: Bool {
+        periodLetters(formatter(Style(hours: style.hours), .whole, nil).dateFormat ?? "").first?.offset == 0
+    }
+
+    /// An hour alone, for a chart's axis: "5 PM", "5" or "17".
+    static func hour(_ date: Date) -> String { date.formatted(hourFormat) }
+
+    static var hourFormat: HourStyle { HourStyle(style: style) }
+
+    struct HourStyle: FormatStyle {
+        let style: Style
+
+        func format(_ date: Date) -> String {
+            // Asked to leave AM and PM out, the system's own style writes 5 as "05" on some phones: the
+            // hour is taken from the pattern every other time is written in.
+            guard style.showsPeriod else { return ClockFormat.formatter(style, .hour, nil).string(from: date) }
+            return date.formatted(Date.FormatStyle(locale: ClockFormat.locale(style.hours)).hour(.defaultDigits(amPM: .abbreviated)))
+        }
+    }
+
+    /// The reader's language and region on the chosen clock, for a system time picker.
+    static var locale: Locale { locale(style.hours) }
+
+    private static func locale(_ hours: Hours) -> Locale {
+        guard hours != .automatic else { return .autoupdatingCurrent }
+        var components = Locale.Components(locale: .current)
+        components.hourCycle = hours == .twelve ? .oneToTwelve : .zeroToTwentyThree
+        return Locale(components: components)
+    }
+
+    // MARK: Formatters
+
+    private enum Part { case whole, period, hour }
+
+    private struct Key: Hashable {
+        let style: Style
+        let part: Part
+        let zone: String?
+    }
+
+    /// The formatters made so far, for whichever thread writes a time. Emptied when the phone's region or
+    /// its 24-Hour Time switch changes.
+    private final class Formatters: @unchecked Sendable {
+        private let lock = NSLock()
+        private var made: [Key: DateFormatter] = [:]
+
+        init() {
+            NotificationCenter.default.addObserver(forName: NSLocale.currentLocaleDidChangeNotification, object: nil, queue: nil) { [weak self] _ in
+                guard let self else { return }
+                self.lock.lock()
+                self.made = [:]
+                self.lock.unlock()
+            }
+        }
+
+        func formatter(_ key: Key, make: () -> DateFormatter) -> DateFormatter {
+            lock.lock()
+            defer { lock.unlock() }
+            if let found = made[key] { return found }
+            let new = make()
+            made[key] = new
+            return new
+        }
+    }
+
+    private static let formatters = Formatters()
+
+    private static func formatter(_ style: Style, _ part: Part, _ zone: TimeZone?) -> DateFormatter {
+        formatters.formatter(Key(style: style, part: part, zone: zone?.identifier)) {
+            let formatter = DateFormatter()
+            if style.hours != .automatic { formatter.locale = locale(style.hours) }
+            formatter.timeStyle = .short
+            // Auto-updating: `.current` froze the zone of first use into every time string (P1).
+            formatter.timeZone = zone ?? .autoupdatingCurrent
+            let whole = formatter.dateFormat ?? "HH:mm"
+            switch part {
+            case .whole:
+                if !style.showsPeriod { formatter.dateFormat = withoutPeriod(whole) }
+            case .period:
+                formatter.dateFormat = String(periodLetters(whole).map(\.element))
+            case .hour:
+                formatter.dateFormat = String(whole.drop { !"hHkK".contains($0) }.prefix { "hHkK".contains($0) })
+            }
+            return formatter
+        }
+    }
+
+    /// Where a pattern writes AM or PM, or the words some languages have for them ("in the evening"). What
+    /// stands between quotes is text ("H 'h' mm"), not a letter of the pattern.
+    private static func periodLetters(_ pattern: String) -> [(offset: Int, element: Character)] {
+        var quoted = false
+        return pattern.enumerated().filter { _, letter in
+            if letter == "'" { quoted.toggle() }
+            return !quoted && "abB".contains(letter)
+        }
+    }
+
+    /// "h:mm" out of "h:mm a" or "B h:mm", with the spaces beside the letter gone too.
+    static func withoutPeriod(_ pattern: String) -> String {
+        let period = Set(periodLetters(pattern).map(\.offset))
+        return String(pattern.enumerated().filter { !period.contains($0.offset) }.map(\.element))
+            .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\u{202F}\u{00A0}")))
+    }
+}
+
+extension DateFormatter {
+    /// The Arabic clock, which keeps to its own locale whatever the interface's clock is.
+    static let timeAR: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.timeStyle = .short
+        formatter.timeZone = .autoupdatingCurrent
+        formatter.locale = Locale(identifier: "ar")
+        return formatter
+    }()
 }
 
 extension Double {

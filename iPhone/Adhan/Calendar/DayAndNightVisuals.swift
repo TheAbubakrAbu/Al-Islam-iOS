@@ -123,8 +123,8 @@ private struct RingLabel: View {
 // MARK: - The day as a clock
 
 /// Where the day stands on the dial: degrees clockwise from the top, noon up, midnight down, six in the
-/// morning to the left. The dial and the ring drawn under it both read it.
-private extension SunDay {
+/// morning to the left. The dial, the ring drawn under it and the sky card's dial (`SkyDial`) read it.
+extension SunDay {
     func clockAngle(_ date: Date) -> Double {
         let parts = Calendar.current.dateComponents([.hour, .minute, .second], from: date)
         let hours = Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60 + Double(parts.second ?? 0) / 3600
@@ -141,10 +141,24 @@ private extension SunDay {
         let off = DialTurnSurface.shortest(angle - clockAngle(found))
         return abs(off) > 1 ? found.addingTimeInterval(off / 360 * 86_400) : found
     }
+
+    /// The day as a ring: the sky's colour every five minutes.
+    func drawRing(in context: GraphicsContext, center: CGPoint, radius: CGFloat, width: CGFloat) {
+        let segments = 288
+        for index in 0..<segments {
+            let from = Double(index) / Double(segments) * 360
+            let to = Double(index + 1) / Double(segments) * 360
+            var arc = Path()
+            arc.addArc(center: center, radius: radius, startAngle: .degrees(from - 90),
+                       endAngle: .degrees(to - 90 + 0.35), clockwise: false)
+            context.stroke(arc, with: .color(SkyHeightPalette.color(altitude(at: date(atClockAngle: (from + to) / 2)))),
+                           lineWidth: width)
+        }
+    }
 }
 
 /// The place `angle` degrees clockwise from the top of a circle.
-private func dialPoint(_ center: CGPoint, _ radius: CGFloat, _ angle: Double) -> CGPoint {
+func dialPoint(_ center: CGPoint, _ radius: CGFloat, _ angle: Double) -> CGPoint {
     let radians = angle * .pi / 180
     return CGPoint(x: center.x + radius * CGFloat(sin(radians)), y: center.y - radius * CGFloat(cos(radians)))
 }
@@ -414,6 +428,8 @@ private struct DayClockRing: View, Equatable {
     let outer: CGFloat
     let labelsOut: Bool
     let accent: Color
+    /// The clock its times are written on.
+    private let clock = ClockFormat.style
 
     private let settings = Settings.shared
     private static let width: CGFloat = 16
@@ -432,6 +448,7 @@ private struct DayClockRing: View, Equatable {
 
     static func == (one: DayClockRing, other: DayClockRing) -> Bool {
         one.size == other.size && one.outer == other.outer && one.labelsOut == other.labelsOut && one.accent == other.accent
+            && one.clock == other.clock
             && one.day.start == other.day.start && one.day.latitude == other.day.latitude && one.day.longitude == other.day.longitude
             && one.lastThird?.start == other.lastThird?.start && one.lastThird?.end == other.lastThird?.end
             && one.day.markers.map(\.date) == other.day.markers.map(\.date)
@@ -449,17 +466,7 @@ private struct DayClockRing: View, Equatable {
                 .position(center)
 
             Canvas { context, _ in
-                // The ring: the sky's colour every five minutes.
-                let segments = 288
-                for index in 0..<segments {
-                    let from = Double(index) / Double(segments) * 360
-                    let to = Double(index + 1) / Double(segments) * 360
-                    var arc = Path()
-                    arc.addArc(center: center, radius: middle, startAngle: .degrees(from - 90),
-                               endAngle: .degrees(to - 90 + 0.35), clockwise: false)
-                    context.stroke(arc, with: .color(SkyHeightPalette.color(day.altitude(at: day.date(atClockAngle: (from + to) / 2)))),
-                                   lineWidth: Self.width)
-                }
+                day.drawRing(in: context, center: center, radius: middle, width: Self.width)
                 // A tick each hour inside the ring, longer every six.
                 for hour in 0..<24 {
                     let at = Double(hour - 12) / 24 * 360
@@ -515,12 +522,12 @@ private struct DayClockRing: View, Equatable {
     private func hourLabel(_ hour: Int) -> String {
         let midnight = Calendar.current.startOfDay(for: day.anchor)
         let date = Calendar.current.date(byAdding: .hour, value: hour, to: midnight) ?? midnight
-        return date.formatted(.dateTime.hour())
+        return ClockFormat.hour(date)
     }
 }
 
 /// Stands a view on a circle, and takes it round the circle when its angle is animated, not straight across.
-private struct DialPlace: ViewModifier, Animatable {
+struct DialPlace: ViewModifier, Animatable {
     var angle: Double
     let center: CGPoint
     let radius: CGFloat
@@ -843,7 +850,7 @@ struct ShadowChart: View {
         .chartXAxis {
             AxisMarks(values: .stride(by: .hour, count: 3)) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                AxisValueLabel(format: .dateTime.hour())
+                AxisValueLabel(format: ClockFormat.hourFormat)
             }
         }
         .chartYAxis {

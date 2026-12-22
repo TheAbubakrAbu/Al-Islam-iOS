@@ -868,14 +868,10 @@ struct HadithNarratorsIndexView: View {
                 }
                 .pickerStyle(.inline)
             }
-            Section("Group") {
-                Picker("Group", selection: Binding(get: { model.grouping }, set: { pick in
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) { model.grouping = pick }
-                })) {
-                    ForEach(HadithNarratorsIndexModel.Grouping.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.inline)
+            MenuChoiceRows(String(localized: "Group"), choices: HadithNarratorsIndexModel.Grouping.allCases.map {
+                MenuChoice($0, $0.title, systemImage: $0 == .none ? "list.bullet" : "rectangle.3.group")
+            }, selection: model.grouping) { pick in
+                withAnimation(.easeInOut) { model.grouping = pick }
             }
             if model.isNarrowed {
                 Section {

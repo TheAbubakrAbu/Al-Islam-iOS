@@ -147,7 +147,7 @@ struct TajweedCoursePicturesView: View {
                 }
             }
         } header: {
-            ResourceSectionHeader(String(localized: "THE CLIMB"), icon: "mountain.2")
+            ResourceSectionHeader(String(localized: "THE CLIMB"), icon: NewerSymbol.named("mountain.2"))
         }
 
         let worth = worth(course)

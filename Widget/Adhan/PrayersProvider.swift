@@ -213,12 +213,6 @@ enum AdhanWidgetDateFormatting {
         return formatter
     }()
 
-    /// "3:45 PM" (or 15:45 under a 24-hour clock).
-    static let shortTimeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        return formatter
-    }()
 }
 
 struct PrayersProvider: TimelineProvider {
@@ -657,7 +651,7 @@ struct PrayersProvider: TimelineProvider {
                    image: img, rakah: "", sunnahBefore: "", sunnahAfter: "")
         }
         let prayers = [
-            prayer("الفَجر", "Fajr", "Dawn", "sun.horizon", 5, 30),
+            prayer("الفَجر", "Fajr", "Dawn", NewerSymbol.named("sun.horizon"), 5, 30),
             prayer("الشُرُوق", "Shurooq", "Sunrise", "sunrise", 6, 45),
             prayer("الظُهر", "Dhuhr", "Noon", "sun.max", 12, 30),
             prayer("العَصر", "Asr", "Afternoon", "sun.min", 15, 45),
@@ -676,7 +670,7 @@ struct PrayersProvider: TimelineProvider {
             prayers: prayers,
             fullPrayers: prayers,
             currentPrayer: current,
-            nextPrayer: prayers.first { $0.time > now } ?? prayer("الفَجر", "Fajr", "Dawn", "sun.horizon", 5, 30, day: 1),
+            nextPrayer: prayers.first { $0.time > now } ?? prayer("الفَجر", "Fajr", "Dawn", NewerSymbol.named("sun.horizon"), 5, 30, day: 1),
             hijriOffset: 0,
             switchHijriDateAtMaghrib: false,
             skyPeriod: current.nameTransliteration,

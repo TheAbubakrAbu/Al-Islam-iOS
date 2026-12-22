@@ -65,7 +65,7 @@ struct ClockChangeFooter: View {
     /// behind us: the list already shows the shifted times, and "will be" would read as one more jump.
     private var detail: String {
         let amount = change.amountText
-        let time = change.clockReading(DateFormatter.timeEN)
+        let time = change.clockReading(ClockFormat.formatter)
         let done = change.date <= now
         switch (change.goesForward, done) {
         case (true, false):

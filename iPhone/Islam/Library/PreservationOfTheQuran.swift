@@ -192,6 +192,7 @@ struct PreservationStagesView: View {
             .longOnly(.hadith("bukhari:4177", cite: "Sahih al-Bukhari 4177", arabic: 105...134, english: [150...201])),
             .longOnly(.markdown("**Does knowing the occasion limit the ayah to the people it came down about?**")),
             .longOnly(.text("No. The occasion explains the ayah; it does not fence it in. The ayah about Khawlah’s complaint gave the ruling for every man who swears that oath after her husband, and the aayaat about wine bind every Muslim, not only the guests at Abu Talhah’s house.")),
+            .figure("revelationPlaces"),
         ]),
         ArticleSection("IN SUMMARY", [
             .text("The Quran was sent down from the Preserved Tablet to the lowest heaven on Laylat al-Qadr, and then to the Prophet (peace be upon him) through Jibril over about twenty-three years, thirteen in Makkah and ten in Madinah. It began with “Read” in the cave of Hira and ended with the aayaat on riba and the Day of return. Much of it answered events as they happened, its Makkan part built faith and its Madinan part built a community upon that faith, and its laws came in the order hearts could carry them. That slow, public descent, a few aayaat at a time before witnesses, is also what made it possible to memorise and write every part of it as it came."),
@@ -268,6 +269,7 @@ struct PreservationMemoryView: View {
                 ["Saalim", "Led the first emigrants in prayer at Qubaa’, because he knew the most Quran"],
                 ["Abdullah ibn Amr", "One of the young who had all of it"],
             ])),
+            .figure("seventySurahs"),
         ]),
         ArticleSection("WHO HAD ALL OF IT", [
             .text("Anas named, in two narrations, the Companions who had gathered the whole Quran in the Prophet’s lifetime:"),
@@ -482,6 +484,7 @@ struct PreservationWritingView: View {
             .longOnly(.hadith("bukhari:4988", cite: "Sahih al-Bukhari 4988", arabic: 14...51, english: [0...14])),
             .markdown("**Why does it matter that it was written in his lifetime?**"),
             .text("Because a common claim against the Quran is that it was put together long after the Prophet from scattered memories, and the sources say the opposite. The pages Abu Bakr gathered were the pages written at the Prophet’s dictation, by scribes whose names are known, within a year of his death and among thousands who had heard the same words from him. A text written as it was revealed, held in memory at the same time, and gathered by those who wrote it leaves no gap in which a later hand could work. The claims of corruption, and the oldest manuscripts that answer them, have their own chapters."),
+            .figure("ayahChecked"),
             .door(.article("PreservationClaimsView")),
         ]),
         ArticleSection("IN SUMMARY", [
@@ -541,6 +544,7 @@ struct PreservationOrderView: View {
             .longOnly(.hadith("bukhari:891", cite: "Sahih al-Bukhari 891", arabic: 27...46, english: [0...25])),
             .longOnly(.text("The narrators explain “the longer of the two long ones” as al-A‘raaf. A surah that a whole congregation heard from beginning to end, in the same order, cannot quietly be rearranged.")),
             .shortOnly(.text("Above all, the Companions heard the surahs recited whole, in prayer, again and again, and a surah that a whole congregation heard from beginning to end, in the same order, cannot quietly be rearranged.")),
+            .figure("sixCounts"),
         ]),
         ArticleSection("THE AYAH THAT STAYED IN ITS PLACE", [
             .longOnly(.text("One exchange shows how strictly the Companions held to this. Al-Baqarah has two aayaat about widows. The first in the order of the copy sets their waiting period at four months and ten days; the second, which comes six aayaat later, speaks of a year’s maintenance:")),
@@ -572,6 +576,7 @@ struct PreservationOrderView: View {
             .longOnly(.quote(text: "“The order of the surahs was not something prescribed for them by a text; it was left to their judgment. That is why the order of Abdullah’s copy differed from the order of Zayd’s copy. As for the order of the aayaat of the surahs, it was sent down and stated in revelation, so they could not put one ayah before another in writing as they put one surah before another.” (Ibn Taymiyyah, Majmoo‘ al-Fataawa 13/396)", arabic: "تَرتِيبُ السُّوَرِ لَم يَكُن وَاجِبًا عَلَيهِم مَنصُوصًا، بَل مُفَوَّضًا إِلَى اجتِهَادِهِم، وَلِهَذَا كَانَ تَرتِيبُ مُصحَفِ عَبدِ اللَّهِ عَلَى غَيرِ تَرتِيبِ مُصحَفِ زَيدٍ. وَأَمَّا تَرتِيبُ آيَاتِ السُّوَرِ فَهُوَ مُنَزَّلٌ مَنصُوصٌ عَلَيهِ، فَلَم يَكُن لَهُم أَن يُقَدِّمُوا آيَةً عَلَى آيَةٍ فِي الرَّسمِ كَمَا قَدَّمُوا سُورَةً عَلَى سُورَةٍ", dimmed: true)),
             .shortOnly(.text("The Companions’ personal copies did not all follow one order, yet long runs of the order are plainly deliberate, such as the seven surahs that open with Ha Meem, which stand together.")),
             .callout("Whichever view is right, the order in Uthman’s copies was agreed by the Companions, and the Ummah has written the Quran in it ever since. Their agreement is itself a proof. No word of the Quran depends on this question: it is about the sequence of surahs, never their contents.", title: "Where the Views Meet", icon: "checkmark.seal.fill"),
+            .figure("surahsTogether"),
         ]),
         ArticleSection("THE LONG, THE HUNDREDS, THE OFT-REPEATED AND THE MUFASSAL", [
             .longOnly(.text("The Companions and the scholars after them spoke of the surahs in four great groups, which follow their order in the copy and their length:")),
@@ -769,6 +774,7 @@ struct PreservationScriptView: View {
             .longOnly(.ayah("4:24", words: 1...7)),
             .longOnly(.text("Ibn Taymiyyah (may Allah have mercy on him) preferred dividing the daily portions by whole surahs, which he held to be the Companions’ practice, over divisions by the count of letters, which came later and can cut a passage in two; the report he relied on for the Companions’ division is graded weak by al-Albani. Either way, both are aids for the reader. So are the small pause signs above the line, added by later scholars of where to stop and where to begin. They guide the reciter’s breath, and they are not part of the Quran.")),
             .shortOnly(.text("The earliest copies already mark where each ayah ends, though without numbers. Later copyists added signs for every fifth and tenth ayah and the names of the surahs, and later still the whole was divided into thirty parts for reading in a month. These parts are measured by length, not by meaning, and like the pause signs above the line they are aids for the reader, not part of the Quran.")),
+            .figure("partsOfTheText"),
         ]),
         ArticleSection("LETTERS FOR WHERE TO PAUSE", [
             .longOnly(.markdown("The small letters above the line that tell a reciter where to stop are credited to **as-Sajaawandi**, Muhammad ibn Tayfoor of Ghazni (d. 560 AH / 1165 CE, may Allah have mercy on him), a scholar of the readings and of tafseer. In his works on stopping and starting, among them **‘Ilal al-Wuqoof**, he weighed every place in the Quran where a reader might stop, graded each by how complete the meaning is there, and gave every grade a letter that a copyist could write above the word. The muSHafs printed in South Asia still carry his letters.")),
@@ -800,6 +806,7 @@ struct PreservationScriptView: View {
             .longOnly(.markdown("The turning point was the edition printed in **Cairo in 1924 (1342 AH)** under the supervision of scholars of al-Azhar. It took its spelling from what ad-Daani and Abu Dawud report of Uthman’s copies, its reading from Hafs from Aasim, and its count from the Kufan tradition, and it says so in a note at the end. Within a generation it had become the model for most printed muSHafs, and Western scholars gave up Flügel’s numbering for its own.")),
             .longOnly(.markdown("In 1405 AH (1985 CE) the **King Fahd Complex for the Printing of the Holy Quran** in Madinah began printing the muSHaf now found in mosques across the world. It is written by hand by the Syrian calligrapher **Uthman Taaha**, in 604 pages of fifteen lines, each page ending at the end of an ayah, and every edition is checked by a committee of scholars of the readings before it is released. Its closing pages state what it follows: the rasm as the scholars report it from Uthman’s copies, generally preferring Abu Dawud where he and ad-Daani differ; the reading of Hafs; the Kufan count; and the marks of al-Khaleel and the scholars of the East in place of those of al-Andalus and the Maghrib. The Complex also prints muSHafs in the riwaayaat of Warsh, Qaaloon and ad-Doori, each with its own marks.")),
             .shortOnly(.text("The printed standard came with the edition made in Cairo in 1924 under the supervision of scholars of al-Azhar, which took its spelling from what ad-Daani and Abu Dawud report of Uthman’s copies, its reading from Hafs from Aasim, and its count from the Kufan tradition. Since 1405 AH (1985 CE) the King Fahd Complex in Madinah has printed the muSHaf now found in mosques across the world, written by hand by Uthman Taaha and checked by a committee of scholars of the readings before each edition is released.")),
+            .figure("printYears"),
             .door(.article("RiwayatDifferencesView")),
         ]),
         ArticleSection("COMMON QUESTIONS", [
@@ -847,6 +854,7 @@ struct PreservationManuscriptsView: View {
             .text("Manuscripts are not the foundation of the Muslim case for preservation. That rests on mass transmission: a text carried by whole generations at once, in every city, each generation from the one before. The value of the manuscripts is that anyone can examine them, Muslim or not, without trusting any chain of teachers, and that they could have told against the Muslims."),
             .longOnly(.text("In the 1970s some Western scholars, John Wansbrough in Quranic Studies (1977) the best known of them, argued that the Quran was not fixed until nearly two centuries after the Prophet (peace be upon him), and that the account of Uthman’s copies was a later story projected back. Such a theory makes a prediction: the oldest manuscripts should show a text still taking shape. Over the last few decades the oldest manuscripts have been dated, studied and published, and they show the opposite.")),
             .shortOnly(.text("Some Western scholars of the 1970s argued that the Quran was not fixed until nearly two centuries after the Prophet (peace be upon him). Such a theory predicts that the oldest manuscripts should show a text still taking shape. They show the opposite.")),
+            .figure("theoryTested"),
         ]),
         ArticleSection("THE BIRMINGHAM LEAVES", [
             .longOnly(.markdown("In 2015 the University of Birmingham announced the result of a test on two parchment leaves in its **Mingana Collection**, gathered in the Middle East in the 1920s by Alphonse Mingana with funds from Edward Cadbury. A doctoral researcher, Alba Fedeli, had noticed that the two leaves, catalogued with seven later ones, were in a different and much older hand. The Oxford Radiocarbon Accelerator Unit dated their parchment to between 568 and 645 CE, with a probability of 95.4 percent.")),
@@ -1041,6 +1049,7 @@ struct PreservationNaskhView: View {
             .longOnly(.text("What does not establish abrogation matters as much: that a ruling feels hard, that times have changed, that a later scholar prefers another view, or that two texts look different at first sight. The rule is to reconcile first. A verse that commands patience and a verse that commands fighting can each apply in its own situation, and az-Zarkashi called such commands deferred rather than abrogated: they return whenever their situation returns. The claim that a single verse of fighting abrogated more than a hundred verses of patience and forgiveness comes from that later habit of counting, and the careful scholars did not accept it.")),
             .longOnly(.text("Abrogation also ended with the Prophet’s death, because revelation ended with it. Nothing he left in force can be lifted by anyone after him.")),
             .shortOnly(.text("Because naskh lifts a ruling of revelation, only revelation can establish it: the Prophet’s own word, a Companion’s report of which came last, or the agreement of the ummah. That a ruling feels hard, that times have changed, or that two texts look different at first sight does not establish it; the rule is to reconcile first. And abrogation ended with the Prophet’s death, because revelation ended with it.")),
+            .figure("naskhAsk"),
         ]),
         ArticleSection("NO ABROGATION IN NEWS OR BELIEF", [
             .longOnly(.markdown("Abrogation touches **commands and prohibitions**. It does not touch **reports**: what Allah tells of Himself, His names and attributes, the angels, the prophets, the past, the Hereafter and what is to come. A report that is true cannot become false, and one that was false could never have come from Allah. So the beliefs of Islam and its basic morals, truthfulness, justice, honouring parents, the prohibition of shirk, were never abrogated, and they are the same in every message Allah sent:")),
@@ -1069,6 +1078,7 @@ struct PreservationNaskhView: View {
             .longOnly(.ayah("2:143", words: 12...26)),
             .bullet("**A greater reward.** Sometimes the later ruling was heavier, as when the choice between fasting and feeding became the duty to fast, and its reward grew with it."),
             .text("In every case the change came from the One who knew both rulings from the start, through the Messenger who conveyed both, and was recorded by the Companions who lived through both."),
+            .figure("heavierToLighter"),
             .door(.article("PreservationStagesView")),
         ]),
         ArticleSection("COMMON QUESTIONS", [
@@ -1192,14 +1202,15 @@ struct PreservationClaimsView: View {
         ]),
         ArticleSection("AL-HAJJAAJ AND HIS CHANGES", [
             .text("The last claim concerns al-Hajjaaj ibn Yusuf (d. 95 AH / 714 CE), the harsh Umayyad governor of Iraq. Ibn Abi Dawud’s Kitaab al-MaSaaHif contains a report that al-Hajjaaj changed eleven letters in Uthman’s copy. Its chain runs through Abbaad ibn Suhayb, whom the hadith critics abandoned as a narrator, and a report resting on an abandoned narrator cannot establish anything, least of all a change to the Quran."),
-            .longOnly(.text("Other reports describe al-Hajjaaj’s real interest in the muSHaf: in his time the students of Abu al-Aswad completed the dots that tell letters apart, and he is said to have had the letters of the muSHaf counted. Neither changes a letter. And the history makes the claim impossible in any case. Al-Hajjaaj governed Iraq, not Makkah, Madinah, Sham or Egypt, each with its own copy from Uthman and its own reciters. His own provinces were full of memorisers who hated him; he put one of the greatest of them, Sa‘id ibn Jubayr, to death. Aasim, whose reading most Muslims recite, was teaching in Kufah under his rule. A governor who altered the Quran would have been denounced in every city he did not rule, and his alteration would have stopped at his border.")),
+            .longOnly(.text("Other reports describe al-Hajjaaj’s real interest in the muSHaf: in his time the students of Abu al-Aswad completed the dots that tell letters apart, and he is said to have had the letters of the muSHaf counted. Neither changes a letter. And the history makes the claim impossible in any case. Al-Hajjaaj was by then governor of Iraq, not of Makkah, Madinah, Sham or Egypt, each with its own copy from Uthman and its own reciters. His own provinces were full of memorisers who hated him; he put one of the greatest of them, Sa‘id ibn Jubayr, to death. Aasim, whose reading most Muslims recite, was teaching in Kufah under his rule. A governor who altered the Quran would have been denounced in every city he did not rule, and his alteration would have stopped at his border.")),
             .longOnly(.text("The manuscripts settle it. The Tübingen copy, its parchment dated to 649–675 CE, and the Birmingham leaves were almost certainly written before al-Hajjaaj came to Iraq in 75 AH (694 CE), and their text is the text recited today.")),
-            .shortOnly(.text("The history makes the claim impossible in any case. Al-Hajjaaj governed Iraq, not Makkah, Madinah, Sham or Egypt, each with its own copy from Uthman and its own reciters, and the Tübingen copy and the Birmingham leaves, almost certainly written before he came to Iraq, carry the text recited today.")),
+            .shortOnly(.text("The history makes the claim impossible in any case. Al-Hajjaaj was by then governor of Iraq, not of Makkah, Madinah, Sham or Egypt, each with its own copy from Uthman and its own reciters, and the Tübingen copy and the Birmingham leaves, almost certainly written before he came to Iraq, carry the text recited today.")),
             .checklist([
                 "**An abandoned narrator.** The report’s chain runs through Abbaad ibn Suhayb, whom the hadith critics abandoned as a narrator.",
-                "**Iraq only.** Al-Hajjaaj governed Iraq, not Makkah, Madinah, Sham or Egypt, each with its own copy from Uthman and its own reciters.",
+                "**Iraq only.** Al-Hajjaaj was by then governor of Iraq, not of Makkah, Madinah, Sham or Egypt, each with its own copy from Uthman and its own reciters.",
                 "**Older manuscripts.** The Tübingen copy and the Birmingham leaves, almost certainly written before he came to Iraq, carry the text recited today.",
             ], title: "Why the report cannot stand"),
+            .figure("olderThanHajjaj"),
             .door(.article("PreservationManuscriptsView")),
         ]),
         ArticleSection("COMMON QUESTIONS", [

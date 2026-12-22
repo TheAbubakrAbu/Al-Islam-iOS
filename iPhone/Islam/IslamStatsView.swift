@@ -143,6 +143,51 @@ struct IslamNumbers: Sendable {
     }
 }
 
+#if HAS_HADITH
+/// How sound the hadiths of a set are, by the grader the reader goes by (`HadithGrader`).
+struct IslamGrades: Sendable {
+    /// Those in al-Bukhari or Muslim, which carry no grade line and are counted as sahih.
+    let inTheSahihs: Int
+    /// Strongest first, those there are any of.
+    let counts: [(category: HadithGradeCategory, count: Int)]
+    var total: Int { counts.reduce(0) { $0 + $1.count } }
+
+    /// One hadith's grade by `grader`: the first in line who names one, or by All Graders the one they agree on.
+    static func category(_ verdicts: [(name: String, grade: String)], by grader: HadithGrader) -> HadithGradeCategory {
+        if let pick = grader.pick(verdicts), let tier = HadithVerdictTier.of(verdicts[pick].grade) { return HadithGradeCategory(tier: tier) }
+        let named = Set(verdicts.compactMap { HadithVerdictTier.of($0.grade) }.map { HadithGradeCategory(tier: $0) })
+        guard let first = named.first else { return verdicts.isEmpty ? .none : .other }
+        return named.count == 1 ? first : .differ
+    }
+
+    private static func make(_ graded: [(slug: String, verdicts: [(name: String, grade: String)])]) -> IslamGrades {
+        let grader = HadithGrader.current
+        var counts: [HadithGradeCategory: Int] = [:], inTheSahihs = 0
+        for hadith in graded {
+            if hadith.slug == "bukhari" || hadith.slug == "muslim" { inTheSahihs += 1; counts[.sahih, default: 0] += 1; continue }
+            counts[category(hadith.verdicts, by: grader), default: 0] += 1
+        }
+        return IslamGrades(inTheSahihs: inTheSahihs, counts: HadithGradeCategory.allCases.compactMap { kind in counts[kind].map { (kind, $0) } })
+    }
+
+    /// Every hadith the articles cite, once each. Read out of the hadith packs: off the main thread.
+    static func ofTheArticles() -> IslamGrades {
+        make(IslamScriptureReference.citationsByReference().keys.compactMap { key in
+            let parts = key.split(separator: ":")
+            guard parts.count == 3, parts[0] == "h" else { return nil }
+            let slug = String(parts[1])
+            if slug == "bukhari" || slug == "muslim" { return (slug, []) }
+            return HadithQuoteReference("\(slug):\(parts[2])").flatMap(HadithQuoteSource.grades).map { (slug, $0) }
+        })
+    }
+
+    /// Hisn al-Muslim's duas that are hadiths, by the grade each card shows.
+    static func ofHisn(_ entries: [HisnDuasStore.Entry]) -> IslamGrades {
+        make(entries.filter { !$0.grades.isEmpty }.map { ($0.shelf?.split(separator: ":").first.map(String.init) ?? "", $0.grades.map { (name: $0.name, grade: $0.grade) }) })
+    }
+}
+#endif
+
 /// Hisn al-Muslim counted: the books its duas are narrated in, and how many times each is said.
 struct HisnNumbers {
     struct Source: Identifiable, Equatable {
@@ -252,6 +297,11 @@ struct IslamStatsView: View {
     @State private var library: HisnDuasStore.Library? = HisnDuasStore.shared.libraryIfLoaded
     @State private var hisn: HisnNumbers?
     @State private var door: IslamStatsDoor?
+    #if HAS_HADITH
+    @AppStorage(HadithGrader.settingKey) private var grader = HadithGrader.albani.rawValue
+    @State private var articleGrades: IslamGrades?
+    @State private var hisnGrades: IslamGrades?
+    #endif
     @State private var progressDoor: TabProgressDoor?
 
     @ObservedObject private var readingTest = ReadingTestProgress.shared
@@ -328,6 +378,16 @@ struct IslamStatsView: View {
             }
             if hisn == nil, let library { hisn = HisnNumbers(library.entries) }
         }
+        #if HAS_HADITH
+        // Counted again when the grader changes, on the page itself or in Settings.
+        .task(id: "\(topic.rawValue) \(grader) \(library == nil)") {
+            if topic == .articles {
+                articleGrades = await Task.detached(priority: .userInitiated) { IslamGrades.ofTheArticles() }.value
+            } else if topic == .duas, let library {
+                hisnGrades = await Task.detached(priority: .userInitiated) { IslamGrades.ofHisn(library.entries) }.value
+            }
+        }
+        #endif
         #if HAS_QURAN
         .task {
             if vocabulary == nil {
@@ -548,6 +608,10 @@ struct IslamStatsView: View {
                                 spoken: book.citations == 1 ? String(localized: "1 time") : String(localized: "\(book.citations) times"))
                     }, select: { open(.hadithBook($0.id)) })
                 }
+                if let articleGrades {
+                    gradesBlock(articleGrades, title: String(localized: "How sound the hadiths they cite are"),
+                                note: String(localized: "\(articleGrades.inTheSahihs) of the \(articleGrades.total) are in al-Bukhari or Muslim. The few graded weak are cited to say that they are weak, or are ones the graders differ over."))
+                }
             } header: {
                 Text("THE HADITH")
             }
@@ -558,6 +622,21 @@ struct IslamStatsView: View {
     // MARK: Duas
 
     #if HAS_HADITH
+    /// A set of hadiths as one bar in the colours of the grades, under the grader they are counted by: the
+    /// Hadith tab's own key and its own choice of grader.
+    private func gradesBlock(_ grades: IslamGrades, title: String, note: String) -> some View {
+        DataChartBlock(title: title, note: note) {
+            VStack(alignment: .leading, spacing: 12) {
+                HadithGraderMenu()
+                DataSplitBar(parts: grades.counts.map { entry in
+                    DataSplitBar.Part(id: "\(entry.category.rawValue)", value: Double(entry.count), color: HadithNarratorCard.color(entry.category),
+                                      spoken: HadithShare.graded(entry.count, entry.category, of: grades.total))
+                }, height: 22)
+                HadithGradeLegend(counts: grades.counts, total: grades.total)
+            }
+        }
+    }
+
     private func narratedSection(_ library: HisnDuasStore.Library, _ hisn: HisnNumbers) -> some View {
         Section {
             DataChartBlock(title: String(localized: "The books Hisn al-Muslim\u{2019}s duas come from"),
@@ -566,6 +645,10 @@ struct IslamStatsView: View {
                     DataBar(id: source.id, label: HadithCatalogBook.bySlug[source.id]?.displayTitle ?? source.id,
                             value: Double(source.duas), spoken: String(localized: "\(source.duas) duas"))
                 }, select: { open(.hadithBook($0.id)) })
+            }
+            if let hisnGrades {
+                gradesBlock(hisnGrades, title: String(localized: "How Hisn al-Muslim\u{2019}s duas are graded"),
+                            note: String(localized: "The few left out are words of the early Muslims, not hadiths. Each dua\u{2019}s own grade is on its card."))
             }
         } header: {
             Text("SOURCES")
@@ -601,9 +684,30 @@ struct IslamStatsView: View {
 
     // MARK: Pictures
 
+    /// What has been drawn for the articles and the duas, counted off the drawings themselves.
+    private var drawnSection: some View {
+        let color = appearance.accent, kinds = ArticleFigures.all.values.map(\.kind)
+        let maps = kinds.filter { if case .map = $0 { return true } else { return false } }.count
+        let lines = kinds.filter { if case .lives = $0 { return true } else { return false } }.count
+        return Section {
+            SummaryTileGrid(columns: typeSize.isAccessibilitySize ? 2 : 3, spacing: 8, columnSpacing: 8) {
+                YouTile(value: ArticleScenes.all.count.formatted(), label: String(localized: "Painted scenes"), color: color)
+                YouTile(value: maps.formatted(), label: String(localized: "Maps"), color: color)
+                YouTile(value: AtlasPlace.all.count.formatted(), label: String(localized: "Places on them"), color: color)
+                YouTile(value: lines.formatted(), label: String(localized: "Timelines"), color: color)
+                YouTile(value: (kinds.count - maps - lines).formatted(), label: String(localized: "Charts and drawings"), color: color)
+                YouTile(value: Set(FigureHomes.pages.values.joined()).count.formatted(), label: String(localized: "Pages with one"), color: color)
+            }
+            .padding(.vertical, 4)
+        } header: {
+            Text("DRAWN SO FAR")
+        }
+    }
+
     /// The door to each resource's pictures, under the Islam tab's own sections and in its order.
     @ViewBuilder
     private var picturesSections: some View {
+        drawnSection
         pictureSection(like: "arabicAlphabet") {
             pictureDoor(LazyDestination { ArabicTopicDestination(id: ArabicTopicCatalog.quranLettersID) }) {
                 PictureDoorLabel(title: String(localized: "Letters in the Quran"),
@@ -723,11 +827,16 @@ struct IslamStatsView: View {
         }
 
         pictureSection(like: "pillarsAndBasics") {
-            ForEach(FaithPictures.allCases) { faithDoor($0) }
+            pictureDoor(LazyDestination { AtlasView() }) { AtlasDoorLabel() }
+            ForEach(FaithPictures.faith) { faithDoor($0) }
+        }
+
+        pictureSection(like: "provingIslam") {
+            ForEach(FaithPictures.proofs) { faithDoor($0) }
         }
     }
 
-    /// The Faith & Knowledge resources' pages, English as the articles they draw are.
+    /// The Faith & Knowledge and Proofs & Dawah resources' pages, English as the articles they draw are.
     private func faithDoor(_ pictures: FaithPictures) -> some View {
         pictureDoor(LazyDestination { pictures.page }) { FaithPicturesLabel(pictures: pictures) }
     }

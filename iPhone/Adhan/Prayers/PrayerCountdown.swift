@@ -9,9 +9,13 @@ struct PrayerCountdown: View {
         /// Only the progress bar and "Time Left" row, drawn inside `SkyView`, which paints the prayer columns
         /// itself. `PrayerCountdown` still owns the adaptive refresh timer that drives `progress`.
         case skyFooter
+        /// The time left and whose time it runs to, inside `SkyDial`, whose ring draws the bar.
+        case skyDial
     }
 
     var presentation: Presentation = .section
+    /// The digits' size at the default text size (`CountdownDigits`).
+    var digitsSize: CGFloat = 26
     /// Snapshotted so `==` sees the info-disclosure toggle: the body branches on `showPrayerInfo`
     /// (the extra prayer rows), and the tap that flips it must not be swallowed by the equality gate.
     var showPrayerInfoKey: Bool = Settings.shared.showPrayerInfo
@@ -111,6 +115,22 @@ struct PrayerCountdown: View {
             // `Text(_, style: .timer)` takes its color from the UIKit trait collection instead, so under a
             // light system appearance the countdown rendered black on the dark card.
             .foregroundColor(.white)
+        case .skyDial:
+            #if os(iOS)
+            VStack(spacing: 2) {
+                bigTimeLeft(next: next)
+                    .skyLegibility()
+                    .flattened()
+                // The horizon card's own corner words, in the middle here.
+                SkyCaption(text: Self.untilLabel(for: next), weight: .semibold, opacity: 0.9)
+                    .equatable()
+                    // The time left is already "until Asr" to VoiceOver.
+                    .accessibilityHidden(true)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.25)
+            .foregroundColor(.white)
+            #endif
         }
     }
 
@@ -239,11 +259,11 @@ struct PrayerCountdown: View {
             .font(.system(size: max(Self.captionSize, scaledCaption), weight: .semibold))
             // On the sky card the caption stands on the open sky, where the system's secondary white
             // measured 1.73:1 against a midday blue; there it is white and haloed (`skyLegibility`).
-            .foregroundStyle(presentation == .skyFooter ? AnyShapeStyle(Color.white) : AnyShapeStyle(.secondary))
+            .foregroundStyle(presentation == .section ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.white))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Time left until \(countdownDisplayName(for: next))")
 
-            CountdownDigits(target: next.time)
+            CountdownDigits(target: next.time, size: digitsSize)
                 // The skyline's GROUND (the horizon line, the pyramids and the mosque, the ground
                 // band) runs between the caption and these digits: "TIME LEFT" sits in the sky
                 // between the two structures, and the digits and the bar stand under the ground.
@@ -251,7 +271,7 @@ struct PrayerCountdown: View {
                 // graph"; it stood on the progress bar for a day and came back on 2026-09-22
                 // ("bring back the ground between time left and the countdown"). Only the drawn
                 // ground: the solar graph keeps the whole block's top, below.
-                .reportingSkyGroundLine(offset: Self.groundLineOffset)
+                .reportingSkyGroundLine(offset: Self.groundLineOffset, active: presentation == .skyFooter)
         }
         .frame(maxWidth: .infinity)
         // One element: "Time left until Asr, 3 hours, 7 minutes, 41 seconds".
@@ -260,7 +280,7 @@ struct PrayerCountdown: View {
         // The solar GRAPH's horizon crossing sits just ABOVE this whole block - the sun rises and
         // sets over the caption and the digits both, in clear air (Abu, 2026-09-18: the arc used to
         // cut through "TIME LEFT"). See `SkyCard.arcTopInset`.
-        .reportingSkyDigitsTop()
+        .reportingSkyDigitsTop(active: presentation == .skyFooter)
     }
 
     /// The caption's size and the gap under it. The digits are 26 pt bold rounded (`CountdownDigits`).
@@ -301,18 +321,22 @@ struct PrayerCountdown: View {
     private func footerRow(next: Prayer) -> some View {
         #if os(iOS)
         let phase = MoonPhase.onCurrentHour()
-        BesideOrBelow(spacing: 8) {
-            HStack(spacing: 6) {
-                MoonPhaseGlyph(illumination: phase.illumination, isWaxing: phase.isWaxing)
-                    .frame(width: 14, height: 14)
-                Text("\(phase.name) · \(phase.illuminationPercent)%")
+        HStack(spacing: 8) {
+            BesideOrBelow(spacing: 8) {
+                HStack(spacing: 6) {
+                    MoonPhaseGlyph(illumination: phase.illumination, isWaxing: phase.isWaxing)
+                        .frame(width: 14, height: 14)
+                    Text("\(phase.name) · \(phase.illuminationPercent)%")
+                }
+            } value: {
+                Text(Self.untilLabel(for: next))
+                    .fontWeight(.semibold)
             }
-        } value: {
-            Text(Self.untilLabel(for: next))
-                .fontWeight(.semibold)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+
+            SkyCountdownSwitch(style: .plain)
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
         #else
         // The watch draws `watchBody`, never this card; kept so the card still compiles there.
         HStack(spacing: 6) {
@@ -423,12 +447,15 @@ extension PrayerCountdown: Equatable {
     /// accent-color bug the render signatures fixed).
     static func == (lhs: PrayerCountdown, rhs: PrayerCountdown) -> Bool {
         lhs.presentation == rhs.presentation &&
+        lhs.digitsSize == rhs.digitsSize &&
         lhs.showPrayerInfoKey == rhs.showPrayerInfoKey
     }
 }
 
 private struct CurrentPrayerCell: View {
     let prayer: Prayer
+    /// For the clock its time is written on.
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -438,7 +465,7 @@ private struct CurrentPrayerCell: View {
             subtitle
             #endif
             
-            Text("Started at \(prayer.time, style: .time)")
+            Text("Started at \(ClockFormat.string(prayer.time))")
                 .font(.headline)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -468,6 +495,8 @@ private struct CurrentPrayerCell: View {
 
 private struct UpcomingPrayerCell: View {
     let prayer: Prayer
+    /// For the clock its time is written on.
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 5) {
@@ -477,7 +506,7 @@ private struct UpcomingPrayerCell: View {
             subtitle
             #endif
             
-            Text("Starts at \(prayer.time, style: .time)")
+            Text("Starts at \(ClockFormat.string(prayer.time))")
                 .font(.headline)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -716,12 +745,13 @@ private struct CountdownDigits: View {
 
     let target: Date
 
-    /// 26 pt at the default text size and never less, growing with Dynamic Type above it: at the
+    /// 26 pt (the dial's follow its ring) at the default text size and never less, growing with Dynamic Type above it: at the
     /// accessibility sizes the plain card's fixed 26 pt digits ended up smaller than the prayer names
     /// around them. The sky card caps its text at the default size, so there this is always 26, and
     /// the skyline's ground line (`groundLineOffset`, worked out from 26 pt metrics) stays put.
-    @ScaledMetric(relativeTo: .title) private var scaledDigits: CGFloat = 26
-    private var digitsSize: CGFloat { max(26, scaledDigits) }
+    var size: CGFloat = 26
+    @ScaledMetric(relativeTo: .title) private var scale: CGFloat = 1
+    private var digitsSize: CGFloat { size * max(1, scale) }
     @State private var isOnScreen = true
     /// Re-anchored on every appearance so the first tick after a return never shows a stale second.
     @State private var clockAnchor = Self.thisSecond()
@@ -860,12 +890,16 @@ extension View {
 private extension View {
     /// Reports the view's top edge to the sky card (iOS only: the Watch has no sky card).
     @ViewBuilder
-    func reportingSkyDigitsTop() -> some View {
+    func reportingSkyDigitsTop(active: Bool) -> some View {
         #if os(iOS)
-        background(GeometryReader { geo in
-            Color.clear.preference(key: SkyDigitsTopKey.self,
-                                   value: geo.frame(in: .named(SkyCard.groundSpace)).minY)
-        })
+        background {
+            if active {
+                GeometryReader { geo in
+                    Color.clear.preference(key: SkyDigitsTopKey.self,
+                                           value: geo.frame(in: .named(SkyCard.groundSpace)).minY)
+                }
+            }
+        }
         #else
         self
         #endif
@@ -873,12 +907,16 @@ private extension View {
 
     /// Reports the skyline's ground line: this view's top edge moved by `offset` (see `SkyGroundLineKey`).
     @ViewBuilder
-    func reportingSkyGroundLine(offset: CGFloat) -> some View {
+    func reportingSkyGroundLine(offset: CGFloat, active: Bool) -> some View {
         #if os(iOS)
-        background(GeometryReader { geo in
-            Color.clear.preference(key: SkyGroundLineKey.self,
-                                   value: geo.frame(in: .named(SkyCard.groundSpace)).minY + offset)
-        })
+        background {
+            if active {
+                GeometryReader { geo in
+                    Color.clear.preference(key: SkyGroundLineKey.self,
+                                           value: geo.frame(in: .named(SkyCard.groundSpace)).minY + offset)
+                }
+            }
+        }
         #else
         self
         #endif

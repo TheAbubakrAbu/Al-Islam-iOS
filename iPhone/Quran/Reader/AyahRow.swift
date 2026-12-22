@@ -2299,24 +2299,7 @@ struct AyahRow: View, Equatable {
     /// presents the reciter list (`AyahSecondarySheet.reciter`).
     @ViewBuilder
     private func ayahPlaybackItems() -> some View {
-        Button {
-            settings.hapticFeedback()
-            quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id)
-        } label: {
-            Label("Play This Ayah", systemImage: "play.circle")
-        }
-
-        #if os(iOS)
-        // Each word's own clip in turn, lit as it sounds (WordClipPlayer); the same row stops it.
-        Button {
-            settings.hapticFeedback()
-            WordClipPlayer.shared.toggle(surah: surah.id, ayah: ayah.id)
-        } label: {
-            WordByWordMenuLabel(surah: surah.id, ayah: ayah.id)
-        }
-        #endif
-
-        Divider()
+        AyahPlayMenuRow(surah: surah.id, ayah: ayah.id)
 
         Button {
             settings.hapticFeedback()
@@ -2328,23 +2311,8 @@ struct AyahRow: View, Equatable {
         Divider()
 
         Menu {
-            Text("Repeat Count")
-                .foregroundStyle(.secondary)
-
-            ForEach([2, 3, 5, 10, 15, 20], id: \.self) { count in
-                Button {
-                    settings.hapticFeedback()
-                    quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: count)
-                } label: {
-                    Label("Repeat \(count)×", systemImage: "\(count).circle")
-                }
-            }
-
-            Button {
-                settings.hapticFeedback()
-                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: QuranPlayer.infiniteRepeat)
-            } label: {
-                Label("Repeat Forever", systemImage: "infinity")
+            RepeatCountMenuItems { count in
+                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: count)
             }
         } label: {
             Label("Repeat Ayah", systemImage: "repeat")
@@ -2362,6 +2330,21 @@ struct AyahRow: View, Equatable {
                                   quranPlayer: quranPlayer)
         } label: {
             Label("Play From Ayah", systemImage: "play.circle.fill")
+        }
+    }
+
+    /// The three things done most to an ayah, side by side at the top of its menu (2026-12-21): the first
+    /// line and the last two until then. The Quran tab's hold menu and the ayah sheet's ⋯ open on the same row.
+    private func ayahQuickRow(isBookmarked: Bool) -> some View {
+        MenuRow {
+            MenuRowToggle(String(localized: "Bookmark"), systemImage: isBookmarked ? "bookmark.fill" : "bookmark",
+                          isOn: isBookmarked) { toggleBookmarkOrConfirm() }
+            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
+                ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah.id, ayahNumber: ayah.id, settings: settings, quranData: quranData)
+            }
+            MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
+                requestSheet(.secondary(.share))
+            }
         }
     }
 
@@ -2499,6 +2482,8 @@ struct AyahRow: View, Equatable {
             return settings.isHafsDisplay
         }()
 
+        ayahQuickRow(isBookmarked: isBookmarked)
+
         if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             Button {
                 settings.hapticFeedback()
@@ -2514,33 +2499,7 @@ struct AyahRow: View, Equatable {
 
         // Ayah audio is Hafs-numbered, so playback follows the play menu's own gate.
         if settings.isHafsDisplay {
-            Button {
-                settings.hapticFeedback()
-                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id)
-            } label: {
-                Label("Play This Ayah", systemImage: "play.circle")
-            }
-
-            #if os(iOS)
-            Button {
-                settings.hapticFeedback()
-                WordClipPlayer.shared.toggle(surah: surah.id, ayah: ayah.id)
-            } label: {
-                WordByWordMenuLabel(surah: surah.id, ayah: ayah.id)
-            }
-            #endif
-
-            Divider()
-        }
-
-        Button {
-            settings.hapticFeedback()
-            toggleBookmarkOrConfirm()
-        } label: {
-            Label(
-                isBookmarked ? "Unbookmark Ayah" : "Bookmark Ayah",
-                systemImage: isBookmarked ? "bookmark.fill" : "bookmark"
-            )
+            AyahPlayMenuRow(surah: surah.id, ayah: ayah.id)
         }
 
         if canShowTafsir {
@@ -2550,22 +2509,6 @@ struct AyahRow: View, Equatable {
             } label: {
                 Label("See Tafsir", systemImage: "text.book.closed")
             }
-        }
-
-        Divider()
-
-        Button {
-            settings.hapticFeedback()
-            ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah.id, ayahNumber: ayah.id, settings: settings, quranData: quranData)
-        } label: {
-            Label("Copy Ayah", systemImage: "doc.on.doc")
-        }
-
-        Button {
-            settings.hapticFeedback()
-            requestSheet(.secondary(.share))
-        } label: {
-            Label("Share Ayah", systemImage: "square.and.arrow.up")
         }
 
         Divider()
@@ -2595,7 +2538,9 @@ struct AyahRow: View, Equatable {
             return settings.isHafsDisplay
         }()
 
-        VStack(alignment: .leading) {
+        Group {
+            ayahQuickRow(isBookmarked: isBookmarked)
+
             // While searching within the surah, the row's TAP scrolls down to the ayah in the full list -
             // the same jump offered here for discoverability (and as a swipe action on the row).
             if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -2611,17 +2556,7 @@ struct AyahRow: View, Equatable {
                 Divider()
             }
 
-            Button {
-                settings.hapticFeedback()
-                toggleBookmarkOrConfirm()
-            } label: {
-                Label(
-                    isBookmarked ? "Unbookmark Ayah" : "Bookmark Ayah",
-                    systemImage: isBookmarked ? "bookmark.fill" : "bookmark"
-                )
-            }
-
-            // Directly under the bookmark row, because it IS a bookmark action: picking a color saves
+            // Directly under the bookmark, because it IS a bookmark action: picking a color saves
             // the ayah and paints its bookmark in that color - the same Highlight menu page mode's
             // actions sheet and the history cards already offer (list-mode parity, user rule).
             Menu {
@@ -2680,13 +2615,6 @@ struct AyahRow: View, Equatable {
                 Label("Select Text", systemImage: "selection.pin.in.out")
             }
 
-            Button {
-                settings.hapticFeedback()
-                ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah.id, ayahNumber: ayah.id, settings: settings, quranData: quranData)
-            } label: {
-                Label("Copy Ayah", systemImage: "doc.on.doc")
-            }
-
             // Select mode from the ayah you are on, with it already checked (2026-11-18): the title
             // menu's Select Ayahs started with nothing, two menus away from the row. The actions sheet
             // carries the same action as a tile, in the same place (`AyahActionsSheet.textActions`).
@@ -2698,18 +2626,7 @@ struct AyahRow: View, Equatable {
                     Label("Select Ayahs", systemImage: "checkmark.circle")
                 }
             }
-
-            Button {
-                settings.hapticFeedback()
-                requestSheet(.secondary(.share))
-            } label: {
-                Label("Share Ayah", systemImage: "square.and.arrow.up")
-            }
         }
-        .lineLimit(nil)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 4)
-        .padding(.bottom, 2)
         #endif
     }
 }

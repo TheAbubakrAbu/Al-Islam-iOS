@@ -211,7 +211,7 @@ final class ReadingModeLandingTests: XCTestCase {
     }
 }
 
-/// The printed mushaf ("Printed Mushaf" in page mode's title menu) is offered only where its PDF is in
+/// The printed mushaf (Printed PDF, in the reader's reading menu) is offered only where its PDF is in
 /// the app, under `Mushaf PDFs/`. The project's folder reference for it has been turned into a plain
 /// group with no copy into the app three times (Version 4.6.5 Save 27, 4.6.6 Save 3, 4.6.7 Save 6);
 /// each time the option vanished without a word (Abu, 2026-11-29: "What happened to read as mushaf
@@ -223,5 +223,55 @@ final class MushafPDFBundleTests: XCTestCase {
             XCTAssertTrue(MushafPDFLibrary.isAvailable(for: tag), "\(tag): its PDF is not in the app")
         }
         XCTAssertEqual(MushafPDFLibrary.bundledHafsEditions.count, MushafHafsPDFEdition.allCases.count)
+    }
+}
+
+/// The buttons side by side in a menu (MenuRows.swift): the reader's layouts, the tabs' grid switch, the sorts.
+@MainActor
+final class MenuRowsTests: XCTestCase {
+    /// The system drops a fourth button to a line of its own, and one button alone under a row of three
+    /// is drawn as wide as the menu.
+    func testRowsHoldThreeAndNeverLeaveOneAlone() {
+        XCTAssertEqual(MenuRowTitle.rows(of: Array(0..<0)).count, 0)
+        XCTAssertEqual(MenuRowTitle.rows(of: Array(0..<1)).map(\.count), [1])
+        for count in 2...20 {
+            let rows = MenuRowTitle.rows(of: Array(0..<count))
+            XCTAssertEqual(rows.flatMap { $0 }, Array(0..<count), "\(count) items lost their order")
+            XCTAssertTrue(rows.allSatisfy { (2...3).contains($0.count) }, "\(count) items came out as \(rows.map(\.count))")
+        }
+        XCTAssertEqual(MenuRowTitle.rows(of: Settings.QuranSortMode.allCases).map(\.count), [3, 3, 3, 3])
+    }
+
+    /// "Two Columns" was drawn "Two Col-umns". A name that fits, and a name of one word, are left alone.
+    func testNamesBreakAtTheirSpace() throws {
+        let size = UIApplication.shared.preferredContentSizeCategory
+        try XCTSkipUnless(size == .large, "the widths are the standard text size's")
+        XCTAssertEqual(MenuRowTitle.fitted("Two Columns", columns: 3), "Two\nColumns")
+        XCTAssertEqual(MenuRowTitle.fitted("Two Columns", columns: 2), "Two Columns")
+        for name in ["List", "Pages", "Bookmark", "Transliteration"] {
+            XCTAssertEqual(MenuRowTitle.fitted(name, columns: 3), name)
+        }
+    }
+
+    /// Pages keeps the translation a page was set in; only the print and the Arabic give way to each other.
+    func testReadingLayoutSetsThePageText() {
+        let settings = Settings.shared
+        let (text, pages) = (settings.mushafPageLanguage, settings.quranPageMode)
+        defer {
+            settings.mushafPageLanguage = text
+            settings.quranPageMode = pages
+        }
+
+        settings.quranPageMode = true
+        settings.mushafPageLanguage = MushafPageLanguage.saheeh.rawValue
+        ReadingLayout.pages.setPageText(settings)
+        XCTAssertEqual(settings.mushafPageLanguage, MushafPageLanguage.saheeh.rawValue)
+        ReadingLayout.printed.setPageText(settings)
+        XCTAssertEqual(settings.mushafPageLanguage, MushafPageLanguage.pdf.rawValue)
+        XCTAssertEqual(ReadingLayout.current(settings), .printed)
+        ReadingLayout.list.setPageText(settings)
+        XCTAssertEqual(settings.mushafPageLanguage, MushafPageLanguage.pdf.rawValue, "List says nothing about a page")
+        settings.quranPageMode = false
+        XCTAssertEqual(ReadingLayout.current(settings), .list)
     }
 }

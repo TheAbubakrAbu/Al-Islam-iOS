@@ -49,7 +49,7 @@ private extension Settings {
     }
 
     func prayerTimeMessage(prefix: String, prayer: Prayer) -> String {
-        String(localized: "\(prefix): \(spokenPrayerName(for: prayer)) at \(formatDate(prayer.time)).")
+        String(localized: "\(prefix): \(spokenPrayerName(for: prayer)) at \(ClockFormat.spoken(prayer.time)).")
     }
 }
 
@@ -72,7 +72,7 @@ struct WhenIsPrayerIntent: AppIntent {
         }
 
         if let prayer = prayers.first(where: matchesRequestedPrayer) {
-            let message = String(localized: "\(settings.spokenPrayerName(for: prayer)) is at \(settings.formatDate(prayer.time)).")
+            let message = String(localized: "\(settings.spokenPrayerName(for: prayer)) is at \(ClockFormat.spoken(prayer.time)).")
             return .result(value: message, dialog: IntentDialog(stringLiteral: message))
         }
 
@@ -97,7 +97,7 @@ struct CurrentPrayerIntent: AppIntent {
         settings.fetchPrayerTimes()
 
         if let currentPrayer = settings.currentPrayer {
-            let message = String(localized: "Current prayer: \(settings.spokenPrayerName(for: currentPrayer)) (\(settings.formatDate(currentPrayer.time))).")
+            let message = String(localized: "Current prayer: \(settings.spokenPrayerName(for: currentPrayer)) (\(ClockFormat.spoken(currentPrayer.time))).")
             return .result(value: message, dialog: IntentDialog(stringLiteral: message))
         }
 

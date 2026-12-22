@@ -32,9 +32,9 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         let app = launch(["-quranPageMode", "-mushafPageLanguage", "arabic", "-lastRead", "2:1", "-openSurahPicker"])
         pickSurah(app, 5)
         assertTitle(app, names: "Al-Ma'idah", after: "picking al-Ma'idah in page mode")
-        switchReadingMode(app, to: "Read as Text List")
+        switchReadingMode(app, to: "List")
         assertListShows(app, surah: 5)
-        assertTitle(app, names: "Al-Ma'idah", after: "Read as Text List")
+        assertTitle(app, names: "Al-Ma'idah", after: "List")
     }
 
     /// Page mode on al-Ikhlas (page 604); Choose Surah picks al-Falaq on the SAME page: nothing turns,
@@ -43,7 +43,7 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         let app = launch(["-quranPageMode", "-mushafPageLanguage", "arabic", "-lastRead", "112:1", "-openSurahPicker"])
         pickSurah(app, 113)
         assertTitle(app, names: "Al-Falaq", after: "picking al-Falaq on its own page")
-        switchReadingMode(app, to: "Read as Text List")
+        switchReadingMode(app, to: "List")
         assertListShows(app, surah: 113)
     }
 
@@ -53,8 +53,8 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         let app = launch(["-quranListMode", "-lastRead", "112:1", "-openSurahPicker"])
         pickSurah(app, 113)
         assertListShows(app, surah: 113)
-        switchReadingMode(app, to: "Read as Mushaf Pages")
-        assertTitle(app, names: "Al-Falaq", after: "Read as Mushaf Pages")
+        switchReadingMode(app, to: "Pages")
+        assertTitle(app, names: "Al-Falaq", after: "Pages")
         assertPage(app, 604)
     }
 
@@ -62,9 +62,9 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
     func testPickedMidPageSurahSurvivesTheRoundTrip() {
         let app = launch(["-quranPageMode", "-mushafPageLanguage", "arabic", "-lastRead", "2:1", "-openSurahPicker"])
         pickSurah(app, 5)
-        switchReadingMode(app, to: "Read as Text List")
+        switchReadingMode(app, to: "List")
         assertListShows(app, surah: 5)
-        switchReadingMode(app, to: "Read as Mushaf Pages")
+        switchReadingMode(app, to: "Pages")
         assertTitle(app, names: "Al-Ma'idah", after: "the second Read as Pages")
         assertPage(app, 106)
     }
@@ -181,13 +181,13 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         XCTFail("the Choose Surah sheet is still open after tapping surah \(id)")
     }
 
-    /// Opens the reader's title menu and taps "Read as Text List" / "Read as Mushaf Pages".
+    /// Opens the reader's reading menu (the book button) and taps List, Pages or Printed PDF.
     private func switchReadingMode(_ app: XCUIApplication, to item: String) {
-        let title = app.buttons["readerTitleMenu"]
-        XCTAssertTrue(title.waitForExistence(timeout: 10), "no reader title menu on screen")
-        title.tap()
-        let button = app.buttons[item]
-        XCTAssertTrue(button.waitForExistence(timeout: 5), "the title menu has no \(item)")
+        let menu = app.buttons["readerReadingMenu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 10), "no reading menu on screen")
+        menu.tap()
+        let button = app.buttons[item].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "the reading menu has no \(item)")
         button.tap()
         Thread.sleep(forTimeInterval: 4)
     }

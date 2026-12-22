@@ -21,7 +21,7 @@ struct PracticePicturesView: View {
                         StudyClimb(stages: Self.stages(progress), accent: appearance.accent) { opened = $0 }
                     }
                 } header: {
-                    ResourceSectionHeader(String(localized: "THE CLIMB"), icon: "mountain.2")
+                    ResourceSectionHeader(String(localized: "THE CLIMB"), icon: NewerSymbol.named("mountain.2"))
                 }
 
                 Section {

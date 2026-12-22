@@ -17,6 +17,10 @@ struct QuranSearchFilterBar: View {
     /// Inside one surah or page (the reader's search, page mode's find bar) only the filters that
     /// shape the words apply: Match, Words, Without and Search In.
     var inReader = false
+    /// The search in hand is by root (the switch is on Root and the typed text is Arabic): the two
+    /// rules about a word's spelling, Exact Letters and Match, step out of the row, as they leave
+    /// the sheet. A root is not a spelling, and a button that changes nothing is worse than none.
+    var rootInForce = false
     let onOpenSheet: () -> Void
 
     var body: some View {
@@ -26,10 +30,12 @@ struct QuranSearchFilterBar: View {
 
                 // First, and always in the row, so it is easy to spot (Abu, 2026-12-20: "an easy button
                 // for all search filters near the beginning").
-                chipButton(title: SearchLetters.title, systemImage: "equal", isOn: filters.exactLetters) {
-                    filters.exactLetters.toggle()
+                if !rootInForce {
+                    chipButton(title: SearchLetters.title, systemImage: "equal", isOn: filters.exactLetters) {
+                        filters.exactLetters.toggle()
+                    }
+                    .accessibilityHint(SearchLetters.detail)
                 }
-                .accessibilityHint(SearchLetters.detail)
 
                 if filters.hasSessionFilters {
                     chipButton(title: String(localized: "Reset"), systemImage: "xmark", isOn: false) {
@@ -40,7 +46,7 @@ struct QuranSearchFilterBar: View {
                 // The reader's bar is four buttons, all of them about the words: it shows them all.
                 if inReader || showsEveryButton {
                     divider
-                    matchMenu
+                    if !rootInForce { matchMenu }
                     combineMenu
                     withoutChip
 
@@ -331,28 +337,160 @@ private extension View {
 struct QuranWordRootSwitch: View {
     @Binding var filters: QuranSearchFilters
     /// What is known of the typed text (`QuranRankedSearch.typedRoots`): two words read "Words",
-    /// two roots "Roots". Nil reads as one of each.
+    /// two roots "Roots". Nil (the answer for this text is still on its way) reads by `typedWords`.
     var known: QuranRankedSearch.Outcome? = nil
+    /// How many words are typed (`QuranWordRootSwitch.wordCount`), for the names until `known`
+    /// is in, so they do not blink between one and many on every keystroke.
+    var typedWords = 1
     /// Runs after a tap changed the side, for a screen with something of its own to do then.
     var onChange: ((Bool) -> Void)? = nil
+    /// Page mode's find card, where a native segmented control takes no touches
+    /// (`DrawnSegmentedSwitch`): the same switch, drawn.
+    var drawn = false
+
+    private var manyWords: Bool { (known?.words ?? typedWords) > 1 }
+    private var manyRoots: Bool { (known?.roots.count ?? typedWords) > 1 }
+
+    /// The words in what was typed, operators aside.
+    static func wordCount(_ text: String) -> Int {
+        QuranSearchFilters.plainWords(text).split(separator: " ").count
+    }
+
+    /// Whether a screen offers the switch for what is typed: as soon as it holds Arabic letters,
+    /// before anything is known of its roots. Waiting for the roots (the first rule) made the row
+    /// leave and come back about 200 ms after every keystroke, and as the FIRST row of the
+    /// results it pushed the whole list up and down each time (Abu, 2026-12-21: "sometimes
+    /// scrolls, sometimes doesn't, sometimes smooth sometimes buggy").
+    static func offered(for text: String) -> Bool {
+        MorphologyStore.isBundled && text.containsArabicLetters
+    }
+
+    private func choose(_ byRoot: Bool) {
+        guard byRoot != filters.byRoot else { return }
+        Settings.shared.hapticFeedback()
+        filters.byRoot = byRoot
+        onChange?(byRoot)
+    }
 
     var body: some View {
-        Picker("Word or Root", selection: Binding(
-            get: { filters.byRoot },
+        if drawn {
+            DrawnSegmentedSwitch(label: "Word or Root", segments: [
+                .init(value: false, title: manyWords ? String(localized: "Words") : String(localized: "Word")),
+                .init(value: true, title: manyRoots ? String(localized: "Roots") : String(localized: "Root"))
+            ], selection: filters.byRoot, select: choose)
+        } else {
             // A plain assignment: an animated selection makes the segmented indicator slide, snap
             // back and slide again (the rule at `SettingsQuranView.arabicFontPicker`).
-            set: { byRoot in
-                guard byRoot != filters.byRoot else { return }
-                Settings.shared.hapticFeedback()
-                filters.byRoot = byRoot
-                onChange?(byRoot)
+            Picker("Word or Root", selection: Binding(get: { filters.byRoot }, set: choose)) {
+                Text(manyWords ? "Words" : "Word").tag(false)
+                Text(manyRoots ? "Roots" : "Root").tag(true)
             }
-        )) {
-            Text((known?.words ?? 1) > 1 ? "Words" : "Word").tag(false)
-            Text((known?.roots.count ?? 1) > 1 ? "Roots" : "Root").tag(true)
+            .pickerStyle(.segmented)
+            .labelsHidden()
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
+    }
+}
+
+/// A segmented switch drawn in SwiftUI to the native one's measure: a capsule track 32 pt tall,
+/// the chosen segment a lighter capsule, equal segments. For the one place a native
+/// `Picker(.segmented)` does not work: page mode's find card hangs over the page, outside the bar
+/// it belongs to, and there the UIKit control never got its touches (measured 2026-12-21: the
+/// SwiftUI button beside it took a tap, the two pickers took none). A segment may carry a count,
+/// drawn quieter than its name. Everywhere a native one works, use the native one.
+struct DrawnSegmentedSwitch<Value: Hashable>: View {
+    struct Segment: Identifiable {
+        let value: Value
+        let title: String
+        var count: Int? = nil
+        var id: Value { value }
+    }
+
+    let label: LocalizedStringKey
+    let segments: [Segment]
+    let selection: Value
+    let select: (Value) -> Void
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        // One text size for every segment: when the longest name would not fit its share, the
+        // whole row steps down together, never one label alone.
+        ViewThatFits(in: .horizontal) {
+            row(.footnote)
+            row(.caption)
+            row(.caption2)
+        }
+        .padding(2)
+        .background(Capsule().fill(Color.primary.opacity(0.08)))
+        // As the native control: its names do not grow with the largest text sizes.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .animation(.easeOut(duration: 0.15), value: selection)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label)
+    }
+
+    private func row(_ font: Font) -> some View {
+        EqualSegmentsLayout {
+            ForEach(segments) { segment in
+                let chosen = segment.value == selection
+                Button {
+                    if !chosen { select(segment.value) }
+                } label: {
+                    HStack(spacing: 4) {
+                        // Both weights hold the width, so choosing a segment moves nothing.
+                        ZStack {
+                            Text(segment.title).fontWeight(.semibold).opacity(chosen ? 1 : 0)
+                            Text(segment.title).fontWeight(.medium).opacity(chosen ? 0 : 1)
+                        }
+                        if let count = segment.count {
+                            Text(String(count).localizedDigits)
+                                .fontWeight(.medium)
+                                .monospacedDigit()
+                                .foregroundStyle(Color.secondary)
+                        }
+                    }
+                    .font(font)
+                    .lineLimit(1)
+                    .fixedSize()
+                    // The label colours themselves, not the levels of whatever tint the bar around
+                    // the switch wears (inside the find bar `.primary` came out in the accent).
+                    .foregroundStyle(Color.primary)
+                    .padding(.horizontal, 8)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 28)
+                    .background {
+                        if chosen {
+                            Capsule()
+                                .fill(colorScheme == .dark ? Color.white.opacity(0.22) : Color.white)
+                                .shadow(color: .black.opacity(colorScheme == .dark ? 0 : 0.12), radius: 2, y: 1)
+                        }
+                    }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
+            }
+        }
+    }
+}
+
+/// Equal widths across the width proposed; with none proposed, each as wide as the widest wants
+/// to be, which is what lets `ViewThatFits` ask whether every name fits its share.
+private struct EqualSegmentsLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
+        let widest = ideal.map(\.width).max() ?? 0
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? widest * CGFloat(subviews.count)
+        return CGSize(width: width, height: ideal.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard !subviews.isEmpty else { return }
+        let width = bounds.width / CGFloat(subviews.count)
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX + width * CGFloat(index), y: bounds.minY),
+                          proposal: ProposedViewSize(width: width, height: bounds.height))
+        }
     }
 }
 
@@ -362,10 +500,12 @@ struct QuranWordRootSwitch: View {
 struct QuranWordRootCaption: View {
     let byRoot: Bool
     let known: QuranRankedSearch.Outcome?
+    /// As on the switch: how many words are typed, until `known` is in.
+    var typedWords = 1
 
     var body: some View {
         if !byRoot {
-            Text((known?.words ?? 1) > 1 ? "The words you typed." : "The word you typed.")
+            Text((known?.words ?? typedWords) > 1 ? "The words you typed." : "The word you typed.")
         } else if let known {
             let letters = known.roots.compactMap { MorphologyStore.shared.root(id: $0)?.letters }
             let unrooted = known.rootless.map { "\u{201C}\($0)\u{201D}" }.formatted(.list(type: .and))

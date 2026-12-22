@@ -85,7 +85,8 @@ struct TravelingModeBanner: View {
     private var distanceLine: String {
         let homeCity = settings.homeLocation?.displayCity.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard let home = settings.homeLocation,
-              let here = live.currentLocation,
+              // In the air it is the plane that is far from home, not the city it left.
+              let here = FlightMode.shared.aircraftLocation() ?? live.currentLocation,
               here.latitude != 1000, here.longitude != 1000
         else {
             return homeCity.isEmpty ? String(localized: "away from home") : String(localized: "away from \(homeCity)")

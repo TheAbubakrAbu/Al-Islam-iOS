@@ -26,6 +26,7 @@ struct ProvingCaseView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: no single argument in this library is asked to carry the whole weight of Islam. Each chapter examines one line of evidence, and the case is that one explanation, the one the Quran gives for itself, accounts for all of them together with fewer assumptions than any rival. This chapter explains that method, sets fair ground rules for both sides, and maps the library."),
+            .figure("caseTree"),
         ]),
         ArticleSection("ONE CASE, MANY STRANDS", [
             .markdown("Proving Islam, whose long study **The Complete Case** this library adapts, begins with its method before it offers a single proof. The case, in its words, is **cumulative and converging**. No one argument is presented as decisive on its own. A critic can call one prophecy luck, one historical detail borrowing, one scientific statement coincidence, one ethical teaching moral genius and one literary feature talent, and each answer, taken alone, may sound reasonable."),
@@ -51,12 +52,14 @@ struct ProvingCaseView: View {
             .longOnly(.text("The Quran asked its first hearers to do exactly this kind of thinking, honestly, and away from the pressure of the crowd:")),
             .longOnly(.ayah("34:46", words: 1...11)),
             .longOnly(.text("Two honest limits apply. Parsimony is a guide to judgment, not a proof on its own. And the strands are not all equally strong: the chapters of this library say which evidence is decisive and which rests on a reading of the text, so that each reader can weigh them for himself.")),
+            .figure("coinTosses"),
         ]),
         ArticleSection("AGREE THE STANDARD FIRST", [
             .text("Before any evidence is weighed, two questions should be settled, because every later argument depends on them."),
             .step("1. **Does God exist, and could He speak to mankind through a chosen man?** If not, no evidence of prophethood could ever count, and the honest place to begin is that prior question. Jews and Christians who hold to their scriptures already say yes, and so the objection that miracles are impossible is not open to them."),
             .step("2. **What would count, for you, as evidence of a prophet?** Name the standard before looking at the evidence, then apply it evenly: to Muhammad (peace and blessings be upon him), and to the prophets you already accept."),
             .shortOnly(.text("A standard agreed in advance is fair to both sides. It stops the Muslim from claiming every coincidence as a miracle, and it stops the sceptic from raising the bar each time it is met.")),
+            .figure("fairTest"),
             .door(.article("ProvingGodView")),
             .longOnly(.text("Proving Islam presents this as a way to stop an opponent from moving the goalposts. It is better understood as fairness to both sides. A standard agreed in advance stops the Muslim from claiming every coincidence as a miracle, and it stops the sceptic from raising the bar each time it is met. It is also how the Prophet himself began his public call: he first asked his people to confirm what they already knew of him, and only then delivered his message:")),
             .longOnly(.hadith("bukhari:4971", cite: "Sahih al-Bukhari 4971", arabic: 56...82, english: [43...88])),
@@ -168,6 +171,7 @@ struct ProvingFingerprintView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: every great human mind leaves the fingerprints of its age in its work, errors that no one now defends. The Quran came through one man over twenty-three years of persecution, grief, war and government, and the marks such a life should leave in a book are missing. Proving Islam calls this the human fingerprint test. This chapter sets it out, and states plainly what it claims and what it does not."),
+            .figure("thinkerLives"),
         ]),
         ArticleSection("THE UNIVERSAL PATTERN", [
             .text("Every human intellectual tradition eventually shows its human origin. This is not because people are foolish; it is because they are limited. Each of us inherits the assumptions of an age, corrects some of them, and unknowingly keeps others. The greatest minds in history are no exception, and their mistakes were the mistakes of their times:"),
@@ -186,6 +190,7 @@ struct ProvingFingerprintView: View {
                 ["Newton", "A particle theory of light"],
                 ["Darwin", "Tiny “gemmules” from the body carry heredity"],
             ], note: "Each of them was brilliant, and each was held by the limits of his century.")),
+            .figure("mistakesStood"),
         ]),
         ArticleSection("23 YEARS THAT SHOULD HAVE LEFT MARKS", [
             .text("The Quran was not written in one calm sitting. It came to the Prophet (peace and blessings be upon him) in portions over about twenty-three years, from around his fortieth year until his death, and those years held almost everything that shakes a human voice."),
@@ -209,6 +214,7 @@ struct ProvingFingerprintView: View {
             .longOnly(.ayah("5:8", words: 8...18)),
             .longOnly(.ayah("33:37", words: 13...24)),
             .shortOnly(.text("None of them is there. It named outcomes in advance, and none is on record as having failed. It speaks of the sky in words any observer can check, and it does not teach the spheres of its age. It commands justice against oneself and one’s relatives, and toward a hated people. It rebukes the man who recited it. Its style develops across twenty-three years as one voice. And it is recited today as it was taught. The chapters below take each mark in turn.")),
+            .figure("whatTheYearsHeld"),
             .door(.article("ProvingProphecyView")),
             .door(.article("ProvingScienceView")),
             .door(.article("ProvingEthicsView")),
@@ -307,6 +313,7 @@ struct ProvingProphetView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: a claim to speak for God is also a claim about the man who makes it. The people who knew Muhammad (peace and blessings be upon him) best, his wife, his townsmen, and his fiercest enemy, all testified that he did not lie; every motive a fraud could have (money, power, praise, pleasure, revenge, an easy life) fails against the sound record of his life; and the book he recited corrected him in public."),
+            .figure("seerahYears"),
         ]),
         ArticleSection("EXAMINE THE CLAIMANT", [
             .text("When a man says that God has spoken to him, there are only a few possibilities: he is telling the truth, he is lying, or he is deceived. So Proving Islam turns from the book to the man: we do not only weigh the claim, we weigh the claimant. People lie for reasons, among them money, status, power, pleasure, revenge, the advantage of their tribe, or a troubled mind, and a claim kept up for twenty-three years, in public and among enemies, leaves a long trail. This page follows that trail using the sound reports only: what his wife, his townsmen, and his enemies said of him, and what his life shows about each motive."),
@@ -354,6 +361,7 @@ struct ProvingProphetView: View {
             ])),
             .longOnly(.text("Historians give special weight to the testimony of a hostile witness, and this is hostile testimony under cross-examination. The only insinuation Abu Sufyan managed was that Quraysh did not yet know what the Prophet would do during the truce. The treaty answered him: when Abu Baseer, a new Muslim from Quraysh, escaped to Madinah and Quraysh sent two men to claim him under its terms, the Prophet handed him over to them (Sahih al-Bukhari 2731).")),
             .longOnly(.hadith("bukhari:2731", cite: "Sahih al-Bukhari 2731", arabic: 1455...1485, english: [2399...2446])),
+            .figure("heracliusAnswers"),
         ]),
         ArticleSection("EVERY MOTIVE TESTED", [
             .text("Proving Islam’s next step is to take each motive a fraud could have and test it against the record. Here is that record, one line for each motive, from the Quran and the sound reports:"),
@@ -391,6 +399,7 @@ struct ProvingProphetView: View {
             .longOnly(.hadith("bukhari:2916", cite: "Sahih al-Bukhari 2916", arabic: 20...34, english: [0...17])),
             .longOnly(.hadith("bukhari:6459", cite: "Sahih al-Bukhari 6459", arabic: 24...80, english: [0...92])),
             .longOnly(.text("Nor could pressure move him. The well-known words about the sun in his right hand and the moon in his left come through a weak chain, so this page leaves them aside, but a sound report of a similar scene exists. When Quraysh complained about him to his uncle Abu Talib, the Prophet pointed to the sun and said that he was no more able to give up his mission than they were able to light a flame from it (reported by Abu Ya‘la and al-Haakim from Aqeel ibn Abi Talib; al-Albani graded its chain hasan, as-Silsilah as-Sahihah 92).")),
+            .figure("motives"),
         ]),
         ArticleSection("A BOOK THAT CORRECTS ITS MESSENGER", [
             .longOnly(.text("Proving Islam states the next test sharply: a false prophet protects his ego, and the Quran does not behave like a man protecting himself. Surah ‘Abasa opens by reproaching the Prophet (peace and blessings be upon him) for frowning and turning away from a blind man, Ibn Umm Maktoom, who had come asking to be guided while the Prophet was trying to win over a leader of the idolaters (Jami‘ at-Tirmidhi 3331; its chain graded Sahih by al-Albani):")),
@@ -434,6 +443,7 @@ struct ProvingProphetView: View {
             .ayah("69:44-47"),
             .versus(ArticleVersus.Side("A man who composes", caption: "He **can edit** his revelation."), ArticleVersus.Side("A man who receives", caption: "He **cannot**. Twenty-three years of conduct, the public corrections among them, fit a man carrying a message, not writing one."), quranic: false, correct: .right),
             .longOnly(.callout("Proving Islam sets the profile out side by side. A fraud optimises; a politician negotiates; a poet seeks praise; a king seeks wealth; a liar avoids claims that can be checked. Muhammad (peace and blessings be upon him) refused wealth, refused compromise, accepted humiliation, made predictions that could be checked, denied authorship of the most admired text in the Arabic language, and submitted to a revelation that restrained and corrected him. Whatever model of the man a critic proposes has to survive contact with that record.", title: "The Profile Contradiction", icon: "scalemass.fill")),
+            .figure("hisTwoKinds"),
             .door(.article("ProvingProphecyView")),
         ]),
         ArticleSection("SIGNS SEEN BY CROWDS", only: .long, [
@@ -526,6 +536,7 @@ struct ProvingContinuationView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: Islam does not claim that a new religion began in seventh-century Arabia. It claims that one message, to worship Allah (Glorified and Exalted be He) alone, was carried by a long line of messengers from Adam (peace be upon him) to Muhammad (peace and blessings be upon him), each confirming those before him and each opposed in the same way, and that the last of them brought a book kept safe so that no further messenger would be needed."),
+            .figure("namedBars"),
         ]),
         ArticleSection("NOT A NEW RELIGION", [
             .text("Critics often describe Islam as a religion that Muhammad (peace and blessings be upon him) founded. Islam’s own claim is the reverse, and Proving Islam rightly treats it as the frame of the whole case: one message, to worship God alone, submit to Him, and live with justice and mercy, was sent through a long line of prophets; it was forgotten or altered after them; and it was restored and completed with the last. The Quran tells him to say so in so many words:"),
@@ -542,6 +553,7 @@ struct ProvingContinuationView: View {
                 ArticleStat("4", "times Muhammad ﷺ is named (and once as Ahmad)"),
             ])),
             .longOnly(.text("A book composed to glorify its author would not look like this. It reads like what it says it is: the latest chapter of a very old story.")),
+            .figure("sentAgain"),
         ]),
         ArticleSection("THE SAME WORDS IN EVERY MOUTH", [
             .text("The clearest mark of one message is one sentence. Surah al-A‘raf tells the stories of several prophets in turn, and each of them opens his mission with the same words. Nuh (peace be upon him) to his people:"),
@@ -564,6 +576,7 @@ struct ProvingContinuationView: View {
             .longOnly(.text("Muslims read this as the call every prophet made, still standing in the scriptures of those who came before. The Quran reports Isa saying it to the Children of Israel in his own words: worship Allah, my Lord and your Lord (Quran 5:72).")),
             .longOnly(.ayah("5:72", words: 10...17)),
             .longOnly(.door(.article("ProphetIsaView"))),
+            .figure("nationsMap"),
         ]),
         ArticleSection("ONE RELIGION AND MANY LAWS", [
             .longOnly(.text("One message does not mean identical rulings. The prophets shared one religion: belief in Allah (Glorified and Exalted be He) alone and submission to Him. The laws given to each people differed in their details, for the Quran says that to each it gave a law and a way (Quran 5:48).")),
@@ -612,11 +625,13 @@ struct ProvingContinuationView: View {
                 ArticleChainLink("Muhammad ﷺ", "The Messenger of Allah and the Seal of the Prophets"),
             ], caption: "The great messengers in the order the hadith of intercession names them (Sahih al-Bukhari 4712)"),
             .text("Between them came many more: Hud, Salih, Lut, Isma‘il, Ishaq, Ya‘qub, Yusuf, Shu‘ayb, Harun, Dawud, Sulayman, Yunus, Zakariya, and Yahya (peace be upon them all), and others whose names Allah did not tell us (Quran 4:163-164). Belief in every one of them is part of a Muslim’s faith."),
+            .figure("prophetTree"),
             .door(.article("ProphetsView")),
             .door(.article("ProphetMusaView")),
         ]),
         ArticleSection("THE SIGNS THEY CAME WITH", only: .long, [
             .text("One message, and one pattern in how it was confirmed. Each messenger came with signs suited to his people, and the Quran tells them one by one: the ark, the wind, the she-camel, the fire that did not burn, the staff and the sea, iron softened and the wind made to serve, the child who spoke from the cradle. The Miracles of the Prophets library sets each beside its verses:"),
+            .figure("signsLine"),
             .door(.prophetMiracle("why")),
             .door(.prophetMiracle("nuh-ark")),
             .door(.prophetMiracle("hud-wind")),
@@ -730,6 +745,7 @@ struct ProvingStylometryView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the Quran and the sayings of the Prophet (peace and blessings be upon him) came from the same man, in the same language, over the same twenty-three years, yet they do not read like the work of one author. Classical scholars heard the difference, and two modern studies have measured it: the Quran speaks with one consistent voice from beginning to end, and that voice is not the voice of his own speech. Style alone cannot prove where the Quran came from, but it closes off the simplest explanation of it."),
+            .figure("styleBars"),
         ]),
         ArticleSection("ONE MAN AND TWO KINDS OF SPEECH", [
             .text("The Quran and the sayings of the Prophet (peace and blessings be upon him) reached the world through one mouth. The same man recited both, in the same Arabic, to the same community, over the same twenty-three years. If he had composed the Quran himself, the two would be one author’s work in two moods. They do not read that way, and Proving Islam calls this the two-author problem."),
@@ -764,17 +780,19 @@ struct ProvingStylometryView: View {
             .longOnly(.ayah("29:48")),
             .longOnly(.text("Forty years among his people had given them a full measure of how he spoke. Nothing in that measure prepared them for what he began to recite, and the verse invites them to draw the conclusion. What al-Baaqillaani did by ear, modern stylometry tries to do by count.")),
             .shortOnly(.text("What al-Baaqillaani did by ear, modern stylometry tries to do by count.")),
+            .figure("countedLater"),
             .door(.article("ProvingSourcesView")),
         ]),
         ArticleSection("WHAT THE COMPUTER FOUND", [
             .markdown("**Stylometry** measures the habits of a writer that he does not choose on purpose: how often he uses the small connecting words, how long his words and sentences run, which sounds his lines end on. It is used to settle disputed authorship, and in 2012 **Haleem Sayoud**, a professor of electronics and computer science at the University of Science and Technology Houari Boumediene in Algiers, applied it to the Quran and the hadith in the peer-reviewed journal Literary and Linguistic Computing (volume 27, issue 4)."),
-            .longOnly(.text("He took the whole Quran, about 87,000 words, and a sample of about 23,000 words of hadith from Sahih al-Bukhari, and ran three series of experiments on them: nine on each text taken whole, five on four segments cut from each, and two in which classification programs had to sort unlabelled segments by author.")),
+            .longOnly(.text("He took the whole Quran, about 87,000 words by his count, and a sample of about 23,000 words of hadith from Sahih al-Bukhari, and ran three series of experiments on them: nine on each text taken whole, five on four segments cut from each, and two in which classification programs had to sort unlabelled segments by author.")),
             .longOnly(.stats([ArticleStat("62%", "of the distinct words in the hadith sample never occur in the Quran"), ArticleStat("83%", "of the Quran’s distinct words never occur in the hadith sample"), ArticleStat("2.52 vs 0.46", "average rhyme between neighbouring sentences, Quran vs hadith"), ArticleStat("100%", "sorting accuracy with almost every feature and classifier tried")])),
             .longOnly(.text("The vocabulary figures need one caution, which Sayoud gave himself: the Quran is nearly four times the size of the hadith sample, and a larger text will always hold more words that a smaller one lacks. That is why he also cut both books into segments of about ten pages each and compared like with like. The segments of each book resembled one another clearly more than they resembled any segment of the other, and when programs were given one segment of each book as a reference and asked to assign the rest, almost every method sorted every segment correctly.")),
             .text("His rhyme measure tells the story most simply. He scored each sentence by how closely its ending matched the endings of its neighbours. The Quran averaged about 2.5 and the hadith under 0.5, and the figure stayed almost the same in every segment of each. The Quran rhymes from beginning to end; the everyday speech of the Prophet (peace and blessings be upon him), however eloquent, does not."),
             .quote(text: "“We can statistically state that the two investigated books have two different authors or at least two different styles.” (Haleem Sayoud, ‘Author discrimination between the Holy Quran and Prophet’s statements,’ Literary and Linguistic Computing 27:4, 2012)"),
             .longOnly(.text("In his discussion Sayoud went further and concluded that the Quran was not written by the Prophet and that it has a single author of its own. The careful wording in the quotation above, two authors or at least two styles, is the part the numbers themselves establish.")),
             .longOnly(.markdown("**A note on the sources.** Sayoud later expanded this work into a book, Investigation on the Author’s Style and the Authenticity of the Holy Quran, and self-published its third edition (2025) on the open repository Zenodo. That book has not been through peer review, although the Proving Islam page describes it as peer-reviewed, so the figures on this page are taken only from the 2012 journal article.")),
+            .figure("rhymeBars"),
         ]),
         ArticleSection("ONE VOICE FROM MAKKAH TO MADINAH", [
             .markdown("The second study asks a different question: does the Quran itself come from one author? **Behnam Sadeghi**, then an assistant professor of religious studies at Stanford University, published a ninety-page stylometric analysis of the entire Quran in the journal Arabica in 2011 (“The Chronology of the Quran: A Stylometric Research Program,” volume 58, pages 210–299)."),
@@ -847,6 +865,7 @@ struct ProvingPreservationView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the Quran was never left to a single fragile copy. It is kept at once in memory, in daily prayer, in chains of teachers, in the copies sent out by Uthman (may Allah be pleased with him), and by communities that correct one another, and the oldest manuscripts agree with the text recited today. Allah (Glorified and Exalted be He) promised this while the Muslims were a persecuted few, and the promise has held for fourteen centuries."),
+            .figure("quranPath"),
         ]),
         ArticleSection("THE ALPHABET TEST", [
             .text("Proving Islam begins with a simple picture. A child recites the alphabet and says “A, B, C, G,” and everyone in the room corrects him at once. No one runs to check a manuscript. The sequence is safe because millions of people carry it, and an error has nowhere to hide."),
@@ -911,11 +930,13 @@ struct ProvingPreservationView: View {
                 ArticleBranch("Lower text", "Erased. A Quran outside the Uthmanic line of copies: a Companion’s copy."),
                 ArticleBranch("Upper text", "Written over it by a later hand: the standard Quran."),
             ])),
+            .figure("manuscriptAges"),
         ]),
         ArticleSection("THE READINGS ARE NOT RIVAL TEXTS", only: .long, [
             .text("Readers who learn that the Quran is recited in ten canonical readings sometimes suspect a crack in this picture. The opposite is true. The Prophet (peace and blessings be upon him) himself taught the Quran in more than one way. Two Companions, Umar and Hishaam ibn Hakeem (may Allah be pleased with them), once recited Surah al-Furqan differently, and Umar brought Hishaam to the Prophet, who had each of them recite, approved both, and said:"),
             .hadith("bukhari:4992", cite: "Sahih al-Bukhari 4992", arabic: 177...187, english: [204...237]),
             .text("The ten readings are the ways of recitation that reached later generations through mass transmission, each fitting the consonantal outline of the Uthmanic copies and traced through named chains of teachers to the Prophet. Their differences lie in pronunciation and in word forms the outline allows, such as maaliki and maliki in al-FaatiHah, and they never contradict one another. They are part of what was preserved, recorded letter by letter, not evidence that the text drifted. Readings outside that outline, like some of those in the Companions’ personal copies, are classed as irregular and are not recited as Quran."),
+            .figure("tenCities"),
             .door(.article("QiraatView")),
         ]),
         ArticleSection("THE BIBLE AND ITS OWN SCHOLARS", only: .long, [
@@ -927,6 +948,8 @@ struct ProvingPreservationView: View {
             .bullet("**The canon itself.** Protestant Bibles hold 66 books, Catholic Bibles 73, and the Ethiopian Orthodox canon 81."),
             .versus(ArticleVersus.Side("The Bible", caption: "A library of books in Hebrew, Aramaic and Greek, **carried by manuscripts**, the originals lost, and the **canon differs** between churches."), ArticleVersus.Side("The Quran", caption: "One book in the Arabic it came down in, **carried by memory and by copies checked against memory**, the same 114 surahs for every Muslim."), correct: .right),
             .text("None of this is said to belittle Christians, whose own scholars have documented it openly and whose Bibles often mark these passages themselves. It is the difference the Quran names: a scripture entrusted to its guardians, and a scripture whose keeping Allah (Glorified and Exalted be He) took upon Himself."),
+            .figure("bibleBooks"),
+            .figure("twoScriptures"),
             .door(.article("ProvingScriptureView")),
         ]),
         ArticleSection("COMMON QUESTIONS", [
@@ -972,6 +995,7 @@ struct ProvingIjazView: View {
         ArticleSection("SUMMARY", [
             .text("In short: the Quran challenged the most eloquent people of its time to produce even one surah like it, told them in advance that they never would, and they never did, though they opposed it for some twenty years with boycott, exile and war. Its enemies’ own verdicts, the prostration at the end of Surah an-Najm, and the people who wept on hearing it are the witnesses of this chapter, and the challenge is still open."),
             .root("ijaz"),
+            .figure("challengeStair"),
         ]),
         ArticleSection("A MIRACLE THAT STAYED OPEN", [
             .text("The signs given to earlier prophets were events: they had to be seen, and they ended with the generation that saw them. The Prophet (peace and blessings be upon him) pointed to a different kind of sign:"),
@@ -1018,6 +1042,7 @@ struct ProvingIjazView: View {
             .longOnly(.text("Their labels kept changing, which is itself a sign that none of them fitted. The Quran records them calling it confused dreams, an invention and poetry, all in one breath:")),
             .longOnly(.ayah("21:5", words: 0...8)),
             .longOnly(.text("As-SuyooTi observed the same pattern: sometimes they said magic, sometimes poetry, sometimes tales of the ancients, all of it from bewilderment. Al-Baaqillaani devoted whole chapters of his I‘jaaz al-Quran to showing that it is neither poetry nor saj'. It has rhythm and it often rhymes, but it keeps to no metre, and it moves from short, urgent verses to long legal ones without leaving its own voice.")),
+            .figure("speechKinds"),
         ]),
         ArticleSection("AN ENEMY'S VERDICT", [
             .text("The most telling judgement came from one of the Quran’s bitterest opponents. Al-Walid ibn al-Mugheerah, an elder of Quraysh known for his wealth and his knowledge of poetry, went to the Prophet (peace and blessings be upon him), heard him recite, and seemed moved. Abu Jahl came to him and pressed him to say something against it that would reach his people. He answered:"),
@@ -1073,6 +1098,7 @@ struct ProvingIjazView: View {
                 ArticleChainLink("They chose boycott, exile and war instead"),
                 ArticleChainLink("No rival text", "Their culture preserved a great deal of its poetry, and no rival text that anyone accepted"),
             ], caption: "Why the silence is evidence"),
+            .figure("silenceAsk"),
             .door(.article("QuranPillarView")),
             .door(.article("ProvingStylometryView")),
         ]),
@@ -1133,6 +1159,7 @@ struct ProvingScienceView: View {
                 ArticleBranch("Errors avoided", "The Quran does not carry the mistaken science of its age."),
                 ArticleBranch("Later discoveries", "Some of its words fit them. That fit is a reading, and the chapter says so."),
             ]),
+            .figure("greekAndQuran"),
         ]),
         ArticleSection("THE HEAVENS AND THEIR COURSES", [
             .text("Greek astronomy, which ruled learned opinion for fourteen centuries, taught that the heavens were eternal and unchanging. Of the heaven, Allah (Glorified and Exalted be He) says:"),
@@ -1146,6 +1173,7 @@ struct ProvingScienceView: View {
             .longOnly(.ayah("36:38-40", words: 26...29)),
             .longOnly(.text("Ibn Abbas (may Allah be pleased with him) explained that they revolve like a spinning wheel, in a circle, and al-Hasan al-BaSri compared the falak to the whorl of a spindle. Honesty needs a caution that apologists often skip: Ptolemy also gave the sun and the moon each its own sphere, so these verses were never at odds with the old astronomy either. What they avoid is any commitment to a fixed earth at the centre of everything, and their picture of each body swimming in its own course suits what is now known. The moon circles the earth, the earth circles the sun, and the sun itself travels around the centre of the galaxy, one circuit taking over two hundred million years.")),
             .shortOnly(.text("Ibn Abbas (may Allah be pleased with him) explained that they revolve like a spinning wheel. Honesty needs a caution here: Ptolemy also gave the sun and the moon each its own sphere, so these verses were never at odds with the old astronomy either. What they avoid is any commitment to a fixed earth at the centre of everything.")),
+            .figure("airLayers"),
             .door(.miracle("expanding_universe", title: "Expanding Universe")),
         ]),
         ArticleSection("EVERY LIVING THING FROM WATER", only: .long, [
@@ -1183,6 +1211,7 @@ struct ProvingScienceView: View {
                 ArticleChainLink("Rain comes out from within it"),
                 ArticleChainLink("Hail is sent down", "From “mountains” in the sky"),
             ], caption: "The sequence the verse describes (Quran 24:43)"),
+            .figure("rainBuild"),
             .door(.miracle("clouds_weight", title: "Weight Of Clouds")),
         ]),
         ArticleSection("THE CHILD IN THE WOMB", [
@@ -1218,6 +1247,7 @@ struct ProvingScienceView: View {
             .text("The Prophet (peace and blessings be upon him) held to the same truth in his own grief. On the day his infant son Ibrahim died, the sun was eclipsed:"),
             .hadith("bukhari:1060", cite: "Sahih al-Bukhari 1060", arabic: 17...55, english: [0...68]),
             .text("A man building a legend around himself had every reason to let that omen stand. He corrected it the same day."),
+            .figure("hieroglyphYears"),
             .door(.miracle("mourning_pharaoh", title: "Mourning of Pharaoh")),
         ]),
         ArticleSection("MORE IN MIRACLES OF THE QURAN", only: .long, [
@@ -1292,6 +1322,7 @@ struct ProvingProphecyView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: a man inventing a religion keeps his forecasts vague, so that no failure can be pinned on him. The Prophet (peace and blessings be upon him) did the opposite. He named people, empires and places, gave spans of years, and said it in public, often when his community was at its weakest, and the predictions that can be checked came true. This chapter sets the ones that can carry an argument apart from the ones that only add weight."),
+            .figure("prophecyAges"),
         ]),
         ArticleSection("WHY A PREDICTION IS A TEST", [
             .text("Anyone can foretell wars, earthquakes and hard times. Such forecasts cost nothing, because nothing can show them false. A prediction becomes evidence only when it could have failed, and a man who is inventing his message, and knows it, has every reason to avoid that kind. One clear failure, in front of enemies who were waiting for it, would have finished him. Proving Islam puts the principle in a line: a rational fraud minimises falsifiable claims."),
@@ -1333,6 +1364,7 @@ struct ProvingProphecyView: View {
                 ArticleMoment("Late 627", "He breaks the Persian army near Nineveh"),
                 ArticleMoment("February 628", "Khosrow II is deposed and put to death", "His own son made peace and gave back the Roman lands."),
             ], title: "The Roman war, year by year"),
+            .figure("romeMap"),
             .door(.prophecy("byzantines")),
         ]),
         ArticleSection("ABU LAHAB", [
@@ -1369,6 +1401,7 @@ struct ProvingProphecyView: View {
                 ["A last ruler", "Each empire would have one", "Yazdegerd III died in 651, and no Chosroes came after him"],
                 ["White Palace", "Muslims would take the treasure of the White Palace of Chosroes", "The army of Sa‘d ibn Abi Waqqas entered it in 16 AH"],
             ], note: "The half about Caesar needs care, since the Byzantine empire lasted until 1453. Ash-Shafi‘i and the other scholars read it as no Caesar ruling Syria, which Heraclius lost for good after Yarmook in 636.")),
+            .figure("empiresMap"),
             .door(.prophecy("trench-rock")),
             .longOnly(.door(.prophecy("chosroes-torn"))),
             .longOnly(.door(.prophecy("end-of-empires"))),
@@ -1388,6 +1421,7 @@ struct ProvingProphecyView: View {
                 ArticleMoment("616 AH (1219 CE)", "The armies of Genghis Khan cross into the Muslim east"),
                 ArticleMoment("656 AH (1258 CE)", "His grandson Hulagu sacks Baghdad", "He put the Abbasid caliph to death."),
             ], title: "Recorded first, then seen"),
+            .figure("steppeMap"),
             .door(.prophecy("turks-mongols")),
             .longOnly(.door(.prophecy("basrah-qantura"))),
         ]),
@@ -1404,6 +1438,7 @@ struct ProvingProphecyView: View {
             .longOnly(.text("He died of that illness, and she died about six months later, the first of his household to follow him, though she was young and his wives, his uncle al-Abbas (may Allah be pleased with him) and her husband Ali all outlived her. A related case is Mu’tah, in 8 AH, far to the north in what is now Jordan: he announced in Madinah the deaths of its three commanders, one after another, before the news of their deaths had reached the city (Sahih al-Bukhari 4262). Strictly that is knowledge of a distant event rather than a prediction, and it is listed with its kind in the library.")),
             .longOnly(.hadith("bukhari:4262", cite: "Sahih al-Bukhari 4262", arabic: 27...67, english: [0...89])),
             .shortOnly(.text("He died of that illness, and she died about six months later, the first of his household to follow him, though she was young and his wives, his uncle and her husband all outlived her.")),
+            .figure("deathsForetold"),
             .door(.prophecy("uhud-martyrs")),
             .longOnly(.door(.prophecy("ammar-killed"))),
             .door(.prophecy("fatimah-first")),
@@ -1546,6 +1581,7 @@ struct ProvingSourcesView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: from the day the Quran was first recited, its opponents said that someone must be teaching the Prophet (peace and blessings be upon him). The Quran records the charge and answers it, historians find no written Arabic Bible from before Islam, and where the Quran’s accounts of the prophets differ from the older ones, they differ exactly where those accounts contain an anachronism or lay a grave sin at a prophet’s door. That is not how borrowing behaves."),
+            .figure("pharaohTitle"),
         ]),
         ArticleSection("THE QUESTION ITSELF", [
             .text("Every argument that the Quran came from Allah (Glorified and Exalted be He) meets the same reply sooner or later: perhaps the Prophet (peace and blessings be upon him) simply heard these stories from the people around him. Jews and Christians lived in Arabia, caravans crossed it, and the stories of Nuh, Ibrahim, Yusuf and Musa were ancient long before him. It is a fair question, and the Quran was the first to record it."),
@@ -1617,6 +1653,7 @@ struct ProvingSourcesView: View {
             ], title: "The title Pharaoh through time")),
             .longOnly(.text("Proving Islam presents this point in its article “King or Pharaoh?”, crediting the research of Islamic Awareness. The Miracles of the Quran library has its own page on it:")),
             .shortOnly(.text("Why does it matter? The word comes from the Egyptian per-aa, “the Great House,” which for over a thousand years named the royal palace, not the man who lived in it; Egyptologists date its use for the king himself to the New Kingdom. Yusuf’s story carries no date that can be pinned to an Egyptian record, so this is an argument about fit, not a proof on its own. But those who treat the story as history generally place Yusuf before the New Kingdom, and Musa’s story falls within it on the dates most often proposed. On that chronology the Quran’s usage matches the evidence: a king in Yusuf’s day, a Pharaoh in Musa’s. In the seventh century no one could check the difference: the hieroglyphs could not be read again until the nineteenth century.")),
+            .figure("kingOrPharaoh"),
             .door(.miracle("pharaoh", title: "King or Pharaoh?")),
         ]),
         ArticleSection("WHERE THE ACCOUNTS PART WAYS", [
@@ -1674,6 +1711,7 @@ struct ProvingSourcesView: View {
                 ArticleMoment("The Hijrah", "The Prophet ﷺ reaches Madinah", "By then these accounts had long been recited."),
                 ArticleMoment("In Madinah", "Learned men of the Jews meet him", "They came to question him, not to teach him."),
             ], title: "The order of revelation"),
+            .figure("oasesMap"),
         ]),
         ArticleSection("THE TEST OF ABDULLAH IBN SALAAM", [
             .markdown("Among the Jews of Madinah was **Abdullah ibn Salaam (may Allah be pleased with him)**, whom his own community called its most learned. When the Prophet (peace and blessings be upon him) arrived, he came with a test: three questions that, he said, only a prophet could answer. Anas (may Allah be pleased with him) narrates:"),
@@ -1743,6 +1781,7 @@ struct ProvingBibleView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the Quran told the Jews and Christians of its day that they would find the Prophet (peace and blessings be upon him) described in their own books. Classical scholars such as Ibn Taymiyyah and Ibn al-Qayyim, and Proving Islam today, read five passages of the Bible as pointing to him; this page gives each reading, the reading Christians and Jews give instead, and the reasons the Muslim reading is argued."),
+            .figure("paranMap"),
         ]),
         ArticleSection("WHAT THE QURAN CLAIMS", [
             .text("The claim that the Prophet (peace and blessings be upon him) was foretold did not begin with Muslims searching the Bible. It is the Quran’s own claim, made in public to communities that owned the earlier books and could check them. Allah (Glorified and Exalted be He) describes the believers as those who follow a messenger they find written in their scriptures:"),
@@ -1803,6 +1842,7 @@ struct ProvingBibleView: View {
                 ArticleBranch("Isma‘il (Ishmael)", "Promised “a great nation”. The Prophet ﷺ is from his children."),
                 ArticleBranch("Ishaq (Isaac)", "The covenant: the prophets of the Children of Israel came through it."),
             ]),
+            .figure("ibrahimTree"),
         ]),
         ArticleSection("A PROPHET LIKE UNTO MOSES", [
             .text("In Deuteronomy, God tells Musa (Moses, peace be upon him):"),
@@ -1827,6 +1867,7 @@ struct ProvingBibleView: View {
             .longOnly(.text("The last words of the promise, that God would put His words in the prophet’s mouth, describe how the Quran came. The Prophet did not compose it; he was told not to hurry his tongue with it, but to follow it as it was recited to him:")),
             .longOnly(.ayah("75:16-19")),
             .shortOnly(.markdown("**Why the Muslim reading is argued:** the verse promises one prophet like Musa, and the Torah’s own last chapter says none like him had arisen in Israel. In the Gospel of John, the priests ask John the Baptist whether he is the Christ, or Elias, or “that prophet” (John 1:19–21), so the Jews of that time awaited the prophet like Moses as someone other than the Messiah. Muslims agree that Jesus was the Messiah, and find the prophet like Moses in the one who came after him: like Musa he brought a law from God, formed a people around the message, emigrated with them, saw the tyrant who fought him overthrown, and married, had children and died a natural death.")),
+            .figure("likeMusa"),
             .door(.article("JudaismAnswerView")),
         ]),
         ArticleSection("THE SERVANT OF ISAIAH 42", [
@@ -1861,6 +1902,7 @@ struct ProvingBibleView: View {
             .shortOnly(.markdown("**Why the Muslim reading is argued:** the servant brings judgment and law to the Gentiles, to far coasts that wait for it, and he does not fail until he has set judgment in the earth. Proving Islam puts it as a challenge to the reader: go through Isaiah 42 verse by verse, and find the verse that does not fit him. The Prophet brought a law, and he was sent to all people:")),
             .ayah("34:28"),
             .longOnly(.ayah("5:3", words: 39...49)),
+            .figure("isaiahMap"),
         ]),
         ArticleSection("THE COMFORTER WHO SPEAKS WHAT HE HEARS", [
             .text("In the Gospel of John, at his last meal with his disciples, Jesus promises another who will come after him:"),
@@ -1943,6 +1985,7 @@ struct ProvingScriptureView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the Quran calls itself a confirmation of the scriptures before it and a guardian over them, and it says those scriptures were changed by human hands. So where it tells stories that Jews and Christians also tell, it shares much with their accounts and differs at telling points: it confirms what remained true and judges between the versions, as six examples show."),
+            .figure("booksRoad"),
         ]),
         ArticleSection("CONFIRMER AND GUARDIAN", [
             .text("Allah (Glorified and Exalted be He) says of the Book He revealed to the Prophet (peace and blessings be upon him):"),
@@ -1983,6 +2026,7 @@ struct ProvingScriptureView: View {
                 ["Maryam and the child", "The virgin birth and the angel’s visit", "The child is a servant of Allah, not a son"],
                 ["Ibrahim’s guests", "They were angels, and angels do not eat", "Their hands never went to the food"],
             ]),
+            .figure("theirStories"),
         ]),
         ArticleSection("THE RAVEN AND THE FIRST BURIAL", [
             .longOnly(.text("Allah (Glorified and Exalted be He) commands the Prophet (peace and blessings be upon him) to tell the true story of Adam’s two sons (Quran 5:27).")),
@@ -2060,6 +2104,7 @@ struct ProvingScriptureView: View {
             .markdown("**Doesn’t a shared detail show borrowing?**"),
             .text("Not by itself. The Quran says it confirms what came before it, so shared material is what it leads us to expect: the Children of Israel kept true memories beside their additions, and the Quran confirms the first. What borrowing would show is a text that copies its sources, errors included. In each case above the Quran takes a side: the bird is sent to the killer, the covenant under the mountain stays binding, the saying about one soul is universal, the child in the cradle calls himself a servant, and the angels’ hands never touch the food. The opponents of the Prophet (peace and blessings be upon him) in Makkah, who wanted to find him a human teacher, could only point to a man whose tongue was not Arabic (Quran 16:103)."),
             .ayah("16:103", words: 7...15),
+            .figure("whichCameFirst"),
             .door(.article("ProvingSourcesView")),
             .markdown("**Some of these writings are later than the Quran. Doesn’t that cut both ways?**"),
             .text("It does, and it should be said plainly. The Mishnah (around 200 CE) and the Babylonian Talmud, compiled in the centuries before Islam, are older than the Quran; Pirkei de-Rabbi Eliezer is later; and the dates of the Tanhuma and of the Arabic infancy gospel are uncertain. So the argument is not that no Jewish or Christian writing shares anything with the Quran. It is that where they overlap, the Quran is not a copy: it agrees with the older sources where they kept something true, and parts from them where they did not."),
@@ -2101,6 +2146,7 @@ struct ProvingEthicsView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: a tribal leader of seventh-century Arabia would be expected to leave tribal ethics behind him: loyalty to kin whether right or wrong, blood feuds, and one law for the strong and another for the weak. The Quran and the sound Sunnah command the opposite: testimony against yourself and your family, justice to people you hate, no inherited guilt, one law for the noble and the poor, and a mercy that reaches even animals."),
+            .figure("justiceReach"),
         ]),
         ArticleSection("THE EXPECTED FINGERPRINT", [
             .text("Proving Islam applies its human fingerprint test to ethics. If Muhammad (peace and blessings be upon him) were only a seventh-century tribal leader building his own power, we would expect the moral code of his world: loyalty to family and clan above truth, revenge as a duty of honour, protection for the strong, and justice measured by blood. Arabia before Islam had a proverb for it: help your brother, whether he does wrong or is wronged. Ibn Hajar records, from al-MufaDDal’s al-Faakhir, that the first man to say it, Jundub ibn al-Anbar, meant it literally, as the tribal loyalty the Arabs lived by. The Prophet repeated the old proverb and turned it inside out:"),
@@ -2148,6 +2194,7 @@ struct ProvingEthicsView: View {
             .shortOnly(.text("The Prophet (peace and blessings be upon him) put the same protection into law:")),
             .hadith("bukhari:3166", cite: "Sahih al-Bukhari 3166", arabic: 32...45, english: [4...31]),
             .longOnly(.hadith("bukhari:2916", cite: "Sahih al-Bukhari 2916", arabic: 20...34, english: [0...17])),
+            .figure("justiceMentions"),
         ]),
         ArticleSection("NO FEUDS AND NO INHERITED GUILT", [
             .text("Blood feuds were the backbone of tribal Arabia: a killing was owed to the victim’s clan, and any man of the killer’s clan could be made to pay for it. At the Farewell Pilgrimage the Prophet (peace and blessings be upon him) dismantled that system, and he began with the claims of his own family:"),
@@ -2162,6 +2209,7 @@ struct ProvingEthicsView: View {
             .longOnly(.hadith("abudawud:5116", cite: "Sunan Abi Dawud 5116; graded hasan by al-Albani", arabic: 44...64, english: [4...41])),
             .ayah("49:13"),
             .longOnly(.text("Musnad Ahmad (23489) reports from a Companion who heard the Prophet in the middle of the days of Tashreeq, during that pilgrimage, that he told the people their Lord is one and their father is one, and that no Arab is better than a non-Arab, nor a non-Arab than an Arab, nor a red (light-skinned) man than a black man, nor a black man than a red one, except by taqwa. Shu‘ayb al-Arnaa’ooT graded its chain Sahih.")),
+            .figure("ownHouseFirst"),
             .door(.article("FarewellView")),
         ]),
         ArticleSection("A COURT WITH PRINCIPLES", [
@@ -2272,6 +2320,7 @@ struct ProvingJesusView: View {
         ArticleSection("SUMMARY", [
             .text("In short: Islam does not lower Jesus (peace be upon him). It honours him as the Messiah, a word from Allah (Glorified and Exalted be He), born of a virgin and given great signs, and it denies only that he is God. Read on their own terms, the Gospels describe the same man: he prays to God, knows what God tells him, acts by an authority he was given, is hailed as a prophet by those who saw his miracles, and names as the first commandment “The Lord our God is one Lord”."),
             .root("masih"),
+            .figure("claimsGrid"),
         ]),
         ArticleSection("WHAT MUSLIMS BELIEVE ABOUT JESUS", [
             .markdown("Proving Islam puts the Muslim position in two short sentences: Islam does not diminish Jesus; it restores him. No one is a Muslim without believing in **Isa ibn Maryam (عِيسَى ابنُ مَريَم)**, Jesus son of Mary (peace be upon him), and in what Allah (Glorified and Exalted be He) says of him, which honours him more fully than many Christians expect."),
@@ -2308,6 +2357,7 @@ struct ProvingJesusView: View {
             .text("So the question between Muslims and Christians has never been whether to love Jesus. It is what he was, and on that the Gospels themselves have a great deal to say."),
             .longOnly(.text("Muslims do not take the four Gospels to be the Injil, the revelation Allah gave to Jesus. They are accounts about him, written in Greek by later hands: Mark, which most scholars hold to be the earliest, around 70 CE, and John in the 90s. But they are the testimony Christians accept. Ibn Taymiyyah (may Allah have mercy on him) argued from their own wording throughout al-Jawaab as-Sahih li man Baddala Deen al-MaseeH, and so does this chapter, quoting each verse exactly in the King James Version and saying so where Muslims and Christians read a verse differently.")),
             .shortOnly(.text("Muslims do not take the four Gospels to be the Injil, the revelation Allah gave to Jesus: they are accounts about him, written in Greek by later hands. But they are the testimony Christians accept, so this chapter argues from their own wording, as Ibn Taymiyyah (may Allah have mercy on him) did, quoting each verse in the King James Version.")),
+            .figure("gospelsAndQuran"),
             .door(.article("ProphetIsaView")),
         ]),
         ArticleSection("HE PRAYED TO GOD", [
@@ -2383,6 +2433,7 @@ struct ProvingJesusView: View {
             .longOnly(.text("In 381 CE the Emperor Theodosius called the Council of Constantinople, which confirmed Nicaea and added the article on the Holy Spirit, “the Lord, the Giver of Life” (the Niceno-Constantinopolitan Creed, 381), worshipped and glorified with the Father and the Son. With that, the doctrine of the Trinity took the form the major churches have confessed ever since. Seventy years later the Council of Chalcedon defined Christ as one person in two natures, divine and human, the formula Christians use to answer the verses above.")),
             .longOnly(.text("None of this proves by itself that the doctrine is false; Christians hold that the councils only put into words what the Church already believed. But it shows that those words were chosen three and four centuries after Jesus (peace be upon him), by bishops and emperors, through a long dispute, while the words he chose were “The Lord our God is one Lord” (Mark 12:29). The Muslim reading is that he never taught more than that.")),
             .shortOnly(.text("The word “Trinity” is not in the Bible, and the doctrine was settled by councils. At Nicaea in 325 CE the Son was declared homoousios, “of one substance” with the Father; at Constantinople in 381 CE the article on the Holy Spirit was added. Christians hold that the councils only put into words what the Church already believed. But those words were chosen three and four centuries after Jesus (peace be upon him), by bishops and emperors, through a long dispute, while the words he chose were “The Lord our God is one Lord” (Mark 12:29).")),
+            .figure("trinityYears"),
         ]),
         ArticleSection("WHAT THE QURAN SAYS", [
             .text("The Quran does not leave the matter to history. It records the answer Jesus (peace be upon him) will give when Allah (Glorified and Exalted be He) asks him, before all creation, whether he told people to worship him and his mother:"),
@@ -2449,6 +2500,7 @@ struct ProvingGodView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: before asking which revelation is true, one has to ask whether anyone is there to reveal it. The Quran answers with a question that leaves a single door open (Quran 52:35-36): the universe did not come from nothing, did not make itself, and cannot hang on an endless chain of borrowed existence, so it rests on One who was never made. Reason can say a little about Him, a universe measured for life and a mind born inclined to its Maker point the same way, and the rest of this library asks whether He has spoken."),
+            .figure("beliefSigns"),
         ]),
         ArticleSection("WHY THIS QUESTION COMES FIRST", [
             .text("Most of the Proving Islam library speaks to people who already believe in God and asks which claim to revelation holds up. This chapter speaks to those who do not. Proving Islam calls it the prior question, and the name is right: an argument that the Quran is the word of God assumes a God to speak it."),
@@ -2476,6 +2528,7 @@ struct ProvingGodView: View {
                 "**Made by One who was never made?** This is the only option that ends the question instead of postponing it.",
             ], title: "Five Ways a Universe Could Exist", icon: "questionmark.circle.fill"),
             .longOnly(.text("“I don’t know” is not a sixth option. It may be an honest answer about the details, but it does not make the first four any less impossible. Nor does the argument need to understand the First Cause completely; it needs only to see that there must be one.")),
+            .figure("firstCauseAsk"),
         ]),
         ArticleSection("THE DOORS THAT STAY CLOSED", [
             .longOnly(.text("Only the second door, a thing making itself, is closed by the meaning of the words alone. The others deserve a closer look, because serious people have tried to walk through them.")),
@@ -2537,6 +2590,7 @@ struct ProvingGodView: View {
                 ["Many universes", "There are countless, and ours is a lucky one", "None has been observed; the question moves back a step"],
                 ["The tuning itself", "It is less fine than claimed", "The debate among specialists continues"],
             ], note: "A Muslim does not rest his faith on any one number."),
+            .figure("fineTuned"),
         ]),
         ArticleSection("THE FITRAH", [
             .root("fitrah"),
@@ -2648,6 +2702,7 @@ struct ProvingQuestionsView: View {
                 ArticleBranch("Status", "He already had it, and the message cost him that standing"),
             ])),
             .text("The honest sceptic’s best reply is not fraud but sincerity: perhaps he believed an inner voice that was really his own. That is a serious proposal, and it abandons the idea of a deliberate impostor. It then has to explain why that inner voice rebuked him in public, fell silent when he most needed it, knew what he could not have known, and spoke in a style unlike his own. The remaining questions, and the chapters behind them, take up exactly those points."),
+            .figure("motives"),
             .door(.article("ProvingProphetView")),
         ]),
         ArticleSection("WHY DID HE NOT COPY THEIR MISTAKES?", [
@@ -2667,6 +2722,7 @@ struct ProvingQuestionsView: View {
             .longOnly(.text("The question is not whether it shares but how it differs, and its differences run consistently in one direction, toward prophets who are upright and a God who is one. The Quran also answered, in its own time, the charge that a human teacher lay behind it:")),
             .longOnly(.ayah("16:103")),
             .shortOnly(.text("The Quran does share stories with earlier scripture, as it claims the same Source. The question is how it differs, and its differences run consistently in one direction, toward prophets who are upright and a God who is one.")),
+            .figure("kingOrPharaoh"),
             .door(.article("ProvingSourcesView")),
             .door(.article("ProvingScriptureView")),
             .door(.miracle("pharaoh", title: "Pharaoh, a New Kingdom Title")),
@@ -2684,6 +2740,7 @@ struct ProvingQuestionsView: View {
             ], title: "Abu Lahab and the surah"),
             .longOnly(.text("A sceptic can reply that the surah is a curse, not a prediction, or that Abu Lahab was simply too proud to play along. The first does not remove the risk: the surah states his end, and in Islam that end belongs only to one who dies refusing faith, so a profession of Islam from him would have contradicted it in front of everyone. The second only moves the question: the man who recited the surah staked his message on another man’s pride for about ten years. Either he knew, or he took a gamble that no forger needed to take.")),
             .shortOnly(.text("A sceptic can reply that the surah is a curse, not a prediction, or that Abu Lahab was simply too proud to play along. But the surah states his end, which a profession of Islam from him would have contradicted in front of everyone, and the man who recited it staked his message on another man’s pride for about ten years.")),
+            .figure("abuLahabYears"),
             .door(.prophecy("abu-lahab")),
         ]),
         ArticleSection("WHERE IS THE OTHER QURAN?", [
@@ -2694,6 +2751,7 @@ struct ProvingQuestionsView: View {
             .longOnly(.stats([ArticleStat("568–645 CE", "the radiocarbon date of the Birmingham leaves’ parchment"), ArticleStat("95.4%", "the confidence given for that range")])),
             .longOnly(.text("The strongest material critics cite is the San‘a palimpsest, whose erased lower text is a copy from outside the Uthmanic tradition. It differs in wording within verses and in the order of surahs, and its variants resemble in kind those that early Muslim scholars recorded from the codices of Companions such as Ibn Mas‘ud (may Allah be pleased with him). Behnam Sadeghi and Uwe Bergmann, who studied it closely, concluded from the parts they examined that the Uthmanic tradition preserves the Prophet’s recitation better than this lower text does. Variation of that kind is something Muslim scholarship has always documented. A different Quran is something no manuscript has shown.")),
             .shortOnly(.text("Its preservation has never rested on a single copy. It was written down in the Prophet’s lifetime, gathered into one volume under Abu Bakr, copied into standard copies under Uthman (may Allah be pleased with them), and memorised whole in every generation since. The oldest manuscripts agree with it, and the strongest material critics cite, the erased lower text of the San‘a palimpsest, shows variation of the kind Muslim scholarship has always documented. A different Quran is something no manuscript has shown.")),
+            .figure("manuscriptAges"),
             .door(.article("ProvingPreservationView")),
             .door(.prophecy("quran-preserved")),
         ]),
@@ -2712,6 +2770,7 @@ struct ProvingQuestionsView: View {
             .longOnly(.text("Each of these needs an assumption of its own, while revelation needs one. Proving Islam puts the choice starkly: all of that at once, or that God communicated. The Quran’s own answer is short:")),
             .longOnly(.ayah("26:192-195")),
             .shortOnly(.text("Each of these needs an assumption of its own, while revelation needs one. Proving Islam puts the choice starkly: all of that at once, or that God communicated.")),
+            .figure("coinTosses"),
             .door(.article("ProvingCaseView")),
         ]),
         ArticleSection("WHY TWO VOICES?", [
@@ -2723,6 +2782,7 @@ struct ProvingQuestionsView: View {
             .shortOnly(.text("Readers of Arabic have always noticed the difference. The hadith is the speech of a man: direct, practical and conversational. The Quran is something else: compressed, rhythmic, and addressed from above.")),
             .shortOnly(.text("The difference has also been measured. A peer-reviewed study in 2012 compared the whole Quran with the narrations of Sahih al-Bukhari and found that the two should have two different authors, and a stylometric study in 2011 concluded that the Quran itself has one author. Stylometry measures style, not origin, and one person can speak in two registers; the question is whether one man could keep them so distinct for twenty-three years, and why he would attribute the finer one to God.")),
             .versus(ArticleVersus.Side("The hadith", caption: "The speech of a man: direct, practical and conversational."), ArticleVersus.Side("The Quran", caption: "Something else: compressed, rhythmic, and addressed from above."), quranic: false),
+            .figure("styleBars"),
             .door(.article("ProvingStylometryView")),
         ]),
         ArticleSection("COMMON QUESTIONS", [
@@ -2768,6 +2828,7 @@ struct ProvingClosingView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: each chapter of this library tested one mark that a human origin would have left, and the Quran lacks them all at once. A critic can explain any single strand; the question is which one explanation accounts for all of them, and the simplest remains the one the Quran gives for itself, a revelation from the Lord of the worlds. What follows from that is an invitation, and the Quran makes it gently."),
+            .figure("caseTree"),
         ]),
         ArticleSection("THE PILLARS OF THE CASE", [
             .text("Proving Islam ends its long argument by setting its pillars side by side, and the shape of the case is easiest to see that way. A human origin would have left recognisable marks, each of a different kind, and each is tested in its own chapter:"),
@@ -2848,6 +2909,7 @@ struct ProvingClosingView: View {
             .longOnly(.step("3. **Ask Allah sincerely for guidance**, in your own words or in the words of the Prophet above.")),
             .shortOnly(.step("3. **Ask Allah sincerely for guidance**, in your own words.")),
             .step("4. **When you are convinced, do not delay** the testimony you already believe."),
+            .figure("stillSearching"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Can I be certain without seeing a miracle myself?**"),

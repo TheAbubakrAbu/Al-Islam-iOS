@@ -34,7 +34,7 @@ struct SimpleEntryView: View {
                     tint: skyStyle ? .white : entry.accentColor.color
                 )
 
-                Text("Next: \(nextPrayer.displayName.localizedDisplay) at \(Text(nextPrayer.time, style: .time))")
+                Text("Next: \(nextPrayer.displayName.localizedDisplay) at \(Text(ClockFormat.string(nextPrayer.time)))")
                     .font(.caption2)
                     .foregroundColor(skyStyle ? .white.opacity(0.75) : .secondary)
             }

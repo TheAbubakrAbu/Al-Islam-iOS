@@ -1,0 +1,758 @@
+{
+ "_about": "Where each dua of Hisn al-Muslim stands on this app's own hadith shelf, whose grades it then carries; the verdicts of the few that stand on none of its books, with where each was read; and the source notes put right by hand (Scripts/hisn_grades.py, 2026-12-22).",
+ "shelf": {
+  "hisn-1": "bukhari:6312",
+  "hisn-2": "bukhari:1154",
+  "hisn-3": "tirmidhi:3401",
+  "hisn-4": "bukhari:4570",
+  "hisn-5": "abudawud:4023",
+  "hisn-6": "abudawud:4020",
+  "hisn-7": "abudawud:4020",
+  "hisn-8": "ibnmajah:3558",
+  "hisn-9": "tirmidhi:606",
+  "hisn-10": "bukhari:142",
+  "hisn-11": "abudawud:30",
+  "hisn-12": "abudawud:101",
+  "hisn-13": "muslim:234b",
+  "hisn-14": "tirmidhi:55",
+  "hisn-16": "abudawud:5095",
+  "hisn-17": "abudawud:5094",
+  "hisn-18": "abudawud:5096",
+  "hisn-19": "bukhari:6316",
+  "hisn-20": "abudawud:466",
+  "hisn-21": "ibnmajah:773",
+  "hisn-22": "muslim:385",
+  "hisn-23": "muslim:386",
+  "hisn-24": "muslim:384",
+  "hisn-25": "bukhari:614",
+  "hisn-26": "abudawud:521",
+  "hisn-27": "bukhari:744",
+  "hisn-28": "tirmidhi:243",
+  "hisn-29": "muslim:771a",
+  "hisn-30": "muslim:770",
+  "hisn-31": "abudawud:764",
+  "hisn-32": "bukhari:1120",
+  "hisn-33": "ibnmajah:888",
+  "hisn-34": "bukhari:794",
+  "hisn-35": "muslim:487a",
+  "hisn-36": "muslim:771a",
+  "hisn-37": "abudawud:873",
+  "hisn-38": "bukhari:796",
+  "hisn-39": "bukhari:799",
+  "hisn-40": "muslim:477",
+  "hisn-41": "ibnmajah:888",
+  "hisn-42": "bukhari:794",
+  "hisn-43": "muslim:487a",
+  "hisn-44": "muslim:771a",
+  "hisn-45": "abudawud:873",
+  "hisn-46": "muslim:483",
+  "hisn-47": "muslim:486",
+  "hisn-48": "abudawud:874",
+  "hisn-49": "abudawud:850",
+  "hisn-50": "tirmidhi:3425",
+  "hisn-51": "tirmidhi:3424",
+  "hisn-52": "bukhari:831",
+  "hisn-53": "bukhari:3370",
+  "hisn-54": "muslim:407",
+  "hisn-55": "muslim:588a",
+  "hisn-56": "bukhari:832",
+  "hisn-57": "bukhari:834",
+  "hisn-58": "muslim:771a",
+  "hisn-59": "abudawud:1522",
+  "hisn-60": "bukhari:2822",
+  "hisn-61": "abudawud:792",
+  "hisn-62": "nasai:1305",
+  "hisn-63": "nasai:1301",
+  "hisn-64": "ibnmajah:3858",
+  "hisn-65": "tirmidhi:3475",
+  "hisn-66": "muslim:591",
+  "hisn-67": "bukhari:844",
+  "hisn-68": "muslim:594a",
+  "hisn-69": "muslim:597a",
+  "hisn-70": "abudawud:1523",
+  "hisn-72": "tirmidhi:3534",
+  "hisn-73": "ibnmajah:925",
+  "hisn-74": "bukhari:1166",
+  "hisn-75a": "abudawud:3667",
+  "hisn-76": "abudawud:5082",
+  "hisn-77": "muslim:2723b",
+  "hisn-78": "tirmidhi:3391",
+  "hisn-79": "bukhari:6306",
+  "hisn-80": "abudawud:5069",
+  "hisn-81": "abudawud:5073",
+  "hisn-82": "abudawud:5090",
+  "hisn-83": "abudawud:5081",
+  "hisn-84": "abudawud:5074",
+  "hisn-85": "tirmidhi:3529",
+  "hisn-86": "tirmidhi:3388",
+  "hisn-87": "tirmidhi:3389",
+  "hisn-89": "abudawud:5084",
+  "hisn-90": "ahmed:15360",
+  "hisn-91": "muslim:2692",
+  "hisn-92": "abudawud:5077",
+  "hisn-93": "bukhari:6403",
+  "hisn-94": "muslim:2726a",
+  "hisn-95": "ibnmajah:925",
+  "hisn-96": "muslim:2702b",
+  "hisn-97": "tirmidhi:3604b",
+  "hisn-99": "bukhari:5017",
+  "hisn-100": "bukhari:2311",
+  "hisn-101": "bukhari:5009",
+  "hisn-102": "bukhari:6320",
+  "hisn-103": "muslim:2712",
+  "hisn-104": "abudawud:5045",
+  "hisn-105": "bukhari:6324",
+  "hisn-106": "bukhari:3705",
+  "hisn-107": "muslim:2713a",
+  "hisn-108": "muslim:2715",
+  "hisn-109": "tirmidhi:3392",
+  "hisn-110": "tirmidhi:3404",
+  "hisn-111": "bukhari:6313",
+  "hisn-113": "tirmidhi:3528",
+  "hisn-114": "muslim:2262",
+  "hisn-115": "muslim:2263a",
+  "hisn-116": "abudawud:1425",
+  "hisn-117": "abudawud:1427",
+  "hisn-119": "nasai:1732",
+  "hisn-120": "ahmed:3712",
+  "hisn-121": "bukhari:5425",
+  "hisn-122": "bukhari:6346",
+  "hisn-123": "abudawud:5090",
+  "hisn-124": "tirmidhi:3505",
+  "hisn-125": "abudawud:1525",
+  "hisn-126": "abudawud:1537",
+  "hisn-127": "abudawud:2632",
+  "hisn-128": "bukhari:4563",
+  "hisn-129": "aladab_almufrad:707",
+  "hisn-130": "aladab_almufrad:708",
+  "hisn-131": "muslim:1742b",
+  "hisn-132": "muslim:3005",
+  "hisn-133": "bukhari:3276",
+  "hisn-134": "muslim:134a",
+  "hisn-135": "abudawud:5110",
+  "hisn-136": "tirmidhi:3563",
+  "hisn-137": "bukhari:5425",
+  "hisn-138": "muslim:2203a",
+  "hisn-140": "abudawud:1521",
+  "hisn-141": "abudawud:775",
+  "hisn-142": "bukhari:608",
+  "hisn-143": "muslim:780",
+  "hisn-144": "muslim:2664",
+  "hisn-146": "bukhari:3371",
+  "hisn-147": "bukhari:5662",
+  "hisn-148": "abudawud:3106",
+  "hisn-149": "ibnmajah:1442",
+  "hisn-150": "bukhari:5674",
+  "hisn-151": "bukhari:4449",
+  "hisn-152": "tirmidhi:3430",
+  "hisn-153": "abudawud:3116",
+  "hisn-154": "muslim:918b",
+  "hisn-155": "muslim:920a",
+  "hisn-156": "muslim:963a",
+  "hisn-157": "ibnmajah:1498",
+  "hisn-158": "ibnmajah:1499",
+  "hisn-162": "bukhari:7377",
+  "hisn-163": "abudawud:3213",
+  "hisn-164": "abudawud:3221",
+  "hisn-165": "muslim:975",
+  "hisn-166": "abudawud:5097",
+  "hisn-167": "muslim:899b",
+  "hisn-168": "aladab_almufrad:723",
+  "hisn-169": "abudawud:1169",
+  "hisn-170": "bukhari:1014",
+  "hisn-171": "abudawud:1176",
+  "hisn-172": "bukhari:1032",
+  "hisn-173": "bukhari:846",
+  "hisn-174": "bukhari:1014",
+  "hisn-175": "tirmidhi:3451",
+  "hisn-176": "abudawud:2357",
+  "hisn-177": "ibnmajah:1753",
+  "hisn-178": "abudawud:3767",
+  "hisn-179": "tirmidhi:3455",
+  "hisn-180": "tirmidhi:3458",
+  "hisn-181": "bukhari:5458",
+  "hisn-182": "muslim:2042a",
+  "hisn-183": "muslim:2055a",
+  "hisn-184": "abudawud:3854",
+  "hisn-185": "muslim:1431",
+  "hisn-186": "bukhari:1894",
+  "hisn-187": "muslim:1373a",
+  "hisn-188": "bukhari:6224",
+  "hisn-189": "abudawud:5038",
+  "hisn-190": "abudawud:2130",
+  "hisn-191": "abudawud:2160",
+  "hisn-192": "bukhari:3271",
+  "hisn-193": "bukhari:6115",
+  "hisn-194": "tirmidhi:3432",
+  "hisn-195": "tirmidhi:3434",
+  "hisn-196": "tirmidhi:3433",
+  "hisn-197": "shamail_muhammadiyah:23",
+  "hisn-198": "tirmidhi:2035",
+  "hisn-199": "muslim:809a",
+  "hisn-200": "abudawud:5125",
+  "hisn-201": "bukhari:2049",
+  "hisn-202": "nasai:4683",
+  "hisn-203": "aladab_almufrad:716",
+  "hisn-205": "ahmed:7045",
+  "hisn-206": "abudawud:2602",
+  "hisn-207": "muslim:1342",
+  "hisn-209": "tirmidhi:3428",
+  "hisn-210": "abudawud:4982",
+  "hisn-211": "ibnmajah:2825",
+  "hisn-212": "tirmidhi:3443",
+  "hisn-213": "tirmidhi:3444",
+  "hisn-214": "bukhari:2993",
+  "hisn-215": "muslim:2718",
+  "hisn-216": "muslim:2708a",
+  "hisn-217": "bukhari:6385",
+  "hisn-218": "ibnmajah:3803",
+  "hisn-219": "muslim:384",
+  "hisn-220": "abudawud:2042",
+  "hisn-221": "tirmidhi:3546",
+  "hisn-222": "nasai:1282",
+  "hisn-223": "abudawud:2041",
+  "hisn-224": "muslim:54a",
+  "hisn-226": "bukhari:12",
+  "hisn-227": "bukhari:6258",
+  "hisn-228": "bukhari:3303",
+  "hisn-229": "abudawud:5103",
+  "hisn-230": "bukhari:6361",
+  "hisn-231": "muslim:3000a",
+  "hisn-232": "aladab_almufrad:761",
+  "hisn-233": "bukhari:1549",
+  "hisn-234": "bukhari:1613",
+  "hisn-235": "abudawud:1892",
+  "hisn-236": "muslim:1218a",
+  "hisn-237": "tirmidhi:3585",
+  "hisn-238": "muslim:1218a",
+  "hisn-239": "bukhari:1753",
+  "hisn-240": "bukhari:115",
+  "hisn-241": "bukhari:4741",
+  "hisn-242": "ibnmajah:1394",
+  "hisn-243": "muslim:2202",
+  "hisn-244": "ahmed:15700",
+  "hisn-245": "bukhari:3346",
+  "hisn-246": "muslim:1967",
+  "hisn-247": "ahmed:15461",
+  "hisn-248": "bukhari:6307",
+  "hisn-249": "muslim:2702b",
+  "hisn-250": "tirmidhi:3577",
+  "hisn-251": "tirmidhi:3579",
+  "hisn-252": "muslim:482",
+  "hisn-253": "muslim:2702a",
+  "hisn-254": "bukhari:6405",
+  "hisn-255": "muslim:2693",
+  "hisn-256": "bukhari:6406",
+  "hisn-257": "muslim:2695",
+  "hisn-258": "muslim:2698",
+  "hisn-259": "tirmidhi:3464",
+  "hisn-260": "bukhari:6384",
+  "hisn-261": "muslim:2137a",
+  "hisn-262": "muslim:2696",
+  "hisn-263": "muslim:2697b",
+  "hisn-264": "tirmidhi:3383",
+  "hisn-266": "abudawud:1502",
+  "hisn-267": "bukhari:5623",
+  "hisn-265": "ahmed:513"
+ },
+ "verdicts": {
+  "hisn-15": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Sahih"
+    ]
+   ],
+   "read": "Sahihul-Jaami‘ and SaHeeHut-Targheeb (dorar.net/hadith/sharh/194959)"
+  },
+  "hisn-71": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Sahih"
+    ]
+   ],
+   "read": "Silsilah SaHeeHah 972 (islamqa.info/ar/215945)"
+  },
+  "hisn-75": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Sahih"
+    ]
+   ],
+   "read": "the book's own Arabic footnote: al-Hakim 1/562, SaHeeHut-Targheeb 1/273 (surahquran.com/Azkar-Dua-27.html)"
+  },
+  "hisn-88": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Hasan"
+    ]
+   ],
+   "read": "SaHeeHut-Targheeb 661, Silsilah SaHeeHah 227 (islamqa.info/en/answers/109609)"
+  },
+  "hisn-90": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Sahih"
+    ]
+   ],
+   "read": "Sahihul-Jaami‘ 4674 (surahquran.com/Hadith-96702.html)"
+  },
+  "hisn-98": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Da'if"
+    ]
+   ],
+   "read": "withdrew his hasan in Silsilah Da‘eefah 5788 (islamqa.info/ar/answers/130213)"
+  },
+  "hisn-112": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Sahih"
+    ]
+   ],
+   "read": "Sahihul-Jaami‘ 4693, Silsilah SaHeeHah 2066 (dorar.net/h/8i655iiy)"
+  },
+  "hisn-118": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Mauquf Sahih"
+    ]
+   ],
+   "read": "the book's footnote: Irwaa’ 2/170, authentic as Umar's words"
+  },
+  "hisn-120": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Sahih"
+    ]
+   ],
+   "read": "the book's footnote"
+  },
+  "hisn-139": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Sahih"
+    ],
+    [
+     "Ibn Hajar",
+     "Sahih"
+    ]
+   ],
+   "read": "Silsilah SaHeeHah 2886 (shamela.ws/book/47/6485); the book's footnote for Ibn Hajar"
+  },
+  "hisn-159": {
+   "grades": [
+    [
+     "Al-Haakim",
+     "Sahih"
+    ]
+   ],
+   "read": "the book's footnote"
+  },
+  "hisn-205": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Sahih"
+    ]
+   ],
+   "read": "the book's footnote: Silsilah SaHeeHah 1065"
+  },
+  "hisn-208": {
+   "grades": [
+    [
+     "Ibn Hajar",
+     "Hasan"
+    ],
+    [
+     "Al-Haakim",
+     "Sahih"
+    ]
+   ],
+   "read": "the book's footnote"
+  },
+  "hisn-244": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Sahih"
+    ]
+   ],
+   "read": "the book's footnote: Sahihul-Jaami‘ 1/212"
+  },
+  "hisn-247": {
+   "grades": [
+    [
+     "Al-Albani",
+     "Sahih"
+    ]
+   ],
+   "read": "Sahihul-Jaami‘ 74; Shuaib Al Arnaut graded the chain authentic in at-Tahawiyyah (the book's footnote) and weak in the Musnad"
+  }
+ },
+ "also": {
+  "hisn-80": [
+   [
+    "Ibn Baz",
+    "Hasan"
+   ]
+  ],
+  "hisn-81": [
+   [
+    "Ibn Baz",
+    "Hasan"
+   ]
+  ],
+  "hisn-82": [
+   [
+    "Ibn Baz",
+    "Hasan"
+   ]
+  ],
+  "hisn-86": [
+   [
+    "Ibn Baz",
+    "Hasan"
+   ]
+  ],
+  "hisn-87": [
+   [
+    "Ibn Baz",
+    "Hasan"
+   ]
+  ],
+  "hisn-177": [
+   [
+    "Ibn Hajar",
+    "Hasan"
+   ]
+  ],
+  "hisn-83": [
+   [
+    "Shuaib Al Arnaut",
+    "Sahih"
+   ]
+  ],
+  "hisn-97": [
+   [
+    "Al-Albani",
+    "Sahih"
+   ]
+  ],
+  "hisn-265": [
+   [
+    "Ahmad Muhammad Shakir",
+    "Sahih"
+   ]
+  ]
+ },
+ "notes": {
+  "hisn-5": {
+   "text": "Abu Dawud, Ibn Majah, At-Tirmidhi. See also Irwaa’ul-Ghaleel 7/47.",
+   "why": "the import credits al-Bukhari and Muslim, which do not have it; the book: the Sunan but an-Nasa'i (4023, 3458, 3285)"
+  },
+  "hisn-18": {
+   "text": "Abu Dawud 4/325. Muslim (Hadith no. 2018) says that one should mention the Name of Allah when entering the home and when beginning to eat; and that the devil, hearing this, says: \"There is no shelter for us here tonight and no food.\""
+  },
+  "hisn-19": {
+   "text": "Al-Bukhari 11/116 (Hadith no. 6316) and Muslim 1/526, 529-530 (Hadith no. 763)."
+  },
+  "hisn-21": {
+   "text": "Muslim 1/494, Sahih Ibn Majah 1/128-9. See invocation no. 20 above."
+  },
+  "hisn-23": {
+   "text": "Muslim 1/290. Ibn Khuzaymah 1/220."
+  },
+  "hisn-43": {
+   "text": "Muslim 1/353, see invocation no. 35 above.",
+   "why": "1/533 for 1/353, as no. 35"
+  },
+  "hisn-74": {
+   "text": "Al-Bukhari 7/162. See also Aal-Imraan 3:159."
+  },
+  "hisn-75": {
+   "text": "Ayat al-Kursi, Al-Baqarah 2:255. Al-Haakim 1/562. Al-Albani graded it authentic in SaHeeHut-Targheeb wat-Tarheeb 1/273."
+  },
+  "hisn-77": {
+   "text": "When you say this in the evening you should say: Amsayna wa amsal-mulku lillah: \"We have ended another day and with it, all dominion is Allah's,\" and: Rabbi as’aluka khayra ma fi haathihil-laylati, wa khayra ma ba‘daha, wa a‘oothu bika min sharri ma fi haathihil-laylati wa sharri ma ba‘daha: \"I ask You for the good things of this night and of the nights that come after it and I seek refuge in You from the evil of this night and of the nights that come after it.\" Muslim 4/2088."
+  },
+  "hisn-78": {
+   "text": "At-Tirmidhi 5/466. See also Al-Albani, Sahih At-Tirmidhi 3/142.",
+   "why": "the number of its own hadith added"
+  },
+  "hisn-80": {
+   "text": "When you say this in the evening you should say: Allahumma inni amsaytu...: \"O Allah, I have ended another day...\" \"Allah will spare whoever says this four times in the morning or evening from the fire of Hell.\" Abu Dawud 4/317. It was also reported by Al-Bukhari in Al-Adab Al-Mufrad, An-Nasa’i in Amalul-Yawm wal-Laylah and Ibn As-Sunni. An-Nasa’i's and Abu Dawud's chains of transmission are good (Hasan), Ibn Baz, p. 23."
+  },
+  "hisn-81": {
+   "text": "When you say this in the evening, you should say: Allahumma ma ‘amsa bi...: \"O Allah, as I... enter this evening...\" Whoever recites this in the morning, has completed his obligation to thank Allah for that day; and whoever says it in the evening, has completed his obligation for that night. Abu Dawud 4/318, An-Nasa’i, Amalul-Yawm wal-Laylah (no. 7), Ibn As-Sunni (no. 41), Ibn Hibbaan (no. 2361). Its chain of transmission is good (Hasan), Ibn Baz, p. 24."
+  },
+  "hisn-83": {
+   "text": "Whoever says this seven times in the morning and in the evening, Allah will suffice him in whatever concerns him of this world and the next. Ibn As-Sunni (no. 71) from the Prophet (ﷺ), and Abu Dawud 4/321 as the words of Abu Ad-Darda (RA). Shu‘ayb and Abdul-Qaadir Al-Arnaa’ooT graded its chain authentic, see Zaadul-Ma‘aad 2/376.",
+   "why": "the import said both reports were the Prophet's and changed the reward; the book's Arabic footnote (surahquran.com/Azkar-Dua-27.html)"
+  },
+  "hisn-88": {
+   "text": "Its chain of transmission is sound (Sahih), Al-Haakim 1/545. See Al-Albani, SaHeeHut-Targheeb wat-Tarheeb 1/273."
+  },
+  "hisn-89": {
+   "text": "For evening recitation, say here: Allahumma inni as’aluka khayra haathihil-laylah: \"My Lord, I ask You for the good things of this night.\" Abu Dawud 4/322. Its transmission chain is good (Hasan). See also Ibn Al-Qayyim, Zaadul-Ma‘aad 2/373."
+  },
+  "hisn-90": {
+   "text": "When you say this in the evening, you should say: Amsayna ‘ala fiTratil-Islam...: \"We end this day...\" Ahmad 3/406-7, 5/123, An-Nasa’i, Amalul-Yawm wal-Laylah (no. 34). See also Al-Albani, Sahihul-Jaami‘ AS-Sagheer 4/209.",
+   "why": "\"At-Tirmidhi 4/209\" for Sahihul-Jaami‘ 4/209"
+  },
+  "hisn-91": {
+   "text": "\"Whoever recites this one hundred times in the morning and in the evening will not be surpassed on the Day of Resurrection by anyone having done better than this except for someone who had recited it more.\" Muslim 4/2071.",
+   "why": "Muslim's page under al-Bukhari's name"
+  },
+  "hisn-92": {
+   "text": "Allah will write ten Hasanaat (rewards) for whoever recites this ten times in the morning, and forgive him ten misdeeds and give him the reward of freeing ten slaves and protect him from Satan. Whoever recites this ten times in the evening will get this same reward. An-Nasa’i, Amalul-Yawm wal-Laylah (no. 24). Its chain of transmission is sound (Sahih), Al-Albani 1/272. Abu Hurayrah (RA) narrated that the Prophet (ﷺ) said: \"Allah will write one hundred Hasanaat for whoever says 'There is no God but Allah alone, He has no partner. To Allah is possession of everything, and to Him all praise is. He is Capable of all things' ten times in the morning, and forgive him one hundred misdeeds. He will have the reward of freeing a slave and will be protected from Satan throughout the day unto dusk. Whoever says it in the evening will have the same reward.\" Ahmad (no. 8704), 16/293 in Ahmad Shaakir's edition. Its chain of transmission is good (Hasan), Ibn Baz, p. 44. Whoever recites this in the morning, will have the reward of freeing a slave from the Children of Isma‘il. Ten Hasanaat (rewards) will be written for him, and he will be forgiven ten misdeeds, raised up ten degrees, and be protected from Satan until evening. Whoever says it in the evening will have the same reward until morning. Abu Dawud 4/319, Sahih Abu Dawud 3/957, Ahmad 4/60, Sahih Ibn Majah 2/331, Ibn Al-Qayyim, Zaadul-Ma‘aad 2/388. Its chain of transmission is sound (Sahih), Al-Albani 1/270."
+  },
+  "hisn-98": {
+   "text": "The Prophet (ﷺ) said: \"Who recites blessings upon me ten times in the morning and ten times in the evening will obtain my intercession on the Day of Resurrection.\" AT-Tabaraani reported this Hadith together with two chains of transmission. One of them is reliable (Jayyid). See Haythami's Majma‘uz-Zawaa’id 10/120, and Al-Albani's SaHeeHut-Targheeb wat-Tarheeb 1/273. (Al-Albani later withdrew this and graded it weak, Silsilatul-AHaadeeth AD-Da‘eefah no. 5788.)"
+  },
+  "hisn-102": {
+   "text": "\"If any of you rises from his bed and later returns to it, let him dust off his bed with his waist garment three times and mention the Name of Allah, for he does not know what may have entered the bed after him, and when he lies down he should say...\" Al-Bukhari 11/126 and Muslim 4/2084."
+  },
+  "hisn-104": {
+   "text": "\"When the Prophet (ﷺ) wanted to lie down to sleep, he used to place his right hand under his cheek and say...\" Abu Dawud 4/311. See also Al-Albani, Sahih At-Tirmidhi 3/143."
+  },
+  "hisn-107": {
+   "text": "The Gospel is the Scripture that was revealed to Isa (Jesus). See Quran Al-Alaq 96:15, where seizure by the forelock precedes being cast into Hell. (Translator) Muslim 4/2084."
+  },
+  "hisn-111": {
+   "text": "\"Before you go to bed perform ablutions as you would for prayer, then lie down on your right side and say...\" The Prophet (ﷺ) said: \"Whoever says this and dies in his sleep, has died in a state of the natural monotheism (FiTrah).\" Al-Bukhari, cf. Al-Asqalaani, Fathul-Bari 11/113, Muslim 4/2081."
+  },
+  "hisn-114": {
+   "text": "Muslim 4/1772-3."
+  },
+  "hisn-130": {
+   "text": "Al-Bukhari, Al-Adab Al-Mufrad (no. 708). Al-Albani graded it authentic in Sahih Al-Adab Al-Mufrad (no. 546).",
+   "why": "it repeated no. 128's source"
+  },
+  "hisn-144": {
+   "text": "\"The strong believer is better and more dear to Allah than the weak believer, and in each of them there is good. Be vigilant for what is to your benefit and seek the help of Allah and do not falter. But when you are stricken by some setback, do not say: 'If only I had done such and such,' rather say: 'It is the Decree of Allah and He does whatever He wills.' For verily the saying 'if' (i.e. if only I had) begins the work of the Devil.\" Muslim 4/2052."
+  },
+  "hisn-149": {
+   "text": "At-Tirmidhi, Ibn Majah 1/463, Ahmad. See also Al-Albani, Sahih Ibn Majah 1/244 and Sahih At-Tirmidhi 1/286.",
+   "why": "the import had none"
+  },
+  "hisn-161": {
+   "text": "Al-Hasan (Al-BaSri) used to recite Surat Al-Fatihah for a child's funeral and then say this. Al-Bukhari, Kitaabul-Janaa’iz, chapter 65."
+  },
+  "hisn-162": {
+   "text": "Al-Bukhari 2/80, Muslim 2/636. An-Nawawi, Kitaabul-Athkaar, p. 126."
+  },
+  "hisn-165": {
+   "text": "Muslim 2/671, Ibn Majah 1/494; the portion in brackets is from Muslim 2/671."
+  },
+  "hisn-183": {
+   "text": "Muslim 3/1626.",
+   "why": "3/126 for 3/1626"
+  },
+  "hisn-194": {
+   "text": "At-Tirmidhi 5/493-4. See also Al-Albani, Sahih At-Tirmidhi 3/153."
+  },
+  "hisn-199": {
+   "text": "Muslim 1/555, another version mentions the last ten Aayaat, Muslim 1/556. See invocations no. 55 and 56 of this book."
+  },
+  "hisn-230": {
+   "text": "Al-Bukhari, cf. Al-Asqalaani, Fathul-Bari 11/171, Muslim 4/2007. The wording in Muslim's report is: 'make it a purification for him and a source of mercy.'"
+  },
+  "hisn-232": {
+   "text": "Al-Bukhari, Al-Adab Al-Mufrad (no. 761). See Al-Albani, Sahih Al-Adab Al-Mufrad (no. 585). The portion between brackets is from Al-Bayhaqi, Shu‘ab Al-Iman 4/228, and comes from another account."
+  },
+  "hisn-2": {
+   "text": "Whoever says this will be forgiven, and if he supplicates Allah, his prayer will be answered; if he performs ablution and prays, his prayer will be accepted. Al-Bukhari, cf. Al-Asqalaani, Fathul-Bari 3/39, among others. The wording here is from Sahih Ibn Majah 2/335."
+  },
+  "hisn-20": {
+   "text": "Abu Dawud and Al-Albani, Sahihul-Jaami‘ AS-Sagheer (Hadith no. 4591). Ibn As-Sunni (Hadith no. 88), graded good by Al-Albani. Abu Dawud 1/126, see also Al-Albani, Sahihul-Jaami‘ AS-Sagheer 1/528. Muslim 1/494. There is also a report in Sunan Ibn Majah on the authority of Fatimah (RA): \"O Allah, forgive me my sins and open for me the doors of Your mercy.\" It was graded authentic by Al-Albani due to supporting AHaadeeth. See Sahih Ibn Majah 1/128-9."
+  },
+  "hisn-34": {
+   "text": "Al-Bukhari 1/199, Muslim 1/350.",
+   "why": "1/99 for 1/199"
+  },
+  "hisn-62": {
+   "text": "An-Nasa’i 3/54, 55, Ahmad 4/264. See also Al-Albani, Sahih An-Nasa’i 1/281.",
+   "why": "4/364 for 4/264"
+  },
+  "hisn-65": {
+   "text": "Abu Dawud 2/79, Ibn Majah 2/1267, At-Tirmidhi 5/515, Ahmad 5/360. See also Al-Albani, Sahih Ibn Majah 2/329 and Sahih At-Tirmidhi 3/163.",
+   "why": "2/62 for 2/79"
+  },
+  "hisn-67": {
+   "text": "Al-Bukhari 1/205, Muslim 1/414.",
+   "why": "1/255 for 1/205"
+  },
+  "hisn-82": {
+   "text": "Abu Dawud 4/324, Ahmad 5/42, An-Nasa’i, Amalul-Yawm wal-Laylah (no. 22), Ibn As-Sunni (no. 69), Al-Bukhari, Al-Adab Al-Mufrad. Its chain of transmission is good (Hasan), Ibn Baz, p. 26."
+  },
+  "hisn-86": {
+   "text": "\"Whoever recites it three times in the morning will not be afflicted by any calamity before evening, and whoever recites it three times in the evening will not be overtaken by any calamity before morning.\" Abu Dawud 4/323, At-Tirmidhi 5/465, Sahih Ibn Majah 2/332, Ahmad. Its chain of transmission is good (Hasan), Ibn Baz, p. 39."
+  },
+  "hisn-87": {
+   "text": "\"Allah has promised that anyone who says this three times every morning or evening will be pleased on the Day of Resurrection.\" Ahmad 4/337, An-Nasa’i, Amalul-Yawm wal-Laylah (no. 4), Ibn As-Sunni (no. 68), At-Tirmidhi 5/465. Its chain of transmission is good (Hasan), Ibn Baz, p. 39."
+  },
+  "hisn-97": {
+   "text": "Whoever recites this three times in the evening will be protected from insect stings. Ahmad 2/290, An-Nasa’i, Amalul-Yawm wal-Laylah (no. 590), Sahih At-Tirmidhi 3/187, Ibn As-Sunni (no. 68). Al-Albani graded it authentic, Sahih Ibn Majah 2/266, and Ibn Baz graded At-Tirmidhi's report good (Hasan), p. 45."
+  },
+  "hisn-122": {
+   "text": "Al-Bukhari 7/154, Muslim 4/2092.",
+   "why": "8/154 for 7/154"
+  },
+  "hisn-141": {
+   "text": "Abu Dawud 1/206, At-Tirmidhi. See also Al-Albani, Sahih At-Tirmidhi 1/77, and Surat Al-Mu’minun 23:97-98."
+  },
+  "hisn-143": {
+   "text": "\"Do not turn your homes into graveyards, surely the Devil flees from the house in which Surat Al-Baqarah is read,\" Muslim 1/539. The Devil is also driven out by the invocations for morning and evening, those that are said before sleeping and upon waking up, those for entering and leaving the house, including those for entering and leaving the mosque, and by many other authentic invocations taught to us by the Prophet (ﷺ) such as the reading of Aayatul-Kursi (Al-Baqarah 2:255), and the last two Aayaat of Surat Al-Baqarah before going to sleep. Whoever says: \"There is none worthy of worship but Allah alone, Who has no partner, His is the dominion and His is the praise, and He is Able to do all things,\" one hundred times, it will be a protection for him from the Devil throughout the day."
+  },
+  "hisn-151": {
+   "text": "Al-Bukhari, cf. Al-Asqalaani, Fathul-Bari 8/144. The Hadith also mentions him using the Siwaak (tooth stick)."
+  },
+  "hisn-163": {
+   "text": "Abu Dawud 3/214 with an authentic chain. Ahmad also recorded it with the wording: With the Name of Allah, and according to the religion of the Messenger of Allah. Its chain is also authentic.",
+   "why": "3/314 for 3/214"
+  },
+  "hisn-164": {
+   "text": "The Prophet (ﷺ) used to stop after burying the dead and say to the people: \"Ask Allah to forgive your brother and pray for him to be strengthened, for indeed he is now being questioned.\" Abu Dawud 3/215, and Al-Haakim 1/370 who graded it authentic and Ath-Thahabi agreed.",
+   "why": "3/315 for 3/215"
+  },
+  "hisn-174": {
+   "text": "Al-Bukhari 1/224, Muslim 2/614.",
+   "why": "Muslim 1/614 for 2/614"
+  },
+  "hisn-192": {
+   "text": "Al-Bukhari 6/141, Muslim 2/1058.",
+   "why": "2/1028 for 2/1058"
+  },
+  "hisn-201": {
+   "text": "Al-Bukhari, cf. Al-Asqalaani, Fathul-Bari 4/288.",
+   "why": "4/88 for 4/288"
+  },
+  "hisn-209": {
+   "text": "At-Tirmidhi 5/491, and Al-Haakim 1/538. Al-Albani graded it good in Sahih Ibn Majah 2/21 and Sahih At-Tirmidhi 3/152.",
+   "why": "5/291 for 5/491"
+  },
+  "hisn-212": {
+   "text": "Ahmad 2/7, At-Tirmidhi 5/499. See also Al-Albani, Sahih At-Tirmidhi 3/155.",
+   "why": "2/155 for 3/155"
+  },
+  "hisn-220": {
+   "text": "Abu Dawud 2/218, Ahmad 2/367. Al-Albani graded it authentic in Sahih Abu Dawud 1/383.",
+   "why": "2/383 for 1/383"
+  },
+  "hisn-235": {
+   "text": "Abu Dawud 2/179, Ahmad 3/411, Al-Baghawi, SharHus-Sunnah 7/128. Al-Albani graded it good in Sahih Abu Dawud 1/354. The Aayah is from Surat Al-Baqarah, 2:201."
+  },
+  "hisn-239": {
+   "text": "Al-Bukhari, cf. Al-Asqalaani, Fathul-Bari 3/581, 583, 584, and Muslim."
+  },
+  "hisn-244": {
+   "text": "Ahmad 3/447, Ibn Majah, Malik. Al-Albani graded it authentic in Sahihul-Jaami‘ AS-Sagheer 1/212. Also see Al-Arnaa’ooT's checking of Ibn Al-Qayyim's Zaadul-Ma‘aad 4/170.",
+   "why": "4/447 for 3/447"
+  },
+  "hisn-245": {
+   "text": "Al-Bukhari, cf. Al-Asqalaani, Fathul-Bari 6/381, Muslim 4/2208.",
+   "why": "6/181 for 6/381"
+  },
+  "hisn-250": {
+   "text": "Abu Dawud 2/85, At-Tirmidhi 5/569, and Al-Haakim who declared it authentic and Ath-Thahabi agreed with him 1/511. Al-Albani graded it authentic in Sahih At-Tirmidhi 3/182. See also Jaami‘ul-USool li-AHaadeeth Ar-Rasool 4/389-90 checked by Al-Arnaa’ooT."
+  },
+  "hisn-255": {
+   "text": "Al-Bukhari 7/167, Muslim 4/2071, see also invocation no. 93 of this book.",
+   "why": "7/67 for 7/167"
+  }
+ },
+ "ungraded": {
+  "hisn-145": "words of the early Muslims, not a hadith",
+  "hisn-160": "Abu Hurayrah's words and the scholars'",
+  "hisn-161": "al-Hasan al-Basri's words",
+  "hisn-204": "A'ishah's words",
+  "hisn-225": "Ammar's words, which al-Bukhari gives without a chain",
+  "hisn-75a": "the book's opening words, not a hadith; the hadith its note quotes is graded there"
+ },
+ "repeat": {
+  "_about": "How many times a dua is said, where the import read another number out of its words (the seven heavens, ten ayahs, four slaves) or missed the book's own.",
+  "hisn-31": 1,
+  "hisn-66": 1,
+  "hisn-69": 1,
+  "hisn-74": 1,
+  "hisn-75a": 1,
+  "hisn-102": 1,
+  "hisn-106": 1,
+  "hisn-107": 1,
+  "hisn-114": 1,
+  "hisn-129": 1,
+  "hisn-140": 1,
+  "hisn-187": 1,
+  "hisn-199": 1,
+  "hisn-208": 1,
+  "hisn-217": 1,
+  "hisn-225": 1,
+  "hisn-239": 1,
+  "hisn-243": 1,
+  "hisn-261": 1,
+  "hisn-255": 10,
+  "hisn-91": 100,
+  "hisn-92": 10,
+  "hisn-96": 100,
+  "hisn-254": 100
+ },
+ "text": {
+  "hisn-102": {
+   "translation": [
+    [
+     "Name1",
+     "Name"
+    ]
+   ]
+  },
+  "hisn-107": {
+   "translation": [
+    [
+     "Injeel1",
+     "Injeel"
+    ]
+   ]
+  },
+  "hisn-115": {
+   "arabic": [
+    [
+     "يقوم يصلي إن أراد ذلك.ويَقُومُ",
+     "يَقُومُ"
+    ]
+   ]
+  },
+  "hisn-199": {
+   "translation": [
+    [
+     "will be protected from the False Messiah if he recites in every prayer after the final Tashahhud before ending the prayer, seeking the protection of Allah from the trials of the False Messiah.",
+     "will be protected from the False Messiah. One should also seek the protection of Allah from the trials of the False Messiah after the final Tashahhud of every prayer, before ending it."
+    ]
+   ]
+  },
+  "hisn-165": {
+   "arabic": [
+    [
+     "بِكُمْ لاحِقون، نَسْاَلُ",
+     "بِكُمْ لاحِقون، [وَيَرْحَمُ اللَّهُ المُسْتَقْدِمِينَ مِنَّا وَالمُسْتَأْخِرِينَ] نَسْاَلُ"
+    ]
+   ],
+   "transliteration": [
+    [
+     "laaHiqoon nas",
+     "laaHiqoon, [wa yarHamullahul-mustaqdimeena minna wal-musta’khireen] nas"
+    ]
+   ]
+  }
+ }
+}

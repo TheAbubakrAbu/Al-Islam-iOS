@@ -11,6 +11,9 @@ struct SufismAnswerView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: purifying the heart is part of Islam, but the later Sufi orders added intermediaries, grave veneration, invented dhikr, absolute obedience to shaykhs, and claims that Allah dwells in or is one with creation. Each of these is answered by the Quran and the Sunnah.")
+                    #if os(iOS)
+                    ArticleFigureCard("sufiYears")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHAT IS SUFISM?")) {
@@ -89,6 +92,9 @@ struct SufismAnswerView: View {
 
                     ArticleParagraph(verbatim: "As for music in worship, the Prophet (peace be upon him) counted musical instruments among the things people would try to make lawful (Sahih al-Bukhari 5590). Worship with drums and flutes is not the Sunnah.")
                     ScriptureQuote(hadith: "bukhari:5590", cite: "Sahih al-Bukhari 5590", arabic: 48...56, english: 7...38)
+                    #if os(iOS)
+                    ArticleFigureCard("bidahLine")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("5. NO EXCESS IN ASCETICISM")) {
@@ -205,6 +211,9 @@ struct SufismAnswerView: View {
                         ScriptureQuote(quran: "31:6")
 
                         ArticleParagraph(verbatim: "If instruments are forbidden in leisure, they are further from being a means of worship. Dhikr in the Sunnah is with the tongue and the heart, in the words the Prophet (peace be upon him) taught, with dignity and without a drum.")
+                        #if os(iOS)
+                        ArticleFigureCard("sufiMiddle")
+                        #endif
                     }
                 }
 
@@ -212,6 +221,9 @@ struct SufismAnswerView: View {
                     Section(header: ArticleHeader("COMMON QUESTIONS")) {
                         ArticleParagraph(articleMarkdown: "**Is all taSawwuf condemned?**")
                         ArticleParagraph(verbatim: "No, and fairness is part of the religion. Ibn Taymiyyah (may Allah have mercy on him) gives the balanced verdict in Majmoo‘ al-Fataawa (11/16-18): the early ascetics were people striving in the obedience of Allah as others strove, some of them foremost and drawn near, some moderate, and among both kinds were those who erred in their striving and those who sinned and repented or did not; so the truth is neither to accept everything called Sufism nor to condemn everyone called a Sufi. Adh-Dhahabi honours al-FuDayl ibn IyaaD, Ibrahim ibn Adham, and al-Junayd in Siyar A‘laam an-Nubalaa’ as imams of worship and the Sunnah, and al-Junayd’s own words about the Sunnah were quoted above. The criterion is not the name but the Sunnah: what agrees with the Book and the Sunnah is accepted, whoever said it, and what opposes them is rejected, whoever said it.")
+                        #if os(iOS)
+                        ArticleFigureCard("sufiMiddle")
+                        #endif
                     }
                 }
 
@@ -300,6 +312,9 @@ struct ShiaAnswerView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Shia claim that Ali was appointed by divine text, that the imams are infallible, and that the Companions betrayed the Prophet. The Quran praises the Companions, Ali himself ranked Abu Bakr and Umar above himself, and the imamate is found nowhere among the pillars of Islam.")
+                    #if os(iOS)
+                    ArticleFigureCard("shiaYears")
+                    #endif
                 }
 
                 ArticleOnly(.long) {
@@ -388,6 +403,12 @@ struct ShiaAnswerView: View {
                         "He named three of his own sons Abu Bakr, Umar, and Uthman",
                         "He pledged allegiance to Abu Bakr, then Umar, then Uthman, and served under them",
                     ], title: "Ali’s own conduct toward Abu Bakr, Umar, and Uthman")
+                    #if os(iOS)
+                    ArticleFigureCard("caliphYears")
+                    #endif
+                    #if os(iOS)
+                    ArticleFigureCard("aliChildren")
+                    #endif
                 }
 
                 ArticleOnly(.long) {
@@ -455,6 +476,9 @@ struct ShiaAnswerView: View {
                     ScriptureQuote(hadith: "bukhari:6725", cite: "Sahih al-Bukhari 6725, Sahih Muslim 1759", arabic: 57...87, english: 49...98)
 
                     ArticleParagraph(verbatim: "Ali and al-Abbas later confirmed to Umar that they knew the Prophet had said this, and when Ali became caliph he did not distribute Fadak as inheritance either. Abu Bakr followed the Sunnah, and Fatimah, a human being, was hurt; the Sunnah is not overturned by that.")
+                    #if os(iOS)
+                    ArticleFigureCard("propheticFamily")
+                    #endif
                 }
 
                 ArticleOnly(.long) {
@@ -780,6 +804,9 @@ struct ChristianityAnswerView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Muslims honour Isa (Jesus) as one of the greatest messengers, born of a virgin, and reject that he is God, the son of God, or part of a trinity. The Quran, the words of Jesus in the Gospels, and reason all point the same way: Jesus called to the worship of one God.")
+                    #if os(iOS)
+                    ArticleFigureCard("claimsGrid")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHAT MUSLIMS BELIEVE ABOUT JESUS")) {
@@ -800,6 +827,12 @@ struct ChristianityAnswerView: View {
                     ], title: "What every Muslim believes about Isa ibn Maryam")
 
                     ArticleParagraph(verbatim: "So the disagreement is not about whether to honour Jesus, but about what he was.")
+                    #if os(iOS)
+                    ArticleFigureCard("holyLandMap")
+                    #endif
+                    #if os(iOS)
+                    ArticleFigureCard("jesusShared")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("1. JESUS IS NOT GOD")) {
@@ -840,6 +873,9 @@ struct ChristianityAnswerView: View {
                         ArticleMoment("325 CE", "Council of bishops at Nicaea"),
                         ArticleMoment("381 CE", "Council of bishops at Constantinople", "By these councils the doctrine was fixed, three centuries after Jesus, over the objection of Christians who held that he was created."),
                     ], title: "When the Trinity was fixed")
+                    #if os(iOS)
+                    ArticleFigureCard("trinityYears")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("4. THE CRUCIFIXION AND ORIGINAL SIN")) {
@@ -1111,6 +1147,9 @@ struct JudaismAnswerView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Muslims believe in Musa (Moses), the Torah, and all the prophets of the Children of Israel. The Quran answers the rejection of Jesus and Muhammad, the changing of the scripture, and the claim of a chosen race, and calls the Jews back to the covenant of their own prophets.")
+                    #if os(iOS)
+                    ArticleFigureCard("ibrahimTree")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHAT MUSLIMS BELIEVE")) {
@@ -1154,6 +1193,9 @@ struct JudaismAnswerView: View {
                         ArticleChainLink("“Like unto thee”", "like Moses, with a law, a nation, and victory; no Israelite prophet after Moses matched him in that"),
                         ArticleChainLink("Muhammad ﷺ", "the prophet like Moses"),
                     ], caption: "Deuteronomy 18:18 as Ibn Taymiyyah and Ibn al-Qayyim read it")
+                    #if os(iOS)
+                    ArticleFigureCard("isaiahMap")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("3. THE SCRIPTURE WAS CHANGED")) {
@@ -1181,6 +1223,9 @@ struct JudaismAnswerView: View {
                         ["Nobility", "Before Allah it is by faith and righteousness alone"],
                         ["Ibrahim", "Neither a Jew nor a Christian, though both peoples claim him"],
                     ])
+                    #if os(iOS)
+                    ArticleFigureCard("ibrahimYears")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("5. WHAT THE QURAN CONDEMNS AND WHAT IT DOES NOT")) {
@@ -1320,6 +1365,9 @@ struct JudaismAnswerView: View {
                         ArticleParagraph(verbatim: "The one who will come claiming to be the awaited Messiah is the Dajjal, of whom every prophet warned his people:")
                         ScriptureQuote(hadith: "bukhari:7131", cite: "Sahih al-Bukhari 7131", arabic: 22...41, english: 4...45)
                         ArticleParagraph(verbatim: "Then the true Messiah will return (Sahih al-Bukhari 3448, Sahih Muslim 155), and those who have waited for a Messiah will find him to be the one their fathers rejected.")
+                        #if os(iOS)
+                        ArticleFigureCard("jewsShared")
+                        #endif
                     }
                 }
 
@@ -1352,6 +1400,9 @@ struct JudaismAnswerView: View {
                         ScriptureQuote(hadith: "bukhari:371", cite: "Sahih al-Bukhari 371", arabic: 141...199, english: 170...260)
                         ArticleParagraph(verbatim: "And the rule Allah laid down for every non-Muslim who is not at war with the Muslims applies to the Jews as to anyone else:")
                         ScriptureQuote(quran: "60:8")
+                        #if os(iOS)
+                        ArticleFigureCard("jewsShared")
+                        #endif
                     }
                 }
 
@@ -1456,6 +1507,9 @@ struct HinduismAnswerView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Hinduism worships many gods through images and teaches rebirth and caste. The Quran answers with the argument of Ibrahim against idols, the oneness of the Creator, the resurrection instead of reincarnation, and the equality of all people before Allah.")
+                    #if os(iOS)
+                    ArticleFigureCard("oneLife")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHAT HINDUISM TEACHES")) {
@@ -1468,10 +1522,10 @@ struct HinduismAnswerView: View {
                         ArticleBranch("Castes", "The ordering of society into hereditary castes."),
                     ])
 
-                    ArticleParagraph(articleMarkdown: "Notably, the oldest Hindu scriptures contain statements of one God without image: “He is One, without a second” (Chandogya Upanishad 6:2:1), and a verse whose Sanskrit says **na tasya pratima asti**, “there is no pratima of Him” (Shvetashvatara Upanishad 4:19; Yajurveda 32:3), which Muslims read as “no image” and many Hindu commentators read as “no likeness” or “no equal.” Either reading says the same thing about worship: what has no likeness cannot be represented by a carved one. Islam calls Hindus back to that.")
+                    ArticleParagraph(articleMarkdown: "Notably, the oldest Hindu scriptures contain statements of one God without image: “One only, without a second” (Chandogya Upanishad 6:2:1), and a verse whose Sanskrit says **na tasya pratima asti**, “there is no pratima of Him” (Shvetashvatara Upanishad 4:19; Yajurveda 32:3), which Muslims read as “no image” and many Hindu commentators read as “no likeness” or “no equal.” Either reading says the same thing about worship: what has no likeness cannot be represented by a carved one. Islam calls Hindus back to that.")
 
                     ArticleTableCard("What the oldest Hindu scriptures say", columns: ["Scripture", "Its words"], rows: [
-                        ["Chandogya Upanishad 6:2:1", "“He is One, without a second”"],
+                        ["Chandogya Upanishad 6:2:1", "“One only, without a second”"],
                         ["Shvetashvatara Upanishad 4:19; Yajurveda 32:3", "“There is no pratima of Him”"],
                     ], note: "Muslims read “no pratima” as “no image,” and many Hindu commentators as “no likeness” or “no equal.” Either reading says the same thing about worship: what has no likeness cannot be represented by a carved one.")
                 }
@@ -1491,6 +1545,9 @@ struct HinduismAnswerView: View {
                         ArticleChainLink("They asked who had done it", "He told them to ask the big one, if it could speak"),
                         ArticleChainLink("They knew it could not speak"),
                     ], caption: "The argument of Ibrahim against the idols (Quran 21:52-54; 21:66-67)")
+                    #if os(iOS)
+                    ArticleFigureCard("worthyAsk")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("2. THE CREATOR IS ONE, AND HAS NO IMAGE")) {
@@ -1672,6 +1729,9 @@ struct HinduismAnswerView: View {
                     ScriptureQuote(quran: "13:16", words: 0...27)
 
                     ScriptureQuote(quran: "16:125", words: 0...10)
+                    #if os(iOS)
+                    ArticleFigureCard("hinduShared")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
@@ -1760,6 +1820,9 @@ struct PaganismAnswerView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: paganism, old and new, worships created things: idols, spirits, ancestors, nature, and stars. The Quran shows where idol worship came from, why the pagans' own admission that Allah is the Creator refutes them, and why nothing created deserves worship.")
                     ArticleRootCard("shirk")
+                    #if os(iOS)
+                    ArticleFigureCard("idolSteps")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHAT IS PAGANISM?")) {
@@ -1802,6 +1865,9 @@ struct PaganismAnswerView: View {
                         ArticleChainLink("You admit He saves you at sea", "They turned to Him alone in the storm"),
                         ArticleChainLink("He is the only One who deserves your worship", "Anything else is created like you"),
                     ], caption: "The argument of the Quran to the pagans")
+                    #if os(iOS)
+                    ArticleFigureCard("shipCycle")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("2. NOTHING CREATED DESERVES WORSHIP")) {
@@ -1815,6 +1881,9 @@ struct PaganismAnswerView: View {
 
                     ArticleParagraph(verbatim: "Ibrahim (peace be upon him) reasoned through the star, the moon, and the sun, and saw that whatever sets and vanishes cannot be a lord:")
                     ScriptureQuote(quran: "6:79")
+                    #if os(iOS)
+                    ArticleFigureCard("worthyAsk")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("3. THE INTERCESSION EXCUSE")) {
@@ -1839,6 +1908,9 @@ struct PaganismAnswerView: View {
                     ArticleParagraph(verbatim: "The House built by Ibrahim for the worship of Allah alone was cleansed and has remained so (Sahih al-Bukhari 4287). And the Prophet (peace be upon him) sent Ali to leave no image without effacing it and no raised grave without levelling it (Sahih Muslim 969), closing the road by which idols return.")
                     ScriptureQuote(hadith: "bukhari:4287", cite: "Sahih al-Bukhari 4287", arabic: 25...57, english: 0...47)
                     ScriptureQuote(hadith: "muslim:969a", cite: "Sahih Muslim 969", arabic: 40...62, english: 0...29)
+                    #if os(iOS)
+                    ArticleFigureCard("idolsMap")
+                    #endif
                 }
 
                 ArticleOnly(.long) {
@@ -2063,6 +2135,9 @@ struct BuddhismAnswerView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Buddhism seeks escape from suffering through detachment and rebirth, without a Creator. The Quran answers that the world has a purpose and a Maker, that suffering is a test with meaning, that the self is real and accountable, and that salvation is by Allah's mercy, not by extinguishing desire.")
+                    #if os(iOS)
+                    ArticleFigureCard("oneLife")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHAT BUDDHISM TEACHES")) {
@@ -2125,6 +2200,9 @@ struct BuddhismAnswerView: View {
                         ["After death", "Speaks of rebirth", "One death and one resurrection"],
                         ["Justice", "An impersonal karma", "The justice of a Judge who knows every deed"],
                     ])
+                    #if os(iOS)
+                    ArticleFigureCard("karmaJudge")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("4. THE MIDDLE WAY IS THE SUNNAH")) {
@@ -2139,6 +2217,9 @@ struct BuddhismAnswerView: View {
 
                     ArticleVersus(ArticleVersus.Side("The Buddha’s middle way", caption: "He left extreme asceticism, yet his path still turned monks from marriage, property, and the world."),
                                   ArticleVersus.Side("Islam’s middle way", caption: "Fuller: enjoy what Allah made lawful, in moderation, and worship Him in the midst of life."), quranic: false, correct: .right)
+                    #if os(iOS)
+                    ArticleFigureCard("sunnahMiddle")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("5. SALVATION IS BY MERCY, NOT BY SELF-EFFORT ALONE")) {
@@ -2355,6 +2436,7 @@ struct AtheismAnswerView: View {
         ArticleSection("SUMMARY", [
             .text("In short: atheism says there is no God and the universe came from nothing or made itself. The Quran answers with the argument that made a Companion's heart nearly fly: nothing comes from nothing, order does not come from chaos, and the very fiTrah of man knows its Maker."),
             .root("ilhad"),
+            .figure("beliefSigns"),
         ]),
         ArticleSection("WHAT ATHEISM CLAIMS", [
             .text("Atheism denies that there is a Creator. The universe, in this view, either has no cause, or caused itself, or has always existed, and life, consciousness, and moral law arose from matter without purpose. The Quran met this claim in the Arabs who said:"),
@@ -2389,6 +2471,7 @@ struct AtheismAnswerView: View {
                 ["The cell", "A single cell carries a coded library that no chance process writes"],
                 ["The eye", "The human eye is the product of the very order the atheist says has no author"],
             ], note: "Ibrahim’s argument, that what sets and vanishes cannot be the lord, is the same argument: the dependent points to the Independent."),
+            .figure("fineTuned"),
         ]),
         ArticleSection("3. THE FITRAH", [
             .root("fitrah"),
@@ -2557,6 +2640,7 @@ struct AtheismAnswerView: View {
             .longOnly(.text("And the messengers’ own question stands:")),
             .longOnly(.ayah("14:10", words: 3...8)),
             .longOnly(.text("Not knowing which religion is true is a reason to search, not to stop; not knowing whether there is a Maker, while standing in His creation, is not humility but refusal. The agnostic who prays in the crashing plane knows more than he admits.")),
+            .figure("whoMadeAsk"),
         ]),
         ArticleSection("THE INVITATION", [
             .ayah("51:20-21"),

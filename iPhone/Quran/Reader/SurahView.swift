@@ -633,12 +633,64 @@ final class ReaderLinkLanding {
     }
 }
 
+#if os(iOS)
+/// The three ways to read a surah, one choice under the same three names wherever it is made: the reader's
+/// book button and the Quran tab's ⋯ menu (Abu, 2026-12-21: "Printed Mushaf/Read as Text need to be
+/// consistent"). Printed is `mushafPageLanguage` underneath, a page that draws the print, but to a reader it
+/// is a way of reading, so the language menu does not list it.
+enum ReadingLayout: CaseIterable, Identifiable {
+    case list, pages, printed
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .list: return String(localized: "List")
+        case .pages: return String(localized: "Pages")
+        // Abu, 2026-12-21: "call it printed pdf maybe? If not just pdf".
+        case .printed: return String(localized: "Printed PDF", comment: "The reader's layout: the printed mushaf, beside List and Pages. Two short words at most.")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .list: return "list.bullet.rectangle"
+        case .pages: return "book"
+        case .printed: return "doc.richtext"
+        }
+    }
+
+    var choice: MenuChoice<ReadingLayout> { MenuChoice(self, title, systemImage: systemImage) }
+
+    static func current(_ settings: Settings) -> ReadingLayout {
+        guard settings.quranPageMode else { return .list }
+        return settings.resolvedMushafPageLanguage.isPDF ? .printed : .pages
+    }
+
+    /// Printed is offered only where the riwayah's print is in the build.
+    static func offered(_ settings: Settings) -> [ReadingLayout] {
+        let tag = settings.displayQiraahForArabic ?? Settings.Riwayah.hafsTag
+        return allCases.filter { $0 != .printed || MushafPDFLibrary.isAvailable(for: tag) }
+    }
+
+    /// Sets what the page draws. A page already set in a translation stays in it; only the print gives way
+    /// to the Arabic.
+    func setPageText(_ settings: Settings) {
+        guard self != .list, settings.resolvedMushafPageLanguage.isPDF != (self == .printed) else { return }
+        settings.mushafPageLanguage = self == .printed
+            ? MushafPageLanguage.pdf.rawValue
+            : MushafPageLanguage.arabic.rawValue
+    }
+}
+#endif
+
 struct SurahView: View {
     /// For the title pill's Dynamic Type ceiling (see `NavigationTitlePill`).
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     #if os(iOS)
     /// Compact height (a phone in landscape): the title pill drops to one line (`surahTitleLabel`).
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// Compact width (an upright phone): the title pill shares the bar with two buttons (`titleRoom`).
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     /// The highlighter's and the themes' wash strengths differ by scheme (`ayahWash`).
     @Environment(\.colorScheme) private var colorScheme
     #endif
@@ -759,6 +811,9 @@ struct SurahView: View {
     @State private var searchBlobPrewarmKey: String? = nil
     @State private var scrollDown: Int? = nil
     @State private var pendingScrollAfterSearchClear: Int? = nil
+    /// The ayah at the top of the list when a search was started, to go back to when it is cancelled: the
+    /// matches took the list to their own top, and cancelling left the reader at the start of the surah.
+    @State private var placeBeforeSearch: Int?
 
     #if os(iOS)
     // In-surah AI search: the same "quran-en" corpus the Quran tab uses (one vector cache), with
@@ -932,8 +987,7 @@ struct SurahView: View {
     @State private var confirmBetaTextSwitch = false
     @State private var isAyahSearchFocused = false
     @State private var dividerInfo: DividerInfo? = nil
-    @State private var surahInfoDialog: SurahInfoDialog? = nil
-    /// Drives the title-tap chooser (Surah Picker / Surah Info / Revelation Info / page ↔ list).
+    /// Drives the title-tap chooser (Choose Surah / Surah Info / Select Ayahs).
     @State private var showTitleMenu = false
     /// Counts one "surah opened" per view instance (re-appearing after a pushed sub-view doesn't re-count).
     @State private var didRecordOpen = false
@@ -1047,12 +1101,6 @@ struct SurahView: View {
     @MainActor private static var visibleAyahMemoryByRoute: [String: Int] = [:]
 
     private struct DividerInfo: Identifiable {
-        let id = UUID()
-        let title: String
-        let message: String
-    }
-
-    private struct SurahInfoDialog: Identifiable {
         let id = UUID()
         let title: String
         let message: String
@@ -1322,17 +1370,6 @@ struct SurahView: View {
         let formatter = NumberFormatter()
         formatter.numberStyle = .ordinal
         return formatter.string(from: NSNumber(value: n)) ?? String(localized: "\(n)th")
-    }
-
-    private func surahInfoDialog(for surah: Surah) -> SurahInfoDialog {
-        let revelationOrderText = surah.revelationOrder.map { String($0).localizedDigits } ?? String(localized: "Unknown")
-        var message = String(localized: "Revelation order: #\(revelationOrderText)")
-
-        if let exceptions = surah.revelationExceptions?.trimmingCharacters(in: .whitespacesAndNewlines), !exceptions.isEmpty {
-            message += String(localized: "\n\nExceptions: \(exceptions)")
-        }
-
-        return SurahInfoDialog(title: String(localized: "Revelation Info"), message: message)
     }
 
     /// Ayah row id to scroll to after clearing search (first ayah following this boundary).
@@ -1808,11 +1845,7 @@ struct SurahView: View {
                 return
             }
             highlightedAyah = HighlightedAyahRef(surahID: surah.id, ayahID: ayah.id)
-            pendingScrollAfterSearchClear = ayah.id
-            withAnimation {
-                searchText = ""
-                self.endEditing()
-            }
+            leaveSearch(landingOn: ayah.id)
         } label: {
             HStack(alignment: .top, spacing: 10) {
                 Text("\(surah.id):\(ayah.id)")
@@ -1858,6 +1891,48 @@ struct SurahView: View {
             }
         }
         DispatchQueue.main.async { attempt(2) }
+    }
+
+    #if os(iOS)
+    /// Ends the search on the ayah that was tapped: the whole surah comes back and the list lands on it
+    /// (`onChange(of: searchText)` does the landing, once the rows are back).
+    ///
+    /// The change and the scroll are not animated, on purpose. Clearing the text swaps a handful of matches for the whole
+    /// surah, and with that swap in an animation, and an animated scroll on top of it, the list slid
+    /// through hundreds of ayahs it had not measured yet: the page went black for half a second and
+    /// stopped wherever its guess ran out (2:218 opened at 2:249, 2:266 and 2:270 on four tries; Abu,
+    /// 2026-12-21: "it turns black for a second then sometimes scrolls, sometimes doesn't").
+    private func leaveSearch(landingOn ayahID: Int) {
+        CompactSwitch.hold {
+            pendingScrollAfterSearchClear = ayahID
+            searchText = ""
+            endEditing()
+        }
+    }
+    #endif
+
+    /// The search field's text. The reading place is taken here, as the first letter goes in: a moment later
+    /// the rows on screen are the matches, and the topmost of those was what cancelling went back to.
+    private var typedSearch: Binding<String> {
+        Binding(get: { searchText }, set: { typed in
+            if searchText.isEmpty, !typed.isEmpty { placeBeforeSearch = currentReadingAyahID() }
+            searchText = typed
+        })
+    }
+
+    /// Moves the list to an ayah the way the distance allows: a slide when it is a few ayahs from what
+    /// is on screen (the reciter's next ayah), and a straight landing when it is not. A slide across rows
+    /// the list has not measured shows empty screens on the way and stops short (see `leaveSearch`).
+    private func glide(to ayahID: Int, proxy: ScrollViewProxy) {
+        let shown = visibility.visibleAyahIDs
+        guard let first = shown.min(), let last = shown.max(),
+              (first - 3...last + 3).contains(ayahID) else {
+            scrollToAyah(ayahID, proxy: proxy)
+            return
+        }
+        DispatchQueue.main.async {
+            withAnimation { proxy.scrollTo(ayahID, anchor: .top) }
+        }
     }
 
     private func scrollToAyah(_ ayahID: Int, proxy: ScrollViewProxy, animated: Bool = false) {
@@ -2569,8 +2644,8 @@ struct SurahView: View {
         let _ = RenderCounter.hit("SurahView")
         let _ = ChangePrinter.hit(Self.self)
         #if os(iOS)
-        // The centered title is now a Menu (Surah List / Surah Info / Revelation Info), so the toolbar
-        // only carries the principal title and the trailing settings gear.
+        // The centered title is now a Menu (Choose Surah / Surah Info / Select Ayahs), so the toolbar
+        // only carries the principal title, the trailing reading menu and the settings gear.
         // Inside the sheets below, on purpose: the settings sheet keeps its row animations, the
         // reader behind it takes a settings write plainly (see `ignoresSettingsPageAnimation`).
         applySurahToolbar(to: surahReadingBody.ignoresSettingsPageAnimation())
@@ -3307,12 +3382,6 @@ struct SurahView: View {
                 qiraahNoticeSection()
 
                 Section {
-                    /*SurahRow(surah: surah, hideInfo: true).equatable()
-                        .contentShape(Rectangle())
-                        .onLongPressGesture(minimumDuration: 0.45) {
-                            settings.hapticFeedback()
-                            surahInfoDialog = surahInfoDialog(for: surah)
-                        }*/
                 } header: {
                     // The surah header now lives in the always-pinned top safeAreaInset, so this section
                     // header only carries the search results-count pill (trailing, visible while searching):
@@ -3393,14 +3462,16 @@ struct SurahView: View {
 
                 #if os(iOS)
                 // Word or Root, first, as on the Quran tab's results (`QuranWordRootSwitch`): offered
-                // when the typed Arabic word has a root, and whenever Root is the side in force.
-                if listsResults, !isDividerKeywordSearch, parsed.rootWords != nil || !(knownSearchRoots?.roots.isEmpty ?? true) {
+                // as soon as Arabic is typed (never waiting on the roots: a first row that arrives
+                // late moves every row under it), and whenever Root is the side in force.
+                if listsResults, !isDividerKeywordSearch, parsed.rootWords != nil || QuranWordRootSwitch.offered(for: searchText) {
+                    let typedWords = QuranWordRootSwitch.wordCount(searchText)
                     Section {
-                        QuranWordRootSwitch(filters: $searchFilters, known: knownSearchRoots)
+                        QuranWordRootSwitch(filters: $searchFilters, known: knownSearchRoots, typedWords: typedWords)
                             .listRowBackground(Color.clear)
                             .listRowInsets(EdgeInsets())
                     } footer: {
-                        QuranWordRootCaption(byRoot: parsed.rootWords != nil, known: knownSearchRoots)
+                        QuranWordRootCaption(byRoot: parsed.rootWords != nil, known: knownSearchRoots, typedWords: typedWords)
                     }
                 }
 
@@ -3579,24 +3650,26 @@ struct SurahView: View {
                 highlightedAyah = HighlightedAyahRef(surahID: surah.id, ayahID: target)
                 if !searchText.isEmpty {
                     settings.hapticFeedback()
-                    pendingScrollAfterSearchClear = target
-                    withAnimation {
-                        searchText = ""
-                        self.endEditing()
-                    }
+                    leaveSearch(landingOn: target)
                 } else {
-                    DispatchQueue.main.async {
-                        withAnimation { proxy.scrollTo(target, anchor: .top) }
-                    }
+                    glide(to: target, proxy: proxy)
                 }
                 scrollDown = nil
             }
             .onChange(of: searchText) { newValue in
-                guard newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                      let target = pendingScrollAfterSearchClear else { return }
-                pendingScrollAfterSearchClear = nil
-                DispatchQueue.main.async {
-                    withAnimation { proxy.scrollTo(target, anchor: .top) }
+                guard newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+                // Out of the search: on the match that was tapped, or back where the reader was.
+                let place = placeBeforeSearch
+                placeBeforeSearch = nil
+                if let target = pendingScrollAfterSearchClear {
+                    pendingScrollAfterSearchClear = nil
+                    scrollToAyah(target, proxy: proxy)
+                } else if let place {
+                    if place == listAyahs.ayahs.first?.id {
+                        scrollToListTop(proxy: proxy)
+                    } else {
+                        scrollToAyah(place, proxy: proxy)
+                    }
                 }
             }
             .onChange(of: searchText) { newValue in
@@ -3651,7 +3724,7 @@ struct SurahView: View {
                 // on the next ayah after Done.
                 if let id = newVal, surah.id == nowPlaying.currentSurahNumber, !userTouching.value,
                    !AyahSheetPresence.shared.anySheetOpen, !isSelectingAyahs {
-                    withAnimation { proxy.scrollTo(id, anchor: .top) }
+                    glide(to: id, proxy: proxy)
                 }
             }
             .onChange(of: settings.displayQiraah) { _ in
@@ -4469,33 +4542,21 @@ struct SurahView: View {
         let anyHighlighted = selectedAyahs.contains { settings.isAyahHighlighted(surah: $0.surahID, ayah: $0.ayahID) }
 
         return Menu {
-            ForEach(AyahHighlightColor.allCases) { color in
-                Button {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        for ref in selectedAyahs {
-                            settings.setBookmarkHighlight(surah: ref.surahID, ayah: ref.ayahID, color: color)
-                        }
+            highlightPaletteMenuItems(
+                current: selected,
+                offersRemove: anyHighlighted,
+                settings: settings,
+                toggle: { color in
+                    for ref in selectedAyahs {
+                        settings.setBookmarkHighlight(surah: ref.surahID, ayah: ref.ayahID, color: color)
                     }
-                } label: {
-                    Label { Text(color.title) } icon: { color.swatchImage(selected: selected == color) }
-                }
-            }
-
-            if anyHighlighted {
-                Divider()
-
-                Button(role: .destructive) {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        for ref in selectedAyahs {
-                            settings.setBookmarkHighlight(surah: ref.surahID, ayah: ref.ayahID, color: nil)
-                        }
+                },
+                remove: {
+                    for ref in selectedAyahs {
+                        settings.setBookmarkHighlight(surah: ref.surahID, ayah: ref.ayahID, color: nil)
                     }
-                } label: {
-                    Label("Remove Highlight", systemImage: "highlighter")
                 }
-            }
+            )
         } label: {
             bulkActionLabel(String(localized: "Highlight"), systemImage: "highlighter", tint: selected?.color,
                             fillsRow: fillsRow)
@@ -4810,7 +4871,8 @@ struct SurahView: View {
             // The filter buttons ride right over the field while a search is in hand (the typed
             // operator symbols they replace are gone), and stay while any of them is on.
             if isAyahSearchFocused || !searchText.isEmpty || searchFilters.hasSessionFilters {
-                QuranSearchFilterBar(filters: $searchFilters, surahs: [], inReader: true) {
+                QuranSearchFilterBar(filters: $searchFilters, surahs: [], inReader: true,
+                                     rootInForce: searchFilters.compile(searchText).root != nil) {
                     showSearchFilterSheet = true
                 }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -4826,12 +4888,7 @@ struct SurahView: View {
                 }
 
                 SearchBar(
-                    // Animated again - results sliding in/out is part of the reader's feel. Low Power
-                    // Mode keeps the plain binding (under its CPU throttle the whole-list animated diff
-                    // stalled long enough to read as a crash), and Reduce Motion joins it via the shared
-                    // gate. The actual hard crash was elsewhere - duplicate result ids in the global
-                    // search's animated apply, fixed in QuranView.
-                    text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                    text: typedSearch,
                     placeholder: String(localized: "Search this surah"),
                     onFocusChanged: { focused in
                         withAnimation {
@@ -4946,195 +5003,142 @@ struct SurahView: View {
         }
     }
 
-    /// The title is a `Menu`. Note that a Menu sizes its label to the label's *intrinsic* width, so
-    /// `surahTitleLabel` must stay intrinsically sized - an expanding `Spacer()` in there collapses to nothing
-    /// and squeezes the whole title into a pill.
-    private var surahTitlePickerButton: some View {
-        Menu {
-            Button {
-                settings.hapticFeedback()
-                showSurahPickerSheet = true
-            } label: {
-                Label("Choose Surah", systemImage: "list.bullet")
+    private var readingLayout: ReadingLayout { .current(settings) }
+    private var readingLayouts: [ReadingLayout] { ReadingLayout.offered(settings) }
+
+    private func setReadingLayout(_ layout: ReadingLayout) {
+        guard layout != readingLayout else { return }
+        switch layout {
+        case .list:
+            toggleReadingMode()
+        case .pages, .printed:
+            // Switching a beta riwayah TO text is the consent moment: the print is exact, the
+            // selectable text is the beta thing, so it is confirmed here.
+            let isPrinted = settings.resolvedMushafPageLanguage.isPDF
+            if layout == .pages, isPrinted, settings.displayBetaTextConsentNeeded {
+                confirmBetaTextSwitch = true
+                return
             }
+            withAnimation(.easeInOut) { layout.setPageText(settings) }
+            if !settings.quranPageMode { toggleReadingMode() }
+        }
+    }
 
-            Button {
-                settings.hapticFeedback()
-                showSurahInfoSheet = true
-            } label: {
-                Label("Surah Info", systemImage: "info.circle")
-            }
+    /// List, Pages and Printed PDF in one row at the top of the menu, each with what goes with it under it.
+    private var readingLayoutRow: some View {
+        MenuChoiceRows(String(localized: "Layout"), showsTitle: false,
+                       choices: readingLayouts.map(\.choice), selection: readingLayout, choose: setReadingLayout)
+    }
 
-            Button {
-                settings.hapticFeedback()
-                surahInfoDialog = surahInfoDialog(for: displayedSurah)
-            } label: {
-                Label("Revelation Info", systemImage: "book.closed")
-            }
-
-            Divider()
-
-            // Multi-select: pick several ayahs, then share/copy/bookmark/annotate them all at once.
-            // Works in both readers - on the page, taps toggle ayahs of this surah while the mode is on.
-            Button {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) {
-                    beginSelectingAyahs()
-                }
-            } label: {
-                Label("Select Ayahs", systemImage: "checkmark.circle")
-            }
-            // The printed mushaf is an image of the print: nothing on it can be selected (Abu, 2026-10-20).
-            .disabled(settings.quranPageMode && settings.resolvedMushafPageLanguage.isPDF)
-
-            Divider()
-
-            // How the surah is read, as a group of its own under the select action.
-            // Playback lives on the play control in the footer, not up here.
-            Button {
-                toggleReadingMode()
-            } label: {
-                Label(settings.quranPageMode ? "Read as Text List" : "Read as Mushaf Pages",
-                      systemImage: settings.quranPageMode ? "list.bullet.rectangle" : "book")
-            }
+    /// What belongs to the layout on screen: the list's text sizes and Compact, a page's language, the
+    /// print's lighting and edition.
+    @ViewBuilder
+    private var readingLayoutOptions: some View {
+        switch readingLayout {
+        case .list:
+            // A page is set to fit the screen, so the sizes are the list's alone. A script that is off has
+            // no buttons (the English Text page's own rule for its size: `englishSizeApplies`).
+            MenuTextSizeRow(
+                arabic: settings.showArabicText
+                    ? .init($quranDisplay.fontArabicSize, in: 15...75, step: 2) : nil,
+                english: settings.isHafsDisplay && (quranDisplay.showsAnyEnglish || !quranDisplay.quranTranslationID.isEmpty)
+                    ? .init($quranDisplay.englishFontSize, in: Settings.quranEnglishSizeRange, step: 1) : nil
+            )
 
             // The list's Compact switch, the search's own (`compactRows`): a page has no rows to shrink.
-            if !settings.quranPageMode {
-                Toggle(isOn: Binding(get: { compactRows }, set: { CompactSwitch.set($compactRows, to: $0) })) {
-                    Label("Compact", systemImage: "rectangle.compress.vertical")
-                }
-                .toggleStyle(.automatic)
+            Toggle(isOn: Binding(get: { compactRows }, set: { CompactSwitch.set($compactRows, to: $0) })) {
+                Label("Compact", systemImage: "rectangle.compress.vertical")
             }
+            .toggleStyle(.automatic)
+        case .pages:
+            // What the page's BODY text is. Arabic is the mushaf itself; the others replace the page wholesale
+            // (same page boundaries, same fit-to-page). Headings follow the page's language.
+            Menu {
+                Picker("Language", selection: $quranDisplay.mushafPageLanguage) {
+                    // A translation in another language lists itself once its text is on the phone.
+                    ForEach(MushafPageLanguage.allCases.filter {
+                        !$0.isPDF
+                            && ($0 != .translation || settings.otherTranslation != nil)
+                            && ($0 != .arabic || !settings.displayBetaTextConsentNeeded)
+                    }) { language in
+                        Text(language.displayName).tag(language.rawValue)
+                    }
+                }
 
-            // The facsimile toggle sits at the TOP level next to "Read as Mushaf Pages" rather than only inside the
-            // Page Text submenu: it is a reading MODE, not a translation choice, and three taps down is where
-            // it went unfound. It still writes `mushafPageLanguage`, so the two stay in sync.
-            if settings.quranPageMode, MushafPDFLibrary.isAvailable(for: pdfRiwayahTag) {
                 Button {
                     settings.hapticFeedback()
-                    let isPDF = settings.resolvedMushafPageLanguage.isPDF
-                    // Switching a beta riwayah TO text is the consent moment: the print
-                    // is exact, the selectable text is the beta thing - confirm it here.
-                    if isPDF, settings.displayBetaTextConsentNeeded {
-                        confirmBetaTextSwitch = true
-                        return
-                    }
-                    withAnimation(.easeInOut) {
-                        settings.mushafPageLanguage = isPDF
-                            ? MushafPageLanguage.arabic.rawValue
-                            : MushafPageLanguage.pdf.rawValue
-                    }
+                    showingLanguagesSheet = true
                 } label: {
-                    // "Read PAGES as ..." - both options stay in page/mushaf mode (they swap what the
-                    // page shows, not the reading mode); the bare "Read as Text" read as if it left
-                    // page mode, sitting right under "Read as Text List".
-                    Label(settings.resolvedMushafPageLanguage.isPDF
-                              ? (settings.displayBetaTextConsentNeeded ? "Text Pages (Beta)" : "Text Pages")
-                              : "Printed Mushaf",
-                          systemImage: settings.resolvedMushafPageLanguage.isPDF
-                              ? "textformat" : "doc.richtext")
+                    Label("Other Languages…", systemImage: "globe")
                 }
-            }
 
-            // Page mode only: what the page's BODY text is. Arabic is the mushaf itself; the English options
-            // replace the page wholesale (same page boundaries, same fit-to-page) for a reader following
-            // along in Latin script. Headings follow the page's language automatically.
-            if settings.quranPageMode {
-                Menu {
-                    Picker("Page Text", selection: $quranDisplay.mushafPageLanguage) {
-                        // The PDF facsimile only lists itself when this riwayah actually has one bundled,
-                        // so a missing file reads as "not offered here" rather than an empty reader.
-                        // While the beta text is unaccepted, "Arabic" leaves the picker (the facsimile
-                        // IS the Arabic page then) and returns as the consent button below.
-                        // A translation in another language lists itself once its text is on the phone.
-                        ForEach(MushafPageLanguage.allCases.filter {
-                            ($0.isPDF ? MushafPDFLibrary.isAvailable(for: pdfRiwayahTag)
-                                      : $0 == .translation ? settings.otherTranslation != nil
-                                      : !($0 == .arabic && settings.displayBetaTextConsentNeeded))
-                        }) { language in
-                            Text(language.displayName).tag(language.rawValue)
-                        }
-                    }
-
+                // Only comparison users are ever offered the beta text; for everyone else this
+                // riwayah's Arabic is its printed mushaf, full stop (user rule: "don't mention
+                // beta text, just PDFs").
+                if settings.displayBetaTextConsentNeeded, settings.qiraatComparisonMode {
                     Button {
-                        settings.hapticFeedback()
-                        showingLanguagesSheet = true
+                        confirmBetaTextSwitch = true
                     } label: {
-                        Label("Other Languages…", systemImage: "globe")
+                        Label("Arabic - Beta Text…", systemImage: NewerSymbol.named("flask"))
                     }
-
-                    // Only comparison users are ever offered the beta text; for everyone else this
-                    // riwayah's Arabic is its printed mushaf, full stop (user rule: "don't mention
-                    // beta text, just PDFs").
-                    if settings.displayBetaTextConsentNeeded, settings.qiraatComparisonMode {
-                        Button {
-                            confirmBetaTextSwitch = true
-                        } label: {
-                            Label("Arabic - Beta Text…", systemImage: "flask")
-                        }
-                    }
-
-                    // Only meaningful while the facsimile is on screen, so it only appears then.
-                    // Automatic follows the app's light/dark appearance; Light/Dark pin the print
-                    // either way, so night reading is always one choice away regardless of theme.
-                    if settings.resolvedMushafPageLanguage.isPDF {
-                        Divider()
-                        Picker("Appearance", selection: $quranDisplay.mushafPDFAppearance) {
-                            ForEach(MushafPDFAppearance.allCases) { appearance in
-                                Label(appearance.displayName, systemImage: appearance.systemImage)
-                                    .tag(appearance.rawValue)
-                            }
-                        }
-                        // Hafs alone has more than one edition bundled; the picker lists the ones this
-                        // build carries and stays away when that is just the default.
-                        if Settings.Riwayah.canonicalTag(pdfRiwayahTag) == Settings.Riwayah.hafsTag,
-                           MushafPDFLibrary.bundledHafsEditions.count > 1 {
-                            Picker("Edition", selection: $quranDisplay.mushafHafsPDFEdition) {
-                                ForEach(MushafPDFLibrary.bundledHafsEditions) { edition in
-                                    Label(edition.displayName, systemImage: edition.systemImage)
-                                        .tag(edition.rawValue)
-                                }
-                            }
-                        }
-                        Text("The printed mushaf shows in page mode only.")
-                    }
-                } label: {
-                    Label("Page Text: \(settings.resolvedMushafPageLanguage.displayName)",
-                          systemImage: settings.resolvedMushafPageLanguage.isPDF
-                              ? "doc.richtext" : "character.book.closed")
                 }
+            } label: {
+                Text("Language")
+                Text(settings.resolvedMushafPageLanguage.displayName)
+                Image(systemName: "character.book.closed")
             }
+        case .printed:
+            // Automatic follows the app's light/dark appearance; Light/Dark pin the print either way.
+            MenuChoiceRows(
+                String(localized: "Appearance"),
+                choices: MushafPDFAppearance.allCases.map {
+                    MenuChoice($0.rawValue, $0.displayName, systemImage: $0.systemImage)
+                },
+                selection: (MushafPDFAppearance(rawValue: quranDisplay.mushafPDFAppearance) ?? .auto).rawValue
+            ) { quranDisplay.mushafPDFAppearance = $0 }
 
-            // Test Mode, at the top with the other ways of reading (Abu, 2026-11-30: "Should test mode be
-            // at the top instead of the bottom player icon?"). It hides TEXT, so it is a reading mode, not
-            // a playback one; and the play button turns into Stop while a recitation runs, which put
-            // Test Mode out of reach exactly while "reveal as it's recited" was doing its work. The
-            // printed facsimile is a picture of the page and cannot hide one ayah, so there the row says
-            // so and stays off. Simple Mode trims it, and its divider, while it is off.
+            // Hafs alone has more than one edition bundled; the row lists the ones this build carries and
+            // stays away when that is just the default.
+            if Settings.Riwayah.canonicalTag(pdfRiwayahTag) == Settings.Riwayah.hafsTag,
+               MushafPDFLibrary.bundledHafsEditions.count > 1 {
+                MenuChoiceRows(
+                    String(localized: "Edition"),
+                    choices: MushafPDFLibrary.bundledHafsEditions.map {
+                        MenuChoice($0.rawValue, $0.displayName, systemImage: $0.systemImage)
+                    },
+                    selection: quranDisplay.mushafHafsPDFEdition
+                ) { quranDisplay.mushafHafsPDFEdition = $0 }
+            }
+        }
+    }
+
+    /// How the surah is read, beside Settings (Abu, 2026-12-21: "Theres too much info when i touch the top surah
+    /// button ... Maybe add another button next to settings?"). The title's menu is about the surah: another
+    /// one, what it is about, its ayahs. This one is about the reading: the layout, what goes with that layout,
+    /// and Test Mode, which hides text and so is a way of reading too.
+    private var readingMenuButton: some View {
+        Menu {
+            readingLayoutRow
+            readingLayoutOptions
+
+            // The printed facsimile is a picture of the page and cannot hide one ayah, so there the row stays
+            // off. Simple Mode trims it, and its divider, while it is off.
             QuranTestModeMenuGate(settings: settings) {
                 Divider()
-
-                QuranTestModeMenuSection(settings: settings,
-                                         available: !(settings.quranPageMode && settings.resolvedMushafPageLanguage.isPDF))
+                QuranTestModeMenuSection(settings: settings, available: readingLayout != .printed)
             }
         } label: {
-            surahTitleLabel
-                .frame(maxWidth: .infinity)
+            Image(systemName: "book")
+                .frame(width: 40, height: 40)
+                .contentShape(Rectangle())
+                // While Test Mode hides the text, the menu that turns it off says so.
+                .overlay(alignment: .topTrailing) {
+                    QuranTestModeBadgeSlot(accent: settings.accentColor.color)
+                }
         }
-        .frame(maxWidth: .infinity)
-        // A stable handle for the UI tests (ChooseSurahModeSwitchTests), as the tab's More menu has.
-        .accessibilityIdentifier("readerTitleMenu")
-        // HOLD the title to go straight to Choose Surah, in both readers (Abu, 2026-09-19). A tap still
-        // opens the full menu, where Choose Surah is only the first of a dozen items; holding is the
-        // shortcut for the one thing people come to this title for. `simultaneousGesture`, not
-        // `onLongPressGesture`: a Menu consumes the long press itself (that is how it shows its own
-        // preview), so a plain gesture modifier here would lose the race and never fire.
-        .simultaneousGesture(
-            LongPressGesture(minimumDuration: 0.4).onEnded { _ in
-                settings.hapticFeedback()
-                showSurahPickerSheet = true
-            }
-        )
+        .tint(settings.accentColor.accent2)
+        .accessibilityLabel(Text("Reading Options"))
+        .accessibilityIdentifier("readerReadingMenu")
         .confirmationDialog(
             "Use the beta text?",
             isPresented: $confirmBetaTextSwitch,
@@ -5152,24 +5156,87 @@ struct SurahView: View {
         } message: {
             Text("The printed mushaf is this riwayah's exact published print. Its selectable text is beta:\n\n\(Settings.betaQiraatNotice)")
         }
-        // Revelation Info, from the menu that asks, so the dialog comes out of the title (Abu, 2026-12-12).
-        .confirmationDialog(
-            surahInfoDialog?.title ?? String(localized: "Surah Info"),
-            isPresented: Binding(
-                get: { surahInfoDialog != nil },
-                set: { if !$0 { surahInfoDialog = nil } }
-            ),
-            presenting: surahInfoDialog
-        ) { _ in
-            Button("OK") {
-                surahInfoDialog = nil
-            }
-        } message: { info in
-            Text(info.message)
-        }
     }
 
+    /// The title is a `Menu`. Note that a Menu sizes its label to the label's *intrinsic* width, so
+    /// `surahTitleLabel` must stay intrinsically sized - an expanding `Spacer()` in there collapses to nothing
+    /// and squeezes the whole title into a pill.
+    private var surahTitlePickerButton: some View {
+        Menu {
+            // The three things about the surah, side by side, as the book button's menu beside it opens.
+            MenuRow {
+                MenuRowButton(String(localized: "Choose Surah"), systemImage: "list.bullet") {
+                    showSurahPickerSheet = true
+                }
+
+                MenuRowButton(String(localized: "Surah Info"), systemImage: "info.circle") {
+                    showSurahInfoSheet = true
+                }
+
+                // Multi-select: pick several ayahs, then share/copy/bookmark/annotate them all at once.
+                // Works in both readers - on the page, taps toggle ayahs of this surah while the mode is on.
+                MenuRowButton(String(localized: "Select Ayahs"), systemImage: "checkmark.circle") {
+                    withAnimation(.easeInOut) { beginSelectingAyahs() }
+                }
+                // The printed mushaf is an image of the print: nothing on it can be selected (Abu, 2026-10-20).
+                .disabled(settings.quranPageMode && settings.resolvedMushafPageLanguage.isPDF)
+            }
+        } label: {
+            TitlePillRoom(width: titleRoom) {
+                surahTitleLabel
+            }
+        }
+        .frame(maxWidth: .infinity)
+        // A stable handle for the UI tests (ChooseSurahModeSwitchTests), as the tab's More menu has.
+        .accessibilityIdentifier("readerTitleMenu")
+        // HOLD the title to go straight to Choose Surah, in both readers (Abu, 2026-09-19). A tap still
+        // opens the menu, where Choose Surah is the first item; holding is the
+        // shortcut for the one thing people come to this title for. `simultaneousGesture`, not
+        // `onLongPressGesture`: a Menu consumes the long press itself (that is how it shows its own
+        // preview), so a plain gesture modifier here would lose the race and never fire.
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.4).onEnded { _ in
+                settings.hapticFeedback()
+                showSurahPickerSheet = true
+            }
+        )
+    }
+
+    /// An upright phone's bar holds the back button and two more beside the title, and at the title's full
+    /// length "Al-Munafiqun" ran under both sides of it (measured 2026-12-21: 244 pt in 218).
+    private var titleSharesNarrowBar: Bool {
+        horizontalSizeClass == .compact && verticalSizeClass != .compact
+    }
+
+    /// The width the title pill may take: the window less the back button, the two trailing buttons, and
+    /// the air around all three. No limit where the bar has room to spare. The two are circles of their own
+    /// in Liquid Glass (100 pt with the gap between them, 88 as one capsule); before it they are bare
+    /// symbols side by side.
+    private var titleRoom: CGFloat {
+        guard titleSharesNarrowBar, let window = mushafKeyWindow()?.bounds.width else { return .infinity }
+        if #available(iOS 26.0, *) { return max(120, window - 196) }
+        return max(120, window - 184)
+    }
+
+    /// The pill at the reader's text size, or a size or two smaller, all of it together, until it fits its
+    /// room. Past that the name alone.
     private var surahTitleLabel: some View {
+        ShrinkTogether {
+            surahTitlePill(arabicName: true)
+        } fallback: {
+            surahTitlePill(arabicName: AppLanguage.isArabicScript)
+        }
+        // Bar chrome: the pill stops scaling at the extra-large text size (see `NavigationTitlePill`).
+        .dynamicTypeSize(...NavigationTitlePill.typeSizeCeiling)
+    }
+
+    private func surahTitlePill(arabicName: Bool) -> some View {
+        SurahTitlePillText(content: { typeSize in
+            surahTitlePillText(arabicName: arabicName, typeSize: typeSize)
+        })
+    }
+
+    private func surahTitlePillText(arabicName: Bool, typeSize dynamicTypeSize: DynamicTypeSize) -> some View {
         let surah = displayedSurah
         return Group {
             VStack(spacing: 0) {
@@ -5192,19 +5259,23 @@ struct SurahView: View {
                         }
                     }
 
-                    HStack {
-                        // Arabic scales down rather than truncating: a clipped Arabic name is unreadable,
-                        // where a smaller one is not.
-                        Text(settings.cleanedQuranArabic(surah.nameArabic))
-                            .font(Font.arabic(settings.quranDisplayFontName, size: NavigationTitlePill.pointSize(.headline, at: dynamicTypeSize) + 2))
-                            .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
-                            .lineLimit(1)
+                    if arabicName {
+                        HStack(spacing: 6) {
+                            Text(settings.cleanedQuranArabic(surah.nameArabic))
+                                .font(Font.arabic(settings.quranDisplayFontName, size: NavigationTitlePill.pointSize(.headline, at: dynamicTypeSize) + 2))
+                                .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                                .lineLimit(1)
 
-                        Text(surah.idArabic)
-                            .font(.custom(Settings.hafsUthmaniFontName, size: NavigationTitlePill.pointSize(.headline, at: dynamicTypeSize) + 3))
-                            .arabicFontDesign(custom: true)
-                            .foregroundColor(settings.accentColor.color)
-                            .lineLimit(1)
+                            // The number a second time, in Arabic: left out of an upright phone's bar, where the
+                            // name shares the width with two buttons (`titleSharesNarrowBar`).
+                            if !titleSharesNarrowBar || AppLanguage.isArabicScript {
+                                Text(surah.idArabic)
+                                    .font(.custom(Settings.hafsUthmaniFontName, size: NavigationTitlePill.pointSize(.headline, at: dynamicTypeSize) + 3))
+                                    .arabicFontDesign(custom: true)
+                                    .foregroundColor(settings.accentColor.color)
+                                    .lineLimit(1)
+                            }
+                        }
                     }
 
                     titlePageJuzLabel
@@ -5218,21 +5289,16 @@ struct SurahView: View {
                     Text(surah.localizedMeaning)
                         .font(.caption2)
                         .lineLimit(1)
-                        .padding(.top, -8)
+                        // The Arabic face stands in a tall line of its own; without it the two lines need no pull.
+                        .padding(.top, arabicName ? -8 : 0)
                 }
             }
-            // Bar chrome: the pill stops scaling at the extra-large text size (see `NavigationTitlePill`).
-            .dynamicTypeSize(...NavigationTitlePill.typeSizeCeiling)
-            .frame(maxWidth: .infinity)
             .foregroundColor(.primary)
             .contentShape(Rectangle())
-            .padding(.horizontal)
+            .padding(.horizontal, titleSharesNarrowBar ? 12 : 16)
+            .padding(.top, arabicName ? 0 : 4)
             .padding(.bottom, 6)
             .conditionalGlassEffect()
-            // While Test Mode hides the text, the menu that turns it off says so.
-            .overlay(alignment: .topTrailing) {
-                QuranTestModeBadgeSlot(accent: settings.accentColor.color)
-            }
         }
     }
 
@@ -5311,8 +5377,22 @@ struct SurahView: View {
                         surahTitlePickerButton
                     }
 
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        navBarTitle
+                    // Two circles, not one capsule (Abu, 2026-12-21: "can we make it separate from settings or
+                    // does that push it too much?"). It takes 12 pt from the title, which still holds the
+                    // longest name (`titleRoom`).
+                    if #available(iOS 26.0, *) {
+                        ToolbarItem(placement: .navigationBarTrailing) { readingMenuButton }
+                        ToolbarSpacer(.fixed, placement: .navigationBarTrailing)
+                        ToolbarItem(placement: .navigationBarTrailing) { navBarTitle }
+                    } else {
+                        // One item, not two: the system spaces a pair of bare symbols 110 pt wide.
+                        ToolbarItem(placement: .navigationBarTrailing) {
+                            HStack(spacing: 0) {
+                                readingMenuButton
+                                navBarTitle
+                                    .frame(width: 40, height: 40)
+                            }
+                        }
                     }
                 }
             }
@@ -5475,6 +5555,7 @@ struct SurahView: View {
                 if swapsSurah, let landingSurah = quranData.surah(landing.surahID) {
                     searchText = ""
                     pendingScrollAfterSearchClear = nil
+                    placeBeforeSearch = nil
                     scrollDown = nil
                     visibility.resetScrollTracking()
                     settings.recordSurahOpened(landingSurah.id)
@@ -5547,6 +5628,7 @@ struct SurahView: View {
         selectedAyahs = []
         searchText = ""
         pendingScrollAfterSearchClear = nil
+        placeBeforeSearch = nil
         scrollDown = nil
         self.endEditing()
 
@@ -5629,6 +5711,7 @@ struct SurahView: View {
         selectedAyahs = []
         searchText = ""
         pendingScrollAfterSearchClear = nil
+        placeBeforeSearch = nil
         scrollDown = nil
         visibility.resetScrollTracking()
         visibility.setAnchor(nil)
@@ -6179,10 +6262,8 @@ private struct ReaderLegendMenu: View {
                 ($0.color, $0.english.localizedDisplay, $0.arabic)
             }
         }
-        return TajweedLegendCategory.allCases
-            .sorted { $0.sortRank < $1.sortRank }
-            .prefix(6)
-            .map { ($0.color, $0.transliteration, $0.exactEnglishTranslation) }
+        // The Legend's own first tiles, by the names they have there.
+        return (LegendKeySection.hafs.first?.keys ?? []).prefix(6).map { ($0.color.color, $0.name, $0.brief) }
     }
 
     @ViewBuilder
@@ -6579,3 +6660,38 @@ private struct ConvertToHafsDialog: ViewModifier {
         }
     }
 }
+
+#if os(iOS)
+/// Hands the title pill the text size it is being laid out at. `ShrinkTogether` tries smaller sizes through
+/// the environment, and the pill's Arabic is sized by number (`NavigationTitlePill.pointSize`), which only
+/// follows if it reads the size from inside the try.
+private struct SurahTitlePillText<Content: View>: View {
+    @ViewBuilder let content: (DynamicTypeSize) -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View { content(typeSize) }
+}
+
+/// Offers the title pill a width of its own choosing. A `Menu` in the bar's title place asks its label only
+/// for the size it would like, never saying how much room there is, so a long name was drawn over the
+/// buttons on either side.
+///
+/// The room is taken whole and the pill centred in it, so every surah's title keeps one centre, midway
+/// between the back button and the pair on the other side. Left to the bar, a name that no longer fitted the
+/// middle of the screen went hard against the back button, and a short one did not: the title jumped from
+/// surah to surah as the pages turned.
+private struct TitlePillRoom: Layout {
+    let width: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let pill = subviews.first?.sizeThatFits(offer) else { return .zero }
+        return CGSize(width: width.isFinite ? width : pill.width, height: pill.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: offer)
+    }
+
+    private var offer: ProposedViewSize { ProposedViewSize(width: width, height: nil) }
+}
+#endif

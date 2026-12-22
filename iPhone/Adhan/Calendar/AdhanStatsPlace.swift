@@ -63,9 +63,6 @@ struct StatsPlace: Equatable {
         abs(a.latitude - b.latitude) < 0.01 && abs(a.longitude - b.longitude) < 0.01
     }
 
-    /// The app's own drawings of the two cities (Assets).
-    static let drawnSymbols: Set<String> = ["makkah", "madinah"]
-
     static func symbol(_ location: Location) -> String {
         if same(location, sacred[0]) { return "makkah" }
         if same(location, sacred[1]) { return "madinah" }
@@ -85,6 +82,7 @@ struct StatsPlaceSection: View {
     private let settings = Settings.shared
     @ObservedObject private var live = LiveState.shared
     @Environment(\.appearance) private var appearance
+    @Environment(\.colorScheme) private var colorScheme
 
     /// The city shown; nil for the reader's own place.
     @Binding var place: StatsPlace?
@@ -186,8 +184,8 @@ struct StatsPlaceSection: View {
         } label: {
             if isOn {
                 Label(title, systemImage: "checkmark")
-            } else if StatsPlace.drawnSymbols.contains(icon) {
-                Label(title, image: icon)
+            } else if let city = SacredCitySign.City(rawValue: icon) {
+                Label { Text(verbatim: title) } icon: { SacredCitySign(city).picture(colorScheme) }
             } else {
                 Label(title, systemImage: icon)
             }
@@ -404,7 +402,7 @@ struct StatsComparison: View {
     }
 
     private func clockHour(_ hour: Double) -> String {
-        day.anchor.addingTimeInterval(hour * 3600).formatted(.dateTime.hour())
+        ClockFormat.hour(day.anchor.addingTimeInterval(hour * 3600))
     }
 
     // MARK: The figures

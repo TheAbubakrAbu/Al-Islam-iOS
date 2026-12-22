@@ -798,7 +798,7 @@ enum QiraatExplorerBench {
 
 /// The way from eight riwayat to all twenty: the twelve riwayat the King Fahd Complex has not
 /// published as text ship as printed mushafs, and their selectable text is a beta transcription
-/// that the reader turns on knowingly (the same consent the reader's Page Text menu asks for).
+/// that the reader turns on knowingly (the same consent the reader's reading menu asks for).
 struct QiraatExplorerUnlockSheet: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -842,7 +842,7 @@ struct QiraatExplorerUnlockSheet: View {
                         } label: {
                             HStack {
                                 Spacer()
-                                Label("Compare All 20 Riwayat", systemImage: "flask")
+                                Label("Compare All 20 Riwayat", systemImage: NewerSymbol.named("flask"))
                                     .font(.subheadline.weight(.semibold))
                                 Spacer()
                             }

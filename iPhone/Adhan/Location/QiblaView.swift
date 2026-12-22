@@ -45,9 +45,22 @@ struct QiblaView: View {
         self.size = size
         self.showsDistance = showsDistance
         _compass = StateObject(wrappedValue: LocalQiblaCompass {
-            Settings.shared.currentLocation
+            Self.aircraft ?? Settings.shared.currentLocation
         })
     }
+
+    /// In the air the compass points from the aircraft, not from the city the phone last found on the
+    /// ground (Flight Mode); nil otherwise.
+    private static var aircraft: Location? {
+        #if os(iOS)
+        return FlightMode.shared.aircraftLocation()
+        #else
+        return nil
+        #endif
+    }
+
+    /// The place this compass points from.
+    private var here: Location? { Self.aircraft ?? live.currentLocation }
 
     /// The expanded compass (100 pt in the location row, 92 on the watch, the full-screen one in
     /// `QiblaViewer`). Only this one is worth a GPS refinement burst.
@@ -90,7 +103,7 @@ struct QiblaView: View {
     /// longitude at this latitude 0.0097, so the box is a hair wider than the circle and the exact
     /// radius is only ever evaluated for someone already standing in Mecca.
     private var isAtKaaba: Bool {
-        guard let currentLocation = live.currentLocation, hasUsableLocation else { return false }
+        guard let currentLocation = here, hasUsableLocation else { return false }
         let latitudeDelta = abs(currentLocation.latitude - Self.kaabaCoordinate.latitude)
         guard latitudeDelta <= 0.01 else { return false }
         let longitudeDelta = abs(currentLocation.longitude - Self.kaabaCoordinate.longitude)
@@ -194,12 +207,12 @@ struct QiblaView: View {
     /// A fix the Qibla maths can actually use: present, and not the app's (1000, 1000) "none yet"
     /// sentinel. `LocalQiblaCompass.usableLocation()` applies the same test.
     private var hasUsableLocation: Bool {
-        guard let currentLocation = live.currentLocation else { return false }
+        guard let currentLocation = here else { return false }
         return abs(currentLocation.latitude) <= 90 && abs(currentLocation.longitude) <= 180
     }
 
     private var distanceToKaabaMiles: Double? {
-        guard let currentLocation = live.currentLocation,
+        guard let currentLocation = here,
               currentLocation.latitude != 1000,
               currentLocation.longitude != 1000 else { return nil }
 

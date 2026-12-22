@@ -74,7 +74,7 @@ What moves: the Appearance controls go behind the Appearance door (the page exis
 2. The permission card, only while permission is missing.
 3. **ESSENTIALS**: Prayer Notifications › (its summary as the value), Adhan Sound (menu).
 4. **ADHAN**: what the chosen adhan does (Preview Sound, Play Automatically, Play in Silent Mode), shown only when a recording is chosen, as now.
-5. **MORE**: Nagging Mode ›, Sunnah Reminders ›.
+5. (Since 2026-12-22 there is no fifth section: Nagging Mode is a switch inside Prayer Notifications, with Nagging Options behind it, and Sunnah Reminders is an ESSENTIALS row.)
 6. **ALERT TONE** and **THE ISLAMIC CALENDAR**, as now. Alert Tone stays here, beside its own preview: it is for prenotifications and the optional times, not an everyday choice.
 7. Help & Tips.
 

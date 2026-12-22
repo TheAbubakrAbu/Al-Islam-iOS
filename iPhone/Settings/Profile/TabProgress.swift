@@ -464,22 +464,18 @@ struct StatsHost: View {
         }
     }
 
-    /// Each page as a checkable item, the open one checked.
-    @ViewBuilder
+    /// Each page under its tab's symbol, the open one lit.
     private var menu: some View {
-        ForEach(listed) { candidate in
-            Toggle(isOn: Binding(get: { candidate == page }, set: { isOn in
-                guard isOn, candidate != page else { return }
-                Settings.shared.hapticFeedback()
-                dayLeads = false
-                page = candidate
-            })) {
-                Label(candidate.title, systemImage: candidate.systemImage)
-            }
-            // The app's switches are drawn as rows elsewhere; in a menu a Toggle must stay the system's
-            // checkmark (`menu-toggle-style-trap`).
-            .toggleStyle(.automatic)
-            .disabled(candidate != page && openBehind.contains(candidate.screen))
+        MenuChoiceRows(
+            String(localized: "Stats"), showsTitle: false,
+            choices: listed.map {
+                MenuChoice($0, $0.title, systemImage: $0.systemImage,
+                           isEnabled: $0 == page || !openBehind.contains($0.screen))
+            },
+            selection: page
+        ) { picked in
+            dayLeads = false
+            page = picked
         }
     }
 }

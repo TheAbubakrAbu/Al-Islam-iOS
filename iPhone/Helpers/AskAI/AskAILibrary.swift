@@ -48,7 +48,7 @@ enum AskAILibrary {
         /// The library's own symbol on the Islam tab, so a card looks like the door it came from.
         var systemImage: String {
             switch self {
-            case .sunnah: return "sun.horizon.fill"
+            case .sunnah: return NewerSymbol.named("sun.horizon.fill")
             case .prophecy: return "checkmark.seal.fill"
             case .prophetMiracle: return "staroflife.fill"
             case .miracle: return "sparkle.magnifyingglass"

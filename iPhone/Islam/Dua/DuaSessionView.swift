@@ -349,6 +349,9 @@ struct DuaSessionView: View {
                     .multilineTextAlignment(.center)
                     .leftToRightContent(!reference.isMostlyArabicScript)
             }
+            if item.bookNumber != nil {
+                DuaGradeLine(grades: item.grades)
+            }
         }
         .padding(18)
         .frame(maxWidth: .infinity)

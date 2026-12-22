@@ -1107,14 +1107,9 @@ struct HadithIsnadTreeView: View {
     /// switch here too until 2026-11-15; they are always drawn now.)
     private var optionsMenu: some View {
         Menu {
-            Section("Narrations") {
-                Picker("Narrations", selection: Binding(get: { scope }, set: { scope = $0; settings.hapticFeedback() })) {
-                    ForEach(Scope.allCases) { choice in
-                        Text(choice.title).tag(choice)
-                    }
-                }
-                .pickerStyle(.inline)
-            }
+            MenuChoiceRows(String(localized: "Narrations"), choices: Scope.allCases.map {
+                MenuChoice($0, $0.title, systemImage: $0 == .all ? "square.stack.3d.up" : "equal.circle")
+            }, selection: scope) { scope = $0 }
         } label: {
             Image(systemName: "slider.horizontal.3")
         }
@@ -1220,7 +1215,7 @@ struct HadithTreeZoomControls: View {
             button("minus", label: "Zoom out", disabled: !zoom.canZoomOut) { zoom.zoomOut() }
             Divider().frame(width: 28)
             // At the whole tree already, there is nothing for it to do.
-            button("arrow.down.left.and.arrow.up.right", label: "Show the whole tree", disabled: !zoom.canZoomOut) { zoom.showWhole() }
+            button(NewerSymbol.named("arrow.down.left.and.arrow.up.right"), label: "Show the whole tree", disabled: !zoom.canZoomOut) { zoom.showWhole() }
         }
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(.thinMaterial))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.primary.opacity(0.08)))

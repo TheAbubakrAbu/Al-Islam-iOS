@@ -47,6 +47,7 @@ extension ProphetMiraclesView {
                           ["Isa’s people", "Healing", "Blind, leper, dead"],
                           ["The Arabs", "Language", "A book"],
                       ])),
+                      .card(.figure("signAges")),
                   ]),
                   SignSection("AND WHAT IT CANNOT DO", [
                       .card(.checklist(["Compels no one", "Removes the excuse of ignorance", "Does not remove the choice"], title: "What a sign does", icon: "hand.raised.fill")),
@@ -77,6 +78,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("The flood", "Rain and springs", "Waves the Quran likens to mountains"),
                           ArticleMoment("Afterwards", "Left as a sign", "Told to every audience after them"),
                       ], title: "From the call to the sign")),
+                      .card(.figure("nuhMap")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The Quran describes the ark plainly, as planks and nails, and says it was left behind as a sign:"),
@@ -107,6 +109,7 @@ extension ProphetMiraclesView {
                       .text("Hud and those who believed with him were saved (11:58)."),
                       .quran("11:58"),
                       .card(.versus(ArticleVersus.Side("What they saw", caption: "A cloud coming towards their valleys, welcomed as rain"), ArticleVersus.Side("What it was", caption: "A **wind**; Hud and those who believed with him were saved"), quranic: false, correct: .right)),
+                      .card(.figure("hudWind")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The Prophet set the two winds side by side, the one that helped him and the one that ended Ad:"),
@@ -147,6 +150,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("The deadline", "Salih warns them"),
                           ArticleMoment("After", "The blast", "Salih and the believers were saved"),
                       ], title: "What Thamud did with it")),
+                      .card(.figure("salihDays")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The she-camel was a sign they could watch every day, drinking on her appointed day, not a wonder done once and then remembered. The Quran calls her a visible sign, and says what held back signs of the kind the Quraysh demanded: earlier peoples had been given them and denied them. Such signs, it says, are sent only as a warning (17:59)."),
@@ -167,6 +171,7 @@ extension ProphetMiraclesView {
                       .text("The fire was not put out. It was told to be coolness and safety for one man, and Allah saved him from it (29:24)."),
                       .quran("29:24"),
                       .card(.versus(ArticleVersus.Side("Their verdict", caption: "A fire built for one man who broke their idols"), ArticleVersus.Side("The command", caption: "The fire is told to be **coolness and safety** for him"), quranic: false)),
+                      .card(.figure("ibrahimMap")),
                   ]),
                   SignSection("WHAT HE SAID", [
                       .text("Ibn Abbas reported the words Ibrahim said as he was thrown in, and the day the Prophet said them too:"),
@@ -204,6 +209,7 @@ extension ProphetMiraclesView {
                           ["Musa’s staff", "People who denied", "Proof"],
                           ["The four birds", "A prophet who believed", "Certainty"],
                       ])),
+                      .card(.figure("fiveRaised")),
                   ]),
               ]),
         .init(id: "lut-city", title: "Lut's guests, and the city overturned",
@@ -221,6 +227,7 @@ extension ProphetMiraclesView {
                       .text("Then the morning came:"),
                       .quran("11:82-83"),
                       .card(.chain([ArticleChainLink("Angels to Ibrahim", "News of a son; sent to Lut’s people"), ArticleChainLink("Angels to Lut", "They come as guests"), ArticleChainLink("His people hurry", "To take his guests"), ArticleChainLink("Allah blinds them", "When they still demanded his guests"), ArticleChainLink("The morning", "The city overturned")], caption: "The night and the morning")),
+                      .card(.figure("lutMap")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The ruin was left where it would be seen, on a road people used:"),
@@ -246,6 +253,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("Seven times", "Between the two hills", "aS-Safa to al-Marwah"),
                           ArticleMoment("Last climb", "She hears a voice"),
                       ], title: "Hajar in the valley")),
+                      .card(.figure("saiHajar")),
                   ]),
                   SignSection("WHAT HE SAID ABOUT IT", [
                       .text("She hurried to hold the water in, making a basin for it with her hands and filling her skin. The Prophet said:"),
@@ -275,6 +283,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("The prison", "His gift brings him out", "He reads the king’s dream"),
                           ArticleMoment("The stores", "Put in charge of them", "Seven years of plenty, then seven of drought"),
                       ], title: "From the well to the stores")),
+                      .card(.figure("yusufSteps")),
                   ]),
                   SignSection("THE SHIRT", [
                       .text("Ya‘qub had grieved for him until his eyes turned white (12:84)."),
@@ -303,6 +312,7 @@ extension ProphetMiraclesView {
                       .quran("38:41-42"),
                       .text("The commentators say the bath cured what was outside him and the drink what was within. Then what he had lost was given back, and as much again:"),
                       .quran("21:84"),
+                      .card(.figure("ayyubSteps")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The Quran gives its own verdict on him: 'We found him patient, an excellent servant' (38:44). His name became a byword for patience, and the spring was its reward: not an escape from the trial, but its end, when Allah willed it."),
@@ -335,6 +345,7 @@ extension ProphetMiraclesView {
                       .quran("20:69-70"),
                       .text("Pharaoh threatened them with severed limbs and crucifixion. They answered him:"),
                       .quran("26:50-51"),
+                      .card(.figure("pharaohTitle")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("Egypt prized sorcery, and its magicians were the people best able to tell a trick from something that was not one. That is why they were the first to believe. The sign was matched to its age and shown to the experts, in public, on a day Musa chose because the whole people would be there to see it."),
@@ -362,6 +373,7 @@ extension ProphetMiraclesView {
                       .quran("7:134-135"),
                       .text("The pattern repeated with each sign. Each plague lifted when they asked Musa to pray, which showed plainly where it had come from; and once it lifted, the promise to believe and to let the Children of Israel go was forgotten."),
                       .card(.chain([ArticleChainLink("A plague comes", "Plain to see"), ArticleChainLink("A way out", "Each came with one"), ArticleChainLink("They ask Musa to pray", "Which showed where it came from"), ArticleChainLink("It lifts", "The promise to believe is forgotten")], caption: "The pattern, every time")),
+                      .card(.figure("musaSigns")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The Quran does not present Pharaoh's people as unconvinced. It says the opposite:"),
@@ -386,6 +398,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("The sea", "Water in front, soldiers behind", "His people gave themselves up for lost"),
                           ArticleMoment("Crossed", "Musa and all with him", "The sea closed over the others"),
                       ], title: "The crossing")),
+                      .card(.figure("musaMap")),
                   ]),
                   SignSection("PHARAOH'S LAST WORDS", [
                       .text("The man who had called himself a god declared his faith only when the water reached him, and was answered with a rebuke:"),
@@ -421,6 +434,7 @@ extension ProphetMiraclesView {
                       .card(.versus(ArticleVersus.Side("The food", caption: "It came without sowing or labour"), ArticleVersus.Side("The people", caption: "In time they **tired of it**"), quranic: false)),
                       .text("The food came without sowing or labour, and in time they tired of it:"),
                       .quran("2:61"),
+                      .card(.figure("springs")),
                   ]),
                   SignSection("WHAT THE PROPHET SAID", [
                       .text("The Prophet tied the manna to something his own people gathered from the desert:"),
@@ -446,6 +460,7 @@ extension ProphetMiraclesView {
                       .quran("2:72-73"),
                       .text("The commentators report, from the first generations, that the man came back to life for a moment, named the one who had killed him, and died again."),
                       .card(.chain([ArticleChainLink("A man is killed", "Each party blames another"), ArticleChainLink("The command", "Slaughter a cow"), ArticleChainLink("They keep asking", "Her age, her colour, her work"), ArticleChainLink("They slaughter her", "But could hardly do it"), ArticleChainLink("The sign", "Commentators report the man lived a moment, named his killer, and died again")], caption: "How the murder was solved")),
+                      .card(.figure("cowFunnel")),
                   ]),
                   SignSection("WHAT THEY DID WITH IT", [
                       .text("They had seen a dead man speak. The very next verse says what followed:"),
@@ -454,6 +469,7 @@ extension ProphetMiraclesView {
                   SignSection("WHY IT MATTERS", [
                       .text("The sign did two things at once: it settled a murder no witness would settle, and it showed on a small scale what the verse says it shows, that this is how Allah brings the dead to life. The longest surah of the Quran is named after this cow."),
                       .card(.versus(ArticleVersus.Side("A murder no witness would settle", caption: "Each party pushed the blame onto another"), ArticleVersus.Side("What the sign did", caption: "It **settled it**, and showed that this is how Allah brings the dead to life"), quranic: false)),
+                      .card(.figure("fiveRaised")),
                   ]),
               ]),
         // From Proving Islam's "The Quran and Earlier Scripture" (2026-10-02), which sets this sign
@@ -477,6 +493,7 @@ extension ProphetMiraclesView {
                       .quran("2:64"),
                       .text("The Quran recalls it again when it lists what they did with the covenant (2:93)."),
                       .quran("2:93"),
+                      .card(.figure("wilderness")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The sign did not ask them to believe in Musa; they already followed him. It made the weight of the covenant plain, so that no one could say afterwards that the command had been light. Jewish tradition kept a memory of the same scene: the Babylonian Talmud (Shabbat 88a) reads Exodus 19:17, where the people stood \"at the nether part of the mount\", as \"beneath the mountain\", with the mountain held over them like an upturned tub."),
@@ -501,6 +518,7 @@ extension ProphetMiraclesView {
                           ArticleBranch("Iron", "It yielded in his hands"),
                           ArticleBranch("Armour", "What he made with it"),
                       ])),
+                      .card(.figure("dawudRing")),
                   ]),
                   SignSection("WHAT HE DID WITH IT", [
                       .text("The Quran names what he made with the iron: armour, so that the gift was a trade taught to a prophet and not a spectacle."),
@@ -529,6 +547,7 @@ extension ProphetMiraclesView {
                           ArticleBranch("The jinn", "Working for him"),
                           ArticleBranch("Gratitude", "The list ends with a command to be grateful"),
                       ])),
+                      .card(.figure("sulaymanMap")),
                   ]),
                   SignSection("WHAT THE JINN DID NOT KNOW", [
                       .text("The jinn laboured for him to the end of his life, and past it:"),
@@ -564,6 +583,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("The people", "Bowing to the sun, not Allah"),
                           ArticleMoment("The test", "He sends a letter", "The story of Sheba begins there"),
                       ], title: "The hoopoe and the letter")),
+                      .card(.figure("sulaymanMap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("Both creatures in this story are among the four the Prophet forbade killing:"),
@@ -579,6 +599,7 @@ extension ProphetMiraclesView {
                       .text("Sheba lay far to the south, in what is now Yemen. Its queen had answered Sulayman's letter with a gift, he had sent the gift back, and now she was coming to him herself. Before she arrived, he asked his court:"),
                       .quran("27:38-40"),
                       .text("The Quran does not name the man with knowledge of the Book; many commentators said he was one of Sulayman's own court, and the name usually given is AaSif ibn Barkhiya. Sulayman's first words on seeing the throne were not about the feat but about gratitude."),
+                      .card(.figure("sabaSteps")),
                   ]),
                   SignSection("WHAT SHE SAW", [
                       .text("He had the throne disguised, to see whether she would be guided. She neither claimed it nor denied it, saying only that it was as though it were the same. Then she was shown into his palace:"),
@@ -598,6 +619,7 @@ extension ProphetMiraclesView {
                   SignSection("WHAT HAPPENED", [
                       .text("Yunus left his people in anger, before he had been given leave to go. The Quran tells what followed in three short ayahs:"),
                       .quran("37:140-142"),
+                      .card(.figure("yunusSteps")),
                   ]),
                   SignSection("WHAT HE SAID IN THE DARK", [
                       .text("That he lived is the sign; what he said in the dark is why the story is told at all."),
@@ -629,6 +651,7 @@ extension ProphetMiraclesView {
                       .text("Zakariya was the guardian of the young Maryam. Whenever he went in to her in the prayer chamber he found food there that no one had brought, and her answer turned him to prayer on the spot:"),
                       .quran("3:37-38"),
                       .text("He was old, his hair white, and his wife was barren. Having watched Allah provide for Maryam from nowhere, he asked for what his age had put out of reach."),
+                      .card(.figure("imranTree")),
                   ]),
                   SignSection("WHAT HE WAS GIVEN", [
                       .text("The answer came while he was still standing in prayer: a son, with a name no one had carried before."),
@@ -651,6 +674,7 @@ extension ProphetMiraclesView {
                   SignSection("THE ANNOUNCEMENT", [
                       .text("Maryam had withdrawn from her family when an angel came to her in the form of a man, with news of a son. Her question is the obvious one, and so is the answer:"),
                       .quran("3:47"),
+                      .card(.figure("maryamSteps")),
                   ]),
                   SignSection("UNDER THE PALM TREE", [
                       .text("She gave birth alone, far from her people. What she needed was provided where she sat:"),
@@ -680,6 +704,7 @@ extension ProphetMiraclesView {
                           ArticleBranch("The dead", "Raised"),
                           ArticleBranch("Hidden things", "What people had eaten and what they had put away at home"),
                       ])),
+                      .card(.figure("holyLandMap")),
                   ]),
                   SignSection("BY WHOSE PERMISSION", [
                       .text("The Quran also records Allah reminding him of the same signs, on the Day the messengers are gathered, and the words 'with My permission' come four times in a single ayah:"),
@@ -703,6 +728,7 @@ extension ProphetMiraclesView {
                   SignSection("WHAT THEY ASKED", [
                       .text("Isa's disciples had already declared their faith when they asked him for one more sign: a table spread with food, sent down from the sky. He told them to fear Allah, and they explained why they wanted it:"),
                       .quran("5:112-113"),
+                      .card(.figure("tableReasons")),
                   ]),
                   SignSection("WHAT HE PRAYED, AND THE ANSWER", [
                       .text("He made the request his own, and asked that the day it came be a festival for the first of them and the last:"),
@@ -789,6 +815,7 @@ extension ProphetMiraclesView {
                           ["Ibn Taymiyyah, Ibn al-Qayyim", "Ahmad, a messenger after Isa", "What he is said to do"],
                           ["Some modern writers", "Periklytos: “the praised one”", "No manuscript support"],
                       ], note: "Al-Kairanawi argued from the same passage in the nineteenth century; every Greek manuscript of John reads parakletos.")),
+                      .card(.figure("comforterOverlap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("Some modern writers have suggested that John's Greek once read periklytos, “the praised one”, close in meaning to Ahmad, rather than parakletos. No Greek manuscript of John reads periklytos; every one reads parakletos. The suggestion has no manuscript support, and the argument here does not rest on it. The classical scholars argued from the description, and the description is in every copy."),
@@ -816,6 +843,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("Genesis 21:18", "To Hajar, in the wilderness", "The boy dying of thirst: “I will make him a great nation”"),
                           ArticleMoment("Genesis 25", "His twelve sons, named", "Nebajoth the firstborn, then Kedar: “twelve princes”"),
                       ], title: "The promise, given again and again")),
+                      .card(.figure("ibrahimTree")),
                   ]),
                   SignSection("THE ARABS FROM HIM, AND THE PROPHET FROM THEM", [
                       .text("The Arabs of the north, Quraysh among them, trace their line to Isma‘il, and the Prophet Muhammad (peace and blessings be upon him) placed himself in that line:"),
@@ -889,6 +917,7 @@ extension ProphetMiraclesView {
                       .hadith("muslim:2889a", cite: "Sahih Muslim 2889a", arabic: 38...53, english: 0...37),
                       .card(.versus(ArticleVersus.Side("The passage", caption: "A stone cut out without hands strikes the image while it stands, fills the earth and is “not left to other people”"), ArticleVersus.Side("The Muslim reading", caption: "Ibn Taymiyyah, Ibn al-Qayyim: the Prophet's kingdom; within a generation Persia and Rome lost all from Iraq to Egypt"), quranic: false)),
                       .text("The kingdom of the Christian reading did not break Rome; within four centuries it had become Rome's own religion. Christians answer that the kingdom is spiritual, and grows in hearts rather than across borders. That is a fair account of their faith, but it is not the picture the dream paints, of a stone that strikes."),
+                      .card(.figure("kingdomLives")),
                   ]),
                   SignSection("THE STONE THE BUILDERS REFUSED", [
                       .text("A second stone is read beside it. A psalm speaks of “the stone which the builders refused” that “is become the head stone of the corner” (Psalm 118:22), and in Matthew, Jesus quotes it at the end of a parable of tenants who beat and kill the servants sent to a vineyard for its fruit, and then the owner's son:"),
@@ -934,6 +963,7 @@ extension ProphetMiraclesView {
                       .quran("26:196-197"),
                       .text("Abdullah ibn Amr ibn al-As said that an ayah of the Quran describing the Prophet appears in the Torah in these words:"),
                       .hadith("bukhari:4838", cite: "Sahih al-Bukhari 4838", arabic: 30...96, english: 0...156),
+                      .card(.figure("brethrenKin")),
                   ]),
                   SignSection("IN MY NAME", [
                       .text("The promise goes on to the test that tells the true prophet from the false, and both halves bear on him. The true one speaks God's words “in my name” (Deuteronomy 18:19); the false one dies:"),
@@ -964,6 +994,7 @@ extension ProphetMiraclesView {
                       .text("And Genesis names Paran as the place where Isma‘il grew up, after he and his mother were sent away:"),
                       .quote("“And he dwelt in the wilderness of Paran: and his mother took him a wife out of the land of Egypt.” (Genesis 21:21, KJV)"),
                       .card(.versus(ArticleVersus.Side("The passage", caption: "“The LORD came from Sinai, and rose up from Seir unto them; he shined forth from mount Paran” (Deuteronomy 33:2)"), ArticleVersus.Side("The Muslim reading", caption: "The Torah, the Gospel and the Quran; and Paran, where Isma‘il grew up (Genesis 21:21), is the mountains of Makkah"), quranic: false)),
+                      .card(.figure("paranMap")),
                   ]),
                   SignSection("THE MUSLIM READING", [
                       .text("Ibn Taymiyyah, in al-Jawaab as-Sahih, gives the reading in the words of Ibn Qutaybah, as many scholars before him had made it, and Ibn al-Qayyim repeats it in Hidaayat al-Hayaara. God's coming from Sinai is His sending down the Torah to Musa on Sinai, as Muslims and the People of the Book agree. His rising from Seir, a range in the land of Sham where Isa's prophethood appeared, is the Gospel. And His shining forth from Paran is the Quran sent down to the Prophet Muhammad (peace and blessings be upon him), for the mountains of Paran are the mountains of Makkah, and among them is Hira, where the first revelation came. The order is the order of time, and Ibn Taymiyyah likened the three to the break of dawn, the sunrise, and the sun high in the sky, since the light of the last spread over the east and the west of the earth."),
@@ -1014,6 +1045,7 @@ extension ProphetMiraclesView {
                           ArticleBranch("Tema", "The oasis of Tayma, in the north of the Hijaz"),
                           ArticleBranch("Dedan", "The old name of al-Oola, north of Madinah"),
                       ])),
+                      .card(.figure("isaiahMap")),
                   ]),
                   SignSection("THE MUSLIM READING", [
                       .text("Ibn al-Qayyim, in Hidaayat al-Hayaara, quotes from Isaiah the Arabs routed before drawn swords and bent bows, from the severity of the battle, and says what it describes:"),
@@ -1069,10 +1101,11 @@ extension ProphetMiraclesView {
                           ArticleBranch("On a donkey: Isa", "He rode into Jerusalem on a donkey (Matthew 21:5–7)"),
                           ArticleBranch("On a camel: Muhammad", "A man of the Arabs, the people of the camel"),
                       ])),
-                      .text("That is the order history kept. The empire that ruled from Iraq in his day was Persia, its capital at al-Madaa’in on the Tigris, some seventy kilometres from the ruins of Babylon. He foretold its end and its treasures spent in the cause of Allah:"),
+                      .text("That is the order history kept. The empire that ruled from Iraq in his day was Persia, its capital at al-Madaa’in on the Tigris, some sixty kilometres from the ruins of Babylon. He foretold its end and its treasures spent in the cause of Allah:"),
                       .hadith("bukhari:3618", cite: "Sahih al-Bukhari 3618", arabic: 29...49, english: 4...46),
                       .text("Within a few years of his death al-Madaa’in fell to the Muslims and the treasures of Chosroes were carried to Madinah, as he had said. And the idols of his own land he broke with his own hand, on the day Makkah opened:"),
                       .hadith("bukhari:4287", cite: "Sahih al-Bukhari 4287", arabic: 25...58, english: 0...47),
+                      .card(.figure("ridersYears")),
                   ]),
                   SignSection("THE OTHER READING", [
                       .text("The chapter itself opens with “the burden of the desert of the sea” and calls on Elam and Media to go up (Isaiah 21:1–2), so Jewish and Christian commentators read the vision as Babylon's fall to the Medes and the Persians under Cyrus in 539 BC, or to an Assyrian king before him. On that reading the riders on donkeys and camels are the columns of the army, or the messengers who bring the news, and the broken images are Babylon's own gods."),
@@ -1133,6 +1166,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("A NOTE", [
                       .text("These are readings, argued, not proof texts, and none of them is classical: Deuteronomy 32:21 was read of the Arabs in the nineteenth century, Isaiah 28 only in modern times, and the link between Isaiah's syllables and the letters that open the surahs is an observation no scholar is known to have made, to be held lightly. Neither passage names a prophet or a people. What can fairly be said is that the Torah threatens Israel with a nation that was not a people, that Isaiah warns of God speaking to them in another tongue, a little here and a little there, and that they would not hear; and that the Quran came in Arabic, to an unlettered nation, piece by piece, and was refused by many of those who had awaited it."),
+                      .card(.figure("readingAges")),
                   ]),
               ]),
         .init(id: "unlettered-reader", title: "The book given to one who could not read",
@@ -1152,6 +1186,7 @@ extension ProphetMiraclesView {
                       .card(.versus(ArticleVersus.Side("The passage", caption: "A book handed to one not learned: “Read this, I pray thee”; and he says, “I am not learned” (Isaiah 29:12)"), ArticleVersus.Side("The Muslim reading", caption: "In Hira the angel said “Read”, iqra'; he answered, “I do not know how to read”, three times (Sahih al-Bukhari 3; Ahmed Deedat, What the Bible Says about Muhammad)"), quranic: false)),
                       .text("That he could not read or write is not a weakness Muslims explain away. The Quran calls him the unlettered prophet whom the People of the Book find written in their own books, and gives the reason it matters:"),
                       .quran("29:48"),
+                      .card(.figure("readOverlap")),
                   ]),
                   SignSection("A MARVELLOUS WORK", [
                       .text("Two verses on, Isaiah says what God will do next among that people:"),
@@ -1184,6 +1219,7 @@ extension ProphetMiraclesView {
                       .quote("“The multitude of camels shall cover thee, the dromedaries of Midian and Ephah; all they from Sheba shall come: they shall bring gold and incense; and they shall shew forth the praises of the LORD. All the flocks of Kedar shall be gathered together unto thee, the rams of Nebaioth shall minister unto thee: they shall come up with acceptance on mine altar, and I will glorify the house of my glory.” (Isaiah 60:6–7, KJV)"),
                       .quote("“Therefore thy gates shall be open continually; they shall not be shut day nor night.” (Isaiah 60:11, KJV)"),
                       .card(.versus(ArticleVersus.Side("The passage", caption: "Camels cover the land; the flocks of Kedar and the rams of Nebaioth are offered at God's house; its gates are never shut"), ArticleVersus.Side("The Muslim reading", caption: "The classical scholars: “These attributes, all of them, came to pass in Makkah”"), quranic: false)),
+                      .card(.figure("isaiahMap")),
                   ]),
                   SignSection("THE MUSLIM READING", [
                       .text("The classical scholars read this chapter of Makkah. Al-Maawardi in A‘laam an-Nubuwwah (p. 151), Ibn Taymiyyah in al-Jawaab as-Sahih (5/255) and Ibn al-Qayyim in Hidaayat al-Hayaara (p. 169) all quote it, and Ibn Qutaybah and Ibn al-Qayyim give a longer Arabic version whose gates “are opened night and day and never shut, and they take you as their qiblah” (Ibn Qutaybah, A‘laam Rasool Allah, p. 180; Hidaayat al-Hayaara, p. 170). They reach the same verdict:"),
@@ -1235,6 +1271,7 @@ extension ProphetMiraclesView {
                       ])),
                       .text("“Thy seed shall inherit the Gentiles” is what followed: within a century of his death the religion that began in a barren valley had reached from Spain to India, and the nations it reached became its people."),
                       .card(.versus(ArticleVersus.Side("The passage", caption: "“More are the children of the desolate than the children of the married wife”; “thy seed shall inherit the Gentiles”"), ArticleVersus.Side("The Muslim reading", caption: "Makkah, which bore no prophet before ours; within a century of his death his religion reached from Spain to India"), quranic: false)),
+                      .card(.figure("eastWest")),
                   ]),
                   SignSection("THE OTHER READING", [
                       .text("Jewish readers take the barren one as Jerusalem, desolate in exile, promised more children on her return than she had before it. Paul, writing to the Galatians, applies the verse to the Jerusalem above, and in the same passage makes Hagar the figure of Sinai and of bondage, and Sarah the free woman (Galatians 4:22–27)."),
@@ -1259,6 +1296,7 @@ extension ProphetMiraclesView {
                   SignSection("THE PSALM", [
                       .text("Psalm 84 is a pilgrim's song: it longs for the courts of God's house and blesses those who make the journey to it:"),
                       .quote("“Blessed are they that dwell in thy house: they will be still praising thee. Selah. Blessed is the man whose strength is in thee; in whose heart are the ways of them. Who passing through the valley of Baca make it a well; the rain also filleth the pools.” (Psalm 84:4–6, KJV)"),
+                      .card(.figure("kabahPlan")),
                   ]),
                   SignSection("THE MUSLIM READING", [
                       .text("No classical scholar read the psalm this way; it is a modern reading, made by Jamal Badawi and others, from the name. The Quran calls the place of the first House by the same sound:"),
@@ -1307,6 +1345,7 @@ extension ProphetMiraclesView {
                           ArticleBranch("“As long as the sun”", "As the day moves around the earth, the adhan is called somewhere every hour"),
                           ArticleBranch("“From sea to sea”", "The reach of his nation, as he was shown it"),
                       ])),
+                      .card(.figure("onePrayerMoment")),
                   ]),
                   SignSection("THE OTHER READING", [
                       .text("The psalm is headed “A Psalm for Solomon”, and Jewish readers take it as a prayer for the son of Dawud and the kings of his line, or for the Messiah. Christians read it of Jesus, to whom the wise men brought gold and incense."),
@@ -1352,6 +1391,7 @@ extension ProphetMiraclesView {
                           ["Jewish readers", "A king of Dawud's line"],
                           ["Christians (Hebrews 1:8–9)", "Jesus; the sword, God's word"],
                       ], note: "It calls itself “a Song of loves” and goes on to a royal wedding; Jewish readers in time read it of the Messiah.")),
+                      .card(.figure("psalmBands")),
                   ]),
                   SignSection("A NOTE", [
                       .text("This is a reading, argued, not a proof text; the psalm names no one, its own heading gives it to the sons of Korah, and much of it is about a wedding. What can fairly be said is that it praises a king after Dawud for the grace of his speech and arms him with a sword in the cause of truth, with peoples falling before him and his name praised in every generation; and that among the prophets after Dawud, the one whose life matches those lines is Muhammad (peace and blessings be upon him)."),
@@ -1394,6 +1434,7 @@ extension ProphetMiraclesView {
                   SignSection("A NOTE", [
                       .text("It is included here because it is so often repeated, so that a Muslim knows what it is before he uses it. It is the weakest of the passages in this group: the word means delightful things, the poem is a love song, and the likeness rests on a root alone. The beloved's being white and ruddy and chief among ten thousand fits the Prophet, but it fits many a praised man. The arguments that do not need it are stronger without it."),
                       .card(.checklist(["The **-im** praises qualities, like **mamtaqqim**, “sweetnesses”, in the same verse", "The poem is a love song; the likeness rests on **a root alone**", "**No classical scholar** used the verse; IslamQA (no. 246893) cautions against it", "Al-Kairanawi held the Song itself to be of very weak standing", "White, ruddy and chief among ten thousand fits many a praised man"], title: "The weakest of this group", icon: "xmark.circle.fill")),
+                      .card(.figure("weakReadings")),
                   ]),
               ]),
         .init(id: "desire-of-nations", title: "The desire of all nations",
@@ -1415,6 +1456,7 @@ extension ProphetMiraclesView {
                       .quran("17:1"),
                       .hadith("muslim:172", cite: "Sahih Muslim 172", arabic: 129...131, english: 148...156),
                       .text("And in the caliphate of Umar the city was handed to the Muslims by treaty after a siege, and apart from the ninety years of the Crusaders a masjid has stood on the site of that house ever since."),
+                      .card(.figure("templeLives")),
                   ]),
                   SignSection("WHY IT IS WEAK", [
                       .text("The Hebrew verb “shall come” is plural, u-va'u, “they shall come”, so most modern translations take chemdah as a collective, the precious things of the nations: “the treasures of all nations shall come in”. The next verse supports them: “The silver is mine, and the gold is mine.” The word is the same root as the Hebrew “covet”, and its sense is desirable things, not praise."),
@@ -1431,6 +1473,7 @@ extension ProphetMiraclesView {
                   SignSection("A NOTE", [
                       .text("This is a resonance, not a proof text, and a weak one: it rests on the root of one word and the meaning of another, and the grammar of the verse points to treasures. What can fairly be said is that it promises the house in Jerusalem a greater glory than the first and peace in that place; and that the place has been, for most of the fourteen centuries since, in the hands of those whose religion is named for peace, and the Prophet prayed there at the head of the prophets."),
                       .card(.checklist(["It rests on the **root** of one word and the **meaning** of another", "The grammar of the verse points to **treasures**", "The root is that of the Hebrew “covet”: its sense is desirable things, not praise"], title: "A resonance, and a weak one", icon: "xmark.circle.fill")),
+                      .card(.figure("weakReadings")),
                   ]),
               ]),
     ]
@@ -1448,6 +1491,7 @@ extension ProphetMiraclesView {
                       .text("The signs given to the earlier prophets were events: you had to be there. The Quran is the one miracle that did not end with the generation that saw it. The same text is in your hands now, and the challenge it makes is still open."),
                       .quran("2:23"),
                       .card(.versus(ArticleVersus.Side("Earlier signs", caption: "Events: you had to be there"), ArticleVersus.Side("The Quran", caption: "The same text is in your hands now, and the challenge is **still open**"), quranic: false)),
+                      .card(.figure("challengeStair")),
                   ]),
                   SignSection("WHY IT LANDED WHERE IT DID", [
                       .text("Pre-Islamic Arabia measured a man by his tongue. Poetry was the currency of status, and the best verses were prized above wealth. The book came to the people least likely to be impressed by language and most able to judge it, and its fiercest opponents, who had every motive to answer it, never produced the three verses asked of them."),
@@ -1464,6 +1508,7 @@ extension ProphetMiraclesView {
                       .hadith("bukhari:3636", cite: "Sahih al-Bukhari 3636", arabic: 27...46, english: 0...24),
                       .quran("54:1"),
                       .card(.versus(ArticleVersus.Side("They asked", caption: "The Quraysh asked him for a sign"), ArticleVersus.Side("It was shown", caption: "At Mina, before them, the **moon split**"), quranic: false)),
+                      .card(.figure("signPlaces")),
                   ]),
                   SignSection("WHY IT IS REPORTED THE WAY IT IS", [
                       .text("The narration is plain to the point of flatness: it happened, and he said bear witness. What makes it hard to dismiss is the setting. It is addressed to hostile eyewitnesses in a Makkan surah, recited publicly to the very people who were there. A claim that a whole city had seen something it had not would have been the easiest of all to refute."),
@@ -1479,6 +1524,7 @@ extension ProphetMiraclesView {
                   SignSection("WHAT HAPPENED", [
                       .text("In one night he was taken from the sacred mosque in Makkah to al-Masjid al-AqSa in Jerusalem, and from there raised through the heavens. The Quran opens the surah named after it by glorifying the One who did it, which is the whole framing: the journey is Allah's act, not the Prophet's power."),
                       .quran("17:1"),
+                      .card(.figure("israMap")),
                   ]),
                   SignSection("WHAT HE BROUGHT BACK", [
                       .text("He came back with the five daily prayers, which is the reason the night matters to every Muslim after him: the one obligation not delivered by an angel to the earth but given to him above it."),
@@ -1517,6 +1563,7 @@ extension ProphetMiraclesView {
                       .text("Surah ash-Sharh opens with a question put to him:"),
                       .quran("94:1"),
                       .text("Most commentators read it as the opening of his heart to guidance and faith; some held that the physical opening is part of what it means."),
+                      .card(.figure("chestYears")),
                   ]),
               ]),
         .init(id: "angels-badr", title: "The angels at Badr",
@@ -1530,6 +1577,7 @@ extension ProphetMiraclesView {
                       .text("Abu Bakr put the mantle back on his shoulders and told him his Lord would keep His promise. The answer came as revelation:"),
                       .card(.versus(ArticleVersus.Side("The odds", caption: "A little over three hundred Muslims against about a thousand"), ArticleVersus.Side("The promise", caption: "Abu Bakr: his Lord would keep it. The answer **came as revelation** (8:9)"), quranic: false)),
                       .quran("8:9"),
+                      .card(.figure("badrCount")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("On the day itself he named one of them:"),
@@ -1561,6 +1609,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("He holds", "On his white mule"),
                           ArticleMoment("The throw", "A handful of dust", "At their faces"),
                       ], title: "The turn at Hunayn")),
+                      .card(.figure("battlesMap")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("His uncle al-Abbas was holding the mule's bridle, and describes the same moment from beside him:"),
@@ -1593,6 +1642,7 @@ extension ProphetMiraclesView {
                       .text("On the day of al-Hudaybiyah the people ran out of water. He put his hand into a small vessel:"),
                       .hadith("bukhari:3576", cite: "Sahih al-Bukhari 3576", arabic: 60...85, english: 68...119),
                       .card(.versus(ArticleVersus.Side("A small vessel", caption: "The people had run out of water at al-Hudaybiyah"), ArticleVersus.Side("His hand in it", caption: "A whole company **drank and made wuDu**"), quranic: false)),
+                      .card(.figure("waterMany")),
                   ]),
                   SignSection("HOW MANY SAW IT", [
                       .text("This is not a sign reported by one man in private. Jabir names the crowd that drank from it, fifteen hundred people, and the same thing is reported on other days by Anas and Ibn Mas‘ud."),
@@ -1613,6 +1663,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("Dry", "Fourteen hundred men empty it"),
                           ArticleMoment("The well", "It waters them all"),
                       ], title: "The dry well")),
+                      .card(.figure("hudaybiyahMap")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("Everyone in the camp drank from it, and it is not one man's story. Salamah ibn al-Akwa', another of the fourteen hundred, describes the same well:"),
@@ -1637,6 +1688,7 @@ extension ProphetMiraclesView {
                           ["A small stone basin", "Eighty men made wuDu"],
                           ["On a journey", "Seventy or so"],
                       ])),
+                      .card(.figure("waterPlaces")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("Anas counted the people himself, and the details change from one telling to the next, so the commentators read them as separate occasions. Abdullah ibn Mas‘ud reports it from a journey of his own:"),
@@ -1656,7 +1708,8 @@ extension ProphetMiraclesView {
                       .text("In another telling, from the same Companion, the call went out to the whole company to drink and water their animals. Imran swears by Allah that when her skins were handed back they looked fuller than when they began, and the Prophet told her they had taken nothing of her water: it was Allah who had given them to drink (Sahih al-Bukhari 344)."),
                       .card(.versus(ArticleVersus.Side("What Imran swore", caption: "Her skins looked fuller when handed back than when they began"), ArticleVersus.Side("What the Prophet told her", caption: "They had taken **nothing of her water**: Allah had given them to drink"), quranic: false)),
                       .hadith("bukhari:344", cite: "Sahih al-Bukhari 344", arabic: 326...393, english: 563...680),
-                      .card(.chain([ArticleChainLink("Overslept", "Past sunrise, and badly thirsty"), ArticleChainLink("A woman found", "Riding between two water-skins"), ArticleChainLink("Brought to the Prophet", "Imran ibn Husayn among them"), ArticleChainLink("All drink", "The company and their animals"), ArticleChainLink("Her skins returned", "Fuller than when they began")], caption: "The woman with two water-skins")),
+                      .card(.chain([ArticleChainLink("Overslept", "Past sunrise, and badly thirsty"), ArticleChainLink("A woman found", "Riding between two water-skins"), ArticleChainLink("Brought to the Prophet", "Imran ibn Husayn among them"), ArticleChainLink("All drink", "The company, until no one is thirsty"), ArticleChainLink("Her skins returned", "Fuller than when they began")], caption: "The woman with two water-skins")),
+                      .card(.figure("skinsDots")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("The woman stood and watched it done with her own water, and she was not a Muslim. What she told her people is the best witness in the story:"),
@@ -1674,6 +1727,7 @@ extension ProphetMiraclesView {
                       .hadith("bukhari:4102", cite: "Sahih al-Bukhari 4102", arabic: 114...133, english: 173...193),
                       .text("At the house the Prophet spat into the dough and into the pot and asked Allah to bless them, and told Jabir's wife to keep baking and keep ladling without taking the pot off the fire."),
                       .card(.versus(ArticleVersus.Side("What Jabir had", caption: "A small goat and a sa’ of barley (four double handfuls)"), ArticleVersus.Side("What the Prophet did", caption: "Spat into the dough and pot, asked Allah to **bless** them, and told his wife to keep ladling"), quranic: false)),
+                      .card(.figure("trenchMany")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("Everyone digging the trench came, the Emigrants and the Ansar together. Jabir puts them at a thousand, and he swears to what happened:"),
@@ -1691,6 +1745,7 @@ extension ProphetMiraclesView {
                       .text("On the march to Tabuk in 9 AH (630 CE), he told the army they would reach the spring of Tabuk the next morning and that no one was to touch its water before he came. They found it a thread of water, as thin as a sandal strap. Mu‘adh ibn Jabal was there:"),
                       .hadith("muslim:706c", cite: "Sahih Muslim 706c", arabic: 156...218, english: 98...172),
                       .card(.versus(ArticleVersus.Side("What they found", caption: "A thread of water, as thin as a sandal strap"), ArticleVersus.Side("What followed", caption: "It **gushed** for the army"), quranic: false)),
+                      .card(.figure("tabukRoad")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("The people who drank were the whole expedition, the largest army he ever led; the early biographers put it at about thirty thousand. Those who reached the spring first had seen how little it gave. The account is Mu‘adh's own, in Sahih Muslim."),
@@ -1713,6 +1768,7 @@ extension ProphetMiraclesView {
                       .text("Then he asked for water for wuDu. A man brought a skin with a little water in it and emptied it into a bowl."),
                       .hadith("muslim:1729", cite: "Sahih Muslim 1729", arabic: 105...134, english: 148...187),
                       .card(.chain([ArticleChainLink("Food runs short", "The men ready to slaughter their camels"), ArticleChainLink("Pooled", "Each brings what he has left"), ArticleChainLink("Water for wuDu", "A little in a skin, emptied into a bowl"), ArticleChainLink("All eat", "Fourteen hundred ate and made wuDu")], caption: "On one expedition")),
+                      .card(.figure("fedByFew")),
                   ]),
                   SignSection("AGAIN AT TABUK", [
                       .text("On the march to Tabuk the army went hungry again, and it was Umar who asked him to gather what was left and pray over it. One man brought a handful of grain, another a handful of dates, another a crust of bread. He prayed for blessing and told them to fill their containers, and not a vessel in the camp was left empty. Then he said:"),
@@ -1734,6 +1790,7 @@ extension ProphetMiraclesView {
                       .text("The Prophet had the bread broken into pieces, Umm Sulaym squeezed a skin of butter over it, and he said over it what Allah willed. Then he asked for ten men to be let in."),
                       .hadith("bukhari:3578", cite: "Sahih al-Bukhari 3578", arabic: 223...272, english: 255...326),
                       .card(.chain([ArticleChainLink("Abu Talhah", "Hears weakness in the Prophet’s voice"), ArticleChainLink("Umm Sulaym", "Wraps barley loaves in her veil; sends Anas"), ArticleChainLink("The Prophet", "Tells all with him to get up"), ArticleChainLink("The bread", "Broken, with butter squeezed over it"), ArticleChainLink("Ten men", "Let in at a time")], caption: "From a few loaves to the house")),
+                      .card(.figure("talhahMany")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("Anas carried the bread himself and watched the men go in ten at a time. He told the story to several of his students, and al-Bukhari and Muslim have it through many chains. In one of them the Prophet and the household ate afterwards, and there was still enough to send to the neighbours. Seventy or eighty men had eaten from bread sent for one."),
@@ -1751,6 +1808,7 @@ extension ProphetMiraclesView {
                       .text("They filled the courtyard and the rooms. He told them to sit in circles of ten, each eating from what was nearest him."),
                       .card(.versus(ArticleVersus.Side("A modest gift", caption: "Hays in a small pot: dates, butter and dried curd"), ArticleVersus.Side("A wedding feast", caption: "The courtyard and rooms filled, in circles of ten, each eating from what was nearest"), quranic: false)),
                       .hadith("muslim:1428g", cite: "Sahih Muslim 1428g", arabic: 173...206, english: 207...283),
+                      .card(.figure("zaynabMany")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("Anas carried the pot in and carried it out, and he was the one sent round to fill the house. He gives the number when asked, and he fixes the day: it was the wedding after which the verse telling guests not to linger in the Prophet's house came down (Quran 33:53). Muslim reports it through several chains, and al-Bukhari cites it too."),
@@ -1770,10 +1828,12 @@ extension ProphetMiraclesView {
                       .hadith("bukhari:6452", cite: "Sahih al-Bukhari 6452", arabic: 322...339, english: 548...576),
                       .text("He kept telling him to drink until Abu Hurayrah swore he had no room left. Then the Prophet praised Allah, said His name over it, and drank what remained."),
                       .card(.chain([ArticleChainLink("Hunger", "The Prophet saw it in Abu Hurayrah’s face"), ArticleChainLink("A bowl of milk", "Sent as a gift"), ArticleChainLink("The Suffah called", "The poor who lived at the mosque"), ArticleChainLink("The bowl passes", "Until the last of them had drunk"), ArticleChainLink("Abu Hurayrah", "Drinks until he has no room left"), ArticleChainLink("The Prophet", "Praises Allah and drinks what remained")], caption: "One bowl, passed round")),
+                      .card(.figure("bowlRound")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("The narration does not count the people of the Suffah that day, but they were many: Abu Hurayrah says elsewhere that he saw seventy of them at once. He opens the story with an oath by Allah, and he was the man it happened to."),
                       .card(.versus(ArticleVersus.Side("Not counted", caption: "The narration does not count the people of the Suffah that day"), ArticleVersus.Side("Seventy at once", caption: "Abu Hurayrah says elsewhere he **saw seventy** of them at once"), quranic: false)),
+                      .card(.figure("nabawiPlan")),
                   ]),
               ]),
         .init(id: "abd-rahman-sheep", title: "One sheep for a hundred and thirty",
@@ -1785,6 +1845,7 @@ extension ProphetMiraclesView {
                       .text("Abd ar-RaHmaan, the son of Abu Bakr, was one of a hundred and thirty men with the Prophet when he asked whether anyone had food. One man had about a sa' of wheat, and it was made into dough. A tall man, an idolater, came by driving sheep, and the Prophet bought one from him. Then:"),
                       .hadith("bukhari:2618", cite: "Sahih al-Bukhari 2618", arabic: 98...140, english: 90...163),
                       .card(.chain([ArticleChainLink("A hundred and thirty men", "The Prophet asks if anyone has food"), ArticleChainLink("A sa’ of wheat", "Made into dough"), ArticleChainLink("A sheep", "Bought from a passing idolater"), ArticleChainLink("Each given a piece", "Of one sheep’s liver")], caption: "How it began")),
+                      .card(.figure("sheepMany")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("Abd ar-RaHmaan was one of those who ate, and he swears to it. One sheep's liver was divided a hundred and thirty ways, with shares kept back for the men who were away, and one sheep's meat, served in two bowls, left all of them full with food still over. Muslim reports it through the same line of narrators."),
@@ -1802,6 +1863,7 @@ extension ProphetMiraclesView {
                       .text("Jabir had hoped only to clear the debt, even if nothing came home with him:"),
                       .hadith("bukhari:4053", cite: "Sahih al-Bukhari 4053", arabic: 116...149, english: 165...223),
                       .card(.versus(ArticleVersus.Side("The creditors", caption: "The harvest would not come near what they were owed; they refused any reduction"), ArticleVersus.Side("After he blessed the heaps", caption: "Every debt was **paid**, and the heaps looked untouched"), quranic: false)),
+                      .card(.figure("jabirKin")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("The creditors measured out their own payment from dates they had already judged too few. Abu Bakr and Umar came with the Prophet, and when Jabir told them what had happened, they said they had known it would once they saw what he did. Jabir told the story to several of his students and al-Bukhari gives it through more than one of them; in one telling, thirteen wasqs were left over after every debt was paid."),
@@ -1830,6 +1892,7 @@ extension ProphetMiraclesView {
                           ["Other routes", "Also from Abu Hurayrah"],
                           ["Later graders, al-Albani", "Chain hasan"],
                       ], note: "A quieter sign than the others here, told as he told it.")),
+                      .card(.figure("lastedLives")),
                   ]),
               ]),
     ]
@@ -1855,6 +1918,7 @@ extension ProphetMiraclesView {
                           ArticleBranch("Ibn Umar", "A Companion who reports it"),
                           ArticleBranch("Anas", "A Companion who reports it"),
                       ])),
+                      .card(.figure("nabawiPlan")),
                   ]),
               ]),
         .init(id: "stone-greeting", title: "The stone that greeted him",
@@ -1872,6 +1936,7 @@ extension ProphetMiraclesView {
                       .text("He does not say which stone it was, and he makes nothing more of it: no crowd, no challenge, no lesson attached. It is a man recalling something from his life before prophethood and saying he would still know it."),
                       .card(.checklist(["Which stone it was", "A crowd", "A challenge", "A lesson attached"], title: "What he does not say", icon: "xmark.circle.fill")),
                       .text("The timing is what stands out. The greeting came before he was sent, when to everyone around him he was simply a trusted man of Quraysh. It belongs with the palm trunk in Madinah that wept for him: lifeless things that recognised him."),
+                      .card(.figure("knewHim")),
                   ]),
               ]),
         .init(id: "food-tasbih", title: "The food that glorified Allah",
@@ -1891,6 +1956,7 @@ extension ProphetMiraclesView {
                       .quran("17:44"),
                       .text("He opened the same narration by correcting the people he was speaking to, who had grown used to thinking of signs as warnings:"),
                       .hadith("bukhari:3579", cite: "Sahih al-Bukhari 3579", arabic: 20...26, english: 0...16),
+                      .card(.figure("tasbihReach")),
                   ]),
               ]),
         .init(id: "trees-moved", title: "Two trees that moved at his word",
@@ -1909,6 +1975,7 @@ extension ProphetMiraclesView {
                       .hadith("muslim:3006", cite: "Sahih Muslim 3006", arabic: 1085...1106, english: 1862...1889),
                       .text("He tells it inside a long account of that expedition, one event among many. It was not staged for an audience: Jabir was the only one with him, and it answered the plain need of a man in an open valley."),
                       .card(.checklist(["One event among many in a long account", "Not staged for an audience", "Jabir was the only one with him", "It answered the plain need of a man in an open valley"], title: "How it is told", icon: "checkmark.circle.fill")),
+                      .card(.figure("knewHim")),
                   ]),
               ]),
         .init(id: "camel-complaint", title: "The camel that complained to him",
@@ -1928,6 +1995,7 @@ extension ProphetMiraclesView {
                       .text("The sign is not left as a wonder; it is put to work at once as a rule. The animal is something Allah placed in the man's keeping, and its hunger and exhaustion are a matter of fearing Allah. The same concern runs through his teaching elsewhere: he told of a woman who entered the Fire over a cat she shut away and starved (Sahih al-Bukhari 3482, Sahih Muslim 2242)."),
                       .card(.checklist(["The sign is put to work at once as a rule", "The animal is something Allah placed in the man's keeping", "Its hunger and exhaustion are a matter of fearing Allah", "The same concern: a woman entered the Fire over a cat she starved"], title: "From wonder to rule", icon: "checkmark.circle.fill")),
                       .hadith("bukhari:3482", cite: "Sahih al-Bukhari 3482, Sahih Muslim 2242a", arabic: 33...56, english: 4...51),
+                      .card(.figure("beastsKept")),
                   ]),
               ]),
         .init(id: "apostate-grave", title: "The grave that would not keep him",
@@ -1950,6 +2018,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("Third time", "The same again"),
                       ], title: "Three mornings")),
                       .hadith("bukhari:3617", cite: "Sahih al-Bukhari 3617", arabic: 81...98, english: 153...201),
+                      .card(.figure("gravesBands")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("The people who concluded that no human hand had done it were his new community, the ones with every reason to blame the Muslims, and they tested that explanation twice before giving it up. His boast was that the revelation came from his pen. The answer did not come as an argument; it came in a form his own side could inspect on three separate mornings."),
@@ -1982,6 +2051,7 @@ extension ProphetMiraclesView {
                       .text("Both prayers were made from the pulpit before the whole Friday congregation, and both were answered while it was still gathered: the first before he came down, the second as he pointed. In another of his narrations Anas adds that no house stood between them and the hill of Sal', so nothing blocked their view of that part of the sky, and the cloud rose from behind that hill."),
                       .text("The rain did not simply stop, either. The town cleared while the valley of Qanaat ran for a month, which is what 'around us and not on us' had asked for."),
                       .card(.versus(ArticleVersus.Side("The town", caption: "It **cleared** over the town"), ArticleVersus.Side("The valley of Qanaat", caption: "It **ran for a month**: around us and not on us"), quranic: false)),
+                      .card(.figure("salMap")),
                   ]),
               ]),
         .init(id: "quraysh-famine", title: "Years like Yusuf's, and then rain",
@@ -2000,6 +2070,7 @@ extension ProphetMiraclesView {
                       .text("He was surprised by the request, made by an enemy on behalf of Mudar, the tribal family Quraysh belonged to, and he granted it:"),
                       .hadith("bukhari:4821", cite: "Sahih al-Bukhari 4821", arabic: 85...92, english: 133...165),
                       .text("Both prayers were answered on a whole people, in the open, and the second was asked for by his opponents themselves."),
+                      .card(.figure("famineRound")),
                   ]),
                   SignSection("A NOTE", [
                       .text("Ibn Mas‘ud read the verses on the smoke in Surah ad-Dukhan (44:10-16) as describing this famine, and the great seizure they threaten as Badr. The smoke is also counted among the ten great signs before the Hour in Sahih Muslim, and many scholars hold that those verses refer to that sign, still to come. Both readings are old; the answered prayers stand on either."),
@@ -2019,6 +2090,7 @@ extension ProphetMiraclesView {
                       .text("He was praying at the Ka‘bah while Abu Jahl sat nearby with his companions. One of them fetched the entrails of a slaughtered camel and laid them across his back as he prostrated, and they fell about laughing. Abdullah ibn Mas‘ud watched, unable to do anything. He stayed in prostration until his daughter Fatimah came and threw it off."),
                       .card(.versus(ArticleVersus.Side("At the Ka‘bah", caption: "Mocked in prostration, with **entrails** laid on his back"), ArticleVersus.Side("At Badr, 2 AH", caption: "The men he named **died there** or as its captives"), quranic: false)),
                       .hadith("bukhari:240", cite: "Sahih al-Bukhari 240", arabic: 140...195, english: 154...233),
+                      .card(.figure("battlesMap")),
                   ]),
                   SignSection("WHAT CAME OF IT", [
                       .text("Years later, in 2 AH, these men marched with Quraysh to Badr. In another of his narrations Ibn Mas‘ud names four of them, Utbah, Shaybah, al-Walid and Abu Jahl, and says:"),
@@ -2049,6 +2121,7 @@ extension ProphetMiraclesView {
                       .hadith("bukhari:3863", cite: "Sahih al-Bukhari 3863", arabic: 27...32, english: 0...7),
                       .text("His word for it, a‘izzah, is from the same root as the prayer's a‘izz: the believers described Umar's Islam in the prayer's own terms. Abu Jahl, the other man named, died at Badr fighting against them."),
                       .card(.versus(ArticleVersus.Side("The prayer", caption: "Strengthen Islam through **Abu Jahl or Umar**"), ArticleVersus.Side("The answer", caption: "Abu Jahl died at Badr an enemy; **Umar became Muslim**"), quranic: false)),
+                      .card(.figure("umarOverlap")),
                   ]),
                   SignSection("A NOTE", [
                       .text("A version in the same collection adds that Umar came the very next morning and accepted Islam. Its chain is weak, so it is left out here; the sound narration above does not need it."),
@@ -2075,6 +2148,7 @@ extension ProphetMiraclesView {
                       .text("The answer came in the time it took him to walk home. She had refused him that same day, and she was already bathing to enter Islam before he could tell her anything."),
                       .card(.versus(ArticleVersus.Side("That same day", caption: "She had **refused him** and insulted the Prophet"), ArticleVersus.Side("After the prayer", caption: "**Bathing to enter Islam** before he could tell her anything"), quranic: false)),
                       .text("He went back weeping for joy, and in the same sitting asked for a second prayer: that the believers love him and his mother. He said afterwards that no believer who heard of him or saw him failed to love him."),
+                      .card(.figure("soonAndLong")),
                   ]),
               ]),
         .init(id: "ibn-abbas-understanding", title: "Ibn Abbas and the knowledge of the Book",
@@ -2087,6 +2161,7 @@ extension ProphetMiraclesView {
                       .hadith("bukhari:143", cite: "Sahih al-Bukhari 143", arabic: 22...46, english: 0...38),
                       .text("Ibn Abbas remembered a second prayer for him as well:"),
                       .hadith("bukhari:75", cite: "Sahih al-Bukhari 75", arabic: 16...29, english: 0...18),
+                      .card(.figure("narratorYears")),
                   ]),
                   SignSection("WHAT CAME OF IT", [
                       .text("He was still young when the Prophet died, yet in Umar's caliphate he sat in council with the senior Companions, the veterans of Badr. Abd ar-RaHmaan ibn Awf objected that they had sons his age."),
@@ -2105,6 +2180,7 @@ extension ProphetMiraclesView {
                       .text("Umm Sulaym brought her young son Anas to serve the Prophet, dressed in her own headscarf cut in two, and asked him to pray for the boy. Anas narrates it himself:"),
                       .card(.versus(ArticleVersus.Side("Asked", caption: "Umm Sulaym asked the Prophet to **pray for her young son**"), ArticleVersus.Side("Seen", caption: "Anas lived to count the **wealth and the descendants**"), quranic: false)),
                       .hadith("muslim:2481b", cite: "Sahih Muslim 2481b", arabic: 34...70, english: 34...90),
+                      .card(.figure("anasLife")),
                   ]),
                   SignSection("WHAT CAME OF IT", [
                       .text("In another narration he gives the scale of it:"),
@@ -2128,6 +2204,7 @@ extension ProphetMiraclesView {
                       .text("Abu Hurayrah came to Madinah late, at the time of Khaybar in 7 AH, and was poor: one of the people of the Suffah who lived in the mosque. He told the Prophet his difficulty."),
                       .card(.versus(ArticleVersus.Side("He complained", caption: "He **forgot** what he heard"), ArticleVersus.Side("After the garment", caption: "He **never forgot again**"), quranic: false)),
                       .hadith("bukhari:3648", cite: "Sahih al-Bukhari 3648", arabic: 23...50, english: 0...58),
+                      .card(.figure("narratorBars")),
                   ]),
                   SignSection("WHAT CAME OF IT", [
                       .text("He had about four years with the Prophet, yet more hadith are narrated from him than from any other Companion. People remarked on it in his lifetime, and he answered them:"),
@@ -2153,6 +2230,7 @@ extension ProphetMiraclesView {
                       .card(.stats([ArticleStat("150", "horsemen of AHmas, skilled riders, led by Jareer"), ArticleStat("5", "times he blessed the horses and riders of AHmas")])),
                       .text("The prayer was answered in the one skill he most needed and could least pretend to: a commander who falls from his horse does it in front of his men. Every ride afterwards was a public test of it, and Jareer, who tells us of the weakness himself, says it never failed him."),
                       .card(.versus(ArticleVersus.Side("The weakness", caption: "Jareer could not stay on a **horse**"), ArticleVersus.Side("The prayer", caption: "Struck on the chest, made firm: it **never failed him**"), quranic: false)),
+                      .card(.figure("lastedLives")),
                   ]),
               ]),
         .init(id: "urwah-trade", title: "Urwah, who would have profited on dust",
@@ -2163,6 +2241,7 @@ extension ProphetMiraclesView {
                   SignSection("WHAT HAPPENED", [
                       .text("He sent Urwah al-Baariqi on a small errand."),
                       .hadith("bukhari:3642", cite: "Sahih al-Bukhari 3642", arabic: 17...48, english: 0...70),
+                      .card(.figure("urwahRound")),
                   ]),
                   SignSection("WHAT CAME OF IT", [
                       .text("The last line is not about one deal but a working life: whatever Urwah bought afterwards, he sold at a profit. Shabeeb ibn Gharqadah, who transmitted the story from Urwah's own people, also heard Urwah himself speak of the good that lies in horses, and said he had seen seventy horses in his house."),
@@ -2187,6 +2266,7 @@ extension ProphetMiraclesView {
                       .card(.chain([ArticleChainLink("Quraysh offer a reward", "For either of them"), ArticleChainLink("Suraaqah rides out", "Chasing for the reward"), ArticleChainLink("His horse sinks to its belly", "He felt it himself"), ArticleChainLink("He turns back", "And sends the other searchers back")], caption: "The chase")),
                       .hadith("bukhari:3615", cite: "Sahih al-Bukhari 3615", arabic: 245...273, english: 374...422),
                       .hadith("bukhari:3615", cite: "Sahih al-Bukhari 3615", arabic: 283...321, english: 438...510),
+                      .card(.figure("hijrahMap")),
                   ]),
                   SignSection("WHO HE WAS", [
                       .text("Suraaqah ibn Malik ibn Ju‘shum, of the tribe of Mudlij, had ridden out for the reward. The man who ran them down became their cover: he sent the other searchers back."),
@@ -2209,6 +2289,7 @@ extension ProphetMiraclesView {
                       .hadith("muslim:2797", cite: "Sahih Muslim 2797", arabic: 101...116, english: 95...118),
                       .text("The narration adds that the closing verses of Surah al-‘Alaq came down about this, though the narrator is careful to say he does not know whether that part is from Abu Hurayrah or reached him another way. The verses fit the scene: a man threatening someone at prayer, told to call his council, and a servant told to keep prostrating."),
                       .quran("96:17-19"),
+                      .card(.figure("alaqShare")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
                       .text("The witness to what Abu Jahl saw is Abu Jahl. He was among the Prophet's most determined enemies in Makkah, he never became Muslim, and he died fighting him at Badr. He made the threat in public, came to carry it out in public, and explained his own retreat to the people who watched it."),
@@ -2230,6 +2311,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("At the meal", "He speaks and the meal is stopped"),
                           ArticleMoment("Afterwards", "Bishr ibn al-Baraa’ dies of it"),
                       ], title: "The meal at Khaybar")),
+                      .card(.figure("signPlaces")),
                   ]),
                   SignSection("WHAT THEY ADMITTED", [
                       .text("He had the Jews who were there gathered, and first tested their honesty. He asked who their father was; they named one man, and he told them it was another, which they conceded. They agreed that if they lied again he would know it. Then:"),
@@ -2258,6 +2340,7 @@ extension ProphetMiraclesView {
                       .text("It was not a remark made once. Anas reports him saying it as he told them to straighten their rows, and what they did about it:"),
                       .hadith("bukhari:725", cite: "Sahih al-Bukhari 725", arabic: 20...35, english: 4...39),
                       .text("Muslim records a day when he turned from the prayer to rebuke one man by name for praying carelessly, and said he saw behind him as he saw in front."),
+                      .card(.figure("rowsPlans")),
                   ]),
                   SignSection("A NOTE", [
                       .text("An-Nawawi, commenting on it, says the scholars took it at face value: Allah gave him a real perception of those behind him, and neither reason nor revelation rules it out. He used it for the purpose he stated himself, to correct how they prayed."),
@@ -2285,6 +2368,7 @@ extension ProphetMiraclesView {
                           ["Salamah ibn al-Akwa‘", "Wound from a blow, at Khaybar", "Never troubled again"],
                           ["Abdullah ibn Ateek", "Broken leg, from a fall", "Never troubled again"],
                       ], note: "Both speak of a lasting cure, not relief for a day.")),
+                      .card(.figure("lastedLives")),
                   ]),
               ]),
     ]
@@ -2303,6 +2387,7 @@ extension ProphetMiraclesView {
                       .quran("11:69-73"),
                       .text("Surat adh-Dhariyat tells the same scene from where she stood. She came forward with a cry and struck her face, and the answer she was given is the whole of the matter in a line:"),
                       .quran("51:28-30"),
+                      .card(.figure("ibrahimMap")),
                   ]),
                   SignSection("HIS OWN QUESTION", [
                       .text("Ibrahim asked the question too. In Surat al-Hijr the tidings come to him first, and his reply is that of a man who knows his own age and still refuses to despair of his Lord:"),
@@ -2334,6 +2419,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("After", "A remembrance left among all who came after"),
                       ], title: "The sacrifice and the ransom")),
                       .quran("37:106-111"),
+                      .card(.figure("ibrahimTree")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The sign here is not a wonder done before a crowd. It is a command obeyed to the point of the knife by a father and a son who could both see what it would cost, and a ransom that came from outside the story, a sacrifice neither of them had brought. The Quran calls it the clear trial, and the scholars tie the uDHiyah of Eid al-ADHa to its memory. On that day the Prophet sacrificed two rams with his own hands:"),
@@ -2375,6 +2461,7 @@ extension ProphetMiraclesView {
                       .quran("11:94-95"),
                       .text("Shu‘ayb turned from the dead with a question: he had conveyed his Lord's messages and advised them, so how could he grieve for a people who had disbelieved (7:93)?"),
                       .quran("7:93"),
+                      .card(.figure("shuaybMap")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("They asked for a piece of the sky to fall on them, and the punishment came from above them, on the day of the cloud. Shu‘ayb performed no wonder; the Quran names no staff or she-camel for him. His sign was the exactness of the answer to a demand they had made in mockery, and the market they had cheated in left as if no one had ever lived there (7:92). The surah says of it what it says of every people in it: in that is a sign, but most of them were not believers (26:190)."),
@@ -2393,6 +2480,7 @@ extension ProphetMiraclesView {
                       .quran("28:7-9"),
                       .text("The river carried him to the one household in Egypt that could keep him safe from Pharaoh, Pharaoh's own. The ayahs that follow stay with the mother, whose heart the Quran says was emptied of everything but him:"),
                       .quran("28:10-13"),
+                      .card(.figure("musaMap")),
                   ]),
                   SignSection("UNDER MY EYE", [
                       .text("Surat Taha tells the same favour to Musa himself, years later, at the fire. It adds what no one on the river bank could see: the love placed on him, and whose eye he was raised under:"),
@@ -2417,6 +2505,7 @@ extension ProphetMiraclesView {
                       .quran("7:143"),
                       .text("He was not rebuked as a man who had asked wrongly. He was shown what a mountain could not bear, and when he came round he turned to his Lord in repentance and called himself the first of the believers. The sign was given to the mountain, and Musa was its witness."),
                       .card(.versus(ArticleVersus.Side("Musa asked", caption: "To **see his Lord**"), ArticleVersus.Side("He was shown", caption: "A mountain **levelled**; Musa fell unconscious"), quranic: false)),
+                      .card(.figure("fortyNights")),
                   ]),
                   SignSection("HOW ALLAH SPOKE TO HIM", [
                       .text("Musa is the prophet the Quran singles out for having been spoken to. It had begun at the fire on the way back from Madyan, when he went to fetch a brand for his family and was called by name:"),
@@ -2451,6 +2540,7 @@ extension ProphetMiraclesView {
                       .text("The Quran takes it up from the road. The fish was the appointed mark, carried in a basket for food; the commentators report that it had been salted. At the rock it stirred and slipped into the sea, and the two of them walked on past the place:"),
                       .card(.chain([ArticleChainLink("Musa is asked who knows most", "He says he does, and is corrected"), ArticleChainLink("A servant knows more", "Musa sets out, a fish carried as the mark"), ArticleChainLink("At the rock", "The fish stirs and slips into the sea"), ArticleChainLink("He reaches the man", "The sign he was told to look for")], caption: "The journey begins")),
                       .quran("18:60-65"),
+                      .card(.figure("khidrDeeds")),
                   ]),
                   SignSection("THE THREE DEEDS", [
                       .text("Musa asked to follow him and learn. The servant warned him that he would not be able to bear it, since he would see things he had not been told the reason for, and made him promise to ask about nothing until he was told. The promise was tested at once, and twice:"),
@@ -2481,6 +2571,7 @@ extension ProphetMiraclesView {
                       .quran("4:157-158"),
                       .text("The plot is named in Al Imran, and so is the plan that overruled it. Allah's words to Isa were a promise of what He would do with him, and of what would become of those who followed him:"),
                       .quran("3:54-55"),
+                      .card(.figure("isaReturn")),
                   ]),
                   SignSection("HIS OWN WORDS ON THAT DAY", [
                       .text("The Quran records a conversation still to come, on the Day of Resurrection, in which Isa is asked about those who took him and his mother as gods beside Allah. His answer dates his knowledge of his people to the day he was taken up:"),
@@ -2522,6 +2613,7 @@ extension ProphetMiraclesView {
                       .hadith("muslim:177d", cite: "Sahih Muslim 177d", arabic: 36...62, english: 41...77),
                       .text("Ibn Mas‘ud, asked about the same ayahs, added a detail the Prophet had told him:"),
                       .hadith("bukhari:3232", cite: "Sahih al-Bukhari 3232", arabic: 29...38, english: 41...58),
+                      .card(.figure("jibrilSplit")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The messenger who carried the revelation was seen as he is, twice, by the man who received it; and the Quran put the first sight in a surah recited to the Quraysh, with a challenge in the ayahs that follow: the heart did not lie about what it saw, so will you dispute with him over what he sees? The Companions knew Jibril only in the form of a man. The Prophet knew him in both."),
@@ -2549,6 +2641,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("On the road", "The same words to Suraaqah", "Do not grieve, Allah is with us"),
                       ], title: "Two in the cave")),
                       .quran("9:40"),
+                      .card(.figure("hijrahMap")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("Abu Bakr tells it himself, and the ayah was recited in Madinah to men who had heard it from him. The enemy at the mouth of the cave were the other witnesses: they came close enough to be seen from below, and went away without looking down."),
@@ -2574,6 +2667,7 @@ extension ProphetMiraclesView {
                       .hadith("muslim:843a", cite: "Sahih Muslim 843a", arabic: 75...110, english: 60...105),
                       .text("The call to prayer was then given, and he led the fear prayer, two rak‘ahs with each half of the army, in the enemy's own country."),
                       .card(.chain([ArticleChainLink("The army halts", "At midday in a valley of thorn trees"), ArticleChainLink("He lies under an acacia", "His sword hung on a branch"), ArticleChainLink("A stranger takes the sword", "Who will protect you from me?"), ArticleChainLink("Allah", "The man sheathes it and sits down"), ArticleChainLink("He is not punished", "He leads the fear prayer")], caption: "At Dhaat ar-Riqaa‘")),
+                      .card(.figure("fearPlans")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("Jabir ibn Abdullah tells it, and the Companions he called came and found the man sitting beside him, disarmed by nothing but an answer. Al-Bukhari records from Abu Bishr that the man's name was Ghawrath ibn al-Haarith (Sahih al-Bukhari 4136)."),
@@ -2615,6 +2709,7 @@ extension ProphetMiraclesView {
                           ["Ibn al-Qayyim", "Like an illness, then healed"],
                           ["Ibn Hajar", "Words concern his household"],
                       ], note: "It touched his body, not his message: no word of revelation was affected.")),
+                      .card(.figure("sihrMiddle")),
                   ]),
               ]),
         .init(id: "two-lights", title: "Two lamps on a dark night",
@@ -2628,6 +2723,7 @@ extension ProphetMiraclesView {
                       .text("Al-Bukhari gives the same report in the merits of the Ansar, and there Anas names the two: Usayd ibn HuDayr and Abbaad ibn Bishr (Sahih al-Bukhari 3805)."),
                       .card(.versus(ArticleVersus.Side("A moonless night", caption: "Two Companions left his house in the dark"), ArticleVersus.Side("Two lights", caption: "A light went before each; when they parted, **each kept his own**"), quranic: false)),
                       .hadith("bukhari:3805", cite: "Sahih al-Bukhari 3805", arabic: 17...70, english: 0...29),
+                      .card(.figure("lightsSplit")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("The two men walked home by it, and Anas, who served in the Prophet's house, is the one who tells it. Usayd ibn HuDayr is the Companion whose recitation of Surah al-Baqarah one night drew what looked like a canopy of lamps down over his yard; that is told in its own entry."),
@@ -2652,6 +2748,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("7 AH", "Daws come to Madinah as Muslims", "Households of them; Abu Hurayrah arrived with them"),
                       ], title: "A tribe changes its mind")),
                       .hadith("bukhari:4137", cite: "Sahih al-Bukhari 4137", arabic: 29...40, english: 36...47),
+                      .card(.figure("dawsMap")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("The narrator is one of the people prayed for. Abu Hurayrah, a man of Daws, is the one who passes the prayer on, and he lived its answer: the rest of his life was spent in Madinah among the Companions, and he became the most prolific narrator of the Prophet's words."),
@@ -2681,6 +2778,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("After", "Quraysh never marched on Madinah again"),
                       ], title: "How the siege ended")),
                       .hadith("bukhari:1035", cite: "Sahih al-Bukhari 1035", arabic: 18...26, english: 0...21),
+                      .card(.figure("battlesMap")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("Everyone on both sides of the trench felt the cold; Hudhayfah walked through the enemy's camp in it. Ibn Abbas carries the saying about the two winds, and al-Bukhari files it both under the prayer for rain and under the Battle of the Confederates (Sahih al-Bukhari 4105)."),
@@ -2707,6 +2805,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("A NOTE", [
                       .text("The Sunnahs library has the same narration for the ruling it carries, eating and drinking with the right hand, which Ibn Baz and Ibn Uthaymin held to be obligatory for anyone able to do it. Here it stands for the sign alone, and for the weight of his word."),
+                      .card(.figure("rightHandAsk")),
                   ]),
               ]),
         .init(id: "ali-eyes", title: "Ali's eyes at Khaybar",
@@ -2720,6 +2819,7 @@ extension ProphetMiraclesView {
                       .text("Muslim has it from Sahl too, with the same words for the cure:"),
                       .card(.chain([ArticleChainLink("The banner is promised", "To a man through whom Allah would grant victory"), ArticleChainLink("He asks for Ali", "Who had stayed behind because of his eyes"), ArticleChainLink("He spits in them and prays", "Sahl ibn Sa‘d tells it"), ArticleChainLink("Ali is well", "As if he had never been ill")], caption: "At Khaybar, 7 AH")),
                       .hadith("muslim:2406", cite: "Sahih Muslim 2406", arabic: 94...136, english: 66...124),
+                      .card(.figure("signPlaces")),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("The whole camp was gathered when Ali was led in, with eyes sore enough to have kept him from the march. Sahl ibn Sa‘d tells it, and Salamah ibn al-Akwa' confirms why Ali had stayed behind (Sahih al-Bukhari 3702). The man who was cured was sent straight at the fortresses."),
@@ -2745,6 +2845,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("Anas was in the house: Umm Sulaym was his mother and Abu Talhah his stepfather. The nine are counted by a man of the Ansar quoted by Sufyan ibn Uyaynah; the commentators explain that they were the sons of Abdullah, so the blessing ran into the next generation, and one of them, Ishaq ibn Abdullah, is the narrator through whom al-Bukhari has this very hadith."),
+                      .card(.figure("talhahKin")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The prayer was a few words, said for a couple who had lost a child the night before, and its answer was counted for two generations: a son, and that son's nine sons, every one a reader of the Quran. Abu Talhah's loaves and Anas's own wealth and children are told in their own entries; this is the night."),
@@ -2765,6 +2866,7 @@ extension ProphetMiraclesView {
                       .hadith("bukhari:755", cite: "Sahih al-Bukhari 755", arabic: 140...171, english: 217...286),
                       .text("Abd al-Malik ibn Umayr, who passed the story on from Jabir ibn Samurah, said he saw the man himself in old age, his eyebrows fallen over his eyes, poor, and still falling in the streets into the sins Sa‘d had prayed he would be exposed to."),
                       .card(.chain([ArticleChainLink("The prayer", "That Sa‘d's prayers be answered"), ArticleChainLink("Sa‘d governs Kufah", "Under Umar; some complain of him"), ArticleChainLink("Umar sends men to ask", "Every mosque praises him"), ArticleChainLink("In Banu Abs", "Usaamah ibn Qataadah accuses him"), ArticleChainLink("Sa‘d prays against him", "All three parts land on one man"), ArticleChainLink("In old age", "Poor, eyebrows over his eyes, falling into the same sins")], caption: "The prayer and the man in Kufah")),
+                      .card(.figure("sadSplit")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("Sa‘d's prayer was conditional, if this servant of Yours is lying, and all three parts of it landed on one man, in front of a city that had heard the charge and the prayer. The Companions knew Sa‘d as a man whose prayers were answered, and this is the row that shows why."),
@@ -2798,6 +2900,7 @@ extension ProphetMiraclesView {
                   SignSection("WHY IT MATTERS", [
                       .text("The animal was finished, and a touch and a prayer made it the fastest in the column. Then the Prophet turned the sign into a kindness: he bought the camel so that he could give it back with its price, to a young man carrying his dead father's debts and his sisters. Those debts, and the dates that paid them, are told in their own entry."),
                       .card(.versus(ArticleVersus.Side("Before", caption: "The animal was **finished**"), ArticleVersus.Side("After a touch and a prayer", caption: "**The fastest in the column**"), quranic: false)),
+                      .card(.figure("jabirKin")),
                   ]),
               ]),
         .init(id: "usayd-cloud", title: "Usayd's recitation, and the canopy of lamps",
@@ -2811,6 +2914,7 @@ extension ProphetMiraclesView {
                       .text("Afraid the horse would trample the boy, he stopped and went to him, and looking up saw something like a canopy with lamps in it, rising into the sky until it was gone. In the morning he told the Prophet, who said, three times, that he should have kept reading. Usayd explained why he had stopped:"),
                       .card(.chain([ArticleChainLink("He reads Surah al-Baqarah", "At night in his yard, horse tethered, his son nearby"), ArticleChainLink("The horse shies", "He stops, afraid it would trample the boy"), ArticleChainLink("A canopy with lamps", "Rising into the sky until it was gone"), ArticleChainLink("The Prophet tells him", "He should have kept reading")], caption: "That night")),
                       .hadith("muslim:796", cite: "Sahih Muslim 796", arabic: 157...201, english: 144...231),
+                      .card(.figure("usaydRound")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("Usayd saw a thing he could not explain; the Prophet named it, and told him it would have stayed until daylight for the whole town to see. The sign was given to a Companion reciting alone, and its reading was given by the Prophet. Al-Baraa’ tells of another man whose recitation of al-Kahf brought a cloud down over him, and the Prophet called that the tranquillity that descends for the Quran (Sahih al-Bukhari 5011, 3614)."),
@@ -2831,6 +2935,7 @@ extension ProphetMiraclesView {
                       .quran("72:1-2"),
                       .text("Surah al-Ahqaf tells the same: a company of jinn turned to him, listened, and went back to their people as warners:"),
                       .quran("46:29-31"),
+                      .card(.figure("nakhlahMap")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("He did not see them and did not know they were there; Ibn Abbas says plainly that what was revealed to him was their conversation. A book that reports a hearing its own reciter could not have witnessed, and names the response of listeners from another creation, puts the knowledge it claims where no human source could reach."),

@@ -277,7 +277,7 @@ struct SunnahReminderPreset: Identifiable {
             link: HadithLink(slug: "bukhari", number: 891),
             defaultMinutes: 5 * 60 + 30, defaultWeekday: 6,
             target: .surah(32),
-            symbol: "sun.horizon"
+            symbol: NewerSymbol.named("sun.horizon")
         ),
         SunnahReminderPreset(
             id: "al-imran-night",
@@ -535,7 +535,7 @@ final class SunnahReminderStore: ObservableObject {
         var components = DateComponents()
         components.hour = minutes / 60
         components.minute = minutes % 60
-        let time = Calendar.current.date(from: components).map { Self.timeFormatter.string(from: $0) } ?? ""
+        let time = Calendar.current.date(from: components).map { ClockFormat.string($0) } ?? ""
         if let weekday = weekday(for: preset) {
             return String(localized: "Every \(Self.weekdayName(weekday)) at \(time)")
         }
@@ -547,13 +547,6 @@ final class SunnahReminderStore: ObservableObject {
         guard (1...symbols.count).contains(weekday) else { return "" }
         return symbols[weekday - 1]
     }
-
-    private static let timeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        formatter.dateStyle = .none
-        return formatter
-    }()
 }
 
 // MARK: - The screen
@@ -705,6 +698,7 @@ private struct SunnahReminderRow: View {
                             .font(.subheadline)
                         Spacer()
                         DatePicker("Time", selection: timeBinding, displayedComponents: .hourAndMinute)
+                            .environment(\.locale, ClockFormat.locale)
                             .labelsHidden()
                     }
 

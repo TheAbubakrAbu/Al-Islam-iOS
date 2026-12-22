@@ -610,9 +610,18 @@ final class SearchFixTests: XCTestCase {
         filters.wordRule = .wholeWord
         XCTAssertTrue(filters.hasSessionFilters)
         XCTAssertEqual(filters.activeCount, 1)
+        filters.exactLetters = true
+        XCTAssertEqual(filters.activeCount, 2)
         filters.byRoot = true
         XCTAssertEqual(filters.match, .root)
         XCTAssertEqual(filters.wordRule, .wholeWord, "the rule waits behind Root")
+        // ... and while it waits, neither spelling rule is counted or offers Reset
+        XCTAssertEqual(filters.activeCount, 0)
+        XCTAssertFalse(filters.hasSessionFilters)
+        filters.byRoot = false
+        XCTAssertEqual(filters.activeCount, 2)
+        filters.exactLetters = false
+        filters.byRoot = true
         filters.byRoot = true   // choosing Root again changes nothing
         XCTAssertEqual(filters.wordRule, .wholeWord)
         filters.byRoot = false

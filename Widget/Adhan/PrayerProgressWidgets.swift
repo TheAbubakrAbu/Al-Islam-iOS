@@ -666,7 +666,7 @@ struct PrayerDayView: View {
             Text(prayer.displayName.localizedDisplay)
                 .font(.caption2.weight(current ? .bold : .semibold))
 
-            Text(prayer.time, style: .time)
+            Text(ClockFormat.string(prayer.time))
                 .font(.caption2.monospacedDigit())
 
             // The underline marking the current prayer, mirrored from the row highlight
@@ -781,7 +781,7 @@ struct FastingCountdownView: View {
 
                     Spacer()
 
-                    Text(phase.deadline, style: .time)
+                    Text(ClockFormat.string(phase.deadline))
                         .font(.subheadline.monospacedDigit())
                         .foregroundColor(skyStyle ? .white.opacity(0.75) : .secondary)
                 }
@@ -925,7 +925,7 @@ struct PrayerRowLockView: View {
                         .font(.system(size: size + 1))
                         .frame(height: size + 4)
 
-                    Text(prayer.time, format: Self.clockTime)
+                    Text(ClockFormat.parts(prayer.time).digits)
                         .font(.system(size: size, weight: isCurrent ? .bold : .medium).monospacedDigit())
                 }
                 .fixedSize()
@@ -935,9 +935,6 @@ struct PrayerRowLockView: View {
         }
         .lineLimit(1)
     }
-
-    /// "5:30", "12:30" ("05:30", "17:30" on a 24-hour phone): the hour and minute without the day half.
-    private static let clockTime = Date.FormatStyle.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()
 }
 
 @available(iOS 16.0, *)
@@ -990,7 +987,7 @@ struct NextPrayerProgressView: View {
                     tint: .primary
                 )
 
-                Text("Next: \(next.displayName.localizedDisplay) \(Text(next.time, style: .time))")
+                Text("Next: \(next.displayName.localizedDisplay) \(Text(ClockFormat.string(next.time)))")
                     .font(.caption)
             } else {
                 Text("Open app to get prayer times")
@@ -1103,22 +1100,10 @@ struct PrayerRingClock: View {
     /// The room between the ring's strokes.
     let width: CGFloat
 
-    /// "3:45 PM" as ("3:45", "PM"); a 24-hour "15:45" as ("15:45", nil).
-    static func parts(_ time: Date) -> (clock: String, period: String?) {
-        let formatter = AdhanWidgetDateFormatting.shortTimeFormatter
-        let whole = formatter.string(from: time)
-        for symbol in [formatter.amSymbol, formatter.pmSymbol] {
-            guard let symbol, !symbol.isEmpty, whole.contains(symbol) else { continue }
-            let clock = whole.replacingOccurrences(of: symbol, with: "").trimmingCharacters(in: .whitespaces)
-            return clock.isEmpty ? (whole, nil) : (clock, symbol)
-        }
-        return (whole, nil)
-    }
-
     var body: some View {
-        let parts = Self.parts(time)
+        let parts = ClockFormat.parts(time)
         VStack(spacing: -2) {
-            Text(parts.clock)
+            Text(parts.digits)
                 .font(.system(size: 11, weight: .bold).width(.condensed))
 
             if let period = parts.period {
@@ -1130,7 +1115,7 @@ struct PrayerRingClock: View {
         .minimumScaleFactor(0.7)
         .frame(width: width)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(AdhanWidgetDateFormatting.shortTimeFormatter.string(from: time)))
+        .accessibilityLabel(Text(ClockFormat.spoken(time)))
     }
 }
 
@@ -1150,7 +1135,7 @@ struct PrayerRingNameLine: View {
     var body: some View {
         Text(next.displayName.localizedDisplay).font(nameFont)
             + Text(verbatim: " ")
-            + Text(next.time, style: .time).font(timeFont).foregroundColor(timeColor)
+            + Text(ClockFormat.string(next.time)).font(timeFont).foregroundColor(timeColor)
     }
 }
 
@@ -1410,7 +1395,7 @@ struct PrayerListSmallView: View {
 
             Spacer(minLength: 4)
 
-            Text(prayer.time, style: .time)
+            Text(ClockFormat.string(prayer.time))
                 .font(.caption.monospacedDigit())
         }
         .foregroundColor(prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle))
@@ -1494,7 +1479,7 @@ struct NextPrayerBoardView: View {
                     }
                     .foregroundColor(skyStyle ? .white : (current.nameTransliteration == "Shurooq" ? .primary : entry.accentColor.color))
 
-                    Text("Next: \(next.displayName.localizedDisplay) \(Text(next.time, style: .time))")
+                    Text("Next: \(next.displayName.localizedDisplay) \(Text(ClockFormat.string(next.time)))")
                         .font(.caption)
                         .foregroundColor(skyStyle ? .white.opacity(0.75) : .secondary)
 
@@ -1560,7 +1545,7 @@ struct NextPrayerBoardView: View {
 
             Spacer(minLength: 4)
 
-            Text(prayer.time, style: .time)
+            Text(ClockFormat.string(prayer.time))
                 .font(.caption2.monospacedDigit())
         }
         .foregroundColor(prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle))

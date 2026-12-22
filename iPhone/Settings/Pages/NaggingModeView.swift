@@ -1,29 +1,23 @@
 import SwiftUI
 
-// [Al-Adhan] Nagging mode's own screen. It began as one section of Prayer Notifications, three pushes
-// deep (Settings, Notifications, Prayer Notifications), with a single choice to make: when to start.
-// Abu, 2026-09-20: "make nagging mode more customizable and have more options", and make the app's
-// unusual settings "easy to find and front and center". So it is a screen now, reached from the
-// Notifications root, from the Settings tab's featured cards and from search, and every part of the
-// cascade is a choice: the lead, the spacing, the last calls, a lead per prayer, a check-in after
-// the adhan, the tone, a louder last call, a verse, and a pause.
+// [Al-Adhan] Nagging mode: who is asked "Did you pray?", when, and the options behind it.
 //
-// The scheduler that reads all of it is `Settings.naggingCascade(forCascadeBefore:)` and its
-// neighbours in SettingsAdhan.swift. Every summary line on this screen is built by the SAME static
-// function the scheduler calls, so the screen cannot describe a schedule the app will not build.
+// It is part of Prayer Notifications, not a place of its own (Abu, 2026-12-22: "too confusing and too
+// separate from normal prayer time notifications"). From 2026-09-20 until then it had a screen beside
+// Prayer Notifications: a second list of prayers, six rows of "Did you pray ...?" with Isha twice, a
+// switch that showed more switches, and turning it on quietly turned every prayer's own notification on.
+// Now one prayer is one story, told in one place:
 //
-// Compiles for the watch too (its Notifications page links here), hence no iOS-only picker styles.
+// - Prayer Notifications (`MoreNotificationView`): All Prayers, Remind Before, and Nagging Mode with its
+//   start, set for the five at once; under them, a page per prayer with the same three for that prayer.
+//   Setting a start for all resets the ones set apart, exactly as Remind Before does.
+// - Nagging Options (`NaggingOptionsView`, below): the rarely touched rest, behind one door under the switch.
 //
-// Simple by default (Abu, 2026-09-22: "make nagging mode much simpler, only have an option to make
-// it more customizable"): the switch, the pause, one start time and which prayers. Everything else
-// (the spacing, the last calls, a lead per prayer, the check-in, the tones, the verse) shows only
-// with Show Advanced Settings on, THIS screen's own switch at its foot. The hidden options keep their
-// values; the schedule line is still built from whatever they hold.
+// The scheduler reads the same keys it always did (`Settings.naggingCascade(forCascadeBefore:)` and its
+// neighbours in SettingsAdhan.swift); only where they are set has moved. Every summary line is built by the
+// SAME static function the scheduler calls, so no page can describe a schedule the app will not build.
 //
-// Revamped 2026-10-19 (Abu: "too complicated and ugly"): one line of caption per control at most,
-// the schedule line said ONCE instead of under every prayer, the per-prayer start as a plain picker
-// with no repeated read-out, the fine-tuning in one section, and the four "good to know" cards
-// behind a door, so the simple screen is the switch, the pause, a start time and six prayers.
+// Compiles for the watch too, hence no iOS-only picker styles.
 
 /// One nagging row: the time whose arrival closes a prayer's window, and the prayer it therefore
 /// asks about. This is the SAME mapping `Settings.prayerQuestion(for:)` computes at
@@ -44,58 +38,161 @@ struct NaggingDeadline: Identifiable {
     let id: String
     /// The obligatory prayer the notification asks about.
     let asks: String
-    /// The time the reminders run up to, as the row's one-line caption.
-    let caption: String
     let key: ReferenceWritableKeyPath<Settings, Bool>
 
+    /// The time itself, by the name the prayer list gives it.
+    var endName: String {
+        switch id {
+        case "shurooq": return "Shurooq"
+        case "asr": return "Asr"
+        case "maghrib": return "Maghrib"
+        case "isha": return "Isha"
+        case "midnight": return "Islamic Midnight"
+        default: return "Fajr"
+        }
+    }
+
     static let all: [NaggingDeadline] = [
-        .init(id: "shurooq", asks: "Fajr", caption: String(localized: "Before Shurooq"), key: \Settings.naggingSunrise),
-        .init(id: "asr", asks: "Dhuhr", caption: String(localized: "Before Asr"), key: \Settings.naggingAsr),
-        .init(id: "maghrib", asks: "Asr", caption: String(localized: "Before Maghrib"), key: \Settings.naggingMaghrib),
-        .init(id: "isha", asks: "Maghrib", caption: String(localized: "Before Isha"), key: \Settings.naggingIsha),
-        .init(id: "midnight", asks: "Isha", caption: String(localized: "Before Islamic Midnight"), key: \Settings.naggingIslamicMidnight),
-        .init(id: "fajr", asks: "Isha", caption: String(localized: "Before Fajr, the last call"), key: \Settings.naggingFajr),
+        .init(id: "shurooq", asks: "Fajr", key: \Settings.naggingSunrise),
+        .init(id: "asr", asks: "Dhuhr", key: \Settings.naggingAsr),
+        .init(id: "maghrib", asks: "Asr", key: \Settings.naggingMaghrib),
+        .init(id: "isha", asks: "Maghrib", key: \Settings.naggingIsha),
+        .init(id: "midnight", asks: "Isha", key: \Settings.naggingIslamicMidnight),
+        .init(id: "fajr", asks: "Isha", key: \Settings.naggingFajr),
     ]
 }
 
-struct NaggingModeView: View {
-    private let settings = Settings.shared
-    @ObservedObject private var adhanSettings = AdhanSettings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @ObservedObject private var systemSettings = SystemSettings.shared
-    #if os(watchOS)
-    @State private var choosingPause = false
-    #endif
-    /// The row's trailing read-out wherever this screen is linked from: "Off", "On", or "Paused".
-    static func statusValue(_ settings: Settings) -> String {
-        guard settings.naggingMode else { return String(localized: "Off") }
-        return settings.naggingPauseEnd == nil ? String(localized: "On") : String(localized: "Paused")
+// MARK: - The choices, prayer by prayer
+
+extension NaggingDeadline {
+    /// The times that end `prayer`: one for four of the five, two for Isha.
+    static func asking(_ prayer: String) -> [NaggingDeadline] { all.filter { $0.asks == prayer } }
+}
+
+/// Which end of Isha its reminders run up to. The app does not rule on it: see `NaggingDeadline`.
+enum NagIshaEnd: String, CaseIterable, Identifiable {
+    case midnight, fajr, both
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .midnight: return String(localized: "Islamic Midnight")
+        case .fajr: return String(localized: "Fajr")
+        case .both: return String(localized: "Both")
+        }
+    }
+}
+
+extension Settings {
+    /// The five prayers nagging can ask about, in the day's order.
+    static let naggablePrayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
+
+    /// Whether `prayer` is being asked about: the mode is on, and so is one of the times that end it.
+    func isNagged(_ prayer: String) -> Bool {
+        naggingMode && NaggingDeadline.asking(prayer).contains { self[keyPath: $0.key] }
     }
 
-    // MARK: What the choices amount to
+    var naggedPrayers: [String] { Self.naggablePrayers.filter(isNagged) }
 
-    private var enabledDeadlines: [NaggingDeadline] {
-        NaggingDeadline.all.filter { settings[keyPath: $0.key] }
+    /// Nagging Mode for the five prayers at once. Off keeps which prayers were chosen, so turning it back on
+    /// brings the same ones back; with none chosen, on means all of them.
+    func setNaggingMode(_ on: Bool) {
+        if on {
+            if NaggingDeadline.all.allSatisfy({ !self[keyPath: $0.key] }) {
+                for deadline in NaggingDeadline.all { self[keyPath: deadline.key] = true }
+            }
+            naggingMode = true
+            fitNaggingInterval()
+        } else {
+            naggingMode = false
+            // The retired "before Dhuhr" cascade, in case an old install still has it set.
+            naggingDhuhr = false
+            resumeNagging()
+        }
     }
 
-    /// The longest lead any switched-on deadline uses: what the interval choices have to fit.
-    private var longestLead: Int {
-        guard settings.naggingPerDeadlineStart else { return settings.naggingStartOffset }
-        return enabledDeadlines.map { settings.naggingStart(forDeadline: $0.id) }.max() ?? settings.naggingStartOffset
+    /// Nagging for one prayer. The first one turned on turns the mode on, for that prayer alone; the last one
+    /// turned off turns the mode off.
+    func setNagging(_ on: Bool, for prayer: String) {
+        let own = NaggingDeadline.asking(prayer)
+        guard !own.isEmpty, on != isNagged(prayer) else { return }
+        if on, !naggingMode {
+            for deadline in NaggingDeadline.all { self[keyPath: deadline.key] = false }
+        }
+        for deadline in own { self[keyPath: deadline.key] = on }
+        if on {
+            naggingMode = true
+        } else if naggedPrayers.isEmpty {
+            setNaggingMode(false)
+        }
+        fitNaggingInterval()
     }
 
-    private var intervalChoices: [Int] {
-        Settings.naggingIntervalChoices(forStart: longestLead)
+    /// The start `prayer`'s reminders use, in minutes before its time ends.
+    func naggingStart(forPrayer prayer: String) -> Int {
+        let own = NaggingDeadline.asking(prayer)
+        return naggingStart(forDeadline: (own.first { self[keyPath: $0.key] } ?? own.first)?.id)
     }
 
-    private func cascade(forLead lead: Int) -> [Int] {
-        Settings.naggingCascade(start: lead, interval: settings.naggingInterval, lastCalls: settings.naggingLastCalls)
-            .sorted(by: >)
+    /// The start every prayer shares, or nil while one has its own.
+    var sharedNaggingStart: Int? {
+        let starts = Set(NaggingDeadline.all.map { naggingStart(forDeadline: $0.id) })
+        return starts.count == 1 ? starts.first : nil
+    }
+
+    /// One start for the five prayers. Starts set apart are let go, as Remind Before does for its own.
+    func setNaggingStartForAll(_ minutes: Int) {
+        naggingStartOffset = minutes
+        naggingPerDeadlineStart = false
+        fitNaggingInterval()
+    }
+
+    /// `prayer`'s own start. The others keep the start they had, and once all agree again they share it.
+    func setNaggingStart(_ minutes: Int, forPrayer prayer: String) {
+        if !naggingPerDeadlineStart {
+            for deadline in NaggingDeadline.all { setNaggingStart(naggingStartOffset, forDeadline: deadline.id) }
+            naggingPerDeadlineStart = true
+        }
+        for deadline in NaggingDeadline.asking(prayer) { setNaggingStart(minutes, forDeadline: deadline.id) }
+        if let shared = sharedNaggingStart {
+            setNaggingStartForAll(shared)
+        } else {
+            fitNaggingInterval()
+        }
+    }
+
+    /// Which end of Isha is asked about. Setting it keeps Isha nagged.
+    var nagIshaEnd: NagIshaEnd {
+        get {
+            if naggingIslamicMidnight, naggingFajr { return .both }
+            return naggingFajr ? .fajr : .midnight
+        }
+        set {
+            naggingIslamicMidnight = newValue != .fajr
+            naggingFajr = newValue != .midnight
+            fitNaggingInterval()
+        }
+    }
+
+    /// The spacings the chosen starts allow (`naggingIntervalChoices(forStart:)`), for the longest one in use.
+    var naggingIntervalChoices: [Int] {
+        let used = NaggingDeadline.all.filter { self[keyPath: $0.key] }.map { naggingStart(forDeadline: $0.id) }
+        return Self.naggingIntervalChoices(forStart: used.max() ?? naggingStartOffset)
+    }
+
+    /// Keeps the spacing inside what the chosen starts allow, whenever one changes, so its picker never
+    /// shows a value the scheduler would quietly widen.
+    private func fitNaggingInterval() {
+        let choices = naggingIntervalChoices
+        guard !choices.contains(naggingInterval) else { return }
+        naggingInterval = choices.first { $0 >= naggingInterval } ?? choices.last ?? 15
     }
 
     /// "30, 15, 10 and 5 minutes before", from the scheduler's own arithmetic.
-    private func scheduleLine(forLead lead: Int) -> String {
-        let minutes = cascade(forLead: lead).map { $0.formatted() }
+    func naggingScheduleLine(forStart start: Int) -> String {
+        let minutes = Self.naggingCascade(start: start, interval: naggingInterval, lastCalls: naggingLastCalls)
+            .sorted(by: >).map { $0.formatted() }
         guard let last = minutes.last else { return String(localized: "No reminders") }
         if minutes.count == 1 { return String(localized: "\(last) minutes before") }
         // The list, then the one "minutes before" phrase: English reads as it always did, Arabic joins
@@ -104,16 +201,17 @@ struct NaggingModeView: View {
         return String(localized: "\(list) minutes before")
     }
 
-    /// Reminders in a day on which nothing gets marked: the most this schedule can ever send.
-    private var remindersPerDay: Int {
-        let cascades = enabledDeadlines.reduce(0) { $0 + cascade(forLead: settings.naggingStart(forDeadline: $1.id)).count }
-        guard settings.naggingFollowUpMinutes > 0 else { return cascades }
-        // One check-in per obligatory prayer that a switched-on deadline asks about.
-        let askedPrayers = Set(enabledDeadlines.map(\.asks))
-        return cascades + askedPrayers.count
+    /// Reminders in a day on which nothing gets marked: the most the chosen schedule can ever send.
+    var naggingRemindersPerDay: Int {
+        guard naggingMode else { return 0 }
+        let cascades = NaggingDeadline.all.filter { self[keyPath: $0.key] }.reduce(0) {
+            $0 + Self.naggingCascade(start: naggingStart(forDeadline: $1.id), interval: naggingInterval, lastCalls: naggingLastCalls).count
+        }
+        // One check-in per prayer that is asked about.
+        return cascades + (naggingFollowUpMinutes > 0 ? naggedPrayers.count : 0)
     }
 
-    private static func leadTitle(_ minutes: Int) -> String {
+    static func naggingStartTitle(_ minutes: Int) -> String {
         switch minutes {
         case 60: return String(localized: "1 hour")
         case 90: return String(localized: "1.5 hours")
@@ -121,21 +219,182 @@ struct NaggingModeView: View {
         default: return String(localized: "\(minutes) min")
         }
     }
+}
 
-    /// Keeps the spacing inside what the chosen leads allow. Called whenever a lead changes, so the
-    /// picker never shows a value the scheduler would quietly widen.
-    private func fitIntervalToLeads() {
-        let choices = intervalChoices
-        guard !choices.contains(settings.naggingInterval) else { return }
-        settings.naggingInterval = choices.first { $0 >= settings.naggingInterval } ?? choices.last ?? 15
+// MARK: - The rows Prayer Notifications shows
+
+/// Nagging Mode's switch and, while it is on, when it starts and the door to its options: the rows under All
+/// Prayers and Remind Before on Prayer Notifications.
+struct NaggingModeRows: View {
+    private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+
+    /// The switch's caption: what it does, or which prayers when it is not all of them.
+    private var caption: String {
+        let nagged = settings.naggedPrayers
+        guard settings.naggingMode, nagged.count < Settings.naggablePrayers.count, !nagged.isEmpty else {
+            return String(localized: "Asks \u{201C}Did you pray?\u{201D} before a prayer\u{2019}s time ends, until you answer")
+        }
+        let names = nagged.map(\.localizedDisplay)
+        return String(localized: "On for \(names.sentenceList { list in list.formatted(.list(type: .and)) })")
     }
 
-    private func turnOffNaggingModeIfAllOff() {
-        if NaggingDeadline.all.allSatisfy({ !settings[keyPath: $0.key] }) {
-            withAnimation {
-                settings.naggingMode = false
+    var body: some View {
+        SettingsToggle(String(localized: "Nagging Mode"), caption: caption, isOn: Binding(
+            get: { settings.naggingMode },
+            set: { on in withAnimation { settings.setNaggingMode(on) } }
+        ))
+
+        if settings.naggingMode {
+            NaggingStartPicker(title: String(localized: "Start Nagging"), shared: settings.sharedNaggingStart) { minutes in
+                settings.setNaggingStartForAll(minutes)
+            }
+            .settingsDependent()
+
+            if let end = settings.naggingPauseEnd {
+                NaggingPausedRow(end: end)
+                    .settingsDependent()
+            }
+
+            NavigationLink(destination: LazyDestination { NaggingOptionsView() }) {
+                SettingsRowLabel(title: String(localized: "Nagging Options"), systemImage: "slider.horizontal.3",
+                                 subtitle: String(localized: "How often, the tone, a pause"), tint: SettingsTint.notifications)
+            }
+            .tint(settings.accentColor.color)
+        }
+    }
+}
+
+/// When the reminders start: "30 min before". `shared` nil means the prayers differ, which the menu says
+/// until one start is chosen for them all.
+struct NaggingStartPicker: View {
+    let title: String
+    let shared: Int?
+    let choose: (Int) -> Void
+
+    var body: some View {
+        Picker(title, selection: Binding(get: { shared ?? 0 }, set: { minutes in
+            guard minutes > 0 else { return }
+            Settings.shared.hapticFeedback()
+            withAnimation { choose(minutes) }
+        })) {
+            if shared == nil { Text("Differs by Prayer").tag(0) }
+            ForEach(Settings.naggingStartOptions, id: \.self) { minutes in
+                Text("\(Settings.naggingStartTitle(minutes)) before").tag(minutes)
             }
         }
+    }
+}
+
+/// "Paused until ...", with the way back, wherever nagging is set: "why is it quiet?" is answered beside the switch.
+struct NaggingPausedRow: View {
+    let end: Date
+
+    /// When a pause ends, day and time.
+    static func words(for end: Date) -> String {
+        end.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: ClockFormat.locale))
+    }
+
+    var body: some View {
+        PausedRow(text: String(localized: "Paused until \(Self.words(for: end))")) { Settings.shared.resumeNagging() }
+    }
+}
+
+/// What is paused and until when, with Resume beside it.
+struct PausedRow: View {
+    let text: String
+    let resume: () -> Void
+    private let settings = Settings.shared
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(text.localizedDigits)
+                .foregroundColor(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button("Resume") {
+                settings.hapticFeedback()
+                withAnimation { resume() }
+            }
+            .buttonStyle(.borderless)
+            .tint(settings.accentColor.color)
+        }
+    }
+}
+
+/// One prayer's own nagging, on its page under its notification and its reminder: the switch, when it starts
+/// and, for Isha, which end it runs up to.
+struct PrayerNaggingRows: View {
+    private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    let prayer: String
+
+    private var caption: String {
+        let name = prayer.localizedDisplay
+        guard prayer != "Isha", let end = NaggingDeadline.asking(prayer).first?.endName.localizedDisplay else {
+            return String(localized: "Asks \u{201C}Did you pray \(name)?\u{201D} until you answer")
+        }
+        return String(localized: "Asks \u{201C}Did you pray \(name)?\u{201D} before \(end), until you answer")
+    }
+
+    /// What the card's footer adds for Isha, the one prayer with a choice of end.
+    static func note(for prayer: String, _ settings: Settings) -> String? {
+        guard prayer == "Isha", settings.isNagged(prayer) else { return nil }
+        return String(localized: "Scholars differ on when Isha\u{2019}s time ends, the middle of the night or Fajr, so you choose.")
+    }
+
+    var body: some View {
+        SettingsToggle(String(localized: "Nagging Mode"), caption: caption, isOn: Binding(
+            get: { settings.isNagged(prayer) },
+            set: { on in withAnimation { settings.setNagging(on, for: prayer) } }
+        ))
+
+        if settings.isNagged(prayer) {
+            NaggingStartPicker(title: String(localized: "Start Nagging"), shared: settings.naggingStart(forPrayer: prayer)) { minutes in
+                settings.setNaggingStart(minutes, forPrayer: prayer)
+            }
+            .settingsDependent()
+
+            if prayer == "Isha" {
+                Picker("Ask Before", selection: Binding(
+                    get: { settings.nagIshaEnd },
+                    set: { end in
+                        settings.hapticFeedback()
+                        withAnimation { settings.nagIshaEnd = end }
+                    }
+                )) {
+                    ForEach(NagIshaEnd.allCases) { Text($0.title).tag($0) }
+                }
+                .settingsDependent()
+            }
+
+            if let end = settings.naggingPauseEnd {
+                NaggingPausedRow(end: end)
+                    .settingsDependent()
+            }
+        }
+    }
+}
+
+// MARK: - Nagging Options
+
+/// The part of nagging mode most people never need, one door under its switch: how often it asks, how it
+/// sounds, a pause, and how it works. Everything it has is on the page: it is itself the "advanced" half, so it
+/// has no Show Advanced Settings of its own.
+struct NaggingOptionsView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+    #if os(watchOS)
+    @State private var choosingPause = false
+    #endif
+
+    /// The read-out wherever nagging mode is linked from: "Off", "On", or "Paused".
+    static func statusValue(_ settings: Settings) -> String {
+        guard settings.naggingMode else { return String(localized: "Off") }
+        return settings.naggingPauseEnd == nil ? String(localized: "On") : String(localized: "Paused")
     }
 
     // MARK: Body
@@ -143,71 +402,28 @@ struct NaggingModeView: View {
     var body: some View {
         List {
             Group {
-                masterSection
-
                 if settings.naggingMode {
-                    if settings.naggingPauseEnd != nil { pausedSection }
-                    whenSection
-                    deadlinesSection
-                    if settings.advanced(.naggingMode) {
-                        fineTuneSection
+                    scheduleSection
+                    soundSection
+                    pauseSection
+                } else {
+                    // Reached from search with the mode off: the switch, and nothing it would govern.
+                    Section(header: Text("NAGGING MODE").phoneHeader()) {
+                        SettingsToggle(String(localized: "Nagging Mode"),
+                                       caption: String(localized: "Asks \u{201C}Did you pray?\u{201D} before a prayer\u{2019}s time ends, until you answer"),
+                                       isOn: Binding(get: { settings.naggingMode },
+                                                     set: { on in withAnimation { settings.setNaggingMode(on) } }))
                     }
                 }
 
                 howItWorksSection
-
-                // Every advanced section here lives inside `if settings.naggingMode` above, so with
-                // the mode off the switch would hide nothing at all.
-                AdvancedSettingsSection(screen: .naggingMode,
-                                        hides: String(localized: "how often the reminders repeat, the last calls, a start for each prayer, a check-in after the adhan, the tone and the verse"),
-                                        applies: settings.naggingMode)
             }
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .navigationTitle("Nagging Mode")
+        .navigationTitle("Nagging Options")
         .onDisappear {
             settings.fetchPrayerTimes(notification: true)
-        }
-    }
-
-    // MARK: On / off
-
-    private var masterSection: some View {
-        Section(header: Text("NAGGING MODE").phoneHeader()) {
-            SettingsToggle(String(localized: "Nagging Mode"),
-                           caption: String(localized: "Asks \u{201C}Did you pray?\u{201D} until you answer"),
-                           isOn: Binding(
-                get: { settings.naggingMode },
-                set: { newValue in
-                    settings.naggingMode = newValue
-
-                    if newValue {
-                        settings.notificationFajr = true
-                        settings.notificationSunrise = true
-                        settings.notificationDhuhr = true
-                        settings.notificationAsr = true
-                        settings.notificationMaghrib = true
-                        settings.notificationIsha = true
-
-                        for deadline in NaggingDeadline.all {
-                            settings[keyPath: deadline.key] = true
-                        }
-                    } else {
-                        for deadline in NaggingDeadline.all {
-                            settings[keyPath: deadline.key] = false
-                        }
-                        // The retired "before Dhuhr" cascade, in case an old install still
-                        // has it set; otherwise it would keep firing with the mode "off".
-                        settings.naggingDhuhr = false
-                        settings.resumeNagging()
-                    }
-                }
-            ))
-
-            if settings.naggingMode, settings.naggingPauseEnd == nil {
-                pauseControl
-            }
         }
     }
 
@@ -217,10 +433,18 @@ struct NaggingModeView: View {
         (24, String(localized: "For a Day")), (72, String(localized: "For 3 Days")), (168, String(localized: "For a Week")),
     ]
 
-    /// One row under the switch, not a section of its own: the control someone reaches for on a sick
-    /// day or a long flight should be near the top, and it should not push the schedule off the
-    /// screen to be there. The watch has no `Menu`, so its row asks in a dialog (three rows of their own
-    /// stood between the switch and the schedule there until 2026-12-15).
+    private var pauseSection: some View {
+        Section(header: Text("PAUSE").phoneHeader(),
+                footer: Text("Only the \u{201C}Did you pray?\u{201D} reminders are held. For menstruation or postpartum, pause tracking in the Prayer Tracker instead.")) {
+            if let end = settings.naggingPauseEnd {
+                NaggingPausedRow(end: end)
+            } else {
+                pauseControl
+            }
+        }
+    }
+
+    /// The watch has no `Menu`, so its row asks in a dialog.
     @ViewBuilder
     private var pauseControl: some View {
         #if os(iOS)
@@ -271,64 +495,25 @@ struct NaggingModeView: View {
         #endif
     }
 
-    /// Shown only while a pause is running, directly under the switch, so "why is it quiet?" is
-    /// answered before anything else on the screen.
-    private var pausedSection: some View {
-        Section(header: Text("PAUSED")) {
-            if let end = settings.naggingPauseEnd {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Until \(end.formatted(date: .abbreviated, time: .shortened))")
+    // MARK: How often
 
-                    SettingsCaption(String(localized: "Only the \u{201C}Did you pray?\u{201D} reminders are held. For menstruation or postpartum, pause tracking in the Prayer Tracker instead."))
-                        .padding(.vertical, 2)
-                }
-            }
-
-            Button {
-                settings.hapticFeedback()
-                withAnimation { settings.resumeNagging() }
-            } label: {
-                Label("Resume Now", systemImage: "play.fill")
-            }
-            .tint(settings.accentColor.color)
-        }
-    }
-
-    // MARK: When
-
-    /// Simple: one start time and the schedule it makes, said once. Advanced adds the spacing, the
-    /// last calls and a start per prayer. A per-prayer start set while advanced is on stays in force
-    /// when it is turned off; the screen then says so instead of showing a Start picker nothing reads.
-    private var whenSection: some View {
-        Section(header: Text("WHEN")) {
-            if !settings.naggingPerDeadlineStart {
-                Picker("Start", selection: $adhanSettings.naggingStartOffset) {
-                    ForEach(Settings.naggingStartOptions, id: \.self) { minutes in
-                        Text("\(Self.leadTitle(minutes)) before").tag(minutes)
-                    }
-                }
-                .onChange(of: settings.naggingStartOffset) { _ in
-                    settings.hapticFeedback()
-                    fitIntervalToLeads()
-                }
-
-                Label(scheduleLine(forLead: settings.naggingStartOffset), systemImage: "bell.badge")
-                    .font(.footnote.weight(.medium))
-                    .foregroundColor(settings.accentColor.color)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if !settings.advanced(.naggingMode) {
-                SettingsCaption(String(localized: "Each prayer's start is under Which Prayers"))
+    private var scheduleSection: some View {
+        Section(header: Text("HOW OFTEN").phoneHeader(), footer: Text(budgetLine.localizedDigits)) {
+            #if os(iOS)
+            if !settings.notificationPreviewHidden {
+                NotificationMomentRow(moment: scheduleExample, showsTime: false)
                     .padding(.vertical, 2)
             }
+            #endif
 
-            if settings.advanced(.naggingMode) {
-                Picker("Repeat Every", selection: $adhanSettings.naggingInterval) {
-                    ForEach(intervalChoices, id: \.self) { minutes in
-                        Text("\(minutes) min").tag(minutes)
-                    }
+            Picker("Repeat Every", selection: $adhanSettings.naggingInterval) {
+                ForEach(settings.naggingIntervalChoices, id: \.self) { minutes in
+                    Text("\(minutes) min").tag(minutes)
                 }
-                .onChange(of: settings.naggingInterval) { _ in settings.hapticFeedback() }
+            }
+            .onChange(of: settings.naggingInterval) { _ in settings.hapticFeedback() }
 
+            VStack(alignment: .leading, spacing: 4) {
                 Picker("Last Calls", selection: $adhanSettings.naggingLastCallsRaw) {
                     ForEach(NaggingLastCalls.allCases) { option in
                         Text(option.title.localizedDigits).tag(option.rawValue)
@@ -336,125 +521,10 @@ struct NaggingModeView: View {
                 }
                 .onChange(of: settings.naggingLastCallsRaw) { _ in settings.hapticFeedback() }
 
-                SettingsToggle(String(localized: "Different Start for Each Prayer"), caption: String(localized: "Set each prayer's lead under Which Prayers"), isOn: $adhanSettings.naggingPerDeadlineStart)
-                    .onChange(of: settings.naggingPerDeadlineStart) { _ in fitIntervalToLeads() }
-
-                SettingsCaption(budgetLine)
+                SettingsCaption(String(localized: "Extra reminders just before the time ends"))
                     .padding(.vertical, 2)
             }
-        }
-    }
 
-    /// The honest cost of the schedule. iOS keeps 64 pending notifications per app, soonest first, so
-    /// a heavy cascade does not break anything: it shortens how many DAYS ahead the adhans are queued,
-    /// which only matters to someone who does not open the app.
-    private var budgetLine: String {
-        let count = remindersPerDay
-        let base = count == 1 ? String(localized: "Up to 1 reminder a day, none for a prayer once you mark it.") : String(localized: "Up to \(count) reminders a day, none for a prayer once you mark it.")
-        guard count > 24 else { return base }
-        return String(localized: "\(base) iOS queues 64 notifications at a time, so a schedule this busy covers fewer days ahead; opening the app every day or two keeps it topped up.")
-    }
-
-    // MARK: Which prayers
-
-    private var deadlinesSection: some View {
-        Section(header: Text("WHICH PRAYERS"), footer: deadlinesNote) {
-            // One row per DEADLINE, each saying which prayer it asks about (Abu, 2026-09-19).
-            // The cascade before a time is about the obligatory prayer whose window that time
-            // CLOSES. The scheduler (`Settings.prayerQuestion(for:)`) has always worked this way;
-            // the old labels ("Nagging before Dhuhr") just never said so.
-            //
-            // A deadline's switch and the start line under it are two ENTRIES of one flat list, and
-            // each row is one view by its type (see `OneRow`): an element that was a row or two
-            // made the List build and re-insert these rows.
-            ForEach(deadlineRows) { row in
-                let deadline = row.deadline
-                OneRow {
-                    if !row.isStart {
-                        deadlineToggle(deadline)
-                    } else if settings.advanced(.naggingMode) {
-                        Picker("Start", selection: Binding(
-                            get: { settings.naggingStart(forDeadline: deadline.id) },
-                            set: { newValue in
-                                settings.setNaggingStart(newValue, forDeadline: deadline.id)
-                                settings.hapticFeedback()
-                                fitIntervalToLeads()
-                            }
-                        )) {
-                            ForEach(Settings.naggingStartOptions, id: \.self) { minutes in
-                                Text("\(Self.leadTitle(minutes)) before").tag(minutes)
-                            }
-                        }
-                        .settingsDependent()
-                    } else {
-                        // The lead this deadline keeps while the picker that set it is out of sight.
-                        Text("Starts \(Self.leadTitle(settings.naggingStart(forDeadline: deadline.id))) before")
-                            .font(.caption)
-                            .foregroundColor(settings.accentColor.color)
-                            .settingsDependent()
-                    }
-                }
-            }
-        }
-    }
-
-    /// Why Isha is there twice. The watch's rows say when each one runs out in their own second line, so
-    /// the sentence is the phone's.
-    @ViewBuilder
-    private var deadlinesNote: some View {
-        #if os(iOS)
-        Text("Isha has two rows because its end is read two ways, the middle of the night or Fajr. Keep either or both.")
-        #endif
-    }
-
-    @ViewBuilder
-    private func deadlineToggle(_ deadline: NaggingDeadline) -> some View {
-        let isOn = Binding<Bool>(
-            get: { settings[keyPath: deadline.key] },
-            set: { newValue in
-                settings[keyPath: deadline.key] = newValue
-                turnOffNaggingModeIfAllOff()
-                fitIntervalToLeads()
-            }
-        )
-        #if os(watchOS)
-        // The prayer over its deadline. A settings row draws no caption on the watch, which left two
-        // switches reading "Did you pray Isha?" with nothing between them to choose by.
-        Toggle(isOn: isOn) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(deadline.asks.localizedDisplay)
-                SettingsCaption(deadline.caption)
-            }
-        }
-        .tint(settings.accentColor.color)
-        #else
-        SettingsToggle(String(localized: "Did you pray \(deadline.asks.localizedDisplay)?"), caption: deadline.caption, isOn: isOn)
-        #endif
-    }
-
-    /// One row of WHICH PRAYERS: a deadline's switch, or the start line that sits under it.
-    private struct DeadlineRow: Identifiable {
-        let deadline: NaggingDeadline
-        let isStart: Bool
-        var id: String { isStart ? "\(deadline.id).start" : deadline.id }
-    }
-
-    /// Every deadline's switch, each followed by its start line while the deadline is on and the
-    /// deadlines keep their own starts.
-    private var deadlineRows: [DeadlineRow] {
-        NaggingDeadline.all.flatMap { deadline -> [DeadlineRow] in
-            let toggle = DeadlineRow(deadline: deadline, isStart: false)
-            guard settings.naggingPerDeadlineStart, settings[keyPath: deadline.key] else { return [toggle] }
-            return [toggle, DeadlineRow(deadline: deadline, isStart: true)]
-        }
-    }
-
-    // MARK: Fine-tune
-
-    /// The spacing's neighbours: the check-in after the adhan, the tone, the louder last call and the
-    /// verse. One section, one line each.
-    private var fineTuneSection: some View {
-        Section(header: Text("FINE-TUNE")) {
             VStack(alignment: .leading, spacing: 4) {
                 Picker("Check In After the Adhan", selection: $adhanSettings.naggingFollowUpMinutes) {
                     ForEach(Settings.naggingFollowUpOptions, id: \.self) { minutes in
@@ -466,7 +536,36 @@ struct NaggingModeView: View {
                 SettingsCaption(String(localized: "An early \u{201C}Have you prayed yet?\u{201D} after the adhan"))
                     .padding(.vertical, 2)
             }
+        }
+    }
 
+    #if os(iOS)
+    /// The reminders the pickers under it add up to, as a prayer's page draws them: the shared start's, or the
+    /// first nagged prayer's while the starts differ.
+    private var scheduleExample: PrayerNotificationDay.Moment {
+        let prayer = settings.naggedPrayers.first ?? "Fajr"
+        let shared = settings.sharedNaggingStart
+        return .init(id: "nag", systemImage: "exclamationmark.bubble.fill",
+                     title: shared == nil ? String(localized: "Did you pray \(prayer.localizedDisplay)?") : String(localized: "Did you pray?"),
+                     detail: settings.naggingScheduleLine(forStart: shared ?? settings.naggingStart(forPrayer: prayer)),
+                     time: Date(), sends: true)
+    }
+    #endif
+
+    /// The honest cost of the schedule. iOS keeps 64 pending notifications per app, soonest first, so
+    /// a heavy cascade does not break anything: it shortens how many DAYS ahead the adhans are queued,
+    /// which only matters to someone who does not open the app.
+    private var budgetLine: String {
+        let count = settings.naggingRemindersPerDay
+        let base = count == 1 ? String(localized: "Up to 1 reminder a day, none for a prayer once you mark it.") : String(localized: "Up to \(count) reminders a day, none for a prayer once you mark it.")
+        guard count > 24 else { return base }
+        return String(localized: "\(base) With this many, open the app every day or two so they keep coming.")
+    }
+
+    // MARK: Sound and wording
+
+    private var soundSection: some View {
+        Section(header: Text("SOUND AND WORDING")) {
             Picker("Nag Tone", selection: $adhanSettings.naggingSound) {
                 Text("Same as Alert Tone").tag("")
                 ForEach(Settings.supportedAlertTones) { option in
@@ -490,7 +589,7 @@ struct NaggingModeView: View {
 
     // MARK: How it works
 
-    /// The parts of nagging mode that are not switches, behind one door so the screen stays short.
+    /// The parts of nagging mode that are not switches, behind one door so the page stays short.
     private var howItWorksSection: some View {
         Section(header: Text("ABOUT").phoneHeader()) {
             NavigationLink(destination: LazyDestination { NaggingHowItWorksView() }) {
@@ -504,8 +603,8 @@ struct NaggingModeView: View {
 }
 
 /// The four things about nagging mode that are not switches, and that nobody finds on their own.
-/// They sat at the foot of the Nagging Mode screen until 2026-10-19, a screen-height of cards under
-/// the controls; a door keeps them one tap away without the length.
+/// They sat under the controls until 2026-10-19, a screen-height of cards; a door keeps them one tap away
+/// without the length.
 struct NaggingHowItWorksView: View {
     var body: some View {
         List {
@@ -565,6 +664,6 @@ struct NaggingHowItWorksView: View {
 
 #Preview {
     AlIslamPreviewContainer(embedInNavigation: true) {
-        NaggingModeView()
+        NaggingOptionsView()
     }
 }

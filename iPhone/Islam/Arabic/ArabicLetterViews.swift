@@ -4486,37 +4486,18 @@ struct QuranSignsSectionContent: View {
 func arabicLetterContextItems(_ letterData: LetterData, isFavorite: Bool) -> some View {
     let settings = Settings.shared
 
-    Text("Letter Actions")
-        .foregroundStyle(.secondary)
-
-    Button {
-        settings.hapticFeedback()
-        FocusOverlayPresenter.shared.present(.letter(letterData))
-    } label: {
-        Label("View Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
-    }
-
-    // The Share Letter sheet: the card, the text or the link to the letter's page (ShareLetter.swift).
-    Button {
-        settings.hapticFeedback()
-        LetterSharePresenter.shared.present(letterData)
-    } label: {
-        Label("Share Letter", systemImage: "square.and.arrow.up")
-    }
-
-    Divider()
-
-    Button(role: isFavorite ? .destructive : nil) {
-        settings.hapticFeedback()
-        withAnimation(.easeInOut) {
-            settings.toggleLetterFavoriteOrConfirm(letterData: letterData)
+    MenuRow(String(localized: "Letter Actions")) {
+        MenuRowToggle(String(localized: "Favorite"), systemImage: isFavorite ? "star.fill" : "star", isOn: isFavorite) {
+            withAnimation(.easeInOut) { settings.toggleLetterFavoriteOrConfirm(letterData: letterData) }
         }
-    } label: {
-        Label(isFavorite ? String(localized: "Unfavorite Letter") : String(localized: "Favorite Letter"),
-              systemImage: isFavorite ? "star.fill" : "star")
+        // The Share Letter sheet: the card, the text or the link to the letter's page (ShareLetter.swift).
+        MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
+            LetterSharePresenter.shared.present(letterData)
+        }
+        MenuRowButton(String(localized: "View Fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right") {
+            FocusOverlayPresenter.shared.present(.letter(letterData))
+        }
     }
-
-    Divider()
 
     // The four copies as one Copy submenu, not four rows (Abu, 2026-10-21: menus "not too long").
     Menu {
@@ -4562,24 +4543,14 @@ func arabicNumberContextItems(
 ) -> some View {
     let settings = Settings.shared
 
-    Text("Number Actions")
-        .foregroundStyle(.secondary)
-
-    Button {
-        settings.hapticFeedback()
-        FocusOverlayPresenter.shared.present(.number(numberData))
-    } label: {
-        Label("View Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
+    MenuRow(String(localized: "Number Actions")) {
+        MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up", columns: 2) {
+            presentSystemShareSheet(items: [FocusItem.number(numberData).shareText])
+        }
+        MenuRowButton(String(localized: "View Fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right", columns: 2) {
+            FocusOverlayPresenter.shared.present(.number(numberData))
+        }
     }
-
-    Button {
-        settings.hapticFeedback()
-        presentSystemShareSheet(items: [FocusItem.number(numberData).shareText])
-    } label: {
-        Label("Share Number", systemImage: "square.and.arrow.up")
-    }
-
-    Divider()
 
     // The three copies as one Copy submenu, as the letters' menu has it.
     Menu {

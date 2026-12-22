@@ -349,7 +349,7 @@ struct IslamView: View {
             case .miraclesOfQuran: return "sparkle.magnifyingglass"
             case .propheciesOfProphet: return "checkmark.seal"
             case .miraclesOfProphets: return "staroflife"
-            case .sunnahsOfProphet: return "sun.horizon"
+            case .sunnahsOfProphet: return NewerSymbol.named("sun.horizon")
             case .provingIslam: return "checkmark.shield"
             case .prophetStories, .sahabahAndSalaf, .quranPreservation, .hadithScience, .refutingReligions,
                  .dominoProcess:
@@ -1990,7 +1990,7 @@ struct IslamView: View {
         // section's last row carries it, and the menu would offer it twice. It pushes through the same
         // state the section uses.
         if settings.hides(.cardTodayPills) {
-            TabMoreMenuItem(String(localized: "Today"), systemImage: "sun.horizon.fill") {
+            TabMoreMenuItem(String(localized: "Today"), systemImage: NewerSymbol.named("sun.horizon.fill")) {
                 settings.hapticFeedback()
                 guard todayDoor == nil else { return }
                 raiseTodayDoor(.today)
@@ -1998,15 +1998,20 @@ struct IslamView: View {
         }
         TutorialMenuItem(tab: .islam)
         Divider()
-        TabMoreMenuItem(settings.islamGridMode ? String(localized: "Show as List") : String(localized: "Show as Grid"),
-                        systemImage: settings.islamGridMode ? "list.bullet" : "square.grid.2x2") {
-            settings.hapticFeedback()
+        MenuGridSwitch(showsGrid: settings.islamGridMode) {
             withAnimation { settings.islamGridMode.toggle() }
         }
-        TabMoreMenuItem(settings.islamGroupResources ? String(localized: "Show in One Section") : String(localized: "Group by Subject"),
-                        systemImage: settings.islamGroupResources ? "rectangle.stack" : "rectangle.3.group") {
-            settings.hapticFeedback()
-            withAnimation { settings.islamGroupResources.toggle() }
+        MenuChoiceRows(
+            String(localized: "Resources"),
+            choices: [
+                MenuChoice(false, String(localized: "One Section", comment: "The Islam tab's resources in one list, beside By Subject"),
+                           systemImage: "rectangle.stack"),
+                MenuChoice(true, String(localized: "By Subject", comment: "The Islam tab's resources grouped, beside One Section"),
+                           systemImage: "rectangle.3.group"),
+            ],
+            selection: settings.islamGroupResources
+        ) { grouped in
+            withAnimation { settings.islamGroupResources = grouped }
         }
     }
 

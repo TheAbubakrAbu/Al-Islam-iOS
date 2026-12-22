@@ -255,22 +255,27 @@ enum HadithQuoteSource {
     /// whole screen's references at once).
     static func read(_ reference: HadithQuoteReference) -> HadithQuoteText? {
         if let hit = cached(reference) { return hit }
-        guard let book = book(reference.slug) else { return nil }
-        let hadith: HadithBookData.Hadith?
-        if let number = reference.numbered {
-            hadith = book.hadith(numbered: number)
-        } else {
-            // The row whose citation is exactly this string first ("26" is the Muqaddimah's 26, not
-            // 26a), then the book's own rule for a bare base number (its first variant).
-            let parts = reference.parts
-            hadith = book.hadiths(citing: parts.number).first { $0.citation == reference.citation }
-                ?? book.hadith(referenced: parts.number, suffix: parts.suffix)
-        }
-        guard let hadith else { return nil }
+        guard let hadith = hadith(reference) else { return nil }
         let all = hadith.allText
         let text = HadithQuoteText(arabic: all.arabic, narrator: all.narrator, text: all.text)
         lock.lock(); texts[reference.link] = text; lock.unlock()
         return text
+    }
+
+    private static func hadith(_ reference: HadithQuoteReference) -> HadithBookData.Hadith? {
+        guard let book = book(reference.slug) else { return nil }
+        if let number = reference.numbered { return book.hadith(numbered: number) }
+        // The row whose citation is exactly this string first ("26" is the Muqaddimah's 26, not
+        // 26a), then the book's own rule for a bare base number (its first variant).
+        let parts = reference.parts
+        return book.hadiths(citing: parts.number).first { $0.citation == reference.citation }
+            ?? book.hadith(referenced: parts.number, suffix: parts.suffix)
+    }
+
+    /// Every grader's verdict on the row, empty where the book carries none; nil when the row is not on the
+    /// shelf. For callers off the main actor.
+    static func grades(_ reference: HadithQuoteReference) -> [(name: String, grade: String)]? {
+        hadith(reference)?.grades
     }
 
     private static func book(_ slug: String) -> HadithBookData? {

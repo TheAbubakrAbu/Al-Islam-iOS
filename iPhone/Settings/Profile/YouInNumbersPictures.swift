@@ -35,7 +35,7 @@ enum YouText {
     static func clock(_ hour: Int) -> String {
         let midnight = Calendar.current.startOfDay(for: Date())
         let date = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: midnight) ?? midnight
-        return date.formatted(.dateTime.hour()).localizedDigits
+        return ClockFormat.hour(date).localizedDigits
     }
 
     static func day(_ date: Date) -> String {

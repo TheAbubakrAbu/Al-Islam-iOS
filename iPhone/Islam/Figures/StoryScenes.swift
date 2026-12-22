@@ -6,7 +6,7 @@ import SwiftUI
 
 enum ArticleScenes {
     typealias Paint = (ScenePainter) -> Void
-    static let all: [String: Paint] = stories.merging(places) { first, _ in first }
+    static let all: [String: Paint] = stories.merging(places) { first, _ in first }.merging(signs) { first, _ in first }.merging(life) { first, _ in first }
 
     static let stories: [String: Paint] = [
         // Adam: the handful taken from the whole earth, so his children came red, white, black and between

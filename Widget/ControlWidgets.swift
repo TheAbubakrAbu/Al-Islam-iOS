@@ -128,7 +128,7 @@ struct PrayerTimesControl: ControlWidget {
                 // empty control.
                 Label(value.name, systemImage: value.symbol)
                 if let time = value.time {
-                    Text(time, style: .time)
+                    Text(ClockFormat.string(time))
                 }
             }
         }

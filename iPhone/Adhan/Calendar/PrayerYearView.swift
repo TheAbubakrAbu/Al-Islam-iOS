@@ -105,6 +105,8 @@ struct PrayerYearView: View {
     private let settings = Settings.shared
     @Environment(\.appearance) private var appearance
     @ObservedObject private var live = LiveState.shared
+    /// For Time Format, which its axes are written in.
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
 
     /// The city shown, nil for the reader's own place, and the one whose fasts stand beside its.
     var place: StatsPlace? = nil
@@ -409,14 +411,14 @@ struct PrayerYearView: View {
         return lines.joined(separator: " ")
     }
 
-    /// 13.5 -> "1:30 PM" in the phone's own clock style.
+    /// 13 -> "1 PM", the hour alone.
     static func clock(_ hour: Double) -> String {
         let minutes = Int((hour * 60).rounded())
         var parts = DateComponents()
         parts.hour = (minutes / 60) % 24
         parts.minute = minutes % 60
         guard let date = Calendar.current.date(from: parts) else { return "" }
-        return date.formatted(.dateTime.hour())
+        return ClockFormat.hour(date)
     }
 
     /// 13.5 -> "1:30 PM": `clock` to the minute, for the callout.
@@ -426,7 +428,7 @@ struct PrayerYearView: View {
         parts.hour = (minutes / 60) % 24
         parts.minute = minutes % 60
         guard let date = Calendar.current.date(from: parts) else { return "" }
-        return date.formatted(.dateTime.hour().minute())
+        return ClockFormat.string(date)
     }
 
     /// 13.42 -> "13 h 25 m".

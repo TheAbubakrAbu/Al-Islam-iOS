@@ -104,10 +104,9 @@ struct FigureLivesView: View {
                           let hue = FigurePaint.color(row.paint)
                           ZStack(alignment: .topLeading) {
                               NameOverBar(x: x) {
-                                  HStack(alignment: .firstTextBaseline, spacing: 5) {
-                                      Text(verbatim: row.name).font(.caption.weight(.semibold)).foregroundStyle(Color.primary)
-                                      Text(verbatim: row.when.isEmpty ? "\(Int(row.from))\u{2013}\(Int(row.to)) \(lives.era)" : row.when).font(.caption2).monospacedDigit().foregroundStyle(.secondary)
-                                  }
+                                  // One text, so a row too wide for the card shrinks as a whole.
+                                  (Text(verbatim: row.name + "  ").font(.caption.weight(.semibold)).foregroundColor(.primary)
+                                      + Text(verbatim: row.when.isEmpty ? "\(Int(row.from))\u{2013}\(Int(row.to)) \(lives.era)" : row.when).font(.caption2.monospacedDigit()).foregroundColor(.secondary))
                                   .lineLimit(1).minimumScaleFactor(0.6)
                                   // The lines that cross every row stop at the words, whatever the card's ground.
                                   .background(Rectangle().fill(.black).padding(.horizontal, -3).blendMode(.destinationOut))
@@ -135,7 +134,7 @@ struct FigureLivesView: View {
         .environment(\.layoutDirection, .leftToRight)
     }
 
-    private func year(_ value: Double) -> String { value < 0 ? "\(Int(-value)) before" : "\(Int(value))\(lives.era.isEmpty ? "" : " " + lives.era)" }
+    private func year(_ value: Double) -> String { value < 0 ? "\(Int(-value)) \(lives.era == "CE" ? "BCE" : "before")" : "\(Int(value))\(lives.era.isEmpty ? "" : " " + lives.era)" }
     private func place(_ value: Double, _ width: CGFloat) -> CGFloat { width * CGFloat((value - lives.from) / max(lives.to - lives.from, 1)) }
 }
 

@@ -108,6 +108,13 @@ struct IslamLibraryView: View {
             if let seeded = IslamSearchDebug.launchQuery("-librarySearch"), searchText.isEmpty {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { searchText = seeded }
             }
+            // `-libraryScrollTo <key>` (e.g. "dhul-kifl"): that page's row at the top, the only
+            // headless way to a section far down a long library (2026-12-22, for a section icon).
+            let arguments = ProcessInfo.processInfo.arguments
+            if let idx = arguments.firstIndex(of: "-libraryScrollTo"), arguments.indices.contains(idx + 1),
+               let entry = groups.flatMap(\.entries).first(where: { $0.debugKey == arguments[idx + 1] }) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { scrollTarget = entry.listID }
+            }
             #endif
         }
         .onChange(of: searchText) { text in

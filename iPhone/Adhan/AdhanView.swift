@@ -52,6 +52,8 @@ struct AdhanView: View {
     /// button closed it, since the charts can only be pushed once it has gone.
     @State private var showsFullSky = false
     @State private var fullSkyWantsDay = false
+    /// The flight's globe over the whole screen (`FlightGlobeViewer`), from the globe on its card.
+    @State private var showsFlightGlobe = false
     /// Where the Earth and Moon tiles' globes, the sky card and its moons are, for their viewers to grow
     /// out of.
     @Namespace private var globeZoom
@@ -94,14 +96,15 @@ struct AdhanView: View {
         case calculationAutomaticChanged
         case locationAlert
         case notificationAlert
-        /// "Are you on a flight?": a GPS fix showed a plane's speed and height (`FlightMode.detection`).
-        case flightDetected
+        /// "Flight Mode On": it turned itself on in the air, and may be turned back off
+        /// (`FlightPlan.startedItself`).
+        case flightStarted
 
         /// The cards that answer a standing auto-change flag (as opposed to the permission nags).
         var isAutoChangeCard: Bool {
             switch self {
             case .travelTurnOnAutomatic, .travelTurnOffAutomatic, .calculationAutomaticChanged: return true
-            case .locationAlert, .notificationAlert, .flightDetected: return false
+            case .locationAlert, .notificationAlert, .flightStarted: return false
             }
         }
 
@@ -112,7 +115,7 @@ struct AdhanView: View {
             case .calculationAutomaticChanged: return 3
             case .locationAlert: return 4
             case .notificationAlert: return 5
-            case .flightDetected: return 6
+            case .flightStarted: return 6
             }
         }
     }
@@ -210,13 +213,12 @@ struct AdhanView: View {
                         settings.snoozePermissionAlert(location: true)
                     case .notificationAlert:
                         settings.snoozePermissionAlert(location: false)
-                    case .flightDetected:
-                        // Cancel or a tap outside is "not now". After "Turn On" the question is
-                        // already gone and this is a no-op.
+                    case .flightStarted:
+                        // A tap outside keeps it, as it keeps a traveling mode that turned itself on.
+                        // After "Turn Off" there is no flight left and this is a no-op.
                         #if os(iOS)
-                        if flight.detection != nil { flight.declineDetection() }
+                        flight.keepAutomaticStart()
                         #endif
-                        break
                     default:
                         break
                     }
@@ -241,10 +243,7 @@ struct AdhanView: View {
     }
 
     private var showsGlance: Bool {
-        // Not in the air: every tile is worked out for the place the phone last found on the ground
-        // (its sunrise, its Qiblah, its last third of the night), and beside the flight's board
-        // those would be another city's answers.
-        settings.showsTabSection(.adhanGlance) && flightBoard == nil
+        settings.showsTabSection(.adhanGlance)
     }
 
     /// iPad and Mac, in a window with room: the sky and the times on the left, the tracker and At a
@@ -270,7 +269,8 @@ struct AdhanView: View {
         if showsGlance {
             Section(header: TabSectionHeader(.adhanGlance)) {
                 if settings.tabSectionExpanded(.adhanGlance) {
-                    GlanceCard(onSelect: handleGlance, globeZoom: globeZoom)
+                    // In the air its tiles are the plane's (`GlanceCard.flight`).
+                    GlanceCard(onSelect: handleGlance, globeZoom: globeZoom, flight: flightBoard)
                 }
             }
         }
@@ -314,10 +314,10 @@ struct AdhanView: View {
         ]
     }
 
-    /// The tab's ⋯ More menu: the Tutorial (also a capsule; the tutorial's closing card names this menu),
-    /// then the prayer list's layout as a submenu (Abu, 2026-10-11: "have it be a menu that opens the
-    /// other"), the current one ticked inside it and named under the row. The two calendars it held are
-    /// capsules under the location now (`calendarCapsules`).
+    /// The tab's ⋯ More menu: the Tutorial (also a capsule; the tutorial's closing card names this menu), then
+    /// how the tab looks, the prayer list's layout as a submenu (Abu, 2026-10-11: "have it be a menu that opens the
+    /// other"), the current one ticked inside it and named under the row, with the countdown's looks under it;
+    /// then the notifications. The two calendars it held are capsules under the location now (`calendarCapsules`).
     @ViewBuilder
     private var adhanMoreItems: some View {
         TutorialMenuItem(tab: .adhan)
@@ -326,18 +326,22 @@ struct AdhanView: View {
 
         let layout = PrayerList.PrayerDisplayMode(rawValue: prayerDisplayModeRawValue) ?? .standard
         Menu {
-            Picker("Prayer Times Layout", selection: prayerLayoutSelection) {
-                ForEach(PrayerList.PrayerDisplayMode.allCases) { mode in
-                    Label(mode.displayName, systemImage: mode.menuSymbol).tag(mode.rawValue)
-                }
-            }
-            .pickerStyle(.inline)
+            // Six layouts, each under its own small picture: two rows of three.
+            MenuChoiceRows(
+                String(localized: "Prayer Times Layout"), showsTitle: false,
+                choices: PrayerList.PrayerDisplayMode.allCases.map {
+                    MenuChoice($0.rawValue, $0.displayName, systemImage: $0.menuSymbol)
+                },
+                selection: layout.rawValue
+            ) { prayerDisplayModeRawValue = $0 }
         } label: {
             // The second Text is the row's subtitle (the Files app's Sort By): which layout is on,
             // without opening the submenu.
             Label("Prayer Times Layout", systemImage: layout.menuSymbol)
             Text(layout.displayName)
         }
+
+        countdownRow
 
         Divider()
 
@@ -351,17 +355,18 @@ struct AdhanView: View {
         }
     }
 
-    /// The picker's binding, with the haptic the header picker's `onChange` used to give: a modifier on
-    /// a view inside a menu is not reliably alive, so the binding's setter taps instead.
-    private var prayerLayoutSelection: Binding<String> {
-        Binding(
-            get: { prayerDisplayModeRawValue },
-            set: { newValue in
-                guard newValue != prayerDisplayModeRawValue else { return }
-                settings.hapticFeedback()
-                prayerDisplayModeRawValue = newValue
-            }
-        )
+    /// The countdown's three looks in one row, as the reader's List, Pages and Printed PDF are (Abu, 2026-12-21:
+    /// "instead of making it a menu just have the three of them be in the same row"). It led the menu for an hour;
+    /// "put it at the bottom of the menu not the top": the card's own button goes through the same three, so the
+    /// row sits low, above the notifications.
+    private var countdownRow: some View {
+        MenuChoiceRows(
+            String(localized: "Countdown"), showsTitle: false,
+            choices: SkyCountdownStyle.allCases.map { MenuChoice($0, $0.title, systemImage: $0.symbol) },
+            selection: SkyCountdownStyle.chosen
+        ) { style in
+            withAnimation(.easeInOut(duration: 0.3)) { style.choose() }
+        }
     }
     #endif
 
@@ -385,11 +390,17 @@ struct AdhanView: View {
                                   openResource: { resource in if !showAbout, openResource == nil { openResource = resource } }) { showAbout = true }
                 }
 
+                // Flight Mode, off and most likely wanted: asked for here until it is answered.
+                flightOfferSection
+
                 if let board = flightBoard {
                     // In the air (FlightMode.swift): the sky, the countdown and the list below are
                     // all drawn for a place on the ground, and the aircraft is not at it. The
                     // flight's own board stands in their place until it lands.
-                    FlightBoardSections(timeline: board, open: openFlightMode, learnMore: openFlightExplainer)
+                    FlightBoardSections(timeline: board, open: openFlightMode, learnMore: openFlightExplainer,
+                                        globeZoom: globeZoom,
+                                        openGlobe: { if !isPresentingOver { showsFlightGlobe = true } })
+                    travelingSection
                     if showsTracker, !trackerIsBeside { PrayerTrackerSection() }
                 } else {
                     if settings.showSkyView, live.prayers != nil, live.currentLocation != nil {
@@ -531,9 +542,14 @@ struct AdhanView: View {
         .onChange(of: settings.travelTurnOffAutomatic) { _ in autoChangeFlagsDidChange() }
         .onChange(of: settings.calculationAutoChanged) { _ in autoChangeFlagsDidChange() }
         #if os(iOS)
-        // A fix that looks like an aircraft raises the question here, on the tab whose times it is
-        // about, and only while the tab is in front (`flightDetectionDidChange`).
-        .onReceive(flight.$detection) { found in flightDetectionDidChange(found) }
+        // Flight Mode turned itself on: whether to keep it is asked here, on the tab whose times it
+        // changed, and only while the tab is in front (`flightStartedDidChange`).
+        .onChange(of: flight.plan?.startedItself) { started in flightStartedDidChange(started == true) }
+        // A card held back while a sheet or a full-screen picture was up is raised once that has gone.
+        .onChange(of: isPresentingOver) { isUp in
+            guard !isUp else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { presentStandingAlert() }
+        }
         #endif
         .tabRootTitle("Al-Adhan")
         #if os(iOS)
@@ -669,6 +685,13 @@ struct AdhanView: View {
             MoonViewer(date: request.date, isLive: request.isLive)
                 .moonZoomTransition(request.source, in: globeZoom)
         }
+        // The flight's globe full screen, grown out of the one on its card (EarthGlobe.swift).
+        .fullScreenCover(isPresented: $showsFlightGlobe) {
+            if let timeline = flight.timeline {
+                FlightGlobeViewer(timeline: timeline)
+                    .moonZoomTransition("flightGlobe", in: globeZoom)
+            }
+        }
         // The sky full screen, grown out of the card (iOS 18). Raised here and not by the card: see
         // `SkyView.onOpenFullSky`.
         .fullScreenCover(isPresented: $showsFullSky, onDismiss: {
@@ -795,7 +818,7 @@ struct AdhanView: View {
 
     /// One of the full-screen pictures is up, so nothing under it can be seen.
     private var coversWholeScreen: Bool {
-        qiblaCover != nil || showingEarth || glanceMoon != nil || showsFullSky
+        qiblaCover != nil || showingEarth || glanceMoon != nil || showsFullSky || showsFlightGlobe
     }
 
     private func handleGlance(_ action: GlanceAction) {
@@ -824,7 +847,11 @@ struct AdhanView: View {
         case .rakaahGuide:
             if !sheetIsUp { glanceSheet = .rakaahGuide }
         case .earth:
-            if !sheetIsUp { showingEarth = true }
+            guard !sheetIsUp else { return }
+            // In the air the Earth is the one with the plane on it.
+            if flightBoard == nil { showingEarth = true } else { showsFlightGlobe = true }
+        case .flight:
+            openFlightMode()
         case .moon:
             if !sheetIsUp { glanceMoon = MoonViewerRequest(date: Date(), isLive: true, source: "glanceMoon") }
         }
@@ -956,6 +983,13 @@ struct AdhanView: View {
                     .listRowBackground(Color.clear)
             }
             .transition(.opacity.combined(with: .move(edge: .top)))
+        } else if flight.status == .paused, let plan = flight.plan {
+            Section {
+                FlightModeBanner(kind: .paused(plan), action: openFlightMode)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+            .transition(.opacity.combined(with: .move(edge: .top)))
         } else if flight.status == .off, let arrival = flight.arrival {
             Section {
                 FlightModeBanner(kind: .arrived(arrival)) {
@@ -980,18 +1014,41 @@ struct AdhanView: View {
         settingsSheet = .flightExplainer
     }
 
-    /// `FlightMode.detection` changed: raise the question if nothing else is being asked, and take
-    /// it down if it was answered elsewhere (the Flight Mode page, a flight set up by hand).
-    private func flightDetectionDidChange(_ found: FlightMode.Detection?) {
-        if found == nil {
-            if showAlert?.id == AlertType.flightDetected.id { showAlert = nil }
+    /// Flight Mode is off and most likely wanted (`FlightMode.offer`): the card that asks, right under
+    /// where you are, until it is answered or no longer true.
+    @ViewBuilder
+    private var flightOfferSection: some View {
+        if let offer = flight.offer {
+            Section(header: Text("FLIGHT MODE")) {
+                FlightOfferCard(offer: offer) {
+                    // Once the card has left the list: the page asks where it lands.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { openFlightMode() }
+                }
+            }
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        }
+    }
+
+    /// Flight Mode turned itself on, or that was answered elsewhere (the Flight Mode page).
+    private func flightStartedDidChange(_ started: Bool) {
+        if !started {
+            if showAlert?.id == AlertType.flightStarted.id { showAlert = nil }
             return
         }
-        guard isOnScreen, appRevealed, scenePhase == .active, showAlert == nil,
-              !isPresentingOver else { return }
-        showAlert = .flightDetected
+        guard isOnScreen, appRevealed, scenePhase == .active else { return }
+        presentStandingAlert()
     }
     #endif
+
+    /// Raises whichever card is waiting, unless something is up: a dialog raised from under a sheet
+    /// closes the sheet, in the middle of whatever was being typed into it.
+    private func presentStandingAlert() {
+        guard showAlert == nil else { return }
+        #if os(iOS)
+        guard !isPresentingOver else { return }
+        #endif
+        showAlert = nextAlertToPresent
+    }
 
     #if os(watchOS)
     /// Traveling mode on the watch: one line between the countdown and the combined prayers. A tap opens
@@ -1206,7 +1263,7 @@ struct AdhanView: View {
                 // later so the list isn't still animating. `nextAlertToPresent` reads the standing flags, and
                 // the dialog's buttons clear them - so it appears once, when you're looking at this screen.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    if showAlert == nil { showAlert = nextAlertToPresent }
+                    presentStandingAlert()
                 }
             }
         }
@@ -1223,8 +1280,8 @@ struct AdhanView: View {
         let next = nextAlertToPresent.flatMap { $0.isAutoChangeCard ? $0 : nil }
         switch showAlert {
         case nil:
-            guard isOnScreen, appRevealed, scenePhase == .active, let next else { return }
-            showAlert = next
+            guard isOnScreen, appRevealed, scenePhase == .active, next != nil else { return }
+            presentStandingAlert()
         case .travelTurnOnAutomatic, .travelTurnOffAutomatic, .calculationAutomaticChanged:
             guard next?.id != showAlert?.id else { return }
             guard appRevealed else {
@@ -1260,8 +1317,8 @@ struct AdhanView: View {
             return .calculationAutomaticChanged
         }
         #if os(iOS)
-        // A question raised while another card was up, or while the tab was not in front.
-        if flight.detection != nil, flight.plan == nil { return .flightDetected }
+        // Turned itself on while another card was up, or while the tab was not in front.
+        if flight.plan?.startedItself == true { return .flightStarted }
         #endif
         // The permission dialogs are the watch's alone since 2026-11-05: the phone shows a card in the
         // tab instead (`AdhanPermissionSection`). A dismissed one waits a day before it asks again
@@ -1309,12 +1366,8 @@ struct AdhanView: View {
             return String(localized: "Location Access Needed")
         case .notificationAlert:
             return String(localized: "Notifications Off")
-        case .flightDetected:
-            #if os(iOS)
-            // Asked at an airport, before the flight; or in the air, from a fix.
-            if let found = flight.detection, found.fix == nil { return String(localized: "Flying Today?") }
-            #endif
-            return String(localized: "Are You on a Flight?")
+        case .flightStarted:
+            return String(localized: "Flight Mode On")
         default:
             return ""
         }
@@ -1411,18 +1464,22 @@ struct AdhanView: View {
                 settings.hapticFeedback()
             }
 
-        case .flightDetected:
-            // Accept first, as on the other cards. "Turn On" starts a flight from the fix that gave
-            // it away and opens its page, where the destination is asked for.
+        case .flightStarted:
+            // Accept first, put back second, as on the traveling card; then the one thing worth saying
+            // to a flight that started itself.
             #if os(iOS)
-            Button(String(localized: "Turn On Flight Mode")) {
+            Button(String(localized: "Keep On")) {
                 settings.hapticFeedback()
-                withAnimation(.easeInOut) { flight.beginFromDetection() }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { openFlightMode() }
+                flight.keepAutomaticStart()
             }
-            Button(String(localized: "Not Now")) {
+            Button(String(localized: "Turn Off")) {
                 settings.hapticFeedback()
-                flight.declineDetection()
+                withAnimation(.easeInOut) { flight.revertAutomaticStart() }
+            }
+            Button(String(localized: "Choose Where You Land")) {
+                settings.hapticFeedback()
+                flight.keepAutomaticStart()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { openFlightMode() }
             }
             #else
             EmptyView()
@@ -1442,22 +1499,18 @@ struct AdhanView: View {
             Text("Please go to Settings and enable location services to accurately determine prayer times.")
         case .notificationAlert:
             Text("Please go to Settings and enable notifications to be notified of prayer times.")
-        case .flightDetected:
-            Text(flightDetectedMessage)
+        case .flightStarted:
+            Text(flightStartedMessage)
         case .none:
             EmptyView()
         }
     }
 
-    /// The card's sentence: the evidence (so the question does not come from nowhere), then what
-    /// saying yes does.
-    private var flightDetectedMessage: String {
+    /// The card's sentence: the evidence (so the change does not come from nowhere), then what changed.
+    private var flightStartedMessage: String {
         #if os(iOS)
-        let what = String(localized: "Flight Mode gives each prayer's time for where the plane will be, instead of for the ground below.")
-        if let found = flight.detection, found.fix == nil, let airport = found.airport {
-            return String(localized: "You are at \(airport.name). If you are flying, turn on Flight Mode before you board and each prayer's time will follow the plane.")
-        }
-        guard let fix = flight.detection?.fix else { return what }
+        let what = String(localized: "Prayer times now follow the plane, and Traveling Mode is on with it.")
+        guard let fix = flight.plan?.anchor else { return what }
         let reading = fix.altitude.map {
             String(localized: "You are moving at \(FlightFormat.speed(fix.speed)), \(FlightFormat.altitude($0)) up.")
         } ?? String(localized: "You are moving at \(FlightFormat.speed(fix.speed)).")
@@ -1498,9 +1551,16 @@ private struct DateAndLocationSection: View {
 
         #if os(iOS)
         if flight.status == .inFlight, let timeline = flight.timeline {
-            // In the air the phone's last city is not where the reader is, and the compass beside
-            // it would point from there: the aircraft's own place stands in (FlightModeView.swift).
-            FlightLocationRow(timeline: timeline)
+            // In the air the phone's last city is not where the reader is: the aircraft's own place
+            // stands in (FlightModeView.swift), the compass points from it, and the same direction
+            // from the nose stands right under the compass (Abu, 2026-12-21, on a real flight: the
+            // two agreed).
+            FlightLocationRow(timeline: timeline) {
+                RowCompass(isBig: showBigQibla, toggle: toggleQibla, open: openQibla, zoom: qiblaZoom)
+            }
+            .animation(.easeInOut, value: showBigQibla)
+            .onTapGesture(perform: toggleQibla)
+            FlightQiblaRow(timeline: timeline)
         } else {
             CurrentLocationRow(showBigQibla: showBigQibla, toggleQibla: toggleQibla,
                                openQibla: openQibla, qiblaZoom: qiblaZoom)
@@ -1565,23 +1625,15 @@ private struct HijriDateRow: View {
                 }
             }
             .contextMenu {
-                Text("Date Actions")
-                    .foregroundStyle(.secondary)
-
-                Button {
-                    settings.hapticFeedback()
-                    AppClipboard.copy(hijriDate.companionLine)
-                } label: {
-                    Label(hijriDate.companionCopyTitle, systemImage: "doc.on.doc")
-                }
-
-                Button {
-                    settings.hapticFeedback()
-                    AppClipboard.copy(hijriDate.arabic)
-                } label: {
+                MenuRow(String(localized: "Date Actions")) {
+                    MenuRowButton(hijriDate.companionCopyTitle, systemImage: "doc.on.doc", columns: 2) {
+                        AppClipboard.copy(hijriDate.companionLine)
+                    }
                     // In Arabic every date on the row is Arabic: this one is named for its calendar.
-                    Label(AppLanguage.isArabicScript ? String(localized: "Copy Hijri Date") : String(localized: "Copy Arabic Date"),
-                          systemImage: "doc.on.doc")
+                    MenuRowButton(AppLanguage.isArabicScript ? String(localized: "Copy Hijri Date") : String(localized: "Copy Arabic Date"),
+                                  systemImage: "doc.on.doc", columns: 2) {
+                        AppClipboard.copy(hijriDate.arabic)
+                    }
                 }
             }
         }
@@ -1607,6 +1659,44 @@ private struct HijriDateRow: View {
             .foregroundColor(settings.accentColor.color)
     }
     #endif
+}
+
+/// The compass at the end of the location row, on the ground and in the air: 50 points, or 100 once
+/// the row has been tapped.
+private struct RowCompass: View {
+    let isBig: Bool
+    let toggle: () -> Void
+    #if os(iOS)
+    /// The compass full screen, which grows out of this one.
+    let open: () -> Void
+    let zoom: Namespace.ID
+    #endif
+
+    var body: some View {
+        QiblaView(size: isBig ? 100 : 50)
+            #if os(iOS)
+            .moonZoomSource("qibla", in: zoom)
+            #endif
+            .padding(.leading)
+            .padding(.trailing, 4)
+            // The whole row toggles the big compass, which VoiceOver could not find: the
+            // compass is the control it announces.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Qiblah Compass")
+            .accessibilityValue(isBig ? "Expanded" : "Collapsed")
+            .accessibilityHint(isBig ? "Shows the small compass" : "Shows the large compass and your coordinates")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { toggle() }
+            #if os(iOS)
+            // Holding the compass opens it full screen at once, before the row's menu can
+            // (`QiblaHold`); VoiceOver gets the same as a named action.
+            .modifier(QiblaHold {
+                Settings.shared.hapticFeedback()
+                open()
+            })
+            .accessibilityAction(named: Text("View Fullscreen")) { open() }
+            #endif
+    }
 }
 
 private struct CurrentLocationRow: View {
@@ -1653,29 +1743,11 @@ private struct CurrentLocationRow: View {
 
                 Spacer()
 
-                QiblaView(size: showBigQibla ? 100 : 50)
-                    #if os(iOS)
-                    .moonZoomSource("qibla", in: qiblaZoom)
-                    #endif
-                    .padding(.leading)
-                    .padding(.trailing, 4)
-                    // The whole row toggles the big compass, which VoiceOver could not find: the
-                    // compass is the control it announces.
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Qiblah Compass")
-                    .accessibilityValue(showBigQibla ? "Expanded" : "Collapsed")
-                    .accessibilityHint(showBigQibla ? "Shows the small compass" : "Shows the large compass and your coordinates")
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction { toggleQibla() }
-                    #if os(iOS)
-                    // Holding the compass opens it full screen at once, before the row's menu can
-                    // (`QiblaHold`); VoiceOver gets the same as a named action.
-                    .modifier(QiblaHold {
-                        settings.hapticFeedback()
-                        openQibla()
-                    })
-                    .accessibilityAction(named: Text("View Fullscreen")) { openQibla() }
-                    #endif
+                #if os(iOS)
+                RowCompass(isBig: showBigQibla, toggle: toggleQibla, open: openQibla, zoom: qiblaZoom)
+                #else
+                RowCompass(isBig: showBigQibla, toggle: toggleQibla)
+                #endif
             }
             .foregroundColor(.primary)
             .font(.subheadline)
@@ -1782,29 +1854,22 @@ private struct CurrentLocationRow: View {
                         .contextMenu {
                             legacyFullscreenItem
 
-                            Text("City Actions")
-                                .foregroundStyle(.secondary)
+                            MenuRow(String(localized: "City Actions")) {
+                                MenuRowButton(String(localized: "Copy City Name"), systemImage: "doc.on.doc", columns: 2) {
+                                    AppClipboard.copy(currentLoc.city.cityDisplay)
+                                }
 
-                            Button {
-                                settings.hapticFeedback()
-                                AppClipboard.copy(currentLoc.city.cityDisplay)
-                            } label: {
-                                Label("Copy City Name", systemImage: "doc.on.doc")
-                            }
-
-                            // The coordinates were only copyable from the pill that appears when the compass is
-                            // enlarged, which is a strange place to have to go looking for them.
-                            if let location = live.currentLocation,
-                               location.latitude != 1000, location.longitude != 1000 {
-                                Button {
-                                    settings.hapticFeedback()
-                                    // In Arabic the formatted line carries direction marks and Arabic
-                                    // digits no other app can read: copy the plain pair there.
-                                    AppClipboard.copy(AppLanguage.isArabicScript
-                                        ? "\(location.latitude), \(location.longitude)"
-                                        : formatCoordinates(latitude: location.latitude, longitude: location.longitude))
-                                } label: {
-                                    Label("Copy Coordinates", systemImage: "location.circle")
+                                // The coordinates were only copyable from the pill that appears when the compass is
+                                // enlarged, which is a strange place to have to go looking for them.
+                                if let location = live.currentLocation,
+                                   location.latitude != 1000, location.longitude != 1000 {
+                                    MenuRowButton(String(localized: "Copy Coordinates"), systemImage: "location.circle", columns: 2) {
+                                        // In Arabic the formatted line carries direction marks and Arabic
+                                        // digits no other app can read: copy the plain pair there.
+                                        AppClipboard.copy(AppLanguage.isArabicScript
+                                            ? "\(location.latitude), \(location.longitude)"
+                                            : formatCoordinates(latitude: location.latitude, longitude: location.longitude))
+                                    }
                                 }
                             }
                         }
@@ -1886,7 +1951,7 @@ private struct CurrentLocationRow: View {
 
                 if let altitude = displayedAltitude {
                     HStack(spacing: 6) {
-                        Image(systemName: "mountain.2.fill")
+                        Image(systemName: NewerSymbol.named("mountain.2.fill"))
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(settings.accentColor.color)
 
@@ -1922,7 +1987,7 @@ private struct CurrentLocationRow: View {
                         settings.hapticFeedback()
                         AppClipboard.copy(formatElevation(metres: altitude.metres))
                     } label: {
-                        Label("Copy Elevation", systemImage: "mountain.2")
+                        Label("Copy Elevation", systemImage: NewerSymbol.named("mountain.2"))
                     }
                 }
             }
@@ -2248,7 +2313,9 @@ private struct QiblaViewer: View {
     }
 
     private var panel: some View {
-        let location = live.currentLocation.flatMap { $0.latitude == 1000 || $0.longitude == 1000 ? nil : $0 }
+        // In the air, the aircraft's place: the one the dial above points from.
+        let aircraft = FlightMode.shared.aircraftLocation()
+        let location = aircraft ?? live.currentLocation.flatMap { $0.latitude == 1000 || $0.longitude == 1000 ? nil : $0 }
         let qibla = location.map { GlanceCard.qiblaValues(latitude: $0.latitude, longitude: $0.longitude) }
         return VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
@@ -2271,6 +2338,12 @@ private struct QiblaViewer: View {
                     valueTile(String(localized: "Distance to Makkah"), distance)
                 }
                 .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if aircraft != nil, let relative = FlightMode.shared.timeline?.qiblaFromNose(at: Date()) {
+                Text(String(localized: "By the plane's route: \(FlightFormat.qiblaPhrase(relative: relative)).").localizedDigits)
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Text(String(localized: "Hold the phone flat and turn until the arrow points straight up.").namingThisDevice)

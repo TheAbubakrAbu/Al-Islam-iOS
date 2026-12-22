@@ -21,6 +21,12 @@ Localizable.strings and Localizable.stringsdict in place of the full ones. A key
      does not record which data a manual key came from, so the Watch keeps them, less the course fields its
      lesson page never shows (--watch-course, below). The Complication and Widget ship no data.
 
+Keys kept by rule 4 alone do not go into Localizable.strings. They are 15 MB of the Watch's text (2,400 long
+sentences, each English original repeated in all 14 tables), and 4.7.0 went over the 75 MB again on them
+(2026-12-21). Only `String.localizedDisplay` ever looks them up, so they ship as one compressed file per
+language, <lang>.lproj/DataStrings.deflate, that it reads (`DataStrings`, Localization.swift). The phase fails
+if the target's code has no such reader.
+
 Rules 2 and 3 scan only code the target compiles (`#if os(iOS)` branches are left out of a watch scan) and
 are deliberately generous: a key kept that is never shown costs a few bytes, a key dropped that is shown
 reads English. The catalog itself is never touched.
@@ -35,16 +41,21 @@ import glob
 import hashlib
 import json
 import os
+import plistlib
 import re
 import shutil
 import subprocess
 import sys
+import zlib
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG = os.path.join(REPO, "Resources", "Localizable.xcstrings")
 # Linked into every target this runs in; its enum raw values can reach `.localizedDisplay`.
 PACKAGE_SOURCES = os.path.join(REPO, "Resources", "Packages", "adhan-swift-main", "Sources")
 OUTPUTS = ("Localizable.strings", "Localizable.stringsdict")
+# The data text of a --with-data-keys target: {English: translation} as JSON, raw deflate.
+DATA_PACK = "DataStrings.deflate"
+DATA_PACK_READER = '"DataStrings"'
 # The tajweed course reaches the Watch as manual keys. Its lesson page there (TajweedLessonWatchView,
 # iPhone/Islam/Tajweed/TajweedView.swift) shows titles, summary, definition, rule card, letter sets, body, word
 # groups, key points and the mistakes' wrong and right forms; the fields below stay on the phone, so with
@@ -409,12 +420,17 @@ def keep_set(strings, extracted, sources, with_data_keys, flags=None, platform="
         left_out -= extracted | literal | matched
         manual -= left_out
     keep = (extracted & catalog_keys) | literal | matched | manual
+    # A key with a plural or device form needs the system's own lookup, so it stays in the tables.
+    packed = {k for k in manual - extracted - literal - matched
+              if all(set(form) == {"stringUnit"} for form in strings[k].get("localizations", {}).values())}
+    if packed and not any(DATA_PACK_READER in text for _, text in texts):
+        fail(f"this target's data text ships in {DATA_PACK}, and none of its code reads it (Localization.swift)")
     counts = {"extracted": len(extracted & catalog_keys), "literal": len(literal - extracted),
               "pattern": len(matched - extracted - literal),
               "data": len(manual - extracted - literal - matched)}
     if watch_course:
         counts["course text the watch never shows, left out"] = len(left_out)
-    return keep, counts
+    return keep, packed, counts
 
 
 # The phase -----------------------------------------------------------------------------------------------------
@@ -434,6 +450,10 @@ def product_outputs(product):
     return [p for name in OUTPUTS for p in glob.glob(os.path.join(product, "*.lproj", name))]
 
 
+def data_packs(product):
+    return glob.glob(os.path.join(product, "*.lproj", DATA_PACK))
+
+
 def signature(flags, stringsdata_files, sources, product):
     """Everything a run depends on: the catalog, this script, the target's .stringsdata and sources, and
     the product's Localizable files as this script last left them (Xcode rewrites them when it recompiles
@@ -441,7 +461,7 @@ def signature(flags, stringsdata_files, sources, product):
     blob = json.dumps([flags, os.environ.get("SWIFT_ACTIVE_COMPILATION_CONDITIONS", ""),
                        file_stats([CATALOG, COURSE, os.path.abspath(__file__)]),
                        file_stats(stringsdata_files), file_stats(sources),
-                       file_stats(product_outputs(product))])
+                       file_stats(product_outputs(product) + data_packs(product))])
     return hashlib.sha1(blob.encode()).hexdigest()
 
 
@@ -482,6 +502,30 @@ def install(compiled, product):
     return before, after
 
 
+def install_data(compiled, product):
+    """Write each language's data text as one compressed file and return their size. Read back from the
+    compiler's own output, so a value is exactly what the table would have held; a value equal to its key is
+    left out, as a missing one reads the same."""
+    if glob.glob(os.path.join(compiled, "*.lproj", "Localizable.stringsdict")):
+        fail("a data key needs a stringsdict; it belongs in the tables")
+    for path in data_packs(product):
+        os.remove(path)
+    size = 0
+    for path in sorted(glob.glob(os.path.join(compiled, "*.lproj", "Localizable.strings"))):
+        with open(path, "rb") as f:
+            table = {k: v for k, v in plistlib.load(f).items() if v != k}
+        if not table:
+            continue
+        packer = zlib.compressobj(9, zlib.DEFLATED, -15)
+        text = json.dumps(table, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        folder = os.path.join(product, os.path.basename(os.path.dirname(path)))
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, DATA_PACK), "wb") as f:
+            f.write(packer.compress(text) + packer.flush())
+        size += os.path.getsize(os.path.join(folder, DATA_PACK))
+    return size
+
+
 def main(argv):
     with_data_keys = "--with-data-keys" in argv
     watch_course = "--watch-course" in argv
@@ -509,13 +553,14 @@ def main(argv):
 
     def plan():
         catalog = json.load(open(CATALOG, encoding="utf-8"))
-        keep, counts = keep_set(catalog["strings"], extracted, sources, with_data_keys, flags, platform, watch_course)
+        keep, packed, counts = keep_set(catalog["strings"], extracted, sources, with_data_keys, flags, platform,
+                                        watch_course)
         summary = (f"{target} keeps {len(keep):,} of {len(catalog['strings']):,} keys ("
                    + ", ".join(f"{v:,} {k}" for k, v in counts.items()) + ")")
-        return catalog, keep, summary
+        return catalog, keep, packed, summary
 
     if report:
-        print(plan()[2])
+        print(plan()[3])
         return
 
     built = os.environ.get("TARGET_BUILD_DIR", "")
@@ -537,10 +582,15 @@ def main(argv):
     except OSError:
         pass
 
-    catalog, keep, summary = plan()
-    compiled = compile_trimmed(catalog, keep, work, os.environ.get("STRINGS_FILE_OUTPUT_ENCODING", "binary") == "binary")
+    catalog, keep, packed, summary = plan()
+    compiled = compile_trimmed(catalog, keep - packed, work,
+                               os.environ.get("STRINGS_FILE_OUTPUT_ENCODING", "binary") == "binary")
     before, after = install(compiled, product)
-    print(f"trim_strings: {summary}; Localizable files {before / 1e6:.1f} MB -> {after / 1e6:.1f} MB")
+    data = 0
+    if packed:
+        data = install_data(compile_trimmed(catalog, packed, os.path.join(work, "Data"), True), product)
+    print(f"trim_strings: {summary}; Localizable files {before / 1e6:.1f} MB -> {after / 1e6:.1f} MB"
+          + (f", {len(packed):,} data keys in {data / 1e6:.1f} MB of {DATA_PACK}" if packed else ""))
     with open(stamp, "w") as f:
         f.write(signature([with_data_keys, watch_course], files, sources, product))
 

@@ -22,11 +22,12 @@ struct ProphetsPicturesView: View {
                 FaithDrawing(title: "Where each prophet is named", note: "The surahs run from left to right, 1 to 114. The darker the mark, the more of that surah\u{2019}s ayahs name him. Touch a mark to read it; tap a name for his story.") { ProphetsAcrossSurahs() }
             }
             FaithPart("THE LANDS", "map") {
-                FaithFigure("nationsMap", opens: ["Al-Hijr": "StorySalihView", "Madyan": "StoryShuaybView", "Makkah": "StoryKabahView", "Dead Sea": "StoryLutView", "Memphis": "StoryMusaEarlyView", "Ma\u{2019}rib": "StoryNationsView"])
+                FaithFigure("nationsMap", opens: ["Al-Hijr": "StorySalihView", "Madyan": "StoryShuaybView", "Makkah": "StoryKabahView", "Dead Sea": "StoryLutView", "Memphis": "StoryMusaEarlyView", "Ma\u{2019}rib": "StoryNationsView", "Nuh": "StoryNuhView", "\u{2018}Ad": "StoryHudView", "Thamud": "StorySalihView"])
                 FaithFigure("ibrahimMap")
                 FaithFigure("musaMap")
+                NavigationLink { LazyDestination { AtlasView() } } label: { AtlasDoorLabel() }
             }
-            FaithPart("THE NATIONS", "person.3") { FaithFigure("nationsBars") }
+            FaithPart("THE NATIONS", "person.3") { FaithFigure("nationsBars", opens: ["Pharaoh": "StoryMusaEarlyView", "Thamud": "StorySalihView", "\u{2018}Ad": "StoryHudView", "Madyan": "StoryShuaybView", "Saba\u{2019}": "StoryNationsView"]) }
         }
     }
 }
@@ -46,11 +47,12 @@ struct CompanionsPicturesView: View {
             }
             FaithPart("THE CALIPHS", "building.columns") {
                 FaithFigure("caliphYears", opens: ["Abu Bakr": "CompanionAbuBakrView", "Umar": "CompanionUmarView", "Uthman": "CompanionUthmanView", "Ali": "CompanionAliView", "Al-Hasan": "CompanionFatimahView"])
-                FaithFigure("caliphLands")
+                FaithFigure("caliphLands", opens: ["Abu Bakr": "CompanionAbuBakrView", "Umar": "CompanionUmarView", "Uthman": "CompanionUthmanView"])
             }
             FaithPart("WHO CARRIED HIS WORDS", "text.quote") {
                 FaithFigure("narratorBars", opens: ["Abu Hurayrah": "CompanionAbuHurayrahView", "A\u{2019}ishah": "CompanionKhadijahAishahView"])
                 FaithFigure("companionCities")
+                NavigationLink { LazyDestination { AtlasView() } } label: { AtlasDoorLabel() }
             }
             FaithPart("THOSE AFTER THEM", "arrow.right") {
                 FaithFigure("generations", opens: ["The Companions": "CompanionsIntroView", "Their students": "CompanionTabiunView", "The students\u{2019} students": "CompanionFourImamsView"])

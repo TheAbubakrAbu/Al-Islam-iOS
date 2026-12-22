@@ -1122,18 +1122,13 @@ struct InheritanceCalculatorView: View {
         }
         .padding(.vertical, 2)
         .contextMenu {
-            Button {
-                settings.hapticFeedback()
-                presentSystemShareSheet(items: [sharedResults])
-            } label: {
-                Label("Share All Shares", systemImage: "square.and.arrow.up")
-            }
-
-            Button {
-                settings.hapticFeedback()
-                AppClipboard.copy(shareLine(award))
-            } label: {
-                Label("Copy Share", systemImage: "doc.on.doc")
+            MenuRow {
+                MenuRowButton(String(localized: "Copy Share"), systemImage: "doc.on.doc", columns: 2) {
+                    AppClipboard.copy(shareLine(award))
+                }
+                MenuRowButton(String(localized: "Share All Shares"), systemImage: "square.and.arrow.up", columns: 2) {
+                    presentSystemShareSheet(items: [sharedResults])
+                }
             }
         }
     }

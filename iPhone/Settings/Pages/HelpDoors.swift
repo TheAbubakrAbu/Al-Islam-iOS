@@ -235,7 +235,7 @@ enum HelpDoorCatalog {
     /// Prayer times: praying on time, praying away from home, and the sky above the times (or, with
     /// the sky off, the names the prayers go by).
     private static func adhan(_ settings: Settings) -> [HelpDoor] {
-        let nagging = NaggingModeView.statusValue(settings)
+        let nagging = NaggingOptionsView.statusValue(settings)
         var travelActions: [HelpDoorAction] = []
         // With Automatic Traveling Mode on, the switch is the location's to flip, not the reader's
         // (its page disables it the same way).
@@ -250,7 +250,7 @@ enum HelpDoorCatalog {
                      caption: String(localized: "Asks \u{201C}Did you pray?\u{201D} until you answer."),
                      answerName: String(localized: "Nagging Mode"),
                      systemImage: "exclamationmark.bubble.fill", tint: SettingsTint.notifications,
-                     landing: .screen { AnyView(NaggingModeView()) },
+                     landing: .screen { AnyView(MoreNotificationView()) },
                      value: nagging, isOn: nagging == String(localized: "On")),
             HelpDoor(id: "adhan.travel", tipID: "adhan.travel", title: String(localized: "Traveling?"),
                      caption: String(localized: "Shorter, combined prayers away from home."),
@@ -451,7 +451,7 @@ enum HelpDoorCatalog {
         doors.append(HelpDoor(id: "islam.font", tipID: "islam.font", title: String(localized: "Want Another Arabic Font?"),
                               caption: String(localized: "One Arabic font for the duas, dhikr, Names and letters."),
                               answerName: String(localized: "Arabic Text"),
-                              systemImage: "textformat.ar", tint: SettingsTint.islam,
+                              systemImage: NewerSymbol.named("textformat.ar"), tint: SettingsTint.islam,
                               secondaryTint: SettingsTint.islamSecondary,
                               landing: .page(.islamPage(.arabicText))))
         #if HAS_ADHAN
@@ -604,7 +604,7 @@ enum HadithReadingLanguage: String, CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         case .both: return "textformat"
-        case .arabic: return "textformat.ar"
+        case .arabic: return NewerSymbol.named("textformat.ar")
         case .english: return "textformat.abc"
         }
     }

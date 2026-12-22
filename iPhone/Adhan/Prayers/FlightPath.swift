@@ -84,6 +84,36 @@ struct FlightPlan: Codable, Equatable {
     /// Since when the plan has been waiting for a fix (`isWaiting`): turned on with nothing typed,
     /// or its last fix grew too old to follow.
     var waitingSince: Date?
+    // What the plan knows of its own facts (2026-12-21, after a real flight): which were chosen by the
+    // traveler and stand, and which were worked out and follow whatever is learned next.
+    /// The traveler chose where it leaves from. The phone moving never changes it.
+    var originIsTheirs: Bool?
+    /// Leaving the gate was worked out (from where the phone was last seen), not read off a ticket.
+    var departureIsGuess: Bool?
+    /// Reaching the gate was worked out from the distance, not read off a ticket: it is worked out
+    /// again whenever an airport or the departure changes.
+    var arrivalIsEstimate: Bool?
+    /// Paused by hand since then: the flight is kept, and nothing is worked out or announced from it.
+    var pausedAt: Date?
+    /// This flight turned Traveling Mode on (true), or found it on already (false). Nil until the
+    /// flight has asked.
+    var turnedTravelOn: Bool?
+    /// Flight Mode turned itself on for this one, and the traveler has not yet said to keep it.
+    var startedItself: Bool?
+
+    var isPaused: Bool { pausedAt != nil }
+
+    /// The plan without the notes that move no prayer, for telling whether a timeline built from an
+    /// earlier copy still stands.
+    var route: FlightPlan {
+        var plan = self
+        plan.originIsTheirs = nil
+        plan.departureIsGuess = nil
+        plan.arrivalIsEstimate = nil
+        plan.turnedTravelOn = nil
+        plan.startedItself = nil
+        return plan
+    }
 
     /// Flight Mode is on and nothing says where the aircraft is: no destination to fly a route to,
     /// and no fix to follow a course from. The ground's own times stand until a fix arrives.
@@ -95,6 +125,62 @@ struct FlightPlan: Codable, Equatable {
     static let taxiIn: TimeInterval = 8 * 60
     /// How far ahead a flight with no destination is followed along its course.
     static let openEndedHorizon: TimeInterval = 6 * 60 * 60
+
+    /// How long an airliner is in the air over a distance, wheels to wheels: 830 km/h on average,
+    /// and twelve minutes for the slower climb and descent.
+    static func airTime(over distance: Double) -> TimeInterval { distance / 230 + 12 * 60 }
+
+    /// When this flight should reach the gate, from its two airports, when it left and, once a fix
+    /// has shown it in cruise, how far is left at the speed it is really flying. Nil without both.
+    var estimatedArrival: Date? {
+        guard let destination else { return nil }
+        if let anchor, anchor.speed >= 150 {
+            let left = FlightGeometry.distance(from: anchor.coordinate, to: destination.coordinate)
+            return anchor.time.addingTimeInterval(left / anchor.speed + 8 * 60 + Self.taxiIn)
+        }
+        guard let origin else { return nil }
+        let distance = FlightGeometry.distance(from: origin.coordinate, to: destination.coordinate)
+        let printedTakeoff = detected ? departure : departure.addingTimeInterval(Self.taxiOut)
+        return printedTakeoff.addingTimeInterval(Self.airTime(over: distance) + Self.taxiIn)
+    }
+
+    /// The same plan with an arrival that was only worked out worked out again.
+    func withFreshEstimate() -> FlightPlan {
+        guard arrivalIsEstimate == true || (arrival == nil && destination != nil), let estimate = estimatedArrival else { return self }
+        var plan = self
+        plan.arrival = estimate
+        plan.arrivalIsEstimate = true
+        return plan
+    }
+
+    /// Sets when the wheels left the ground, whichever way this plan counts its departure.
+    mutating func setTakeoff(_ time: Date) {
+        holdUntil = nil
+        departure = detected ? time : time.addingTimeInterval(-Self.taxiOut)
+    }
+
+    /// Already in the air, having left at about `guess`. The guess is never taken so early that the
+    /// flight would be over by now: somebody aboard has at least the descent ahead.
+    mutating func leftInTheAir(around guess: Date, now: Date) {
+        var takeoff = guess
+        if let origin, let destination {
+            let flying = Self.airTime(over: FlightGeometry.distance(from: origin.coordinate, to: destination.coordinate))
+            takeoff = max(takeoff, now.addingTimeInterval(20 * 60 - flying))
+        }
+        detected = true
+        waitingSince = nil
+        departureIsGuess = true
+        setTakeoff(min(takeoff, now))
+    }
+
+    /// How far a point lies off this flight's way, as the detour through it: 0 on the great circle.
+    /// Nil without both ends.
+    func detour(through point: FlightCoordinate) -> Double? {
+        guard let origin, let destination else { return nil }
+        return FlightGeometry.distance(from: origin.coordinate, to: point)
+            + FlightGeometry.distance(from: point, to: destination.coordinate)
+            - FlightGeometry.distance(from: origin.coordinate, to: destination.coordinate)
+    }
 
     /// Wheels up.
     var takeoff: Date {

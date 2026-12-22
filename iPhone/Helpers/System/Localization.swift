@@ -21,6 +21,9 @@ extension String {
     /// catalog has no entry for it. A translation's written-out digits follow the locale (`localizedDigits`).
     /// For DISPLAY only; never store, compare or key on the result.
     var localizedDisplay: String {
+        #if os(watchOS)
+        if let translated = DataStrings.translations[self] { return translated.localizedDigits }
+        #endif
         let translated = Bundle.main.localizedString(forKey: self, value: self, table: nil)
         return translated == self ? self : translated.localizedDigits
     }
@@ -265,6 +268,23 @@ enum AppLanguage {
     private static let zeroLock = NSLock()
     private static var zeroCache: (locale: String, zero: UInt32?)?
 }
+
+#if os(watchOS)
+/// The Watch's translated data text (the tajweed course and the like), English to the reader's language. As
+/// ordinary strings tables it was 15 MB of a watch app that may not pass 75 MB, so `Scripts/trim_strings.py`
+/// ships it compressed, one file in each language's folder, and only `localizedDisplay` reads it. Empty in
+/// English and in the complication, which ships no data.
+private enum DataStrings {
+    static let translations: [String: String] = {
+        guard let url = Bundle.main.url(forResource: "DataStrings", withExtension: "deflate"),
+              let packed = try? Data(contentsOf: url),
+              let json = try? (packed as NSData).decompressed(using: .zlib) as Data,
+              let table = try? JSONDecoder().decode([String: String].self, from: json)
+        else { return [:] }
+        return table
+    }()
+}
+#endif
 
 extension String {
     /// Whether its first letter belongs to a script written from right to left (Arabic, Thaana, N'Ko).

@@ -94,10 +94,10 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Random Surah"].exists, "the summary still has a Random Surah capsule")
         XCTAssertTrue(openMoreMenu(app, expecting: ["Today"]), "the Quran More menu did not open")
         XCTAssertFalse(app.buttons["Sort"].exists, "the More menu still has Sort (the row at the bottom is its home)")
-        XCTAssertTrue(app.buttons["Read as Mushaf Pages"].exists || app.buttons["Read as Text List"].exists,
-                      "the More menu has no reading-mode switch")
-        XCTAssertTrue(app.buttons["Show as Grid"].exists || app.buttons["Show as List"].exists,
-                      "the More menu has no grid switch")
+        for layout in ["Pages", "Printed PDF"] {
+            XCTAssertTrue(app.buttons[layout].exists, "the More menu's Read Surahs As has no \(layout)")
+        }
+        XCTAssertTrue(app.buttons["Grid"].exists, "the More menu has no grid switch")
         for gone in ["Explore", "Open a Random Surah"] {
             XCTAssertFalse(app.buttons[gone].exists, "the More menu still has \(gone)")
         }
@@ -114,12 +114,12 @@ final class SimpleModeUITests: XCTestCase {
         for door in ["History", "Topics", "Planner"] {
             XCTAssertTrue(app.buttons[door].waitForExistence(timeout: 5), "no \(door) capsule under YOUR SUMMARY in Full Mode")
         }
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Show as Grid", "Show as List"]), "the Quran More menu did not open in Full Mode")
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Grid"]), "the Quran More menu did not open in Full Mode")
         XCTAssertFalse(app.buttons["Sort"].exists, "the Full Mode More menu still has Sort")
-        XCTAssertTrue(app.buttons["Read as Mushaf Pages"].exists || app.buttons["Read as Text List"].exists,
-                      "the Full Mode More menu has no reading-mode switch")
-        XCTAssertTrue(app.buttons["Show as Grid"].exists || app.buttons["Show as List"].exists,
-                      "the Full Mode More menu has no grid switch")
+        for layout in ["Pages", "Printed PDF"] {
+            XCTAssertTrue(app.buttons[layout].exists, "the Full Mode More menu's Read Surahs As has no \(layout)")
+        }
+        XCTAssertTrue(app.buttons["Grid"].exists, "the Full Mode More menu has no grid switch")
         for gone in ["Explore", "Open a Random Surah"] {
             XCTAssertFalse(app.buttons[gone].exists, "the Full Mode More menu still has \(gone)")
         }
@@ -176,7 +176,7 @@ final class SimpleModeUITests: XCTestCase {
                 XCTAssertGreaterThan(ascending.frame.minY, app.frame.height * 0.6,
                                      "the sort row is not at the bottom (simpleMode=\(simple))")
             }
-            XCTAssertTrue(openMoreMenu(app, expecting: ["Show as Grid", "Show as List"]),
+            XCTAssertTrue(openMoreMenu(app, expecting: ["Grid"]),
                           "the Quran More menu did not open (simpleMode=\(simple))")
             XCTAssertFalse(app.buttons["Sort"].exists, "the Quran More menu still has Sort (simpleMode=\(simple))")
             app.terminate()
@@ -284,7 +284,7 @@ final class SimpleModeUITests: XCTestCase {
     /// the control launch (the seed, no tap) still shows the switch on; after one tap on Simple Mode a
     /// fresh launch shows it off, with the caption naming Simple Mode as the reason.
     func testSimpleModeSwitchFoldsAdvanced() {
-        let seed = "advancedSettings_prayerCalculation=1,advancedSettings_naggingMode=1,simpleMode=0,gridModeSettingsRaw=1"
+        let seed = "advancedSettings_prayerCalculation=1,simpleMode=0,gridModeSettingsRaw=1"
         // A switch's label is its title then its caption ("Choose Automatically, Picks the method..."),
         // so it is matched by its start; it sits at the foot of a long page, so the list scrolls to it.
         let advancedSwitch: (XCUIApplication) -> XCUIElement = { app in
@@ -395,7 +395,7 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Islam tab")
         XCTAssertFalse(app.buttons["Show grid"].exists || app.buttons["Show list"].exists,
                        "the Islam tab still shows its grid button")
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Show as Grid", "Show as List"]),
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Grid"]),
                       "the Islam More menu has no grid switch")
     }
 
@@ -410,7 +410,7 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Settings tab")
         XCTAssertFalse(app.buttons["Show grid"].exists || app.buttons["Show list"].exists,
                        "the Settings tab still shows its grid button")
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Show as Grid", "Show as List"]),
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Grid"]),
                       "the Settings More menu has no grid switch")
         // Close the menu, then the Hadith tab: its grid switch moved the same way.
         app.tap()
@@ -419,7 +419,7 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Show grid"].exists || app.buttons["Show list"].exists,
                        "the Hadith tab still shows its grid button")
         XCTAssertTrue(app.buttons["Topics"].waitForExistence(timeout: 5), "no Topics capsule on the Hadith tab in Full Mode")
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Show as Grid", "Show as List"]),
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Grid"]),
                       "the Hadith More menu has no grid switch in Full Mode")
     }
 
@@ -438,11 +438,10 @@ final class SimpleModeUITests: XCTestCase {
         app.swipeDown(velocity: .fast)
         Thread.sleep(forTimeInterval: 1.5)
 
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Read as Mushaf Pages"]), "the More menu has no Read as Mushaf Pages")
-        let readAsPages = app.buttons["Read as Mushaf Pages"]
-        readAsPages.tap()
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Pages"]), "the More menu's Read Surahs As has no Pages")
+        app.buttons["Pages"].tap()
         XCTAssertTrue(app.staticTexts["Switch to Mushaf Pages?"].waitForExistence(timeout: 5),
-                      "Read as Mushaf Pages from the More menu did not ask first")
+                      "Pages from the More menu did not ask first")
         // Left unanswered: anchored to a toolbar button on iOS 26 the dialog has no Cancel (a tap
         // outside dismisses it), and answering would switch this simulator to page mode.
     }
@@ -450,14 +449,12 @@ final class SimpleModeUITests: XCTestCase {
     /// The Hadith tab's doors are capsules under its summary (2026-11-24), and a door there really opens
     /// its screen; the menu keeps its view item, by name.
     func testHadithMoreMenuOpensTopics() {
-        // Lists, so the menu's view item reads "Show as Grid": that symbol's name must not stand in
-        // for the title either.
         let app = launch(["-launchTabHadith", "-seedBool", "simpleMode=1,hadithGridMode=0"])
         let more = app.buttons["tabMoreMenu"]
         XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Hadith tab in Simple Mode")
-        // By NAME: before `TabMoreMenuItem`, VoiceOver (and so this query) read this item as
+        // By NAME: before `TabMoreMenuItem`, VoiceOver (and so this query) read the grid switch as
         // "Large Grid", its symbol's name.
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Show as Grid"]), "the Hadith More menu's view item lost its name")
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Grid"]), "the Hadith More menu's grid button lost its name")
         app.tap()
         let topics = app.buttons["Topics"]
         XCTAssertTrue(topics.waitForExistence(timeout: 5), "no Topics capsule on the Hadith tab")
@@ -643,7 +640,7 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground)
     }
 
-    /// Look and Feel through every door a person uses: the grid tile, then Show as List from the ⋯ menu
+    /// Look and Feel through every door a person uses: the grid tile, then List from the ⋯ menu
     /// and the list row, then back to the grid, a tile tap straight after a pop, and the Settings
     /// search result (a spotlight-style door, the third of the three that shared the stale-target
     /// bug `testSettingsGridTilesPush` describes). Each push is timed to its first control; a push that
@@ -683,9 +680,9 @@ final class SimpleModeUITests: XCTestCase {
         // Straight back in after the pop, no settling on the page.
         push("grid-tile-fast", via: tile, settle: false)
 
-        // Show as List from the ⋯ menu, then the row.
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Show as List"]), "the Settings More menu did not open")
-        app.buttons["Show as List"].tap()
+        // List from the ⋯ menu, then the row.
+        XCTAssertTrue(openMoreMenu(app, expecting: ["List"]), "the Settings More menu did not open")
+        app.buttons["List"].tap()
         Thread.sleep(forTimeInterval: 1)
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Look and Feel'")).firstMatch
         push("list-row", via: row)
@@ -693,8 +690,8 @@ final class SimpleModeUITests: XCTestCase {
 
         // Back to the grid, then the tile right after the switch.
         app.swipeDown(); app.swipeDown()
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Show as Grid"]), "the Settings More menu did not reopen")
-        app.buttons["Show as Grid"].tap()
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Grid"]), "the Settings More menu did not reopen")
+        app.buttons["Grid"].tap()
         push("grid-tile-after-switch", via: tile)
 
         // The Settings search result.
@@ -1457,7 +1454,7 @@ final class SimpleModeUITests: XCTestCase {
         let heldChecked = eventually { held.isSelected }
         if !heldChecked { attachScreenshot("Select Hadiths hold") }
         XCTAssertTrue(heldChecked, "a hold did not check the held hadith")
-        XCTAssertFalse(app.buttons["Share Hadith"].exists, "the hold opened the hadith's menu in select mode")
+        XCTAssertFalse(app.buttons["Study Hadith"].exists, "the hold opened the hadith's menu in select mode")
         guard scrollToMark(up: false, wanted: betweenLabel) != nil else {
             attachScreenshot("Select Hadiths run")
             return XCTFail("could not scroll back to the hadith between")
@@ -1483,7 +1480,7 @@ final class SimpleModeUITests: XCTestCase {
         more.press(forDuration: 0.7)
         XCTAssertFalse(app.buttons["Open a Random Surah"].exists, "the hold also opened More")
         more.tap()
-        let changedToGrid = app.buttons["Show as List"].waitForExistence(timeout: 5)
+        let changedToGrid = app.buttons["Grid"].waitForExistence(timeout: 5) && app.buttons["Grid"].isSelected
         if !changedToGrid {
             attachScreenshot("More after layout shortcut")
             print(app.debugDescription)
@@ -1499,8 +1496,8 @@ final class SimpleModeUITests: XCTestCase {
         let menu = app.buttons["ayahActionsMenu"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 15), "no ayah menu in the list reader")
         menu.tap()
-        for item in ["Bookmark Ayah", "Highlight", "Add Note", "See Tafsir", "Study Ayah", "Apply Settings",
-                     "Play Ayah", "Select Text", "Copy Ayah", "Select Ayahs", "Share Ayah"] {
+        for item in ["Bookmark", "Copy", "Share", "Highlight", "Add Note", "See Tafsir", "Study Ayah", "Apply Settings",
+                     "Select Text", "Select Ayahs"] {
             XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 5), "the ayah menu has no \(item)")
         }
         attachScreenshot("Ayah menu grouped")
@@ -1518,7 +1515,7 @@ final class SimpleModeUITests: XCTestCase {
         let menu = app.buttons["ayahActionsMenu"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 15), "no ayah menu in the list reader")
         menu.tap()
-        for item in ["Play This Ayah", "See Tafsir", "Copy Ayah", "Share Ayah", "More Actions\u{2026}"] {
+        for item in ["Bookmark", "Copy", "Share", "Play This Ayah", "See Tafsir", "More Actions\u{2026}"] {
             XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 5), "the Simple ayah menu has no \(item)")
         }
         XCTAssertFalse(app.buttons["Similar Ayahs"].exists, "the Simple ayah menu still carries the long list")

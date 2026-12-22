@@ -784,6 +784,10 @@ struct TajweedOverviewView: View {
 
                     ArticleParagraph(verbatim: String(localized: "Together, they ensure that each letter is pronounced distinctly and correctly."))
 
+                    #if os(iOS) && HAS_QURAN
+                    TajweedArt(.compare)
+                    #endif
+
                     // Abu, 2026-10-31: "give each letter its due haqq and instead of treating letters
                     // together just go one by one": the principle the two components serve, and the
                     // two slips it guards against (a vowel leaking into its neighbour; a heavy letter

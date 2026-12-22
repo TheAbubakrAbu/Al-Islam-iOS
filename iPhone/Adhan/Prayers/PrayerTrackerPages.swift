@@ -29,12 +29,10 @@ func trackerPercentText(_ percent: Int) -> String {
 }
 
 /// The symbol the prayer list gives each of the five (`Settings.prayerProtos`). Fajr's is an iOS 17
-/// symbol, and where it does not exist a row drawn here would lead with a blank.
+/// symbol, with a stand-in before it (`NewerSymbol`).
 func trackerPrayerSymbol(_ name: String) -> String {
     switch name {
-    case "Fajr":
-        if #available(iOS 17.0, *) { return "sun.horizon" }
-        return "sunrise"
+    case "Fajr": return NewerSymbol.named("sun.horizon")
     case "Dhuhr": return "sun.max"
     case "Asr": return "sun.min"
     case "Maghrib": return "sunset"
@@ -1125,9 +1123,9 @@ struct TrackerHelpSection: View {
     /// mode on should not be told to turn it on.
     private var naggingBlurb: String {
         if settings.naggingMode {
-            return String(localized: "Nagging mode is on: you are reminded before each prayer, then every 15 minutes, with final nudges at 10 and 5 minutes left. Adjust which prayers nag, and when they start, here.")
+            return String(localized: "Nagging Mode is on: it asks \u{201C}Did you pray?\u{201D} until you answer. Change which prayers it asks about, and when it starts, in Prayer Notifications.")
         }
-        return String(localized: "Turn on prayer notifications, or nagging mode, to be reminded before each prayer and again every 15 minutes until you have prayed.")
+        return String(localized: "Get a notification when each prayer begins, and turn on Nagging Mode to be asked \u{201C}Did you pray?\u{201D} until you answer.")
     }
 }
 

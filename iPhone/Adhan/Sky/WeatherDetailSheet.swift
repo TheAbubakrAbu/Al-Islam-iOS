@@ -54,7 +54,7 @@ struct WeatherDetailSheet: View {
                                 value: weather.precipitationChanceText ?? weather.precipitationText,
                                 detail: precipitationDetail(weather))
                             row(String(localized: "Visibility"), systemImage: "eye.fill", value: weather.visibilityText)
-                            row(String(localized: "Pressure"), systemImage: "gauge.with.dots.needle.33percent", value: weather.pressureText,
+                            row(String(localized: "Pressure"), systemImage: NewerSymbol.named("gauge.with.dots.needle.33percent"), value: weather.pressureText,
                                 detail: weather.pressureTrend)
                         }
 

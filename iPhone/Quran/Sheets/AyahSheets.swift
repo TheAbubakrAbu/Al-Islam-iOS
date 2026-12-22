@@ -1286,7 +1286,7 @@ struct AyahActionsSheet: View {
             list.append(AyahAction(
                 id: "settings",
                 title: String(localized: "Apply Settings"),
-                systemImage: pinned ? "slider.horizontal.2.square" : "slider.horizontal.3",
+                systemImage: pinned ? NewerSymbol.named("slider.horizontal.2.square") : "slider.horizontal.3",
                 kind: .settingsMenu
             ))
         }
@@ -1398,25 +1398,9 @@ struct AyahActionsSheet: View {
         case .repeatMenu:
             Menu {
                 // The menus' Repeat Ayah submenu, header included.
-                Text("Repeat Count")
-                    .foregroundStyle(.secondary)
-
-                ForEach([2, 3, 5, 10, 15, 20], id: \.self) { count in
-                    Button {
-                        settings.hapticFeedback()
-                        quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: count)
-                        closeAfterPlaying()
-                    } label: {
-                        Label("Repeat \(count)×", systemImage: "\(count).circle")
-                    }
-                }
-
-                Button {
-                    settings.hapticFeedback()
-                    quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: QuranPlayer.infiniteRepeat)
+                RepeatCountMenuItems { count in
+                    quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: count)
                     closeAfterPlaying()
-                } label: {
-                    Label("Repeat Forever", systemImage: "infinity")
                 }
                 // Play Custom Range is its own tile beside this one; it no longer ends this
                 // menu as well (the menus' one-home rule, 2026-10-21).
@@ -1796,7 +1780,19 @@ struct AyahActionsSheet: View {
         let compares = item("comparison", in: study) != nil
         let summarize = item("summarize", in: study)
         return Menu {
-            menuRow(item("bookmark", in: mark))
+            // Every ayah menu's first row (`AyahRow.ayahQuickRow`), with this sheet's own actions behind it.
+            MenuRow {
+                if let bookmark = item("bookmark", in: mark) {
+                    Toggle(isOn: Binding(get: { isBookmarked }, set: { _ in bookmark.action() })) {
+                        Label("Bookmark", systemImage: bookmark.systemImage)
+                    }
+                    .toggleStyle(.automatic)
+                }
+                if let copy = item("copy", in: text) {
+                    Button(action: copy.action) { Label("Copy", systemImage: copy.systemImage) }
+                }
+                Button(action: shareAction.action) { Label("Share", systemImage: shareAction.systemImage) }
+            }
             menuRow(item("highlight", in: mark))
             menuRow(item("note", in: mark))
             Divider()
@@ -1837,9 +1833,7 @@ struct AyahActionsSheet: View {
             menuRow(item("settings", in: study))
             Divider()
             menuRow(item("selectText", in: text))
-            menuRow(item("copy", in: text))
             menuRow(item("selectAyahs", in: text))
-            menuRow(shareAction)
             Divider()
             sheetSwitches
         } label: {

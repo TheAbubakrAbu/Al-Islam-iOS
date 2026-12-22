@@ -40,6 +40,8 @@ struct ProvingIslamView: View {
                     if query.isEmpty {
                         ResourceHeroSection(Self.hero.folding(.message))
 
+                        FaithPicturesSection(pictures: .proving)
+
                         chapterSections
 
                         ProvingIslamProofsSection()

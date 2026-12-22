@@ -240,13 +240,13 @@ struct SolarArcEntryView: View {
 
                 HStack {
                     if let sunrise = entry.fullPrayers.first(where: { $0.nameTransliteration == "Shurooq" }) {
-                        Label { Text(sunrise.time, style: .time) } icon: { Image(systemName: "sunrise.fill") }
+                        Label { Text(ClockFormat.string(sunrise.time)) } icon: { Image(systemName: "sunrise.fill") }
                     }
 
                     Spacer()
 
                     if let sunset = entry.fullPrayers.first(where: { $0.nameTransliteration == "Maghrib" }) {
-                        Label { Text(sunset.time, style: .time) } icon: { Image(systemName: "sunset.fill") }
+                        Label { Text(ClockFormat.string(sunset.time)) } icon: { Image(systemName: "sunset.fill") }
                     }
                 }
                 .font(.caption2)
@@ -451,7 +451,7 @@ struct SolarMoonBoardEntryView: View {
             Text(prayer.displayName.localizedDisplay)
                 .font(.caption2.weight(.semibold))
 
-            Text(prayer.time, style: .time)
+            Text(ClockFormat.string(prayer.time))
                 .font(.caption2.monospacedDigit())
         }
         .foregroundColor(prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle))

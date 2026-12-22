@@ -1,7 +1,11 @@
 // The sky behind the whole Adhan tab (Abu, 2026-10-11: "a setting (off by default) to make the whole
-// background of adhan tab sky color"). The same period gradient, stars and weather the sky card
-// paints, stretched under every row of the tab, deepened so the rows' white text reads over a
-// midday blue. `Settings.skyFillsAdhanTab` turns it on; AdhanView applies it through
+// background of adhan tab sky color"). The same period gradient and stars the sky card paints,
+// stretched under every row of the tab, deepened so the rows' white text reads over a midday blue.
+// The weather greys the colours and hides the stars here, but its clouds, rain and snow stay on the
+// card: behind the rows the clouds read as smudges and the rain ran through the words (Abu, 2026-12-21:
+// "either include weather animating and moving in the background or get rid of it from the background and
+// keep it in the solar countdown").
+// `Settings.skyFillsAdhanTab` turns it on; AdhanView applies it through
 // `skyPageFill(active:paused:)`, which also turns the rows to glass (`SkyPageFill.rowColor`) and
 // the list's content to the dark scheme.
 #if os(iOS)
@@ -54,12 +58,6 @@ struct SkyPageBackground: View {
                 .animation(.easeInOut(duration: 0.25), value: settings.skyGradientsJSON)
 
             StarFieldView(opacity: starOpacity, moment: moment, paused: paused)
-
-            if let weather, !weather.look.isClear {
-                SkyWeatherLayers(look: weather.look, night: starOpacity > 0.4 || !weather.isDaylight,
-                                  moves: !paused && !appearance.reduceAnimations)
-                    .transition(.opacity)
-            }
         }
     }
 }

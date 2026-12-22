@@ -55,7 +55,7 @@ struct PrayersEntryView: View {
                     .foregroundColor(tint)
             }
 
-            Text(prayer.time, style: .time)
+            Text(ClockFormat.string(prayer.time))
                 .font(.subheadline.monospacedDigit())
                 .foregroundColor(tint)
         }
@@ -165,7 +165,7 @@ struct PrayersEntryView: View {
                             .padding(.horizontal, 4)
 
                             HStack {
-                                Text("Starts at \(nextPrayer.time, style: .time)")
+                                Text("Starts at \(ClockFormat.string(nextPrayer.time))")
                                     .font(.caption)
 
                                 Text(nextPrayer.displayName.localizedDisplay)
@@ -322,7 +322,7 @@ struct PrayerTilesEntryView: View {
                     .fontWeight(current ? .heavy : .bold)
             }
 
-            Text(prayer.time, style: .time)
+            Text(ClockFormat.string(prayer.time))
                 .monospacedDigit()
         }
         .font(.subheadline)

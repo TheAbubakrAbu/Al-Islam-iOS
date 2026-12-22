@@ -251,7 +251,7 @@ struct NextPrayerDateLockView: View {
 
     var body: some View {
         if let next = entry.nextPrayer {
-            let headline = String(localized: "Next: \(next.displayName.localizedDisplay) at \(AdhanWidgetDateFormatting.shortTimeFormatter.string(from: next.time))")
+            let headline = String(localized: "Next: \(next.displayName.localizedDisplay) at \(ClockFormat.string(next.time))")
 
             if widgetFamily == .accessoryInline {
                 Label(headline, systemImage: next.image)

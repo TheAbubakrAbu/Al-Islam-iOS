@@ -40,6 +40,8 @@ struct FigureMap: Equatable {
         /// Its reach in degrees.
         let reach: Double
         var paint = 0
+        /// What a finger on its name reads.
+        var note = ""
     }
 
     let west: Double, east: Double, north: Double, south: Double

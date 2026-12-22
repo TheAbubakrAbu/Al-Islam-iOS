@@ -377,9 +377,7 @@ struct SettingsView: View {
                 settings.hapticFeedback()
                 withAnimation { settings.settingsGridMode.toggle() }
             }) {
-                TabMoreMenuItem(settings.settingsGridMode ? String(localized: "Show as List") : String(localized: "Show as Grid"),
-                                systemImage: settings.settingsGridMode ? "list.bullet" : "square.grid.2x2") {
-                    settings.hapticFeedback()
+                MenuGridSwitch(showsGrid: settings.settingsGridMode) {
                     withAnimation { settings.settingsGridMode.toggle() }
                 }
             }
@@ -735,6 +733,7 @@ struct SettingsView: View {
         case "prayerCalculation": return .prayerPage(.prayerCalculation)
         case "prayerOffsets": return .prayerPage(.manualOffsets)
         case "prayerNames": return .prayerPage(.customPrayerNames)
+        case "timeFormat": return .prayerPage(.timeFormat)
         case "skyColors": return .skyColors
         case "travelingMode": return .prayerPage(.travelingMode)
         case "flightMode": return .prayerPage(.flightMode)
@@ -742,6 +741,7 @@ struct SettingsView: View {
         case "prayerReminders": return .notificationsPage(.prayerReminders)
         case "prayerRemindersMore": return .notificationsPage(.prayerRemindersMore)
         case "nagging": return .notificationsPage(.naggingMode)
+        case "naggingOptions": return .notificationsPage(.naggingOptions)
         #endif
         #if HAS_QURAN
         case "quran": return .quranSettings
@@ -2427,7 +2427,7 @@ struct SimpleModeSettingsView: View {
                 // Rules 9 and 4 of the design (what Simple does once, and what it never hides): no
                 // trim row can carry either.
                 Section {
-                    Text("Turning Simple Mode on also turns off Show Advanced Settings on Prayer Calculation and Nagging Mode; each screen's ADVANCED switch brings its options back. Sheets, press-and-hold menus, search, play, the gear, the prayer bells and everything you made never change.")
+                    Text("Turning Simple Mode on also turns off Show Advanced Settings on Prayer Calculation; its ADVANCED switch brings the options back. Sheets, press-and-hold menus, search, play, the gear, the prayer bells and everything you made never change.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2616,13 +2616,10 @@ extension SettingsSearchEntry {
 
 /// The switch a simplified settings screen ends with. ONE PER SCREEN (Abu, 2026-09-22: "dont do one
 /// general advanced settings there, do that for each one - if it needs advanced mode then show it
-/// there"): the toggle writes `screen`'s own key, so turning the second half on under Nagging Mode
-/// leaves Prayer Calculation simple. Off, a screen keeps to its essentials and this section names
+/// there"): the toggle writes `screen`'s own key. Off, a screen keeps to its essentials and this section names
 /// what it is keeping out of sight (`hides`), so nobody wonders where an option went; the hidden
-/// options keep the values they hold. Two screens carry one since 2026-10-25 (Abu: "get rid of it
-/// all except for certain places"): Prayer Calculation and Nagging Mode, whose second halves are
-/// long and niche; every other screen shows everything it has. Compiles for the watch too (its
-/// Nagging Mode page uses it).
+/// options keep the values they hold. One screen carries it since 2026-12-22, Prayer Calculation, whose
+/// second half is long and niche; every other screen shows everything it has, or keeps it one door down.
 struct AdvancedSettingsSection: View {
     private let settings = Settings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -2634,9 +2631,8 @@ struct AdvancedSettingsSection: View {
     var hides: String? = nil
 
     /// False while this screen's advanced half would be empty ANYWAY, whatever the switch says
-    /// (Abu, 2026-09-22: "only show advanced setting if it applies"). Nagging Mode gates its whole
-    /// advanced half on the mode being on, and there a switch promising hidden options that do not
-    /// exist is worse than no switch at all.
+    /// (Abu, 2026-09-22: "only show advanced setting if it applies"): a switch promising hidden options
+    /// that do not exist is worse than no switch at all.
     ///
     /// The stored value is untouched when the section is away: flipping the gate back on brings the
     /// switch back exactly as it was left.
@@ -2655,7 +2651,7 @@ struct AdvancedSettingsSection: View {
     }
 
     private var caption: String {
-        // One line where there were three (Abu, 2026-10-19): both screens ended in the same paragraph.
+        // One line where there were three (Abu, 2026-10-19).
         if settings.advanced(screen) {
             return String(localized: "Everything this screen has is shown. Off keeps it to the essentials; what is set here still applies.")
         }
@@ -2674,7 +2670,7 @@ struct AdvancedSettingsSection: View {
 /// expected outcome, not a surprise; the screen's own ADVANCED section is there to turn it back off.
 ///
 /// Every screen's switch, not one: a search entry records only THAT the control is advanced, never
-/// which of the two screens owns it, and landing on a screen still hiding the very thing that was
+/// which screen owns it, and landing on a screen still hiding the very thing that was
 /// searched for is the failure this exists to prevent.
 struct AdvancedSettingsReveal: ViewModifier {
     let active: Bool

@@ -21,6 +21,7 @@ final class FlightPrayerTests: XCTestCase {
         let automatic: Bool
         let snoozed: Double
         let planData: Data
+        let traveling: Bool
         /// The stored Automatic calculation switch, as the store holds it (nil: never written).
         let automaticCalculation: Any?
     }
@@ -37,6 +38,7 @@ final class FlightPrayerTests: XCTestCase {
                                calculation: settings.prayerCalculation, hanafi: settings.hanafiMadhab,
                                automatic: settings.flightAutomatic, snoozed: settings.flightAskSnoozedUntil,
                                planData: settings.flightPlanData,
+                               traveling: settings.travelingMode,
                                automaticCalculation: UserDefaults.standard.object(forKey: "calculationAutomatic"))
         }
         // These tests move the location and the country (a flight ends in London; a refresh
@@ -49,6 +51,7 @@ final class FlightPrayerTests: XCTestCase {
         settings.flightAutomatic = true
         settings.flightAskSnoozedUntil = 0
         FlightMode.shared.replacePlanForTesting(nil)
+        settings.travelingMode = false
     }
 
     override func tearDown() async throws {
@@ -62,6 +65,7 @@ final class FlightPrayerTests: XCTestCase {
             settings.flightPlanData = saved.planData
             settings.currentLocation = saved.location
             settings.currentCountryCode = saved.country
+            settings.travelingMode = saved.traveling
             if let automatic = saved.automaticCalculation {
                 UserDefaults.standard.set(automatic, forKey: "calculationAutomatic")
             } else {
@@ -638,31 +642,99 @@ final class FlightPrayerTests: XCTestCase {
         XCTAssertFalse(FlightMode.isAirborne(speed: 0, altitude: 2_300), "standing in a high city")
     }
 
-    func testAFixInTheAirRaisesTheQuestionOnceAndNotNowIsRespected() {
+    /// Abu, 2026-12-21: "you don't even need permission ... just turn it on but then have a
+    /// confirmation dialog saying u wanna revert". Turned off, it stays off for the flight, and the
+    /// card stays up for as long as the phone is in the air.
+    func testAFixInTheAirTurnsItselfOnAndTurningItOffIsRespected() throws {
         let flight = FlightMode.shared
         let fix = FlightFix(latitude: 50, longitude: -30, altitude: 11_200, speed: 245, course: 80, time: Date())
         flight.note(fix: fix)
-        XCTAssertEqual(flight.detection?.fix, fix)
-        XCTAssertNil(flight.plan, "asking is not turning on")
+        XCTAssertEqual(flight.plan?.anchor, fix, "no permission asked first")
+        XCTAssertEqual(flight.plan?.startedItself, true, "the dialog asks afterwards")
+        XCTAssertEqual(flight.status, .inFlight)
+        XCTAssertNil(flight.offer, "on: nothing left to offer")
 
-        flight.declineDetection()
-        XCTAssertNil(flight.detection)
+        flight.revertAutomaticStart()
+        XCTAssertNil(flight.plan)
+        XCTAssertEqual(flight.offer, .flying, "plainly in the air: the card stays")
         flight.note(fix: fix)
-        XCTAssertNil(flight.detection, "not now means not on the next fix either")
+        XCTAssertNil(flight.plan, "turned off means not back on at the next fix")
+        XCTAssertEqual(flight.offer, .flying)
+        flight.declineOffer()
+        XCTAssertEqual(flight.offer, .flying, "still in the air, still offered")
 
+        // Taken back up from the card: the same flight, and nothing left to confirm.
+        flight.turnOn()
+        XCTAssertEqual(flight.plan?.anchor, fix)
+        XCTAssertNil(flight.plan?.startedItself)
+
+        flight.replacePlanForTesting(nil)
         Settings.shared.flightAskSnoozedUntil = 0
         Settings.shared.flightAutomatic = false
         flight.note(fix: fix)
-        XCTAssertNil(flight.detection, "the switch is off")
+        XCTAssertNil(flight.plan, "the switch is off")
+        XCTAssertEqual(flight.offer, .flying)
     }
 
-    func testSayingYesFollowsTheCourseBeingFlown() throws {
+    func testKeepingAnAutomaticStartOnlyAnswersTheQuestion() throws {
+        let flight = FlightMode.shared
+        flight.note(fix: FlightFix(latitude: 50, longitude: -30, altitude: 11_200, speed: 245, course: 80, time: Date()))
+        let before = try XCTUnwrap(flight.plan)
+        flight.keepAutomaticStart()
+        let after = try XCTUnwrap(flight.plan)
+        XCTAssertNil(after.startedItself)
+        XCTAssertEqual(before.route, after.route)
+        flight.revertAutomaticStart()
+        XCTAssertNotNil(flight.plan, "answered: there is nothing left to revert")
+    }
+
+    /// One wild reading must not turn anything on: speed alone needs a second fix behind it.
+    func testOneWildReadingIsNotAFlight() {
+        let now = Date()
+        func fix(_ speed: Double, _ altitude: Double?, _ ago: TimeInterval) -> FlightFix {
+            FlightFix(latitude: 50, longitude: -30, altitude: altitude, speed: speed, course: 80, time: now.addingTimeInterval(-ago))
+        }
+        XCTAssertTrue(FlightMode.isSurelyFlying(fix(245, 11_000, 0), after: nil))
+        XCTAssertFalse(FlightMode.isSurelyFlying(fix(245, nil, 0), after: nil))
+        XCTAssertFalse(FlightMode.isSurelyFlying(fix(245, 60, 0), after: nil))
+        XCTAssertTrue(FlightMode.isSurelyFlying(fix(245, nil, 0), after: fix(240, nil, 20)))
+        XCTAssertFalse(FlightMode.isSurelyFlying(fix(245, nil, 0), after: fix(240, nil, 1)), "the same burst")
+        XCTAssertFalse(FlightMode.isSurelyFlying(fix(245, nil, 0), after: fix(240, nil, 3_600)))
+        XCTAssertFalse(FlightMode.isSurelyFlying(fix(62, 2_600, 0), after: nil), "a slow, high fix is followed, not started from")
+    }
+
+    /// The GPS gives a fix a second while it is on. With no height in any of them, the run together
+    /// is what says it, although no two in a row are three seconds apart.
+    func testARunOfFixesASecondApartIsAFlight() {
+        let flight = FlightMode.shared
+        let now = Date()
+        for second in 0..<3 {
+            flight.note(fix: FlightFix(latitude: 50, longitude: -30 + Double(second) * 0.0035, altitude: nil, speed: 245, course: 80,
+                                       time: now.addingTimeInterval(Double(second))))
+        }
+        XCTAssertNil(flight.plan, "two seconds of it could still be a wild reading")
+        flight.note(fix: FlightFix(latitude: 50, longitude: -29.98, altitude: nil, speed: 245, course: 80, time: now.addingTimeInterval(4)))
+        XCTAssertEqual(flight.plan?.startedItself, true)
+    }
+
+    /// A run that opens on a slow reading, or that has gone on longer than two fixes may be apart,
+    /// still agrees with itself: what it is compared with moves along.
+    func testASlowFirstFixDoesNotHoldTheRunBack() {
+        let flight = FlightMode.shared
+        let now = Date()
+        flight.note(fix: FlightFix(latitude: 50, longitude: -30, altitude: 2_700, speed: 65, course: 80, time: now))
+        flight.note(fix: FlightFix(latitude: 50, longitude: -29.98, altitude: nil, speed: 210, course: 80, time: now.addingTimeInterval(8)))
+        XCTAssertNil(flight.plan)
+        flight.note(fix: FlightFix(latitude: 50, longitude: -29.96, altitude: nil, speed: 230, course: 80, time: now.addingTimeInterval(14)))
+        XCTAssertEqual(flight.plan?.startedItself, true)
+    }
+
+    func testStartingItselfFollowsTheCourseBeingFlown() throws {
         let flight = FlightMode.shared
         // With no last place to start from, the route begins at the fix.
         Settings.shared.currentLocation = nil
         let fix = FlightFix(latitude: 50, longitude: -30, altitude: 11_200, speed: 245, course: 90, time: Date())
         flight.note(fix: fix)
-        flight.beginFromDetection()
         let plan = try XCTUnwrap(flight.plan)
         XCTAssertTrue(plan.detected)
         XCTAssertNil(plan.destination)
@@ -880,22 +952,21 @@ final class FlightPrayerTests: XCTestCase {
         settings.homeLocation = irvine
         let heathrow = try place("LHR")
         flight.noteArrival(at: heathrow.coordinate, accuracy: 50, inline: true)
-        let asked = try XCTUnwrap(flight.detection)
-        XCTAssertNil(asked.fix)
-        XCTAssertEqual(asked.airport?.code, "LHR")
-        XCTAssertNil(flight.plan, "asking is not turning on")
+        XCTAssertEqual(flight.airportQuestion?.airport.code, "LHR")
+        XCTAssertEqual(flight.offer, .airport(heathrow), "a card on the Adhan tab, not only a banner")
+        XCTAssertNil(flight.plan, "asking is not turning on: never by itself at an airport")
 
-        flight.beginFromDetection()
+        flight.turnOn()
         let plan = try XCTUnwrap(flight.plan)
         XCTAssertTrue(plan.isWaiting)
         XCTAssertEqual(plan.origin?.code, "LHR")
-        XCTAssertNil(flight.detection)
+        XCTAssertNil(flight.airportQuestion)
 
         // A second settling in the same wait at the gate asks nothing more.
         flight.end(arrived: false)
         settings.flightAskSnoozedUntil = 0
         flight.noteArrival(at: heathrow.coordinate, accuracy: 50, inline: true)
-        XCTAssertNil(flight.detection)
+        XCTAssertNil(flight.airportQuestion)
     }
 
     // MARK: - The airport's banner waits out a stay
@@ -925,7 +996,7 @@ final class FlightPrayerTests: XCTestCase {
         try atHeathrow { flight, heathrow in
             let settled = Date()
             flight.noteArrival(at: heathrow.coordinate, accuracy: 50, time: settled, settled: true, inline: true)
-            XCTAssertNotNil(flight.detection, "the card asks at once")
+            XCTAssertNotNil(flight.airportQuestion, "the card asks at once")
             let due = try XCTUnwrap(flight.airportBannerDue)
             XCTAssertEqual(due.timeIntervalSince(settled), FlightMode.airportDwell, accuracy: 1)
             XCTAssertGreaterThanOrEqual(FlightMode.airportDwell, 20 * 60, "longer than a drop-off")
@@ -939,7 +1010,7 @@ final class FlightPrayerTests: XCTestCase {
         try atHeathrow { flight, heathrow in
             let seen = Date().addingTimeInterval(-6 * 60)
             flight.noteArrival(at: heathrow.coordinate, accuracy: 10, time: seen, inline: true)
-            XCTAssertEqual(flight.detection?.airport?.code, "LHR")
+            XCTAssertEqual(flight.airportQuestion?.airport.code, "LHR")
             XCTAssertNil(flight.airportBannerDue)
 
             flight.noteArrival(at: north(of: heathrow, by: 300), accuracy: 800, time: Date(), settled: true, inline: true)
@@ -960,7 +1031,7 @@ final class FlightPrayerTests: XCTestCase {
 
             let settled = Date().addingTimeInterval(-10 * 60)
             flight.noteArrival(at: near, accuracy: 1_200, time: settled, settled: true, inline: true)
-            XCTAssertEqual(flight.detection?.airport?.code, "LHR")
+            XCTAssertEqual(flight.airportQuestion?.airport.code, "LHR")
             XCTAssertNil(flight.airportBannerDue, "perhaps the terminal, perhaps the motorway past it")
 
             flight.noteArrival(at: heathrow.coordinate, accuracy: 50, inline: true)
@@ -976,11 +1047,11 @@ final class FlightPrayerTests: XCTestCase {
             flight.noteArrival(at: heathrow.coordinate, accuracy: 50, settled: true, inline: true)
             XCTAssertNotNil(flight.airportBannerDue)
             flight.noteDeparture(from: heathrow.coordinate, time: Date().addingTimeInterval(8 * 60))
-            XCTAssertNil(flight.detection)
+            XCTAssertNil(flight.airportQuestion)
             XCTAssertNil(flight.airportBannerDue)
 
             flight.noteArrival(at: heathrow.coordinate, accuracy: 50, settled: true, inline: true)
-            XCTAssertNotNil(flight.detection, "back for the flight itself")
+            XCTAssertNotNil(flight.airportQuestion, "back for the flight itself")
             XCTAssertNotNil(flight.airportBannerDue)
         }
     }
@@ -996,10 +1067,10 @@ final class FlightPrayerTests: XCTestCase {
             }
             flight.noteArrival(at: heathrow.coordinate, accuracy: 50, settled: true, inline: true)
             flight.note(fix: driving(3_000), accuracy: 30)
-            XCTAssertNotNil(flight.detection)
+            XCTAssertNotNil(flight.airportQuestion)
             XCTAssertNotNil(flight.airportBannerDue)
             flight.note(fix: driving(9_000), accuracy: 30)
-            XCTAssertNil(flight.detection)
+            XCTAssertNil(flight.airportQuestion)
             XCTAssertNil(flight.airportBannerDue)
         }
     }
@@ -1014,9 +1085,9 @@ final class FlightPrayerTests: XCTestCase {
             }
             flight.noteArrival(at: heathrow.coordinate, accuracy: 50, settled: true, inline: true)
             flight.note(fix: position(north(of: heathrow, by: 1_000)))
-            XCTAssertNotNil(flight.detection, "still there")
+            XCTAssertNotNil(flight.airportQuestion, "still there")
             flight.note(fix: position(north(of: heathrow, by: 40_000)))
-            XCTAssertNil(flight.detection)
+            XCTAssertNil(flight.airportQuestion)
             XCTAssertNil(flight.airportBannerDue)
         }
     }
@@ -1029,7 +1100,7 @@ final class FlightPrayerTests: XCTestCase {
                                settled: true, inline: true)
             XCTAssertLessThan(try XCTUnwrap(flight.airportBannerDue), Date(), "stayed already: the banner goes at once")
             flight.noteDeparture(from: heathrow.coordinate)
-            XCTAssertNotNil(flight.detection)
+            XCTAssertNotNil(flight.airportQuestion)
         }
     }
 
@@ -1042,9 +1113,9 @@ final class FlightPrayerTests: XCTestCase {
         XCTAssertNil(draft.origin)
         XCTAssertNil(draft.destination)
         XCTAssertTrue(draft.canStart)
-        XCTAssertNil(draft.plan(over: nil), "nothing to save: it starts as a flight that follows the GPS")
+        XCTAssertEqual(draft.plan(over: nil)?.isWaiting, true, "it starts as a flight that follows the GPS")
 
-        // With somewhere to land it becomes a timetable, which needs both ends.
+        // With somewhere to land and nowhere to leave from there is nothing to measure.
         draft.destination = try place("LHR")
         XCTAssertFalse(draft.canStart)
         draft.origin = try place("JFK")
@@ -1119,6 +1190,385 @@ final class FlightPrayerTests: XCTestCase {
         flight.note(fix: FlightFix(latitude: 33.6757, longitude: -117.8678, altitude: 15, speed: 0, course: nil, time: Date()), accuracy: 20)
         XCTAssertNil(flight.searchingSince, "found")
         XCTAssertEqual(flight.lookingForGPS(), 0)
+    }
+
+    // MARK: - What a real flight taught it (Abu, 2026-12-21)
+
+    /// A fix on the ground at a place, some minutes ago.
+    private func seen(at place: FlightPlace, minutesAgo: Double, speed: Double = 0) -> FlightFix {
+        FlightFix(latitude: place.latitude, longitude: place.longitude, altitude: 20, speed: speed, course: nil,
+                  time: Date().addingTimeInterval(-minutesAgo * 60))
+    }
+
+    /// A position with no speed, as Wi-Fi and cell towers give one.
+    private func note(_ point: FlightCoordinate, at time: Date, hasSignal: Bool = true) {
+        FlightMode.shared.note(position: point, accuracy: 65, time: time, hasSignal: hasSignal)
+    }
+
+    /// "If I was at an airport last I touched the app and then I'm flying and I turn on flight mode
+    /// manually u should be able to guess/assume that the last place I was at was my departure
+    /// airport." The last word before takeoff is often from beyond the runway's end.
+    func testTheAirportThePhoneWasLastAtIsWhereItLeftFrom() throws {
+        let flight = FlightMode.shared
+        let settings = Settings.shared
+        settings.currentLocation = irvine
+        let lax = try place("LAX")
+        flight.note(fix: seen(at: lax, minutesAgo: 170), accuracy: 20)
+        let offTheRunway = FlightGeometry.destination(from: lax.coordinate, bearing: 265, distance: 6_500)
+        flight.note(fix: FlightFix(latitude: offTheRunway.latitude, longitude: offTheRunway.longitude, altitude: 30, speed: 5,
+                                   course: nil, time: Date().addingTimeInterval(-150 * 60)), accuracy: 1_500)
+        let ground = try XCTUnwrap(flight.lastGround())
+        XCTAssertEqual(ground.place.code, "LAX")
+        XCTAssertTrue(ground.atAirport)
+
+        flight.turnOn()
+        XCTAssertEqual(flight.plan?.origin?.code, "LAX")
+        // And the plane found over Texas left there about when the distance says.
+        flight.note(fix: FlightFix(latitude: 33.5, longitude: -98, altitude: 11_000, speed: 245, course: 85, time: Date()))
+        let plan = try XCTUnwrap(flight.plan)
+        XCTAssertEqual(plan.origin?.code, "LAX")
+        let hours = Date().timeIntervalSince(plan.takeoff) / 3600
+        XCTAssertGreaterThan(hours, 1.7)
+        XCTAssertLessThan(hours, 2.6)
+    }
+
+    /// The same when it turned itself on: the origin is known without a word typed.
+    func testStartingItselfKnowsTheAirportItLeft() throws {
+        let flight = FlightMode.shared
+        Settings.shared.currentLocation = irvine
+        flight.note(fix: seen(at: try place("LAX"), minutesAgo: 150), accuracy: 20)
+        flight.note(fix: FlightFix(latitude: 33.5, longitude: -98, altitude: 11_000, speed: 245, course: 85, time: Date()))
+        XCTAssertEqual(flight.plan?.origin?.code, "LAX")
+        XCTAssertEqual(flight.plan?.startedItself, true)
+    }
+
+    /// "it said boarding in ten minutes I'm like dawg Im obviously flying": last heard of at an
+    /// airport two hours ago, and choosing where it lands must not make it a flight still to leave.
+    func testChoosingADestinationInTheAirIsNotADepartureStillToCome() throws {
+        let flight = FlightMode.shared
+        Settings.shared.currentLocation = irvine
+        let lax = try place("LAX")
+        var waiting = FlightPlan(origin: lax, destination: nil, departure: Date(), arrival: nil, anchor: nil, holdUntil: nil,
+                                 detected: true, originSeenAt: Date().addingTimeInterval(-2 * 3600), waitingSince: Date())
+        waiting.destination = try place("JFK")
+        waiting.leftInTheAir(around: Date().addingTimeInterval(-95 * 60), now: Date())
+        waiting = waiting.withFreshEstimate()
+        XCTAssertLessThan(waiting.takeoff, Date())
+        XCTAssertGreaterThan(waiting.landing, Date().addingTimeInterval(2 * 3600))
+        flight.replacePlanForTesting(waiting)
+        XCTAssertEqual(flight.status, .inFlight)
+
+        // A guess so old that the flight would be over is brought forward: nobody aboard has landed.
+        var stale = waiting
+        stale.arrival = nil
+        stale.leftInTheAir(around: Date().addingTimeInterval(-12 * 3600), now: Date())
+        stale = stale.withFreshEstimate()
+        XCTAssertGreaterThan(stale.landing, Date().addingTimeInterval(15 * 60))
+
+        // The form says the same: opened over the ocean, it starts in the air.
+        var draft = FlightDraft(existing: nil, takeoffGuess: Date().addingTimeInterval(-95 * 60))
+        XCTAssertTrue(draft.isFlying)
+        draft.origin = lax
+        draft.destination = try place("JFK")
+        draft.estimateArrival()
+        let saved = try XCTUnwrap(draft.plan(over: nil))
+        XCTAssertLessThan(saved.takeoff, Date())
+        XCTAssertGreaterThan(saved.landing, Date())
+    }
+
+    /// On the ground nobody knows when it leaves, so the form asks instead of the app guessing.
+    func testChoosingADestinationOnTheGroundAsksForTheTime() throws {
+        let flight = FlightMode.shared
+        Settings.shared.currentLocation = irvine
+        flight.note(fix: seen(at: try place("LAX"), minutesAgo: 1), accuracy: 20)
+        flight.turnOn()
+        XCTAssertNil(flight.takeoffGuess())
+        XCTAssertFalse(flight.choose(destination: try place("JFK")))
+        XCTAssertNil(flight.plan?.destination)
+        XCTAssertFalse(FlightDraft(existing: nil, takeoffGuess: flight.takeoffGuess()).isFlying)
+    }
+
+    /// "But what happens if always on isn't on": the phone was last heard of at home hours ago, never at
+    /// an airport, and nothing answers now. Setting up a flight then is not setting up one still to leave.
+    func testLastSeenAtHomeWithNoSignalIsStillInTheAir() throws {
+        let flight = FlightMode.shared
+        Settings.shared.currentLocation = irvine
+        // Mission Viejo: a drive from every airport.
+        let home = FlightCoordinate(latitude: 33.5965, longitude: -117.6590)
+        defer { flight.setOutOfReachForTesting(nil) }
+
+        flight.note(fix: FlightFix(latitude: home.latitude, longitude: home.longitude, altitude: 30, speed: 0, course: nil,
+                                   time: Date().addingTimeInterval(-5 * 3600)), accuracy: 20)
+        flight.setOutOfReachForTesting(true)
+        // Nothing asks or turns itself on for it: no signal at home looks the same.
+        XCTAssertFalse(flight.seemsAirborne())
+        XCTAssertNil(flight.offer)
+        // Whoever is setting a flight up is told apart from somebody still to leave.
+        let guess = try XCTUnwrap(flight.takeoffGuess())
+        XCTAssertLessThanOrEqual(guess, Date().addingTimeInterval(-29 * 60))
+        XCTAssertGreaterThan(guess, Date().addingTimeInterval(-5 * 3600))
+        XCTAssertTrue(FlightDraft(existing: nil, takeoffGuess: guess).isFlying)
+        flight.turnOn()
+        XCTAssertTrue(flight.choose(destination: try place("JFK")))
+        XCTAssertEqual(flight.status, .inFlight)
+        XCTAssertGreaterThan(try XCTUnwrap(flight.plan?.landing), Date())
+        // And the prayers of the flight are there to be announced, with no fix at all.
+        XCTAssertNotNil(flight.currentTimeline())
+
+        // With a signal, or seen minutes ago, it has not left.
+        flight.setOutOfReachForTesting(false)
+        flight.replacePlanForTesting(nil)
+        flight.note(fix: FlightFix(latitude: home.latitude, longitude: home.longitude, altitude: 30, speed: 0, course: nil,
+                                   time: Date().addingTimeInterval(-5 * 3600)), accuracy: 20)
+        XCTAssertNil(flight.takeoffGuess())
+        flight.setOutOfReachForTesting(true)
+        flight.note(fix: FlightFix(latitude: home.latitude, longitude: home.longitude, altitude: 30, speed: 0, course: nil,
+                                   time: Date().addingTimeInterval(-20 * 60)), accuracy: 20)
+        XCTAssertNil(flight.takeoffGuess())
+    }
+
+    /// A home four kilometres from the runway is a home: losing the signal there asks about no flight.
+    func testAHomeBesideTheAirportIsNotTheAirport() throws {
+        let flight = FlightMode.shared
+        let settings = Settings.shared
+        let before = settings.homeLocation
+        defer {
+            settings.homeLocation = before
+            flight.setOutOfReachForTesting(nil)
+        }
+        let sna = try place("SNA")
+        let home = FlightGeometry.destination(from: sna.coordinate, bearing: 70, distance: 3_500)
+        settings.currentLocation = irvine
+        settings.homeLocation = Location(city: "Irvine, CA", latitude: home.latitude, longitude: home.longitude)
+        flight.setOutOfReachForTesting(true)
+
+        flight.note(fix: FlightFix(latitude: home.latitude, longitude: home.longitude, altitude: 20, speed: 0, course: nil,
+                                   time: Date().addingTimeInterval(-40 * 60)), accuracy: 20)
+        XCTAssertEqual(flight.lastGround()?.place.code, "SNA", "still the likeliest airport to leave from")
+        XCTAssertEqual(flight.lastGround()?.atAirport, false)
+        XCTAssertFalse(flight.seemsAirborne())
+
+        // At the terminal, the same silence says something.
+        flight.note(fix: seen(at: sna, minutesAgo: 30), accuracy: 20)
+        XCTAssertEqual(flight.lastGround()?.atAirport, true)
+        XCTAssertTrue(flight.seemsAirborne())
+    }
+
+    /// "I should be able to put a departure airport without putting arrival I've told u this before."
+    func testADepartureAirportAloneIsEnough() throws {
+        var draft = FlightDraft(existing: nil)
+        draft.origin = try place("ORD")
+        draft.originIsTheirs = true
+        XCTAssertNil(draft.problem)
+        XCTAssertTrue(draft.canSave)
+        let plan = try XCTUnwrap(draft.plan(over: nil))
+        XCTAssertEqual(plan.origin?.code, "ORD")
+        XCTAssertNil(plan.destination)
+        XCTAssertTrue(plan.isWaiting)
+
+        // Chosen, it stands: neither the drive there nor a fix elsewhere on the ground moves it.
+        let flight = FlightMode.shared
+        Settings.shared.currentLocation = irvine
+        flight.replacePlanForTesting(plan)
+        flight.note(fix: seen(at: try place("LAX"), minutesAgo: 0), accuracy: 20)
+        XCTAssertEqual(flight.plan?.origin?.code, "ORD")
+
+        // On a flight already followed, the airport alone moves the takeoff and nothing else.
+        flight.replacePlanForTesting(nil)
+        flight.note(fix: FlightFix(latitude: 40.5, longitude: -100, altitude: 11_000, speed: 240, course: 85, time: Date()))
+        flight.choose(origin: try place("LAX"))
+        let near = try XCTUnwrap(flight.plan?.takeoff)
+        flight.choose(origin: try place("HNL"))
+        let far = try XCTUnwrap(flight.plan?.takeoff)
+        XCTAssertLessThan(far, near.addingTimeInterval(-3 * 3600), "farther away, so it left sooner")
+        XCTAssertNil(flight.plan?.destination)
+        XCTAssertEqual(flight.status, .inFlight)
+    }
+
+    /// "if I give u a departure airport and an arrival airport and the time I got there update the
+    /// arrival time." An arrival nobody typed follows the airports and the departure; a typed one
+    /// stands.
+    func testTheArrivalFollowsWhatItWasWorkedOutFrom() throws {
+        let flight = FlightMode.shared
+        let departs = Date().addingTimeInterval(2 * 3600)
+        var draft = FlightDraft(existing: nil)
+        draft.origin = try place("LAX")
+        draft.destination = try place("JFK")
+        draft.departure = departs
+        draft.departureIsTheirs = true
+        draft.estimateArrival()
+        let first = try XCTUnwrap(draft.plan(over: nil)).withFreshEstimate()
+        XCTAssertEqual(first.arrivalIsEstimate, true)
+        let hours = try XCTUnwrap(first.arrival).timeIntervalSince(departs) / 3600
+        XCTAssertGreaterThan(hours, 4.5)
+        XCTAssertLessThan(hours, 6)
+
+        // Another destination on the live flight: the arrival goes with it.
+        flight.replacePlanForTesting(first)
+        XCTAssertTrue(flight.choose(destination: try place("LHR")))
+        let longer = try XCTUnwrap(flight.plan?.arrival)
+        XCTAssertGreaterThan(longer, try XCTUnwrap(first.arrival).addingTimeInterval(3 * 3600))
+
+        // An hour later in the form: an hour later at the other end.
+        var later = FlightDraft(existing: first)
+        later.departure = departs.addingTimeInterval(3600)
+        later.estimateArrival()
+        XCTAssertEqual(later.arrival.timeIntervalSince(try XCTUnwrap(first.arrival)), 3600, accuracy: 90)
+
+        // Typed off a ticket, it stands.
+        var typed = try plan("LAX", "JFK", departs: departs, hours: 5.5)
+        let ticket = typed.arrival
+        typed = typed.withFreshEstimate()
+        XCTAssertEqual(typed.arrival, ticket)
+        XCTAssertNil(typed.arrivalIsEstimate)
+    }
+
+    /// A flight typed for this evening, and a fix on its own way this morning: the time was typed
+    /// wrong, and the plane is where the GPS says.
+    func testAMistypedDepartureGivesWayToThePlane() throws {
+        let flight = FlightMode.shared
+        flight.replacePlanForTesting(try plan("LAX", "JFK", departs: Date().addingTimeInterval(9 * 3600), hours: 5.3))
+        XCTAssertEqual(flight.status, .upcoming)
+        flight.note(fix: FlightFix(latitude: 38.8, longitude: -98, altitude: 11_200, speed: 245, course: 72, time: Date()))
+        XCTAssertEqual(flight.status, .inFlight)
+        XCTAssertLessThan(try XCTUnwrap(flight.plan?.takeoff), Date().addingTimeInterval(-3600))
+
+        // Going the other way it is some other flight, and the one typed for later stands.
+        flight.replacePlanForTesting(try plan("LAX", "JFK", departs: Date().addingTimeInterval(9 * 3600), hours: 5.3))
+        flight.note(fix: FlightFix(latitude: 38.8, longitude: -98, altitude: 11_200, speed: 245, course: 255, time: Date()))
+        XCTAssertEqual(flight.status, .upcoming)
+        XCTAssertNil(flight.plan?.anchor)
+    }
+
+    /// "Have an option to pause flight mode rather than end it so there's pause and end."
+    func testPausedItKeepsTheFlightAndChangesNothing() throws {
+        let flight = FlightMode.shared
+        flight.replacePlanForTesting(try plan("JFK", "LHR", departs: Date().addingTimeInterval(-3 * 3600), hours: 7))
+        XCTAssertNotNil(flight.currentTimeline())
+        let before = try XCTUnwrap(flight.plan)
+
+        flight.pause()
+        XCTAssertEqual(flight.status, .paused)
+        XCTAssertNil(flight.currentTimeline(), "the ground's own times stand")
+        XCTAssertNil(flight.offer, "paused is an answer: nothing asks")
+        XCTAssertEqual(flight.plan?.origin?.code, "JFK")
+        flight.note(fix: FlightFix(latitude: 51, longitude: -30, altitude: 11_000, speed: 245, course: 80, time: Date()))
+        XCTAssertEqual(flight.status, .paused, "a fix in the air does not resume it")
+        XCTAssertNil(flight.plan?.anchor)
+
+        flight.resume()
+        XCTAssertEqual(flight.status, .inFlight)
+        XCTAssertNotNil(flight.plan?.anchor, "it carries on from the newest fix")
+        XCTAssertEqual(flight.plan?.arrival, before.arrival)
+        XCTAssertNotNil(flight.currentTimeline())
+        XCTAssertNil(FlightMode.shared.plan?.pausedAt)
+    }
+
+    /// "Should be able to tell when I land too." Off the plane the phone is on Wi-Fi and towers,
+    /// which give a position and no speed. Two from one place, a minute apart, are a landing; one
+    /// is not, and neither is a cabin's Wi-Fi with no mobile signal over the ocean.
+    func testLandingIsHeardFromTowersAndWiFi() throws {
+        let flight = FlightMode.shared
+        let heathrow = try place("LHR")
+        let now = Date()
+        func fly() throws {
+            var typed = try plan("JFK", "LHR", departs: now.addingTimeInterval(-7 * 3600), hours: 7.3)
+            typed.anchor = FlightFix(latitude: 51.8, longitude: -3, altitude: 7_000, speed: 210, course: 100,
+                                     time: now.addingTimeInterval(-25 * 60))
+            typed.everAloft = true
+            flight.replacePlanForTesting(typed)
+        }
+        try fly()
+        note(heathrow.coordinate, at: now)
+        XCTAssertNotNil(flight.plan, "one position is not enough")
+        note(heathrow.coordinate, at: now.addingTimeInterval(20))
+        XCTAssertNotNil(flight.plan, "nor two in the same breath")
+        note(heathrow.coordinate, at: now.addingTimeInterval(80))
+        XCTAssertNil(flight.plan)
+        XCTAssertEqual(flight.arrival?.place?.code, "LHR")
+
+        // Mid-ocean, the router's last address twice over: no signal, nowhere near the landing.
+        try fly()
+        let shannon = FlightCoordinate(latitude: 52.7, longitude: -8.92)
+        note(shannon, at: now, hasSignal: false)
+        note(shannon, at: now.addingTimeInterval(120), hasSignal: false)
+        XCTAssertNotNil(flight.plan)
+
+        // Moving, the second position is kilometres on: still flying.
+        try fly()
+        note(FlightGeometry.destination(from: heathrow.coordinate, bearing: 270, distance: 40_000), at: now)
+        note(FlightGeometry.destination(from: heathrow.coordinate, bearing: 270, distance: 25_000), at: now.addingTimeInterval(90))
+        XCTAssertNotNil(flight.plan)
+    }
+
+    /// "Even if I cancel flight mode if I'm clearly on a plane put the section there asking if I
+    /// want to turn it on." It brings back the same flight.
+    func testEndedInTheAirItOffersTheSameFlightBack() throws {
+        let flight = FlightMode.shared
+        let typed = try plan("JFK", "LHR", departs: Date().addingTimeInterval(-3 * 3600), hours: 7)
+        flight.replacePlanForTesting(typed)
+        flight.end(arrived: false)
+        XCTAssertNil(flight.plan)
+        XCTAssertEqual(flight.offer, .ended)
+        flight.turnOn()
+        XCTAssertEqual(flight.plan?.destination?.code, "LHR")
+        XCTAssertEqual(flight.plan?.arrival, typed.arrival)
+        XCTAssertNil(flight.offer)
+
+        // Down again, the offer goes: two hours' drive from nowhere near the sky.
+        flight.end(arrived: false)
+        XCTAssertEqual(flight.offer, .ended)
+        flight.note(fix: seen(at: try place("LHR"), minutesAgo: 0), accuracy: 20)
+        XCTAssertNil(flight.offer)
+        XCTAssertEqual(Settings.shared.flightAskSnoozedUntil, 0, "and the next flight may turn itself on")
+    }
+
+    /// "On flight mode shouldn't it also be traveling mode too?" On with the takeoff and once, so
+    /// turning it off by hand in the air stands; back off only if the flight turned it on and has
+    /// come home.
+    func testAFlightIsTraveling() throws {
+        let flight = FlightMode.shared
+        let settings = Settings.shared
+        let savedHome = settings.homeLocation
+        defer { settings.homeLocation = savedHome }
+        settings.homeLocation = irvine
+        let fix = FlightFix(latitude: 50, longitude: -30, altitude: 11_200, speed: 245, course: 80, time: Date())
+        flight.note(fix: fix)
+        XCTAssertTrue(settings.travelingMode)
+        XCTAssertEqual(flight.plan?.turnedTravelOn, true)
+        XCTAssertTrue(flight.holdsTravelingMode)
+
+        settings.travelingMode = false
+        flight.refresh()
+        XCTAssertFalse(settings.travelingMode, "turned off by hand, it stays off")
+        flight.pause()
+        XCTAssertTrue(flight.holdsTravelingMode, "paused on the way, the journey goes on")
+        flight.resume()
+
+        // Landed in London: the journey goes on. Landed at home: it is over.
+        settings.travelingMode = true
+        settings.settleTravelingModeAfterFlight(at: try place("LHR").coordinate, landed: true)
+        XCTAssertTrue(settings.travelingMode)
+        settings.settleTravelingModeAfterFlight(at: try place("SNA").coordinate, landed: true)
+        XCTAssertFalse(settings.travelingMode)
+
+        // Waiting at the gate is not a journey yet.
+        flight.replacePlanForTesting(nil)
+        flight.note(fix: seen(at: try place("LAX"), minutesAgo: 1), accuracy: 20)
+        flight.turnOn()
+        XCTAssertFalse(settings.travelingMode)
+    }
+
+    /// The compass on the Adhan tab is the aircraft's while it flies: from the city left behind it
+    /// pointed at a different Makkah.
+    func testTheCompassStandsWhereThePlaneIs() throws {
+        let flight = FlightMode.shared
+        flight.note(fix: FlightFix(latitude: 50, longitude: -30, altitude: 11_200, speed: 245, course: 80, time: Date()))
+        let here = try XCTUnwrap(flight.aircraftLocation())
+        XCTAssertEqual(here.latitude, 50, accuracy: 0.2)
+        XCTAssertEqual(here.longitude, -30, accuracy: 0.3)
+        flight.pause()
+        XCTAssertNil(flight.aircraftLocation())
     }
 
     // MARK: - Where to pray it (How to Pray on a Plane)

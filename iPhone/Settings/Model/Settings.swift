@@ -845,6 +845,11 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             if appGroupUserDefaults?.object(forKey: "travelingShowFullPrayers") == nil {
                 appGroupUserDefaults?.setValue(travelingShowFullPrayers, forKey: "travelingShowFullPrayers")
             }
+            // The clock the widgets write their times on, should their copy ever differ from the app's.
+            if appGroupUserDefaults?.string(forKey: "clockHours") ?? "automatic" != clockHours
+                || appGroupUserDefaults?.object(forKey: "clockShowsPeriod") as? Bool ?? true != clockShowsPeriod {
+                mirrorClockFormat()
+            }
             let seedKey = "appGroupMirrorsSeeded.v1"
             if appGroupUserDefaults?.bool(forKey: seedKey) != true {
                 // switchHijriDateAtMaghrib: users who enabled the toggle before the mirror existed would
@@ -1253,7 +1258,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         #if HAS_ADHAN
         keys += prayerOffsetKeys + [
             "switchHijriDateAtMaghrib", "skyGradients", "showSkyScene", "skySceneStyle", "skyShowsWeather",
-            "customFajrAngle", "customIshaAngle",
+            "customFajrAngle", "customIshaAngle", "clockHours", "clockShowsPeriod",
         ]
         #endif
         #if HAS_QURAN
@@ -1281,6 +1286,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         group.setValue(skyShowsWeather, forKey: "skyShowsWeather")
         group.setValue(customFajrAngle, forKey: "customFajrAngle")
         group.setValue(customIshaAngle, forKey: "customIshaAngle")
+        mirrorClockFormat()
         #endif
         #if HAS_QURAN
         for key in ["lastListenedAyahData", "lastListenedSurahData"] {
@@ -1389,6 +1395,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "flightPlanData", "flightAskSnoozedUntil", "flightLastNotificationAt",
         // The question asked at an airport (FlightMode.swift keeps these three itself).
         "flightPendingAirport", "flightLastAirportQuestionAt", "flightDeclinedAirports",
+        // The banner behind that question, and where this phone was last seen on the ground and in the
+        // air (FlightMode.swift): location, like the plan itself.
+        "flightAirportBannerDue", "flightAirportVisit", "flightAirportSure", "flightIgnoredAirportBanners",
+        "flightGroundSightings", "flightLastAloft", "flightEndedPlan", "flightLostDeclinedUntil",
         // The last Apple Weather reading for the sky (SkyWeather.swift): this place, this hour.
         "skyWeather",
         // Which translation's text was fetched onto this device, when its version was last looked up, and whether
@@ -1401,7 +1411,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // retired at launch (`migrateHelpShortcuts`).
         "showHelpShortcuts",
         "didAdoptMinshawiAdhanDefault", "ReciterDownloadManagerDedupeVersion", "hadithLastRead", "groupBySurah",
-        "advancedSettingsPerScreenMigrated", "advancedSwitchesTrimmed", "gridModesPerScreenMigrated", "historyCardSwitchesRemoved",
+        "advancedSettingsPerScreenMigrated", "advancedSwitchesTrimmed", "advancedSwitchesTrimmed.2026-12-22", "gridModesPerScreenMigrated", "historyCardSwitchesRemoved",
         "tutorialNudgesReset.2026-12-02b", "skyAndCompactRowsAdopted.2026-12-19",
         // What was last scheduled, played or drawn here.
         "lastCalculationNotificationAt", "lastTravelingNotificationAt", "lastScheduledHijriYear",
@@ -1409,7 +1419,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // The Quran Planner reminder as this phone last scheduled it, kept so Allow Notifications can
         // re-add it (`QuranPlannerReminder.rearmIfKept`); its time and switch are the preferences.
         "quranPlannerReminderLast",
-        "dailyWidgetsWrittenDay", "quranWidgetSnapshot", "dailyWidgetSnapshot", "mushaf.lastPageGeometry",
+        "dailyWidgetsWrittenDay", "quranWidgetSnapshot", "dailyWidgetSnapshot", "hadithWidgetSnapshot", "mushaf.lastPageGeometry",
+        // The optional prayers the widgets count to, written from the switches themselves
+        // (`widgetOptionalPrayerNames`), which are the preferences.
+        "widgetOptionalPrayers",
         // The week of the tracker the widgets draw from, mirrored into the app group
         // (`TrackerWidgetBridge.publishNow`): rebuilt from the tracker itself on every write and every
         // launch, so a backup carries the tracker and never this copy of it.
@@ -1439,13 +1452,14 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "appReviewMajorSetbacks", "appReviewBankedWin", "appReviewBankedAt",
         // Retired keys an older build left in the domain; nothing reads them now (`arabicGridMode`: the
         // pre-4.6.0 alphabet switch the per-screen `gridModeArabicRaw` replaced; `shouldShowRateAlert`:
-        // the old review latch, migrated once by AppReview and never read again; the seven
-        // `advancedSettings_<screen>` switches of the screens that lost theirs on 2026-10-25;
+        // the old review latch, migrated once by AppReview and never read again; the eight
+        // `advancedSettings_<screen>` switches of the screens that lost theirs (`retiredStorageKeys`);
         // `showJuzJumpGrid`: the fold of the JUMP TO JUZ card the juz rail replaced on 2026-10-27;
-        // `hadithChainShowsEnglish`: the chain sheet's English switch, always on since 2026-11-15).
+        // `hadithChainShowsEnglish`: the chain sheet's English switch, always on since 2026-11-15;
+        // `keepAyahSheetOpen`: Keep Sheet Open under its first name, removed at every launch).
         "foregroundAdhanLastPlayedID", "gridMode", "islamGridMode", "namesGridMode", "arabicGridMode",
-        "shouldShowRateAlert", "showJuzJumpGrid", "hadithChainShowsEnglish",
-    ] + AdvancedScreen.retiredStorageKeys + [
+        "shouldShowRateAlert", "showJuzJumpGrid", "hadithChainShowsEnglish", "keepAyahSheetOpen",
+    ] + AdvancedScreen.retiredStorageKeys + pauseStorageKeys + [
         // Today's picks: tomorrow they are wrong anyway.
         "hijriDate", "ayahOfTheDayHiddenDate", "ayahOfTheDayOverride", "hadithOfTheDayHiddenDate", "hadithOfTheDayOverride", "hadithOfTheDayResolved",
         // DEBUG screenshot overrides read back from the launch arguments (`-fakeHeading`, QiblaView).
@@ -1455,18 +1469,27 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "simulatorAdhanSound", "simulatorScheduleBuiltWithSound",
     ]
 
+    /// The pauses running on this phone: the nagging pause and the two of "Pause for Today". A pause is a
+    /// moment, not a choice to carry, and a backup saved during one would silence the adhans of the phone
+    /// it is restored to. The one device-only group a reset still clears (`isResetSpared`): after
+    /// "Reset Settings" the notifications sound again.
+    static let pauseStorageKeys: [String] = ["naggingPausedUntil", "preNotificationsPausedUntil", "notificationsPausedUntil"]
+
     /// Whole families that are device-only: the watch sync's bookkeeping, and the backup's own
     /// (`cloudBackup.` is this device's iCloud claim: which profile it writes, its device id, the
     /// history, the offer's seen flag; a reset that wiped it turned the backup off silently, and the
     /// next launch minted a new device id, so the device's own profile looked like another device's).
     /// `whatsNew.`: the version this device was last shown What's New for (WhatsNew.swift).
-    static let deviceOnlyStoragePrefixes: [String] = ["watchSync.", "cloudBackup.", "whatsNew."]
+    /// `appUpdate.`: what the App Store last said, and the update last offered here (AppUpdateCheck.swift).
+    /// `ayahSheetMediumRoom.`: this screen's geometry, one key per window size (`AyahSheetMediumRoom`).
+    static let deviceOnlyStoragePrefixes: [String] = ["watchSync.", "cloudBackup.", "whatsNew.", "appUpdate.", "ayahSheetMediumRoom."]
 
     /// A keep-content reset spares these along with the content, because they are neither a
     /// preference nor content. A full erase deletes them: it IS a fresh install, and
     /// `CloudBackupManager` forgets its claim on `contentErasedNotification`.
     static func isResetSpared(_ key: String) -> Bool {
-        deviceOnlyStorageKeySet.contains(key) || deviceOnlyStoragePrefixes.contains(where: key.hasPrefix)
+        if pauseStorageKeys.contains(key) { return false }
+        return deviceOnlyStorageKeySet.contains(key) || deviceOnlyStoragePrefixes.contains(where: key.hasPrefix)
             || key.hasSuffix(UserDataRescue.rescueSuffix)
     }
 
@@ -2124,6 +2147,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("prayerNotificationEnglishNames") var prayerNotificationEnglishNames = false {
         didSet { self.fetchPrayerTimesDebounced(notification: true) }
     }
+    /// The previews of what the prayers will send, on Prayer Notifications and each prayer's page, put away by
+    /// their Hide (`NotificationPreviewHeader`). One choice for all of them.
+    @Setting("notificationPreviewHidden") var notificationPreviewHidden = false
 
     /// "Time for Dhuhr at 12:31 PM in Irvine [ends at 3:45 PM]": the at-time notification of Dhuhr,
     /// Asr, Maghrib and Isha also says when its time runs out (a reader's ask, 2026-12-01). Fajr has
@@ -2298,6 +2324,11 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// rows be on. change for everyone"; `adoptSkyAndCompactRowsOnce`), off until then. Only read while
     /// `showSkyView` is on, because it IS the sky.
     @Setting("skyFillsAdhanTab") var skyFillsAdhanTab: Bool = true
+
+    /// How the sky card draws the day (`SkyCountdownStyle`): "horizon", the sun on its arc over the
+    /// skyline, or "dial", the whole day as a ring with the time left inside it. The third look, None, is
+    /// `showSkyView` off, and leaves this as it was. The phone's alone.
+    @Setting("skyCountdownStyle") var skyCountdownStyle: String = "horizon"
 
     /// Apple Weather on the sky (Abu, 2026-10-11): clouds, rain and fog tint the gradient and the
     /// temperature, UV index and humidity sit on the card, in the glance wall and on the sky widgets.
@@ -2556,16 +2587,17 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
 
     // Flight Mode (iPhone/Adhan/Prayers/FlightMode.swift): prayer times that follow an aircraft.
 
-    /// Ask about Flight Mode when a GPS fix shows airliner speed and height. On by default, as
-    /// Automatic Traveling Mode is: the question is a card, never a change made unasked.
+    /// Turn Flight Mode on when a GPS fix shows airliner speed and height, and ask about it at an
+    /// airport. On by default, as Automatic Traveling Mode is, and like it a change made this way
+    /// is announced and put back with one tap.
     @Setting("flightAutomatic") var flightAutomatic: Bool = true
 
     /// The flight being followed (`FlightPlan`, JSON); empty when there is none. Owned by
     /// `FlightMode`, which is the only writer.
     @Setting("flightPlanData") var flightPlanData: Data = Data()
 
-    /// "Not Now" on the card, or a flight ended by hand: no question before this moment (seconds
-    /// since 1970).
+    /// A flight ended by hand, or one that turned itself on and was turned off: nothing turns on by
+    /// itself before this moment (seconds since 1970).
     @Setting("flightAskSnoozedUntil") var flightAskSnoozedUntil: Double = 0
 
     /// When the "are you on a flight?" banner last went out: the same cooldown as the traveling one.
@@ -2714,6 +2746,30 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         guard appGroupUserDefaults?.stringArray(forKey: Self.widgetOptionalPrayersKey) ?? [] != names else { return }
         appGroupUserDefaults?.set(names, forKey: Self.widgetOptionalPrayersKey)
         reloadWidgets(deferred: true)
+    }
+
+    /// The clock the app writes every time on: "automatic" (the phone's own), "12" or "24"
+    /// (`ClockFormat.Hours`). Mirrored to the app group for the widgets.
+    @Setting("clockHours") var clockHours: String = "automatic" {
+        didSet { if oldValue != clockHours { clockFormatChanged() } }
+    }
+
+    /// AM and PM after a 12-hour time.
+    @Setting("clockShowsPeriod") var clockShowsPeriod: Bool = true {
+        didSet { if oldValue != clockShowsPeriod { clockFormatChanged() } }
+    }
+
+    /// The times already written into scheduled notifications and drawn on widgets are written again.
+    private func clockFormatChanged() {
+        guard Self.isAppProcess else { return }
+        mirrorClockFormat()
+        fetchPrayerTimesDebounced(notification: true)
+        reloadWidgets(deferred: true)
+    }
+
+    private func mirrorClockFormat() {
+        appGroupUserDefaults?.set(clockHours, forKey: "clockHours")
+        appGroupUserDefaults?.set(clockShowsPeriod, forKey: "clockShowsPeriod")
     }
 
     /// Names of optional/informational prayer times shown in the app, but not widgets.
@@ -4598,10 +4654,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// and no other screen changes. The hidden options keep whatever value they hold: hiding a
     /// control never changes what the app does, only what the screen shows.
     ///
-    /// Two screens keep one (2026-10-25, Abu: "get rid of it all except for certain places"):
-    /// Prayer Calculation and Nagging Mode, whose second halves are long and niche. The seven other
-    /// screens that had one showed everything from that day; each hid between one and five rows,
-    /// and their pages are sectioned well enough to read without a gate.
+    /// One screen keeps one: Prayer Calculation, whose second half is long and niche. Seven others showed
+    /// everything from 2026-10-25 (Abu: "get rid of it all except for certain places"), and Nagging Mode's
+    /// went when nagging moved into Prayer Notifications (2026-12-22), its fine-tuning one door down.
     ///
     /// `advancedSettings` is the legacy single key. It is read ONCE, as the starting value every
     /// screen's own key inherits (see `AdvancedScreen.storageKey` / `migrateAdvancedSettings`), so
@@ -4661,26 +4716,24 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("quranTestModeOn") var quranTestModeStoredOn: Bool = false
 
     /// A settings screen that keeps a second half behind its own Advanced switch. Every screen that
-    /// hides nothing is simply absent from this list and carries no ADVANCED section. Two since
-    /// 2026-10-25; the seven screens retired that day are `retiredStorageKeys`.
+    /// hides nothing is simply absent from this list and carries no ADVANCED section. One since
+    /// 2026-12-22; the eight screens that had one before are `retiredStorageKeys`.
     enum AdvancedScreen: String, CaseIterable, Identifiable {
         /// Prayer Calculation (custom angles, the high latitude rule, the notes).
         case prayerCalculation
-        /// Nagging Mode (repeat interval, last calls, per-prayer starts, its own tone and wording).
-        case naggingMode
 
         var id: String { rawValue }
 
         /// Its own `UserDefaults` key. Namespaced so nothing collides with the legacy single key.
         var storageKey: String { "advancedSettings_\(rawValue)" }
 
-        /// The keys of the seven switches retired on 2026-10-25 (Prayer Settings, Notifications,
-        /// Quran Recitation, Reading View and Arabic Text, Islam Alphabet and Libraries), removed once
-        /// by `migrateRetiredAdvancedSwitches` and classed device-only so a backup never carries them.
+        /// The keys of the switches retired on 2026-10-25 (Prayer Settings, Notifications, Quran Recitation,
+        /// Reading View and Arabic Text, Islam Alphabet and Libraries) and 2026-12-22 (Nagging Mode), removed
+        /// once by `migrateRetiredAdvancedSwitches` and classed device-only so a backup never carries them.
         static let retiredStorageKeys: [String] = [
             "advancedSettings_prayerSettings", "advancedSettings_notifications", "advancedSettings_quranRecitation",
             "advancedSettings_quranReadingView", "advancedSettings_quranArabicText", "advancedSettings_islamAlphabet",
-            "advancedSettings_islamLibraries",
+            "advancedSettings_islamLibraries", "advancedSettings_naggingMode",
         ]
     }
 
@@ -4729,7 +4782,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     }
 
     /// One-time carry-over of the legacy single switch: someone who had Advanced Settings on before
-    /// this update keeps seeing every option, on both screens, without hunting for the switches.
+    /// this update keeps seeing every option without hunting for the switch.
     static func migrateAdvancedSettings() {
         let defaults = UserDefaults.standard
         let doneKey = "advancedSettingsPerScreenMigrated"
@@ -4741,12 +4794,12 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         }
     }
 
-    /// One-time removal of the seven per-screen switches retired on 2026-10-25 (Abu: "get rid of it
-    /// all except for certain places"): nothing reads them, and a key nothing reads is one the backup
+    /// One-time removal of the retired per-screen switches (Abu: "get rid of it all except for certain
+    /// places"), once more since Nagging Mode's joined them on 2026-12-22: nothing reads them, and a key nothing reads is one the backup
     /// audit would otherwise keep asking about.
     static func migrateRetiredAdvancedSwitches() {
         let defaults = UserDefaults.standard
-        let doneKey = "advancedSwitchesTrimmed"
+        let doneKey = "advancedSwitchesTrimmed.2026-12-22"
         guard !defaults.bool(forKey: doneKey) else { return }
         defaults.set(true, forKey: doneKey)
         for key in AdvancedScreen.retiredStorageKeys {

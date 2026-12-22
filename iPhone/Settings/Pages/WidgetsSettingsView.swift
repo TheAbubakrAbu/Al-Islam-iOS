@@ -64,6 +64,9 @@ struct WidgetsSettingsView: View {
             settingDoor(String(localized: "Custom Prayer Names"), systemImage: SettingsAdhanPage.customPrayerNames.systemImage,
                         subtitle: String(localized: "Your names, on every prayer widget"),
                         destination: .prayerPage(.customPrayerNames))
+            settingDoor(SettingsAdhanPage.timeFormat.title, systemImage: SettingsAdhanPage.timeFormat.systemImage,
+                        subtitle: SettingsAdhanPage.timeFormat.caption,
+                        destination: .prayerPage(.timeFormat))
             settingDoor(String(localized: "Sky and Skyline"), systemImage: SettingsAdhanPage.sky.systemImage,
                         subtitle: String(localized: "On the Solar Arc and Day & Night widgets"),
                         destination: .prayerPage(.sky))

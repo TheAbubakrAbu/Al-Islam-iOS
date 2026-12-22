@@ -2724,19 +2724,15 @@ private struct ArticleAskAI: ViewModifier {
                     ToolbarItem(placement: .primaryAction) {
                         // A plain Menu: it opens on the tap (no double-tap shortcut to wait out).
                         Menu {
-                            #if canImport(FoundationModels)
-                            Button {
-                                Settings.shared.hapticFeedback()
-                                open(articleID, .summary)
-                            } label: {
-                                Label("Summarize with AI", systemImage: "text.append")
-                            }
-                            #endif
-                            Button {
-                                Settings.shared.hapticFeedback()
-                                open(articleID, .chat)
-                            } label: {
-                                Label("Ask AI", systemImage: "sparkles")
+                            MenuRow {
+                                #if canImport(FoundationModels)
+                                MenuRowButton(String(localized: "Summarize with AI"), systemImage: "text.append", columns: 2) {
+                                    open(articleID, .summary)
+                                }
+                                #endif
+                                MenuRowButton(String(localized: "Ask AI"), systemImage: "sparkles", columns: 2) {
+                                    open(articleID, .chat)
+                                }
                             }
                         } label: {
                             Image(systemName: "sparkles")
@@ -5041,7 +5037,38 @@ enum CompactSwitch {
     }
 
     #if os(iOS)
-    private static func lists(in view: UIView) -> [UICollectionView] {
+    /// A change that leaves the rows as they are and gives them another height (the text size, from the
+    /// reader's book menu): the row at the top of the screen stays there. No picture over the list: the
+    /// size is tapped up and down with the menu open, and the text should be seen to change.
+    static func keepingPlace(_ change: () -> Void) {
+        let window = UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+            .first
+        let places = (window.map(Self.lists) ?? []).map { Cover($0, draws: false) }
+        change()
+        DispatchQueue.main.async { places.forEach { $0.keepPlace() } }
+    }
+
+    /// A search giving way to the whole list, landed on the match that was tapped, under the same picture:
+    /// `change` clears the search, the landing scrolls while the picture is up, and the two dissolve.
+    /// Without it the list showed its first screen for a moment on the way to the match (Abu, 2026-12-21).
+    static func hold(for seconds: Double = 0.14, _ change: () -> Void) {
+        let window = UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+            .first
+        let covers = (window.map(Self.lists) ?? []).map(Cover.init)
+        change()
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) {
+            UIView.animate(withDuration: 0.2, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
+                covers.forEach { $0.dissolve() }
+            } completion: { _ in
+                covers.forEach { $0.remove() }
+            }
+        }
+    }
+
+    /// The vertical lists on screen under `view`.
+    fileprivate static func lists(in view: UIView) -> [UICollectionView] {
         guard !view.isHidden else { return [] }
         if let list = view as? UICollectionView {
             let isVertical = list.contentSize.width <= list.bounds.width + 1
@@ -5063,7 +5090,9 @@ enum CompactSwitch {
         private let topRowOffset: CGFloat
         private let topRowHeight: CGFloat
 
-        init(_ list: UICollectionView) {
+        convenience init(_ list: UICollectionView) { self.init(list, draws: true) }
+
+        init(_ list: UICollectionView, draws: Bool) {
             self.list = list
             rowCount = Self.rowCount(of: list)
             let top = list.contentOffset.y + list.adjustedContentInset.top
@@ -5073,7 +5102,7 @@ enum CompactSwitch {
             topRow = first.map { Self.row(of: $0.indexPath, in: list) }
             topRowOffset = (first?.frame.minY ?? top) - top
             topRowHeight = first?.frame.height ?? 0
-            picture = list.snapshotView(afterScreenUpdates: false)
+            picture = draws ? list.snapshotView(afterScreenUpdates: false) : nil
             if let picture, let parent = list.superview {
                 picture.frame = list.frame
                 picture.isUserInteractionEnabled = false
@@ -5134,6 +5163,29 @@ enum CompactSwitch {
     #endif
 }
 
+#if os(iOS)
+/// The list a search field searches, found from the field: the nearest one on its page.
+@MainActor
+enum SearchedList {
+    /// Puts it at its top, where a changed search has its best match.
+    static func showTop(from field: UIView) {
+        var ancestor = field.superview
+        while let view = ancestor {
+            // A field that is itself a row of the list scrolls with it: moving the list would take the
+            // field off the screen under the keyboard.
+            if view is UIScrollView { return }
+            if let list = CompactSwitch.lists(in: view).first {
+                let top = -list.adjustedContentInset.top
+                guard !list.isTracking, list.contentOffset.y > top + 0.5 else { return }
+                list.setContentOffset(CGPoint(x: list.contentOffset.x, y: top), animated: false)
+                return
+            }
+            ancestor = view.superview
+        }
+    }
+}
+#endif
+
 /// A search's order, chosen beside its count (Abu, 2026-11-29: "let's have a filter where the hit count
 /// is where we can sort by Surah/book/chapter/number ... or by ranked choices"): the list's own order,
 /// named for what it follows ("By Surah", "By Book", "By Chapter", "By Number"), or Best Match. The same
@@ -5153,19 +5205,16 @@ struct ResultsSortMenu: View {
     var body: some View {
         #if os(iOS)
         Menu {
-            Picker(String(localized: "Order"), selection: Binding(get: { bestMatch }, set: choose)) {
-                Label(orderTitle, systemImage: "list.number").tag(false)
-                Label(String(localized: "Best Match"), systemImage: "star").tag(true)
-            }
-            // A menu row's checkmark is read when the row is built: rebuilt per choice, it never lies.
-            .id("order-\(bestMatch)")
+            MenuChoiceRows(String(localized: "Order"), choices: [
+                MenuChoice(false, orderTitle, systemImage: "list.number"),
+                MenuChoice(true, String(localized: "Best Match"), systemImage: "star"),
+            ], selection: bestMatch) { bestMatch = $0 }
 
             if let descending {
-                Picker(String(localized: "Sort Direction"), selection: Binding(get: { descending.wrappedValue }, set: chooseDirection)) {
-                    Label(String(localized: "Ascending"), systemImage: "arrow.up").tag(false)
-                    Label(String(localized: "Descending"), systemImage: "arrow.down").tag(true)
-                }
-                .id("direction-\(descending.wrappedValue)")
+                MenuChoiceRows(String(localized: "Sort Direction"), choices: [
+                    MenuChoice(false, String(localized: "Ascending"), systemImage: "arrow.up"),
+                    MenuChoice(true, String(localized: "Descending"), systemImage: "arrow.down"),
+                ], selection: descending.wrappedValue) { descending.wrappedValue = $0 }
             }
         } label: {
             capsule
@@ -5186,17 +5235,13 @@ struct ResultsSortMenu: View {
         return String(localized: "\(order), \(direction)")
     }
 
+    #if !os(iOS)
     private func choose(_ value: Bool) {
         guard value != bestMatch else { return }
         Settings.shared.hapticFeedback()
         bestMatch = value
     }
-
-    private func chooseDirection(_ value: Bool) {
-        guard let descending, value != descending.wrappedValue else { return }
-        Settings.shared.hapticFeedback()
-        descending.wrappedValue = value
-    }
+    #endif
 
     /// With a direction on offer the arrow says which way the list runs (the Quran sort row's arrows:
     /// up for ascending, down for descending); without one, the plain two-way arrow.
@@ -5343,11 +5388,8 @@ extension EnvironmentValues {
 /// beside the title and not as its first word (`SectionIconHeader`).
 enum HeaderSymbol {
     /// ع on a letter tile, as the tiles under the header draw it. The tile is iOS 18's; before it, the
-    /// framed letter.
-    static let arabicLetters: String = {
-        if #available(iOS 18.0, watchOS 11.0, *) { return "character.square.ar" }
-        return "character.textbox.ar"
-    }()
+    /// framed letter (`NewerSymbol`).
+    static let arabicLetters = NewerSymbol.named("character.square.ar")
     /// The Arabic digits in a frame.
     static let arabicNumbers = "123.rectangle.ar"
     /// The marks: what the pen adds to the letters.

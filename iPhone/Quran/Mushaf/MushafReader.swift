@@ -13,7 +13,7 @@ import PDFKit
 /// each has a key window, so the WIDEST foreground one is taken. Its width only ever rejects a band
 /// wider than any window and caps a stale measurement, so the widest window is the one bound that is
 /// safe for every reader (the first scene found clipped a wider second window's text to a column).
-fileprivate func mushafKeyWindow() -> UIWindow? {
+func mushafKeyWindow() -> UIWindow? {
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
     let foreground = scenes.filter { $0.activationState == .foregroundActive || $0.activationState == .foregroundInactive }
     return (foreground.isEmpty ? scenes : foreground)
@@ -2940,8 +2940,8 @@ struct SurahPageReader<Controls: View>: View {
         let scope = findScope
         // A phone in landscape has no height to spare (the page band under the bars is about 150 pt,
         // and the full three-row bar took 120 of it, leaving the pages on their spinners): the card
-        // goes, and the scope switch and the filters button join the field's row, so the bar is one
-        // row there.
+        // goes, and its choices join the field's row as one chip with a menu (`findScopeMenu`), so
+        // the bar is one row there.
         let compact = verticalSizeClass == .compact
         let placeholder: LocalizedStringKey = scope == .quran ? "Search the whole Quran"
             : scope == .surah ? "Search this surah" : "Search this page"
@@ -2949,9 +2949,13 @@ struct SurahPageReader<Controls: View>: View {
         // ONE row: the field, its counter and arrows, and the X, drawn over the controls row
         // (`findBarOverlay`). The card HANGS above it, over the page, while the field is focused
         // (`findHangingRows`); once the keyboard goes, this row alone stays.
-        return HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
+        // Landscape: the row is about 240 pt (measured on the 17 Pro), so it is drawn tight and
+        // without the magnifier, and what is left goes to the field.
+        return HStack(spacing: compact ? 6 : 10) {
+            if !compact {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+            }
 
             TextField(placeholder, text: $pageSearchText)
                 .textFieldStyle(.plain)
@@ -2968,6 +2972,9 @@ struct SurahPageReader<Controls: View>: View {
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(matches.isEmpty ? .secondary : .primary)
+                    // One line, at its own width: squeezed in landscape it broke into "0", "/", "0".
+                    .lineLimit(1)
+                    .fixedSize()
 
                 Button { goToMatch(-1, pages: pages) } label: {
                     Image(systemName: "chevron.up").font(.body.weight(.semibold))
@@ -2981,9 +2988,7 @@ struct SurahPageReader<Controls: View>: View {
             }
 
             if compact {
-                findScopeSwitch(pages: pages, scopeSurah: scopeSurah, counts: nil)
-                    .frame(width: 230)
-                findFiltersButton
+                findScopeMenu(pages: pages, scopeSurah: scopeSurah, hasQuery: hasQuery)
             }
 
             Button {
@@ -2999,7 +3004,7 @@ struct SurahPageReader<Controls: View>: View {
             .accessibilityLabel("Close search")
         }
         .foregroundStyle(settings.accentColor.color)
-        .padding(.horizontal, 14)
+        .padding(.horizontal, compact ? 10 : 14)
         .padding(.vertical, 8)
         .conditionalGlassEffect(rectangle: true)
         // The controls row's own side margin, so the bar lines up with the footer pill under it.
@@ -3037,8 +3042,8 @@ struct SurahPageReader<Controls: View>: View {
 
     /// Everything that hangs over the find bar, over the page, never growing the bar's room. Always:
     /// the typed-reference "Go to" rows and the no-matches note (`findResultRows`). While the field
-    /// is focused: the card (`findCard`), the typing-time choices. In compact height the scope switch
-    /// rides in the field's row and there is no card.
+    /// is focused: the card (`findCard`), the typing-time choices. In compact height the choices
+    /// ride in the field's row as one menu (`findScopeMenu`) and there is no card.
     @ViewBuilder
     private func findHangingRows(pages: [MushafPage], scopeSurah: Surah?, matches: [MushafFindMatch],
                                  targets: [(surah: Surah, ayahID: Int?)], hasQuery: Bool,
@@ -3048,9 +3053,14 @@ struct SurahPageReader<Controls: View>: View {
         // Read from the bar upward: the card sits on it, and the typed-reference rows and the
         // no-matches note on top, where they come and go without moving it.
         VStack(spacing: 5) {
+            // With the card up, its switch already says it ("Page 0") and where the matches are
+            // instead: the note and the widen button are for the bar alone.
+            let cameUpEmpty = hasQuery && matches.isEmpty && !widePending && !showsCard
             findResultRows(pages: pages, targets: targets,
-                           showsNoMatches: hasQuery && matches.isEmpty && targets.isEmpty && !widePending,
-                           // The card's switch already says where the matches are.
+                           // Not beside a reference jump ("Go to 2:255" plus "no matches" reads as a
+                           // shrug); the widen button stays, since it is a way on, not a verdict.
+                           showsNoMatches: cameUpEmpty && targets.isEmpty,
+                           offersWiden: cameUpEmpty,
                            counts: showsCard ? nil : counts,
                            showsList: showsCard && findScope == .quran && !matches.isEmpty)
 
@@ -3072,15 +3082,17 @@ struct SurahPageReader<Controls: View>: View {
     /// chips: four separate pieces of glass with the page showing between them.
     private func findCard(pages: [MushafPage], scopeSurah: Surah?, counts: (page: Int?, surah: Int?, quran: Int?)?) -> some View {
         let known = findRoots?.asked == wideFindAsk().words ? findRoots : nil
-        let offersRoot = MorphologyStore.isBundled
-            && (findFilters.compile(pageSearchText).root != nil || !(known?.roots.isEmpty ?? true))
+        // As soon as Arabic is typed, never waiting on the roots: a row that arrives late grows
+        // the card under the finger (`QuranWordRootSwitch.offered`).
+        let offersRoot = QuranWordRootSwitch.offered(for: pageSearchText)
         return VStack(spacing: 8) {
             HStack(spacing: 8) {
                 findFiltersButton
                 findScopeSwitch(pages: pages, scopeSurah: scopeSurah, counts: counts)
             }
             if offersRoot {
-                QuranWordRootSwitch(filters: $findFilters, known: known)
+                QuranWordRootSwitch(filters: $findFilters, known: known,
+                                    typedWords: QuranWordRootSwitch.wordCount(pageSearchText), drawn: true)
             }
         }
         .padding(8)
@@ -3094,23 +3106,67 @@ struct SurahPageReader<Controls: View>: View {
     /// leaves the whole Quran to the Quran tab's own search (`.findWholeQuran`).
     private func findScopeSwitch(pages: [MushafPage], scopeSurah: Surah?,
                                  counts: (page: Int?, surah: Int?, quran: Int?)?) -> some View {
+        var segments: [DrawnSegmentedSwitch<MushafFindScope>.Segment] = [
+            .init(value: .page, title: String(localized: "Page"), count: counts?.page)
+        ]
+        if scopeSurah != nil || findSurahID != nil {
+            segments.append(.init(value: .surah, title: String(localized: "Surah"), count: counts?.surah))
+        }
+        if !settings.hides(.findWholeQuran) {
+            segments.append(.init(value: .quran, title: String(localized: "Quran"), count: counts?.quran))
+        }
+        // Drawn, not a native segmented `Picker`: the card hangs over the page, outside the bar,
+        // and a native one took no touches there (`DrawnSegmentedSwitch`).
+        return DrawnSegmentedSwitch(label: "Where to Search", segments: segments, selection: findScope) {
+            setFindScope($0, pages: pages)
+        }
+    }
+
+    /// A phone in landscape: the find's choices in ONE chip, a menu (`pop-up-buttons.md`: a
+    /// pop-up button "when space is limited"). The bar's row there is about 240 pt, and the switch,
+    /// the filters button and the field did not fit it together: the field was squeezed to nothing
+    /// and the bar ran off the screen (measured 2026-12-21). The chip is the scope's own symbol
+    /// (its name would cost the field a third of what is left); its menu holds the three scopes by
+    /// name with their counts, Word or Root, and the door to the filters.
+    private func findScopeMenu(pages: [MushafPage], scopeSurah: Surah?, hasQuery: Bool) -> some View {
+        let scope = findScope
+        let name = scope == .quran ? String(localized: "Quran")
+            : scope == .surah ? String(localized: "Surah") : String(localized: "Page")
         func title(_ name: String, _ count: Int?) -> String {
-            count.map { "\(name) \($0)".localizedDigits } ?? name
+            count.map { "\(name) (\($0))".localizedDigits } ?? name
         }
-        return Picker("Where to Search", selection: Binding(
-            get: { findScope },
-            set: { setFindScope($0, pages: pages) }
-        )) {
-            Text(title(String(localized: "Page"), counts?.page)).tag(MushafFindScope.page)
-            if scopeSurah != nil || findSurahID != nil {
-                Text(title(String(localized: "Surah"), counts?.surah)).tag(MushafFindScope.surah)
+        return Menu {
+            let counts = hasQuery ? findCounts(in: pages, scopeSurah: scopeSurah) : nil
+            MenuChoiceRows(
+                String(localized: "Where to Search"),
+                choices: [
+                    MenuChoice(MushafFindScope.page, title(String(localized: "Page"), counts?.page), systemImage: "doc"),
+                ] + (scopeSurah != nil || findSurahID != nil
+                     ? [MenuChoice(.surah, title(String(localized: "Surah"), counts?.surah), systemImage: "book.closed")] : [])
+                  + (settings.hides(.findWholeQuran)
+                     ? [] : [MenuChoice(.quran, title(String(localized: "Quran"), counts?.quran), systemImage: "books.vertical")]),
+                selection: findScope
+            ) { setFindScope($0, pages: pages) }
+            if QuranWordRootSwitch.offered(for: pageSearchText) {
+                MenuChoiceRows(String(localized: "Word or Root"), choices: [
+                    MenuChoice(false, String(localized: "Word"), systemImage: "character.ar"),
+                    MenuChoice(true, String(localized: "Root"), systemImage: "arrow.branch"),
+                ], selection: findFilters.byRoot) { findFilters.byRoot = $0 }
             }
-            if !settings.hides(.findWholeQuran) {
-                Text(title(String(localized: "Quran"), counts?.quran)).tag(MushafFindScope.quran)
+            Button { showFindFilterSheet = true } label: {
+                Label("Search Filters", systemImage: "slider.horizontal.3")
             }
+        } label: {
+            Image(systemName: scope == .quran ? "books.vertical" : scope == .surah ? "book.closed" : "doc.text")
+                .font(.footnote.weight(.semibold))
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(settings.accentColor.color.opacity(0.14)))
+                .contentShape(Circle())
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
+        // The keyboard first: a menu whose label changes over a live keyboard aborted (`endsEditingOnTouch`).
+        .endsEditingOnTouch()
+        .accessibilityLabel("Where to Search")
+        .accessibilityValue(name)
     }
 
     /// The door to the find's Search Filters sheet (Match, Several Words, Without, Search In, and
@@ -3149,9 +3205,15 @@ struct SurahPageReader<Controls: View>: View {
     /// On glass, since they sit over the page's text.
     @ViewBuilder
     private func findResultRows(pages: [MushafPage], targets: [(surah: Surah, ayahID: Int?)],
-                                showsNoMatches: Bool, counts: (page: Int?, surah: Int?, quran: Int?)?,
+                                showsNoMatches: Bool, offersWiden: Bool,
+                                counts: (page: Int?, surah: Int?, quran: Int?)?,
                                 showsList: Bool) -> some View {
-        if !targets.isEmpty || showsNoMatches || showsList {
+        let scope = findScope
+        // The nearest wider scope that holds a match, one tap away.
+        let widenToSurah = offersWiden && scope == .page ? counts?.surah.flatMap { $0 > 0 ? $0 : nil } : nil
+        let widenToQuran = offersWiden && widenToSurah == nil && scope != .quran && !settings.hides(.findWholeQuran)
+            ? counts?.quran.flatMap { $0 > 0 ? $0 : nil } : nil
+        if !targets.isEmpty || showsNoMatches || showsList || widenToSurah != nil || widenToQuran != nil {
             VStack(spacing: 5) {
                 ForEach(Array(targets.enumerated()), id: \.offset) { _, target in
                     Button {
@@ -3187,7 +3249,6 @@ struct SurahPageReader<Controls: View>: View {
                 }
 
                 if showsNoMatches {
-                    let scope = findScope
                     Text(scope == .quran ? "No matches in the Quran."
                          : scope == .surah ? "No matches in this surah." : "No matches on this page.")
                         .font(.caption2)
@@ -3195,21 +3256,20 @@ struct SurahPageReader<Controls: View>: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 5)
                         .conditionalGlassEffect()
+                }
 
-                    // The nearest wider scope that holds a match, one tap away.
-                    if scope == .page, let found = counts?.surah, found > 0 {
-                        Button { setFindScope(.surah, pages: pages) } label: {
-                            scopeButtonLabel("\(String(localized: "Search this Surah")) (\(found))".localizedDigits,
-                                             systemImage: "book.closed", color: settings.accentColor.color)
-                        }
-                        .buttonStyle(.plain)
-                    } else if scope != .quran, !settings.hides(.findWholeQuran), let found = counts?.quran, found > 0 {
-                        Button { setFindScope(.quran, pages: pages) } label: {
-                            scopeButtonLabel("\(String(localized: "Search the whole Quran")) (\(found))".localizedDigits,
-                                             systemImage: "text.magnifyingglass", color: settings.accentColor.color)
-                        }
-                        .buttonStyle(.plain)
+                if let found = widenToSurah {
+                    Button { setFindScope(.surah, pages: pages) } label: {
+                        scopeButtonLabel("\(String(localized: "Search this Surah")) (\(found))".localizedDigits,
+                                         systemImage: "book.closed", color: settings.accentColor.color)
                     }
+                    .buttonStyle(.plain)
+                } else if let found = widenToQuran {
+                    Button { setFindScope(.quran, pages: pages) } label: {
+                        scopeButtonLabel("\(String(localized: "Search the whole Quran")) (\(found))".localizedDigits,
+                                         systemImage: "text.magnifyingglass", color: settings.accentColor.color)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, Self.findBarSideMargin)
@@ -3362,25 +3422,19 @@ struct SurahPageReader<Controls: View>: View {
         let juz = page.juz ?? 1
 
         return Menu {
-            if let onChooseSurah {
-                Button {
-                    settings.hapticFeedback()
-                    onChooseSurah()
-                } label: {
-                    Label("Choose Surah", systemImage: "list.bullet")
+            MenuRow {
+                if let onChooseSurah {
+                    MenuRowButton(String(localized: "Choose Surah"), systemImage: "list.bullet", columns: 2) { onChooseSurah() }
                 }
-            }
 
-            Button {
-                settings.hapticFeedback()
-                // The footer's wheel, hung under this strip (`foldedJumpPickerOverlay`) and seeded
-                // where the reader stands, as the footer's page pill seeds it.
-                pagePickerSelection = pageIndex
-                pickerBaseGeometry = MushafPageRenderCache.currentGeometry
-                pickerPageCount = max(pages.count, 1)
-                withAnimation(.easeInOut) { activePicker = .page }
-            } label: {
-                Label("Go to Page", systemImage: "number")
+                MenuRowButton(String(localized: "Go to Page"), systemImage: "number", columns: 2) {
+                    // The footer's wheel, hung under this strip (`foldedJumpPickerOverlay`) and seeded
+                    // where the reader stands, as the footer's page pill seeds it.
+                    pagePickerSelection = pageIndex
+                    pickerBaseGeometry = MushafPageRenderCache.currentGeometry
+                    pickerPageCount = max(pages.count, 1)
+                    withAnimation(.easeInOut) { activePicker = .page }
+                }
             }
 
             Menu {
@@ -8875,6 +8929,46 @@ enum MushafPageRenderCache {
     /// the band has held a few seconds, so a band only passed through is never searched.
     private static var bookSweepWork: DispatchWorkItem?
 
+    /// The generation of the sweep under way, 0 when none is (under `landingLock`).
+    nonisolated(unsafe) private static var landingSweepRunning = 0
+    /// A sweep that was stopped, or not started, because the app was off screen: made up on the way back.
+    private static var bookSweepOwed = false
+
+    nonisolated private static func setLandingSweepRunning(_ generation: Int, ifRunning current: Int? = nil) {
+        landingLock.lock()
+        if current == nil || landingSweepRunning == current { landingSweepRunning = generation }
+        landingLock.unlock()
+    }
+
+    nonisolated private static func isLandingSweepRunning() -> Bool {
+        landingLock.lock()
+        defer { landingLock.unlock() }
+        return landingSweepRunning != 0
+    }
+
+    /// Stops the sweep when the app leaves the screen and takes it up again when it comes back (the store keeps
+    /// what was searched, so nothing is done twice). A recitation keeps the app running behind a locked screen,
+    /// and iOS ends a background app that holds about 80% of a core for a minute (`cpu_resource_fatal`), which is
+    /// what a whole sweep is: 59 s at one full core, optimized build, 2026-12-22. That was a crash "while playing".
+    private static let bookSweepFollowsTheApp: Void = {
+        let center = NotificationCenter.default
+        center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                guard isLandingSweepRunning() else { return }
+                _ = nextLandingSweep()
+                landingSweepToken = nil
+                bookSweepOwed = true
+            }
+        }
+        center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                guard bookSweepOwed else { return }
+                bookSweepOwed = false
+                Task { await prewarmBookMetrics() }
+            }
+        }
+    }()
+
     /// Where the reader is NOW, for a sweep under way (under `landingLock`): the centre of its last
     /// ring. A sweep searches outward from here page by page, so it stays ahead of a reader who is
     /// turning pages while it runs instead of working outward from where it happened to start.
@@ -8903,17 +8997,23 @@ enum MushafPageRenderCache {
     /// and nothing touches the main thread: up to 604 searches
     /// on a utility queue, once per build, geometry and settings (the store keeps them across
     /// launches), and 604 lookups after that. Page mode only, never the printed facsimile, never on
-    /// a weak or power-saving phone.
+    /// a weak or power-saving phone, and only while the app is on screen (`bookSweepFollowsTheApp`).
     static func prewarmBookMetrics() async {
         let settings = Settings.shared
         guard settings.quranPageMode, !settings.resolvedMushafPageLanguage.isPDF,
               !AppPerformance.shouldAvoidBroadPrewarm,
               let geometry = lastGeometry ?? persistedGeometry,
               !isDegenerate(width: geometry.width, height: geometry.height) else { return }
+        _ = bookSweepFollowsTheApp
         let quranData = QuranData.shared
         await quranData.waitUntilCoreLoaded()
         let qiraah = settings.displayQiraahForArabic
         await MushafPagination.buildInBackground(quran: quranData.quran, qiraah: qiraah)
+        // Off screen (a page turned by the recitation, or the screen locked during the waits above): later.
+        guard UIApplication.shared.applicationState != .background else {
+            bookSweepOwed = true
+            return
+        }
         let pages = MushafPagination.pages(quran: quranData.quran, qiraah: qiraah)
         guard let first = pages.first, first.paginationKey == displayedPaginationKey else { return }
         let token = "\(first.paginationKey)|\(geometryToken(width: geometry.width, height: geometry.height))|\(settingsSignature)"
@@ -8933,9 +9033,11 @@ enum MushafPageRenderCache {
             .filter { seen.insert($0).inserted }
         let config = MushafComposeConfig.current()
         let generation = nextLandingSweep()
+        setLandingSweepRunning(generation)
         noteBookSweepCentre(centre)
         fitTrace("BOOK \(pages.count) pages at \(Int(geometry.width.rounded()))x\(Int(geometry.height.rounded())) from \(traceLabel(pages[min(max(centre, 0), pages.count - 1)]))")
         landingQueue.async {
+            defer { setLandingSweepRunning(0, ifRunning: generation) }
             let started = Date()
             var searched = 0
             var remaining = Set(pages.indices)
@@ -8960,8 +9062,13 @@ enum MushafPageRenderCache {
                 let page = pages[pick]
                 let key = metricsKey(page: page, width: geometry.width, height: geometry.height, config: config)
                 guard persistedMetrics(for: key) == nil else { continue }
-                let composer = MushafPageComposer(page: page, config: config)
-                _ = fitMetricsUsingStore(composer: composer, width: geometry.width, height: geometry.height)
+                // A pool per page: the whole sweep is ONE block, and a queue drains nothing until its block
+                // returns, so every page's TextKit leftovers (about 0.8 MB each, measured 2026-12-22) stayed
+                // until page 604, in the reader's first minutes, with the player already running beside it.
+                autoreleasepool {
+                    let composer = MushafPageComposer(page: page, config: config)
+                    _ = fitMetricsUsingStore(composer: composer, width: geometry.width, height: geometry.height)
+                }
                 searched += 1
             }
             fitTraceLane("BOOK done searched=\(searched) ms=\(Int(Date().timeIntervalSince(started) * 1000))")
@@ -9600,6 +9707,12 @@ final class MushafPageViewController: UIPageViewController, UIGestureRecognizerD
     }
 
     override var canBecomeFirstResponder: Bool { true }
+
+    /// First responder for the arrow keys alone, never to type. With no input view of its own, iOS slid the
+    /// on-screen keyboard up under any menu opened over the page on a phone with no hardware keyboard (seen
+    /// on the iOS 27 simulator, 2026-12-22).
+    override var inputView: UIView? { noKeyboard }
+    private let noKeyboard = UIView(frame: .zero)
 
     override var keyCommands: [UIKeyCommand]? { (super.keyCommands ?? []) + arrowCommands }
 

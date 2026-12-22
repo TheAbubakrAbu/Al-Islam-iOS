@@ -196,8 +196,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         let request = response.notification.request
         // "Traveling Mode On": open the Adhan tab, where its card is waiting with the two answers
         // and, the first time, the explanation. From any other tab the card never came up at all.
-        // "Are You on a Flight?" the same: its card is the Adhan tab's.
-        if request.identifier == Settings.travelingNotificationId || request.identifier == Settings.flightNotificationId {
+        // Flight Mode's banners the same: what they speak of is a card on the Adhan tab.
+        if [Settings.travelingNotificationId, Settings.flightNotificationId, Settings.flightLandingNotificationId].contains(request.identifier) {
             DispatchQueue.main.async { AppNavigation.shared.openAdhan(.tab) }
             completionHandler()
             return

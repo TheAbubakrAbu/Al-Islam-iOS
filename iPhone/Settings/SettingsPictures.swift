@@ -244,7 +244,7 @@ private struct SettingsPictureView: View {
                     } else {
                         RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.primary.opacity(0.08))
                     }
-                    miniCountdown(onSky: shown)
+                    MiniCountdown(onSky: shown)
                 }
                 .frame(height: 40)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -252,36 +252,6 @@ private struct SettingsPictureView: View {
             }
             .padding(7)
         }
-    }
-
-    /// The countdown card in miniature: CURRENT on the left and UPCOMING on the right, the time left
-    /// between them, and its bar. White over the sky, in the text's own color on the plain card.
-    private func miniCountdown(onSky: Bool) -> some View {
-        let ink: Color = onSky ? .white : .primary
-        return VStack(spacing: 3) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Capsule().fill(onSky ? Color.white : accent).frame(width: 20, height: 3.5)
-                    Capsule().fill(ink.opacity(0.45)).frame(width: 28, height: 2.5)
-                }
-                Spacer(minLength: 4)
-                VStack(alignment: .trailing, spacing: 2) {
-                    Capsule().fill(onSky ? Color.white : accent).frame(width: 24, height: 3.5)
-                    Capsule().fill(ink.opacity(0.45)).frame(width: 28, height: 2.5)
-                }
-            }
-            Text(verbatim: "2:10".localizedDigits)
-                .font(.system(size: 10, weight: .bold).monospacedDigit())
-                .foregroundStyle(ink)
-                .shadow(color: onSky ? .black.opacity(0.35) : .clear, radius: 1.5)
-            ZStack(alignment: .leading) {
-                Capsule().fill(ink.opacity(0.22))
-                Capsule().fill(onSky ? Color.white : accent).frame(width: 16)
-            }
-            .frame(height: 2.5)
-        }
-        .padding(.horizontal, 7)
-        .padding(.vertical, 5)
     }
 
     private var weather: some View {
@@ -603,6 +573,115 @@ struct PrayerLayoutPicture: View {
     }
 }
 
+/// The countdown card in miniature: CURRENT on the left and UPCOMING on the right, the time left
+/// between them, and its bar. White over the sky, in the text's own color on the plain card.
+private struct MiniCountdown: View {
+    let onSky: Bool
+    /// The skyline stands between the names and the time left, as on the card.
+    var overSkyline = false
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
+        let ink: Color = onSky ? .white : .primary
+        VStack(spacing: 3) {
+            MiniCountdownNames(onSky: onSky)
+            if overSkyline { Spacer(minLength: 0) }
+            Text(verbatim: "2:10".localizedDigits)
+                .font(.system(size: 10, weight: .bold).monospacedDigit())
+                .foregroundStyle(ink)
+                .shadow(color: onSky ? .black.opacity(0.35) : .clear, radius: 1.5)
+            ZStack(alignment: .leading) {
+                Capsule().fill(ink.opacity(0.22))
+                Capsule().fill(onSky ? Color.white : appearance.accent).frame(width: 16)
+            }
+            .frame(height: 2.5)
+        }
+        .padding(.horizontal, 7)
+        .padding(.vertical, 5)
+    }
+}
+
+/// The two prayers at the card's top corners.
+private struct MiniCountdownNames: View {
+    let onSky: Bool
+    /// The lines under the names, shorter beside the dial.
+    var detail: CGFloat = 28
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
+        let ink: Color = onSky ? .white : .primary, name = onSky ? Color.white : appearance.accent
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 2) {
+                Capsule().fill(name).frame(width: min(20, detail), height: 3.5)
+                Capsule().fill(ink.opacity(0.45)).frame(width: detail, height: 2.5)
+            }
+            Spacer(minLength: 4)
+            VStack(alignment: .trailing, spacing: 2) {
+                Capsule().fill(name).frame(width: min(24, detail), height: 3.5)
+                Capsule().fill(ink.opacity(0.45)).frame(width: detail, height: 2.5)
+            }
+        }
+    }
+}
+
+/// The countdown's three looks, side by side: the sun over the skyline, the day as a ring round the time
+/// left, and the same countdown on a plain card. The first two on the reader's own sunset.
+struct SkyCountdownPicture: View {
+    let style: SkyCountdownStyle
+    @Environment(\.appearance) private var appearance
+    /// Three fit a row.
+    private static let size = CGSize(width: 90, height: 56)
+
+    var body: some View {
+        ZStack {
+            switch style {
+            case .horizon:
+                SettingsSkyPicture(prayer: "Maghrib", style: .pyramidsMosque, ground: 0.6)
+                MiniCountdown(onSky: true, overSkyline: true)
+            case .dial:
+                SettingsSkyPicture(prayer: "Maghrib", style: nil, ground: 1)
+                MiniCountdownNames(onSky: true, detail: 14)
+                    .padding(7)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                ring
+            case .plain:
+                Color.primary.opacity(0.08)
+                MiniCountdown(onSky: false)
+            }
+        }
+        .frame(width: Self.size.width, height: Self.size.height)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .accessibilityHidden(true)
+    }
+
+    private var ring: some View {
+        let center = CGPoint(x: Self.size.width / 2, y: Self.size.height / 2)
+        return ZStack {
+            Circle().fill(Color.black.opacity(0.34)).frame(width: 36, height: 36)
+            Canvas { context, _ in
+                for step in 0..<72 {
+                    let from = Double(step) * 5
+                    var arc = Path()
+                    arc.addArc(center: center, radius: 20, startAngle: .degrees(from - 90), endAngle: .degrees(from - 84), clockwise: false)
+                    context.stroke(arc, with: .color(SkyHeightPalette.color(55 * cos((from + 2.5) * .pi / 180) + 2)), lineWidth: 4.5)
+                }
+                var gone = Path()
+                gone.addArc(center: center, radius: 25, startAngle: .degrees(-35), endAngle: .degrees(-10), clockwise: false)
+                context.stroke(gone, with: .color(appearance.accent), style: StrokeStyle(lineWidth: 1.75, lineCap: .round))
+            }
+            Text(verbatim: "2:10".localizedDigits)
+                .font(.system(size: 10, weight: .bold).monospacedDigit())
+                .foregroundStyle(.white)
+            Circle()
+                .fill(Color(red: 1, green: 0.93, blue: 0.72))
+                .frame(width: 8, height: 8)
+                .shadow(color: .orange.opacity(0.8), radius: 3)
+                .modifier(DialPlace(angle: 80, center: center, radius: 20))
+        }
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
 /// The skyline's choices, on the reader's own sunset.
 struct SkylinePicture: View {
     /// Nil is Off.
@@ -908,15 +987,23 @@ private struct MiniPrayerTimes: View {
         case .grid:
             VStack(spacing: 0) {
                 ForEach(0..<rows, id: \.self) { row in
-                    HStack(spacing: 6) {
+                    HStack(spacing: 0) {
                         ForEach(0..<3, id: \.self) { column in
                             let index = row * 3 + column
-                            VStack(spacing: 4) {
-                                HStack(spacing: 2) { dot(index); bar(index, 13) }
-                                bar(index, 17, quiet: true)
+                            VStack(spacing: 3.5) {
+                                bar(index, 11, quiet: true)
+                                bar(index, 18).scaleEffect(y: 1.5)
                             }
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(highlight(index, radius: 4))
+                            .padding(2)
+                            .overlay(alignment: .leading) {
+                                if column > 0 { Rectangle().fill(ink.opacity(0.16)).frame(width: 0.75).padding(.vertical, 4) }
+                            }
                         }
+                    }
+                    .overlay(alignment: .top) {
+                        if row > 0 { Rectangle().fill(ink.opacity(0.16)).frame(height: 0.75) }
                     }
                 }
             }

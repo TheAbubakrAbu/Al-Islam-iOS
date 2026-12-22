@@ -289,4 +289,22 @@ final class PrayerTrackerInsightsTests: XCTestCase {
         XCTAssertEqual(PrayerTrackerStats.streakMilestone(after: 450).from, 400)
         XCTAssertEqual(PrayerTrackerStats.streakMilestone(after: 450).to, 500)
     }
+
+    // MARK: - The span each page opens on
+
+    /// The tracker's Insights and Your Stats open on the span last chosen, each on its own, and on the
+    /// month before any choice.
+    func testSpansAreRemembered() throws {
+        let suite = "PrayerTrackerInsightsTests.spans"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.removePersistentDomain(forName: suite)
+
+        XCTAssertEqual(TrackerRange.remembered(in: defaults), .month)
+        XCTAssertEqual(YouRange.remembered(in: defaults), .month)
+        TrackerRange.year.remember(in: defaults)
+        YouRange.week.remember(in: defaults)
+        XCTAssertEqual(TrackerRange.remembered(in: defaults), .year)
+        XCTAssertEqual(YouRange.remembered(in: defaults), .week)
+    }
 }

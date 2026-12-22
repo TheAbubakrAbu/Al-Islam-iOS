@@ -126,7 +126,7 @@ struct CountdownEntryView: View {
                             .font(.caption2)
                             .foregroundColor(prayerTint(nextPrayer))
                             
-                            Text("Starts at \(nextPrayer.time, style: .time)")
+                            Text("Starts at \(ClockFormat.string(nextPrayer.time))")
                                 .font(.caption2)
 
                             Text("Time left: \(nextPrayer.time, style: .timer)")
@@ -157,7 +157,7 @@ struct CountdownEntryView: View {
                     } else {
                         VStack(alignment: .trailing) {
                             HStack {
-                                Text("Starts at \(nextPrayer.time, style: .time)")
+                                Text("Starts at \(ClockFormat.string(nextPrayer.time))")
                                     .font(.caption)
                                 
                                 Text(nextPrayer.displayName.localizedDisplay)

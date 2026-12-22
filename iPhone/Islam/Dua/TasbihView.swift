@@ -1138,31 +1138,8 @@ struct TasbihRow: View {
                 Label("Share Dhikr", systemImage: "square.and.arrow.up")
             }
 
-            Divider()
-
-            Text("Copy")
-                .foregroundStyle(.secondary)
-
-            Button {
-                settings.hapticFeedback()
-                AppClipboard.copy(tasbih.arabicText)
-            } label: {
-                Label("Copy Arabic", systemImage: "doc.on.doc")
-            }
-
-            Button {
-                settings.hapticFeedback()
-                AppClipboard.copy(tasbih.transliteration)
-            } label: {
-                Label("Copy Transliteration", systemImage: "doc.on.doc")
-            }
-
-            Button {
-                settings.hapticFeedback()
-                AppClipboard.copy(tasbih.translation)
-            } label: {
-                Label("Copy Translation", systemImage: "doc.on.doc")
-            }
+            CopyPartsMenuRow(arabic: tasbih.arabicText, transliteration: tasbih.transliteration,
+                             translation: tasbih.translation)
         }
         .sheet(item: $sharing) { content in
             DuaShareSheet(content: content)

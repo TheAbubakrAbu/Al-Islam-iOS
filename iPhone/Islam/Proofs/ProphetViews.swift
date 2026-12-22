@@ -203,6 +203,9 @@ struct ProphetIdrisView: View {
                         ScriptureQuote(hadith: "bukhari:7362", cite: "Sahih al-Bukhari 7362", english: 28...56)
 
                         ArticleParagraph(articleMarkdown: "Scholars also differ on whether Idris came **before** Nuh (peace be upon them), as most held, or after him among the Children of Israel. The order in this app's list follows the majority.")
+                        #if os(iOS)
+                        ArticleFigureCard("idrisVoices")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -221,6 +224,9 @@ struct ProphetIdrisView: View {
 
                     Section(header: ArticleHeader("WHAT IS AND IS NOT ESTABLISHED")) {
                         ArticleParagraph(verbatim: "Idris is commonly identified with Enoch and said to have been raised alive to the heavens. None of that is established from the Quran or from an authentic narration; it comes from the reports of the People of the Scripture.")
+                        #if os(iOS)
+                        ArticleFigureCard("idrisVoices")
+                        #endif
                     }
                 }
 
@@ -628,6 +634,9 @@ struct ProphetIbrahimView: View {
                             ArticleMoment("The submission", "Both submitted, and he laid him down"),
                             ArticleMoment("The ransom", "Allah called out", "He ransomed the boy with a great sacrifice. Muslims commemorate this every year at **Eid al-ADHa**."),
                         ], title: "The sacrifice, step by step")
+                        #if os(iOS)
+                        ArticleFigureCard("onlySon")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE KA‘BAH AND THE CALL")) {
@@ -670,6 +679,9 @@ struct ProphetIbrahimView: View {
                         ScriptureQuote(quran: "37:104-107")
 
                         ArticleParagraph(articleMarkdown: "This is what Muslims commemorate every year at **Eid al-ADHa**. The stronger view, and the position of the scholars of the Sunnah, is that the son was **Isma‘il**.")
+                        #if os(iOS)
+                        ArticleFigureCard("onlySon")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE KA‘BAH AND THE CALL")) {
@@ -1441,6 +1453,9 @@ struct ProphetMusaView: View {
                             ArticleMoment("Madyan", "He fled there and served ten years", "He watered the flocks of two women, and married."),
                             ArticleMoment("The way back", "At the mountain, he saw a fire"),
                         ], title: "From the river to the fire")
+                        #if os(iOS)
+                        ArticleFigureCard("nurseRiver")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE CALL AND PHARAOH")) {
@@ -1497,6 +1512,9 @@ struct ProphetMusaView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("EGYPT AND THE FLIGHT")) {
                         ArticleParagraph(verbatim: "He was born while Pharaoh was killing the newborn sons of the Children of Israel. His mother was inspired to put him in the river, and Allah returned him to her arms, to be raised in Pharaoh's own house. As a young man he struck an Egyptian in defence of an Israelite and the man died; he fled to Madyan, married, and served ten years.")
+                        #if os(iOS)
+                        ArticleFigureCard("nurseRiver")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("THE CALL AND PHARAOH")) {
@@ -1554,7 +1572,7 @@ struct ProphetHarunView: View {
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Harun (peace be upon him) was the brother Musa asked for, sent with him to Pharaoh, and left in charge when Musa went to the mountain.")
                     #if os(iOS)
-                    ArticleFigureCard("imranTree").articleCardRow()
+                    ArticleFigureCard("twoImrans").articleCardRow()
                     #endif
                 }
 
@@ -1661,6 +1679,9 @@ struct ProphetDhulKiflView: View {
 
                     ArticleParagraph(verbatim: "And again among the excellent:")
                     ScriptureQuote(quran: "38:48")
+                    #if os(iOS)
+                    ArticleFigureCard("kiflLists")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHAT IS AND IS NOT ESTABLISHED")) {
@@ -2420,6 +2441,9 @@ struct ProphetIsaView: View {
 
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) forbade his own followers the excess the Christians committed over Isa:")
                         ScriptureQuote(hadith: "bukhari:3445", cite: "Sahih al-Bukhari 3445", english: 6...35)
+                        #if os(iOS)
+                        ArticleFigureCard("isaMiddle")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -2463,6 +2487,9 @@ struct ProphetIsaView: View {
 
                         ArticleVersus(ArticleVersus.Side("What Muslims reject", caption: "That he is Allah, or the son of Allah, or one of three. To claim it is **shirk**."),
                                       ArticleVersus.Side("What Muslims hold", caption: "He is a servant of Allah, not His son. Loving and honouring him is part of Islam."), quranic: false, correct: .right)
+                        #if os(iOS)
+                        ArticleFigureCard("isaMiddle")
+                        #endif
                     }
                 }
 

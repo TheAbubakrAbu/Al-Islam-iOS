@@ -4485,14 +4485,13 @@ struct WordMeaningSheet: View {
     let meaning: String
     let position: Int
     let total: Int
-    /// The page the card opens on: Quran Words opens a word on its Root page, every ayah it is in.
-    var startTab: WordStudyTab = .meaning
+    /// The page a door always opens the card on: Quran Words opens a word on its Root page, every ayah
+    /// it is in. Nil in the readers, whose card opens on the page last open (`openingTab`).
+    let startTab: WordStudyTab?
 
     /// Where the card is now; nil = the word that was tapped.
     @State private var current: WordLocation?
-    @State private var tab: WordStudyTab = .meaning
-    /// `startTab` is applied once, so coming back from a nested sheet keeps the page the reader chose.
-    @State private var startTabApplied = false
+    @State private var tab: WordStudyTab
     /// The Grammar page's lit part (nil = the stem).
     @State private var selectedSegment: Int?
     /// The IN THIS AYAH row's sheet host (`ListedAyahRow`): the ⋯ menu's and the hold's sheets.
@@ -4518,6 +4517,35 @@ struct WordMeaningSheet: View {
             }
         }
 
+    }
+
+    /// The page last open in a reader's card, kept between cards and launches (Abu, 2026-12-21: "remember
+    /// what the last tab we chose for double tap word"). The last one and never the most used one, so the
+    /// card always comes back where it was left. The word and its meaning stand above the pages, so no
+    /// page hides them.
+    static let lastTabKey = "wordStudyLastTab"
+
+    init(surah: Surah, ayah: Ayah, word: String, meaning: String, position: Int, total: Int,
+         startTab: WordStudyTab? = nil) {
+        self.surah = surah
+        self.ayah = ayah
+        self.word = word
+        self.meaning = meaning
+        self.position = position
+        self.total = total
+        self.startTab = startTab
+        _tab = State(initialValue: Self.openingTab(
+            start: startTab,
+            remembered: UserDefaults.standard.string(forKey: Self.lastTabKey),
+            offersQiraat: Settings.shared.showQiraahDetails
+        ))
+    }
+
+    /// The door's own page, else the remembered one while the card still has it: Qiraat goes with its
+    /// switch, and Meaning stands in.
+    static func openingTab(start: WordStudyTab?, remembered: String?, offersQiraat: Bool) -> WordStudyTab {
+        let tab = start ?? remembered.flatMap(WordStudyTab.init(rawValue:)) ?? .meaning
+        return tab == .qiraat && !offersQiraat ? .meaning : tab
     }
 
     /// The word located in the RAW (uncleaned) ayah text: the raw text is what the tajweed engine
@@ -4673,10 +4701,6 @@ struct WordMeaningSheet: View {
         .onAppear {
             WordCardTrace.stamp("appear")
             prewarmRiwayat(current ?? tappedLocation)
-            if !startTabApplied {
-                startTabApplied = true
-                if startTab != .meaning { tab = startTab }
-            }
             #if DEBUG
             // "-wordStudyTab simple|grammar|root|themes|tajweed|qiraat": the card opens on that page.
             // "-wordStudyTabDelay <seconds>" switches to it that long after opening instead, as a reader's
@@ -4704,6 +4728,11 @@ struct WordMeaningSheet: View {
         .onChange(of: current) { location in
             selectedSegment = nil
             prewarmRiwayat(location)
+        }
+        // However the page was reached, a pill or a chip under the word. A door with a page of its own
+        // leaves the readers' alone.
+        .onChange(of: tab) { page in
+            if startTab == nil { UserDefaults.standard.set(page.rawValue, forKey: Self.lastTabKey) }
         }
     }
 
@@ -5109,7 +5138,9 @@ struct WordMeaningSheet: View {
                 transliteration: WordByWordStore.shared.transliterations(surah: focus.surah.id, ayah: focus.ayah.id)
                     .flatMap { $0.indices.contains(focus.location.token) ? $0[focus.location.token] : nil },
                 fontName: hafsFontName,
-                startVowel: startVowel(focus)
+                startVowel: startVowel(focus),
+                passage: WordSimplePage.Passage(surah: focus.surah.id, ayah: focus.ayah.id,
+                                                text: focus.rawText, range: focus.range)
             )
             .id(focus.location)
             .background(Color.clear.id(wordPageAnchorID))

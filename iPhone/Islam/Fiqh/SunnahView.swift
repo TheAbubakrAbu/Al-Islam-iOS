@@ -135,7 +135,7 @@ struct SunnahView: View {
                 if query.isEmpty {
                     ResourceHeroSection(ResourceHero(
                         eyebrow: "HIS DAILY PATTERN",
-                        systemImage: "sun.horizon.fill",
+                        systemImage: NewerSymbol.named("sun.horizon.fill"),
                         headline: "There has certainly been for you in the Messenger of Allah an excellent pattern for anyone whose hope is in Allah and the Last Day and [who] remembers Allah often.",
                         source: "Quran 33:21",
                         message: "A sunnah is something he did, said or approved, and most of his daily ones cost nothing: a few words on waking, the right hand at a meal, two rak‘ahs before Fajr, the siwaak. This library gathers \(Self.entries.count) of them in the order of a day, each with the narration it rests on and how to keep it. Every hadith is quoted from this app's own collections and is Sahih or hasan; where the graders differ, the citation names the grader followed.",

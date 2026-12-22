@@ -294,7 +294,7 @@ struct QiraatExplorerView: View {
                 Button {
                     showUnlock = true
                 } label: {
-                    Label("Compare All 20 Riwayat", systemImage: "flask")
+                    Label("Compare All 20 Riwayat", systemImage: NewerSymbol.named("flask"))
                 }
             }
         } label: {
@@ -628,7 +628,7 @@ struct QiraatExplorerView: View {
                         showUnlock = true
                     } label: {
                         Label(String(localized: "Compare all \(Settings.Riwayah.allOptions.count) riwayat: add the \(lockedCount) with beta text"),
-                              systemImage: "flask")
+                              systemImage: NewerSymbol.named("flask"))
                             .font(.footnote.weight(.semibold))
                             .foregroundColor(accent)
                     }
@@ -1111,7 +1111,7 @@ struct QiraatExplorerView: View {
                     Settings.shared.hapticFeedback()
                     showUnlock = true
                 } label: {
-                    SettingsRowLabel(title: String(localized: "Compare All 20 Riwayat"), systemImage: "flask",
+                    SettingsRowLabel(title: String(localized: "Compare All 20 Riwayat"), systemImage: NewerSymbol.named("flask"),
                                      value: String(localized: "\(enabledTags.count + 1) of \(Settings.Riwayah.allOptions.count) now"))
                         .contentShape(Rectangle())
                 }

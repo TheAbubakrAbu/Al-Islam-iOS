@@ -285,29 +285,30 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
         "adhanSoundDhuhr", "adhanSoundFajr", "adhanSoundIsha", "adhanSoundMaghrib",
         "alertToneSound", "calculationAutoAnsweredCountryCode", "calculationAutoAnsweredMethod", "calculationAutoChanged",
         "calculationAutoDetectedCountryCode", "calculationAutoDetectedMethod", "calculationAutoPreviousMethod", "calculationAutomatic",
-        "changedDate", "currentCountryCode", "customFajrAngle", "customIshaAngle",
-        "customPrayerNames", "dateFullPrayers", "dateNotifications", "dateNotificationsDayBefore",
-        "datePrayers", "favoriteLocations", "flightAskSnoozedUntil", "flightAutomatic",
-        "flightLastNotificationAt", "flightPlanData", "hanafiMadhab", "highLatitudeRule",
-        "hijriDate", "hijriOffset", "homeLocation", "lastCalculationNotificationAt",
-        "lastScheduledHijriYear", "lastTravelingNotificationAt", "locationAlertSnoozedUntil", "locationNeverAskAgain",
-        "naggingAsr", "naggingAyahInLastCall", "naggingDeadlineStarts", "naggingDhuhr",
-        "naggingDuha", "naggingFajr", "naggingFollowUpMinutes", "naggingInterval",
-        "naggingIsha", "naggingIslamicMidnight", "naggingLastCalls", "naggingLastThird",
-        "naggingLoudLastCall", "naggingMaghrib", "naggingMode", "naggingPausedUntil",
-        "naggingPerDeadlineStart", "naggingSound", "naggingStartOffset", "naggingSunrise",
-        "nextIncludesOptionalPrayers", "notificationAlertSnoozedUntil", "notificationAsr", "notificationDhuhr",
-        "notificationDuha", "notificationFajr", "notificationIsha", "notificationIslamicMidnight",
-        "notificationLastThird", "notificationMaghrib", "notificationNeverAskAgain", "notificationSunrise",
-        "notificationsEnabled", "offsetAsr", "offsetDhuhr", "offsetFajr",
-        "offsetIsha", "offsetMaghrib", "offsetSunrise", "prayerCalculation",
-        "prayerNotificationEndTimes", "prayerNotificationEnglishNames", "prayerNotificationIshaEndsAtFajr", "preNotificationAsr",
-        "preNotificationDhuhr", "preNotificationDuha", "preNotificationFajr", "preNotificationIsha",
-        "preNotificationIslamicMidnight", "preNotificationLastThird", "preNotificationMaghrib", "preNotificationSunrise",
-        "shortAdhanAsr", "shortAdhanDhuhr", "shortAdhanFajr", "shortAdhanIsha",
-        "shortAdhanMaghrib", "showDuha", "showIslamicMidnight", "showLastThird",
-        "showLocationAlert", "showNotificationAlert", "showPrayerInfo", "showSkyScene",
-        "showSkyView", "skyFillsAdhanTab", "skyGradients", "skySceneStyle",
+        "changedDate", "clockHours", "clockShowsPeriod", "currentCountryCode",
+        "customFajrAngle", "customIshaAngle", "customPrayerNames", "dateFullPrayers",
+        "dateNotifications", "dateNotificationsDayBefore", "datePrayers", "favoriteLocations",
+        "flightAskSnoozedUntil", "flightAutomatic", "flightLastNotificationAt", "flightPlanData",
+        "hanafiMadhab", "highLatitudeRule", "hijriDate", "hijriOffset",
+        "homeLocation", "lastCalculationNotificationAt", "lastScheduledHijriYear", "lastTravelingNotificationAt",
+        "locationAlertSnoozedUntil", "locationNeverAskAgain", "naggingAsr", "naggingAyahInLastCall",
+        "naggingDeadlineStarts", "naggingDhuhr", "naggingDuha", "naggingFajr",
+        "naggingFollowUpMinutes", "naggingInterval", "naggingIsha", "naggingIslamicMidnight",
+        "naggingLastCalls", "naggingLastThird", "naggingLoudLastCall", "naggingMaghrib",
+        "naggingMode", "naggingPausedUntil", "naggingPerDeadlineStart", "naggingSound",
+        "naggingStartOffset", "naggingSunrise", "nextIncludesOptionalPrayers", "notificationAlertSnoozedUntil",
+        "notificationAsr", "notificationDhuhr", "notificationDuha", "notificationFajr",
+        "notificationIsha", "notificationIslamicMidnight", "notificationLastThird", "notificationMaghrib",
+        "notificationNeverAskAgain", "notificationPreviewHidden", "notificationSunrise", "notificationsEnabled",
+        "offsetAsr", "offsetDhuhr", "offsetFajr", "offsetIsha",
+        "offsetMaghrib", "offsetSunrise", "prayerCalculation", "prayerNotificationEndTimes",
+        "prayerNotificationEnglishNames", "prayerNotificationIshaEndsAtFajr", "preNotificationAsr", "preNotificationDhuhr",
+        "preNotificationDuha", "preNotificationFajr", "preNotificationIsha", "preNotificationIslamicMidnight",
+        "preNotificationLastThird", "preNotificationMaghrib", "preNotificationSunrise", "shortAdhanAsr",
+        "shortAdhanDhuhr", "shortAdhanFajr", "shortAdhanIsha", "shortAdhanMaghrib",
+        "showDuha", "showIslamicMidnight", "showLastThird", "showLocationAlert",
+        "showNotificationAlert", "showPrayerInfo", "showSkyScene", "showSkyView",
+        "skyCountdownStyle", "skyFillsAdhanTab", "skyGradients", "skySceneStyle",
         "skyShowsWeather", "switchHijriDateAtMaghrib", "travelAutomatic", "travelTurnOffAutomatic",
         "travelTurnOnAutomatic", "travelingIntroNotified", "travelingMode", "travelingModeExplained",
         "travelingModeOnSince", "travelingShowFullPrayers",
@@ -435,6 +436,20 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
     var changedDate: Bool {
         get { Settings.shared.changedDate }
         set { Settings.shared.changedDate = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var clockHours: String {
+        get { Settings.shared.clockHours }
+        set { Settings.shared.clockHours = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var clockShowsPeriod: Bool {
+        get { Settings.shared.clockShowsPeriod }
+        set { Settings.shared.clockShowsPeriod = newValue }
     }
     #endif
 
@@ -781,6 +796,13 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
     }
     #endif
 
+    #if HAS_ADHAN && HAS_ADHAN
+    var notificationPreviewHidden: Bool {
+        get { Settings.shared.notificationPreviewHidden }
+        set { Settings.shared.notificationPreviewHidden = newValue }
+    }
+    #endif
+
     #if HAS_ADHAN
     var notificationSunrise: Bool {
         get { Settings.shared.notificationSunrise }
@@ -1014,6 +1036,13 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
     var showSkyView: Bool {
         get { Settings.shared.showSkyView }
         set { Settings.shared.showSkyView = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var skyCountdownStyle: String {
+        get { Settings.shared.skyCountdownStyle }
+        set { Settings.shared.skyCountdownStyle = newValue }
     }
     #endif
 

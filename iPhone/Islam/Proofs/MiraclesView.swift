@@ -454,6 +454,8 @@ struct MiraclesView: View {
                         MiraclesHorizonsArt()
                     }.folding(.message))
 
+                    FaithPicturesSection(pictures: .quranMiracles)
+
                     StrongestSection(
                         noun: "Miracles",
                         items: library.strongest,
@@ -767,7 +769,9 @@ private struct MiracleArticleRows: View {
     /// Every row in reading order, each keyed by the block it is or follows ("3", "3.1"), so a switch
     /// between the versions inserts and removes rows instead of redrawing them.
     private var rows: [(id: String, anchor: Int, row: Row)] {
-        let cards = MiracleArticle.cards[article.slug] ?? []
+        let cards = MiracleArticle.cards[article.slug] ?? [], figures = MiracleArticle.figures[article.slug] ?? []
+        // The figures follow the opening paragraph.
+        let opening = article.blocks.firstIndex { !$0.isClaim } ?? 0
         let diagrams = length == .diagrams
         var out: [(id: String, anchor: Int, row: Row)] = []
         for (index, block) in article.blocks.enumerated() {
@@ -776,6 +780,9 @@ private struct MiracleArticleRows: View {
                 let keeps: Bool
                 if case .image = block { keeps = true } else { keeps = !diagrams }
                 if keeps { out.append(("\(index)", index, .block(block))) }
+            }
+            if index == opening {
+                for (n, figure) in figures.enumerated() { out.append(("\(index).f\(n)", index, .card(figure))) }
             }
             for (n, card) in cards.enumerated() where card.after == index {
                 out.append(("\(index).\(n)", index, .card(card.block)))
@@ -1015,7 +1022,7 @@ struct MiracleArticlePage: View {
                                          copyLabel: AppLanguage.article("Copy Article")),
                         page: { [article] in article.aiArticle(quranData: QuranData.shared) },
                         ai: { [article] in article.aiArticle(quranData: QuranData.shared) },
-                        visuals: MiracleArticle.cards[article.slug]?.count ?? 0)
+                        visuals: MiracleArticle.visuals(article.slug))
         #else
         .selectableArticleList()
         #endif

@@ -218,7 +218,8 @@ struct PrayerTrackerView: View {
     @State private var scope: Scope = Self.launchScope
     /// The date the shown period is anchored on - navigation moves it by one day/week/month/year.
     @State private var anchor = Date()
-    /// The span the Insights section reports on.
+    /// The span the Insights section reports on, kept between visits. The history's scope is not: it opens
+    /// on Day, where today's prayers are marked.
     @State private var range: TrackerRange = Self.launchRange
     /// A week-grid tap on a prayer whose time has ended (`tapTrackerSlot`).
     @State private var asking: TrackerAsk?
@@ -242,7 +243,7 @@ struct PrayerTrackerView: View {
         #if DEBUG
         if let value = launchValue("-trackerRange"), let range = TrackerRange(rawValue: value) { return range }
         #endif
-        return .month
+        return TrackerRange.remembered()
     }
 
     #if DEBUG
@@ -287,6 +288,7 @@ struct PrayerTrackerView: View {
             .onChange(of: pauseFlips) { _ in
                 DispatchQueue.main.async { proxy.scrollTo("pause", anchor: .center) }
             }
+            .onChange(of: range) { $0.remember() }
             .navigationTitle("Prayer Tracker")
             .navigationBarTitleDisplayMode(.inline)
             #if DEBUG
@@ -698,7 +700,7 @@ struct PrayerTrackerView: View {
 
                 Spacer()
 
-                Text(prayer.time, style: .time)
+                Text(ClockFormat.string(prayer.time))
                     .font(.caption.monospacedDigit())
                     .foregroundColor(.secondary)
             }

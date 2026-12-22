@@ -124,4 +124,30 @@ final class WordStudyTests: XCTestCase {
         let stature = ["\u{0628}\u{064E}\u{0635}\u{06DC}\u{06E1}\u{0637}\u{064E}\u{0629}\u{0657}\u{06D6}"]
         XCTAssertEqual(WordSigns.signs(tokens: stature, index: 0).map(\.key), ["preferContinue"])
     }
+
+    // MARK: The page the card opens on
+
+    private func opening(_ start: WordMeaningSheet.WordStudyTab? = nil, last: String?, qiraat: Bool = true) -> WordMeaningSheet.WordStudyTab {
+        WordMeaningSheet.openingTab(start: start, remembered: last, offersQiraat: qiraat)
+    }
+
+    func testCardOpensOnTheLastPage() {
+        for tab in WordMeaningSheet.WordStudyTab.allCases {
+            XCTAssertEqual(opening(last: tab.rawValue), tab)
+        }
+        XCTAssertEqual(opening(last: nil), .meaning)
+        XCTAssertEqual(opening(last: "a page that is gone"), .meaning)
+    }
+
+    /// Qiraat leaves the card with its switch, so a card left there opens on Meaning, not on an empty page.
+    func testCardLeftOnQiraatOpensOnMeaningOnceQiraatIsOff() {
+        XCTAssertEqual(opening(last: "qiraat", qiraat: false), .meaning)
+        XCTAssertEqual(opening(last: "tajweed", qiraat: false), .tajweed)
+    }
+
+    /// Quran Words opens every word on its Root page, wherever the reader left the card.
+    func testADoorsOwnPageComesFirst() {
+        XCTAssertEqual(opening(.root, last: "tajweed"), .root)
+        XCTAssertEqual(opening(.meaning, last: "tajweed"), .meaning)
+    }
 }

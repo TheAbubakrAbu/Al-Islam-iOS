@@ -124,6 +124,10 @@ struct TajweedLipMovementView: View {
                                      title: String(localized: "The General Rule"))
 
                     ArticleParagraph(verbatim: String(localized: "When recited correctly, Quranic Arabic should sound smooth, balanced, and natural, similar to careful classical Arabic speech."))
+
+                    #if os(iOS) && HAS_QURAN
+                    TajweedArt(.lips)
+                    #endif
                 }
 
                 Section(header: ArticleHeader(String(localized: "1. DAMMAH-RELATED SOUNDS (بُ بٌ بُو)"))) {
@@ -182,6 +186,10 @@ struct TajweedInMushafView: View {
 
                 Section(header: ArticleHeader(String(localized: "2. TANWEEN SHAPE"))) {
                     ArticleParagraph(verbatim: String(localized: "Tanween always ends in a hidden nun sakinah, which is why its shape matters."))
+
+                    #if os(iOS) && HAS_QURAN
+                    TajweedArt(.tanween)
+                    #endif
                 }
 
                 Section(header: ArticleHeader(String(localized: "SPECIAL TANWEEN MARKS IN THE MUSHAF"))) {
@@ -711,6 +719,12 @@ struct TajweedShamsQamarView: View {
                     ArticleClosing(String(localized: "If you see a shaddah, the laam is gone."))
                 }
 
+                #if os(iOS) && HAS_QURAN
+                Section(header: ArticleHeader(String(localized: "THE RULE WHEEL"))) {
+                    TajweedArt(.wheel(.laam))
+                }
+                #endif
+
                 // The same families the Arabic Alphabet groups its letters by, named in both languages,
                 // so the rule and the letters it belongs to are one tap apart in either direction.
                 Section {
@@ -747,6 +761,10 @@ struct TajweedMaddView: View {
                     ArticleLead(String(localized: "Madd means to lengthen a sound. In Quranic recitation, this lengthening is measured, consistent, and rule-based, not stylistic."), eyebrow: String(localized: "IN SHORT"))
 
                     TajweedKeyLine(String(localized: "Madd is counted in harakat (counts)."), systemImage: "timer")
+
+                    #if os(iOS) && HAS_QURAN
+                    TajweedArt(.madds)
+                    #endif
                 }
 
                 Section(header: ArticleHeader(String(localized: "1. MAdd TAABI‘I (NATURAL)"))) {
@@ -1003,6 +1021,10 @@ struct TajweedQalqalahView: View {
                                      title: String(localized: "It Is Not"), systemImage: "xmark.circle.fill")
 
                     TajweedKeyLine(String(localized: "Think of it as releasing the letter, not opening the mouth."), systemImage: "lightbulb.fill")
+
+                    #if os(iOS) && HAS_QURAN
+                    TajweedArt(.echo)
+                    #endif
                 }
 
                 Section(header: ArticleHeader(String(localized: "WHEN QALQALAH OCCURS"))) {
@@ -1018,6 +1040,10 @@ struct TajweedQalqalahView: View {
                     ])
 
                     TajweedKeyLine(String(localized: "Notice: the sound is heard, but no vowel is added."), systemImage: "ear")
+
+                    #if os(iOS) && HAS_QURAN
+                    TajweedArt(.bounces)
+                    #endif
                 }
 
                 Section(header: ArticleHeader(String(localized: "WHY QALQALAH EXISTS"))) {
@@ -1157,6 +1183,12 @@ struct TajweedIdghamIkhfaView: View {
                     ArticleClosing(String(localized: "Tanween is not a vowel. It is a hidden noon sound in disguise. The rule is determined by the next letter, not the vowel mark."))
                 }
 
+                #if os(iOS) && HAS_QURAN
+                Section(header: ArticleHeader(String(localized: "THE RULE WHEEL"))) {
+                    TajweedArt(.wheel(.noon))
+                }
+                #endif
+
                 // The same families the Arabic Alphabet groups its letters by, named in both languages,
                 // so the rule and the letters it belongs to are one tap apart in either direction.
                 Section {
@@ -1277,6 +1309,12 @@ struct TajweedMeemSakinahView: View {
                     ArticleClosing(String(localized: "Meem Saakinah has three rules. If it is followed by Ba, it is read with Ikhfaa Shafawi, meaning the meem is hidden with ghunnah. If it is followed by another Meem, it is read with Idghaam Shafawi, meaning the two meems merge with ghunnah. If it is followed by any other letter, it is read with Idhaar Shafawi, meaning the meem is pronounced clearly."))
                 }
 
+                #if os(iOS) && HAS_QURAN
+                Section(header: ArticleHeader(String(localized: "THE RULE WHEEL"))) {
+                    TajweedArt(.wheel(.meem))
+                }
+                #endif
+
                 // The same families the Arabic Alphabet groups its letters by, named in both languages,
                 // so the rule and the letters it belongs to are one tap apart in either direction.
                 Section {
@@ -1310,6 +1348,10 @@ struct TajweedSukoonView: View {
             Group {
                 Section(header: ArticleHeader(String(localized: "The 4 Types of Sukoon Marks in the Quran"))) {
                     ArticleLead(String(localized: "In the Uthmaani script of the Quran, letters may carry different kinds of sukoon-style markings. These marks tell the reciter whether a letter is pronounced, skipped, pronounced only when stopping, or affected by a special tajweed rule."), eyebrow: String(localized: "IN SHORT"))
+
+                    #if os(iOS) && HAS_QURAN
+                    TajweedArt(.sukoon)
+                    #endif
                 }
 
                 #if os(iOS)
@@ -1430,6 +1472,10 @@ struct TajweedHamzatulWaslView: View {
                     ])
 
                     TajweedKeyLine(String(localized: "Key rule: If you start from the word, pronounce Hamzatul-WaSl. If you connect from the previous word, drop it."), systemImage: "key.fill")
+
+                    #if os(iOS) && HAS_QURAN
+                    TajweedArt(.starts)
+                    #endif
                 }
 
                 // Abu, 2026-11-23: "outside of the Quran hamzatul wasl is generally written with an alif
@@ -1693,8 +1739,12 @@ struct TajweedWaqfView: View {
                 Section(header: ArticleHeader(String(localized: "THE FOUR KINDS OF STOP"))) {
                     ArticleStep(String(localized: "1. **Waqf Tam (Complete):** The meaning is complete and independent. Best place to stop."))
                     ArticleStep(String(localized: "2. **Waqf Kaafi (Sufficient):** The meaning is complete, but connected to what follows. Permissible to stop."))
-                    ArticleStep(String(localized: "3. **Waqf Hasan (Good):** The wording makes sense, but the meaning is incomplete. Allowed only for breath, not preferred."))
+                    ArticleStep(String(localized: "3. **Waqf Hasan (Good):** What you have read makes sense, but the next words are tied to it in wording and meaning. You may stop, then go back a little before you go on, unless you are at the end of an ayah."))
                     ArticleStep(String(localized: "4. **Waqf QabeeH (Bad):** Stopping breaks the meaning or creates error. Not allowed."))
+
+                    #if os(iOS) && HAS_QURAN
+                    TajweedArt(.stops)
+                    #endif
                 }
 
                 Section(header: ArticleHeader(String(localized: "DANGEROUS STOP EXAMPLE"))) {

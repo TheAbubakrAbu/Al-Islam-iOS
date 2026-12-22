@@ -1642,23 +1642,26 @@ struct HadithRow: View, Equatable {
     @ViewBuilder
     private var menuContent: some View {
         // The ayah ⋯ menu's words, order and nesting (Abu, 2026-12-13: "consistency and
-        // standardization" between the Quran and the Hadith): Bookmark, then Add Note, or one Note
-        // submenu once a note is saved; then See Explanation where See Tafsir sits, Chain of
-        // Narrators beside it (Abu kept it on top), and the rest of the study under Study Hadith,
-        // as Study Ayah holds the ayah's.
-        Button {
-            settings.hapticFeedback()
-            withAnimation(.easeInOut) {
-                userData.toggleBookmarkOrConfirm(book: book, hadith: hadith)
+        // standardization" between the Quran and the Hadith): Bookmark, Copy and Share in one row
+        // (`AyahRow.ayahQuickRow`), then Highlight and Add Note, or one Note submenu once a note is
+        // saved; then See Explanation where See Tafsir sits, Chain of Narrators beside it (Abu kept it
+        // on top), and the rest of the study under Study Hadith, as Study Ayah holds the ayah's.
+        //
+        // ONE share surface and ONE copy, both driven by the same composition options - the pile of
+        // per-field copy actions collapsed into the Share Hadith sheet. Copy takes what Share last
+        // made, the card or the words, as Copy Ayah does (2026-12-13).
+        MenuRow {
+            MenuRowToggle(String(localized: "Bookmark"), systemImage: isBookmarked ? "bookmark.fill" : "bookmark",
+                          isOn: isBookmarked) {
+                withAnimation(.easeInOut) { userData.toggleBookmarkOrConfirm(book: book, hadith: hadith) }
             }
-        } label: {
-            Label(
-                isBookmarked ? "Unbookmark Hadith" : "Bookmark Hadith",
-                systemImage: isBookmarked ? "bookmark.fill" : "bookmark"
-            )
+            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
+                HadithShareSheet.copyToPasteboard(book: book, hadiths: [hadith])
+            }
+            MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") { showShareSheet = true }
         }
 
-        // Directly under the bookmark row, as in the ayah menus, because it IS a bookmark action:
+        // Directly under the bookmark, as in the ayah menus, because it IS a bookmark action:
         // picking a color saves the hadith and paints its bookmark in that color.
         highlightMenu
 
@@ -1794,27 +1797,8 @@ struct HadithRow: View, Equatable {
         } label: {
             Label("Select Text", systemImage: "selection.pin.in.out")
         }
-
-        // ONE share surface and ONE copy, both driven by the same composition options - the pile of
-        // per-field copy actions collapsed into the Share Hadith sheet. Copy takes what Share last
-        // made, the card or the words, as Copy Ayah does (2026-12-13).
-        Button {
-            settings.hapticFeedback()
-            HadithShareSheet.copyToPasteboard(book: book, hadiths: [hadith])
-        } label: {
-            Label("Copy Hadith", systemImage: "doc.on.doc")
-        }
-
-        // No "Select Hadiths" here, unlike the ayah menu's Select Ayahs: this menu's ten rows and
-        // three dividers are all the 17 Pro shows without scrolling, and one more cut Share Hadith
-        // in half (measured 2026-11-19, and again 2026-12-13 when Highlight took the title's place). Abu, 2026-12-13, kept Chain of Narrators on top
-        // over adding it. The chapter title's menu starts select mode.
-        Button {
-            settings.hapticFeedback()
-            showShareSheet = true
-        } label: {
-            Label("Share Hadith", systemImage: "square.and.arrow.up")
-        }
+        // No "Select Hadiths" here, unlike the ayah menu's Select Ayahs: the chapter title's menu starts
+        // select mode.
     }
 
     /// The ayah menus' Highlight submenu, for this hadith (`highlightPaletteMenuItems`).
@@ -2612,17 +2596,18 @@ struct HadithBookmarkMenu<Attachment: MenuAttachment>: ViewModifier {
 
     @ViewBuilder
     private var menuItems: some View {
-        // HadithRow's menu grammar exactly - reference, bookmark, note actions, a divider,
-        // then Copy and Share - so a bookmarked hadith's menu reads like every hadith's menu.
-        Text(bookmark.displayReference)
-            .foregroundStyle(.secondary)
-
-        // The ayah menus' words (2026-12-13): Unbookmark Hadith, and Add Note or one Note submenu.
-        Button {
-            settings.hapticFeedback()
-            userData.toggleBookmarkOrConfirm(book: book, hadith: placeholderHadith, reference: bookmark.reference)
-        } label: {
-            Label("Unbookmark Hadith", systemImage: "bookmark.fill")
+        // HadithRow's menu grammar exactly - the reference over Bookmark, Copy and Share, then the
+        // highlight and note actions - so a bookmarked hadith's menu reads like every hadith's menu.
+        MenuRow(bookmark.displayReference) {
+            MenuRowToggle(String(localized: "Bookmark"), systemImage: "bookmark.fill", isOn: true) {
+                userData.toggleBookmarkOrConfirm(book: book, hadith: placeholderHadith, reference: bookmark.reference)
+            }
+            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
+                if let hadith = fullHadith {
+                    HadithShareSheet.copyToPasteboard(book: book, hadiths: [hadith])
+                }
+            }
+            MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") { shareHadith = fullHadith }
         }
 
         // Every hadith menu's Highlight, right under the bookmark (`HadithRow.highlightMenu`).
@@ -2675,28 +2660,10 @@ struct HadithBookmarkMenu<Attachment: MenuAttachment>: ViewModifier {
             }
         }
 
-        Divider()
-
         if let url = fullHadith?.sunnahComURL(bookSlug: book.slug) {
-            OpenOnSunnahComButton(url: url)
-
             Divider()
-        }
 
-        Button {
-            settings.hapticFeedback()
-            if let hadith = fullHadith {
-                HadithShareSheet.copyToPasteboard(book: book, hadiths: [hadith])
-            }
-        } label: {
-            Label("Copy Hadith", systemImage: "doc.on.doc")
-        }
-
-        Button {
-            settings.hapticFeedback()
-            shareHadith = fullHadith
-        } label: {
-            Label("Share Hadith", systemImage: "square.and.arrow.up")
+            OpenOnSunnahComButton(url: url)
         }
     }
 

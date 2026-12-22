@@ -160,15 +160,8 @@ struct PrayerGradientEntryView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // Static: this was the one per-render DateFormatter allocation in the widget set.
-    private static let shortTimeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        return formatter
-    }()
-
     private func shortTime(_ date: Date) -> String {
-        Self.shortTimeFormatter.string(from: date)
+        ClockFormat.string(date)
     }
 }
 

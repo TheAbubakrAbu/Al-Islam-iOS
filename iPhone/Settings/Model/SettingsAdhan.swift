@@ -467,6 +467,10 @@ extension Settings {
     private static let networkMonitorQueue = DispatchQueue(label: AppIdentifiers.networkMonitorQueueLabel)
     private static var didStartNetworkMonitor = false
     private static var isNetworkReachable = true
+    /// Whether anything at all answers: in airplane mode, over the ocean, nothing does (Flight Mode).
+    static var isOnline: Bool { isNetworkReachable }
+    /// Whether the phone has a mobile network, which it does not at cruise.
+    private(set) static var hasCellular = false
     private static var pendingGeocodeCoord: CLLocationCoordinate2D?
     
     private static let oneMile: CLLocationDistance = 1609.34   // m
@@ -529,9 +533,19 @@ extension Settings {
         // main-confined, with no cross-thread mutation left anywhere in the pipeline.
         networkMonitor.pathUpdateHandler = { path in
             let isNowReachable = (path.status == .satisfied)
+            let hasMobileNetwork = path.availableInterfaces.contains { $0.type == .cellular }
             Task { @MainActor in
                 let becameReachable = isNowReachable && !isNetworkReachable
+                #if os(iOS)
+                let changed = isNowReachable != isNetworkReachable
+                hasCellular = hasMobileNetwork
+                #endif
                 isNetworkReachable = isNowReachable
+                #if os(iOS)
+                // Signal lost or found: the two things that most often mean a door closed or a
+                // plane landed. Flight Mode looks again at which it is.
+                if changed { FlightMode.shared.refresh() }
+                #endif
 
                 guard becameReachable else { return }
 
@@ -1307,6 +1321,9 @@ extension Settings {
     static let travelingNotificationId = "\(AppIdentifiers.appName).TravelingMode"
     /// The "are you on a flight?" banner; a tap opens the Adhan tab too, where its card is.
     static let flightNotificationId = "\(AppIdentifiers.appName).FlightMode"
+    /// The one set for the timetable's landing. Under a prefix the scheduler owns, so a flight that
+    /// changes moves it and a flight that ends takes it away.
+    static let flightLandingNotificationId = "FlightLanding-notice"
     private static let calculationNotificationId = "\(AppIdentifiers.appName).CalculationMode"
 
     /// Which method a country uses, derived from the catalogue so the mapping can never disagree with the
@@ -1568,6 +1585,12 @@ extension Settings {
             return false
         }
 
+        #if os(iOS)
+        // In the air Flight Mode holds the mode (`turnOnTravelingModeForFlight`): the last place on
+        // record may still be home, and measured from there this would turn it off over the ocean.
+        if Self.isAppProcess, FlightMode.shared.holdsTravelingMode { return false }
+        #endif
+
         guard travelAutomatic,
               let currentLocation = currentLocation,
               let homeLocation = homeLocation,
@@ -1766,14 +1789,76 @@ extension Settings {
         prayer(from: event.kind == .sunrise ? "Sunrise" : event.kind.name, time: event.time)
     }
 
-    /// A fix said "aircraft" and no flight is on: the banner behind the Adhan tab's card, for
-    /// whoever has the app open on another tab. Rate limited like the traveling one.
-    func notifyFlightDetected() {
-        let body = String(localized: "It looks like you are on a flight. Open the app to turn on Flight Mode and get each prayer's time for where the plane will be.")
-        if postAutoChangeNotification(id: Self.flightNotificationId, title: String(localized: "Are You on a Flight?"),
+    /// Flight Mode has just turned itself on: the banner behind the Adhan tab's dialog, for whoever
+    /// has the app open on another tab. Rate limited like the traveling one.
+    func notifyFlightStarted(from origin: FlightPlace?) {
+        let body = String(localized: "You are in the air, so prayer times now follow the plane and Traveling Mode is on. Open the app to choose where you land, or to turn it off.")
+        if postAutoChangeNotification(id: Self.flightNotificationId, title: String(localized: "Flight Mode On"),
                                       body: body, lastAnnouncedAt: flightLastNotificationAt) {
             flightLastNotificationAt = Date()
         }
+    }
+
+    /// The phone is on the ground again after a flight it followed. It takes the place of the one
+    /// scheduled for the timetable's landing (`makeFlightLandingRequest`), whether that has gone out
+    /// or not: one landing, one banner.
+    func notifyLanded(_ arrival: FlightMode.Arrival) {
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self.flightLandingNotificationId])
+        let title = arrival.place.map { String(localized: "Landed in \($0.spokenCity.cityDisplay)") } ?? String(localized: "You Have Landed")
+        postAutoChangeNotification(id: Self.flightNotificationId, title: title,
+                                   body: String(localized: "Flight Mode is off, and prayer times are for where you are now."),
+                                   lastAnnouncedAt: nil)
+    }
+
+    /// Ten minutes after the timetable's landing, for a phone that spends the whole flight asleep in
+    /// a pocket: nothing runs the app on the taxiway, so the message is set before it is needed. It
+    /// says whose times come next, which by then are already the arrival city's.
+    private func makeFlightLandingRequest(for flight: FlightTimeline) -> (spec: PendingNotificationSpec, date: Date)? {
+        guard let destination = flight.plan.destination else { return nil }
+        let when = flight.landing.addingTimeInterval(10 * 60)
+        guard when > Date(), !areNotificationsPaused(at: when) else { return nil }
+        let city = destination.spokenCity.cityDisplay
+        var body = String(localized: "You should be on the ground in \(city) now. Prayer times are \(city)\u{2019}s from here on.")
+        if let next = flight.next(after: when), next.kind != .sunrise {
+            body += " " + String(localized: "Next is \(flightPrayer(for: next).displayName) at \(formatDate(next.time, in: destination.timeZone)).")
+        }
+        var comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: when)
+        comps.timeZone = Calendar.current.timeZone
+        let spec = PendingNotificationSpec(identifier: Self.flightLandingNotificationId, body: body.localizedDigits, soundFile: nil,
+                                           categoryIdentifier: nil, intendedFireDate: when, trigger: comps)
+        return (spec, when)
+    }
+
+    // A flight is a journey (Abu, 2026-12-21: "On flight mode shouldn't it also be traveling mode
+    // too?"). These three move Traveling Mode with it and raise no card of their own: Flight Mode's
+    // own dialog says what came on.
+
+    /// At takeoff. True when this turned it on, false when it was on already.
+    func turnOnTravelingModeForFlight() -> Bool {
+        guard !travelingMode else { return false }
+        withAnimation { travelingMode = true }
+        resetTravelAutomaticFlags()
+        fetchPrayerTimes(force: true, runAutoChecks: false)
+        return true
+    }
+
+    /// The flight has not left after all.
+    func turnOffTravelingModeAfterFlight() {
+        guard travelingMode else { return }
+        withAnimation { travelingMode = false }
+        resetTravelAutomaticFlags()
+        fetchPrayerTimes(force: true, runAutoChecks: false)
+    }
+
+    /// The flight that turned it on is over. Back near home the journey is too; anywhere else it
+    /// goes on, unless the flight was called off by somebody who keeps the switch by hand.
+    func settleTravelingModeAfterFlight(at point: FlightCoordinate?, landed: Bool) {
+        guard travelingMode else { return }
+        let here = point ?? currentLocation.map { FlightCoordinate(latitude: $0.latitude, longitude: $0.longitude) }
+        let home = homeLocation.map { FlightCoordinate(latitude: $0.latitude, longitude: $0.longitude) }
+        var isNearHome = false
+        if let here, let home { isNearHome = FlightGeometry.distance(from: here, to: home) < Self.travelThresholdM - Self.travelHysteresisM }
+        if isNearHome || (!landed && !travelAutomatic) { turnOffTravelingModeAfterFlight() }
     }
 
     /// The phone has settled at an airport and no flight is on: the banner behind the card that
@@ -1918,18 +2003,16 @@ extension Settings {
         arabicNumberString(from: DateFormatter.timeAR.string(from: date))
     }
 
+    /// A time as the reader has the app write it (`ClockFormat`).
     func formatDate(_ date: Date) -> String {
-        DateFormatter.timeEN.string(from: date)
+        ClockFormat.string(date)
     }
 
     /// The same short time on another place's clock: a prayer at the destination of a flight is
     /// announced after landing, when the phone's clock has moved to that zone (nil = this one's).
     func formatDate(_ date: Date, in zone: TimeZone?) -> String {
         guard let zone, zone.identifier != TimeZone.current.identifier else { return formatDate(date) }
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        formatter.timeZone = zone
-        return formatter.string(from: date)
+        return ClockFormat.string(date, in: zone)
     }
 
     func effectiveHijriReferenceDate(now: Date = Date()) -> Date {
@@ -2005,7 +2088,7 @@ extension Settings {
     // Sunnah columns carry their emphasis: "primary" = mu'akkadah (the Prophet ﷺ prayed it
     // consistently), "secondary" = ghayr mu'akkadah. Mirrors the Rakaah Guide in PrayerList.
     private static let prayerProtos: [String: Proto] = [
-        "Fajr":      .init(ar:"الفَجر",  tr:"Fajr",   en:"Dawn",     img:"sun.horizon",       rakah:"2", sunnahB:"2 (primary)", sunnahA:"0"),
+        "Fajr":      .init(ar:"الفَجر",  tr:"Fajr",   en:"Dawn",     img:NewerSymbol.named("sun.horizon"),       rakah:"2", sunnahB:"2 (primary)", sunnahA:"0"),
         "Sunrise":   .init(ar:"الشُرُوق", tr:"Shurooq",en:"Sunrise",  img:"sunrise",  rakah:"0", sunnahB:"0", sunnahA:"0"),
         "Dhuhr":     .init(ar:"الظُهر",  tr:"Dhuhr",  en:"Noon",     img:"sun.max",       rakah:"4", sunnahB:"4 (primary)", sunnahA:"2 (primary)"),
         "Asr":       .init(ar:"العَصر",  tr:"Asr",    en:"Afternoon",img:"sun.min",       rakah:"4", sunnahB:"4 (secondary)", sunnahA:"0"),
@@ -3024,6 +3107,9 @@ extension Settings {
         if !settings.prayerNotificationEndTimes { stamp += "n" }
         if settings.prayerNotificationEndTimes && settings.prayerNotificationIshaEndsAtFajr { stamp += "f" }
         if settings.travelingMode { stamp += "t" }
+        // The clock the times are written on, when it is not the phone's own.
+        if let clock = ClockFormat.Hours(rawValue: settings.clockHours), clock != .automatic { stamp += "h" + clock.rawValue }
+        if !settings.clockShowsPeriod { stamp += "p" }
         // The interface language writes every body (Arabic since 2026-10-24): a switch has to rebuild the
         // queue. English adds nothing, so English schedules keep their identifiers.
         let language = AppLanguage.code.filter(\.isLetter).lowercased()
@@ -3039,7 +3125,7 @@ extension Settings {
     /// the Quran planner's daily reminder on every prayer reschedule (i.e. every launch), because the
     /// planner only re-adds it when its own settings change.
     private static let ownedNotificationIDPrefixes: [String] =
-        notifTable.keys.map { "\($0)-" } + ["Event-", "RefreshReminder-"]
+        notifTable.keys.map { "\($0)-" } + ["Event-", "RefreshReminder-", "FlightLanding-"]
 
     /// The Sunnah reminders' share of the pending budget, read straight from the defaults so every
     /// target that schedules prayers (the app, the watch, the extensions) sees the same count
@@ -3174,7 +3260,7 @@ extension Settings {
     /// same identifier, so the second silently replaced the first and the budget was spent for nothing.
     ///
     /// Static and pure so the settings screen can describe the exact schedule it is about to build
-    /// (`NaggingModeView`'s "30, 15, 10 and 5 minutes before") instead of a paraphrase that drifts.
+    /// (`naggingScheduleLine`'s "30, 15, 10 and 5 minutes before") instead of a paraphrase that drifts.
     static func naggingCascade(start: Int, interval: Int, lastCalls: NaggingLastCalls) -> Set<Int> {
         guard start > 0 else { return [] }
         let step = effectiveNaggingInterval(interval, forStart: start)
@@ -3570,6 +3656,8 @@ extension Settings {
         // the schedule used to go silent after 4 days.
         var extendedAdhanRequests: [(spec: PendingNotificationSpec, date: Date)] = []
         var extendedReminderRequests: [(spec: PendingNotificationSpec, date: Date)] = []
+        // A flight's prayers that came in minutes ago by its newest times (`makeOverdueFlightRequest`).
+        var overdueFlightSpecs: [PendingNotificationSpec] = []
 
         // Prayer notifications need a resolved location + computed prayer times. Hijri-event reminders and
         // refresh nags below do NOT, so they're collected regardless of location - date notifications work
@@ -3661,11 +3749,22 @@ extension Settings {
                         // Fajr's notification says when it ends: the flight's own sunrise.
                         endsAt: event.kind == .fajr
                             ? flight.events.first(where: { $0.kind == .sunrise && $0.time > event.time })?.time : nil)
-                    if let built = makePrayerNotificationRequest(for: flightPrayer(for: event), preNotificationTime: nil,
-                                                                 city: city, flight: notice) {
+                    let prayer = flightPrayer(for: event)
+                    if let built = makePrayerNotificationRequest(for: prayer, preNotificationTime: nil, city: city, flight: notice) {
                         adhanRequests.append((built.spec, built.date))
+                    } else if let late = makeOverdueFlightRequest(for: prayer, city: city, notice: notice) {
+                        overdueFlightSpecs.append(late)
+                    }
+                    // The reminder before it, as on the ground: there is more to do before a prayer in
+                    // a cabin, not less.
+                    let minutes = self[keyPath: prefs.preMinutes]
+                    let remindsAt = event.time.addingTimeInterval(-Double(minutes) * 60)
+                    if minutes > 0, !arePreNotificationsPaused(at: remindsAt), !areNotificationsPaused(at: remindsAt),
+                       let built = makePrayerNotificationRequest(for: prayer, preNotificationTime: minutes, city: city, flight: notice) {
+                        reminderRequests.append((built.spec, built.date))
                     }
                 }
+                if let landing = makeFlightLandingRequest(for: flight) { adhanRequests.append(landing) }
             }
             #endif
 
@@ -3868,6 +3967,13 @@ extension Settings {
                 if !stale.isEmpty {
                     center.removePendingNotificationRequests(withIdentifiers: stale)
                 }
+                // A flight's prayer whose time moved to a few minutes ago while it was still waiting
+                // to be announced: said now. (Each fix in the air moves the times, and one that
+                // slipped from just ahead to just behind was pruned here without ever being heard.)
+                let waiting = Set(pending.map(\.identifier))
+                for spec in overdueFlightSpecs where waiting.contains(spec.identifier) && !desiredIDs.contains(spec.identifier) {
+                    center.add(Self.buildNotificationRequest(from: spec))
+                }
                 for spec in finalSpecs {
                     center.add(Self.buildNotificationRequest(from: spec)) { error in
                         if let error { logger.debug("Notification add failed: \(error.localizedDescription)") }
@@ -4041,9 +4147,13 @@ extension Settings {
     /// A flight's prayer: "Time for Asr at about 3:42 PM on your flight to London". "About" while
     /// the time rests on the timetable alone; without it once a GPS fix within two hours stands
     /// behind it.
-    private func flightBody(prayer: Prayer, notice: FlightNotice) -> String {
+    private func flightBody(prayer: Prayer, minutesBefore: Int? = nil, notice: FlightNotice) -> String {
         let name = prayer.displayName + englishGloss(for: prayer)
         let time = formatDate(prayer.time)
+        if let minutesBefore, minutesBefore > 0 {
+            let until = String(localized: "\(name) in \(minutesBefore)m on your flight")
+            return "\(until) [\(time)]".localizedDigits
+        }
         var body: String
         switch (notice.destination, notice.isEstimate) {
         case let (city?, true): body = String(localized: "Time for \(name) at about \(time) on your flight to \(city)")
@@ -5477,6 +5587,95 @@ extension Settings {
         }
     }
 
+    /// When the check-in after `prayer` arrives, or nil when it is off, not wanted for this prayer, or would
+    /// land inside the reminders that close the prayer's time. Marks and pauses are the caller's.
+    private func nagFollowUpTime(for prayer: Prayer, in dayList: [Prayer]) -> Date? {
+        guard naggingMode, naggingFollowUpMinutes > 0, nagFollowUpApplies(to: prayer.nameTransliteration) else { return nil }
+        let fireDate = prayer.time.addingTimeInterval(Double(naggingFollowUpMinutes) * 60)
+        guard let next = dayList.filter({ $0.time > prayer.time }).min(by: { $0.time < $1.time }) else { return fireDate }
+        var takeover = next.time.addingTimeInterval(-5 * 60)
+        if let prefs = Self.notifTable[next.nameTransliteration], self[keyPath: prefs.nagging] {
+            let lead = naggingStart(forDeadline: Self.nagDeadlineID(forCascadeBefore: next.nameTransliteration))
+            takeover = next.time.addingTimeInterval(-Double(lead) * 60)
+        }
+        return fireDate < takeover ? fireDate : nil
+    }
+
+    // MARK: A day of notifications, for the preview
+
+    /// One prayer's part of a day of notifications: what Prayer Notifications' preview draws in one line.
+    struct NotificationDayRow: Identifiable, Equatable {
+        /// The canonical name, a traveler's pair included ("Dhuhr/Asr").
+        let name: String
+        let displayName: String
+        let begins: Date
+        /// The prayer's own switch.
+        let isOn: Bool
+        /// On, and with the adhan rather than the alert tone.
+        let playsAdhan: Bool
+        /// The reminder before it.
+        let reminder: Date?
+        /// Every "Did you pray?" about it, the check-in included, in order.
+        let questions: [Date]
+        var id: String { name }
+    }
+
+    /// The day `day` as the current choices would send it, prayer by prayer, whether or not its moments have
+    /// passed. Marks in the tracker are left out: they stop a question on the day itself, and this is the
+    /// usual day. Empty with no place to work the times out for.
+    func notificationDay(on day: Date = Date()) -> [NotificationDayRow] {
+        guard let base = getPrayerTimes(for: day) else { return [] }
+        let nextFajr = Calendar.current.date(byAdding: .day, value: 1, to: day)
+            .flatMap { getPrayerTimes(for: $0) }?.first { $0.nameTransliteration == "Fajr" }
+        return notificationDay(prayersIncludingNaggedTimes(base, for: day), nextFajr: nextFajr)
+    }
+
+    /// The same, from the day's list (`prayersIncludingNaggedTimes`) and the Fajr that ends its night. The
+    /// scheduler's own rules throughout (`offsets(for:before:)`, `naggingCascade(forCascadeBefore:)`,
+    /// `nagFollowUpTime`), so the preview cannot promise what the app would not send.
+    func notificationDay(_ list: [Prayer], nextFajr: Prayer?) -> [NotificationDayRow] {
+        let list = list.sorted { $0.time < $1.time }
+        let asksNow = naggingMode && naggingPauseEnd == nil
+
+        // Each time that ends a prayer asks about the obligatory prayer before it (`nagCascadeIsAnswered`). The
+        // day's own Fajr asks about last night's Isha, so tonight's is asked about by tomorrow's.
+        var questions: [String: [Date]] = [:]
+        if asksNow {
+            for end in list + (nextFajr.map { [$0] } ?? []) {
+                guard let prefs = Self.notifTable[end.nameTransliteration], self[keyPath: prefs.nagging],
+                      let asked = list.last(where: { $0.time < end.time && $0.nameTransliteration != end.nameTransliteration
+                          && Self.trackablePrayerNames.contains($0.nameTransliteration) })
+                else { continue }
+                questions[asked.nameTransliteration, default: []] += naggingCascade(forCascadeBefore: end.nameTransliteration)
+                    .map { end.time.addingTimeInterval(-Double($0) * 60) }
+            }
+        }
+
+        return list.compactMap { prayer in
+            let name = prayer.nameTransliteration
+            guard let prefs = Self.notifTable[name] else { return nil }
+            let isObligatory = Self.trackablePrayerNames.contains(name)
+            // Islamic Midnight can be here only as the end of Isha (see `offsets(for:before:)`).
+            let isOn = self[keyPath: prefs.enabled] && (name != "Islamic Midnight" || showIslamicMidnight)
+            // The optional times and Shurooq only while they send something: the five are the page's subject.
+            guard isObligatory || isOn else { return nil }
+            let lead = self[keyPath: prefs.preMinutes]
+            let reminds = isOn && lead > 0 && pauseEnd(.preNotifications) == nil
+            let checkIn = asksNow && isObligatory ? nagFollowUpTime(for: prayer, in: list) : nil
+            return NotificationDayRow(
+                name: name, displayName: prayer.displayName, begins: prayer.time, isOn: isOn,
+                playsAdhan: isOn && isObligatory && adhanNotificationSound != "default" && playsAdhanSound(forPrayer: name),
+                reminder: reminds ? prayer.time.addingTimeInterval(-Double(lead) * 60) : nil,
+                questions: ((questions[name] ?? []) + (checkIn.map { [$0] } ?? [])).sorted())
+        }
+    }
+
+    /// One prayer's own notification, by the name its row carries (a pair's is its first prayer's).
+    func setNotification(_ on: Bool, forPrayer name: String) {
+        guard let prefs = Self.notifTable[name], self[keyPath: prefs.enabled] != on else { return }
+        self[keyPath: prefs.enabled] = on
+    }
+
     /// The identifier marker of a follow-up: "Dhuhr-a30-2026-9-20". The "a" (after) keeps the second
     /// field from parsing as minutes-BEFORE, so `cancelPendingNags` never mistakes one for a cascade
     /// step, while the "<name>-" prefix keeps it inside this scheduler's prune namespace. Its date
@@ -5498,19 +5697,11 @@ extension Settings {
               nagFollowUpApplies(to: name),
               !isTrackerExempt(on: day), !isPrayerMarked(name, on: day) else { return nil }
 
-        let fireDate = prayer.time.addingTimeInterval(Double(after) * 60)
-        guard fireDate > Date(), !isNaggingPaused(at: fireDate), !areNotificationsPaused(at: fireDate) else { return nil }
+        guard let fireDate = nagFollowUpTime(for: prayer, in: dayList), fireDate > Date(),
+              !isNaggingPaused(at: fireDate), !areNotificationsPaused(at: fireDate) else { return nil }
 
         // The next time on the list closes (or, for Isha, nearly closes) this prayer's window.
         let next = dayList.filter { $0.time > prayer.time }.min { $0.time < $1.time }
-        if let next {
-            var takeover = next.time.addingTimeInterval(-5 * 60)
-            if let prefs = Self.notifTable[next.nameTransliteration], self[keyPath: prefs.nagging] {
-                let lead = naggingStart(forDeadline: Self.nagDeadlineID(forCascadeBefore: next.nameTransliteration))
-                takeover = next.time.addingTimeInterval(-Double(lead) * 60)
-            }
-            guard fireDate < takeover else { return nil }
-        }
 
         let askedPart = prayerNotificationEnglishNames
             ? prayer.displayName + (Self.prayerEnglishMeanings[name].map { " (\($0))" } ?? "")
@@ -5591,11 +5782,23 @@ extension Settings {
         var endsAt: Date?
     }
 
+    #if os(iOS)
+    /// The announcement of a flight's prayer that, by the newest fix, came in within the last
+    /// quarter of an hour. Used only if the one set for its earlier time is still waiting to go out.
+    private func makeOverdueFlightRequest(for prayer: Prayer, city: String, notice: FlightNotice) -> PendingNotificationSpec? {
+        let since = Date().timeIntervalSince(prayer.time)
+        guard since >= 0, since < 15 * 60 else { return nil }
+        return makePrayerNotificationRequest(for: prayer, preNotificationTime: nil, city: city, flight: notice,
+                                             firingAt: Date().addingTimeInterval(10))?.spec
+    }
+    #endif
+
     /// `timeZone`: the clock the body's times are printed on, for a prayer in another place (the
     /// arrival city of a flight). `flight`: the prayer comes in aboard an aircraft.
     private func makePrayerNotificationRequest(for prayer: Prayer, preNotificationTime minutes: Int?, city: String, note: String? = nil,
-                                               timeZone: TimeZone? = nil, flight: FlightNotice? = nil) -> (spec: PendingNotificationSpec, date: Date, isAdhan: Bool)? {
-        let triggerTime: Date = {
+                                               timeZone: TimeZone? = nil, flight: FlightNotice? = nil,
+                                               firingAt: Date? = nil) -> (spec: PendingNotificationSpec, date: Date, isAdhan: Bool)? {
+        let triggerTime: Date = firingAt ?? {
             if let m = minutes, m != 0 {
                 return Calendar.current.date(byAdding: .minute, value: -m, to: prayer.time) ?? prayer.time
             }
@@ -5629,7 +5832,7 @@ extension Settings {
         // Isha?", Irvine's current prayer at that instant), so such a notification asks nothing.
         let asksAboutAnotherPlace = (flight != nil || timeZone != nil)
             && !Self.trackablePrayerNames.contains(prayer.nameTransliteration)
-        if !asksAboutAnotherPlace, let question = prayerQuestion(for: moment) {
+        if !asksAboutAnotherPlace, !(flight != nil && minutes != nil), let question = prayerQuestion(for: moment) {
             categoryIdentifier = Self.prayerCategoryIdentifier(
                 asking: question.prayerName,
                 offersLate: question.allowsLateAnswer(at: triggerTime)
@@ -5683,7 +5886,7 @@ extension Settings {
                     return question + "\n\u{201C}\(ayah.text)\u{201D} (\(ayah.reference))"
                 }
                 #endif
-                if let flight { return flightBody(prayer: prayer, notice: flight) }
+                if let flight { return flightBody(prayer: prayer, minutesBefore: minutes, notice: flight) }
                 let body = buildBody(prayer: prayer, minutesBefore: minutes, city: city, timeZone: timeZone)
                 return note.map { "\(body) [\($0.localizedDigits)]" } ?? body
             }(),
@@ -5821,7 +6024,7 @@ extension Settings {
         let id = "Event-ClockChange-\(comps.year ?? 0)-\(comps.month ?? 0)-\(comps.day ?? 0)"
         let spec = PendingNotificationSpec(
             identifier: id,
-            body: change.headsUpBody(timeFormatter: .timeEN).localizedDigits,
+            body: change.headsUpBody(timeFormatter: ClockFormat.formatter).localizedDigits,
             soundFile: nil,
             categoryIdentifier: nil,
             intendedFireDate: fireDate,

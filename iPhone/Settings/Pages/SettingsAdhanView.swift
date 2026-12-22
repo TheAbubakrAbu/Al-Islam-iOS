@@ -358,6 +358,9 @@ struct SettingsAdhanView: View {
             adhanPageLink(.optionalPrayers) { optionalTimesDestination }
             adhanPageLink(.manualOffsets) { prayerOffsetsDestination }
             adhanPageLink(.customPrayerNames) { customPrayerNamesDestination }
+            #if os(iOS)
+            adhanPageLink(.timeFormat) { TimeFormatView() }
+            #endif
         }
 
         #if os(iOS)
@@ -432,7 +435,8 @@ struct SettingsAdhanView: View {
         PrayerList.PrayerDisplayMode(rawValue: prayerDisplayModeRawValue) ?? .standard
     }
 
-    /// How the Adhan tab arranges the prayer times, each layout as a picture of itself.
+    /// How the Adhan tab arranges the prayer times and draws the countdown over them, each look as a
+    /// picture of itself.
     private var prayerLayoutDestination: some View {
         List {
             Section(header: Text("PRAYER TIMES")) {
@@ -440,6 +444,16 @@ struct SettingsAdhanView: View {
                                     selected: prayerLayout, columns: 2,
                                     choose: { prayerDisplayModeRawValue = $0.rawValue }) { mode in
                     PrayerLayoutPicture(layout: mode)
+                }
+            }
+            .themedListRowBackground()
+
+            // None is the Sky page's Show Sky turned off: the countdown on a plain card.
+            Section(header: Text("COUNTDOWN")) {
+                SettingsChoiceTiles(SkyCountdownStyle.allCases.map { .init($0, $0.title) },
+                                    selected: SkyCountdownStyle.chosen,
+                                    choose: { $0.choose() }) { style in
+                    SkyCountdownPicture(style: style)
                 }
             }
             .themedListRowBackground()
@@ -542,6 +556,12 @@ struct SettingsAdhanView: View {
         case .optionalPrayers: optionalTimesDestination
         case .manualOffsets: prayerOffsetsDestination
         case .customPrayerNames: customPrayerNamesDestination
+        case .timeFormat:
+            #if os(iOS)
+            TimeFormatView()
+            #else
+            EmptyView()
+            #endif
         case .sky:
             #if os(iOS)
             skyDestination
@@ -955,6 +975,9 @@ struct NotificationView: View {
     @State private var previewPlayer: AVAudioPlayer?
     @State private var isPreviewingAdhan = false
     #endif
+    #if os(iOS) && HAS_QURAN
+    @ObservedObject private var sunnahReminders = SunnahReminderStore.shared
+    #endif
 
     private var notificationSoundsDisabled: Bool {
         notifSettings?.soundSetting == .disabled
@@ -1093,8 +1116,9 @@ struct NotificationView: View {
                 #if os(iOS)
                 // ESSENTIALS (Docs/Product/Settings Redesign Design.md, 2026-12-13): the prayers'
                 // notifications, which most people come here for, with where they stand as the value,
-                // and the adhan they play. What a chosen adhan does follows under ADHAN; Nagging Mode
-                // and Sunnah Reminders are under MORE.
+                // and the adhan they play. What a chosen adhan does follows under ADHAN. Nagging Mode is
+                // on Prayer Notifications since 2026-12-22 (a door beside it read as a second system for
+                // the same prayers), which left Sunnah Reminders alone under REMINDERS: it sits here.
                 EssentialsSection {
                     NavigationLink(destination: LazyDestination { MoreNotificationView() }) {
                         SettingsRowLabel(title: String(localized: "Prayer Notifications"), systemImage: "bell.fill",
@@ -1106,38 +1130,24 @@ struct NotificationView: View {
                         AdhanSoundOptions()
                     }
                     .onChange(of: settings.adhanNotificationSound) { _ in stopAdhanPreview() }
+
+                    #if HAS_QURAN
+                    // The Sunnah Reminders schedule recitations in the Quran reader, so they ship with it.
+                    NavigationLink(destination: LazyDestination { SunnahRemindersView() }) {
+                        SettingsRowLabel(title: String(localized: "Sunnah Reminders"), systemImage: "bell.and.waves.left.and.right.fill",
+                                         tint: SettingsTint.notifications, value: sunnahRemindersSummary.localizedDigits)
+                    }
+                    #endif
                 }
                 #else
-                // The doors first, in a card of their own: they are what most people come here
-                // for. Each row says where it stands, so the common check needs no push. Sunnah
-                // Reminders is the third (2026-11-25): it sat under the calendar's two switches, a
-                // door closing a card of controls.
+                // The door first, in a card of its own: it is what most people come here for, and it
+                // says where the prayers stand, so the common check needs no push.
                 Section {
                     NavigationLink(destination: LazyDestination { MoreNotificationView() }) {
                         SettingsRowLabel(title: String(localized: "Prayer Notifications"), systemImage: "bell.fill",
                                          subtitle: prayerNotificationsSummary.localizedDigits, tint: SettingsTint.notifications)
                     }
                     .tint(settings.accentColor.color)
-
-                    // The mode is the app's most unusual notification feature and was its hardest to
-                    // find; a row of its own here, beside the prayers it reminds about.
-                    NavigationLink(destination: LazyDestination { NaggingModeView() }) {
-                        SettingsRowLabel(title: String(localized: "Nagging Mode"),
-                                         systemImage: SettingsNotificationsPage.naggingMode.systemImage,
-                                         subtitle: SettingsNotificationsPage.naggingMode.caption,
-                                         tint: SettingsTint.notifications,
-                                         value: NaggingModeView.statusValue(settings))
-                    }
-                    .tint(settings.accentColor.color)
-
-                    #if os(iOS) && HAS_QURAN
-                    // The Sunnah Reminders schedule recitations in the Quran reader, so they ship with it.
-                    NavigationLink(destination: LazyDestination { SunnahRemindersView() }) {
-                        SettingsRowLabel(title: String(localized: "Sunnah Reminders"), systemImage: "bell.and.waves.left.and.right.fill",
-                                         subtitle: String(localized: "Al-Kahf on Friday, al-Mulk before sleep, and more"), tint: SettingsTint.notifications)
-                    }
-                    .tint(settings.accentColor.color)
-                    #endif
                 }
                 #endif
 
@@ -1181,27 +1191,6 @@ struct NotificationView: View {
                             }
                         }
                     }
-                }
-
-                // The two doors that are not the prayers' own alerts (2026-12-13: they shared the
-                // first card with Prayer Notifications).
-                Section(header: Text("REMINDERS")) {
-                    NavigationLink(destination: LazyDestination { NaggingModeView() }) {
-                        SettingsRowLabel(title: String(localized: "Nagging Mode"),
-                                         systemImage: SettingsNotificationsPage.naggingMode.systemImage,
-                                         subtitle: SettingsNotificationsPage.naggingMode.caption,
-                                         tint: SettingsTint.notifications,
-                                         value: NaggingModeView.statusValue(settings))
-                    }
-                    .tint(settings.accentColor.color)
-
-                    #if HAS_QURAN
-                    NavigationLink(destination: LazyDestination { SunnahRemindersView() }) {
-                        SettingsRowLabel(title: String(localized: "Sunnah Reminders"), systemImage: "bell.and.waves.left.and.right.fill",
-                                         subtitle: String(localized: "Al-Kahf on Friday, al-Mulk before sleep, and more"), tint: SettingsTint.notifications)
-                    }
-                    .tint(settings.accentColor.color)
-                    #endif
                 }
 
                 Section(header: Text("ALERT TONE"),
@@ -1257,13 +1246,16 @@ struct NotificationView: View {
     }
 
     /// What the Prayer Notifications door leads to, at a glance: "All 5 prayers \u{00B7} 10 min before",
-    /// "3 of 5 prayers", or "Off".
+    /// "All 5 prayers \u{00B7} Nagging", "3 of 5 prayers", or "Off". Nagging Mode takes the lead's place: it is
+    /// the louder of the two, and the row has room for one.
     private var prayerNotificationsSummary: String {
         let switches = [settings.notificationFajr, settings.notificationDhuhr, settings.notificationAsr,
                         settings.notificationMaghrib, settings.notificationIsha]
         let on = switches.filter { $0 }.count
-        guard on > 0 else { return String(localized: "Off") }
+        let nags = settings.naggingMode && settings.naggingPauseEnd == nil
+        guard on > 0 else { return nags ? String(localized: "Nagging") : String(localized: "Off") }
         let prayers = on == 5 ? String(localized: "All 5 prayers") : String(localized: "\(on) of 5 prayers")
+        if nags { return [prayers, String(localized: "Nagging")].joined(separator: JoinSeparator.dot) }
         let leads = Set([settings.preNotificationFajr, settings.preNotificationDhuhr, settings.preNotificationAsr,
                          settings.preNotificationMaghrib, settings.preNotificationIsha])
         if leads.count == 1, let lead = leads.first, lead > 0 {
@@ -1278,12 +1270,21 @@ struct NotificationView: View {
         switch page {
         case .prayerReminders: MoreNotificationView()
         case .prayerRemindersMore: PrayerNotificationWordingView()
-        case .naggingMode: NaggingModeView()
+        case .naggingMode: MoreNotificationView()
+        case .naggingOptions: NaggingOptionsView()
         #if HAS_QURAN
         case .sunnahReminders: SunnahRemindersView()
         #endif
         }
     }
+
+    #if HAS_QURAN
+    /// "3 on", or "Off": how many Sunnah reminders are set.
+    private var sunnahRemindersSummary: String {
+        let count = sunnahReminders.enabledCount
+        return count == 0 ? String(localized: "Off") : String(localized: "\(count) on")
+    }
+    #endif
 
     private func resolveSearchDestination(_ destination: SettingsSearchEntry.Destination) -> AnyView? {
         switch destination {
@@ -1746,12 +1747,29 @@ struct MoreNotificationView: View {
         )
     }
 
+    /// What the switch does, or which prayers while it is only some of them: it reads off then, and "off" alone
+    /// said nothing about the four that were still on. Nagging Mode's caption does the same.
+    private var allPrayersCaption: String {
+        let on = obligatoryRows.filter { settings[keyPath: $0.notification] }
+        guard !on.isEmpty, on.count < obligatoryRows.count else { return String(localized: "A notification when each prayer begins") }
+        let names = on.map(\.name.localizedDisplay)
+        return String(localized: "On for \(names.sentenceList { list in list.formatted(.list(type: .and)) })")
+    }
+
+    /// The reminder the five share, or that they differ, as Start Nagging says.
+    private var allLeadsText: String {
+        let leads = Set(obligatoryRows.map { settings[keyPath: $0.lead] })
+        return leads.count == 1 ? Self.leadText(settings.preNotificationFajr) : String(localized: "Differs")
+    }
+
     private func binding<T>(_ keyPath: ReferenceWritableKeyPath<Settings, T>) -> Binding<T> {
         Binding(get: { settings[keyPath: keyPath] }, set: { settings[keyPath: keyPath] = $0 })
     }
 
+    /// A reminder's lead as its stepper says it. None is "Off": "At the time" beside Remind Before read as a
+    /// second notification at the same minute.
     static func leadText(_ minutes: Int) -> String {
-        minutes == 0 ? String(localized: "At the time") : String(localized: "\(minutes) min before")
+        minutes == 0 ? String(localized: "Off") : String(localized: "\(minutes) min before")
     }
 
     /// The symbol each prayer's row wears: the Manual Offsets steppers' for the daily prayers, the
@@ -1771,10 +1789,12 @@ struct MoreNotificationView: View {
         }
     }
 
-    /// The row's trailing read-out: "10 min before \u{00B7} Adhan", "At the time \u{00B7} Tone", "Off".
+    /// The row's trailing read-out: "10 min before \u{00B7} Adhan", "Tone", "On", "Off".
     private func summary(for row: PrayerRow) -> String {
-        guard settings[keyPath: row.notification] else { return String(localized: "Off") }
-        var parts = [Self.leadText(settings[keyPath: row.lead])]
+        let nagging = naggingPart(for: row)
+        guard settings[keyPath: row.notification] else { return nagging ?? String(localized: "Off") }
+        let lead = settings[keyPath: row.lead]
+        var parts = lead > 0 ? [Self.leadText(lead)] : []
         if Settings.adhanEligiblePrayerNames.contains(row.name), settings.adhanNotificationSound != "default" {
             if settings.playsAdhanSound(forPrayer: row.name) {
                 parts.append(settings.adhanClipLength(forPrayer: row.name) == .short ? String(localized: "Short adhan") : String(localized: "Adhan"))
@@ -1782,7 +1802,15 @@ struct MoreNotificationView: View {
                 parts.append(String(localized: "Tone"))
             }
         }
-        return parts.joined(separator: JoinSeparator.dot)
+        if let nagging { parts.append(nagging) }
+        return parts.isEmpty ? String(localized: "On") : parts.joined(separator: JoinSeparator.dot)
+    }
+
+    /// Nagging in a row's read-out, only while some prayers are nagged and some are not: with all five on, the
+    /// switch above already says so. When it starts is on the prayer's page (it wrapped to a third line here).
+    private func naggingPart(for row: PrayerRow) -> String? {
+        guard settings.isNagged(row.name), settings.naggedPrayers.count < Settings.naggablePrayers.count else { return nil }
+        return String(localized: "Nagging")
     }
 
     var body: some View {
@@ -1795,16 +1823,32 @@ struct MoreNotificationView: View {
     // whenever a nagging deadline was on, so Isha's adhan could not be turned off while Isha was being
     // nagged about. Now: the all-prayers controls, one row per prayer with its state as the value and
     // its own page behind it, and the wording switch. Nothing hides, so no Advanced switch.
+    //
+    // 2026-12-22 (Abu: nagging mode is "too confusing and too separate from normal prayer time
+    // notifications"): Nagging Mode came back as a row, not a door. Everything one prayer sends, from the
+    // reminder before it to the last "Did you pray?", is set here for the five and on the prayer's own
+    // page for one, and the first section draws the day it makes: every prayer, every notification, at
+    // today's times (the same day, later: "have like a preview showing all prayer notifications and allow
+    // me to turn it off"; it was one prayer's timeline, standing for the rest).
     private var notificationBody: some View {
         List {
             Group {
-            Section(header: Text("ALL PRAYERS").phoneHeader(), footer: Text("Sets the five prayers at once. Each one can differ below.")) {
-                SettingsToggle(String(localized: "All Prayers"), isOn: allPrayersBinding)
+            #if os(iOS)
+            PausedNotificationsSection()
+            PrayerNotificationsPreview()
+            #endif
 
-                Stepper(value: allLeadsBinding, in: 0...120, step: 1) {
-                    SettingsStepperLabel(title: String(localized: "Remind Before"),
-                                         value: Self.leadText(settings.preNotificationFajr))
+            Section(header: Text("ALL PRAYERS").phoneHeader(), footer: Text("Sets the five prayers at once. Each one can differ below.")) {
+                SettingsToggle(String(localized: "All Prayers"), caption: allPrayersCaption, isOn: allPrayersBinding)
+
+                // Nothing to remind about before a prayer that sends nothing.
+                if obligatoryRows.contains(where: { settings[keyPath: $0.notification] }) {
+                    Stepper(value: allLeadsBinding, in: 0...120, step: 1) {
+                        SettingsStepperLabel(title: String(localized: "Remind Before"), value: allLeadsText)
+                    }
                 }
+
+                NaggingModeRows()
             }
 
             Section(header: Text("EACH PRAYER")) {
@@ -1975,9 +2019,426 @@ private struct PrayerNotificationPreview: View {
 }
 #endif
 
-/// One prayer's page: its switch, its lead time, and (for the five prayers, with a recording chosen)
-/// whether its notification calls the adhan, in full or short. What used to be one of nine identical
-/// blocks stacked on Prayer Notifications.
+#if os(iOS)
+/// What one prayer sends today, in the order it arrives: the reminder before it, the prayer itself, the check-in,
+/// the "Did you pray?" reminders, and the time they run up to. Real times and the current choices, so a switch
+/// under it shows what it does as it is flipped. Nothing to show before the app has a place.
+struct PrayerNotificationDay: View {
+    private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let prayer: String
+    let notifies: Bool
+    let lead: Int
+
+    struct Moment: Identifiable {
+        let id: String
+        let systemImage: String
+        let title: String
+        let detail: String
+        let time: Date
+        /// False for a moment that sends nothing: the prayer with its notification off, and its end.
+        let sends: Bool
+    }
+
+    /// The moments of `prayer`, which begins at `begins`, against the times that end it. Pure, so a test can
+    /// read the story for any set of choices.
+    static func moments(prayer: String, begins: Date, ends: [(name: String, time: Date)],
+                        notifies: Bool, lead: Int, settings: Settings) -> [Moment] {
+        let name = prayer.localizedDisplay
+        var list: [Moment] = []
+        if notifies, lead > 0 {
+            list.append(Moment(id: "lead", systemImage: "bell.fill", title: String(localized: "Reminder"),
+                               detail: String(localized: "\(lead) min before"),
+                               time: begins.addingTimeInterval(-Double(lead) * 60), sends: true))
+        }
+        let calls = notifies && settings.adhanNotificationSound != "default" && settings.playsAdhanSound(forPrayer: prayer)
+        list.append(Moment(id: "begins", systemImage: calls ? "speaker.wave.2.fill" : (notifies ? "bell.fill" : "bell.slash"),
+                           title: String(localized: "\(name) begins"),
+                           detail: calls ? String(localized: "Adhan") : (notifies ? String(localized: "Notification") : String(localized: "No notification")),
+                           time: begins, sends: notifies))
+        let nags = settings.isNagged(prayer) && settings.naggingPauseEnd == nil
+        if nags, settings.naggingFollowUpMinutes > 0 {
+            let after = settings.naggingFollowUpMinutes
+            list.append(Moment(id: "checkin", systemImage: "questionmark.bubble.fill", title: String(localized: "Have you prayed yet?"),
+                               detail: String(localized: "\(after) min after"),
+                               time: begins.addingTimeInterval(Double(after) * 60), sends: true))
+        }
+        for end in ends {
+            if nags {
+                let start = settings.naggingStart(forPrayer: prayer)
+                list.append(Moment(id: "nag.\(end.name)", systemImage: "exclamationmark.bubble.fill",
+                                   title: String(localized: "Did you pray \(name)?"),
+                                   detail: settings.naggingScheduleLine(forStart: start),
+                                   time: end.time.addingTimeInterval(-Double(start) * 60), sends: true))
+            }
+            list.append(Moment(id: "end.\(end.name)", systemImage: "flag.fill", title: end.name.localizedDisplay,
+                               detail: String(localized: "\(name)\u{2019}s time ends"), time: end.time, sends: false))
+        }
+        return list
+    }
+
+    /// Today's, or an empty list with no place to work the times out for.
+    private var moments: [Moment] {
+        let now = Date()
+        guard let today = settings.getPrayerTimes(for: now, fullPrayers: true),
+              let begins = today.first(where: { $0.nameTransliteration == prayer || (prayer == "Dhuhr" && $0.nameTransliteration == "Jumuah") })?.time
+        else { return [] }
+        // With nagging off the story still names the end, by the first of the times that could end it.
+        let all = NaggingDeadline.asking(prayer)
+        let asked = settings.isNagged(prayer) ? all.filter { settings[keyPath: $0.key] } : Array(all.prefix(1))
+        let ends = asked.compactMap { deadline in endTime(of: deadline, today: today, now: now).map { (name: deadline.endName, time: $0) } }
+        return Self.moments(prayer: prayer, begins: begins, ends: ends, notifies: notifies, lead: lead, settings: settings)
+    }
+
+    private func endTime(of deadline: NaggingDeadline, today: [Prayer], now: Date) -> Date? {
+        switch deadline.id {
+        case "midnight":
+            guard let here = settings.currentLocation else { return nil }
+            return settings.optionalPrayers(for: now, at: here, duha: false, islamicMidnight: true, lastThird: false).first?.time
+        case "fajr":
+            guard let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: now) else { return nil }
+            return settings.getPrayerTimes(for: tomorrow, fullPrayers: true)?.first { $0.nameTransliteration == "Fajr" }?.time
+        default:
+            return today.first { $0.nameTransliteration == deadline.endName }?.time
+        }
+    }
+
+    var body: some View {
+        let moments = moments
+        if !moments.isEmpty {
+            Section {
+                if !settings.notificationPreviewHidden {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(moments) { moment in
+                            NotificationMomentRow(moment: moment, isLast: moment.id == moments.last?.id)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            } header: {
+                NotificationPreviewHeader(title: String(localized: "TODAY\u{2019}S \(prayer.localizedDisplay)"))
+            }
+        }
+    }
+}
+
+/// One moment of a prayer's timeline: its symbol in a circle, what arrives, and when. Nagging Options draws its
+/// schedule with the same row (no time: it is every prayer's).
+struct NotificationMomentRow: View {
+    private let settings = Settings.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let moment: PrayerNotificationDay.Moment
+    var isLast = true
+    var showsTime = true
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            NotificationMomentSymbol(systemImage: moment.systemImage, sends: moment.sends)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .background(alignment: .top) {
+                    // The line from this moment to the next.
+                    if !isLast {
+                        Rectangle()
+                            .fill(Color.primary.opacity(0.12))
+                            .frame(width: 2)
+                            .padding(.top, 28)
+                    }
+                }
+                .accessibilityHidden(true)
+
+            let words = VStack(alignment: .leading, spacing: 1) {
+                Text(moment.title)
+                    .font(.subheadline.weight(moment.sends ? .semibold : .regular))
+                    .foregroundColor(moment.sends ? .primary : .secondary)
+                Text(moment.detail.localizedDigits)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            let time = Text(settings.formatDate(moment.time))
+                .font(.subheadline.weight(.medium))
+                .monospacedDigit()
+                .foregroundColor(moment.sends ? .primary : .secondary)
+
+            // At the accessibility sizes the time goes under the words, as every settings row stacks there.
+            if !showsTime {
+                words.frame(maxWidth: .infinity, alignment: .leading)
+            } else if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 2) { words; time }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                words.frame(maxWidth: .infinity, alignment: .leading)
+                time.fixedSize()
+            }
+        }
+        .padding(.bottom, isLast ? 0 : 10)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The circle a notification's symbol sits in, in the accent while it sends something.
+struct NotificationMomentSymbol: View {
+    private let settings = Settings.shared
+    let systemImage: String
+    let sends: Bool
+
+    var body: some View {
+        Image(systemName: systemImage)
+            // A fixed size, as the row chips' symbols: scaled, it outgrew its circle at the large sizes.
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundColor(sends ? settings.accentColor.color : .secondary)
+            .frame(width: 28, height: 28)
+            .background(Circle().fill(sends ? settings.accentColor.color.opacity(0.18) : Color.primary.opacity(0.08)))
+    }
+}
+
+/// The header of every preview of what the prayers will send, with its Hide. Hidden, the header stays with
+/// Show, so the way back is where the preview was; the choice is one for all of them.
+struct NotificationPreviewHeader: View {
+    private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    let title: String
+
+    var body: some View {
+        let hidden = settings.notificationPreviewHidden
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title)
+                .textCase(.uppercase)
+            Spacer(minLength: 8)
+            SectionHeaderAction(hidden ? String(localized: "Show") : String(localized: "Hide")) {
+                withAnimation(.easeInOut) { settings.notificationPreviewHidden = !hidden }
+            }
+            .accessibilityLabel(hidden ? Text("Show Preview") : Text("Hide Preview"))
+        }
+    }
+}
+
+/// Every notification the prayers will send today, a line for each prayer: the reminder before it, the prayer,
+/// and "Did you pray?", each in its own column, so a switch under it shows what it does to the whole day. A
+/// column nobody uses is not drawn. The symbol is that prayer's own switch.
+struct PrayerNotificationsPreview: View {
+    private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let rows = settings.notificationDay()
+        if !rows.isEmpty {
+            Section {
+                if !settings.notificationPreviewHidden {
+                    Group {
+                        if dynamicTypeSize.isAccessibilitySize {
+                            stacked(rows)
+                        } else {
+                            // The table while it fits; a line for each notification where it does not (a small
+                            // phone, a large text size, a language with longer words).
+                            ViewThatFits(in: .horizontal) {
+                                table(rows)
+                                stacked(rows)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 2)
+                    // Every one of them is held back: the times are the day's, but none will sound.
+                    .opacity(settings.pauseEnd(.all) == nil ? 1 : 0.4)
+                }
+            } header: {
+                NotificationPreviewHeader(title: String(localized: "TODAY\u{2019}S NOTIFICATIONS"))
+            } footer: {
+                if !settings.notificationPreviewHidden {
+                    // "+3" beside a time is said only while one is drawn.
+                    Text("Tap a symbol to turn that prayer on or off.")
+                        + (rows.contains { $0.questions.count > 1 }
+                           ? Text(verbatim: " ") + Text("The + is how many more times it asks, until you answer.")
+                           : Text(verbatim: ""))
+                }
+            }
+        }
+    }
+
+    private static var before: String { String(localized: "Before", comment: "Column: the reminder before a prayer") }
+    private static var onTime: String { String(localized: "On Time", comment: "A prayer's notification: when its time starts") }
+    private static var question: String { String(localized: "Did you pray?") }
+
+    private func table(_ rows: [Settings.NotificationDayRow]) -> some View {
+        let reminds = rows.contains { $0.reminder != nil }
+        let asks = rows.contains { !$0.questions.isEmpty }
+        return Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 0) {
+            // One column needs no name.
+            if reminds || asks {
+                GridRow {
+                    Color.clear
+                        .gridCellUnsizedAxes([.horizontal, .vertical])
+                        .gridCellColumns(2)
+                    if reminds { columnTitle(Self.before) }
+                    columnTitle(Self.onTime)
+                    if asks { columnTitle(Self.question) }
+                }
+                .padding(.bottom, 2)
+            }
+
+            ForEach(rows) { row in
+                GridRow {
+                    symbolSwitch(row)
+
+                    Text(row.displayName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(row.isOn || !row.questions.isEmpty ? .primary : .secondary)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                    if reminds { time(row.reminder) }
+                    if row.isOn {
+                        time(row.begins, prominent: true)
+                    } else {
+                        Text("Off")
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                            .gridColumnAlignment(.trailing)
+                    }
+                    if asks { questionTime(row.questions) }
+                }
+                .accessibilityHidden(true)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func columnTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.caption2.weight(.medium))
+            .foregroundColor(.secondary)
+            .lineLimit(1)
+            .fixedSize()
+            .gridColumnAlignment(.trailing)
+            .accessibilityHidden(true)
+    }
+
+    /// Never narrower than its words: a time that could shrink let the grid give each column its header's width,
+    /// so "10:42 PM" was cut short beside an empty strip.
+    private func time(_ date: Date?, prominent: Bool = false) -> some View {
+        Text(date.map { settings.formatDate($0) } ?? "")
+            .font(.footnote.weight(prominent ? .semibold : .regular))
+            .monospacedDigit()
+            .foregroundColor(.primary)
+            .lineLimit(1)
+            .fixedSize()
+            .gridColumnAlignment(.trailing)
+    }
+
+    /// The first question's time, and how many follow it.
+    private func questionTime(_ questions: [Date]) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            time(questions.first)
+            if questions.count > 1 {
+                Text("+\(questions.count - 1)")
+                    .font(.caption2.weight(.medium))
+                    .monospacedDigit()
+                    .foregroundColor(.secondary)
+            }
+        }
+        .gridColumnAlignment(.trailing)
+    }
+
+    /// The same day, a line for each notification under its prayer.
+    private func stacked(_ rows: [Settings.NotificationDayRow]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(rows) { row in
+                HStack(alignment: .top, spacing: 12) {
+                    symbolSwitch(row)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(row.displayName)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(row.isOn || !row.questions.isEmpty ? .primary : .secondary)
+                            .frame(minHeight: 28)
+                        if row.reminder != nil { stackedLine(Self.before) { time(row.reminder) } }
+                        stackedLine(Self.onTime) {
+                            if row.isOn {
+                                time(row.begins, prominent: true)
+                            } else {
+                                Text("Off").font(.footnote).foregroundColor(.secondary)
+                            }
+                        }
+                        if !row.questions.isEmpty { stackedLine(Self.question) { questionTime(row.questions) } }
+                    }
+                    .accessibilityHidden(true)
+                }
+            }
+        }
+    }
+
+    private func stackedLine<Value: View>(_ title: String, @ViewBuilder value: () -> Value) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title)
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            value()
+        }
+    }
+
+    /// The prayer's symbol: a speaker for the adhan, a bell for the tone, a crossed bell for off; and its switch.
+    /// It speaks for the whole line, whose words are drawn for the eye alone.
+    private func symbolSwitch(_ row: Settings.NotificationDayRow) -> some View {
+        Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut) { settings.setNotification(!row.isOn, forPrayer: row.name) }
+        } label: {
+            NotificationMomentSymbol(systemImage: !row.isOn ? "bell.slash" : (row.playsAdhan ? "speaker.wave.2.fill" : "bell.fill"),
+                                     sends: row.isOn)
+                .padding(.vertical, 5)
+                .contentShape(Rectangle().inset(by: -6))
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(spoken(row))
+        .accessibilityValue(row.isOn ? Text("On") : Text("Off"))
+        .accessibilityHint("Turns this prayer\u{2019}s notification on or off")
+    }
+
+    private func spoken(_ row: Settings.NotificationDayRow) -> String {
+        var parts = [row.displayName]
+        if let reminder = row.reminder { parts.append("\(Self.before) \(settings.formatDate(reminder))") }
+        if row.isOn { parts.append("\(Self.onTime) \(settings.formatDate(row.begins))") }
+        if !row.questions.isEmpty {
+            parts.append("\(Self.question) \(row.questions.map { settings.formatDate($0) }.joined(separator: ", "))")
+        }
+        return parts.joined(separator: ". ")
+    }
+}
+
+/// "Pause for Today", chosen on the Adhan tab, said where the notifications are set: why it is quiet, until when,
+/// and the way back. A nagging pause has its own line beside its switch (`NaggingPausedRow`).
+private struct PausedNotificationsSection: View {
+    private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+
+    var body: some View {
+        let all = settings.pauseEnd(.all)
+        let reminders = settings.pauseEnd(.preNotifications)
+        if all != nil || reminders != nil {
+            Section(header: Text("PAUSED")) {
+                if let all {
+                    PausedRow(text: String(localized: "Every prayer notification, until \(NaggingPausedRow.words(for: all))")) {
+                        settings.resumePause(.all)
+                    }
+                }
+                if let reminders {
+                    PausedRow(text: String(localized: "The reminders before prayers, until \(NaggingPausedRow.words(for: reminders))")) {
+                        settings.resumePause(.preNotifications)
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
+
+/// One prayer's page: what it sends today, its switch, its lead time, (for the five prayers, with a recording
+/// chosen) whether its notification calls the adhan, in full or short, and its own nagging. What used to be one
+/// of nine identical blocks stacked on Prayer Notifications.
 struct PrayerNotificationDetailView: View {
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
@@ -2036,9 +2497,18 @@ struct PrayerNotificationDetailView: View {
         Binding(get: { settings[keyPath: keyPath] }, set: { settings[keyPath: keyPath] = $0 })
     }
 
+    /// The five prayers can be nagged about; Shurooq and the optional times cannot (nothing is owed then).
+    private var isObligatory: Bool { Settings.naggablePrayers.contains(prayerName) }
+
     var body: some View {
         List {
             Group {
+                #if os(iOS)
+                if isObligatory {
+                    PrayerNotificationDay(prayer: prayerName, notifies: isNotificationOn, lead: preNotificationTime)
+                }
+                #endif
+
                 Section {
                     SettingsToggle(String(localized: "Notification"), isOn: $isNotificationOn)
 
@@ -2048,11 +2518,17 @@ struct PrayerNotificationDetailView: View {
                                                  value: MoreNotificationView.leadText(preNotificationTime))
                         }
                     }
+
+                    // The same three the page above sets for all five, in the same order.
+                    if isObligatory {
+                        PrayerNaggingRows(prayer: prayerName)
+                    }
                 } header: {
                     Text("NOTIFICATION").phoneHeader()
                 } footer: {
-                    if let travelNotificationCaption {
-                        Text(travelNotificationCaption)
+                    let notes = [travelNotificationCaption, PrayerNaggingRows.note(for: prayerName, settings)].compactMap { $0 }
+                    if !notes.isEmpty {
+                        Text(notes.joined(separator: " "))
                     }
                 }
 
@@ -2096,13 +2572,15 @@ extension SettingsSearchEntry {
         .init(title: "Remind a Day Before", path: "Notifications", keywords: "islamic dates day before tomorrow ramadan eid heads up early", destination: .notifications),
         .init(title: "Prayer Reminders & Pre-Notifications", path: "Notifications → Prayer Notifications", keywords: "before minutes early alert all prayers prenotification remind", destination: .notificationsPage(.prayerReminders)),
         .init(title: "Per-Prayer Notifications & Adhan", path: "Notifications → Prayer Notifications", keywords: "per prayer each fajr dhuhr asr maghrib isha own sound short adhan play adhan prenotification duhaa midnight last third", destination: .notificationsPage(.prayerReminders)),
-        .init(title: "Nagging Mode", path: "Notifications → Nagging Mode", keywords: "nag repeat reminders pray on time cascade did you pray tracker deadline window closes midnight isha fajr shurooq struggle lazy miss prayers accountability", destination: .notificationsPage(.naggingMode)),
-        .init(title: "Nagging Start Time & Repeat Interval", path: "Notifications → Nagging Mode", keywords: "nag lead start minutes before hour repeat every interval spacing how often frequency last calls final reminders 10 5", destination: .notificationsPage(.naggingMode), advanced: true),
-        .init(title: "Different Nagging Start for Each Prayer", path: "Notifications → Nagging Mode", keywords: "nag per prayer custom lead fajr shurooq asr maghrib isha midnight individual", destination: .notificationsPage(.naggingMode), advanced: true),
-        .init(title: "Check In After the Adhan", path: "Notifications → Nagging Mode", keywords: "nag follow up after adhan have you prayed yet early start of time beginning reminder later", destination: .notificationsPage(.naggingMode), advanced: true),
-        .init(title: "Nag Tone & Louder Last Call", path: "Notifications → Nagging Mode", keywords: "nag sound tone alarm loud louder final last call escalate chime ring echo takbir", destination: .notificationsPage(.naggingMode), advanced: true),
-        .init(title: "Add a Verse to the Last Call", path: "Notifications → Nagging Mode", keywords: "nag ayah verse quran wording reminder motivation last call", destination: .notificationsPage(.naggingMode), advanced: true),
-        .init(title: "Pause Nagging", path: "Notifications → Nagging Mode", keywords: "pause snooze silence hold sick travel flight day week resume nag", destination: .notificationsPage(.naggingMode)),
+        .init(title: "Today's Notifications", path: "Notifications → Prayer Notifications", keywords: "preview today day schedule times list every prayer notification what will i get hide show", destination: .notificationsPage(.prayerReminders)),
+        .init(title: "Nagging Mode", path: "Notifications → Prayer Notifications", keywords: "nag repeat reminders pray on time cascade did you pray tracker deadline window closes midnight isha fajr shurooq struggle lazy miss prayers accountability", destination: .notificationsPage(.naggingMode)),
+        .init(title: "Start Nagging", path: "Notifications → Prayer Notifications", keywords: "nag lead start time minutes before hour when begin", destination: .notificationsPage(.naggingMode)),
+        .init(title: "Nagging Repeat Interval & Last Calls", path: "Notifications → Prayer Notifications → Nagging Options", keywords: "nag repeat every interval spacing how often frequency last calls final reminders 10 5", destination: .notificationsPage(.naggingOptions)),
+        .init(title: "Different Nagging Start for Each Prayer", path: "Notifications → Prayer Notifications", keywords: "nag per prayer custom lead fajr shurooq asr maghrib isha midnight individual", destination: .notificationsPage(.naggingMode)),
+        .init(title: "Check In After the Adhan", path: "Notifications → Prayer Notifications → Nagging Options", keywords: "nag follow up after adhan have you prayed yet early start of time beginning reminder later", destination: .notificationsPage(.naggingOptions)),
+        .init(title: "Nag Tone & Louder Last Call", path: "Notifications → Prayer Notifications → Nagging Options", keywords: "nag sound tone alarm loud louder final last call escalate chime ring echo takbir", destination: .notificationsPage(.naggingOptions)),
+        .init(title: "Add a Verse to the Last Call", path: "Notifications → Prayer Notifications → Nagging Options", keywords: "nag ayah verse quran wording reminder motivation last call", destination: .notificationsPage(.naggingOptions)),
+        .init(title: "Pause Nagging", path: "Notifications → Prayer Notifications → Nagging Options", keywords: "pause snooze silence hold sick travel flight day week resume nag", destination: .notificationsPage(.naggingOptions)),
         .init(title: "Show English Meanings", path: "Notifications → Prayer Notifications → More Options", keywords: "english translation meaning sunset dawn midday afternoon night maghrib notification wording name", destination: .notificationsPage(.prayerRemindersMore)),
         .init(title: "Say When Each Prayer Ends", path: "Notifications → Prayer Notifications → More Options", keywords: "end time ends until last time window expires runs out dhuhr asr maghrib isha islamic midnight notification wording", destination: .notificationsPage(.prayerRemindersMore)),
         .init(title: "Isha Ends At", path: "Notifications → Prayer Notifications → More Options", keywords: "isha end time ends islamic midnight fajr dawn until last time night notification wording", destination: .notificationsPage(.prayerRemindersMore)),
@@ -2132,6 +2610,8 @@ extension SettingsSearchEntry {
         .init(title: "At a Glance on the Adhan Tab", path: "Prayer Settings", keywords: "at a glance tiles show hide remove collapse fold put away qibla daylight fasting moon distance simple mode adhan tab", destination: .prayerSettings),
         .init(title: "Need a Hand? on the Adhan Tab", path: "Prayer Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide adhan tab need help praying traveling sky nagging", destination: .helpAndTips(.adhan), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
         .init(title: "Prayer Times Layout", path: "Prayer Settings", keywords: "tiles glass filled cards simple grid list split two columns compact rows wrapping layout prayer times view display", destination: .prayerSettings),
+        .init(title: "Countdown Look (Horizon, Dial or None)", path: "Prayer Settings → Layout", keywords: "countdown time left dial ring circle clock solar sun day horizon arc skyline sky plain none look", destination: .prayerSettings),
+        .init(title: "Time Format", path: "Prayer Settings → Time Format", keywords: "time format clock 12 hour 24 hour military time am pm hide show meridiem", destination: .prayerPage(.timeFormat)),
         .init(title: "Traveling Mode (Qasr)", path: "Prayer Settings → Traveling Mode", keywords: "travel shorten combine journey safar 48 miles automatic", destination: .prayerPage(.travelingMode)),
         .init(title: "Show Full Prayers", path: "Prayer Settings → Traveling Mode", keywords: "full prayers qasr shorten combine traveling travel", destination: .prayerPage(.travelingMode)),
         .init(title: "Automatic Traveling Mode", path: "Prayer Settings → Traveling Mode", keywords: "automatic auto detect 48 miles 77 km home city away location turn on by itself", destination: .prayerPage(.travelingMode)),
@@ -2139,7 +2619,8 @@ extension SettingsSearchEntry {
         .init(title: "Flight Mode", path: "Prayer Settings → Flight Mode", keywords: "plane airplane aeroplane flying flight in the air prayer times on a plane airport takeoff landing altitude sunset later qibla seat", destination: .prayerPage(.flightMode)),
         .init(title: "Turn On Flight Mode", path: "Prayer Settings → Flight Mode", keywords: "start flight plane flying now gps follow no airport one tap", destination: .prayerPage(.flightMode)),
         .init(title: "Choose Where You Land", path: "Prayer Settings → Flight Mode", keywords: "flight plane airport departure arrival ticket boarding pass destination from to where you land set up", destination: .prayerPage(.flightMode)),
-        .init(title: "Ask When I Am Flying", path: "Prayer Settings → Flight Mode", keywords: "automatic detect flight plane gps speed altitude ask turn on by itself airport notification", destination: .prayerPage(.flightMode)),
+        .init(title: "Turn On Automatically in the Air", path: "Prayer Settings → Flight Mode", keywords: "automatic detect flight mode plane gps speed altitude ask when i am flying turn on by itself airport notification revert", destination: .prayerPage(.flightMode)),
+        .init(title: "Pause Flight Mode", path: "Prayer Settings → Flight Mode", keywords: "pause resume end stop turn off flight plane landed", destination: .prayerPage(.flightMode)),
         .init(title: "How Traveling Mode Works", path: "Prayer Settings → Traveling Mode", keywords: "explain why combined dhuhr asr maghrib isha one notification missing asr isha notification qasr jam plane guide learn", destination: .prayerPage(.travelingMode)),
         .init(title: "Optional Prayer Times", path: "Prayer Settings → Optional Prayers", keywords: "duha duhaa islamic midnight last third night tahajjud suhoor", destination: .prayerPage(.optionalPrayers)),
         .init(title: "Include Optional Prayers in Widgets", path: "Prayer Settings → Optional Prayers", keywords: "next prayer countdown widget apple watch complication duha duhaa islamic midnight isha end last third night", destination: .prayerPage(.optionalPrayers)),
@@ -2152,6 +2633,63 @@ extension SettingsSearchEntry {
         .init(title: "Skyline (Mosque, Pyramids, Palms)", path: "Prayer Settings → Sky", keywords: "skyline scene silhouette mosque pyramids palm trees sun moon horizon widgets", destination: .prayerPage(.sky)),
         .init(title: "Sky Colors", path: "Prayer Settings → Sky → Sky Colors", keywords: "background gradient sunrise sunset theme sky colors", destination: .prayerPage(.skyColors)),
     ]
+}
+#endif
+
+// MARK: - Time Format
+
+#if os(iOS)
+/// The clock every time in the app is written on (`ClockFormat`): the phone's own, or 12 or 24 hours
+/// whatever the phone uses, each shown as the same evening time; and whether AM and PM follow it.
+struct TimeFormatView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+
+    /// 5:31 in the evening, which every clock writes its own way.
+    private static let sample = Calendar.current.date(bySettingHour: 17, minute: 31, second: 0, of: Date()) ?? Date()
+
+    private var hours: ClockFormat.Hours { ClockFormat.Hours(rawValue: settings.clockHours) ?? .automatic }
+
+    var body: some View {
+        List {
+            Group {
+                Section {
+                    SettingsChoiceTiles([.init(ClockFormat.Hours.automatic, String(localized: "Automatic")),
+                                         .init(.twelve, String(localized: "12-Hour")),
+                                         .init(.twentyFour, String(localized: "24-Hour"))],
+                                        selected: hours, choose: { settings.clockHours = $0.rawValue }) { hours in
+                        time(.init(hours: hours, showsPeriod: settings.clockShowsPeriod))
+                    }
+                } header: {
+                    Text("CLOCK")
+                } footer: {
+                    Text("Automatic follows your iPhone. Every time in the app follows this, and so do your notifications, widgets and Apple Watch.")
+                }
+
+                // A 24-hour clock has no AM or PM to show.
+                if ClockFormat.parts(Self.sample, style: .init(hours: hours)).period != nil {
+                    Section(header: Text("AM AND PM")) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            SettingsToggle(String(localized: "Show AM and PM"), isOn: $adhanSettings.clockShowsPeriod)
+                            SettingsChoiceTiles([.init(false, String(localized: "Off")), .init(true, String(localized: "On"))]) { shows in
+                                time(.init(hours: hours, showsPeriod: shows))
+                            }
+                        }
+                    }
+                }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Time Format")
+    }
+
+    private func time(_ style: ClockFormat.Style) -> some View {
+        Text(ClockFormat.string(Self.sample, style: style))
+            .font(.system(.title3, design: .rounded).weight(.semibold).monospacedDigit())
+            .lineLimit(1)
+            .frame(minHeight: 44)
+    }
 }
 #endif
 

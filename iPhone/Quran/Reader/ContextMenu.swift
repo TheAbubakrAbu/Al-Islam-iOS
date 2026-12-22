@@ -102,27 +102,41 @@ func ayahHighlightMenuItems(surah: Int, ayah: Int, settings: Settings) -> some V
 /// hadith (`HadithRow`, the bookmark rows; Abu, 2026-12-13: "Hadith gets Quran-only features").
 /// One builder, so the six colors, their swatches and checkmark, and Remove Highlight read the same
 /// in every menu. `toggle` gets the color tapped: the caller lifts a highlight that already wears it.
+/// `offersRemove` is for a selection of several, highlighted in more than one color.
 @ViewBuilder
 func highlightPaletteMenuItems(
     current: AyahHighlightColor?,
+    offersRemove: Bool? = nil,
     settings: Settings,
     toggle: @escaping (AyahHighlightColor) -> Void,
     remove: @escaping () -> Void
 ) -> some View {
+    #if os(iOS)
+    // Two rows of three, each a dot over its name (2026-12-21; six lines until then).
+    ForEach(MenuRowTitle.rows(of: AyahHighlightColor.allCases), id: \.self) { colors in
+        MenuRow {
+            ForEach(colors) { color in
+                Button {
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut) { toggle(color) }
+                } label: {
+                    Label { Text(color.title) } icon: { color.swatchImage(selected: current == color) }
+                }
+            }
+        }
+    }
+    #else
     ForEach(AyahHighlightColor.allCases) { color in
         Button {
             settings.hapticFeedback()
             withAnimation(.easeInOut) { toggle(color) }
         } label: {
-            #if os(iOS)
-            Label { Text(color.title) } icon: { color.swatchImage(selected: current == color) }
-            #else
             Label(color.title, systemImage: current == color ? "checkmark.circle.fill" : "circle.fill")
-            #endif
         }
     }
+    #endif
 
-    if current != nil {
+    if offersRemove ?? (current != nil) {
         Divider()
 
         Button(role: .destructive) {
@@ -159,6 +173,25 @@ func ayahPlayFromMenuItems(
     quranPlayer: QuranPlayer,
     onPick: (() -> Void)? = nil
 ) -> some View {
+    #if os(iOS)
+    MenuRow {
+        MenuRowButton(String(localized: "Until End of Page"), systemImage: "doc.plaintext") {
+            quranPlayer.playAyah(surahNumber: surah, ayahNumber: ayah,
+                                 continueRecitation: true, continueScope: .page)
+            onPick?()
+        }
+        MenuRowButton(String(localized: "Until End of Surah"), systemImage: "book.closed") {
+            quranPlayer.playAyah(surahNumber: surah, ayahNumber: ayah,
+                                 continueRecitation: true, continueScope: .surah)
+            onPick?()
+        }
+        MenuRowButton(String(localized: "Until End of Juz"), systemImage: "square.stack.3d.up") {
+            quranPlayer.playAyah(surahNumber: surah, ayahNumber: ayah,
+                                 continueRecitation: true, continueScope: .juz)
+            onPick?()
+        }
+    }
+    #else
     Button {
         settings.hapticFeedback()
         quranPlayer.playAyah(surahNumber: surah, ayahNumber: ayah,
@@ -187,6 +220,7 @@ func ayahPlayFromMenuItems(
     }
 
     Divider()
+    #endif
 
     Button {
         settings.hapticFeedback()
@@ -199,6 +233,28 @@ func ayahPlayFromMenuItems(
 }
 
 #if os(iOS)
+/// Play This Ayah and Play Word by Word side by side: every ayah menu that plays an ayah has this row.
+struct AyahPlayMenuRow: View {
+    let surah: Int
+    let ayah: Int
+
+    var body: some View {
+        MenuRow {
+            MenuRowButton(String(localized: "Play This Ayah"), systemImage: "play.circle", columns: 2) {
+                QuranPlayer.shared.playAyah(surahNumber: surah, ayahNumber: ayah)
+            }
+
+            // Each word's own clip in turn, lit as it sounds (WordClipPlayer); the same button stops it.
+            Button {
+                Settings.shared.hapticFeedback()
+                WordClipPlayer.shared.toggle(surah: surah, ayah: ayah)
+            } label: {
+                WordByWordMenuLabel(surah: surah, ayah: ayah)
+            }
+        }
+    }
+}
+
 /// A surah's play menu, row for row, wherever a surah is played from: the list reader's play button,
 /// the page reader's footer and its folded top strip, and the About this Surah sheet (Abu, 2026-11-30:
 /// "Needs to be consistency in play Surah button as well as choose reciter like genuinely"). The list
@@ -210,7 +266,7 @@ func ayahPlayFromMenuItems(
 /// at the bottom (the user-picked order; hosts keep declared order with `fixedMenuOrder`). With more
 /// than one surah on screen (`onScreen`: page 604 carries 112, 113 and 114), Play Surah and Play Ayah
 /// by Ayah ask which. Test Mode is not here: it is a way of READING, so it sits with the other reading
-/// modes in the title menu (Abu, 2026-11-30: "Should test mode be at the top instead of the bottom
+/// modes in the reading menu (Abu, 2026-11-30: "Should test mode be at the top instead of the bottom
 /// player icon?").
 struct SurahPlaybackMenuItems: View {
     private let settings = Settings.shared
@@ -231,8 +287,6 @@ struct SurahPlaybackMenuItems: View {
     var onPlayCustomRange: (() -> Void)?
     /// Fires once playback has started from any row, so a sheet can close itself.
     var onStarted: (() -> Void)? = nil
-
-    private static let repeatCounts = [20, 15, 10, 5, 3, 2]
 
     private var asksWhichSurah: Bool { onScreen.count > 1 }
 
@@ -278,88 +332,34 @@ struct SurahPlaybackMenuItems: View {
                         }
                     }
 
+                    MenuRow {
+                        MenuRowButton(String(localized: "Play Random Ayah"), systemImage: "shuffle.circle", columns: 2) {
+                            playRandomAyah()
+                        }
+                        MenuRowButton(String(localized: "Play Random Reciter"), systemImage: "person.wave.2", columns: 2) {
+                            playRandomReciter()
+                        }
+                    }
+                } else {
                     Button {
                         settings.hapticFeedback()
-                        let ayahs = surah.ayahs.filter {
-                            $0.existsInQiraah(settings.displayQiraahForArabic, surahID: surah.id)
-                        }
-                        if let randomAyah = ayahs.randomElement() {
-                            quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: randomAyah.id,
-                                                 continueRecitation: true)
-                            onStarted?()
-                        }
+                        playRandomReciter()
                     } label: {
-                        Label("Play Random Ayah", systemImage: "shuffle.circle")
+                        Label("Play Random Reciter", systemImage: "person.wave.2")
                     }
-                }
-
-                Button {
-                    settings.hapticFeedback()
-                    // One who recorded this surah, reading this riwayah where possible (R3): picked from
-                    // all of them, a partial reciter was saved as the choice and the surah then failed.
-                    guard let reciter = QuranPlayer.randomReciter(recording: surah.id,
-                                                                  displayQiraah: settings.displayQiraahForArabic) else { return }
-                    settings.setSelectedReciter(reciter)
-                    quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration)
-                    onStarted?()
-                } label: {
-                    Label("Play Random Reciter", systemImage: "person.wave.2")
                 }
 
                 Menu {
-                    Text("Repeat Count")
-                        .foregroundStyle(.secondary)
-
-                    Button {
-                        settings.hapticFeedback()
+                    RepeatCountMenuItems { count in
                         quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration,
-                                              repeatCount: QuranPlayer.infiniteRepeat)
+                                              repeatCount: count)
                         onStarted?()
-                    } label: {
-                        Label("Repeat Forever", systemImage: "infinity")
-                    }
-
-                    ForEach(Self.repeatCounts, id: \.self) { n in
-                        Button {
-                            settings.hapticFeedback()
-                            quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration,
-                                                  repeatCount: n)
-                            onStarted?()
-                        } label: {
-                            Label("Repeat \(n)×", systemImage: "\(n).circle")
-                        }
                     }
                 } label: {
                     Label("Repeat Surah", systemImage: "repeat")
                 }
             } label: {
                 Label("Other Options", systemImage: "ellipsis.circle")
-            }
-        }
-
-        if settings.isHafsDisplay {
-            if asksWhichSurah {
-                Menu {
-                    ForEach(onScreen, id: \.id) { candidate in
-                        Button {
-                            settings.hapticFeedback()
-                            quranPlayer.playAyah(surahNumber: candidate.id, ayahNumber: 1, continueRecitation: true)
-                            onStarted?()
-                        } label: {
-                            Text(Self.choiceTitle(candidate))
-                        }
-                    }
-                } label: {
-                    Label("Play Ayah by Ayah", systemImage: "list.number")
-                }
-            } else {
-                Button {
-                    settings.hapticFeedback()
-                    quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: 1, continueRecitation: true)
-                    onStarted?()
-                } label: {
-                    Label("Play Ayah by Ayah", systemImage: "list.number")
-                }
             }
         }
 
@@ -377,16 +377,32 @@ struct SurahPlaybackMenuItems: View {
             }
         }
 
-        // Play Surah at the visual BOTTOM, nearest the thumb on a bottom bar. No reciter caption: the
-        // Choose Reciter row already names the reciter (Abu, 2026-09-21: "no point in saying the name
-        // twice").
+        // Play Surah at the visual BOTTOM, nearest the thumb on a bottom bar, Play Ayah by Ayah beside it
+        // (its line sat over Play Last Listened until 2026-12-21). No reciter caption: the Choose Reciter
+        // row already names the reciter (Abu, 2026-09-21: "no point in saying the name twice"). Where
+        // each has to ask which surah, they stay lines: a row's button cannot open a submenu.
+        let playTitle = canResumeLast ? String(localized: "Play from Beginning") : String(localized: "Play Surah")
         if asksWhichSurah {
+            if settings.isHafsDisplay {
+                Menu {
+                    ForEach(onScreen, id: \.id) { candidate in
+                        Button {
+                            settings.hapticFeedback()
+                            playAyahByAyah(candidate)
+                        } label: {
+                            Text(Self.choiceTitle(candidate))
+                        }
+                    }
+                } label: {
+                    Label("Play Ayah by Ayah", systemImage: "list.number")
+                }
+            }
+
             Menu {
                 ForEach(onScreen, id: \.id) { candidate in
                     Button {
                         settings.hapticFeedback()
-                        quranPlayer.playSurah(surahNumber: candidate.id, surahName: candidate.nameTransliteration)
-                        onStarted?()
+                        playSurah(candidate)
                     } label: {
                         Text(Self.choiceTitle(candidate))
                     }
@@ -394,15 +410,49 @@ struct SurahPlaybackMenuItems: View {
             } label: {
                 Label("Play Surah", systemImage: "memories")
             }
+        } else if settings.isHafsDisplay {
+            MenuRow {
+                MenuRowButton(String(localized: "Play Ayah by Ayah"), systemImage: "list.number", columns: 2) {
+                    playAyahByAyah(surah)
+                }
+                MenuRowButton(playTitle, systemImage: "memories", columns: 2) { playSurah(surah) }
+            }
         } else {
             Button {
                 settings.hapticFeedback()
-                quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration)
-                onStarted?()
+                playSurah(surah)
             } label: {
-                Label(canResumeLast ? "Play from Beginning" : "Play Surah", systemImage: "memories")
+                Label(playTitle, systemImage: "memories")
             }
         }
+    }
+
+    private func playSurah(_ surah: Surah) {
+        quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration)
+        onStarted?()
+    }
+
+    private func playAyahByAyah(_ surah: Surah) {
+        quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: 1, continueRecitation: true)
+        onStarted?()
+    }
+
+    private func playRandomAyah() {
+        let ayahs = surah.ayahs.filter {
+            $0.existsInQiraah(settings.displayQiraahForArabic, surahID: surah.id)
+        }
+        guard let randomAyah = ayahs.randomElement() else { return }
+        quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: randomAyah.id, continueRecitation: true)
+        onStarted?()
+    }
+
+    /// One who recorded this surah, reading this riwayah where possible (R3): picked from all of them, a
+    /// partial reciter was saved as the choice and the surah then failed.
+    private func playRandomReciter() {
+        guard let reciter = QuranPlayer.randomReciter(recording: surah.id,
+                                                      displayQiraah: settings.displayQiraahForArabic) else { return }
+        settings.setSelectedReciter(reciter)
+        playSurah(surah)
     }
 }
 
@@ -499,24 +549,19 @@ struct SurahContextMenu: View {
         #endif
         #if os(iOS)
         if let surah = quranData.surah(surahID) {
-            Button {
-                settings.hapticFeedback()
-                FocusOverlayPresenter.shared.present(.surah(surah))
-            } label: {
-                Label("View Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
+            MenuRow {
+                MenuRowToggle(String(localized: "Favorite"), systemImage: isFavorite ? "star.fill" : "star", isOn: isFavorite) {
+                    withAnimation(.easeInOut) { settings.toggleSurahFavoriteOrConfirm(surah: surahID) }
+                }
+                MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
+                    presentSystemShareSheet(items: [FocusItem.surah(surah).shareText])
+                }
+                MenuRowButton(String(localized: "View Fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right") {
+                    FocusOverlayPresenter.shared.present(.surah(surah))
+                }
             }
-
-            Button {
-                settings.hapticFeedback()
-                presentSystemShareSheet(items: [FocusItem.surah(surah).shareText])
-            } label: {
-                Label("Share Surah", systemImage: "square.and.arrow.up")
-            }
-
-            Divider()
         }
-        #endif
-
+        #else
         Button(role: isFavorite ? .destructive : .cancel) {
             settings.hapticFeedback()
             withAnimation(.easeInOut) {
@@ -528,6 +573,7 @@ struct SurahContextMenu: View {
                 systemImage: isFavorite ? "star.fill" : "star"
             )
         }
+        #endif
 
         // The playback rows are a group of their own. Each is conditional, so their divider shows
         // only when one of them does.
@@ -583,7 +629,8 @@ struct SurahContextMenu: View {
         Button {
             settings.hapticFeedback()
 
-            withAnimation {
+            // Animated only while browsing: out of a search the whole list comes back first (`QuranView`).
+            withAnimation(searchText.isEmpty ? .default : nil) {
                 searchText = ""
                 scrollToSurahID = surahID
                 self.endEditing()
@@ -1056,10 +1103,15 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
         // actions in the same order), minus Apply Settings, whose per-ayah pins only the readers draw,
         // plus the surah's own actions as a last submenu. Four groups, ten rows at most (Abu,
         // 2026-10-21: "make sure not too long if need be put menus in menus"; it was twenty-three).
-        // Named by the ayah's reference, as the hadith menus name their hadith (2026-12-13).
-        if let surahObj {
-            Text("\(surahObj.displayName) \(surahObj.id):\(ayah)")
-                .foregroundStyle(.secondary)
+        // Named by the ayah's reference, as the hadith menus name their hadith (2026-12-13), over the three
+        // things done most to an ayah, side by side (2026-12-21): Copy Ayah and Share Ayah closed the menu.
+        MenuRow(surahObj.map { "\($0.displayName) \($0.id):\(ayah)" }) {
+            MenuRowToggle(String(localized: "Bookmark"), systemImage: isBookmarked ? "bookmark.fill" : "bookmark",
+                          isOn: isBookmarked) { toggleBookmarkOrConfirm() }
+            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
+                ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah, ayahNumber: ayah, settings: settings, quranData: quranData)
+            }
+            MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") { showAyahSheet = true }
         }
 
         if ayahOfTheDay {
@@ -1092,19 +1144,7 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
             Divider()
         }
 
-        // No role, as in the reader's ⋯ (2026-12-13): `.cancel` styled this row unlike every other
-        // ayah and hadith menu's Bookmark.
-        Button {
-            settings.hapticFeedback()
-            toggleBookmarkOrConfirm()
-        } label: {
-            Label(
-                isBookmarked ? "Unbookmark Ayah" : "Bookmark Ayah",
-                systemImage: isBookmarked ? "bookmark.fill" : "bookmark"
-            )
-        }
-
-        // Directly under the bookmark row, because it IS a bookmark action: picking a color saves
+        // Directly under the bookmark, because it IS a bookmark action: picking a color saves
         // the ayah and paints its bookmark in that color.
         Menu {
             ayahHighlightMenuItems(surah: surah, ayah: ayah, settings: settings)
@@ -1146,22 +1186,7 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
             // long hold ayah replace play ayah with play this ayah"); it was the last row of a Play Ayah
             // submenu. The rest of the reader rows' playback list stays one submenu below it, who is
             // reciting first, since no ▶ sits beside a Quran tab row to hold it.
-            Button {
-                settings.hapticFeedback()
-                quranPlayer.playAyah(surahNumber: surah, ayahNumber: ayah)
-            } label: {
-                Label("Play This Ayah", systemImage: "play.circle")
-            }
-
-            #if os(iOS)
-            // Each word's own clip in turn, lit as it sounds (WordClipPlayer); the same row stops it.
-            Button {
-                settings.hapticFeedback()
-                WordClipPlayer.shared.toggle(surah: surah, ayah: ayah)
-            } label: {
-                WordByWordMenuLabel(surah: surah, ayah: ayah)
-            }
-            #endif
+            AyahPlayMenuRow(surah: surah, ayah: ayah)
 
             Menu {
                 chooseReciterButton
@@ -1169,23 +1194,8 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
                 Divider()
 
                 Menu {
-                    Text("Repeat Count")
-                        .foregroundStyle(.secondary)
-
-                    ForEach([2, 3, 5, 10, 15, 20], id: \.self) { count in
-                        Button {
-                            settings.hapticFeedback()
-                            quranPlayer.playAyah(surahNumber: surah, ayahNumber: ayah, repeatCount: count)
-                        } label: {
-                            Label("Repeat \(count)×", systemImage: "\(count).circle")
-                        }
-                    }
-
-                    Button {
-                        settings.hapticFeedback()
-                        quranPlayer.playAyah(surahNumber: surah, ayahNumber: ayah, repeatCount: QuranPlayer.infiniteRepeat)
-                    } label: {
-                        Label("Repeat Forever", systemImage: "infinity")
+                    RepeatCountMenuItems { count in
+                        quranPlayer.playAyah(surahNumber: surah, ayahNumber: ayah, repeatCount: count)
                     }
                 } label: {
                     Label("Repeat Ayah", systemImage: "repeat")
@@ -1218,20 +1228,6 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
             // Not `highlighter`: that is the Highlight row's, three rows up in this same menu. The
             // actions sheet's symbol for it, so the row and the tile are one thing (2026-11-18).
             Label("Select Text", systemImage: "selection.pin.in.out")
-        }
-
-        Button {
-            settings.hapticFeedback()
-            ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah, ayahNumber: ayah, settings: settings, quranData: quranData)
-        } label: {
-            Label("Copy Ayah", systemImage: "doc.on.doc")
-        }
-
-        Button {
-            settings.hapticFeedback()
-            showAyahSheet = true
-        } label: {
-            Label("Share Ayah", systemImage: "square.and.arrow.up")
         }
 
         // The surah's seven actions behind its name, where they used to run on inline under the ayah's.
@@ -1616,7 +1612,7 @@ struct RightSwipeActions: ViewModifier {
 
                 Button {
                     settings.hapticFeedback()
-                    withAnimation {
+                    withAnimation(searchText.isEmpty ? .default : nil) {
                         searchText = ""
                         scrollToSurahID = surahID
                         endEditing()

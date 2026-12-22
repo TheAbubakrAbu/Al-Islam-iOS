@@ -120,6 +120,7 @@ struct HadithScienceTermsView: View {
                 ["A witness (shaahid)", "Abu Hurayrah", "Another Companion altogether"],
             ], note: "Ibn Hajar’s example in Nuzhat an-NaDhar: some thought ash-Shafi‘i alone narrated from Malik that when the new moon is hidden by cloud, the count is completed, thirty days.")),
             .shortOnly(.text("When other routes agree with a narrator, a wording that looked like a lone report turns out to be well supported. When every other route says one thing and his says another, the same search shows his to be the shaadh or the munkar.")),
+            .figure("supportTree"),
         ]),
         ArticleSection("DEFECTS IN THE CHAIN AND THE TEXT", [
             .text("The last grading terms name the ways a report goes wrong without anyone lying. Each kind of defect was found the same way, by laying the routes of a report side by side."),
@@ -206,7 +207,6 @@ struct HadithScienceBreaksView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: a chain can fail at any link, and the hadith scholars named each gap by where it falls. A chain cut at the collector’s end is mu‘allaq; a Successor quoting the Prophet Muhammad (peace and blessings be upon him) with no Companion named is mursal; one man missing lower down is munqaTi‘, and two in a row mu‘Dal. Harder to see are the hidden breaks: tadlees, where a narrator passes over the man he really heard from, and the hidden mursal, a report from a contemporary he never met. This chapter explains each, how the critics found them, and why the chains of the two Sahihs are known to be whole."),
-            .figure("gradeLines"),
         ]),
         ArticleSection("WHERE THE GAP FALLS", [
             .text("A connected chain is the first condition of a Sahih hadith, so the critics needed to know exactly where a chain could break and what each kind of break did to it. Ibn Hajar (may Allah have mercy on him) set the visible gaps out by position in Nukhbat al-Fikar, and their names follow the chain from the collector down to the Prophet (peace be upon him):"),
@@ -262,12 +262,13 @@ struct HadithScienceBreaksView: View {
             .shortOnly(.markdown("**The mursal of a Companion** is a different case, and the scholars accept it. The man he does not name is the Prophet himself or another Companion, and either way the chain loses nothing.")),
         ]),
         ArticleSection("MUNQATI‘ AND MU‘DAL", [
-            .markdown("When the gap lies lower in the chain, the names change. **MunqaTi‘** (مُنقَطِع), “broken”, is a chain with one man missing somewhere below the Companion, or at several points that are not next to each other. **Mu‘Dal** (مُعضَل), “made difficult”, has two or more missing in a row, and the critics counted it worse than a single break: the more men are missing, the less can be known about them."),
+            .markdown("When the gap lies lower in the chain, the names change. **MunqaTi‘** (مُنقَطِع), “broken”, is a chain with one man missing somewhere after the Companion, or at several points that are not next to each other. **Mu‘Dal** (مُعضَل), “made difficult”, has two or more missing in a row, and the critics counted it worse than a single break: the more men are missing, the less can be known about them."),
             .longOnly(.text("A common munqaTi‘ is a son narrating from a father he did not hear from. Abu Ubaydah, the son of Abdullah ibn Mas‘ud (may Allah be pleased with him), narrated a great deal from his father, and at-Tirmidhi repeatedly notes after such reports that Abu Ubaydah did not hear from him; he was a small boy when his father died. The chain names every man, and still has a gap.")),
             .longOnly(.text("Malik’s MuwaTTa’ has the classic mu‘Dal. Malik writes that it reached him that Abu Hurayrah (may Allah be pleased with him) said the Messenger of Allah said: the slave is owed his food and clothing, and is not burdened with more work than he can bear. Between Malik and Abu Hurayrah two men are missing. Outside the MuwaTTa’ the chain is known: Malik had it from Muhammad ibn Ajlaan, from his father al-Ajlaan, from Abu Hurayrah, and Muslim has it through another student of al-Ajlaan:")),
             .longOnly(.hadith("muslim:1662", cite: "Sahih Muslim 1662", arabic: 38...47, english: [0...20])),
             .longOnly(.text("This is why a broken chain is not the end of the inquiry. The break makes that chain weak, and the critic then searches for the same report through a whole one. Ibn Abd al-Barr found connected chains for all of Malik’s “it reached me” reports in the MuwaTTa’ except four, and Ibn aS-Salaah later wrote a short work connecting those four as well.")),
             .shortOnly(.text("A broken chain is not the end of the inquiry. The break makes that chain weak, and the critic then searches for the same report through a whole one.")),
+            .figure("chainCuts"),
         ]),
         ArticleSection("TADLEES: CONCEALING THE MAN BETWEEN", [
             .root("tadlis"),
@@ -313,6 +314,7 @@ struct HadithScienceBreaksView: View {
             .longOnly(.hadith("bukhari:5472", cite: "Sahih al-Bukhari 5472", arabic: 56...71, english: [32...57])),
             .shortOnly(.text("Al-Bukhari required evidence that the two had met at least once; Muslim held that the report of a trustworthy narrator from a contemporary he could have met is connected unless there is clear evidence that he did not hear from him. Most later scholars preferred al-Bukhari’s stricter condition, and it is one reason his book is ranked first.")),
             .shortOnly(.markdown("The question matters because of the **mursal khafi** (مُرسَل خَفِيّ), the hidden mursal: a narrator reports with “from” from a contemporary he never actually met. It is found through a critic’s statement that one did not hear from the other, a route that shows a man between them, or the narrator’s own admission.")),
+            .figure("fromAsk"),
         ]),
         ArticleSection("WHY THE SAHEEHAYN'S CHAINS ARE WHOLE", [
             .longOnly(.text("Both Sahihs contain reports from mudallisoon linked only by “from”, and the scholars did not leave this as an open question. Ibn aS-Salaah and an-Nawawi state the rule: what the two Sahihs narrate from a mudallis with “from” is known, through other routes, to have been heard. The two collectors chose such reports knowing them to be connected, and later scholars showed it case by case:")),
@@ -369,6 +371,7 @@ struct HadithScienceRijalView: View {
             .longOnly(.hadith("muslim:#7407", cite: "Muqaddimah of Sahih Muslim 40", arabic: 18...65, english: [0...14, 62...79])),
             .longOnly(.text("The pious men he meant were not liars. They were careless, repeating what they heard without checking it, and their mistakes travelled under the cover of their good name. A man could be a saint and still not be a narrator.")),
             .shortOnly(.text("A man could be a saint and still not be a narrator.")),
+            .figure("twoQualities"),
         ]),
         ArticleSection("SPEAKING ABOUT MEN IS A DUTY", [
             .text("The Prophet Muhammad (peace and blessings be upon him) said that passing on everything one hears is lie enough:"),
@@ -523,6 +526,7 @@ struct HadithScienceAhadView: View {
             ], title: "Ibn Hajar’s conditions of the mutawaatir")),
             .markdown("Everything else is **aaHaad** (آحَاد), “of ones”, even a report carried by several at every level. The word is the plural of **aHad** (أَحَد), one, which is why it is written with two long vowels. AaHaad is not a grade. A report is aaHaad and Sahih, or aaHaad and Da‘if, and most of the Sunnah, including most of the two Sahihs, is aaHaad and Sahih. The scrutiny of chains and narrators applies to the aaHaad report; the mutawaatir needs none, because its certainty does not rest on any single narrator."),
             .longOnly(.text("A report can be mutawaatir in two ways. It is mutawaatir in wording when many carry the same words, as with “whoever lies about me deliberately, let him take his seat in the Fire” (Sahih al-Bukhari 110, Sahih Muslim 3). It is mutawaatir in meaning when many separate reports, each aaHaad in its own words, share a meaning that none of them could establish alone, as with the Prophet raising his hands in supplication, which as-SuyooTi found in about a hundred reports.")),
+            .figure("countAndGrade"),
             .door(.article("HadithScienceTermsView")),
         ]),
         ArticleSection("WHAT CAME BY TAWAATUR", [
@@ -563,6 +567,7 @@ struct HadithScienceAhadView: View {
             .longOnly(.hadith("bukhari:7246", cite: "Sahih al-Bukhari 7246", arabic: 53...79, english: [56...128])),
             .longOnly(.text("A handful of young men, nowhere near a mass transmission, were to teach their whole people how to believe and how to pray.")),
             .shortOnly(.text("The first thing Mu‘adh carried, alone, was the testimony of tawHeed, which is belief before it is anything else. If one trustworthy man could not establish a matter of creed, the people of Yemen would have owed him no belief, and he would have been sent in vain.")),
+            .figure("envoysMap"),
         ]),
         ArticleSection("THE COMPANIONS ACTED ON IT", [
             .text("The Companions understood this without being told. When the qiblah changed, the news reached the people of Qubaa’ through one man, in the middle of the dawn prayer:"),
@@ -735,6 +740,7 @@ struct HadithScienceFabricationView: View {
             .longOnly(.text("When Abdullah ibn al-Mubaarak (may Allah have mercy on him) was asked about the forged hadiths in circulation, he answered that the master critics live for them, and recited:")),
             .longOnly(.ayah("15:9")),
             .longOnly(.text("A story told of the caliph Harun ar-Rasheed makes the same point: when a heretic awaiting execution boasted of the hadiths he had forged, the caliph replied that Abu Ishaq al-Fazaari and Ibn al-Mubaarak would sift them out letter by letter.")),
+            .figure("khaybarDates"),
         ]),
         ArticleSection("IBN AL-QAYYIM'S SIGNS", [
             .longOnly(.text("Ibn al-Qayyim (d. 751 AH) was asked whether a fabricated hadith could be known by a rule, without examining its chain. His answer, al-Manaar al-Muneef fi as-Sahih wad-Da‘if, begins with a condition before it gives any rule:")),
@@ -765,7 +771,7 @@ struct HadithScienceFabricationView: View {
             .door(.article("HadithRejectorsView")),
         ]),
         ArticleSection("THE BOOKS THAT GUARD THE GATE", [
-            .longOnly(.text("Because the forgeries were recorded, a Muslim today can look up almost any saying. The main works, in order:")),
+            .longOnly(.text("Because the forgeries were recorded, a Muslim today can look up almost any saying. The main works:")),
             .longOnly(.bullet("**Ibn al-Jawzi (d. 597 AH), al-MawDoo‘aat.** The great early collection, criticised for strictness: Ibn Hajar found in it one hadith of Sahih Muslim, on people carrying whips like the tails of cattle, and wrote al-Qawl al-Musaddad to defend narrations of Ahmad’s Musnad that had been put among the forgeries.")),
             .longOnly(.bullet("**As-SuyooTi (d. 911 AH), al-La’aali’ al-MaSnoo‘ah,** which reviews Ibn al-Jawzi report by report.")),
             .longOnly(.bullet("**Ibn al-Qayyim (d. 751 AH), al-Manaar al-Muneef,** the book of signs quoted above.")),
@@ -810,6 +816,7 @@ struct HadithScienceFabricationView: View {
                 "**Is a good meaning doing the work of a chain?** A true meaning does not make a saying the Prophet’s.",
             ], title: "Before You Share", icon: "checkmark.shield.fill"),
             .text("Ibn aS-Salaah adds a rule of speech: a report that is not established should not be told with the words “the Messenger of Allah said,” but, if it is told at all, with words like “it is reported.” A fabricated report may not be told even that way, except to warn against it."),
+            .figure("beforeYouShare"),
             .door(.article("HadithScienceGradesView")),
         ]),
         ArticleSection("COMMON QUESTIONS", [
@@ -856,6 +863,7 @@ struct HadithScienceQudsiView: View {
             .markdown("The narrators announce it with a fixed set of phrases: “Allah said,” “Allah says,” or the formula Abu Dharr (may Allah be pleased with him) uses at the head of the hadith on injustice, **feema rawa ‘an Allah (فِيمَا رَوَى عَنِ اللَّهِ)**, “in what he narrated from Allah, Blessed and Exalted.” Here is a typical one, in which Allah instructs the recording angels:"),
             .hadith("bukhari:7501", cite: "Sahih al-Bukhari 7501", arabic: 27...68, english: [4...101]),
             .longOnly(.text("Everything in it is about the unseen: what the angels write, and how Allah multiplies a good deed and pardons an evil intention. No one could know it by reasoning, and the Prophet does not present it as his own judgment. He reports it from his Lord.")),
+            .figure("whatIsWritten"),
         ]),
         ArticleSection("NOT THE QURAN", [
             .text("Because Allah speaks in both, the hadith qudsi is sometimes confused with the Quran. The scholars kept them apart on every point that matters:"),
@@ -869,6 +877,7 @@ struct HadithScienceQudsiView: View {
             .longOnly(.text("The two meet in one famous hadith qudsi. The worshipper recites al-FaatiHah, which is Quran, and Allah answers each verse, and that answer is the hadith:")),
             .longOnly(.hadith("muslim:395a", cite: "Sahih Muslim 395", arabic: 64...159, english: [58...248])),
             .longOnly(.text("The verses of al-FaatiHah within it are the Quran, recited in every unit of every prayer. The words around them are Allah’s reply, reported by the Prophet (peace be upon him) and never recited as Quran. One text holds both kinds of revelation, side by side, and no Muslim has ever confused them.")),
+            .figure("prayerHalves"),
         ]),
         ArticleSection("NOT AN ORDINARY HADITH EITHER", [
             .text("Every word of the Prophet (peace be upon him) in matters of religion rests on revelation, as the Quran says of him:"),
@@ -945,7 +954,7 @@ struct HadithScienceQudsiView: View {
             .bullet("**Al-ItHaafaat as-Saniyyah,** the title of two collections, one by Abd ar-Ra’oof al-Munaawi (d. 1031 AH) and one by Muhammad al-Madani (d. 1200 AH). They gathered generously, and their contents still need checking."),
             .bullet("**As-Sahih al-Musnad min al-AHaadeeth al-Qudsiyyah,** by the Egyptian scholar MuSTafa al-Adawi, which keeps only the authentic."),
             .bullet("**Forty Hadith Qudsi,** a selection by Ezzeddin Ibrahim and Denys Johnson-Davies, each hadith given with its source, most from al-Bukhari and Muslim. It is the collection most English readers meet first."),
-            .text("An-Nawawi’s Forty Hadith includes three: the hadith of injustice (its 24th), of the friend of Allah (its 38th) and of forgiveness (its 42nd and last). A reader who knows those three already holds much of what the qudsi hadiths teach."),
+            .text("An-Nawawi’s Forty Hadith includes several, among them three: the hadith of injustice (its 24th), of the friend of Allah (its 38th) and of forgiveness (its 42nd and last). A reader who knows those three already holds much of what the qudsi hadiths teach."),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Is a hadith qudsi greater than the Quran, since Allah is speaking?**"),
@@ -1055,6 +1064,7 @@ struct HadithScienceGradesView: View {
             .longOnly(.bullet("**The Darussalam editors,** whose verdicts are printed with the publisher’s English translations of the Sunan.")),
             .shortOnly(.text("The rules are shared; applying them to particular men and routes is expert judgment, and careful scholars part ways for a few recurring reasons. A narrator is judged differently by the early critics. Support is counted differently, al-Albani being readier than some to lift a report by its routes. A hidden defect is seen by one grader and not by another. And scholars revise: al-Albani changed a number of his own verdicts over the decades as he found new routes.")),
             .text("When they agree, a reader can be at ease. When they differ, the difference is itself information: it tells him the report is debated, and that a scholar who gives reasons deserves more attention than one who gives only a word."),
+            .figure("graderLives"),
         ]),
         ArticleSection("THE TWO SAHIHS AND THE SUNAN", [
             .longOnly(.text("Not every book stands at the same height, and a citation’s book already says something about its grade.")),
@@ -1100,6 +1110,7 @@ struct HadithScienceGradesView: View {
             .step("3. **Graders differ?** Follow the one whose knowledge and method you trust most, and say honestly that the report is disputed. Do not pick whichever verdict suits what you already wanted."),
             .step("4. **No source at all?** Do not attribute it to the Prophet (peace be upon him). Ask someone who knows, or leave it."),
             .longOnly(.text("Reliable places to look include the grade lines that sunnah.com prints with each grader’s name, the hadith encyclopedia of ad-Durar as-Saniyyah, which gathers the classical and modern verdicts on a report, al-Albani’s editions of the Sunan, and the answers of scholars at IslamQA.")),
+            .figure("beforeYouShare"),
             .door(.link("https://sunnah.com", title: "Sunnah.com", subtitle: "The collections in Arabic and English, with graders’ verdicts")),
             .door(.link("https://dorar.net/hadith", title: "Ad-Durar as-Saniyyah", subtitle: "Hadith encyclopedia: search in Arabic, read the verdicts")),
             .door(.article("HadithScienceTermsView")),
@@ -1187,6 +1198,7 @@ struct HadithScienceOrientalistsView: View {
             .shortOnly(.text("The Dutch scholar G. H. A. Juynboll (1935–2010) built Schacht’s common link into a method, treating the narrator where a hadith’s chains converge as its probable originator.")),
             .shortOnly(.markdown("The muHaddithoon knew the phenomenon long before Schacht. They called the narrator on whom the routes of a report converge its **madaar (مَدَار)**, its pivot, and said “this hadith turns on so-and-so.” The difference lies in the question. The critic asks whether the man at the pivot was trustworthy and precise. The sceptic assumes that the man at the pivot made it up.")),
             .versus(ArticleVersus.Side("The sceptic’s common link", caption: "He assumes that the man on whom the routes converge **made the report up**."), ArticleVersus.Side("The critic’s madaar", caption: "He asks whether the man at the pivot was **trustworthy and precise**."), quranic: false, correct: .right),
+            .figure("pivotTree"),
         ]),
         ArticleSection("THE ANSWER FROM THE SOURCES", [
             .longOnly(.text("Muhammad MuSTafa al-A‘Dhami (1930–2017), born in India and trained at al-Azhar and Cambridge, wrote the most thorough replies. His Cambridge thesis, published as Studies in Early Hadith Literature (1968), gathered the evidence for written collections kept by Companions and Successors, and he received the King Faisal International Prize for Islamic Studies in 1980. In On Schacht’s Origins of Muhammadan Jurisprudence (Riyadh, 1985) he went through Schacht’s own examples. His main points:")),

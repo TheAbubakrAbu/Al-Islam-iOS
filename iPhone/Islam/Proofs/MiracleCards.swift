@@ -19,6 +19,31 @@ struct MiracleCard {
 }
 
 extension MiracleArticle {
+    /// The drawn figures of an article (Figures/FiguresSigns.swift), by its slug: they follow its opening paragraph.
+    static let figures: [String: [ArticleBlock]] = [
+        "photic_zone": [.figure("seaLight")], "internal_waves": [.figure("seaLight")], "halocline": [.figure("saltWedge")], "mountains": [.figure("mountainRoot")],
+        "water_cycle": [.figure("waterRound")], "freshwater": [.figure("waterShare"), .figure("waterRound")], "porous_rocks": [.figure("rockWater")],
+        "atmosphere": [.figure("airLayers")], "atmospheric_pressure": [.figure("airLayers")], "magnetosphere": [.figure("magnet")], "moonlight": [.figure("moonMirror")], "stars": [.figure("starLight")],
+        "cloud_seeding": [.figure("rainBuild")], "clouds_weight": [.figure("cloudWeight")], "earthquake": [.figure("faultSlip")], "fault_lines": [.figure("faultSlip")], "sinkhole": [.figure("sinkhole")],
+        "big_bang_crunch": [.figure("cosmicAges")], "expanding_universe": [.figure("cosmicAges")], "primordial_smoke": [.figure("cosmicAges")],
+        "pharaoh": [.figure("pharaohTitle"), .figure("kingOrPharaoh")], "haman": [.figure("hieroglyphYears")], "mourning_pharaoh": [.figure("hieroglyphYears")], "deities": [.figure("pharaohTitle")], "karnak": [.figure("pharaohTitle")], "crucifixion": [.figure("hieroglyphYears")], "door_locks": [.figure("pharaohTitle")],
+        "skin_nerves": [.figure("skinLayers")], "fingerprints": [.figure("prints")], "gender": [.figure("genderPairs")], "womb": [.figure("womblining")], "camels": [.figure("camelDrink")],
+        "alzheimer": [.figure("ageMemory")], "animal_languages": [.figure("waysToSpeak")], "ants": [.figure("antNest")], "bedsores": [.figure("bedTurns")],
+        "bones": [.figure("jawOrder")], "brain_cells": [.figure("nerveCells")], "brain_functions": [.figure("brainMap")], "brainstem": [.figure("brainMap")],
+        "breastfeeding": [.figure("secondYear")], "cataracts": [.figure("eyeCut")], "coal": [.figure("coalLayers")], "colonies": [.figure("nationsLikeYou")],
+        "crow": [.figure("crowGathering")], "desertification": [.figure("greenArabia")], "fasting": [.figure("fastHours")], "fats": [.figure("fuelStores")],
+        "fear": [.figure("fearRound")], "fire_whirl": [.figure("fireWhirl")], "flash_blindness": [.figure("flashBlind")], "frost": [.figure("iceGrows")],
+        "galaxy_filaments": [.figure("cosmicWeb")], "gardens": [.figure("gardenMentions")], "honey": [.figure("honeyMade")], "housefly": [.figure("flyMeal")],
+        "human_embryo": [.figure("embryoStages")], "landslides": [.figure("slopeSlide")], "magnetoreception": [.figure("magnet")], "male_fertility": [.figure("boneSignal")],
+        "milk": [.figure("milkBlood")], "minerals": [.figure("rockColours")], "miscarriage": [.figure("lossCauses")], "nitrogen_cycle": [.figure("nitrogenRound")],
+        "nocturnal_animals": [.figure("nightShift")], "nutrient_cycle": [.figure("lifeRound")], "pairs": [.figure("mirrorMatter")], "plant_stress": [.figure("leafWater")],
+        "pollination": [.figure("windAndBee")], "soil_expansion": [.figure("soilRound")], "sonic_weapons": [.figure("soundScale")], "spider_web": [.figure("spiderWeb")],
+        "white_hair": [.figure("whiteHair")],
+    ]
+
+    /// How many drawings and cards its Diagrams version keeps.
+    static func visuals(_ slug: String) -> Int { (cards[slug]?.count ?? 0) + (figures[slug]?.count ?? 0) }
+
     /// The cards of each article, by its slug.
     static let cards: [String: [MiracleCard]] = [
         "alzheimer": [

@@ -195,20 +195,30 @@ struct RuleWheelBook: Sendable {
 /// is as long as the pair is common, and the letter last touched is read out below with an ayah.
 struct RuleWheelView: View {
     let book: RuleWheelBook
+    /// The one wheel a rule's own page shows; nil offers all three.
+    let only: RuleWheelBook.Wheel?
     @Environment(\.appearance) private var appearance
-    @State private var wheel = RuleWheelBook.Wheel.noon
+    @State private var wheel: RuleWheelBook.Wheel
     @State private var chosen: [RuleWheelBook.Wheel: Character] = [.noon: "ب", .meem: "ب", .laam: "ش"]
+
+    init(book: RuleWheelBook, only: RuleWheelBook.Wheel? = nil) {
+        self.book = book
+        self.only = only
+        _wheel = State(initialValue: only ?? .noon)
+    }
 
     var body: some View {
         let letters = RuleWheelBook.letters(wheel)
         let entries = book.entries[wheel] ?? [:]
         let top = Double(entries.values.map(\.count).max() ?? 1)
         VStack(spacing: 14) {
-            Picker(String(localized: "The wheel"), selection: $wheel) {
-                ForEach(RuleWheelBook.Wheel.allCases) { Text($0.title).tag($0) }
+            if only == nil {
+                Picker(String(localized: "The wheel"), selection: $wheel) {
+                    ForEach(RuleWheelBook.Wheel.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
 
             HeightFromWidth(height: { min($0, 350) }) {
                 GeometryReader { geometry in

@@ -48,6 +48,8 @@ struct DuaItem: Identifiable, Sendable {
     var source: Source? = nil
     /// The whole text a Hisn al-Muslim dua comes from, for its citation's sheet (`DuaSourceSheet`).
     var narration: DuaNarration? = nil
+    /// How the graders grade the narration a Hisn al-Muslim dua stands in, under its citation.
+    var grades: [DuaGrade] = []
 
     /// What the citation opens (Abu, 2026-12-01: "only include the dua part for all duas but if u
     /// wanna see a source then click on it and it will show u full Hadith or Quran verse"): the whole
@@ -204,6 +206,15 @@ struct DuaNarration: Equatable, Sendable {
     let benefits: String
     /// True where the row shows a part of this text: the sheet then says it is the whole narration.
     let isExcerpt: Bool
+    /// The narration on the app's own shelf the dua stands in, and its graders' verdicts.
+    var shelf: String? = nil
+    var grades: [DuaGrade] = []
+}
+
+/// One scholar's verdict on the narration a dua stands in, as the hadith packs write it.
+struct DuaGrade: Equatable, Sendable {
+    let name: String
+    let grade: String
 }
 
 /// What a dua's citation opens (`DuaItem.sourceTarget`, `DuaSourceSheet`).
@@ -975,7 +986,8 @@ struct DuaView: View {
                     DuaShelfTile(title: collection.displayTitle,
                                  systemImage: collection.systemImage,
                                  caption: collection.subtitle.localizedDisplay,
-                                 count: collection.items.count) {
+                                 count: collection.items.count,
+                                 scene: DuaScenes.titled[collection.title]) {
                         // One door at a time: the About card's push is the List's other destination.
                         if aboutDoor == nil, hisnCardDoor == nil { hisnCardDoor = .collection(collection) }
                     }
@@ -1128,6 +1140,13 @@ struct DuaCollectionView: View {
                 Section { hisnChapterNavPair(place, proxy: proxy) }
                     .id(Self.topID)
             }
+            // The place or the thing these duas are said at, with the chapter's Arabic title on it.
+            if query.isEmpty, let scene = DuaScenes.scene(for: current) {
+                Section {
+                    SceneBanner(scene: scene, title: bannerTitle(current), isArabic: current.subtitle.containsArabicScript)
+                        .articleCardRow()
+                }
+            }
             // Above the introduction, and only when not searching: a search is a lookup, and the last
             // thing a lookup wants is an invitation to start a twelve-step walkthrough.
             if query.isEmpty, !current.items.isEmpty {
@@ -1277,6 +1296,7 @@ struct DuaCollectionView: View {
             },
             recitation: item.audioURL,
             sourceTarget: item.sourceTarget,
+            grades: item.grades,
             rowID: scrollable ? item.id : nil,
             // Only while searching: with the whole collection showing, the row is already where it lives.
             onScrollTo: (searching && scrollable) ? {
@@ -1294,25 +1314,17 @@ struct DuaCollectionView: View {
     }
 
     #if os(iOS)
+    /// The words on the page's picture: a Hisn al-Muslim chapter's or shelf's own Arabic title, a collection's
+    /// line, and nothing in the Arabic interface where the page is already named in Arabic.
+    private func bannerTitle(_ collection: DuaCollection) -> String? {
+        let line = collection.subtitle.containsArabicScript ? collection.subtitle : collection.subtitle.localizedDisplay
+        return line.isEmpty || line == collection.displayTitle ? nil : line
+    }
+
     /// The section header over the first card: "SUPPLICATIONS" with its count and Listen All, and on a
-    /// Hisn al-Muslim chapter the chapter itself: its Arabic title (in the English interface, where the
-    /// title above is English) over "CHAPTER 1 OF 132", as a hadith chapter names its place.
+    /// Hisn al-Muslim chapter its place, "CHAPTER 1 OF 132", as a hadith chapter names its own.
     private func duasHeader(_ shown: [DuaItem], place: HisnPlace?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let place, !AppLanguage.isArabicScript, !place.category.arabic.isEmpty {
-                Text(verbatim: place.category.arabic)
-                    .font(settings.useFontArabic
-                          ? Font.arabic(appearance.islamArabicFontName, size: UIFont.preferredFont(forTextStyle: .title3).pointSize + 2)
-                          : .title3)
-                    .arabicFontDesign(custom: settings.useFontArabic && appearance.islamUsesCustomArabicFace)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.trailing)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .textCase(nil)
-            }
-            duasHeaderLine(shown, title: place.map { Text("Chapter \($0.number) of \($0.total)") } ?? Text("SUPPLICATIONS"))
-        }
+        duasHeaderLine(shown, title: place.map { Text("Chapter \($0.number) of \($0.total)") } ?? Text("SUPPLICATIONS"))
     }
     #else
     private func duasHeader(_ shown: [DuaItem]) -> some View {
@@ -1447,7 +1459,7 @@ private enum DuaCollections {
     static let morningEvening = DuaCollection(
         title: "Morning & Evening",
         subtitle: "The Prophet's daily adhkaar for morning and evening",
-        systemImage: "sun.horizon",
+        systemImage: NewerSymbol.named("sun.horizon"),
         introductionTitle: "Morning & Evening Adhkaar",
         introduction: String(localized: "Remembrances the Prophet ﷺ said at the start and end of every day, seeking Allah's protection, provision, and pleasure before the day makes its own claims. \"And exalt [Allah] with praise of your Lord before the rising of the sun and before its setting.\" (Quran 20:130)"),
         items: [
@@ -1680,7 +1692,7 @@ final class HisnDuasStore: @unchecked Sendable {
             switch icon {
             case "sunrise": return "sunrise.fill"
             case "sunset": return "sunset.fill"
-            case "prayer": return "hands.and.sparkles.fill"
+            case "prayer": return NewerSymbol.named("hands.and.sparkles.fill")
             case "moon": return "moon.stars.fill"
             case "book": return "book.fill"
             case "landmark": return "building.columns.fill"
@@ -1716,6 +1728,16 @@ final class HisnDuasStore: @unchecked Sendable {
         var duaArabic: String? = nil
         var duaTransliteration: String? = nil
         var duaTranslation: String? = nil
+        /// The narration on this app's own shelf the dua stands in ("tirmidhi:3388"), where it is there: what
+        /// Open in Hadith opens, and whose grades `grades` are (Scripts/hisn_grades.py, 2026-12-22).
+        var shelf: String? = nil
+        /// Every grader's verdict on it, as a hadith carries them; none for a dua of the Quran.
+        var grades: [DuaGrade] = []
+
+        /// Whether al-Albani graded its narration weak or fabricated.
+        var isWeak: Bool {
+            grades.first { $0.name == "Al-Albani" }.map { $0.grade.contains("Da'if") || $0.grade.contains("Mawdu") } ?? false
+        }
 
         /// Whether the rows show a part of the entry (the words said) rather than all of it.
         var isExcerpt: Bool { duaArabic != nil }
@@ -1729,7 +1751,7 @@ final class HisnDuasStore: @unchecked Sendable {
         /// The whole entry, for the citation's sheet.
         var narration: DuaNarration {
             DuaNarration(arabic: arabic, transliteration: transliteration, translation: translation,
-                         reference: reference, benefits: benefits, isExcerpt: isExcerpt)
+                         reference: reference, benefits: benefits, isExcerpt: isExcerpt, shelf: shelf, grades: grades)
         }
 
         /// "Recite 3x · Muslim 4/2083": what the row prints under the dua. Display only (the pack's
@@ -1751,6 +1773,7 @@ final class HisnDuasStore: @unchecked Sendable {
             item.bookNumber = number.isEmpty ? nil : number
             item.repeatCount = repeatCount
             item.cardReference = reference
+            item.grades = grades
             return item
         }
     }
@@ -1798,10 +1821,12 @@ final class HisnDuasStore: @unchecked Sendable {
 
     /// The day's dua, rotating through the whole book.
     func duaOfTheDay() -> Entry? {
-        guard let library = loaded(), !library.entries.isEmpty else { return nil }
+        // Never one graded weak: the book gives nine that al-Albani does, and the app puts forward only what
+        // is sound. They stay in the book, under their grade.
+        guard let entries = loaded()?.entries.filter({ !$0.isWeak }), !entries.isEmpty else { return nil }
         // The daily-rollover day (Fajr by default), shared with every other "of the day" feature.
         let day = Settings.shared.dailyDayIndex()
-        return library.entries[((day * 7) % library.entries.count + library.entries.count) % library.entries.count]
+        return entries[((day * 7) % entries.count + entries.count) % entries.count]
     }
 
     private static func load() -> Library? {
@@ -1859,7 +1884,9 @@ final class HisnDuasStore: @unchecked Sendable {
                          audio: (row["audio"] as? String).flatMap { $0.isEmpty ? nil : URL(string: $0) },
                          duaArabic: (row["duaArabic"] as? String).flatMap { $0.isEmpty ? nil : $0 },
                          duaTransliteration: (row["duaTransliteration"] as? String).flatMap { $0.isEmpty ? nil : $0 },
-                         duaTranslation: (row["duaTranslation"] as? String).flatMap { $0.isEmpty ? nil : $0 })
+                         duaTranslation: (row["duaTranslation"] as? String).flatMap { $0.isEmpty ? nil : $0 },
+                         shelf: row["shelf"] as? String,
+                         grades: (row["grades"] as? [[String]] ?? []).compactMap { $0.count == 2 ? DuaGrade(name: $0[0], grade: $0[1]) : nil })
         }
         guard !entries.isEmpty else { return nil }
         var byCategory: [String: [Entry]] = [:]
@@ -1986,6 +2013,8 @@ struct DuaShelfTile: View {
     let count: Int
     /// Lines the caption may take: a collection's is a sentence, a shelf's its name in Arabic.
     var captionLines = 3
+    /// The painted scene across the top of the tile, in place of the symbol (`DuaScenes`).
+    var scene: String? = nil
     let open: () -> Void
 
     var body: some View {
@@ -1996,7 +2025,11 @@ struct DuaShelfTile: View {
             DuaTileMenuItems(title: title)
         } label: {
             VStack(spacing: 5) {
-                AccentIconChip(systemImage: systemImage, size: 32)
+                if let scene {
+                    SceneThumb(scene: scene).padding(.bottom, 2)
+                } else {
+                    AccentIconChip(systemImage: systemImage, size: 32)
+                }
 
                 // Wraps, never shrinks: tiles of one board shrunk one at a time came out at two sizes
                 // side by side (Abu, 2026-12-10: "it's chopped").
@@ -2018,15 +2051,20 @@ struct DuaShelfTile: View {
             // fixed box and the chips of a row stand level whatever their captions run to.
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .padding(.vertical, 10)
-            .padding(.horizontal, 8)
+            .padding(.top, scene == nil ? 10 : 7)
+            .padding(.bottom, 10)
+            .padding(.horizontal, scene == nil ? 8 : 7)
             // The count in the trailing corner, where the row keeps it. A bare figure, as a tile
             // writes its counts (a hadith chapter's): three across, the row's pill sat on the chip.
             .overlay(alignment: .topTrailing) {
                 Text("\(count)")
                     .font(.caption2.weight(.semibold).monospacedDigit())
-                    .foregroundColor(.secondaryOnGlass)
-                    .padding(.top, 9)
+                    .foregroundColor(scene == nil ? .secondaryOnGlass : .white)
+                    // On a picture the figure needs a ground of its own to be read.
+                    .padding(.horizontal, scene == nil ? 0 : 6)
+                    .padding(.vertical, scene == nil ? 0 : 1.5)
+                    .background(Capsule().fill(Color.black.opacity(scene == nil ? 0 : 0.45)))
+                    .padding(.top, scene == nil ? 9 : 11)
                     .padding(.trailing, 11)
                     .hiddenInSimple(.sectionCounts)
             }
@@ -2204,6 +2242,8 @@ struct HisnDuaLibraryView: View {
                 if let library {
                     if query.isEmpty {
                         Section(header: Text("THE FORTRESS OF THE MUSLIM")) {
+                            SceneBanner(scene: "fortress", title: AppLanguage.isArabicScript ? nil : "حِصنُ المُسلِمِ", isArabic: true)
+                                .articleCardRow()
                             ArticleLead(String(localized: "Hisn al-Muslim, the pocket book of supplications compiled by Sa‘id ibn Ali ibn Wahf al-QaHTaani from the Quran and the authentic Sunnah: \(library.entries.count) duas for \(library.categories.count) situations, each with its reference, and a recitation to follow along with."),
                                         eyebrow: String(localized: "IN SHORT"))
                         }
@@ -2362,7 +2402,8 @@ struct HisnDuaLibraryView: View {
                                  // The Arabic title once: in the Arabic interface it IS the title.
                                  caption: shelf.displayLabel != shelf.arabic ? shelf.arabic : nil,
                                  count: shelf.entryIDs.count,
-                                 captionLines: 1) {
+                                 captionLines: 1,
+                                 scene: DuaScenes.titled[shelf.label]) {
                         if pushedCollection == nil { pushedCollection = Self.collection(for: shelf, library: library) }
                     }
                 }
@@ -2472,6 +2513,12 @@ struct HisnDuaOfTheDayCard: View {
             .font(.caption2.weight(.bold))
             .foregroundColor(settings.accentColor.color)
 
+            #if os(iOS)
+            if let scene = category.flatMap({ DuaScenes.chapter($0.id) }) {
+                SceneBanner(scene: scene, corner: 14)
+            }
+            #endif
+
             if category != nil || entry.audio != nil {
                 HStack(alignment: .top, spacing: 8) {
                     if let category {
@@ -2511,6 +2558,7 @@ struct HisnDuaOfTheDayCard: View {
                     .lineLimit(2)
                 #endif
             }
+            DuaGradeLine(grades: entry.grades)
         }
         .padding(.vertical, 6)
         .textSelection(.enabled)
@@ -2597,6 +2645,19 @@ struct DuaSourceButton<Label: View>: View {
     }
 }
 
+/// How a dua's narration is graded, in the hadith rows' own line: the verdict of the grader the app goes by
+/// first and in its colour. Nothing where the words are not a hadith: their note says whose they are.
+struct DuaGradeLine: View {
+    let grades: [DuaGrade]
+    var font: Font = .caption
+
+    var body: some View {
+        #if HAS_HADITH
+        HadithGradeLine(grades: grades.map { (name: $0.name, grade: $0.grade) }, font: font)
+        #endif
+    }
+}
+
 /// The whole text behind a dua's citation: the narration a Hisn al-Muslim dua is taught in, the ayah
 /// a Quran dua quotes, the narration on the shelf a hadith dua quotes, each with Open in Quran or Open
 /// in Hadith where the app has the tab.
@@ -2655,6 +2716,8 @@ struct DuaSourceSheet: View {
                     .leftToRightContent()
             }
             citation(narration.reference, prefix: String(localized: "Hisn al-Muslim"))
+            DuaGradeLine(grades: narration.grades, font: .footnote)
+            if let shelf = narration.shelf { shelfDoor(shelf) }
 
         case .quran(let reference):
             eyebrow(String(localized: "THE FULL AYAH"))
@@ -2695,10 +2758,16 @@ struct DuaSourceSheet: View {
                 missing
             }
             citation(cite, prefix: nil)
-            if let parsed = HadithQuoteReference(link),
-               let appLink = AppLink(key: "hadith", value: "\(parsed.slug):\(parsed.numbered.map { "id-\($0)" } ?? parsed.citation.lowercased())") {
-                OpenInTabButton(link: appLink)
-            }
+            shelfDoor(link)
+        }
+    }
+
+    /// Open in Hadith, on the narration `link` names.
+    @ViewBuilder
+    private func shelfDoor(_ link: String) -> some View {
+        if let parsed = HadithQuoteReference(link),
+           let appLink = AppLink(key: "hadith", value: "\(parsed.slug):\(parsed.numbered.map { "id-\($0)" } ?? parsed.citation.lowercased())") {
+            OpenInTabButton(link: appLink)
         }
     }
 

@@ -205,12 +205,12 @@ struct AskAISource: Identifiable, Equatable, Codable {
         case .ayah: return "book.closed.fill"
         case .hadith: return "text.book.closed.fill"
         case .tafsir: return "text.magnifyingglass"
-        case .surah: return "book.pages.fill"
+        case .surah: return NewerSymbol.named("book.pages.fill")
         case .article(let id, _): return AskAILibrary.shelf(of: id)?.systemImage ?? "doc.text.fill"
         case .prayer: return "clock.fill"
         case .cityPrayer: return "globe.europe.africa.fill"
         case .name: return "sparkle"
-        case .dua, .hisnDua, .dhikr: return "hands.and.sparkles.fill"
+        case .dua, .hisnDua, .dhikr: return NewerSymbol.named("hands.and.sparkles.fill")
         case .tip: return "lightbulb.fill"
         case .setting: return "gearshape.fill"
         }
@@ -619,7 +619,7 @@ enum AskAISourceFactory {
         // language it is pinned to US English (Western digits, English month names).
         let english = Locale(identifier: "en_US")
         let clock = DateFormatter()
-        clock.locale = AppLanguage.code.hasPrefix("en") ? .current : english
+        clock.locale = AppLanguage.code.hasPrefix("en") ? ClockFormat.locale : english
         clock.timeZone = place.timeZone
         clock.timeStyle = .short
         clock.dateStyle = .none

@@ -30,6 +30,10 @@ enum MakhrajLipShape {
     case rounded
     /// The upper teeth on the inside of the lower lip (faa).
     case teethOnLip
+    /// Open up and down, the corners at rest (a fathah).
+    case open
+    /// The jaw a little lowered, the lips parted and level (a kasrah).
+    case lowered
 }
 
 /// The three bands of the throat, numbered as the exits are.
@@ -669,6 +673,20 @@ struct MakhrajDetailView: View {
             lip(upperLipClosed)
             lip(lowerLipClosed)
             C.strokeContact(Path(polyline: seam).applying(transform), in: &context, scale: scale, width: 1.8)
+        case .open, .lowered:
+            // How far the lower lip has come down, and the upper lip with it a little.
+            let drop: CGFloat = shape == .open ? 19 : 8, lift: CGFloat = shape == .open ? 5 : 1.5
+            let mouth = Path(ellipseIn: CGRect(x: 17, y: 47 - lift, width: 66, height: 6 + lift + drop).applying(transform))
+            context.fill(mouth, with: .color(C.mouth))
+            // The edge of the upper teeth, and the tongue at rest on the floor of the mouth.
+            context.drawLayer { layer in
+                layer.clip(to: mouth)
+                layer.fill(Path(roundedRect: CGRect(x: 27, y: 44 - lift, width: 46, height: 8).applying(transform), cornerRadius: 2 * scale), with: .color(.white))
+                if shape == .open { layer.fill(Path(ellipseIn: CGRect(x: 30, y: 60, width: 40, height: 20).applying(transform)), with: .color(C.tongue)) }
+            }
+            lip(MakhrajAnatomy.spline([p(10, 50), p(22, 43 - lift), p(36, 38.5 - lift), p(46, 40 - lift), p(50, 42 - lift), p(54, 40 - lift), p(64, 38.5 - lift), p(78, 43 - lift), p(90, 50),
+                                       p(74, 48.5 - lift), p(50, 48 - lift), p(26, 48.5 - lift)], closed: true))
+            lip(MakhrajAnatomy.spline([p(10, 50), p(27, 51 + drop * 0.82), p(50, 52 + drop), p(73, 51 + drop * 0.82), p(90, 50), p(79, 58 + drop * 0.85), p(64, 64 + drop), p(50, 65.5 + drop), p(36, 64 + drop), p(21, 58 + drop * 0.85)], closed: true))
         case .rounded:
             let outer = Path(ellipseIn: CGRect(x: 22, y: 25, width: 56, height: 50).applying(transform))
             let inner = Path(ellipseIn: CGRect(x: 39, y: 40, width: 22, height: 20).applying(transform))

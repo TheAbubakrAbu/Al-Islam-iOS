@@ -4,7 +4,7 @@ import SwiftUI
 // MARK: - The beta-text consent
 
 /// Shown IN PLACE of a beta riwayah's text the first time text would render (the
-/// list reader; the Page Text menu routes here too). Selecting a beta riwayah is
+/// list reader; the reading menu's Pages routes here too). Selecting a beta riwayah is
 /// never blocked - its printed mushaf is exact and loads without any of this -
 /// so the consent lives exactly where the beta thing (the TEXT) would appear,
 /// with both ways out on the same screen. No dialog, no settings scavenger hunt.
@@ -25,7 +25,7 @@ struct BetaTextConsentCard: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
-                Image(systemName: "book.pages")
+                Image(systemName: NewerSymbol.named("book.pages"))
                     .font(.system(size: 40, weight: .light))
                     .foregroundStyle(settings.accentColor.color)
                     .padding(.top, 28)
@@ -62,13 +62,13 @@ struct BetaTextConsentCard: View {
                             settings.acceptedBetaQiraatNotice = true
                         }
                     } label: {
-                        Label("Use the Beta Text", systemImage: "flask")
+                        Label("Use the Beta Text", systemImage: NewerSymbol.named("flask"))
                             .font(.subheadline.weight(.semibold))
                     }
                     .buttonStyle(.glassAction(tinted: false))
                 }
 
-                Text("Change anytime: Quran Settings → Beta Text, or the reader's Page Text menu.")
+                Text("Change anytime: Quran Settings → Beta Text, or the book button at the top of the reader.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

@@ -30,13 +30,40 @@ struct SurahStats: Decodable {
 
 extension Surah {
     /// The app's own drawing of where a surah came down: the Kaaba for a Makkan surah, the Prophet's
-    /// Mosque for a Madinan one, its Green Dome on the arcade beside the tall tiered minaret (`makkah` and `madinah`, symbol sets in Assets.xcassets). They took the place of
-    /// the Kaaba and mosque emoji (Abu, 2026-12-21: "use custom ones that look better and cleaner"): one
-    /// ink, so they take the color, weight and size of the words beside them.
-    var revelationSymbolName: String { type == "makkan" ? "makkah" : "madinah" }
+    /// Mosque for a Madinan one, its Green Dome on the arcade beside the tall tiered minaret. They took the
+    /// place of the Kaaba and mosque emoji (Abu, 2026-12-21: "use custom ones that look better and cleaner").
+    var revelationSymbol: Image { SacredCitySign(type == "makkan" ? .makkah : .madinah).image }
 
     /// The symbol as text, to sit in a line of words.
-    var revelationSymbolText: Text { Text(Image(revelationSymbolName)) }
+    var revelationSymbolText: Text { Text(revelationSymbol) }
+}
+
+/// The app's drawings of the two cities, symbol sets in Assets.xcassets: a symbol takes the size of the words
+/// beside it. In their own colors (Abu, 2026-12-21: "Use color for the svgs for Mecca and Medina"): the
+/// black kiswah with its gold band and door, and the Green Dome over the stone of the mosque. The colors are
+/// the Sign color sets beside them, lighter on a dark screen, where a black Kaaba would be lost.
+struct SacredCitySign {
+    enum City: String { case makkah, madinah }
+    let city: City
+    init(_ city: City) { self.city = city }
+
+    var image: Image { Image(city.rawValue).symbolRenderingMode(.multicolor) }
+
+    #if os(iOS)
+    /// For a menu, which paints every symbol it is given in its own tint (the Kaaba came out a solid block): the
+    /// same drawing as a picture.
+    func picture(_ scheme: ColorScheme) -> Image {
+        let traits = UITraitCollection(userInterfaceStyle: scheme == .dark ? .dark : .light)
+        let style = UIImage.SymbolConfiguration(textStyle: .body).applying(UIImage.SymbolConfiguration.preferringMulticolor())
+        guard let symbol = UIImage(named: city.rawValue, in: nil, compatibleWith: traits)?
+            .applyingSymbolConfiguration(style) else { return image }
+        var drawn = symbol
+        traits.performAsCurrent {
+            drawn = UIGraphicsImageRenderer(size: symbol.size).image { _ in symbol.draw(at: .zero) }
+        }
+        return Image(uiImage: drawn.withRenderingMode(.alwaysOriginal))
+    }
+    #endif
 }
 
 enum SurahStatsStore {

@@ -1196,6 +1196,11 @@ struct ShareCircleButton: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let share: PageShare
 
+    private func shareText(_ text: () -> String?) {
+        guard let shared = text() else { return }
+        presentSystemShareSheet(items: [shared])
+    }
+
     var body: some View {
         if share.text == nil, let link = share.link {
             Button {
@@ -1208,36 +1213,33 @@ struct ShareCircleButton: View {
             .accessibilityHint("Shares a link that opens this page")
         } else {
             Menu {
+                // The link on one row, the page's words on the next: share it, or copy it.
                 if let link = share.link {
-                    Button {
-                        AppLinkShare.share(link, title: share.title)
-                    } label: {
-                        Label("Share Link", systemImage: "link")
-                    }
-                }
-                if let text = share.text {
-                    Button {
-                        guard let shared = text() else { return }
-                        Settings.shared.hapticFeedback()
-                        presentSystemShareSheet(items: [shared])
-                    } label: {
-                        Label(share.textLabel, systemImage: "text.quote")
-                    }
-                    if let copyLabel = share.copyLabel {
-                        Button {
-                            guard let copied = text() else { return }
-                            Settings.shared.hapticFeedback()
-                            AppClipboard.copy(copied, countsForReview: true)
-                        } label: {
-                            Label(copyLabel, systemImage: "doc.on.clipboard")
+                    MenuRow {
+                        Button { AppLinkShare.share(link, title: share.title) } label: {
+                            Label("Share Link", systemImage: "link")
+                        }
+                        Button { AppLinkShare.copy(link) } label: {
+                            Label("Copy Link", systemImage: "doc.on.doc")
                         }
                     }
                 }
-                if let link = share.link {
-                    Button {
-                        AppLinkShare.copy(link)
-                    } label: {
-                        Label("Copy Link", systemImage: "doc.on.doc")
+                if let text = share.text {
+                    if let copyLabel = share.copyLabel {
+                        MenuRow {
+                            MenuRowButton(share.textLabel, systemImage: "text.quote", columns: 2) { shareText(text) }
+                            MenuRowButton(copyLabel, systemImage: "doc.on.clipboard", columns: 2) {
+                                guard let copied = text() else { return }
+                                AppClipboard.copy(copied, countsForReview: true)
+                            }
+                        }
+                    } else {
+                        Button {
+                            Settings.shared.hapticFeedback()
+                            shareText(text)
+                        } label: {
+                            Label(share.textLabel, systemImage: "text.quote")
+                        }
                     }
                 }
             } label: {

@@ -462,8 +462,66 @@ final class IslamPicturesTests: XCTestCase {
             case .steps(let steps): XCTAssertFalse(steps.steps.isEmpty, key)
             case .dots(let dots): XCTAssertFalse(dots.groups.isEmpty, key)
             case .special: break
+            case .dominoes(let dominoes):
+                XCTAssertTrue((0 ... 7).contains(dominoes.fallen) && Set(1 ... 7).isSuperset(of: Set(dominoes.here).union(dominoes.stops.keys)), key)
+            case .grid(let grid): XCTAssertTrue(grid.rows.allSatisfy { $0.holds.count == grid.columns.count }, key)
+            case .dial(let dial): XCTAssertTrue(dial.band.contains(dial.value) && (dial.from ... dial.to).contains(dial.band.lowerBound) && (dial.from ... dial.to).contains(dial.band.upperBound), key)
+            case .reach(let reach): XCTAssertGreaterThan(reach.rings.count, 1, key)
+            case .nature(let nature): XCTAssertFalse(nature.words.isEmpty, key)
+            case .ask(let ask): XCTAssertTrue((1 ... 5).contains(ask.questions.count) && !ask.end.isEmpty && ask.questions.allSatisfy { $0.out != $0.on }, key)
+            case .cycle(let cycle):
+                XCTAssertTrue((3 ... 6).contains(cycle.stages.count) && Set(cycle.stages.map(\.name)).count == cycle.stages.count, key)
+                for stage in cycle.stages { XCTAssertNotNil(UIImage(systemName: stage.symbol), "\(key): \(stage.symbol)") }
+            case .stack(let stack): XCTAssertTrue((3 ... 7).contains(stack.levels.count) && stack.levels.allSatisfy { $0.says.count <= 9 }, key)
+            case .overlap(let overlap): XCTAssertFalse(overlap.both.isEmpty || overlap.left.holds.isEmpty || overlap.right.holds.isEmpty, key)
+            case .between(let between): XCTAssertFalse(between.rows.isEmpty, key)
+            case .years(let years): XCTAssertTrue(zip(years.moments, years.moments.dropFirst()).allSatisfy { $0.year <= $1.year } && years.moments.count >= 3, "\(key) is out of order")
+            case .share(let share): XCTAssertTrue(share.parts.count >= 2 && share.parts.allSatisfy { $0.value > 0 }, key)
+            case .bands(let bands):
+                for band in bands.columns.flatMap(\.bands) { XCTAssertTrue(band.from < band.to && band.from >= 0 && band.to <= Double(bands.levels.count - 1), "\(key) runs off its levels") }
+            case .plans(let plans):
+                XCTAssertTrue(plans.plans.count % 2 == 0, "\(key): two plans to a row")
+                XCTAssertTrue(plans.plans.flatMap(\.spots).allSatisfy { (0.05 ... 0.95).contains($0.x) && (0.1 ... 0.95).contains($0.y) }, key)
+            case .sides(let sides): XCTAssertFalse(sides.rows.isEmpty, key)
+            case .links(let links): XCTAssertTrue(links.rows.allSatisfy { $0.links.count == links.heads.count && $0.links.allSatisfy("ox?2".contains) }, key)
+            case .split(let split): XCTAssertTrue((2 ... 4).contains(split.branches.count), key)
+            case .mentions(let mentions): XCTAssertFalse(mentions.counts.isEmpty, key)
+            case .drawing(let drawing): XCTAssertFalse(drawing.words.isEmpty, key)
             }
         }
+    }
+
+    /// The columns of a word stand on real surahs, and never on more ayahs than one has.
+    func testWordsAreCountedInsideTheirSurahs() async throws {
+        let quran = try await quran()
+        let ayahs = Dictionary(uniqueKeysWithValues: quran.map { ($0.id, $0.numberOfAyahs) })
+        XCTAssertEqual(QuranMentions.surahNames.count, 114)
+        for (key, word) in QuranMentions.words {
+            for (surah, count) in word.counts { XCTAssertTrue(count > 0 && count <= ayahs[surah] ?? 0, "\(key): \(count) in surah \(surah)") }
+        }
+        func total(_ key: String) -> Int? { QuranMentions.words[key]?.counts.values.reduce(0, +) }
+        // Said once each in these ayahs, so the ayahs are the count every concordance gives.
+        XCTAssertEqual(total("zakah"), 32); XCTAssertEqual(total("hell"), 77); XCTAssertEqual(total("lastday"), 70); XCTAssertEqual(total("injil"), 12)
+        XCTAssertEqual(FigureMentions("musa").counts.count, ProphetFacts.named("musa")?.surahs.count)
+    }
+
+    /// Abu, 2026-12-22: "add more diagrams in all articles". Every article of the catalog draws something, the
+    /// long ones at least twice.
+    @MainActor func testEveryArticleHasItsDiagrams() {
+        var drawn: [String: Int] = [:]
+        for pages in FigureHomes.pages.values { for page in pages { drawn[page, default: 0] += 1 } }
+        // A prophet's short page draws his row of the 114 surahs by his name (`ProphetMentionsSection`).
+        for prophet in ProphetFacts.all where !prophet.pillars.isEmpty {
+            XCTAssertNotNil(ArticleFigures.all["named" + prophet.key.prefix(1).uppercased() + prophet.key.dropFirst()], prophet.key)
+            drawn[prophet.pillars, default: 0] += 1
+        }
+        // The Textual Comparison draws its own charts, and Tajweed Foundations theirs (`TajweedArt`).
+        let bare = IslamArticles.all.filter { !$0.id.hasPrefix("Tajweed") && !$0.id.hasPrefix("QiraahMaster") && !$0.id.hasPrefix("RiwayahNarrator") && $0.id != "QiraatTextAnalysisView" && (drawn[$0.id] ?? 0) < 2 }
+        XCTAssertEqual(bare.map(\.id).sorted(), [], "fewer than two figures")
+        let signs = PropheciesView.entries.map { "Prophecy-" + $0.id } + ProphetMiraclesView.entries.map { "ProphetMiracle-" + $0.id }
+        // Its cards already say all that can be said of it in words.
+        XCTAssertEqual(signs.filter { drawn[$0] == nil }, ["Prophecy-jews-and-stones"])
+        XCTAssertEqual((MiraclesStore.shared.library()?.articles ?? []).map { "Miracle-" + $0.slug }.filter { drawn[$0] == nil }, [])
     }
 
     /// The bars of how often each prophet is named are the Quran's own counts.
@@ -478,10 +536,90 @@ final class IslamPicturesTests: XCTestCase {
 
     /// Every one of the seven resources has its door, and every page of pictures in Islam Stats a section.
     func testFaithPicturesDoors() {
-        XCTAssertEqual(FaithPictures.allCases.count, 7)
-        for home in [IslamArticleHome.stories, .companions, .preservation, .hadithScience, .pillars, .guides] { XCTAssertNotNil(FaithPictures(home: home), home.rawValue) }
+        XCTAssertEqual(FaithPictures.faith.count, 7)
+        XCTAssertEqual(FaithPictures.proofs.count, 6)
+        for home in IslamArticleHome.allCases { XCTAssertNotNil(FaithPictures(home: home), home.rawValue) }
         XCTAssertEqual(SunnahClock.counts.values.reduce(0, +), SunnahView.entries.count, "every sunnah has its dot")
         XCTAssertEqual(SunnahClock.counts.count, SunnahView.Entry.Group.allCases.count)
+    }
+
+    /// Every part the seven pages name as a door is drawn in its figure, where a finger can reach it, and
+    /// opens an article that exists.
+    @MainActor
+    func testEveryDoorOfTheFaithPagesOpens() throws {
+        let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("iPhone/Islam/Figures")
+        guard let faith = try? String(contentsOf: folder.appendingPathComponent("FaithPicturesPages.swift"), encoding: .utf8),
+              let proofs = try? String(contentsOf: folder.appendingPathComponent("ProofPicturesPages.swift"), encoding: .utf8) else { throw XCTSkip("the source is not beside the tests here") }
+        let text = faith + proofs
+        let figures = try NSRegularExpression(pattern: #"FaithFigure\("(\w+)", opens: \[(.*?)\]\)"#), pairs = try NSRegularExpression(pattern: #""([^"]+)": "([^"]+)""#)
+        func part(_ range: NSRange, _ text: String) -> String { String(text[Range(range, in: text)!]) }
+        var doors = 0
+        for match in figures.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            let key = part(match.range(at: 1), text), list = part(match.range(at: 2), text)
+            var drawn: Set<String> = []
+            switch ArticleFigures.all[key]?.kind {
+            case .map(let map)?: drawn = Set(map.places.filter { !$0.note.isEmpty }.map(\.name) + map.regions.filter { !$0.note.isEmpty }.map(\.name))
+            case .lives(let lives)?: drawn = Set(lives.rows.map(\.name))
+            case .ring(let ring)?: drawn = Set(ring.parts.map(\.name))
+            case .kin(let kin)?: drawn = Set(kin.people.map(\.id))
+            case .bars(let bars)?: drawn = Set(bars.bars.map(\.name))
+            case .steps(let steps)?: drawn = Set(steps.steps.map(\.name))
+            case .grid(let grid)?: drawn = Set(grid.columns)
+            default: XCTFail("\(key) has no parts a finger opens")
+            }
+            for pair in pairs.matches(in: list, range: NSRange(list.startIndex..., in: list)) {
+                var name = part(pair.range(at: 1), list)
+                for (written, letter) in [(#"\u{FDFA}"#, "\u{FDFA}"), (#"\u{2018}"#, "\u{2018}"), (#"\u{2019}"#, "\u{2019}"), (#"\u{00FC}"#, "\u{00FC}")] { name = name.replacingOccurrences(of: written, with: letter) }
+                XCTAssertTrue(drawn.contains(name), "\(key): no \(name) to tap")
+                XCTAssertTrue(PicturePage.exists(part(pair.range(at: 2), list)), "\(key): \(name) opens nothing")
+                doors += 1
+            }
+        }
+        XCTAssertGreaterThan(doors, 120)
+        // The pages a figure is read in, named under it.
+        let reads = try NSRegularExpression(pattern: #"\("([\w-]+)", "[^"]+"\)"#), lists = try NSRegularExpression(pattern: #"reads: \[(.*?)\]\)"#)
+        var named = 0
+        for list in lists.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            let row = part(list.range(at: 1), text)
+            for read in reads.matches(in: row, range: NSRange(row.startIndex..., in: row)) {
+                XCTAssertTrue(PicturePage.exists(part(read.range(at: 1), row)), "\(part(read.range(at: 1), row)) opens nothing")
+                named += 1
+            }
+        }
+        XCTAssertGreaterThan(named, 45)
+    }
+
+    /// The charts of the Proofs & Dawah pages that name their pages in code.
+    @MainActor func testProofChartsOpenRealPages() {
+        for item in ProphecyLag.items { XCTAssertNotNil(PicturePage.prophecy("Prophecy-" + item.id), item.id) }
+        XCTAssertEqual(Set(ProphecyLag.items.map(\.id)).count, ProphecyLag.items.count)
+        for slug in SkyToSea.slugs { XCTAssertNotNil(PicturePage.miracle("Miracle-" + slug), slug) }
+        XCTAssertEqual(Set(SkyToSea.slugs).count, SkyToSea.slugs.count)
+        XCTAssertEqual(DominoRun.claims.count, FigureDominoes.names.count)
+        for claim in DominoRun.claims { XCTAssertTrue(IslamArticles.has(claim.page), claim.page) }
+        XCTAssertEqual(Set(PropheciesPicturesView.places.places.map(\.name)), Set(PropheciesPicturesView.placePages.keys))
+        for page in PropheciesPicturesView.placePages.values { XCTAssertNotNil(PicturePage.prophecy(page), page) }
+        for slug in MiracleArticle.figures.keys { XCTAssertNotNil(PicturePage.miracle("Miracle-" + slug), slug) }
+    }
+
+    /// Every page of the signs libraries opens with a scene that is drawn, and no scene is kept for a page that is gone.
+    @MainActor func testEverySignOpensWithAScene() throws {
+        for entry in PropheciesView.entries { try assertScene("Prophecy-" + entry.id) }
+        for entry in ProphetMiraclesView.entries { try assertScene("ProphetMiracle-" + entry.id) }
+        let miracles = try XCTUnwrap(MiraclesStore.shared.library()).articles
+        for article in miracles { try assertScene("Miracle-" + article.slug) }
+        XCTAssertEqual(Set(ArticleScenes.prophecies.keys).subtracting(PropheciesView.entries.map(\.id)), [])
+        XCTAssertEqual(Set(ArticleScenes.prophetMiracles.keys).subtracting(ProphetMiraclesView.entries.map(\.id)), [])
+        XCTAssertEqual(Set(ArticleScenes.quranMiracles.keys).subtracting(miracles.map(\.slug)), [])
+        for home in [IslamArticleHome.proving, .domino, .religions] {
+            for entry in IslamArticleCatalog.groups(for: home).flatMap(\.entries) { try assertScene(entry.id) }
+        }
+    }
+
+    private func assertScene(_ article: String) throws {
+        let placed = try XCTUnwrap(ArticleScenes.placed(for: article), "\(article) opens with no picture")
+        XCTAssertNotNil(ArticleScenes.all[placed.scene], "\(article): \(placed.scene) is not drawn")
+        XCTAssertFalse(placed.caption.isEmpty, article)
     }
 
     /// A timeline's years on a ruler only when its stops say them, in order, in one era.
@@ -493,6 +631,79 @@ final class IslamPicturesTests: XCTestCase {
         XCTAssertNil(ruler(["7 AH", "7 AH", "7 AH"]), "no length")
         XCTAssertEqual(ArticleCountDots.columns(2, rows: [["Fajr", "2"], ["Dhuhr", "4"], ["Asr", "4"]]), [1])
         XCTAssertEqual(ArticleCountDots.columns(2, rows: [["A", "3319"], ["B", "3477"], ["C", "3124"]]), [])
+    }
+
+    // MARK: The Atlas
+
+    /// Every place of the articles' maps is on it once, is somewhere on the map, and opens pages that exist.
+    @MainActor func testTheAtlas() {
+        let places = AtlasPlace.all
+        XCTAssertGreaterThan(places.count, 80)
+        XCTAssertEqual(Set(places.prefix(2).map(\.name)), ["Makkah", "Madinah"])
+        XCTAssertEqual(Set(places.map(\.id)).count, places.count, "one name, one place")
+        for place in places {
+            XCTAssertTrue(AtlasWindow.world.holds(place), "\(place.name) is off the map")
+            XCTAssertFalse(place.pages.isEmpty, "\(place.name) is on no page")
+            for page in place.pages {
+                XCTAssertTrue(PicturePage.exists(page), "\(place.name): \(page)")
+                XCTAssertNotEqual(PicturePage.title(page), page, "\(page) has no title")
+            }
+        }
+        let drawn = ArticleFigures.all.values.reduce(0) { sum, figure in
+            if case .map(let map) = figure.kind, !map.isLocal { return sum + map.places.filter { !$0.name.isEmpty }.count }
+            return sum
+        }
+        XCTAssertEqual(places.reduce(0) { $0 + $1.maps }, drawn, "every dot of every map is counted")
+        // Rerun Scripts/build_islam_corpus.py after moving a figure.
+        XCTAssertEqual(Set(FigureHomes.pages.keys).subtracting(ArticleFigures.all.keys), [])
+        XCTAssertEqual(Set(ArticleFigures.all.keys).subtracting(FigureHomes.pages.keys), [])
+    }
+
+    // MARK: Tajweed's own pages
+
+    /// The marks behind the pages' charts, against a count of the text made another way.
+    func testTajweedMarkCounts() async throws {
+        let quran = try await quran()
+        let marks = TajweedMarkBook.make(quran), text = quran.flatMap(\.ayahs).map(\.textHafs)
+        func count(_ value: UInt32) -> Int { text.reduce(0) { $0 + $1.unicodeScalars.lazy.filter { $0.value == value }.count } }
+        XCTAssertEqual(marks.sukoon, count(0x06E1))
+        XCTAssertEqual(marks.circle, count(0x0652))
+        XCTAssertEqual(marks.stopOnly, count(0x06E0))
+        XCTAssertEqual(marks.stacked, [count(0x064B), count(0x064C), count(0x064D)])
+        XCTAssertEqual(marks.staggered, [count(0x0657), count(0x065E), count(0x0656)])
+        // One word has two of them, and is started once (ٱلِٱسۡمُ, 49:11).
+        XCTAssertEqual(marks.starts.reduce(0, +), count(0x0671) - 1, "every connecting hamza starts with something")
+        XCTAssertEqual(marks.starts[2], 322)
+        for letter in TajweedMarkBook.bouncing {
+            // By scalar: a letter that carries another mark beside its sukoon is another Character.
+            let value = letter.unicodeScalars.first!.value
+            let bounced = text.reduce(0) { sum, ayah in
+                let scalars = Array(ayah.unicodeScalars.map(\.value))
+                return sum + zip(scalars, scalars.dropFirst()).filter { $0 == value && $1 == 0x06E1 }.count
+            }
+            XCTAssertEqual(marks.inside[letter], bounced, String(letter))
+        }
+        // al-Ikhlas ends on a dal four times, al-Falaq on a qaf, a baa and a dal.
+        XCTAssertEqual(TajweedMarkBook.make(quran.filter { $0.id == 112 }).ending, ["د": 4])
+        XCTAssertEqual(TajweedMarkBook.make(quran.filter { $0.id == 113 }).ending.values.reduce(0, +), 5)
+        XCTAssertEqual(marks.ending["ق"], 40, "the qaf of 42:2 is said by its name, which ends in a faa")
+    }
+
+    /// How a word that opens on Hamzatul-WaSl is started: the cases its page teaches, and its exceptions.
+    func testWhatAConnectingHamzaStartsWith() {
+        func starts(_ word: String) -> [Int] {
+            TajweedMarkBook.make(texts: [word]).starts
+        }
+        for word in ["ٱلۡكِتَٰبُ", "ٱلرَّحۡمَٰنِ", "ٱللَّهُ", "وَٱلَّذِينَ", "ٱلِٱسۡمُ", "ٱلۡعَنَتَ"] { XCTAssertEqual(starts(word), [1, 0, 0], word) }
+        for word in ["ٱهۡدِنَا", "ٱسۡمُهُۥ", "ٱبۡنُ", "ٱمۡرُؤٌاْ", "ٱمۡشُواْ", "ٱقۡضُوٓاْ", "ٱبۡنُواْ", "ٱئۡتُونِي", "ٱتَّقُواْ", "ٱلۡتَقَى", "وَٱلۡعَنۡهُمۡ", "وَٱلۡغَوۡاْ", "فَٱهۡدُوهُمۡ"] { XCTAssertEqual(starts(word), [0, 1, 0], word) }
+        for word in ["ٱذۡكُرُواْ", "ٱتۡلُ", "ٱسۡتُضۡعِفُواْ", "ٱضۡطُرَّ", "وَٱعۡبُدُواْ"] { XCTAssertEqual(starts(word), [0, 0, 1], word) }
+    }
+
+    // MARK: Painted wallpapers
+
+    func testEveryWallpaperSceneIsDrawn() {
+        for scene in WallpaperDesign.scenes { XCTAssertNotNil(ArticleScenes.all[scene], scene) }
+        XCTAssertEqual(Set(WallpaperDesign.scenes).count, WallpaperDesign.scenes.count)
     }
 
     // MARK: Fitting words

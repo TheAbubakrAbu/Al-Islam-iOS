@@ -180,11 +180,10 @@ struct PrayerTimesMapView: View {
     /// OPTIONAL TIMES section under them; what their captions said is the times' footer now.
     private var optionsMenu: some View {
         Menu {
-            Picker("Show Times In", selection: $showCityTime) {
-                Label("City Time", systemImage: "building.2").tag(true)
-                Label("My Time", systemImage: "clock").tag(false)
-            }
-            Divider()
+            MenuChoiceRows(String(localized: "Show Times In"), choices: [
+                MenuChoice(true, String(localized: "City Time"), systemImage: "building.2"),
+                MenuChoice(false, String(localized: "My Time"), systemImage: "clock"),
+            ], selection: showCityTime) { showCityTime = $0 }
             // `.automatic`, not the app's padded switch: inside a menu that style draws double-height
             // rows with stray checkmarks (see the memory note on menu toggles).
             Toggle(isOn: $compareAutomaticLocation) {
@@ -621,18 +620,8 @@ struct PrayerTimesMapView: View {
         }
     }
 
-    /// Shared instance: DateFormatter construction is heavy, and this ran once per prayer row per render.
-    /// Only the timeZone varies per call (cheap to set); main-thread-only, like the rest of this view.
-    private static let timeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        return formatter
-    }()
-
     private func formattedTime(_ date: Date, for location: Location) -> String {
-        let formatter = Self.timeFormatter
-        formatter.timeZone = showCityTime ? (timeZones[timeZoneKey(for: location)] ?? .current) : .current
-        return formatter.string(from: date)
+        ClockFormat.string(date, in: showCityTime ? timeZones[timeZoneKey(for: location)] : nil)
     }
 
     private func refreshTimeZones() {

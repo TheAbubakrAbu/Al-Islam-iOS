@@ -25,6 +25,10 @@ struct GlanceCard: View {
     /// Where the Earth and Moon tiles' globes are marked for their viewers to grow out of (iOS 18;
     /// `EarthViewer`, `MoonViewer`).
     var globeZoom: Namespace.ID? = nil
+    /// The flight in the air, if there is one: every tile is then the plane's and the journey's. The
+    /// card used to leave the tab for the whole flight, since its tiles were the last city's (Abu,
+    /// 2026-12-21: "Why is at a glance gone for flight mode?").
+    var flight: FlightTimeline? = nil
 
     /// The one Kaaba coordinate, shared with `QiblaView` and with the bearing `Qibla(coordinates:)`
     /// computes from. This was a third independently-truncated copy.
@@ -41,13 +45,24 @@ struct GlanceCard: View {
 
     var body: some View {
         let _ = RenderCounter.hit("GlanceCard")
+        if let flight {
+            TimelineView(.periodic(from: .now, by: 60)) { context in
+                wall(flightGroups(flight, at: context.date), flying: flight.reading(at: context.date), at: context.date)
+            }
+        } else {
+            wall(groups)
+        }
+    }
+
+    /// `flying`: where the plane is, in the air.
+    private func wall(_ groups: [GlanceGroup], flying: FlightReading? = nil, at now: Date = Date()) -> some View {
         let accent = settings.accentColor.color
         // One VStack of per-group blocks rather than one grid with Sections: a group with an ODD
         // number of tiles has to end in a full-width tile, and a LazyVGrid cell cannot span columns
         // (Abu, 2026-10-05: "it shouldnt be like that thats not how it is on iphone theres full
         // rows"). Each group lays its even tiles out in the grid and draws a lone last one beneath
         // it at full width, so no row is ever left half empty.
-        VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: 10) {
             ForEach(groups) { group in
                 groupHeader(group)
 
@@ -55,7 +70,7 @@ struct GlanceCard: View {
                 // earth too"): where you are and the way to Makkah, and tonight's moon. Each opens
                 // its globe full screen. Without a location the moon takes the row alone.
                 if group.id == GlanceGroup.here {
-                    globesRow(accent: accent)
+                    globesRow(accent: accent, flying: flying, at: now)
                 }
 
                 let paired = pairedTiles(group.tiles)
@@ -90,16 +105,19 @@ struct GlanceCard: View {
     }
 
     @ViewBuilder
-    private func globesRow(accent: Color) -> some View {
-        let here = EarthGlobe.here(live.currentLocation)
+    private func globesRow(accent: Color, flying: FlightReading?, at now: Date) -> some View {
+        let here = flying?.coordinate ?? EarthGlobe.here(live.currentLocation)
         let moon = GlanceMoonTile(hour: GlanceMoonTile.currentHour(), accent: accent, zoomNamespace: globeZoom, onSelect: onSelect)
         if let here {
             let home = EarthGlobe.home(settings.homeLocation, here: here)
             SummaryTileGrid(columns: columns.count, alignment: .top) {
-                GlanceEarthTile(scene: EarthGlobe.scene(here: here, hereLabel: live.currentLocation?.displayCity,
-                                                        home: home, date: Date()),
+                GlanceEarthTile(scene: EarthGlobe.scene(here: here,
+                                                        hereLabel: flying == nil ? live.currentLocation?.displayCity
+                                                                                 : String(localized: "In the air"),
+                                                        home: home, date: now),
                                 symbol: EarthGlobe.symbol(longitude: here.longitude),
-                                distance: makkahDistance,
+                                distance: flying.map { FlightFormat.distance(FlightGeometry.distance(from: $0.coordinate, to: FlightGeometry.kaaba)) }
+                                    ?? makkahDistance,
                                 accent: accent, zoomNamespace: globeZoom, onSelect: onSelect)
                     .equatable()
                 moon.equatable()
@@ -219,6 +237,75 @@ struct GlanceCard: View {
             groups.append(GlanceGroup(id: GlanceGroup.weather, title: String(localized: "Weather"), tiles: weatherTiles(weather)))
         }
         return groups
+    }
+
+    /// The same two groups in the air, read off the flight: where the plane is and when it lands, then
+    /// the day as it is lived on board, whose sunrise and sunset are the plane's own. The tiles about
+    /// the ground alone (its clock, the weather, the Qiblah by the sun) wait for the landing.
+    private func flightGroups(_ flight: FlightTimeline, at now: Date) -> [GlanceGroup] {
+        var here: [GlanceItem] = []
+        if let reading = flight.reading(at: now) {
+            here.append(.init(icon: "airplane", title: String(localized: "Location"),
+                              value: "\(String(localized: "In the air"))\n\(FlightFormat.position(reading.coordinate))", action: .flight))
+            here.append(.init(icon: "speedometer", title: String(localized: "Speed"),
+                              value: "\(FlightFormat.speed(reading.speed))\n"
+                                  + String(localized: "\(FlightFormat.altitude(reading.altitude)) up"), action: .flight))
+            let bearing = FlightGeometry.bearing(from: reading.coordinate, to: FlightGeometry.kaaba)
+            let degrees = Self.bearingText(bearing)
+            let seat = flight.qiblaFromNose(at: now).map(FlightFormat.qiblaPhrase)
+            here.append(.init(icon: "location.north.line.fill", title: String(localized: "Qiblah"),
+                              value: seat.map { "\(degrees)\n\($0)" } ?? degrees, iconRotation: bearing,
+                              action: .qibla(bearing: degrees, distance: nil)))
+        }
+        if let destination = flight.plan.destination {
+            let clock = FlightFormat.time(flight.landing.addingTimeInterval(FlightPlan.taxiIn), in: destination.timeZone)
+            here.append(.init(icon: "airplane.arrival", title: String(localized: "Landing"),
+                              value: "\(FlightFormat.duration(flight.landing.timeIntervalSince(now)))\n"
+                                  + String(localized: "\(clock) in \(destination.spokenCity.cityDisplay)"), action: .flight))
+        }
+
+        let day = flight.day(around: now)
+        func time(_ kind: FlightPrayerKind) -> Date? { day.first { $0.kind == kind }?.time }
+        func span(_ from: Date?, _ to: Date?) -> String? {
+            guard let from, let to, to > from else { return nil }
+            return "\(Self.durationText(to.timeIntervalSince(from)))\n"
+                + SymbolNumber.rightToLeftLine("\(settings.formatDate(from)) – \(settings.formatDate(to))")
+        }
+        var today: [GlanceItem] = []
+        if let daylight = span(time(.sunrise), time(.maghrib)) {
+            today.append(.init(icon: "sun.max.fill", title: String(localized: "Daylight"), value: daylight, action: .flight))
+        }
+        if let fast = span(time(.fajr), time(.maghrib)) {
+            today.append(.init(icon: "fork.knife", title: String(localized: "Fasting"), value: fast, action: .flight))
+        }
+        // The night under way, or the one to come.
+        let sunset = flight.events.last { $0.kind == .maghrib && $0.time <= now }?.time
+        let dawn = sunset.flatMap { evening in flight.events.first { $0.kind == .fajr && $0.time > evening }?.time }
+        let evening = dawn.map { $0 > now } == true ? sunset : time(.maghrib)
+        if let evening, let morning = flight.events.first(where: { $0.kind == .fajr && $0.time > evening })?.time {
+            if let night = span(evening, morning) {
+                today.append(.init(icon: "moon.zzz.fill", title: String(localized: "Night"), value: night, action: .flight))
+            }
+            let length = morning.timeIntervalSince(evening)
+            today.append(.init(icon: "moon.stars.fill", title: String(localized: "Last Third"),
+                               value: "\(settings.formatDate(morning.addingTimeInterval(-length / 3)))\n"
+                                   + String(localized: "Midnight \(settings.formatDate(evening.addingTimeInterval(length / 2)))"),
+                               action: .flight))
+        }
+        let onBoard = [flight.current(at: now), flight.next(after: now)].compactMap { $0 }.map(settings.flightPrayer(for:))
+        // The board lists each prayer on its own, at its full length: a traveler shortens it.
+        if let rakahs = rakahsSummary(of: onBoard, shortened: settings.travelingMode && !settings.travelingShowFullPrayers) {
+            today.append(.init(icon: "figure.stand", title: String(localized: "Rakahs"), value: rakahs, action: .rakaahGuide))
+        }
+        if let event = nextEventSummary {
+            today.append(.init(icon: "calendar", title: String(localized: "Next Islamic Date"), value: event, action: .hijriCalendar))
+        }
+        return [
+            GlanceGroup(id: GlanceGroup.here, title: String(localized: "Here"), tiles: here),
+            GlanceGroup(id: GlanceGroup.today, title: String(localized: "On This Flight"), tiles: today,
+                        footer: GlanceItem(icon: "function", title: String(localized: "Prayer Calculation"), value: calculationSummary,
+                                           action: .prayerCalculation)),
+        ]
     }
 
     private var freshWeather: SkyWeather? {
@@ -380,13 +467,21 @@ struct GlanceCard: View {
     /// and Dhuhr (no prayer under way) it is Dhuhr's, the one to get ready for. While traveling the
     /// joined rows read "Dhuhr/Asr: 2 and 2", and the sunnah is left, as the Rakaah Guide says.
     private var rakahsSummary: String? {
-        let candidates = [live.currentPrayer, live.nextPrayer].compactMap { $0 }
+        rakahsSummary(of: [live.currentPrayer, live.nextPrayer].compactMap { $0 })
+    }
+
+    /// `shortened`: prayers written at their full length, for a traveler: four rakahs are two, and of
+    /// the sunnah only Fajr's stays.
+    private func rakahsSummary(of candidates: [Prayer], shortened: Bool = false) -> String? {
         guard let prayer = candidates.first(where: {
             $0.rakah != "0" && !Settings.optionalPrayerNames.contains($0.nameTransliteration)
         }) else { return nil }
-        let headline = String(localized: "\(prayer.displayName): \(prayer.rakah.localizedDisplay) fard")
+        let fard = shortened && prayer.rakah == "4" ? "2" : prayer.rakah
+        let headline = String(localized: "\(prayer.displayName): \(fard.localizedDisplay) fard")
+        let keepsSunnah = !shortened || prayer.nameTransliteration == "Fajr"
         // "4 (primary)" -> "4": the emphasis is the Rakaah Guide's to explain, not a tile's.
         func count(_ sunnah: String) -> String? {
+            guard keepsSunnah else { return nil }
             let number = sunnah.split(separator: " ").first.map(String.init) ?? sunnah
             return number == "0" ? nil : number
         }
@@ -580,6 +675,8 @@ enum GlanceAction: Hashable {
     case earth
     /// Tonight's moon over the whole screen (`MoonViewer`), as the sky card's moon opens it.
     case moon
+    /// The Flight Mode page: the tiles that say where the plane is and how its day runs.
+    case flight
 }
 
 /// When the sun lines up with the Qiblah (the Qiblah by the Sun tile): the moments its compass

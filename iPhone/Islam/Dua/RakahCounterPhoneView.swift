@@ -3,168 +3,68 @@ import SwiftUI
 import AVFoundation
 import CoreMotion
 
-// MARK: - Counting
+// The phone's Rakah Counter counts from the prayer mat (Abu, 2026-12-01, sharing
+// github.com/3dBelal/rakah-counter: "good idea for phone I reckon can we use it and credit him").
+// The idea is Belal's Rak'ah Counter for Android: the phone lies face up on the floor where the chest
+// comes down in sujood, and it counts each sujood. His repository carries no license, so none of its
+// code is here. This is the app's own version, and the screen's CREDIT row and the Credits page
+// (`rakah-counter-idea`) name him.
+//
+// His app reads the camera's PICTURE: how much of the standing view the body hides, and where the face
+// is. An iPhone with Face ID can read DISTANCE as well, which works in the dark. This file is the
+// camera, the session of one prayer, and the screens. The counting itself, with why it was redone on
+// 2026-12-22, is RakahFloorCounter.swift.
 
-/// The phone's Rakah Counter counts from the prayer mat (Abu, 2026-12-01, sharing
-/// github.com/3dBelal/rakah-counter: "good idea for phone I reckon can we use it and credit him").
-/// The idea is Belal's Rak'ah Counter for Android: the phone lies face up on the floor where the chest
-/// comes down in sujood, and every two sujood it notices make one rakah. His repository carries no
-/// license, so none of its code is here. This is the app's own version, and the screen's CREDIT row
-/// and the Credits page (`rakah-counter-idea`) name him.
+// MARK: - The camera
+
+/// The front camera lying on the floor, reduced to numbers: from the TrueDepth camera's distance map,
+/// how much of the view is near and how much is far; from the picture, how bright it is. No picture
+/// is kept or sent.
 ///
-/// His app reads the camera's PICTURE: how much of the standing view the body hides. An iPhone with
-/// Face ID can read DISTANCE instead. The TrueDepth camera measures how far each point over the
-/// phone is, so a sujood is simply "most of what the camera sees is close". Standing, the nearest
-/// thing is the face at well over a metre; in ruku the head is about a metre up; sitting, the body is
-/// beside the phone, not over it; in sujood the chest is 25 to 45 cm above it.
-///
-/// This type is the counting alone, fed one reading at a time, so the rules can be tested without a
-/// camera. The thresholds are first guesses from that geometry and want a real prayer on a device.
-struct SujoodDepthCounter {
-    enum Phase: Equatable {
-        /// The phone is not lying flat, face up: nothing is counted (it may be in a hand).
-        case notFlat
-        /// The phone is flat but something is over it: it waits for the worshipper to stand back.
-        case blocked
-        /// Flat and clear: counting starts in a moment.
-        case settling
-        /// Counting.
-        case counting
-    }
+/// What a simulator cannot show, so it is written down: the depth camera measures from about 15 cm
+/// to a few metres. Closer than that, and on black cloth, a point has no distance (NaN); with
+/// something right on the lens it can stop sending frames altogether. Those are a sujood, and
+/// `FloorCover` reads them as one. Depth is unfiltered on purpose: the filter fills every hole from
+/// the frames before, which would hide a covered lens.
+final class FloorCameraFeed: NSObject, AVCaptureDepthDataOutputDelegate, AVCaptureVideoDataOutputSampleBufferDelegate {
+    /// iPhones with Face ID measure distance; the others count by light.
+    static var hasDepthCamera: Bool { pretended == "depth" || depthDevice != nil }
+    /// A Mac and a simulator have no front camera at all: the counter is then tapped.
+    static var hasCamera: Bool { pretended != nil || anyDevice != nil }
 
-    /// Closer than this is "over the phone", in metres.
-    static let nearDistance: Float = 0.6
-    /// Share of the camera's view that must be near for a sujood to begin...
-    static let downAbove = 0.45
-    /// ...and the share it must fall under for the sujood to end. The gap between the two keeps a
-    /// reading that hovers near one line from counting twice.
-    static let upBelow = 0.2
-    /// How long the view must stay near before it is a sujood at all.
-    static let downAfter: TimeInterval = 0.4
-    /// How long it must stay clear before the sujood is over.
-    static let upAfter: TimeInterval = 0.3
-    /// A sujood held at least this long counts. Leaning over the phone to stand up from the
-    /// tashahhud is quicker, and a sujood with its tasbih is longer.
-    static let minimumSujood: TimeInterval = 1.0
-    /// Flat and clear for this long before counting starts.
-    static let settleFor: TimeInterval = 1.5
-
-    let target: Int
-    private(set) var phase: Phase = .notFlat
-    /// Every sujood counted so far, including any after the last rakah (sujood as-sahw), which the
-    /// rakah figures below never count.
-    private(set) var sujood = 0
-    /// The worshipper is in a sujood now.
-    private(set) var isDown = false
-
-    private var clearSince: TimeInterval?
-    private var pendingSince: TimeInterval?
-    private var downSince: TimeInterval = 0
-
-    init(target: Int) {
-        self.target = target
-    }
-
-    var rakahsDone: Int { min(sujood / 2, target) }
-    var isComplete: Bool { sujood / 2 >= target }
-    /// The rakah to show: the one being prayed, or the last one once the prayer is complete.
-    var current: Int { min(sujood / 2 + 1, target) }
-    /// Sujood made in the current rakah, 0 to 2.
-    var sujoodInRakah: Int { isComplete ? 2 : sujood % 2 }
-    /// Between the second rakah and the first sujood of the third: the middle tashahhud, and the
-    /// standing after it.
-    var isAfterMiddleTashahhud: Bool { target > 2 && sujood == 4 && !isDown }
-
-    /// One reading: the share of the view closer than `nearDistance`, whether the phone lies flat,
-    /// and when. True when it completed a sujood.
-    mutating func add(near: Double, flat: Bool, at time: TimeInterval) -> Bool {
-        guard flat else {
-            // Lifted: pause. The count stays, and counting starts again once it is put down.
-            phase = .notFlat
-            clearSince = nil
-            pendingSince = nil
-            isDown = false
-            return false
+    /// `-rakahCounterAsIf depth|light`: a simulator shows the pages an iPhone with that camera gets.
+    /// Start then finds no camera, which is the "not answering" path, end to end.
+    private static let pretended: String? = {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-rakahCounterAsIf"), arguments.indices.contains(index + 1) {
+            return arguments[index + 1]
         }
+        #endif
+        return nil
+    }()
 
-        guard phase == .counting else {
-            if near < Self.upBelow {
-                let since = clearSince ?? time
-                clearSince = since
-                phase = time - since >= Self.settleFor ? .counting : .settling
-            } else {
-                clearSince = nil
-                phase = .blocked
-            }
-            return false
-        }
-
-        if isDown {
-            guard near < Self.upBelow else {
-                pendingSince = nil
-                return false
-            }
-            let since = pendingSince ?? time
-            pendingSince = since
-            guard time - since >= Self.upAfter else { return false }
-            isDown = false
-            pendingSince = nil
-            guard since - downSince >= Self.minimumSujood else { return false }
-            sujood += 1
-            return true
-        }
-
-        guard near > Self.downAbove else {
-            pendingSince = nil
-            return false
-        }
-        let since = pendingSince ?? time
-        pendingSince = since
-        if time - since >= Self.downAfter {
-            isDown = true
-            downSince = since
-            pendingSince = nil
-        }
-        return false
-    }
-
-    /// The minus and plus: a whole rakah either way, starting it afresh (no sujood made in it yet).
-    mutating func adjust(by delta: Int) {
-        let rakahs = min(max(sujood / 2 + delta, 0), target)
-        sujood = rakahs * 2
-        isDown = false
-        pendingSince = nil
-    }
-
-    #if DEBUG
-    /// `-rakahCounterPreview N`: counting, with N sujood made, for screenshots on a simulator, which
-    /// has no depth camera.
-    mutating func preview(sujood: Int) {
-        phase = .counting
-        self.sujood = sujood
-    }
-    #endif
-}
-
-// MARK: - The depth camera
-
-/// The TrueDepth camera's distance map, reduced to one number per frame: the share of the view
-/// closer than `SujoodDepthCounter.nearDistance`. Depth only: no picture is taken, kept or sent.
-final class SujoodDepthFeed: NSObject, AVCaptureDepthDataOutputDelegate {
-    /// iPhones with Face ID have it; the others (an iPhone SE) count by tapping.
-    static var isAvailable: Bool { device != nil }
-
-    private static var device: AVCaptureDevice? {
+    private static var depthDevice: AVCaptureDevice? {
         AVCaptureDevice.default(.builtInTrueDepthCamera, for: .video, position: .front)
     }
 
+    private static var anyDevice: AVCaptureDevice? {
+        depthDevice ?? AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front)
+    }
+
     /// Called on the feed's own queue.
-    var onReading: ((Double, TimeInterval) -> Void)?
+    var onDepth: ((FloorReading.Depth) -> Void)?
+    var onLight: ((FloorReading.Light) -> Void)?
+    /// A line for the readings log: how the camera was set up.
+    var onNote: ((String) -> Void)?
 
     private let session = AVCaptureSession()
-    private let output = AVCaptureDepthDataOutput()
-    private let queue = DispatchQueue(label: "rakahCounter.depth")
+    private let depthOutput = AVCaptureDepthDataOutput()
+    private let videoOutput = AVCaptureVideoDataOutput()
+    private let queue = DispatchQueue(label: "rakahCounter.camera")
+    private var camera: AVCaptureDevice?
     private var isConfigured = false
+    private var videoFrames = 0
 
     func start() {
         queue.async { [self] in
@@ -180,115 +80,322 @@ final class SujoodDepthFeed: NSObject, AVCaptureDepthDataOutputDelegate {
         }
     }
 
+    /// The way Apple's own depth sample sets the camera up: the 640 x 480 preset, then the smallest
+    /// depth map that preset's format offers.
     private func configure() -> Bool {
-        guard let device = Self.device, let input = try? AVCaptureDeviceInput(device: device) else { return false }
+        guard let device = Self.anyDevice, let input = try? AVCaptureDeviceInput(device: device) else {
+            onNote?("camera: none")
+            return false
+        }
+        camera = device
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         if session.canSetSessionPreset(.vga640x480) { session.sessionPreset = .vga640x480 }
-        guard session.canAddInput(input) else { return false }
+        guard session.canAddInput(input) else {
+            onNote?("camera: input refused")
+            return false
+        }
         session.addInput(input)
-        guard session.canAddOutput(output) else { return false }
-        session.addOutput(output)
-        // Raw depth: filtering fills holes from the colour picture, which a dark room does not have.
-        output.isFilteringEnabled = false
-        output.alwaysDiscardsLateDepthData = true
-        output.setDelegate(self, callbackQueue: queue)
-        output.connection(with: .depthData)?.isEnabled = true
+
+        // The picture, for its brightness alone.
+        if session.canAddOutput(videoOutput) {
+            session.addOutput(videoOutput)
+            videoOutput.alwaysDiscardsLateVideoFrames = true
+            let fullRange = kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
+            if videoOutput.availableVideoPixelFormatTypes.contains(fullRange) {
+                videoOutput.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: fullRange]
+            }
+            videoOutput.setSampleBufferDelegate(self, queue: queue)
+        }
+
+        guard Self.depthDevice != nil, session.canAddOutput(depthOutput) else {
+            onNote?("camera: \(device.localizedName), no depth")
+            return true
+        }
+        session.addOutput(depthOutput)
+        depthOutput.isFilteringEnabled = false
+        depthOutput.alwaysDiscardsLateDepthData = true
+        depthOutput.setDelegate(self, callbackQueue: queue)
+        depthOutput.connection(with: .depthData)?.isEnabled = true
 
         // The smallest map is plenty for "how much of the view is close", and the cheapest to read.
-        let formats = device.activeFormat.supportedDepthDataFormats
-        let depthFormats = formats.filter {
-            CMFormatDescriptionGetMediaSubType($0.formatDescription) == kCVPixelFormatType_DepthFloat16
-        }
-        let width = { (format: AVCaptureDevice.Format) in
-            CMVideoFormatDescriptionGetDimensions(format.formatDescription).width
-        }
-        if let smallest = (depthFormats.isEmpty ? formats : depthFormats).min(by: { width($0) < width($1) }),
+        let offered = Self.floatDepthFormats(of: device.activeFormat)
+        if let smallest = offered.min(by: { Self.width(of: $0) < Self.width(of: $1) }),
            (try? device.lockForConfiguration()) != nil {
             device.activeDepthDataFormat = smallest
             device.unlockForConfiguration()
         }
+        onNote?("camera: \(device.localizedName), preset 640x480, \(offered.count) depth formats")
         return true
     }
+
+    /// Depth never answered: set the camera up the other way and try once more. Instead of a preset,
+    /// which picks the picture format without asking whether it carries depth (a newer front camera
+    /// may not, at that size), the picture format is chosen by hand from the ones that do.
+    func tryChosenDepthFormat() {
+        queue.async { [self] in
+            guard isConfigured, let device = camera, Self.depthDevice != nil else { return }
+            var best: (video: AVCaptureDevice.Format, depth: AVCaptureDevice.Format)?
+            for format in device.formats {
+                guard let depth = Self.floatDepthFormats(of: format).min(by: { Self.width(of: $0) < Self.width(of: $1) })
+                else { continue }
+                // At least 640 across (the smaller ones are odd high-speed formats), then the smallest.
+                let width = Self.width(of: format)
+                guard width >= 640 else { continue }
+                if best == nil || width < Self.width(of: best!.video) { best = (format, depth) }
+            }
+            guard let best, (try? device.lockForConfiguration()) != nil else {
+                onNote?("camera: no format carries depth")
+                return
+            }
+            session.beginConfiguration()
+            device.activeFormat = best.video
+            device.activeDepthDataFormat = best.depth
+            device.unlockForConfiguration()
+            depthOutput.connection(with: .depthData)?.isEnabled = true
+            session.commitConfiguration()
+            onNote?("camera: chose format \(Self.width(of: best.video)) wide, depth \(Self.width(of: best.depth)) wide")
+            if !session.isRunning { session.startRunning() }
+        }
+    }
+
+    private static func floatDepthFormats(of format: AVCaptureDevice.Format) -> [AVCaptureDevice.Format] {
+        let floats: Set<OSType> = [kCVPixelFormatType_DepthFloat16, kCVPixelFormatType_DepthFloat32,
+                                   kCVPixelFormatType_DisparityFloat16, kCVPixelFormatType_DisparityFloat32]
+        return format.supportedDepthDataFormats.filter {
+            floats.contains(CMFormatDescriptionGetMediaSubType($0.formatDescription))
+        }
+    }
+
+    private static func width(of format: AVCaptureDevice.Format) -> Int32 {
+        CMVideoFormatDescriptionGetDimensions(format.formatDescription).width
+    }
+
+    // MARK: Depth
 
     func depthDataOutput(_ output: AVCaptureDepthDataOutput, didOutput depthData: AVDepthData,
                          timestamp: CMTime, connection: AVCaptureConnection) {
         let depth = depthData.depthDataType == kCVPixelFormatType_DepthFloat32
             ? depthData
             : depthData.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32)
-        onReading?(Self.nearShare(of: depth.depthDataMap), timestamp.seconds)
+        guard let reading = Self.depthReading(of: depth.depthDataMap) else { return }
+        onDepth?(reading)
     }
 
-    /// The share of the map closer than `nearDistance`, from a grid about 48 points across. A hole
-    /// (no reading) counts as far: the ceiling over a standing worshipper is mostly holes.
-    static func nearShare(of map: CVPixelBuffer) -> Double {
+    /// The map as shares of the view, from a grid about 48 points across. A point with no distance
+    /// (NaN, or nothing sensible) is in neither share.
+    static func depthReading(of map: CVPixelBuffer) -> FloorReading.Depth? {
+        guard CVPixelBufferGetPixelFormatType(map) == kCVPixelFormatType_DepthFloat32 else { return nil }
         CVPixelBufferLockBaseAddress(map, .readOnly)
         defer { CVPixelBufferUnlockBaseAddress(map, .readOnly) }
-        guard let base = CVPixelBufferGetBaseAddress(map) else { return 0 }
+        guard let base = CVPixelBufferGetBaseAddress(map) else { return nil }
         let width = CVPixelBufferGetWidth(map)
         let height = CVPixelBufferGetHeight(map)
         let rowBytes = CVPixelBufferGetBytesPerRow(map)
         let step = max(1, width / 48)
+        let nearLine = Float32(FloorCover.nearDistance)
         var near = 0
+        var far = 0
         var total = 0
+        var nearSum: Float32 = 0
         for y in stride(from: 0, to: height, by: step) {
             let row = (base + y * rowBytes).assumingMemoryBound(to: Float32.self)
             for x in stride(from: 0, to: width, by: step) {
-                let metres = row[x]
-                if metres.isFinite && metres > 0.05 && metres < SujoodDepthCounter.nearDistance { near += 1 }
                 total += 1
+                let metres = row[x]
+                guard metres.isFinite, metres > 0.05 else { continue }
+                if metres < nearLine {
+                    near += 1
+                    nearSum += metres
+                } else {
+                    far += 1
+                }
             }
         }
-        return total == 0 ? 0 : Double(near) / Double(total)
+        guard total > 0 else { return nil }
+        return FloorReading.Depth(near: Double(near) / Double(total), far: Double(far) / Double(total),
+                                  nearMetres: near > 0 ? Double(nearSum) / Double(near) : 0)
+    }
+
+    // MARK: Light
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
+                       from connection: AVCaptureConnection) {
+        // Every third picture: ten readings a second at the camera's thirty.
+        videoFrames &+= 1
+        guard videoFrames % 3 == 0, let camera, let buffer = CMSampleBufferGetImageBuffer(sampleBuffer),
+              let luma = Self.meanLuma(of: buffer) else { return }
+        // The camera brightens a dark view by itself, so the picture alone says little. How bright the
+        // SCENE is: how bright the picture came out, over how much exposure that took.
+        let exposure = camera.exposureDuration.seconds * Double(camera.iso)
+        guard exposure.isFinite, exposure > 0 else { return }
+        let stops = log2(max(luma, 0.5) / 255) - log2(exposure)
+        let isAtLimit = camera.iso >= camera.activeFormat.maxISO * 0.9 && luma < 45
+        onLight?(FloorReading.Light(stops: stops, isAtLimit: isAtLimit))
+    }
+
+    /// The picture's average brightness, 0 to 255, from a coarse grid.
+    static func meanLuma(of buffer: CVPixelBuffer) -> Double? {
+        CVPixelBufferLockBaseAddress(buffer, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+        let format = CVPixelBufferGetPixelFormatType(buffer)
+        let base: UnsafeMutableRawPointer?
+        let width, height, rowBytes, pixelBytes, offset: Int
+        switch format {
+        case kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange:
+            // The first plane is the brightness of every pixel.
+            base = CVPixelBufferGetBaseAddressOfPlane(buffer, 0)
+            width = CVPixelBufferGetWidthOfPlane(buffer, 0)
+            height = CVPixelBufferGetHeightOfPlane(buffer, 0)
+            rowBytes = CVPixelBufferGetBytesPerRowOfPlane(buffer, 0)
+            pixelBytes = 1
+            offset = 0
+        case kCVPixelFormatType_32BGRA:
+            // Green stands in for brightness.
+            base = CVPixelBufferGetBaseAddress(buffer)
+            width = CVPixelBufferGetWidth(buffer)
+            height = CVPixelBufferGetHeight(buffer)
+            rowBytes = CVPixelBufferGetBytesPerRow(buffer)
+            pixelBytes = 4
+            offset = 1
+        default:
+            return nil
+        }
+        guard let base, width > 0, height > 0 else { return nil }
+        let step = max(1, width / 40)
+        var sum = 0
+        var count = 0
+        for y in stride(from: 0, to: height, by: step) {
+            let row = (base + y * rowBytes).assumingMemoryBound(to: UInt8.self)
+            for x in stride(from: 0, to: width, by: step) {
+                sum += Int(row[x * pixelBytes + offset])
+                count += 1
+            }
+        }
+        guard count > 0 else { return nil }
+        let mean = Double(sum) / Double(count)
+        // Video range runs 16 to 235.
+        return format == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange ? max(0, (mean - 16) * 255 / 219) : mean
+    }
+}
+
+// MARK: - The readings, kept
+
+/// What the sensors read during one prayer, as text: a few lines a second, numbers only. Shared from
+/// the LAST PRAYER section when the count was wrong, because a counter that reads the real world can
+/// only be put right from what it really read (the first version had no such record, and no way to
+/// tell why it never counted).
+struct RakahCounterLog {
+    private(set) var lines: [String] = ["seconds,phase,basis,cover,covered,near,far,nearMetres,light,lightAtLimit,flat,rakahs,sujood"]
+    private var lastSample: TimeInterval = -1
+
+    /// Forty minutes at five lines a second.
+    private static let most = 12_000
+
+    mutating func note(_ text: String, at seconds: TimeInterval) {
+        guard lines.count < Self.most else { return }
+        lines.append(String(format: "# %.1f ", seconds) + text)
+    }
+
+    mutating func sample(at seconds: TimeInterval, reading: FloorReading, flat: Bool, counter: RakahFloorCounter, force: Bool) {
+        guard force || seconds - lastSample >= 0.2, lines.count < Self.most else { return }
+        lastSample = seconds
+        func number(_ value: Double?, _ format: String = "%.2f") -> String { value.map { String(format: format, $0) } ?? "" }
+        lines.append([
+            String(format: "%.1f", seconds), "\(counter.phase)", counter.basis.rawValue,
+            number(counter.coverShare), counter.isCovered ? "1" : "0",
+            number(reading.depth?.near), number(reading.depth?.far), number(reading.depth?.nearMetres),
+            number(reading.light?.stops, "%.1f"), reading.light.map { $0.isAtLimit ? "1" : "0" } ?? "",
+            flat ? "1" : "0", "\(counter.rakahsDone)", "\(counter.sujoodInRakah)",
+        ].joined(separator: ","))
+    }
+
+    /// Where the last prayer's readings are kept until the next one.
+    static var fileURL: URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Rakah Counter Readings.csv")
+    }
+
+    func save() {
+        try? lines.joined(separator: "\n").write(to: Self.fileURL, atomically: true, encoding: .utf8)
     }
 }
 
 // MARK: - One prayer
 
-/// One prayer's count: the depth feed and the motion sensor in, the counter's state out.
+/// One prayer's count: the camera and the motion sensor in, the counter's state out. It also watches
+/// for the sensors going silent, which the first version never did: a camera that sends nothing must
+/// become a message and another way of counting within seconds, not a waiting screen for a whole prayer.
 @MainActor
 final class PhoneRakahCounterSession: ObservableObject {
+    /// Why the screen is being tapped instead of watched.
+    enum TapReason: Equatable {
+        /// No front camera (a Mac, a simulator).
+        case noCamera
+        /// Camera access is off for the app.
+        case denied
+        /// The camera has sent nothing.
+        case notAnswering
+        /// No depth, and too dark for the light to tell covered from clear.
+        case cannotSee
+    }
+
     enum Mode: Equatable {
-        /// Counting from the depth camera.
-        case automatic
-        /// No TrueDepth camera on this iPhone: a tap anywhere is a rakah.
-        case manualNoCamera
-        /// Camera access is off for the app: a tap anywhere is a rakah.
-        case manualDenied
+        /// Counting from the camera.
+        case sensing
+        /// A tap anywhere is a rakah.
+        case tapping(TapReason)
     }
 
     let target: Int
     @Published private(set) var mode: Mode
-    /// What the screen shows: a copy of `engine`, taken only when the phase, the sujood or the
-    /// posture changes, so thirty frames a second do not redraw the screen thirty times.
-    @Published private(set) var counter: SujoodDepthCounter
-    #if DEBUG
-    /// The latest near share, shown small at the top in a debug build to tune the thresholds.
-    @Published private(set) var nearReading = 0.0
-    #endif
+    /// What the screen shows: a copy of `engine`, taken only when something the screen draws changes,
+    /// so thirty frames a second do not redraw the screen thirty times.
+    @Published private(set) var counter: RakahFloorCounter
+    /// The live numbers, as one line, while they are asked for (a long press on the rakah number).
+    @Published private(set) var readout: String?
+    @Published var showsReadout = false {
+        didSet { if !showsReadout { readout = nil } }
+    }
 
-    /// The counter the frames run through.
-    private var engine: SujoodDepthCounter
-    private let feed = SujoodDepthFeed()
+    /// The counter the readings run through.
+    private var engine: RakahFloorCounter
+    private let feed = FloorCameraFeed()
     private let motion = CMMotionManager()
+    private var log = RakahCounterLog()
     private var isFlat = false
     private var isRunning = false
     private var idleTimerWasDisabled = false
+    private var watch: Timer?
+
+    private var startedAt: TimeInterval = 0
+    /// When the camera last sent anything, depth or picture.
+    private var lastSensorAt: TimeInterval = 0
+    /// The counter has had something to judge by at least once.
+    private var hasSeen = false
+    private var lastDepthAt: TimeInterval?
+    private var lastLight: (reading: FloorReading.Light, at: TimeInterval)?
+    private var triedChosenFormat = false
+    private var blindSince: TimeInterval?
+    private var depthFrames = 0
+    private var lightFrames = 0
+    private var lastDepth: FloorReading.Depth?
 
     init(target: Int) {
         self.target = target
-        engine = SujoodDepthCounter(target: target)
+        engine = RakahFloorCounter(target: target)
         counter = engine
-        mode = SujoodDepthFeed.isAvailable ? .automatic : .manualNoCamera
+        mode = FloorCameraFeed.hasCamera ? .sensing : .tapping(.noCamera)
     }
 
     func start() {
         guard !isRunning else { return }
         isRunning = true
+        startedAt = CACurrentMediaTime()
         // The screen stays on for the whole prayer, then goes back to what it was.
         idleTimerWasDisabled = UIApplication.shared.isIdleTimerDisabled
         UIApplication.shared.isIdleTimerDisabled = true
-        guard mode == .automatic else { return }
+        guard mode == .sensing else { return }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             startSensors()
@@ -296,11 +403,11 @@ final class PhoneRakahCounterSession: ObservableObject {
             AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
                 Task { @MainActor in
                     guard let self, self.isRunning else { return }
-                    if granted { self.startSensors() } else { self.mode = .manualDenied }
+                    if granted { self.startSensors() } else { self.mode = .tapping(.denied) }
                 }
             }
         default:
-            mode = .manualDenied
+            mode = .tapping(.denied)
         }
     }
 
@@ -308,49 +415,183 @@ final class PhoneRakahCounterSession: ObservableObject {
         guard isRunning else { return }
         isRunning = false
         UIApplication.shared.isIdleTimerDisabled = idleTimerWasDisabled
+        watch?.invalidate()
+        watch = nil
         feed.stop()
         motion.stopDeviceMotionUpdates()
+        if log.lines.count > 1 {
+            log.note("done: \(engine.rakahsDone) of \(target), depth frames \(depthFrames), light frames \(lightFrames)", at: seconds)
+            log.save()
+        }
     }
 
     func adjust(by delta: Int) {
         engine.adjust(by: delta)
         counter = engine
+        log.note("button \(delta > 0 ? "+" : "")\(delta): \(engine.rakahsDone)", at: seconds)
     }
 
+    private var seconds: TimeInterval { CACurrentMediaTime() - startedAt }
+
     private func startSensors() {
+        // The permission question may have taken a while: the clock for "nothing yet" starts here.
+        startedAt = CACurrentMediaTime()
+        lastSensorAt = startedAt
         if motion.isDeviceMotionAvailable {
-            motion.deviceMotionUpdateInterval = 0.1
+            motion.deviceMotionUpdateInterval = 0.2
             motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
                 guard let data else { return }
-                // Face up: gravity points out of the back of the phone. Within about 25 degrees of level.
-                MainActor.assumeIsolated { self?.isFlat = data.gravity.z < -0.9 }
+                // Face up: gravity points out of the back of the phone. Within about 35 degrees of
+                // level, so a thick rug or a folded mat under it is still the floor.
+                MainActor.assumeIsolated { self?.isFlat = data.gravity.z < -0.8 }
             }
         } else {
             isFlat = true
         }
-        feed.onReading = { [weak self] near, time in
+        feed.onDepth = { [weak self] depth in
             DispatchQueue.main.async {
-                MainActor.assumeIsolated { self?.take(near: near, at: time) }
+                MainActor.assumeIsolated { self?.take(depth: depth) }
+            }
+        }
+        feed.onLight = { [weak self] light in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { self?.take(light: light) }
+            }
+        }
+        feed.onNote = { [weak self] text in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.log.note(text, at: self.seconds)
+                }
             }
         }
         feed.start()
+        let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.check() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        watch = timer
     }
 
-    private func take(near: Double, at time: TimeInterval) {
-        guard isRunning, mode == .automatic else { return }
-        #if DEBUG
-        if abs(near - nearReading) >= 0.02 { nearReading = near }
-        #endif
-        _ = engine.add(near: near, flat: isFlat, at: time)
-        if engine.phase != counter.phase || engine.sujood != counter.sujood || engine.isDown != counter.isDown {
-            counter = engine
+    private func take(depth: FloorReading.Depth) {
+        guard isRunning else { return }
+        let now = CACurrentMediaTime()
+        depthFrames += 1
+        lastSensorAt = now
+        lastDepthAt = now
+        lastDepth = depth
+        // The light that goes with it, if it is fresh.
+        let light = lastLight.flatMap { now - $0.at < 1 ? $0.reading : nil }
+        feedEngine(FloorReading(time: now, depth: depth, light: light))
+    }
+
+    private func take(light: FloorReading.Light) {
+        guard isRunning else { return }
+        let now = CACurrentMediaTime()
+        lightFrames += 1
+        lastSensorAt = now
+        lastLight = (light, now)
+        // With depth answering, the light rides along on its readings. Without, it is the reading.
+        if let lastDepthAt, now - lastDepthAt < 0.5 { return }
+        feedEngine(FloorReading(time: now, depth: nil, light: light))
+    }
+
+    private func feedEngine(_ reading: FloorReading) {
+        let changed = engine.add(reading, flat: isFlat)
+        if engine.basis != .none { hasSeen = true }
+        let redraw = changed || engine.phase != counter.phase || engine.isCovered != counter.isCovered
+            || engine.basis != counter.basis
+        log.sample(at: reading.time - startedAt, reading: reading, flat: isFlat, counter: engine, force: redraw)
+        if redraw { counter = engine }
+    }
+
+    /// Twice a second: is anything arriving, and can it tell?
+    private func check() {
+        guard isRunning else { return }
+        let now = CACurrentMediaTime()
+
+        // Nothing at all for a second: the rules that run on time (a quiet camera over a sujood, the
+        // end of a group) still have to move, so the silence itself is fed as a reading.
+        if now - lastSensorAt > 1 {
+            feedEngine(FloorReading(time: now, depth: nil, light: nil))
         }
+
+        // Depth has never answered, though the picture has for three seconds: set the camera up the
+        // other way, once.
+        if FloorCameraFeed.hasDepthCamera, depthFrames == 0, lightFrames > 0, !triedChosenFormat, now - startedAt > 3 {
+            triedChosenFormat = true
+            log.note("no depth after 3 s: choosing a format by hand", at: seconds)
+            feed.tryChosenDepthFormat()
+        }
+
+        let sensed = depthFrames + lightFrames > 0
+        if !sensed {
+            // No picture and no depth four seconds in: the camera is not answering.
+            if now - startedAt > 4, mode == .sensing {
+                mode = .tapping(.notAnswering)
+                log.note("camera silent: tapping", at: seconds)
+            }
+        } else if engine.basis == .none && engine.phase != .notFlat {
+            // Readings, but nothing to judge by (no depth, and too dark for the light). Said after
+            // five seconds when it has never been able to tell; after twenty once it has, because a
+            // long sujood in a dark room, right on the lens, looks the same for a while, and the
+            // screen must not start taking taps under a chest.
+            let since = blindSince ?? now
+            blindSince = since
+            if now - since > (hasSeen ? 20 : 5), mode == .sensing {
+                mode = .tapping(.cannotSee)
+                log.note("cannot see: tapping", at: seconds)
+            }
+        } else {
+            blindSince = nil
+            if mode == .tapping(.notAnswering) || mode == .tapping(.cannotSee) {
+                mode = .sensing
+                log.note("sensing again", at: seconds)
+            }
+        }
+
+        if showsReadout { readout = readoutLine(at: now) }
+    }
+
+    private func readoutLine(at now: TimeInterval) -> String {
+        let elapsed = max(now - startedAt, 1)
+        var parts = ["\(engine.basis.rawValue) \(Int((engine.coverShare * 100).rounded()))%"]
+        if let depth = lastDepth, let lastDepthAt, now - lastDepthAt < 1 {
+            parts.append(String(format: "near %.0f far %.0f at %.2f m", depth.near * 100, depth.far * 100, depth.nearMetres))
+        } else {
+            parts.append(depthFrames == 0 ? "no depth" : "depth quiet")
+        }
+        if let lastLight, now - lastLight.at < 1 {
+            parts.append(String(format: "light %.1f%@", lastLight.reading.stops, lastLight.reading.isAtLimit ? " (limit)" : ""))
+        } else {
+            parts.append("no light")
+        }
+        parts.append(String(format: "%.0f + %.0f a second", Double(depthFrames) / elapsed, Double(lightFrames) / elapsed))
+        parts.append(isFlat ? "flat" : "not flat")
+        return parts.joined(separator: " · ")
     }
 
     #if DEBUG
+    /// `-rakahCounterPreview N`: counting, with N sujood made, for screenshots on a simulator, which
+    /// has no camera. `-rakahCounterShow light|silent|dark|waiting` shows one of the other states.
     func showPreview(sujood: Int) {
-        mode = .automatic
+        mode = .sensing
         engine.preview(sujood: sujood)
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-rakahCounterShow"), arguments.indices.contains(index + 1) {
+            switch arguments[index + 1] {
+            case "light":
+                engine = RakahFloorCounter(target: target)
+                for step in 0..<20 {
+                    engine.add(FloorReading(time: Double(step) * 0.1, depth: nil, light: .init(stops: -3, isAtLimit: false)), flat: true)
+                }
+            case "silent": mode = .tapping(.notAnswering)
+            case "dark": mode = .tapping(.cannotSee)
+            case "waiting": engine = RakahFloorCounter(target: target)
+            default: break
+            }
+        }
         counter = engine
     }
     #endif
@@ -368,7 +609,10 @@ struct RakahCounterPhoneView: View {
     @State private var previewSujood: Int?
 
     private static let targets = [2, 3, 4]
-    private let hasDepthCamera = SujoodDepthFeed.isAvailable
+    private let hasDepthCamera = FloorCameraFeed.hasDepthCamera
+    private let hasCamera = FloorCameraFeed.hasCamera
+    /// The last prayer's readings are there to share (`RakahCounterLog`).
+    @State private var hasReadings = false
     private static let creditURL = URL(string: "https://github.com/3dBelal/rakah-counter")!
 
     var body: some View {
@@ -389,6 +633,7 @@ struct RakahCounterPhoneView: View {
         .fullScreenCover(isPresented: $isPraying) {
             RakahCounterPrayingView(target: target, previewSujood: previewSujood) { count in
                 lastCount = count
+                hasReadings = FileManager.default.fileExists(atPath: RakahCounterLog.fileURL.path)
                 isPraying = false
             }
         }
@@ -396,6 +641,12 @@ struct RakahCounterPhoneView: View {
         .onAppear {
             // `-rakahCounterPreview N`: the counting screen with N sujood made, for screenshots.
             let arguments = ProcessInfo.processInfo.arguments
+            // `-rakahCounterAutoStart`: Start pressed for you, so the real session runs on a simulator
+            // (with `-rakahCounterAsIf depth` that is a camera that never answers).
+            if arguments.contains("-rakahCounterAutoStart") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { isPraying = true }
+                return
+            }
             guard let index = arguments.firstIndex(of: "-rakahCounterPreview"), arguments.indices.contains(index + 1),
                   let sujood = Int(arguments[index + 1]) else { return }
             target = 4
@@ -412,9 +663,7 @@ struct RakahCounterPhoneView: View {
                 systemImage: "figure.mind.and.body",
                 headline: String(localized: "If one of you is unsure in his prayer and does not know whether he has prayed three or four, let him cast aside the doubt and build on what he is sure of."),
                 source: String(localized: "Sahih Muslim 571"),
-                message: hasDepthCamera
-                    ? String(localized: "Lay your phone face up on the floor where your chest comes down in sujood. Its Face ID camera measures how close you are, and every two sujood make one rakah. The screen stays dark and silent.").namingThisDevice
-                    : String(localized: "This iPhone has no Face ID camera to notice your sujood, so the screen is a large, dark counter: tap anywhere on it after each rakah.").namingThisDevice
+                message: heroMessage
             ))
 
             InPicturesSection {
@@ -449,26 +698,49 @@ struct RakahCounterPhoneView: View {
                         .frame(maxWidth: .infinity)
                 }
             } footer: {
-                Text(String(localized: "Press Start, lay the phone down and stand at your place. A red glow at the edges means it is not ready yet; one green pulse and it is counting.").namingThisDevice)
+                if hasCamera {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(String(localized: "Press Start, lay the phone down and stand at your place. A red glow at the edges means it is not ready yet; one green pulse and it is counting.").namingThisDevice)
+                        // The check that costs five seconds instead of a prayer.
+                        Text(String(localized: "Then hold your hand over the phone: the edges glow while it sees something over it.").namingThisDevice)
+                    }
+                }
             }
 
             if let lastCount {
                 // Gray: it stands between gray sections (`SectionIconHeader.accentTitle`'s rule).
-                Section(header: ResourceSectionHeader(String(localized: "LAST PRAYER"), icon: "clock.arrow.circlepath")) {
+                Section {
                     (lastCount == 1 ? Text("1 rakah") : Text("\(lastCount) rakahs"))
                         .foregroundColor(.secondary)
+                    if hasReadings {
+                        ShareLink(item: RakahCounterLog.fileURL) {
+                            Label("Share the Readings", systemImage: "square.and.arrow.up")
+                                .foregroundColor(settings.accentColor.color)
+                        }
+                    }
+                } header: {
+                    ResourceSectionHeader(String(localized: "LAST PRAYER"), icon: "clock.arrow.circlepath")
+                } footer: {
+                    if hasReadings {
+                        Text("If the count was wrong, the readings show why: how near and how bright it was, second by second, in numbers. No picture. To see them live, touch and hold the rakah number while it counts.")
+                    }
                 }
             }
 
             Section(header: ResourceSectionHeader(String(localized: "HOW IT COUNTS"), icon: "info.circle")) {
                 // The rows' size, not the header's: on the Section it shrank the header too.
                 Group {
-                    if hasDepthCamera {
-                        Text(String(localized: "Put the phone a little in front of where your knees will be, so your chest comes down over it.").namingThisDevice)
+                    if hasCamera {
+                        Text(String(localized: "Put the phone where your chest comes down, between where your knees and your hands will be.").namingThisDevice)
                         Text(String(localized: "A sujood counts when your body stays over the phone for about a second. The number changes as you rise from the second sujood.").namingThisDevice)
+                        Text("Sujood close together are one rakah. If it sees only one of your two, the number moves on once you are standing again.")
                         Text("It shows when the tashahhud comes and when you are in the last rakah. Sujood as-sahw at the end adds nothing.")
                         Text(String(localized: "Lifting the phone pauses the count until you put it down again.").namingThisDevice)
-                        Text("Only distance is measured. No picture is taken, saved or sent.")
+                        if hasDepthCamera {
+                            Text("Only distance and brightness are measured. No picture is saved or sent.")
+                        } else {
+                            Text("It counts by light, so the room must be lit. Only brightness is measured. No picture is saved or sent.")
+                        }
                     }
                     Text("Correct a miss with the minus and plus at the bottom of the screen.")
                 }
@@ -500,6 +772,16 @@ struct RakahCounterPhoneView: View {
         }
         .applyConditionalListStyle()
         .compactListSectionSpacing()
+    }
+
+    private var heroMessage: String {
+        if hasDepthCamera {
+            return String(localized: "Lay your phone face up on the floor where your chest comes down in sujood. Its Face ID camera measures how close you are, and every two sujood make one rakah. The screen stays dark and silent.").namingThisDevice
+        }
+        if hasCamera {
+            return String(localized: "Lay your phone face up on the floor where your chest comes down in sujood. Its camera notices the dark as you come down over it, and every two sujood make one rakah. The screen stays dark and silent.").namingThisDevice
+        }
+        return String(localized: "This iPhone has no Face ID camera to notice your sujood, so the screen is a large, dark counter: tap anywhere on it after each rakah.").namingThisDevice
     }
 
     /// Opened during a fard prayer's time, the choice starts at that prayer's rakahs (Fajr 2,
@@ -535,6 +817,11 @@ struct RakahCounterPhoneView: View {
 
 /// The screen on the floor: near black, the rakah you are in large and dim, a dot for each sujood
 /// made in it, and a word when the tashahhud or the last rakah comes. Nothing flashes or sounds.
+///
+/// The edges are the counter saying what it sees: red while it cannot count yet, one green pulse when
+/// it starts, and a soft glow in the accent colour for as long as something is over the phone. That
+/// last one is new (2026-12-22): a hand held over the phone before the takbir shows it is working,
+/// where the first version gave no sign until a whole prayer had gone by uncounted.
 private struct RakahCounterPrayingView: View {
     @StateObject private var session: PhoneRakahCounterSession
     private let previewSujood: Int?
@@ -550,22 +837,32 @@ private struct RakahCounterPrayingView: View {
         self.onFinish = onFinish
     }
 
-    private var counter: SujoodDepthCounter { session.counter }
-    private var isManual: Bool { session.mode != .automatic }
+    private var counter: RakahFloorCounter { session.counter }
+    private var isManual: Bool { session.mode != .sensing }
     private var isWaiting: Bool { !isManual && counter.phase != .counting }
+    /// Counting, and something is over the phone.
+    private var seesCover: Bool { !isManual && counter.phase == .counting && counter.isCovered }
+
+    private var edgeGlow: Color {
+        if pulse { return Color.green.opacity(0.7) }
+        if isWaiting { return Color.red.opacity(0.45) }
+        return seesCover ? accent.opacity(0.55) : .clear
+    }
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            // Red while it cannot count yet, one green pulse when it starts.
+            // Red while it cannot count yet, one green pulse when it starts, the accent while it
+            // sees something over it.
             Rectangle()
-                .strokeBorder(pulse ? Color.green.opacity(0.7) : (isWaiting ? Color.red.opacity(0.45) : .clear), lineWidth: 16)
+                .strokeBorder(edgeGlow, lineWidth: 16)
                 .blur(radius: 20)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
                 .animation(.easeInOut(duration: 0.6), value: isWaiting)
                 .animation(.easeInOut(duration: 0.5), value: pulse)
+                .animation(.easeInOut(duration: 0.25), value: seesCover)
 
             VStack(spacing: 0) {
                 topLine
@@ -583,7 +880,7 @@ private struct RakahCounterPrayingView: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            // Without the depth camera the whole screen is the counter.
+            // When the camera cannot count, the whole screen is the counter.
             if isManual { session.adjust(by: 1) }
         }
         .statusBarHidden()
@@ -610,20 +907,29 @@ private struct RakahCounterPrayingView: View {
     private var topLine: some View {
         Group {
             switch session.mode {
-            case .automatic:
-                #if DEBUG
-                Text(verbatim: String(format: "near %.0f%%", session.nearReading * 100))
-                #else
-                Color.clear
-                #endif
-            case .manualNoCamera:
+            case .sensing:
+                if let readout = session.readout {
+                    // The live numbers, asked for with a long press on the rakah number.
+                    Text(verbatim: readout)
+                } else if counter.basis == .light && counter.phase == .counting {
+                    Text("Counting by light")
+                } else {
+                    Color.clear
+                }
+            case .tapping(.noCamera):
                 Text("Tap anywhere after each rakah")
-            case .manualDenied:
+            case .tapping(.denied):
                 Text("Camera access is off, so tap anywhere after each rakah. You can allow it in Settings.")
+            case .tapping(.notAnswering):
+                Text("The camera is not answering, so tap anywhere after each rakah.")
+            case .tapping(.cannotSee):
+                Text("It is too dark here to see you, so tap anywhere after each rakah.")
             }
         }
         .font(.footnote)
-        .foregroundColor(.white.opacity(0.4))
+        // Dim like the rest while it counts. A line that says it cannot count must be readable:
+        // white at 0.6 on black is about 6 to 1, where 0.4 was under the 4.5 small text needs.
+        .foregroundColor(.white.opacity(isManual ? 0.6 : 0.4))
         .multilineTextAlignment(.center)
         .padding(.horizontal, 32)
         .frame(minHeight: 20)
@@ -643,6 +949,12 @@ private struct RakahCounterPrayingView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Rakah \(counter.current) of \(counter.target)"))
+        .accessibilityValue(seesCover ? Text(String(localized: "Something is over the phone").namingThisDevice) : Text(verbatim: ""))
+        // What the sensors read right now, as one small line at the top: for the day it counts wrong.
+        .onLongPressGesture(minimumDuration: 1) {
+            Settings.shared.hapticFeedback()
+            session.showsReadout.toggle()
+        }
     }
 
     /// A dot for each sujood of the rakah: the doubt "was that one sujood or two?" answered.
@@ -681,6 +993,8 @@ private struct RakahCounterPrayingView: View {
         if counter.isAfterMiddleTashahhud { return Text("After the tashahhud") }
         if counter.current == counter.target { return Text("Last rakah") }
         if counter.current == 2 && counter.target > 2 { return Text("Tashahhud after this rakah") }
+        // The green pulse is easy to miss while standing up: until the first sujood, say it in a word.
+        if counter.rakahsDone == 0 && counter.sujoodInRakah == 0 && !counter.isCovered { return Text("Counting") }
         return Text(verbatim: " ")
     }
 

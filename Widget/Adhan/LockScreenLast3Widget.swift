@@ -39,7 +39,7 @@ struct LockScreen4EntryView: View {
 
             Spacer()
 
-            Text(prayer.time, style: .time)
+            Text(ClockFormat.string(prayer.time))
                 .monospacedDigit()
                 .fontWeight(.bold)
         }

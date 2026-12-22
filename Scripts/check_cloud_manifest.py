@@ -13,11 +13,15 @@ by "Reset All Settings". This script is what makes that loud.
                                                print the unclassified keys as Swift string
                                                literals, ready to paste into a list
 
-It reads key names out of the sources four ways: @AppStorage("key") or @Setting("key"), forKey: "key",
-`let somethingKey = "key"` / `let someFlag = "key"` constants, and `someKey: "key"` arguments. A key
-declared any other way, or built from an interpolated string, is invisible here; the app's DEBUG
-launch argument -cloudKeyAudit checks the LIVE defaults domain for those (it found fourteen the
-first time it ran).
+It reads key names out of the sources five ways: @AppStorage("key") or @Setting("key"), forKey: "key",
+`let somethingKey = "key"` / `let someFlag = "key"` constants, `someKey: "key"` arguments, and every
+string constant of an `enum Key { ... }`. A key declared any other way, or built from an interpolated
+string, is invisible here; the app's DEBUG launch argument -cloudKeyAudit checks the LIVE defaults
+domain for those (it found fourteen the first time it ran).
+
+What only looks like a saved key is left out (`NOT_SAVED`, `without_debug`): the name of a layer's
+animation, a value handed to a SceneKit material, a localized string's key, Apple's own keys, and
+anything inside `#if DEBUG` (launch arguments, which no shipped build reads or saves).
 
 Since round two (guide, section 12) it also checks the lists the three bulk paths share:
 - every key the watch syncs (`Settings.watchSyncedAppStorageKeys`) is a preference, never content
@@ -44,12 +48,43 @@ CONSTANT = re.compile(r'\blet\s+\w*(?:[Kk]ey|[Ff]lag)\w*\s*(?::\s*String\s*)?=\s
 # A key handed over as an argument: `homeCacheKey: "masjidLocatorHomeCacheData"`.
 ARGUMENT = re.compile(r'\b(?!forInfoDictionaryKey\b)\w*Key:\s*"([^"\\]+)"')
 
+# The constants of an `enum Key { ... }`, whatever each one is called.
+KEY_ENUM = re.compile(r'\benum Key\s*\{(.*?)\n\s*\}', re.S)
+ENUM_CONSTANT = re.compile(r'\bstatic let \w+\s*=\s*"([^"\\]+)"')
+
+# Calls that take a `forKey:` and save nothing: a layer's animations, a SceneKit material's values,
+# a localized string.
+NOT_SAVED = re.compile(
+    r'(?:\.removeAnimation\(|\.animation\(|\.add\(\s*\w+\s*,\s*|\w*[mM]aterial\.setValue\([^\n]*?|\.localizedString\()'
+    r'\s*forKey:\s*"[^"\n]*"')
+
+# Apple's own keys in the app's domain, as `CloudManifest.isSystemKey` has them.
+SYSTEM_PREFIXES = ("Apple", "NS", "com.apple.")
+
 # String constants whose name says "key" and that are not UserDefaults keys at all: notification
 # userInfo keys, cache keys, the watch payload's field name, search keywords.
 NOT_DEFAULTS_KEYS = {
-    "sunnahTarget", "sunnahPreset", "intendedFireDate", "watchActivityDays",
+    "sunnahTarget", "hadithReminderTarget", "sunnahPreset", "intendedFireDate", "watchActivityDays",
     "tips tricks hidden features gestures shortcuts tutorial tour how to help discover easy to miss did you know",
 }
+
+
+def without_debug(text):
+    """The source without what only a DEBUG build compiles. `#if DEBUG || ...` ships too, so it stays."""
+    kept, stack = [], []
+    for line in text.split("\n"):
+        word = line.strip()
+        if word.startswith("#if "):
+            condition = word[4:].split("//")[0].strip()
+            debug_only = condition.startswith("DEBUG") and "||" not in condition
+            stack.append("debug" if debug_only else "release" if condition == "!DEBUG" else "")
+        elif word.startswith(("#else", "#elseif")) and stack:
+            stack[-1] = {"debug": "", "release": "debug"}.get(stack[-1], "")
+        elif word.startswith("#endif") and stack:
+            stack.pop()
+        elif "debug" not in stack:
+            kept.append(line)
+    return "\n".join(kept)
 
 
 def source_keys():
@@ -65,13 +100,14 @@ def source_keys():
                 text = open(path, encoding="utf-8", errors="replace").read()
                 # Comment lines carry examples (`@Setting("key") var x`), not keys.
                 text = re.sub(r"^\s*//[^\n]*", "", text, flags=re.M)
-                for pattern in (APPSTORAGE, FORKEY, CONSTANT, ARGUMENT):
-                    for match in pattern.finditer(text):
-                        key = match.group(1)
-                        # No saved key here has a space in it; search keywords and messages do.
-                        if key in NOT_DEFAULTS_KEYS or " " in key:
-                            continue
-                        found.setdefault(key, set()).add(name)
+                text = NOT_SAVED.sub("", without_debug(text))
+                keys = [key for pattern in (APPSTORAGE, FORKEY, CONSTANT, ARGUMENT) for key in pattern.findall(text)]
+                keys += [key for body in KEY_ENUM.findall(text) for key in ENUM_CONSTANT.findall(body)]
+                for key in keys:
+                    # No saved key here has a space in it; search keywords and messages do.
+                    if key in NOT_DEFAULTS_KEYS or " " in key or key.startswith(SYSTEM_PREFIXES):
+                        continue
+                    found.setdefault(key, set()).add(name)
     return found
 
 
@@ -140,6 +176,7 @@ def manifest_classes():
     for source, declaration, label in (
         (manifest, "static let listedPreferenceKeys", "preference"),
         (settings, "static let deviceOnlyStorageKeys", "device-only"),
+        (settings, "static let pauseStorageKeys", "device-only"),
     ):
         for key in swift_string_array(source, declaration):
             if key in classes and classes[key] != label:

@@ -22,7 +22,7 @@ struct LockScreen1EntryView: View {
                         .lineLimit(currentPrayer.nameTransliteration.contains("/") ? 2 : 1)
                 }
 
-                Text(currentPrayer.time, style: .time)
+                Text(ClockFormat.string(currentPrayer.time))
                     .font(.caption2)
                     .lineLimit(1)
             }

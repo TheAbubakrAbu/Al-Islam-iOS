@@ -1244,9 +1244,13 @@ struct HadithView: View {
                 // shows the list, the stored choice untouched; and clear the search so the catalog
                 // rows exist, then land on the book.
                 if showsGrid { listForJump = true }
-                withAnimation { searchText = "" }
+                // Out of a search the list lands, it does not slide (the book's chapters have the why).
+                let leavingSearch = !searchText.isEmpty
+                searchText = ""
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-                    withAnimation { scrollProxy.scrollTo("hadith-book-\(slug)", anchor: .top) }
+                    withAnimation(leavingSearch ? nil : .default) {
+                        scrollProxy.scrollTo("hadith-book-\(slug)", anchor: .top)
+                    }
                 }
             }
         }
@@ -1567,8 +1571,19 @@ struct HadithView: View {
     /// (destructive, then a divider), then the shuffle the today row already offers, and the bookmark.
     @ViewBuilder
     private func dailyMenuItems(_ pick: HadithStore.DailyPick) -> some View {
-        Text(pick.book.displayReference(pick.hadith.displayNumber))
-            .foregroundStyle(.secondary)
+        // Bookmark and Copy lead, as in every hadith menu; Share is the hadith's own page's.
+        let bookmarked = HadithUserData.shared.isBookmarked(slug: pick.book.slug, idInBook: pick.hadith.idInBook)
+        MenuRow(pick.book.displayReference(pick.hadith.displayNumber)) {
+            MenuRowToggle(String(localized: "Bookmark"), systemImage: bookmarked ? "bookmark.fill" : "bookmark",
+                          isOn: bookmarked, columns: 2) {
+                withAnimation(.easeInOut) {
+                    HadithUserData.shared.toggleBookmarkOrConfirm(book: pick.book, hadith: pick.hadith)
+                }
+            }
+            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc", columns: 2) {
+                HadithShareSheet.copyToPasteboard(book: pick.book, hadiths: [pick.hadith])
+            }
+        }
 
         Button(role: .destructive) {
             settings.hapticFeedback()
@@ -1581,16 +1596,6 @@ struct HadithView: View {
         } label: { Label("Delete Forever", systemImage: "trash") }
 
         Divider()
-
-        let bookmarked = HadithUserData.shared.isBookmarked(slug: pick.book.slug, idInBook: pick.hadith.idInBook)
-        Button {
-            settings.hapticFeedback()
-            withAnimation(.easeInOut) {
-                HadithUserData.shared.toggleBookmarkOrConfirm(book: pick.book, hadith: pick.hadith)
-            }
-        } label: {
-            Label(bookmarked ? "Unbookmark Hadith" : "Bookmark Hadith", systemImage: bookmarked ? "bookmark.fill" : "bookmark")
-        }
 
         Button {
             settings.hapticFeedback()
@@ -1637,15 +1642,13 @@ struct HadithView: View {
     @ViewBuilder
     var moreMenuItems: some View {
         if settings.hides(.hadithTodayPill) || !summaryShown {
-            menuDoor(.daily, title: String(localized: "Today"), systemImage: "sun.horizon.fill")
+            menuDoor(.daily, title: String(localized: "Today"), systemImage: NewerSymbol.named("sun.horizon.fill"))
         }
         TutorialMenuItem(tab: .hadith)
 
         Divider()
 
-        let showsGrid = hadithGridMode && !listForJump
-        TabMoreMenuItem(showsGrid ? String(localized: "Show as List") : String(localized: "Show as Grid"), systemImage: showsGrid ? "list.bullet" : "square.grid.2x2") {
-            settings.hapticFeedback()
+        MenuGridSwitch(showsGrid: hadithGridMode && !listForJump) {
             withAnimation {
                 if listForJump { listForJump = false } else { hadithGridMode.toggle() }
             }
@@ -2912,31 +2915,17 @@ struct HadithView: View {
 
     @ViewBuilder
     private func bookContextMenu(_ book: HadithCatalogBook) -> some View {
-        Text(book.displayTitle)
-            .foregroundStyle(.secondary)
-
-        Button {
-            settings.hapticFeedback()
-            FocusOverlayPresenter.shared.present(.hadithBook(book))
-        } label: {
-            Label("View Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
-        }
-
-        Button {
-            settings.hapticFeedback()
-            presentSystemShareSheet(items: [bookShareText(book)])
-        } label: {
-            Label("Share Book", systemImage: "square.and.arrow.up")
-        }
-
-        Divider()
-
-        Button(role: store.isFavorite(book.slug) ? .destructive : .cancel) {
-            settings.hapticFeedback()
-            withAnimation(.easeInOut) { store.toggleFavoriteOrConfirm(book) }
-        } label: {
-            Label(store.isFavorite(book.slug) ? "Unfavorite Book" : "Favorite Book",
-                  systemImage: store.isFavorite(book.slug) ? "star.fill" : "star")
+        let isFavorite = store.isFavorite(book.slug)
+        MenuRow(book.displayTitle) {
+            MenuRowToggle(String(localized: "Favorite"), systemImage: isFavorite ? "star.fill" : "star", isOn: isFavorite) {
+                withAnimation(.easeInOut) { store.toggleFavoriteOrConfirm(book) }
+            }
+            MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
+                presentSystemShareSheet(items: [bookShareText(book)])
+            }
+            MenuRowButton(String(localized: "View Fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right") {
+                FocusOverlayPresenter.shared.present(.hadithBook(book))
+            }
         }
 
         Button {

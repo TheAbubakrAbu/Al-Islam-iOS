@@ -26,6 +26,7 @@ struct ReligionsMethodView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the Quran does not only announce its creed; it argues for it, and it teaches its readers how to argue. It calls with wisdom, good counsel and the best kind of debate, asks every claimant for his proof, and offers its own from creation, from reason and from the other side’s own scripture. It forbids compulsion, insult and injustice toward opponents, and the Prophet Muhammad (peace and blessings be upon him) followed the same method in his letters, his debates and his treaties. This chapter sets out that method, which every chapter of this library follows."),
+            .figure("dawahThree"),
         ]),
         ArticleSection("A BOOK THAT ARGUES", [
             .text("Read any long passage of the Quran and you meet the voices of its opponents. The idolaters of Makkah, the Jews of Madinah, the Christians of Najraan, the deniers of the resurrection and the hypocrites all speak in it, often in their own words, and each is answered. The answer usually begins with one word, qul, “say”, which runs through the Quran hundreds of times: they say this, so say that."),
@@ -59,6 +60,7 @@ struct ReligionsMethodView: View {
             .ayah("2:170"),
             .text("The rule binds the Muslim as tightly as anyone. He may not say about Allah what he does not know (7:33), and he may not attribute to another religion what its followers do not believe. A refutation of a position no one holds refutes nothing, and the Quran never needs one. That is why this library describes each religion as its own followers would describe it before it gives the answer."),
             .ayah("7:33"),
+            .figure("proofSplit"),
         ]),
         ArticleSection("REASON AND CREATION", [
             .longOnly(.text("The Quran’s proofs are of kinds any honest person can weigh. It argues from the plain fact that we began, asking whether people were created by nothing or created themselves (52:35-36); a pagan who heard those verses said his heart nearly flew (Sahih al-Bukhari 4854).")),
@@ -104,6 +106,7 @@ struct ReligionsMethodView: View {
                 ["The king", "Close the door on evasion", "A sign that left no room for the king’s trick"],
                 ["The idols", "Let them say it themselves", "His people said it: these do not speak"],
             ])),
+            .figure("ibrahimMap"),
             .door(.article("StoryIbrahimView")),
         ]),
         ArticleSection("THE PEOPLE OF THE BOOK", [
@@ -211,6 +214,7 @@ struct ReligionsOneView: View {
         ArticleSection("SUMMARY", [
             .text("In short: the Quran teaches that there has only ever been one true religion, submission to Allah alone, and that every prophet from Adam to Muhammad (peace and blessings be upon him) taught it. Mankind began on tawHeed; worship of others came later, through exaggeration about righteous people. What changed from prophet to prophet was the law, never the creed, and each prophet was bound to believe in the one who would come after him. That is why the last message is for everyone, and why its followers carry the oldest name of all: Muslims."),
             .root("islam"),
+            .figure("prophetTree"),
         ]),
         ArticleSection("WHAT THE WORD MEANS", [
             .markdown("**Islam (إِسلَام)** comes from **aslama**, to hand oneself over wholly. It shares a root with salaam, peace, and salamah, safety. In the Quran it is not the name of a nation or the title of a founder. It is an act: the surrender of the whole person to Allah alone. Muhammad ibn Abd al-Wahhaab (may Allah have mercy on him) gave its definition in the short creed he wrote for beginners:"),
@@ -242,6 +246,7 @@ struct ReligionsOneView: View {
                 ArticleChainLink("Worship", "Remembrance turned into worship"),
             ], caption: "How the idols of Nuh’s people came to be worshipped"),
             .longOnly(.text("The evolutionary account itself did not go unchallenged. Early in the twentieth century the anthropologist Wilhelm Schmidt gathered reports that many of the most ancient peoples known believed in a single supreme sky god above all lesser spirits. His theory of an original monotheism is still debated, but it showed that the neat ladder from spirits to gods to God was an assumption and not a discovery.")),
+            .figure("idolSteps"),
             .door(.article("StoryNuhView")),
         ]),
         ArticleSection("THE SAME CONFESSION IN EVERY AGE", [
@@ -268,6 +273,7 @@ struct ReligionsOneView: View {
             .longOnly(.ayah("21:73")),
             .longOnly(.ayah("2:183")),
             .longOnly(.ayah("22:27")),
+            .figure("nationsMap"),
         ]),
         ArticleSection("BROTHERS OF ONE FATHER", [
             .text("If the religion is one, why do the laws of Musa and of Muhammad (peace be upon them) differ? The Prophet answered with an image from family life:"),
@@ -286,6 +292,7 @@ struct ReligionsOneView: View {
             .longOnly(.text("The Prophet named some of what is new in his own law:")),
             .longOnly(.hadith("bukhari:335", cite: "Sahih al-Bukhari 335", arabic: 43...83, english: [4...128])),
             .callout("What never changes: who Allah is, that He alone is worshipped, the angels, the books, the messengers, the Last Day, the decree, and the core of morality. What changes: the form of prayers and rites, what is lawful to eat, the details of punishments and of daily life. Disagreement in the second never licenses disagreement in the first.", title: "One Religion, Many Laws", icon: "square.stack.3d.up.fill"),
+            .figure("oneFaithLaws"),
         ]),
         ArticleSection("THE COVENANT OF THE PROPHETS", [
             .text("The line of prophets was not a row of independent teachers, each starting afresh. Each was bound to the one who would come after him:"),
@@ -308,6 +315,7 @@ struct ReligionsOneView: View {
             .longOnly(.text("When the People of the Book said, be Jews or Christians and you will be guided, the Quran gave the Muslims their reply, and it is not a rival label:")),
             .longOnly(.ayah("2:135-136")),
             .longOnly(.text("The reply is to believe in every prophet without distinction. A Muslim is the only person who can say that sentence without excluding a single messenger Allah sent.")),
+            .figure("ibrahimYears"),
         ]),
         ArticleSection("THE NAME MUSLIM", [
             .longOnly(.text("Most religions are named after a person, a people or a place. Judaism is named after the tribe and kingdom of Judah. Christianity is named after Christ, the Greek title of Isa, and the book of Acts records that the disciples were first called Christians at Antioch (Acts 11:26), after his time. Buddhism is named after the Buddha, Zoroastrianism after Zoroaster, and Hinduism after the river Indus, a name given to it by outsiders. The Quran names its followers after an act, and it says the name was given by Allah:")),
@@ -363,6 +371,7 @@ struct ReligionsPluralismView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: religious pluralism holds that the great religions are equally valid paths to the same ultimate reality. It is usually held for good reasons, humility, peace and respect for good people of every faith, but it cannot be true, because the religions make claims that contradict each other, and pluralism can only reconcile them by telling each that it is wrong about itself. The Quran teaches that there is one straight path; it explains 2:62 and 5:69 by their context; it leaves those whom the message never reached to a test on the Day of Resurrection; and it commands kindness and justice to peaceful people of every faith, without merging the faiths into one."),
+            .figure("claimsGrid"),
         ]),
         ArticleSection("THE CASE FOR PLURALISM", [
             .text("Pluralism deserves to be stated at its best before it is answered. In its popular form it is an image: many paths climbing one mountain, all meeting at the summit. Or an older parable, told in India for centuries, of blind men who each touch one part of an elephant, the trunk, the leg, the ear, and each insists that the whole animal is like the part he holds. Every religion, on this view, has grasped a real piece of the divine and mistaken it for the whole."),
@@ -370,6 +379,7 @@ struct ReligionsPluralismView: View {
             .shortOnly(.text("Its most careful defender, the philosopher John Hick (1922–2012), argued that the Real in itself is beyond all human concepts, and that Allah, the Trinity, Brahman and the Buddhist emptiness are different human responses to it, each shaped by its culture.")),
             .longOnly(.text("A related school, often called perennialism or traditionalism, says something subtler. René Guénon, Frithjof Schuon (whose book The Transcendent Unity of Religions appeared in 1948) and others held that the religions differ in their outward forms, laws and doctrines, but meet in a hidden inner core that only the spiritual elite perceive. Many Muslims first meet this view in Sufi dress.")),
             .longOnly(.text("The motives behind these views are often admirable: a horror of religious wars, a recognition that some neighbours of other faiths are more honest and generous than some Muslims, a sense that God’s mercy must be wider than any group’s boundaries, and modesty about one’s own understanding. A Muslim answer has to take those motives seriously and show where Islam itself honours them.")),
+            .figure("worldShares"),
         ]),
         ArticleSection("WHAT THE RELIGIONS ACTUALLY SAY", [
             .text("Pluralism’s first difficulty is the religions themselves. They do not merely use different words for one thing; they make claims that cannot all be true."),
@@ -435,6 +445,7 @@ struct ReligionsPluralismView: View {
             .longOnly(.ayah("5:72-73")),
             .longOnly(.text("And 2:62 itself sits inside a long address to Bani Isra’il that opens with a command: believe in what I have sent down, confirming what is with you, and do not be the first to disbelieve in it (2:41). The invitation to believe in the Quran is part of the very context of the ayah.")),
             .longOnly(.ayah("2:41")),
+            .figure("lawInTime"),
         ]),
         ArticleSection("THOSE THE MESSAGE NEVER REACHED", [
             .text("If salvation depends on believing in the final messenger, what of people who never heard of him, or heard only a distorted picture? Here Islam is more merciful than its critics expect, and more careful than many Muslims are. Allah says:"),
@@ -447,6 +458,7 @@ struct ReligionsPluralismView: View {
             .longOnly(.text("The Prophet was asked about the children of the polytheists who died young, and he answered that Allah knows best what they would have done (Sahih al-Bukhari 1384). The Muslim is not appointed to divide individual people into Paradise and the Fire. He knows the rule Allah revealed, he states it truthfully, and he leaves each soul to its Lord, who wrongs no one. What he can do is make sure that the message reaches as many people as possible, clearly and undistorted, so that their hearing of it is a real hearing.")),
             .longOnly(.hadith("bukhari:1384", cite: "Sahih al-Bukhari 1384, Sahih Muslim 2659", arabic: 23...39, english: [0...23])),
             .shortOnly(.text("The Muslim is not appointed to divide individual people into Paradise and the Fire. He knows the rule Allah revealed, states it truthfully, and leaves each soul to its Lord, who wrongs no one, while making sure the message reaches as many people as possible, clearly and undistorted.")),
+            .figure("unreachedAsk"),
         ]),
         ArticleSection("KINDNESS WITHOUT MERGING", [
             .text("Rejecting pluralism is not rejecting people. The Quran commands justice and kindness toward everyone who does not fight the Muslims over their religion:"),
@@ -512,6 +524,7 @@ struct ReligionsSecularismView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: secular humanism makes human reason and human welfare the final measure of right and wrong, and liberalism makes the individual sovereign over his own life and asks the state to stay neutral about what a good life is. Both defend real goods, and both rest on foundations they cannot supply for themselves: an “ought” that matter cannot produce, a reason that does not agree with itself, and a harm that no one can define without a view of what a human being is for. The Quran grounds human dignity, moral knowledge and justice in the Creator, returns the right to make law to Him, and defines freedom as servitude to Him alone, which frees a person from every lesser master."),
+            .figure("liberalLives"),
         ]),
         ArticleSection("WHAT THEY HOLD", [
             .text("Secular humanism is the view that human beings can live meaningful, ethical lives without God. Its modern statements, from the first Humanist Manifesto of 1933 to the Amsterdam Declaration of 2002, which the international humanist movement treats as its defining statement, repeat a few convictions: that reliable knowledge comes through reason, observation and science; that ethics should be grounded in human welfare and experience; that the worth, dignity and autonomy of the individual must be affirmed; and that humanity has no need of the supernatural, and must take responsibility for shaping its own life."),
@@ -549,6 +562,7 @@ struct ReligionsSecularismView: View {
                 ArticleBranch("Moral knowledge", "In the fiTrah, the nature every person is created with, which recognises good and evil before it is taught."),
                 ArticleBranch("Obligation", "In accountability. A command with no Commander is advice; a law with no Judge is a hope."),
             ]),
+            .figure("oughtAsk"),
             .door(.article("AtheismAnswerView")),
         ]),
         ArticleSection("WHOSE REASON? WHICH HARM?", [
@@ -604,6 +618,7 @@ struct ReligionsSecularismView: View {
             .text("John Locke, often called the father of liberal toleration, did not ground it in a world without God. He refused toleration to atheists for exactly that reason:"),
             .quote(text: "“Those are not at all to be tolerated who deny the being of a God. Promises, covenants, and oaths, which are the bonds of human society, can have no hold upon an atheist.” (John Locke, A Letter Concerning Toleration, 1689).", dimmed: true),
             .text("A Muslim does not accept Locke’s theology, and Islam itself gives protection to unbelievers who live in peace under it. But the quotation shows something modern humanism forgets: its own founders assumed God to hold up the very rights and obligations they defended."),
+            .figure("europeYears"),
         ]),
         ArticleSection("MERCY AND JUSTICE UNDER ISLAM", [
             .text("Liberals fear that a society governed by revelation will crush those who disagree with it. The Sunnah gives a different picture. Faith itself may not be compelled (2:256)."),
@@ -665,6 +680,7 @@ struct ReligionsSikhismView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: Sikhism began with Guru Nanak (1469–1539) in the Punjab and grew through ten Gurus into a community with its own scripture, the Guru Granth SaaHib, and its own order, the Khalsa. It confesses one Creator in words very close to the Quran’s, rejects idols and caste, and honours honest work and service. Islam welcomes that confession and asks where it leads: to revelation after the Seal of the Prophets, to a cycle of rebirth in place of one resurrection, to a Guru standing between the seeker and God, and to a claim to stand above both Hindu and Muslim. This chapter sets out the faith as Sikhs hold it, then answers it from the Quran and the Sunnah."),
+            .figure("guruLives"),
         ]),
         ArticleSection("GURU NANAK AND THE PUNJAB", [
             .longOnly(.text("Nanak was born in 1469 at Talwandi, a village near Lahore now called Nankana SaaHib, into a Hindu family of the Khatri caste. The Punjab of his youth was ruled by the Lodi sultans of Delhi, and its people lived between two worlds: Hindu villages, temples and Brahmin priests on one side, Muslim governors, qaaDees and Sufi lodges on the other. As a young man he kept the stores of a Muslim nobleman, Daulat Khan Lodi, at Sultanpur Lodhi.")),
@@ -723,6 +739,7 @@ struct ReligionsSikhismView: View {
             .longOnly(.text("The highest joy the Prophet (peace be upon him) promised is not dissolution but sight: the servant, still himself, looking at his Lord.")),
             .longOnly(.hadith("muslim:181a", cite: "Sahih Muslim 181", arabic: 37...77, english: [0...77])),
             .text("Worship in Islam is love and humility directed to Someone else, and that needs two: the Lord and the servant, for ever."),
+            .figure("sikhShared"),
         ]),
         ArticleSection("REVELATION AFTER THE SEAL", [
             .markdown("Sikhs hold that the Gurus’ hymns are not human poetry but revelation, **dhur ki bani**, “the Word from the Source”. Guru Nanak says in one hymn that he speaks as the Word of the Lord comes to him (Guru Granth SaaHib, page 722). The question for a Muslim is not whether Nanak was sincere, which is for Allah to judge, but whether a revelation could come in his century at all."),
@@ -741,6 +758,7 @@ struct ReligionsSikhismView: View {
         ArticleSection("ONE LIFE, ONE DEATH, ONE RESURRECTION", [
             .longOnly(.text("Sikhism inherited from the religions of India the belief in karma and rebirth: the soul passes from body to body, rising or falling by its deeds, until grace frees it. The answer of Islam is the one it gives the Hindu; here it is enough to show three places where the Quran closes the door on a return.")),
             .shortOnly(.text("Sikhism inherited from the religions of India the belief in karma and rebirth: the soul passes from body to body, rising or falling by its deeds, until grace frees it. The answer of Islam is the one it gives the Hindu.")),
+            .figure("oneLife"),
             .door(.article("HinduismAnswerView")),
             .longOnly(.text("First, the Quran counts a person’s states exactly, and the count has two lives and two deaths, not many:")),
             .shortOnly(.text("The Quran closes the door on a return when it counts a person’s states exactly, and the count has two lives and two deaths, not many:")),
@@ -826,6 +844,7 @@ struct ReligionsZoroastrianismView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: Zoroastrianism is the ancient religion of Iran, traced to the prophet Zarathustra and his hymns, the Gathas. It worships Ahura Mazda, the Wise Lord, and teaches a cosmic struggle between him and a destructive spirit, with fire as the sign of purity and a bridge of judgment after death. The Quran names its followers, al-Majoos, and the Sunnah fixed their place under Muslim rule. Islam answers that light and darkness are both created by one Lord, that Satan is a creature who creates nothing, that no light is to be bowed to, and that the judgment Zoroastrians await is real and is crossed safely only by the way of the last Prophet."),
+            .figure("avestaGap"),
         ]),
         ArticleSection("ZARATHUSTRA AND HIS HYMNS", [
             .longOnly(.text("Zarathustra, called Zoroaster by the Greeks, was a priest and poet of the ancient Iranian peoples. When he lived is uncertain. Later Zoroastrian tradition placed him in the sixth century BCE, but the language of his hymns is very close to that of the oldest Indian scripture, the Rigveda, and most scholars now place him somewhere between about 1500 and 1000 BCE, in the lands east of modern Iran. Zoroastrians tell that at the age of thirty, beside a river, he was led in a vision into the presence of Ahura Mazda; that he preached for years with little success; and that a king named Vishtaspa finally accepted his message and established the faith.")),
@@ -872,6 +891,7 @@ struct ReligionsZoroastrianismView: View {
             .longOnly(.hadith("bukhari:4897", cite: "Sahih al-Bukhari 4897, Sahih Muslim 2546", arabic: 52...80, english: [56...100])),
             .longOnly(.door(.prophecy("persia-faith"))),
             .shortOnly(.text("Among the first Persians to find Islam was Salman al-Faarisi (may Allah be pleased with him), who, as his biographers relate, was raised in the religion of the Majoos, left it in search of the truth, and reached the Prophet in Madinah.")),
+            .figure("parsiMap"),
         ]),
         ArticleSection("ONE CREATOR OF LIGHT AND DARKNESS", [
             .text("The sixth surah of the Quran opens with a sentence that answers dualism in its first line:"),
@@ -946,6 +966,7 @@ struct ReligionsZoroastrianismView: View {
             .longOnly(.text("That also answers a question Muslims often ask: was Zarathustra a prophet? The honest answer is that we do not know. Neither the Quran nor the authentic Sunnah names him, and a prophet is affirmed only by revelation, since Allah told us of some messengers and not of others (40:78). If he was one, he taught the worship of one Lord, and the dualism of later centuries is what became of his message, as happened to the messages of others. If he was not, whatever rings true in his teaching is a remnant of what true messengers had taught. Either way, the judgment he spoke of is real, and the way to cross the bridge safely is the way the last Prophet taught.")),
             .shortOnly(.text("Was Zarathustra a prophet, then? The honest answer is that we do not know. Neither the Quran nor the authentic Sunnah names him, and a prophet is affirmed only by revelation. If he was one, the dualism of later centuries is what became of his message; if he was not, whatever rings true in his teaching is a remnant of what true messengers had taught. Either way, the judgment he spoke of is real, and the way to cross the bridge safely is the way the last Prophet taught.")),
             .longOnly(.ayah("40:78", words: 0...13)),
+            .figure("bridgeShared"),
             .door(.article("ReligionsMethodView")),
         ]),
         ArticleSection("COMMON QUESTIONS", [
@@ -986,6 +1007,7 @@ struct ReligionsEastAsiaView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the religions of China and Japan grew without a founder who claimed a revelation from the Creator. Confucius taught a humane ethics rooted in Heaven, family and rite; Taoism sought harmony with the nameless Way and, in its religious form, bodily immortality; Shinto honours countless kami at its shrines and once made the emperor divine. Islam shares their reverence for parents and for order, and answers that Heaven and the Way have a Maker who has names and speaks, that the dead are prayed for and not prayed to, that ethics needs a Lawgiver and a Day of account, and that immortality lies beyond death, not before it. Islam itself reached China within decades of the Prophet."),
+            .figure("eastYears"),
         ]),
         ArticleSection("CONFUCIUS AND HEAVEN", [
             .longOnly(.markdown("Kong Qiu, honoured as Kongzi or Kong Fuzi (“Master Kong”) and known in the West as **Confucius**, lived from 551 to 479 BCE in the small state of Lu, in what is now Shandong. He was a teacher and minor official in an age of warring states, and he believed the cure for disorder lay in the ways of the early Zhou kings: rulers who governed by virtue, sons who honoured fathers, and rites performed with sincerity. His sayings were gathered by his disciples into the **Analects**.")),
@@ -1058,6 +1080,8 @@ struct ReligionsEastAsiaView: View {
             .longOnly(.text("He was allowed to visit and to grieve, though not to ask forgiveness for her, and a Muslim whose parents died outside Islam may likewise visit their graves to remember death, without praying for their forgiveness (9:113). So the Muslim stands at a grave as a Confucian son does, with grief, gratitude and remembrance. But he faces the qiblah, not the tombstone, and he asks Allah, never the dead.")),
             .longOnly(.ayah("9:113")),
             .shortOnly(.text("So the Muslim stands at a grave as a Confucian son does, with grief, gratitude and remembrance. But he faces the qiblah, not the tombstone, and he asks Allah, never the dead.")),
+            .figure("idolSteps"),
+            .figure("stillReaches"),
             .door(.article("PaganismAnswerView")),
         ]),
         ArticleSection("ETHICS WITHOUT A LAWGIVER", [
@@ -1099,6 +1123,7 @@ struct ReligionsEastAsiaView: View {
                 ArticleMoment("1935", "Japan: the first mosque opened at Kobe"),
             ], title: "Islam in China and Japan")),
             .longOnly(.callout("The saying “Seek knowledge, even in China” is often quoted in this connection, but the hadith critics judged it false: Ibn al-Jawzi listed it among fabricated reports (al-Mawdoo‘aat 1/215), quoting Ibn Hibbaan that it is false and without basis, and al-Albani graded it false (as-Silsilah ad-Da‘ifah 416). It is not attributed to the Prophet (peace be upon him) here.", title: "A Note", icon: "exclamationmark.circle.fill")),
+            .figure("chinaMap"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**May a Muslim bow at a shrine or a family altar out of courtesy?**"),
@@ -1139,6 +1164,7 @@ struct ReligionsNewProphetsView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: three movements of the last two centuries call themselves Islamic, or the fulfilment of Islam, while claiming a prophet, a new Manifestation of God, or God in person after the Prophet Muhammad (peace and blessings be upon him). The Ahmadiyyah follow Mirza Ghulam Ahmad of Qadian as the promised Messiah and, most of them, as a prophet; the Baha’is follow Baha’u’llah as the latest Manifestation of God, with a new book of laws; the Nation of Islam taught that Allah appeared as a man in Detroit and that Elijah Muhammad was His messenger. The Quran’s word that Muhammad is the Seal of the Prophets, the Prophet’s own explanation of it, and his description of the return of Isa answer all three, and the scholars of Islam are agreed that each of these beliefs lies outside the religion."),
+            .figure("claimantYears"),
         ]),
         ArticleSection("THE SEAL, AS THE PROPHET EXPLAINED IT", [
             .text("Every one of these movements has to deal with one verse:"),
@@ -1157,6 +1183,7 @@ struct ReligionsNewProphetsView: View {
             .longOnly(.door(.prophecy("false-prophets"))),
             .longOnly(.text("Ibn Kathir (may Allah have mercy on him) drew the conclusion in his commentary on the verse:")),
             .longOnly(.quote(text: "“This verse is a clear text that there is no prophet after him. And if there is no prophet after him, then all the more so there is no messenger after him, because the station of messengership is more particular than the station of prophethood: every messenger is a prophet, and not the reverse. … Allah has told in His Book, and His Messenger in the mutawaatir Sunnah from him, that there is no prophet after him, so that people would know that everyone who claims this station after him is a liar, a fabricator, a deceiver, astray and leading others astray.” (Ibn Kathir, Tafsir al-Quran al-Azim, on 33:40)", arabic: "فَهَذِهِ الآيَةُ نَصٌّ فِي أَنَّهُ لَا نَبِيَّ بَعدَهُ، وَإِذَا كَانَ لَا نَبِيَّ بَعدَهُ فَلَا رَسُولَ بَعدَهُ بِطَرِيقِ الأَولَى وَالأَحرَى؛ لِأَنَّ مَقَامَ الرِّسَالَةِ أَخَصُّ مِن مَقَامِ النُّبُوَّةِ، فَإِنَّ كُلَّ رَسُولٍ نَبِيٌّ، وَلَا يَنعَكِسُ … وَقَد أَخبَرَ تَعَالَى فِي كِتَابِهِ، وَرَسُولُهُ فِي السُّنَّةِ المُتَوَاتِرَةِ عَنهُ: أَنَّهُ لَا نَبِيَّ بَعدَهُ؛ لِيَعلَمُوا أَنَّ كُلَّ مَنِ ادَّعَى هَذَا المَقَامَ بَعدَهُ فَهُوَ كَذَّابٌ أَفَّاكٌ، دَجَّالٌ ضَالٌّ مُضِلٌّ", dimmed: true)),
+            .figure("sealDoors"),
             .door(.article("ProvingContinuationView")),
         ]),
         ArticleSection("MIRZA GHULAM AHMAD AND THE AHMADIYYAH", [
@@ -1211,6 +1238,7 @@ struct ReligionsNewProphetsView: View {
             .longOnly(.markdown("One of his followers, Mirza Husayn Ali Nuri (1817–1892), took the title **Baha’u’llah**, “the Glory of God”. Imprisoned in Tehran in 1852 after some Babis tried to kill the Shah, and exiled to Baghdad, he announced in April 1863 that he was the one the Bab had foretold, “Him whom God shall make manifest”. The Ottomans moved him to Istanbul, then Edirne, and finally the prison city of Akka in Palestine, where around 1873 he wrote his book of laws, the **Kitaab-i-Aqdas** (“the Most Holy Book”), in Arabic. It gives the Baha’is their own obligatory prayer, a nineteen-day fast in March, a calendar of nineteen months of nineteen days, and laws of marriage, inheritance and punishment.")),
             .longOnly(.text("He died near Akka in 1892, and Baha’is turn toward his shrine at Bahji when they pray: it is their qiblah. Leadership passed to his son Abdu’l-Baha, then to Shoghi Effendi, and since 1963 to an elected council, the Universal House of Justice, at Haifa. Baha’is teach the oneness of God, of religion and of humanity. God, they say, sends Manifestations age after age, among them Abraham, Moses, Krishna, Zoroaster, the Buddha, Jesus, Muhammad, the Bab and Baha’u’llah, each suited to his time. Baha’u’llah is for them the promised one of every faith, the Mahdi and Messiah of the Muslims and the returning Christ of the Christians.")),
             .shortOnly(.text("The Baha’i faith grew out of Twelver Shi‘ism in Iran. In 1844 a young merchant of Shiraz declared that he was the Bab, the gate to the hidden twelfth imam, and soon claimed a new scripture that abrogated the law of the Quran; he was executed in 1850. One of his followers took the title Baha’u’llah, “the Glory of God”, announced in 1863 that he was the one the Bab had foretold, and wrote a new book of laws, the Kitaab-i-Aqdas, with its own prayer, fast and calendar. Baha’is turn toward his shrine at Bahji when they pray, and teach that God sends Manifestations age after age, of whom Baha’u’llah is the latest.")),
+            .figure("bahaiMap"),
         ]),
         ArticleSection("ANSWERING THE BAHA'IS", [
             .longOnly(.text("The Baha’i reading of the Seal is that Muhammad closed the age of prophecy and Baha’u’llah opened an age of fulfilment beyond it. But this changes the name of the thing, not the thing. A man who receives revelation, issues a new law and abrogates the old one is a prophet and a messenger by every meaning the Quran gives those words, and the Prophet (peace be upon him) said there is no prophet after him. The religion was completed in his lifetime:")),
@@ -1236,6 +1264,7 @@ struct ReligionsNewProphetsView: View {
             .longOnly(.text("For all that, the Nation did real good in a hard place. It reached men in prisons and slums whom no one else reached, demanded discipline, sobriety and work, and gave a humiliated people dignity. Its most famous convert was Malcolm Little, who joined it in prison and became, as Malcolm X, its national spokesman.")),
             .longOnly(.text("Then Malcolm (may Allah have mercy on him) learned what Islam itself teaches. He broke with the Nation in March 1964 and in April performed the Hajj. In letters home from Makkah he described eating and praying beside pilgrims of every colour, from blue-eyed blonds to black-skinned Africans, and said that what he saw made him rethink what he had believed about race. He returned as el-Hajj Malik el-Shabazz, a Sunni Muslim, and was assassinated in New York on 21 February 1965. When Elijah Muhammad died ten years later, his son Waarith Deen Mohammed (1933–2008) took the leadership and led most of its members to Sunni Islam. In the late 1970s Louis Farrakhan rebuilt a Nation of Islam on Elijah Muhammad’s teachings, and it continues today.")),
             .shortOnly(.text("In 1930 a peddler of silks named Wallace D. Fard began teaching in Detroit that Black Americans were the original people, whose true religion was Islam, and that the white race was a race of devils. His disciple Elijah Muhammad led the movement for forty years, teaching that Fard was Allah in person and that he himself was the Messenger of Allah. The Nation reached men in prisons and slums whom no one else reached. Its most famous convert, Malcolm X, broke with it in 1964, performed the Hajj, prayed beside pilgrims of every colour, and returned a Sunni Muslim; after Elijah Muhammad’s death his son Waarith Deen Mohammed led most of its members to Sunni Islam.")),
+            .figure("nationYears"),
         ]),
         ArticleSection("ANSWERING THE NATION OF ISLAM", [
             .text("What Malcolm found at Makkah is the answer. First, Allah is not a man, and He did not appear as one in Detroit or anywhere else:"),
@@ -1314,6 +1343,7 @@ struct ReligionsYahwehView: View {
             .longOnly(.text("Many scholars connect the name with the Hebrew verb hayah, “to be”. The rabbi Abraham ibn Ezra of Muslim Spain (d. c. 1164) read the two words as one name in two persons: ehyeh is “I am”, God speaking of Himself, and YHWH is “He is”, the same name spoken of Him by others.")),
             .longOnly(.versus(ArticleVersus.Side("Ehyeh", caption: "First person: “I am”. God speaking of Himself (Exodus 3:14)."),
                               ArticleVersus.Side("YHWH", caption: "Third person: “He is”. The same name spoken of Him by others (Exodus 3:15)."), quranic: false)),
+            .figure("nameYears"),
         ]),
         ArticleSection("WHAT THE MUSLIM SCHOLARS RECORDED", [
             .text("Muslim scholars knew of the name. Muhammad at-Tahir ibn Aashoor (d. 1973), the great scholar of Tunis, wrote of it under the ayah in which Allah tells Musa His name at the bush:"),
@@ -1327,6 +1357,7 @@ struct ReligionsYahwehView: View {
             .longOnly(.text("Al-Qurtubi mentions the same words in his tafsir, once after a narration from A’ishah (may Allah be pleased with her) that the greatest name of Allah, by which Asif ibn Barkhiya called on Him, is “O Ever-Living, O Sustainer”, followed by: “it is said that in their language it is ahya sharahiya” (under 27:40). He gives that narration no chain, and the Hebrew is added with “it is said”, so it cannot be relied on as a hadith.")),
             .callout("Ehyeh asher ehyeh, “I am who I am”, and the early Muslims’ explanation of it, the Ever-Living before everything and after everything, point to a meaning the Quran states in Allah’s own names: al-Hayy al-Qayyoom, the Ever-Living, the Sustainer of all that exists.", title: "The Meaning", icon: "lightbulb.fill"),
             .ayah("2:255", words: 0...6),
+            .figure("bushChain"),
         ]),
         ArticleSection("THE GREATEST NAME AND “HE”", [
             .text("Some Muslims today go further, and argue from a hadith about the greatest name of Allah:"),
@@ -1361,6 +1392,7 @@ struct ReligionsYahwehView: View {
             .quote(text: "“In short, we do not affirm the name Yahweh for Allah, because it has come only in the books of the Jews.” (IslamQA, answer 393818).", arabic: "فالحاصل؛ أننا لا نثبت لله تعالى اسم \"يهوه\" لأنه لم يرد إلا في كتب اليهود", dimmed: true),
             .text("What the name is said to mean, that He is, and lives, before everything and after everything, a Muslim already affirms in the words Allah chose for it: al-Hayy al-Qayyoom, and al-Awwal and al-Aakhir, the First and the Last."),
             .ayah("57:3"),
+            .figure("wordAsk"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Is the God of the Torah Allah?**"),
@@ -1432,11 +1464,13 @@ struct ReligionsFatherView: View {
             .ayah("19:92-93"),
             .text("It even answers the claim in its milder form, that a people are God’s children in the sense of being His favourites:"),
             .ayah("5:18"),
+            .figure("mercyMentions"),
         ]),
         ArticleSection("MAY A MUSLIM CALL ALLAH “FATHER”?", [
             .text("That is a second question, and the answer is no. “Is He this?” and “May I call Him this?” are different questions. A Muslim calls on Allah by the names He gave Himself and the names His Messenger used for Him:"),
             .ayah("7:180", words: 0...4),
             .text("“Father” is not among them. Nowhere in the Quran or the Sunnah is Allah called by it, so the Muslim does not use it in his prayer, his dua or his speech about Allah, even where the meaning intended is sound. He has better words for that meaning, the ones Allah chose: ar-Rabb, ar-RaHmaan, ar-RaHeem, ar-Razzaaq."),
+            .figure("wordAsk"),
         ]),
         ArticleSection("THE EARLIER SCRIPTURES", [
             .text("Did the earlier prophets speak of God as Father? The Muslim neither believes nor denies the reports of the People of the Book on matters like this (Sahih al-Bukhari 4485). But the scholars considered the possibility, and Ibn Taymiyyah answered it in the book he wrote in reply to the Christians:"),

@@ -404,25 +404,18 @@ struct RevisionSurahPicker: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
-                    if !settings.favoriteSurahs.isEmpty {
-                        Button {
-                            settings.hapticFeedback()
-                            selection = Set(settings.favoriteSurahs)
-                        } label: {
-                            Label("Favorite Surahs", systemImage: "star.fill")
+                    MenuRow {
+                        MenuRowButton(String(localized: "Select All"), systemImage: "checkmark.circle") {
+                            selection = Set(quranData.quran.map(\.id))
                         }
-                    }
-                    Button {
-                        settings.hapticFeedback()
-                        selection = Set(quranData.quran.map(\.id))
-                    } label: {
-                        Label("Select All", systemImage: "checkmark.circle")
-                    }
-                    Button(role: .destructive) {
-                        settings.hapticFeedback()
-                        selection.removeAll()
-                    } label: {
-                        Label("Clear", systemImage: "xmark.circle")
+                        if !settings.favoriteSurahs.isEmpty {
+                            MenuRowButton(String(localized: "Favorite Surahs"), systemImage: "star.fill") {
+                                selection = Set(settings.favoriteSurahs)
+                            }
+                        }
+                        MenuRowButton(String(localized: "Clear"), systemImage: "xmark.circle", role: .destructive) {
+                            selection.removeAll()
+                        }
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")

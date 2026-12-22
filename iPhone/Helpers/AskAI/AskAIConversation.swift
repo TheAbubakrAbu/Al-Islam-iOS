@@ -89,7 +89,7 @@ enum AskAIScope: String, CaseIterable, Identifiable, Codable {
         case .quran: return "character.book.closed.ar"
         case .hadith: return "books.vertical"
         case .articles: return "doc.text"
-        case .duas: return "hands.and.sparkles"
+        case .duas: return NewerSymbol.named("hands.and.sparkles")
         case .prayerTimes: return "clock"
         }
     }

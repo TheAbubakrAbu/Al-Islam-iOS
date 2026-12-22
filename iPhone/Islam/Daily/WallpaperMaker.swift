@@ -12,7 +12,7 @@ import Photos
 
 struct WallpaperDesign: Equatable {
     enum Pattern: Int, CaseIterable, Identifiable {
-        case eight, six, twelve, circles, lattice, arches, night
+        case scene, eight, six, twelve, circles, lattice, arches, night
         var id: Int { rawValue }
 
         var title: String {
@@ -24,6 +24,7 @@ struct WallpaperDesign: Equatable {
             case .lattice: return String(localized: "Window Lattice")
             case .arches: return String(localized: "Arches")
             case .night: return String(localized: "Tonight's Moon")
+            case .scene: return String(localized: "Painted Scene")
             }
         }
     }
@@ -99,7 +100,15 @@ struct WallpaperDesign: Equatable {
         var place: String? { ayah.map { String(localized: "Quran \($0.surah):\($0.ayah)") } }
     }
 
+    /// The painted scenes offered (`ArticleScenes`): places and things that stand on their own, without the
+    /// story or the dua they were painted for.
+    static let scenes = ["dawn", "kaabahDay", "kaabahNight", "aqsa", "stillLake", "masjidGate", "eveningTown", "adhan", "crescent", "nightSky",
+                         "prayerHall", "fortress", "palmBank", "meadow", "olives", "rainMercy", "tents", "seaRoad", "whiteMinaret", "lanterns",
+                         "arafah", "riverValley", "aboveClouds", "openMushaf"]
+
     var pattern = Pattern.eight
+    /// Which of `scenes` a painted wallpaper shows.
+    var scene = 0
     var palette = 0
     /// Nil for the pattern alone.
     var words: Int? = nil
@@ -110,7 +119,7 @@ struct WallpaperDesign: Equatable {
     var low = false
 
     static func random() -> WallpaperDesign {
-        WallpaperDesign(pattern: Pattern.allCases.randomElement() ?? .eight, palette: Palette.all.indices.randomElement() ?? 0,
+        WallpaperDesign(pattern: Pattern.allCases.randomElement() ?? .eight, scene: scenes.indices.randomElement() ?? 0, palette: Palette.all.indices.randomElement() ?? 0,
                         words: Bool.random() ? Words.all.randomElement()?.id : nil, scale: Double.random(in: 0.7 ... 1.5), strength: Double.random(in: 0.5 ... 0.9))
     }
 }
@@ -130,9 +139,13 @@ struct WallpaperArt: View {
             ZStack {
                 Canvas { context, _ in
                     context.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(Gradient(colors: [palette.top, palette.bottom]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
-                    if design.pattern == .night { night(context, size) } else { tiles(context, size, unit: narrow / 3.6 * CGFloat(design.scale)) }
+                    switch design.pattern {
+                    case .night: night(context, size)
+                    case .scene: painted(context, size)
+                    default: tiles(context, size, unit: narrow / 3.6 * CGFloat(design.scale))
+                    }
                     // Quiet behind the clock of a phone's lock screen.
-                    if size.height > size.width, design.pattern != .night {
+                    if size.height > size.width, design.pattern != .night, design.pattern != .scene {
                         context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: size.height * 0.34)),
                                      with: .linearGradient(Gradient(stops: [.init(color: palette.top.opacity(0.75), location: 0), .init(color: palette.top.opacity(0.55), location: 0.6), .init(color: palette.top.opacity(0), location: 1)]),
                                                            startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height * 0.34)))
@@ -178,8 +191,8 @@ struct WallpaperArt: View {
 
     // MARK: Geometry
 
-    private func tiles(_ context: GraphicsContext, _ size: CGSize, unit: CGFloat) {
-        let strength = design.strength, thin = unit * 0.012
+    private func tiles(_ context: GraphicsContext, _ size: CGSize, unit: CGFloat, of pattern: WallpaperDesign.Pattern? = nil, strength: Double? = nil) {
+        let strength = strength ?? design.strength, thin = unit * 0.012
         let line = palette.line.opacity(0.55 * strength), bright = palette.line.opacity(0.9 * strength), wash = palette.line.opacity(0.10 * strength)
         func star(_ points: Int, _ inner: CGFloat, _ center: CGPoint, _ radius: CGFloat, turn: Double = 0) -> Path {
             PointedStar(points: points, inner: inner, turn: turn).path(in: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
@@ -205,7 +218,7 @@ struct WallpaperArt: View {
         }
         func stroke(_ path: Path, _ color: Color, _ width: CGFloat) { context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: width, lineJoin: .round)) }
 
-        switch design.pattern {
+        switch pattern ?? design.pattern {
         case .eight:
             // Stars touching at their points; what is left between them is the cross.
             for center in centers(unit, unit, staggered: false) {
@@ -285,8 +298,48 @@ struct WallpaperArt: View {
                     context.fill(star(8, 0.6, CGPoint(x: foot.x, y: foot.y - tall * 0.72), wide * 0.06), with: .color(bright))
                 }
             }
-        case .night: break
+        case .night, .scene: break
         }
+    }
+
+    /// A painted scene: the whole of a wide screen, and on a tall one seen through a pointed window under the
+    /// clock, in a wall of stars.
+    private func painted(_ context: GraphicsContext, _ size: CGSize) {
+        let name = WallpaperDesign.scenes.indices.contains(design.scene) ? WallpaperDesign.scenes[design.scene] : "dawn"
+        guard let paint = ArticleScenes.all[name] else { return }
+        let canvas = ScenePainter.size
+        func scene(_ context: GraphicsContext, in box: CGRect) {
+            var inner = context
+            let scale = max(box.width / canvas.width, box.height / canvas.height) * CGFloat(min(max(design.scale, 1), 1.6))
+            inner.translateBy(x: box.midX - canvas.width * scale / 2, y: box.maxY - canvas.height * scale)
+            inner.scaleBy(x: scale, y: scale)
+            paint(ScenePainter(c: inner))
+        }
+        guard size.height > size.width else {
+            scene(context, in: CGRect(origin: .zero, size: size))
+            return
+        }
+        tiles(context, size, unit: size.width / 3.6, of: .eight, strength: design.strength * 0.55)
+        let wide = size.width * 0.80, left = (size.width - wide) / 2, foot = size.height * 0.885, high = min(wide * 1.42, size.height * 0.55)
+        func window(_ grow: CGFloat) -> Path {
+            let x = left - grow, w = wide + grow * 2, y = foot + grow, h = high + grow * 2.1, spring = y - h + w * 0.62
+            var path = Path()
+            path.move(to: CGPoint(x: x, y: y)); path.addLine(to: CGPoint(x: x, y: spring))
+            path.addCurve(to: CGPoint(x: x + w / 2, y: y - h), control1: CGPoint(x: x, y: spring - w * 0.34), control2: CGPoint(x: x + w * 0.27, y: y - h + w * 0.09))
+            path.addCurve(to: CGPoint(x: x + w, y: spring), control1: CGPoint(x: x + w * 0.73, y: y - h + w * 0.09), control2: CGPoint(x: x + w, y: spring - w * 0.34))
+            path.addLine(to: CGPoint(x: x + w, y: y)); path.closeSubpath()
+            return path
+        }
+        let unit = size.width
+        context.fill(window(unit * 0.045), with: .color(palette.bottom))
+        context.stroke(window(unit * 0.045), with: .color(palette.line.opacity(0.9)), lineWidth: unit * 0.004)
+        context.fill(window(unit * 0.022), with: .linearGradient(Gradient(colors: [palette.line, palette.line.opacity(0.72)]), startPoint: CGPoint(x: 0, y: foot - high), endPoint: CGPoint(x: 0, y: foot)))
+        context.drawLayer { layer in
+            layer.fill(window(0), with: .color(palette.bottom))
+            layer.clip(to: window(0))
+            scene(layer, in: CGRect(x: left, y: foot - high, width: wide, height: high))
+        }
+        context.stroke(window(0), with: .color(.black.opacity(0.28)), lineWidth: unit * 0.004)
     }
 
     /// Tonight's moon as it is, over a row of domes.
@@ -454,7 +507,9 @@ struct WallpaperMakerView: View {
     private var choices: some View {
         VStack(spacing: 12) {
             if showsMore { more } else { patterns }
-            colours
+            if design.pattern == .scene, !showsMore { scenes }
+            // On a computer's screen the scene is the whole picture, and there is no wall to colour.
+            if design.pattern != .scene || screen != .wide { colours }
             WordShareRow {
                 wordsMenu
                 chip(String(localized: "Surprise Me"), "dice") {
@@ -503,7 +558,7 @@ struct WallpaperMakerView: View {
                         Settings.shared.hapticFeedback()
                         withAnimation(.easeInOut(duration: 0.25)) { design.pattern = pattern }
                     } label: {
-                        WallpaperArt(design: WallpaperDesign(pattern: pattern, palette: design.palette, scale: 1.5, strength: 1))
+                        WallpaperArt(design: WallpaperDesign(pattern: pattern, scene: design.scene, palette: design.palette, scale: pattern == .scene ? 1 : 1.5, strength: 1))
                             .frame(width: 54, height: 76)
                             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.primary.opacity(0.16), lineWidth: 1))
@@ -519,6 +574,36 @@ struct WallpaperMakerView: View {
             .padding(.horizontal, 16)
         }
         .frame(height: 84)
+    }
+
+    /// The painted scenes, once the pattern is one.
+    private var scenes: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 6) {
+                    ForEach(WallpaperDesign.scenes.indices, id: \.self) { index in
+                        let selected = design.scene == index
+                        Button {
+                            Settings.shared.hapticFeedback()
+                            withAnimation(.easeInOut(duration: 0.25)) { design.scene = index }
+                        } label: {
+                            SceneThumb(scene: WallpaperDesign.scenes[index], corner: 9)
+                                .frame(width: 84)
+                                .padding(3)
+                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(appearance.accent, lineWidth: 2.5).opacity(selected ? 1 : 0))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(String(localized: "Scene \(index + 1) of \(WallpaperDesign.scenes.count)"))
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                        .id(index)
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .frame(height: 54)
+            .onAppear { proxy.scrollTo(design.scene, anchor: .center) }
+        }
     }
 
     private var colours: some View {
@@ -622,7 +707,7 @@ struct WallpaperMakerView: View {
 struct WallpaperPlate: View {
     var body: some View {
         HStack(spacing: 4) {
-            ForEach(Array([(WallpaperDesign.Pattern.eight, 0), (.night, 1), (.twelve, 4)].enumerated()), id: \.offset) { _, choice in
+            ForEach(Array([(WallpaperDesign.Pattern.scene, 0), (.night, 1), (.twelve, 4)].enumerated()), id: \.offset) { _, choice in
                 WallpaperArt(design: WallpaperDesign(pattern: choice.0, palette: choice.1, scale: 1.4, strength: 1))
                     .frame(width: 21, height: 42)
                     .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))

@@ -186,7 +186,7 @@ struct PrayersEntryView: View {
                             .foregroundColor(accent(for: currentPrayer))
                             .widgetAccentable()
 
-                        Text(currentPrayer.time, style: .time)
+                        Text(ClockFormat.string(currentPrayer.time))
                             .font(.system(size: 11, weight: .semibold, design: .rounded))
                             .monospacedDigit()
                             .foregroundColor(accent(for: currentPrayer))
@@ -228,7 +228,7 @@ struct PrayersEntryView: View {
                 .foregroundColor(accent(for: currentPrayer))
                 .widgetAccentable()
 
-                Text("Next: \(nextPrayer.displayName.localizedDisplay) at \(Text(nextPrayer.time, style: .time))")
+                Text("Next: \(nextPrayer.displayName.localizedDisplay) at \(Text(ClockFormat.string(nextPrayer.time)))")
                     .font(.subheadline)
 
                 HStack {
@@ -390,7 +390,7 @@ struct CountdownComplicationView: View {
                     .monospacedDigit()
                     .foregroundColor(accent(for: current))
 
-                Text("\(next.displayName.localizedDisplay) \(Text(next.time, style: .time))")
+                Text("\(next.displayName.localizedDisplay) \(Text(ClockFormat.string(next.time)))")
                     .font(.caption2)
                     .foregroundColor(skyStyle ? .white.opacity(0.75) : .secondary)
             }

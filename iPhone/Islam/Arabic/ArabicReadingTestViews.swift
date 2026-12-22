@@ -384,7 +384,7 @@ struct ReadingTierView: View {
                 }
                 .padding(.vertical, 4)
             } header: {
-                StudySectionHeader(String(localized: "WHAT IT CATCHES"), systemImage: "ear.badge.waveform")
+                StudySectionHeader(String(localized: "WHAT IT CATCHES"), systemImage: NewerSymbol.named("ear.badge.waveform"))
             } footer: {
                 Text("Every wrong answer is one of these slips made on the right word, so a miss tells you which habit to watch.")
             }

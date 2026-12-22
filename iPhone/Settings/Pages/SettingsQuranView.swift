@@ -56,7 +56,7 @@ struct SettingsQuranView: View {
     /// `-launchQuranSettingsLanguages` lands on the Other Languages page. DEBUG builds only.
     @State private var autoOpenLanguages =
         ProcessInfo.processInfo.arguments.contains("-launchQuranSettingsLanguages")
-    /// `-launchQuranSettingsReciters` lands on the reciter list, for verifying the legend dots and
+    /// `-launchQuranSettingsReciters` lands on the reciter list, for verifying the rows' limits and
     /// a partial reciter's coverage. DEBUG builds only.
     @State private var autoOpenReciters =
         ProcessInfo.processInfo.arguments.contains("-launchQuranSettingsReciters")
@@ -137,7 +137,7 @@ struct SettingsQuranView: View {
     /// layout the row goes dead and its caption says why, the way the word features do off Hafs.
     /// Nothing is hidden, so the page search and the tips still land on the row.
     ///
-    /// Every other switch stays live under both: the page draws one text of its own (Page Text), but
+    /// Every other switch stays live under both: the page draws one text of its own (its Language), but
     /// the ayah sheets, the search results and the history rows read the same settings under either
     /// layout, so those pages carry a footer note instead (`arabicTextPagesNote`, `englishTextPagesNote`).
     private enum ReaderLayout {
@@ -160,7 +160,7 @@ struct SettingsQuranView: View {
     /// The English Text page's note to a Pages reader: none of its switches reach the page itself.
     private var englishTextPagesNote: String? {
         guard ReaderLayout.pages.isOnScreen(settings) else { return nil }
-        return String(localized: "You are reading in Pages. A page shows one text, chosen under Page Text in the reader's title menu. The settings here do not change the page; they still apply to ayah sheets, search results and the List layout.")
+        return String(localized: "You are reading in Pages. A page shows one text, chosen under Language with the book button at the top of the reader. The settings here do not change the page; they still apply to ayah sheets, search results and the List layout.")
     }
 
     /// The Arabic Text page's note to a Pages reader. An Arabic page reads everything here but the
@@ -170,9 +170,9 @@ struct SettingsQuranView: View {
         guard ReaderLayout.pages.isOnScreen(settings) else { return nil }
         let pageText = settings.resolvedMushafPageLanguage
         if pageText == .arabic {
-            return String(localized: "You are reading in Pages, and a page always shows its Page Text (in the reader's title menu). This switch is for ayah sheets, search results and the List layout.")
+            return String(localized: "You are reading in Pages, and a page always shows its own text, chosen under Language with the book button at the top of the reader. This switch is for ayah sheets, search results and the List layout.")
         }
-        return String(localized: "Page Text is set to \(pageText.displayName) in the reader's title menu, so the Arabic font, tajweed colors and marks set here do not change your pages. They still apply to ayah sheets, search results and the List layout.")
+        return String(localized: "Your pages are set to \(pageText.displayName) with the book button at the top of the reader, so the Arabic font, tajweed colors and marks set here do not change your pages. They still apply to ayah sheets, search results and the List layout.")
     }
 
     /// The root's sections, on the page-search scaffold (iOS) or a plain list (the watch).
@@ -205,7 +205,7 @@ struct SettingsQuranView: View {
 
             // The same choice as the Quran tab's book button, without its confirmation: coming here
             // and choosing IS the deliberate act that dialog guards.
-            SettingsMenuRow(String(localized: "Layout"), systemImage: "book.pages.fill", tint: SettingsTint.quran,
+            SettingsMenuRow(String(localized: "Layout"), systemImage: NewerSymbol.named("book.pages.fill"), tint: SettingsTint.quran,
                             selection: $quranDisplay.quranPageMode) {
                 Text("Text List").tag(false)
                 Text("Mushaf Pages").tag(true)
@@ -914,7 +914,7 @@ struct SettingsQuranView: View {
     }
 
     // The printed-mushaf (PDF) switch used to live here too; it is a reading MODE, so its only
-    // home now is the reader's own top menu ("Read as Printed Mushaf (PDF)" / Page Text picker),
+    // home now is the reader's own reading menu (Printed, and a page's Language),
     // where the night-mode toggle also lives.
 
     @ViewBuilder
@@ -2095,86 +2095,6 @@ struct ReciterListView: View {
         let reciters: [Reciter]
     }
 
-    #if os(iOS)
-    @State private var showReciterTypeLegendInfo = false
-
-    /// The colored legend that replaced the per-row explanatory captions: one dot per reciter type,
-    /// with the full explanation one tap away.
-    private var reciterTypeLegend: some View {
-        // The dialog is attached to the compact dots cluster - not a full-width row - so on iPad it
-        // pops from the legend itself.
-        HStack {
-            Spacer(minLength: 0)
-
-            Button {
-                settings.hapticFeedback()
-                showReciterTypeLegendInfo = true
-            } label: {
-                // The five are equals: they shrink together, then take two lines, then one each,
-                // never one smaller than the rest (Abu, 2026-12-10: "it's chopped").
-                ShrinkTogether {
-                    reciterTypeLegendLine(0..<5)
-                } fallback: {
-                    ShrinkTogether {
-                        VStack(spacing: 6) {
-                            reciterTypeLegendLine(0..<3)
-                            reciterTypeLegendLine(3..<5)
-                        }
-                    } fallback: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            ForEach(0..<5, id: \.self) { reciterTypeLegendItem($0) }
-                        }
-                    }
-                }
-                .padding(.vertical, 2)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .confirmationDialog("Reciter Types", isPresented: $showReciterTypeLegendInfo, titleVisibility: .visible) {
-            Button("OK") {}
-        } message: {
-            Text(String(localized: "Blue: the highest tier; surahs and individual ayahs play in this reciter's own voice, and downloaded surahs also play ayah-by-ayah fully offline. Green: individual ayahs play in this reciter's own voice when streaming. Orange: streamed ayahs play in a Murattal style; download the surah to hear ayahs in this reciter's own voice. Red: full surahs only; individual ayahs default to Minshawi (Murattal). Purple: incomplete; this reciter has not recorded all 114 surahs.").localizedDigits)
-        }
-
-            Spacer(minLength: 0)
-        }
-    }
-
-    /// The legend's five reciter types, in order.
-    private static let reciterTypeLegendColors: [Color] = [.blue, .green, .orange, .red, .purple]
-
-    private func reciterTypeLegendTitle(_ index: Int) -> String {
-        switch index {
-        case 0: return String(localized: "Full offline")
-        case 1: return String(localized: "Own voice")
-        case 2: return String(localized: "Murattal")
-        case 3: return String(localized: "Surahs only")
-        default: return String(localized: "Incomplete")
-        }
-    }
-
-    /// Legend entries `range` on one line.
-    private func reciterTypeLegendLine(_ range: Range<Int>) -> some View {
-        HStack(spacing: 8) {
-            ForEach(range, id: \.self) { reciterTypeLegendItem($0) }
-        }
-    }
-
-    /// One legend entry. Its own width, never shrunk: the whole legend reflows instead.
-    private func reciterTypeLegendItem(_ index: Int) -> some View {
-        HStack(spacing: 5) {
-            Circle()
-                .fill(Self.reciterTypeLegendColors[index])
-                .frame(width: 8, height: 8)
-
-            Text(reciterTypeLegendTitle(index))
-                .font(.caption2.weight(.semibold))
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-    #endif
-
     // MARK: The meaning read aloud
 
     private var translationVoice: TranslationVoice? { TranslationVoice.find(quranDisplay.translationVoiceID) }
@@ -3185,11 +3105,6 @@ struct ReciterListView: View {
             List {
                 Group {
                 if !isSearchingReciters { translationAudioSection }
-                #if os(iOS)
-                Section {
-                    reciterTypeLegend
-                }
-                #endif
                 if isSearchingReciters {
                     searchResultsBanner()
 
@@ -3691,6 +3606,28 @@ struct ReciterListView: View {
 }
 
 #if os(iOS)
+/// One thing a reciter in the list cannot do (`ReciterRow.limits`).
+private enum ReciterLimit: Identifiable {
+    case surahsOnly, murattalAyahs, incomplete
+    var id: Self { self }
+
+    var color: Color {
+        switch self {
+        case .surahsOnly: return .red
+        case .murattalAyahs: return .orange
+        case .incomplete: return .purple
+        }
+    }
+
+    /// The name of its explanation, in the row's menu and over the dialog.
+    var title: String {
+        switch self {
+        case .surahsOnly, .murattalAyahs: return String(localized: "Reciter Type")
+        case .incomplete: return String(localized: "Incomplete Mushaf")
+        }
+    }
+}
+
 private struct ReciterRow: View, Equatable {
     // Plain references, NOT @ObservedObject: every value this row RENDERS arrives as an input (the
     // `downloadState` snapshot included), and the manager/settings are only touched from tap actions.
@@ -3714,9 +3651,8 @@ private struct ReciterRow: View, Equatable {
     let onScrollToReciter: () -> Void
 
     @State private var confirmDownload = false
-    /// The two dot explanations. Separate flags so tapping one dot never opens the other's dialog.
-    @State private var showTypeDotInfo = false
-    @State private var showCoverageDotInfo = false
+    /// The limit whose explanation is up, from the row's menu.
+    @State private var explainedLimit: ReciterLimit?
 
     /// The closures are recreated per parent pass; identity lives in the value inputs. This is what
     /// lets the one row whose snapshot changed re-render while the rest skip their bodies.
@@ -3778,56 +3714,31 @@ private struct ReciterRow: View, Equatable {
                     }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        // The type dot the top-of-list legend explains - it replaced the caption note
-                        // each row used to carry. Tapping it explains THIS row's dot, so the meaning
-                        // is reachable from the reciter you are actually looking at rather than only
-                        // from the legend at the top of a 97-row list.
-                        if !qiraah {
-                            dotButton(color: reciterTypeDotColor) { showTypeDotInfo = true }
-                                // On the dot that asks, so the dialog comes out of it (Abu, 2026-12-12).
-                                .confirmationDialog("Reciter Type", isPresented: $showTypeDotInfo, titleVisibility: .visible) {
-                                    Button("OK") {}
-                                } message: {
-                                    Text(typeDotExplanation)
-                                }
-                        }
+                    VStack(alignment: .leading, spacing: 2) {
+                        HighlightedSnippet(
+                            source: listDisplayName,
+                            term: searchQuery,
+                            font: .subheadline,
+                            accent: accentColor.color,
+                            fg: isSelected ? accentColor.color : .primary
+                        )
+                            .multilineTextAlignment(.leading)
 
-                        // Incomplete coverage is orthogonal to the playback-tier dot, so it gets its
-                        // own purple dot - shown in qiraah sections too, where the tier dot is hidden.
-                        if reciter.carriedSurahCount < 114 {
-                            dotButton(color: .purple) { showCoverageDotInfo = true }
-                                .confirmationDialog("Incomplete Mushaf", isPresented: $showCoverageDotInfo, titleVisibility: .visible) {
-                                    Button("OK") {}
-                                } message: {
-                                    Text(coverageDotExplanation.localizedDigits)
-                                }
-                        }
-
-                        VStack(alignment: .leading, spacing: 2) {
+                        // The Settings caption's style (`SettingsCaption`): gray, wrapping. A
+                        // snippet, so a search for the year lights it here too.
+                        if let listCaption {
                             HighlightedSnippet(
-                                source: listDisplayName,
+                                source: listCaption.localizedDigits,
                                 term: searchQuery,
-                                font: .subheadline,
+                                font: .caption,
                                 accent: accentColor.color,
-                                fg: isSelected ? accentColor.color : .primary
+                                fg: .secondary
                             )
                                 .multilineTextAlignment(.leading)
-
-                            // The Settings caption's style (`SettingsCaption`): gray, wrapping. A
-                            // snippet, so a search for the year lights it here too.
-                            if let listCaption {
-                                HighlightedSnippet(
-                                    source: listCaption.localizedDigits,
-                                    term: searchQuery,
-                                    font: .caption,
-                                    accent: accentColor.color,
-                                    fg: .secondary
-                                )
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
+                                .fixedSize(horizontal: false, vertical: true)
                         }
+
+                        limitLines
                     }
 
                     if isDownloading {
@@ -3919,6 +3830,17 @@ private struct ReciterRow: View, Equatable {
                 } label: {
                     Label("Scroll to Reciter", systemImage: "arrow.down.circle")
                 }
+
+                if !limits.isEmpty { Divider() }
+
+                ForEach(limits) { limit in
+                    Button {
+                        settings.hapticFeedback()
+                        explainedLimit = limit
+                    } label: {
+                        Label(limit.title, systemImage: "info.circle")
+                    }
+                }
             }
 
             if isDownloading {
@@ -3949,84 +3871,72 @@ private struct ReciterRow: View, Equatable {
         }
     }
 
-    /// A legend dot, tappable, with a hit area big enough to actually hit. The dot itself stays 8pt
-    /// (the legend's size); the padding around it is what the finger lands on, and `.contentShape`
-    /// makes that padding count. Without it a bare 8pt Circle is a coin-toss to tap.
-    private func dotButton(color: Color, action: @escaping () -> Void) -> some View {
-        Button {
-            settings.hapticFeedback()
-            action()
-        } label: {
-            Circle()
-                .fill(color)
-                .frame(width: 8, height: 8)
-                .padding(6)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        // The row itself selects the reciter; without this the tap would do both.
-        .accessibilityLabel("What this dot means")
-    }
-
-    /// What THIS row's playback-tier dot means, in the legend's own words.
-    private var typeDotExplanation: String {
-        if reciter.defaultToMinshawi {
-            return String(localized: "Red: full surahs only. Individual ayahs and custom ranges play in Minshawi (Murattal) instead of this reciter's voice.")
-        }
-        if let style = reciter.ayahMurattalStyleNote {
-            return reciter.supportsAyahSegments
-                ? String(localized: "Orange: streamed ayahs play in \(style). Download a surah and its ayahs play in this reciter's own voice, cut from the downloaded file.")
-                : String(localized: "Orange: individual ayahs and custom ranges play in \(style), not in this reciter's own voice.")
-        }
-        if reciter.supportsAyahSegments {
-            return String(localized: "Blue: the highest tier. Full surahs and individual ayahs play in this reciter's own voice, and once a surah is downloaded its ayahs play offline too.")
-        }
-        return String(localized: "Green: individual ayahs play in this reciter's own voice while streaming.")
-    }
-
-    /// What the purple dot means for THIS reciter, naming the surahs it actually carries.
-    private var coverageDotExplanation: String {
-        let carried = reciter.carriedSurahCount
-        return String(localized: "Purple: incomplete. This reciter has recorded \(carried) of the 114 surahs.\n\nSupports surahs \(reciter.carriedSurahRangesDescription.localizedDigits).")
-    }
-
-    /// The legend color for this reciter's ayah-playback type: blue = the highest tier (surahs AND
-    /// own-voice ayahs AND offline ayah segments once downloaded), green = own-voice streamed ayahs,
-    /// orange = ayahs substitute a Murattal style, red = surahs only (ayahs default to Minshawi).
-    private var reciterTypeDotColor: Color {
-        if reciter.defaultToMinshawi { return .red }
-        if reciter.ayahMurattalStyleNote != nil { return .orange }
-        if reciter.supportsAyahSegments { return .blue }
-        return .green
-    }
-
-    /// The one-line caption under the reciter name explaining how it plays INDIVIDUAL ayahs (segments vs.
-    /// a substitute Murattal). Ordered most-specific first. (Replaced in the row by the legend dot;
-    /// kept for reference.)
-    @ViewBuilder
-    private var reciterAyahSupportNote: some View {
-        if reciter.defaultToMinshawi {
-            reciterNoteText(String(localized: "This reciter supports surahs only. Ayahs default to Minshawi (Murattal)."))
-        } else if let style = reciter.ayahMurattalStyleNote {
-            if reciter.supportsAyahSegments {
-                // Segments, but no own streamed ayahs: the whole surah must be downloaded to hear an ayah
-                // in this reciter's own voice.
-                reciterNoteText(String(localized: "Streamed ayahs play in \(style). Download the surah to hear ayahs in this reciter's own voice, cut as offline ayah segments."))
-            } else {
-                reciterNoteText(String(localized: "Individual ayahs and custom ranges play in \(style)."))
+    /// What this reciter cannot do, a short line each under the name. A reciter whose surahs and single
+    /// ayahs all play in their own voice has none, which is most of the list.
+    ///
+    /// Until 2026-12-21 this was a colored dot on every row and a key of five colors at the top (blue, green,
+    /// orange, red, purple); Abu: "kind of confusing how can we make it simpler". Blue and green only said
+    /// that everything works, so they are gone, and the other three say it in words beside their color.
+    private var limits: [ReciterLimit] {
+        var found: [ReciterLimit] = []
+        // A riwayah's own sections never explain ayah playback: their ayahs play from the surahs.
+        if !qiraah {
+            if reciter.defaultToMinshawi {
+                found.append(.surahsOnly)
+            } else if reciter.ayahMurattalStyleNote != nil {
+                found.append(.murattalAyahs)
             }
-        } else if reciter.supportsAyahSegments {
-            // Own per-ayah stream AND offline segments.
-            reciterNoteText(String(localized: "Downloaded surahs also play ayah-by-ayah offline, cut as precise ayah segments."))
+        }
+        if reciter.carriedSurahCount < 114 { found.append(.incomplete) }
+        return found
+    }
+
+    @ViewBuilder
+    private var limitLines: some View {
+        ForEach(limits) { limit in
+            HStack(spacing: 5) {
+                Circle()
+                    .fill(limit.color)
+                    .frame(width: 7, height: 7)
+
+                Text(limitText(limit))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            // On the line that is explained, so the dialog comes out of it (Abu, 2026-12-12).
+            .confirmationDialog(limit.title, isPresented: Binding(
+                get: { explainedLimit == limit },
+                set: { if !$0 { explainedLimit = nil } }
+            ), titleVisibility: .visible) {
+                Button("OK") {}
+            } message: {
+                Text(limitExplanation(limit).localizedDigits)
+            }
         }
     }
 
-    private func reciterNoteText(_ text: String) -> some View {
-        Text(text)
-            .font(.caption)
-            .foregroundColor(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 2)
+    private func limitText(_ limit: ReciterLimit) -> String {
+        switch limit {
+        case .surahsOnly: return String(localized: "Surahs only")
+        case .murattalAyahs: return String(localized: "Ayahs play in Murattal")
+        case .incomplete: return String(localized: "\(reciter.carriedSurahCount) of 114 surahs").localizedDigits
+        }
+    }
+
+    private func limitExplanation(_ limit: ReciterLimit) -> String {
+        switch limit {
+        case .surahsOnly:
+            return String(localized: "This reciter supports surahs only. Ayahs default to Minshawi (Murattal).")
+        case .murattalAyahs:
+            let style = reciter.ayahMurattalStyleNote ?? String(localized: "Murattal")
+            return reciter.supportsAyahSegments
+                ? String(localized: "Streamed ayahs play in \(style). Download the surah to hear ayahs in this reciter's own voice, cut as offline ayah segments.")
+                : String(localized: "Individual ayahs and custom ranges play in \(style).")
+        case .incomplete:
+            return String(localized: "This reciter has recorded \(reciter.carriedSurahCount) of the 114 surahs.\n\nSupports surahs \(reciter.carriedSurahRangesDescription.localizedDigits).")
+        }
     }
 
 }

@@ -59,7 +59,7 @@ struct WallpaperView: View {
                         showsMaker = true
                     } label: {
                         PictureDoorLabel(title: String(localized: "Make a Wallpaper"),
-                                         caption: String(localized: "Stars, arches or tonight's moon, in your colors, with an ayah or without")) {
+                                         caption: String(localized: "Painted places, stars, arches or tonight's moon, in your colors, with an ayah or without")) {
                             WallpaperPlate()
                         }
                     }

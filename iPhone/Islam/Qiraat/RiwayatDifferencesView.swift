@@ -49,6 +49,9 @@ struct RiwayatDifferencesView: View {
 
                     ArticleParagraph(verbatim: "Each print also carries a color code, the legend box at the foot of its pages, and the second half of this page goes through it rule by rule, in the order the app’s Legend lists them.")
 
+                    #if os(iOS)
+                    ArticleFigureCard("pageLayers")
+                    #endif
                     ArticleDoorRow(door: .article("QiraatView"))
                 }
 
@@ -91,6 +94,9 @@ struct RiwayatDifferencesView: View {
                     ])
 
                     ArticleParagraph(verbatim: "Qaaloon sits within 127 of Hafs. As-Soosi writes about 1,300 fewer, Ibn Wardaan and Ibn Jammaaz, who share Abu Ja‘far’s rule, about 1,500 fewer, and Warsh about 4,600 fewer, the most of any riwayah.")
+                    #if os(iOS)
+                    ArticleFigureCard("hamzahFour")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHERE A DOT STANDS FOR THE HAMZAH")) {
@@ -285,6 +291,9 @@ struct RiwayatDifferencesView: View {
                     RiwayahRuleCard(model: colorCode, key: "madd_badal")
                     RiwayahRuleCard(model: colorCode, key: "madd_leen")
                     #endif
+                    #if os(iOS)
+                    ArticleFigureCard("warshLengths")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("THE PRONOUN HA")) {
@@ -364,6 +373,9 @@ struct RiwayatDifferencesView: View {
                     ])
                     #if os(iOS)
                     RiwayahRuleCard(model: colorCode, key: "ishmam_sad")
+                    #endif
+                    #if os(iOS)
+                    ArticleFigureCard("pathThreeWays")
                     #endif
                 }
 

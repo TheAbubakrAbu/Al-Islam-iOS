@@ -23,6 +23,9 @@ struct SearchBar: View {
     var placeholder: String = String(localized: "Search")
     var onSearchButtonClicked: (() -> Void)?
     var onFocusChanged: ((Bool) -> Void)?
+    /// The words the list on the page is answering, for a page that answers a beat after they are typed;
+    /// nil: the words in the field. The list goes back to its top when they change (`SearchedList`).
+    var answeredText: String?
 
     private let settings = Settings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -35,12 +38,19 @@ struct SearchBar: View {
         text: Binding<String>,
         focusRequestID: Int = 0,
         placeholder: String = String(localized: "Search"),
+        answeredText: String? = nil,
         onSearchButtonClicked: (() -> Void)? = nil,
         onFocusChanged: ((Bool) -> Void)? = nil
     ) {
-        _text = text
+        // What is typed lands plainly, whatever animation the caller's binding carries. A letter swaps most
+        // of a list's rows, and with `$searchText.animation(.easeInOut)` the old rows faded out and the new
+        // ones in over the same quarter second: two lists on top of each other, the bare background
+        // between them, and the next letter starting it all again halfway through (Abu, 2026-12-21: "when
+        // I search something it turns black for a second"). Here, so every search field has the one rule.
+        _text = text.transaction(Transaction())
         self.focusRequestID = focusRequestID
         self.placeholder = placeholder
+        self.answeredText = answeredText
         self.onSearchButtonClicked = onSearchButtonClicked
         self.onFocusChanged = onFocusChanged
     }
@@ -52,6 +62,7 @@ struct SearchBar: View {
                 focusRequestID: focusRequestID,
                 cancelToken: cancelToken,
                 placeholder: placeholder,
+                answeredText: answeredText ?? text,
                 onSearchButtonClicked: onSearchButtonClicked,
                 onFocusChanged: { focused in
                     withAnimation(.easeInOut(duration: 0.2)) { isEditing = focused }
@@ -132,6 +143,7 @@ private struct SystemSearchField: UIViewRepresentable {
     var focusRequestID: Int
     var cancelToken: Int
     var placeholder: String
+    var answeredText: String
     var onSearchButtonClicked: (() -> Void)?
     var onFocusChanged: ((Bool) -> Void)?
 
@@ -252,6 +264,19 @@ private struct SystemSearchField: UIViewRepresentable {
             }
         }
 
+        // Other words, another list: it starts at its first match. The page used to keep the scroll it had,
+        // so a search typed part way down a surah opened with its first matches above the screen (Abu,
+        // 2026-12-21: "sometimes scrolls, sometimes doesn't"). Again once the new rows are in, since the
+        // list may take them after this.
+        if answeredText != context.coordinator.lastAnsweredText {
+            let isFirst = context.coordinator.lastAnsweredText == nil
+            context.coordinator.lastAnsweredText = answeredText
+            if !isFirst, !answeredText.isEmpty {
+                SearchedList.showTop(from: field)
+                DispatchQueue.main.async { SearchedList.showTop(from: field) }
+            }
+        }
+
         // A new focus request (0 is "never asked"). Deferred: this runs inside a SwiftUI update, and taking
         // first responder synchronously from there fights the in-flight navigation that usually caused the ask.
         if focusRequestID > 0, focusRequestID != context.coordinator.lastFocusRequestID {
@@ -298,6 +323,8 @@ private struct SystemSearchField: UIViewRepresentable {
         var onFocusChanged: ((Bool) -> Void)?
         /// The last focus request honoured, so a re-render can't keep re-taking first responder.
         var lastFocusRequestID = 0
+        /// What the list last answered; nil until the field is first drawn.
+        var lastAnsweredText: String?
         var lastCancelToken = 0
         /// Whether the opaque (non-glass) backing is currently applied, and which reading-theme row
         /// color it carries (nil = the system color), so `applyBacking` only touches the layer when

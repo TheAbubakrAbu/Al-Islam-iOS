@@ -413,18 +413,13 @@ struct ZakahCalculatorView: View {
                 }
             }
             .contextMenu {
-                Button {
-                    settings.hapticFeedback()
-                    presentSystemShareSheet(items: [shareSummary])
-                } label: {
-                    Label("Share Summary", systemImage: "square.and.arrow.up")
-                }
-
-                Button {
-                    settings.hapticFeedback()
-                    AppClipboard.copy(formatted(zakahDue))
-                } label: {
-                    Label("Copy Amount", systemImage: "doc.on.doc")
+                MenuRow {
+                    MenuRowButton(String(localized: "Copy Amount"), systemImage: "doc.on.doc", columns: 2) {
+                        AppClipboard.copy(formatted(zakahDue))
+                    }
+                    MenuRowButton(String(localized: "Share Summary"), systemImage: "square.and.arrow.up", columns: 2) {
+                        presentSystemShareSheet(items: [shareSummary])
+                    }
                 }
             }
 

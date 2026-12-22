@@ -104,28 +104,24 @@ struct AskAIChatView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
-                    Button {
-                        settings.hapticFeedback()
-                        // Set aside under History, not cleared: nothing to confirm.
-                        withAnimation(.easeInOut(duration: 0.2)) { chat.startNewChat() }
-                    } label: {
-                        Label("New Conversation", systemImage: "square.and.pencil")
-                    }
-                    .disabled(chat.messages.isEmpty)
+                    MenuRow {
+                        MenuRowButton(String(localized: "New Chat"), systemImage: "square.and.pencil") {
+                            // Set aside under History, not cleared: nothing to confirm.
+                            withAnimation(.easeInOut(duration: 0.2)) { chat.startNewChat() }
+                        }
+                        .disabled(chat.messages.isEmpty)
 
-                    Button {
-                        settings.hapticFeedback()
-                        AppClipboard.copy(transcriptText)
-                    } label: {
-                        Label("Copy Conversation", systemImage: "doc.on.doc")
-                    }
-                    .disabled(chat.messages.isEmpty)
+                        MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
+                            AppClipboard.copy(transcriptText)
+                        }
+                        .disabled(chat.messages.isEmpty)
 
-                    // Abu, 2026-11-24: "allow me to share ... ask ai".
-                    ShareLink(item: transcriptText) {
-                        Label("Share Conversation", systemImage: "square.and.arrow.up")
+                        // Abu, 2026-11-24: "allow me to share ... ask ai".
+                        ShareLink(item: transcriptText) {
+                            Label("Share", systemImage: "square.and.arrow.up")
+                        }
+                        .disabled(chat.messages.isEmpty)
                     }
-                    .disabled(chat.messages.isEmpty)
 
                     if !chat.recentChats.isEmpty {
                         Section("History") {

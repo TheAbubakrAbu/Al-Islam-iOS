@@ -382,17 +382,20 @@ struct ScenePainter {
 /// A scene on its canvas: as wide as it is given, always 16 by 9, the same picture in every language.
 struct SceneCanvas: View, Equatable {
     let scene: String
-    /// Only a band this tall through the scene's middle, as wide as it is offered.
+    /// Only a band this tall, as wide as it is offered, cut a little below the scene's middle: the
+    /// ground and what stands on it, not the open sky.
     var band: CGFloat? = nil
+    /// The picture in this shape instead of its own 16 by 9, cut at the same place as a band.
+    var ratio: CGFloat? = nil
 
-    static func == (a: SceneCanvas, b: SceneCanvas) -> Bool { a.scene == b.scene && a.band == b.band }
+    static func == (a: SceneCanvas, b: SceneCanvas) -> Bool { a.scene == b.scene && a.band == b.band && a.ratio == b.ratio }
 
     var body: some View {
         // No ratio at all for the band: a ratio of nil means the canvas's own square.
         if let band {
             canvas.frame(maxWidth: .infinity).frame(height: band)
         } else {
-            canvas.aspectRatio(ScenePainter.size.width / ScenePainter.size.height, contentMode: .fit)
+            canvas.aspectRatio(ratio ?? ScenePainter.size.width / ScenePainter.size.height, contentMode: .fit)
         }
     }
 
@@ -401,7 +404,7 @@ struct SceneCanvas: View, Equatable {
             guard let paint = ArticleScenes.all[scene] else { return }
             var inner = context
             let scale = max(size.width / ScenePainter.size.width, size.height / ScenePainter.size.height)
-            inner.translateBy(x: (size.width - ScenePainter.size.width * scale) / 2, y: (size.height - ScenePainter.size.height * scale) / 2)
+            inner.translateBy(x: (size.width - ScenePainter.size.width * scale) / 2, y: (size.height - ScenePainter.size.height * scale) * (band == nil && ratio == nil ? 0.5 : 0.7))
             inner.scaleBy(x: scale, y: scale)
             paint(ScenePainter(c: inner))
         }

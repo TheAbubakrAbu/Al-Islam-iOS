@@ -25,7 +25,7 @@ extension ArticleFigures {
             .init("Al-Hijr", 26.79, 37.95, .right, "Thamud, the people of Salih"), .init("Madyan", 28.49, 35.01, .right, "The people of Shu\u{2018}ayb, by the Gulf of Aqaba"),
             .init("Makkah", 21.4225, 39.826, .right, "The House Ibrahim and Isma\u{2018}il raised", mark: .kaabah), .init("Dead Sea", 31.4, 35.5, .right, "The towns of Lut, the historians say", mark: .unsure),
             .init("Ma\u{2019}rib", 15.42, 45.34, .above, "Saba\u{2019}, with its dam and two gardens"), .init("Memphis", 29.85, 31.25, .below, "Pharaoh\u{2019}s Egypt"),
-        ], regions: [.init(name: "\u{2018}Ad", latitude: 18.3, longitude: 50, reach: 3.2, paint: 2), .init(name: "Nuh", latitude: 32.4, longitude: 45, reach: 3, paint: 3), .init(name: "Thamud", latitude: 25.2, longitude: 41.4, reach: 2.4, paint: 0)])),
+        ], regions: [.init(name: "\u{2018}Ad", latitude: 18.3, longitude: 50, reach: 3.2, paint: 2, note: "The people of Hud, in the winding dunes"), .init(name: "Nuh", latitude: 32.4, longitude: 45, reach: 3, paint: 3, note: "His people lived in Iraq, the historians say"), .init(name: "Thamud", latitude: 25.2, longitude: 41.4, reach: 2.4, paint: 0, note: "The people of Salih, who carved the mountains")])),
         "nationsBars": ArticleFigure("How often each people is named", note: "Counted by name in the Quran. \u{2018}Ad and Thamud are the two it returns to most.", .bars(FigureBars(bars: [
             .init("Pharaoh", 74, "74 times", 0), .init("Thamud", 26, "26 times", 2), .init("\u{2018}Ad", 24, "24 times", 2), .init("Madyan", 10, "10 times", 1), .init("Saba\u{2019}", 2, "2 times", 1),
         ]))),

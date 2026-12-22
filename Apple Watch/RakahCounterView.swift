@@ -10,16 +10,35 @@ import WatchKit
 /// A prayer is several minutes with the wrist down and the screen off, and watchOS suspends an app soon
 /// after the wrist drops. A mindfulness session (`WKExtendedRuntimeSession`, `WKBackgroundModes`
 /// "mindfulness" in Info-Main.plist) keeps it frontmost and reading the sensors for up to an hour.
+///
+/// Abu, 2026-12-22: "never got going". On his wrist the screen stayed on "Lower your arm and begin" for
+/// a whole prayer, which can only happen when no samples arrive while the arm is down. So nothing here
+/// is taken on trust any more: the screen says when the motion sensor is silent, when the session that
+/// keeps the app awake did not start or ended, and how long the app was not running (`unseen`), and a
+/// session that ends early is started again instead of ending the count.
 @MainActor
 final class RakahCounterSession: NSObject, ObservableObject {
     static let shared = RakahCounterSession()
 
+    /// What is wrong with the counting, when something is. One line on the live screen.
+    enum Trouble: Equatable {
+        /// No motion sample has arrived since Start.
+        case motionSilent
+        /// The session that keeps the app awake could not be started, or ended and would not restart.
+        case notKeptAwake
+        /// The app was not running for this many seconds of the prayer.
+        case paused(seconds: Int)
+    }
+
     @Published private(set) var isRunning = false
     @Published private(set) var rakahs = 0
+    /// The rakah being prayed (`RakahDetector.current`).
+    @Published private(set) var current = 1
     @Published private(set) var posture: RakahDetector.Posture = .down
     @Published private(set) var isBowing = false
     /// The worshipper has stood since Start: until then the screen is still being looked at.
     @Published private(set) var hasBegun = false
+    @Published private(set) var trouble: Trouble?
     /// The count when the last prayer ended, shown on the start screen.
     @Published private(set) var lastCount: Int?
 
@@ -29,6 +48,9 @@ final class RakahCounterSession: NSObject, ObservableObject {
     private let motion = CMMotionManager()
     private var detector = RakahDetector()
     private var runtime: WKExtendedRuntimeSession?
+    private var runtimeRestarts = 0
+    private var sawSample = false
+    private var silenceCheck: DispatchWorkItem?
     private var target = 4
     private var tapsEachRakah = true
 
@@ -43,29 +65,44 @@ final class RakahCounterSession: NSObject, ObservableObject {
         self.tapsEachRakah = tapsEachRakah
         detector = RakahDetector()
         rakahs = 0
+        current = 1
         posture = .down
         isBowing = false
         hasBegun = false
+        trouble = nil
+        sawSample = false
+        runtimeRestarts = 0
         isRunning = true
 
-        let session = WKExtendedRuntimeSession()
-        session.delegate = self
-        session.start()
-        runtime = session
+        startRuntime()
 
         guard motionAvailable else { return }
-        motion.deviceMotionUpdateInterval = 1.0 / 20
+        // Ten a second is plenty for postures held for seconds, and half the work of twenty: an app
+        // that stays busy with the screen off is one the system stops keeping awake.
+        motion.deviceMotionUpdateInterval = 1.0 / 10
         motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
             guard let data else { return }
             MainActor.assumeIsolated { self?.take(data) }
         }
+        // Samples come ten a second. None after three seconds means the sensor is not answering.
+        let check = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.isRunning, !self.sawSample else { return }
+                self.trouble = .motionSilent
+            }
+        }
+        silenceCheck = check
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: check)
     }
 
     func stop() {
         guard isRunning else { return }
+        silenceCheck?.cancel()
+        silenceCheck = nil
         motion.stopDeviceMotionUpdates()
-        runtime?.invalidate()
+        let session = runtime
         runtime = nil
+        session?.invalidate()
         lastCount = rakahs
         isRunning = false
     }
@@ -73,6 +110,14 @@ final class RakahCounterSession: NSObject, ObservableObject {
     func adjust(by delta: Int) {
         detector.adjust(by: delta)
         rakahs = detector.rakahs
+        current = detector.current
+    }
+
+    private func startRuntime() {
+        let session = WKExtendedRuntimeSession()
+        session.delegate = self
+        runtime = session
+        session.start()
     }
 
     private func take(_ data: CMDeviceMotion) {
@@ -80,11 +125,19 @@ final class RakahCounterSession: NSObject, ObservableObject {
         let turning = (r.x * r.x + r.y * r.y + r.z * r.z).squareRoot()
         let counted = detector.add(x: g.x, y: g.y, z: g.z, rotation: turning, at: data.timestamp)
 
-        // Twenty samples a second: publish only what changed, so the screen redraws on a change of
+        // Ten samples a second: publish only what changed, so the screen redraws on a change of
         // posture or count and not on every sample.
+        if !sawSample {
+            sawSample = true
+            if trouble == .motionSilent { trouble = nil }
+        }
         if detector.posture != posture { posture = detector.posture }
         if detector.isBowing != isBowing { isBowing = detector.isBowing }
-        if posture == .up && !hasBegun { hasBegun = true }
+        if detector.hasStood != hasBegun { hasBegun = detector.hasStood }
+        if detector.current != current { current = detector.current }
+        // A gap in the samples is the app not running: say so, in whole seconds and only once it matters.
+        let unseen = Int(detector.unseen)
+        if unseen >= 5, trouble != .paused(seconds: unseen) { trouble = .paused(seconds: unseen) }
         guard counted else { return }
         rakahs = detector.rakahs
         if tapsEachRakah {
@@ -93,15 +146,39 @@ final class RakahCounterSession: NSObject, ObservableObject {
         }
     }
 
+    /// The session that keeps the app awake ended on its own. Up to its hour that is a failure, so it
+    /// is started again (twice at most); the count goes on either way.
+    private func runtimeEnded(_ session: WKExtendedRuntimeSession) {
+        guard isRunning, runtime === session else { return }
+        runtime = nil
+        guard runtimeRestarts < 2, WKApplication.shared().applicationState == .active else {
+            if trouble == nil || trouble == .motionSilent { trouble = .notKeptAwake }
+            return
+        }
+        runtimeRestarts += 1
+        startRuntime()
+    }
+
     #if DEBUG
     /// `-rakahCounterPreview N`: the running screen standing in rakah N of 4, for screenshots on a
-    /// simulator, which has no device motion to drive it.
+    /// simulator, which has no device motion to drive it. `-rakahCounterTrouble silent|awake|paused`
+    /// adds the line for a counter that cannot count.
     func showPreview(standingIn rakah: Int) {
         start(target: 4, tapsEachRakah: false)
-        detector.adjust(by: rakah - 1)
+        silenceCheck?.cancel()
+        detector.preview(standingIn: rakah)
         rakahs = detector.rakahs
+        current = detector.current
         posture = .up
         hasBegun = true
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-rakahCounterTrouble"), arguments.indices.contains(index + 1) {
+            switch arguments[index + 1] {
+            case "silent": trouble = .motionSilent
+            case "awake": trouble = .notKeptAwake
+            default: trouble = .paused(seconds: 45)
+            }
+        }
     }
     #endif
 }
@@ -111,13 +188,13 @@ extension RakahCounterSession: WKExtendedRuntimeSessionDelegate {
 
     nonisolated func extendedRuntimeSessionWillExpire(_ extendedRuntimeSession: WKExtendedRuntimeSession) {}
 
-    /// The hour ran out, or the system ended the session. The count stays on screen; the sensors stop.
+    /// The hour ran out, the system ended the session, or it never started. The count stays on screen
+    /// and the sensors keep being read for as long as the app runs.
     nonisolated func extendedRuntimeSession(_ extendedRuntimeSession: WKExtendedRuntimeSession,
                                             didInvalidateWith reason: WKExtendedRuntimeSessionInvalidationReason,
                                             error: Error?) {
         Task { @MainActor in
-            guard self.runtime === extendedRuntimeSession else { return }
-            self.stop()
+            self.runtimeEnded(extendedRuntimeSession)
         }
     }
 }
@@ -193,13 +270,15 @@ struct RakahCounterView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     if session.motionAvailable {
                         Text("Press Start before the takbir and pray as usual. A rakah is counted when you go down into sujood after ruku.")
-                        Text("A tap on your wrist at each sujood, and a different one at the last rakah.")
+                        Text("A tap on your wrist when each rakah is counted, and a different one at the last.")
+                        // The check that costs ten seconds instead of a prayer.
+                        Text("To check it first, press Start, let your arm hang, then rest your palm on your thigh: it should say Standing, then Sujood or sitting.")
+                        Text("Wear the watch snugly, on either wrist.")
+                        Text("A short look at the watch while standing does not count as a rakah, and a sajdah of recitation usually does not either.")
                     } else {
                         Text("This watch cannot read its motion, so count with the minus and plus buttons.")
                     }
-                    Text("Wear the watch snugly, on either wrist.")
-                    Text("Looking at the watch while standing does not count as a rakah, and neither does a sajdah of recitation.")
-                    Text("If you pray with your arms at your sides, look at the watch only while sitting. Use minus and plus to correct the count.")
+                    Text("Use minus and plus to correct the count.")
                 }
                 .font(.footnote)
                 .foregroundColor(.secondary)
@@ -265,15 +344,22 @@ private struct RakahCounterLiveView: View {
 
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
 
-    /// Standing or bowing, you are in the rakah after the last one counted; in sujood or sitting, in the
-    /// one just counted.
-    private var current: Int {
-        session.posture == .up ? session.rakahs + 1 : max(session.rakahs, 1)
-    }
+    /// The rakah being prayed: the one after the last counted once you have stood again. It no longer
+    /// follows the posture of the moment, which made the number drop by one whenever the watch was
+    /// looked at while standing (a look turns the screen up, like a sujood).
+    private var current: Int { session.current }
 
     private var isPastTarget: Bool { session.hasBegun && current > target }
 
+    /// The line under the number: what is wrong, when the counter cannot be trusted; otherwise what
+    /// the wrist says you are doing.
     private var postureText: Text {
+        switch session.trouble {
+        case .motionSilent: return Text("No motion readings. Count with the buttons.")
+        case .notKeptAwake: return Text("May pause with your wrist down")
+        case .paused(let seconds): return Text("Paused for \(seconds) s. Check the count.")
+        case nil: break
+        }
         if !session.hasBegun { return Text("Lower your arm and begin") }
         if isPastTarget { return Text("Past \(target) rakahs") }
         switch session.posture {
@@ -281,6 +367,8 @@ private struct RakahCounterLiveView: View {
         case .down: return Text("Sujood or sitting")
         }
     }
+
+    private var isWarning: Bool { isPastTarget || session.trouble != nil }
 
     var body: some View {
         // No "RAKAH" caption over the number: the navigation title already names the screen, and on a
@@ -304,7 +392,7 @@ private struct RakahCounterLiveView: View {
             // guard after wrapping.
             postureText
                 .font(.footnote.weight(.medium))
-                .foregroundColor(isPastTarget ? .orange : .primary)
+                .foregroundColor(isWarning ? .orange : .primary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)

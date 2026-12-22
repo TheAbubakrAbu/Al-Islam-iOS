@@ -89,7 +89,7 @@ struct WatchSkyCard: View {
 
             Spacer(minLength: 4)
 
-            Text((preview ?? next).time, style: .time)
+            Text(ClockFormat.string((preview ?? next).time))
                 .font(.caption2.monospacedDigit())
                 .opacity(0.9)
                 .lineLimit(1)

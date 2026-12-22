@@ -96,6 +96,7 @@ private struct QuranLeadingToolbar: ViewModifier {
     /// The Choose Surah sheet (`QuranView.picker`): the standard sheet X, inline title, nothing else.
     var isPicker: Bool = false
     @Binding var showReadingModeConfirm: Bool
+    let pendingReadingLayout: ReadingLayout
     let isPreparingPageMode: Bool
     let performReadingModeToggle: () -> Void
     let push: (Int, Int?) -> Void
@@ -134,31 +135,48 @@ private struct QuranLeadingToolbar: ViewModifier {
     /// The reading-mode switch's confirmation: a big context change (the whole surah list becomes a
     /// mushaf and vice-versa), so it asks first rather than flipping on an accidental tap.
     private var readingModeConfirmation: ReadingModeConfirmation {
-        ReadingModeConfirmation(isPresented: $showReadingModeConfirm, pageMode: settings.quranPageMode,
+        ReadingModeConfirmation(isPresented: $showReadingModeConfirm, layout: pendingReadingLayout,
                                 perform: performReadingModeToggle)
     }
 }
 
-/// "Switch to the Text List?" / "Switch to Mushaf Pages?": a big context change, so it confirms first.
+/// "Switch to the Text List?" / "Switch to Mushaf Pages?" / "Switch to the Printed PDF?": a big context
+/// change, so it confirms first.
 private struct ReadingModeConfirmation: ViewModifier {
     @Binding var isPresented: Bool
-    let pageMode: Bool
+    let layout: ReadingLayout
     let perform: () -> Void
 
+    private var title: LocalizedStringKey {
+        switch layout {
+        case .list: return "Switch to the Text List?"
+        case .pages: return "Switch to Mushaf Pages?"
+        case .printed: return "Switch to the Printed PDF?"
+        }
+    }
+
+    private var action: LocalizedStringKey {
+        switch layout {
+        case .list: return "Read as Text List"
+        case .pages: return "Read as Mushaf Pages"
+        case .printed: return "Read as Printed PDF"
+        }
+    }
+
+    private var message: LocalizedStringKey {
+        switch layout {
+        case .list: return "Surahs will open as a scrolling list of ayahs, with their translation."
+        case .pages: return "Surahs will open as the mushaf, one page at a time."
+        case .printed: return "Surahs will open as the printed mushaf, one page at a time."
+        }
+    }
+
     func body(content: Content) -> some View {
-        content.confirmationDialog(
-            pageMode ? "Switch to the Text List?" : "Switch to Mushaf Pages?",
-            isPresented: $isPresented,
-            titleVisibility: .visible
-        ) {
-            Button(pageMode ? "Read as Text List" : "Read as Mushaf Pages") {
-                perform()
-            }
+        content.confirmationDialog(title, isPresented: $isPresented, titleVisibility: .visible) {
+            Button(action) { perform() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(pageMode
-                 ? "Surahs will open as a scrolling list of ayahs, with their translation."
-                 : "Surahs will open as the mushaf, one page at a time.")
+            Text(message)
         }
     }
 }
@@ -608,6 +626,15 @@ struct QuranView: View {
     /// What the corpus knows of the typed words' roots (`Outcome.roots`, `words`, `asked`), from
     /// whichever engine answered last: it decides whether the Word | Root switch is offered.
     @State private var typedRoots: QuranRankedSearch.Outcome?
+    /// The ayah lanes have answered this search at least once, so an empty list means "no ayahs" and
+    /// not "not yet". False from the first letter until the first answer.
+    @State private var ayahSearchReturned = false
+    /// The search page has taken the browsing page's place (see `holdsBrowsePage`).
+    @State private var searchPageShown = false
+    /// When the last search ended, for the jump a search row can ask for on its way out.
+    @State private var searchClearedAt = Date.distantPast
+    /// Ends the hold when an answer is slow in coming.
+    @State private var searchHoldTask: Task<Void, Never>?
     private let hitPageSize = 5
     /// Which list fills the page when BOTH the AI and the keyword lanes answered (one segmented switch,
     /// never both stacked). Opens on the keyword lists unless the reader chose AI first
@@ -1035,6 +1062,10 @@ struct QuranView: View {
     @State private var isPreparingPageMode = false
     /// Drives the "Switch to Page/List View?" confirmation before the reading mode actually flips.
     @State private var showReadingModeConfirm = false
+    #if os(iOS)
+    /// The layout the dialog is asking about.
+    @State private var pendingReadingLayout: ReadingLayout = .pages
+    #endif
     /// Apple Music-style bar minimization: true while the user scrolls down (see `collapseBarsOnScroll`).
     @State private var barsCollapsed = false
 
@@ -1044,6 +1075,7 @@ struct QuranView: View {
     private func performReadingModeToggle() {
         #if os(iOS)
         let openingMushaf = !settings.quranPageMode
+        pendingReadingLayout.setPageText(settings)
         if openingMushaf, !MushafPagination.isBuilt(quran: quranData.quran, qiraah: settings.displayQiraahForArabic) {
             guard !isPreparingPageMode else { return }
             isPreparingPageMode = true
@@ -1445,6 +1477,7 @@ struct QuranView: View {
                     rootRows = answer
                     rankedOutcome = nil
                 }
+                showSearchPage()
             }
         }
     }
@@ -1526,7 +1559,40 @@ struct QuranView: View {
         }
     }
 
-    private func clearAyahSearchState() {
+    /// Whether the ayah lanes will be asked about this query: `handleAyahSearchChange`'s own guards.
+    private func asksForAyahs(_ compiled: QuranSearchFilters.Compiled) -> Bool {
+        !isPicker && !compiled.exact.isEmpty && searchFilters.shows(.ayahs) && quranData.isVerseSearchReady
+            && quranData.parseSurahCountQuery(from: compiled.navigation) == nil
+            && getSurahAndAyah(from: compiled.navigation).surah == nil
+    }
+
+    /// The browsing page stays up from the first letter until its ayahs are in, a tenth of a second or
+    /// so, and then the answers take its place in one step.
+    ///
+    /// The page used to turn into a search page at the letter itself, with nothing to put on it yet:
+    /// "No ayahs match your search." over a black screen, and the results a moment later (Abu,
+    /// 2026-12-21: "when I search something it turns black for a second"). Only on the way in from
+    /// browsing: once a search is on the page, each letter's answer replaces the last one's.
+    private var holdsBrowsePage: Bool {
+        !searchPageShown && !searchText.isEmpty && !searchFilters.narrowsSurahList && asksForAyahs(compiledSearch)
+    }
+
+    /// Nothing typed, or typed and not answered yet: the page on screen is the one being browsed.
+    private var isBrowsing: Bool { searchText.isEmpty || holdsBrowsePage }
+
+    /// An answer is in: the search page has something to say.
+    private func showSearchPage() {
+        searchHoldTask?.cancel()
+        searchHoldTask = nil
+        ayahSearchReturned = true
+        searchPageShown = true
+    }
+
+    private func clearAyahSearchState(typed: String) {
+        searchHoldTask?.cancel()
+        searchHoldTask = nil
+        ayahSearchReturned = false
+        searchPageShown = !typed.isEmpty
         // Not animated: search-driven List mutations stay transactionless (see the SearchBar binding
         // note) - an animated clear racing an in-flight result apply is the collection-view assertion.
         verseHits = []
@@ -1541,7 +1607,7 @@ struct QuranView: View {
         !isPicker
             && isQuranSearchFocused
             && !isListMoving
-            && searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && (searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || holdsBrowsePage)
             // Makki, a juz or a surah pick lists results with nothing typed: the card would cover them.
             && !searchFilters.narrowsSurahList
             // With the help removed the card is only the recent searches, so with none there is no card.
@@ -2336,7 +2402,7 @@ struct QuranView: View {
             // (`floatingJuzMark`); the summary above them carries none, so it shows once the
             // surahs reach the top. Not while a search is typed: the answers are not a place in
             // the Quran.
-            .floatingJuzPill(searchText.isEmpty)
+            .floatingJuzPill(isBrowsing)
             #else
             .listSectionIndexVisibilityWhenAvailable(visible: isJuzSort && searchText.isEmpty)
             #endif
@@ -2344,11 +2410,12 @@ struct QuranView: View {
             .collapseBarsOnScroll($barsCollapsed)
             // No list-level `.animation(...)` here - it makes lazily-loaded rows stutter while scrolling
             // (SurahView has none). The sort-change transition is already animated at the toggle sites via
-            // `withAnimation` in `sortModeButton` / the sort-direction picker.
+            // `withAnimation` in `chooseSortMode` / the sort-direction picker.
             #if os(watchOS)
             .searchable(text: $searchText.animation(.easeInOut), prompt: Text("Search"))
             #endif
             .onChange(of: searchText) { txt in
+                if txt.isEmpty { searchClearedAt = Date() }
                 // A new query starts Best Match at its first page again.
                 rankedLimit = searchFilters.sort == .relevance ? Self.rankedPageSize : Self.rankedHitLimit
                 handleAyahSearchChange(txt)
@@ -2457,7 +2524,10 @@ struct QuranView: View {
                 let row = "surah_\(id)"
                 #endif
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    withAnimation {
+                    // Asked from a search, the list has only just come back whole and nothing in it is
+                    // measured: a slide across it shows empty screens and stops short, so it lands.
+                    let leavingSearch = Date().timeIntervalSince(searchClearedAt) < 0.5
+                    withAnimation(leavingSearch ? nil : .default) {
                         scrollProxy.scrollTo(row, anchor: .top)
                     }
                 }
@@ -2488,6 +2558,7 @@ struct QuranView: View {
         .modifier(QuranLeadingToolbar(
             isPicker: isPicker,
             showReadingModeConfirm: $showReadingModeConfirm,
+            pendingReadingLayout: pendingReadingLayout,
             isPreparingPageMode: isPreparingPageMode,
             performReadingModeToggle: performReadingModeToggle,
             push: { surahID, ayahID in push(surahID: surahID, ayahID: ayahID) },
@@ -2665,7 +2736,8 @@ struct QuranView: View {
     private var searchFilterBar: some View {
         // Not in Choose Surah: every chip shapes an ayah-text search, and the sheet runs none.
         if !isPicker, isQuranSearchFocused || !searchText.isEmpty || searchFilters.hasSessionFilters || searchFilterRowHeld {
-            QuranSearchFilterBar(filters: $searchFilters, surahs: quranData.quran) {
+            QuranSearchFilterBar(filters: $searchFilters, surahs: quranData.quran,
+                                 rootInForce: compiledSearch.root != nil) {
                 showSearchFilterSheet = true
             }
             .holdsSearchFilterRow($searchFilterRowHeld)
@@ -2900,26 +2972,16 @@ struct QuranView: View {
     private var sortModeMenu: some View {
         #if os(iOS)
         Menu {
-            Text("Quran Sort")
-                .foregroundStyle(.secondary)
-
-            Divider()
-
-            ForEach([Settings.QuranSortMode.surah, .juz, .simpleJuz, .khatm]) { mode in
-                sortModeButton(mode)
-            }
-
-            Divider()
-
-            ForEach([Settings.QuranSortMode.revelation, .page, .ayahs, .words, .letters]) { mode in
-                sortModeButton(mode)
-            }
-
-            Divider()
-
-            ForEach([Settings.QuranSortMode.muqattaat, .pages, .sajdah]) { mode in
-                sortModeButton(mode)
-            }
+            // Twelve ways, all on screen at once as four rows of three (2026-12-21; a list of twelve lines
+            // until then): the parts of the Quran, the order of the surahs, how long they are, and the
+            // lists that are not of surahs.
+            MenuChoiceRows(
+                String(localized: "Quran Sort"),
+                choices: [Settings.QuranSortMode.surah, .juz, .simpleJuz,
+                          .khatm, .revelation, .page,
+                          .ayahs, .words, .letters,
+                          .muqattaat, .pages, .sajdah].map { MenuChoice($0, $0.title, systemImage: $0.systemImage) },
+                selection: settings.quranSortMode, choose: chooseSortMode)
         } label: {
             HStack(spacing: 8) {
                 // No icon in the iPad sidebar: its 150 pt menu beside the Asc / Desc picker has room
@@ -2943,26 +3005,20 @@ struct QuranView: View {
             .padding(.horizontal, 12)
             .contentShape(Rectangle())
         }
+        // Opened upward from the bottom of the list, the rows would come out last first.
+        .fixedMenuOrder()
         .conditionalGlassEffect()
         #else
         EmptyView()
         #endif
     }
 
-    private func sortModeButton(_ mode: Settings.QuranSortMode) -> some View {
-        Button {
-            settings.hapticFeedback()
-            withAnimation(.easeInOut(duration: 0.22)) {
-                settings.quranSortMode = mode
-                if !supportsSurahSortDirection(mode), settings.quranSortDirection == .surahOrder {
-                    settings.quranSortDirection = .ascending
-                }
+    private func chooseSortMode(_ mode: Settings.QuranSortMode) {
+        withAnimation(.easeInOut(duration: 0.22)) {
+            settings.quranSortMode = mode
+            if !supportsSurahSortDirection(mode), settings.quranSortDirection == .surahOrder {
+                settings.quranSortDirection = .ascending
             }
-        } label: {
-            Label(
-                mode.title,
-                systemImage: mode == settings.quranSortMode ? "checkmark" : mode.systemImage
-            )
         }
     }
 
@@ -3000,6 +3056,7 @@ struct QuranView: View {
             focusRequestID: searchFocusRequestID,
             // A Go To button says what the field now reads: a page number, a juz, ...
             placeholder: searchFilters.goTo?.placeholder.localizedDigits ?? String(localized: "Search the whole Quran"),
+            answeredText: holdsBrowsePage ? "" : searchText,
             onSearchButtonClicked: {
                 self.endEditing()
             },
@@ -3086,6 +3143,27 @@ struct QuranView: View {
             .conditionalGlassEffect()
     }
 
+    #if os(iOS)
+    /// A Hafs ayah: the audio is Hafs-numbered, and a surah can carry textless ids minted for the beta
+    /// riwayat (A5).
+    private func playRandomAyah() {
+        guard let randomSurah = quranData.quran.randomElement(),
+              let randomAyah = randomSurah.ayahs.filter({ !$0.textHafs.isEmpty }).randomElement() else { return }
+        quranPlayer.playAyah(surahNumber: randomSurah.id, ayahNumber: randomAyah.id, continueRecitation: true)
+    }
+
+    /// A surah the chosen reciter recorded (R3, `randomRecordedSurah`).
+    private func playRandomSurah() {
+        if let randomSurah = quranPlayer.randomRecordedSurah() {
+            quranPlayer.playSurah(surahNumber: randomSurah.id, surahName: randomSurah.nameTransliteration)
+        } else {
+            let randomID = Int.random(in: 1...114)
+            let surahName = quranData.surah(randomID)?.nameTransliteration ?? "Random Surah"
+            quranPlayer.playSurah(surahNumber: randomID, surahName: surahName)
+        }
+    }
+    #endif
+
     @ViewBuilder
     private var playbackMenuContent: some View {
         #if os(iOS)
@@ -3103,36 +3181,22 @@ struct QuranView: View {
         // Bottom-up by importance (user-picked order): Play Last Listened sits at the visual BOTTOM -
         // nearest the thumb - with Random Surah above it and Random Ayah above that. The menus use
         // `fixedMenuOrder`, so declared order IS the visual top-to-bottom order.
-        if !settings.hides(.playRandomAyah) {
-        Button {
-            settings.hapticFeedback()
-            // A Hafs ayah: the audio is Hafs-numbered, and a surah can carry textless ids minted for
-            // the beta riwayat (A5).
-            if let randomSurah = quranData.quran.randomElement(),
-               let randomAyah = randomSurah.ayahs.filter({ !$0.textHafs.isEmpty }).randomElement() {
-                quranPlayer.playAyah(
-                    surahNumber: randomSurah.id,
-                    ayahNumber: randomAyah.id,
-                    continueRecitation: true
-                )
+        if settings.hides(.playRandomAyah) {
+            Button {
+                settings.hapticFeedback()
+                playRandomSurah()
+            } label: {
+                Label("Play Random Surah", systemImage: "shuffle")
             }
-        } label: {
-            Label("Play Random Ayah", systemImage: "shuffle.circle")
-        }
-        }
-
-        Button {
-            settings.hapticFeedback()
-            // A surah the chosen reciter recorded (R3, `randomRecordedSurah`).
-            if let randomSurah = quranPlayer.randomRecordedSurah() {
-                quranPlayer.playSurah(surahNumber: randomSurah.id, surahName: randomSurah.nameTransliteration)
-            } else {
-                let randomID = Int.random(in: 1...114)
-                let surahName = quranData.surah(randomID)?.nameTransliteration ?? "Random Surah"
-                quranPlayer.playSurah(surahNumber: randomID, surahName: surahName)
+        } else {
+            MenuRow {
+                MenuRowButton(String(localized: "Play Random Ayah"), systemImage: "shuffle.circle", columns: 2) {
+                    playRandomAyah()
+                }
+                MenuRowButton(String(localized: "Play Random Surah"), systemImage: "shuffle", columns: 2) {
+                    playRandomSurah()
+                }
             }
-        } label: {
-            Label("Play Random Surah", systemImage: "shuffle")
         }
 
         if let last = settings.lastListenedSurah,
@@ -3291,12 +3355,20 @@ struct QuranView: View {
     }
 
     /// The Ayah of the Day's own items, the Hadith of the Day's `dailyMenuItems` twin (2026-12-13):
-    /// Hide for Today and Delete Forever lead (destructive, then a divider), then the bookmark and
+    /// Bookmark and Copy in the row every ayah menu opens on, then Hide for Today and Delete Forever, then
     /// the shuffle. On the summary line's hold and on today's row of its history.
     @ViewBuilder
     private func ayahOfTheDayMenuItems(surah: Surah, ayah: Ayah) -> some View {
-        Text("\(surah.displayName) \(surah.id):\(ayah.id)")
-            .foregroundStyle(.secondary)
+        let isBookmarked = settings.isBookmarked(surah: surah.id, ayah: ayah.id)
+        MenuRow("\(surah.displayName) \(surah.id):\(ayah.id)") {
+            MenuRowToggle(String(localized: "Bookmark"), systemImage: isBookmarked ? "bookmark.fill" : "bookmark",
+                          isOn: isBookmarked, columns: 2) {
+                settings.toggleBookmarkOrConfirm(surah: surah.id, ayah: ayah.id)
+            }
+            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc", columns: 2) {
+                ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah.id, ayahNumber: ayah.id, settings: settings, quranData: quranData)
+            }
+        }
 
         Button(role: .destructive) {
             settings.hapticFeedback()
@@ -3310,16 +3382,6 @@ struct QuranView: View {
         } label: { Label("Delete Forever", systemImage: "trash") }
 
         Divider()
-
-        let bookmarked = settings.isBookmarked(surah: surah.id, ayah: ayah.id)
-        Button {
-            settings.hapticFeedback()
-            withAnimation(.easeInOut) {
-                settings.toggleBookmarkOrConfirm(surah: surah.id, ayah: ayah.id)
-            }
-        } label: {
-            Label(bookmarked ? "Unbookmark Ayah" : "Bookmark Ayah", systemImage: bookmarked ? "bookmark.fill" : "bookmark")
-        }
 
         Button {
             settings.hapticFeedback()
@@ -3636,26 +3698,40 @@ struct QuranView: View {
     var moreMenuItems: some View {
         // Also while the summary, and so its pill, is put away (the Hadith tab's rule).
         if settings.hides(.quranTodayPill) || !settings.showsTabSection(.quranSummary) {
-            TabMoreMenuItem(String(localized: "Today"), systemImage: "sun.horizon.fill") { openMenuDoor(.daily) }
+            TabMoreMenuItem(String(localized: "Today"), systemImage: NewerSymbol.named("sun.horizon.fill")) { openMenuDoor(.daily) }
         }
         TutorialMenuItem(tab: .quran)
 
         Divider()
 
-        // "Text List" and "Mushaf Pages", not "List" and "Pages": beside Show as List the bare words read as
-        // the same switch twice (Abu, 2026-11-27: "read and show as list are confusing make it clear the
-        // list/page one is the text and the mushaf").
-        TabMoreMenuItem(settings.quranPageMode ? String(localized: "Read as Text List") : String(localized: "Read as Mushaf Pages"),
-                           systemImage: settings.quranPageMode ? "list.bullet.rectangle" : "book") {
-            settings.hapticFeedback()
-            showReadingModeConfirm = true
-        }
-        let showsGrid = settings.gridMode && !listForJump
-        TabMoreMenuItem(showsGrid ? String(localized: "Show as List") : String(localized: "Show as Grid"), systemImage: showsGrid ? "list.bullet" : "square.grid.2x2") {
-            settings.hapticFeedback()
+        MenuGridSwitch(showsGrid: settings.gridMode && !listForJump) {
             withAnimation {
                 if listForJump { listForJump = false } else { settings.gridMode.toggle() }
             }
+        }
+
+        // The reader's own three (its book button), under a caption that says it is the surahs that change,
+        // not this list (Abu, 2026-11-27: "read and show as list are confusing make it clear the list/page
+        // one is the text and the mushaf").
+        MenuChoiceRows(String(localized: "Read Surahs As", comment: "Caption over List, Pages and Printed PDF in the Quran tab's More menu"),
+                       choices: tabReadingLayouts.map(\.choice), selection: ReadingLayout.current(settings),
+                       choose: chooseReadingLayout)
+    }
+
+    /// The reader asks before it draws a riwayah's beta text; the tab does not ask, it leaves the choice to
+    /// the reader and offers the print.
+    private var tabReadingLayouts: [ReadingLayout] {
+        ReadingLayout.offered(settings).filter { $0 != .pages || !settings.displayBetaTextConsentNeeded }
+    }
+
+    /// Between Pages and Printed PDF only the next surah's pages change. Between the list and either of them
+    /// the tab asks first (`ReadingModeConfirmation`): the mushaf opens where it was left.
+    private func chooseReadingLayout(_ layout: ReadingLayout) {
+        if (layout == .list) != settings.quranPageMode {
+            layout.setPageText(settings)
+        } else {
+            pendingReadingLayout = layout
+            showReadingModeConfirm = true
         }
     }
 
@@ -4114,9 +4190,11 @@ struct QuranView: View {
             // surah not ayahs"): the surah card is the whole answer there, whatever the tab's lanes are
             // set to, and nothing else is on the page to make an empty card noise.
             let bookmarksAnswered = searchFilters.libraries.contains(.bookmarks) && !bookmarkSearchMatches.isEmpty
+            // Nor before the ayahs have had their say: the card came up and went away again on the way in.
+            let awaitsAyahs = context.filteredSurahs.isEmpty && !ayahSearchReturned && asksForAyahs(compiledSearch)
             if isPicker
                 || (settings.searchForSurahs && searchFilters.shows(.surahs)
-                    && !(context.filteredSurahs.isEmpty && (ayahsAnswered || bookmarksAnswered || context.isExactAyahReference))) {
+                    && !(context.filteredSurahs.isEmpty && (ayahsAnswered || awaitsAyahs || bookmarksAnswered || context.isExactAyahReference))) {
                 boxed(surahSearchSection(context: context))
             }
         } else {
@@ -4918,7 +4996,7 @@ struct QuranView: View {
     /// while its switch is on (`Settings.showJuzRail`, on unless switched off: the one rail that is,
     /// Abu, 2026-11-30: "turn it off by default for everything except juz").
     private var showsJuzRail: Bool {
-        guard settings.showJuzRail, searchText.isEmpty, !settings.hides(.juzRail, unless: isJuzSort) else { return false }
+        guard settings.showJuzRail, isBrowsing, !settings.hides(.juzRail, unless: isJuzSort) else { return false }
         switch settings.quranSortMode {
         case .surah, .juz, .simpleJuz, .khatm, .pages:
             return true
@@ -5797,7 +5875,7 @@ struct QuranView: View {
             Section(header: ayahSearchHeader(context: context)) {
                 ayahExactMatchRows(context: context)
             }
-        } else if !quranData.isVerseSearchReady {
+        } else if !quranData.isVerseSearchReady || !ayahSearchReturned {
             // Never on the watch: it searches surahs, references, pages and juz, and builds no ayah index
             // (`QuranData.ensureVerseSearchIndex`), so this row spun there for as long as a query stood.
             #if os(iOS)
@@ -6156,12 +6234,12 @@ struct QuranView: View {
     }
 
     #if os(iOS)
-    /// Whether the search in hand can be asked by root: Match is Root already, or the typed Arabic
-    /// words are filed under one (`typedRoots`, once the answer for this text is in).
+    /// Whether the search in hand can be asked by root: Match is Root already, or Arabic words are
+    /// typed. Never waiting on `typedRoots`: the row is the first of the results, and one that
+    /// arrives late moves every row under it (`QuranWordRootSwitch.offered`).
     private var rootSwitchShows: Bool {
         if compiledSearch.root != nil { return true }
-        guard MorphologyStore.isBundled, searchFilters.goTo == nil, let known = typedRoots, !known.roots.isEmpty else { return false }
-        return known.asked == compiledSearch.semantic
+        return searchFilters.goTo == nil && QuranWordRootSwitch.offered(for: compiledSearch.semantic)
     }
 
     /// Word or Root (Abu, 2026-12-20: "allow me to only search just for what I searched or all
@@ -6172,14 +6250,15 @@ struct QuranView: View {
     /// a tap also brings those forward when the AI's list was the one showing.
     private var rootSwitchSection: some View {
         let known = typedRoots?.asked == compiledSearch.semantic ? typedRoots : nil
+        let typedWords = QuranWordRootSwitch.wordCount(compiledSearch.semantic)
         return Section {
-            QuranWordRootSwitch(filters: $searchFilters, known: known) { _ in
+            QuranWordRootSwitch(filters: $searchFilters, known: known, typedWords: typedWords) { _ in
                 if !showKeywordResults { showKeywordResults = true }
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets())
         } footer: {
-            QuranWordRootCaption(byRoot: compiledSearch.root != nil, known: known)
+            QuranWordRootCaption(byRoot: compiledSearch.root != nil, known: known, typedWords: typedWords)
         }
     }
     #endif
@@ -6420,18 +6499,20 @@ struct QuranView: View {
         let descending = searchListsDescending
 
         if quranData.parseSurahCountQuery(from: compiled.navigation) != nil {
-            clearAyahSearchState()
+            clearAyahSearchState(typed: txt)
+            // Its answer is the surah list; there are no ayahs to wait for.
+            ayahSearchReturned = true
             return
         }
 
         // Empty text, a Go To (a place, not text), or the Ayahs section switched off.
         guard !query.isEmpty, searchFilters.shows(.ayahs) else {
-            clearAyahSearchState()
+            clearAyahSearchState(typed: txt)
             return
         }
 
         if getSurahAndAyah(from: compiled.navigation).surah != nil {
-            clearAyahSearchState()
+            clearAyahSearchState(typed: txt)
             return
         }
 
@@ -6439,8 +6520,20 @@ struct QuranView: View {
         // still needs the index; `.onChange(of: isVerseSearchReady)` re-runs this once it lands.
         quranData.ensureVerseSearchIndex()
         guard quranData.isVerseSearchReady else {
-            clearAyahSearchState()
+            clearAyahSearchState(typed: txt)
             return
+        }
+
+        // Letters typed over the browsing page wait for nothing: there is no list on screen to spare, and
+        // the page is only held until this answers (`holdsBrowsePage`), half a second at the most.
+        let debounce = debounce && searchPageShown
+        if !searchPageShown, searchHoldTask == nil {
+            searchHoldTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                guard !Task.isCancelled else { return }
+                searchHoldTask = nil
+                searchPageShown = true
+            }
         }
 
         #if os(iOS)
@@ -6465,52 +6558,74 @@ struct QuranView: View {
             }
             guard shouldContinue else { return }
 
-            let (first, more) = await fetchHitsOffMain(query: query, scope: scope, limit: hitPageSize, offset: 0,
-                                                       descending: descending)
-            guard !Task.isCancelled else { return }
-            // The exact page lands the moment it is back; the ranked lane (which on a cold index also
-            // builds its corpus lanes) used to hold it until both were done (Tilawa Guide, Phase 4).
-            await MainActor.run {
-                guard query == compiledSearch.exact, compiledSearch.root == nil, scope == searchScope else { return }
-                // NOT animated - like every other searchText-driven List mutation (see the SearchBar
-                // binding note): the keyword and AI pipelines land in separate passes, and an animated
-                // apply racing another in-flight animated diff is the collection-view assertion crash.
-                prewarmHighlightCaches(for: first)
-                verseHits = dedupedHits(first)
-                hasMoreHits = more
-                rankedOutcome = nil
-                rootRows = nil
+            // The ranked lane is asked beside the exact scan, not after it, so the two answers can land in
+            // one update. Landing one and then the other took TOP AYAH RESULTS off the page and put it back
+            // on every letter, and the whole list jumped up and down with it (Abu, 2026-12-21).
+            let lane = AppPerformance.shouldAvoidBroadPrewarm ? nil : rankedQuery.map { words in
+                Task { await fetchRankedOffMain(query: words, scope: scope, limit: rankedAsked, descending: descending) }
             }
-            // The reduced tier runs the lane only where the exact list cannot answer alone: two or
-            // more words, or a single word the exact scan found nothing for (a likely typo).
-            // Best Match asked for the ranked list by name, so that tier's economy does not apply to it.
-            guard let rankedQuery else {
-                #if os(iOS)
-                // A Match rule or a Without the lane cannot read: the switch still wants the roots.
-                await landTypedRoots(for: compiled, scope: scope)
-                #endif
-                return
-            }
-            // Typed tashkeel is the ranked lane's to answer (`TashkeelRank`), so that tier runs it too.
-            if AppPerformance.shouldAvoidBroadPrewarm, !first.isEmpty, rankedAsked == Self.rankedHitLimit,
-               rankedQuery.split(whereSeparator: { $0.isWhitespace }).count < 2,
-               !TashkeelRank.carriesMarks(rankedQuery) { return }
-            guard !Task.isCancelled else { return }
-            let ranked = await fetchRankedOffMain(query: rankedQuery, scope: scope, limit: rankedAsked, descending: descending)
-            guard !Task.isCancelled else { return }
-            await MainActor.run {
-                guard query == compiledSearch.exact, compiledSearch.root == nil, scope == searchScope else { return }
-                if let ranked { prewarmHighlightCaches(for: ranked.hits) }
-                rankedOutcome = ranked
-                typedRoots = ranked
+            await withTaskCancellationHandler {
+                let (first, more) = await fetchHitsOffMain(query: query, scope: scope, limit: hitPageSize, offset: 0,
+                                                           descending: descending)
+                guard !Task.isCancelled else { return }
+                // A cold index still builds the lane's own word lists, which takes far longer than the scan:
+                // the exact page does not wait for that (Tilawa Guide, Phase 4), and the lane lands by itself.
+                let early = await lane?.value(within: 0.3)
+                guard !Task.isCancelled else { return }
+                await MainActor.run {
+                    guard query == compiledSearch.exact, compiledSearch.root == nil, scope == searchScope else { return }
+                    // NOT animated - like every other searchText-driven List mutation (see the SearchBar
+                    // binding note): the keyword and AI pipelines land in separate passes, and an animated
+                    // apply racing another in-flight animated diff is the collection-view assertion crash.
+                    prewarmHighlightCaches(for: first)
+                    if let ranked = early ?? nil { prewarmHighlightCaches(for: ranked.hits) }
+                    verseHits = dedupedHits(first)
+                    hasMoreHits = more
+                    rankedOutcome = early ?? nil
+                    if let early { typedRoots = early }
+                    rootRows = nil
+                    showSearchPage()
+                }
+                guard early == nil else { return }
+                // The reduced tier runs the lane only where the exact list cannot answer alone: two or
+                // more words, or a single word the exact scan found nothing for (a likely typo).
+                // Best Match asked for the ranked list by name, so that tier's economy does not apply to it.
+                guard let rankedQuery else {
+                    #if os(iOS)
+                    // A Match rule or a Without the lane cannot read: the switch still wants the roots.
+                    await landTypedRoots(for: compiled, scope: scope)
+                    #endif
+                    return
+                }
+                // Typed tashkeel is the ranked lane's to answer (`TashkeelRank`), so that tier runs it too.
+                if AppPerformance.shouldAvoidBroadPrewarm, !first.isEmpty, rankedAsked == Self.rankedHitLimit,
+                   rankedQuery.split(whereSeparator: { $0.isWhitespace }).count < 2,
+                   !TashkeelRank.carriesMarks(rankedQuery) { return }
+                guard !Task.isCancelled else { return }
+                let ranked: QuranRankedSearch.Outcome?
+                if let lane {
+                    ranked = await lane.value
+                } else {
+                    ranked = await fetchRankedOffMain(query: rankedQuery, scope: scope, limit: rankedAsked, descending: descending)
+                }
+                guard !Task.isCancelled else { return }
+                await MainActor.run {
+                    guard query == compiledSearch.exact, compiledSearch.root == nil, scope == searchScope else { return }
+                    if let ranked { prewarmHighlightCaches(for: ranked.hits) }
+                    rankedOutcome = ranked
+                    typedRoots = ranked
+                }
+            } onCancel: {
+                lane?.cancel()
             }
         }
     }
 
     private var searchDisplayContext: SearchDisplayContext {
         // The Go To keyword rides in front of the typed text here; operator shaping never does (a
-        // surah NAME is not split on `&`).
-        let navigation = compiledSearch.navigation
+        // surah NAME is not split on `&`). Nothing at all while the browsing page is held.
+        let held = holdsBrowsePage
+        let navigation = held ? "" : compiledSearch.navigation
         let pageJuzQuery = parsePageJuzQuery(from: navigation)
         let exactMatch = getSurahAndAyah(from: navigation)
         let surahCountQuery = quranData.parseSurahCountQuery(from: navigation)
@@ -6540,7 +6655,7 @@ struct QuranView: View {
 
         return SearchDisplayContext(
             // Makki, a juz or a surah pick lists its surahs with nothing typed.
-            isSearching: !searchText.isEmpty || searchFilters.narrowsSurahList,
+            isSearching: (!searchText.isEmpty && !held) || searchFilters.narrowsSurahList,
             favoriteSurahs: Set(settings.favoriteSurahs),
             bookmarkedAyahs: Set(settings.bookmarkedAyahs.map(\.id)),
             pageJuzQuery: pageJuzQuery,
@@ -6569,6 +6684,36 @@ struct QuranView: View {
             columnDetailRoute: columnDetailRoute,
             columnDetailJuz: columnDetailJuz
         )
+    }
+}
+
+private extension Task where Failure == Never {
+    /// The value when it is ready inside `seconds`, nil when it is not. The task itself carries on.
+    func value(within seconds: Double) async -> Success? {
+        await withCheckedContinuation { continuation in
+            let first = FirstAnswer(continuation)
+            Task<Void, Never> { first.give(await self.value) }
+            Task<Void, Never> {
+                try? await Task<Never, Never>.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+                first.give(nil)
+            }
+        }
+    }
+}
+
+/// The value and the clock race; whichever is first answers, and the other is dropped.
+private final class FirstAnswer<Value>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Value?, Never>?
+
+    init(_ continuation: CheckedContinuation<Value?, Never>) { self.continuation = continuation }
+
+    func give(_ value: Value?) {
+        lock.lock()
+        let waiting = continuation
+        continuation = nil
+        lock.unlock()
+        waiting?.resume(returning: value)
     }
 }
 

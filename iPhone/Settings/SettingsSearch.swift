@@ -40,7 +40,7 @@ enum SettingsQuranPage: String, CaseIterable, Hashable {
         case .readingViewMore, .arabicTextMore: return "ellipsis"
         case .recitation: return "headphones"
         case .readingView: return "book"
-        case .arabicText: return "textformat.ar"
+        case .arabicText: return NewerSymbol.named("textformat.ar")
         case .englishText: return "textformat"
         case .englishTranslations: return "character.book.closed.fill"
         case .otherLanguages: return "globe"
@@ -80,7 +80,7 @@ enum SettingsQuranPage: String, CaseIterable, Hashable {
 #if HAS_ADHAN
 /// The prayer settings' sub-screens.
 enum SettingsAdhanPage: String, CaseIterable, Hashable {
-    case prayerCalculation, travelingMode, flightMode, optionalPrayers, manualOffsets, customPrayerNames, sky, skyColors
+    case prayerCalculation, travelingMode, flightMode, optionalPrayers, manualOffsets, customPrayerNames, timeFormat, sky, skyColors
 
     var title: String {
         switch self {
@@ -90,6 +90,7 @@ enum SettingsAdhanPage: String, CaseIterable, Hashable {
         case .optionalPrayers: return String(localized: "Optional Prayers")
         case .manualOffsets: return String(localized: "Manual Offsets")
         case .customPrayerNames: return String(localized: "Custom Prayer Names")
+        case .timeFormat: return String(localized: "Time Format")
         case .sky: return String(localized: "Sky")
         case .skyColors: return String(localized: "Sky Colors")
         }
@@ -103,7 +104,8 @@ enum SettingsAdhanPage: String, CaseIterable, Hashable {
         case .optionalPrayers: return "moon.stars"
         case .manualOffsets: return "slider.horizontal.3"
         case .customPrayerNames: return "character.cursor.ibeam"
-        case .sky: return "sun.horizon.fill"
+        case .timeFormat: return "clock"
+        case .sky: return NewerSymbol.named("sun.horizon.fill")
         case .skyColors: return "paintpalette"
         }
     }
@@ -116,6 +118,7 @@ enum SettingsAdhanPage: String, CaseIterable, Hashable {
         case .optionalPrayers: return String(localized: "Duha, Islamic midnight, last third")
         case .manualOffsets: return String(localized: "Nudge each prayer and the Hijri date")
         case .customPrayerNames: return String(localized: "Call the prayers what you call them")
+        case .timeFormat: return String(localized: "12 or 24 hours, with or without AM and PM")
         case .sky: return String(localized: "Sun arc, moon and stars, skyline, colors")
         case .skyColors: return String(localized: "Two colors per prayer for the sky")
         }
@@ -124,7 +127,9 @@ enum SettingsAdhanPage: String, CaseIterable, Hashable {
 
 /// The notification settings' sub-screens.
 enum SettingsNotificationsPage: String, CaseIterable, Hashable {
-    case prayerReminders, naggingMode
+    /// `naggingMode` is Prayer Notifications too, named for the row a tip or a search result is about; the rest
+    /// of what nagging has is `naggingOptions`.
+    case prayerReminders, naggingMode, naggingOptions
     /// Prayer Notifications' More Options: the wording switches (Settings Redesign Design.md).
     case prayerRemindersMore
     #if HAS_QURAN
@@ -136,6 +141,7 @@ enum SettingsNotificationsPage: String, CaseIterable, Hashable {
         case .prayerReminders: return String(localized: "Prayer Notifications")
         case .prayerRemindersMore: return String(localized: "More Options")
         case .naggingMode: return String(localized: "Nagging Mode")
+        case .naggingOptions: return String(localized: "Nagging Options")
         #if HAS_QURAN
         case .sunnahReminders: return String(localized: "Sunnah Reminders")
         #endif
@@ -147,6 +153,7 @@ enum SettingsNotificationsPage: String, CaseIterable, Hashable {
         case .prayerReminders: return "bell.and.waves.left.and.right.fill"
         case .prayerRemindersMore: return "ellipsis"
         case .naggingMode: return "exclamationmark.bubble.fill"
+        case .naggingOptions: return "slider.horizontal.3"
         #if HAS_QURAN
         case .sunnahReminders: return "bell.badge"
         #endif
@@ -158,6 +165,7 @@ enum SettingsNotificationsPage: String, CaseIterable, Hashable {
         case .prayerReminders: return String(localized: "Each prayer's alert, lead time and adhan")
         case .prayerRemindersMore: return String(localized: "English meanings, end times")
         case .naggingMode: return String(localized: "Asks \u{201C}Did you pray?\u{201D} until you answer")
+        case .naggingOptions: return String(localized: "How often, the tone, a pause")
         #if HAS_QURAN
         case .sunnahReminders: return String(localized: "Al-Kahf on Friday, al-Mulk before sleep")
         #endif
@@ -186,7 +194,7 @@ enum SettingsHadithPage: String, CaseIterable, Hashable {
     var systemImage: String {
         switch self {
         case .readingView: return "book"
-        case .arabicText: return "textformat.ar"
+        case .arabicText: return NewerSymbol.named("textformat.ar")
         case .englishText: return "textformat"
         case .favorites: return "star"
         }
@@ -224,7 +232,7 @@ enum SettingsIslamPage: String, CaseIterable, Hashable {
 
     var systemImage: String {
         switch self {
-        case .arabicText: return "textformat.ar"
+        case .arabicText: return NewerSymbol.named("textformat.ar")
         // An Arabic letter in both languages: "abc" drew Latin letters for the Arabic alphabet.
         case .alphabet: return "character.ar"
         case .libraries: return "square.grid.2x2"
@@ -762,7 +770,8 @@ enum SettingsSearchDestinationView {
         case .notificationReminders: MoreNotificationView()
         case .notificationsPage(.prayerReminders): MoreNotificationView()
         case .notificationsPage(.prayerRemindersMore): PrayerNotificationWordingView()
-        case .notificationsPage(.naggingMode): NaggingModeView()
+        case .notificationsPage(.naggingMode): MoreNotificationView()
+        case .notificationsPage(.naggingOptions): NaggingOptionsView()
         #if HAS_QURAN
         case .notificationsPage(.sunnahReminders): SunnahRemindersView()
         #endif

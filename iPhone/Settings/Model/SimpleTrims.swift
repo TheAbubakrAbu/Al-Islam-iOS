@@ -92,7 +92,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
             case .adhan: return "safari.fill"
             case .quran: return "character.book.closed.ar"
             case .listReader: return "list.bullet"
-            case .pageReader: return "book.pages"
+            case .pageReader: return NewerSymbol.named("book.pages")
             case .playback: return "play.circle"
             case .hadith: return "text.book.closed.fill"
             case .hadithBook: return "books.vertical.fill"

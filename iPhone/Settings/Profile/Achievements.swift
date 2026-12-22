@@ -358,7 +358,7 @@ enum AlIslamBadge: String, CaseIterable, Identifiable {
         case .dhikrHundredThousand: return "moon.stars.fill"
         case .dhikrThreeDays:       return "flame"
         case .dhikrWeek:            return "flame.fill"
-        case .dhikrMonth:           return "calendar.badge.checkmark"
+        case .dhikrMonth:           return NewerSymbol.named("calendar.badge.checkmark")
         case .dhikrHundredDays:     return "sparkles"
         }
     }

@@ -172,7 +172,7 @@ struct PrayerList: View {
         if let bell { states.append(bell.spokenState) }
         if isExpanded { states.append(String(localized: "expanded")) }
         return PrayerAccessibility(
-            label: "\(name), \(settings.formatDate(prayer.time))",
+            label: "\(name), \(ClockFormat.spoken(prayer.time))",
             value: states.joined(separator: ", "),
             isExpanded: isExpanded,
             bellMode: bell,
@@ -548,10 +548,9 @@ struct PrayerList: View {
 
     @ViewBuilder
     private func gridContent(prayers: [Prayer], isComparisonBaseline: Bool = false, highlightsCurrent: Bool = true) -> some View {
-        // The 4.6.4 table, back since 2026-10-26 (Abu: "grid and tiles a lot of overlap ... bring back
-        // old grid"): wide gaps, nothing drawn behind a cell. The welled cell of 2026-10-03 is the
-        // Centered Tiles' now (`PrayerCenteredTile`). The current prayer is the plain accent: there is no
-        // tint under it here.
+        // A plain table: the time large under each name, hairlines between, nothing drawn behind a cell but
+        // the current one's well, as in Compact Rows and Two Columns (Abu, 2026-12-21: "make simple grid
+        // adhan look better"). Filled Cards is the board where every cell has a well.
         let columnCount = prayers.count == 4 ? 2 : 3
 
         // The board at the reader's text size, or a size or two smaller, all at once; past that a
@@ -567,7 +566,7 @@ struct PrayerList: View {
                 // The last resort, drawn whatever its width: a trim rather than a cut word.
                 .minimumScaleFactor(0.8)
         }
-        .padding(.horizontal, -20)
+        .padding(.horizontal, -12)
         .lineLimit(1)
 
         expandedPrayerDetail(for: prayers)
@@ -579,22 +578,29 @@ struct PrayerList: View {
         let currentName = currentPrayerName
         let currentIndex = prayers.firstIndex { $0.nameTransliteration == live.currentPrayer?.nameTransliteration }
         let accent = settings.accentColor.accent2
+        // The current cell's TEXT; its well keeps the plain accent, as on the tiles.
+        let textAccent = tileTextAccent(accent)
+        // Empty places after the last prayer, so the line over the last row runs the board's whole width.
+        let places = (prayers.count + columns - 1) / columns * columns
 
         // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
         // each self-sizing pass, which iOS 26 traps on.
-        return SummaryTileGrid(columns: columns, spacing: 12) {
+        return SummaryTileGrid(columns: columns, spacing: 0) {
             ForEach(Array(prayers.enumerated()), id: \.element.stableDisplayID) { index, prayer in
                 let color: Color = isComparisonBaseline
                     ? .secondary
-                    : (highlightsCurrent ? prayerColor(at: index, currentIndex: currentIndex, accent: accent) : .primary)
+                    : (highlightsCurrent ? prayerColor(at: index, currentIndex: currentIndex, accent: textAccent) : .primary)
                 let isCurrent = highlightsCurrent && !isComparisonBaseline
                     && (currentName?.contains(prayer.nameTransliteration) ?? false)
 
                 PrayerGridCell(
                     prayer: prayer,
                     color: color,
+                    isCurrent: isCurrent,
+                    accent: accent,
                     trackerMark: isComparisonBaseline ? nil : trackerMark(for: prayer)
                 )
+                .modifier(PrayerGridRules(index: index, columns: columns))
                 .contentShape(Rectangle())
                 .onTapGesture {
                     togglePrayerExpansion(for: prayer)
@@ -607,12 +613,23 @@ struct PrayerList: View {
                     showsBell: false
                 ))
             }
+
+            ForEach(prayers.count..<max(places, prayers.count), id: \.self) { index in
+                Color.clear
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 1)
+                    .frame(maxHeight: .infinity)
+                    .modifier(PrayerGridRules(index: index, columns: columns))
+                    .accessibilityHidden(true)
+            }
         }
     }
 
     @ViewBuilder
     private func splitContent(prayers: [Prayer], isComparisonBaseline: Bool = false, highlightsCurrent: Bool = true) -> some View {
-        let midpoint = Int(floor(Double(prayers.count) / 2.0))
+        // The left column first: an odd day (a traveler's four with midnight) leaves its gap at the foot of
+        // the right one, where a list ends. Rounded down, the gap was under the left column.
+        let midpoint = (prayers.count + 1) / 2
         let indexed = Array(prayers.enumerated())
         let currentIndex = prayers.firstIndex { $0.nameTransliteration == live.currentPrayer?.nameTransliteration }
         let textAccent = tileTextAccent(settings.accentColor.accent2)
@@ -735,9 +752,8 @@ struct PrayerList: View {
 
     private static let rowCellSpacing: CGFloat = 3
 
-    /// The cells on `lines` even lines (`BalancedLinesLayout`): every cell as wide as one on the longest
-    /// line, in columns that line up. Asked their ideal they ask for the widest cell's width once
-    /// per place on the longest line, which is what `ShrinkTogether` measures.
+    /// The cells on `lines` even lines, in columns that line up (`BalancedLinesLayout`). Asked its ideal the
+    /// board asks for what its columns need, which is what `ShrinkTogether` measures.
     private func rowBoard(prayers: [Prayer], lines: Int, isComparisonBaseline: Bool,
                           highlightsCurrent: Bool) -> some View {
         OneRow {
@@ -844,7 +860,7 @@ struct PrayerList: View {
                     timeWindowText: timeWindowText(for: prayer, in: prayers),
                     referenceText: prayerReferenceText(for: prayer),
                     headerAccessory: AnyView(
-                        Text(prayer.time, style: .time)
+                        Text(ClockFormat.string(prayer.time))
                             .font(.caption2.monospacedDigit().weight(.medium))
                             .fixedSize()
                     )
@@ -937,7 +953,7 @@ struct PrayerList: View {
             // Without AM or PM: Fajr is the morning's and Isha the night's, and the two letters are what
             // pushed the time past a third of the 40 mm face. The sky card above and the opened prayer
             // say the time in full, and so does VoiceOver.
-            Text(prayer.time, format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute())
+            ClockText(prayer.time, period: .hidden)
                 .font(.caption.monospacedDigit().weight(.medium))
         }
         .foregroundColor(color)
@@ -1445,29 +1461,21 @@ struct PrayerList: View {
             // Tapping cycles the three modes; long-pressing jumps straight to one. Without this the only way
             // to reach "prenotification" from off was two taps through a mode you didn't want.
             .contextMenu {
-                Text("Notifications")
-                    .foregroundStyle(.secondary)
-
-                Button {
-                    settings.hapticFeedback()
-                    settings.setNotificationMode(.preNotification, for: prayer)
-                } label: {
-                    Label("Prenotification", systemImage: Settings.PrayerNotificationMode.preNotification.symbolName)
-                }
-
-                Button {
-                    settings.hapticFeedback()
-                    settings.setNotificationMode(.atTime, for: prayer)
-                } label: {
-                    Label("Notification", systemImage: Settings.PrayerNotificationMode.atTime.symbolName)
-                }
-
-                Button {
-                    settings.hapticFeedback()
-                    settings.setNotificationMode(.off, for: prayer)
-                } label: {
-                    Label("No Notification", systemImage: Settings.PrayerNotificationMode.off.symbolName)
-                }
+                // The prayer's three, the one that is on lit, in the order the tap goes through them. A
+                // prenotification comes before the prayer AND on time, so it is "Also Before" here, where
+                // its own name does not fit under a bell ("Prenotifica-tion").
+                MenuChoiceRows(
+                    String(localized: "Notifications"),
+                    choices: [
+                        MenuChoice(Settings.PrayerNotificationMode.off, String(localized: "Off"),
+                                   systemImage: Settings.PrayerNotificationMode.off.symbolName),
+                        MenuChoice(.atTime, String(localized: "On Time", comment: "A prayer's notification: when its time starts"),
+                                   systemImage: Settings.PrayerNotificationMode.atTime.symbolName),
+                        MenuChoice(.preNotification, String(localized: "Also Before", comment: "A prayer's notification: on time and some minutes before it too"),
+                                   systemImage: Settings.PrayerNotificationMode.preNotification.symbolName),
+                    ],
+                    selection: mode
+                ) { settings.setNotificationMode($0, for: prayer) }
 
                 // Pausing them all for the day and the whole Notification Settings page, from the same
                 // hold (Abu, 2026-12-14).
@@ -1762,7 +1770,7 @@ private struct PrayerListRowCard<TrailingContent: View>: View {
 
                     Spacer(minLength: 8)
 
-                    Text(prayer.time, style: .time)
+                    ClockText(prayer.time)
                         #if os(iOS)
                         .font(.subheadline)
                         #else
@@ -1914,7 +1922,7 @@ private struct PrayerDetailBlock: View {
                 ForEach(components, id: \.name) { component in
                     (
                         componentLabel(component)
-                            + Text(component.time, style: .time)
+                            + Text(ClockFormat.string(component.time))
                     )
                     // Led right to left in Arabic: the label key is all arguments and punctuation, so
                     // nothing set the line's direction and the time drew before the name.
@@ -1973,7 +1981,7 @@ private struct PrayerDetailBlock: View {
                let otherAsr = settings.otherMadhabAsrTime(onSameDayAs: prayer.time) {
                 (
                     Text(settings.hanafiMadhab ? "Standard Asr: " : "Hanafi Asr: ")
-                        + Text(otherAsr, style: .time)
+                        + Text(ClockFormat.string(otherAsr))
                 )
                 .foregroundColor(.primary)
                 .font(.footnote)
@@ -2308,6 +2316,61 @@ private extension Prayer {
     }
 }
 
+/// A time on the reader's clock (`ClockFormat`), which it follows itself: a cell whose prayer has not
+/// changed is not drawn again, so a time it wrote once would stay on the old clock after a change of
+/// Time Format.
+struct ClockText: View {
+    /// Where AM or PM goes.
+    enum Period {
+        /// In the line, as the language writes it.
+        case inline
+        /// In the line, small beside large digits.
+        case small
+        /// Small, on a line of its own.
+        case under
+        /// Left out, for a place too narrow for it whose order already tells morning from evening.
+        case hidden
+    }
+
+    private let time: Date
+    private let period: Period
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+
+    init(_ time: Date, period: Period = .inline) {
+        self.time = time
+        self.period = period
+    }
+
+    private static let small = Font.caption2.weight(.semibold)
+
+    var body: some View {
+        let parts = ClockFormat.parts(time)
+        switch period {
+        case .inline:
+            Text(ClockFormat.string(time))
+        case .small:
+            if let word = parts.period {
+                if ClockFormat.periodLeads {
+                    Text(word + "\u{2009}").font(Self.small) + Text(parts.digits)
+                } else {
+                    Text(parts.digits) + Text("\u{2009}" + word).font(Self.small)
+                }
+            } else {
+                Text(parts.digits)
+            }
+        case .under:
+            VStack(spacing: 0) {
+                Text(parts.digits)
+                if let word = parts.period {
+                    Text(word).font(Self.small).opacity(0.8)
+                }
+            }
+        case .hidden:
+            Text(parts.digits)
+        }
+    }
+}
+
 /// One tile of the Tiles layout, the default board as 4.6.5 shipped it: the icon and the bell across
 /// the top, then the name and the time, all leading, on clear glass. Only the CURRENT prayer's tile is
 /// tinted, so the one that matters reads at a glance instead of competing with five other filled
@@ -2347,7 +2410,7 @@ private struct PrayerGlassTile<Bell: View>: View {
                 #endif
             }
 
-            Text(prayer.time, style: .time)
+            ClockText(prayer.time)
                 .font(.subheadline.monospacedDigit())
                 .foregroundColor(color)
         }
@@ -2403,7 +2466,7 @@ private struct PrayerCenteredTile<Bell: View>: View {
                 #endif
             }
 
-            Text(prayer.time, style: .time)
+            ClockText(prayer.time)
                 .font(.footnote.weight(.semibold).monospacedDigit())
                 .foregroundColor(color)
         }
@@ -2420,25 +2483,28 @@ private struct PrayerCenteredTile<Bell: View>: View {
     }
 }
 
-/// One cell of the Grid layout: the flat table of 4.6.4, back since 2026-10-26 (Abu: "bring back old
-/// grid"). Icon and bold name on one centred line, the time under it, nothing drawn behind them; the
-/// board's air is the wide gaps. The current prayer is the accent and the past ones dim, the rule every
-/// layout shares, and the tracker dot stays beside the name. No bell and no well: those are the Tiles'.
+/// One cell of the Grid layout: the prayer's symbol and name on one quiet line, its time large under them
+/// with AM or PM small beside it. The current prayer sits in the accent well every layout marks it with,
+/// the past ones dim, and the tracker's dot stays beside the name. No bell: those are the cards'.
+///
+/// Until 2026-12-21 it was the flat table of 4.6.4, a bold name over a lighter time of the same size with
+/// the current prayer told only by its colour.
 private struct PrayerGridCell: View {
     let prayer: Prayer
     let color: Color
+    let isCurrent: Bool
+    let accent: Color
     var trackerMark: PrayerMark? = nil
 
     var body: some View {
-        VStack(alignment: .center, spacing: 2) {
-            HStack(spacing: 4) {
+        VStack(spacing: 4) {
+            HStack(spacing: 5) {
                 Image(systemName: prayer.image)
-                    .font(.subheadline)
-                    .padding([.trailing, .bottom], -2)
+                    .font(.caption.weight(.semibold))
                     .accessibilityHidden(true)
 
                 Text(prayer.compactDisplayName)
-                    .font(.subheadline.weight(.bold))
+                    .font(.footnote.weight(isCurrent ? .heavy : .semibold))
                     .lineLimit(nil)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -2448,21 +2514,51 @@ private struct PrayerGridCell: View {
                 #endif
             }
 
-            Text(prayer.time, style: .time)
-                .font(.subheadline.monospacedDigit())
+            ClockText(prayer.time, period: .small)
+                .font(.system(.title3, design: .rounded).weight(.semibold).monospacedDigit())
         }
         .foregroundColor(color)
-        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .padding(.horizontal, 6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(PrayerCellWell(isCurrent: isCurrent, accent: accent, cornerRadius: 14, neutralOpacity: 0))
+        // Clear of the lines around it.
+        .padding(5)
+    }
+}
+
+/// The Grid's hairlines, drawn by each cell on the sides it shares: over it from the second row on, and
+/// before it from the second column on.
+private struct PrayerGridRules: ViewModifier {
+    let index: Int
+    let columns: Int
+
+    private var line: some View { Color.primary.opacity(0.12) }
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .top) {
+                if index >= columns { line.frame(height: 0.5) }
+            }
+            .overlay(alignment: .leading) {
+                if index % columns > 0 { line.frame(width: 0.5).padding(.vertical, 12) }
+            }
     }
 }
 
 /// Compact Rows' board: its cells on `lines` lines as even as they go, the longer lines first (nine on
-/// two = 5 + 4, seven on three = 3 + 2 + 2). Every cell is as wide as one on the longest line, and every
-/// line starts at the same edge, so the columns line up down the board and a shorter line ends early.
-/// (Until 2026-12-20 a shorter line sat centred, half a cell off the one over it: "I hate the misalignment
-/// looks horrible".) Lines are as tall as their tallest cell. Asked its ideal width it asks for
-/// the widest cell once per place on the longest line, which is what `ViewThatFits` measures. Mirrors
-/// itself in a right-to-left interface, as every `Layout` does.
+/// two = 5 + 4, seven on three = 3 + 2 + 2). Every line starts at the same edge and shares its columns
+/// with the others, so they line up down the board and a shorter line ends early. (Until 2026-12-20 a
+/// shorter line sat centred, half a cell off the one over it: "I hate the misalignment looks horrible".)
+///
+/// The columns are equal while every cell fits an equal share. When one does not, a traveler's
+/// "Maghrib/Isha" beside "Fajr", each column takes what its widest cell needs and the room left over is
+/// shared out evenly. Until 2026-12-21 they were always equal, so that one name sent five prayers onto a
+/// second line with room to spare on the first (Abu: "why doesn't that fit in a row").
+///
+/// Lines are as tall as their tallest cell. Asked its ideal width it asks for the columns' own widths,
+/// which is what `ViewThatFits` measures. Mirrors itself in a right-to-left interface, as every `Layout`
+/// does.
 @available(iOS 16.0, watchOS 9.0, *)
 struct BalancedLinesLayout: Layout {
     let lines: Int
@@ -2478,46 +2574,68 @@ struct BalancedLinesLayout: Layout {
         return (0..<lineCount).map { $0 < extra ? base + 1 : base }
     }
 
-    private func places(_ counts: [Int]) -> Int { max(counts.max() ?? 1, 1) }
-
-    private func cellWidth(_ width: CGFloat?, places: Int, _ subviews: Subviews) -> CGFloat {
-        if let width, width.isFinite {
-            return max(0, (width - spacing * CGFloat(places - 1)) / CGFloat(places))
-        }
-        return subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+    /// The columns' widths in `available` points (the gaps already taken off), from what each needs:
+    /// equal when an equal share is enough for all, else each its own need with the rest shared evenly,
+    /// and in too little room the needs scaled down together.
+    static func columnWidths(needs: [CGFloat], available: CGFloat) -> [CGFloat] {
+        guard !needs.isEmpty else { return [] }
+        let share = max(available, 0) / CGFloat(needs.count)
+        if needs.allSatisfy({ $0 <= share }) { return needs.map { _ in share } }
+        let total = needs.reduce(0, +)
+        guard total <= available else { return needs.map { $0 * max(available, 0) / total } }
+        let spare = (available - total) / CGFloat(needs.count)
+        return needs.map { $0 + spare }
     }
 
-    private func lineHeights(_ counts: [Int], cellWidth: CGFloat, _ subviews: Subviews) -> [CGFloat] {
+    /// The widest cell of each column, over every line.
+    private func needs(_ counts: [Int], _ subviews: Subviews) -> [CGFloat] {
+        var needs = [CGFloat](repeating: 0, count: max(counts.max() ?? 1, 1))
+        var start = 0
+        for count in counts {
+            for column in 0..<count {
+                needs[column] = max(needs[column], subviews[start + column].sizeThatFits(.unspecified).width)
+            }
+            start += count
+        }
+        return needs
+    }
+
+    private func columns(_ width: CGFloat?, _ counts: [Int], _ subviews: Subviews) -> [CGFloat] {
+        let needs = needs(counts, subviews)
+        guard let width, width.isFinite else { return needs }
+        return Self.columnWidths(needs: needs, available: width - spacing * CGFloat(needs.count - 1))
+    }
+
+    private func lineHeights(_ counts: [Int], columns: [CGFloat], _ subviews: Subviews) -> [CGFloat] {
         var start = 0
         return counts.map { count in
             defer { start += count }
-            return subviews[start..<start + count]
-                .map { $0.sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)).height }
+            return (0..<count)
+                .map { subviews[start + $0].sizeThatFits(ProposedViewSize(width: columns[$0], height: nil)).height }
                 .max() ?? 0
         }
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let counts = Self.counts(subviews.count, lines: lines)
-        let places = places(counts)
-        let width = cellWidth(proposal.width, places: places, subviews)
-        let heights = lineHeights(counts, cellWidth: width, subviews)
-        return CGSize(width: width * CGFloat(places) + spacing * CGFloat(places - 1),
+        let columns = columns(proposal.width, counts, subviews)
+        let heights = lineHeights(counts, columns: columns, subviews)
+        return CGSize(width: columns.reduce(0, +) + spacing * CGFloat(columns.count - 1),
                       height: heights.reduce(0, +) + lineSpacing * CGFloat(max(heights.count - 1, 0)))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let counts = Self.counts(subviews.count, lines: lines)
-        let places = places(counts)
-        let width = cellWidth(bounds.width, places: places, subviews)
-        let heights = lineHeights(counts, cellWidth: width, subviews)
+        let columns = columns(bounds.width, counts, subviews)
+        let heights = lineHeights(counts, columns: columns, subviews)
         var start = 0
         var y = bounds.minY
         for (line, count) in counts.enumerated() {
+            var x = bounds.minX
             for column in 0..<count {
-                let x = bounds.minX + CGFloat(column) * (width + spacing) + width / 2
-                subviews[start + column].place(at: CGPoint(x: x, y: y + heights[line] / 2), anchor: .center,
-                                               proposal: ProposedViewSize(width: width, height: heights[line]))
+                subviews[start + column].place(at: CGPoint(x: x + columns[column] / 2, y: y + heights[line] / 2), anchor: .center,
+                                               proposal: ProposedViewSize(width: columns[column], height: heights[line]))
+                x += columns[column] + spacing
             }
             start += count
             y += heights[line] + lineSpacing
@@ -2527,9 +2645,9 @@ struct BalancedLinesLayout: Layout {
 
 /// One cell of Compact Rows: the name, the icon, then the time, centred, on nothing; the current
 /// prayer's cell sits in the accent well (the Centered Tiles' `PrayerCellWell`), so the one that
-/// matters reads along the line. The time drops AM/PM: six clocks side by side have no room for it,
-/// and the order of the day already says which is which (VoiceOver still reads the full time from the
-/// list's label). The tracker's dot rides the cell's top corner, out of the name's way.
+/// matters reads along the line. AM or PM has a line of its own under the digits, since six whole times
+/// do not fit side by side; until 2026-12-21 it was left out (Abu: "for compact rows why don't we mention
+/// AM/PM?"). The tracker's dot rides the cell's top corner, out of the name's way.
 private struct PrayerRowCell: View {
     let prayer: Prayer
     let color: Color
@@ -2553,7 +2671,7 @@ private struct PrayerRowCell: View {
                 .frame(height: iconHeight)
                 .accessibilityHidden(true)
 
-            Text(Self.clock(prayer.time))
+            ClockText(prayer.time, period: .under)
                 .font(.subheadline.weight(.semibold).monospacedDigit())
         }
         .foregroundColor(color)
@@ -2570,20 +2688,6 @@ private struct PrayerRowCell: View {
         }
         #endif
         .background(PrayerCellWell(isCurrent: isCurrent, accent: accent, cornerRadius: 14, neutralOpacity: 0))
-    }
-
-    /// "5:31" from "5:31 AM", the locale's own short time with its AM/PM symbol taken out; a 24-hour
-    /// clock ("17:31") has none to take.
-    static func clock(_ time: Date) -> String {
-        let formatter = DateFormatter.timeEN
-        let whole = formatter.string(from: time)
-        for symbol in [formatter.amSymbol, formatter.pmSymbol] {
-            guard let symbol, !symbol.isEmpty, whole.contains(symbol) else { continue }
-            let clock = whole.replacingOccurrences(of: symbol, with: "")
-                .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\u{202F}\u{00A0}")))
-            return clock.isEmpty ? whole : clock
-        }
-        return whole
     }
 }
 
@@ -2639,7 +2743,7 @@ private struct SplitPrayerRow: View {
     }
 
     private var time: some View {
-        Text(prayer.time, style: .time)
+        ClockText(prayer.time)
             .font(.footnote.weight(.semibold).monospacedDigit())
             .fixedSize()
     }

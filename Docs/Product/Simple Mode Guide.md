@@ -107,7 +107,7 @@ Since Simple Mode v2 (2026-10-20) the table of what Simple hides is generated fr
 
 ### Rule 9 (v2): Simple acts once
 
-Turning Simple Mode on turns every settings screen's Show Advanced Settings switch off (two screens carry one since 2026-10-25: Prayer Calculation and Nagging Mode), once, on the off-to-on edge (`Settings.foldAllAdvancedSettings()`, called from `simpleMode`'s `didSet`). It is the single place Simple does something other than hide, and the Simple Mode page says so. Turning Simple off restores nothing (rule 5: no memory, no key), and each screen's ADVANCED switch is one flip away in both modes; search's reveal still turns the switches on while Simple is on.
+Turning Simple Mode on turns every settings screen's Show Advanced Settings switch off (one screen carries one since 2026-12-22: Prayer Calculation), once, on the off-to-on edge (`Settings.foldAllAdvancedSettings()`, called from `simpleMode`'s `didSet`). It is the single place Simple does something other than hide, and the Simple Mode page says so. Turning Simple off restores nothing (rule 5: no memory, no key), and each screen's ADVANCED switch is one flip away in both modes; search's reveal still turns the switches on while Simple is on.
 
 ### Rule 10 (2026-10-28): a section's own switch wins
 

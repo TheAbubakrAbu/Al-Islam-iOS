@@ -595,7 +595,7 @@ enum TipCatalog {
         AppTip(id: "notif.nagging", area: .notifications, group: InterfaceText("PRAYING ON TIME"), systemImage: "exclamationmark.bubble.fill",
                title: InterfaceText("Nagging Mode"),
                detail: InterfaceText("Asks \u{201C}Did you pray it?\u{201D} as each prayer's time runs out and keeps asking until you answer. You choose when it starts, how often it repeats, which prayers, a check-in after the adhan, the tone, and a pause."),
-               place: InterfaceText("Notifications, Nagging Mode"), destination: .notificationsPage(.naggingMode), tour: true, card: (InterfaceText("Nagging Mode"), InterfaceText("Asks \u{201C}Did you pray?\u{201D} until you answer. Now with its own schedule, tone, and pause.")), beginner: true),
+               place: InterfaceText("Notifications, Prayer Notifications"), destination: .notificationsPage(.naggingMode), tour: true, card: (InterfaceText("Nagging Mode"), InterfaceText("Asks \u{201C}Did you pray?\u{201D} until you answer. Set it beside each prayer\u{2019}s own notification.")), beginner: true),
         AppTip(id: "notif.lockscreen", area: .notifications, group: InterfaceText("PRAYING ON TIME"), systemImage: "hand.tap.fill",
                title: InterfaceText("Answer from the Lock Screen"),
                detail: InterfaceText("Touch and hold a \u{201C}Did you pray?\u{201D} reminder for \u{201C}Yes, on time\u{201D} and \u{201C}Yes, but late\u{201D}. Either one marks the prayer tracker and cancels the rest of that prayer's reminders, without opening the app."),
@@ -666,8 +666,8 @@ enum TipCatalog {
     private static let quran: [AppTip] = [
         AppTip(id: "quran.testmode", area: .quran, group: InterfaceText("READING"), systemImage: "eye.slash",
                title: InterfaceText("Test Mode: recite from memory"),
-               detail: InterfaceText("Test Mode, under the surah's name at the top of the reader, hides the Quran's text in both readers until you tap an ayah, so you can recite from memory and check yourself. Its settings choose whether the Arabic alone or everything hides, whether a tap shows one ayah or everything before it too, and whether Reveal as It's Recited uncovers each ayah as the reciter reaches it. Hide All Again, in the same menu, starts over."),
-               place: InterfaceText("Quran reader, surah name at the top"), destination: .quranPage(.testMode), tour: true, card: (InterfaceText("Test Mode"), InterfaceText("Hide the text, recite from memory, tap an ayah to check."))),
+               detail: InterfaceText("Test Mode, under the book button at the top of the reader, hides the Quran's text in both readers until you tap an ayah, so you can recite from memory and check yourself. Its settings choose whether the Arabic alone or everything hides, whether a tap shows one ayah or everything before it too, and whether Reveal as It's Recited uncovers each ayah as the reciter reaches it. Hide All Again, in the same menu, starts over."),
+               place: InterfaceText("Quran reader, book button at the top"), destination: .quranPage(.testMode), tour: true, card: (InterfaceText("Test Mode"), InterfaceText("Hide the text, recite from memory, tap an ayah to check."))),
         AppTip(id: "quran.menushortcuts", area: .quran, group: InterfaceText("READING"), systemImage: "hand.tap.fill",
                title: InterfaceText("Hold a button for a shortcut"),
                detail: InterfaceText("Double tap an ayah's text, anywhere off a word, to play just that ayah. Tap its play button for Choose Reciter, Repeat Ayah, Play From Ayah and Play This Ayah, or hold it for a custom range. Hold its ellipsis to share. The reader's own play button at the bottom opens its menu on a tap; hold it for a custom range (Choose Reciter, in a riwayah other than Hafs). Hadith ellipsis buttons share on a hold too. Every menu opens the moment you tap it. With VoiceOver, use the named actions or the menu."),
@@ -704,8 +704,8 @@ enum TipCatalog {
                place: InterfaceText("Quran reader"), tour: true),
         AppTip(id: "quran.modes", area: .quran, group: InterfaceText("MOVING AROUND"), systemImage: "book",
                title: InterfaceText("Pages or a list, same place"),
-               detail: InterfaceText("Read as Mushaf Pages and Read as Text List, in the title's menu, switch the reader and keep you on the same ayah."),
-               place: InterfaceText("Quran reader, title menu")),
+               detail: InterfaceText("The book button at the top of the reader switches between List, Pages and Printed PDF, and keeps you on the same ayah. In the list, the small letters under them make the Arabic or the English smaller and larger, and the menu stays open while you try sizes."),
+               place: InterfaceText("Quran reader, book button at the top")),
         AppTip(id: "quran.wheel", area: .quran, group: InterfaceText("MOVING AROUND"), systemImage: "number",
                title: InterfaceText("Jump to a page or a juz"),
                detail: InterfaceText("In page mode, tap the page or juz number at the foot of the page for a wheel, and the keyboard icon inside it to type the number instead."),
@@ -716,8 +716,8 @@ enum TipCatalog {
                place: InterfaceText("Quran reader, page mode"), tour: true),
         AppTip(id: "quran.pdf", area: .quran, group: InterfaceText("MOVING AROUND"), systemImage: "doc.richtext",
                title: InterfaceText("Read the printed mushaf"),
-               detail: InterfaceText("In page mode the title's menu offers Read Pages as Printed Mushaf (PDF) wherever that riwayah's mushaf is included, with Automatic, Light, and Night lighting."),
-               place: InterfaceText("Quran reader, page mode")),
+               detail: InterfaceText("Tap the book button at the top of the reader and choose Printed PDF, wherever that riwayah's mushaf is included. Appearance, in the same menu, sets its lighting: Automatic, Light, or Dark."),
+               place: InterfaceText("Quran reader, book button at the top")),
         AppTip(id: "quran.pinch", area: .quran, group: InterfaceText("MOVING AROUND"), systemImage: "plus.magnifyingglass",
                title: InterfaceText("Pinch a page to magnify it"),
                detail: InterfaceText("Pinch a mushaf page to zoom into it, up to five times its size."),
@@ -731,11 +731,11 @@ enum TipCatalog {
                title: InterfaceText("Touch and hold an ayah"),
                detail: InterfaceText("In either reader, touch and hold an ayah for everything you can do with it: tafsir, notes, highlights, playback, comparison, sharing. In list mode the row's ellipsis opens the same actions."),
                place: InterfaceText("Quran reader"), tour: true),
-        AppTip(id: "quran.wordtap", area: .quran, group: InterfaceText("AYAHS AND WORDS"), systemImage: "character.magnify",
+        AppTip(id: "quran.wordtap", area: .quran, group: InterfaceText("AYAHS AND WORDS"), systemImage: NewerSymbol.named("character.magnify"),
                title: InterfaceText("Tap a word twice"),
                detail: InterfaceText("Two taps on a word open Word Study: its meaning, its grammar with each part of the word lit in turn (prefix, stem, suffix), its root with every word built on it, the ayah's themes, and its tajweed. Switch to any other word of the ayah from the strip, or tap a word of the same root to study it there. A single tap still marks the ayah. It works offline, on Hafs."),
                place: InterfaceText("Quran reader"), destination: .quranPage(.arabicText), tour: true, card: (InterfaceText("Word Study"), InterfaceText("Tap a word twice for its meaning, grammar, root, and themes.")), beginner: true),
-        AppTip(id: "quran.pins", area: .quran, group: InterfaceText("AYAHS AND WORDS"), systemImage: "slider.horizontal.2.square",
+        AppTip(id: "quran.pins", area: .quran, group: InterfaceText("AYAHS AND WORDS"), systemImage: NewerSymbol.named("slider.horizontal.2.square"),
                title: InterfaceText("Settings for one ayah"),
                detail: InterfaceText("Apply Settings, in an ayah's actions, changes how that one ayah is shown: beginner spacing, tajweed, tashkeel, dots, word by word. Reset to App Settings puts it back."),
                place: InterfaceText("Quran reader, ayah actions")),
@@ -780,7 +780,7 @@ enum TipCatalog {
                title: InterfaceText("The ten readings, drawn"),
                detail: InterfaceText("Qiraat Stats shows who the ten imams and their narrators were, every place they part, who reads with whom, how they sound, and where each ends its ayahs. Slide a finger across a picture to read it, and tap to open the place, the person, or any two readings side by side."),
                place: InterfaceText("Quran Stats, at the end")),
-        AppTip(id: "quran.explorerthreads", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "point.topleft.down.to.point.bottomright.curvepath",
+        AppTip(id: "quran.explorerthreads", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: NewerSymbol.named("point.topleft.down.to.point.bottomright.curvepath"),
                title: InterfaceText("Slide along the threads"),
                detail: InterfaceText("In the Qiraat Explorer, slide a finger along the threads to see who reads each word and how. Letter by Letter, under them, sets the readings of a word side by side. The squares further down jump to any ayah or surah, or to the next change of one kind."),
                place: InterfaceText("Islam tab, The 10 Qiraat")),
@@ -803,7 +803,7 @@ enum TipCatalog {
                place: InterfaceText("Quran tab, search"), tour: true),
         AppTip(id: "quran.operators", area: .quran, group: InterfaceText("SEARCH"), systemImage: "character.cursor.ibeam",
                title: InterfaceText("Whole words, every word, without a word"),
-               detail: InterfaceText("Tap More in the filter row for Match, Several Words and Without. Match finds whole words only, or words that start or end with what you typed. Several Words asks for every word anywhere in the ayah, or any one of them, and Without leaves words out. The same buttons sit over the search inside a surah and over page mode's find bar."),
+               detail: InterfaceText("Tap More in the filter row for Match, Several Words and Without. Match finds whole words only, or words that start or end with what you typed. Several Words asks for every word anywhere in the ayah, or any one of them, and Without leaves words out. The search inside a surah and page mode's find bar have them too."),
                place: InterfaceText("Quran tab, search")),
         AppTip(id: "quran.spelling", area: .quran, group: InterfaceText("SEARCH"), systemImage: "textformat.abc",
                title: InterfaceText("Spell it your way"),
@@ -815,7 +815,7 @@ enum TipCatalog {
                place: InterfaceText("Quran tab, search")),
         AppTip(id: "quran.findbar", area: .quran, group: InterfaceText("SEARCH"), systemImage: "doc.text.magnifyingglass",
                title: InterfaceText("Find on this page"),
-               detail: InterfaceText("In page mode, Search opens a find bar for the page or the whole surah, with arrows to step through the matches. Type a reference there, such as 2:255, to jump to it."),
+               detail: InterfaceText("In page mode, Search opens a find bar for the page, the surah or the whole Quran, with arrows to step through the matches. Type a reference there, such as 2:255, to jump to it."),
                place: InterfaceText("Quran reader, page mode")),
 
         AppTip(id: "quran.playmenu", area: .quran, group: InterfaceText("LISTENING"), systemImage: "play.circle.fill",
@@ -835,8 +835,8 @@ enum TipCatalog {
                detail: InterfaceText("Touch and hold the player and choose Speed for anything from half speed to double. The reciter's voice keeps its pitch. On the big player, the speed sits beside the reciter's name: tap it to change it. The speed stays as you set it until you change it again."),
                place: InterfaceText("Now Playing bar")),
         AppTip(id: "quran.dots", area: .quran, group: InterfaceText("LISTENING"), systemImage: "circle.fill",
-               title: InterfaceText("What the reciter dots mean"),
-               detail: InterfaceText("In the reciter list, tap the colored dot beside a name to learn what that reciter offers: ayah by ayah in their own voice, offline, or full surahs only. A purple dot means the recording is incomplete, and tapping it says which surahs exist."),
+               title: InterfaceText("What a line under a reciter means"),
+               detail: InterfaceText("Most reciters in the list play full surahs and single ayahs in their own voice. Where one does not, a short line says so under the name: Surahs only, Ayahs play in Murattal, or how many of the 114 surahs were recorded. Hold the name to read more, and to see which surahs exist."),
                place: InterfaceText("Quran Settings, Recitation"), destination: .reciters),
         AppTip(id: "quran.download", area: .quran, group: InterfaceText("LISTENING"), systemImage: "icloud.and.arrow.down",
                title: InterfaceText("Take a reciter offline"),
@@ -1130,7 +1130,7 @@ enum TipCatalog {
                title: InterfaceText("Days that begin at Fajr"),
                detail: InterfaceText("Turn Over at Fajr changes every daily feature at Fajr rather than at midnight, so the day begins with the prayer."),
                place: InterfaceText("Islam Settings, Libraries"), destination: .islamPage(.libraries), card: (InterfaceText("Days Begin at Fajr"), InterfaceText("Every daily feature turns over with the prayer, not at midnight.")), isAvailable: { shipsPrayerTimes }),
-        AppTip(id: "islam.font", area: .islam, group: InterfaceText("THE ISLAM TAB"), systemImage: "textformat.ar",
+        AppTip(id: "islam.font", area: .islam, group: InterfaceText("THE ISLAM TAB"), systemImage: NewerSymbol.named("textformat.ar"),
                title: InterfaceText("One Arabic font for everything else"),
                detail: islamFontDetail,
                place: InterfaceText("Islam Settings, Arabic Text"), destination: .islamPage(.arabicText)),
@@ -1179,9 +1179,9 @@ enum TipCatalog {
 
     // Tips about the whole app that name a tab: each app names only its own.
 
-    /// Both screens are prayer-times features, so the tip ships only where they do (`shipsPrayerTimes`).
+    /// Prayer Calculation is a prayer-times feature, so the tip ships only where it does (`shipsPrayerTimes`).
     private static var advancedDetail: InterfaceText {
-        InterfaceText("Two settings screens keep their fine-tuning behind Show Advanced Settings, at their foot: Prayer Calculation (custom angles, the high latitude rule) and Nagging Mode (how often it repeats, the last calls, its tone). Each has its own switch; every other screen shows everything it has. A search result or a tip marked Advanced turns the switch on for you.")
+        InterfaceText("Prayer Calculation keeps its fine-tuning (custom angles, the high latitude rule) behind Show Advanced Settings, at its foot. Every other screen shows everything it has, with the rarely needed parts one door down. A search result or a tip marked Advanced turns the switch on for you.")
     }
 
     /// At a Glance is the Adhan tab's.
@@ -1253,7 +1253,7 @@ enum TipCatalog {
         AppTip(id: "app.advanced", area: .app, group: InterfaceText("FINDING THINGS"), systemImage: "slider.horizontal.3",
                title: InterfaceText("Simple until you ask for more"),
                detail: advancedDetail,
-               place: InterfaceText("Prayer Calculation and Nagging Mode"), isAvailable: { shipsPrayerTimes }),
+               place: InterfaceText("Prayer Calculation"), isAvailable: { shipsPrayerTimes }),
 
         AppTip(id: "app.simple", area: .app, group: InterfaceText("FINDING THINGS"), systemImage: "rectangle.compress.vertical",
                title: InterfaceText("Too much on screen? Simple Mode"),

@@ -2,6 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.Quran.Elmallah.Islamic-Pillars.fetchPrayerTimes</string>
+		<string>com.Quran.Elmallah.Islamic-Pillars.processingRefresh</string>
+	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -15,10 +20,17 @@
 			</array>
 		</dict>
 	</array>
-	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<key>UIAppFonts</key>
 	<array>
-		<string>com.Quran.Elmallah.Islamic-Pillars.fetchPrayerTimes</string>
-		<string>com.Quran.Elmallah.Islamic-Pillars.processingRefresh</string>
+		<string>Uthmani.ttf</string>
+		<string>UthmaniProse.ttf</string>
+		<string>Indopak.ttf</string>
+		<string>QuranCommon.ttf</string>
+		<string>Warsh.ttf</string>
+		<string>Kufi.ttf</string>
+		<string>Hijazi.ttf</string>
+		<string>Hijazi3.ttf</string>
+		<string>Hijazi4.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
@@ -39,18 +51,6 @@
 			</array>
 		</dict>
 	</dict>
-	<key>UIAppFonts</key>
-	<array>
-		<string>Uthmani.ttf</string>
-		<string>UthmaniProse.ttf</string>
-		<string>Indopak.ttf</string>
-		<string>QuranCommon.ttf</string>
-		<string>Warsh.ttf</string>
-		<string>Kufi.ttf</string>
-		<string>Hijazi.ttf</string>
-		<string>Hijazi3.ttf</string>
-		<string>Hijazi4.ttf</string>
-	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

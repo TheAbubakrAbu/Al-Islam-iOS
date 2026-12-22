@@ -103,7 +103,7 @@ These are draft cards. Each claim comes from the 2026-10-31 survey of the code; 
 | # | Card | What it teaches | Show me |
 |---|---|---|---|
 | 1 | Your Quran tab | Your Summary (Last Read, Ayah of the Day and more), Bookmarks, Favorites, then every surah. Tap one to read. | none |
-| 2 | List or pages | The list reader shows ayah by ayah with the translation; pages show the mushaf. Switch from the reader's title menu or the tab's ⋯ menu. | Quran Settings (`.quranSettings`, whose root has the List/Pages picker) |
+| 2 | List or pages | The list reader shows ayah by ayah with the translation; pages show the mushaf. Switch with the book button at the top of the reader. | Quran Settings (`.quranSettings`, whose root has the List/Pages picker) |
 | 3 | Moving around | Hold the surah title for Choose Surah. On pages, swipe to turn and use the page pill to jump to a page or juz. The list has a juz rail on its edge. | none |
 | 4 | Tap, double tap, hold | Tap an ayah to mark it, double tap to hear it, hold for its actions (tafsir, a note, sharing). Tap its number to bookmark it. | none |
 | 5 | Listen | The play button: "Play Surah", "Play Ayah by Ayah", "Choose Reciter". Hold it for a custom range. The Now Playing bar stays while audio plays. | Choose Reciter (`.reciters`) |

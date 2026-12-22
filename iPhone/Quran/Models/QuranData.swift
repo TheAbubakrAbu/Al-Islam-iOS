@@ -1151,7 +1151,7 @@ final class TajweedStore {
             }
         }
         guard priorities.contains(1) else { return nil }
-        paintWholeGlyphs(attributed, priorities: priorities)
+        paintWholeGlyphs(attributed, painted: priorities.map { $0 > 0 }, fontName: drawingFontName)
         FontGlyphs.plainSajdahLine(attributed, fontName: drawingFontName, plain: platformLabelColor())
         return AttributedString(attributed)
     }
@@ -1225,7 +1225,7 @@ final class TajweedStore {
                                     range: NSRange(location: index, length: 1))
         }
         if !categories.isEmpty, !priorities.contains(1) { return nil }
-        paintWholeGlyphs(attributed, priorities: priorities)
+        paintWholeGlyphs(attributed, painted: priorities.map { $0 > 0 }, fontName: drawingFontName)
 
         let cut = NSMutableAttributedString(attributedString: attributed.attributedSubstring(from: phrase))
         // The pause signs belong to the ayah, not to a few words of it.
@@ -1403,7 +1403,7 @@ final class TajweedStore {
             if settled { unpaintedKeys.setObject(NSNumber(value: true), forKey: cacheKey) }
             return (nil, ops)
         }
-        paintWholeGlyphs(attributed, priorities: priorityPerUTF16)
+        paintWholeGlyphs(attributed, painted: priorityPerUTF16.map { $0 > 0 }, fontName: drawingFontName)
         FontGlyphs.plainSajdahLine(attributed, fontName: drawingFontName, plain: platformLabelColor())
 
         let result = AttributedString(attributed)
@@ -1572,6 +1572,85 @@ final class TajweedStore {
             }
         }
         return winner.map { $0?.rule }
+    }
+
+    /// Who paints each utf16 character of a word read one way or the other: kept going into what follows,
+    /// or stopped on there (Abu, 2026-12-21: "make the tajweed colors apply like if we keep going if we
+    /// stop"). The reader's own paint of the passage as it is then read, never a second set of rules: a
+    /// stop ends the passage at the word, which is how the paint already reads an ayah's last word, and an
+    /// ayah's last word kept going is given the word that opens the next ayah.
+    ///
+    /// `startingHere`: the word opens the reading too, so nothing before it reaches it. The laam of ٱللَّهِ
+    /// is light after بِسۡمِ and heavy when the reading starts on it.
+    func wordPainters(surah: Int, ayah: Int, text: String, wordRange: NSRange, stopping: Bool,
+                      startingHere: Bool = false) -> [TajweedWordRule?] {
+        guard let read = wordAsRead(surah: surah, ayah: ayah, text: text, wordRange: wordRange,
+                                    stopping: stopping, startingHere: startingHere) else { return [] }
+        return wordRuleWinners(surah: surah, ayah: read.ayah, text: read.text, wordRange: read.range)
+    }
+
+    /// Why each of those colors is there (`ruleCauses`), read the same way.
+    func wordCauses(surah: Int, ayah: Int, text: String, wordRange: NSRange, stopping: Bool,
+                    startingHere: Bool = false) -> [TajweedWordRule: TajweedRuleCause] {
+        guard let read = wordAsRead(surah: surah, ayah: ayah, text: text, wordRange: wordRange,
+                                    stopping: stopping, startingHere: startingHere) else { return [:] }
+        return ruleCauses(surah: surah, ayah: read.ayah, text: read.text, wordRange: read.range)
+    }
+
+    /// The passage a word is read in: from the ayah's start, or from the word, up to a stop on it or on into
+    /// what follows.
+    private func wordAsRead(surah: Int, ayah: Int, text: String, wordRange: NSRange, stopping: Bool,
+                            startingHere: Bool) -> (ayah: Int, text: String, range: NSRange)? {
+        let whole = text as NSString
+        let end = NSMaxRange(wordRange)
+        guard wordRange.location >= 0, wordRange.length > 0, end <= whole.length else { return nil }
+        let start = startingHere ? wordRange.location : 0
+        var passage = whole.substring(with: NSRange(location: start, length: end - start))
+        if !stopping {
+            let rest = whole.substring(from: end)
+            passage += rest.contains(where: \.isLetter) ? rest : " " + firstWord(ofAyahAfter: surah, ayah)
+        }
+        // The letters that open a surah are known by their ayah and stand first in it: a passage that starts
+        // further in has none, and its first word is not one of them.
+        return (start > 0 ? 0 : ayah, passage, NSRange(location: wordRange.location - start, length: wordRange.length))
+    }
+
+    /// The word a reader goes on to from the place `end` of an ayah: the next one in it, or the first of the
+    /// next ayah.
+    func wordReadInto(surah: Int, ayah: Int, text: String, from end: Int) -> String {
+        let whole = text as NSString
+        guard end <= whole.length else { return firstWord(ofAyahAfter: surah, ayah) }
+        return Self.firstWord(in: whole.substring(from: end)) ?? firstWord(ofAyahAfter: surah, ayah)
+    }
+
+    /// The next ayah's first word, or the basmalah that opens the next surah.
+    private func firstWord(ofAyahAfter surah: Int, _ ayah: Int) -> String {
+        QuranData.shared.ayah(surah: surah, ayah: ayah + 1)
+            .flatMap { Self.firstWord(in: $0.rawArabicText(surahId: surah, qiraahOverride: "")) } ?? "بِسۡمِ"
+    }
+
+    /// The first word that is read: 199 ayahs open on the ۞ of a quarter hizb, which stands as a word alone.
+    private static func firstWord(in text: String) -> String? {
+        text.split(whereSeparator: \.isWhitespace).first { $0.contains(where: \.isLetter) }.map(String.init)
+    }
+
+    /// A word on its own in the colors of `painters`, one for each of its utf16 characters, drawn as the
+    /// reader draws them (`paint`): the pause signs plain, a rule on a character inside a joined glyph shown
+    /// on the glyph, the sajdah line plain. `fontName` is the face it will be set in.
+    func paintedWord(_ word: String, painters: [TajweedWordRule?], fontName: String) -> AttributedString {
+        let attributed = NSMutableAttributedString(string: word, attributes: [.foregroundColor: platformLabelColor()])
+        guard painters.count == attributed.length else { return AttributedString(word) }
+        let ornaments = Self.utf16IndicesOfWaqfOrnaments(in: word)
+        var painted = Array(repeating: false, count: painters.count)
+        for (index, rule) in painters.enumerated() where !ornaments.contains(index) {
+            guard let rule else { continue }
+            painted[index] = true
+            attributed.addAttribute(.foregroundColor, value: platformTajweedColor(rule.color),
+                                    range: NSRange(location: index, length: 1))
+        }
+        paintWholeGlyphs(attributed, painted: painted, fontName: fontName)
+        FontGlyphs.plainSajdahLine(attributed, fontName: fontName, plain: platformLabelColor())
+        return AttributedString(attributed)
     }
 
     /// Why each rule painted on the word is there (Abu, 2026-12-09: "mention what makes the rule happen like
@@ -3224,7 +3303,8 @@ final class TajweedStore {
     ) {
         let cluster = clusters[index]
         if hasMiniatureMaddScalar(cluster) {
-            for range in specialMaddScalarRanges(in: cluster) {
+            let small = smallHighYehMaddPaintRanges(in: cluster)
+            for range in small.isEmpty ? specialMaddScalarRanges(in: cluster) : small {
                 ops.append(PaintOp(range: range, priority: priority, category: category))
             }
         } else {
@@ -3377,7 +3457,7 @@ final class TajweedStore {
                 i -= 1
                 continue
             }
-            if isSilentFinalLetter(clusters: clusters, index: i) {
+            if isSilentFinalLetter(clusters: clusters, index: i) || isUnderTheSilentSign(cl) {
                 i -= 1
                 continue
             }
@@ -3386,13 +3466,31 @@ final class TajweedStore {
         return nil
     }
 
+    /// A letter written and never read, the alif of تَعُولُواْ: a stop falls on the letter before it. Counted as the
+    /// last letter, it made the waaw of 4:3 and 53:62 an ending madd (2026-12-21); nothing is read after
+    /// that waaw, so it is two counts.
+    private func isUnderTheSilentSign(_ cluster: CharacterClusterInfo) -> Bool {
+        hasStandardSukoon(cluster) && !hasUthmaniSukoon(cluster)
+    }
+
+    /// The cluster that holds the tanween a word's last alif is written for: the letter before it, or a hamza on
+    /// the line, which has no letter under it (شَيۡـٔٗا: its alif went ungreyed mid-ayah and uncolored at the end
+    /// of 19:9 and five more, 2026-12-21).
+    private func tanweenCarrierIndex(clusters: [CharacterClusterInfo], before index: Int) -> Int? {
+        if index > 0, clusters[index - 1].primaryArabicLetter == nil,
+           hasFathatayn(clusters[index - 1]) || clusterHasTinyMeemIqlaabMark(clusters[index - 1]) {
+            return index - 1
+        }
+        return previousArabicLetterClusterIndex(clusters: clusters, before: index)
+    }
+
     private func isSilentFinalLetter(clusters: [CharacterClusterInfo], index: Int) -> Bool {
         guard clusters.indices.contains(index), let base = clusters[index].primaryArabicLetter else { return false }
         if base == "ا" || base == "ى" {
             guard !hasAnyTashkeel(clusters[index]) || clusters[index].contains(Self.smallHighUprightRectangularZero) else {
                 return false
             }
-            if let previous = previousArabicLetterClusterIndex(clusters: clusters, before: index) {
+            if let previous = tanweenCarrierIndex(clusters: clusters, before: index) {
                 return hasFathatayn(clusters[previous])
             }
         }
@@ -3406,7 +3504,7 @@ final class TajweedStore {
         guard clusters.indices.contains(index) else { return false }
         guard let base = clusters[index].primaryArabicLetter, base == "ا" || base == "ى" else { return false }
         guard indexOfFinalArabicLetterCluster(clusters: clusters) == index else { return false }
-        guard let previous = previousArabicLetterClusterIndex(clusters: clusters, before: index) else { return false }
+        guard let previous = tanweenCarrierIndex(clusters: clusters, before: index) else { return false }
         // Tanwin fath at the end of an ayah → madd 'iwad (the helper alif / alif-maqsura is a 2-count
         // natural madd on waqf, not silent). It is written two ways and BOTH qualify:
         //   • fathatayn (ـً 064B / Uthmani ٗ 0657), e.g. غَفُورًا - caught by isSilentFinalLetter + hasFathatayn.
@@ -3455,7 +3553,7 @@ final class TajweedStore {
         let rawFinalLetters = finalWord.filter { clusters.indices.contains($0) && clusters[$0].primaryArabicLetter != nil }
         if let rawLast = rawFinalLetters.last,
            let base = clusters[rawLast].primaryArabicLetter, base == "ا" || base == "ى",
-           let prev = previousArabicLetterClusterIndex(clusters: clusters, before: rawLast),
+           let prev = tanweenCarrierIndex(clusters: clusters, before: rawLast),
            (isSilentFinalLetter(clusters: clusters, index: rawLast) && hasFathatayn(clusters[prev]))
              || isSilentFinalLetterAfterTinyMeem(clusters: clusters, index: rawLast, previousIndex: prev) {
             return nil
@@ -3464,6 +3562,21 @@ final class TajweedStore {
         let pronouncedLetters = effectivePronouncedArabicLetterIndices(in: finalWord, clusters: clusters)
         guard pronouncedLetters.count >= 2 else { return nil }
         let requiredCarrierIndex = pronouncedLetters[pronouncedLetters.count - 2]
+
+        if let finalIndex = pronouncedLetters.last {
+            // A hamza on the line with a vowel stands between the two (كَهَيۡـَٔةِ, أَسَٰٓـُٔواْ): it is a letter of its own, so
+            // what comes before it does not run into the last one.
+            let between = clusters[(requiredCarrierIndex + 1)..<finalIndex]
+            if between.contains(where: { $0.contains(Self.hamzaAbove) && hasArabicVowelOnCluster($0) && !$0.contains(Self.daggerAlif) }) {
+                return nil
+            }
+            // ءَاتَىٰنِۦَ (27:36): the small yaa is the word's last letter, a long vowel at a stop.
+            if clusters.indices.contains(finalIndex + 1), clusters[finalIndex].primaryArabicLetter != "ه",
+               clusters[finalIndex + 1].primaryArabicLetter == nil,
+               clusters[finalIndex + 1].contains(Self.smallYeh) || clusters[finalIndex + 1].contains(Self.smallWaw) {
+                return nil
+            }
+        }
 
         // A small waw or ya written between the last two letters (ٱلۡغَاوُۥنَ 26:94 and 26:224, يَسۡتَوُۥنَ
         // 32:18) IS the madd letter: a modifier letter, so a cluster of its own with no base letter,
@@ -3474,6 +3587,13 @@ final class TajweedStore {
             let carrier = clusters[requiredCarrierIndex]
             if isBareSmallMaddLetterCluster(small),
                (small.contains(Self.smallWaw) && hasDammaFamily(carrier)) || (small.contains(Self.smallYeh) && hasKasraFamily(carrier)) {
+                return requiredCarrierIndex + 1
+            }
+            // The same two on the line: a small high yaa (ٱلنَّبِيِّـۧنَ), or a hamza with its small alif (ٱلۡـَٰٔنَ).
+            // Neither ends an ayah; a word stopped on in the middle of one is read the same way (`wordPainters`).
+            if small.primaryArabicLetter == nil, !hasMaddah(small),
+               (small.contains(Self.smallHighYeh) && !hasArabicVowelOnCluster(small) && hasKasraFamily(carrier))
+                || (small.contains(Self.daggerAlif) && hasFathaFamily(small)) {
                 return requiredCarrierIndex + 1
             }
         }
@@ -3501,7 +3621,9 @@ final class TajweedStore {
     }
 
     private func effectivePronouncedArabicLetterIndices(in word: Range<Int>, clusters: [CharacterClusterInfo]) -> [Int] {
-        var indices = word.filter { clusters.indices.contains($0) && clusters[$0].primaryArabicLetter != nil }
+        var indices = word.filter {
+            clusters.indices.contains($0) && clusters[$0].primaryArabicLetter != nil && !isUnderTheSilentSign(clusters[$0])
+        }
         while let last = indices.last, isSilentFinalLetter(clusters: clusters, index: last) {
             indices.removeLast()
         }
@@ -3514,8 +3636,12 @@ final class TajweedStore {
         wordStart: Int,
         finalPronouncedIndex: Int?
     ) -> Bool {
-        guard clusters.indices.contains(index), index > wordStart else { return false }
+        guard clusters.indices.contains(index) else { return false }
         let cluster = clusters[index]
+        // A small alif rides the letter it lengthens, which can be the word's first (قَٰلَ).
+        guard index > wordStart || (cluster.contains(Self.daggerAlif) && hasFathaFamily(cluster)) else { return false }
+        // Reaching for a hamza (أَبۡنَٰٓؤُاْ), its length is its own, at a stop as well.
+        if hasMiniatureMaddScalar(cluster), hasMaddah(cluster) { return false }
 
         if isLeenMaddCarrier(clusters: clusters, index: index, finalPronouncedIndex: finalPronouncedIndex) {
             return true
@@ -3575,7 +3701,8 @@ final class TajweedStore {
         guard cluster.primaryArabicLetter == "و" || isYaBase(cluster) else { return false }
         guard hasUthmaniSukoon(cluster), !hasStandardSukoon(cluster) else { return false }
         guard !hasUnmarkedVowelLetterAfter(clusters: clusters, index: index) else { return false }
-        let previous = clusters[index - 1]
+        // Past the silent alif of لِشَاْيۡءٍ (18:23).
+        let previous = clusters[index > 1 && isUnderTheSilentSign(clusters[index - 1]) ? index - 2 : index - 1]
         guard !isWhitespaceOnly(previous), hasFathaFamily(previous), !hasFathatayn(previous) else { return false }
         return true
     }
@@ -3766,7 +3893,7 @@ final class TajweedStore {
             // Without either, leave it in the default color (a madd rule may color it instead) rather than
             // graying these letters at random. (و keeps its existing behavior.)
             if base == "ا" || base == "ى" || base == "ي" {
-                let prevIdx = previousArabicLetterClusterIndex(clusters: clusters, before: index)
+                let prevIdx = tanweenCarrierIndex(clusters: clusters, before: index)
                 let justifiedByNextHamzatWasl = nextWordStartsWithHamzatWasl(clusters: clusters, index: index)
                 let justifiedByPrecedingFathatayn = prevIdx.map { hasFathatayn(clusters[$0]) } ?? false
                 // (C) Iqlab tanwin: the previous letter carries the tiny high/low meem (e.g. سَمِيعَۢا),
@@ -3801,7 +3928,7 @@ final class TajweedStore {
               let base = clusters[index].primaryArabicLetter,
               TajweedRules.fathataynFollowerSkipLetters.contains(base),
               isSilentFinalLetter(clusters: clusters, index: index),
-              let previous = previousArabicLetterClusterIndex(clusters: clusters, before: index),
+              let previous = tanweenCarrierIndex(clusters: clusters, before: index),
               hasFathatayn(clusters[previous]),
               let nextIndex = nextArabicLetterClusterIndex(clusters: clusters, after: index),
               let nextBase = clusters[nextIndex].primaryArabicLetter else {
@@ -4308,14 +4435,14 @@ final class TajweedStore {
     /// painted character inside it has the same colour, the whole glyph takes that colour, so the rule
     /// shows on the glyph that carries it. A glyph whose first character has a rule of its own, or that
     /// carries two different rules (رَٰءۡ 2:72, some sajdah words), can show only one and keeps the first.
-    private func paintWholeGlyphs(_ attributed: NSMutableAttributedString, priorities: [Int]) {
+    private func paintWholeGlyphs(_ attributed: NSMutableAttributedString, painted: [Bool], fontName: String) {
         // The greys say "not pronounced": spread over a glyph they would silence letters that are read
         // (the sajdah word سُجَّدٗاۤ 19:58 went grey from end to end), so they stay on their own letters.
         // Lam shamsiyah too: its grey is the same "not pronounced", and with the other three greys
         // recolored it would otherwise be the one grey left free to spread.
         let silent = [TajweedLegendCategory.hamzatWaslSilent, .droppedLetter, .idghamBilaGhunnah, .lamShamsiyah]
             .map { platformTajweedColor($0.color) }
-        FontGlyphs.colourWholeGlyphs(attributed, painted: priorities.map { $0 > 0 }, fontName: drawingFontName,
+        FontGlyphs.colourWholeGlyphs(attributed, painted: painted, fontName: fontName,
                                      staysOnItsLetters: { colour in silent.contains { $0.isEqual(colour) } })
     }
 

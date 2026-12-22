@@ -433,9 +433,8 @@ struct SurahSectionHeader: View {
     }
 
     private var revelationSymbol: some View {
-        Image(surah.revelationSymbolName)
+        surah.revelationSymbol
             .font(symbolFont)
-            .foregroundStyle(.secondary)
             .accessibilityLabel(surah.type == "makkan" ? Text("Makkan") : Text("Madinan"))
     }
 
@@ -722,7 +721,7 @@ struct SurahFactsCard: View {
             Label {
                 Text(isMakki ? String(localized: "Makki: it came down before the Hijrah.") : String(localized: "Madani: it came down after the Hijrah."))
             } icon: {
-                Image(surah.revelationSymbolName)
+                surah.revelationSymbol
             }
             .font(.subheadline.weight(.semibold))
             .foregroundColor(accent)

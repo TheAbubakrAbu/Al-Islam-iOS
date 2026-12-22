@@ -59,19 +59,47 @@ struct FigureMapView: View {
                         nearestSpot(map.places.filter { !$0.note.isEmpty }.map { place in
                             let at = map.point(place.latitude, place.longitude, width)
                             return PictureSpot(id: place.id, frame: CGRect(x: at.x - 9, y: at.y - 9, width: 18, height: 18), corner: 9)
+                        } + map.regions.filter { !$0.note.isEmpty }.map { region in
+                            let at = map.point(region.latitude, region.longitude, width)
+                            return PictureSpot(id: region.name, frame: CGRect(x: at.x - 30, y: at.y - 11, width: 60, height: 22), corner: 11)
                         }, to: point, reach: 34)
                     }, callout: { id in
                         map.places.first { $0.id == id }.map { DataCallout($0.name, value: $0.note) }
+                            ?? map.regions.first { $0.name == id }.map { DataCallout($0.name, value: $0.note) }
                     }, tap: doors.pages.isEmpty ? nil : { id in if let page = doors.pages[id] { doors.open(page) } })
                 }
             }
             .accessibilityElement()
             .accessibilityLabel(Text(verbatim: "Map: " + map.places.map { $0.note.isEmpty ? $0.name : "\($0.name), \($0.note)" }.joined(separator: "; ")))
+            .accessibilityActions {
+                ForEach(doors.pages.keys.sorted(), id: \.self) { id in
+                    Button { if let page = doors.pages[id] { doors.open(page) } } label: { Text(verbatim: id) }
+                }
+            }
             .frame(maxWidth: 560).frame(maxWidth: .infinity)
             .task {
                 guard !map.isLocal, land.isEmpty else { return }
                 land = await FigureLand.load()
             }
+    }
+}
+
+/// The 114 surahs a finger can read: under it, the surah's name and how many of its ayahs say the word.
+struct FigureMentionsView: View {
+    let mentions: FigureMentions
+
+    var body: some View {
+        let counts = mentions.counts
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: FigureMentionsInk.sum(counts)).font(.caption).foregroundStyle(.secondary)
+            FigureMentionsInk(mentions: mentions)
+                .dataSlotScrub(.horizontal, count: 114) { index in
+                    let count = counts[index + 1] ?? 0
+                    return DataCallout("\(index + 1). \(QuranMentions.surahNames[index])", value: count == 0 ? "None" : count == 1 ? "1 ayah" : "\(count) ayahs")
+                }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: FigureMentionsInk.sum(counts) + ". Most: " + counts.sorted { ($0.value, -$0.key) > ($1.value, -$1.key) }.prefix(5).map { "\(QuranMentions.surahNames[$0.key - 1]), \($0.value)" }.joined(separator: "; ")))
     }
 }
 

@@ -485,10 +485,9 @@ extension Settings {
     static let watchSyncedAppStorageKeys: [String] = prayerOffsetKeys + [
         // [Shared] Appearance & general
         "colorSchemeString", "defaultView", "hapticOn",
-        // The Advanced switches are per screen (2026-09-22) and two remain (2026-10-25). Only the
-        // one the watch ALSO carries syncs: Nagging Mode. The legacy single key still travels so an
-        // older build on either side keeps working.
-        "advancedSettings", "advancedSettings_naggingMode",
+        // The one Advanced switch left (Prayer Calculation's) is not on the watch, so only the legacy single
+        // key travels, for an older build on either side.
+        "advancedSettings",
         // [Al-Adhan] Prayer / notifications
         // The custom-method angles travel WITH the method label (`prayerCalculation` syncs above):
         // without them a watch receiving "Custom Angles" computed with the 18/17 defaults forever.
@@ -511,6 +510,8 @@ extension Settings {
         // write skips its didSet; `remirrorAppGroupPreferences` after the apply hands the complication
         // the names it counts to (`widgetOptionalPrayerNames`).
         "nextIncludesOptionalPrayers",
+        // The clock every time is written on. Raw writes too, mirrored by the same call.
+        "clockHours", "clockShowsPeriod",
         "naggingFajr", "naggingSunrise", "naggingDhuhr", "naggingAsr", "naggingMaghrib", "naggingIsha",
         "naggingDuha", "naggingIslamicMidnight", "naggingLastThird",
         "preNotificationFajr", "preNotificationSunrise", "preNotificationDhuhr", "preNotificationAsr",

@@ -1634,6 +1634,7 @@ struct QuranPlannerView: View {
                     selection: reminderTimeBinding,
                     displayedComponents: .hourAndMinute
                 )
+                .environment(\.locale, ClockFormat.locale)
                 .font(.subheadline)
                 .listRowSeparator(.hidden)
             }

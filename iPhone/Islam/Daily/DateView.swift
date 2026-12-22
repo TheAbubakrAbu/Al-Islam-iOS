@@ -5,7 +5,8 @@ struct DateView: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @State private var sourceDate = Date()
-    @State private var selectedTab: ConversionTab = .hijriToGregorian
+    /// Which way it converts, kept between visits.
+    @AppStorage("dateConverterDirection") private var selectedTab: ConversionTab = .hijriToGregorian
 
     private let hijriCalendar: Calendar = {
         var cal = Calendar(identifier: .islamicUmmAlQura)
@@ -14,7 +15,7 @@ struct DateView: View {
     }()
     private let gregorianCalendar = Calendar(identifier: .gregorian)
 
-    enum ConversionTab {
+    enum ConversionTab: String {
         case hijriToGregorian
         case gregorianToHijri
     }
@@ -147,7 +148,7 @@ struct DateView: View {
             OpenScreenLink(screen: .hijriArticle) {
                 HijriCalendarView()
             } label: {
-                hijriDoorLabel(String(localized: "Learn About the Hijri Calendar"), systemImage: "book.pages")
+                hijriDoorLabel(String(localized: "Learn About the Hijri Calendar"), systemImage: NewerSymbol.named("book.pages"))
             }
 
             #if HAS_ADHAN
@@ -231,26 +232,19 @@ struct DateView: View {
             }
             #if os(iOS)
             .contextMenu {
-                Text("Date Actions")
-                    .foregroundStyle(.secondary)
+                MenuRow(String(localized: "Date Actions")) {
+                    MenuRowButton(String(localized: "Copy Hijri Date"), systemImage: "doc.on.doc", columns: 2) {
+                        AppClipboard.copy(hijriDateText)
+                    }
 
-                shareDatesButton(hijri: hijriDateText, gregorian: gregorianDateText)
-
-                Button {
-                    settings.hapticFeedback()
-                    AppClipboard.copy(hijriDateText)
-                } label: {
-                    Label("Copy Hijri Date", systemImage: "doc.on.doc")
-                }
-
-                if !AppLanguage.isArabicScript {
-                    Button {
-                        settings.hapticFeedback()
-                        AppClipboard.copy(hijriArabicText)
-                    } label: {
-                        Label("Copy Arabic Date", systemImage: "doc.on.doc")
+                    if !AppLanguage.isArabicScript {
+                        MenuRowButton(String(localized: "Copy Arabic Date"), systemImage: "doc.on.doc", columns: 2) {
+                            AppClipboard.copy(hijriArabicText)
+                        }
                     }
                 }
+
+                shareDatesButton(hijri: hijriDateText, gregorian: gregorianDateText)
             }
             #endif
 
@@ -267,14 +261,14 @@ struct DateView: View {
                 Text("Date Actions")
                     .foregroundStyle(.secondary)
 
-                shareDatesButton(hijri: hijriDateText, gregorian: gregorianDateText)
-
                 Button {
                     settings.hapticFeedback()
                     AppClipboard.copy(gregorianDateText)
                 } label: {
                     Label("Copy Gregorian Date", systemImage: "doc.on.doc")
                 }
+
+                shareDatesButton(hijri: hijriDateText, gregorian: gregorianDateText)
             }
             #endif
         }

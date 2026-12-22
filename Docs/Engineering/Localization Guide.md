@@ -296,6 +296,17 @@ text out (`WATCH_HIDDEN_COURSE_FIELDS`, sentences of 16 characters or more only)
 code that touches the course reads one of those fields (`lesson.quiz`, `card.fragments`): take the field out
 of that list and its translations ship again.
 
+The Watch's data keys (the ones kept only because they are manual) do not ship in Localizable.strings. They are
+long sentences, and a table repeats each one's English in every language: 15 MB for 2,400 keys, on which 4.7.0
+(Save 2) passed the 75 MB again and was refused on 2026-12-21. The phase writes them as one compressed file per
+language, `<lang>.lproj/DataStrings.deflate`, and `.localizedDisplay` reads it on the Watch (`DataStrings` in
+Localization.swift): 3.3 MB, the same words. So data text on the Watch must be shown through
+`.localizedDisplay`; a manual key looked up any other way there reads English.
+
+Measured 2026-12-21, before and after that change: the Watch's text 38.0 MB, then 25.3 MB. The largest part left
+is the Arabic grammar course (`GrammarCh1` to `GrammarCh8`), about 8.5 MB written as code literals, which the
+compiler ties to the ordinary tables.
+
 Measured 2026-11-23 with 14 languages: the Watch app keeps 7,091 of 14,195 keys (25.8 MB of tables instead of
 44.4 MB), the Complication 1,230 (2.1 MB), the Widget 1,485 (2.6 MB), and the thinned watch app comes to about
 54 MB of the 75. Every string a target's code extracts keeps all its translations. Each new language adds

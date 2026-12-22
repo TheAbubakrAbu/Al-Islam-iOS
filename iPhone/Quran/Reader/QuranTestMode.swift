@@ -148,7 +148,7 @@ final class QuranTestMode: ObservableObject {
         if settings.quranTestModeStoredOn != stored { settings.quranTestModeStoredOn = stored }
     }
 
-    /// Hides every ayah again without leaving Test Mode (the title menu's "Hide All Again").
+    /// Hides every ayah again without leaving Test Mode (the reading menu's "Hide All Again").
     func hideAll() {
         clearShown()
     }
@@ -256,7 +256,7 @@ final class QuranTestReaderLease: ObservableObject {
     }
 }
 
-/// Test Mode's rows in the readers' title menus (the surah's name at the top), the list's and the page's
+/// Test Mode's rows in the reader's reading menu (the book button at the top), the list's and the page's
 /// alike, and in the playing bar's
 /// long-press menu while a recitation plays: the switch, and while it is on, "Hide All Again".
 /// `available` is false on the printed (PDF) page, which cannot hide one ayah: there it can only be
@@ -344,9 +344,9 @@ struct QuranTestModeBadgeSlot: View {
     }
 }
 
-/// The small eye-slash on the reader's title while Test Mode is on, so hidden text always has a visible
-/// reason (and the menu that turns it off is the one wearing it; it moved from the play button with the
-/// switch on 2026-11-30).
+/// The small eye-slash on the reader's book button while Test Mode is on, so hidden text always has a
+/// visible reason (and the menu that turns it off is the one wearing it; it moved from the play button to
+/// the title with the switch on 2026-11-30, and on to the book button on 2026-12-21).
 struct QuranTestModeBadge: View {
     let accent: Color
 
@@ -401,7 +401,7 @@ struct QuranTestModeSettingsView: View {
                 // 2026-12-20: "make it clear that you can control it by clicking the top surah button").
                 // The footer said "the play button's menu", where it lived until 2026-11-30.
                 Section(header: Text("TEST MODE"),
-                        footer: Text("In the reader, tap the surah's name at the top to turn Test Mode on or off, or to hide every ayah again. The printed mushaf (PDF) can't hide single ayahs.")) {
+                        footer: Text("In the reader, tap the book button at the top to turn Test Mode on or off, or to hide every ayah again. The printed mushaf (PDF) can't hide single ayahs.")) {
                     SettingsToggle(String(localized: "Test Mode"),
                                    caption: String(localized: "Hides the text until you tap an ayah"),
                                    isOn: Binding(get: { testMode.isOn }, set: { testMode.setOn($0) }))
@@ -420,7 +420,7 @@ struct QuranTestModeSettingsView: View {
                 }
 
                 Section(header: Text("WHAT A TAP SHOWS"),
-                        footer: Text("Tap the ayah that is showing to hide it again. \"Hide All Again\", under the surah's name at the top of the reader, starts over.")) {
+                        footer: Text("Tap the ayah that is showing to hide it again. \"Hide All Again\", under the book button at the top of the reader, starts over.")) {
                     Picker("What a Tap Shows", selection: $quranDisplay.quranTestModeReveals) {
                         ForEach(QuranTestReveal.allCases) { reveal in
                             Text(reveal.title).tag(reveal.rawValue)
@@ -456,24 +456,21 @@ private struct TestModeMenuPicture: View {
     @Environment(\.appearance) private var appearance
     let isOn: Bool
 
-    private var surahName: String {
-        QuranData.shared.surah(1)?.displayName ?? "Al-Fatihah"
-    }
-
     var body: some View {
         VStack(spacing: 6) {
-            HStack(spacing: 5) {
-                Text(surahName)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                Image(systemName: "chevron.down")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 4) {
+                Image(systemName: "book")
+                    .frame(width: 34, height: 34)
+                    .overlay(Circle().strokeBorder(appearance.accent, lineWidth: 1.5))
+                Image(systemName: "gear")
+                    .frame(width: 34, height: 34)
+                    .opacity(0.45)
             }
-            .padding(.horizontal, 16)
-            .frame(minHeight: 34)
+            .font(.body)
+            .foregroundStyle(appearance.accent)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
             .background(Capsule().fill(Color.primary.opacity(0.08)))
-            .overlay(Capsule().strokeBorder(appearance.accent, lineWidth: 1.5))
 
             VStack(spacing: 0) {
                 menuRow(String(localized: "Test Mode"), systemImage: "eye.slash", checked: isOn)
@@ -487,7 +484,7 @@ private struct TestModeMenuPicture: View {
         .padding(.vertical, 6)
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("In the reader, the surah's name at the top opens a menu with Test Mode and Hide All Again."))
+        .accessibilityLabel(Text("In the reader, the book button at the top opens a menu with Test Mode and Hide All Again."))
     }
 
     /// One row as a menu draws it: the tick of a switch that is on, the title, the symbol at the end.

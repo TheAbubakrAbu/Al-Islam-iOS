@@ -213,6 +213,9 @@ struct TawhidView: View {
 
                         ArticleParagraph(verbatim: "And the seventy thousand who enter Paradise without reckoning are described by their tawHeed, not by the volume of their worship:")
                         ScriptureQuote(hadith: "muslim:220a", cite: "Sahih Muslim 220", arabic: 220...230, english: 410...435)
+                        #if os(iOS)
+                        ArticleFigureCard("faithWeights")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("WHAT BREAKS IT: SHIRK")) {
@@ -332,6 +335,9 @@ struct TawhidView: View {
 
                         ArticleParagraph(verbatim: "But the Prophet (peace be upon him) forbade Mu‘adh to announce this to the people so that they would not rely on it and abandon deeds (Sahih al-Bukhari 128). The promise is for the one who realises the word, not for the one who leans on it.")
                         ScriptureQuote(hadith: "bukhari:128", cite: "Sahih al-Bukhari 128, Sahih Muslim 32", arabic: 56...90, english: 50...114)
+                        #if os(iOS)
+                        ArticleFigureCard("faithWeights")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("WHAT BREAKS IT: SHIRK")) {
@@ -363,6 +369,9 @@ struct TawhidView: View {
                         "**Guard the means:** shirk never begins as shirk; it begins as exaggeration in a righteous man.",
                         "**Say often** the words the Prophet ﷺ taught Abu Bakr, seeking refuge in Allah from associating anything with Him.",
                     ], title: "How to guard tawHeed")
+                    #if os(iOS)
+                    ArticleFigureCard("tawhidFirst")
+                    #endif
                 }
 
                 ArticleOnly(.long) {
@@ -554,6 +563,7 @@ struct SalafiyyahView: View {
                 ArticleMoment("As-Sam‘aani, d. 562 AH", "“As-Salafi” has an entry of its own in al-Ansaab", "He defines it as the ascription to the Salaf and to adopting their way."),
                 ArticleMoment("Adh-Dhahabi, d. 748 AH", "The Salafi “is the one upon the madhhab of the Salaf”", "He used the word to praise the imams. Of ad-DaaraquTni (d. 385 AH) he wrote: “he was Salafi” (Siyar A‘laam an-Nubalaa’ 16/457; the definition above is at 21/6)."),
             ], title: "The name “Salafi” through the centuries"),
+            .figure("salafWord"),
         ]),
         ArticleSection("WHY THE ATHARI CREED IS THE TRUTH", [
             .markdown("The creed of Salafiyyah is the **Athari** creed, the creed of narration (see “The Madhaahib of Aqeedah”). It is the truth for four reasons."),
@@ -830,6 +840,9 @@ struct QuranSunnahView: View {
 
                     ArticleParagraph(verbatim: "The Prophet (peace be upon him) said:")
                     ScriptureQuote(hadith: "bukhari:7280", cite: "Sahih al-Bukhari 7280", arabic: 26...49, english: 4...42)
+                    #if os(iOS)
+                    ArticleFigureCard("obeyWord")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("THE TWO ARE NEVER SEPARATED")) {
@@ -843,6 +856,9 @@ struct QuranSunnahView: View {
                     ScriptureQuote(quran: "4:59", words: 0...17)
 
                     ArticleParagraph(verbatim: "Referring to Allah is referring to His Book, and referring to the Messenger after his passing is referring to his Sunnah. Whoever has these two, understood as the Companions understood them, has the whole religion.")
+                    #if os(iOS)
+                    ArticleFigureCard("sunnahDetails")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("HOW A HADITH IS TRUSTED")) {
@@ -1044,6 +1060,7 @@ struct ShirkView: View {
             .text("And Jabir (may Allah be pleased with him) narrated:"),
             .hadith("muslim:93a", cite: "Sahih Muslim 93", arabic: 36...50, english: [12...37]),
             .figure("shirkScale"),
+            .figure("shirkWord"),
         ]),
         ArticleSection("THE RIGHT OF ALLAH", [
             .text("Mu‘adh ibn Jabal (may Allah be pleased with him) was riding behind the Prophet (peace be upon him) when he asked him:"),
@@ -1169,6 +1186,7 @@ struct ShirkView: View {
             .longOnly(.text("The ayah goes on: then deliver him to his place of safety, “That is because they are a people who do not know.” Ibn Taymiyyah (may Allah have mercy on him) wrote:")),
             .longOnly(.quote(text: "“I am among the people most forbidding of attributing disbelief, sin, or disobedience to a specific person, unless it is known that the proof of the message has been established against him” (Ibn Taymiyyah, Majmoo‘ al-Fataawa 3/229).", arabic: "أَنَا مِن أَعظَمِ النَّاسِ نَهيًا عَن أَن يُنسَبَ مُعَيَّنٌ إِلَى تَكفِيرٍ وَتَفسِيقٍ وَمَعصِيَةٍ، إِلَّا إِذَا عُلِمَ أَنَّهُ قَد قَامَت عَلَيهِ الحُجَّةُ الرِّسَالِيَّةُ", dimmed: true)),
             .longOnly(.text("The scholars differ over the details: who counts as having received the proof, and whether a Muslim living among the Muslims, with the Quran in his hands, can claim ignorance of the tawHeed that is its first message. Ibn Baz (may Allah have mercy on him) held that one who lives among the Muslims, with the Quran and the Sunnah within his reach, is not excused by ignorance in calling on the dead and the like, because he neglected to ask and learn. Ibn al-Uthaymin and al-Albani (may Allah have mercy on them) gave more weight to the impediments (ignorance, mistake, coercion, misinterpretation) in judging a specific person. All three held that this judgement belongs to the people of knowledge. The duty of the ordinary Muslim is to hate the act, teach the truth gently, and leave the ruling on individuals to those qualified.")),
+            .figure("graveVisits"),
         ]),
         ArticleSection("IN SUMMARY", [
             .text("Shirk is the one sin that is not forgiven if a person dies upon it, and it is not only bowing to idols: it is every invocation, sacrifice, vow, and hope directed to other than Allah. TawHeed is its cure and the first message of every prophet."),
@@ -1281,6 +1299,9 @@ struct KufrView: View {
                         ["The extreme Murji’ah", "Said no sin harms one who believes"],
                         ["Ahl as-Sunnah", "Keep major and minor kufr apart"],
                     ])
+                    #if os(iOS)
+                    ArticleFigureCard("kufrRuling")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("WHAT BREAKS ISLAM")) {
@@ -1331,6 +1352,9 @@ struct KufrView: View {
 
                     ArticleParagraph(verbatim: "Abdullah ibn Shaqeeq, a Successor, said: “The Companions of Muhammad did not consider the abandonment of any action to be disbelief except the prayer” (Jami‘ at-Tirmidhi 2622). The strongest position, that of Imam Ahmad, is that leaving it entirely is major kufr.")
                     ScriptureQuote(hadith: "tirmidhi:2622", cite: "Jami‘ at-Tirmidhi 2622; graded Sahih by al-Albani", arabic: 15...30, english: 0...15)
+                    #if os(iOS)
+                    ArticleFigureCard("prayerKufr")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("THE RULES OF TAKFEER")) {
@@ -1350,6 +1374,9 @@ struct KufrView: View {
                         ArticleChainLink("The impediments are absent", "No coercion, mistake, or legitimate misunderstanding"),
                         ArticleChainLink("Qualified scholars and the Muslim judge decide", "Never individuals or groups on their own"),
                     ], caption: "Before a ruling of kufr applies to a specific person")
+                    #if os(iOS)
+                    ArticleFigureCard("takfirAsk")
+                    #endif
                 }
 
                 ArticleOnly(.long) {
@@ -1596,6 +1623,9 @@ struct BidahView: View {
                     // the Sahihah text as Islamweb fatwa 132779 quotes it).
                     ArticleParagraph(verbatim: "Shaykh al-Albani (may Allah have mercy on him), who graded this story authentic, drew the lesson from it:")
                     ScriptureQuote(text: "“Among the benefits taken from the hadith and the story: what counts is not how much worship is done, but that it is upon the Sunnah, far from innovation. Ibn Mas‘ud (may Allah be pleased with him) pointed to this too, in his saying: ‘Moderation in the Sunnah is better than striving hard in an innovation’” (al-Albani, as-Silsilah as-Sahihah 2005; Ibn Mas‘ud’s saying: al-Haakim, al-Mustadrak 357, with an authentic chain).", arabic: "وَمِنَ الفَوَائِدِ الَّتِي تُؤخَذُ مِنَ الحَدِيثِ وَالقِصَّةِ: أَنَّ العِبرَةَ لَيسَت بِكَثرَةِ العِبَادَةِ، وَإِنَّمَا بِكَونِهَا عَلَى السُّنَّةِ، بَعِيدَةً عَنِ البِدعَةِ، وَقَد أَشَارَ إِلَى هَذَا ابنُ مَسعُودٍ رَضِيَ اللَّهُ عَنهُ بِقَولِهِ أَيضًا: اقتِصَادٌ فِي سُنَّةٍ خَيرٌ مِنِ اجتِهَادٍ فِي بِدعَةٍ", dimmed: true)
+                    #if os(iOS)
+                    ArticleFigureCard("kufahCircle")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("“BUT UMAR CALLED TARAAWEEH A GOOD BID‘AH”")) {
@@ -1869,6 +1899,9 @@ struct BidahView: View {
                         ArticleParagraph(verbatim: "With knowledge, gentleness, and proof, remembering that most people do it out of love for Allah and His Messenger and simply have not been taught. Allah commanded:")
                         ScriptureQuote(quran: "16:125", words: 0...10)
                         ArticleParagraph(verbatim: "Ibn Mas‘ud rebuked the people of the circles firmly, but he first heard them out, and they were Muslims who intended good. Firmness against the innovation and kindness toward the person go together; harshness that drives a person away from the Sunnah defeats its own purpose.")
+                        #if os(iOS)
+                        ArticleFigureCard("bidahSix")
+                        #endif
                     }
                 }
 
@@ -1883,6 +1916,9 @@ struct BidahView: View {
                         ArticleParagraph(verbatim: "The full hadith, with its context, is the answer. Some poor Bedouins came to the Prophet (peace be upon him); he urged the people to give charity and they were slow, until a man of the Ansar brought a purse of silver, then another, then the rest followed and his face lit up. Then he said:")
                         ScriptureQuote(hadith: "muslim:1017e", cite: "Sahih Muslim 1017", arabic: 93...134, english: 0...73)
                         ArticleParagraph(articleMarkdown: "The “good practice” was charity, which Allah had already legislated; the man was the first to act, and the others followed. So **sanna** here means to be the first to do, or to revive, a legislated deed. Three points confirm it. The hadith says “in Islam,” and an innovation is not from Islam. The same hadith speaks of an “evil practice,” so the Prophet (peace be upon him) is not authorising whatever people call good; the Sharee‘ah is what decides which is which. And the same Prophet said “every innovation is misguidance” in the same religion; his words do not contradict each other, so the one is understood in the light of the other. Ibn al-Uthaymin (may Allah have mercy on him) explains the hadith this way in al-Ibdaa‘ fi Kamaal ash-Shar‘.")
+                        #if os(iOS)
+                        ArticleFigureCard("bidahSix")
+                        #endif
                     }
                 }
 
@@ -1988,6 +2024,9 @@ struct MawlidView: View {
                         ArticleChainLink("They did not", "For more than three hundred years no Muslim did"),
                         ArticleChainLink("So leaving it is the Sunnah", "Ibn Taymiyyah, IqtiDaa’ aS-SiraaT al-Mustaqeem 2/123"),
                     ], caption: "Ibn Taymiyyah’s decisive point")
+                    #if os(iOS)
+                    ArticleFigureCard("mawlidYears")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("THE EVIDENCE")) {
@@ -2005,6 +2044,9 @@ struct MawlidView: View {
 
                     ArticleParagraph(verbatim: "The Muslims have two festivals only. When the Prophet (peace be upon him) came to Madinah and found the people celebrating two days from before Islam, he said:")
                     ScriptureQuote(hadith: "abudawud:1134", cite: "Sunan Abi Dawud 1134; graded Sahih by al-Albani", arabic: 45...55, english: 50...71)
+                    #if os(iOS)
+                    ArticleFigureCard("mawlidMonday")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("HOW TO LOVE HIM")) {
@@ -2071,6 +2113,9 @@ struct MawlidView: View {
                         ArticleParagraph(verbatim: "By the four things Allah and His Messenger prescribed. Loving him above all people, as in the hadith quoted at the top of this page (Sahih al-Bukhari 15). Following him, as the verse quoted above commands (Quran 3:31). Sending blessings upon him, as Allah commanded in the verse quoted in the key terms (Quran 33:56), which carries a reward he described himself:")
                         ScriptureQuote(hadith: "muslim:384", cite: "Sahih Muslim 384", arabic: 54...62, english: 16...28)
                         ArticleParagraph(verbatim: "And defending and spreading his Sunnah, so that people worship Allah as he taught. Whoever keeps these four has given him his right in the way he himself prescribed, and has stayed on the road his Companions walked.")
+                        #if os(iOS)
+                        ArticleFigureCard("newWorshipAsk")
+                        #endif
                     }
                 }
 
@@ -2083,6 +2128,9 @@ struct MawlidView: View {
 
                         ArticleParagraph(articleMarkdown: "**Did some scholars, like as-SuyooTi and Ibn Hajar, not permit it?**")
                         ArticleParagraph(verbatim: "Yes, and honesty requires saying so. As-SuyooTi wrote a treatise, Husn al-MaqSid fi Amal al-Mawlid, in which he counted it a good innovation if it is free of evils, and he quoted a verdict of Ibn Hajar to the same effect, reasoned from the Prophet’s fasting of Ashura in gratitude for the saving of Musa. Ahl as-Sunnah answer with respect for both men and with the proofs. There is no good innovation in worship, by the Prophet’s own words and by Ibn Umar’s. The three best generations, who had every reason to do it, did not. Imam Malik’s words quoted on the Bid‘ah page apply exactly: what was not religion on the day the religion was completed is not religion today. The analogy with Ashura fails, because the Ashura fast is itself an act the Prophet legislated, while gratitude for his birth was expressed by him in the Monday fast, and we cannot legislate a second expression he did not. And this is not a new position: it is the verdict of al-Faakihaani quoted above, of Ibn al-Hajj in al-Madkhal, of ash-ShaaTibi, and of Ibn Taymiyyah, and in our era of Ibn Baz, al-Albani, and Ibn al-Uthaymin (may Allah have mercy on them all).")
+                        #if os(iOS)
+                        ArticleFigureCard("newWorshipAsk")
+                        #endif
                     }
                 }
 
@@ -2226,6 +2274,7 @@ struct EvilEyeView: View {
                 "**Not a reason to live in fear.** The believer takes the Prophet’s means and trusts Allah.",
             ], title: "What the Evil Eye Is Not", icon: "xmark.circle.fill"),
             .text("The four sections that follow take these up with their proofs."),
+            .figure("eyeMiddle"),
         ]),
         ArticleSection("NOT A POWER BESIDE ALLAH’S DECREE", [
             .markdown("The strongest thing the Prophet (peace be upon him) said about the eye is itself a statement about **al-qadar (القَدَر)**, the decree: “if anything would precede the destiny it would be the influence of an evil eye” (Sahih Muslim 2188, above). If anything would: so nothing does. Asmaa’ bint Umays (may Allah be pleased with her) asked him whether she should seek ruqyah for the sons of Ja‘far, whom the eye struck quickly, and he answered in the same words:"),
@@ -2255,6 +2304,7 @@ struct EvilEyeView: View {
             .longOnly(.text("Ibn Taymiyyah called envy a disease of the soul from which only a few people are free, and relayed the saying that no body is empty of envy, but the base man shows it and the noble man hides it. Whoever finds it in himself, he said, must meet it with taqwa and patience and hate it in himself, and must still give the one he envies his due; whoever acts on it, by word or deed, is a wrongdoer who deserves punishment unless he repents (Majmoo‘ al-Fataawa 10/121, 10/124-125). So he treats it by asking Allah for His bounty rather than resenting it in another, by praying for the one he envies, and by loving for him what he loves for himself:")),
             .longOnly(.ayah("4:32", words: 17...20)),
             .longOnly(.hadith("bukhari:13", cite: "Sahih al-Bukhari 13", arabic: 39...47, english: [4...21])),
+            .figure("eyeAndEnvy"),
         ]),
         ArticleSection("NOT TURNED AWAY BY CHARMS", [
             .text("People in every age have hung things to keep the eye away. The Arabs before Islam hung bowstrings and beads on their camels, their children, and themselves. The Prophet (peace be upon him) sent a man through the camp with this order:"),

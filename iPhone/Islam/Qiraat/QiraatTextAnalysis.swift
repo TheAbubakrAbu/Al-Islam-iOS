@@ -256,6 +256,11 @@ struct QiraatTextAnalysisView: View {
 
             Text("Pause marks, ayah numbers and the sajdah signs were excluded throughout: they are editorial furniture of a particular print, not the reading.")
                 .font(.prose)
+
+            #if os(iOS)
+            // The articles' figures are in English, and this page is in every language.
+            if !AppLanguage.pinsArticlesEnglish { ArticleFigureCard("wordBuckets") }
+            #endif
         }
     }
 

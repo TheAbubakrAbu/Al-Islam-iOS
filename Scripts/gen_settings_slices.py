@@ -44,7 +44,7 @@ SLICES = {
          'switchHijriDateAtMaghrib', 'alertToneSound', 'customFajrAngle', 'customIshaAngle', 'currentCountryCode',
          'showLocationAlert', 'showNotificationAlert', 'locationNeverAskAgain', 'notificationNeverAskAgain',
          'locationAlertSnoozedUntil', 'notificationAlertSnoozedUntil', 'showPrayerInfo', 'showDuha',
-         'showIslamicMidnight', 'showLastThird', 'nextIncludesOptionalPrayers', 'lastTravelingNotificationStamp', 'lastCalculationNotificationStamp'}),
+         'showIslamicMidnight', 'showLastThird', 'nextIncludesOptionalPrayers', 'clockHours', 'clockShowsPeriod', 'lastTravelingNotificationStamp', 'lastCalculationNotificationStamp'}),
     'PrayerTracker': (
         'The prayer tracker marks and the menses pause: written from the tracker and the notification '
         'actions while the user is anywhere.',

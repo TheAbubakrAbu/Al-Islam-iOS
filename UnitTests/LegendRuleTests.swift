@@ -62,6 +62,24 @@ final class LegendRuleTests: XCTestCase {
         for id in rules.flatMap(\.families) { XCTAssertNotNil(LetterTraits.family(id: id), id) }
     }
 
+    /// The first page (2026-12-22): every colored rule stands behind exactly one tile, in its own color and
+    /// held as long as the tile says; every color has a tile; and no row ends in one wide tile.
+    func testEveryColoredRuleIsBehindOneTile() {
+        let keys = LegendKeySection.hafs.flatMap(\.keys)
+        XCTAssertEqual(Set(keys.map(\.id)).count, keys.count, "duplicate ids")
+        XCTAssertEqual(Set(keys.map(\.color)), Set(TajweedLegendCategory.allCases))
+        XCTAssertEqual(keys.flatMap(\.ruleIDs).sorted(), rules.filter { $0.color != nil }.map(\.id).sorted())
+        for section in LegendKeySection.hafs { XCTAssertTrue(section.keys.count.isMultiple(of: 2), section.id) }
+        for key in keys {
+            XCTAssertEqual(key.rules.count, key.ruleIDs.count, key.id)
+            for rule in key.rules {
+                XCTAssertEqual(rule.color, key.color, "\(key.id): \(rule.id)")
+                XCTAssertEqual(rule.count?.filter(\.isNumber), key.counts.map { $0.counts.map(String.init).joined() }, "\(key.id): \(rule.id)")
+            }
+            if key.ruleIDs.count > 1 { XCTAssertFalse(key.gist.isEmpty || key.arabic.isEmpty, key.id) }
+        }
+    }
+
     /// Every riwayah with a print gets its colored rules and how long it holds each madd.
     func testEveryRiwayahHasItsMadds() async {
         await QuranData.shared.waitUntilLoaded()

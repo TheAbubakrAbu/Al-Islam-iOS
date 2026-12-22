@@ -374,6 +374,9 @@ struct SahabahScholarsView: View {
                     #if os(iOS)
                     ArticleFigureCard("companionCities")
                     #endif
+                    #if os(iOS)
+                    ArticleFigureCard("teachersAfter")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
@@ -708,6 +711,9 @@ struct TabariView: View {
                         ScholarBook("SareeH as-Sunnah", "صَرِيحُ السُّنَّة", "The Plain Sunnah", .creed, note: "His short statement of the creed of Ahl as-Sunnah."),
                         ScholarBook("At-TabSeer fi Ma‘aalim ad-Deen", "التَّبصِيرُ فِي مَعَالِمِ الدِّين", "Insight into the Landmarks of the Religion", .creed, note: "A letter on creed to the people of his homeland, Tabaristan."),
                     ])
+                    #if os(iOS)
+                    ArticleFigureCard("tabariBooks")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("HIS CREED")) {
@@ -797,6 +803,9 @@ struct IbnTaymiyyahView: View {
                             ScholarBook("AS-Saarim al-Maslool", "الصَّارِمُ المَسلُولُ عَلَى شَاتِمِ الرَّسُول", "The Drawn Sword against Whoever Reviles the Messenger", .fiqh),
                             ScholarBook("Majmoo‘ al-Fataawa", "مَجمُوعُ الفَتَاوَى", "The Collected Fatwas", .fiqh, note: "Hundreds of his treatises and answers, gathered in thirty-seven volumes."),
                         ])
+                        #if os(iOS)
+                        ArticleFigureCard("taymiyyahLetters")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("HIS STUDENTS")) {
@@ -837,6 +846,9 @@ struct IbnTaymiyyahView: View {
                             ScholarBook("IqtiDaa’ aS-SiraaT al-Mustaqeem", "اقتِضَاءُ الصِّرَاطِ المُستَقِيم", "What the Straight Path Requires", .creed),
                             ScholarBook("Majmoo‘ al-Fataawa", "مَجمُوعُ الفَتَاوَى", "The Collected Fatwas", .fiqh),
                         ])
+                        #if os(iOS)
+                        ArticleFigureCard("taymiyyahLetters")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("HIS STUDENTS")) {
@@ -907,6 +919,9 @@ struct IbnQayyimView: View {
                             ScholarBook("Al-Fawaa’id", "الفَوَائِد", "The Benefits", .heart),
                             ScholarBook("Al-Kaafiyah ash-Shaafiyah", "الكَافِيَةُ الشَّافِيَة", "The Sufficient and Healing Poem", .creed, note: "Known as an-Nooniyyah: some six thousand lines on the creed of the Salaf."),
                         ])
+                        #if os(iOS)
+                        ArticleFigureCard("qayyimBooks")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("HIS WORDS")) {
@@ -936,6 +951,9 @@ struct IbnQayyimView: View {
                             ScholarBook("Al-Waabil aS-Sayyib", "الوَابِلُ الصَّيِّب", "The Abundant Rain", .heart),
                             ScholarBook("Al-Kaafiyah ash-Shaafiyah", "الكَافِيَةُ الشَّافِيَة", "The Sufficient and Healing Poem", .creed),
                         ])
+                        #if os(iOS)
+                        ArticleFigureCard("qayyimBooks")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("HIS WORDS")) {
@@ -986,6 +1004,9 @@ struct DhahabiView: View {
                         ArticleMoment("His last years", "Lost his sight"),
                         ArticleMoment("748 AH / 1348 CE", "His death"),
                     ], title: "The life of adh-Dhahabi")
+                    #if os(iOS)
+                    ArticleFigureCard("dhahabiMap")
+                    #endif
                 }
 
                 Section(header: ArticleHeader("HIS WORKS")) {
@@ -1056,6 +1077,9 @@ struct IbnKathirView: View {
                             ArticleMoment("End of his life", "Lost his sight"),
                             ArticleMoment("774 AH / 1373 CE", "Died in Sha‘ban", "By his own wish he was buried beside Ibn Taymiyyah in the Sufi cemetery of Damascus."),
                         ], title: "The life of Ibn Kathir")
+                        #if os(iOS)
+                        ArticleFigureCard("kathirTeachers")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("HIS WORKS")) {
@@ -1092,6 +1116,9 @@ struct IbnKathirView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("HIS LIFE")) {
                         ArticleParagraph(articleMarkdown: "**Imaad ad-Deen Isma‘il ibn Umar ibn Kathir (إِسمَاعِيلُ بنُ عُمَرَ بنِ كَثِيرٍ)** was born in 701 AH / 1301 CE near BuSra in Syria and grew up in Damascus, the student of **al-Mizzi**, whose daughter he married, of **Ibn Taymiyyah**, and of **adh-Dhahabi**. A Shafi‘i in fiqh, he taught at the Umayyad Mosque, died in 774 AH / 1373 CE, and was buried by his own wish beside Ibn Taymiyyah.")
+                        #if os(iOS)
+                        ArticleFigureCard("kathirTeachers")
+                        #endif
                     }
 
                     Section(header: ArticleHeader("HIS WORKS")) {
@@ -1337,6 +1364,9 @@ struct LaterScholarsView: View {
                         ArticleParagraph(verbatim: "This page names three whose knowledge, creed, and character the scholars of the Sunnah have agreed upon and who have gone to their Lord: Ibn Baz, al-Albani, and Ibn al-Uthaymin (may Allah have mercy on them), with those named beside them. Their books, fataawa, and recorded lessons remain, and they are the safest starting point for a student today, together with the scholars of the Sunnah who learned from them. A saying reported from Abdullah ibn Mas‘ud and from Abdullah ibn Umar (may Allah be pleased with them) gives the principle:")
                         ScriptureQuote(text: "“Whoever of you would follow an example, let him follow the example of the Companions of the Messenger of Allah, for they were the most righteous of this nation in heart, the deepest in knowledge, and the least in affectation” (Ibn Abd al-Barr, Jami‘ Bayan al-Ilm wa FaDlih 1810, from Ibn Mas‘ud through Qataadah, who did not meet him; Abu Nu‘aym, Hilyat al-Awliya’ 1/305, from Ibn Umar).", arabic: "مَن كَانَ مِنكُم مُتَأَسِّيًا فَليَتَأَسَّ بِأَصحَابِ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ، فَإِنَّهُم كَانُوا أَبَرَّ هَذِهِ الأُمَّةِ قُلُوبًا، وَأَعمَقَهَا عِلمًا، وَأَقَلَّهَا تَكَلُّفًا", dimmed: true)
                         ArticleParagraph(verbatim: "For the living, apply the test given above: sound creed, knowledge of the texts, a known chain of teachers, and practice, and ask the people of the Reminder when you do not know, as Allah commanded in the verse of Surat an-Nahl quoted above. The names change from age to age; the test does not.")
+                        #if os(iOS)
+                        ArticleFigureCard("whomToAsk")
+                        #endif
                     }
                 }
 
@@ -1350,6 +1380,9 @@ struct LaterScholarsView: View {
                         ArticleParagraph(verbatim: "By the same test the Salaf applied to narrators. Muhammad ibn Seereen (may Allah have mercy on him) said:")
                         ScriptureQuote(text: "“This knowledge is religion, so look from whom you take your religion” (Muhammad ibn Seereen, Sahih Muslim Introduction 26).", arabic: "إِنَّ هَذَا العِلمَ دِينٌ، فَانظُرُوا عَمَّن تَأخُذُونَ دِينَكُم", dimmed: true)
                         ArticleParagraph(verbatim: "Look for four things: sound creed, knowledge of the texts, a chain of known teachers of the Sunnah, and practice in which his fear of Allah shows. A man with a title, a following, or eloquence but without these is not a scholar, however many listen to him.")
+                        #if os(iOS)
+                        ArticleFigureCard("whomToAsk")
+                        #endif
                     }
                 }
 

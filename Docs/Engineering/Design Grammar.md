@@ -255,6 +255,17 @@ row sets the row, its neighbours fill it, and the words line up at the top.
   thing it can say, hidden, and draws what it does say on top (`QiblaView.words`), so the dial stands still when
   a warning appears. Anything new said there goes into `widest` too.
 
+### 6-0. What a picker opens on (2026-12-21)
+
+- **A choice of how to look at something comes back as it was left**: the last one, kept between launches, with no
+  setting for it and no counting of which is used most (a page that moves by itself has no reason a reader can see).
+  The word card's tab, the Legend's page, the range picker, the Date Converter's direction, the spans of Insights and
+  Your Stats. The key is a preference in `CloudManifest`.
+- **A choice that hides things starts open every time**: a filter (Downloaded Only, the badges), or a reader finds
+  things missing and no reason why.
+- **A page with a job for today opens on today**: the Prayer Tracker's history is on Day.
+- **A door named for one page opens that page** and leaves the remembered one alone (Repeated Phrases, Quran Words).
+
 ### 6a. Saying it worked, and making sure (2026-12-16)
 
 One answer for each kind of moment, so the same thing feels the same everywhere (`ConfirmFeedback.swift`,
@@ -296,7 +307,7 @@ top, everything underneath. Nothing is removed; the rarely used moves one door d
 
 A page leaves out what it does not have; it never reorders.
 
-1. **The master switch**, if the page has one (Allow Notifications, Nagging Mode, Traveling Mode), in a section
+1. **The master switch**, if the page has one (Allow Notifications, Traveling Mode), in a section
    of its own, as the iOS Settings app does.
 2. **ESSENTIALS** on an area page, the **everyday settings** on a sub-page: what most people come for, three to
    five rows (`EssentialsSection`).
@@ -313,7 +324,7 @@ A page leaves out what it does not have; it never reorders.
 
 | Page | ESSENTIALS | Doors | Controls |
 | --- | --- | --- | --- |
-| Notifications | Prayer Notifications, Adhan Sound | REMINDERS | ADHAN, ALERT TONE, THE ISLAMIC CALENDAR |
+| Notifications | Prayer Notifications, Adhan Sound, Sunnah Reminders | | ADHAN, ALERT TONE, THE ISLAMIC CALENDAR |
 | Prayer Settings | Notifications, Calculation Method, Asr Time, Adhan Sound, Layout | PRAYER TIMES, SKY AND TRACKER | ON THE ADHAN TAB |
 | Quran Settings | Reciter, Layout, Show Translation, Tajweed Colors | READING, LISTENING AND PRACTICE, SAVED AND REMINDERS | |
 | Hadith Settings | Show English, Chain of Narrators, Show Hadith of the Day | READING, SAVED | ON THE HADITH TAB |
@@ -405,6 +416,26 @@ A page leaves out what it does not have; it never reorders.
 - **A catalog that is reference, not settings, gets a door.** The widget catalog (what each widget shows, and
   how to add one) is All Widgets; the Widgets page keeps the switches and doors.
 
+### 8e. A variant of a setting lives with the setting (2026-12-22)
+
+Abu, 2026-12-22: "Nagging mode is too confusing and too seperate from normal prayer time notifications". It had a page
+beside Prayer Notifications with a second list of the same prayers, so one question ("what will Dhuhr send me?") had two
+answers on two pages.
+
+- **One subject, one page.** A louder, stricter or longer form of something is a switch under it, never a page beside it.
+- **For all, then for one.** The page sets the choice for the five prayers at once; each prayer's page repeats the same rows
+  for that prayer. Setting it for all lets go of the ones set apart (`setNaggingStartForAll`, as Remind Before does), and
+  the shared row says "Differs by Prayer" while they disagree.
+- **A switch changes only what it names.** Nagging Mode no longer turns every prayer's own notification on.
+- **Show the result when a page schedules something.** Prayer Notifications opens with today: a line for each prayer, a
+  column for each kind of notification (`PrayerNotificationsPreview`, from `Settings.notificationDay(on:)`), and a prayer's
+  page draws its own day in full (`PrayerNotificationDay`). Both are built from the scheduler's own functions, so a page
+  cannot promise something else. A column nobody uses is not drawn.
+- **A preview can be put away.** Its header carries Hide (`NotificationPreviewHeader`); hidden, the header stays with Show,
+  so the way back is where the preview was. One choice for every preview of the same thing.
+- **None is "Off", not "At the time".** A reminder stepper at 0 says Off, and a row's read-out names only what is sent.
+- **The rarely touched rest is one door** under the switch (`NaggingOptionsView`), not a Show Advanced Settings switch.
+
 ## 9. Resource pages (2026-12-13)
 
 Abu, 2026-12-13: "Consistency across Al Islam tab especially for each resource and section I want consistency and
@@ -461,6 +492,14 @@ root, the Alphabet's SAY IT FAST) has no count, and START HERE and CONTINUE neve
   a menu there; ways to lay the page out (grid or list, the Alphabet's grouping) are toolbar items.
 - **A toolbar menu** of options is `slider.horizontal.3`; a menu of actions (the Journal's New Entry and Export)
   is `ellipsis.circle`.
+- **The Quran reader's bar** (Abu, 2026-12-21): the title's menu is about the SURAH (Choose Surah, Surah Info, Select
+  Ayahs), the `book` button beside the gear is about the READING: List, Pages and Printed PDF in one row, then what
+  goes with that layout (the list's text sizes and Compact, a page's Language, the print's Appearance), then Test Mode. A
+  new way to read goes there, never into the title. The two buttons are glass circles of their own and leave an upright
+  phone's title 206 pt of 402, so the pill drops the Arabic number, shrinks as one piece and keeps one centre for every
+  surah (`TitlePillRoom`).
+- **A limit is said in words, on the rows that have it** (the reciter list, 2026-12-21): a dot of its color and a few
+  words under the name. Nothing marks a row where everything works, and no list needs a color key.
 - **The screen's title is the tile's** ("Islamic Wallpapers", "Hijri Date Converter"); the spellings of
   2026-12-01 (TasbeeH Counter, Zakaah Calculator) stay.
 
@@ -534,7 +573,40 @@ how many, who from whom.
 - **The old cards draw too**: a timeline whose stops say their years has them on a ruler, true to scale
   (`ArticleYearRuler`), and a table's column of small counts has its dots (`ArticleCountDots`).
 - **On an In Pictures page the same figures are doors**: `FaithFigure(key, opens:)` gives a part's name the article it
-  opens (`figureDoor`). `IslamPicturesTests` checks every key, scene, scale and door.
+  opens (`figureDoor`). On a map that is a dot or a shaded people alike, and either needs its `note`: with none a
+  finger finds nothing there. `IslamPicturesTests` checks every key, scene, scale and door.
+- **On a phone held sideways the scene is a 130 pt band** (`SceneCanvas(band:)`), so the article starts on the screen.
+- **Proofs & Dawah follows the same rules** (2026-12-22). Its generated pages (a prophecy, a prophet's miracle, a miracle
+  of the Quran) take a scene by their id, or their group's (`ScenePlaces.swift`), and their figures as
+  `.card(.figure("key"))`; the miracles of the Quran, whose text is a pack, as `MiracleArticle.figures`. The kinds it
+  added: `dominoes`, `grid` (who holds what; neutral, never a tick for right), `dial` (a number on its true scale),
+  `reach` (rings) and `nature` (the sea, the air, a mountain, to true scale).
+- **A figure with no parts to tap names its pages under it**: `FaithFigure(key, reads:)` draws a capsule for each. A part or
+  a capsule can open a generated page by `Prophecy-`, `ProphetMiracle-` or `Miracle-` and its id (`PicturePage`).
+- **What is never drawn, here too**: nothing of a sign of the Hour that has not come. Its page opens on a sky at last
+  light, and it is given no date. Another religion is drawn from its own dates and its own words, a disputed one saying so.
+- **Science is drawn as science**: the note gives the ayah and says no more than it says; the meaning rests with tafsir.
+
+### 9g. Pictures in the duas, the tajweed pages, the stats and the wallpapers (2026-12-22)
+
+Abu: "I meant in terms of pictures and diagrams and charts and artworks and stats". Every resource had its page of
+pictures by then; what was bare was the pages one level in.
+
+- **A page of duas opens on where they are said** (`DuaScenes`, `SceneBanner`): a wide band of a painted scene, with the
+  chapter's Arabic title or the collection's line standing on it. Every Hisn al-Muslim chapter, shelf and collection has
+  one (`HisnDuasTextTests` checks). The rule of 9f holds, and one more: a chapter on the grave, on Dajjal or on a bad dream
+  gets a quiet place, never a picture of what it speaks of. The scenes of daily life are in `LifeScenes.swift`.
+- **A tile with a scene** (`DuaShelfTile(scene:)`) wears it across its top in place of the symbol, its count on a dark capsule.
+- **A grade is the shelf's own** (`DuaGradeLine`): a Hisn dua shows the hadith rows' grade line, read from the same pack by
+  the same grader (`Scripts/hisn_grades.py`). One al-Albani graded weak stays in the book under that grade and is never the
+  Dua of the Day. Words that are not a hadith carry no grade line; their note says whose they are.
+- **A tajweed page draws its rule** (`TajweedArt(.madds)`): the drawings of Tajweed in Pictures stand on the page that teaches
+  them, and the rest are in `TajweedRuleArt.swift`. A number is counted from the Hafs text when the page opens; a drawing that
+  is only a drawing says so ("not a recording").
+- **The Atlas** (`AtlasView`) is read off the articles' maps: a map added to an article is on it with nothing written there.
+  `Scripts/build_islam_corpus.py` writes which pages each figure is in (`FigureHomes.swift`).
+- **A painted wallpaper** is the whole of a computer's screen, and on a phone it is seen through a window under the clock.
+  A scene joins `WallpaperDesign.scenes` only if it stands without its story.
 
 ## 10. The watch (2026-12-15)
 
@@ -816,15 +888,25 @@ whether searching on page or surah or global?"
   (`QuranWordRootSwitch`), Word by default, with its caption (`QuranWordRootCaption`): the first row of the Quran
   tab's results, straight under the filter chips (it sat under Ask AI, Roots and Words, and Topics, off screen with
   the keyboard up); the first row of the surah search's results; in the page find's card; and alone at the top of
-  every Quran Search Filters sheet. It shows only when it can do something: the typed Arabic word has a root.
+  every Quran Search Filters sheet.
+- **The switch is there as soon as Arabic is typed** (`QuranWordRootSwitch.offered`), never waiting on the lookup of
+  the word's roots. The first rule waited, so the row left and came back about 200 ms after every keystroke, and
+  as the first row it moved the whole list each time. A first row must be decided by what is typed, in the same
+  update, or it does not belong first. A word with no root says so under Root ("No root is known for ...").
 - **Root is a way of searching, not a filter.** It is not in the Match menu (Match lists the five word rules,
   `Match.wordCases`), it raises no chip and no Reset, the Filters button does not count it, and Reset leaves it where
   it is. The model keeps it in `match` for the engines; the UI reads and writes `byRoot` and `wordRule`, which
   remember the word rule to go back to.
+- **While Root is in force the two spelling rules step aside**: Match and Exact Letters leave the chip row
+  (`QuranSearchFilterBar.rootInForce`) and the sheet, and are not counted, since a root is not a spelling and a
+  button that changes nothing is worse than none. Back on Word they return as they were left.
 - **Root lights words by place wherever it lists them**: the Quran tab, the surah search (`AyahRow.searchWords`,
   `AyahSearchRow.litWords`) and the page (`MushafLiveSearch.words`, painted by `placeRanges`).
 - **The page find says where it looks, as a state.** One switch, Page | Surah | Quran, each segment carrying its
   match count (`findScopeSwitch`), in one glass card with the filters button and Word | Root (`findCard`).
+  Both switches in the card are `DrawnSegmentedSwitch`, a SwiftUI drawing of the native control: the card hangs
+  over the page, outside the bar it belongs to, and a native segmented `Picker` took no touches there (the
+  SwiftUI button beside it did). Everywhere a native one works, use the native one.
   `searching.md`: "Clearly display the current scope of a search"; `search-fields.md`: "Use a scope bar to filter
   among clearly defined search categories". It replaced two buttons named for the scope you were NOT in, one of
   which left the reader, and a row of filter chips.
@@ -836,5 +918,100 @@ whether searching on page or surah or global?"
 - **The find opens on Page.** The HIG's "Default to a broader scope and let people refine it" is not followed here on
   purpose: a wider scope turns the page under the reader while they type. The counts on the other two segments give
   the broader picture without moving anything.
-- **With the keyboard down the card is away**, and the bar alone stays. A scope that came up empty then shows its
-  note with one button that widens to the nearest scope holding a match, with its count.
+- **With the keyboard down the card is away**, and the bar alone stays. A scope that came up empty then shows one
+  button that widens to the nearest scope holding a match, with its count ("Search this Surah (7)"), and it shows
+  beside a "Go to" row too (`offersWiden`): رحم on a page without it offers both Surah Ar-Rahman and the surah's
+  seven matches. The "No matches" note shows only when no "Go to" row stands in for it. With the card up there is
+  neither: "Page 0" on the switch already says it and the switch is the way to widen.
+- **A phone in landscape gets one chip, not the card** (`findScopeMenu`): the bar's row there is about 240 pt, and
+  the switch, the filters button and the field do not fit it together. The chip is the scope's own symbol (its
+  name would cost the field a third of what is left), the row loses its magnifier, and the chip's menu holds the
+  three scopes by name with their counts, Word or Root, and Search Filters. `pop-up-buttons.md`: "Consider
+  using a pop-up button when space is limited and you don't need to display all options all the time."
+
+### 14e. How a search moves (2026-12-21)
+
+Abu: "when I search something it turns black for a second then sometimes scrolls sometimes doesn't sometimes smooth
+sometimes buggy".
+
+- **Typing is never animated.** `SearchBar` drops whatever animation its binding carries. A letter swaps most of a
+  list's rows, and faded, the old and new rows lay over each other with the bare background between them.
+- **New words start at the first result.** `SearchBar` sends the list on its page to the top when the words change
+  (`SearchedList.showTop`). A page that answers a beat later passes `answeredText`, the words its list is showing.
+- **Never an empty page while an answer is coming.** The Quran tab keeps the browsing page up until the first ayahs
+  are in, half a second at most (`holdsBrowsePage`). "No ayahs match" is said only after a search has said so
+  (`ayahSearchReturned`), and two engines that answer the same letter land together.
+- **A tapped result lands, it does not slide.** The list has only just come back whole and nothing in it is measured:
+  one animated `scrollTo` across it showed black and stopped up to 50 ayahs off. Clear the search inside
+  `CompactSwitch.hold`, then use the page's own landing (`scrollToAyah`, the hadith chapter's `land(on:)`) from
+  `onChange(of: searchText)`, once the rows are back. Slide only between rows near each other (`SurahView.glide`).
+- **Cancelling goes back to where the reader was** (`placeBeforeSearch`), taken as the first letter goes in: a moment
+  later the rows on screen are the matches.
+
+### 14f. The two city signs have their own colors (2026-12-21)
+
+Abu: "Use color for the svgs for Mecca and Medina". The Kaaba and the Prophet's Mosque (`makkah`, `madinah`) are the
+one pair of symbols in the app that does not take the accent or the text's color: a black kiswah with its gold band
+and door, a green dome over stone. Draw them through `SacredCitySign` (or `Surah.revelationSymbol`), never
+`Image("makkah")`, which has no color and shows the Kaaba as a solid block; in a menu, which tints its symbols, through
+`SacredCitySign.picture`. Each layer names a Sign color set in
+Assets.xcassets, and each set has a lighter value for a dark screen, where a black Kaaba would be lost. The watch has the
+lighter value under its own idiom: its build drops the dark appearance.
+
+### 14g. Two that look the same are shown once (2026-12-21)
+
+Abu: "if simple and normal are the exact same (if tajweed is on then tajweed and text else just text) just show one".
+On a word's Simple tab, Normal and Simple are compared for each way of reading: the same signs, and the same colors
+while the tajweed colors are on, make one word named "Normal and Simple", as tall as the two beside it
+(`WordSimplifier.isDrawnAlike`). A last yaa keeps the two apart, since only the simple word's face gives it dots. Keep
+Going and Stop Here are never folded together: that they read the same is itself the answer, and the heading says so.
+
+## 15. Times, and the Adhan tab's looks (2026-12-21)
+
+- **Every time of day goes through `ClockFormat`** (AdhanStructs.swift): `settings.formatDate`, `ClockFormat.string`,
+  `ClockText` in a cell, `ClockFormat.hourFormat` on a chart's axis, `ClockFormat.locale` on a time `DatePicker`.
+  Never `Text(_, style: .time)`, `.formatted(time: .shortened)` or a `DateFormatter` of its own: those keep to the
+  phone's clock and disagree with the time beside them once a reader has chosen 12 or 24 hours, or hidden AM and PM.
+  VoiceOver and Siri use `ClockFormat.spoken`, which always says AM or PM.
+- **AM and PM are never dropped for room.** Where the whole time does not fit, they go small beside the digits
+  (`ClockText(_, period: .small)`) or on a line of their own (`.under`). Only the lock screen's narrowest rows and the
+  watch's tiles leave them out.
+- **The current prayer wears the same well in every layout** (`PrayerCellWell`). What tells the layouts apart is the
+  arrangement and whether the other cells have a ground: Filled Cards do, Simple Grid has hairlines, Compact Rows and
+  Two Columns nothing.
+- **Columns fill in reading order, the first one first.** An odd count leaves its gap at the end of the last column.
+- **A row of cells is equal until one needs more** (`BalancedLinesLayout.columnWidths`): then each takes what it needs
+  and the rest is shared, before anything moves to a second line.
+- **Weather is drawn on the countdown card alone.** The whole-tab sky takes its colours and hides its stars for it, and
+  nothing falls or drifts behind the rows' words.
+- **The countdown has three looks** (`SkyCountdownStyle`): Horizon, Dial and None, the plain card. All three are the
+  same height or near it and keep the same words in the same corners, so the button in the bottom trailing corner
+  (`SkyCountdownSwitch`, one tap to the next look, wearing its symbol) never moves from under the finger. Wherever they
+  are listed they stand in one row: low in the ⋯ menu, under Prayer Times Layout (never at its top), and three tiles under Layout in Settings. None is
+  `showSkyView` turned off, not a stored value of its own, so Show Sky brings back the look that was on.
+- **A handful of choices people switch between often is one row of a menu, not a submenu**: section 16.
+
+## 16. Menus (2026-12-21)
+
+Abu, on the reader's List / Pages / Printed PDF row: "thats lowkey goated can u use the two/three buttons for all show as
+grid/list too and can u use that anywhere else it applies and other menu stuff to make things look organized and cooler
+and better". The parts are in `iPhone/Helpers/UI/MenuRows.swift`; the system draws them (`menus.md`: "medium" for three
+important actions, "use the same layout for the same kind of thing").
+
+- **Two or three ways to show one thing are a row**, the one that is on lit: `MenuChoiceRows`. List or Grid is
+  `MenuGridSwitch` on every tab. More choices are rows of three (the six prayer layouts, the twelve sorts). Never a line
+  whose name is the state you are NOT in ("Show as Grid").
+- **An item's menu opens on the two or three things done most to it**, a `MenuRow` in one order: mark it (Bookmark,
+  Favorite), Copy, Share. They are lit or filled when on, and keep one name in both states. Highlight and notes come next,
+  then study, then playback, then the rest.
+- **What stays a line**: a choice whose name is a sentence or a person (a riwayah, a translation, a search rule), anything
+  that opens a submenu, a destructive action, and an action met once in a while. A row of symbols nobody knows by heart
+  is slower than three lines.
+- **At most three in a row** (the system drops a fourth to a line of its own), one or two words each. A name in three
+  columns has about 79 pt, 68 before iOS 26; `MenuRowTitle` breaks a name at its space where the system would hyphenate
+  it ("Two Col-umns").
+- **A caption goes through the row** (`MenuRow("Copy") { ... }`): a `Section` title or a `Text` before it is lost.
+- **Symbols alone** only for a pair or two of smaller and larger (`MenuTextSizeRow`), and that menu stays open.
+- **A row's button cannot open a submenu**, and below iOS 18 the system does not light the chosen one, so its symbol
+  becomes a checkmark there. At the accessibility text sizes every row turns into lines by itself.
+- **A button that flips one thing in one tap stays a button** (the Names' grid button): a menu there costs a tap.

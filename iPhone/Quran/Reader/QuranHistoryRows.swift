@@ -1,12 +1,5 @@
 import SwiftUI
 
-/// The clock time of a history entry, e.g. "5:30 PM" (locale-aware, so 24-hour locales get "17:30").
-private let historyTimeFormatter: DateFormatter = {
-    let f = DateFormatter()
-    f.setLocalizedDateFormatFromTemplate("jmm")
-    return f
-}()
-
 /// The weekday for entries inside the last week, e.g. "Mon".
 private let historyWeekdayFormatter: DateFormatter = {
     let f = DateFormatter()
@@ -26,7 +19,7 @@ private let historyDayFormatter: DateFormatter = {
 /// expanded list reads as a timeline.
 func formatHistoryTimestamp(_ date: Date) -> String {
     let calendar = Calendar.current
-    let time = historyTimeFormatter.string(from: date)
+    let time = ClockFormat.string(date)
 
     if calendar.isDateInToday(date) { return String(localized: "Today \(time)") }
     if calendar.isDateInYesterday(date) { return String(localized: "Yesterday \(time)") }
@@ -45,7 +38,7 @@ func formatHistoryTimestamp(_ date: Date) -> String {
 
 /// The clock time alone ("5:30 PM"), for a row under a day's header (`historyDayGroups`).
 func formatHistoryTime(_ date: Date) -> String {
-    historyTimeFormatter.string(from: date)
+    ClockFormat.string(date)
 }
 
 /// A History screen's day header for what was read that day: "Today", "Yesterday", else the date
@@ -81,7 +74,7 @@ func historyDayGroups<Entry>(_ entries: [Entry], date: (Entry) -> Date) -> [(tit
 /// "Yesterday" was too wide next to "Last Read Hadith" on a half-width tile.
 func formatCompactHistoryTimestamp(_ date: Date) -> String {
     let calendar = Calendar.current
-    if calendar.isDateInToday(date) { return historyTimeFormatter.string(from: date) }
+    if calendar.isDateInToday(date) { return ClockFormat.string(date) }
 
     let daysAgo = calendar.dateComponents(
         [.day],
@@ -272,30 +265,21 @@ struct LastListenedSurahRow: View {
                     Label("Remove", systemImage: "minus.circle")
                 }
 
-                Divider()
-
-                Button {
-                    settings.hapticFeedback()
-                    quranPlayer.playSurah(
-                        surahNumber: lastListenedSurah.surahNumber,
-                        surahName: lastListenedSurah.surahName,
-                        certainReciter: true
-                    )
-                } label: {
-                    Label("Play Last Listened", systemImage: "play.fill")
+                MenuRow {
+                    MenuRowButton(String(localized: "Play Last Listened"), systemImage: "play.fill", columns: 2) {
+                        quranPlayer.playSurah(
+                            surahNumber: lastListenedSurah.surahNumber,
+                            surahName: lastListenedSurah.surahName,
+                            certainReciter: true
+                        )
+                    }
+                    MenuRowButton(String(localized: "Play from Beginning"), systemImage: "memories", columns: 2) {
+                        quranPlayer.playSurah(
+                            surahNumber: lastListenedSurah.surahNumber,
+                            surahName: surah.nameTransliteration
+                        )
+                    }
                 }
-
-                Button {
-                    settings.hapticFeedback()
-                    quranPlayer.playSurah(
-                        surahNumber: lastListenedSurah.surahNumber,
-                        surahName: surah.nameTransliteration
-                    )
-                } label: {
-                    Label("Play from Beginning", systemImage: "memories")
-                }
-
-                Divider()
 
                 SurahContextMenu(
                     surahID: surah.id,
@@ -1156,23 +1140,7 @@ struct LastListenedAyahRow: View {
                     Label("Remove", systemImage: "minus.circle")
                 }
 
-                Divider()
-
-                Button {
-                    settings.hapticFeedback()
-                    quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id)
-                } label: {
-                    Label("Play This Ayah", systemImage: "play.circle")
-                }
-
-                #if os(iOS)
-                Button {
-                    settings.hapticFeedback()
-                    WordClipPlayer.shared.toggle(surah: surah.id, ayah: ayah.id)
-                } label: {
-                    Label("Play Word by Word", systemImage: "text.word.spacing")
-                }
-                #endif
+                AyahPlayMenuRow(surah: surah.id, ayah: ayah.id)
 
                 Menu {
                     ayahPlayFromMenuItems(surah: surah.id, ayah: ayah.id, settings: settings,

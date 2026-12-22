@@ -1,8 +1,8 @@
 #if os(iOS)
 import SwiftUI
 
-// The Faith & Knowledge resources in pictures (Abu, 2026-12-21): what their seven pages share, and the charts
-// made for them alone. A page is sections of figures from `ArticleFigures`, every part of which opens its
+// The Faith & Knowledge resources in pictures (Abu, 2026-12-21), and the Proofs & Dawah ones after them: what their
+// pages share, and the charts made for the first seven alone. A page is sections of figures from `ArticleFigures`, every part of which opens its
 // article, round one chart of the whole subject. English, as the articles they open are.
 
 // MARK: - The page
@@ -29,11 +29,7 @@ struct FaithPicturesPage<Content: View>: View {
         .navigationTitle(Text(verbatim: title))
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(item: $opened) { page in
-            if let sunnah = SunnahView.entries.first(where: { $0.id == page.id }) {
-                SunnahArticleView(entry: sunnah)
-            } else {
-                IslamArticleCatalog.destination(id: page.id)
-            }
+            PicturePage.view(page.id)
         }
     }
 }
@@ -51,17 +47,19 @@ struct FaithPart<Content: View>: View {
     }
 }
 
-/// One figure of the articles on a page of pictures, its parts opening their pages.
+/// One figure of the articles on a page of pictures, its parts opening their pages, or with the pages it belongs
+/// to under it where it has no parts.
 struct FaithFigure: View {
     @Environment(\.appearance) private var appearance
     let key: String
     let pages: [String: String]
+    let reads: [(page: String, title: String)]
 
-    init(_ key: String, opens pages: [String: String] = [:]) { self.key = key; self.pages = pages }
+    init(_ key: String, opens pages: [String: String] = [:], reads: [(String, String)] = []) { self.key = key; self.pages = pages; self.reads = reads.map { (page: $0.0, title: $0.1) } }
 
     var body: some View {
         if let figure = ArticleFigures.all[key] {
-            FaithDrawing(title: figure.title, note: figure.note.isEmpty ? nil : figure.note, pages: pages) {
+            FaithDrawing(title: figure.title, note: figure.note.isEmpty ? nil : figure.note, pages: pages, reads: reads) {
                 ArticleFigureDrawing(kind: figure.kind, accent: appearance.accent)
             }
         }
@@ -74,12 +72,27 @@ struct FaithDrawing<Drawing: View>: View {
     let title: String
     var note: String?
     var pages: [String: String] = [:]
+    var reads: [(page: String, title: String)] = []
     @ViewBuilder let drawing: Drawing
 
     var body: some View {
-        DataChartBlock(title: title, note: note) {
-            drawing.environment(\.figureDoors, FigureDoors(pages: pages, open: doors.open))
+        VStack(alignment: .leading, spacing: 10) {
+            DataChartBlock(title: title, note: note) {
+                drawing.environment(\.figureDoors, FigureDoors(pages: pages, open: doors.open))
+            }
+            if !reads.isEmpty {
+                // Beside each other where they fit, and one under another where they do not.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { capsules }
+                    VStack(alignment: .leading, spacing: 8) { capsules }
+                }
+                .padding(.bottom, 4)
+            }
         }
+    }
+
+    private var capsules: some View {
+        ForEach(reads, id: \.page) { read in DoorCapsule(title: read.title, symbol: "book") { doors.open(read.page) } }
     }
 }
 
@@ -296,16 +309,21 @@ struct SunnahClock: View {
             }
         }
         for (name, turn) in [("noon", 0.0), ("6 pm", 0.25), ("midnight", 0.5), ("6 am", 0.75)] {
-            context.draw(Text(verbatim: name).font(.system(size: side * 0.03, weight: .semibold)).foregroundColor(.secondary), at: spot(turn, side * (turn == 0.25 || turn == 0.75 ? 0.468 : 0.458)))
+            context.draw(Text(verbatim: name).font(.system(size: side * 0.03, weight: .semibold)).foregroundColor(.secondary), at: spot(turn, side * (turn == 0.25 || turn == 0.75 ? 0.485 : 0.458)))
         }
     }
 }
 
 // MARK: - The door
 
-/// The seven resources that have a page of pictures here, each with its door.
+/// The resources that have a page of pictures here, each with its door: seven of Faith & Knowledge, then the six of
+/// Proofs & Dawah.
 enum FaithPictures: String, CaseIterable, Identifiable {
     case stories, companions, preservation, hadithScience, pillars, guides, sunnahs
+    case proving, domino, religions, quranMiracles, prophetMiracles, prophecies
+
+    static let proofs: [FaithPictures] = [.proving, .domino, .religions, .quranMiracles, .prophetMiracles, .prophecies]
+    static let faith = allCases.filter { !proofs.contains($0) }
     var id: String { rawValue }
 
     init?(home: IslamArticleHome) {
@@ -316,7 +334,9 @@ enum FaithPictures: String, CaseIterable, Identifiable {
         case .hadithScience: self = .hadithScience
         case .pillars: self = .pillars
         case .guides: self = .guides
-        default: return nil
+        case .proving: self = .proving
+        case .domino: self = .domino
+        case .religions: self = .religions
         }
     }
 
@@ -329,6 +349,12 @@ enum FaithPictures: String, CaseIterable, Identifiable {
         case .pillars: return "The Pillars in Pictures"
         case .guides: return "The Guides in Pictures"
         case .sunnahs: return "The Sunnahs in Pictures"
+        case .proving: return "The Case in Pictures"
+        case .domino: return "The Dominoes in Pictures"
+        case .religions: return "The Religions in Pictures"
+        case .quranMiracles: return "The Signs in Pictures"
+        case .prophetMiracles: return "The Miracles in Pictures"
+        case .prophecies: return "The Prophecies in Pictures"
         }
     }
 
@@ -341,6 +367,12 @@ enum FaithPictures: String, CaseIterable, Identifiable {
         case .pillars: return "Worship across a day, a year and a life, and how the beliefs connect"
         case .guides: return "Hajj on the map and day by day, umrah, wudu and the prayer"
         case .sunnahs: return "All \(SunnahView.entries.count) round the clock, at the hour each one falls"
+        case .proving: return "Every chapter a strand of one rope, the shrinking challenge, and the years no one could read Egypt"
+        case .domino: return "Seven dominoes to push, where each path stops, and one number set for life"
+        case .religions: return "When each path begins, what each one claims, and the world by what it follows"
+        case .quranMiracles: return "From the galaxies to the sea floor, each sign where it is seen"
+        case .prophetMiracles: return "The signs of twelve prophets, his \u{FDFA} on the map, and a thousand fed from one goat"
+        case .prophecies: return "How long each one took, where it came true, and six signs in order"
         }
     }
 
@@ -353,11 +385,17 @@ enum FaithPictures: String, CaseIterable, Identifiable {
         case .pillars: PillarsPicturesView()
         case .guides: GuidesPicturesView()
         case .sunnahs: SunnahsPicturesView()
+        case .proving: ProvingPicturesView()
+        case .domino: DominoPicturesView()
+        case .religions: ReligionsPicturesView()
+        case .quranMiracles: QuranMiraclesPicturesView()
+        case .prophetMiracles: ProphetMiraclesPicturesView()
+        case .prophecies: PropheciesPicturesView()
         }
     }
 }
 
-/// The IN PICTURES door of a Faith & Knowledge resource, under its hero.
+/// The IN PICTURES door of a Faith & Knowledge or Proofs & Dawah resource, under its hero.
 struct FaithPicturesSection: View {
     let pictures: FaithPictures
 
@@ -412,6 +450,26 @@ struct FaithPlate: View {
                     context.stroke(arc, with: paint(hue), style: StrokeStyle(lineWidth: 6.5, lineCap: .round))
                 }
                 context.fill(Path(ellipseIn: CGRect(x: middle.x - 4, y: middle.y - 4, width: 8, height: 8)), with: paint(2))
+            case .proving:
+                for (index, hue) in [0, 2, 1, 3, 5].enumerated() { var strand = Path(); strand.move(to: CGPoint(x: w * 0.04, y: h * (0.08 + CGFloat(index) * 0.21))); let y = h * (0.42 + CGFloat(index) * 0.04); strand.addCurve(to: CGPoint(x: w * 0.96, y: y), control1: CGPoint(x: w * 0.42, y: h * (0.08 + CGFloat(index) * 0.21)), control2: CGPoint(x: w * 0.38, y: y)); context.stroke(strand, with: paint(hue), style: StrokeStyle(lineWidth: 2.4, lineCap: .round)) }
+                line(0.84, 0.3, 0.84, 0.7, 2, 4)
+            case .domino:
+                for index in 0 ..< 5 {
+                    var stone = context; stone.translateBy(x: w * (0.1 + CGFloat(index) * 0.2), y: h * 0.96); stone.rotate(by: .degrees(index < 3 ? 27 : 0))
+                    stone.fill(Path(roundedRect: CGRect(x: -4, y: -h * 0.88, width: 8, height: h * 0.88), cornerRadius: 2), with: paint(index == 4 ? 1 : index == 3 ? 0 : 7))
+                }
+            case .religions:
+                line(0.04, 0.5, 0.96, 0.5, 1, 4)
+                for (x, y, hue) in [(0.2, 0.08, 2), (0.36, 0.92, 4), (0.52, 0.08, 3), (0.68, 0.92, 0), (0.82, 0.12, 6)] { line(x - 0.12, 0.5, x, y, hue, 1.8); dot(x, y, 3.2, hue) }
+            case .quranMiracles:
+                for (index, hue) in [UInt32(0x14204c), 0x5f9ac4, 0x5d8f3c, 0x17608c, 0x04122c].enumerated() { context.fill(Path(CGRect(x: 0, y: h * CGFloat(index) * 0.2, width: w, height: h * 0.2 + 0.5)), with: .color(.paint(hue))) }
+                var peak = Path(); peak.move(to: CGPoint(x: w * 0.3, y: h * 0.5)); peak.addLine(to: CGPoint(x: w * 0.5, y: h * 0.2)); peak.addLine(to: CGPoint(x: w * 0.7, y: h * 0.5)); peak.closeSubpath(); context.fill(peak, with: .color(.paint(0xf0e6da)))
+                for (x, y) in [(0.14, 0.08), (0.44, 0.12), (0.8, 0.07)] { context.fill(Path(ellipseIn: CGRect(x: w * x, y: h * y, width: 2.4, height: 2.4)), with: .color(.white)) }
+            case .prophetMiracles:
+                dot(0.09, 0.5, 5, 0)
+                for column in 0 ..< 7 { for row in 0 ..< 5 { dot(0.34 + CGFloat(column) * 0.1, 0.12 + CGFloat(row) * 0.19, 2.5, 1) } }
+            case .prophecies:
+                for (index, long) in [0.18, 0.4, 0.56, 0.78, 1].enumerated() { let y = 0.1 + CGFloat(index) * 0.2; line(0.02, y, CGFloat(long) * 0.92 + 0.02, y, index == 4 ? 0 : 1, 2.2); dot(CGFloat(long) * 0.92 + 0.02, y, 3.4, index == 4 ? 0 : 1) }
             }
         }
         .environment(\.layoutDirection, .leftToRight)

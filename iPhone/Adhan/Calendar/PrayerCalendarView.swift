@@ -153,7 +153,7 @@ struct PrayerCalendarView: View {
             .frame(width: dayColumnWidth, alignment: .leading)
 
             ForEach(Self.columns, id: \.self) { column in
-                Text(day.times[column] ?? "- ")
+                Text(day.time(column) ?? "- ")
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     // Six times across a phone is tight; let them shrink rather than wrap onto a second line.
                     .lineLimit(1)
@@ -178,17 +178,9 @@ struct PrayerCalendarView: View {
     private var exportMenu: some ToolbarContent {
         ToolbarItem(placement: .navigationBarTrailing) {
             Menu {
-                Button {
-                    settings.hapticFeedback()
-                    export(.pdf)
-                } label: {
-                    Label("Export PDF", systemImage: "doc.richtext")
-                }
-                Button {
-                    settings.hapticFeedback()
-                    export(.csv)
-                } label: {
-                    Label("Export CSV", systemImage: "tablecells")
+                MenuRow {
+                    MenuRowButton(String(localized: "Export PDF"), systemImage: "doc.richtext", columns: 2) { export(.pdf) }
+                    MenuRowButton(String(localized: "Export CSV"), systemImage: "tablecells", columns: 2) { export(.csv) }
                 }
             } label: {
                 if isExporting {
@@ -259,10 +251,13 @@ struct DayModel: Identifiable {
     let isToday: Bool
     let moon: MoonPhase
     /// Formatted times keyed by canonical transliteration. Missing keys (polar day) render as an em dash.
-    let times: [String: String]
+    let times: [String: Date]
+
+    /// A column's time, written as it is drawn, so the rows follow a change of Time Format.
+    func time(_ column: String) -> String? { times[column].map { ClockFormat.string($0) } }
 
     var accessibilityLabel: String {
-        let list = times.map { "\($0.key.localizedDisplay) \($0.value)" }.sorted().joined(separator: ", ")
+        let list = times.map { "\($0.key.localizedDisplay) \(ClockFormat.spoken($0.value))" }.sorted().joined(separator: ", ")
         return String(localized: "Day \(dayOfMonth). \(list)")
     }
 }
@@ -298,13 +293,13 @@ enum PrayerCalendarBuilder {
             guard let date = calendar.date(byAdding: .day, value: dayOfMonth - 1, to: monthStart) else { return nil }
             let prayers = settings.getPrayerTimes(for: date, fullPrayers: true) ?? []
 
-            var times: [String: String] = [:]
+            var times: [String: Date] = [:]
             for prayer in prayers where columns.contains(prayer.nameTransliteration) {
-                times[prayer.nameTransliteration] = settings.formatDate(prayer.time)
+                times[prayer.nameTransliteration] = prayer.time
             }
             // Friday replaces Dhuhr with Jumuah, but a calendar column is a time slot, not a name.
             if let jumuah = prayers.first(where: { $0.nameTransliteration == "Jumuah" }) {
-                times["Dhuhr"] = settings.formatDate(jumuah.time)
+                times["Dhuhr"] = jumuah.time
             }
 
             return DayModel(

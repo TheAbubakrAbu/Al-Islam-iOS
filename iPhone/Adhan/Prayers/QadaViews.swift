@@ -499,7 +499,7 @@ struct QadaView: View {
                 LazyDestination { MissedPrayerView() }
             } label: {
                 HStack(spacing: 12) {
-                    AccentIconChip(systemImage: "book.pages", tint: settings.accentColor.accent2, size: 26)
+                    AccentIconChip(systemImage: NewerSymbol.named("book.pages"), tint: settings.accentColor.accent2, size: 26)
                     Text("How to Make Up Missed Prayers")
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.primary)
@@ -514,15 +514,11 @@ struct QadaView: View {
 
     private func moreMenu(_ ledger: QadaLedger) -> some View {
         Menu {
-            Button {
-                sheet = .editAmounts
-            } label: {
-                Label(String(localized: "Edit Amounts"), systemImage: "pencil")
-            }
-            Button {
-                sheet = .recalculate
-            } label: {
-                Label(String(localized: "Recalculate"), systemImage: "arrow.triangle.2.circlepath")
+            MenuRow {
+                MenuRowButton(String(localized: "Edit Amounts"), systemImage: "pencil", columns: 2) { sheet = .editAmounts }
+                MenuRowButton(String(localized: "Recalculate"), systemImage: "arrow.triangle.2.circlepath", columns: 2) {
+                    sheet = .recalculate
+                }
             }
 
             Menu {

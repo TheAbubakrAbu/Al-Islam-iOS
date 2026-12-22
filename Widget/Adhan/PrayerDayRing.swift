@@ -213,7 +213,7 @@ enum TrackerDayHeadline: Equatable {
                 ? String(localized: "\(name) is next to mark.")
                 : String(localized: "\(name) and \(count - 1) more to mark.")
         case .upToDate(let next, let time):
-            return String(localized: "Up to date. \(next) begins at \(time.formatted(date: .omitted, time: .shortened)).")
+            return String(localized: "Up to date. \(next) begins at \(ClockFormat.string(time)).")
         case .settled:
             return String(localized: "Nothing left to mark.")
         case .resumed:
