@@ -8,25 +8,25 @@ The test asks a learner to choose how a word is READ, so every reading has to be
 them is typed. Each word is cut from the app's own Hafs text (Quran-Tajweed-Engine/sources/Quran.json)
 and read by a strict rule-based reader (`read_word` below) that REFUSES any word outside the small
 grammar it was written for. What it accepts is then cross-checked, sound by sound, against the
-word-by-word transliteration the app already ships (Resources/Data/Quran/WordByWord.json.xz, the
-Quran.com corpus). A word enters the bank only when the two agree. The two schemes differ on
-purpose in three places, and the comparison allows exactly those:
-
-  * the corpus never doubles a shaddah letter and never assimilates the article (l-shamsi);
-  * it never lengthens the small waaw / yaa of the pronoun (lahu for lahuu);
-  * it keeps a hamzat al-wasl's vowel after a prefix (wa-ittaqu for wattaqu).
+word-by-word line the app ships (Resources/Data/Quran/WordByWord.json.xz), which another program
+made from the same text (Scripts/quran_transliteration.py). A word enters the bank only when the
+two agree, hyphens and hamzas aside.
 
 The Name of Allah is written without its long alif, so no rule can read it: its forms are listed
 by hand (`NAME_FORMS`). The seven nouns that open with a hamzat al-wasl take a kasra whatever
-their case ending is, which the corpus gets wrong (us'mu): they are listed by hand as well.
+their case ending is: they are listed by hand as well.
 
-READING SCHEME (what the app's letter pages already use, made unambiguous)
-    b t th j H kh d dh r z s sh S D T Dh gh f q k l m n h w y
-    capital = the heavy twin (S D T Dh) or the deep one (H); ' = hamza; the half ring = 'ayn
-    aa ii uu = long vowels; aaaa iiii uuuu = a long vowel under the madd sign, held longer (the
-    spelling the app's own letter tables use); a doubled letter = shaddah; a hyphen only splits
-    letters that would otherwise read as one sound (as-hala) and marks the article (al-qamaru,
-    ash-shamsu).
+READING SCHEME
+    What the bank prints is the app's own spelling (Docs/Product/Transliteration Design.md): ḥ ṣ ḍ ṭ ẓ,
+    ʿ and ʾ, ā ī ū, a doubled letter for a shaddah, and a hyphen after the article and the small
+    joined words (al-qamaru, ash-shamsu, wa-huwa, bi-mā) or between two letters that would read as
+    one sound (as-hala). A vowel under the madd sign is spelled like any long vowel.
+
+    INSIDE this script the reader still works in plain letters, because they are easier to cut:
+    b t th j H kh d dh r z s sh S D T Dh gh f q k l m n h w y, where a capital is the heavy twin
+    (S D T Dh) or the deep one (H), ' is the hamza and the half ring the 'ayn, aa ii uu are long
+    and aaaa iiii uuuu a long vowel under the madd sign. `house` turns the one into the other at
+    the very end, and `joined` takes the hyphens from the app's own word line.
 
 THE UNMARKED TIERS
     "Without tashkeel" is how Arabic is printed outside the mushaf, so those words must be spelled
@@ -47,6 +47,10 @@ import lzma
 import pathlib
 import re
 import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import transliteration_marks  # noqa: E402
+from transliteration_packs import NAME, SURAHS, SURAH_ENGLISH  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = ROOT.parent / "Quran-Tajweed-Engine" / "sources"
@@ -500,39 +504,54 @@ def qdc_norm(s: str) -> str:
 def agrees(latin: str, feats, qdcs) -> bool:
     if "name-of-allah" in feats:
         return True
-    article = "al-sun" in feats or "al-moon" in feats
-    if article and "one-laam" not in feats:
-        head, _, stem = latin.partition("-")
-        # head is al / aX / wal / waX: what stands before the article is all but its last two letters
-        # at the start of the word (a + l), or its last one after a prefix
-        pre = "" if head[0] == "a" and len(latin_tokens(head)) == 2 else head[: -len(latin_tokens(head)[-1])]
-        mine = loose(pre + stem)
-    else:
-        mine = loose(latin)
-    for q in qdcs:
-        qn = qdc_norm(q)
-        if article and "one-laam" not in feats:
-            h, sep, st = qn.partition("-")
-            if not sep:
+    mine = loose(latin)
+    ways = {mine}
+    if feats & {"wasl", "al-sun", "al-moon"} and mine[0] in "aiu":
+        ways.add(mine[1:])                  # inside an ayah the line drops the vowel a wasl alif opens with
+    if "small-letter" in feats:
+        ways |= {way[:-1] for way in ways}  # the pronoun's small waaw or yaa, silent before a wasl alif
+    return any(loose(qdc_norm(q)) in ways for q in qdcs)
+
+
+HOUSE = [("Dh", "ẓ"), ("H", "ḥ"), ("S", "ṣ"), ("D", "ḍ"), ("T", "ṭ"), ("'", "ʾ")]
+
+
+def house(latin: str) -> str:
+    """The reader's plain letters in the app's own spelling: raHmaani -> raḥmāni, jaaaa'a -> jāʾa."""
+    latin = re.sub(r"([aiu])\1+", lambda m: {"a": "ā", "i": "ī", "u": "ū"}[m.group(1)], latin)
+    for plain, marked in HOUSE:
+        latin = latin.replace(plain, marked)
+    return latin
+
+
+def joined(latin: str, line) -> str:
+    """`house`, with the hyphens the app's own word line has: wahuwa -> wa-huwa. A stopped reading keeps
+    those that fall before its end; a reading the line spells otherwise keeps its own."""
+    mine = house(latin)
+    letters = mine.replace("-", "")
+    for theirs in sorted(line):
+        out, at, ok = "", 0, True
+        theirs = theirs.lower()
+        if mine[0] in "aiu" and theirs[:1] not in "aiuāīū" and theirs.replace("-", "")[:1] == letters[1:2]:
+            theirs = mine[0] + theirs       # the opening vowel, which the line drops inside an ayah
+        for ch in theirs:
+            if ch == "-":
+                out += "-"
                 continue
-            if h in ("l", "al"):
-                h = ""
-            elif h.endswith("l"):
-                h = h[:-1]
-            theirs = loose(h + st)
-        elif "wasl" in feats and "wasl-i" not in feats and "wasl-u" not in feats:
-            theirs = loose(re.sub(r"-[iu]", "", qn, count=1))      # wa-ittaqu -> wattaqu
-        elif "one-laam" in feats:
-            theirs = loose(re.sub(r"-a(?=l)", "", qn, count=1))    # wa-alladhi -> walladhi
-        else:
-            theirs = loose(qn)
-        if theirs == mine:
-            return True
-        if "small-letter" in feats and theirs == mine[:-1]:
-            return True                                           # loose() already folded a held one
-        if "wasl-noun" in feats and theirs[1:] == mine[1:]:
-            return True                                           # the corpus reads ism as "usmu"
-    return False
+            if letters[at:at + 1] == "ʾ" and ch != "ʾ" and out.endswith("-"):
+                at += 1                     # a hamza that opens the word a small one is joined to: wa-iyyāka
+            if at == len(letters):
+                break
+            if ch != letters[at]:
+                # the last letter may differ: a taa marbuutah stopped as h, a tanween as a long vowel
+                ok = at >= len(letters) - 1 or (ch, letters[at]) == ("a", "ā")
+                break
+            out += ch
+            at += 1
+        if ok:
+            # nothing hangs off a hyphen without a vowel of its own: lim, not li-m
+            return re.sub(r"-([^-aiuāīū])$", r"\1", out + letters[at:])
+    return mine
 
 
 # --------------------------------------------------------------------------------------------
@@ -837,44 +856,46 @@ def build_unmarked(accepted, lexicon, limit=64):
 
 
 def build_names(quran):
+    mark = transliteration_marks.mark
     rows = []
     for s in quran:
-        rows.append(("surah", bare_spelling(s["nameArabic"]), s["nameArabic"], s["nameTransliteration"], s["nameEnglish"]))
-    for n in json.loads(NAMES_JSON.read_text()):
-        rows.append(("name", bare_spelling(n["name"]), n["name"], n["transliteration"], n["meaning"]))
+        rows.append(("surah", bare_spelling(s["nameArabic"]), s["nameArabic"], SURAHS[s["id"] - 1],
+                     SURAH_ENGLISH.get(s["id"]) or mark(s["nameEnglish"])))
+    for at, n in enumerate(json.loads(NAMES_JSON.read_text()), 1):
+        rows.append(("name", bare_spelling(n["name"]), n["name"], NAME[at], mark(n["meaning"])))
     return rows
 
 
 # The spellings are the standard ones; each is CHECKED against the hadith corpus below (a phrase the
 # corpus never prints is dropped, loudly), so nothing here is taken on trust.
 EVERYDAY = [
-    ("بسم الله", "Bismillah", "In the name of Allah"),
-    ("الحمد لله", "Alhamdulillah", "All praise is for Allah"),
-    ("سبحان الله", "Subhan Allah", "Glory be to Allah"),
-    ("الله أكبر", "Allahu Akbar", "Allah is the Greatest"),
-    ("لا إله إلا الله", "La ilaha illa Allah", "There is no god but Allah"),
-    ("أستغفر الله", "Astaghfirullah", "I seek Allah's forgiveness"),
-    ("إن شاء الله", "In sha Allah", "If Allah wills"),
-    ("ما شاء الله", "Ma sha Allah", "What Allah has willed"),
-    ("السلام عليكم", "As-salamu alaykum", "Peace be upon you"),
-    ("وعليكم السلام", "Wa alaykum as-salam", "And upon you be peace"),
-    ("جزاك الله خيرا", "Jazak Allahu khayran", "May Allah reward you with good"),
-    ("بارك الله فيك", "Barak Allahu feek", "May Allah bless you"),
-    ("لا حول ولا قوة إلا بالله", "La hawla wa la quwwata illa billah", "There is no might or power except with Allah"),
-    ("إنا لله وإنا إليه راجعون", "Inna lillahi wa inna ilayhi raji'un", "We belong to Allah, and to Him we return"),
-    ("صلى الله عليه وسلم", "Salla Allahu alayhi wa sallam", "May Allah send blessings and peace upon him"),
-    ("رضي الله عنه", "Radi Allahu anhu", "May Allah be pleased with him"),
-    ("سبحان الله وبحمده", "Subhan Allahi wa bihamdih", "Glory and praise be to Allah"),
-    ("سبحان الله العظيم", "Subhan Allah al-Adheem", "Glory be to Allah, the Magnificent"),
-    ("سبحان ربي العظيم", "Subhana Rabbiyal-Adheem", "Glory be to my Lord, the Magnificent"),
-    ("سبحان ربي الأعلى", "Subhana Rabbiyal-A'la", "Glory be to my Lord, the Most High"),
-    ("ربنا ولك الحمد", "Rabbana wa lakal-hamd", "Our Lord, and to You is all praise"),
-    ("سمع الله لمن حمده", "Sami' Allahu liman hamidah", "Allah hears the one who praises Him"),
-    ("الله أعلم", "Allahu a'lam", "Allah knows best"),
-    ("أعوذ بالله من الشيطان الرجيم", "A'udhu billahi min ash-shaytan ir-rajeem", "I seek refuge in Allah from Satan, the outcast"),
-    ("حسبنا الله ونعم الوكيل", "Hasbuna Allahu wa ni'mal-wakeel", "Allah is enough for us, and the best to rely on"),
-    ("اللهم صل على محمد", "Allahumma salli ala Muhammad", "O Allah, send blessings upon Muhammad"),
-    ("يرحمك الله", "Yarhamuk Allah", "May Allah have mercy on you"),
+    ("بسم الله", "Bismi llāh", "In the name of Allah"),
+    ("الحمد لله", "Al-ḥamdu li-llāh", "All praise is for Allah"),
+    ("سبحان الله", "Subḥāna llāh", "Glory be to Allah"),
+    ("الله أكبر", "Allāhu akbar", "Allah is the Greatest"),
+    ("لا إله إلا الله", "Lā ilāha illā llāh", "There is no god but Allah"),
+    ("أستغفر الله", "Astaghfiru llāh", "I seek Allah's forgiveness"),
+    ("إن شاء الله", "In shāʾa llāh", "If Allah wills"),
+    ("ما شاء الله", "Mā shāʾa llāh", "What Allah has willed"),
+    ("السلام عليكم", "As-salāmu ʿalaykum", "Peace be upon you"),
+    ("وعليكم السلام", "Wa-ʿalaykumu s-salām", "And upon you be peace"),
+    ("جزاك الله خيرا", "Jazāka llāhu khayran", "May Allah reward you with good"),
+    ("بارك الله فيك", "Bāraka llāhu fīk", "May Allah bless you"),
+    ("لا حول ولا قوة إلا بالله", "Lā ḥawla wa-lā quwwata illā bi-llāh", "There is no might or power except with Allah"),
+    ("إنا لله وإنا إليه راجعون", "Innā li-llāhi wa-innā ilayhi rājiʿūn", "We belong to Allah, and to Him we return"),
+    ("صلى الله عليه وسلم", "Ṣallā llāhu ʿalayhi wa-sallam", "May Allah send blessings and peace upon him"),
+    ("رضي الله عنه", "Raḍiya llāhu ʿanhu", "May Allah be pleased with him"),
+    ("سبحان الله وبحمده", "Subḥāna llāhi wa-bi-ḥamdih", "Glory and praise be to Allah"),
+    ("سبحان الله العظيم", "Subḥāna llāhi l-ʿaẓīm", "Glory be to Allah, the Magnificent"),
+    ("سبحان ربي العظيم", "Subḥāna rabbiya l-ʿaẓīm", "Glory be to my Lord, the Magnificent"),
+    ("سبحان ربي الأعلى", "Subḥāna rabbiya l-aʿlā", "Glory be to my Lord, the Most High"),
+    ("ربنا ولك الحمد", "Rabbanā wa-laka l-ḥamd", "Our Lord, and to You is all praise"),
+    ("سمع الله لمن حمده", "Samiʿa llāhu li-man ḥamidah", "Allah hears the one who praises Him"),
+    ("الله أعلم", "Allāhu aʿlam", "Allah knows best"),
+    ("أعوذ بالله من الشيطان الرجيم", "Aʿūdhu bi-llāhi mina sh-shayṭāni r-rajīm", "I seek refuge in Allah from Satan, the outcast"),
+    ("حسبنا الله ونعم الوكيل", "Ḥasbunā llāhu wa-niʿma l-wakīl", "Allah is enough for us, and the best to rely on"),
+    ("اللهم صل على محمد", "Allāhumma ṣalli ʿalā Muḥammad", "O Allah, send blessings upon Muḥammad"),
+    ("يرحمك الله", "Yarḥamuka llāh", "May Allah have mercy on you"),
 ]
 
 
@@ -910,16 +931,24 @@ def main():
     everyday, dropped = build_everyday(corpus_text)
 
     def sounded(e):
-        return " ".join(f"{a}={l}" for a, l in e["syllables"])
+        return " ".join(f"{a}={house(l)}" for a, l in e["syllables"])
+
+    gloss = lambda e: field(transliteration_marks.mark(e["gloss"]))
+    read = lambda e: joined(e["latin"], e["qdc"])
+    stopped = lambda e: joined(e["pausal"], e["qdc"])
+    lines = json.loads(lzma.open(WBW_PACK).read())["tr"]
+
+    def connected(surah, ayah, latin):
+        return " ".join(joined(word, [line]) for word, line in zip(latin.split(" "), lines[str(surah)][ayah - 1]))
 
     word_lines = []
     for tier_id, rows in tiers.items():
         for w, e in rows:
-            word_lines.append("|".join([tier_id, w, e["latin"], e["pausal"], e["ref"], field(e["gloss"]), sounded(e)]))
+            word_lines.append("|".join([tier_id, w, read(e), stopped(e), e["ref"], gloss(e), sounded(e)]))
     for w, e in waqf:
-        word_lines.append("|".join(["waqf", w, e["latin"], e["pausal"], e["ref"], field(e["gloss"]), sounded(e)]))
-    phrase_lines = ["|".join([text, latin, f"{s}:{a}", field(english)]) for _, s, a, text, latin, english in phrases]
-    unmarked_lines = ["|".join([bare, e["pausal"], w, e["ref"], field(e["gloss"]), sounded(e)]) for bare, w, e in unmarked]
+        word_lines.append("|".join(["waqf", w, read(e), stopped(e), e["ref"], gloss(e), sounded(e)]))
+    phrase_lines = ["|".join([text, connected(s, a, latin), f"{s}:{a}", field(english)]) for _, s, a, text, latin, english in phrases]
+    unmarked_lines = ["|".join([bare, stopped(e), w, e["ref"], gloss(e), sounded(e)]) for bare, w, e in unmarked]
     name_lines = ["|".join([kind, bare, marked, field(latin), field(meaning)]) for kind, bare, marked, latin, meaning in names]
     everyday_lines = ["|".join([arabic, latin, meaning]) for arabic, latin, meaning in everyday]
 
@@ -946,10 +975,10 @@ enum ArabicReadingBank {{
     /// bare spelling | reading (stopped) | the same word with its marks | surah:ayah | gloss | sounded out
     static let unmarked = {swift_block(unmarked_lines)}
 
-    /// kind (surah, name) | bare spelling | with marks | the familiar English spelling | meaning
+    /// kind (surah, name) | bare spelling | with marks | the app's spelling | meaning
     static let names = {swift_block(name_lines)}
 
-    /// bare spelling | the familiar English spelling | meaning
+    /// bare spelling | the app's spelling | meaning
     static let everyday = {swift_block(everyday_lines)}
 }}
 '''

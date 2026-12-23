@@ -399,7 +399,7 @@ struct HadithView: View {
     private func matches(_ book: HadithCatalogBook) -> Bool {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return true }
-        if book.englishTitle.localizedCaseInsensitiveContains(query.foldingLatinDiacritics) ||
+        if book.englishTitle.foldedForLatinSearch.containsAny(of: LatinSpelling.alternatives(of: query)) ||
             book.arabicTitle.localizedCaseInsensitiveContains(query) {
             return true
         }
@@ -1203,7 +1203,8 @@ struct HadithView: View {
                 await AppReveal.waitUntilRevealed()
                 await LaunchWarmup.shared.waitUntilWarm(maxWaitNanos: 10_000_000_000)
                 guard !Task.isCancelled else { return }
-                let counted = await Task.detached(priority: .utility) { HadithShelfGrades.make() }.value
+                // Kept for the session, so Hadith Stats opens on the same count.
+                let counted = await HadithShelfGrades.counted(priority: .utility)
                 guard !Task.isCancelled else { return }
                 shelfGrades = counted
                 #if DEBUG
@@ -1889,9 +1890,10 @@ struct HadithView: View {
         let all = userData.bookmarksInCollectionOrder
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return all }
+        let spellings = LatinSpelling.alternatives(of: query)
         return all.filter { bookmark in
             if let note = bookmark.note, note.localizedStandardContains(query) { return true }
-            return bookmark.displayReference.localizedStandardContains(query)
+            return bookmark.displayReference.foldedForLatinSearch.containsAny(of: spellings)
         }
     }
 
@@ -2246,7 +2248,7 @@ struct HadithView: View {
             if AppLanguage.isArabicScript {
                 Text(book.displayTitle)
             } else {
-                Text(book.englishTitle.uppercased())
+                Text(book.markedTitle.uppercased())
 
                 Text(book.arabicTitle)
                     .arabicName(.caption)
@@ -2923,7 +2925,7 @@ struct HadithView: View {
             MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
                 presentSystemShareSheet(items: [bookShareText(book)])
             }
-            MenuRowButton(String(localized: "View Fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right") {
+            MenuRowButton(String(localized: "Full Screen"), systemImage: "arrow.up.left.and.arrow.down.right") {
                 FocusOverlayPresenter.shared.present(.hadithBook(book))
             }
         }
@@ -2947,7 +2949,7 @@ struct HadithView: View {
             return "\(book.displayTitle)\n\n\(book.displayAuthor)\n\(book.eraDisplay)\n\n"
                 + String(localized: "Full title: \(name.fullArabic)") + "\n\n\(book.longDescription)"
         }
-        return "\(book.englishTitle) (\(book.arabicTitle)): “\(name.meaning)”\n\n\(book.authorEnglish) - \(book.era)\n\n"
+        return "\(book.markedTitle) (\(book.arabicTitle)): “\(name.meaning)”\n\n\(book.markedAuthor) - \(book.era)\n\n"
             + String(localized: "Full title: \(name.fullArabic)") + "\n\(name.fullTransliteration)\n“\(name.fullMeaning)”\n\n\(book.longDescription)"
     }
 
@@ -3175,7 +3177,7 @@ struct HadithView: View {
                     // One run, number and title: a two-line title ("The Forty Hadith of Imam Nawawi")
                     // keeps its number on the first line instead of beside a centred block.
                     HighlightedSnippet(
-                        source: book.englishTitle,
+                        source: book.markedTitle,
                         term: searchText,
                         font: .subheadline.weight(.semibold),
                         accent: settings.accentColor.color,

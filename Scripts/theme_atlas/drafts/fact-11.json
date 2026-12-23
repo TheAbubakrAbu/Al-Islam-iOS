@@ -1,0 +1,298 @@
+[
+ {
+  "theme": "purity-and-impurity",
+  "section": "Vessels a dog or cat drank from",
+  "severity": "should",
+  "before": "Scholars differ on whether the rest of a dog, such as its fur, is impure.  []",
+  "after": "Scholars differ on the number of washes and on whether a dog's body is impure.  []",
+  "why": "'The rest of a dog' read as if everyone agrees the saliva is impure and seven washes are needed. The Malikis hold the dog pure, saliva included, and the Hanafis require three washes."
+ },
+ {
+  "theme": "siwak",
+  "section": "When the Prophet used it",
+  "severity": "minor",
+  "before": "Scholars explain \"compulsory\" here as strongly urged.  []",
+  "after": "The four schools take \"compulsory\" here as strongly urged.  []",
+  "why": "Some scholars outside the four schools do hold the Friday bath a duty; it now agrees with what ghusl / The Friday bath says."
+ },
+ {
+  "theme": "siwak",
+  "section": "When the Prophet used it",
+  "severity": "minor",
+  "before": "shown words of Sahih al-Bukhari 880: the cleaning of his teeth with Siwak, and the using of perfume if it is available.",
+  "after": "shown words of Sahih al-Bukhari 880: The taking of a bath on Friday is compulsory for every male Muslim who has attained the age of puberty and (also) the cleaning of his teeth with Siwak",
+  "why": "The old run had no verb and said nothing of what about the siwak on Friday; this one makes sense alone."
+ },
+ {
+  "theme": "adhan",
+  "section": "What to say on hearing it",
+  "severity": "minor",
+  "before": "Then ask Allah to bless him and to grant him the Wasilah, a rank in Paradise; whoever asks this is assured of his intercession.  [Sahih Muslim 384]",
+  "after": "Then, he said, ask Allah to bless him and to grant him the Wasilah, a rank in Paradise; whoever asks this is assured of his intercession.  [Sahih Muslim 384]",
+  "why": "'Bless him' could be read as the caller, the last person named."
+ },
+ {
+  "theme": "prayer-times",
+  "section": "Where each time begins and ends",
+  "severity": "should",
+  "before": "Scholars differ on Asr's start and how late Isha may be left.  []",
+  "after": "Scholars differ on when Asr starts and Isha ends, and say Asr can still be prayed until sunset.  []",
+  "why": "'Asr lasts until the sun pales' stood alone in this section; someone late for Asr could have thought it lost and left it. Until sunset it can still be prayed in all four schools (and Bukhari 579 in the next section)."
+ },
+ {
+  "theme": "humility-in-prayer",
+  "section": "A prayer with the heart present",
+  "severity": "should",
+  "before": "Pray like someone saying farewell, the Prophet (ﷺ) told a man.  [Sunan Ibn Majah 4171]",
+  "after": "Pray like someone saying farewell, the Prophet (ﷺ) told a man in a narration some grade weak.  [Sunan Ibn Majah 4171]",
+  "why": "Its grade line is split and the sentence rests on it alone, so the reader is told: Ibn Majah 4171 is hasan to three graders, weak to Zubair Ali Zai."
+ },
+ {
+  "theme": "humility-in-prayer",
+  "section": "A prayer with the heart present",
+  "severity": "minor",
+  "before": "He said that after a good wudu (washing), two rakahs prayed with heart and face are promised Paradise, and an obligatory prayer offered with humility wipes out past sins, so long as no major sin was committed.  [Sahih Muslim 234a, Sahih Muslim 228]",
+  "after": "Whoever does wudu (washing) well and prays two rakahs (units) with heart and face is promised Paradise, he said, and an obligatory prayer offered with humility wipes out past sins, so long as no major sin was committed.  [Sahih Muslim 234a, Sahih Muslim 228]",
+  "why": "It said that the rakahs are promised Paradise; the promise is to the one who prays them."
+ },
+ {
+  "theme": "humility-in-prayer",
+  "section": "A prayer with little remembrance",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said a man may finish his prayer with a tenth of it recorded for him, or a ninth, and so on up to half.  [Sunan Abi Dawud 796]",
+  "after": "In a narration some grade weak, the Prophet (ﷺ) said a man may finish his prayer with a tenth of it recorded for him, or a ninth, and so on up to half.  [Sunan Abi Dawud 796]",
+  "why": "Its grade line is split and the sentence rests on it alone, so the reader is told: Abi Dawud 796 is hasan to three graders, weak to Zubair Ali Zai, and it is a saying that frightens."
+ },
+ {
+  "theme": "congregational-prayer",
+  "section": "Coming when the call is heard",
+  "severity": "should",
+  "before": "shown words of Sahih Muslim 654a: no one stayed away from prayer except a hypocrite, whose hypocrisy was well known, or a sick man",
+  "after": "shown words of Sahih Muslim 654a: I have seen the time when no one stayed away from prayer except a hypocrite, whose hypocrisy was well known, or a sick man",
+  "why": "Cut from its beginning it read as a rule that whoever stays away is a hypocrite; it is Ibn Masud telling what he saw in his time. The app shows this row under the section."
+ },
+ {
+  "theme": "friday-prayer",
+  "section": "The best day of the week",
+  "severity": "should",
+  "before": "He asked for more blessings on him that day.  [Sunan Abi Dawud 1047]",
+  "after": "In a narration some grade weak, he asked for more blessings on him that day.  [Sunan Abi Dawud 1047]",
+  "why": "Its grade line is split and the sentence rests on it alone, so the reader is told: Abi Dawud 1047 is sound to three graders, weak to Zubair Ali Zai."
+ },
+ {
+  "theme": "sunnah-prayers",
+  "section": "Twelve rakʿahs each day",
+  "severity": "minor",
+  "before": "Ibn Umar remembered ten, with two before Dhuhr; Aishah said he never missed four there.  [Sahih al-Bukhari 1180, Sahih al-Bukhari 1182]",
+  "after": "Ibn Umar remembered ten, with two before Dhuhr; Aishah said the Prophet never missed four there.  [Sahih al-Bukhari 1180, Sahih al-Bukhari 1182]",
+  "why": "'He' could be read as Ibn Umar."
+ },
+ {
+  "theme": "sunnah-prayers",
+  "section": "The Duha prayer",
+  "severity": "minor",
+  "before": "He advised Abu Hurairah to pray it, and Aishah said he prayed four rakahs, sometimes more.  [Sahih al-Bukhari 1178, Sahih Muslim 719a]",
+  "after": "He advised Abu Hurairah to pray it, and Aishah said the Prophet himself prayed four rakahs, sometimes more.  [Sahih al-Bukhari 1178, Sahih Muslim 719a]",
+  "why": "'He' could be read as Abu Hurairah."
+ },
+ {
+  "theme": "sunnah-prayers",
+  "section": "Drawing near through voluntary prayer",
+  "severity": "should",
+  "before": "He also said that extra prayers will make up what is lacking in the obligatory ones on the Day of Resurrection.  [Jami` at-Tirmidhi 413]",
+  "after": "In a narration some grade weak, he said that extra prayers will make up what is lacking in the obligatory ones on the Day of Resurrection.  [Jami` at-Tirmidhi 413]",
+  "why": "Its grade line is split and the sentence rests on it alone, so the reader is told: Tirmidhi 413 is sound or hasan to four graders, weak to Zubair Ali Zai."
+ },
+ {
+  "theme": "sunnah-prayers",
+  "section": "Praying them at home",
+  "severity": "minor",
+  "before": "He told people to offer some of their prayers in their houses and not make them graves.  [Sahih Muslim 777a]",
+  "after": "He told people to offer some of their prayers in their houses and not make the houses like graves, where no one prays.  [Sahih Muslim 777a]",
+  "why": "'Not make them graves' puzzled, and 'them' could be the prayers."
+ },
+ {
+  "theme": "night-prayer",
+  "section": "Rising for it and keeping it up",
+  "severity": "should",
+  "before": "He asked mercy for a husband or wife who wakes the other, sprinkling water on the face if refused.  [Sunan Abi Dawud 1308]",
+  "after": "He asked Allah's mercy on a husband or wife who gets up to pray at night and wakes the other, sprinkling water on the face if refused.  [Sunan Abi Dawud 1308]",
+  "why": "The condition was dropped: the mercy is for one who has got up and prayed, not for anyone who wakes a spouse with water."
+ },
+ {
+  "theme": "witr",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "It may be one, three or five rakahs (units), and whoever sleeps through it or forgets it prays it on remembering.  [Sunan Abi Dawud 1422, Sunan Abi Dawud 1431]",
+  "after": "He allowed one, three or five rakahs (units) for it, and said whoever sleeps through it or forgets it should pray it on remembering.  [Sunan Abi Dawud 1422, Sunan Abi Dawud 1431]",
+  "why": "Stated as a settled rule, but the Hanafis hold Witr to be three; now it is the Prophet's word, as the passages have it."
+ },
+ {
+  "theme": "witr",
+  "section": "How strongly it is urged",
+  "severity": "should",
+  "before": "Ali said Witr is not a duty like the obligatory prayers but a sunnah of the Prophet (ﷺ), who said that Allah loves it.  [Jami` at-Tirmidhi 453]",
+  "after": "In a narration some grade weak, Ali said Witr is not a duty like the obligatory prayers but a sunnah of the Prophet (ﷺ), who said that Allah loves it.  [Jami` at-Tirmidhi 453]",
+  "why": "Its grade line is split and the sentence rests on it alone, so the reader is told: Tirmidhi 453 is weak to two graders, sound or hasan to three, and it takes a side in what the schools differ on."
+ },
+ {
+  "theme": "witr",
+  "section": "How many rakʿahs",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars differ on whether one rakah alone is enough.  []",
+  "why": "Someone would pray a single rakah on this section's word; the Hanafis do not accept it."
+ },
+ {
+  "theme": "shortening-prayer",
+  "section": "Two rakʿahs on a journey",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars differ on whether one is enough even then.  []",
+  "why": "'One in danger' stood without a word, though most scholars do not take one rakah as a whole prayer."
+ },
+ {
+  "theme": "shortening-prayer",
+  "section": "Two rakʿahs on a journey",
+  "severity": "minor",
+  "before": "Scholars explain that Fajr stays two rakahs and Maghrib three.  []",
+  "after": "The four schools keep Fajr at two rakahs and Maghrib at three.  []",
+  "why": "True in all four schools; it is a ruling, not an explanation of a passage, so it says whose it is."
+ },
+ {
+  "theme": "mosques",
+  "section": "Women going to the mosque",
+  "severity": "should",
+  "before": "He also said their houses are better for them to pray in, and that a woman coming to Isha should not wear perfume that night.  [Sunan Abi Dawud 567, Sahih Muslim 443a]",
+  "after": "In a narration some grade weak, he added that their houses are better for them to pray in.  [Sunan Abi Dawud 567] | A woman coming to Isha, he said, should not wear perfume that night.  [Sahih Muslim 443a]",
+  "why": "Its grade line is split and the sentence rests on it alone, so the reader is told: Abi Dawud 567 is sound to two graders, weak to Zubair Ali Zai. Split so that the sound narration beside it is not called weak."
+ },
+ {
+  "theme": "missed-prayers",
+  "section": "No blame for sleep or forgetting",
+  "severity": "should",
+  "before": "He said the pen is lifted from a sleeper until he wakes: what passes in sleep is not written against him.  [Sunan an-Nasa'i 3432]",
+  "after": "In a narration most grade sound and some weak, he said the pen is lifted from a sleeper until he wakes: what passes in sleep is not written against him.  [Sunan an-Nasa'i 3432]",
+  "why": "Its grade line is split and the sentence rests on it alone, so the reader is told: Nasai 3432 is sound or hasan to three graders, weak to Zubair Ali Zai."
+ },
+ {
+  "theme": "missed-prayers",
+  "section": "Letting the time pass knowingly",
+  "severity": "should",
+  "before": "Allah warns those who neglect the prayer, except those who repent, believe and do right: they will enter Paradise.  [19:59, 19:60]",
+  "after": "Allah warns those heedless of their prayer, and says those who neglect it will meet evil unless they repent, believe and do right.  [107:4, 107:5, 19:59, 19:60]",
+  "why": "The evil they will meet was left out. 107:4 and 107:5 are now named together and in order, which makes the app show them as one row; 107:4 can no longer appear without 107:5."
+ },
+ {
+  "theme": "missed-prayers",
+  "section": "Letting the time pass knowingly",
+  "severity": "serious",
+  "before": "The four schools say a prayer left on purpose is still made up; some other scholars ask only for repentance.  []",
+  "after": "The four schools say whoever leaves a prayer on purpose must repent and make it up; some others ask for repentance and more good deeds instead.  []",
+  "why": "'Still made up' alone left out repentance, and stood right after 'his good deeds will be annulled': where only narrations are asked for, the verse on repentance is not shown and the section read as a closed door. The view outside the four schools (Ibn Hazm, Ibn Taymiyyah) is repentance and many good deeds, not repentance only."
+ },
+ {
+  "theme": "missed-prayers",
+  "section": "Missed sunnah, Witr and night prayers",
+  "severity": "minor",
+  "before": "In a narration some graded weak, he said to pray the missed two rakahs before Fajr after sunrise.  [Jami` at-Tirmidhi 423]",
+  "after": "In a narration some grade weak, he said to pray the two rakahs before Fajr, if missed, after the sun has risen.  [Jami` at-Tirmidhi 423]",
+  "why": "'The missed two rakahs before Fajr after sunrise' was hard to follow."
+ },
+ {
+  "theme": "what-breaks-the-prayer",
+  "section": "Speaking in the prayer",
+  "severity": "minor",
+  "before": "To alert the imam, men say \"subhan Allah\" and women clap.  [Sahih al-Bukhari 1203]",
+  "after": "To alert the imam, he said, men say \"subhan Allah\" and women clap.  [Sahih al-Bukhari 1203]",
+  "why": "It stood as a settled rule; the Malikis have women say it too. It is the Prophet's word, so it says so."
+ },
+ {
+  "theme": "what-breaks-the-prayer",
+  "section": "Movement that was allowed",
+  "severity": "should",
+  "before": "Aishah said he walked to open the door for her.  [Sunan Abi Dawud 922]",
+  "after": "In a narration some grade weak, Aishah said he walked to open the door for her.  [Sunan Abi Dawud 922]",
+  "why": "Its grade line is split and the sentence rests on it alone, so the reader is told: Abi Dawud 922 is hasan to three graders, weak to Zubair Ali Zai, and people would act on it."
+ },
+ {
+  "theme": "what-breaks-the-prayer",
+  "section": "Glancing, looking up, hands on hips",
+  "severity": "serious",
+  "before": "The four schools hold these to be disliked, not things that break the prayer.  []",
+  "after": "The four schools hold these to be disliked, not things that break the prayer, as long as the body still faces the qibla (direction of prayer).  []",
+  "why": "The limit was missing: turning the head or the eyes does not break the prayer, but turning the chest or body from the qibla does in most of the schools."
+ },
+ {
+  "theme": "leading-the-prayer",
+  "section": "Who has most right to lead",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars differ on whether the best reciter or the most learned comes first.  []",
+  "why": "The Hanafis, Malikis and Shafiis put the most learned in the law first, the Hanbalis the best reciter; people would act on the first sentence alone."
+ },
+ {
+  "theme": "leading-the-prayer",
+  "section": "A woman leading her household",
+  "severity": "minor",
+  "before": "Scholars differ on whether a woman leads other women.  []",
+  "after": "Scholars differ on whether a woman may lead other women.  []",
+  "why": "'Leads' could be read as a question of fact."
+ },
+ {
+  "theme": "joining-the-prayer-late",
+  "section": "Joining the imām as he is",
+  "severity": "should",
+  "before": "Join the imam in whatever position he is in, the Prophet (ﷺ) said.  [Jami` at-Tirmidhi 591] | If he is prostrating, prostrate with him, but do not count it as a rakah (unit).  [Sunan Abi Dawud 893]",
+  "after": "In two narrations some grade weak, the Prophet (ﷺ) said to join the imam in whatever position he is in, and not to count it as a rakah (unit) if he is prostrating.  [Jami` at-Tirmidhi 591, Sunan Abi Dawud 893]",
+  "why": "Its grade line is split and the sentence rests on it alone, so the reader is told: Tirmidhi 591 and Abi Dawud 893 are each weak to two graders, sound or hasan to two."
+ },
+ {
+  "theme": "joining-the-prayer-late",
+  "section": "Joining the imām as he is",
+  "severity": "serious",
+  "before": "The four schools count the rakah for whoever joins him while he is bowing.  []",
+  "after": "The four schools count the rakah for whoever is bowing with the imam before he rises.  []",
+  "why": "'Whoever joins him while he is bowing' covers someone who says the takbir then but bows only after the imam has risen; that rakah does not count."
+ },
+ {
+  "theme": "prostration-of-recitation",
+  "section": "What is said, and its merit",
+  "severity": "should",
+  "before": "Aishah said the Prophet (ﷺ) would say: I have prostrated my face to the One who created it and made its hearing and sight, through His ability and power.  [Jami` at-Tirmidhi 3425]",
+  "after": "In a narration some grade weak, Aishah said the Prophet (ﷺ) would say: I have prostrated my face to the One who created it and made its hearing and sight, through His ability and power.  [Jami` at-Tirmidhi 3425]",
+  "why": "Its grade line is split and the sentence rests on it alone, so the reader is told: Tirmidhi 3425 is weak to two graders, sound to three."
+ },
+ {
+  "theme": "prostration-of-recitation",
+  "section": "Prostrating in thanks at good news",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars differ on whether this prostration is recommended.  []",
+  "why": "The Shafiis and Hanbalis recommend it; Abu Hanifa and the Malikis do not. People ask whether they may do it at good news."
+ },
+ {
+  "theme": "eclipse-prayer",
+  "section": "The long prayer and its bowings",
+  "severity": "should",
+  "before": "The eclipse prayer is two rakahs (units) with four bowings and four prostrations in all, recited aloud.  [Sahih al-Bukhari 1065]",
+  "after": "Aishah described two rakahs (units) with four bowings and four prostrations in all, and said the Prophet (ﷺ) recited aloud.  [Sahih al-Bukhari 1065]",
+  "why": "Stated as the settled form, though the schools differ on both the bowings and reciting aloud; it is Aishah's report."
+ },
+ {
+  "theme": "eclipse-prayer",
+  "section": "The long prayer and its bowings",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) stood, bowed and prostrated at length, the second standing and bowing shorter than the first, and by the end the sun had cleared.  [Sahih al-Bukhari 1044, Sahih al-Bukhari 1047]",
+  "after": "He stood, bowed and prostrated at length, the second standing and bowing shorter than the first, and by the end the sun had cleared.  [Sahih al-Bukhari 1044, Sahih al-Bukhari 1047]",
+  "why": "Follows from the change before it: (ﷺ) once in a section."
+ },
+ {
+  "theme": "eclipse-prayer",
+  "section": "The long prayer and its bowings",
+  "severity": "should",
+  "before": "Scholars differ on how many bowings each rakah has.  []",
+  "after": "Scholars differ on how many bowings each rakah has and on reciting aloud.  []",
+  "why": "The Hanafis, Malikis and Shafiis recite silently when the sun is eclipsed, the Hanbalis aloud."
+ }
+]

@@ -48,10 +48,13 @@ struct TabMoreMenu<Items: View>: View {
     private let items: Items
     private let doubleTap: MenuShortcut?
     private let hold: MenuShortcut?
+    /// The button's color; nil is the accent.
+    private let tint: Color?
 
-    init(isBusy: Bool = false, doubleTap: MenuShortcut? = nil, hold: MenuShortcut? = nil,
+    init(isBusy: Bool = false, tint: Color? = nil, doubleTap: MenuShortcut? = nil, hold: MenuShortcut? = nil,
          @ViewBuilder items: () -> Items) {
         self.isBusy = isBusy
+        self.tint = tint
         self.doubleTap = doubleTap
         self.hold = hold
         self.items = items()
@@ -69,7 +72,7 @@ struct TabMoreMenu<Items: View>: View {
         }
         .accessibilityLabel("More")
         .accessibilityIdentifier("tabMoreMenu")
-        .tint(settings.accentColor.accent1)
+        .tint(tint ?? settings.accentColor.accent1)
     }
 }
 
@@ -101,13 +104,16 @@ struct TabMoreMenuItem: View {
 struct TabDoorCapsule: Identifiable {
     let title: String
     let systemImage: String
+    /// The symbol's color; nil is the accent.
+    var tint: Color?
     let action: () -> Void
 
     var id: String { title }
 
-    init(_ title: String, systemImage: String, action: @escaping () -> Void) {
+    init(_ title: String, systemImage: String, tint: Color? = nil, action: @escaping () -> Void) {
         self.title = title
         self.systemImage = systemImage
+        self.tint = tint
         self.action = action
     }
 }
@@ -230,7 +236,7 @@ private struct TabDoorCapsuleButton: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: door.systemImage)
-                    .foregroundStyle(appearance.accent)
+                    .foregroundStyle(door.tint ?? appearance.accent)
                 Text(door.title)
                     .foregroundStyle(.primary)
                     .lineLimit(1)

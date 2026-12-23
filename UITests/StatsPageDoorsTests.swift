@@ -71,7 +71,7 @@ final class StatsPageDoorsTests: XCTestCase {
         XCTAssertTrue(library.waitForExistence(timeout: 5), "Back lost the part")
 
         part(app, "Duas")
-        XCTAssertTrue(app.staticTexts["HISN AL-MUSLIM"].firstMatch.waitForExistence(timeout: 10), "the duas are not drawn")
+        XCTAssertTrue(app.staticTexts["ḤIṢN AL-MUSLIM"].firstMatch.waitForExistence(timeout: 10), "the duas are not drawn")
         keep("islam-duas")
 
         part(app, "Pictures")
@@ -115,8 +115,8 @@ final class StatsPageDoorsTests: XCTestCase {
         openTitleMenu(app, "Quran Stats")
         keep("switch-menu")
         pick(app, "Qiraat Stats")
-        var current = "Qiraat Stats"
-        for page in ["Adhan Stats", "Islam Stats", "Your Stats", "Hadith Stats"] {
+        var current = "Qirāʾāt Stats"
+        for page in ["Adhān Stats", "Islam Stats", "Your Stats", "Hadith Stats"] {
             openTitleMenu(app, current)
             pick(app, page)
             current = page
@@ -149,7 +149,7 @@ final class StatsPageDoorsTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Hadith Stats"].waitForExistence(timeout: 8), "Back did not land on the switched page")
         back(app)
         Thread.sleep(forTimeInterval: 1)
-        for page in ["Quran Stats", "Qiraat Stats", "Adhan Stats", "Hadith Stats", "Islam Stats", "Your Stats"] {
+        for page in ["Quran Stats", "Qirāʾāt Stats", "Adhān Stats", "Hadith Stats", "Islam Stats", "Your Stats"] {
             XCTAssertFalse(app.navigationBars[page].exists, "\(page) was stacked instead of swapped")
         }
     }

@@ -397,6 +397,95 @@ enum StatsPage: String, CaseIterable, Identifiable {
     }
 }
 
+/// A Stats page's figures, counted once a session and shared by everyone who asks while they are being
+/// counted (Abu, 2026-12-22: "lag when switching between stats"). The title menu swaps one page for
+/// another in place, and a swapped-in page is a new view: Quran Stats and Hadith Stats counted
+/// everything again on every visit, so each swap landed on a page with a hero and nothing under it, and
+/// the charts arrived a moment later. A page now opens on what is kept (`ifMade`), and `StatsWarmup`
+/// counts the pages not yet seen while the first one is being read.
+final class StatsCount<Key: Equatable, Value>: @unchecked Sendable {
+    private final class Box: @unchecked Sendable {
+        let value: Value
+        init(_ value: Value) { self.value = value }
+    }
+
+    private let lock = NSLock()
+    private var kept: (key: Key, value: Value)?
+    private var making: (key: Key, task: Task<Box, Never>)?
+
+    /// What was counted for `key`, if it has been: never waits on a count in progress.
+    func ifMade(_ key: Key) -> Value? {
+        guard !StatsWarmup.isOff else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        return kept?.key == key ? kept?.value : nil
+    }
+
+    /// The figures for `key`: the kept ones, or the count already under way, or a new count off the
+    /// main thread. A page waiting on a count the warm-up started lends it its own priority.
+    func counted(_ key: Key, priority: TaskPriority = .userInitiated, _ make: @escaping () -> Value) async -> Value {
+        if let known = ifMade(key) { return known }
+        let value = await task(key, priority, make).value.value
+        keep(key, value)
+        return value
+    }
+
+    private func task(_ key: Key, _ priority: TaskPriority, _ make: @escaping () -> Value) -> Task<Box, Never> {
+        lock.lock()
+        defer { lock.unlock() }
+        if !StatsWarmup.isOff, let making, making.key == key { return making.task }
+        let task = Task.detached(priority: priority) { Box(make()) }
+        making = (key, task)
+        return task
+    }
+
+    private func keep(_ key: Key, _ value: Value) {
+        lock.lock()
+        defer { lock.unlock() }
+        kept = (key, value)
+        if making?.key == key { making = nil }
+    }
+}
+
+/// Counts the Stats pages a reader has not opened yet, while they read the one they did, so a swap from
+/// the title menu lands on a finished page. One page after another, at a low priority, and each kept by
+/// its own type for the session.
+enum StatsWarmup {
+    #if DEBUG
+    /// `-statsNoCache`: every page counts again on every visit, as they did until 2026-12-22, so one
+    /// build times the swap both ways.
+    static let isOff = ProcessInfo.processInfo.arguments.contains("-statsNoCache")
+    #else
+    static let isOff = false
+    #endif
+
+    @MainActor private static var started = false
+
+    @MainActor static func run() async {
+        guard !isOff, !started else { return }
+        started = true
+        // The page that opened builds first.
+        try? await Task.sleep(nanoseconds: 800_000_000)
+        #if HAS_QURAN
+        await QuranNumbers.warm()
+        if Task.isCancelled { started = false; return }
+        if Settings.shared.showQiraahDetails {
+            _ = await Task.detached(priority: .utility) { QiraatWordNumbers.make().places.count }.value
+        }
+        #endif
+        if Task.isCancelled { started = false; return }
+        #if HAS_HADITH
+        await HadithNumbers.warm()
+        if Task.isCancelled { started = false; return }
+        #endif
+        _ = await Task.detached(priority: .utility) { IslamNumbers.counted().surahs.count }.value
+        if Task.isCancelled { return }
+        // Your Stats gathers a record of its own, the heaviest of them (1.4 s of work, measured): it
+        // starts here too, as it does when the Settings tab shows its card.
+        YouRecord.prewarm()
+    }
+}
+
 /// A Stats page with the others a tap on its title away (`toolbarTitleMenu`). Every door to a Stats page
 /// opens one of these. A page further back on the stack is greyed in the menu: with Your Progress
 /// offering Your Stats, and Quran Stats offering Qiraat Stats, two hosts could otherwise walk into each
@@ -424,14 +513,26 @@ struct StatsHost: View {
 
     var body: some View {
         if #available(iOS 16.0, *) {
-            content
-                .openScreen(page.screen)
+            hosted
                 .toolbarTitleMenu { menu }
         } else {
             // The siblings' iOS 15 floor has no title menu: the page opens on its own there.
-            content
-                .openScreen(page.screen)
+            hosted
         }
+    }
+
+    private var hosted: some View {
+        content
+            .openScreen(page.screen)
+            .task { await StatsWarmup.run() }
+            #if DEBUG
+            // `stats:<page>` in a `-transitionProbe` script: the swap the title menu makes, on the clock.
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("AlIslamDebugStatsPage"))) { note in
+                guard let name = note.object as? String, let picked = StatsPage(rawValue: name) else { return }
+                dayLeads = false
+                page = picked
+            }
+            #endif
     }
 
     @ViewBuilder
@@ -441,7 +542,12 @@ struct StatsHost: View {
         case .adhan: DayAndNightView(dayLeads: dayLeads)
         #endif
         #if HAS_QURAN
-        case .quran: QuranInNumbersView(open: openInReader)
+        // Away from the Quran tab's own stack (About the Quran, or a swap from another tab's Stats) a
+        // tapped surah or ayah opens through the app's own route to the reader, so every picture on the
+        // page is still a door (it was dead there until 2026-12-22).
+        case .quran: QuranInNumbersView(open: openInReader ?? { surah, ayah in
+            AppNavigation.shared.open(ayah.map { .ayah(surah, $0) } ?? .surah(surah))
+        })
         case .qiraat: QiraatInNumbersView()
         #endif
         #if HAS_HADITH

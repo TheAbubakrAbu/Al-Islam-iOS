@@ -646,7 +646,7 @@ extension SettingsSearchEntry.Destination {
             #endif
             case .islam: return .islam
             }
-        case .tutorials, .widgets, .reset: return .general
+        case .tutorials, .widgets, .storage, .reset: return .general
         case .credits, .credit, .whatsNew: return .credits
         }
     }
@@ -665,7 +665,7 @@ extension SettingsSearchEntry {
         #if HAS_HADITH
         entries += hadithEntries
         #endif
-        return entries + islamEntries + appearanceEntries + aboutYouEntries + youInNumbersEntries + backupEntries + tipsEntries + featureListEntries + tutorialEntries + widgetEntries + resetEntries + creditEntries + whatsNewEntries
+        return entries + islamEntries + appearanceEntries + aboutYouEntries + youInNumbersEntries + backupEntries + tipsEntries + featureListEntries + tutorialEntries + widgetEntries + storageEntries + resetEntries + creditEntries + whatsNewEntries
     }()
 
     /// iCloud Backup's entries, which only Al-Islam has (`HAS_ICLOUD_BACKUP`): the companion apps never
@@ -687,17 +687,30 @@ extension SettingsSearchEntry {
     /// The entry an Ask AI transcript cites as `.setting(id:)`: by `id`, the same in every interface
     /// language, or else by the translated title an id from a pre-release Arabic build was made of.
     static func entry(withID id: String) -> SettingsSearchEntry? {
-        all.first { $0.id == id } ?? all.first { $0.path + $0.title == id } ?? movedDown(id)
+        if let entry = all.first(where: { $0.id == id }) ?? all.first(where: { $0.path + $0.title == id }) ?? movedDown(id) {
+            return entry
+        }
+        // An id saved before the interface wrote its Arabic words with marks ("Play Adhan Automatically").
+        let letters = unmarked(id)
+        return all.first { unmarked($0.id) == letters } ?? movedDown(letters, spelled: unmarked)
+    }
+
+    /// An id's letters whichever way its Arabic words are spelled: "Hide Tashkeel" is "Hide Tashkīl".
+    private static func unmarked(_ id: String) -> String {
+        [("aa", "a"), ("ee", "i"), ("oo", "u"), ("dhh", "z"), ("dh", "z")].reduce(id.foldedForLatinSearch) {
+            $0.replacingOccurrences(of: $1.0, with: $1.1)
+        }
     }
 
     /// An id saved before its entry moved one page deeper: the title stayed, the path grew past the
     /// old one. The four Need a Hand? entries went from "Quran Settings" to "Quran Settings → Help &
     /// Tips" (2026-12-13), and an Ask AI transcript that cites one keeps the old id.
-    private static func movedDown(_ id: String) -> SettingsSearchEntry? {
+    private static func movedDown(_ id: String, spelled: (String) -> String = { $0 }) -> SettingsSearchEntry? {
         all.first { entry in
-            guard !entry.englishTitle.isEmpty, id.hasSuffix(entry.englishTitle) else { return false }
-            let oldPath = String(id.dropLast(entry.englishTitle.count))
-            return !oldPath.isEmpty && entry.path.hasPrefix(oldPath + " → ")
+            let title = spelled(entry.englishTitle)
+            guard !title.isEmpty, id.hasSuffix(title) else { return false }
+            let oldPath = String(id.dropLast(title.count))
+            return !oldPath.isEmpty && spelled(entry.path).hasPrefix(oldPath + " → ")
         }
     }
 
@@ -720,7 +733,7 @@ extension SettingsSearchEntry {
         if let hit = foldedByID[key] { foldLock.unlock(); return hit }
         foldLock.unlock()
         func fold(_ text: String) -> String {
-            text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            text.foldedForLatinSearch
         }
         let value = (fold(entry.title), fold(entry.path), fold(entry.keywords))
         foldLock.lock(); foldedByID[key] = value; foldLock.unlock()
@@ -730,20 +743,19 @@ extension SettingsSearchEntry {
     static func rank(_ entries: [SettingsSearchEntry], query rawQuery: String) -> [SettingsSearchEntry] {
         let query = rawQuery
             .trimmingCharacters(in: .whitespacesAndNewlines)
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
         guard !query.isEmpty else { return [] }
-        let terms = query.split(separator: " ").map(String.init)
+        let terms = LatinSpelling.terms(of: query)
 
         let scored: [(entry: SettingsSearchEntry, score: Int, order: Int)] = entries.enumerated().compactMap { order, entry in
             guard entry.isAvailable() else { return nil }
             let (title, path, keywords) = folded(entry)
             var score = 0
             for term in terms {
-                if title.hasPrefix(term) { score += 40 }
-                else if title.split(separator: " ").contains(where: { $0.hasPrefix(Substring(term)) }) { score += 24 }
-                else if title.contains(term) { score += 16 }
-                else if path.contains(term) { score += 8 }
-                else if keywords.contains(term) { score += 4 }
+                if term.contains(where: title.hasPrefix) { score += 40 }
+                else if title.split(separator: " ").contains(where: { word in term.contains { word.hasPrefix($0) } }) { score += 24 }
+                else if title.containsAny(of: term) { score += 16 }
+                else if path.containsAny(of: term) { score += 8 }
+                else if keywords.containsAny(of: term) { score += 4 }
                 else { return nil }   // every term must land somewhere
             }
             return (entry, score, order)
@@ -809,6 +821,7 @@ enum SettingsSearchDestinationView {
         case .tutorial(let tab): TabTutorialView(tab: tab)
         case .tutorials: TutorialsSettingsView()
         case .widgets: WidgetsSettingsView()
+        case .storage: StorageView()
         case .reset: ResetSettingsView()
         case .credits: CreditsView(presentedAsSheet: false)
         case .whatsNew: WhatsNewView(releases: WhatsNewCatalog.releases, isSheet: false)

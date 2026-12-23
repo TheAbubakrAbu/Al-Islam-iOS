@@ -91,18 +91,18 @@ extension Settings {
 
         // Adhan by Aaqib Azeez, CC BY-SA 4.0 via Wikimedia Commons (see CREDITS.md). Its -30 cut ends on a
         // natural phrase boundary at ~27.7s rather than a mid-phrase fade.
-        .init(id: "aaqib", title: "Aaqib Azeez"),
-        .init(id: "abdulbaset", title: "Abdul Baset"),
-        .init(id: "abdulghaffar", title: "Abdul Ghaffar"),
-        .init(id: "al-qatami", title: "Al-Qatami"),
+        .init(id: "aaqib", title: "ʿĀqib ʿAzīz"),
+        .init(id: "abdulbaset", title: "ʿAbd al-Bāsiṭ"),
+        .init(id: "abdulghaffar", title: "ʿAbd al-Ghaffār"),
+        .init(id: "al-qatami", title: "Al-Qaṭāmī"),
         // The two Minshawi recordings are SWAPPED relative to their clip names: the one bundled as
         // `minshawi-2.caf` is the one titled "Minshawi 1", and vice versa. The titles moved, the ids did
         // not - an id is what a selection is stored as, so renaming the ids (or the .caf files) would have
         // silently handed every existing listener the other recording. Listed in title order so the picker
         // still reads 1 then 2.
-        .init(id: "minshawi-2", title: "Minshawi 1"),
-        .init(id: "minshawi-1", title: "Minshawi 2"),
-        .init(id: "zakariya", title: "Zakariya")
+        .init(id: "minshawi-2", title: "Al-Minshāwī 1"),
+        .init(id: "minshawi-1", title: "Al-Minshāwī 2"),
+        .init(id: "zakariya", title: "Zakariyyā")
     ]
 
     /// What the ALERT TONE picker offers: the system sound and the short tones, never a call to prayer.
@@ -545,6 +545,7 @@ extension Settings {
                 // Signal lost or found: the two things that most often mean a door closed or a
                 // plane landed. Flight Mode looks again at which it is.
                 if changed { FlightMode.shared.refresh() }
+                if becameReachable { FlightMode.shared.signalReturned() }
                 #endif
 
                 guard becameReachable else { return }
@@ -1976,6 +1977,7 @@ extension Settings {
         f.timeZone = .autoupdatingCurrent
         f.locale   = AppLanguage.isEnglish ? Locale(identifier: "en") : .current
         f.dateStyle = .long
+        f.useMarkedHijriMonths()
         return f
     }()
     
@@ -2089,13 +2091,13 @@ extension Settings {
     // consistently), "secondary" = ghayr mu'akkadah. Mirrors the Rakaah Guide in PrayerList.
     private static let prayerProtos: [String: Proto] = [
         "Fajr":      .init(ar:"الفَجر",  tr:"Fajr",   en:"Dawn",     img:NewerSymbol.named("sun.horizon"),       rakah:"2", sunnahB:"2 (primary)", sunnahA:"0"),
-        "Sunrise":   .init(ar:"الشُرُوق", tr:"Shurooq",en:"Sunrise",  img:"sunrise",  rakah:"0", sunnahB:"0", sunnahA:"0"),
-        "Dhuhr":     .init(ar:"الظُهر",  tr:"Dhuhr",  en:"Noon",     img:"sun.max",       rakah:"4", sunnahB:"4 (primary)", sunnahA:"2 (primary)"),
+        "Sunrise":   .init(ar:"الشُّرُوق", tr:"Shurooq",en:"Sunrise",  img:"sunrise",  rakah:"0", sunnahB:"0", sunnahA:"0"),
+        "Dhuhr":     .init(ar:"الظُّهر",  tr:"Dhuhr",  en:"Noon",     img:"sun.max",       rakah:"4", sunnahB:"4 (primary)", sunnahA:"2 (primary)"),
         "Asr":       .init(ar:"العَصر",  tr:"Asr",    en:"Afternoon",img:"sun.min",       rakah:"4", sunnahB:"4 (secondary)", sunnahA:"0"),
         "Maghrib":   .init(ar:"المَغرِب",tr:"Maghrib",en:"Sunset",   img:"sunset",        rakah:"3", sunnahB:"2 (secondary)", sunnahA:"2 (primary)"),
         "Isha":      .init(ar:"العِشَاء", tr:"Isha",   en:"Night",    img:"moon",          rakah:"4", sunnahB:"2 (secondary)", sunnahA:"2 (primary)"),
         // grouped (travel) variants
-        "Dhuhr/Asr":    .init(ar:"الظُهر وَالعَصر", tr:"Dhuhr/Asr",   en:"Daytime",   img:"sun.max", rakah:"2 and 2", sunnahB:"0", sunnahA:"0"),
+        "Dhuhr/Asr":    .init(ar:"الظُّهر وَالعَصر", tr:"Dhuhr/Asr",   en:"Daytime",   img:"sun.max", rakah:"2 and 2", sunnahB:"0", sunnahA:"0"),
         "Maghrib/Isha": .init(ar:"المَغرِب وَالعِشَاء", tr:"Maghrib/Isha", en:"Nighttime", img:"sunset", rakah:"3 and 2",sunnahB:"0", sunnahA:"0")
     ]
     
@@ -4338,6 +4340,9 @@ extension Settings {
         Set(canonicalMarks(forDayKey: key).filter { $0.value.isPrayed }.keys)
     }
 
+    /// Whether any prayer was ever marked. The first marked day ends the look.
+    var hasTrackedPrayers: Bool { loadPrayerTracker().contains { !$0.value.isEmpty } }
+
     /// Simple Mode's gate for the Adhan tab's PRAYER TRACKER: any mark within the last
     /// `SimpleMode.trackerWindowDays`. Cheap enough for the countdown tick that re-renders the tab:
     /// the tracker is cached, and this is at most fourteen lookups into it.
@@ -5623,17 +5628,18 @@ extension Settings {
     /// The day `day` as the current choices would send it, prayer by prayer, whether or not its moments have
     /// passed. Marks in the tracker are left out: they stop a question on the day itself, and this is the
     /// usual day. Empty with no place to work the times out for.
-    func notificationDay(on day: Date = Date()) -> [NotificationDayRow] {
+    func notificationDay(on day: Date = Date(), keeping kept: Set<String> = []) -> [NotificationDayRow] {
         guard let base = getPrayerTimes(for: day) else { return [] }
         let nextFajr = Calendar.current.date(byAdding: .day, value: 1, to: day)
             .flatMap { getPrayerTimes(for: $0) }?.first { $0.nameTransliteration == "Fajr" }
-        return notificationDay(prayersIncludingNaggedTimes(base, for: day), nextFajr: nextFajr)
+        return notificationDay(prayersIncludingNaggedTimes(base, for: day), nextFajr: nextFajr, keeping: kept)
     }
 
     /// The same, from the day's list (`prayersIncludingNaggedTimes`) and the Fajr that ends its night. The
     /// scheduler's own rules throughout (`offsets(for:before:)`, `naggingCascade(forCascadeBefore:)`,
-    /// `nagFollowUpTime`), so the preview cannot promise what the app would not send.
-    func notificationDay(_ list: [Prayer], nextFajr: Prayer?) -> [NotificationDayRow] {
+    /// `nagFollowUpTime`), so the preview cannot promise what the app would not send. `kept` are the optional
+    /// times that keep their line though they are off: the ones just turned off there.
+    func notificationDay(_ list: [Prayer], nextFajr: Prayer?, keeping kept: Set<String> = []) -> [NotificationDayRow] {
         let list = list.sorted { $0.time < $1.time }
         let asksNow = naggingMode && naggingPauseEnd == nil
 
@@ -5658,7 +5664,7 @@ extension Settings {
             // Islamic Midnight can be here only as the end of Isha (see `offsets(for:before:)`).
             let isOn = self[keyPath: prefs.enabled] && (name != "Islamic Midnight" || showIslamicMidnight)
             // The optional times and Shurooq only while they send something: the five are the page's subject.
-            guard isObligatory || isOn else { return nil }
+            guard isObligatory || isOn || kept.contains(name) else { return nil }
             let lead = self[keyPath: prefs.preMinutes]
             let reminds = isOn && lead > 0 && pauseEnd(.preNotifications) == nil
             let checkIn = asksNow && isObligatory ? nagFollowUpTime(for: prayer, in: list) : nil

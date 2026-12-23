@@ -37,14 +37,14 @@ final class TipsCatalogTests: XCTestCase {
 
     func testPerAppWordingReadsAsBeforeInAlIslam() {
         XCTAssertEqual(tip("islam.askai")?.detail, "Ask AI answers from the Quran, the hadith collections, and the app's articles, on your device. Every citation opens its source, and wording it could not verify is marked as such.")
-        XCTAssertEqual(tip("islam.font")?.detail, "The duas, the dhikr, the 99 Names, and the alphabet share one Arabic font, chosen here. The Quran and the hadith books keep their own.")
+        XCTAssertEqual(tip("islam.font")?.detail, "The duʿāʾs, the dhikr, the 99 Names, and the alphabet share one Arabic font, chosen here. The Quran and the hadith books keep their own.")
         XCTAssertEqual(tip("islam.journal")?.title, "A journal that gathers your notes")
-        XCTAssertEqual(tip("islam.journal")?.detail, "The Islamic Journal collects the notes you leave on ayahs and hadiths beside your own entries. Swipe an entry to pin or delete it, and export everything as text from its menu.")
+        XCTAssertEqual(tip("islam.journal")?.detail, "The Islamic Journal collects the notes you leave on āyahs and hadiths beside your own entries. Swipe an entry to pin or delete it, and export everything as text from its menu.")
         XCTAssertEqual(tip("app.advanced")?.detail, "Prayer Calculation keeps its fine-tuning (custom angles, the high latitude rule) behind Show Advanced Settings, at its foot. Every other screen shows everything it has, with the rarely needed parts one door down. A search result or a tip marked Advanced turns the switch on for you.")
         XCTAssertEqual(tip("app.simple")?.detail, "Simple Mode keeps each tab to its essentials. Shortcuts move into a ⋯ menu at the top of the tab or into Settings, and extras like Need a Hand? and At a Glance step aside. Nothing is turned off, and turning it back off brings everything back. The Simple Mode page in Settings lists every shortcut and where it went.")
         XCTAssertEqual(tip("app.helpdoors")?.detail, "Each tab keeps a Need a Hand? button among the ones at its top: questions with the settings that answer them, then the tab's unique and beginner features. Need Help Praying? on the prayer times opens Nagging Mode, Need Help Reading? on the Quran answers with Arabic Beginner Mode, and Reading in One Language? on the hadith picks the Arabic, the English or both. Hold a question for a quick switch, and use each tab's settings page (or Show on Every Tab, in Look and Feel) to take the button away.")
-        XCTAssertEqual(tip("app.helpdoors")?.place, "Adhan, Quran, Hadith and Islam tabs")
-        XCTAssertEqual(TipCatalog.searchHint, "\"adhan\", \"tajweed\" or \"widget\"")
+        XCTAssertEqual(tip("app.helpdoors")?.place, "Adhān, Quran, Hadith and Islam tabs")
+        XCTAssertEqual(TipCatalog.searchHint, "\"adhān\", \"tajwīd\" or \"widget\"")
     }
 
     /// The two feature lists on every settings page (2026-10-26) are settings lists: every row opens a
@@ -122,7 +122,7 @@ final class TipsCatalogTests: XCTestCase {
         XCTAssertEqual(tip("quran.planner")?.title, "Plan a khatm, or a revision")
         XCTAssertEqual(tip("quran.sort")?.title, "Eleven ways to sort")
         XCTAssertTrue(tip("quran.range")?.detail.contains("Play Range") == true)
-        XCTAssertTrue(tip("quran.nowplaying")?.detail.contains("Range Ayahs") == true)
+        XCTAssertTrue(tip("quran.nowplaying")?.detail.contains("Range Āyahs") == true)
         XCTAssertTrue(tip("adhan.stopadhan")?.detail.contains("Play Automatically") == true)
         XCTAssertTrue(tip("adhan.weather")?.detail.contains("Try Another Sky") == true)
         XCTAssertEqual(tip("app.menushortcuts")?.detail, "Touch and hold the ⋯ menu at the top of the Quran, Hadith, Islam, and Settings tabs to switch between the grid and the list without opening it. A single tap opens the whole menu at once.")

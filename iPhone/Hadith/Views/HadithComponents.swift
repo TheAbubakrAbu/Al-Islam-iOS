@@ -1643,7 +1643,7 @@ struct HadithRow: View, Equatable {
     private var menuContent: some View {
         // The ayah ⋯ menu's words, order and nesting (Abu, 2026-12-13: "consistency and
         // standardization" between the Quran and the Hadith): Bookmark, Copy and Share in one row
-        // (`AyahRow.ayahQuickRow`), then Highlight and Add Note, or one Note submenu once a note is
+        // (`AyahRow.ayahQuickRow`), then the highlight colors and Add Note, or Edit and Remove once a note is
         // saved; then See Explanation where See Tafsir sits, Chain of Narrators beside it (Abu kept it
         // on top), and the rest of the study under Study Hadith, as Study Ayah holds the ayah's.
         //
@@ -1674,25 +1674,11 @@ struct HadithRow: View, Equatable {
                 Label("Add Note", systemImage: "note.text")
             }
         } else {
-            Menu {
-                Button {
-                    settings.hapticFeedback()
-                    noteDraft = noteText ?? ""
-                    showNoteSheet = true
-                } label: {
-                    Label("Edit Note", systemImage: "note.text")
-                }
-
-                Button(role: .destructive) {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        userData.removeNoteWithUndo(slug: book.slug, idInBook: hadith.idInBook)
-                    }
-                } label: {
-                    Label("Remove Note", systemImage: "minus.circle")
-                }
-            } label: {
-                Label("Note", systemImage: "note.text")
+            NoteMenuRow {
+                noteDraft = noteText ?? ""
+                showNoteSheet = true
+            } remove: {
+                userData.removeNoteWithUndo(slug: book.slug, idInBook: hadith.idInBook)
             }
         }
 
@@ -1764,28 +1750,10 @@ struct HadithRow: View, Equatable {
             let canArabic = ArabicSpeech.shared.isAvailable && !arabicToSpeak.isEmpty
             let canEnglish = ArabicSpeech.shared.isEnglishAvailable && !englishToSpeak.isEmpty
             if canArabic || canEnglish {
-                Menu {
-                    if canArabic {
-                        Button {
-                            settings.hapticFeedback()
-                            ArabicSpeech.shared.speak(arabicToSpeak, rate: 0.42)
-                        } label: {
-                            Label("Arabic", systemImage: "speaker.wave.2")
-                        }
-                    }
-                    if canEnglish {
-                        Button {
-                            settings.hapticFeedback()
-                            ArabicSpeech.shared.speakEnglish(englishToSpeak)
-                        } label: {
-                            Label("English", systemImage: "speaker.wave.2")
-                        }
-                    }
-                } label: {
-                    Label("Play Hadith", systemImage: "speaker.wave.2")
-                }
-
-                Divider()
+                PlayHadithMenuRow(
+                    arabic: canArabic ? { ArabicSpeech.shared.speak(arabicToSpeak, rate: 0.42) } : nil,
+                    english: canEnglish ? { ArabicSpeech.shared.speakEnglish(englishToSpeak) } : nil
+                )
             }
         }
 
@@ -1801,26 +1769,17 @@ struct HadithRow: View, Equatable {
         // select mode.
     }
 
-    /// The ayah menus' Highlight submenu, for this hadith (`highlightPaletteMenuItems`).
+    /// The ayah menus' row of colors, for this hadith.
     private var highlightMenu: some View {
         let current = hadithHighlight
-        return Menu {
-            highlightPaletteMenuItems(
-                current: current,
-                settings: settings,
-                toggle: { color in
-                    userData.setHighlight(book: book, hadith: hadith, color: current == color ? nil : color)
-                },
-                remove: { userData.setHighlight(book: book, hadith: hadith, color: nil) }
-            )
-        } label: {
-            // The ayah menus' keys ("Highlight", "Highlight: %@"), so both read alike in every language.
-            if let current {
-                Label("Highlight: \(current.title)", systemImage: "highlighter")
-            } else {
-                Label("Highlight", systemImage: "highlighter")
-            }
-        }
+        return HighlightMenuRow(
+            current: current,
+            settings: settings,
+            toggle: { color in
+                userData.setHighlight(book: book, hadith: hadith, color: current == color ? nil : color)
+            },
+            remove: { userData.setHighlight(book: book, hadith: hadith, color: nil) }
+        )
     }
 
     /// Whether Study Hadith has anything to hold, so an empty submenu never shows.
@@ -1897,6 +1856,24 @@ struct HadithRow: View, Equatable {
             #endif
         } label: {
             Label("Study Hadith", systemImage: "books.vertical")
+        }
+    }
+}
+
+/// The hadith read aloud, in Arabic and in English side by side (a Play Hadith submenu of the two until
+/// 2026-12-22). No caption: with one, the ⋯ menu ran past the screen on the iPhone 17 Pro.
+struct PlayHadithMenuRow: View {
+    let arabic: (() -> Void)?
+    let english: (() -> Void)?
+
+    var body: some View {
+        MenuRow {
+            if let arabic {
+                MenuRowButton(String(localized: "Play Arabic"), systemImage: "speaker.wave.2", columns: 2, action: arabic)
+            }
+            if let english {
+                MenuRowButton(String(localized: "Play English"), systemImage: "speaker.wave.2", columns: 2, action: english)
+            }
         }
     }
 }
@@ -2611,23 +2588,15 @@ struct HadithBookmarkMenu<Attachment: MenuAttachment>: ViewModifier {
         }
 
         // Every hadith menu's Highlight, right under the bookmark (`HadithRow.highlightMenu`).
-        Menu {
-            highlightPaletteMenuItems(
-                current: bookmark.highlight,
-                settings: settings,
-                toggle: { color in
-                    userData.setHighlight(slug: bookmark.slug, idInBook: bookmark.idInBook,
-                                          color: bookmark.highlight == color ? nil : color)
-                },
-                remove: { userData.setHighlight(slug: bookmark.slug, idInBook: bookmark.idInBook, color: nil) }
-            )
-        } label: {
-            if let current = bookmark.highlight {
-                Label("Highlight: \(current.title)", systemImage: "highlighter")
-            } else {
-                Label("Highlight", systemImage: "highlighter")
-            }
-        }
+        HighlightMenuRow(
+            current: bookmark.highlight,
+            settings: settings,
+            toggle: { color in
+                userData.setHighlight(slug: bookmark.slug, idInBook: bookmark.idInBook,
+                                      color: bookmark.highlight == color ? nil : color)
+            },
+            remove: { userData.setHighlight(slug: bookmark.slug, idInBook: bookmark.idInBook, color: nil) }
+        )
 
         if bookmark.note == nil {
             Button {
@@ -2638,25 +2607,11 @@ struct HadithBookmarkMenu<Attachment: MenuAttachment>: ViewModifier {
                 Label("Add Note", systemImage: "note.text")
             }
         } else {
-            Menu {
-                Button {
-                    settings.hapticFeedback()
-                    noteDraft = bookmark.note ?? ""
-                    showNoteSheet = true
-                } label: {
-                    Label("Edit Note", systemImage: "note.text")
-                }
-
-                Button(role: .destructive) {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        userData.removeNoteWithUndo(slug: bookmark.slug, idInBook: bookmark.idInBook)
-                    }
-                } label: {
-                    Label("Remove Note", systemImage: "minus.circle")
-                }
-            } label: {
-                Label("Note", systemImage: "note.text")
+            NoteMenuRow {
+                noteDraft = bookmark.note ?? ""
+                showNoteSheet = true
+            } remove: {
+                userData.removeNoteWithUndo(slug: bookmark.slug, idInBook: bookmark.idInBook)
             }
         }
 
@@ -3095,7 +3050,7 @@ struct HadithImmersiveView: View {
     }
 }
 
-// MARK: - Focus overlay items (the Quran's "View Fullscreen", for hadith books and chapters)
+// MARK: - Focus overlay items (the Quran's "Full Screen", for hadith books and chapters)
 
 extension FocusItem {
     static func hadithBook(_ book: HadithCatalogBook) -> FocusItem {
@@ -3115,12 +3070,12 @@ extension FocusItem {
         return FocusItem(
             id: "hadith-book-\(book.slug)",
             arabic: book.arabicTitle,
-            title: "\(book.number) · \(book.englishTitle)",
-            subtitle: "\(book.authorEnglish) - \(book.eraDisplay)",
+            title: "\(book.number) · \(book.markedTitle)",
+            subtitle: "\(book.markedAuthor) - \(book.eraDisplay)",
             shareLabel: String(localized: "Share Book"),
             shareText: """
-            \(book.englishTitle) (\(book.arabicTitle))
-            \(book.authorEnglish) - \(book.era)
+            \(book.markedTitle) (\(book.arabicTitle))
+            \(book.markedAuthor) - \(book.era)
             """
         )
         .linked(to: .hadithBook(slug: book.slug), title: book.displayTitle)
@@ -3146,12 +3101,12 @@ extension FocusItem {
         return FocusItem(
             id: "hadith-chapter-\(book.slug)-\(chapter.id)",
             arabic: chapter.arabic.isEmpty ? book.arabicTitle : chapter.arabic,
-            title: "\(ordinal) · \(chapter.english.isEmpty ? book.englishTitle : chapter.english)",
-            subtitle: book.englishTitle,
+            title: "\(ordinal) · \(chapter.english.isEmpty ? book.markedTitle : chapter.english)",
+            subtitle: book.markedTitle,
             footnote: rangeText,
             shareLabel: String(localized: "Share Chapter"),
             shareText: """
-            \(book.englishTitle) - \(chapter.english)\(chapter.arabic.isEmpty ? "" : " (\(chapter.arabic))")\(rangeText.map { "\n\($0)" } ?? "")
+            \(book.markedTitle) - \(chapter.english)\(chapter.arabic.isEmpty ? "" : " (\(chapter.arabic))")\(rangeText.map { "\n\($0)" } ?? "")
             """
         )
         .linked(to: .hadithChapter(slug: book.slug, chapter: chapter.id), title: "\(book.displayTitle) \u{00B7} \(chapter.displayTitle(in: book))")
@@ -3256,16 +3211,11 @@ struct SelectHadithTextSheet: View {
     /// What shapes the Arabic block, as the toolbar options menu: the face and the tashkeel switch.
     private var optionsMenu: some View {
         Menu {
-            Picker("Arabic Font", selection: $face) {
-                Text("Uthmani").tag(Settings.IslamArabicFace.uthmani)
-                Text("IndoPak").tag(Settings.IslamArabicFace.indopak)
-                Text("Hijazi").tag(Settings.IslamArabicFace.hijazi)
-                Text("Kufi").tag(Settings.IslamArabicFace.kufi)
-                Text("Basic").tag(Settings.IslamArabicFace.basic)
-            }
-            .pickerStyle(.menu)
-            .onChange(of: face) { _ in settings.hapticFeedback() }
-            Divider()
+            ArabicFaceMenuRows(
+                uthmani: String(localized: "Uthmani"), indopak: String(localized: "IndoPak"),
+                hijazi: String(localized: "Hijazi"), kufi: String(localized: "Kufi"),
+                selection: face
+            ) { face = $0 }
             // `.automatic`, not the app's padded switch: inside a menu that style draws double-height
             // rows with stray checkmarks (see the memory note on menu toggles).
             Toggle(isOn: $hideTashkeel) {

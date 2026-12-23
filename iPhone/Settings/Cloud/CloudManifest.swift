@@ -120,7 +120,7 @@ enum CloudManifest {
         "startHereVisited", "storiesOfTheProphetsListing", "sunnahReminders", "switchHijriDateAtMaghrib", "tabSectionChoices", "tabSectionsCollapsed",
         "tajweedCompareGrouping",
         "tajweedCustomColors", "tasbihFreeCycle", "rakahCounterTarget", "rakahCounterTaps", "qadaGoalPerDay", "trackerCongregationEnabled", "trackerSunnahEnabled", "flightAutomatic", "travelAutomatic",
-        "travelingShowFullPrayers", "usageRecording", "useFontArabic", "userBackground", "wordByWordInline",
+        "travelingShowFullPrayers", "usageRecording", "useFontArabic", "userBackground", "weatherDayChart", "wordByWordInline",
         "wordByWordInlineTranslation", "wordByWordInlineTransliteration", "wordByWordMeanings",
         "wordSimpleMerged", "wordSimplePrintMarks", "wordSimpleShaddah", "wordSimpleSilent", "wordSimpleSmallLetters",
         "wordSimpleTajweed", "wordSimpleTanween", "wordSimpleWasl", "wordStudyLastTab", "youInNumbersRange",

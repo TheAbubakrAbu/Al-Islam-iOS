@@ -456,6 +456,8 @@ struct SummaryLineLabel<Accessory: View, Detail: View>: View {
     var isExpanded: Bool = false
     /// Unfolds this item's recents under the summary; nil, no expander.
     var onExpand: (() -> Void)? = nil
+    /// The chip's ground and symbol where the line has a color of its own; nil is the accent.
+    var chip: (fill: Color, glyph: Color)? = nil
     /// Before the reference: the last listened surah's play button.
     @ViewBuilder var accessory: Accessory
     /// Under the line: the day's verse or narration.
@@ -468,7 +470,7 @@ struct SummaryLineLabel<Accessory: View, Detail: View>: View {
         let stacked = dynamicTypeSize.isAccessibilitySize || isSidebarColumn
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: stacked ? .top : .center, spacing: SummaryLineMetrics.chipGap) {
-                AccentIconChip(systemImage: icon, size: SummaryLineMetrics.chipSize)
+                AccentIconChip(systemImage: icon, tint: chip?.fill, size: SummaryLineMetrics.chipSize, glyph: chip?.glyph ?? .white)
 
                 if stacked {
                     VStack(alignment: .leading, spacing: 2) {
@@ -560,6 +562,8 @@ struct SummaryLine<Accessory: View, Detail: View>: View {
     var keepsExpanderSlot: Bool = true
     var isExpanded: Bool = false
     var onExpand: (() -> Void)? = nil
+    /// See `SummaryLineLabel.chip`.
+    var chip: (fill: Color, glyph: Color)? = nil
     let onTap: () -> Void
     @ViewBuilder var accessory: Accessory
     @ViewBuilder var detail: Detail
@@ -570,7 +574,7 @@ struct SummaryLine<Accessory: View, Detail: View>: View {
             onTap()
         } label: {
             SummaryLineLabel(title: title, icon: icon, reference: reference, hasDetail: hasDetail,
-                             keepsExpanderSlot: keepsExpanderSlot, isExpanded: isExpanded, onExpand: onExpand,
+                             keepsExpanderSlot: keepsExpanderSlot, isExpanded: isExpanded, onExpand: onExpand, chip: chip,
                              accessory: { accessory }, detail: { detail })
         }
         .buttonStyle(SummaryLineButtonStyle())
@@ -985,7 +989,7 @@ struct LastListenedAyahRow: View {
     @Binding var scrollToSurahID: Int
     @Binding var showAyahListeningHistory: Bool
     var onSelectAyah: ((Int, Int) -> Void)? = nil
-
+    @State private var showCustomRangeSheet = false
 
     private var rowContent: some View {
         HStack(spacing: 8) {
@@ -1140,7 +1144,7 @@ struct LastListenedAyahRow: View {
                     Label("Remove", systemImage: "minus.circle")
                 }
 
-                AyahPlayMenuRow(surah: surah.id, ayah: ayah.id)
+                AyahPlayMenuRow(surah: surah.id, ayah: ayah.id) { showCustomRangeSheet = true }
 
                 Menu {
                     ayahPlayFromMenuItems(surah: surah.id, ayah: ayah.id, settings: settings,
@@ -1148,6 +1152,20 @@ struct LastListenedAyahRow: View {
                 } label: {
                     Label("Play From Ayah", systemImage: "play.circle.fill")
                 }
+            }
+            .sheet(isPresented: $showCustomRangeSheet) {
+                PlayCustomRangeSheet(
+                    surah: surah,
+                    initialStartAyah: ayah.id,
+                    initialEndAyah: PlayCustomRangeSheet.defaultEndAyah(
+                        startAyah: ayah.id,
+                        surah: surah,
+                        displayQiraah: settings.displayQiraahForArabic
+                    ),
+                    onPlay: { selection in quranPlayer.playCustomRange(selection) },
+                    onCancel: { showCustomRangeSheet = false }
+                )
+                .environmentObject(settings)
             }
 
             if showAyahListeningHistory && !playbackHistory.ayahListeningHistory.isEmpty {

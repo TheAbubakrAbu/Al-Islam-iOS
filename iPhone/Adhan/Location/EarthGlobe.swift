@@ -156,50 +156,65 @@ struct EarthViewer: View {
     }
 }
 
+/// One flight at a time, so its departure names it: what the full-screen globe is raised for.
+extension FlightTimeline: Identifiable {
+    var id: Date { plan.departure }
+}
+
 /// The flight's globe over the whole screen (Abu, 2026-12-21: "Touching the globe does nothing and
 /// just reopen the exact same thing instead open the globe full screen and allow me to play with it"):
 /// the Earth of At a Glance with the plane on it, the way it came, the way ahead, and the way to
 /// Makkah from where it is now. It keeps up with the plane until a finger turns it away.
 struct FlightGlobeViewer: View {
-    /// The flight as it was when the screen opened: what is shown on should it land meanwhile.
+    /// The flight as it was when the screen opened: what is shown while the screen closes behind it.
     let timeline: FlightTimeline
     @ObservedObject private var flight = FlightMode.shared
-    private let opened = Date()
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 15)) { context in
             let latest = flight.timeline ?? timeline
-            if let reading = latest.reading(at: context.date) {
-                screen(latest, reading, now: context.date)
-            } else if let reading = timeline.reading(at: opened) {
-                screen(timeline, reading, now: opened)
+            // Past the landing time, and not yet known to be down: the plane waits where it lands. With
+            // no plane to draw the screen was empty, without even its X.
+            let aloft = latest.lastMomentAloft(at: context.date)
+            if let reading = latest.reading(at: aloft) {
+                screen(latest, reading, at: aloft, now: context.date)
             }
         }
+        // Landed with the globe up: it gives way to the tab, where "You have landed" is waiting.
+        .onChange(of: flight.timeline == nil) { ended in if ended { dismiss() } }
     }
 
-    private func screen(_ timeline: FlightTimeline, _ reading: FlightReading, now: Date) -> some View {
-        GlobeScreen(scene: .flight(timeline, reading: reading, at: now, detailed: true),
+    /// `moment` is when the plane is where it is drawn; `now` is what the clock says.
+    private func screen(_ timeline: FlightTimeline, _ reading: FlightReading, at moment: Date, now: Date) -> some View {
+        GlobeScreen(scene: .flight(timeline, reading: reading, at: moment, detailed: true),
                     marksYou: false, closeIdentifier: "flightGlobeClose") {
-            panel(timeline, reading, now: now)
+            panel(timeline, reading, at: moment, now: now)
         }
     }
 
     @ViewBuilder
-    private func panel(_ timeline: FlightTimeline, _ reading: FlightReading, now: Date) -> some View {
+    private func panel(_ timeline: FlightTimeline, _ reading: FlightReading, at moment: Date, now: Date) -> some View {
         GlobePanelTitle(title: timeline.plan.destination.map { String(localized: "Flying to \($0.spokenCity.cityDisplay)") }
                             ?? String(localized: "In the air"),
                         detail: timeline.plan.hasDestination ? FlightFormat.landing(of: timeline, at: now)
                                                              : FlightFormat.position(reading.coordinate))
 
+        // Past the landing time how fast, how high and which way the nose points are nobody's to say: the
+        // Qiblah is a bearing then, for a compass.
+        let landing = now >= timeline.landing
         VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                GlobeValueTile(title: String(localized: "Speed"), value: FlightFormat.speed(reading.speed))
-                GlobeValueTile(title: String(localized: "Altitude"), value: FlightFormat.altitude(reading.altitude))
+            if !landing {
+                HStack(spacing: 10) {
+                    GlobeValueTile(title: String(localized: "Speed"), value: FlightFormat.speed(reading.speed))
+                    GlobeValueTile(title: String(localized: "Altitude"), value: FlightFormat.altitude(reading.altitude))
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 GlobeValueTile(title: String(localized: "Qiblah"),
-                               value: FlightFormat.qiblaPhrase(relative: timeline.qiblaFromNose(at: now) ?? 0))
+                               value: landing ? GlanceCard.qiblaValues(latitude: reading.coordinate.latitude, longitude: reading.coordinate.longitude).bearing ?? ""
+                                              : FlightFormat.qiblaPhrase(relative: timeline.qiblaFromNose(at: moment) ?? 0))
                 GlobeValueTile(title: String(localized: "Distance to Makkah"),
                                value: FlightFormat.distance(FlightGeometry.distance(from: reading.coordinate, to: FlightGeometry.kaaba)))
             }

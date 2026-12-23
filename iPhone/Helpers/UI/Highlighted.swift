@@ -104,6 +104,9 @@ struct HighlightedSnippet: View {
     /// through the word-by-word gloss pack, which English words align with an Arabic query hit (and
     /// vice versa) and hands the spans in here - the snippet itself stays language-agnostic.
     var extraHighlightRanges: [NSRange] = []
+    /// Spans in orange over the rest: what a repeated phrase's occurrence says differently, in the
+    /// translation as in the Arabic (`AyahRow.contrastWords`).
+    var contrastRanges: [NSRange] = []
     /// Spans (UTF-16 offsets into `source`) washed with `washColor` BEHIND the text - the recited
     /// word (WordHighlight.swift) on a row drawn through this one-Text renderer. A background, so
     /// tajweed and the rest of the paint stay as they are.
@@ -112,7 +115,7 @@ struct HighlightedSnippet: View {
     var body: some View {
         let resolvedSearchTerm = searchTerm
         let needsSearchHighlight = !resolvedSearchTerm.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            || !extraHighlightRanges.isEmpty
+            || !extraHighlightRanges.isEmpty || !contrastRanges.isEmpty
         let needsAttributedWork = needsSearchHighlight || highlightAllahNames || preStyledSource != nil
             || !washRanges.isEmpty
         let plainSuffix = Text(trailingSuffix)
@@ -140,7 +143,7 @@ struct HighlightedSnippet: View {
         let memoKey = Self.memoKey(
             source: source, term: term, font: font, accent: accent, fg: fg,
             preStyled: preStyledSource, beginner: beginnerMode, allah: highlightAllahNames,
-            guarantee: guaranteeMatch, extra: extraHighlightRanges, wordRule: wordRule,
+            guarantee: guaranteeMatch, extra: extraHighlightRanges, contrast: contrastRanges, wordRule: wordRule,
             wash: washRanges, washColor: washColor
         )
         if let hit = Self.memo.object(forKey: memoKey) { return hit.value }
@@ -177,12 +180,13 @@ struct HighlightedSnippet: View {
     /// render digest (characters plus the colour runs), so a tajweed recolour is a different key.
     private static func memoKey(source: String, term: String, font: Font, accent: Color, fg: Color,
                                 preStyled: AttributedString?, beginner: Bool, allah: Bool,
-                                guarantee: Bool, extra: [NSRange], wordRule: SearchWordRule,
+                                guarantee: Bool, extra: [NSRange], contrast: [NSRange], wordRule: SearchWordRule,
                                 wash: [NSRange] = [], washColor: Color? = nil) -> NSString {
         var parts: [String] = [
             source, term, DescriptionMemo.describe(font), DescriptionMemo.describe(accent), DescriptionMemo.describe(fg),
             beginner ? "b" : "-", allah ? "a" : "-", guarantee ? "g" : "-", wordRule.rawValue,
             extra.map { "\($0.location):\($0.length)" }.joined(separator: ","),
+            contrast.map { "\($0.location):\($0.length)" }.joined(separator: ","),
             wash.map { "\($0.location):\($0.length)" }.joined(separator: ",") + (washColor.map { DescriptionMemo.describe($0) } ?? ""),
         ]
         parts.append(preStyled.map { "\($0.renderDigest)" } ?? "plain")
@@ -193,13 +197,15 @@ struct HighlightedSnippet: View {
     /// are materialized against THIS `source` instance; a span that doesn't land on character
     /// boundaries is skipped rather than trusted.
     private func applyExtraRanges(to attributed: AttributedString) -> AttributedString {
-        guard !extraHighlightRanges.isEmpty else { return attributed }
+        guard !extraHighlightRanges.isEmpty || !contrastRanges.isEmpty else { return attributed }
         var result = attributed
-        for span in extraHighlightRanges {
-            guard let range = Range(span, in: source),
-                  let start = AttributedString.Index(range.lowerBound, within: result),
-                  let end = AttributedString.Index(range.upperBound, within: result) else { continue }
-            result[start..<end].foregroundColor = accent
+        for (spans, color) in [(extraHighlightRanges, accent), (contrastRanges, Color.orange)] {
+            for span in spans {
+                guard let range = Range(span, in: source),
+                      let start = AttributedString.Index(range.lowerBound, within: result),
+                      let end = AttributedString.Index(range.upperBound, within: result) else { continue }
+                result[start..<end].foregroundColor = color
+            }
         }
         return result
     }
@@ -393,6 +399,10 @@ struct HighlightedSnippet: View {
     nonisolated static func foldedSourceMatches(_ normalizedSource: String, normalizedTerm: String) -> Bool {
         guard !normalizedSource.isEmpty, !normalizedTerm.isEmpty else { return false }
         if normalizedSource.contains(normalizedTerm) { return true }
+        if !normalizedTerm.containsArabicLetters {
+            let spellings = LatinSpelling.alternatives(of: normalizedTerm)
+            if spellings.count > 1, normalizedSource.contains(spellings[1]) { return true }
+        }
 
         let queryTokens = normalizedTerm
             .split(separator: " ")
@@ -591,6 +601,22 @@ struct HighlightedSnippet: View {
             let spelled = matchRanges(in: source, normalizedSource: normalizedSource, indexMap: indexMap,
                                       normalizedTerm: mushaf, guaranteeMatch: false, wordRule: wordRule)
             if !spelled.isEmpty { return spelled }
+        }
+        // The same for a word this app writes with marks and the reader typed another way ("saheeh" is
+        // ṣaḥīḥ, "zuhr" is Dhuhr; `LatinSpelling`), and for a recited line typed the way it is said
+        // ("bismillahir rahmanir raheem" is bismi llāhi r-raḥmāni r-raḥīm).
+        if ranges.isEmpty, !normalizedTerm.containsArabicLetters {
+            let spellings = LatinSpelling.alternatives(of: normalizedTerm)
+            if spellings.count > 1 {
+                let spelled = matchRanges(in: source, normalizedSource: normalizedSource, indexMap: indexMap,
+                                          normalizedTerm: spellings[1], guaranteeMatch: false, wordRule: wordRule)
+                if !spelled.isEmpty { return spelled }
+            }
+            if wordRule == .anywhere || guaranteeMatch,
+               let run = LatinSpelling.recitedRange(of: normalizedTerm, inFolded: normalizedSource, of: source),
+               let found = originalRange(in: source, normalizedSource: normalizedSource, matchRange: run, indexMap: indexMap) {
+                return mergedMatchRanges([found], in: source)
+            }
         }
         // Words apart: a query whose words are all here but not side by side ("anger control" under All
         // Words, `mercy & patience`, a ranked hit) painted at most a fallback's guess, because every

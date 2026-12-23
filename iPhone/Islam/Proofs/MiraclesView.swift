@@ -178,7 +178,7 @@ struct MiracleArticle: Identifiable {
                     lines.append(ayah.textEnglishSaheeh)
                 }
                 guard !lines.isEmpty else { break }
-                let name = quranData.surah(surah)?.nameTransliteration ?? "Surah \(surah)"
+                let name = quranData.surah(surah)?.nameTransliteration ?? "Sūrah \(surah)"
                 lines.append(last > first ? "\(name) \(surah):\(first)-\(last)" : "\(name) \(surah):\(first)")
                 parts.append(lines.joined(separator: "\n"))
             case .quote(let text, let sourceLabel, let sourceURL):
@@ -444,7 +444,7 @@ struct MiraclesView: View {
                         systemImage: "sparkle.magnifyingglass",
                         headline: "We will show them Our signs in the horizons and within themselves until it becomes clear to them that it is the truth.",
                         source: "Quran 41:53",
-                        message: "Short articles arguing that the Quran describes the world as science and history later found it: mountains with roots, the expanding universe, the stages of the embryo. Each argument is the site's own; the meaning of an ayah rests with the classical scholars of tafsir, and a scientific claim can move on. Articles that rest on counting letters or numbers, or that pull an ayah away from its context, are left out. Read the rest as invitations to reflect.",
+                        message: "Short articles arguing that the Quran describes the world as science and history later found it: mountains with roots, the expanding universe, the stages of the embryo. Each argument is the site's own; the meaning of an āyah rests with the classical scholars of tafsīr, and a scientific claim can move on. Articles that rest on counting letters or numbers, or that pull an āyah away from its context, are left out. Read the rest as invitations to reflect.",
                         stats: [
                             ResourceHeroStat("\(library.articles.count)", "articles"),
                             ResourceHeroStat("\(MiracleCategory.allCases.filter { library.count(in: $0) > 0 }.count)", "fields"),
@@ -459,7 +459,7 @@ struct MiraclesView: View {
                     StrongestSection(
                         noun: "Miracles",
                         items: library.strongest,
-                        footer: "Where the Quran's wording is most specific and the fit with later findings closest: a ruler's title, the stages of the embryo, the darkness of the deep sea. The app's own pick, not the source's, and still a reading rather than tafsir."
+                        footer: "Where the Quran's wording is most specific and the fit with later findings closest: a ruler's title, the stages of the embryo, the darkness of the deep sea. The app's own pick, not the source's, and still a reading rather than tafsīr."
                     ) { article in
                         NavigationLink(destination: LazyDestination {
                             MiracleArticleView(article: article)

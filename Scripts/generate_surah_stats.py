@@ -5,10 +5,17 @@ Reads the app's Quran source JSON (Quran-Tajweed-Engine/sources/Quran.json,
 the exact text the shipped quran.qpk was packed from) and computes, per surah:
 
   - ayahs:   ayah count
-  - words:   Arabic word count (whitespace-split over the Uthmani text)
+  - words:   Arabic word count (whitespace-split over the Uthmani text), the words
+             as they are read: the ۞ that opens a quarter of a hizb is not one
+             (199 of them: 77,430 words, not 77,629)
   - letters: Arabic LETTER count - diacritics/harakat, Quranic annotation signs,
              and superscript alef are excluded; only base letters (Unicode
-             category Lo inside the Arabic blocks) are counted
+             category Lo inside the Arabic blocks) are counted, and the hamza
+             written on the line (U+0621, 2,783 times) is left out, as the
+             Letters in the Quran page leaves it out (322,604, not 325,387)
+
+The app counts the same way at run time (`Ayah.counts` in QuranData.swift), so a
+surah's facts, a juz's facts, Quran Stats and Your Stats print one figure.
   - juz:     the juz numbers the surah spans, computed from the standard
              30-juz start table (Kufi/Hafs numbering, as used by tanzil.net)
   - type:    revelation type ("makkan"/"madinan"), carried over from the source
@@ -77,8 +84,8 @@ def main() -> None:
         juz_set = set()
         for ayah in surah["ayahs"]:
             text = ayah["textArabic"]
-            words += len(text.split())
-            letters += sum(1 for ch in text if is_arabic_letter(ch))
+            words += sum(1 for token in text.split() if any(is_arabic_letter(ch) for ch in token))
+            letters += sum(1 for ch in text if is_arabic_letter(ch) and ch != "\u0621")
             juz_set.add(juz_of(sid, ayah["id"]))
             # Cross-check the hardcoded table against the source's own per-ayah juz.
             if juz_of(sid, ayah["id"]) != ayah["juz"]:
@@ -109,7 +116,10 @@ def main() -> None:
     else:
         print("Juz table matches the source's per-ayah juz field for all 6236 ayahs.")
 
-    # Compare word/letter counts against the counts already embedded in the source JSON.
+    print(f"Total words: {sum(s['words'] for s in stats.values())}, total letters: {sum(s['letters'] for s in stats.values())}")
+
+    # Compare word/letter counts against the counts already embedded in the source JSON
+    # (which take the ornament for a word and keep the lone hamza).
     for sid in ("1", "2", "112"):
         src = next(s for s in surahs if s["id"] == int(sid))
         print(f"Surah {sid}: computed words={stats[sid]['words']} letters={stats[sid]['letters']} "

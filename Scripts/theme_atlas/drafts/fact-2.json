@@ -1,0 +1,226 @@
+[
+ {
+  "theme": "fortune-tellers-and-omens",
+  "section": "Going to fortune-tellers",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said that whoever visits a diviner and asks him anything has no prayer accepted for forty nights, and whoever believes a fortune-teller has disbelieved in what was revealed to Muhammad. / He said they mix one true word with a hundred lies. / Scholars explain that those prayers are still owed, though without their reward.",
+  "after": "The Prophet (ﷺ) said that whoever visits a diviner and asks him anything has no prayer accepted for forty nights, and whoever believes a fortune-teller has disbelieved in what was revealed to Muhammad. / Scholars explain that those prayers are still owed, though without their reward. / He said they mix one true word with a hundred lies.",
+  "why": "\"Those prayers\" in the scholars' sentence came after a sentence about lies, two sentences away from the forty nights it speaks of."
+ },
+ {
+  "theme": "fortune-tellers-and-omens",
+  "section": "Going to fortune-tellers",
+  "severity": "minor",
+  "before": "He said they mix one true word with a hundred lies.",
+  "after": "The Prophet also said that fortune-tellers mix one true word with a hundred lies.",
+  "why": "Now follows the scholars' sentence, so \"he\" and \"they\" are named."
+ },
+ {
+  "theme": "fortune-tellers-and-omens",
+  "section": "No evil omens",
+  "severity": "minor",
+  "before": "shown words of Sahih al-Bukhari 5754: There is no Tiyara, and the best omen is the Fal.",
+  "after": "shown words of Sahih al-Bukhari 5754: There is no Tiyara, and the best omen is the Fal.\" They asked, \"What is the Fal?\" He said, \"A good word that one of you hears",
+  "why": "Two unexplained Arabic words made the run meaningless alone; the passage explains the Fal in its next line."
+ },
+ {
+  "theme": "the-companions",
+  "section": "Do not revile my Companions",
+  "severity": "minor",
+  "before": "He said that if one of you gave gold equal to Uhud, a mountain, it would not equal a small measure of grain (a mudd), or even half of one, given by one of them.",
+  "after": "He said that if one of you gave gold equal to Uhud, a mountain, it would not equal a small measure (a mudd), or even half of one, given by one of them.",
+  "why": "Neither passage says what the mudd was of; \"grain\" was added."
+ },
+ {
+  "theme": "islam-and-its-pillars",
+  "section": "Islam is built on five",
+  "severity": "minor",
+  "before": "Asked by the angel Jibril, he also explained faith (iman) and excellence (ihsan): to worship Allah as if you see Him.",
+  "after": "Asked by the angel Jibril, he also explained faith (iman), and said that excellence (ihsan) is to worship Allah as if you see Him.",
+  "why": "The colon made worshipping \"as if you see Him\" the meaning of both faith and excellence; in the passage it answers only the question about ihsan."
+ },
+ {
+  "theme": "islam-and-its-pillars",
+  "section": "The duties every Muslim is taught",
+  "severity": "should",
+  "before": "shown words of Sahih Muslim 15a: Would I enter Paradise if I say the obligatory prayers and deny myself that which is forbidden and treat that as lawful what has been made permissible",
+  "after": "shown words of Sahih Muslim 15a: enter Paradise if I say the obligatory prayers and deny myself that which is forbidden and treat that as lawful what has been made permissible (by the Shari'ah)? The Prophet (ﷺ) replied in the affirmative.",
+  "why": "The run was a question shown without its answer."
+ },
+ {
+  "theme": "love-of-allah",
+  "section": "Loving the Messenger more than oneself",
+  "severity": "should",
+  "before": "When Umar loved him more than everything except himself, the Prophet told him that this was not yet enough.",
+  "after": "When Umar said he loved him more than everything except himself, the Prophet told him that was not yet enough, and Umar then said he loved him more than himself.",
+  "why": "The story stopped before its end and left Umar short of faith; in the passage he answers at once and the Prophet accepts it."
+ },
+ {
+  "theme": "dajjal",
+  "section": "His description and his trial",
+  "severity": "minor",
+  "before": "He will kill a man and bring him back to life, but that man will only be surer who he is, and he will have no power to kill him again.",
+  "after": "He will kill a man and bring him back to life, but the man will only be surer that this is the Dajjal, who will not be given the power to kill him again.",
+  "why": "\"He\" stood for two people; and the passage says the power \"will not be given\", so what he does is by leave, not his own power."
+ },
+ {
+  "theme": "dajjal",
+  "section": "How long he stays on earth",
+  "severity": "should",
+  "before": "If the Dajjal comes when the Prophet is gone, Allah will take care of every Muslim.",
+  "after": "If the Dajjal comes when the Prophet is gone, each person must contend for himself, and Allah will take care of every Muslim.",
+  "why": "Half of the promise was dropped: the passage first says \"a man must contend on his own behalf\"."
+ },
+ {
+  "theme": "dajjal",
+  "section": "Protection from his trial",
+  "severity": "minor",
+  "before": "shown words of Sahih Muslim 588a: from the trial of life and death and from the evil of the trial of Masih al-Dajjal",
+  "after": "shown words of Sahih Muslim 588a: I seek refuge with Thee from the torment of the Hell, from the torment of the grave, from the trial of life and death and from the evil of the trial of Masih al-Dajjal",
+  "why": "The run began at \"from the trial\" and never said that it is a prayer for refuge."
+ },
+ {
+  "theme": "guidance-and-misguidance",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "He tells His servants to ask Him for guidance, and says that He will guide them.",
+  "after": "The Prophet (ﷺ) related that Allah tells His servants to ask Him for guidance, and says that He will guide them.",
+  "why": "A hadith qudsi was given as if it were a verse; the Prophet relates it."
+ },
+ {
+  "theme": "guidance-and-misguidance",
+  "section": "The straight path",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) likened it to a path with curtained doors along its sides: the doors are the limits Allah has set, and Allah calls people from above it.",
+  "after": "The Prophet (ﷺ) said that Allah likened it to a path with curtained doors along its sides: the doors are the limits Allah has set, and Allah calls people from above it.",
+  "why": "Wrong speaker: the passage says \"Allah has made a parable of the straight path\"."
+ },
+ {
+  "theme": "disbelief",
+  "section": "What the Quran describes as disbelief",
+  "severity": "minor",
+  "before": "Those who believe in some of His messengers and reject others are also called disbelievers, with a humiliating punishment prepared for them.",
+  "after": "Those who believe in some of Allah's messengers and reject others are also called disbelievers, with a humiliating punishment prepared for them.",
+  "why": "\"His\" had no one to refer to: Allah is not named earlier in the section."
+ },
+ {
+  "theme": "disbelief",
+  "section": "Asking forgiveness for one who died upon it",
+  "severity": "minor",
+  "before": "This was revealed after the Prophet (ﷺ) told his dying uncle, Abu Talib, that he would keep asking for him unless forbidden.",
+  "after": "This was revealed after the Prophet (ﷺ) told his dying uncle, Abu Talib, that he would keep asking forgiveness for him unless forbidden.",
+  "why": "\"Asking for him\" left out what was asked for, which is the whole point of the section."
+ },
+ {
+  "theme": "quran-word-of-allah",
+  "section": "Revealed, not composed",
+  "severity": "minor",
+  "before": "Muhammad did not write the Quran: Allah says that it could not have been produced by anyone but Him, and that it is His revelation.",
+  "after": "The Prophet Muhammad (ﷺ) did not write the Quran: Allah says that it could not have been produced by anyone but Him, and that it is His revelation.",
+  "why": "The bare name, with no title, does not fit how the app speaks of the Prophet."
+ },
+ {
+  "theme": "quran-word-of-allah",
+  "section": "Revealed, not composed",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) had not recited any scripture before it or written one with his hand.",
+  "after": "He had not recited any scripture before it or written one with his hand.",
+  "why": "Follows from the change above (one title and blessing per section)."
+ },
+ {
+  "theme": "embracing-islam",
+  "section": "Earlier good, and a double reward",
+  "severity": "should",
+  "before": "shown words of Sahih al-Bukhari 97: A Person from the people of the scriptures who believed in his prophet (Jesus or Moses) and then believed in the Prophet (ﷺ) Muhammad",
+  "after": "shown words of Sahih al-Bukhari 97: Three persons will have a double reward: 1. A Person from the people of the scriptures who believed in his prophet (Jesus or Moses) and then believed in the Prophet (ﷺ) Muhammad",
+  "why": "The run named the person but not the double reward the section is about."
+ },
+ {
+  "theme": "embracing-islam",
+  "section": "A spouse or parent not yet Muslim",
+  "severity": "serious",
+  "before": "Scholars differ on when such a marriage ends.",
+  "after": "Scholars say a man may keep a Jewish or Christian wife, but differ on when a marriage ends if only the wife becomes Muslim.",
+  "why": "60:10, which the section shows, also says \"hold not to marriage bonds with disbelieving women\". Beside it, \"such a marriage\" would tell a new Muslim man with a Christian or Jewish wife that his marriage is over. The four schools agree that it stands; they differ only where the wife alone becomes Muslim."
+ },
+ {
+  "theme": "embracing-islam",
+  "section": "A spouse or parent not yet Muslim",
+  "severity": "minor",
+  "before": "When Asma asked about her mother, who was a pagan, the Prophet (ﷺ) told her to keep good relations with her.",
+  "after": "The Prophet (ﷺ) told Asma to keep good relations with her pagan mother.",
+  "why": "Shortened to make room for the limit above; nothing in it changed."
+ },
+ {
+  "theme": "embracing-islam",
+  "section": "A spouse or parent not yet Muslim",
+  "severity": "minor",
+  "before": "Allah says that believing women who emigrated are not lawful wives for disbelievers; Ibn Abbas said that if the husband emigrated too before she remarried, she was returned to him.",
+  "after": "Allah says believing women who emigrated are not lawful wives for disbelievers; Ibn Abbas said a wife was returned if her husband emigrated too before she remarried.",
+  "why": "\"She\" had no single woman to refer to; also shorter, for the limit above."
+ },
+ {
+  "theme": "tribulations",
+  "section": "When Muslims fight one another",
+  "severity": "serious",
+  "before": "Allah says to make peace between two groups of believers who fight, and if one oppresses the other, to fight it until it returns to His command. / The Prophet (ﷺ) said that when two Muslims meet with swords, killer and killed go to the Fire, for the killed meant to kill too. / Scholars say such fighting is for a ruler, never for private people.",
+  "after": "Allah says to make peace between two groups of believers who fight, and if one oppresses the other, to fight it until it returns to His command. / Scholars say such fighting is for a ruler, never for private people. / The Prophet (ﷺ) said that when two Muslims meet with swords, killer and killed go to the Fire, for the killed meant to kill too.",
+  "why": "\"Scholars say such fighting is for a ruler\" stood right after two Muslims meeting with swords and both going to the Fire, so it read as leave for a ruler to order that. It belongs to 49:9, fighting the side that oppresses."
+ },
+ {
+  "theme": "tribulations",
+  "section": "The trials that were foretold",
+  "severity": "minor",
+  "before": "shown words of Sahih al-Bukhari 7061: Time will pass rapidly, good deeds will decrease, miserliness will be thrown (in the hearts of the people) afflictions will appear and there will be much 'Al-Harj.",
+  "after": "shown words of Sahih al-Bukhari 7061: afflictions will appear and there will be much 'Al-Harj.\" They said, \"O Allah's Apostle! What is \"Al-Harj?\" He said, \"Killing! Killing!\"",
+  "why": "The run ended on an unexplained Arabic word; the passage explains it in its next line."
+ },
+ {
+  "theme": "tribulations",
+  "section": "Staying out of the strife",
+  "severity": "minor",
+  "before": "He told people to break their bows, and called whoever avoids strife happy.",
+  "after": "For such times he told people to break their bows, and he called whoever avoids strife happy.",
+  "why": "The limit (only in those commotions) stood in another sentence; alone it read as a general order."
+ },
+ {
+  "theme": "the-soul",
+  "section": "Taken in sleep and at death",
+  "severity": "should",
+  "before": "When some Companions slept past Fajr, the Prophet (ﷺ) said that Allah had captured their souls when He wished and released them when He wished.",
+  "after": "When the Prophet (ﷺ) and those with him slept past Fajr on a journey, he said that Allah had captured their souls when He wished and released them when He wished.",
+  "why": "The passage says that all slept, the Prophet too; a reader who opens it would feel this was hidden."
+ },
+ {
+  "theme": "throne-of-allah",
+  "section": "Near, and with you wherever you are",
+  "severity": "should",
+  "before": "shown words of 58:7: There is in no private conversation three but that He is the fourth of them, nor are there five but that He is the sixth of them",
+  "after": "shown words of 58:7: He is with them [in knowledge] wherever they are. Then He will inform them of what they did, on the Day of Resurrection.",
+  "why": "The run stopped before the verse's own \"[in knowledge]\" and, read alone, could picture Allah as one of a group."
+ },
+ {
+  "theme": "pond-and-sirat",
+  "section": "OPENING",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) has a great Pond that his people will come to on the Day of Resurrection, and whoever drinks from it will never be thirsty.",
+  "after": "The Prophet (ﷺ) has a Pond that his people will come to on the Day of Resurrection, and whoever drinks from it will never be thirsty.",
+  "why": "Neither passage named speaks of its size."
+ },
+ {
+  "theme": "pond-and-sirat",
+  "section": "Who drinks and who is turned away",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) will be there first, and will know his people by the brightness that wudu leaves on their faces, hands and feet. ['Sahih al-Bukhari 6583', 'Sahih Muslim 247a']",
+  "after": "The Prophet (ﷺ) will be there first, and will know his people by the brightness that wudu leaves on their faces, hands and feet. ['Sahih Muslim 249a', 'Sahih Muslim 247a']",
+  "why": "Wrong numbers: \"faces\" is in Muslim 249a, which was not named, and 249a also says that he arrives first, so Bukhari 6583 is not needed."
+ },
+ {
+  "theme": "pond-and-sirat",
+  "section": "Who drinks and who is turned away",
+  "severity": "should",
+  "before": "Scholars say that these are not his faithful Companions.",
+  "after": "Scholars explain them as hypocrites and people who left or altered the religion, not his faithful Companions.",
+  "why": "It denied something the text never raised and did not say who they are. This is the well-known explanation (al-Nawawi gives these groups on Muslim 249)."
+ }
+]

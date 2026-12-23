@@ -57,7 +57,7 @@ struct SunnahView: View {
         /// The day's order, which is the index's order.
         enum Group: String, CaseIterable, Identifiable {
             case waking = "On waking"
-            case purification = "WuDu and cleanliness"
+            case purification = "Wuḍūʾ and cleanliness"
             case home = "Dress, home and going out"
             case prayer = "Prayer and the masjid"
             case food = "Eating and drinking"
@@ -67,7 +67,7 @@ struct SunnahView: View {
             case day = "Through the day"
             case week = "Fasting, charity and Friday"
             /// The sunnahs of a journey, the two Eids, a wedding, a birth and a death (2026-10-26).
-            case occasions = "Travel, Eid and family"
+            case occasions = "Travel, ʿĪd and family"
             case night = "Evening and sleep"
 
             var id: String { rawValue }
@@ -138,7 +138,7 @@ struct SunnahView: View {
                         systemImage: NewerSymbol.named("sun.horizon.fill"),
                         headline: "There has certainly been for you in the Messenger of Allah an excellent pattern for anyone whose hope is in Allah and the Last Day and [who] remembers Allah often.",
                         source: "Quran 33:21",
-                        message: "A sunnah is something he did, said or approved, and most of his daily ones cost nothing: a few words on waking, the right hand at a meal, two rak‘ahs before Fajr, the siwaak. This library gathers \(Self.entries.count) of them in the order of a day, each with the narration it rests on and how to keep it. Every hadith is quoted from this app's own collections and is Sahih or hasan; where the graders differ, the citation names the grader followed.",
+                        message: "A sunnah is something he did, said or approved, and most of his daily ones cost nothing: a few words on waking, the right hand at a meal, two rakʿahs before Fajr, the siwāk. This library gathers \(Self.entries.count) of them in the order of a day, each with the narration it rests on and how to keep it. Every hadith is quoted from this app's own collections and is Ṣaḥīḥ or ḥasan; where the graders differ, the citation names the grader followed.",
                         stats: [
                             ResourceHeroStat("\(Self.entries.count)", "sunnahs"),
                             ResourceHeroStat("\(grouped.count)", "groups"),
@@ -157,7 +157,7 @@ struct SunnahView: View {
                         icon: "star.fill",
                         noun: "Sunnahs",
                         items: Self.emphasised,
-                        footer: "The sunnahs he kept to most closely and urged most, as the scholars count them: the regular prayers around the obligatory ones, Witr, the siwaak, the words said on lying down and on waking. The app's own pick."
+                        footer: "The sunnahs he kept to most closely and urged most, as the scholars count them: the regular prayers around the obligatory ones, Witr, the siwāk, the words said on lying down and on waking. The app's own pick."
                     ) { row($0) }
 
                     ForEach(grouped, id: \.0.id) { group, rows in

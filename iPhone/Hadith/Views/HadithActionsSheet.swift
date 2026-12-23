@@ -223,40 +223,19 @@ struct HadithActionsSheet: View {
         switch item.kind {
         case .noteMenu:
             Menu {
-                Button {
-                    settings.hapticFeedback()
+                NoteMenuRow {
                     onRequest(.note)
-                } label: {
-                    Label("Edit Note", systemImage: "note.text")
-                }
-
-                Button(role: .destructive) {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        userData.removeNoteWithUndo(slug: book.slug, idInBook: hadith.idInBook)
-                    }
-                } label: {
-                    Label("Remove Note", systemImage: "minus.circle")
+                } remove: {
+                    userData.removeNoteWithUndo(slug: book.slug, idInBook: hadith.idInBook)
                 }
             } label: {
                 label()
             }
 
         case .playMenu:
-            // The ⋯ menu's Play Hadith submenu.
+            // The ⋯ menu's Play Hadith row.
             Menu {
-                Button {
-                    settings.hapticFeedback()
-                    speak(arabic: true)
-                } label: {
-                    Label("Arabic", systemImage: "speaker.wave.2")
-                }
-                Button {
-                    settings.hapticFeedback()
-                    speak(arabic: false)
-                } label: {
-                    Label("English", systemImage: "speaker.wave.2")
-                }
+                PlayHadithMenuRow(arabic: { speak(arabic: true) }, english: { speak(arabic: false) })
             } label: {
                 label()
             }

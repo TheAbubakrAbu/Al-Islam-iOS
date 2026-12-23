@@ -1,0 +1,974 @@
+[
+ {
+  "id": "combining-prayers",
+  "opening": [
+   {
+    "t": "Each prayer has its set time.",
+    "refs": [
+     "4:103"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) joined Dhuhr with Asr, and Maghrib with Isha, on journeys and at Hajj.",
+    "refs": [
+     "Sahih al-Bukhari 1107",
+     "Sahih al-Bukhari 1662",
+     "Sahih al-Bukhari 1673"
+    ]
+   },
+   {
+    "t": "He also did so in Madinah, to spare people hardship.",
+    "refs": [
+     "Sahih Muslim 705b",
+     "Sahih al-Bukhari 543"
+    ]
+   },
+   {
+    "t": "Scholars differ on when this is allowed outside Hajj.",
+    "refs": [
+     "Sahih al-Bukhari 1107",
+     "Sahih Muslim 705b"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "On a journey",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) used to join Dhuhr with Asr, and Maghrib with Isha, on journeys.",
+      "refs": [
+       "Sahih al-Bukhari 1107",
+       "Sahih Muslim 706a",
+       "Sahih al-Bukhari 1106"
+      ]
+     },
+     {
+      "t": "If he set out before noon, he delayed Dhuhr to the time of Asr; if the sun had already declined, he prayed Dhuhr before riding.",
+      "refs": [
+       "Sahih al-Bukhari 1111"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether travelers may join prayers in this way.",
+      "refs": [
+       "Sahih al-Bukhari 1107",
+       "Sahih al-Bukhari 1111"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1107": "used to offer the Zuhr and `Asr prayers together on journeys, and also used to offer the Maghrib and `Isha' prayers together",
+     "Sahih al-Bukhari 1111": "he used to delay the Zuhr prayer till the time for the `Asr prayer and then he would dismount and pray them together",
+     "Sahih al-Bukhari 1106": "used to offer the Maghrib and `Isha' prayers together whenever he was in a hurry on a journey",
+     "Sahih Muslim 706a": "he observed the noon and afternoon prayers together and the sunset and 'Isha' prayers together"
+    }
+   },
+   {
+    "label": "In Madinah without fear or journey",
+    "say": [
+     {
+      "t": "Ibn Abbas said the Prophet (ﷺ) joined prayers in Madinah with no fear and no journey, because he wanted none of his community put to hardship.",
+      "refs": [
+       "Sahih Muslim 705b"
+      ]
+     },
+     {
+      "t": "One narrator thought those may have been rainy nights.",
+      "refs": [
+       "Sahih al-Bukhari 543"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether, and for what need, someone at home may do this.",
+      "refs": [
+       "Sahih Muslim 705b",
+       "Sahih al-Bukhari 543"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 705b": "observed the noon and afternoon prayers together in Medina without being in a state of fear or in a state of journey",
+     "Sahih al-Bukhari 543": "prayed eight rak`at for the Zuhr and `Asr, and seven for the Maghrib and `Isha prayers in Medina."
+    }
+   },
+   {
+    "label": "At ʿArafah and Muzdalifah",
+    "say": [
+     {
+      "t": "On the Day of Arafah the Companions prayed Dhuhr and Asr together, following the Prophet's (ﷺ) Sunnah.",
+      "refs": [
+       "Sahih al-Bukhari 1662"
+      ]
+     },
+     {
+      "t": "At Muzdalifah he prayed Maghrib and Isha together, with a separate iqamah (the call to begin) for each, and no optional prayer between them or after them.",
+      "refs": [
+       "Sahih al-Bukhari 1673"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1662": "They (the Companions of the Prophet (ﷺ)) used to offer the Zuhr and Asr prayer together according to the Sunna",
+     "Sahih al-Bukhari 1673": "offered the Maghrib and `Isha' prayers together at Jam' (i.e. Al-Muzdalifa) with a separate Iqama for each of them"
+    }
+   },
+   {
+    "label": "Each prayer otherwise in its time",
+    "say": [
+     {
+      "t": "Allah says prayer is decreed for the believers at specified times.",
+      "refs": [
+       "4:103"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said there is no neglect in sleep; the neglect is when someone awake delays a prayer until the next one's time comes.",
+      "refs": [
+       "Sunan Abi Dawud 441"
+      ]
+     },
+     {
+      "t": "Ibn Masud saw only two exceptions: Maghrib joined with Isha, and a dawn prayer before its usual time.",
+      "refs": [
+       "Sahih al-Bukhari 1682"
+      ]
+     }
+    ],
+    "words": {
+     "4:103": "prayer has been decreed upon the believers a decree of specified times",
+     "Sahih al-Bukhari 1682": "I never saw the Prophet (ﷺ) offering any prayer not at its stated time except two",
+     "Sunan Abi Dawud 441": "it is only when one is awake that there is remissness when you delay saying the prayer till the time for the next prayer comes"
+    }
+   }
+  ]
+ },
+ {
+  "id": "eid-prayer",
+  "opening": [
+   {
+    "t": "Allah gave the Muslims two festivals, Eid al-Fitr and Eid al-Adha.",
+    "refs": [
+     "Sunan Abi Dawud 1134"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) began the day with the prayer and then spoke to the people, and women and girls were told to come out too.",
+    "refs": [
+     "Sahih al-Bukhari 956",
+     "Sahih al-Bukhari 971"
+    ]
+   },
+   {
+    "t": "Fasting on either day is forbidden.",
+    "refs": [
+     "Sahih al-Bukhari 1990"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Two festivals given to the Muslims",
+    "say": [
+     {
+      "t": "Allah gave the Muslims two days better than the days of play they had before Islam: the day of sacrifice and the day of breaking the fast.",
+      "refs": [
+       "Sunan Abi Dawud 1134"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told the people of Madinah so.",
+      "refs": [
+       "Sunan Abi Dawud 1134"
+      ]
+     },
+     {
+      "t": "He also said that every nation has its Eid, and this is ours.",
+      "refs": [
+       "Sahih al-Bukhari 952"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 1134": "Allah has substituted for them something better than them, the day of sacrifice and the day of the breaking of the fast.",
+     "Sahih al-Bukhari 952": "There is an `Id for every nation and this is our `Id."
+    }
+   },
+   {
+    "label": "How the ʿĪd prayer is offered",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) prayed first and gave the sermon after, with no adhan or iqamah (the calls to prayer).",
+      "refs": [
+       "Sahih al-Bukhari 956",
+       "Sunan Abi Dawud 1147"
+      ]
+     },
+     {
+      "t": "Each Eid prayer has two rakats.",
+      "refs": [
+       "Sahih al-Bukhari 964",
+       "Sunan Abi Dawud 1149"
+      ]
+     },
+     {
+      "t": "Aishah reported seven takbirs (\"Allahu Akbar\") in the first and five in the second, Abu Musa four, and scholars differ on the number.",
+      "refs": [
+       "Sunan Abi Dawud 1149",
+       "Sunan Abi Dawud 1153"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 956": "the first thing to begin with was the prayer and after that he would stand in front of the people and the people would keep sitting in their rows.",
+     "Sahih al-Bukhari 964": "The Prophet (ﷺ) offered a two rak`at prayer on the Day of Id ul Fitr and he did not pray before or after it.",
+     "Sunan Abi Dawud 1149": "would say the takbir (Allah is most great) seven times in the first rak'ah and five times in the second rak'ah",
+     "Sunan Abi Dawud 1147": "The Messenger of Allah (ﷺ) offered the 'Id prayer without the adhan and the iqamah.",
+     "Sunan Abi Dawud 1153": "Abu Musa said: He uttered takbir four times as he did at funerals. Hudhaifah said: He is correct."
+    }
+   },
+   {
+    "label": "Women and girls come out too",
+    "say": [
+     {
+      "t": "Women were told to come out for Eid as well.",
+      "refs": [
+       "Sahih al-Bukhari 971",
+       "Sahih Muslim 890a"
+      ]
+     },
+     {
+      "t": "Umm Atiyyah said this included unmarried girls and women in their monthly period, so that all could say takbir, call on Allah and hope for the blessings of the day.",
+      "refs": [
+       "Sahih al-Bukhari 971",
+       "Sahih Muslim 890a"
+      ]
+     },
+     {
+      "t": "Women in their period kept away from the place of prayer itself.",
+      "refs": [
+       "Sahih Muslim 890a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 971": "We used to be ordered to come out on the Day of `Id and even bring out the virgin girls from their houses and menstruating women",
+     "Sahih Muslim 890a": "we should take out unmarried women and the screened away ladies for 'Id prayers, and he commanded the menstruating women to remain away from the place of worship of the Muslims."
+    }
+   },
+   {
+    "label": "Eating, and the way there and back",
+    "say": [
+     {
+      "t": "On Eid al-Fitr the Prophet (ﷺ) ate some dates, an odd number, before going out to pray.",
+      "refs": [
+       "Sahih al-Bukhari 953"
+      ]
+     },
+     {
+      "t": "On Eid al-Adha he did not eat until he had prayed.",
+      "refs": [
+       "Jami` at-Tirmidhi 542"
+      ]
+     },
+     {
+      "t": "He came back by a different way from the one he had taken there.",
+      "refs": [
+       "Sahih al-Bukhari 986"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 953": "Allah's Messenger (ﷺ) never proceeded (for the prayer) on the Day of `Id-ul-Fitr unless he had eaten some dates.",
+     "Jami` at-Tirmidhi 542": "The Prophet would not leave on the Day of Fitr until he ate, and he would not eat on the day of Adha until he prayed.",
+     "Sahih al-Bukhari 986": "On the Day of `Id the Prophet (ﷺ) used to return (after offering the `Id prayer) through a way different from that by which he went."
+    }
+   },
+   {
+    "label": "Takbīr, and no fasting on ʿĪd",
+    "say": [
+     {
+      "t": "Fasting on the two days of Eid is forbidden: Umar said that the Prophet (ﷺ) forbade it on the day the fast ends and the day the sacrifice is eaten.",
+      "refs": [
+       "Sahih al-Bukhari 1990"
+      ]
+     },
+     {
+      "t": "When the days of Ramadan are complete, Allah wants the believers to glorify Him for guiding them.",
+      "refs": [
+       "2:185"
+      ]
+     }
+    ],
+    "words": {
+     "2:185": "Allah intends for you ease and does not intend for you hardship and [wants] for you to complete the period and to glorify Allah for that [to] which He has guided you",
+     "Sahih al-Bukhari 1990": "Allah's Messenger (ﷺ) has forbidden people to fast on the day on which you break fasting (the fasts of Ramadan) and the day on which you eat the meat of your sacrifices"
+    }
+   },
+   {
+    "label": "On ʿĪd al-Aḍḥā, prayer before sacrifice",
+    "say": [
+     {
+      "t": "On Eid al-Adha the prayer comes first, and the sacrifice after returning from it.",
+      "refs": [
+       "Sahih al-Bukhari 951"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that whoever does so has acted by his way (sunnah).",
+      "refs": [
+       "Sahih al-Bukhari 951"
+      ]
+     },
+     {
+      "t": "In the Quran, Allah says to pray to your Lord and to sacrifice to Him alone.",
+      "refs": [
+       "108:2"
+      ]
+     }
+    ],
+    "words": {
+     "108:2": "So pray to your Lord and sacrifice [to Him alone].",
+     "Sahih al-Bukhari 951": "The first thing to be done on this day (first day of `Id ul Adha) is to pray; and after returning from the prayer we slaughter our sacrifices"
+    }
+   }
+  ]
+ },
+ {
+  "id": "obligation-of-prayer",
+  "opening": [
+   {
+    "t": "Allah decreed prayer at set times, and the Prophet (ﷺ) taught that it is five times every day and night.",
+    "refs": [
+     "4:103",
+     "Sahih al-Bukhari 1395"
+    ]
+   },
+   {
+    "t": "He said they wipe away wrong deeds.",
+    "refs": [
+     "Sahih al-Bukhari 528"
+    ]
+   },
+   {
+    "t": "He warned gravely against leaving them, but Allah promises Paradise to those who repent, believe and do good.",
+    "refs": [
+     "Sahih Muslim 82a",
+     "19:60"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Commanded by Allah",
+    "say": [
+     {
+      "t": "Allah says that prayer is decreed upon the believers at set times.",
+      "refs": [
+       "4:103"
+      ]
+     },
+     {
+      "t": "He commands care for the prayers, the middle prayer in particular, and says to establish prayer for His remembrance.",
+      "refs": [
+       "2:238",
+       "20:14"
+      ]
+     },
+     {
+      "t": "Prayer, He says, forbids immorality and wrongdoing.",
+      "refs": [
+       "29:45"
+      ]
+     }
+    ],
+    "words": {
+     "4:103": "prayer has been decreed upon the believers a decree of specified times.",
+     "2:238": "Maintain with care the [obligatory] prayers and [in particular] the middle prayer and stand before Allah, devoutly obedient.",
+     "20:14": "There is no deity except Me, so worship Me and establish prayer for My remembrance.",
+     "29:45": "prayer prohibits immorality and wrongdoing, and the remembrance of Allah is greater."
+    }
+   },
+   {
+    "label": "Five prayers each day and night",
+    "say": [
+     {
+      "t": "Allah has enjoined five prayers in every day and night: the Prophet (ﷺ) sent Mu'adh to Yemen to teach this.",
+      "refs": [
+       "Sahih al-Bukhari 1395"
+      ]
+     },
+     {
+      "t": "When a man from Najd asked if more was required, the Prophet (ﷺ) said no, unless he wanted to pray extra.",
+      "refs": [
+       "Sahih al-Bukhari 46"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether the witr prayer is also required.",
+      "refs": [
+       "Sahih al-Bukhari 46"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1395": "Allah has enjoined on them five prayers in every day and night (in twenty-four hours)",
+     "Sahih al-Bukhari 46": "\"You have to offer prayers perfectly five times in a day and night (24 hours).\""
+    }
+   },
+   {
+    "label": "They wash away sins",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that just as bathing in a river five times a day leaves no dirt, Allah wipes away wrong deeds through the five prayers.",
+      "refs": [
+       "Sahih al-Bukhari 528"
+      ]
+     },
+     {
+      "t": "They, and one Friday prayer to the next, make up for the sins between them, as long as major sins are not committed.",
+      "refs": [
+       "Sahih Muslim 233a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 528": "That is the example of the five prayers with which Allah blots out (annuls) evil deeds.",
+     "Sahih Muslim 233a": "Five prayers and from one Friday prayer to (the next) Friday prayer is an expiation (of the sins committed in between their intervals) if major sins are not committed."
+    }
+   },
+   {
+    "label": "The first deed to be reckoned",
+    "say": [
+     {
+      "t": "Prayer is the first deed a person will answer for on the Day of Resurrection, the Prophet (ﷺ) said.",
+      "refs": [
+       "Jami` at-Tirmidhi 413"
+      ]
+     },
+     {
+      "t": "If it is complete, they succeed; if it is defective, they have failed and lost.",
+      "refs": [
+       "Jami` at-Tirmidhi 413"
+      ]
+     },
+     {
+      "t": "Where obligatory prayers fall short, any voluntary prayers will be used to complete them.",
+      "refs": [
+       "Jami` at-Tirmidhi 413"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 413": "the first deed by which a servant will be called to account on the Day of Resurrection is his Salat."
+    }
+   },
+   {
+    "label": "Leaving the prayer",
+    "say": [
+     {
+      "t": "It is a grave matter: the Prophet (ﷺ) named neglecting prayer as the line between a person and unbelief, and also said Allah may punish such a person or admit them to Paradise.",
+      "refs": [
+       "Sahih Muslim 82a",
+       "Sunan Abi Dawud 1420"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether leaving it out of laziness is unbelief.",
+      "refs": [
+       "Sahih Muslim 82a",
+       "Sunan Abi Dawud 1420"
+      ]
+     },
+     {
+      "t": "Allah promises Paradise to those who repent, believe and do good.",
+      "refs": [
+       "19:60"
+      ]
+     }
+    ],
+    "words": {
+     "19:59": "there came after them successors who neglected prayer and pursued desires; so they are going to meet evil",
+     "19:60": "Except those who repent, believe and do righteousness; for those will enter Paradise and will not be wronged at all.",
+     "74:42": "[And asking them], \"What put you into Saqar?\"",
+     "74:43": "They will say, \"We were not of those who prayed,",
+     "Sahih Muslim 82a": "between man and between polytheism and unbelief is the negligence of prayer.",
+     "Sunan Abi Dawud 1420": "If anyone does not offer them, Allah does not take any responsibility for such a person. He may either punish him or admit him to Paradise."
+    }
+   },
+   {
+    "label": "Enjoining it on the family",
+    "say": [
+     {
+      "t": "Allah says to enjoin prayer on your family and to be steadfast in it yourself.",
+      "refs": [
+       "20:132"
+      ]
+     },
+     {
+      "t": "He asks no provision of you; it is He who provides, and the best outcome belongs to righteousness.",
+      "refs": [
+       "20:132"
+      ]
+     }
+    ],
+    "words": {
+     "20:132": "enjoin prayer upon your family [and people] and be steadfast therein."
+    }
+   }
+  ]
+ },
+ {
+  "id": "prayer-of-the-sick",
+  "opening": [
+   {
+    "t": "Someone who is ill prays in the way they can: standing, or sitting if they cannot stand, or lying on the side if they cannot sit.",
+    "refs": [
+     "Sahih al-Bukhari 1117"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) prayed seated when ill, and Allah charges no soul beyond its capacity.",
+    "refs": [
+     "Sahih al-Bukhari 688",
+     "Sahih al-Bukhari 664",
+     "2:286"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Standing, then sitting, then on the side",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) told Imran bin Husain, who had asked him about prayer because of an illness, to pray standing.",
+      "refs": [
+       "Sahih al-Bukhari 1117"
+      ]
+     },
+     {
+      "t": "If he could not, he was to pray sitting, and if he could not do even that, lying on his side.",
+      "refs": [
+       "Sahih al-Bukhari 1117"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1117": "Pray while standing and if you can't, pray while sitting and if you cannot do even that, then pray Lying on your side."
+    }
+   },
+   {
+    "label": "The Prophet praying seated",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) prayed sitting at home when he was ill, and in his last illness he sat beside Abu Bakr for the prayer.",
+      "refs": [
+       "Sahih al-Bukhari 688",
+       "Sahih al-Bukhari 664"
+      ]
+     },
+     {
+      "t": "In old age he recited sitting in the night prayer, then stood before bowing.",
+      "refs": [
+       "Sahih al-Bukhari 1118"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether people behind a seated imam should sit or stand.",
+      "refs": [
+       "Sahih al-Bukhari 688",
+       "Sahih al-Bukhari 664"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 688": "during his illness prayed at his house while sitting",
+     "Sahih al-Bukhari 1118": "he used to recite while sitting and whenever he wanted to bow he would get up and recite thirty or forty verses (while standing) and then bow",
+     "Sahih al-Bukhari 664": "the Prophet (ﷺ) was brought till he sat beside Abu Bakr"
+    }
+   },
+   {
+    "label": "The reward when illness holds one back",
+    "say": [
+     {
+      "t": "The good a person did in health is not lost to them in sickness.",
+      "refs": [
+       "Sahih al-Bukhari 2996"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that whoever falls ill or travels is given a reward like the one for the good deeds they did at home in good health.",
+      "refs": [
+       "Sahih al-Bukhari 2996"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2996": "When a slave falls ill or travels, then he will get reward similar to that he gets for good deeds practiced at home when in good health."
+    }
+   },
+   {
+    "label": "No burden beyond ability",
+    "say": [
+     {
+      "t": "Allah does not charge a soul beyond its capacity, and He has placed no difficulty on you in the religion.",
+      "refs": [
+       "2:286",
+       "22:78"
+      ]
+     },
+     {
+      "t": "He says to fear Him as much as you are able.",
+      "refs": [
+       "64:16"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that when he orders something, do as much of it as you can.",
+      "refs": [
+       "Sahih al-Bukhari 7288"
+      ]
+     }
+    ],
+    "words": {
+     "2:286": "Allah does not charge a soul except [with that within] its capacity.",
+     "64:16": "fear Allah as much as you are able and listen and obey",
+     "22:78": "has not placed upon you in the religion any difficulty",
+     "Sahih al-Bukhari 7288": "if I order you to do something, then do of it as much as you can"
+    }
+   },
+   {
+    "label": "Purifying when ill",
+    "say": [
+     {
+      "t": "If you are ill or on a journey, or need to purify yourself, and find no water, Allah says to seek clean earth and wipe the face and hands with it (tayammum).",
+      "refs": [
+       "4:43"
+      ]
+     },
+     {
+      "t": "Scholars apply this also to an illness that water would make worse.",
+      "refs": [
+       "4:43"
+      ]
+     },
+     {
+      "t": "He is Pardoning and Forgiving.",
+      "refs": [
+       "4:43"
+      ]
+     }
+    ],
+    "words": {
+     "4:43": "if you are ill or on a journey or one of you comes from the place of relieving himself or you have contacted women and find no water, then seek clean earth"
+    }
+   }
+  ]
+ },
+ {
+  "id": "qiblah",
+  "opening": [
+   {
+    "t": "Muslims turn toward the Sacred Mosque in Makkah to pray, wherever they are, because Allah commanded it.",
+    "refs": [
+     "2:144",
+     "Sahih al-Bukhari 399"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) had faced Jerusalem for sixteen or seventeen months before that.",
+    "refs": [
+     "Sahih al-Bukhari 399"
+    ]
+   },
+   {
+    "t": "On a journey he prayed voluntary prayers facing whichever way his mount turned.",
+    "refs": [
+     "Sahih al-Bukhari 400",
+     "Sahih Muslim 700c"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Turn your face to the Sacred Mosque",
+    "say": [
+     {
+      "t": "Wherever you are, turn your face toward the Sacred Mosque (al-Masjid al-Haram) when you pray, Allah says.",
+      "refs": [
+       "2:144",
+       "2:150"
+      ]
+     },
+     {
+      "t": "When the Prophet (ﷺ) taught a man how to pray, he told him to do wudu properly, then face the qiblah and say \"Allahu Akbar\".",
+      "refs": [
+       "Sahih al-Bukhari 6251"
+      ]
+     }
+    ],
+    "words": {
+     "2:144": "turn your face toward al-Masjid al-Haram. And wherever you [believers] are, turn your faces toward it [in prayer].",
+     "2:149": "from wherever you go out [for prayer, O Muhammad] turn your face toward al- Masjid al-Haram",
+     "2:150": "wherever you [believers] may be, turn your faces toward it in order that the people will not have any argument against you",
+     "Sahih al-Bukhari 6251": "When you stand for prayer, perform ablution properly and then face the Qibla and say Takbir (Allahu-Akbar)"
+    }
+   },
+   {
+    "label": "The change from Jerusalem",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) prayed toward Jerusalem for sixteen or seventeen months, but he loved to face the Ka'bah, and Allah turned him to it.",
+      "refs": [
+       "Sahih al-Bukhari 399"
+      ]
+     },
+     {
+      "t": "When the news reached people praying at Quba, they turned as well.",
+      "refs": [
+       "Sahih al-Bukhari 403"
+      ]
+     },
+     {
+      "t": "Allah says the earlier direction was to show who would follow the Messenger and who would turn back.",
+      "refs": [
+       "2:143"
+      ]
+     }
+    ],
+    "words": {
+     "2:142": "\"To Allah belongs the east and the west. He guides whom He wills to a straight path.\"",
+     "2:143": "We did not make the qiblah which you used to face except that We might make evident who would follow the Messenger from who would turn back on his heels.",
+     "Sahih al-Bukhari 399": "Allah's Messenger (ﷺ) prayed facing Baitul-Maqdis for sixteen or seventeen months but he loved to face the Ka`ba (at Mecca)",
+     "Sahih al-Bukhari 403": "Those people were facing Sham (Jerusalem) so they turned their faces towards Ka`ba (at Mecca)."
+    }
+   },
+   {
+    "label": "When the direction is unknown or approximate",
+    "say": [
+     {
+      "t": "Allah says that wherever you turn, there is His Face; a report of disputed strength links this to travelers praying in different directions on a dark night.",
+      "refs": [
+       "2:115",
+       "Jami` at-Tirmidhi 345"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said what is between east and west is qiblah; scholars explain that this was for Madinah, which faces south.",
+      "refs": [
+       "Jami` at-Tirmidhi 342"
+      ]
+     },
+     {
+      "t": "Scholars differ on repeating a prayer made in the wrong direction.",
+      "refs": [
+       "Jami` at-Tirmidhi 345"
+      ]
+     }
+    ],
+    "words": {
+     "2:115": "to Allah belongs the east and the west. So wherever you [might] turn, there is the Face of Allah.",
+     "Jami` at-Tirmidhi 345": "on a very dark night and we did not know the direction of the Qiblah. So each man among us prayed in his own direction.",
+     "Jami` at-Tirmidhi 342": "What is between the east and the west is Qiblah."
+    }
+   },
+   {
+    "label": "Voluntary prayer on a mount",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) prayed voluntary prayers while riding, facing whichever way his mount turned, as Jabir and Ibn Umar reported.",
+      "refs": [
+       "Sahih al-Bukhari 400",
+       "Sahih al-Bukhari 1000"
+      ]
+     },
+     {
+      "t": "When he wanted to pray an obligatory prayer, he got down and faced the qiblah.",
+      "refs": [
+       "Sahih al-Bukhari 400"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 400": "whenever he wanted to pray the compulsory prayer he dismounted and prayed facing the Qibla.",
+     "Sahih al-Bukhari 1000": "used to offer (Nawafil) prayers on his Rahila (mount) facing its direction by signals, but not the compulsory prayer.",
+     "Sahih Muslim 700c": "used to say prayer on his camel while coming from Mecca to Medina, in whatever direction his face had turned"
+    }
+   },
+   {
+    "label": "Righteousness is more than a direction",
+    "say": [
+     {
+      "t": "Allah says that righteousness is not in turning your faces east or west.",
+      "refs": [
+       "2:177"
+      ]
+     },
+     {
+      "t": "It is in believing in Allah, the Last Day, the angels, the Book and the prophets, giving wealth you love to those in need, praying, paying zakat, keeping promises, and being patient in hardship.",
+      "refs": [
+       "2:177"
+      ]
+     }
+    ],
+    "words": {
+     "2:177": "Righteousness is not that you turn your faces toward the east or the west, but [true] righteousness is [in] one who believes in Allah"
+    }
+   }
+  ]
+ },
+ {
+  "id": "tayammum",
+  "opening": [
+   {
+    "t": "When there is no water, or washing would endanger you, clean earth takes its place: strike it lightly with your hands, then wipe your face and hands.",
+    "refs": [
+     "5:6",
+     "Sahih al-Bukhari 338",
+     "Sunan Abi Dawud 334"
+    ]
+   },
+   {
+    "t": "Allah says He does not intend to make difficulty for you, but to purify you.",
+    "refs": [
+     "5:6"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The permission for it",
+    "say": [
+     {
+      "t": "If you are ill or traveling, or have lost your purity, and find no water, Allah says to seek clean earth and wipe your face and hands with it.",
+      "refs": [
+       "5:6",
+       "4:43"
+      ]
+     },
+     {
+      "t": "He does not intend to make difficulty for you.",
+      "refs": [
+       "5:6"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said the earth was made a place of prayer and tayammum for his followers.",
+      "refs": [
+       "Sahih al-Bukhari 335"
+      ]
+     }
+    ],
+    "words": {
+     "5:6": "do not find water, then seek clean earth and wipe over your faces and hands with it. Allah does not intend to make difficulty for you",
+     "4:43": "find no water, then seek clean earth and wipe over your faces and your hands [with it].",
+     "Sahih al-Bukhari 335": "The earth has been made for me (and for my followers) a place for praying and a thing to perform Tayammum"
+    }
+   },
+   {
+    "label": "How the Prophet showed it",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) struck the earth lightly with his hands, blew off the dust, and passed his hands over his face and hands.",
+      "refs": [
+       "Sahih al-Bukhari 338",
+       "Sahih al-Bukhari 343"
+      ]
+     },
+     {
+      "t": "He said this was enough, even in place of the full bath (ghusl).",
+      "refs": [
+       "Sahih al-Bukhari 338"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether to strike once or twice, and whether to wipe to the wrists or the elbows.",
+      "refs": [
+       "Sahih al-Bukhari 338"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 338": "The Prophet then stroked lightly the earth with his hands and then blew off the dust and passed his hands over his face and hands.",
+     "Sahih al-Bukhari 343": "The Prophet (ﷺ) stroked the earth with his hands and then passed them over his face and the backs of his hands"
+    }
+   },
+   {
+    "label": "When no water is found",
+    "say": [
+     {
+      "t": "Clean earth is enough when there is no water, even for someone who needs a full bath (ghusl).",
+      "refs": [
+       "Sahih al-Bukhari 348",
+       "Sahih Muslim 522a"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said it purifies a Muslim even if no water is found for ten years, and that once water is found, it should be used.",
+      "refs": [
+       "Jami` at-Tirmidhi 124"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 348": "Perform Tayammum with clean earth and that will be sufficient for you.",
+     "Sahih Muslim 522a": "its dust has been made a purifier for us in case water is not available.",
+     "Jami` at-Tirmidhi 124": "Pure clean earth is a purifier for the Muslim; even if he did not find water for ten years. Then if he finds water, then let him use it"
+    }
+   },
+   {
+    "label": "When water would cause harm",
+    "say": [
+     {
+      "t": "When washing would endanger life, tayammum can take its place.",
+      "refs": [
+       "Sunan Abi Dawud 334"
+      ]
+     },
+     {
+      "t": "Amr ibn al-As feared he would die if he washed on a cold night, so he did tayammum and led the prayer; hearing why, the Prophet (ﷺ) laughed and said nothing.",
+      "refs": [
+       "Sunan Abi Dawud 334"
+      ]
+     },
+     {
+      "t": "He condemned the advice to wash that led to an injured man's death.",
+      "refs": [
+       "Sunan Abi Dawud 337"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 334": "I was afraid, if I washed I would die. I, therefore, performed tayammum and led my companions in the dawn prayer.",
+     "Sunan Abi Dawud 337": "he was advised to wash and he washed himself. Consequently he died. When this was reported to the Messenger of Allah (ﷺ) he said: They killed him"
+    }
+   },
+   {
+    "label": "If water is found after praying",
+    "say": [
+     {
+      "t": "The prayer is acceptable, the Prophet (ﷺ) told a man who had used tayammum and did not repeat the prayer when water was found in time.",
+      "refs": [
+       "Sunan an-Nasa'i 433"
+      ]
+     },
+     {
+      "t": "He told another, who did repeat it, that he would have something like two prayers' reward.",
+      "refs": [
+       "Sunan an-Nasa'i 433"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether someone who was not traveling must repeat it.",
+      "refs": [
+       "Sunan an-Nasa'i 433"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan an-Nasa'i 433": "You followed the Sunnah and your prayer is acceptable."
+    }
+   }
+  ]
+ }
+]

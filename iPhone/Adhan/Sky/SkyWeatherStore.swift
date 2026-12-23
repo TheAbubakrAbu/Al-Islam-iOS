@@ -22,6 +22,8 @@ final class SkyWeatherStore: ObservableObject {
 
     /// The last reading, fresh or not; readers take `freshWeather`.
     @Published private(set) var weather: SkyWeather?
+    /// The hours ahead that came with it, for the weather sheet's chart (SkyWeatherHours.swift).
+    @Published private(set) var hours: [SkyWeatherHour] = []
     @Published private(set) var isFetching = false
     /// The last failure, for the detail sheet (the card itself never shows an error: no weather is
     /// just no weather).
@@ -48,9 +50,11 @@ final class SkyWeatherStore: ObservableObject {
 
     private init() {
         weather = SkyWeather.cached(in: Self.store)
+        if weather != nil { hours = SkyWeatherHour.kept() }
         #if DEBUG
         if let fake = Self.debugFake() {
             weather = fake
+            hours = SkyWeatherHour.fake(for: fake)
             Self.write(fake)
         }
         #endif
@@ -149,6 +153,8 @@ final class SkyWeatherStore: ObservableObject {
         task = nil
         isFetching = false
         weather = nil
+        hours = []
+        SkyWeatherHour.keep([])
         preview = nil
         if droppedInFlight || !lastAttemptFailed { lastAttemptAt = nil }
         Self.store?.removeObject(forKey: SkyWeather.storageKey)
@@ -198,6 +204,11 @@ final class SkyWeatherStore: ObservableObject {
             guard !Task.isCancelled else { return }
             let previous = weather
             weather = reading
+            hours = hourly.forecast.filter { $0.date > now.addingTimeInterval(-3600) }.prefix(28).map {
+                SkyWeatherHour(date: $0.date, temperatureC: $0.temperature.converted(to: .celsius).value, rainChance: $0.precipitationChance,
+                               windKph: $0.wind.speed.converted(to: .kilometersPerHour).value, uvIndex: $0.uvIndex.value, symbolName: $0.symbolName)
+            }
+            SkyWeatherHour.keep(hours)
             lastError = nil
             lastAttemptFailed = false
             Self.write(reading)

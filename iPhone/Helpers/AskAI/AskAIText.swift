@@ -75,16 +75,22 @@ enum AskAIText {
         return out.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Lower case, without the marks the app's names carry: the model writes "Sahih al-Bukhari" as often
+    /// as the "Ṣaḥīḥ al-Bukhārī" it was given, so nothing it wrote is compared by its marks.
+    private static func unmarked(_ text: String) -> String {
+        text.foldingLatinDiacritics.lowercased()
+    }
+
     private static func paragraphKey(_ paragraph: String) -> String {
-        paragraph.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: " ")
+        unmarked(paragraph).components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     private static let properNouns: [(String, String)] = [
         ("allah", "Allah"), ("quran", "Quran"), ("qur'an", "Qur'an"), ("islam", "Islam"), ("islamic", "Islamic"),
-        ("muslim", "Muslim"), ("muslims", "Muslims"), ("ramadan", "Ramadan"), ("makkah", "Makkah"), ("mecca", "Mecca"),
-        ("madinah", "Madinah"), ("medina", "Medina"), ("muhammad", "Muhammad"), ("jannah", "Jannah"),
-        ("the prophet", "the Prophet"), ("prophet muhammad", "Prophet Muhammad"), ("ibn kathir", "Ibn Kathir"),
-        ("bukhari", "Bukhari"), ("sahih al-bukhari", "Sahih al-Bukhari"), ("sahih muslim", "Sahih Muslim"),
+        ("muslim", "Muslim"), ("muslims", "Muslims"), ("ramadan", "Ramaḍān"), ("makkah", "Makkah"), ("mecca", "Mecca"),
+        ("madinah", "Madinah"), ("medina", "Medina"), ("muhammad", "Muḥammad"), ("jannah", "Jannah"),
+        ("the prophet", "the Prophet"), ("prophet muhammad", "Prophet Muḥammad"), ("ibn kathir", "Ibn Kathīr"),
+        ("bukhari", "Bukhārī"), ("sahih al-bukhari", "Ṣaḥīḥ al-Bukhārī"), ("sahih muslim", "Ṣaḥīḥ Muslim"),
     ]
     /// The proper nouns as compiled whole-word patterns: `capitalizing` runs on every stream flush,
     /// and rebuilt its twenty patterns each time.
@@ -96,7 +102,8 @@ enum AskAIText {
         guard let regex = try? NSRegularExpression(pattern: "\\b" + NSRegularExpression.escapedPattern(for: lower) + "\\b") else { return nil }
         return (regex, NSRegularExpression.escapedTemplate(for: proper))
     }
-    private static let surahNameRegex = try! NSRegularExpression(pattern: #"\b(surah|surat) ((?:al|an|as|ar|at|ad|ash|az)-)?([a-z][a-z'’-]*)"#)
+    private static let surahNameRegex = try! NSRegularExpression(
+        pattern: #"\b(surah|surat) ((?:al|an|as|ar|at|ad|ash|az|aṣ|aḍ|aṭ|aẓ)-)?([a-zāīūḥṣḍṭẓʿʾ][a-zāīūḥṣḍṭẓʿʾ'’-]*)"#)
 
     /// The first letter of every sentence upper-cased, and the names that are always capitals
     /// ("allah", "quran", "the prophet") restored: the on-device model drifts into lower case for
@@ -142,7 +149,7 @@ enum AskAIText {
             let article = hasArticle ? ns.substring(with: match.range(at: 2)).capitalized : ""
             let name = ns.substring(with: match.range(at: 3))
             guard hasArticle || surahNameTokens.contains(AskAILexicon.fold(name)) else { continue }
-            let capitalizedName = name.prefix(1).uppercased() + name.dropFirst()
+            let capitalizedName = name.capitalizingFirstLetter
             if let range = Range(match.range, in: result) { result.replaceSubrange(range, with: word + " " + article + capitalizedName) }
         }
         return result
@@ -259,8 +266,8 @@ enum AskAIText {
             }
             let source = sources[n - 1]
             let head = String(rest.prefix(140))
-            if source.provenance.contains(where: { $0.count >= 4 && head.hasPrefix($0.lowercased().prefix(28)) }) { return .copied }
-            for name in [source.reference.lowercased(), source.title.lowercased()] where name.count >= 4 && head.hasPrefix(name) {
+            if source.provenance.contains(where: { $0.count >= 4 && head.hasPrefix(unmarked($0).prefix(28)) }) { return .copied }
+            for name in [unmarked(source.reference), unmarked(source.title)] where name.count >= 4 && head.hasPrefix(name) {
                 let after = head.dropFirst(name.count).trimmingCharacters(in: .whitespaces)
                 // The prompt's own line goes on with the provenance in parentheses (straight to the
                 // text after a colon when the source has none).
@@ -275,7 +282,7 @@ enum AskAIText {
         for paragraph in paragraphs {
             // A whole reference list in one paragraph ("[1] 48:10 (Surah Al-Fath...); [2] 47:33
             // ..."): two or more markers each followed by its source's name.
-            let lowered = paragraph.lowercased()
+            let lowered = unmarked(paragraph)
             var listed = 0
             let ns = lowered as NSString
             for match in markerRegex.matches(in: lowered, range: NSRange(location: 0, length: ns.length)) {
@@ -287,7 +294,7 @@ enum AskAIText {
             }
             if listed >= 2 { continue }
             let lines: [String] = paragraph.components(separatedBy: "\n").compactMap { line in
-                let trimmed = line.trimmingCharacters(in: .whitespaces).lowercased()
+                let trimmed = unmarked(line.trimmingCharacters(in: .whitespaces))
                 // A copied note line: "With [2], the tafsir Ibn Kathir on this verse: ...".
                 if copiedNoteLine(trimmed, sources: sources) { return nil }
                 guard let close = trimmed.firstIndex(of: "]"), trimmed.hasPrefix("[") else { return line }
@@ -320,7 +327,7 @@ enum AskAIText {
         guard let match = noteLineRegex.firstMatch(in: line, range: NSRange(location: 0, length: ns.length)),
               let n = Int(ns.substring(with: match.range(at: 1))), n > 0, sources.indices.contains(n - 1) else { return false }
         let rest = ns.substring(from: match.range.length)
-        return sources[n - 1].notes.contains { rest.hasPrefix($0.promptLabel.lowercased()) }
+        return sources[n - 1].notes.contains { rest.hasPrefix(unmarked($0.promptLabel)) }
     }
 
     /// A trailing "References:" / "Sources:" list is the model restating its citations; the cards
@@ -535,7 +542,7 @@ enum AskAIText {
     /// Both sides of a comparison go through it, so "(Sahih al-Bukhari, 6114)" and "(Bukhari no.
     /// 6114)" match the source they name instead of reading as recalled.
     static func citationKey(_ text: String) -> String {
-        text.lowercased()
+        unmarked(text)
             .replacingOccurrences(of: ",", with: "")
             .replacingOccurrences(of: #"\s+(?:no\.?|number|#)\s*"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #"(?<=\d)\s*:\s*(?=\d)"#, with: ":", options: .regularExpression)
@@ -561,7 +568,9 @@ enum AskAIText {
             let maskedContent = masked.substring(with: match.range(at: 1))
             let contentRange = NSRange(location: 0, length: (maskedContent as NSString).length)
             let citesAyah = ayahRefRegex.firstMatch(in: maskedContent, range: contentRange) != nil
-            let citesHadith = hadithRefRegex.firstMatch(in: maskedContent, range: contentRange) != nil
+            let plainContent = maskedContent.foldingLatinDiacritics
+            let citesHadith = hadithRefRegex.firstMatch(
+                in: plainContent, range: NSRange(location: 0, length: (plainContent as NSString).length)) != nil
             guard citesAyah || citesHadith else { continue }
             let lowered = citationKey(content)
             let isVerified = verified.contains { reference in
@@ -599,7 +608,7 @@ enum AskAIText {
     static func policeQuotations(_ text: String, sources: [AskAISource]) -> (text: String, flagged: Int) {
         guard !text.isEmpty else { return (text, 0) }
         func fold(_ s: String) -> String {
-            s.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: " ")
+            unmarked(s).components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }.joined(separator: " ")
         }
         // The scripture's own wording: each source's text, and the notes that are wording too (the
         // other translation, another collection's wording). Then the commentary read with it (a
@@ -740,7 +749,7 @@ enum AskAIText {
         func add(_ text: String) { if !out.contains(text), out.count < 3 { out.append(text) } }
         func addDuaChip() {
             guard hasDua else { return }
-            add(topic.map { "Is there a dua for \($0)?" } ?? "Is there a dua for this?")
+            add(topic.map { "Is there a duʿāʾ for \($0)?" } ?? "Is there a duʿāʾ for this?")
         }
 
         let firstAyah = cited.first { if case .ayah = $0.kind { return true } else { return false } }
@@ -753,7 +762,7 @@ enum AskAIText {
         case .reference:
             if let firstAyah, case .ayah(let s, let a) = firstAyah.kind {
                 add("What comes before and after \(s):\(a)?")
-                add("What does Ibn Kathir say about \(s):\(a)?")
+                add("What does Ibn Kathīr say about \(s):\(a)?")
                 add("Are there similar verses to \(s):\(a)?")
             } else if let firstSurah, case .surah(let id) = firstSurah.kind {
                 // By name ("Surah Al-Kahf"), which the next question resolves as its subject; the
@@ -797,9 +806,9 @@ enum AskAIText {
             add("Common mistakes when doing \(subject)?")
             add(topic.map { "What did the Prophet say about \($0)?" } ?? "What did the Prophet say about it?")
         case .dua:
-            add("When exactly is this dua said?")
-            add("Is there a hadith on the virtue of this dua?")
-            add("What are the morning and evening adhkar?")
+            add("When exactly is this duʿāʾ said?")
+            add("Is there a hadith on the virtue of this duʿāʾ?")
+            add("What are the morning and evening adhkār?")
         case .appHelp:
             add("What else can I customize in this app?")
             add("How do I set up prayer notifications?")
@@ -810,7 +819,7 @@ enum AskAIText {
             add("What are the prayer times tomorrow?")
             add("When is Maghrib in Makkah today?")
             #endif
-            add("How many rakahs is each prayer?")
+            add("How many rakʿahs is each prayer?")
         case .sourceQuestion, .recap:
             if let firstHadith { add("Explain \(firstHadith.reference) in more detail") }
             if let firstAyah { add("What is the context of \(firstAyah.title)?") }

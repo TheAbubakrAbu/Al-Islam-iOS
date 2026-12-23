@@ -455,7 +455,7 @@ struct RootOccurrencesView: View {
         let all = rows
         guard !query.isEmpty else { return all }
         return all.filter { row in
-            settings.cleanSearch(row.surah.nameTransliteration).contains(query)
+            settings.cleanSearch(row.surah.nameTransliteration).containsAny(of: LatinSpelling.alternatives(of: query))
                 || "\(row.surah.id):\(row.ayah.id)".contains(query)
                 || settings.cleanSearch(row.ayah.textEnglishSaheeh).contains(query)
                 || settings.cleanSearch(row.ayah.textHafs).contains(query)
@@ -465,8 +465,19 @@ struct RootOccurrencesView: View {
     var body: some View {
         let shown = filteredRows
         let ayahCount = rows.count
+        let counts = Dictionary(grouping: locations, by: \.surah).mapValues(\.count)
 
+        ScrollViewReader { proxy in
         List {
+            if searchText.isEmpty, SurahSpread.isWorthDrawing(counts) {
+                Section {
+                    SurahSpread(counts: counts, unit: { $0 == 1 ? String(localized: "\($0) time") : String(localized: "\($0) times") }) { surah in
+                        guard let first = shown.first(where: { $0.surah.id == surah }) else { return }
+                        withAnimation(.easeInOut) { proxy.scrollTo(first.id, anchor: .top) }
+                    }
+                }
+            }
+
             Section(header: SectionPillHeader(title: String(localized: "AYAHS"), count: shown.count, compactToggle: $compactRows)) {
                 ForEach(shown) { row in
                     occurrenceRow(row)
@@ -484,6 +495,7 @@ struct RootOccurrencesView: View {
             }
         }
         .applyConditionalListStyle()
+        }
         .dismissKeyboardOnScroll()
         .adaptiveSafeArea(edge: .bottom) {
             SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut), placeholder: String(localized: "Search these ayahs"))

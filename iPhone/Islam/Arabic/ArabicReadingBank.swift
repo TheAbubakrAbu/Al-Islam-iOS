@@ -15,22 +15,22 @@ enum ArabicReadingBank {
     /// the word sounded out, as "letters=reading" groups (empty for the Name, which no rule reads)
     static let words = """
     spaced|هُوَ|huwa|huw|2:29|He|هُ=hu وَ=wa
-    spaced|وَهُوَ|wahuwa|wahuw|2:29|And He|وَ=wa هُ=hu وَ=wa
+    spaced|وَهُوَ|wa-huwa|wa-huw|2:29|And He|وَ=wa هُ=hu وَ=wa
     spaced|لَكَ|laka|lak|2:30|[to] You|لَ=la كَ=ka
     spaced|خَلَقَ|khalaqa|khalaq|2:29|created|خَ=kha لَ=la قَ=qa
     spaced|مَعَ|maʿa|maʿ|2:43|with|مَ=ma عَ=ʿa
     spaced|هِيَ|hiya|hiy|2:68|it (is)|هِ=hi يَ=ya
     spaced|جَعَلَ|jaʿala|jaʿal|2:22|made|جَ=ja عَ=ʿa لَ=la
     spaced|تَرَ|tara|tar|2:243|you see|تَ=ta رَ=ra
-    spaced|فَهُوَ|fahuwa|fahuw|2:184|then it|فَ=fa هُ=hu وَ=wa
+    spaced|فَهُوَ|fa-huwa|fa-huw|2:184|then it|فَ=fa هُ=hu وَ=wa
     spaced|كَفَرَ|kafara|kafar|2:102|disbelieved|كَ=ka فَ=fa رَ=ra
-    spaced|لَهُوَ|lahuwa|lahuw|3:62|surely it (is)|لَ=la هُ=hu وَ=wa
-    spaced|لِمَ|lima|lim|3:65|Why|لِ=li مَ=ma
+    spaced|لَهُوَ|la-huwa|la-huw|3:62|surely it (is)|لَ=la هُ=hu وَ=wa
+    spaced|لِمَ|li-ma|lim|3:65|Why|لِ=li مَ=ma
     spaced|كُتِبَ|kutiba|kutib|2:178|Prescribed|كُ=ku تِ=ti بَ=ba
     spaced|تَرَكَ|taraka|tarak|2:180|he leaves|تَ=ta رَ=ra كَ=ka
     spaced|تَجِدَ|tajida|tajid|4:52|will you find|تَ=ta جِ=ji دَ=da
     spaced|بِكَ|bika|bik|3:36|in You|بِ=bi كَ=ka
-    spaced|وَهِيَ|wahiya|wahiy|2:259|and it|وَ=wa هِ=hi يَ=ya
+    spaced|وَهِيَ|wa-hiya|wa-hiy|2:259|and it|وَ=wa هِ=hi يَ=ya
     spaced|مَثَلُ|mathalu|mathal|3:117|Example|مَ=ma ثَ=tha لُ=lu
     spaced|وَعَدَ|waʿada|waʿad|4:95|promised|وَ=wa عَ=ʿa دَ=da
     spaced|عَلِمَ|ʿalima|ʿalim|2:60|knew|عَ=ʿa لِ=li مَ=ma
@@ -47,26 +47,26 @@ enum ArabicReadingBank {
     spaced|فَعَلَ|faʿala|faʿal|7:155|did|فَ=fa عَ=ʿa لَ=la
     spaced|تَجِدُ|tajidu|tajid|3:30|will find|تَ=ta جِ=ji دُ=du
     spaced|قُتِلَ|qutila|qutil|3:144|is slain|قُ=qu تِ=ti لَ=la
-    spaced|يُطِعِ|yuTiʿi|yuTiʿ|4:13|obeys|يُ=yu طِ=Ti عِ=ʿi
+    spaced|يُطِعِ|yuṭiʿi|yuṭiʿ|4:13|obeys|يُ=yu طِ=ṭi عِ=ʿi
     spaced|ذُكِرَ|dhukira|dhukir|6:118|(is) mentioned|ذُ=dhu كِ=ki رَ=ra
-    spaced|قُضِيَ|quDiya|quDiy|10:47|it will be judged|قُ=qu ضِ=Di يَ=ya
-    spaced|ضَرَبَ|Daraba|Darab|14:24|Allah sets forth|ضَ=Da رَ=ra بَ=ba
+    spaced|قُضِيَ|quḍiya|quḍiy|10:47|it will be judged|قُ=qu ضِ=ḍi يَ=ya
+    spaced|ضَرَبَ|ḍaraba|ḍarab|14:24|Allah sets forth|ضَ=ḍa رَ=ra بَ=ba
     spaced|ذَهَبَ|dhahaba|dhahab|2:17|took away|ذَ=dha هَ=ha بَ=ba
-    spaced|فَهِيَ|fahiya|fahiy|2:74|so they|فَ=fa هِ=hi يَ=ya
-    spaced|حَضَرَ|HaDara|HaDar|2:133|came to|حَ=Ha ضَ=Da رَ=ra
-    vowels|وَهُوَ|wahuwa|wahuw|2:29|And He|وَ=wa هُ=hu وَ=wa
+    spaced|فَهِيَ|fa-hiya|fa-hiy|2:74|so they|فَ=fa هِ=hi يَ=ya
+    spaced|حَضَرَ|ḥaḍara|ḥaḍar|2:133|came to|حَ=ḥa ضَ=ḍa رَ=ra
+    vowels|وَهُوَ|wa-huwa|wa-huw|2:29|And He|وَ=wa هُ=hu وَ=wa
     vowels|خَلَقَ|khalaqa|khalaq|2:29|created|خَ=kha لَ=la قَ=qa
     vowels|جَعَلَ|jaʿala|jaʿal|2:22|made|جَ=ja عَ=ʿa لَ=la
-    vowels|وَجَعَلَ|wajaʿala|wajaʿal|5:60|and made|وَ=wa جَ=ja عَ=ʿa لَ=la
-    vowels|فَهُوَ|fahuwa|fahuw|2:184|then it|فَ=fa هُ=hu وَ=wa
+    vowels|وَجَعَلَ|wa-jaʿala|wa-jaʿal|5:60|and made|وَ=wa جَ=ja عَ=ʿa لَ=la
+    vowels|فَهُوَ|fa-huwa|fa-huw|2:184|then it|فَ=fa هُ=hu وَ=wa
     vowels|كَفَرَ|kafara|kafar|2:102|disbelieved|كَ=ka فَ=fa رَ=ra
-    vowels|لَهُوَ|lahuwa|lahuw|3:62|surely it (is)|لَ=la هُ=hu وَ=wa
+    vowels|لَهُوَ|la-huwa|la-huw|3:62|surely it (is)|لَ=la هُ=hu وَ=wa
     vowels|كُتِبَ|kutiba|kutib|2:178|Prescribed|كُ=ku تِ=ti بَ=ba
-    vowels|كَمَثَلِ|kamathali|kamathal|2:17|(is) like (the) example|كَ=ka مَ=ma ثَ=tha لِ=li
+    vowels|كَمَثَلِ|ka-mathali|ka-mathal|2:17|(is) like (the) example|كَ=ka مَ=ma ثَ=tha لِ=li
     vowels|تَرَكَ|taraka|tarak|2:180|he leaves|تَ=ta رَ=ra كَ=ka
     vowels|تَجِدَ|tajida|tajid|4:52|will you find|تَ=ta جِ=ji دَ=da
-    vowels|وَعَمِلَ|waʿamila|waʿamil|2:62|and did|وَ=wa عَ=ʿa مِ=mi لَ=la
-    vowels|وَهِيَ|wahiya|wahiy|2:259|and it|وَ=wa هِ=hi يَ=ya
+    vowels|وَعَمِلَ|wa-ʿamila|wa-ʿamil|2:62|and did|وَ=wa عَ=ʿa مِ=mi لَ=la
+    vowels|وَهِيَ|wa-hiya|wa-hiy|2:259|and it|وَ=wa هِ=hi يَ=ya
     vowels|مَثَلُ|mathalu|mathal|3:117|Example|مَ=ma ثَ=tha لُ=lu
     vowels|وَعَدَ|waʿada|waʿad|4:95|promised|وَ=wa عَ=ʿa دَ=da
     vowels|عَلِمَ|ʿalima|ʿalim|2:60|knew|عَ=ʿa لِ=li مَ=ma
@@ -81,15 +81,15 @@ enum ArabicReadingBank {
     vowels|فَعَلَ|faʿala|faʿal|7:155|did|فَ=fa عَ=ʿa لَ=la
     vowels|تَجِدُ|tajidu|tajid|3:30|will find|تَ=ta جِ=ji دُ=du
     vowels|قُتِلَ|qutila|qutil|3:144|is slain|قُ=qu تِ=ti لَ=la
-    vowels|يُطِعِ|yuTiʿi|yuTiʿ|4:13|obeys|يُ=yu طِ=Ti عِ=ʿi
+    vowels|يُطِعِ|yuṭiʿi|yuṭiʿ|4:13|obeys|يُ=yu طِ=ṭi عِ=ʿi
     vowels|ذُكِرَ|dhukira|dhukir|6:118|(is) mentioned|ذُ=dhu كِ=ki رَ=ra
-    vowels|قُضِيَ|quDiya|quDiy|10:47|it will be judged|قُ=qu ضِ=Di يَ=ya
-    vowels|ضَرَبَ|Daraba|Darab|14:24|Allah sets forth|ضَ=Da رَ=ra بَ=ba
-    vowels|لَقُضِيَ|laquDiya|laquDiy|6:58|surely would have been decided|لَ=la قُ=qu ضِ=Di يَ=ya
-    vowels|وَنُذُرِ|wanudhuri|wanudhur|54:16|and My warnings|وَ=wa نُ=nu ذُ=dhu رِ=ri
+    vowels|قُضِيَ|quḍiya|quḍiy|10:47|it will be judged|قُ=qu ضِ=ḍi يَ=ya
+    vowels|ضَرَبَ|ḍaraba|ḍarab|14:24|Allah sets forth|ضَ=ḍa رَ=ra بَ=ba
+    vowels|لَقُضِيَ|la-quḍiya|la-quḍiy|6:58|surely would have been decided|لَ=la قُ=qu ضِ=ḍi يَ=ya
+    vowels|وَنُذُرِ|wa-nudhuri|wa-nudhur|54:16|and My warnings|وَ=wa نُ=nu ذُ=dhu رِ=ri
     vowels|ذَهَبَ|dhahaba|dhahab|2:17|took away|ذَ=dha هَ=ha بَ=ba
-    vowels|فَهِيَ|fahiya|fahiy|2:74|so they|فَ=fa هِ=hi يَ=ya
-    vowels|حَضَرَ|HaDara|HaDar|2:133|came to|حَ=Ha ضَ=Da رَ=ra
+    vowels|فَهِيَ|fa-hiya|fa-hiy|2:74|so they|فَ=fa هِ=hi يَ=ya
+    vowels|حَضَرَ|ḥaḍara|ḥaḍar|2:133|came to|حَ=ḥa ضَ=ḍa رَ=ra
     vowels|سَلَفَ|salafa|salaf|2:275|(has) passed|سَ=sa لَ=la فَ=fa
     vowels|وَقَعَ|waqaʿa|waqaʿ|4:100|(became) incumbent|وَ=wa قَ=qa عَ=ʿa
     vowels|خَسِرَ|khasira|khasir|4:119|he (has) lost|خَ=kha سِ=si رَ=ra
@@ -98,158 +98,158 @@ enum ArabicReadingBank {
     vowels|تَزِرُ|taziru|tazir|6:164|bears|تَ=ta زِ=zi رُ=ru
     vowels|أَذِنَ|adhina|adhin|10:59|permitted|أَ=a ذِ=dhi نَ=na
     vowels|جَرَمَ|jarama|jaram|11:22|doubt|جَ=ja رَ=ra مَ=ma
-    vowels|وَقُضِيَ|waquDiya|waquDiy|2:210|and is decreed|وَ=wa قُ=qu ضِ=Di يَ=ya
-    vowels|وَخَلَقَ|wakhalaqa|wakhalaq|4:1|and created|وَ=wa خَ=kha لَ=la قَ=qa
+    vowels|وَقُضِيَ|wa-quḍiya|wa-quḍiy|2:210|and is decreed|وَ=wa قُ=qu ضِ=ḍi يَ=ya
+    vowels|وَخَلَقَ|wa-khalaqa|wa-khalaq|4:1|and created|وَ=wa خَ=kha لَ=la قَ=qa
     vowels|كَلِمَتُ|kalimatu|kalimat|6:115|(the) word|كَ=ka لِ=li مَ=ma تُ=tu
-    vowels|فَلِمَ|falima|falim|2:91|Then why|فَ=fa لِ=li مَ=ma
-    tanween|أَبَدًا|abadan|abadaa|2:95|ever|أَ=a بَ=ba دًا=dan
-    tanween|إِذًا|idhan|idhaa|2:145|(would) then|إِ=i ذًا=dhan
-    tanween|أَحَدًا|aHadan|aHadaa|5:20|(to) anyone|أَ=a حَ=Ha دًا=dan
-    tanween|حَسَنًا|Hasanan|Hasanaa|2:245|good|حَ=Ha سَ=sa نًا=nan
-    tanween|مَثَلًا|mathalan|mathalaa|2:26|an example|مَ=ma ثَ=tha لًا=lan
-    tanween|أَحَدٍ|aHadin|aHad|2:102|one|أَ=a حَ=Ha دٍ=din
+    vowels|فَلِمَ|fa-li-ma|fa-lim|2:91|Then why|فَ=fa لِ=li مَ=ma
+    tanween|أَبَدًا|abadan|abadā|2:95|ever|أَ=a بَ=ba دًا=dan
+    tanween|إِذًا|idhan|idhā|2:145|(would) then|إِ=i ذًا=dhan
+    tanween|أَحَدًا|aḥadan|aḥadā|5:20|(to) anyone|أَ=a حَ=ḥa دًا=dan
+    tanween|حَسَنًا|ḥasanan|ḥasanā|2:245|good|حَ=ḥa سَ=sa نًا=nan
+    tanween|مَثَلًا|mathalan|mathalā|2:26|an example|مَ=ma ثَ=tha لًا=lan
+    tanween|أَحَدٍ|aḥadin|aḥad|2:102|one|أَ=a حَ=ḥa دٍ=din
     tanween|أَجَلٍ|ajalin|ajal|2:282|a term|أَ=a جَ=ja لٍ=lin
     tanween|بَشَرٌ|basharun|bashar|3:47|any man|بَ=ba شَ=sha رٌ=run
-    tanween|كَذِبًا|kadhiban|kadhibaa|6:21|a lie|كَ=ka ذِ=dhi بًا=ban
-    tanween|أَحَدٌ|aHadun|aHad|3:73|(to) one|أَ=a حَ=Ha دٌ=dun
-    tanween|وَلَدًا|waladan|waladaa|2:116|a son|وَ=wa لَ=la دًا=dan
+    tanween|كَذِبًا|kadhiban|kadhibā|6:21|a lie|كَ=ka ذِ=dhi بًا=ban
+    tanween|أَحَدٌ|aḥadun|aḥad|3:73|(to) one|أَ=a حَ=ḥa دٌ=dun
+    tanween|وَلَدًا|waladan|waladā|2:116|a son|وَ=wa لَ=la دًا=dan
     tanween|وَلَدٌ|waladun|walad|3:47|a boy|وَ=wa لَ=la دٌ=dun
-    tanween|هُزُوًا|huzuwan|huzuwaa|2:67|(in) ridicule|هُ=hu زُ=zu وًا=wan
-    tanween|حَرَجٌ|Harajun|Haraj|7:2|any uneasiness|حَ=Ha رَ=ra جٌ=jun
-    tanween|ثَمَنًا|thamanan|thamanaa|2:41|a price|ثَ=tha مَ=ma نًا=nan
-    tanween|بَشَرًا|basharan|basharaa|11:27|a man|بَ=ba شَ=sha رًا=ran
+    tanween|هُزُوًا|huzuwan|huzuwā|2:67|(in) ridicule|هُ=hu زُ=zu وًا=wan
+    tanween|حَرَجٌ|ḥarajun|ḥaraj|7:2|any uneasiness|حَ=ḥa رَ=ra جٌ=jun
+    tanween|ثَمَنًا|thamanan|thamanā|2:41|a price|ثَ=tha مَ=ma نًا=nan
+    tanween|بَشَرًا|basharan|basharā|11:27|a man|بَ=ba شَ=sha رًا=ran
     tanween|رَجُلٌ|rajulun|rajul|4:12|a man|رَ=ra جُ=ju لٌ=lun
-    tanween|حَسَنَةً|Hasanatan|Hasanah|2:201|good|حَ=Ha سَ=sa نَ=na ةً=tan
-    tanween|حَسَنَةٌ|Hasanatun|Hasanah|3:120|a good|حَ=Ha سَ=sa نَ=na ةٌ=tun
-    tanween|عَمَلًا|ʿamalan|ʿamalaa|9:102|a deed|عَ=ʿa مَ=ma لًا=lan
+    tanween|حَسَنَةً|ḥasanatan|ḥasanah|2:201|good|حَ=ḥa سَ=sa نَ=na ةً=tan
+    tanween|حَسَنَةٌ|ḥasanatun|ḥasanah|3:120|a good|حَ=ḥa سَ=sa نَ=na ةٌ=tun
+    tanween|عَمَلًا|ʿamalan|ʿamalā|9:102|a deed|عَ=ʿa مَ=ma لًا=lan
     tanween|رُسُلٌ|rusulun|rusul|3:183|Messengers|رُ=ru سُ=su لٌ=lun
-    tanween|رُسُلًا|rusulan|rusulaa|5:70|Messengers|رُ=ru سُ=su لًا=lan
+    tanween|رُسُلًا|rusulan|rusulā|5:70|Messengers|رُ=ru سُ=su لًا=lan
     tanween|مَلَكٌ|malakun|malak|6:8|an Angel|مَ=ma لَ=la كٌ=kun
     tanween|أُمَمٍ|umamin|umam|6:42|nations|أُ=u مَ=ma مٍ=min
-    tanween|عِوَجًا|ʿiwajan|ʿiwajaa|3:99|(seem) crooked|عِ=ʿi وَ=wa جًا=jan
+    tanween|عِوَجًا|ʿiwajan|ʿiwajā|3:99|(seem) crooked|عِ=ʿi وَ=wa جًا=jan
     tanween|رَقَبَةٍ|raqabatin|raqabah|4:92|(of) a slave|رَ=ra قَ=qa بَ=ba ةٍ=tin
-    tanween|رَجُلًا|rajulan|rajulaa|6:9|a man|رَ=ra جُ=ju لًا=lan
+    tanween|رَجُلًا|rajulan|rajulā|6:9|a man|رَ=ra جُ=ju لًا=lan
     tanween|كَلِمَةٌ|kalimatun|kalimah|10:19|a word|كَ=ka لِ=li مَ=ma ةٌ=tun
     tanween|سَنَةٍ|sanatin|sanah|2:96|year(s)|سَ=sa نَ=na ةٍ=tin
     tanween|سَفَرٍ|safarin|safar|2:184|a journey|سَ=sa فَ=fa رٍ=rin
     tanween|ذَكَرٍ|dhakarin|dhakar|3:195|(whether) male|ذَ=dha كَ=ka رٍ=rin
     tanween|رَجُلٍ|rajulin|rajul|7:63|a man|رَ=ra جُ=ju لٍ=lin
     tanween|ذَهَبٍ|dhahabin|dhahab|18:31|gold|ذَ=dha هَ=ha بٍ=bin
-    tanween|نُزُلًا|nuzulan|nuzulaa|3:198|a hospitality|نُ=nu زُ=zu لًا=lan
-    tanween|بِقَدَرٍ|biqadarin|biqadar|15:21|in a measure|بِ=bi قَ=qa دَ=da رٍ=rin
-    tanween|رَشَدًا|rashadan|rashadaa|18:10|(in the) right way|رَ=ra شَ=sha دًا=dan
+    tanween|نُزُلًا|nuzulan|nuzulā|3:198|a hospitality|نُ=nu زُ=zu لًا=lan
+    tanween|بِقَدَرٍ|bi-qadarin|bi-qadar|15:21|in a measure|بِ=bi قَ=qa دَ=da رٍ=rin
+    tanween|رَشَدًا|rashadan|rashadā|18:10|(in the) right way|رَ=ra شَ=sha دًا=dan
     tanween|أَجَلٌ|ajalun|ajal|6:60|(the) term|أَ=a جَ=ja لٌ=lun
-    tanween|غَضَبٌ|ghaDabun|ghaDab|7:152|wrath|غَ=gha ضَ=Da بٌ=bun
-    tanween|غَدًا|ghadan|ghadaa|12:12|tomorrow|غَ=gha دًا=dan
+    tanween|غَضَبٌ|ghaḍabun|ghaḍab|7:152|wrath|غَ=gha ضَ=ḍa بٌ=bun
+    tanween|غَدًا|ghadan|ghadā|12:12|tomorrow|غَ=gha دًا=dan
     tanween|سُرُرٍ|sururin|surur|15:47|thrones|سُ=su رُ=ru رٍ=rin
-    long|فِي|fii|fii|2:10|In|فِي=fii
-    long|مَا|maa|maa|2:17|what|مَا=maa
-    long|لَا|laa|laa|2:2|no|لَا=laa
-    long|وَلَا|walaa|walaa|1:7|and not|وَ=wa لَا=laa
-    long|وَمَا|wamaa|wamaa|2:8|but not|وَ=wa مَا=maa
-    long|قَالَ|qaala|qaal|2:30|said|قَا=qaa لَ=la
-    long|كَانَ|kaana|kaan|2:75|(there) has been|كَا=kaa نَ=na
-    long|بِمَا|bimaa|bimaa|2:10|because|بِ=bi مَا=maa
-    long|فِيهَا|fiihaa|fiihaa|2:25|therein|فِي=fii هَا=haa
-    long|إِذَا|idhaa|idhaa|2:177|when|إِ=i ذَا=dhaa
-    long|فَلَا|falaa|falaa|2:22|So (do) not|فَ=fa لَا=laa
-    long|عَلِيمٌ|ʿaliimun|ʿaliim|2:29|(is) All-Knowing|عَ=ʿa لِي=lii مٌ=mun
-    long|وَقَالَ|waqaala|waqaal|2:118|And said|وَ=wa قَا=qaa لَ=la
-    long|وَكَانَ|wakaana|wakaan|2:34|and became|وَ=wa كَا=kaa نَ=na
-    long|دُونِ|duuni|duun|2:23|other than|دُو=duu نِ=ni
-    long|عَذَابٌ|ʿadhaabun|ʿadhaab|2:7|(is) a punishment|عَ=ʿa ذَا=dhaa بٌ=bun
-    long|سَبِيلِ|sabiili|sabiil|2:154|(the) way|سَ=sa بِي=bii لِ=li
-    long|فَمَا|famaa|famaa|2:16|So not|فَ=fa مَا=maa
-    long|بِهَا|bihaa|bihaa|2:258|it|بِ=bi هَا=haa
-    long|لَنَا|lanaa|lanaa|2:61|for us|لَ=la نَا=naa
-    long|قَلِيلًا|qaliilan|qaliilaa|2:41|small|قَ=qa لِي=lii لًا=lan
-    long|غَفُورٌ|ghafuurun|ghafuur|2:173|(is) Oft-Forgiving|غَ=gha فُو=fuu رٌ=run
-    long|يَقُولُونَ|yaquuluuna|yaquuluun|2:79|they say|يَ=ya قُو=quu لُو=luu نَ=na
-    long|جَمِيعًا|jamiiʿan|jamiiʿaa|2:29|all|جَ=ja مِي=mii عًا=ʿan
-    long|كَثِيرًا|kathiiran|kathiiraa|2:26|many|كَ=ka ثِي=thii رًا=ran
-    long|أَفَلَا|afalaa|afalaa|2:44|Then, will not|أَ=a فَ=fa لَا=laa
-    long|كَمَا|kamaa|kamaa|2:108|as|كَ=ka مَا=maa
-    long|لِي|lii|lii|2:152|to Me|لِي=lii
-    long|أَلِيمٌ|aliimun|aliim|2:10|painful|أَ=a لِي=lii مٌ=mun
-    long|يُرِيدُ|yuriidu|yuriid|2:185|Intends|يُ=yu رِي=rii دُ=du
-    long|عَذَابًا|ʿadhaaban|ʿadhaabaa|3:56|(with) a punishment|عَ=ʿa ذَا=dhaa بًا=ban
-    long|قَدِيرٌ|qadiirun|qadiir|2:20|All-Powerful|قَ=qa دِي=dii رٌ=run
-    long|عَذَابَ|ʿadhaaba|ʿadhaab|2:201|(from the) punishment|عَ=ʿa ذَا=dhaa بَ=ba
-    long|لَهَا|lahaa|lahaa|2:134|for it|لَ=la هَا=haa
-    long|يَقُولُ|yaquulu|yaquul|2:8|say|يَ=ya قُو=quu لُ=lu
-    long|حَكِيمٌ|Hakiimun|Hakiim|2:209|All-Wise|حَ=Ha كِي=kii مٌ=mun
-    long|قِيلَ|qiila|qiil|2:11|it is said|قِي=qii لَ=la
-    long|أَلَا|alaa|alaa|6:31|Unquestionably|أَ=a لَا=laa
-    long|عَظِيمٌ|ʿaDhiimun|ʿaDhiim|2:7|great|عَ=ʿa ظِي=Dhii مٌ=mun
-    long|سَبِيلًا|sabiilan|sabiilaa|3:97|(find) a way|سَ=sa بِي=bii لًا=lan
-    long|لَفِي|lafii|lafii|2:176|(are) surely in|لَ=la فِي=fii
-    long|فَقَالَ|faqaala|faqaal|2:31|then He said|فَ=fa قَا=qaa لَ=la
-    long|بَصِيرٌ|baSiirun|baSiir|2:96|(is) All-Seer|بَ=ba صِي=Sii رٌ=run
-    long|وَفِي|wafii|wafii|2:49|And in|وَ=wa فِي=fii
-    long|ذُو|dhuu|dhuu|2:105|(is the) Possessor|ذُو=dhuu
-    long|عَزِيزٌ|ʿaziizun|ʿaziiz|2:209|(is) All-Mighty|عَ=ʿa زِي=zii زٌ=zun
-    long|خَبِيرٌ|khabiirun|khabiir|2:234|(is) All-Aware|خَ=kha بِي=bii رٌ=run
-    long|نُوحٍ|nuuHin|nuuH|4:163|Nuh|نُو=nuu حٍ=Hin
-    long|نَذِيرٌ|nadhiirun|nadhiir|7:184|a warner|نَ=na ذِي=dhii رٌ=run
-    long|عَلِيمًا|ʿaliiman|ʿaliimaa|4:11|All-Knowing|عَ=ʿa لِي=lii مًا=man
-    long|عَظِيمًا|ʿaDhiiman|ʿaDhiimaa|4:27|great|عَ=ʿa ظِي=Dhii مًا=man
-    long|رَسُولٌ|rasuulun|rasuul|2:87|a Messenger|رَ=ra سُو=suu لٌ=lun
-    long|سَمِيعٌ|samiiʿun|samiiʿ|2:181|(is) All-Hearing|سَ=sa مِي=mii عٌ=ʿun
-    long|أَخَافُ|akhaafu|akhaaf|5:28|fear|أَ=a خَا=khaa فُ=fu
-    long|شَهِيدًا|shahiidan|shahiidaa|2:143|a witness|شَ=sha هِي=hii دًا=dan
-    long|غَفُورًا|ghafuuran|ghafuuraa|4:23|Oft-Forgiving|غَ=gha فُو=fuu رًا=ran
-    small|عَلَىٰ|ʿalaa|ʿalaa|2:5|(are) on|عَ=ʿa لَىٰ=laa
-    small|ذَٰلِكَ|dhaalika|dhaalik|2:2|That|ذَٰ=dhaa لِ=li كَ=ka
-    small|بِهِۦ|bihii|bih|2:22|therewith|بِ=bi هِۦ=hii
-    small|إِلَىٰ|ilaa|ilaa|2:14|with|إِ=i لَىٰ=laa
-    small|لَهُۥ|lahuu|lah|2:102|for him|لَ=la هُۥ=huu
-    small|هَٰذَا|haadhaa|haadhaa|2:25|This (is)|هَٰ=haa ذَا=dhaa
-    small|كَذَٰلِكَ|kadhaalika|kadhaalik|2:73|Like this|كَ=ka ذَٰ=dhaa لِ=li كَ=ka
-    small|مُوسَىٰ|muusaa|muusaa|2:54|Musa|مُو=muu سَىٰ=saa
-    small|خَٰلِدِينَ|khaalidiina|khaalidiin|2:162|(Will) abide forever|خَٰ=khaa لِ=li دِي=dii نَ=na
-    small|وَكَذَٰلِكَ|wakadhaalika|wakadhaalik|2:143|And thus|وَ=wa كَ=ka ذَٰ=dhaa لِ=li كَ=ka
-    small|إِلَٰهَ|ilaaha|ilaah|2:163|god|إِ=i لَٰ=laa هَ=ha
-    small|صَٰلِحًا|SaaliHan|SaaliHaa|2:62|righteous deeds|صَٰ=Saa لِ=li حًا=Han
-    small|صَٰدِقِينَ|Saadiqiina|Saadiqiin|2:23|truthful|صَٰ=Saa دِ=di قِي=qii نَ=na
-    small|هُدًى|hudan|hudaa|2:2|a Guidance|هُ=hu دًى=dan
-    small|ضَلَٰلٍ|Dalaalin|Dalaal|3:164|(the) error|ضَ=Da لَٰ=laa لٍ=lin
-    small|عَٰقِبَةُ|ʿaaqibatu|ʿaaqibah|3:137|(the) end|عَٰ=ʿaa قِ=qi بَ=ba ةُ=tu
-    small|خَٰلِدُونَ|khaaliduuna|khaaliduun|2:25|(will) abide forever|خَٰ=khaa لِ=li دُو=duu نَ=na
-    small|دُونِهِۦ|duunihii|duunih|6:51|other than Him|دُو=duu نِ=ni هِۦ=hii
-    small|مَعَهُۥ|maʿahuu|maʿah|2:214|with him|مَ=ma عَ=ʿa هُۥ=huu
-    small|وَكَفَىٰ|wakafaa|wakafaa|4:6|And is sufficient|وَ=wa كَ=ka فَىٰ=faa
-    small|صِرَٰطٍ|SiraaTin|SiraaT|2:142|a path|صِ=Si رَٰ=raa طٍ=Teen
-    small|سَلَٰمٌ|salaamun|salaam|6:54|Peace|سَ=sa لَٰ=laa مٌ=mun
-    small|بَلَىٰ|balaa|balaa|2:81|Yes|بَ=ba لَىٰ=laa
-    small|إِلَٰهٌ|ilaahun|ilaah|2:163|(is) God|إِ=i لَٰ=laa هٌ=hun
-    small|وَٰحِدَةً|waaHidatan|waaHidah|2:213|single|وَٰ=waa حِ=Hi دَ=da ةً=tan
-    small|عِبَادِهِۦ|ʿibaadihii|ʿibaadih|2:90|His servants|عِ=ʿi بَا=baa دِ=di هِۦ=hii
-    small|كِتَٰبٌ|kitaabun|kitaab|2:89|a Book|كِ=ki تَٰ=taa بٌ=bun
-    small|إِلَٰهًا|ilaahan|ilaahaa|2:133|God|إِ=i لَٰ=laa هًا=han
-    small|هَٰذِهِۦ|haadhihii|haadhih|4:78|This|هَٰ=haa ذِ=dhi هِۦ=hii
-    small|كِتَٰبٍ|kitaabin|kitaab|3:81|(the) Book|كِ=ki تَٰ=taa بٍ=bin
-    small|وَهُدًى|wahudan|wahudaa|2:97|and a guidance|وَ=wa هُ=hu دًى=dan
-    small|كَٰفِرُونَ|kaafiruuna|kaafiruun|7:45|disbelievers|كَٰ=kaa فِ=fi رُو=ruu نَ=na
-    small|وَهَٰذَا|wahaadhaa|wahaadhaa|3:68|and this|وَ=wa هَٰ=haa ذَا=dhaa
-    small|وَذَٰلِكَ|wadhaalika|wadhaalik|4:13|And that|وَ=wa ذَٰ=dhaa لِ=li كَ=ka
-    small|وَٰحِدٌ|waaHidun|waaHid|2:163|one (only)|وَٰ=waa حِ=Hi دٌ=dun
-    small|وَعَلَىٰ|waʿalaa|waʿalaa|2:7|and on|وَ=wa عَ=ʿa لَىٰ=laa
-    small|بِهَٰذَا|bihaadhaa|bihaadhaa|2:26|by this|بِ=bi هَٰ=haa ذَا=dhaa
-    small|كِتَٰبًا|kitaaban|kitaabaa|3:145|(at a) decree|كِ=ki تَٰ=taa بًا=ban
-    small|يَٰمُوسَىٰ|yaamuusaa|yaamuusaa|2:55|O Musa|يَٰ=yaa مُو=muu سَىٰ=saa
-    small|وَرُسُلِهِۦ|warusulihii|warusulih|2:98|and His Messengers|وَ=wa رُ=ru سُ=su لِ=li هِۦ=hii
-    small|سَبِيلِهِۦ|sabiilihii|sabiilih|5:35|His way|سَ=sa بِي=bii لِ=li هِۦ=hii
-    small|مَتَىٰ|mataa|mataa|2:214|When|مَ=ma تَىٰ=taa
-    small|بِغَٰفِلٍ|bighaafilin|bighaafil|2:74|unaware|بِ=bi غَٰ=ghaa فِ=fi لٍ=lin
-    small|هَٰرُونَ|haaruuna|haaruun|2:248|(of) Harun|هَٰ=haa رُو=ruu نَ=na
-    small|رَوَٰسِيَ|rawaasiya|rawaasiy|13:3|firm mountains|رَ=ra وَٰ=waa سِ=si يَ=ya
-    small|أَسَٰطِيرُ|asaaTiiru|asaaTiir|6:25|(the) tales|أَ=a سَٰ=saa طِي=Tii رُ=ru
-    small|ظَٰلِمِينَ|Dhaalimiina|Dhaalimiin|7:5|wrongdoers|ظَٰ=Dhaa لِ=li مِي=mii نَ=na
-    small|لَكَٰذِبُونَ|lakaadhibuuna|lakaadhibuun|6:28|certainly are liars|لَ=la كَٰ=kaa ذِ=dhi بُو=buu نَ=na
+    long|فِي|fī|fī|2:10|In|فِي=fī
+    long|مَا|mā|mā|2:17|what|مَا=mā
+    long|لَا|lā|lā|2:2|no|لَا=lā
+    long|وَلَا|wa-lā|wa-lā|1:7|and not|وَ=wa لَا=lā
+    long|وَمَا|wa-mā|wa-mā|2:8|but not|وَ=wa مَا=mā
+    long|قَالَ|qāla|qāl|2:30|said|قَا=qā لَ=la
+    long|كَانَ|kāna|kān|2:75|(there) has been|كَا=kā نَ=na
+    long|بِمَا|bi-mā|bi-mā|2:10|because|بِ=bi مَا=mā
+    long|فِيهَا|fīhā|fīhā|2:25|therein|فِي=fī هَا=hā
+    long|إِذَا|idhā|idhā|2:177|when|إِ=i ذَا=dhā
+    long|فَلَا|fa-lā|fa-lā|2:22|So (do) not|فَ=fa لَا=lā
+    long|عَلِيمٌ|ʿalīmun|ʿalīm|2:29|(is) All-Knowing|عَ=ʿa لِي=lī مٌ=mun
+    long|وَقَالَ|wa-qāla|wa-qāl|2:118|And said|وَ=wa قَا=qā لَ=la
+    long|وَكَانَ|wa-kāna|wa-kān|2:34|and became|وَ=wa كَا=kā نَ=na
+    long|دُونِ|dūni|dūn|2:23|other than|دُو=dū نِ=ni
+    long|عَذَابٌ|ʿadhābun|ʿadhāb|2:7|(is) a punishment|عَ=ʿa ذَا=dhā بٌ=bun
+    long|سَبِيلِ|sabīli|sabīl|2:154|(the) way|سَ=sa بِي=bī لِ=li
+    long|فَمَا|fa-mā|fa-mā|2:16|So not|فَ=fa مَا=mā
+    long|بِهَا|bihā|bihā|2:258|it|بِ=bi هَا=hā
+    long|لَنَا|lanā|lanā|2:61|for us|لَ=la نَا=nā
+    long|قَلِيلًا|qalīlan|qalīlā|2:41|small|قَ=qa لِي=lī لًا=lan
+    long|غَفُورٌ|ghafūrun|ghafūr|2:173|(is) Oft-Forgiving|غَ=gha فُو=fū رٌ=run
+    long|يَقُولُونَ|yaqūlūna|yaqūlūn|2:79|they say|يَ=ya قُو=qū لُو=lū نَ=na
+    long|جَمِيعًا|jamīʿan|jamīʿā|2:29|all|جَ=ja مِي=mī عًا=ʿan
+    long|كَثِيرًا|kathīran|kathīrā|2:26|many|كَ=ka ثِي=thī رًا=ran
+    long|أَفَلَا|a-fa-lā|a-fa-lā|2:44|Then, will not|أَ=a فَ=fa لَا=lā
+    long|كَمَا|ka-mā|ka-mā|2:108|as|كَ=ka مَا=mā
+    long|لِي|lī|lī|2:152|to Me|لِي=lī
+    long|أَلِيمٌ|alīmun|alīm|2:10|painful|أَ=a لِي=lī مٌ=mun
+    long|يُرِيدُ|yurīdu|yurīd|2:185|Intends|يُ=yu رِي=rī دُ=du
+    long|عَذَابًا|ʿadhāban|ʿadhābā|3:56|(with) a punishment|عَ=ʿa ذَا=dhā بًا=ban
+    long|قَدِيرٌ|qadīrun|qadīr|2:20|All-Powerful|قَ=qa دِي=dī رٌ=run
+    long|عَذَابَ|ʿadhāba|ʿadhāb|2:201|(from the) punishment|عَ=ʿa ذَا=dhā بَ=ba
+    long|لَهَا|lahā|lahā|2:134|for it|لَ=la هَا=hā
+    long|يَقُولُ|yaqūlu|yaqūl|2:8|say|يَ=ya قُو=qū لُ=lu
+    long|حَكِيمٌ|ḥakīmun|ḥakīm|2:209|All-Wise|حَ=ḥa كِي=kī مٌ=mun
+    long|قِيلَ|qīla|qīl|2:11|it is said|قِي=qī لَ=la
+    long|أَلَا|a-lā|a-lā|6:31|Unquestionably|أَ=a لَا=lā
+    long|عَظِيمٌ|ʿaẓīmun|ʿaẓīm|2:7|great|عَ=ʿa ظِي=ẓī مٌ=mun
+    long|سَبِيلًا|sabīlan|sabīlā|3:97|(find) a way|سَ=sa بِي=bī لًا=lan
+    long|لَفِي|la-fī|la-fī|2:176|(are) surely in|لَ=la فِي=fī
+    long|فَقَالَ|fa-qāla|fa-qāl|2:31|then He said|فَ=fa قَا=qā لَ=la
+    long|بَصِيرٌ|baṣīrun|baṣīr|2:96|(is) All-Seer|بَ=ba صِي=ṣī رٌ=run
+    long|وَفِي|wa-fī|wa-fī|2:49|And in|وَ=wa فِي=fī
+    long|ذُو|dhū|dhū|2:105|(is the) Possessor|ذُو=dhū
+    long|عَزِيزٌ|ʿazīzun|ʿazīz|2:209|(is) All-Mighty|عَ=ʿa زِي=zī زٌ=zun
+    long|خَبِيرٌ|khabīrun|khabīr|2:234|(is) All-Aware|خَ=kha بِي=bī رٌ=run
+    long|نُوحٍ|nūḥin|nūḥ|4:163|Nūḥ|نُو=nū حٍ=ḥin
+    long|نَذِيرٌ|nadhīrun|nadhīr|7:184|a warner|نَ=na ذِي=dhī رٌ=run
+    long|عَلِيمًا|ʿalīman|ʿalīmā|4:11|All-Knowing|عَ=ʿa لِي=lī مًا=man
+    long|عَظِيمًا|ʿaẓīman|ʿaẓīmā|4:27|great|عَ=ʿa ظِي=ẓī مًا=man
+    long|رَسُولٌ|rasūlun|rasūl|2:87|a Messenger|رَ=ra سُو=sū لٌ=lun
+    long|سَمِيعٌ|samīʿun|samīʿ|2:181|(is) All-Hearing|سَ=sa مِي=mī عٌ=ʿun
+    long|أَخَافُ|akhāfu|akhāf|5:28|fear|أَ=a خَا=khā فُ=fu
+    long|شَهِيدًا|shahīdan|shahīdā|2:143|a witness|شَ=sha هِي=hī دًا=dan
+    long|غَفُورًا|ghafūran|ghafūrā|4:23|Oft-Forgiving|غَ=gha فُو=fū رًا=ran
+    small|عَلَىٰ|ʿalā|ʿalā|2:5|(are) on|عَ=ʿa لَىٰ=lā
+    small|ذَٰلِكَ|dhālika|dhālik|2:2|That|ذَٰ=dhā لِ=li كَ=ka
+    small|بِهِۦ|bihī|bih|2:22|therewith|بِ=bi هِۦ=hī
+    small|إِلَىٰ|ilā|ilā|2:14|with|إِ=i لَىٰ=lā
+    small|لَهُۥ|lahū|lah|2:102|for him|لَ=la هُۥ=hū
+    small|هَٰذَا|hādhā|hādhā|2:25|This (is)|هَٰ=hā ذَا=dhā
+    small|كَذَٰلِكَ|kadhālika|kadhālik|2:73|Like this|كَ=ka ذَٰ=dhā لِ=li كَ=ka
+    small|مُوسَىٰ|mūsā|mūsā|2:54|Mūsā|مُو=mū سَىٰ=sā
+    small|خَٰلِدِينَ|khālidīna|khālidīn|2:162|(Will) abide forever|خَٰ=khā لِ=li دِي=dī نَ=na
+    small|وَكَذَٰلِكَ|wa-kadhālika|wa-kadhālik|2:143|And thus|وَ=wa كَ=ka ذَٰ=dhā لِ=li كَ=ka
+    small|إِلَٰهَ|ilāha|ilāh|2:163|god|إِ=i لَٰ=lā هَ=ha
+    small|صَٰلِحًا|ṣāliḥan|ṣāliḥā|2:62|righteous deeds|صَٰ=ṣā لِ=li حًا=ḥan
+    small|صَٰدِقِينَ|ṣādiqīna|ṣādiqīn|2:23|truthful|صَٰ=ṣā دِ=di قِي=qī نَ=na
+    small|هُدًى|hudan|hudā|2:2|a Guidance|هُ=hu دًى=dan
+    small|ضَلَٰلٍ|ḍalālin|ḍalāl|3:164|(the) error|ضَ=ḍa لَٰ=lā لٍ=lin
+    small|عَٰقِبَةُ|ʿāqibatu|ʿāqibah|3:137|(the) end|عَٰ=ʿā قِ=qi بَ=ba ةُ=tu
+    small|خَٰلِدُونَ|khālidūna|khālidūn|2:25|(will) abide forever|خَٰ=khā لِ=li دُو=dū نَ=na
+    small|دُونِهِۦ|dūnihī|dūnih|6:51|other than Him|دُو=dū نِ=ni هِۦ=hī
+    small|مَعَهُۥ|maʿahū|maʿah|2:214|with him|مَ=ma عَ=ʿa هُۥ=hū
+    small|وَكَفَىٰ|wa-kafā|wa-kafā|4:6|And is sufficient|وَ=wa كَ=ka فَىٰ=fā
+    small|صِرَٰطٍ|ṣirāṭin|ṣirāṭ|2:142|a path|صِ=ṣi رَٰ=rā طٍ=ṭin
+    small|سَلَٰمٌ|salāmun|salām|6:54|Peace|سَ=sa لَٰ=lā مٌ=mun
+    small|بَلَىٰ|balā|balā|2:81|Yes|بَ=ba لَىٰ=lā
+    small|إِلَٰهٌ|ilāhun|ilāh|2:163|(is) God|إِ=i لَٰ=lā هٌ=hun
+    small|وَٰحِدَةً|wāḥidatan|wāḥidah|2:213|single|وَٰ=wā حِ=ḥi دَ=da ةً=tan
+    small|عِبَادِهِۦ|ʿibādihī|ʿibādih|2:90|His servants|عِ=ʿi بَا=bā دِ=di هِۦ=hī
+    small|كِتَٰبٌ|kitābun|kitāb|2:89|a Book|كِ=ki تَٰ=tā بٌ=bun
+    small|إِلَٰهًا|ilāhan|ilāhā|2:133|God|إِ=i لَٰ=lā هًا=han
+    small|هَٰذِهِۦ|hādhihī|hādhih|4:78|This|هَٰ=hā ذِ=dhi هِۦ=hī
+    small|كِتَٰبٍ|kitābin|kitāb|3:81|(the) Book|كِ=ki تَٰ=tā بٍ=bin
+    small|وَهُدًى|wa-hudan|wa-hudā|2:97|and a guidance|وَ=wa هُ=hu دًى=dan
+    small|كَٰفِرُونَ|kāfirūna|kāfirūn|7:45|disbelievers|كَٰ=kā فِ=fi رُو=rū نَ=na
+    small|وَهَٰذَا|wa-hādhā|wa-hādhā|3:68|and this|وَ=wa هَٰ=hā ذَا=dhā
+    small|وَذَٰلِكَ|wa-dhālika|wa-dhālik|4:13|And that|وَ=wa ذَٰ=dhā لِ=li كَ=ka
+    small|وَٰحِدٌ|wāḥidun|wāḥid|2:163|one (only)|وَٰ=wā حِ=ḥi دٌ=dun
+    small|وَعَلَىٰ|wa-ʿalā|wa-ʿalā|2:7|and on|وَ=wa عَ=ʿa لَىٰ=lā
+    small|بِهَٰذَا|bi-hādhā|bi-hādhā|2:26|by this|بِ=bi هَٰ=hā ذَا=dhā
+    small|كِتَٰبًا|kitāban|kitābā|3:145|(at a) decree|كِ=ki تَٰ=tā بًا=ban
+    small|يَٰمُوسَىٰ|yā-mūsā|yā-mūsā|2:55|O Mūsā|يَٰ=yā مُو=mū سَىٰ=sā
+    small|وَرُسُلِهِۦ|wa-rusulihī|wa-rusulih|2:98|and His Messengers|وَ=wa رُ=ru سُ=su لِ=li هِۦ=hī
+    small|سَبِيلِهِۦ|sabīlihī|sabīlih|5:35|His way|سَ=sa بِي=bī لِ=li هِۦ=hī
+    small|مَتَىٰ|matā|matā|2:214|When|مَ=ma تَىٰ=tā
+    small|بِغَٰفِلٍ|bi-ghāfilin|bi-ghāfil|2:74|unaware|بِ=bi غَٰ=ghā فِ=fi لٍ=lin
+    small|هَٰرُونَ|hārūna|hārūn|2:248|(of) Hārūn|هَٰ=hā رُو=rū نَ=na
+    small|رَوَٰسِيَ|rawāsiya|rawāsiy|13:3|firm mountains|رَ=ra وَٰ=wā سِ=si يَ=ya
+    small|أَسَٰطِيرُ|asāṭīru|asāṭīr|6:25|(the) tales|أَ=a سَٰ=sā طِي=ṭī رُ=ru
+    small|ظَٰلِمِينَ|ẓālimīna|ẓālimīn|7:5|wrongdoers|ظَٰ=ẓā لِ=li مِي=mī نَ=na
+    small|لَكَٰذِبُونَ|la-kādhibūna|la-kādhibūn|6:28|certainly are liars|لَ=la كَٰ=kā ذِ=dhi بُو=bū نَ=na
     leen|أَوۡ|aw|aw|2:19|Or|أَوۡ=aw
     leen|عَلَيۡهِ|ʿalayhi|ʿalayh|2:37|towards him|عَ=ʿa لَيۡ=lay هِ=hi
     leen|يَوۡمَ|yawma|yawm|2:113|(on the) Day|يَوۡ=yaw مَ=ma
-    leen|وَلَوۡ|walaw|walaw|2:20|And if|وَ=wa لَوۡ=law
+    leen|وَلَوۡ|wa-law|wa-law|2:20|And if|وَ=wa لَوۡ=law
     leen|خَيۡرٌ|khayrun|khayr|2:54|(is) better|خَيۡ=khay رٌ=run
     leen|إِلَيۡهِ|ilayhi|ilayh|2:28|to Him|إِ=i لَيۡ=lay هِ=hi
     leen|إِلَيۡكَ|ilayka|ilayk|2:4|to you|إِ=i لَيۡ=lay كَ=ka
@@ -257,32 +257,32 @@ enum ArabicReadingBank {
     leen|كَيۡفَ|kayfa|kayf|2:28|How|كَيۡ=kay فَ=fa
     leen|لَوۡ|law|law|2:96|if|لَوۡ=law
     leen|عَلَيۡكَ|ʿalayka|ʿalayk|2:252|to you|عَ=ʿa لَيۡ=lay كَ=ka
-    leen|وَيَوۡمَ|wayawma|wayawm|2:85|and (on the) Day|وَ=wa يَوۡ=yaw مَ=ma
-    leen|عَلَيۡهَا|ʿalayhaa|ʿalayhaa|2:142|[on it]|عَ=ʿa لَيۡ=lay هَا=haa
-    leen|بِغَيۡرِ|bighayri|bighayr|2:61|without (any)|بِ=bi غَيۡ=ghay رِ=ri
-    leen|عَلَيۡنَا|ʿalaynaa|ʿalaynaa|2:70|to us|عَ=ʿa لَيۡ=lay نَا=naa
-    leen|قَوۡمًا|qawman|qawmaa|3:86|a people|قَوۡ=qaw مًا=man
+    leen|وَيَوۡمَ|wa-yawma|wa-yawm|2:85|and (on the) Day|وَ=wa يَوۡ=yaw مَ=ma
+    leen|عَلَيۡهَا|ʿalayhā|ʿalayhā|2:142|[on it]|عَ=ʿa لَيۡ=lay هَا=hā
+    leen|بِغَيۡرِ|bi-ghayri|bi-ghayr|2:61|without (any)|بِ=bi غَيۡ=ghay رِ=ri
+    leen|عَلَيۡنَا|ʿalaynā|ʿalaynā|2:70|to us|عَ=ʿa لَيۡ=lay نَا=nā
+    leen|قَوۡمًا|qawman|qawmā|3:86|a people|قَوۡ=qaw مًا=man
     leen|غَيۡرَ|ghayra|ghayr|2:59|other (than)|غَيۡ=ghay رَ=ra
     leen|لَيۡسَ|laysa|lays|2:198|Not is|لَيۡ=lay سَ=sa
-    leen|يَٰقَوۡمِ|yaaqawmi|yaaqawm|2:54|O my people|يَٰ=yaa قَوۡ=qaw مِ=mi
-    leen|خَيۡرًا|khayran|khayraa|2:158|good|خَيۡ=khay رًا=ran
+    leen|يَٰقَوۡمِ|yā-qawmi|yā-qawm|2:54|O my people|يَٰ=yā قَوۡ=qaw مِ=mi
+    leen|خَيۡرًا|khayran|khayrā|2:158|good|خَيۡ=khay رًا=ran
     leen|يَوۡمِ|yawmi|yawm|1:4|(of the) Day|يَوۡ=yaw مِ=mi
-    leen|حَيۡثُ|Haythu|Hayth|2:35|(from) wherever|حَيۡ=Hay ثُ=thu
+    leen|حَيۡثُ|ḥaythu|ḥayth|2:35|(from) wherever|حَيۡ=ḥay ثُ=thu
     leen|قَوۡمٌ|qawmun|qawm|5:11|a people|قَوۡ=qaw مٌ=mun
-    leen|فَسَوۡفَ|fasawfa|fasawf|4:30|then soon|فَ=fa سَوۡ=saw فَ=fa
+    leen|فَسَوۡفَ|fa-sawfa|fa-sawf|4:30|then soon|فَ=fa سَوۡ=saw فَ=fa
     leen|قَوۡمٍ|qawmin|qawm|3:117|(of) a people|قَوۡ=qaw مٍ=min
-    leen|بَيۡنَهُمَا|baynahumaa|baynahumaa|4:128|between themselves|بَيۡ=bay نَ=na هُ=hu مَا=maa
+    leen|بَيۡنَهُمَا|baynahumā|baynahumā|4:128|between themselves|بَيۡ=bay نَ=na هُ=hu مَا=mā
     leen|خَيۡرُ|khayru|khayr|3:54|(is the) best|خَيۡ=khay رُ=ru
     leen|غَيۡرُ|ghayru|ghayr|4:95|other than|غَيۡ=ghay رُ=ru
-    leen|قَوۡلًا|qawlan|qawlaa|2:59|(the) word|قَوۡ=qaw لًا=lan
-    leen|قَوۡمِهِۦ|qawmihii|qawmih|6:83|his people|قَوۡ=qaw مِ=mi هِۦ=hii
+    leen|قَوۡلًا|qawlan|qawlā|2:59|(the) word|قَوۡ=qaw لًا=lan
+    leen|قَوۡمِهِۦ|qawmihī|qawmih|6:83|his people|قَوۡ=qaw مِ=mi هِۦ=hī
     leen|يَدَيۡهِ|yadayhi|yadayh|2:97|before it|يَ=ya دَيۡ=day هِ=hi
-    leen|وَلَوۡلَا|walawlaa|walawlaa|2:251|And if not|وَ=wa لَوۡ=law لَا=laa
-    leen|يَوۡمًا|yawman|yawmaa|2:48|a day|يَوۡ=yaw مًا=man
-    leen|فَكَيۡفَ|fakayfa|fakayf|3:25|Then how (will it be)|فَ=fa كَيۡ=kay فَ=fa
-    leen|إِلَيۡنَا|ilaynaa|ilaynaa|2:136|to us|إِ=i لَيۡ=lay نَا=naa
+    leen|وَلَوۡلَا|wa-lawlā|wa-lawlā|2:251|And if not|وَ=wa لَوۡ=law لَا=lā
+    leen|يَوۡمًا|yawman|yawmā|2:48|a day|يَوۡ=yaw مًا=man
+    leen|فَكَيۡفَ|fa-kayfa|fa-kayf|3:25|Then how (will it be)|فَ=fa كَيۡ=kay فَ=fa
+    leen|إِلَيۡنَا|ilaynā|ilaynā|2:136|to us|إِ=i لَيۡ=lay نَا=nā
     leen|رَيۡبَ|rayba|rayb|2:2|doubt|رَيۡ=ray بَ=ba
-    leen|لِقَوۡمٍ|liqawmin|liqawm|2:118|for people|لِ=li قَوۡ=qaw مٍ=min
+    leen|لِقَوۡمٍ|li-qawmin|li-qawm|2:118|for people|لِ=li قَوۡ=qaw مٍ=min
     leen|خَوۡفٌ|khawfun|khawf|2:38|fear|خَوۡ=khaw فٌ=fun
     leen|أَيۡنَ|ayna|ayn|2:148|Wherever|أَيۡ=ay نَ=na
     leen|وَيۡلٌ|waylun|wayl|45:7|Woe|وَيۡ=way لٌ=lun
@@ -293,762 +293,762 @@ enum ArabicReadingBank {
     sukoon|إِذۡ|idh|idh|2:131|When|إِذۡ=idh
     sukoon|هُمۡ|hum|hum|2:4|they|هُمۡ=hum
     sukoon|عَلَيۡهِمۡ|ʿalayhim|ʿalayhim|1:7|on them|عَ=ʿa لَيۡ=lay هِمۡ=him
-    sukoon|وَلَقَدۡ|walaqad|walaqad|2:65|And indeed|وَ=wa لَ=la قَدۡ=qad
+    sukoon|وَلَقَدۡ|wa-la-qad|wa-la-qad|2:65|And indeed|وَ=wa لَ=la قَدۡ=qad
     sukoon|عَلَيۡكُمۡ|ʿalaykum|ʿalaykum|2:40|upon you|عَ=ʿa لَيۡ=lay كُمۡ=kum
     sukoon|قَدۡ|qad|qad|2:60|Indeed|قَدۡ=qad
-    sukoon|وَهُمۡ|wahum|wahum|2:25|and they|وَ=wa هُمۡ=hum
+    sukoon|وَهُمۡ|wa-hum|wa-hum|2:25|and they|وَ=wa هُمۡ=hum
     sukoon|أَمۡ|am|am|2:6|or|أَمۡ=am
     sukoon|بَلۡ|bal|bal|2:100|Nay|بَلۡ=bal
     sukoon|إِنۡ|in|in|2:228|if|إِنۡ=in
     sukoon|لَمۡ|lam|lam|2:6|not|لَمۡ=lam
-    sukoon|تَعۡمَلُونَ|taʿmaluuna|taʿmaluun|2:74|you do|تَعۡ=taʿ مَ=ma لُو=luu نَ=na
+    sukoon|تَعۡمَلُونَ|taʿmalūna|taʿmalūn|2:74|you do|تَعۡ=taʿ مَ=ma لُو=lū نَ=na
     sukoon|بَعۡدِ|baʿdi|baʿd|2:27|after|بَعۡ=baʿ دِ=di
-    sukoon|يَعۡلَمُونَ|yaʿlamuuna|yaʿlamuun|2:13|they know|يَعۡ=yaʿ لَ=la مُو=muu نَ=na
-    sukoon|أَلَمۡ|alam|alam|2:33|Did not|أَ=a لَمۡ=lam
+    sukoon|يَعۡلَمُونَ|yaʿlamūna|yaʿlamūn|2:13|they know|يَعۡ=yaʿ لَ=la مُو=mū نَ=na
+    sukoon|أَلَمۡ|a-lam|a-lam|2:33|Did not|أَ=a لَمۡ=lam
     sukoon|مَنۡ|man|man|2:62|who|مَنۡ=man
     sukoon|قَبۡلُ|qablu|qabl|2:25|before|قَبۡ=qab لُ=lu
     sukoon|مِنۡهُمۡ|minhum|minhum|2:150|among them|مِنۡ=min هُمۡ=hum
     sukoon|هَلۡ|hal|hal|2:210|Are|هَلۡ=hal
-    sukoon|مِنۡهَا|minhaa|minhaa|2:25|therefrom|مِنۡ=min هَا=haa
+    sukoon|مِنۡهَا|minhā|minhā|2:25|therefrom|مِنۡ=min هَا=hā
     sukoon|أَنۡ|an|an|2:67|that|أَنۡ=an
     sukoon|بَعۡدَ|baʿda|baʿd|2:120|after|بَعۡ=baʿ دَ=da
-    sukoon|يَعۡمَلُونَ|yaʿmaluuna|yaʿmaluun|2:96|they do|يَعۡ=yaʿ مَ=ma لُو=luu نَ=na
-    sukoon|نَحۡنُ|naHnu|naHn|2:11|we|نَحۡ=naH نُ=nu
+    sukoon|يَعۡمَلُونَ|yaʿmalūna|yaʿmalūn|2:96|they do|يَعۡ=yaʿ مَ=ma لُو=lū نَ=na
+    sukoon|نَحۡنُ|naḥnu|naḥn|2:11|we|نَحۡ=naḥ نُ=nu
     sukoon|أَعۡلَمُ|aʿlamu|aʿlam|2:30|[I] know|أَعۡ=aʿ لَ=la مُ=mu
-    sukoon|تَعۡلَمُونَ|taʿlamuuna|taʿlamuun|2:22|[you] know|تَعۡ=taʿ لَ=la مُو=muu نَ=na
+    sukoon|تَعۡلَمُونَ|taʿlamūna|taʿlamūn|2:22|[you] know|تَعۡ=taʿ لَ=la مُو=mū نَ=na
     sukoon|مِنۡهُ|minhu|minh|2:60|from it|مِنۡ=min هُ=hu
     sukoon|عَنۡهُمۡ|ʿanhum|ʿanhum|3:10|[for] them|عَنۡ=ʿan هُمۡ=hum
-    sukoon|فَقَدۡ|faqad|faqad|2:108|so certainly|فَ=fa قَدۡ=qad
-    sukoon|تَجۡرِي|tajrii|tajrii|2:25|flow|تَجۡ=taj رِي=rii
-    sukoon|فِرۡعَوۡنَ|firʿawna|firʿawn|2:49|(of) Firaun|فِرۡ=fir عَوۡ=ʿaw نَ=na
-    sukoon|وَلَمۡ|walam|walam|2:247|and not|وَ=wa لَمۡ=lam
-    sukoon|وَمَنۡ|waman|waman|2:114|And who|وَ=wa مَنۡ=man
+    sukoon|فَقَدۡ|fa-qad|fa-qad|2:108|so certainly|فَ=fa قَدۡ=qad
+    sukoon|تَجۡرِي|tajrī|tajrī|2:25|flow|تَجۡ=taj رِي=rī
+    sukoon|فِرۡعَوۡنَ|firʿawna|firʿawn|2:49|(of) Firʿawn|فِرۡ=fir عَوۡ=ʿaw نَ=na
+    sukoon|وَلَمۡ|wa-lam|wa-lam|2:247|and not|وَ=wa لَمۡ=lam
+    sukoon|وَمَنۡ|wa-man|wa-man|2:114|And who|وَ=wa مَنۡ=man
     sukoon|بَيۡنَهُمۡ|baynahum|baynahum|2:113|between them|بَيۡ=bay نَ=na هُمۡ=hum
-    sukoon|أَصۡحَٰبُ|aSHaabu|aSHaab|2:39|(are the) companions|أَصۡ=aS حَٰ=Haa بُ=bu
-    sukoon|أَرۡسَلۡنَا|arsalnaa|arsalnaa|2:151|We sent|أَرۡ=ar سَلۡ=sal نَا=naa
-    sukoon|وَقَدۡ|waqad|waqad|2:75|while indeed|وَ=wa قَدۡ=qad
-    sukoon|وَلَهُمۡ|walahum|walahum|2:7|And for them|وَ=wa لَ=la هُمۡ=hum
-    sukoon|يَهۡدِي|yahdii|yahdii|2:142|He guides|يَهۡ=yah دِي=dii
-    sukoon|إِبۡرَٰهِيمَ|ibraahiima|ibraahiim|3:33|(of) Ibrahim|إِبۡ=ib رَٰ=raa هِي=hii مَ=ma
-    sukoon|بَعۡضٍ|baʿDin|baʿD|2:76|some (others)|بَعۡ=baʿ ضٍ=Deen
+    sukoon|أَصۡحَٰبُ|aṣḥābu|aṣḥāb|2:39|(are the) companions|أَصۡ=aṣ حَٰ=ḥā بُ=bu
+    sukoon|أَرۡسَلۡنَا|arsalnā|arsalnā|2:151|We sent|أَرۡ=ar سَلۡ=sal نَا=nā
+    sukoon|وَقَدۡ|wa-qad|wa-qad|2:75|while indeed|وَ=wa قَدۡ=qad
+    sukoon|وَلَهُمۡ|wa-lahum|wa-lahum|2:7|And for them|وَ=wa لَ=la هُمۡ=hum
+    sukoon|يَهۡدِي|yahdī|yahdī|2:142|He guides|يَهۡ=yah دِي=dī
+    sukoon|إِبۡرَٰهِيمَ|ibrāhīma|ibrāhīm|3:33|(of) Ibrāhīm|إِبۡ=ib رَٰ=rā هِي=hī مَ=ma
+    sukoon|بَعۡضٍ|baʿḍin|baʿḍ|2:76|some (others)|بَعۡ=baʿ ضٍ=ḍin
     sukoon|عَنۡهُ|ʿanhu|ʿanh|4:31|from [it]|عَنۡ=ʿan هُ=hu
-    sukoon|وَجَعَلۡنَا|wajaʿalnaa|wajaʿalnaa|5:13|and We made|وَ=wa جَ=ja عَلۡ=ʿal نَا=naa
-    sukoon|لَقَدۡ|laqad|laqad|3:164|Certainly|لَ=la قَدۡ=qad
-    sukoon|أَوَلَمۡ|awalam|awalam|2:260|Have not|أَ=a وَ=wa لَمۡ=lam
+    sukoon|وَجَعَلۡنَا|wa-jaʿalnā|wa-jaʿalnā|5:13|and We made|وَ=wa جَ=ja عَلۡ=ʿal نَا=nā
+    sukoon|لَقَدۡ|la-qad|la-qad|3:164|Certainly|لَ=la قَدۡ=qad
+    sukoon|أَوَلَمۡ|a-wa-lam|a-wa-lam|2:260|Have not|أَ=a وَ=wa لَمۡ=lam
     sukoon|عَنۡ|ʿan|ʿan|2:119|about|عَنۡ=ʿan
-    sukoon|تَحۡتِهَا|taHtihaa|taHtihaa|2:25|under them|تَحۡ=taH تِ=ti هَا=haa
-    sukoon|فَهُمۡ|fahum|fahum|2:18|so they|فَ=fa هُمۡ=hum
+    sukoon|تَحۡتِهَا|taḥtihā|taḥtihā|2:25|under them|تَحۡ=taḥ تِ=ti هَا=hā
+    sukoon|فَهُمۡ|fa-hum|fa-hum|2:18|so they|فَ=fa هُمۡ=hum
     sukoon|إِلَيۡهِمۡ|ilayhim|ilayhim|3:77|at them|إِ=i لَيۡ=lay هِمۡ=him
-    sukoon|وَمِنۡ|wamin|wamin|2:149|And from|وَ=wa مِنۡ=min
+    sukoon|وَمِنۡ|wa-min|wa-min|2:149|And from|وَ=wa مِنۡ=min
     sukoon|عِلۡمٍ|ʿilmin|ʿilm|4:157|(any) knowledge|عِلۡ=ʿil مٍ=min
     sukoon|قَبۡلِهِمۡ|qablihim|qablihim|3:11|before them|قَبۡ=qab لِ=li هِمۡ=him
     sukoon|قَبۡلِكَ|qablika|qablik|2:4|before you|قَبۡ=qab لِ=li كَ=ka
     sukoon|مَرۡيَمَ|maryama|maryam|2:87|(of) Maryam|مَرۡ=mar يَ=ya مَ=ma
-    sukoon|جَعَلۡنَا|jaʿalnaa|jaʿalnaa|2:125|We made|جَ=ja عَلۡ=ʿal نَا=naa
+    sukoon|جَعَلۡنَا|jaʿalnā|jaʿalnā|2:125|We made|جَ=ja عَلۡ=ʿal نَا=nā
     sukoon|تِلۡكَ|tilka|tilk|2:111|That|تِلۡ=til كَ=ka
     sukoon|بِكُمۡ|bikum|bikum|2:282|for you|بِ=bi كُمۡ=kum
-    sukoon|ذَٰلِكُمۡ|dhaalikum|dhaalikum|2:54|That|ذَٰ=dhaa لِ=li كُمۡ=kum
+    sukoon|ذَٰلِكُمۡ|dhālikum|dhālikum|2:54|That|ذَٰ=dhā لِ=li كُمۡ=kum
     sukoon|بِهِمۡ|bihim|bihim|2:15|at them|بِ=bi هِمۡ=him
     sukoon|قَبۡلِ|qabli|qabl|2:237|before|قَبۡ=qab لِ=li
     shaddah|إِنَّ|inna|inn|2:6|Indeed|إِ=i نَّ=nna
-    shaddah|إِلَّا|illaa|illaa|2:26|except|إِ=i لَّا=llaa
+    shaddah|إِلَّا|illā|illā|2:26|except|إِ=i لَّا=llā
     shaddah|ثُمَّ|thumma|thumm|2:28|then|ثُ=thu مَّ=mma
-    shaddah|إِنَّهُۥ|innahuu|innah|2:37|Indeed He|إِ=i نَّ=nna هُۥ=huu
+    shaddah|إِنَّهُۥ|innahū|innah|2:37|Indeed He|إِ=i نَّ=nna هُۥ=hū
     shaddah|كُلِّ|kulli|kull|2:20|every|كُ=ku لِّ=lli
-    shaddah|إِنَّا|innaa|innaa|2:14|Indeed, we|إِ=i نَّا=nnaa
+    shaddah|إِنَّا|innā|innā|2:14|Indeed, we|إِ=i نَّا=nnā
     shaddah|أَنَّ|anna|ann|2:25|that|أَ=a نَّ=nna
-    shaddah|حَتَّىٰ|Hattaa|Hattaa|2:55|until|حَ=Ha تَّىٰ=ttaa
-    shaddah|إِنَّمَا|innamaa|innamaa|2:11|Only|إِ=i نَّ=nna مَا=maa
+    shaddah|حَتَّىٰ|ḥattā|ḥattā|2:55|until|حَ=ḥa تَّىٰ=ttā
+    shaddah|إِنَّمَا|innamā|innamā|2:11|Only|إِ=i نَّ=nna مَا=mā
     shaddah|رَبِّ|rabbi|rabb|1:2|the Lord|رَ=ra بِّ=bbi
-    shaddah|إِنِّي|innii|innii|2:30|Indeed, I (am)|إِ=i نِّي=nnii
+    shaddah|إِنِّي|innī|innī|2:30|Indeed, I (am)|إِ=i نِّي=nnī
     shaddah|رَبِّكَ|rabbika|rabbik|6:115|(of) your Lord|رَ=ra بِّ=bbi كَ=ka
-    shaddah|فَلَمَّا|falammaa|falammaa|2:89|then when|فَ=fa لَ=la مَّا=mmaa
-    shaddah|رَبِّي|rabbii|rabbii|3:51|(is) my Lord|رَ=ra بِّي=bbii
-    shaddah|كُنَّا|kunnaa|kunnaa|4:97|We were|كُ=ku نَّا=nnaa
+    shaddah|فَلَمَّا|fa-lammā|fa-lammā|2:89|then when|فَ=fa لَ=la مَّا=mmā
+    shaddah|رَبِّي|rabbī|rabbī|3:51|(is) my Lord|رَ=ra بِّي=bbī
+    shaddah|كُنَّا|kunnā|kunnā|4:97|We were|كُ=ku نَّا=nnā
     shaddah|رَبِّهِمۡ|rabbihim|rabbihim|2:46|their Lord|رَ=ra بِّ=bbi هِمۡ=him
     shaddah|إِنَّهُمۡ|innahum|innahum|2:12|indeed they|إِ=i نَّ=nna هُمۡ=hum
     shaddah|جَهَنَّمَ|jahannama|jahannam|3:12|Hell|جَ=ja هَ=ha نَّ=nna مَ=ma
-    shaddah|وَلَٰكِنَّ|walaakinna|walaakinn|2:102|[and] but|وَ=wa لَٰ=laa كِ=ki نَّ=nna
+    shaddah|وَلَٰكِنَّ|wa-lākinna|wa-lākinn|2:102|[and] but|وَ=wa لَٰ=lā كِ=ki نَّ=nna
     shaddah|رَبَّكَ|rabbaka|rabbak|2:61|(to) your Lord|رَ=ra بَّ=bba كَ=ka
-    shaddah|مِمَّا|mimmaa|mimmaa|2:36|from what|مِ=mi مَّا=mmaa
+    shaddah|مِمَّا|mimmā|mimmā|2:36|from what|مِ=mi مَّا=mmā
     shaddah|لَعَلَّكُمۡ|laʿallakum|laʿallakum|2:21|so that you may|لَ=la عَ=ʿa لَّ=lla كُمۡ=kum
-    shaddah|لِلَّذِينَ|lilladhiina|lilladhiin|2:212|for those who|لِ=li لَّ=lla ذِي=dhii نَ=na
+    shaddah|لِلَّذِينَ|li-lladhīna|li-lladhīn|2:212|for those who|لِ=li لَّ=lla ذِي=dhī نَ=na
     shaddah|كُلَّ|kulla|kull|2:276|every|كُ=ku لَّ=lla
     shaddah|إِنَّكَ|innaka|innak|2:32|Indeed You|إِ=i نَّ=nna كَ=ka
-    shaddah|عَمَّا|ʿammaa|ʿammaa|2:74|of what|عَ=ʿa مَّا=mmaa
-    shaddah|أَلَّا|allaa|allaa|2:229|that not|أَ=a لَّا=llaa
-    shaddah|رَبَّنَا|rabbanaa|rabbanaa|2:127|(saying), "Our Lord|رَ=ra بَّ=bba نَا=naa
-    shaddah|يُحِبُّ|yuHibbu|yuHibb|2:190|like|يُ=yu حِ=Hi بُّ=bbu
-    shaddah|جَنَّٰتٍ|jannaatin|jannaat|2:25|(will be) Gardens|جَ=ja نَّٰ=nnaa تٍ=tin
+    shaddah|عَمَّا|ʿammā|ʿammā|2:74|of what|عَ=ʿa مَّا=mmā
+    shaddah|أَلَّا|allā|allā|2:229|that not|أَ=a لَّا=llā
+    shaddah|رَبَّنَا|rabbanā|rabbanā|2:127|(saying), "Our Lord|رَ=ra بَّ=bba نَا=nā
+    shaddah|يُحِبُّ|yuḥibbu|yuḥibb|2:190|like|يُ=yu حِ=ḥi بُّ=bbu
+    shaddah|جَنَّٰتٍ|jannātin|jannāt|2:25|(will be) Gardens|جَ=ja نَّٰ=nnā تٍ=tin
     shaddah|لَعَلَّهُمۡ|laʿallahum|laʿallahum|2:186|so that they may|لَ=la عَ=ʿa لَّ=lla هُمۡ=hum
-    shaddah|بِكُلِّ|bikulli|bikull|2:29|of every|بِ=bi كُ=ku لِّ=lli
+    shaddah|بِكُلِّ|bi-kulli|bi-kull|2:29|of every|بِ=bi كُ=ku لِّ=lli
     shaddah|أَنَّهُمۡ|annahum|annahum|2:103|[that] they|أَ=a نَّ=nna هُمۡ=hum
-    shaddah|رَبِّكُمَا|rabbikumaa|rabbikumaa|55:13|(of) your Lord|رَ=ra بِّ=bbi كُ=ku مَا=maa
-    shaddah|تُكَذِّبَانِ|tukadhdhibaani|tukadhdhibaan|55:13|will you both deny|تُ=tu كَ=ka ذِّ=dhdhi بَا=baa نِ=ni
-    shaddah|وَلَمَّا|walammaa|walammaa|2:89|And when|وَ=wa لَ=la مَّا=mmaa
+    shaddah|رَبِّكُمَا|rabbikumā|rabbikumā|55:13|(of) your Lord|رَ=ra بِّ=bbi كُ=ku مَا=mā
+    shaddah|تُكَذِّبَانِ|tukadhdhibāni|tukadhdhibān|55:13|will you both deny|تُ=tu كَ=ka ذِّ=dhdhi بَا=bā نِ=ni
+    shaddah|وَلَمَّا|wa-lammā|wa-lammā|2:89|And when|وَ=wa لَ=la مَّا=mmā
     shaddah|إِلَيَّ|ilayya|ilayy|3:55|to Myself|إِ=i لَ=la يَّ=yya
     shaddah|أُمَّةٍ|ummatin|ummah|3:110|(of) people|أُ=u مَّ=mma ةٍ=tin
-    shaddah|لَمَّا|lammaa|lammaa|6:5|when|لَ=la مَّا=mmaa
+    shaddah|لَمَّا|lammā|lammā|6:5|when|لَ=la مَّا=mmā
     shaddah|إِنَّكُمۡ|innakum|innakum|2:54|Indeed, you|إِ=i نَّ=nna كُمۡ=kum
     shaddah|رَبُّكُمۡ|rabbukum|rabbukum|6:54|your Lord|رَ=ra بُّ=bbu كُمۡ=kum
-    shaddah|رَبِّهِۦ|rabbihii|rabbih|2:112|his Lord|رَ=ra بِّ=bbi هِۦ=hii
+    shaddah|رَبِّهِۦ|rabbihī|rabbih|2:112|his Lord|رَ=ra بِّ=bbi هِۦ=hī
     shaddah|كَذَّبَ|kadhdhaba|kadhdhab|6:21|rejects|كَ=ka ذَّ=dhdha بَ=ba
     shaddah|عَدُوٌّ|ʿaduwwun|ʿaduww|2:36|(as) enemy|عَ=ʿa دُ=du وٌّ=wwun
-    shaddah|تَتَّقُونَ|tattaquuna|tattaquun|2:21|become righteous|تَ=ta تَّ=tta قُو=quu نَ=na
-    shaddah|ضَلَّ|Dalla|Dall|2:108|he went astray (from)|ضَ=Da لَّ=lla
+    shaddah|تَتَّقُونَ|tattaqūna|tattaqūn|2:21|become righteous|تَ=ta تَّ=tta قُو=qū نَ=na
+    shaddah|ضَلَّ|ḍalla|ḍall|2:108|he went astray (from)|ضَ=ḍa لَّ=lla
     shaddah|رَبُّ|rabbu|rabb|6:164|(is) the Lord|رَ=ra بُّ=bbu
     shaddah|أَشَدُّ|ashaddu|ashadd|2:74|stronger|أَ=a شَ=sha دُّ=ddu
-    shaddah|أَيَّامٍ|ayyaamin|ayyaam|2:184|days|أَ=a يَّا=yyaa مٍ=min
+    shaddah|أَيَّامٍ|ayyāmin|ayyām|2:184|days|أَ=a يَّا=yyā مٍ=min
     shaddah|جَهَنَّمُ|jahannamu|jahannam|2:206|(is) Hell|جَ=ja هَ=ha نَّ=nna مُ=mu
-    shaddah|يَتَّقُونَ|yattaquuna|yattaquun|2:187|(become) righteous|يَ=ya تَّ=tta قُو=quu نَ=na
-    shaddah|حَرَّمَ|Harrama|Harram|2:173|He has forbidden|حَ=Ha رَّ=rra مَ=ma
-    shaddah|حَقًّا|Haqqan|Haqqaa|2:180|a duty|حَ=Ha قًّا=qqan
-    shaddah|أَنَّهُۥ|annahuu|annah|3:18|that [He]|أَ=a نَّ=nna هُۥ=huu
-    shaddah|تَذَكَّرُونَ|tadhakkaruuna|tadhakkaruun|6:152|remember|تَ=ta ذَ=dha كَّ=kka رُو=ruu نَ=na
+    shaddah|يَتَّقُونَ|yattaqūna|yattaqūn|2:187|(become) righteous|يَ=ya تَّ=tta قُو=qū نَ=na
+    shaddah|حَرَّمَ|ḥarrama|ḥarram|2:173|He has forbidden|حَ=ḥa رَّ=rra مَ=ma
+    shaddah|حَقًّا|ḥaqqan|ḥaqqā|2:180|a duty|حَ=ḥa قًّا=qqan
+    shaddah|أَنَّهُۥ|annahū|annah|3:18|that [He]|أَ=a نَّ=nna هُۥ=hū
+    shaddah|تَذَكَّرُونَ|tadhakkarūna|tadhakkarūn|6:152|remember|تَ=ta ذَ=dha كَّ=kka رُو=rū نَ=na
     shaddah|أَوَّلَ|awwala|awwal|2:41|(the) first|أَ=a وَّ=wwa لَ=la
-    shaddah|رَبُّنَا|rabbunaa|rabbunaa|2:139|(is) our Lord|رَ=ra بُّ=bbu نَا=naa
-    shaddah|وَكُنَّا|wakunnaa|wakunnaa|7:173|and we are|وَ=wa كُ=ku نَّا=nnaa
-    shaddah|أَنَّىٰ|annaa|annaa|2:223|when|أَ=a نَّىٰ=nnaa
+    shaddah|رَبُّنَا|rabbunā|rabbunā|2:139|(is) our Lord|رَ=ra بُّ=bbu نَا=nā
+    shaddah|وَكُنَّا|wa-kunnā|wa-kunnā|7:173|and we are|وَ=wa كُ=ku نَّا=nnā
+    shaddah|أَنَّىٰ|annā|annā|2:223|when|أَ=a نَّىٰ=nnā
     shaddah|عَلَيَّ|ʿalayya|ʿalayy|4:72|[on] me|عَ=ʿa لَ=la يَّ=yya
     shaddah|رَبَّكُمۡ|rabbakum|rabbakum|7:55|your Lord|رَ=ra بَّ=bba كُمۡ=kum
-    shaddah|حَقَّ|Haqqa|Haqq|2:121|(as it has the) right|حَ=Ha قَّ=qqa
+    shaddah|حَقَّ|ḥaqqa|ḥaqq|2:121|(as it has the) right|حَ=ḥa قَّ=qqa
     shaddah|شَكٍّ|shakkin|shakk|4:157|doubt|شَ=sha كٍّ=kkin
     shaddah|أُمَّةً|ummatan|ummah|2:128|a community|أُ=u مَّ=mma ةً=tan
-    mixed|شَيۡءٍ|shay'in|shay'|2:20|thing|شَيۡ=shay ءٍ='in
-    mixed|يَٰٓأَيُّهَا|yaaaa'ayyuhaa|yaaaa'ayyuhaa|2:21|O|يَٰٓ=yaaaa أَ='a يُّ=yyu هَا=haa
-    mixed|وَإِذَا|wa'idhaa|wa'idhaa|2:11|And when|وَ=wa إِ='i ذَا=dhaa
-    mixed|يَشَآءُ|yashaaaa'u|yashaaaa'|2:90|He wills|يَ=ya شَآ=shaaaa ءُ='u
-    mixed|يُؤۡمِنُونَ|yu'minuuna|yu'minuun|2:3|believe|يُؤۡ=yu' مِ=mi نُو=nuu نَ=na
-    mixed|وَإِنَّ|wa'inna|wa'inn|2:74|And indeed|وَ=wa إِ='i نَّ=nna
-    mixed|فَإِذَا|fa'idhaa|fa'idhaa|2:200|Then when|فَ=fa إِ='i ذَا=dhaa
-    mixed|فَإِنَّ|fa'inna|fa'inn|2:61|so indeed|فَ=fa إِ='i نَّ=nna
-    mixed|وَإِذۡ|wa'idh|wa'idh|2:30|And when|وَ=wa إِذۡ='idh
-    mixed|يَوۡمَئِذٍ|yawma'idhin|yawma'idh|3:167|that day|يَوۡ=yaw مَ=ma ئِ='i ذٍ=dhin
-    mixed|جَآءَ|jaaaa'a|jaaaa'|4:43|came|جَآ=jaaaa ءَ='a
-    mixed|شَآءَ|shaaaa'a|shaaaa'|2:20|had willed|شَآ=shaaaa ءَ='a
-    mixed|وَأَنَّ|wa'anna|wa'ann|2:165|and [that]|وَ=wa أَ='a نَّ=nna
-    mixed|هَٰٓؤُلَآءِ|haaaa'ulaaaa'i|haaaa'ulaaaa'|2:31|(of) these|هَٰٓ=haaaa ؤُ='u لَآ=laaaa ءِ='i
-    mixed|إِسۡرَٰٓءِيلَ|israaaa'iila|israaaa'iil|2:40|(of) Israel|إِسۡ=is رَٰٓ=raaaa ءِي='ii لَ=la
-    mixed|فَبِأَيِّ|fabi'ayyi|fabi'ayy|7:185|So in what|فَ=fa بِ=bi أَ='a يِّ=yyi
-    mixed|ءَالَآءِ|aalaaaa'i|aalaaaa'|53:55|the Favors|ءَا=aa لَآ=laaaa ءِ='i
-    mixed|بَنِيٓ|baniiii|baniiii|2:83|(from the) Children|بَ=ba نِيٓ=niiii
-    mixed|ءَامَنَّا|aamannaa|aamannaa|2:8|We believed|ءَا=aa مَ=ma نَّا=nnaa
-    mixed|وَإِنَّا|wa'innaa|wa'innaa|5:22|and indeed, we|وَ=wa إِ='i نَّا=nnaa
-    mixed|فَإِنَّمَا|fa'innamaa|fa'innamaa|2:117|[so] only|فَ=fa إِ='i نَّ=nna مَا=maa
-    mixed|أَوۡلِيَآءَ|awliyaaaa'a|awliyaaaa'|3:28|(as) allies|أَوۡ=aw لِ=li يَآ=yaaaa ءَ='a
-    mixed|ءَامَنَ|aamana|aaman|2:13|believed|ءَا=aa مَ=ma نَ=na
-    mixed|مَآءً|maaaa'an|maaaa'aa|2:22|water|مَآ=maaaa ءً='an
-    mixed|وَأَمَّا|wa'ammaa|wa'ammaa|2:26|And as for|وَ=wa أَ='a مَّا=mmaa
-    mixed|فَإِنۡ|fa'in|fa'in|2:137|So if|فَ=fa إِنۡ='in
-    mixed|بِأَنَّهُمۡ|bi'annahum|bi'annahum|2:61|because they|بِ=bi أَ='a نَّ=nna هُمۡ=hum
-    mixed|وَإِنَّهُۥ|wa'innahuu|wa'innah|2:130|and indeed he|وَ=wa إِ='i نَّ=nna هُۥ=huu
-    mixed|بِإِذۡنِ|bi'idhni|bi'idhn|2:97|by (the) permission|بِ=bi إِذۡ='idh نِ=ni
-    mixed|ءَايَةً|aayatan|aayah|2:259|a sign|ءَا=aa يَ=ya ةً=tan
-    mixed|وَإِلَيۡهِ|wa'ilayhi|wa'ilayh|2:245|and to Him|وَ=wa إِ='i لَيۡ=lay هِ=hi
-    mixed|فَأَمَّا|fa'ammaa|fa'ammaa|2:26|Then as for|فَ=fa أَ='a مَّا=mmaa
-    mixed|ءَايَٰتِ|aayaati|aayaat|2:231|(the) Verses|ءَا=aa يَٰ=yaa تِ=ti
-    mixed|ءَايَٰتِنَا|aayaatinaa|aayaatinaa|2:151|Our verses|ءَا=aa يَٰ=yaa تِ=ti نَا=naa
-    mixed|وَإِنۡ|wa'in|wa'in|2:78|and not|وَ=wa إِنۡ='in
-    mixed|ءَايَٰتِهِۦ|aayaatihii|aayaatih|2:73|His Signs|ءَا=aa يَٰ=yaa تِ=ti هِۦ=hii
-    mixed|يُؤۡمِنُ|yu'minu|yu'min|2:232|believes|يُؤۡ=yu' مِ=mi نُ=nu
-    mixed|ءَاتَيۡنَا|aataynaa|aataynaa|2:53|We gave|ءَا=aa تَيۡ=tay نَا=naa
-    mixed|وَبِئۡسَ|wabi'sa|wabi's|2:126|and evil|وَ=wa بِئۡ=bi' سَ=sa
-    mixed|جَزَآءً|jazaaaa'an|jazaaaa'aa|5:38|(as) a recompense|جَ=ja زَآ=zaaaa ءً='an
-    mixed|جَآءَهُمۡ|jaaaa'ahum|jaaaa'ahum|2:89|came to them|جَآ=jaaaa ءَ='a هُمۡ=hum
-    mixed|بِأَنَّ|bi'anna|bi'ann|2:176|(is) because|بِ=bi أَ='a نَّ=nna
-    mixed|يَأۡتِيَ|ya'tiya|ya'tiy|2:109|brings|يَأۡ=ya' تِ=ti يَ=ya
-    mixed|فَإِنَّهُۥ|fa'innahuu|fa'innah|2:97|then indeed he|فَ=fa إِ='i نَّ=nna هُۥ=huu
-    mixed|أَوۡحَيۡنَآ|awHaynaaaa|awHaynaaaa|4:163|have revealed|أَوۡ=aw حَيۡ=Hay نَآ=naaaa
-    mixed|يَسۡتَهۡزِءُونَ|yastahzi'uuna|yastahzi'uun|6:5|mock|يَسۡ=yas تَهۡ=tah زِ=zi ءُو='uu نَ=na
-    mixed|ءَادَمَ|aadama|aadam|2:31|Adam|ءَا=aa دَ=da مَ=ma
-    mixed|ءَايَٰتُ|aayaatu|aayaat|2:252|(are the) Verses|ءَا=aa يَٰ=yaa تُ=tu
-    mixed|يَٰٓأَهۡلَ|yaaaa'ahla|yaaaa'ahl|3:64|O People|يَٰٓ=yaaaa أَهۡ='ah لَ=la
-    mixed|ءَالِهَةً|aalihatan|aalihah|6:19|(there are) gods|ءَا=aa لِ=li هَ=ha ةً=tan
-    mixed|ءَايَةٍ|aayatin|aayah|2:106|a sign|ءَا=aa يَ=ya ةٍ=tin
-    mixed|دَآبَّةٍ|daaaabbatin|daaaabbah|2:164|moving creature|دَآ=daaaa بَّ=bba ةٍ=tin
-    mixed|وَإِنِّي|wa'innii|wa'innii|3:36|And that I|وَ=wa إِ='i نِّي=nnii
-    mixed|أَرَءَيۡتُمۡ|ara'aytum|ara'aytum|6:46|Have you seen|أَ=a رَ=ra ءَيۡ='ay تُمۡ=tum
-    mixed|ءَالَ|aala|aal|2:50|(the) people|ءَا=aa لَ=la
-    mixed|شَيۡءٌ|shay'un|shay'|2:178|anything|شَيۡ=shay ءٌ='un
-    article|ٱللَّهِ|allaahi|allaah|1:1|(of) Allah|
-    article|ٱلَّذِينَ|al-ladhiina|al-ladhiin|1:7|(of) those|ٱ=al- لَّ=la ذِي=dhii نَ=na
-    article|ٱللَّهُ|allaahu|allaah|2:7|Allah|
-    article|وَٱللَّهُ|wallaahu|wallaah|2:19|And Allah|
-    article|ٱلۡأَرۡضِ|al-arDi|al-arD|2:11|the earth|ٱلۡ=al- أَرۡ=ar ضِ=Di
-    article|ٱلَّذِي|al-ladhii|al-ladhii|2:17|(of) the one who|ٱ=al- لَّ=la ذِي=dhii
-    article|ٱلسَّمَٰوَٰتِ|as-samaawaati|as-samaawaat|2:33|(of) the heavens|ٱل=as- سَّ=sa مَٰ=maa وَٰ=waa تِ=ti
-    article|وَٱلَّذِينَ|wal-ladhiina|wal-ladhiin|2:4|And those who|وَٱ=wal- لَّ=la ذِي=dhii نَ=na
-    article|بِٱللَّهِ|billaahi|billaah|2:8|in Allah|
-    article|ٱلدُّنۡيَا|ad-dunyaa|ad-dunyaa|2:85|(of) the world|ٱل=ad- دُّنۡ=dun يَا=yaa
-    article|وَٱلۡأَرۡضِ|wal-arDi|wal-arD|2:33|and the earth|وَٱلۡ=wal- أَرۡ=ar ضِ=Di
-    article|لِلَّهِ|lillaahi|lillaah|1:2|(be) to Allah|
-    article|ٱلنَّاسِ|an-naasi|an-naas|2:8|the people|ٱل=an- نَّا=naa سِ=si
-    article|ٱلسَّمَآءِ|as-samaaaa'i|as-samaaaa'|2:19|the sky|ٱل=as- سَّ=sa مَآ=maaaa ءِ='i
-    article|ٱلۡكِتَٰبَ|al-kitaaba|al-kitaab|2:44|the Book|ٱلۡ=al- كِ=ki تَٰ=taa بَ=ba
-    article|ٱلۡمُؤۡمِنِينَ|al-mu'miniina|al-mu'miniin|2:223|(to) the believers|ٱلۡ=al- مُؤۡ=mu' مِ=mi نِي=nii نَ=na
-    article|ٱلۡكِتَٰبِ|al-kitaabi|al-kitaab|2:85|the Book|ٱلۡ=al- كِ=ki تَٰ=taa بِ=bi
-    article|بِٱلۡحَقِّ|bil-Haqqi|bil-Haqq|2:71|with the truth|بِٱلۡ=bil- حَ=Ha قِّ=qqi
-    article|ٱلنَّارِ|an-naari|an-naar|2:39|(of) the Fire|ٱل=an- نَّا=naa رِ=ri
-    article|ٱلۡقِيَٰمَةِ|al-qiyaamati|al-qiyaamah|2:85|of [the] Resurrection|ٱلۡ=al- قِ=qi يَٰ=yaa مَ=ma ةِ=ti
-    article|ٱلظَّٰلِمِينَ|adh-Dhaalimiina|adh-Dhaalimiin|2:35|the wrongdoers|ٱل=aDh- ظَّٰ=Dhaa لِ=li مِي=mii نَ=na
-    article|ٱلۡعَٰلَمِينَ|al-ʿaalamiina|al-ʿaalamiin|1:2|of the universe|ٱلۡ=al- عَٰ=ʿaa لَ=la مِي=mii نَ=na
-    article|ٱلصَّٰلِحَٰتِ|aS-SaaliHaati|aS-SaaliHaat|2:25|[the] righteous deeds|ٱل=aS- صَّٰ=Saa لِ=li حَٰ=Haa تِ=ti
-    article|ٱلۡكَٰفِرِينَ|al-kaafiriina|al-kaafiriin|2:34|the disbelievers|ٱلۡ=al- كَٰ=kaa فِ=fi رِي=rii نَ=na
-    article|ٱلۡحَقُّ|al-Haqqu|al-Haqq|2:26|(is) the truth|ٱلۡ=al- حَ=Ha قُّ=qqu
-    article|ٱلنَّاسَ|an-naasa|an-naas|2:44|[the] people|ٱل=an- نَّا=naa سَ=sa
-    article|ٱلۡعَزِيزُ|al-ʿaziizu|al-ʿaziiz|2:129|the All-Mighty|ٱلۡ=al- عَ=ʿa زِي=zii زُ=zu
-    article|ٱلۡأَرۡضَ|al-arDa|al-arD|2:22|the earth|ٱلۡ=al- أَرۡ=ar ضَ=Da
-    article|ٱلَّتِي|al-latii|al-latii|2:24|whose|ٱ=al- لَّ=la تِي=tii
-    article|وَٱلۡأَرۡضَ|wal-arDa|wal-arD|2:255|and the earth|وَٱلۡ=wal- أَرۡ=ar ضَ=Da
-    article|ٱلۡأَنۡهَٰرُ|al-anhaaru|al-anhaar|2:25|the rivers|ٱلۡ=al- أَنۡ=an هَٰ=haa رُ=ru
+    mixed|شَيۡءٍ|shayʾin|shayʾ|2:20|thing|شَيۡ=shay ءٍ=ʾin
+    mixed|يَٰٓأَيُّهَا|yā-ayyuhā|yā-ayyuhā|2:21|O|يَٰٓ=yā أَ=ʾa يُّ=yyu هَا=hā
+    mixed|وَإِذَا|wa-idhā|wa-idhā|2:11|And when|وَ=wa إِ=ʾi ذَا=dhā
+    mixed|يَشَآءُ|yashāʾu|yashāʾ|2:90|He wills|يَ=ya شَآ=shā ءُ=ʾu
+    mixed|يُؤۡمِنُونَ|yuʾminūna|yuʾminūn|2:3|believe|يُؤۡ=yuʾ مِ=mi نُو=nū نَ=na
+    mixed|وَإِنَّ|wa-inna|wa-inn|2:74|And indeed|وَ=wa إِ=ʾi نَّ=nna
+    mixed|فَإِذَا|fa-idhā|fa-idhā|2:200|Then when|فَ=fa إِ=ʾi ذَا=dhā
+    mixed|فَإِنَّ|fa-inna|fa-inn|2:61|so indeed|فَ=fa إِ=ʾi نَّ=nna
+    mixed|وَإِذۡ|wa-idh|wa-idh|2:30|And when|وَ=wa إِذۡ=ʾidh
+    mixed|يَوۡمَئِذٍ|yawmaʾidhin|yawmaʾidh|3:167|that day|يَوۡ=yaw مَ=ma ئِ=ʾi ذٍ=dhin
+    mixed|جَآءَ|jāʾa|jāʾ|4:43|came|جَآ=jā ءَ=ʾa
+    mixed|شَآءَ|shāʾa|shāʾ|2:20|had willed|شَآ=shā ءَ=ʾa
+    mixed|وَأَنَّ|wa-anna|wa-ann|2:165|and [that]|وَ=wa أَ=ʾa نَّ=nna
+    mixed|هَٰٓؤُلَآءِ|hāʾulāʾi|hāʾulāʾ|2:31|(of) these|هَٰٓ=hā ؤُ=ʾu لَآ=lā ءِ=ʾi
+    mixed|إِسۡرَٰٓءِيلَ|isrāʾīla|isrāʾīl|2:40|(of) Israel|إِسۡ=is رَٰٓ=rā ءِي=ʾī لَ=la
+    mixed|فَبِأَيِّ|fa-bi-ayyi|fa-bi-ayy|7:185|So in what|فَ=fa بِ=bi أَ=ʾa يِّ=yyi
+    mixed|ءَالَآءِ|ālāʾi|ālāʾ|53:55|the Favors|ءَا=ā لَآ=lā ءِ=ʾi
+    mixed|بَنِيٓ|banī|banī|2:83|(from the) Children|بَ=ba نِيٓ=nī
+    mixed|ءَامَنَّا|āmannā|āmannā|2:8|We believed|ءَا=ā مَ=ma نَّا=nnā
+    mixed|وَإِنَّا|wa-innā|wa-innā|5:22|and indeed, we|وَ=wa إِ=ʾi نَّا=nnā
+    mixed|فَإِنَّمَا|fa-innamā|fa-innamā|2:117|[so] only|فَ=fa إِ=ʾi نَّ=nna مَا=mā
+    mixed|أَوۡلِيَآءَ|awliyāʾa|awliyāʾ|3:28|(as) allies|أَوۡ=aw لِ=li يَآ=yā ءَ=ʾa
+    mixed|ءَامَنَ|āmana|āman|2:13|believed|ءَا=ā مَ=ma نَ=na
+    mixed|مَآءً|māʾan|māʾā|2:22|water|مَآ=mā ءً=ʾan
+    mixed|وَأَمَّا|wa-ammā|wa-ammā|2:26|And as for|وَ=wa أَ=ʾa مَّا=mmā
+    mixed|فَإِنۡ|fa-in|fa-in|2:137|So if|فَ=fa إِنۡ=ʾin
+    mixed|بِأَنَّهُمۡ|bi-annahum|bi-annahum|2:61|because they|بِ=bi أَ=ʾa نَّ=nna هُمۡ=hum
+    mixed|وَإِنَّهُۥ|wa-innahū|wa-innah|2:130|and indeed he|وَ=wa إِ=ʾi نَّ=nna هُۥ=hū
+    mixed|بِإِذۡنِ|bi-idhni|bi-idhn|2:97|by (the) permission|بِ=bi إِذۡ=ʾidh نِ=ni
+    mixed|ءَايَةً|āyatan|āyah|2:259|a sign|ءَا=ā يَ=ya ةً=tan
+    mixed|وَإِلَيۡهِ|wa-ilayhi|wa-ilayh|2:245|and to Him|وَ=wa إِ=ʾi لَيۡ=lay هِ=hi
+    mixed|فَأَمَّا|fa-ammā|fa-ammā|2:26|Then as for|فَ=fa أَ=ʾa مَّا=mmā
+    mixed|ءَايَٰتِ|āyāti|āyāt|2:231|(the) Verses|ءَا=ā يَٰ=yā تِ=ti
+    mixed|ءَايَٰتِنَا|āyātinā|āyātinā|2:151|Our verses|ءَا=ā يَٰ=yā تِ=ti نَا=nā
+    mixed|وَإِنۡ|wa-in|wa-in|2:78|and not|وَ=wa إِنۡ=ʾin
+    mixed|ءَايَٰتِهِۦ|āyātihī|āyātih|2:73|His Signs|ءَا=ā يَٰ=yā تِ=ti هِۦ=hī
+    mixed|يُؤۡمِنُ|yuʾminu|yuʾmin|2:232|believes|يُؤۡ=yuʾ مِ=mi نُ=nu
+    mixed|ءَاتَيۡنَا|ātaynā|ātaynā|2:53|We gave|ءَا=ā تَيۡ=tay نَا=nā
+    mixed|وَبِئۡسَ|wa-biʾsa|wa-biʾs|2:126|and evil|وَ=wa بِئۡ=biʾ سَ=sa
+    mixed|جَزَآءً|jazāʾan|jazāʾā|5:38|(as) a recompense|جَ=ja زَآ=zā ءً=ʾan
+    mixed|جَآءَهُمۡ|jāʾahum|jāʾahum|2:89|came to them|جَآ=jā ءَ=ʾa هُمۡ=hum
+    mixed|بِأَنَّ|bi-anna|bi-ann|2:176|(is) because|بِ=bi أَ=ʾa نَّ=nna
+    mixed|يَأۡتِيَ|yaʾtiya|yaʾtiy|2:109|brings|يَأۡ=yaʾ تِ=ti يَ=ya
+    mixed|فَإِنَّهُۥ|fa-innahū|fa-innah|2:97|then indeed he|فَ=fa إِ=ʾi نَّ=nna هُۥ=hū
+    mixed|أَوۡحَيۡنَآ|awḥaynā|awḥaynā|4:163|have revealed|أَوۡ=aw حَيۡ=ḥay نَآ=nā
+    mixed|يَسۡتَهۡزِءُونَ|yastahziʾūna|yastahziʾūn|6:5|mock|يَسۡ=yas تَهۡ=tah زِ=zi ءُو=ʾū نَ=na
+    mixed|ءَادَمَ|ādama|ādam|2:31|Ādam|ءَا=ā دَ=da مَ=ma
+    mixed|ءَايَٰتُ|āyātu|āyāt|2:252|(are the) Verses|ءَا=ā يَٰ=yā تُ=tu
+    mixed|يَٰٓأَهۡلَ|yā-ahla|yā-ahl|3:64|O People|يَٰٓ=yā أَهۡ=ʾah لَ=la
+    mixed|ءَالِهَةً|ālihatan|ālihah|6:19|(there are) gods|ءَا=ā لِ=li هَ=ha ةً=tan
+    mixed|ءَايَةٍ|āyatin|āyah|2:106|a sign|ءَا=ā يَ=ya ةٍ=tin
+    mixed|دَآبَّةٍ|dābbatin|dābbah|2:164|moving creature|دَآ=dā بَّ=bba ةٍ=tin
+    mixed|وَإِنِّي|wa-innī|wa-innī|3:36|And that I|وَ=wa إِ=ʾi نِّي=nnī
+    mixed|أَرَءَيۡتُمۡ|a-raʾaytum|a-raʾaytum|6:46|Have you seen|أَ=a رَ=ra ءَيۡ=ʾay تُمۡ=tum
+    mixed|ءَالَ|āla|āl|2:50|(the) people|ءَا=ā لَ=la
+    mixed|شَيۡءٌ|shayʾun|shayʾ|2:178|anything|شَيۡ=shay ءٌ=ʾun
+    article|ٱللَّهِ|allāhi|allāh|1:1|(of) Allah|
+    article|ٱلَّذِينَ|alladhīna|alladhīn|1:7|(of) those|ٱ=al- لَّ=la ذِي=dhī نَ=na
+    article|ٱللَّهُ|allāhu|allāh|2:7|Allah|
+    article|وَٱللَّهُ|wa-llāhu|wa-llāh|2:19|And Allah|
+    article|ٱلۡأَرۡضِ|al-arḍi|al-arḍ|2:11|the earth|ٱلۡ=al- أَرۡ=ar ضِ=ḍi
+    article|ٱلَّذِي|alladhī|alladhī|2:17|(of) the one who|ٱ=al- لَّ=la ذِي=dhī
+    article|ٱلسَّمَٰوَٰتِ|as-samāwāti|as-samāwāt|2:33|(of) the heavens|ٱل=as- سَّ=sa مَٰ=mā وَٰ=wā تِ=ti
+    article|وَٱلَّذِينَ|wa-lladhīna|wa-lladhīn|2:4|And those who|وَٱ=wal- لَّ=la ذِي=dhī نَ=na
+    article|بِٱللَّهِ|bi-llāhi|bi-llāh|2:8|in Allah|
+    article|ٱلدُّنۡيَا|ad-dunyā|ad-dunyā|2:85|(of) the world|ٱل=ad- دُّنۡ=dun يَا=yā
+    article|وَٱلۡأَرۡضِ|wa-l-arḍi|wa-l-arḍ|2:33|and the earth|وَٱلۡ=wal- أَرۡ=ar ضِ=ḍi
+    article|لِلَّهِ|li-llāhi|li-llāh|1:2|(be) to Allah|
+    article|ٱلنَّاسِ|an-nāsi|an-nās|2:8|the people|ٱل=an- نَّا=nā سِ=si
+    article|ٱلسَّمَآءِ|as-samāʾi|as-samāʾ|2:19|the sky|ٱل=as- سَّ=sa مَآ=mā ءِ=ʾi
+    article|ٱلۡكِتَٰبَ|al-kitāba|al-kitāb|2:44|the Book|ٱلۡ=al- كِ=ki تَٰ=tā بَ=ba
+    article|ٱلۡمُؤۡمِنِينَ|al-muʾminīna|al-muʾminīn|2:223|(to) the believers|ٱلۡ=al- مُؤۡ=muʾ مِ=mi نِي=nī نَ=na
+    article|ٱلۡكِتَٰبِ|al-kitābi|al-kitāb|2:85|the Book|ٱلۡ=al- كِ=ki تَٰ=tā بِ=bi
+    article|بِٱلۡحَقِّ|bi-l-ḥaqqi|bi-l-ḥaqq|2:71|with the truth|بِٱلۡ=bil- حَ=ḥa قِّ=qqi
+    article|ٱلنَّارِ|an-nāri|an-nār|2:39|(of) the Fire|ٱل=an- نَّا=nā رِ=ri
+    article|ٱلۡقِيَٰمَةِ|al-qiyāmati|al-qiyāmah|2:85|of [the] Resurrection|ٱلۡ=al- قِ=qi يَٰ=yā مَ=ma ةِ=ti
+    article|ٱلظَّٰلِمِينَ|aẓ-ẓālimīna|aẓ-ẓālimīn|2:35|the wrongdoers|ٱل=aẓ- ظَّٰ=ẓā لِ=li مِي=mī نَ=na
+    article|ٱلۡعَٰلَمِينَ|al-ʿālamīna|al-ʿālamīn|1:2|of the universe|ٱلۡ=al- عَٰ=ʿā لَ=la مِي=mī نَ=na
+    article|ٱلصَّٰلِحَٰتِ|aṣ-ṣāliḥāti|aṣ-ṣāliḥāt|2:25|[the] righteous deeds|ٱل=aṣ- صَّٰ=ṣā لِ=li حَٰ=ḥā تِ=ti
+    article|ٱلۡكَٰفِرِينَ|al-kāfirīna|al-kāfirīn|2:34|the disbelievers|ٱلۡ=al- كَٰ=kā فِ=fi رِي=rī نَ=na
+    article|ٱلۡحَقُّ|al-ḥaqqu|al-ḥaqq|2:26|(is) the truth|ٱلۡ=al- حَ=ḥa قُّ=qqu
+    article|ٱلنَّاسَ|an-nāsa|an-nās|2:44|[the] people|ٱل=an- نَّا=nā سَ=sa
+    article|ٱلۡعَزِيزُ|al-ʿazīzu|al-ʿazīz|2:129|the All-Mighty|ٱلۡ=al- عَ=ʿa زِي=zī زُ=zu
+    article|ٱلۡأَرۡضَ|al-arḍa|al-arḍ|2:22|the earth|ٱلۡ=al- أَرۡ=ar ضَ=ḍa
+    article|ٱلَّتِي|allatī|allatī|2:24|whose|ٱ=al- لَّ=la تِي=tī
+    article|وَٱلۡأَرۡضَ|wa-l-arḍa|wa-l-arḍ|2:255|and the earth|وَٱلۡ=wal- أَرۡ=ar ضَ=ḍa
+    article|ٱلۡأَنۡهَٰرُ|al-anhāru|al-anhār|2:25|the rivers|ٱلۡ=al- أَنۡ=an هَٰ=hā رُ=ru
     article|ٱلۡيَوۡمَ|al-yawma|al-yawm|2:249|today|ٱلۡ=al- يَوۡ=yaw مَ=ma
-    article|ٱلۡحَقِّ|al-Haqqi|al-Haqq|2:61|[the] right|ٱلۡ=al- حَ=Ha قِّ=qqi
-    article|ٱلۡعَذَابِ|al-ʿadhaabi|al-ʿadhaab|2:49|torment|ٱلۡ=al- عَ=ʿa ذَا=dhaa بِ=bi
-    article|ٱلشَّيۡطَٰنُ|ash-shayTaanu|ash-shayTaan|2:36|the ShayTaan|ٱل=ash- شَّيۡ=shay طَٰ=Taa نُ=nu
-    article|ٱلۡحَكِيمُ|al-Hakiimu|al-Hakiim|2:32|the All-Wise|ٱلۡ=al- حَ=Ha كِي=kii مُ=mu
+    article|ٱلۡحَقِّ|al-ḥaqqi|al-ḥaqq|2:61|[the] right|ٱلۡ=al- حَ=ḥa قِّ=qqi
+    article|ٱلۡعَذَابِ|al-ʿadhābi|al-ʿadhāb|2:49|torment|ٱلۡ=al- عَ=ʿa ذَا=dhā بِ=bi
+    article|ٱلشَّيۡطَٰنُ|ash-shayṭānu|ash-shayṭān|2:36|the Shayṭān|ٱل=ash- شَّيۡ=shay طَٰ=ṭā نُ=nu
+    article|ٱلۡحَكِيمُ|al-ḥakīmu|al-ḥakīm|2:32|the All-Wise|ٱلۡ=al- حَ=ḥa كِي=kī مُ=mu
     article|ٱلۡقَوۡمِ|al-qawmi|al-qawm|2:250|the people|ٱلۡ=al- قَوۡ=qaw مِ=mi
-    article|ٱلۡأَوَّلِينَ|al-awwaliina|al-awwaliin|6:25|(of) the former (people)|ٱلۡ=al- أَ=a وَّ=wwa لِي=lii نَ=na
+    article|ٱلۡأَوَّلِينَ|al-awwalīna|al-awwalīn|6:25|(of) the former (people)|ٱلۡ=al- أَ=a وَّ=wwa لِي=lī نَ=na
     article|ٱلَّيۡلِ|al-layli|al-layl|2:164|of the night|ٱ=al- لَّيۡ=lay لِ=li
-    article|ٱلۡمُحۡسِنِينَ|al-muHsiniina|al-muHsiniin|2:58|the good-doers (in reward)|ٱلۡ=al- مُحۡ=muH سِ=si نِي=nii نَ=na
-    article|ٱلۡعَلِيمُ|al-ʿaliimu|al-ʿaliim|2:32|(are) the All-Knowing|ٱلۡ=al- عَ=ʿa لِي=lii مُ=mu
-    article|ٱلرَّحِيمُ|ar-raHiimu|ar-raHiim|2:37|the Most Merciful|ٱل=ar- رَّ=ra حِي=Hii مُ=mu
-    article|ٱلۡعَذَابَ|al-ʿadhaaba|al-ʿadhaab|2:165|the punishment|ٱلۡ=al- عَ=ʿa ذَا=dhaa بَ=ba
-    article|ٱلدِّينِ|ad-diini|ad-diin|1:4|(of the) Judgment|ٱل=ad- دِّي=dii نِ=ni
+    article|ٱلۡمُحۡسِنِينَ|al-muḥsinīna|al-muḥsinīn|2:58|the good-doers (in reward)|ٱلۡ=al- مُحۡ=muḥ سِ=si نِي=nī نَ=na
+    article|ٱلۡعَلِيمُ|al-ʿalīmu|al-ʿalīm|2:32|(are) the All-Knowing|ٱلۡ=al- عَ=ʿa لِي=lī مُ=mu
+    article|ٱلرَّحِيمُ|ar-raḥīmu|ar-raḥīm|2:37|the Most Merciful|ٱل=ar- رَّ=ra حِي=ḥī مُ=mu
+    article|ٱلۡعَذَابَ|al-ʿadhāba|al-ʿadhāb|2:165|the punishment|ٱلۡ=al- عَ=ʿa ذَا=dhā بَ=ba
+    article|ٱلدِّينِ|ad-dīni|ad-dīn|1:4|(of the) Judgment|ٱل=ad- دِّي=dī نِ=ni
     article|ٱلۡجَنَّةِ|al-jannati|al-jannah|2:82|(of) Paradise|ٱلۡ=al- جَ=ja نَّ=nna ةِ=ti
-    article|ٱلۡحَمۡدُ|al-Hamdu|al-Hamd|1:2|All praises and thanks|ٱلۡ=al- حَمۡ=Haam دُ=du
+    article|ٱلۡحَمۡدُ|al-ḥamdu|al-ḥamd|1:2|All praises and thanks|ٱلۡ=al- حَمۡ=ḥam دُ=du
     article|ٱلۡقَوۡمَ|al-qawma|al-qawm|2:258|the people|ٱلۡ=al- قَوۡ=qaw مَ=ma
-    article|وَلِلَّهِ|walillaahi|walillaah|2:115|And for Allah|
+    article|وَلِلَّهِ|wa-li-llāhi|wa-li-llāh|2:115|And for Allah|
     article|ٱلَّيۡلَ|al-layla|al-layl|3:27|the night|ٱ=al- لَّيۡ=lay لَ=la
-    article|بِٱلۡبَيِّنَٰتِ|bil-bayyinaati|bil-bayyinaat|2:92|with [the] clear signs|بِٱلۡ=bil- بَ=ba يِّ=yyi نَٰ=naa تِ=ti
-    article|ٱلظَّٰلِمُونَ|adh-Dhaalimuuna|adh-Dhaalimuun|2:229|(are) the wrongdoers|ٱل=aDh- ظَّٰ=Dhaa لِ=li مُو=muu نَ=na
-    article|ٱلۡمُشۡرِكِينَ|al-mushrikiina|al-mushrikiin|2:105|those who associate partners (with Allah)|ٱلۡ=al- مُشۡ=mush رِ=ri كِي=kii نَ=na
-    article|ٱلۡمُرۡسَلِينَ|al-mursaliina|al-mursaliin|2:252|the Messengers|ٱلۡ=al- مُرۡ=mur سَ=sa لِي=lii نَ=na
-    article|ٱلۡمَصِيرُ|al-maSiiru|al-maSiir|2:126|(is) the destination|ٱلۡ=al- مَ=ma صِي=Sii رُ=ru
-    article|ٱلۡمُتَّقِينَ|al-muttaqiina|al-muttaqiin|2:180|the righteous ones|ٱلۡ=al- مُ=mu تَّ=tta قِي=qii نَ=na
-    article|ٱلۡقُرۡءَانَ|al-qur'aana|al-qur'aan|4:82|(on) the Quran|ٱلۡ=al- قُرۡ=qur ءَا='aa نَ=na
-    article|ٱلۡمُؤۡمِنُونَ|al-mu'minuuna|al-mu'minuun|3:28|the believers|ٱلۡ=al- مُؤۡ=mu' مِ=mi نُو=nuu نَ=na
-    article|ٱلنَّارُ|an-naaru|an-naar|2:80|the Fire|ٱل=an- نَّا=naa رُ=ru
-    article|ٱلرَّحۡمَٰنِ|ar-raHmaani|ar-raHmaan|1:1|the Most Gracious|ٱل=ar- رَّحۡ=raH مَٰ=maa نِ=ni
-    article|وَٱلۡيَوۡمِ|wal-yawmi|wal-yawm|2:62|and the Day|وَٱلۡ=wal- يَوۡ=yaw مِ=mi
-    article|ٱلرَّحۡمَٰنُ|ar-raHmaanu|ar-raHmaan|2:163|the Most Gracious|ٱل=ar- رَّحۡ=raH مَٰ=maa نُ=nu
-    article|ٱلۡمَلَٰٓئِكَةُ|al-malaaaa'ikatu|al-malaaaa'ikah|2:248|the Angels|ٱلۡ=al- مَ=ma لَٰٓ=laaaa ئِ='i كَ=ka ةُ=tu
-    article|ٱلسَّبِيلِ|as-sabiili|as-sabiil|2:108|(of) the way|ٱل=as- سَّ=sa بِي=bii لِ=li
-    article|بِٱلۡمَعۡرُوفِ|bil-maʿruufi|bil-maʿruuf|2:178|with suitable|بِٱلۡ=bil- مَعۡ=maʿ رُو=ruu فِ=fi
-    wasl|وَٱتَّقُواْ|wattaquu|wattaquu|2:48|And fear|وَٱ=wa تَّ=tta قُواْ=quu
-    wasl|وَٱعۡلَمُوٓاْ|waʿlamuuuu|waʿlamuuuu|2:194|and know|وَٱعۡ=waʿ لَ=la مُوٓاْ=muuuu
-    wasl|ٱعۡبُدُواْ|uʿbuduu|uʿbuduu|2:21|worship|ٱعۡ=uʿ بُ=bu دُواْ=duu
-    wasl|فَٱتَّقُواْ|fattaquu|fattaquu|2:24|then fear|فَٱ=fa تَّ=tta قُواْ=quu
-    wasl|ٱتَّخَذُواْ|ittakhadhuu|ittakhadhuu|4:153|they took|ٱ=i تَّ=tta خَ=kha ذُواْ=dhuu
+    article|بِٱلۡبَيِّنَٰتِ|bi-l-bayyināti|bi-l-bayyināt|2:92|with [the] clear signs|بِٱلۡ=bil- بَ=ba يِّ=yyi نَٰ=nā تِ=ti
+    article|ٱلظَّٰلِمُونَ|aẓ-ẓālimūna|aẓ-ẓālimūn|2:229|(are) the wrongdoers|ٱل=aẓ- ظَّٰ=ẓā لِ=li مُو=mū نَ=na
+    article|ٱلۡمُشۡرِكِينَ|al-mushrikīna|al-mushrikīn|2:105|those who associate partners (with Allah)|ٱلۡ=al- مُشۡ=mush رِ=ri كِي=kī نَ=na
+    article|ٱلۡمُرۡسَلِينَ|al-mursalīna|al-mursalīn|2:252|the Messengers|ٱلۡ=al- مُرۡ=mur سَ=sa لِي=lī نَ=na
+    article|ٱلۡمَصِيرُ|al-maṣīru|al-maṣīr|2:126|(is) the destination|ٱلۡ=al- مَ=ma صِي=ṣī رُ=ru
+    article|ٱلۡمُتَّقِينَ|al-muttaqīna|al-muttaqīn|2:180|the righteous ones|ٱلۡ=al- مُ=mu تَّ=tta قِي=qī نَ=na
+    article|ٱلۡقُرۡءَانَ|al-qurʾāna|al-qurʾān|4:82|(on) the Quran|ٱلۡ=al- قُرۡ=qur ءَا=ʾā نَ=na
+    article|ٱلۡمُؤۡمِنُونَ|al-muʾminūna|al-muʾminūn|3:28|the believers|ٱلۡ=al- مُؤۡ=muʾ مِ=mi نُو=nū نَ=na
+    article|ٱلنَّارُ|an-nāru|an-nār|2:80|the Fire|ٱل=an- نَّا=nā رُ=ru
+    article|ٱلرَّحۡمَٰنِ|ar-raḥmāni|ar-raḥmān|1:1|the Most Gracious|ٱل=ar- رَّحۡ=raḥ مَٰ=mā نِ=ni
+    article|وَٱلۡيَوۡمِ|wa-l-yawmi|wa-l-yawm|2:62|and the Day|وَٱلۡ=wal- يَوۡ=yaw مِ=mi
+    article|ٱلرَّحۡمَٰنُ|ar-raḥmānu|ar-raḥmān|2:163|the Most Gracious|ٱل=ar- رَّحۡ=raḥ مَٰ=mā نُ=nu
+    article|ٱلۡمَلَٰٓئِكَةُ|al-malāʾikatu|al-malāʾikah|2:248|the Angels|ٱلۡ=al- مَ=ma لَٰٓ=lā ئِ=ʾi كَ=ka ةُ=tu
+    article|ٱلسَّبِيلِ|as-sabīli|as-sabīl|2:108|(of) the way|ٱل=as- سَّ=sa بِي=bī لِ=li
+    article|بِٱلۡمَعۡرُوفِ|bi-l-maʿrūfi|bi-l-maʿrūf|2:178|with suitable|بِٱلۡ=bil- مَعۡ=maʿ رُو=rū فِ=fi
+    wasl|وَٱتَّقُواْ|wa-ttaqū|wa-ttaqū|2:48|And fear|وَٱ=wa تَّ=tta قُواْ=qū
+    wasl|وَٱعۡلَمُوٓاْ|wa-ʿlamū|wa-ʿlamū|2:194|and know|وَٱعۡ=waʿ لَ=la مُوٓاْ=mū
+    wasl|ٱعۡبُدُواْ|uʿbudū|uʿbudū|2:21|worship|ٱعۡ=uʿ بُ=bu دُواْ=dū
+    wasl|فَٱتَّقُواْ|fa-ttaqū|fa-ttaqū|2:24|then fear|فَٱ=fa تَّ=tta قُواْ=qū
+    wasl|ٱتَّخَذُواْ|ittakhadhū|ittakhadhū|4:153|they took|ٱ=i تَّ=tta خَ=kha ذُواْ=dhū
     wasl|ٱتَّخَذَ|ittakhadha|ittakhadh|2:116|has taken|ٱ=i تَّ=tta خَ=kha ذَ=dha
-    wasl|ٱتَّقُواْ|ittaquu|ittaquu|2:278|Fear|ٱ=i تَّ=tta قُواْ=quu
-    wasl|ٱفۡتَرَىٰ|iftaraa|iftaraa|3:94|fabricates|ٱفۡ=if تَ=ta رَىٰ=raa
+    wasl|ٱتَّقُواْ|ittaqū|ittaqū|2:278|Fear|ٱ=i تَّ=tta قُواْ=qū
+    wasl|ٱفۡتَرَىٰ|iftarā|iftarā|3:94|fabricates|ٱفۡ=if تَ=ta رَىٰ=rā
     wasl|ٱبۡنُ|ibnu|ibn|3:45|son|ٱبۡ=ib نُ=nu
-    wasl|فَٱصۡبِرۡ|faSbir|faSbir|11:49|So be patient|فَٱصۡ=faS بِرۡ=bir
-    wasl|ٱدۡخُلُواْ|udkhuluu|udkhuluu|2:58|Enter|ٱدۡ=ud خُ=khu لُواْ=luu
+    wasl|فَٱصۡبِرۡ|fa-ṣbir|fa-ṣbir|11:49|So be patient|فَٱصۡ=faṣ بِرۡ=bir
+    wasl|ٱدۡخُلُواْ|udkhulū|udkhulū|2:58|Enter|ٱدۡ=ud خُ=khu لُواْ=lū
     wasl|ٱبۡنَ|ibna|ibn|2:87|(the) son|ٱبۡ=ib نَ=na
     wasl|ٱثۡنَيۡنِ|ithnayni|ithnayn|6:143|two|ٱثۡ=ith نَيۡ=nay نِ=ni
-    wasl|وَٱذۡكُرۡ|wadhkur|wadhkur|19:16|And mention|وَٱذۡ=wadh كُرۡ=kur
-    wasl|ٱبۡتِغَآءَ|ibtighaaaa'a|ibtighaaaa'|2:207|seeking|ٱبۡ=ib تِ=ti غَآ=ghaaaa ءَ='a
+    wasl|وَٱذۡكُرۡ|wa-dhkur|wa-dhkur|19:16|And mention|وَٱذۡ=wadh كُرۡ=kur
+    wasl|ٱبۡتِغَآءَ|ibtighāʾa|ibtighāʾ|2:207|seeking|ٱبۡ=ib تِ=ti غَآ=ghā ءَ=ʾa
     wasl|ٱسۡمَ|isma|ism|5:4|(the) name|ٱسۡ=is مَ=ma
     wasl|ٱتَّقَوۡاْ|ittaqaw|ittaqaw|2:212|fear (Allah)|ٱ=i تَّ=tta قَوۡاْ=qaw
-    wasl|ٱذۡكُرُواْ|udhkuruu|udhkuruu|2:40|Remember|ٱذۡ=udh كُ=ku رُواْ=ruu
-    wasl|وَٱذۡكُرُواْ|wadhkuruu|wadhkuruu|2:63|and remember|وَٱذۡ=wadh كُ=ku رُواْ=ruu
+    wasl|ٱذۡكُرُواْ|udhkurū|udhkurū|2:40|Remember|ٱذۡ=udh كُ=ku رُواْ=rū
+    wasl|وَٱذۡكُرُواْ|wa-dhkurū|wa-dhkurū|2:63|and remember|وَٱذۡ=wadh كُ=ku رُواْ=rū
     wasl|ٱتَّبَعَ|ittabaʿa|ittabaʿ|3:162|pursues|ٱ=i تَّ=tta بَ=ba عَ=ʿa
-    wasl|ٱخۡتَلَفُواْ|ikhtalafuu|ikhtalafuu|2:176|who differed|ٱخۡ=ikh تَ=ta لَ=la فُواْ=fuu
+    wasl|ٱدۡعُواْ|udʿū|udʿū|7:55|Call upon|ٱدۡ=ud عُواْ=ʿū
+    wasl|ٱخۡتَلَفُواْ|ikhtalafū|ikhtalafū|2:176|who differed|ٱخۡ=ikh تَ=ta لَ=la فُواْ=fū
     wasl|ٱغۡفِرۡ|ighfir|ighfir|3:147|forgive|ٱغۡ=igh فِرۡ=fir
-    wasl|ٱسۡتَوَىٰ|istawaa|istawaa|7:54|He ascended|ٱسۡ=is تَ=ta وَىٰ=waa
-    wasl|ٱهۡتَدَىٰ|ihtadaa|ihtadaa|10:108|(is) guided|ٱهۡ=ih تَ=ta دَىٰ=daa
-    wasl|وَٱصۡبِرۡ|waSbir|waSbir|10:109|and be patient|وَٱصۡ=waS بِرۡ=bir
-    wasl|ٱفۡتَرَىٰهُ|iftaraahu|iftaraah|10:38|He has invented it|ٱفۡ=if تَ=ta رَىٰ=raa هُ=hu
-    wasl|ٱسۡتَكۡبَرُواْ|istakbaruu|istakbaruu|7:75|(who) were arrogant|ٱسۡ=is تَكۡ=tak بَ=ba رُواْ=ruu
+    wasl|ٱسۡتَوَىٰ|istawā|istawā|7:54|He ascended|ٱسۡ=is تَ=ta وَىٰ=wā
+    wasl|ٱهۡتَدَىٰ|ihtadā|ihtadā|10:108|(is) guided|ٱهۡ=ih تَ=ta دَىٰ=dā
+    wasl|وَٱصۡبِرۡ|wa-ṣbir|wa-ṣbir|10:109|and be patient|وَٱصۡ=waṣ بِرۡ=bir
+    wasl|ٱفۡتَرَىٰهُ|iftarāhu|iftarāh|10:38|He has invented it|ٱفۡ=if تَ=ta رَىٰ=rā هُ=hu
+    wasl|ٱسۡتَكۡبَرُواْ|istakbarū|istakbarū|7:75|(who) were arrogant|ٱسۡ=is تَكۡ=tak بَ=ba رُواْ=rū
     wasl|ٱدۡعُ|udʿu|udʿ|2:68|Pray|ٱدۡ=ud عُ=ʿu
-    wasl|فَٱغۡفِرۡ|faghfir|faghfir|3:16|so forgive|فَٱغۡ=fagh فِرۡ=fir
-    wasl|ٱتَّبِعُواْ|ittabiʿuu|ittabiʿuu|2:170|Follow|ٱ=i تَّ=tta بِ=bi عُواْ=ʿuu
-    wasl|ٱعۡمَلُواْ|iʿmaluu|iʿmaluu|6:135|Work|ٱعۡ=iʿ مَ=ma لُواْ=luu
-    wasl|وَٱشۡرَبُواْ|washrabuu|washrabuu|2:60|and drink|وَٱشۡ=wash رَ=ra بُواْ=buu
-    wasl|وَٱتَّبَعُواْ|wattabaʿuu|wattabaʿuu|2:102|And they followed|وَٱ=wa تَّ=tta بَ=ba عُواْ=ʿuu
-    wasl|فَٱعۡلَمُوٓاْ|faʿlamuuuu|faʿlamuuuu|2:209|then know|فَٱعۡ=faʿ لَ=la مُوٓاْ=muuuu
+    wasl|فَٱغۡفِرۡ|fa-ghfir|fa-ghfir|3:16|so forgive|فَٱغۡ=fagh فِرۡ=fir
+    wasl|ٱتَّبِعُواْ|ittabiʿū|ittabiʿū|2:170|Follow|ٱ=i تَّ=tta بِ=bi عُواْ=ʿū
+    wasl|ٱعۡمَلُواْ|iʿmalū|iʿmalū|6:135|Work|ٱعۡ=iʿ مَ=ma لُواْ=lū
+    wasl|وَٱشۡرَبُواْ|wa-shrabū|wa-shrabū|2:60|and drink|وَٱشۡ=wash رَ=ra بُواْ=bū
+    wasl|وَٱتَّبَعُواْ|wa-ttabaʿū|wa-ttabaʿū|2:102|And they followed|وَٱ=wa تَّ=tta بَ=ba عُواْ=ʿū
+    wasl|فَٱعۡلَمُوٓاْ|fa-ʿlamū|fa-ʿlamū|2:209|then know|فَٱعۡ=faʿ لَ=la مُوٓاْ=mū
     wasl|ٱسۡمُ|ismu|ism|6:118|(the) name|ٱسۡ=is مُ=mu
-    wasl|وَٱبۡنِ|wabni|wabn|2:215|and (of)|وَٱبۡ=wab نِ=ni
-    wasl|وَٱتۡلُ|watlu|watl|5:27|And recite|وَٱتۡ=wat لُ=lu
-    wasl|وَٱتَّبَعَ|wattabaʿa|wattabaʿ|4:125|and follows|وَٱ=wa تَّ=tta بَ=ba عَ=ʿa
-    wasl|ٱسۡجُدُواْ|usjuduu|usjuduu|2:34|Prostrate|ٱسۡ=us جُ=ju دُواْ=duu
-    wasl|ٱتَّبَعُواْ|ittabaʿuu|ittabaʿuu|2:166|followed|ٱ=i تَّ=tta بَ=ba عُواْ=ʿuu
-    wasl|وَٱشۡكُرُواْ|washkuruu|washkuruu|2:152|and be grateful|وَٱشۡ=wash كُ=ku رُواْ=ruu
-    wasl|فَٱذۡكُرُواْ|fadhkuruu|fadhkuruu|2:198|then remember|فَٱذۡ=fadh كُ=ku رُواْ=ruu
-    wasl|فَٱعۡبُدُوهُ|faʿbuduuhu|faʿbuduuh|3:51|so worship Him|فَٱعۡ=faʿ بُ=bu دُو=duu هُ=hu
-    wasl|وَٱسۡتَغۡفِرۡ|wastaghfir|wastaghfir|3:159|and ask forgiveness|وَٱسۡ=was تَغۡ=tagh فِرۡ=fir
-    wasl|فَٱسۡتَكۡبَرُواْ|fastakbaruu|fastakbaruu|7:133|but they showed arrogance|فَٱسۡ=fas تَكۡ=tak بَ=ba رُواْ=ruu
-    wasl|ٱضۡطُرَّ|uDTurra|uDTurr|2:173|(is) forced by necessity|ٱضۡ=uD طُ=Tu رَّ=rra
-    wasl|ٱتَّقَىٰ|ittaqaa|ittaqaa|2:189|fears (Allah)|ٱ=i تَّ=tta قَىٰ=qaa
-    wasl|ٱذۡهَبۡ|idhhab|idhhab|17:63|Go|ٱذۡ=idh هَبۡ=hab
-    silent|ءَامَنُواْ|aamanuu|aamanuu|2:9|believe[d]|ءَا=aa مَ=ma نُواْ=nuu
-    silent|كَانُواْ|kaanuu|kaanuu|2:10|they used to|كَا=kaa نُواْ=nuu
-    silent|قَالُواْ|qaaluu|qaaluu|2:25|they (will) say|قَا=qaa لُواْ=luu
-    silent|كَفَرُواْ|kafaruu|kafaruu|2:6|disbelieve[d]|كَ=ka فَ=fa رُواْ=ruu
+    wasl|وَٱبۡنِ|wa-bni|wa-bn|2:215|and (of)|وَٱبۡ=wab نِ=ni
+    wasl|وَٱتۡلُ|wa-tlu|wa-tl|5:27|And recite|وَٱتۡ=wat لُ=lu
+    wasl|وَٱتَّبَعَ|wa-ttabaʿa|wa-ttabaʿ|4:125|and follows|وَٱ=wa تَّ=tta بَ=ba عَ=ʿa
+    wasl|ٱسۡجُدُواْ|usjudū|usjudū|2:34|Prostrate|ٱسۡ=us جُ=ju دُواْ=dū
+    wasl|ٱتَّبَعُواْ|ittabaʿū|ittabaʿū|2:166|followed|ٱ=i تَّ=tta بَ=ba عُواْ=ʿū
+    wasl|وَٱشۡكُرُواْ|wa-shkurū|wa-shkurū|2:152|and be grateful|وَٱشۡ=wash كُ=ku رُواْ=rū
+    wasl|فَٱذۡكُرُواْ|fa-dhkurū|fa-dhkurū|2:198|then remember|فَٱذۡ=fadh كُ=ku رُواْ=rū
+    wasl|فَٱعۡبُدُوهُ|fa-ʿbudūhu|fa-ʿbudūh|3:51|so worship Him|فَٱعۡ=faʿ بُ=bu دُو=dū هُ=hu
+    wasl|وَٱسۡتَغۡفِرۡ|wa-staghfir|wa-staghfir|3:159|and ask forgiveness|وَٱسۡ=was تَغۡ=tagh فِرۡ=fir
+    wasl|فَٱسۡتَكۡبَرُواْ|fa-stakbarū|fa-stakbarū|7:133|but they showed arrogance|فَٱسۡ=fas تَكۡ=tak بَ=ba رُواْ=rū
+    wasl|ٱضۡطُرَّ|uḍṭurra|uḍṭurr|2:173|(is) forced by necessity|ٱضۡ=uḍ طُ=ṭu رَّ=rra
+    wasl|ٱتَّقَىٰ|ittaqā|ittaqā|2:189|fears (Allah)|ٱ=i تَّ=tta قَىٰ=qā
+    silent|ءَامَنُواْ|āmanū|āmanū|2:9|believe[d]|ءَا=ā مَ=ma نُواْ=nū
+    silent|كَانُواْ|kānū|kānū|2:10|they used to|كَا=kā نُواْ=nū
+    silent|قَالُواْ|qālū|qālū|2:25|they (will) say|قَا=qā لُواْ=lū
+    silent|كَفَرُواْ|kafarū|kafarū|2:6|disbelieve[d]|كَ=ka فَ=fa رُواْ=rū
     silent|كُنتُمۡ|kuntum|kuntum|2:23|you are|كُن=kun تُمۡ=tum
-    silent|أُوْلَٰٓئِكَ|ulaaaa'ika|ulaaaa'ik|2:5|Those|أُوْ=u لَٰٓ=laaaa ئِ='i كَ=ka
+    silent|أُوْلَٰٓئِكَ|ulāʾika|ulāʾik|2:5|Those|أُوْ=u لَٰٓ=lā ئِ=ʾi كَ=ka
     silent|عِندَ|ʿinda|ʿind|2:54|with|عِن=ʿin دَ=da
     silent|مِنكُمۡ|minkum|minkum|2:65|among you|مِن=min كُمۡ=kum
     silent|أَنتَ|anta|ant|2:32|You|أَن=an تَ=ta
-    silent|وَعَمِلُواْ|waʿamiluu|waʿamiluu|2:25|and do|وَ=wa عَ=ʿa مِ=mi لُواْ=luu
+    silent|وَعَمِلُواْ|wa-ʿamilū|wa-ʿamilū|2:25|and do|وَ=wa عَ=ʿa مِ=mi لُواْ=lū
     silent|أَنتُمۡ|antum|antum|2:85|you|أَن=an تُمۡ=tum
-    silent|وَقَالُواْ|waqaaluu|waqaaluu|2:80|And they say|وَ=wa قَا=qaa لُواْ=luu
+    silent|وَقَالُواْ|wa-qālū|wa-qālū|2:80|And they say|وَ=wa قَا=qā لُواْ=lū
     silent|أُنزِلَ|unzila|unzil|2:4|(is) sent down|أُن=un زِ=zi لَ=la
     silent|أَنزَلَ|anzala|anzal|2:90|has revealed|أَن=an زَ=za لَ=la
-    silent|وَأَنتُمۡ|wa'antum|wa'antum|2:22|while you|وَ=wa أَن='an تُمۡ=tum
-    silent|كَذَّبُواْ|kadhdhabuu|kadhdhabuu|3:11|They denied|كَ=ka ذَّ=dhdha بُواْ=buu
+    silent|وَأَنتُمۡ|wa-antum|wa-antum|2:22|while you|وَ=wa أَن=ʾan تُمۡ=tum
+    silent|كَذَّبُواْ|kadhdhabū|kadhdhabū|3:11|They denied|كَ=ka ذَّ=dhdha بُواْ=bū
     silent|كُنتَ|kunta|kunt|2:143|you were used to|كُن=kun تَ=ta
     silent|أَنفُسَهُمۡ|anfusahum|anfusahum|2:9|themselves|أَن=an فُ=fu سَ=sa هُمۡ=hum
-    silent|أُوتُواْ|uutuu|uutuu|2:101|were given|أُو=uu تُواْ=tuu
-    silent|وَكَانُواْ|wakaanuu|wakaanuu|2:89|though they used to|وَ=wa كَا=kaa نُواْ=nuu
-    silent|ظَلَمُواْ|Dhalamuu|Dhalamuu|2:59|wronged|ظَ=Dha لَ=la مُواْ=muu
-    silent|ٱلۡإِنسَٰنُ|al-insaanu|al-insaan|4:28|the mankind|ٱلۡ=al- إِن=in سَٰ=saa نُ=nu
-    silent|ٱلۡإِنسَٰنَ|al-insaana|al-insaan|10:12|the man|ٱلۡ=al- إِن=in سَٰ=saa نَ=na
+    silent|أُوتُواْ|ūtū|ūtū|2:101|were given|أُو=ū تُواْ=tū
+    silent|وَكَانُواْ|wa-kānū|wa-kānū|2:89|though they used to|وَ=wa كَا=kā نُواْ=nū
+    silent|ظَلَمُواْ|ẓalamū|ẓalamū|2:59|wronged|ظَ=ẓa لَ=la مُواْ=mū
+    silent|ٱلۡإِنسَٰنُ|al-insānu|al-insān|4:28|the mankind|ٱلۡ=al- إِن=in سَٰ=sā نُ=nu
+    silent|ٱلۡإِنسَٰنَ|al-insāna|al-insān|10:12|the man|ٱلۡ=al- إِن=in سَٰ=sā نَ=na
     silent|يَرَوۡاْ|yaraw|yaraw|6:6|they see|يَ=ya رَوۡاْ=raw
     silent|أَنفُسِهِمۡ|anfusihim|anfusihim|2:265|their (inner) souls|أَن=an فُ=fu سِ=si هِمۡ=him
     silent|عِندِ|ʿindi|ʿind|2:79|from|عِن=ʿin دِ=di
-    silent|يُنفِقُونَ|yunfiquuna|yunfiquun|2:3|they spend|يُن=yun فِ=fi قُو=quu نَ=na
+    silent|يُنفِقُونَ|yunfiqūna|yunfiqūn|2:3|they spend|يُن=yun فِ=fi قُو=qū نَ=na
     silent|تَوَلَّوۡاْ|tawallaw|tawallaw|2:137|they turn away|تَ=ta وَ=wa لَّوۡاْ=llaw
-    silent|تَكُونُواْ|takuunuu|takuunuu|2:148|you will be|تَ=ta كُو=kuu نُواْ=nuu
-    silent|يَنظُرُونَ|yanDhuruuna|yanDhuruun|2:210|they waiting|يَن=yan ظُ=Dhu رُو=ruu نَ=na
+    silent|تَكُونُواْ|takūnū|takūnū|2:148|you will be|تَ=ta كُو=kū نُواْ=nū
+    silent|يَنظُرُونَ|yanẓurūna|yanẓurūn|2:210|they waiting|يَن=yan ظُ=ẓu رُو=rū نَ=na
     silent|عَنكُمۡ|ʿankum|ʿankum|2:187|[on] you|عَن=ʿan كُمۡ=kum
-    silent|عَمِلُواْ|ʿamiluu|ʿamiluu|6:132|they did|عَ=ʿa مِ=mi لُواْ=luu
-    silent|أَنزَلۡنَا|anzalnaa|anzalnaa|2:159|We revealed|أَن=an زَلۡ=zal نَا=naa
+    silent|عَمِلُواْ|ʿamilū|ʿamilū|6:132|they did|عَ=ʿa مِ=mi لُواْ=lū
+    silent|أَنزَلۡنَا|anzalnā|anzalnā|2:159|We revealed|أَن=an زَلۡ=zal نَا=nā
     silent|كُنتُ|kuntu|kunt|4:73|I had been|كُن=kun تُ=tu
-    silent|كُلُواْ|kuluu|kuluu|2:57|Eat|كُ=ku لُواْ=luu
-    silent|وَأَنتَ|wa'anta|wa'ant|5:114|and You|وَ=wa أَن='an تَ=ta
-    silent|كَسَبُواْ|kasabuu|kasabuu|2:202|they earned|كَ=ka سَ=sa بُواْ=buu
+    silent|كُلُواْ|kulū|kulū|2:57|Eat|كُ=ku لُواْ=lū
+    silent|وَأَنتَ|wa-anta|wa-ant|5:114|and You|وَ=wa أَن=ʾan تَ=ta
+    silent|كَسَبُواْ|kasabū|kasabū|2:202|they earned|كَ=ka سَ=sa بُواْ=bū
     silent|أَنفُسَكُمۡ|anfusakum|anfusakum|2:44|yourselves|أَن=an فُ=fu سَ=sa كُمۡ=kum
     silent|أَنفُسِكُمۡ|anfusikum|anfusikum|2:235|yourselves|أَن=an فُ=fu سِ=si كُمۡ=kum
-    silent|أَنزَلۡنَٰهُ|anzalnaahu|anzalnaah|6:92|We have revealed it|أَن=an زَلۡ=zal نَٰ=naa هُ=hu
-    silent|عِندَهُۥ|ʿindahuu|ʿindah|2:140|(that) he has|عِن=ʿin دَ=da هُۥ=huu
-    silent|أُوْلُواْ|uluu|uluu|2:269|those|أُوْ=u لُواْ=luu
-    silent|تَقُولُواْ|taquuluu|taquuluu|2:104|say|تَ=ta قُو=quu لُواْ=luu
-    silent|وَأَطِيعُواْ|wa'aTiiʿuu|wa'aTiiʿuu|3:132|And obey|وَ=wa أَ='a طِي=Tii عُواْ=ʿuu
-    silent|يَكُونُواْ|yakuunuu|yakuunuu|9:18|they are|يَ=ya كُو=kuu نُواْ=nuu
-    silent|وَأَنزَلَ|wa'anzala|wa'anzal|2:22|and sent down|وَ=wa أَن='an زَ=za لَ=la
-    silent|صَبَرُواْ|Sabaruu|Sabaruu|7:137|they were patient|صَ=Sa بَ=ba رُواْ=ruu
-    silent|وَءَاتُواْ|wa'aatuu|wa'aatuu|2:43|and give|وَ=wa ءَا='aa تُواْ=tuu
-    waqf|ٱلۡقِيَٰمَةِ|al-qiyaamati|al-qiyaamah|2:85|of [the] Resurrection|ٱلۡ=al- قِ=qi يَٰ=yaa مَ=ma ةِ=ti
+    silent|أَنزَلۡنَٰهُ|anzalnāhu|anzalnāh|6:92|We have revealed it|أَن=an زَلۡ=zal نَٰ=nā هُ=hu
+    silent|عِندَهُۥ|ʿindahū|ʿindah|2:140|(that) he has|عِن=ʿin دَ=da هُۥ=hū
+    silent|أُوْلُواْ|ulū|ulū|2:269|those|أُوْ=u لُواْ=lū
+    silent|تَقُولُواْ|taqūlū|taqūlū|2:104|say|تَ=ta قُو=qū لُواْ=lū
+    silent|وَأَطِيعُواْ|wa-aṭīʿū|wa-aṭīʿū|3:132|And obey|وَ=wa أَ=ʾa طِي=ṭī عُواْ=ʿū
+    silent|يَكُونُواْ|yakūnū|yakūnū|9:18|they are|يَ=ya كُو=kū نُواْ=nū
+    silent|وَأَنزَلَ|wa-anzala|wa-anzal|2:22|and sent down|وَ=wa أَن=ʾan زَ=za لَ=la
+    silent|صَبَرُواْ|ṣabarū|ṣabarū|7:137|they were patient|صَ=ṣa بَ=ba رُواْ=rū
+    silent|وَءَاتُواْ|wa-ātū|wa-ātū|2:43|and give|وَ=wa ءَا=ʾā تُواْ=tū
+    waqf|ٱلۡقِيَٰمَةِ|al-qiyāmati|al-qiyāmah|2:85|of [the] Resurrection|ٱلۡ=al- قِ=qi يَٰ=yā مَ=ma ةِ=ti
     waqf|ٱلۡجَنَّةِ|al-jannati|al-jannah|2:82|(of) Paradise|ٱلۡ=al- جَ=ja نَّ=nna ةِ=ti
-    waqf|عَٰقِبَةُ|ʿaaqibatu|ʿaaqibah|3:137|(the) end|عَٰ=ʿaa قِ=qi بَ=ba ةُ=tu
+    waqf|عَٰقِبَةُ|ʿāqibatu|ʿāqibah|3:137|(the) end|عَٰ=ʿā قِ=qi بَ=ba ةُ=tu
     waqf|أُمَّةٍ|ummatin|ummah|3:110|(of) people|أُ=u مَّ=mma ةٍ=tin
-    waqf|ءَايَةً|aayatan|aayah|2:259|a sign|ءَا=aa يَ=ya ةً=tan
-    waqf|ٱلۡمَلَٰٓئِكَةُ|al-malaaaa'ikatu|al-malaaaa'ikah|2:248|the Angels|ٱلۡ=al- مَ=ma لَٰٓ=laaaa ئِ='i كَ=ka ةُ=tu
-    waqf|رَحۡمَةً|raHmatan|raHmah|3:8|mercy|رَحۡ=raH مَ=ma ةً=tan
+    waqf|ءَايَةً|āyatan|āyah|2:259|a sign|ءَا=ā يَ=ya ةً=tan
+    waqf|ٱلۡمَلَٰٓئِكَةُ|al-malāʾikatu|al-malāʾikah|2:248|the Angels|ٱلۡ=al- مَ=ma لَٰٓ=lā ئِ=ʾi كَ=ka ةُ=tu
+    waqf|رَحۡمَةً|raḥmatan|raḥmah|3:8|mercy|رَحۡ=raḥ مَ=ma ةً=tan
     waqf|قَرۡيَةٍ|qaryatin|qaryah|2:259|a township|قَرۡ=qar يَ=ya ةٍ=tin
-    waqf|وَٰحِدَةً|waaHidatan|waaHidah|2:213|single|وَٰ=waa حِ=Hi دَ=da ةً=tan
+    waqf|وَٰحِدَةً|wāḥidatan|wāḥidah|2:213|single|وَٰ=wā حِ=ḥi دَ=da ةً=tan
     waqf|أُمَّةً|ummatan|ummah|2:128|a community|أُ=u مَّ=mma ةً=tan
-    waqf|ءَالِهَةً|aalihatan|aalihah|6:19|(there are) gods|ءَا=aa لِ=li هَ=ha ةً=tan
-    waqf|وَرَحۡمَةً|waraHmatan|waraHmah|4:96|and mercy|وَ=wa رَحۡ=raH مَ=ma ةً=tan
-    waqf|قَلِيلًا|qaliilan|qaliilaa|2:41|small|قَ=qa لِي=lii لًا=lan
-    waqf|جَمِيعًا|jamiiʿan|jamiiʿaa|2:29|all|جَ=ja مِي=mii عًا=ʿan
-    waqf|كَثِيرًا|kathiiran|kathiiraa|2:26|many|كَ=ka ثِي=thii رًا=ran
-    waqf|قَوۡمًا|qawman|qawmaa|3:86|a people|قَوۡ=qaw مًا=man
-    waqf|عَذَابًا|ʿadhaaban|ʿadhaabaa|3:56|(with) a punishment|عَ=ʿa ذَا=dhaa بًا=ban
-    waqf|خَيۡرًا|khayran|khayraa|2:158|good|خَيۡ=khay رًا=ran
-    waqf|صَٰلِحًا|SaaliHan|SaaliHaa|2:62|righteous deeds|صَٰ=Saa لِ=li حًا=Han
-    waqf|سَبِيلًا|sabiilan|sabiilaa|3:97|(find) a way|سَ=sa بِي=bii لًا=lan
-    waqf|أَبَدًا|abadan|abadaa|2:95|ever|أَ=a بَ=ba دًا=dan
-    waqf|هُدًى|hudan|hudaa|2:2|a Guidance|هُ=hu دًى=dan
-    waqf|شَيۡءٍ|shay'in|shay'|2:20|thing|شَيۡ=shay ءٍ='in
-    waqf|عَلِيمٌ|ʿaliimun|ʿaliim|2:29|(is) All-Knowing|عَ=ʿa لِي=lii مٌ=mun
+    waqf|ءَالِهَةً|ālihatan|ālihah|6:19|(there are) gods|ءَا=ā لِ=li هَ=ha ةً=tan
+    waqf|وَرَحۡمَةً|wa-raḥmatan|wa-raḥmah|4:96|and mercy|وَ=wa رَحۡ=raḥ مَ=ma ةً=tan
+    waqf|قَلِيلًا|qalīlan|qalīlā|2:41|small|قَ=qa لِي=lī لًا=lan
+    waqf|جَمِيعًا|jamīʿan|jamīʿā|2:29|all|جَ=ja مِي=mī عًا=ʿan
+    waqf|كَثِيرًا|kathīran|kathīrā|2:26|many|كَ=ka ثِي=thī رًا=ran
+    waqf|قَوۡمًا|qawman|qawmā|3:86|a people|قَوۡ=qaw مًا=man
+    waqf|عَذَابًا|ʿadhāban|ʿadhābā|3:56|(with) a punishment|عَ=ʿa ذَا=dhā بًا=ban
+    waqf|خَيۡرًا|khayran|khayrā|2:158|good|خَيۡ=khay رًا=ran
+    waqf|صَٰلِحًا|ṣāliḥan|ṣāliḥā|2:62|righteous deeds|صَٰ=ṣā لِ=li حًا=ḥan
+    waqf|سَبِيلًا|sabīlan|sabīlā|3:97|(find) a way|سَ=sa بِي=bī لًا=lan
+    waqf|أَبَدًا|abadan|abadā|2:95|ever|أَ=a بَ=ba دًا=dan
+    waqf|هُدًى|hudan|hudā|2:2|a Guidance|هُ=hu دًى=dan
+    waqf|شَيۡءٍ|shayʾin|shayʾ|2:20|thing|شَيۡ=shay ءٍ=ʾin
+    waqf|عَلِيمٌ|ʿalīmun|ʿalīm|2:29|(is) All-Knowing|عَ=ʿa لِي=lī مٌ=mun
     waqf|خَيۡرٌ|khayrun|khayr|2:54|(is) better|خَيۡ=khay رٌ=run
-    waqf|عَذَابٌ|ʿadhaabun|ʿadhaab|2:7|(is) a punishment|عَ=ʿa ذَا=dhaa بٌ=bun
-    waqf|يَوۡمَئِذٍ|yawma'idhin|yawma'idh|3:167|that day|يَوۡ=yaw مَ=ma ئِ='i ذٍ=dhin
-    waqf|غَفُورٌ|ghafuurun|ghafuur|2:173|(is) Oft-Forgiving|غَ=gha فُو=fuu رٌ=run
-    waqf|أَلِيمٌ|aliimun|aliim|2:10|painful|أَ=a لِي=lii مٌ=mun
-    waqf|قَدِيرٌ|qadiirun|qadiir|2:20|All-Powerful|قَ=qa دِي=dii رٌ=run
-    waqf|بَعۡضٍ|baʿDin|baʿD|2:76|some (others)|بَعۡ=baʿ ضٍ=Deen
-    waqf|جَنَّٰتٍ|jannaatin|jannaat|2:25|(will be) Gardens|جَ=ja نَّٰ=nnaa تٍ=tin
-    waqf|بِهِۦ|bihii|bih|2:22|therewith|بِ=bi هِۦ=hii
-    waqf|لَهُۥ|lahuu|lah|2:102|for him|لَ=la هُۥ=huu
-    waqf|إِنَّهُۥ|innahuu|innah|2:37|Indeed He|إِ=i نَّ=nna هُۥ=huu
-    waqf|وَإِنَّهُۥ|wa'innahuu|wa'innah|2:130|and indeed he|وَ=wa إِ='i نَّ=nna هُۥ=huu
-    waqf|دُونِهِۦ|duunihii|duunih|6:51|other than Him|دُو=duu نِ=ni هِۦ=hii
-    waqf|رَبِّهِۦ|rabbihii|rabbih|2:112|his Lord|رَ=ra بِّ=bbi هِۦ=hii
-    waqf|ٱللَّهِ|allaahi|allaah|1:1|(of) Allah|
-    waqf|ٱلَّذِينَ|al-ladhiina|al-ladhiin|1:7|(of) those|ٱ=al- لَّ=la ذِي=dhii نَ=na
-    waqf|ٱللَّهُ|allaahu|allaah|2:7|Allah|
-    waqf|وَٱللَّهُ|wallaahu|wallaah|2:19|And Allah|
-    waqf|ٱلۡأَرۡضِ|al-arDi|al-arD|2:11|the earth|ٱلۡ=al- أَرۡ=ar ضِ=Di
-    waqf|ٱلسَّمَٰوَٰتِ|as-samaawaati|as-samaawaat|2:33|(of) the heavens|ٱل=as- سَّ=sa مَٰ=maa وَٰ=waa تِ=ti
-    waqf|وَٱلَّذِينَ|wal-ladhiina|wal-ladhiin|2:4|And those who|وَٱ=wal- لَّ=la ذِي=dhii نَ=na
+    waqf|عَذَابٌ|ʿadhābun|ʿadhāb|2:7|(is) a punishment|عَ=ʿa ذَا=dhā بٌ=bun
+    waqf|يَوۡمَئِذٍ|yawmaʾidhin|yawmaʾidh|3:167|that day|يَوۡ=yaw مَ=ma ئِ=ʾi ذٍ=dhin
+    waqf|غَفُورٌ|ghafūrun|ghafūr|2:173|(is) Oft-Forgiving|غَ=gha فُو=fū رٌ=run
+    waqf|أَلِيمٌ|alīmun|alīm|2:10|painful|أَ=a لِي=lī مٌ=mun
+    waqf|قَدِيرٌ|qadīrun|qadīr|2:20|All-Powerful|قَ=qa دِي=dī رٌ=run
+    waqf|بَعۡضٍ|baʿḍin|baʿḍ|2:76|some (others)|بَعۡ=baʿ ضٍ=ḍin
+    waqf|جَنَّٰتٍ|jannātin|jannāt|2:25|(will be) Gardens|جَ=ja نَّٰ=nnā تٍ=tin
+    waqf|بِهِۦ|bihī|bih|2:22|therewith|بِ=bi هِۦ=hī
+    waqf|لَهُۥ|lahū|lah|2:102|for him|لَ=la هُۥ=hū
+    waqf|إِنَّهُۥ|innahū|innah|2:37|Indeed He|إِ=i نَّ=nna هُۥ=hū
+    waqf|وَإِنَّهُۥ|wa-innahū|wa-innah|2:130|and indeed he|وَ=wa إِ=ʾi نَّ=nna هُۥ=hū
+    waqf|دُونِهِۦ|dūnihī|dūnih|6:51|other than Him|دُو=dū نِ=ni هِۦ=hī
+    waqf|رَبِّهِۦ|rabbihī|rabbih|2:112|his Lord|رَ=ra بِّ=bbi هِۦ=hī
+    waqf|ٱللَّهِ|allāhi|allāh|1:1|(of) Allah|
+    waqf|ٱلَّذِينَ|alladhīna|alladhīn|1:7|(of) those|ٱ=al- لَّ=la ذِي=dhī نَ=na
+    waqf|ٱللَّهُ|allāhu|allāh|2:7|Allah|
+    waqf|وَٱللَّهُ|wa-llāhu|wa-llāh|2:19|And Allah|
+    waqf|ٱلۡأَرۡضِ|al-arḍi|al-arḍ|2:11|the earth|ٱلۡ=al- أَرۡ=ar ضِ=ḍi
+    waqf|ٱلسَّمَٰوَٰتِ|as-samāwāti|as-samāwāt|2:33|(of) the heavens|ٱل=as- سَّ=sa مَٰ=mā وَٰ=wā تِ=ti
+    waqf|وَٱلَّذِينَ|wa-lladhīna|wa-lladhīn|2:4|And those who|وَٱ=wal- لَّ=la ذِي=dhī نَ=na
     waqf|عَلَيۡهِ|ʿalayhi|ʿalayh|2:37|towards him|عَ=ʿa لَيۡ=lay هِ=hi
-    waqf|بِٱللَّهِ|billaahi|billaah|2:8|in Allah|
-    waqf|أُوْلَٰٓئِكَ|ulaaaa'ika|ulaaaa'ik|2:5|Those|أُوْ=u لَٰٓ=laaaa ئِ='i كَ=ka
-    waqf|يَشَآءُ|yashaaaa'u|yashaaaa'|2:90|He wills|يَ=ya شَآ=shaaaa ءُ='u
-    waqf|وَٱلۡأَرۡضِ|wal-arDi|wal-arD|2:33|and the earth|وَٱلۡ=wal- أَرۡ=ar ضِ=Di
-    waqf|ٱلنَّاسِ|an-naasi|an-naas|2:8|the people|ٱل=an- نَّا=naa سِ=si
-    waqf|يُؤۡمِنُونَ|yu'minuuna|yu'minuun|2:3|believe|يُؤۡ=yu' مِ=mi نُو=nuu نَ=na
-    waqf|وَقَالَ|waqaala|waqaal|2:118|And said|وَ=wa قَا=qaa لَ=la
-    waqf|وَكَانَ|wakaana|wakaan|2:34|and became|وَ=wa كَا=kaa نَ=na
-    waqf|كَذَٰلِكَ|kadhaalika|kadhaalik|2:73|Like this|كَ=ka ذَٰ=dhaa لِ=li كَ=ka
-    waqf|تَعۡمَلُونَ|taʿmaluuna|taʿmaluun|2:74|you do|تَعۡ=taʿ مَ=ma لُو=luu نَ=na
+    waqf|بِٱللَّهِ|bi-llāhi|bi-llāh|2:8|in Allah|
+    waqf|أُوْلَٰٓئِكَ|ulāʾika|ulāʾik|2:5|Those|أُوْ=u لَٰٓ=lā ئِ=ʾi كَ=ka
+    waqf|يَشَآءُ|yashāʾu|yashāʾ|2:90|He wills|يَ=ya شَآ=shā ءُ=ʾu
+    waqf|وَٱلۡأَرۡضِ|wa-l-arḍi|wa-l-arḍ|2:33|and the earth|وَٱلۡ=wal- أَرۡ=ar ضِ=ḍi
+    waqf|ٱلنَّاسِ|an-nāsi|an-nās|2:8|the people|ٱل=an- نَّا=nā سِ=si
+    waqf|يُؤۡمِنُونَ|yuʾminūna|yuʾminūn|2:3|believe|يُؤۡ=yuʾ مِ=mi نُو=nū نَ=na
+    waqf|وَقَالَ|wa-qāla|wa-qāl|2:118|And said|وَ=wa قَا=qā لَ=la
+    waqf|وَكَانَ|wa-kāna|wa-kān|2:34|and became|وَ=wa كَا=kā نَ=na
+    waqf|كَذَٰلِكَ|kadhālika|kadhālik|2:73|Like this|كَ=ka ذَٰ=dhā لِ=li كَ=ka
+    waqf|تَعۡمَلُونَ|taʿmalūna|taʿmalūn|2:74|you do|تَعۡ=taʿ مَ=ma لُو=lū نَ=na
     """
 
     /// ayah text | connected reading, stopped on the last word | surah:ayah | Saheeh International
     static let ayat = """
-    بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ|bismi llaahi r-raHmaani r-raHiim|1:1|In the name of Allah, the Entirely Merciful, the Especially Merciful.
-    ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ|al-Hamdu lillaahi rabbi l-ʿaalamiin|1:2|[All] praise is [due] to Allah, Lord of the worlds -
-    ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ|ar-raHmaani r-raHiim|1:3|The Entirely Merciful, the Especially Merciful,
-    مَٰلِكِ يَوۡمِ ٱلدِّينِ|maaliki yawmi d-diin|1:4|Sovereign of the Day of Recompense.
-    إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ نَسۡتَعِينُ|iyyaaka naʿbudu wa'iyyaaka nastaʿiin|1:5|It is You we worship and You we ask for help.
-    عَمَّ يَتَسَآءَلُونَ|ʿamma yatasaaaa'aluun|78:1|About what are they asking one another?
-    أَلَمۡ نَجۡعَلِ ٱلۡأَرۡضَ مِهَٰدًا|alam najʿali l-arDa mihaadaa|78:6|Have We not made the earth a resting place?
-    وَٱلۡجِبَالَ أَوۡتَادًا|wal-jibaala awtaadaa|78:7|And the mountains as stakes?
-    وَخَلَقۡنَٰكُمۡ أَزۡوَٰجًا|wakhalaqnaakum azwaajaa|78:8|And We created you in pairs
-    وَجَعَلۡنَا نَوۡمَكُمۡ سُبَاتًا|wajaʿalnaa nawmakum subaataa|78:9|And made your sleep [a means for] rest
-    وَجَنَّٰتٍ أَلۡفَافًا|wajannaatin alfaafaa|78:16|And gardens of entwined growth.
-    إِنَّ يَوۡمَ ٱلۡفَصۡلِ كَانَ مِيقَٰتًا|inna yawma l-faSli kaana miiqaataa|78:17|Indeed, the Day of Judgement is an appointed time -
-    وَسُيِّرَتِ ٱلۡجِبَالُ فَكَانَتۡ سَرَابًا|wasuyyirati l-jibaalu fakaanat saraabaa|78:20|And the mountains are removed and will be [but] a mirage.
-    إِنَّ جَهَنَّمَ كَانَتۡ مِرۡصَادًا|inna jahannama kaanat mirSaadaa|78:21|Indeed, Hell has been lying in wait
-    إِنَّهُمۡ كَانُواْ لَا يَرۡجُونَ حِسَابًا|innahum kaanuu laa yarjuuna Hisaabaa|78:27|Indeed, they were not expecting an account
-    وَكُلَّ شَيۡءٍ أَحۡصَيۡنَٰهُ كِتَٰبًا|wakulla shay'in aHSaynaahu kitaabaa|78:29|But all things We have enumerated in writing.
-    إِنَّ لِلۡمُتَّقِينَ مَفَازًا|inna lilmuttaqiina mafaazaa|78:31|Indeed, for the righteous is attainment -
-    حَدَآئِقَ وَأَعۡنَٰبًا|Hadaaaa'iqa wa'aʿnaabaa|78:32|Gardens and grapevines
-    وَكَوَاعِبَ أَتۡرَابًا|wakawaaʿiba atraabaa|78:33|And full-breasted [companions] of equal age
-    وَٱلنَّٰزِعَٰتِ غَرۡقًا|wan-naaziʿaati gharqaa|79:1|By those [angels] who extract with violence
-    وَٱلنَّٰشِطَٰتِ نَشۡطًا|wan-naashiTaati nashTaa|79:2|And [by] those who remove with ease
-    وَٱلسَّٰبِحَٰتِ سَبۡحًا|was-saabiHaati sabHaa|79:3|And [by] those who glide [as if] swimming
-    فَٱلسَّٰبِقَٰتِ سَبۡقًا|fas-saabiqaati sabqaa|79:4|And those who race each other in a race
-    فَٱلۡمُدَبِّرَٰتِ أَمۡرًا|fal-mudabbiraati amraa|79:5|And those who arrange [each] matter,
-    يَوۡمَ تَرۡجُفُ ٱلرَّاجِفَةُ|yawma tarjufu r-raajifah|79:6|On the Day the blast [of the Horn] will convulse [creation],
-    أَبۡصَٰرُهَا خَٰشِعَةٌ|abSaaruhaa khaashiʿah|79:9|Their eyes humbled.
-    ٱذۡهَبۡ إِلَىٰ فِرۡعَوۡنَ إِنَّهُۥ طَغَىٰ|idhhab ilaa firʿawna innahuu Taghaa|79:17|"Go to Pharaoh. Indeed, he has transgressed.
-    وَأَهۡدِيَكَ إِلَىٰ رَبِّكَ فَتَخۡشَىٰ|wa'ahdiyaka ilaa rabbika fatakhshaa|79:19|And let me guide you to your Lord so you would fear [Him]?'"
-    فَكَذَّبَ وَعَصَىٰ|fakadhdhaba waʿaSaa|79:21|But Pharaoh denied and disobeyed.
-    قَالَ أَنظِرۡنِيٓ إِلَىٰ يَوۡمِ يُبۡعَثُونَ|qaala anDhirniiii ilaa yawmi yubʿathuun|7:14|[Satan] said, "Reprieve me until the Day they are resurrected."
-    وَرَفَعۡنَٰهُ مَكَانًا عَلِيًّا|warafaʿnaahu makaanan ʿaliyyaa|19:57|And We raised him to a high station.
-    تِلۡكَ ءَايَٰتُ ٱلۡكِتَٰبِ ٱلۡمُبِينِ|tilka aayaatu l-kitaabi l-mubiin|26:2|These are the verses of the clear Book.
-    ثُمَّ أَغۡرَقۡنَا بَعۡدُ ٱلۡبَاقِينَ|thumma aghraqnaa baʿdu l-baaqiin|26:120|Then We drowned thereafter the remaining ones.
-    أَلَّا تَعۡلُواْ عَلَيَّ وَأۡتُونِي مُسۡلِمِينَ|allaa taʿluu ʿalayya wa'tuunii muslimiin|27:31|Be not haughty with me but come to me in submission [as Muslims].' "
-    إِنَّهُمۡ أَلۡفَوۡاْ ءَابَآءَهُمۡ ضَآلِّينَ|innahum alfaw aabaaaa'ahum Daaaalliin|37:69|Indeed they found their fathers astray.
-    فَتَوَلَّ عَنۡهُمۡ حَتَّىٰ حِينٍ|fatawalla ʿanhum Hattaa Hiin|37:174|So, [O Muhammad], leave them for a time.
-    يَدۡعُونَ فِيهَا بِكُلِّ فَٰكِهَةٍ ءَامِنِينَ|yadʿuuna fiihaa bikulli faakihatin aaminiin|44:55|They will call therein for every [kind of] fruit - safe and secure.
-    وَلَقَدۡ رَءَاهُ نَزۡلَةً أُخۡرَىٰ|walaqad ra'aahu nazlatan ukhraa|53:13|And he certainly saw him in another descent
-    سَيُهۡزَمُ ٱلۡجَمۡعُ وَيُوَلُّونَ ٱلدُّبُرَ|sayuhzamu l-jamʿu wayuwalluuna d-dubur|54:45|[Their] assembly will be defeated, and they will turn their backs [in retreat].
-    فَبِأَيِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ|fabi'ayyi aalaaaa'i rabbikumaa tukadhdhibaan|55:45|So which of the favors of your Lord would you deny?
-    وَٱلسَّٰبِقُونَ ٱلسَّٰبِقُونَ|was-saabiquuna s-saabiquun|56:10|And the forerunners, the forerunners -
-    بَلۡ نَحۡنُ مَحۡرُومُونَ|bal naHnu maHruumuun|68:27|Rather, we have been deprived."
-    إِذَا مَسَّهُ ٱلشَّرُّ جَزُوعًا|idhaa massahu sh-sharru jazuuʿaa|70:20|When evil touches him, impatient,
-    مَا سَلَكَكُمۡ فِي سَقَرَ|maa salakakum fii saqar|74:42|[And asking them], "What put you into Saqar?"
+    بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ|bismi llāhi r-raḥmāni r-raḥīm|1:1|In the name of Allah, the Entirely Merciful, the Especially Merciful.
+    ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ|al-ḥamdu li-llāhi rabbi l-ʿālamīn|1:2|[All] praise is [due] to Allah, Lord of the worlds -
+    ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ|ar-raḥmāni r-raḥīm|1:3|The Entirely Merciful, the Especially Merciful,
+    مَٰلِكِ يَوۡمِ ٱلدِّينِ|māliki yawmi d-dīn|1:4|Sovereign of the Day of Recompense.
+    إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ نَسۡتَعِينُ|iyyāka naʿbudu wa-iyyāka nastaʿīn|1:5|It is You we worship and You we ask for help.
+    عَمَّ يَتَسَآءَلُونَ|ʿamma yatasāʾalūn|78:1|About what are they asking one another?
+    أَلَمۡ نَجۡعَلِ ٱلۡأَرۡضَ مِهَٰدًا|a-lam najʿali l-arḍa mihādā|78:6|Have We not made the earth a resting place?
+    وَٱلۡجِبَالَ أَوۡتَادًا|wa-l-jibāla awtādā|78:7|And the mountains as stakes?
+    وَخَلَقۡنَٰكُمۡ أَزۡوَٰجًا|wa-khalaqnākum azwājā|78:8|And We created you in pairs
+    وَجَعَلۡنَا نَوۡمَكُمۡ سُبَاتًا|wa-jaʿalnā nawmakum subātā|78:9|And made your sleep [a means for] rest
+    وَجَنَّٰتٍ أَلۡفَافًا|wa-jannātin alfāfā|78:16|And gardens of entwined growth.
+    إِنَّ يَوۡمَ ٱلۡفَصۡلِ كَانَ مِيقَٰتًا|inna yawma l-faṣli kāna mīqātā|78:17|Indeed, the Day of Judgement is an appointed time -
+    وَسُيِّرَتِ ٱلۡجِبَالُ فَكَانَتۡ سَرَابًا|wa-suyyirati l-jibālu fa-kānat sarābā|78:20|And the mountains are removed and will be [but] a mirage.
+    إِنَّ جَهَنَّمَ كَانَتۡ مِرۡصَادًا|inna jahannama kānat mirṣādā|78:21|Indeed, Hell has been lying in wait
+    إِنَّهُمۡ كَانُواْ لَا يَرۡجُونَ حِسَابًا|innahum kānū lā yarjūna ḥisābā|78:27|Indeed, they were not expecting an account
+    وَكُلَّ شَيۡءٍ أَحۡصَيۡنَٰهُ كِتَٰبًا|wa-kulla shayʾin aḥṣaynāhu kitābā|78:29|But all things We have enumerated in writing.
+    إِنَّ لِلۡمُتَّقِينَ مَفَازًا|inna li-l-muttaqīna mafāzā|78:31|Indeed, for the righteous is attainment -
+    حَدَآئِقَ وَأَعۡنَٰبًا|ḥadāʾiqa wa-aʿnābā|78:32|Gardens and grapevines
+    وَكَوَاعِبَ أَتۡرَابًا|wa-kawāʿiba atrābā|78:33|And full-breasted [companions] of equal age
+    وَٱلنَّٰزِعَٰتِ غَرۡقًا|wa-n-nāziʿāti gharqā|79:1|By those [angels] who extract with violence
+    وَٱلنَّٰشِطَٰتِ نَشۡطًا|wa-n-nāshiṭāti nashṭā|79:2|And [by] those who remove with ease
+    وَٱلسَّٰبِحَٰتِ سَبۡحًا|wa-s-sābiḥāti sabḥā|79:3|And [by] those who glide [as if] swimming
+    فَٱلسَّٰبِقَٰتِ سَبۡقًا|fa-s-sābiqāti sabqā|79:4|And those who race each other in a race
+    فَٱلۡمُدَبِّرَٰتِ أَمۡرًا|fa-l-mudabbirāti amrā|79:5|And those who arrange [each] matter,
+    يَوۡمَ تَرۡجُفُ ٱلرَّاجِفَةُ|yawma tarjufu r-rājifah|79:6|On the Day the blast [of the Horn] will convulse [creation],
+    أَبۡصَٰرُهَا خَٰشِعَةٌ|abṣāruhā khāshiʿah|79:9|Their eyes humbled.
+    ٱذۡهَبۡ إِلَىٰ فِرۡعَوۡنَ إِنَّهُۥ طَغَىٰ|idhhab ilā firʿawna innahū ṭaghā|79:17|"Go to Pharaoh. Indeed, he has transgressed.
+    وَأَهۡدِيَكَ إِلَىٰ رَبِّكَ فَتَخۡشَىٰ|wa-ahdiyaka ilā rabbika fa-takhshā|79:19|And let me guide you to your Lord so you would fear [Him]?'"
+    فَكَذَّبَ وَعَصَىٰ|fa-kadhdhaba wa-ʿaṣā|79:21|But Pharaoh denied and disobeyed.
+    قَالَ أَنظِرۡنِيٓ إِلَىٰ يَوۡمِ يُبۡعَثُونَ|qāla anẓirnī ilā yawmi yubʿathūn|7:14|[Satan] said, "Reprieve me until the Day they are resurrected."
+    وَرَفَعۡنَٰهُ مَكَانًا عَلِيًّا|wa-rafaʿnāhu makānan ʿaliyyā|19:57|And We raised him to a high station.
+    تِلۡكَ ءَايَٰتُ ٱلۡكِتَٰبِ ٱلۡمُبِينِ|tilka āyātu l-kitābi l-mubīn|26:2|These are the verses of the clear Book.
+    ثُمَّ أَغۡرَقۡنَا بَعۡدُ ٱلۡبَاقِينَ|thumma aghraqnā baʿdu l-bāqīn|26:120|Then We drowned thereafter the remaining ones.
+    أَلَّا تَعۡلُواْ عَلَيَّ وَأۡتُونِي مُسۡلِمِينَ|allā taʿlū ʿalayya wa-ʾtūnī muslimīn|27:31|Be not haughty with me but come to me in submission [as Muslims].' "
+    إِنَّهُمۡ أَلۡفَوۡاْ ءَابَآءَهُمۡ ضَآلِّينَ|innahum alfaw ābāʾahum ḍāllīn|37:69|Indeed they found their fathers astray.
+    فَتَوَلَّ عَنۡهُمۡ حَتَّىٰ حِينٍ|fa-tawalla ʿanhum ḥattā ḥīn|37:174|So, [O Muhammad], leave them for a time.
+    يَدۡعُونَ فِيهَا بِكُلِّ فَٰكِهَةٍ ءَامِنِينَ|yadʿūna fīhā bi-kulli fākihatin āminīn|44:55|They will call therein for every [kind of] fruit - safe and secure.
+    وَلَقَدۡ رَءَاهُ نَزۡلَةً أُخۡرَىٰ|wa-la-qad raʾāhu nazlatan ukhrā|53:13|And he certainly saw him in another descent
+    سَيُهۡزَمُ ٱلۡجَمۡعُ وَيُوَلُّونَ ٱلدُّبُرَ|sa-yuhzamu l-jamʿu wa-yuwallūna d-dubur|54:45|[Their] assembly will be defeated, and they will turn their backs [in retreat].
+    فَبِأَيِّ ءَالَآءِ رَبِّكُمَا تُكَذِّبَانِ|fa-bi-ayyi ālāʾi rabbikumā tukadhdhibān|55:45|So which of the favors of your Lord would you deny?
+    وَٱلسَّٰبِقُونَ ٱلسَّٰبِقُونَ|wa-s-sābiqūna s-sābiqūn|56:10|And the forerunners, the forerunners -
+    بَلۡ نَحۡنُ مَحۡرُومُونَ|bal naḥnu maḥrūmūn|68:27|Rather, we have been deprived."
+    إِذَا مَسَّهُ ٱلشَّرُّ جَزُوعًا|idhā massahu sh-sharru jazūʿā|70:20|When evil touches him, impatient,
+    مَا سَلَكَكُمۡ فِي سَقَرَ|mā salakakum fī saqar|74:42|[And asking them], "What put you into Saqar?"
     """
 
     /// bare spelling | reading (stopped) | the same word with its marks | surah:ayah | gloss | sounded out
     static let unmarked = """
-    إلا|illaa|إِلَّا|2:26|except|إِ=i لَّا=llaa
-    قال|qaal|قَالَ|2:30|said|قَا=qaa لَ=la
-    على|ʿalaa|عَلَىٰ|2:5|(are) on|عَ=ʿa لَىٰ=laa
-    كان|kaan|كَانَ|2:75|(there) has been|كَا=kaa نَ=na
-    فيها|fiihaa|فِيهَا|2:25|therein|فِي=fii هَا=haa
-    إلى|ilaa|إِلَىٰ|2:14|with|إِ=i لَىٰ=laa
-    إذا|idhaa|إِذَا|2:177|when|إِ=i ذَا=dhaa
-    شيء|shay'|شَيۡءٍ|2:20|thing|شَيۡ=shay ءٍ='in
+    إلا|illā|إِلَّا|2:26|except|إِ=i لَّا=llā
+    قال|qāl|قَالَ|2:30|said|قَا=qā لَ=la
+    على|ʿalā|عَلَىٰ|2:5|(are) on|عَ=ʿa لَىٰ=lā
+    كان|kān|كَانَ|2:75|(there) has been|كَا=kā نَ=na
+    فيها|fīhā|فِيهَا|2:25|therein|فِي=fī هَا=hā
+    إلى|ilā|إِلَىٰ|2:14|with|إِ=i لَىٰ=lā
+    شيء|shayʾ|شَيۡءٍ|2:20|thing|شَيۡ=shay ءٍ=ʾin
+    إذا|idhā|إِذَا|2:177|when|إِ=i ذَا=dhā
     عليه|ʿalayh|عَلَيۡهِ|2:37|towards him|عَ=ʿa لَيۡ=lay هِ=hi
     يوم|yawm|يَوۡمَ|2:113|(on the) Day|يَوۡ=yaw مَ=ma
     عليكم|ʿalaykum|عَلَيۡكُمۡ|2:40|upon you|عَ=ʿa لَيۡ=lay كُمۡ=kum
-    إنا|innaa|إِنَّا|2:14|Indeed, we|إِ=i نَّا=nnaa
-    الدنيا|ad-dunyaa|ٱلدُّنۡيَا|2:85|(of) the world|ٱل=ad- دُّنۡ=dun يَا=yaa
-    حتى|Hattaa|حَتَّىٰ|2:55|until|حَ=Ha تَّىٰ=ttaa
-    الناس|an-naas|ٱلنَّاسِ|2:8|the people|ٱل=an- نَّا=naa سِ=si
-    إنما|innamaa|إِنَّمَا|2:11|Only|إِ=i نَّ=nna مَا=maa
-    إني|innii|إِنِّي|2:30|Indeed, I (am)|إِ=i نِّي=nnii
-    إليه|ilayh|إِلَيۡهِ|2:28|to Him|إِ=i لَيۡ=lay هِ=hi
+    الدنيا|ad-dunyā|ٱلدُّنۡيَا|2:85|(of) the world|ٱل=ad- دُّنۡ=dun يَا=yā
+    إنا|innā|إِنَّا|2:14|Indeed, we|إِ=i نَّا=nnā
+    حتى|ḥattā|حَتَّىٰ|2:55|until|حَ=ḥa تَّىٰ=ttā
+    الناس|an-nās|ٱلنَّاسِ|2:8|the people|ٱل=an- نَّا=nā سِ=si
+    إنما|innamā|إِنَّمَا|2:11|Only|إِ=i نَّ=nna مَا=mā
+    إني|innī|إِنِّي|2:30|Indeed, I (am)|إِ=i نِّي=nnī
+    عليم|ʿalīm|عَلِيمٌ|2:29|(is) All-Knowing|عَ=ʿa لِي=lī مٌ=mun
     خير|khayr|خَيۡرٌ|2:54|(is) better|خَيۡ=khay رٌ=run
-    دون|duun|دُونِ|2:23|other than|دُو=duu نِ=ni
-    النار|an-naar|ٱلنَّارِ|2:39|(of) the Fire|ٱل=an- نَّا=naa رِ=ri
-    يؤمنون|yu'minuun|يُؤۡمِنُونَ|2:3|believe|يُؤۡ=yu' مِ=mi نُو=nuu نَ=na
-    بها|bihaa|بِهَا|2:258|it|بِ=bi هَا=haa
-    سبيل|sabiil|سَبِيلِ|2:154|(the) way|سَ=sa بِي=bii لِ=li
-    عذاب|ʿadhaab|عَذَابٌ|2:7|(is) a punishment|عَ=ʿa ذَا=dhaa بٌ=bun
+    إليه|ilayh|إِلَيۡهِ|2:28|to Him|إِ=i لَيۡ=lay هِ=hi
+    دون|dūn|دُونِ|2:23|other than|دُو=dū نِ=ni
+    النار|an-nār|ٱلنَّارِ|2:39|(of) the Fire|ٱل=an- نَّا=nā رِ=ri
+    سبيل|sabīl|سَبِيلِ|2:154|(the) way|سَ=sa بِي=bī لِ=li
+    يؤمنون|yuʾminūn|يُؤۡمِنُونَ|2:3|believe|يُؤۡ=yuʾ مِ=mi نُو=nū نَ=na
+    بها|bihā|بِهَا|2:258|it|بِ=bi هَا=hā
+    تعملون|taʿmalūn|تَعۡمَلُونَ|2:74|you do|تَعۡ=taʿ مَ=ma لُو=lū نَ=na
+    عذاب|ʿadhāb|عَذَابٌ|2:7|(is) a punishment|عَ=ʿa ذَا=dhā بٌ=bun
     إليك|ilayk|إِلَيۡكَ|2:4|to you|إِ=i لَيۡ=lay كَ=ka
-    موسى|muusaa|مُوسَىٰ|2:54|Musa|مُو=muu سَىٰ=saa
-    كنا|kunnaa|كُنَّا|4:97|We were|كُ=ku نَّا=nnaa
-    منها|minhaa|مِنۡهَا|2:25|therefrom|مِنۡ=min هَا=haa
-    لنا|lanaa|لَنَا|2:61|for us|لَ=la نَا=naa
+    كنا|kunnā|كُنَّا|4:97|We were|كُ=ku نَّا=nnā
+    منها|minhā|مِنۡهَا|2:25|therefrom|مِنۡ=min هَا=hā
+    لنا|lanā|لَنَا|2:61|for us|لَ=la نَا=nā
+    موسى|mūsā|مُوسَىٰ|2:54|Mūsā|مُو=mū سَىٰ=sā
     كيف|kayf|كَيۡفَ|2:28|How|كَيۡ=kay فَ=fa
     عليك|ʿalayk|عَلَيۡكَ|2:252|to you|عَ=ʿa لَيۡ=lay كَ=ka
-    العزيز|al-ʿaziiz|ٱلۡعَزِيزُ|2:129|the All-Mighty|ٱلۡ=al- عَ=ʿa زِي=zii زُ=zu
-    مما|mimmaa|مِمَّا|2:36|from what|مِ=mi مَّا=mmaa
-    جميعا|jamiiʿaa|جَمِيعًا|2:29|all|جَ=ja مِي=mii عًا=ʿan
+    العزيز|al-ʿazīz|ٱلۡعَزِيزُ|2:129|the All-Mighty|ٱلۡ=al- عَ=ʿa زِي=zī زُ=zu
+    مما|mimmā|مِمَّا|2:36|from what|مِ=mi مَّا=mmā
+    جميعا|jamīʿā|جَمِيعًا|2:29|all|جَ=ja مِي=mī عًا=ʿan
     غير|ghayr|غَيۡرَ|2:59|other (than)|غَيۡ=ghay رَ=ra
-    قليلا|qaliilaa|قَلِيلًا|2:41|small|قَ=qa لِي=lii لًا=lan
     ليس|lays|لَيۡسَ|2:198|Not is|لَيۡ=lay سَ=sa
-    يعملون|yaʿmaluun|يَعۡمَلُونَ|2:96|they do|يَعۡ=yaʿ مَ=ma لُو=luu نَ=na
-    يقول|yaquul|يَقُولُ|2:8|say|يَ=ya قُو=quu لُ=lu
-    يقولون|yaquuluun|يَقُولُونَ|2:79|they say|يَ=ya قُو=quu لُو=luu نَ=na
-    لها|lahaa|لَهَا|2:134|for it|لَ=la هَا=haa
-    علينا|ʿalaynaa|عَلَيۡنَا|2:70|to us|عَ=ʿa لَيۡ=lay نَا=naa
-    كثيرا|kathiiraa|كَثِيرًا|2:26|many|كَ=ka ثِي=thii رًا=ran
-    أفلا|afalaa|أَفَلَا|2:44|Then, will not|أَ=a فَ=fa لَا=laa
+    قليلا|qalīlā|قَلِيلًا|2:41|small|قَ=qa لِي=lī لًا=lan
+    يعملون|yaʿmalūn|يَعۡمَلُونَ|2:96|they do|يَعۡ=yaʿ مَ=ma لُو=lū نَ=na
+    علينا|ʿalaynā|عَلَيۡنَا|2:70|to us|عَ=ʿa لَيۡ=lay نَا=nā
+    يقولون|yaqūlūn|يَقُولُونَ|2:79|they say|يَ=ya قُو=qū لُو=lū نَ=na
+    يقول|yaqūl|يَقُولُ|2:8|say|يَ=ya قُو=qū لُ=lu
+    لها|lahā|لَهَا|2:134|for it|لَ=la هَا=hā
+    غفور|ghafūr|غَفُورٌ|2:173|(is) Oft-Forgiving|غَ=gha فُو=fū رٌ=run
     اليوم|al-yawm|ٱلۡيَوۡمَ|2:249|today|ٱلۡ=al- يَوۡ=yaw مَ=ma
-    عما|ʿammaa|عَمَّا|2:74|of what|عَ=ʿa مَّا=mmaa
-    خيرا|khayraa|خَيۡرًا|2:158|good|خَيۡ=khay رًا=ran
-    قالت|qaalat|قَالَتۡ|3:36|she said|قَا=qaa لَتۡ=lat
-    قوما|qawmaa|قَوۡمًا|3:86|a people|قَوۡ=qaw مًا=man
-    يريد|yuriid|يُرِيدُ|2:185|Intends|يُ=yu رِي=rii دُ=du
-    عنها|ʿanhaa|عَنۡهَا|2:36|from it|عَنۡ=ʿan هَا=haa
-    كانت|kaanat|كَانَتۡ|2:94|is|كَا=kaa نَتۡ=nat
-    قيل|qiil|قِيلَ|2:11|it is said|قِي=qii لَ=la
-    حكيم|Hakiim|حَكِيمٌ|2:209|All-Wise|حَ=Ha كِي=kii مٌ=mun
-    رسول|rasuul|رَسُولٌ|2:87|a Messenger|رَ=ra سُو=suu لٌ=lun
+    كثيرا|kathīrā|كَثِيرًا|2:26|many|كَ=ka ثِي=thī رًا=ran
+    تجري|tajrī|تَجۡرِي|2:25|flow|تَجۡ=taj رِي=rī
+    خيرا|khayrā|خَيۡرًا|2:158|good|خَيۡ=khay رًا=ran
+    أفلا|a-fa-lā|أَفَلَا|2:44|Then, will not|أَ=a فَ=fa لَا=lā
+    عما|ʿammā|عَمَّا|2:74|of what|عَ=ʿa مَّا=mmā
+    قيل|qīl|قِيلَ|2:11|it is said|قِي=qī لَ=la
     القوم|al-qawm|ٱلۡقَوۡمِ|2:250|the people|ٱلۡ=al- قَوۡ=qaw مِ=mi
-    عذابا|ʿadhaabaa|عَذَابًا|3:56|(with) a punishment|عَ=ʿa ذَا=dhaa بًا=ban
-    أليم|aliim|أَلِيمٌ|2:10|painful|أَ=a لِي=lii مٌ=mun
-    قدير|qadiir|قَدِيرٌ|2:20|All-Powerful|قَ=qa دِي=dii رٌ=run
-    إليهم|ilayhim|إِلَيۡهِمۡ|3:77|at them|إِ=i لَيۡ=lay هِمۡ=him
-    العذاب|al-ʿadhaab|ٱلۡعَذَابِ|2:49|torment|ٱلۡ=al- عَ=ʿa ذَا=dhaa بِ=bi
-    حين|Hiin|حِينٍ|2:36|a period|حِي=Hii نٍ=nin
-    حيث|Hayth|حَيۡثُ|2:35|(from) wherever|حَيۡ=Hay ثُ=thu
+    يريد|yurīd|يُرِيدُ|2:185|Intends|يُ=yu رِي=rī دُ=du
+    قوما|qawmā|قَوۡمًا|3:86|a people|قَوۡ=qaw مًا=man
+    حكيم|ḥakīm|حَكِيمٌ|2:209|All-Wise|حَ=ḥa كِي=kī مٌ=mun
+    كانت|kānat|كَانَتۡ|2:94|is|كَا=kā نَتۡ=nat
+    قالت|qālat|قَالَتۡ|3:36|she said|قَا=qā لَتۡ=lat
+    عنها|ʿanhā|عَنۡهَا|2:36|from it|عَنۡ=ʿan هَا=hā
+    رسول|rasūl|رَسُولٌ|2:87|a Messenger|رَ=ra سُو=sū لٌ=lun
+    عذابا|ʿadhābā|عَذَابًا|3:56|(with) a punishment|عَ=ʿa ذَا=dhā بًا=ban
+    قدير|qadīr|قَدِيرٌ|2:20|All-Powerful|قَ=qa دِي=dī رٌ=run
+    أليم|alīm|أَلِيمٌ|2:10|painful|أَ=a لِي=lī مٌ=mun
     """
 
-    /// kind (surah, name) | bare spelling | with marks | the familiar English spelling | meaning
+    /// kind (surah, name) | bare spelling | with marks | the app's spelling | meaning
     static let names = """
-    surah|الفاتحة|الفَاتِحَة|Al-FaatiHah|The Opener
+    surah|الفاتحة|الفَاتِحَة|Al-Fātiḥah|The Opener
     surah|البقرة|البَقَرَة|Al-Baqarah|The Cow
-    surah|آل عمران|آلِ عِمرَان|Ali 'Imran|Family of Imran
-    surah|النساء|النِّسَاء|An-Nisa|The Women
-    surah|المائدة|المَائِدَة|Al-Maa’idah|The Table Spread
-    surah|الأنعام|الأَنعَام|Al-An‘aam|The Cattle
-    surah|الأعراف|الأَعرَاف|Al-A‘raaf|The Heights
-    surah|الأنفال|الأَنفَال|Al-Anfaal|The Spoils of War
+    surah|آل عمران|آلِ عِمرَان|Āli ʿImrān|Family of ʿImrān
+    surah|النساء|النِّسَاء|An-Nisāʾ|The Women
+    surah|المائدة|المَائِدَة|Al-Māʾidah|The Table Spread
+    surah|الأنعام|الأَنعَام|Al-Anʿām|The Cattle
+    surah|الأعراف|الأَعرَاف|Al-Aʿrāf|The Heights
+    surah|الأنفال|الأَنفَال|Al-Anfāl|The Spoils of War
     surah|التوبة|التَّوبَة|At-Tawbah|The Repentance
-    surah|يونس|يُونُس|Yunus|Jonah
-    surah|هود|هُود|Hud|Hud
-    surah|يوسف|يُوسُف|Yusuf|Joseph
-    surah|الرعد|الرَّعد|Ar-Ra‘d|The Thunder
-    surah|إبراهيم|إِبرَاهِيم|Ibrahim|Abraham
-    surah|الحجر|الحِجر|Al-Hijr|The Rocky Tract
-    surah|النحل|النَّحل|An-NaHl|The Bee
-    surah|الإسراء|الإِسرَاء|Al-Isra|The Night Journey
+    surah|يونس|يُونُس|Yūnus|Jonah
+    surah|هود|هُود|Hūd|Hūd
+    surah|يوسف|يُوسُف|Yūsuf|Joseph
+    surah|الرعد|الرَّعد|Ar-Raʿd|The Thunder
+    surah|إبراهيم|إِبرَاهِيم|Ibrāhīm|Abraham
+    surah|الحجر|الحِجر|Al-Ḥijr|The Rocky Tract
+    surah|النحل|النَّحل|An-Naḥl|The Bee
+    surah|الإسراء|الإِسرَاء|Al-Isrāʾ|The Night Journey
     surah|الكهف|الكَهف|Al-Kahf|The Cave
     surah|مريم|مَريَم|Maryam|Mary
-    surah|طه|طه|Taaha|Ta-Ha
-    surah|الأنبياء|الأَنبِيَاء|Al-Anbya|The Prophets
-    surah|الحج|الحَج|Al-Hajj|The Pilgrimage
-    surah|المؤمنون|المُؤمِنُون|Al-Mu’minoon|The Believers
-    surah|النور|النُّور|An-Noor|The Light
-    surah|الفرقان|الفُرقَان|Al-Furqaan|The Criterion
-    surah|الشعراء|الشُّعَرَاء|Ash-Shu‘ara|The Poets
+    surah|طه|طه|Ṭā-Hā|Ṭā-Hā
+    surah|الأنبياء|الأَنبِيَاء|Al-Anbiyāʾ|The Prophets
+    surah|الحج|الحَج|Al-Ḥajj|The Pilgrimage
+    surah|المؤمنون|المُؤمِنُون|Al-Muʾminūn|The Believers
+    surah|النور|النُّور|An-Nūr|The Light
+    surah|الفرقان|الفُرقَان|Al-Furqān|The Criterion
+    surah|الشعراء|الشُّعَرَاء|Ash-Shuʿarāʾ|The Poets
     surah|النمل|النَّمل|An-Naml|The Ant
-    surah|القصص|القَصَص|Al-QaSaS|The Stories
-    surah|العنكبوت|العَنكَبُوت|Al-Ankaboot|The Spider
-    surah|الروم|الرُّوم|Ar-Room|The Romans
-    surah|لقمان|لُقمَان|Luqman|Luqman
+    surah|القصص|القَصَص|Al-Qaṣaṣ|The Stories
+    surah|العنكبوت|العَنكَبُوت|Al-ʿAnkabūt|The Spider
+    surah|الروم|الرُّوم|Ar-Rūm|The Romans
+    surah|لقمان|لُقمَان|Luqmān|Luqmān
     surah|السجدة|السَّجدَة|As-Sajdah|The Prostration
-    surah|الأحزاب|الأَحزَاب|Al-AHzaab|The Combined Forces
-    surah|سبإ|سَبَإ|Saba|Sheba
-    surah|فاطر|فَاطِر|FaaTir|Originator
-    surah|يس|يسٓ|Ya-Sin|Ya Sin
-    surah|الصافات|الصَّافَّات|AS-Saaffaat|Those who set the Ranks
-    surah|ص|ص|Sad|The Letter "Saad"
+    surah|الأحزاب|الأَحزَاب|Al-Aḥzāb|The Combined Forces
+    surah|سبإ|سَبَإ|Sabaʾ|Sheba
+    surah|فاطر|فَاطِر|Fāṭir|Originator
+    surah|يس|يسٓ|Yā-Sīn|Yā-Sīn
+    surah|الصافات|الصَّافَّات|Aṣ-Ṣāffāt|Those who set the Ranks
+    surah|ص|ص|Ṣād|The Letter “Ṣād”
     surah|الزمر|الزُّمَر|Az-Zumar|The Troops
-    surah|غافر|غَافِر|Ghaafir|The Forgiver
-    surah|فصلت|فُصِّلَت|FuSSilat|Explained in Detail
-    surah|الشورى|الشُّورَى|Ash-Shoora|The Consultation
+    surah|غافر|غَافِر|Ghāfir|The Forgiver
+    surah|فصلت|فُصِّلَت|Fuṣṣilat|Explained in Detail
+    surah|الشورى|الشُّورَى|Ash-Shūrā|The Consultation
     surah|الزخرف|الزُّخرُف|Az-Zukhruf|The Ornaments of Gold
-    surah|الدخان|الدُّخَان|Ad-Dukhaan|The Smoke
-    surah|الجاثية|الجَاثِيَة|Al-Jaathiyah|The Crouching
-    surah|الأحقاف|الأَحقَاف|Al-AHqaaf|The Wind-Curved Sandhills
-    surah|محمد|مُحَمَّد|Muhammad|Muhammad
-    surah|الفتح|الفَتح|Al-FatH|The Victory
-    surah|الحجرات|الحُجُرَات|Al-Hujuraat|The Rooms
-    surah|ق|ق|Qaaf|The Letter "Qaaf"
-    surah|الذاريات|الذَّارِيَات|Adh-Dhaariyaat|The Winnowing Winds
-    surah|الطور|الطُّور|AT-Toor|The Mount
+    surah|الدخان|الدُّخَان|Ad-Dukhān|The Smoke
+    surah|الجاثية|الجَاثِيَة|Al-Jāthiyah|The Crouching
+    surah|الأحقاف|الأَحقَاف|Al-Aḥqāf|The Wind-Curved Sandhills
+    surah|محمد|مُحَمَّد|Muḥammad|Muḥammad
+    surah|الفتح|الفَتح|Al-Fatḥ|The Victory
+    surah|الحجرات|الحُجُرَات|Al-Ḥujurāt|The Rooms
+    surah|ق|ق|Qāf|The Letter “Qāf”
+    surah|الذاريات|الذَّارِيَات|Adh-Dhāriyāt|The Winnowing Winds
+    surah|الطور|الطُّور|Aṭ-Ṭūr|The Mount
     surah|النجم|النَّجم|An-Najm|The Star
     surah|القمر|القَمَر|Al-Qamar|The Moon
-    surah|الرحمن|الرَّحمَٰن|Ar-RaHmaan|The Beneficent
-    surah|الواقعة|الوَاقِعَة|Al-Waaqi'ah|The Inevitable
-    surah|الحديد|الحَدِيد|Al-Hadeed|The Iron
-    surah|المجادلة|المُجَادِلَة|Al-Mujaadila|The Pleading Woman
-    surah|الحشر|الحَشر|Al-Hashr|The Exile
-    surah|الممتحنة|المُمتَحَنَة|Al-MumtaHanah|She that is to be examined
-    surah|الصف|الصَّف|AS-Saf|The Ranks
-    surah|الجمعة|الجُمُعَة|Al-Jumuah|The Congregation, Friday
-    surah|المنافقون|المُنَافِقُون|Al-Munaafiqoon|The Hypocrites
-    surah|التغابن|التَّغَابُن|At-Taghaabun|The Mutual Disillusion
-    surah|الطلاق|الطَّلَاق|AT-Talaaq|The Divorce
-    surah|التحريم|التَّحرِيم|At-TaHreem|The Prohibition
+    surah|الرحمن|الرَّحمَٰن|Ar-Raḥmān|The Beneficent
+    surah|الواقعة|الوَاقِعَة|Al-Wāqiʿah|The Inevitable
+    surah|الحديد|الحَدِيد|Al-Ḥadīd|The Iron
+    surah|المجادلة|المُجَادِلَة|Al-Mujādilah|The Pleading Woman
+    surah|الحشر|الحَشر|Al-Ḥashr|The Exile
+    surah|الممتحنة|المُمتَحَنَة|Al-Mumtaḥanah|She that is to be examined
+    surah|الصف|الصَّف|Aṣ-Ṣaff|The Ranks
+    surah|الجمعة|الجُمُعَة|Al-Jumuʿah|The Congregation, Friday
+    surah|المنافقون|المُنَافِقُون|Al-Munāfiqūn|The Hypocrites
+    surah|التغابن|التَّغَابُن|At-Taghābun|The Mutual Disillusion
+    surah|الطلاق|الطَّلَاق|Aṭ-Ṭalāq|The Divorce
+    surah|التحريم|التَّحرِيم|At-Taḥrīm|The Prohibition
     surah|الملك|المُلك|Al-Mulk|The Sovereignty
     surah|القلم|القَلَم|Al-Qalam|The Pen
-    surah|الحاقة|الحَاقَّة|Al-Haaqqah|The Reality
-    surah|المعارج|المَعَارِج|Al-Ma'aarij|The Ascending Stairways
-    surah|نوح|نُوح|Nuh|Noah
+    surah|الحاقة|الحَاقَّة|Al-Ḥāqqah|The Reality
+    surah|المعارج|المَعَارِج|Al-Maʿārij|The Ascending Stairways
+    surah|نوح|نُوح|Nūḥ|Noah
     surah|الجن|الجِنّ|Al-Jinn|The Jinn
     surah|المزمل|المُزَّمِّل|Al-Muzzammil|The Enshrouded One
     surah|المدثر|المُدَّثِّر|Al-Muddaththir|The Cloaked One
-    surah|القيامة|القِيَامَة|Al-Qiyaamah|The Resurrection
-    surah|الإنسان|الإِنسَان|Al-Insaan|The Man
-    surah|المرسلات|المُرسَلَات|Al-Mursalaat|The Emissaries
-    surah|النبإ|النَّبَإ|An-Naba|The Tidings
-    surah|النازعات|النَّازِعَات|An-Naazi‘aat|Those who drag forth
-    surah|عبس|عَبَس|Abasa|He Frowned
-    surah|التكوير|التَّكوِير|At-Takweer|The Overthrowing
-    surah|الإنفطار|الإنفِطَار|Al-InfiTaar|The Cleaving
-    surah|المطففين|المُطَفِّفِين|Al-MuTaffifeen|The Defrauding
-    surah|الإنشقاق|الإنشِقَاق|Al-Inshiqaaq|The Sundering
-    surah|البروج|البُرُوج|Al-Burooj|The Mansions of the Stars
-    surah|الطارق|الطَّارِق|AT-Taariq|The Nightcomer
-    surah|الأعلى|الأَعلَى|Al-A‘la|The Most High
-    surah|الغاشية|الغَاشِية|Al-Ghaashiyah|The Overwhelming
+    surah|القيامة|القِيَامَة|Al-Qiyāmah|The Resurrection
+    surah|الإنسان|الإِنسَان|Al-Insān|The Man
+    surah|المرسلات|المُرسَلَات|Al-Mursalāt|The Emissaries
+    surah|النبإ|النَّبَإ|An-Nabaʾ|The Tidings
+    surah|النازعات|النَّازِعَات|An-Nāziʿāt|Those who drag forth
+    surah|عبس|عَبَس|ʿAbasa|He Frowned
+    surah|التكوير|التَّكوِير|At-Takwīr|The Overthrowing
+    surah|الإنفطار|الإنفِطَار|Al-Infiṭār|The Cleaving
+    surah|المطففين|المُطَفِّفِين|Al-Muṭaffifīn|The Defrauding
+    surah|الإنشقاق|الإنشِقَاق|Al-Inshiqāq|The Sundering
+    surah|البروج|البُرُوج|Al-Burūj|The Mansions of the Stars
+    surah|الطارق|الطَّارِق|Aṭ-Ṭāriq|The Nightcomer
+    surah|الأعلى|الأَعلَى|Al-Aʿlā|The Most High
+    surah|الغاشية|الغَاشِية|Al-Ghāshiyah|The Overwhelming
     surah|الفجر|الفَجر|Al-Fajr|The Dawn
     surah|البلد|البَلَد|Al-Balad|The City
     surah|الشمس|الشَّمس|Ash-Shams|The Sun
     surah|الليل|اللَّيل|Al-Layl|The Night
-    surah|الضحى|الضُّحَى|AD-DuHaa|The Morning Hours
-    surah|الشرح|الشَّرح|Ash-SharH|The Relief
-    surah|التين|التِّين|At-Teen|The Fig
-    surah|العلق|العَلَق|Al-Alaq|The Clot
+    surah|الضحى|الضُّحَى|Aḍ-Ḍuḥā|The Morning Hours
+    surah|الشرح|الشَّرح|Ash-Sharḥ|The Relief
+    surah|التين|التِّين|At-Tīn|The Fig
+    surah|العلق|العَلَق|Al-ʿAlaq|The Clot
     surah|القدر|القَدر|Al-Qadr|The Power
     surah|البينة|البَيِّنَة|Al-Bayyinah|The Clear Proof
     surah|الزلزلة|الزَّلزَلَة|Az-Zalzalah|The Earthquake
-    surah|العاديات|العَادِيَات|Al-Aadiyaat|The Courser
-    surah|القارعة|القَارِعَة|Al-Qaari'ah|The Calamity
-    surah|التكاثر|التَّكَاثُر|At-Takaathur|The Rivalry in world increase
-    surah|العصر|العَصر|Al-Asr|The Declining Day
+    surah|العاديات|العَادِيَات|Al-ʿĀdiyāt|The Courser
+    surah|القارعة|القَارِعَة|Al-Qāriʿah|The Calamity
+    surah|التكاثر|التَّكَاثُر|At-Takāthur|The Rivalry in world increase
+    surah|العصر|العَصر|Al-ʿAṣr|The Declining Day
     surah|الهمزة|الهُمَزَة|Al-Humazah|The Traducer
-    surah|الفيل|الفِيل|Al-Fil|The Elephant
+    surah|الفيل|الفِيل|Al-Fīl|The Elephant
     surah|قريش|قُرَيش|Quraysh|Quraysh
-    surah|الماعون|المَاعُون|Al-Maa'oon|The Small kindnesses
+    surah|الماعون|المَاعُون|Al-Māʿūn|The Small kindnesses
     surah|الكوثر|الكَوثَر|Al-Kawthar|The Abundance
-    surah|الكافرون|الكَافِرُون|Al-Kaafiroon|The Disbelievers
-    surah|النصر|النَّصر|An-NaSr|The Divine Support
+    surah|الكافرون|الكَافِرُون|Al-Kāfirūn|The Disbelievers
+    surah|النصر|النَّصر|An-Naṣr|The Divine Support
     surah|المسد|المَسَد|Al-Masad|The Palm Fiber
-    surah|الإخلاص|الإِخلَاص|Al-IkhlaaS|The Sincerity
+    surah|الإخلاص|الإِخلَاص|Al-Ikhlāṣ|The Sincerity
     surah|الفلق|الفَلَق|Al-Falaq|The Daybreak
-    surah|الناس|النَّاس|An-Naas|Mankind
-    name|الرحمن|الرَّحمَٰن|Ar-RaHmaan|The Entirely Merciful
-    name|الرحيم|الرَّحِيم|Ar-RaHeem|The Especially Merciful
+    surah|الناس|النَّاس|An-Nās|Mankind
+    name|الرحمن|الرَّحمَٰن|Ar-Raḥmān|The Entirely Merciful
+    name|الرحيم|الرَّحِيم|Ar-Raḥīm|The Especially Merciful
     name|الملك|المَلِك|Al-Malik|The King
-    name|القدوس|القُدُّوس|Al-Quddoos|The Most Sacred
-    name|السلام|السَّلَام|As-Salaam|The Giver of Peace
-    name|المومن|المُؤمِن|Al-Mu’min|The Infuser of Faith
+    name|القدوس|القُدُّوس|Al-Quddūs|The Most Sacred
+    name|السلام|السَّلَام|As-Salām|The Giver of Peace
+    name|المومن|المُؤمِن|Al-Muʾmin|The Infuser of Faith
     name|المهيمن|المُهَيمِن|Al-Muhaymin|The Guardian
-    name|العزيز|العَزِيز|Al-Azeez|The Mighty One
-    name|الجبار|الجَبَّار|Al-Jabbaar|The All Compelling
+    name|العزيز|العَزِيز|Al-ʿAzīz|The Mighty One
+    name|الجبار|الجَبَّار|Al-Jabbār|The All Compelling
     name|المتكبر|المُتَكَبِّر|Al-Mutakabbir|The Dominant One
-    name|الخالق|الخَالِق|Al-Khaaliq|The Creator
-    name|البارئ|البَارِئ|Al-Baari|The Evolver
-    name|المصور|المُصَوِّر|Al-MuSawwir|The Flawless Shaper
-    name|الغفار|الغَفَّار|Al-Ghaffaar|The Great Forgiver
-    name|القهار|القَهَّار|Al-Qahhaar|The All-Prevailing One
-    name|الوهاب|الوَهَّاب|Al-Wahhaab|The Supreme Bestower
-    name|الرزاق|الرَّزَّاق|Ar-Razzaaq|The Total Provider
-    name|الفتاح|الفَتَّاح|Al-FattaaH|The Opener
-    name|العليم|العَلِيم|Al-Aleem|The All-Knowing One
-    name|القابض|القَابِض|Al-QaabiD|The Restricting One
-    name|الباسط|البَاسِط|Al-BaasiT|The Extender
-    name|الخافض|الخَافِض|Al-KhaafiD|The Reducer
-    name|الرافع|الرَّافِع|Ar-Raafi‘|The Elevating One
-    name|المعز|المُعِزّ|Al-Mu‘izz|The Honourer-Bestower
+    name|الخالق|الخَالِق|Al-Khāliq|The Creator
+    name|البارئ|البَارِئ|Al-Bāriʾ|The Evolver
+    name|المصور|المُصَوِّر|Al-Muṣawwir|The Flawless Shaper
+    name|الغفار|الغَفَّار|Al-Ghaffār|The Great Forgiver
+    name|القهار|القَهَّار|Al-Qahhār|The All-Prevailing One
+    name|الوهاب|الوَهَّاب|Al-Wahhāb|The Supreme Bestower
+    name|الرزاق|الرَّزَّاق|Ar-Razzāq|The Total Provider
+    name|الفتاح|الفَتَّاح|Al-Fattāḥ|The Opener
+    name|العليم|العَلِيم|Al-ʿAlīm|The All-Knowing One
+    name|القابض|القَابِض|Al-Qābiḍ|The Restricting One
+    name|الباسط|البَاسِط|Al-Bāsiṭ|The Extender
+    name|الخافض|الخَافِض|Al-Khāfiḍ|The Reducer
+    name|الرافع|الرَّافِع|Ar-Rāfiʿ|The Elevating One
+    name|المعز|المُعِزّ|Al-Muʿizz|The Honourer-Bestower
     name|المذل|المُذِلّ|Al-Mudhill|The Abaser
-    name|السميع|السَّمِيع|As-Samee‘|The All-Hearer
-    name|البصير|البَصِير|Al-BaSeer|The All-Seeing
-    name|الحكم|الحَكَم|Al-Hakam|The Impartial Judge
-    name|العدل|العَدل|Al-Adl|The Embodiment of Justice
-    name|اللطيف|اللَّطِيف|Al-LaTeef|The Knower of Subtleties
-    name|الخبير|الخَبِير|Al-Khabeer|The All-Aware One
-    name|الحليم|الحَلِيم|Al-Haleem|The Clement One
-    name|العظيم|العَظِيم|Al-ADheem|The Magnificent One
-    name|الغفور|الغَفُور|Al-Ghafoor|The All-Forgiving
-    name|الشكور|الشَّكُور|Ash-Shakoor|The Acknowledging One
-    name|العلي|العَلِيّ|Al-Aliyy|The Sublime One
-    name|الكبير|الكَبِير|Al-Kabeer|The Great One
-    name|الحفيظ|الحَفِيظ|Al-HafeeDh|The Guarding One
-    name|المقيت|المُقِيت|Al-Muqeet|The Sustaining One
-    name|الحسيب|الحَسِيب|Al-Haseeb|The Reckoning One
-    name|الجليل|الجَلِيل|Al-Jaleel|The Majestic One
-    name|الكريم|الكَرِيم|Al-Kareem|The Bountiful One
-    name|الرقيب|الرَّقِيب|Ar-Raqeeb|The Watchful One
-    name|المجيب|المُجِيب|Al-Mujeeb|The Responding One
-    name|الواسع|الوَاسِع|Al-Waasi‘|The All-Pervading One
-    name|الحكيم|الحَكِيم|Al-Hakeem|The Wise One
-    name|الودود|الوَدُود|Al-Wadood|The Loving One
-    name|المجيد|المَجِيد|Al-Majeed|The Glorious One
-    name|الباعث|البَاعِث|Al-Baa‘ith|The Infuser of New Life
-    name|الشهيد|الشَّهِيد|Ash-Shaheed|The All Observing Witness
-    name|الحق|الحَقّ|Al-Haqq|The Embodiment of Truth
-    name|الوكيل|الوَكِيل|Al-Wakeel|The Universal Trustee
+    name|السميع|السَّمِيع|As-Samīʿ|The All-Hearer
+    name|البصير|البَصِير|Al-Baṣīr|The All-Seeing
+    name|الحكم|الحَكَم|Al-Ḥakam|The Impartial Judge
+    name|العدل|العَدل|Al-ʿAdl|The Embodiment of Justice
+    name|اللطيف|اللَّطِيف|Al-Laṭīf|The Knower of Subtleties
+    name|الخبير|الخَبِير|Al-Khabīr|The All-Aware One
+    name|الحليم|الحَلِيم|Al-Ḥalīm|The Clement One
+    name|العظيم|العَظِيم|Al-ʿAẓīm|The Magnificent One
+    name|الغفور|الغَفُور|Al-Ghafūr|The All-Forgiving
+    name|الشكور|الشَّكُور|Ash-Shakūr|The Acknowledging One
+    name|العلي|العَلِيّ|Al-ʿAliyy|The Sublime One
+    name|الكبير|الكَبِير|Al-Kabīr|The Great One
+    name|الحفيظ|الحَفِيظ|Al-Ḥafīẓ|The Guarding One
+    name|المقيت|المُقِيت|Al-Muqīt|The Sustaining One
+    name|الحسيب|الحَسِيب|Al-Ḥasīb|The Reckoning One
+    name|الجليل|الجَلِيل|Al-Jalīl|The Majestic One
+    name|الكريم|الكَرِيم|Al-Karīm|The Bountiful One
+    name|الرقيب|الرَّقِيب|Ar-Raqīb|The Watchful One
+    name|المجيب|المُجِيب|Al-Mujīb|The Responding One
+    name|الواسع|الوَاسِع|Al-Wāsiʿ|The All-Pervading One
+    name|الحكيم|الحَكِيم|Al-Ḥakīm|The Wise One
+    name|الودود|الوَدُود|Al-Wadūd|The Loving One
+    name|المجيد|المَجِيد|Al-Majīd|The Glorious One
+    name|الباعث|البَاعِث|Al-Bāʿith|The Infuser of New Life
+    name|الشهيد|الشَّهِيد|Ash-Shahīd|The All Observing Witness
+    name|الحق|الحَقّ|Al-Ḥaqq|The Embodiment of Truth
+    name|الوكيل|الوَكِيل|Al-Wakīl|The Universal Trustee
     name|القوي|القَوِيّ|Al-Qawiyy|The Strong One
-    name|المتين|المَتِين|Al-Mateen|The Firm One
+    name|المتين|المَتِين|Al-Matīn|The Firm One
     name|الولي|الوَلِيّ|Al-Waliyy|The Protecting Associate
-    name|الحميد|الحَمِيد|Al-Hameed|The Sole-Laudable One
-    name|المحصي|المُحصِي|Al-MuHSi|The All-Enumerating One
-    name|المبدئ|المُبدِئ|Al-Mubdi|The Originator
-    name|المعيد|المُعِيد|Al-Mu‘eed|The Restorer
-    name|المحيي|المُحيِي|Al-MuHyi|The Maintainer of life
-    name|المميت|المُمِيت|Al-Mumeet|The Inflictor of Death
-    name|الحي|الحَيّ|Al-Hayy|The Eternally Living One
-    name|القيوم|القَيُّوم|Al-Qayyoom|The Self-Subsisting One
-    name|الواجد|الوَاجِد|Al-Waajid|The Pointing One
-    name|الماجد|المَاجِد|Al-Maajid|The All-Noble One
-    name|الواحد|الوَاحِد|Al-WaaHid|The Only One
-    name|الاحد|الأَحَد|Al-AHad|The Sole One
-    name|الصمد|الصَّمَد|AS-Samad|The Supreme Provider
-    name|القادر|القَادِر|Al-Qaadir|The All-Powerful
+    name|الحميد|الحَمِيد|Al-Ḥamīd|The Sole-Laudable One
+    name|المحصي|المُحصِي|Al-Muḥṣī|The All-Enumerating One
+    name|المبدئ|المُبدِئ|Al-Mubdiʾ|The Originator
+    name|المعيد|المُعِيد|Al-Muʿīd|The Restorer
+    name|المحيي|المُحيِي|Al-Muḥyī|The Maintainer of life
+    name|المميت|المُمِيت|Al-Mumīt|The Inflictor of Death
+    name|الحي|الحَيّ|Al-Ḥayy|The Eternally Living One
+    name|القيوم|القَيُّوم|Al-Qayyūm|The Self-Subsisting One
+    name|الواجد|الوَاجِد|Al-Wājid|The Pointing One
+    name|الماجد|المَاجِد|Al-Mājid|The All-Noble One
+    name|الواحد|الوَاحِد|Al-Wāḥid|The Only One
+    name|الاحد|الأَحَد|Al-Aḥad|The Sole One
+    name|الصمد|الصَّمَد|Aṣ-Ṣamad|The Supreme Provider
+    name|القادر|القَادِر|Al-Qādir|The All-Powerful
     name|المقتدر|المُقتَدِر|Al-Muqtadir|The All Authoritative One
     name|المقدم|المُقَدِّم|Al-Muqaddim|The Expediting One
-    name|الموخر|المُؤَخِّر|Al-Mu’akhkhir|The Delayer
+    name|الموخر|المُؤَخِّر|Al-Muʾakhkhir|The Delayer
     name|الاول|الأَوَّل|Al-Awwal|The Very First
-    name|الاخر|الآخِر|Al-Aakhir|The Infinite Last One
-    name|الظاهر|الظَّاهِر|ADh-Dhaahir|The Perceptible
-    name|الباطن|البَاطِن|Al-BaaTin|The Imperceptible
-    name|الوالي|الوَالِي|Al-Waali|The Holder of Supreme Authority
-    name|المتعال|المُتَعَال|Al-Muta‘aali|The Extremely Exalted One
+    name|الاخر|الآخِر|Al-Ākhir|The Infinite Last One
+    name|الظاهر|الظَّاهِر|Aẓ-Ẓāhir|The Perceptible
+    name|الباطن|البَاطِن|Al-Bāṭin|The Imperceptible
+    name|الوالي|الوَالِي|Al-Wālī|The Holder of Supreme Authority
+    name|المتعال|المُتَعَال|Al-Mutaʿālī|The Extremely Exalted One
     name|البر|البَرّ|Al-Barr|The Fountain-Head of Truth
-    name|التواب|التَّوَاب|At-Tawwaab|The Ever-Acceptor of Repentance
+    name|التواب|التَّوَاب|At-Tawwāb|The Ever-Acceptor of Repentance
     name|المنتقم|المُنتَقِم|Al-Muntaqim|The Retaliator
-    name|العفو|العَفُوّ|Al-Afuww|The Supreme Pardoner
-    name|الرءوف|الرَّءُوف|Ar-Ra’oof|The Benign One
-    name|مالك الملك|مَالِكُ المُلك|Maalikul-Mulk|The Eternal Possessor of Sovereignty
-    name|ذو الجلال والاكرام|ذُو الجَلَالِ وَالإِكرَام|Dhul-Jalaali wal-Ikraam|The Possessor of Majesty and Honour
-    name|المقسط|المُقسِط|Al-MuqsiT|The Just One
-    name|الجامع|الجَامِع|Al-Jaami‘|The Assembler of Scattered Creations
+    name|العفو|العَفُوّ|Al-ʿAfuww|The Supreme Pardoner
+    name|الرءوف|الرَّءُوف|Ar-Raʾūf|The Benign One
+    name|مالك الملك|مَالِكُ المُلك|Mālik al-Mulk|The Eternal Possessor of Sovereignty
+    name|ذو الجلال والاكرام|ذُو الجَلَالِ وَالإِكرَام|Dhul-Jalāli wa-l-Ikrām|The Possessor of Majesty and Honour
+    name|المقسط|المُقسِط|Al-Muqsiṭ|The Just One
+    name|الجامع|الجَامِع|Al-Jāmiʿ|The Assembler of Scattered Creations
     name|الغني|الغَنِيّ|Al-Ghaniyy|The Self-Sufficient One
-    name|المغني|المُغنِي|Al-Mughni|The Enricher
-    name|المانع|المَانِع|Al-Maani‘|The Preventer
-    name|الضار|الضَّارّ|AD-Daarr|The Distressor
-    name|النافع|النَّافِع|An-Naafi‘|The Bestower of Benefits
-    name|النور|النُّور|An-Noor|The Prime Light
-    name|الهادي|الهَادِي|Al-Haadi|The Provider of Guidance
-    name|البديع|البَدِيع|Al-Badee‘|The Unique One
-    name|الباقي|البَاقِي|Al-Baaqi|The Ever Surviving One
-    name|الوارث|الوَارِث|Al-Waarith|The Eternal Inheritor
-    name|الرشيد|الرَّشِيد|Ar-Rasheed|The Guide to Path of Rectitude
-    name|الصبور|الصَّبُور|AS-Saboor|The Extensively Enduring One
+    name|المغني|المُغنِي|Al-Mughnī|The Enricher
+    name|المانع|المَانِع|Al-Māniʿ|The Preventer
+    name|الضار|الضَّارّ|Aḍ-Ḍārr|The Distressor
+    name|النافع|النَّافِع|An-Nāfiʿ|The Bestower of Benefits
+    name|النور|النُّور|An-Nūr|The Prime Light
+    name|الهادي|الهَادِي|Al-Hādī|The Provider of Guidance
+    name|البديع|البَدِيع|Al-Badīʿ|The Unique One
+    name|الباقي|البَاقِي|Al-Bāqī|The Ever Surviving One
+    name|الوارث|الوَارِث|Al-Wārith|The Eternal Inheritor
+    name|الرشيد|الرَّشِيد|Ar-Rashīd|The Guide to Path of Rectitude
+    name|الصبور|الصَّبُور|Aṣ-Ṣabūr|The Extensively Enduring One
     """
 
-    /// bare spelling | the familiar English spelling | meaning
+    /// bare spelling | the app's spelling | meaning
     static let everyday = """
-    بسم الله|Bismillah|In the name of Allah
-    الحمد لله|AlHamdulillah|All praise is for Allah
-    سبحان الله|SubHaanAllah|Glory be to Allah
-    الله أكبر|Allahu Akbar|Allah is the Greatest
-    لا إله إلا الله|La ilaha illallah|There is no god but Allah
-    أستغفر الله|Astaghfirullah|I seek Allah's forgiveness
-    إن شاء الله|In sha Allah|If Allah wills
-    ما شاء الله|Ma sha Allah|What Allah has willed
-    السلام عليكم|As-salamu alaykum|Peace be upon you
-    وعليكم السلام|Wa alaykum as-salam|And upon you be peace
-    جزاك الله خيرا|Jazaak Allahu khayran|May Allah reward you with good
-    بارك الله فيك|Baarak Allahu feek|May Allah bless you
-    لا حول ولا قوة إلا بالله|La hawla wa la quwwata illa billah|There is no might or power except with Allah
-    إنا لله وإنا إليه راجعون|Inna lillahi wa inna ilayhi raji'un|We belong to Allah, and to Him we return
-    صلى الله عليه وسلم|Salla Allahu alayhi wa sallam|May Allah send blessings and peace upon him
-    رضي الله عنه|RaDi Allahu anhu|May Allah be pleased with him
-    سبحان الله وبحمده|SubHaanAllahi wa bihamdih|Glory and praise be to Allah
-    سبحان الله العظيم|SubHaanAllah al-ADheem|Glory be to Allah, the Magnificent
-    سبحان ربي العظيم|SubHaana Rabbiyal-ADheem|Glory be to my Lord, the Magnificent
-    سبحان ربي الأعلى|SubHaana Rabbiyal-A‘la|Glory be to my Lord, the Most High
-    ربنا ولك الحمد|Rabbana wa lakal-hamd|Our Lord, and to You is all praise
-    سمع الله لمن حمده|Sami' Allahu liman hamidah|Allah hears the one who praises Him
-    الله أعلم|Allahu a'lam|Allah knows best
-    أعوذ بالله من الشيطان الرجيم|A‘oodhu billahi min ash-shaytan ir-rajeem|I seek refuge in Allah from Satan, the outcast
-    حسبنا الله ونعم الوكيل|Hasbuna Allahu wa ni'mal-wakeel|Allah is enough for us, and the best to rely on
-    اللهم صل على محمد|Allahumma salli ala Muhammad|O Allah, send blessings upon Muhammad
-    يرحمك الله|YarHamuk Allah|May Allah have mercy on you
+    بسم الله|Bismi llāh|In the name of Allah
+    الحمد لله|Al-ḥamdu li-llāh|All praise is for Allah
+    سبحان الله|Subḥāna llāh|Glory be to Allah
+    الله أكبر|Allāhu akbar|Allah is the Greatest
+    لا إله إلا الله|Lā ilāha illā llāh|There is no god but Allah
+    أستغفر الله|Astaghfiru llāh|I seek Allah's forgiveness
+    إن شاء الله|In shāʾa llāh|If Allah wills
+    ما شاء الله|Mā shāʾa llāh|What Allah has willed
+    السلام عليكم|As-salāmu ʿalaykum|Peace be upon you
+    وعليكم السلام|Wa-ʿalaykumu s-salām|And upon you be peace
+    جزاك الله خيرا|Jazāka llāhu khayran|May Allah reward you with good
+    بارك الله فيك|Bāraka llāhu fīk|May Allah bless you
+    لا حول ولا قوة إلا بالله|Lā ḥawla wa-lā quwwata illā bi-llāh|There is no might or power except with Allah
+    إنا لله وإنا إليه راجعون|Innā li-llāhi wa-innā ilayhi rājiʿūn|We belong to Allah, and to Him we return
+    صلى الله عليه وسلم|Ṣallā llāhu ʿalayhi wa-sallam|May Allah send blessings and peace upon him
+    رضي الله عنه|Raḍiya llāhu ʿanhu|May Allah be pleased with him
+    سبحان الله وبحمده|Subḥāna llāhi wa-bi-ḥamdih|Glory and praise be to Allah
+    سبحان الله العظيم|Subḥāna llāhi l-ʿaẓīm|Glory be to Allah, the Magnificent
+    سبحان ربي العظيم|Subḥāna rabbiya l-ʿaẓīm|Glory be to my Lord, the Magnificent
+    سبحان ربي الأعلى|Subḥāna rabbiya l-aʿlā|Glory be to my Lord, the Most High
+    ربنا ولك الحمد|Rabbanā wa-laka l-ḥamd|Our Lord, and to You is all praise
+    سمع الله لمن حمده|Samiʿa llāhu li-man ḥamidah|Allah hears the one who praises Him
+    الله أعلم|Allāhu aʿlam|Allah knows best
+    أعوذ بالله من الشيطان الرجيم|Aʿūdhu bi-llāhi mina sh-shayṭāni r-rajīm|I seek refuge in Allah from Satan, the outcast
+    حسبنا الله ونعم الوكيل|Ḥasbunā llāhu wa-niʿma l-wakīl|Allah is enough for us, and the best to rely on
+    اللهم صل على محمد|Allāhumma ṣalli ʿalā Muḥammad|O Allah, send blessings upon Muḥammad
+    يرحمك الله|Yarḥamuka llāh|May Allah have mercy on you
     """
 }

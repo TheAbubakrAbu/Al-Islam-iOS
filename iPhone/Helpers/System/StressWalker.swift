@@ -1608,6 +1608,14 @@ enum TransitionProbe {
             }
         case "back": action = { walk.pop().1 }
         case "dismiss": action = { walk.dismissTop().1 }
+        case "stats":
+            // "stats:<page>" (adhan, quran, qiraat, hadith, islam, you): the Stats page in front swaps
+            // to that one, as its title menu does. The menu itself cannot be walked (it is the system's),
+            // and the swap is the part that was reported slow (Abu, 2026-12-22).
+            action = {
+                NotificationCenter.default.post(name: Notification.Name("AlIslamDebugStatsPage"), object: rawArg)
+                return true
+            }
         case "link":
             if let link = appLink(rawArg) { action = { AppLinkRouter.open(link); return true } }
         case "mode":

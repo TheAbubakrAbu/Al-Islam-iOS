@@ -213,3 +213,29 @@ The 11-15 column is with the lexicon no longer asked about a typed Arabic word o
 The hadith sample is part of the shelf the dictionary was trained on, so its column is a little generous. On 800 rows held out of the training, the dictionary alone lit an Arabic word for 36% of typed English words and an English word for 32% of typed Arabic ones. The hadith numbers did not change on 11-15 (section 5.1 says what was tried).
 
 The first prototype promised about 95% for Saheeh with model pairs that were right 82 times in 100. The 11-14 build traded coverage for precision. The 11-15 build got most of that coverage back with better precision than either, because the gain came from giving the model an easier question, not from loosening it.
+
+## 11. Wherever a word is lit in the Arabic (2026-12-22)
+
+Abu, of the word card's Meaning: "for search we have ... it highlights the English? Can we do that for meaning too?", then:
+"highlight for words for English when the Arabic is highlighted and anywhere else it applies".
+
+One door: `CrossLanguageWordHighlight.rendering(...)`, which takes the word by its place (`places:` in the raw Hafs text,
+`word:of:` as a recitation counts, `token:of:` as the screen shows it) and answers the spans of each line. It reads the
+raw text, so hidden signs and beginner spacing change nothing. What wears it:
+
+| Where | Which word | How it is lit |
+|---|---|---|
+| `AyahRow.withLitWord` | the recited word, else the one whose card is open | washed, as in the Arabic |
+| `AyahPreviewCard.litText` (the ayah sheet) | the same two | washed |
+| `MushafPageTextView.renderingRanges` (a page in English) | the recited word | the page's word tint |
+| `AyahRow.markedWords` (Meaning, roots, Word of the Day, Names, Similar Ayahs, Repeated Phrases) | the marked words | the accent |
+| `AyahRow.contrastWords` (Repeated Phrases) | what an occurrence says differently | orange (`HighlightedSnippet.contrastRanges`) |
+| `QiraatExplorerView.tintedEnglish` | the words read differently | the accent |
+
+**Small words.** The pack leaves them out (a search for "in" should light nothing), and a third of the Quran's words are those,
+so `rendering` also asks `smallWordSpans`: what the word's own gloss says, at the place its neighbours' English points to. That
+took the words that light something from 66% to 91% in Saheeh and from 60% to 80% in Khattab, and about 95 in 100 of 280 read
+by hand were right. `CrossLanguageHighlightTests.testHowManyMarkedWordsLightTheirEnglish` prints the shares.
+
+It lights the lines on screen and brings up none, unlike a search. Hafs only, and only the two English translations: the
+pack knows no other language. A new place that lights a word in the Arabic beside a translation goes through this door.

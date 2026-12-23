@@ -350,7 +350,7 @@ struct NameDetailView: View {
     @ViewBuilder
     private var versesSection: some View {
         let verses = depth?.verses ?? []
-        Section(header: SectionPillHeader(title: String(localized: "IN THE QURAN"), count: verses.count)) {
+        Section {
             if verses.isEmpty {
                 EmptyStateView("The Quran carries this attribute in other wordings rather than in this exact name.", symbol: "book")
             } else {
@@ -388,6 +388,13 @@ struct NameDetailView: View {
                     .padding(.vertical, 2)
                 }
                 #endif
+            }
+        } header: {
+            SectionPillHeader(title: String(localized: "IN THE QURAN"), count: verses.count)
+        } footer: {
+            // The page keeps five at most, chosen by hand: Al-Hakim alone closes 91 ayahs beside another name.
+            if verses.count >= 3 {
+                Text("Some of the āyahs with this name. The Quran may say it many more times.")
             }
         }
     }

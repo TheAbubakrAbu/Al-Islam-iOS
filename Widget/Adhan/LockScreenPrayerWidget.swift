@@ -1,17 +1,78 @@
 import SwiftUI
 import WidgetKit
 
-/// Current & Next Prayer (lock screen, rectangular): the prayer it is now and the one that comes next as
+/// Current & Next Prayer (lock screen, rectangular): the prayer it is now with the time left beside it, what
+/// comes next, the bar across the current prayer's window, and the city.
+///
+/// The layout people had before 2026-12-10, back on its own kind on 2026-12-22 so a widget already on a Lock
+/// Screen is this one again (Abu: "bring back the old one"). The two-row layout that stood in for it since is
+/// a widget of its own, `CurrentNextTimesWidget`.
+struct LockScreen2EntryView: View {
+    var entry: PrayersProvider.Entry
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            if entry.prayers.isEmpty {
+                Text("Open app to get prayer times")
+                    .font(.caption)
+            } else if let currentPrayer = entry.currentPrayer, let nextPrayer = entry.nextPrayer {
+                HStack {
+                    if !currentPrayer.nameTransliteration.contains("/") {
+                        Image(systemName: currentPrayer.image)
+                            .font(.caption)
+                            .padding(.trailing, -4)
+                            .accessibilityHidden(true)
+                    }
+
+                    Text(currentPrayer.displayName.localizedDisplay)
+                        .font(.headline)
+
+                    // Free to shrink and never `fixedSize`: a live countdown whose width is fixed kills the
+                    // system's widget renderer (see `PrayerRingTimerSlot`).
+                    Text("\(nextPrayer.time, style: .timer)")
+                        .foregroundColor(.secondary)
+                        .font(.footnote.monospacedDigit())
+                }
+
+                Text("Next: \(nextPrayer.displayName.localizedDisplay) at \(ClockFormat.string(nextPrayer.time))")
+                    .font(.caption)
+
+                // How far through the current prayer's window we are, filling live from its start to
+                // the next prayer's time.
+                PrayerIntervalProgressBar(current: currentPrayer, next: nextPrayer, entryDate: entry.date, tint: .primary)
+
+                // The city is context, not the message: a size under caption2 and dimmed, so the
+                // lines above get the height (Abu, 2026-10-18: "make the city a little smaller so
+                // that everything else can be bigger").
+                HStack {
+                    Image(systemName: "location.fill")
+                        .padding(.trailing, -4)
+                        .accessibilityHidden(true)
+
+                    WidgetCityText(city: entry.currentCity)
+                }
+                .font(.system(size: 10))
+                .foregroundColor(.secondary)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+    }
+}
+
+/// Current & Next Times (lock screen, rectangular): the prayer it is now and the one that comes next as
 /// two rows of the day's list (the First 3 and Last 3 widgets' rows), the current one bright and the next
 /// one dimmed, each with its clock time, then the bar across the current prayer's window with the time
 /// left at its end.
+/// A widget of its own since 2026-12-22 (Abu: "keep it but make it a new widget").
 ///
 /// Abu chose this shape on 2026-12-09 ("do what u think is best", option D of five shown side by side)
-/// over the older four lines (name and count-up timer, "Next: X at T", the bar, the city). Every row holds
+/// beside the four lines of Current & Next Prayer above. Every row holds
 /// ONE size: a set of rows that cannot hold its words at the first size drops to the next as a whole
 /// (`ViewThatFits`), so no word is set smaller than its neighbour (lock-widget-sizes, 2026-12-08). The
 /// city went to the Prayer Ring, which keeps it; here it was the fifth line squeezing the other four.
-struct LockScreen2EntryView: View {
+struct CurrentNextTimesEntryView: View {
     var entry: PrayersProvider.Entry
 
     var body: some View {
@@ -66,7 +127,7 @@ struct LockScreen2EntryView: View {
                     .frame(width: size + 2)
                     .accessibilityHidden(true)
             }
-            Text(prayer.displayName.localizedDisplay)
+            Text(prayer.shortDisplayName.localizedDisplay)
                 .fixedSize(horizontal: !truncates, vertical: false)
             Spacer(minLength: 6)
             Text(clock(prayer.time))
@@ -89,13 +150,38 @@ struct LockScreen2Widget: Widget {
             }
             .supportedFamilies([.accessoryRectangular])
             .configurationDisplayName("Current & Next Prayer")
-            .description("The current prayer and the next one, with their times and the time left")
+            .description("The current prayer with its progress, what comes next, and your city")
         } else {
             return StaticConfiguration(kind: kind, provider: PrayersProvider()) { entry in
                 LockScreen2EntryView(entry: entry)
             }
             .supportedFamilies([.systemSmall])
             .configurationDisplayName("Current & Next Prayer")
+            .description("The current prayer with its progress, what comes next, and your city")
+        }
+        #endif
+    }
+}
+
+struct CurrentNextTimesWidget: Widget {
+    let kind: String = AdhanWidgetKind.CurrentNextTimesWidget.rawValue
+
+    var body: some WidgetConfiguration {
+        #if os(iOS)
+        if #available(iOS 16, *) {
+            return StaticConfiguration(kind: kind, provider: PrayersProvider()) { entry in
+                CurrentNextTimesEntryView(entry: entry)
+                    .widgetContainerBackground(accessory: true)
+            }
+            .supportedFamilies([.accessoryRectangular])
+            .configurationDisplayName("Current & Next Times")
+            .description("The current prayer and the next one, with their times and the time left")
+        } else {
+            return StaticConfiguration(kind: kind, provider: PrayersProvider()) { entry in
+                CurrentNextTimesEntryView(entry: entry)
+            }
+            .supportedFamilies([.systemSmall])
+            .configurationDisplayName("Current & Next Times")
             .description("The current prayer and the next one, with their times and the time left")
         }
         #endif

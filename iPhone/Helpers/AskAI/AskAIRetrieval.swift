@@ -38,6 +38,9 @@ enum AskAIRetriever {
         case library
         /// The Hadith Encyclopedia's narrations with their explanations.
         case encyclopedia
+        /// The Theme Atlas (ThemeAtlas.swift): the key verses and the key narrations of the subject
+        /// the question is about, found by its labels and not by the words the passages share.
+        case quranThemes, hadithThemes
     }
 
     struct Outcome {
@@ -57,6 +60,22 @@ enum AskAIRetriever {
         var hasCloseSecond = false
         /// The described-passage lanes' own order, best first, for the debug log.
         var described: [String] = []
+        /// What the Theme Atlas made of the question, for the debug log: "sure" or "unsure", then
+        /// the best shelves' names.
+        var themes = ""
+        /// The Atlas's reading of the question (its shelves, best first), for the answer to open:
+        /// the app's own when it is sure of the subject, else the one theme the model filed it under.
+        var themeResolution = ThemeAtlas.Resolution()
+        /// The key of the hand-written theme the answer was built from, or nil.
+        var openedTheme: String? {
+            guard themeResolution.isConfident, let first = themeResolution.matches.first,
+                  let key = ThemeAtlas.shared.shelf(first.shelf)?.key, !key.isEmpty else { return nil }
+            return key
+        }
+        /// What the model's theme pick came to, for the debug log: the theme's name, or why none.
+        var themePick = ""
+        /// The sections of the theme that lead ("Women going to the mosque (0.3 s)"), for the log.
+        var themeSections = ""
         #if HAS_ADHAN
         /// What a prayer-times turn asked for (place, day, topics): the next follow-up inherits it.
         var prayerRequest: AskAIPrayerRequest?
@@ -85,23 +104,26 @@ enum AskAIRetriever {
             .quranSemantic: 1.0, .quranKeyword: 0.95, .quranTopics: 0.7, .quranDescribed: 1.0,
             .hadithSemantic: 0.9, .hadithRanked: 0.9, .hadithTopics: 0.85, .hadithDescribed: 0.95,
             .names: 0.8, .duas: 0.8,
+            // A subject's key evidence leads every lane that scores words: its first passage is
+            // worth 3, a word lane's first is worth half of one.
+            .quranThemes: 6, .hadithThemes: 6,
         ]
         func scale(_ lanes: [Lane], _ factor: Double) { for lane in lanes { w[lane, default: 0] *= factor } }
         switch question.intent {
         case .appHelp:
             w[.tips] = 30
             w[.settings] = 34
-            scale([.articles, .focus, .quranSemantic, .quranKeyword, .quranTopics, .quranDescribed, .hadithSemantic, .hadithRanked, .hadithTopics, .hadithDescribed, .names, .duas, .surahName, .keyEvidence], 0.05)
+            scale([.articles, .focus, .quranSemantic, .quranKeyword, .quranTopics, .quranDescribed, .hadithSemantic, .hadithRanked, .hadithTopics, .hadithDescribed, .names, .duas, .surahName, .keyEvidence, .quranThemes, .hadithThemes], 0.05)
         case .scripture:
-            scale([.quranSemantic, .quranKeyword, .quranTopics, .quranDescribed], 1.3)
+            scale([.quranSemantic, .quranKeyword, .quranTopics, .quranDescribed, .quranThemes], 1.3)
             // What scripture says on a subject is what the described-passage search reads best:
             // it leads the lanes that score the typed words. (Not for a how-to or a ruling, where
             // the app's own article is the answer: at this weight a narration that merely shares
             // the question's words outranked the wudhu guide's steps, 2026-11-25.)
             scale([.quranDescribed, .hadithDescribed], 1.9)
         case .hadith:
-            scale([.hadithSemantic, .hadithRanked, .hadithTopics, .hadithDescribed], 1.5)
-            scale([.quranSemantic, .quranKeyword, .quranTopics, .quranDescribed], 0.75)
+            scale([.hadithSemantic, .hadithRanked, .hadithTopics, .hadithDescribed, .hadithThemes], 1.5)
+            scale([.quranSemantic, .quranKeyword, .quranTopics, .quranDescribed, .quranThemes], 0.75)
             scale([.hadithDescribed], 1.9)
         case .define:
             scale([.articles], 1.6)
@@ -121,24 +143,34 @@ enum AskAIRetriever {
             scale([.articles], 0.6)
         case .reference:
             scale([.quranSemantic, .quranKeyword, .quranTopics, .quranDescribed, .hadithSemantic, .hadithRanked, .hadithTopics, .hadithDescribed, .articles], 0.55)
+            // A named verse or hadith is its own subject: no theme is opened beside it.
+            scale([.quranThemes, .hadithThemes], 0)
         case .prayerTimes:
             scale([.quranSemantic, .quranKeyword, .quranTopics, .quranDescribed, .hadithSemantic, .hadithRanked, .hadithTopics, .hadithDescribed], 0.5)
+            scale([.quranThemes, .hadithThemes], 0)
             scale([.articles, .tips], 0.9)
         default:
             break
         }
         if question.leansQuran, question.intent != .hadith { scale([.quranSemantic, .quranKeyword, .quranTopics, .quranDescribed], 1.2) }
         if question.leansHadith, question.intent != .hadith { scale([.hadithSemantic, .hadithRanked, .hadithTopics, .hadithDescribed], 1.2) }
+        // "What does the Quran say about ..." opens the theme's verses, and "what did the Prophet say
+        // about ..." its narrations: the other half of the theme stays behind them.
+        if question.leansQuran, !question.leansHadith { scale([.hadithThemes], 0.3) }
+        if question.leansHadith, !question.leansQuran { scale([.quranThemes], 0.3) }
         if question.mentionsApp, question.intent != .appHelp { w[.tips] = 0.6; w[.settings] = 0.7 }
         #if DEBUG
         if AskAIQuestion.describedSearchOff { w[.quranDescribed] = 0; w[.hadithDescribed] = 0 }
         #endif
+        if ThemeAtlas.isOff { w[.quranThemes] = 0; w[.hadithThemes] = 0 }
         // A passage being looked for by its description: the lanes that read a description lead,
         // the lanes that score the typed words and the subject trail, and the library asked of
         // (a verse, a hadith) is the one searched.
         if question.findsPassage {
             scale([.quranDescribed, .hadithDescribed], 1.7)
             scale([.quranSemantic, .quranKeyword, .quranTopics, .hadithSemantic, .hadithRanked, .hadithTopics], 0.55)
+            // One passage is being looked for, not a subject opened.
+            scale([.quranThemes, .hadithThemes], 0)
             scale([.articles, .names, .duas, .surahName], 0.4)
             if question.leansQuran, !question.leansHadith { scale([.hadithSemantic, .hadithRanked, .hadithTopics, .hadithDescribed], 0.35) }
             if question.leansHadith, !question.leansQuran { scale([.quranSemantic, .quranKeyword, .quranTopics, .quranDescribed], 0.35) }
@@ -167,6 +199,7 @@ enum AskAIRetriever {
         var outcome = Outcome()
         outcome.searchText = question.searchText
         guard question.raw.count >= 2 else { return outcome }
+        let openedFrom = focus?.id
         // A passage being looked for: the search's own order is the answer, so the model is handed
         // its best few and nothing to choose among. Handed twelve to read and pick from, it passed
         // over 81:8 and 16:58-59, first and second for "burying baby girls alive", for 2:49
@@ -199,8 +232,10 @@ enum AskAIRetriever {
             && question.contentWords.count <= 2
         for (rank, source) in named.support.enumerated() { pool.add(source, lane: .surahName, rank: rank) }
         // Lane: the evidence the question's topic is settled on, ranked above every search hit.
+        var keyEvidence = Set<String>()
         for (rank, source) in (await keyEvidenceSources(for: question, budget: budget)).enumerated() {
             pool.add(source, lane: .keyEvidence, rank: rank)
+            keyEvidence.insert(source.reference)
         }
         if question.isFollowUp {
             // The previous turn's sources stay in the pool ("why?" is about THOSE), stripped of
@@ -319,6 +354,18 @@ enum AskAIRetriever {
             if !hadithReady { Task { await HadithSemanticCorpus.prepare(engine: engine, store: store) } }
         }
         #endif
+
+        // The Theme Atlas's reading of the question, begun with the scans: when the app cannot place
+        // the question by its words, the on-device model is asked to file it under a theme, and the
+        // second or two that takes is spent while the other lanes search. A follow-up is not sent
+        // to the model: it is about the turn before it, whose sources are already carried.
+        let atlas = ThemeAtlas.shared
+        let usesThemes = !ThemeAtlas.isOff && ThemeAtlas.hasPassages && !question.isArabic && !nameOnly && (wantsQuran || wantsHadith)
+            && (weights[.quranThemes] ?? 0) + (weights[.hadithThemes] ?? 0) > 0
+        let themeQuestion = question.isFollowUp ? question.searchText : question.raw
+        let asksModel = AskAIThemeResolver.asks(question.intent) && !question.isFollowUp
+        async let themeReading = usesThemes
+            ? Self.themeReading(of: themeQuestion, question: question, scope: scope, asksModel: asksModel) : ThemeReading()
 
         // The detached scans run concurrently; each is pure work on immutable data.
         let articleLimit = scope == .articles ? 8 : 4
@@ -506,12 +553,95 @@ enum AskAIRetriever {
             pool.add(source, lane: .hadithTopics, rank: entry.rank)
         }
         #endif
-        #if HAS_QURAN
-        for (rank, ref) in (await topicAyahs).enumerated() {
-            if let source = AskAISourceFactory.ayah(surah: ref.surah, ayah: ref.ayah, quranData: quranData,
-                                                    maxCharacters: budget.sourceCharacters) {
-                pool.add(source, lane: .quranTopics, rank: rank)
+        // Lanes: the Theme Atlas. The question's subject, found among the labels the app already
+        // ships and the themes written by hand, opened wide: its key evidence, best first, outranks
+        // every lane that only scores words. When the app is not sure of the subject by its words,
+        // the lanes open the one theme the model filed the question under (`AskAIThemeResolver`), a
+        // little more quietly; with neither they stay quiet (a wrong shelf's passages are worse
+        // than none), as they do for an Arabic question (the labels are English).
+        var themeLabels: [String: String] = [:]
+        if usesThemes {
+            let reading = await themeReading
+            let resolution = reading.resolution
+            var opened = resolution
+            var themeScale = 1.0
+            outcome.themes = (resolution.isConfident ? "sure" : "unsure")
+                + resolution.matches.prefix(4).map { " | " + AskAISource.clip(atlas.title(of: $0.shelf), to: 60) }.joined()
+            if let pick = reading.pick {
+                if let shelf = pick.shelf {
+                    opened = atlas.resolution(opening: shelf)
+                    themeScale = AskAIThemeResolver.pickedWeight
+                }
+                // "+ Backbiting (1.6 s)" for a theme opened, "- none (1.4 s)" when the model filed it nowhere.
+                let what = pick.shelf.map { "+ " + AskAISource.clip(atlas.title(of: $0), to: 60) } ?? "- " + pick.note
+                outcome.themePick = String(format: "%@ (%.1f s)", what, pick.seconds)
             }
+            opened.lead = reading.lead
+            if let lead = reading.lead, let theme = atlas.shelf(lead.shelf) {
+                outcome.themeSections = String(format: "%@ (%.1f s)", lead.facets.map { theme.facets[$0].label }.joined(separator: " | "),
+                                               reading.leadSeconds)
+            }
+            outcome.themeResolution = opened
+            if opened.isConfident {
+                let found = atlas.candidates(for: opened, verses: 8, narrations: 8)
+                func label(_ shelf: Int) -> String {
+                    let title = AskAISource.clip(atlas.title(of: shelf), to: 90)
+                    guard !title.isEmpty, let entry = atlas.shelf(shelf) else { return "" }
+                    switch entry.kind {
+                    case .chapter:
+                        // The heading is the chapter's in the book (Sahih Muslim's are an-Nawawi's),
+                        // never the compiler's own statement.
+                        return "Under the chapter heading: " + title
+                    case .kitab: return ""
+                    default: return "Theme: " + title
+                    }
+                }
+                #if HAS_QURAN
+                if wantsQuran {
+                    for (rank, candidate) in found.verses.enumerated() {
+                        guard case .verse(let surah, let ayah) = candidate.passage,
+                              var source = AskAISourceFactory.ayah(surah: surah, ayah: ayah, quranData: quranData,
+                                                                   maxCharacters: budget.sourceCharacters) else { continue }
+                        source.focusStart = candidate.start
+                        pool.add(source, lane: .quranThemes, rank: rank, scale: themeScale)
+                        themeLabels[source.reference] = label(candidate.shelf)
+                    }
+                }
+                #endif
+                #if HAS_HADITH
+                if wantsHadith {
+                    var themed: [(rank: Int, shelf: Int, start: String?, book: HadithCatalogBook, data: HadithBookData, hadith: HadithBookData.Hadith)] = []
+                    for (rank, candidate) in found.narrations.enumerated() {
+                        guard case .narration(let slug, let row) = candidate.passage,
+                              let book = HadithCatalogBook.bySlug[slug], let data = await store.openOffMain(book),
+                              data.hadiths.indices.contains(row) else { continue }
+                        themed.append((rank, candidate.shelf, candidate.start, book, data, data.hadiths[row]))
+                    }
+                    await prewarmHadithText(themed.map { ($0.data, $0.hadith.row) })
+                    for entry in themed {
+                        guard var source = AskAISourceFactory.hadith(book: entry.book, data: entry.data, hadith: entry.hadith,
+                                                                     maxCharacters: budget.sourceCharacters + 100) else { continue }
+                        source.focusStart = entry.start
+                        pool.add(source, lane: .hadithThemes, rank: entry.rank, scale: themeScale)
+                        themeLabels[source.reference] = label(entry.shelf)
+                    }
+                }
+                #endif
+            }
+        }
+        #if HAS_QURAN
+        // The Quran topics' first few verses, by the topic's name: what there was before the Atlas,
+        // kept for every turn the Atlas gave no verse (no theme opened, only a hadith chapter's
+        // heading matched, no pack in the build). Where it did, it opened the same topics, ranked.
+        if (pool.counts[.quranThemes] ?? 0) == 0 {
+            for (rank, ref) in (await topicAyahs).enumerated() {
+                if let source = AskAISourceFactory.ayah(surah: ref.surah, ayah: ref.ayah, quranData: quranData,
+                                                        maxCharacters: budget.sourceCharacters) {
+                    pool.add(source, lane: .quranTopics, rank: rank)
+                }
+            }
+        } else {
+            _ = await topicAyahs
         }
         #endif
         for (rank, hit) in (await articleHits).enumerated() {
@@ -651,11 +781,15 @@ enum AskAIRetriever {
             }
         }
         // A long source is clipped around the sentence that matched, not from its opening; a
-        // subject is the whole point of the question, so it keeps its opening.
+        // subject is the whole point of the question, so it keeps its opening. A passage the Atlas
+        // brought says which shelf it came from (the theme, or the chapter heading in its book).
         let focus = question.searchTerms
         outcome.sources = outcome.sources.map { source in
-            guard !source.isSubject else { return source }
             var focused = source
+            if let shelf = themeLabels[source.reference], !shelf.isEmpty, !focused.provenance.contains(shelf) {
+                focused.provenance.append(shelf)
+            }
+            guard !source.isSubject else { return focused }
             focused.focusTerms = focus
             return focused
         }
@@ -666,10 +800,48 @@ enum AskAIRetriever {
         return outcome
     }
 
+    /// A hand-written theme is the question's own from this share of the best label's score.
+    private static let closeThemeShare = 0.8
+
     /// A second passage is "nearly as close" from this share of the first one's score.
     private static let closeSecondShare = 0.8
 
     // MARK: - Fusion
+
+    /// What the Theme Atlas makes of a question: its own reading by the words, and when that is
+    /// not sure of the subject, what the on-device model's pick came to (nil when it was not asked).
+    struct ThemeReading: Sendable {
+        var resolution = ThemeAtlas.Resolution()
+        var pick: AskAIThemeResolver.Pick?
+        /// The sections of the theme opened that answer a specific question, and how long that took.
+        var lead: ThemeAtlas.Lead?
+        var leadSeconds = 0.0
+    }
+
+    private static func themeReading(of text: String, question: AskAIQuestion, scope: AskAIScope, asksModel: Bool) async -> ThemeReading {
+        let atlas = ThemeAtlas.shared
+        var reading = ThemeReading()
+        reading.resolution = await Task.detached(priority: .userInitiated) { atlas.resolve(text) }.value
+        // The best hand-written theme of a sure reading, when it is about as close as the best label.
+        // "The expiation for breaking an oath" is surely under the books' chapters on oaths, and the
+        // written theme next in line was the broken fast's: the model files such a question too.
+        let best = reading.resolution.matches.first?.score ?? 0
+        let written = reading.resolution.isConfident
+            ? reading.resolution.matches.first(where: { atlas.shelf($0.shelf)?.kind == .authored && $0.score >= closeThemeShare * best })?.shelf : nil
+        if written == nil, asksModel, !Task.isCancelled {
+            reading.pick = await AskAIThemeResolver.pick(for: text)
+        }
+        // The theme opened, and unless the question is about all of it, the sections that answer it.
+        let opened = reading.pick?.shelf ?? written
+        if asksModel, let opened, !Task.isCancelled,
+           AskAIThemeReader.reading(of: question, resolution: reading.resolution, scope: scope) == nil {
+            let started = CFAbsoluteTimeGetCurrent()
+            let facets = await AskAIThemeResolver.sections(of: opened, for: text)
+            reading.leadSeconds = CFAbsoluteTimeGetCurrent() - started
+            if !facets.isEmpty { reading.lead = ThemeAtlas.Lead(shelf: opened, facets: facets) }
+        }
+        return reading
+    }
 
     private struct Pool {
         let weights: [Lane: Double]
@@ -685,9 +857,9 @@ enum AskAIRetriever {
             self.scope = scope
         }
 
-        mutating func add(_ source: AskAISource, lane: Lane, rank: Int, boost: Double = 0) {
+        mutating func add(_ source: AskAISource, lane: Lane, rank: Int, boost: Double = 0, scale: Double = 1) {
             guard scope.admits(source.kind) else { return }
-            let weight = weights[lane] ?? 0
+            let weight = (weights[lane] ?? 0) * scale
             guard weight > 0 else { return }
             counts[lane, default: 0] += 1
             let key = source.reference
@@ -697,6 +869,7 @@ enum AskAIRetriever {
                 if source.isSubject { existing.isSubject = true }
                 if source.wasQuotedBefore { existing.wasQuotedBefore = true }
                 if source.maxCharacters > existing.maxCharacters { existing.maxCharacters = source.maxCharacters }
+                if existing.focusStart == nil { existing.focusStart = source.focusStart }
                 sources[key] = existing
             } else {
                 sources[key] = source
@@ -973,18 +1146,19 @@ enum AskAIRetriever {
     private static func typedNames(in question: AskAIQuestion) -> [NameOfAllah] {
         let names = NamesViewModel.shared.namesOfAllah
         guard !names.isEmpty, !question.isArabic else { return [] }
+        // Read with single vowels on both sides: "al-wadood" and "al-wadud" both name Al-Wadūd.
         let folded = AskAILexicon.fold(question.raw)
         let allWords = folded.split(separator: " ").map(String.init)
-        let words = Set(allWords.filter { $0.count >= 4 })
+        let words = Set(allWords.filter { $0.count >= 4 }.map(singleVowels))
         guard !words.isEmpty else { return [] }
         let cued = !Set(allWords).isDisjoint(with: nameCues)
-        let padded = " " + folded + " "
+        let padded = " " + singleVowels(folded) + " "
         return names.filter { name in
             var parts = AskAILexicon.fold(name.transliteration).split(separator: " ").map(String.init)
             var article: String?
             if let first = parts.first, nameArticles.contains(first) { article = first; parts.removeFirst() }
-            let key = parts.joined(separator: " ")
-            guard key.count >= 4, words.contains(key) else { return false }
+            let key = singleVowels(parts.joined(separator: " "))
+            guard key.count >= 3, words.contains(key) else { return false }
             if cued { return true }
             guard let article else { return false }
             return padded.contains(" \(article) \(key) ") || padded.contains(" \(article)\(key) ")
@@ -1334,9 +1508,9 @@ enum AskAIRetriever {
         return keys
     }
 
-    /// A word with its long vowels single and dh as z: the Names are written Al-Azeez, Al-Wadood and
-    /// Al-ADheem (the Islam tab's house style, Scripts/transliteration.py: ظ is Dh), and a question writes
-    /// "aziz" or "azeez", "azeem" or "adheem" alike (SpellingFold folds dh/z the same way).
+    /// A word with its long vowels single and dh as z: the Names are written Al-ʿAzīz, Al-Wadūd and
+    /// Al-ʿAẓīm, and a question writes "aziz" or "azeez", "azeem" or "adheem" alike (SpellingFold folds
+    /// dh/z the same way).
     private static func singleVowels(_ word: String) -> String {
         word.replacingOccurrences(of: "ee", with: "i")
             .replacingOccurrences(of: "oo", with: "u")
@@ -1405,7 +1579,7 @@ enum AskAIRetriever {
         return words
     }
 
-    private static func duaSources(for question: AskAIQuestion, limit: Int, hisn: HisnDuasStore.Library?) -> [AskAISource] {
+    static func duaSources(for question: AskAIQuestion, limit: Int, hisn: HisnDuasStore.Library?) -> [AskAISource] {
         let terms = question.searchTerms.filter { $0.count >= 3 && !["dua", "duas", "dhikr", "adhkar", "supplication", "say", "recite"].contains($0) }
         guard !terms.isEmpty else { return [] }
         var scored: [(AskAISource, Int)] = []
@@ -1468,7 +1642,11 @@ enum AskAIRetriever {
                 scored.append((source, score))
             }
         }
-        return scored.sorted { $0.1 > $1.1 }.prefix(limit).map(\.0)
+        // Beside a dua filed under the question's own occasion, one that only says a word of it
+        // somewhere is not an answer: "What should I say when someone dies?" was answered with the
+        // dua before sleep, whose note reads "whoever dies that night".
+        let best = scored.map(\.1).max() ?? 0
+        return scored.filter { $0.1 * 3 > best }.sorted { $0.1 > $1.1 }.prefix(limit).map(\.0)
     }
 
     // MARK: - Lane: the settings index (where a setting lives)

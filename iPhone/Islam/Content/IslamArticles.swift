@@ -46,6 +46,10 @@ struct IslamArticle: Identifiable, Equatable, Sendable {
         /// version and lists the section in that version's contents. The corpus's pages are counted by
         /// the builder instead (`ArticleLengths.visuals`, `contents`).
         var visuals: Int = 0
+        /// The catalog keys behind `heading` and `text`, where they differ: a page of interface text (a
+        /// Tajweed Foundations page) is keyed by its plain words and shown with its marks.
+        var headingKey: String? = nil
+        var textKey: String? = nil
 
         /// What the page's search scrolls to for this section: its anchor, or its heading.
         var landing: String { anchor ?? heading }
@@ -57,6 +61,8 @@ struct IslamArticle: Identifiable, Equatable, Sendable {
     let title: String
     let sections: [Section]
     let foldedTitle: String
+    /// The catalog key behind `title`, where it differs (`Section.headingKey`).
+    var titleKey: String? = nil
 }
 
 /// One of the Qiraat guide's profile pages by its imam's id or its narrator's tag, as `IslamArticles.destination`
@@ -412,7 +418,9 @@ enum IslamArticles {
     static func search(_ query: String, in corpus: [IslamArticle]? = nil, limit: Int,
                        titleAlone: Bool = false) -> [(article: IslamArticle, section: IslamArticle.Section)] {
         let all = corpus ?? Self.all
-        let terms = Array(Set(fold(query).split(separator: " ").filter { $0.count > 2 }.map(String.init)))
+        // Each word as typed, and in the app's own spelling where that differs ("saheeh", ṣaḥīḥ).
+        let terms = Array(Set(fold(query).split(separator: " ").filter { $0.count > 2 }.map(String.init)
+            .flatMap { [$0, LatinSpelling.respelling(ofFolded: $0) ?? $0] }))
         guard !terms.isEmpty, !all.isEmpty else { return [] }
 
         // Pass 1: hits per term, per section - and the document frequency that weights them.
@@ -571,9 +579,13 @@ enum IslamArticles {
 
     private struct Pack: Decodable {
         struct Article: Decodable {
-            struct Section: Decodable { let heading: String; let text: String; let arabic: String?; let only: String? }
+            struct Section: Decodable {
+                let heading: String; let text: String; let arabic: String?; let only: String?
+                let headingKey: String?; let textKey: String?
+            }
             let id: String
             let title: String
+            let titleKey: String?
             let sections: [Section]
         }
         let version: Int
@@ -592,13 +604,15 @@ enum IslamArticles {
                          sections: article.sections.map { section in
                              var built = IslamArticle.Section(heading: section.heading, text: section.text, folded: fold(section.text))
                              built.only = section.only.flatMap(ArticleLength.init(rawValue:))
+                             built.headingKey = section.headingKey
+                             built.textKey = section.textKey
                              if let arabic = section.arabic, !arabic.isEmpty {
                                  built.arabic = arabic
                                  built.foldedArabic = foldedArabicLanes(arabic)
                              }
                              return built
                          },
-                         foldedTitle: fold(article.title))
+                         foldedTitle: fold(article.title), titleKey: article.titleKey)
         }
     }
 
@@ -703,21 +717,28 @@ extension IslamArticle {
     /// table for most keys) takes the source's ’ back all the same, because the Tajweed pages write
     /// their headings with it and the heading must be the page's anchor.
     func translatedForSearch() -> IslamArticle {
-        func translated(_ key: String, heading: Bool = false) -> String {
+        /// `shown` is the line as the corpus has it, for one the catalog does not carry.
+        func translated(_ key: String, shown: String? = nil, heading: Bool = false) -> String {
             let missing = "\u{0}"
             let curled = key.replacingOccurrences(of: "'", with: "\u{2019}")
             for candidate in (curled == key ? [key] : [key, curled]) {
                 let value = Bundle.main.localizedString(forKey: candidate, value: missing, table: nil)
                 if value != missing { return value }
             }
+            if let shown { return shown }
             return heading ? curled : key
         }
         let sections = sections.map { section -> Section in
-            let text = section.text.components(separatedBy: "\n").map { translated($0) }.joined(separator: "\n")
-            return Section(heading: section.heading.isEmpty ? "" : translated(section.heading, heading: true), text: text,
-                           folded: IslamArticles.fold(text))
+            let lines = section.text.components(separatedBy: "\n")
+            let keys = section.textKey?.components(separatedBy: "\n") ?? lines
+            let text = keys.enumerated().map { index, key in
+                translated(key, shown: keys.count == lines.count ? lines[index] : nil)
+            }.joined(separator: "\n")
+            let heading = section.heading.isEmpty ? ""
+                : translated(section.headingKey ?? section.heading, shown: section.headingKey == nil ? nil : section.heading, heading: true)
+            return Section(heading: heading, text: text, folded: IslamArticles.fold(text))
         }
-        return IslamArticle(id: id, title: translated(title, heading: true), sections: sections, foldedTitle: IslamArticles.fold(title))
+        return IslamArticle(id: id, title: translated(titleKey ?? title, shown: titleKey == nil ? nil : title, heading: true), sections: sections, foldedTitle: IslamArticles.fold(title))
     }
 }
 

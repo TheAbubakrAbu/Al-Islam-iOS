@@ -476,7 +476,11 @@ struct HadithNarratorCircleView: View {
     private func matching(_ streams: [NarratorStream]) -> [NarratorStream] {
         let wanted = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !wanted.isEmpty else { return streams }
-        return streams.filter { $0.name.range(of: wanted, options: [.caseInsensitive, .diacriticInsensitive]) != nil }
+        let spellings = LatinSpelling.alternatives(of: wanted)
+        return streams.filter {
+            $0.name.range(of: wanted, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+                || $0.name.foldedForLatinSearch.containsAny(of: spellings)
+        }
     }
 
     @ViewBuilder

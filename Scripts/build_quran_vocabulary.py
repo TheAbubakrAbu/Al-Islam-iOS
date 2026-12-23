@@ -75,6 +75,10 @@ TIER_SIZE = 100
 # يَٰٓأَيُّهَا; يَوْم = يَوۡم and يَوۡمَئِذٍ).
 SPLIT_BY_QUL = {"ذا", "أَيّ", "يَوْم"}
 
+# Words used once whose ayah the corpus splits differently from this text (27:20: it takes مَالِيَ for two
+# words): the token each one is, counted by hand.
+ONCE_BY_HAND = {"\u062A\u064E\u0641\u064E\u0642\u0651\u064E\u062F\u064E": 0, "\u0647\u064F\u062F\u0652\u0647\u064F\u062F": 6}
+
 LETTER = re.compile(r"[\u0621-\u063A\u0641-\u064A\u0671-\u06D3\u06FA-\u06FF]")
 WAQF = re.compile(r"[\u06D6-\u06DC\u06DE\u06E9]")
 MARKS = re.compile(r"[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
@@ -362,9 +366,14 @@ def build() -> tuple[bytes, list[dict]]:
 
     lemma_count = len(lemma_uses)
     rank_of = {key: rank for rank, key in enumerate(ranked, 1)}
-    # A lemma met once, as a token of this app's text; a handful fall in an unaligned ayah and are left out.
-    once = sorted((*lemma_at[lemma][:2], token_of[lemma_at[lemma]]) for lemma, n in lemma_uses.items()
-                  if n == 1 and lemma_at[lemma] in token_of)
+    # A lemma met once, as a token of this app's text: every one of them, so the list is as long as
+    # "usedOnce" says. The two that fall in an unaligned ayah are placed by hand (2026-12-22).
+    unplaced = sorted(lemma for lemma, n in lemma_uses.items()
+                      if n == 1 and lemma_at[lemma] not in token_of and lemma not in ONCE_BY_HAND)
+    if unplaced:
+        raise SystemExit(f"used once, in an ayah whose words do not line up: place them in ONCE_BY_HAND: {unplaced}")
+    once = sorted((*lemma_at[lemma][:2], token_of.get(lemma_at[lemma], ONCE_BY_HAND.get(lemma)))
+                  for lemma, n in lemma_uses.items() if n == 1)
     pack = {
         "v": 1,
         "source": f"Quranic Arabic Corpus morphology (mustafa0x/quran-morphology {QAC_COMMIT[:7]}); "

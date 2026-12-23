@@ -198,7 +198,9 @@ struct ProfileStats: Equatable {
         let hadith = HadithUserData.shared
         stats.hadithBookmarks = hadith.bookmarks.count
         stats.hadithFavoriteBooks = hadith.favoriteSlugs.count
-        stats.hadithBooksStarted = HadithStore.shared.lastReadByBook.count
+        // Books on the shelf only: one that left it (Hisn al-Muslim, now with the duas) is not a book started.
+        let shelf = Set(HadithCatalogBook.all.map(\.slug))
+        stats.hadithBooksStarted = HadithStore.shared.lastReadByBook.keys.filter(shelf.contains).count
 
         #endif
 
@@ -951,24 +953,9 @@ private struct BadgeTile: View {
 
     var body: some View {
         let earned = achievements.isUnlocked(badge, stats)
-        let tint = earned ? settings.accentColor.color : Color.secondary
 
         VStack(spacing: 5) {
-            Image(systemName: badge.systemImage)
-                .font(.system(size: 19, weight: .semibold))
-                .foregroundStyle(earned ? .white : Color.secondary)
-                .frame(width: 38, height: 38)
-                .background(
-                    Circle().fill(
-                        earned
-                        ? AnyShapeStyle(LinearGradient(
-                            colors: [tint.opacity(0.95), tint.opacity(0.6)],
-                            startPoint: .topLeading, endPoint: .bottomTrailing))
-                        : AnyShapeStyle(Color.secondary.opacity(0.14))
-                    )
-                )
-                // The soft accent glow is what separates "earned" from "colored in" at a glance.
-                .shadow(color: earned ? tint.opacity(0.35) : .clear, radius: 5, y: 2)
+            BadgeMedal(badge, earned: earned, size: 48)
                 // A locked tile dims its icon and bar, never its name: fading the whole tile took
                 // the grey title to 2.4:1 on the glass.
                 .opacity(earned ? 1 : 0.75)
@@ -1043,7 +1030,6 @@ struct BadgeDetailSheet: View {
     var body: some View {
         let earned = achievements.isUnlocked(badge, stats)
         let (value, goal) = badge.progress(stats)
-        let tint = earned ? settings.accentColor.color : Color.secondary
 
         SheetNavigationContainer {
             VStack(spacing: 16) {
@@ -1067,21 +1053,7 @@ struct BadgeDetailSheet: View {
                         // An empty trim's round cap is a stray dot, so nothing is drawn at zero.
                         .opacity(appeared && (earned || badge.fraction(stats) > 0) ? 1 : 0)
 
-                    Image(systemName: badge.systemImage)
-                        .font(.system(size: 40, weight: .semibold))
-                        .foregroundStyle(earned ? .white : Color.secondary)
-                        .frame(width: 92, height: 92)
-                        .accessibilityHidden(true)
-                        .background(
-                            Circle().fill(
-                                earned
-                                ? AnyShapeStyle(LinearGradient(
-                                    colors: [tint.opacity(0.95), tint.opacity(0.6)],
-                                    startPoint: .topLeading, endPoint: .bottomTrailing))
-                                : AnyShapeStyle(Color.secondary.opacity(0.14))
-                            )
-                        )
-                        .shadow(color: earned ? tint.opacity(0.35) : .clear, radius: 8, y: 3)
+                    BadgeMedal(badge, earned: earned, size: 88)
                 }
                 .placedAsOnePiece()
                 .padding(.top, 20)

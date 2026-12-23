@@ -263,7 +263,7 @@ enum CarPlayContent {
                 if preset.id.hasPrefix("muawwidhat") {
                     result[index] = CarPlaySunnahRecitation(
                         id: result[index].id,
-                        title: "Al-Mu'awwidhat",
+                        title: "Al-Muʿawwidhāt",
                         detail: String(localized: "Al-Ikhlas, al-Falaq and an-Nas, morning and evening"),
                         symbol: "sun.max",
                         start: start,
@@ -382,14 +382,14 @@ enum CarPlayContent {
         ]
         for list in riwayat {
             guard let tag = list.first?.qiraah else { continue }
-            groups.append(CarPlayReciterGroup(id: "riwayah:\(tag)", title: tag, reciters: list, isRiwayah: true))
+            groups.append(CarPlayReciterGroup(id: "riwayah:\(tag)", title: tag.markedName, reciters: list, isRiwayah: true))
         }
         return groups
     }
 
     static func reciterRow(_ reciter: Reciter, selectedID: String?, detail: String? = nil, showRiwayah: Bool = true) -> CarPlayRow {
         CarPlayRow(
-            text: showRiwayah ? reciter.displayNameWithEnglishQiraah : reciter.name,
+            text: showRiwayah ? reciter.displayNameWithEnglishQiraah : reciter.displayName,
             detail: detail,
             accessory: reciter.id == selectedID ? .checkmark : .none,
             action: .selectReciter(id: reciter.id)
@@ -477,7 +477,7 @@ enum CarPlayContent {
     static func reciterGroupSections(_ group: CarPlayReciterGroup, page: Int?, selectedID: String?, maxItems: Int, maxSections: Int = 50) -> [CarPlaySection] {
         let lettered = group.reciters.count >= letteredGroupMinimum
         let ordered = lettered
-            ? group.reciters.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            ? group.reciters.sorted { $0.displayName.foldingLatinDiacritics.localizedStandardCompare($1.displayName.foldingLatinDiacritics) == .orderedAscending }
             : group.reciters
         let size = max(1, maxItems)
         let pages = stride(from: 0, to: ordered.count, by: size).map {
@@ -487,7 +487,7 @@ enum CarPlayContent {
         func list(_ reciters: [Reciter]) -> [CarPlaySection] {
             let rows = reciters.map { reciterRow($0, selectedID: selectedID, showRiwayah: showRiwayah) }
             guard lettered else { return [CarPlaySection(rows: rows)] }
-            return letterSections(zip(reciters, rows).map { (letter: initial($0.name), row: $1) }, maxSections: maxSections)
+            return letterSections(zip(reciters, rows).map { (letter: initial($0.displayName.foldingLatinDiacritics), row: $1) }, maxSections: maxSections)
         }
         if let page, pages.indices.contains(page) {
             return list(pages[page])
@@ -497,7 +497,7 @@ enum CarPlayContent {
         }
         return [CarPlaySection(rows: pages.enumerated().map { index, slice in
             CarPlayRow(
-                text: String(localized: "\(slice[0].name) to \(slice[slice.count - 1].name)"),
+                text: String(localized: "\(slice[0].displayName) to \(slice[slice.count - 1].displayName)"),
                 detail: String(localized: "\(slice.count) reciters"),
                 accessory: .disclosure,
                 action: .openReciterGroup(id: group.id, page: index)

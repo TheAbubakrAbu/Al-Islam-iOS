@@ -113,7 +113,7 @@ enum WordSign: String, CaseIterable, Identifiable {
         case .tanween: return "-un"
         case .al: return "al-"
         case .kasra: return "-i"
-        case .yaa: return "yaa"
+        case .yaa: return "yāʾ"
         case .qad: return "qad"
         case .sa: return "sa-"
         case .sawfa: return "sawfa"
@@ -148,30 +148,30 @@ struct VerbSignsFigure: View {
         switch sign {
         case .qad:
             return [
-                Card(arabic: "[قَدۡ] أَفۡلَحَ", reading: "qad aflaHa", english: String(localized: "he has succeeded"),
+                Card(arabic: "[قَدۡ] أَفۡلَحَ", reading: "qad aflaḥa", english: String(localized: "he has succeeded"),
                      note: String(localized: "Before a past verb: it is done.")),
-                Card(arabic: "[قَدۡ] يَذۡهَبُ", reading: "qad yadh-habu", english: String(localized: "he may go"),
+                Card(arabic: "[قَدۡ] يَذۡهَبُ", reading: "qad yadhhabu", english: String(localized: "he may go"),
                      note: String(localized: "Before a present verb: perhaps, or sometimes.")),
             ]
         case .sa:
             return [
-                Card(arabic: "يَقُولُ", reading: "yaqoolu", english: String(localized: "he says"),
+                Card(arabic: "يَقُولُ", reading: "yaqūlu", english: String(localized: "he says"),
                      note: String(localized: "A present verb: now, or later.")),
-                Card(arabic: "[سَ]يَقُولُ", reading: "sa-yaqoolu", english: String(localized: "he will say"),
+                Card(arabic: "[سَ]يَقُولُ", reading: "sa-yaqūlu", english: String(localized: "he will say"),
                      note: String(localized: "Written onto its front: only the future.")),
             ]
         case .sawfa:
             return [
-                Card(arabic: "يَقُولُ", reading: "yaqoolu", english: String(localized: "he says"),
+                Card(arabic: "يَقُولُ", reading: "yaqūlu", english: String(localized: "he says"),
                      note: String(localized: "A present verb: now, or later.")),
-                Card(arabic: "[سَوۡفَ] يَقُولُ", reading: "sawfa yaqoolu", english: String(localized: "he will say"),
+                Card(arabic: "[سَوۡفَ] يَقُولُ", reading: "sawfa yaqūlu", english: String(localized: "he will say"),
                      note: String(localized: "A word of its own in front: the future, often further off.")),
             ]
         case .taa:
             return [
-                Card(arabic: "قَالَ", reading: "qaala", english: String(localized: "he said"),
+                Card(arabic: "قَالَ", reading: "qāla", english: String(localized: "he said"),
                      note: String(localized: "A past verb.")),
-                Card(arabic: "قَالَ[تۡ]", reading: "qaalat", english: String(localized: "she said"),
+                Card(arabic: "قَالَ[تۡ]", reading: "qālat", english: String(localized: "she said"),
                      note: String(localized: "The quiet taa on its end: a she did it.")),
             ]
         case .tanween, .al, .kasra, .yaa:
@@ -282,9 +282,9 @@ struct VerbSignsFigure: View {
 struct TwoTaasFigure: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            card("قَالَ[تۡ]", reading: "qaalat", kind: String(localized: "A verb\u{2019}s taa"),
+            card("قَالَ[تۡ]", reading: "qālat", kind: String(localized: "A verb\u{2019}s taa"),
                  note: String(localized: "Written open, with a sukoon. Stop on it and it stays a t."), color: SignKind.verb.color)
-            card("فَاطِمَ[ةُ]", reading: "faaTimatu", kind: String(localized: "A noun\u{2019}s taa"),
+            card("فَاطِمَ[ةُ]", reading: "fāṭimatu", kind: String(localized: "A noun\u{2019}s taa"),
                  note: String(localized: "Written round, with a vowel. Stop on it and it turns into an h."), color: SignKind.noun.color)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -333,11 +333,11 @@ struct WordKindTester: View {
     static let words: [Word] = [
         Word(arabic: "رَجُل", reading: "rajul", english: String(localized: "a man"), kind: .noun,
              forms: [.tanween: "رَجُ[لٌ]", .al: "[ٱل]رَّجُلُ", .kasra: "لِرَجُ[لٍ]", .yaa: "[يَا] رَجُلُ"]),
-        Word(arabic: "قَالَ", reading: "qaala", english: String(localized: "he said"), kind: .verb,
+        Word(arabic: "قَالَ", reading: "qāla", english: String(localized: "he said"), kind: .verb,
              forms: [.qad: "[قَدۡ] قَالَ", .taa: "قَالَ[تۡ]"]),
-        Word(arabic: "يَقُولُ", reading: "yaqoolu", english: String(localized: "he says"), kind: .verb,
+        Word(arabic: "يَقُولُ", reading: "yaqūlu", english: String(localized: "he says"), kind: .verb,
              forms: [.qad: "[قَدۡ] يَقُولُ", .sa: "[سَ]يَقُولُ", .sawfa: "[سَوۡفَ] يَقُولُ"]),
-        Word(arabic: "فِي", reading: "fee", english: String(localized: "in"), kind: .harf, forms: [:]),
+        Word(arabic: "فِي", reading: "fī", english: String(localized: "in"), kind: .harf, forms: [:]),
         Word(arabic: "هَلۡ", reading: "hal", english: String(localized: "a question: is it?"), kind: .harf, forms: [:]),
         Word(arabic: "لَمۡ", reading: "lam", english: String(localized: "did not"), kind: .harf, forms: [:]),
     ]
@@ -487,9 +487,9 @@ struct FutureLineFigure: View {
 
     private var stops: [Stop] {
         [
-            Stop(arabic: "يَقُولُ", reading: "yaqoolu", english: String(localized: "he says"), time: String(localized: "Now"), isFuture: false),
-            Stop(arabic: "[سَ]يَقُولُ", reading: "sa-yaqoolu", english: String(localized: "he will say"), time: String(localized: "Soon")),
-            Stop(arabic: "[سَوۡفَ] يَقُولُ", reading: "sawfa yaqoolu", english: String(localized: "he will say"), time: String(localized: "Further off")),
+            Stop(arabic: "يَقُولُ", reading: "yaqūlu", english: String(localized: "he says"), time: String(localized: "Now"), isFuture: false),
+            Stop(arabic: "[سَ]يَقُولُ", reading: "sa-yaqūlu", english: String(localized: "he will say"), time: String(localized: "Soon")),
+            Stop(arabic: "[سَوۡفَ] يَقُولُ", reading: "sawfa yaqūlu", english: String(localized: "he will say"), time: String(localized: "Further off")),
         ]
     }
 
@@ -575,7 +575,7 @@ struct MeetingSukoonsFigure: View {
                 .foregroundStyle(.secondary)
 
             SignArabic(text: Self.verse, size: 30, lit: color, quran: true)
-            Text(verbatim: "qaalati mra\u{2019}atu l-\u{2018}azeez \u{00B7} \(Self.reference)")
+            Text(verbatim: "qālati mraʾatu l-ʿazīz \u{00B7} \(Self.reference)")
                 .font(.caption.italic())
                 .foregroundStyle(.secondary)
             SignChip(text: String(localized: "The same taa, with a kasra to cross on"), color: color)
@@ -631,8 +631,8 @@ struct TwoPatternsFigure: View {
                 .stroke(Color.secondary.opacity(0.4), style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .frame(height: 24)
             pair {
-                name(Self.names[0], pattern: "فَعۡلَان", reading: "fa\u{2018}laan", color: full)
-                name(Self.names[1], pattern: "فَعِيل", reading: "fa\u{2018}eel", color: lasting)
+                name(Self.names[0], pattern: "فَعۡلَان", reading: "faʿlān", color: full)
+                name(Self.names[1], pattern: "فَعِيل", reading: "faʿīl", color: lasting)
             }
             Text("The same two patterns on plain words")
                 .font(.caption.weight(.semibold))

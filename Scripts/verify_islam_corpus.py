@@ -191,6 +191,13 @@ for path in builder.SOURCES:
             if start <= z0 < end and src.startswith("ArticleOnly", z0):
                 inner = re.sub(r"//[^\n]*", "", src[src.index("{", z0) + 1:z1 - 1]).strip()
                 check(inner.startswith("Section("), f"{path.name}: {name}: ArticleOnly(.{only}) must hold whole Sections")
+        # The short version is the one every article opens in, so it draws two figures of its own (one, and the
+        # prophet's row of the 114 surahs, on a prophet's page). The Tajweed, Qiraat Masters and Textual
+        # Comparison pages draw their own charts (IslamPicturesTests.testEveryArticleHasItsDiagrams).
+        if name in catalog_ids and not name.startswith(("Tajweed", "QiraahMaster", "RiwayahNarrator")) and name != "QiraatTextAnalysisView":
+            drawn = {m.group(1) or "named" for m in re.finditer(r'(?:\.figure|ArticleFigureCard)\("(\w+)"\)|ProphetMentionsSection\(', body)
+                     if article_zones.zone_at(marks, start + m.start()) != "long"}
+            check(len(drawn) >= 2, f"{path.name}: {name}: its short version draws {len(drawn)} figures, not two")
         lead = re.search(r'(?:ArticleSection\(|ArticleHeader\()\s*"SUMMARY"', body)
         if lead:
             check(article_zones.zone_at(marks, start + lead.start()) is None,

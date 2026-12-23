@@ -82,8 +82,10 @@ struct Surah: Codable, Identifiable, Equatable {
 
         let decodedAyahs = try c.decode([Ayah].self, forKey: .ayahs)
         ayahs = decodedAyahs
-        wordCount = (try? c.decodeIfPresent(Int.self, forKey: .wordCount)) ?? decodedAyahs.reduce(0) { $0 + $1.wordCount }
-        letterCount = (try? c.decodeIfPresent(Int.self, forKey: .letterCount)) ?? decodedAyahs.reduce(0) { $0 + $1.letterCount }
+        // Always the sum of its ayahs, which count by the app's one rule (`Ayah.counts`); the dataset's own
+        // surah totals take the ۞ for a word.
+        wordCount = decodedAyahs.reduce(0) { $0 + $1.wordCount }
+        letterCount = decodedAyahs.reduce(0) { $0 + $1.letterCount }
 
         idArabic = arabicNumberString(from: id)
     }
@@ -167,11 +169,39 @@ struct Surah: Codable, Identifiable, Equatable {
     }
 
     /// `displayName` for a surah known only by its number (a stored record), falling back to the
-    /// stored name when the number is out of range.
+    /// stored name when the number is out of range. A record keeps the name it was saved under, so one
+    /// saved before the names had their marks is still shown with them.
     static func displayName(id: Int, stored: String) -> String {
-        guard AppLanguage.isArabicScript, let surah = QuranData.shared.surah(id) else { return stored }
-        return surah.displayName
+        if AppLanguage.isArabicScript { return QuranData.shared.surah(id)?.displayName ?? stored }
+        return transliterations.indices.contains(id - 1) ? transliterations[id - 1] : stored
     }
+
+    /// Whether what was typed is part of one of the surah's own names: Latin in any spelling
+    /// (`LatinSpelling`), the meaning, or the Arabic.
+    func isNamed(_ typed: String) -> Bool {
+        let spellings = LatinSpelling.alternatives(of: typed)
+        return [nameTransliteration, nameEnglish, localizedMeaning].contains { $0.foldedForLatinSearch.containsAny(of: spellings) }
+            || nameArabic.contains(typed)
+    }
+
+    /// The Latin names in mushaf order, for a name wanted before the Quran has loaded: quran.qpk's own
+    /// `nameTransliteration`, which SurahNamesTests holds this to.
+    static let transliterations = [
+        "Al-Fātiḥah", "Al-Baqarah", "Āli ʿImrān", "An-Nisāʾ", "Al-Māʾidah", "Al-Anʿām", "Al-Aʿrāf", "Al-Anfāl",
+        "At-Tawbah", "Yūnus", "Hūd", "Yūsuf", "Ar-Raʿd", "Ibrāhīm", "Al-Ḥijr", "An-Naḥl", "Al-Isrāʾ", "Al-Kahf",
+        "Maryam", "Ṭā-Hā", "Al-Anbiyāʾ", "Al-Ḥajj", "Al-Muʾminūn", "An-Nūr", "Al-Furqān", "Ash-Shuʿarāʾ", "An-Naml",
+        "Al-Qaṣaṣ", "Al-ʿAnkabūt", "Ar-Rūm", "Luqmān", "As-Sajdah", "Al-Aḥzāb", "Sabaʾ", "Fāṭir", "Yā-Sīn",
+        "Aṣ-Ṣāffāt", "Ṣād", "Az-Zumar", "Ghāfir", "Fuṣṣilat", "Ash-Shūrā", "Az-Zukhruf", "Ad-Dukhān", "Al-Jāthiyah",
+        "Al-Aḥqāf", "Muḥammad", "Al-Fatḥ", "Al-Ḥujurāt", "Qāf", "Adh-Dhāriyāt", "Aṭ-Ṭūr", "An-Najm", "Al-Qamar",
+        "Ar-Raḥmān", "Al-Wāqiʿah", "Al-Ḥadīd", "Al-Mujādilah", "Al-Ḥashr", "Al-Mumtaḥanah", "Aṣ-Ṣaff", "Al-Jumuʿah",
+        "Al-Munāfiqūn", "At-Taghābun", "Aṭ-Ṭalāq", "At-Taḥrīm", "Al-Mulk", "Al-Qalam", "Al-Ḥāqqah", "Al-Maʿārij",
+        "Nūḥ", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyāmah", "Al-Insān", "Al-Mursalāt", "An-Nabaʾ",
+        "An-Nāziʿāt", "ʿAbasa", "At-Takwīr", "Al-Infiṭār", "Al-Muṭaffifīn", "Al-Inshiqāq", "Al-Burūj", "Aṭ-Ṭāriq",
+        "Al-Aʿlā", "Al-Ghāshiyah", "Al-Fajr", "Al-Balad", "Ash-Shams", "Al-Layl", "Aḍ-Ḍuḥā", "Ash-Sharḥ", "At-Tīn",
+        "Al-ʿAlaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-ʿĀdiyāt", "Al-Qāriʿah", "At-Takāthur", "Al-ʿAṣr",
+        "Al-Humazah", "Al-Fīl", "Quraysh", "Al-Māʿūn", "Al-Kawthar", "Al-Kāfirūn", "An-Naṣr", "Al-Masad",
+        "Al-Ikhlāṣ", "Al-Falaq", "An-Nās"
+    ]
 
     var pageCount: Int {
         if let n = numberOfPages, n > 0 { return n }
@@ -613,10 +643,31 @@ struct Ayah: Codable, Identifiable, Equatable {
         textShubah = try c.decodeIfPresent(String.self, forKey: .textShubah)
         textSusi = try c.decodeIfPresent(String.self, forKey: .textSusi)
         idArabic = arabicNumberString(from: id)
-        wordCount = (try? c.decodeIfPresent(Int.self, forKey: .wordCount)) ?? textHafs.split(separator: " ").filter { !$0.isEmpty }.count
-        letterCount = (try? c.decodeIfPresent(Int.self, forKey: .letterCount)) ?? textHafs.unicodeScalars.filter {
-            ($0.value >= 0x0621 && $0.value <= 0x063A) || ($0.value >= 0x0641 && $0.value <= 0x064A) || $0.value == 0x0671
-        }.count
+        let counted = Ayah.counts(
+            words: (try? c.decodeIfPresent(Int.self, forKey: .wordCount)) ?? textHafs.split(separator: " ").filter { !$0.isEmpty }.count,
+            letters: (try? c.decodeIfPresent(Int.self, forKey: .letterCount)) ?? textHafs.unicodeScalars.filter {
+                ($0.value >= 0x0621 && $0.value <= 0x063A) || ($0.value >= 0x0641 && $0.value <= 0x064A) || $0.value == 0x0671
+            }.count,
+            in: textHafs)
+        wordCount = counted.words
+        letterCount = counted.letters
+    }
+
+    /// An ayah's words and letters as the app counts them everywhere, from the dataset's own two counts.
+    /// The words are the ones read, so the ۞ that opens a quarter of a hizb is not one: the dataset took
+    /// it for a word, 199 times, and gave the Quran 77,629 words for its 77,430. The letters are the 28 as
+    /// they are written, so the hamza that stands on the line (ء, 2,783 times) is left out, as the Letters
+    /// in the Quran page leaves it out: 322,604, not 325,387. One rule here, so a surah's facts, a juz's
+    /// facts, Quran Stats, Your Stats and the Letters page cannot disagree (they did until 2026-12-22).
+    static func counts(words: Int, letters: Int, in text: String) -> (words: Int, letters: Int) {
+        var ornaments = 0, hamzas = 0
+        var previous: UInt8 = 0
+        // ۞ is DB 9E and ء is D8 A1 in UTF-8; a lead byte is never a continuation, so no other pair matches.
+        for byte in text.utf8 {
+            if previous == 0xDB, byte == 0x9E { ornaments += 1 } else if previous == 0xD8, byte == 0xA1 { hamzas += 1 }
+            previous = byte
+        }
+        return (max(words - ornaments, 0), max(letters - hamzas, 0))
     }
 
     init(id: Int, idArabic: String, textHafs: String, textTransliteration: String, textEnglishSaheeh: String, textEnglishMustafa: String, juz: Int? = nil, page: Int? = nil, textWarsh: String?, textQaloon: String?, textDuri: String?, textBuzzi: String?, textQunbul: String?, textShubah: String?, textSusi: String?) {
@@ -635,10 +686,14 @@ struct Ayah: Codable, Identifiable, Equatable {
         self.textQunbul = textQunbul
         self.textShubah = textShubah
         self.textSusi = textSusi
-        self.wordCount = textHafs.split(separator: " ").filter { !$0.isEmpty }.count
-        self.letterCount = textHafs.unicodeScalars.filter {
-            ($0.value >= 0x0621 && $0.value <= 0x063A) || ($0.value >= 0x0641 && $0.value <= 0x064A) || $0.value == 0x0671
-        }.count
+        let counted = Ayah.counts(
+            words: textHafs.split(separator: " ").filter { !$0.isEmpty }.count,
+            letters: textHafs.unicodeScalars.filter {
+                ($0.value >= 0x0621 && $0.value <= 0x063A) || ($0.value >= 0x0641 && $0.value <= 0x064A) || $0.value == 0x0671
+            }.count,
+            in: textHafs)
+        self.wordCount = counted.words
+        self.letterCount = counted.letters
     }
 
     // (A `displayArabic(qiraah:clean:)` convenience used to live here. Deleted: it had no callers,
@@ -800,6 +855,8 @@ final class TajweedStore {
     private static let smallYeh = UnicodeScalar(0x06E6)!
     /// Small high yeh (ۧ), e.g. ٱلنَّبِيِّـۧنَ - another miniature natural-madd mark, treated like smallYeh.
     private static let smallHighYeh = UnicodeScalar(0x06E7)!
+    private static let smallHighNoon = UnicodeScalar(0x06E8)!
+    private static let tatweel = UnicodeScalar(0x0640)!
     private static let smallHighMeem = UnicodeScalar(0x06E2)!
     private static let smallLowMeem = UnicodeScalar(0x06ED)!
     /// Small high seen (ۜ): the ص under it is read as seen (يَبۡصُۜطُ 2:245, بَصۜۡطَةٗ 7:69).
@@ -1355,6 +1412,10 @@ final class TajweedStore {
         appendMuqattaatBareRaaTafkhimPaintOps(clusters: clusters, protectedIndices: muqattaatProtectedIndices, into: &ops)
         appendMuqattaatMaddLazimPaintOps(clusters: clusters, protectedIndices: muqattaatProtectedIndices, into: &ops)
         ops = filteredMuqattaatPaintOps(ops, clusters: clusters, protectedIndices: muqattaatProtectedIndices)
+        // The seat of a hamza is no long vowel, nor part of the letter it is written on: it wears no color.
+        if let seat = daggerAlifUnderAStillHamza(in: text) {
+            ops.removeAll { $0.range == NSRange(location: seat, length: 1) }
+        }
         // A category toggled while this paint ran: the ops mix two visibilities. Return them (this
         // frame) but cache nothing; the next call snapshots afresh and paints the settled set.
         let settled = tajweedVisibilitySignature() == visibilitySignature
@@ -1460,6 +1521,10 @@ final class TajweedStore {
             for scalar in unit.text.unicodeScalars {
                 defer { slot += scalar.utf16.count }
                 let v = scalar.value
+                if v == 0x0640, slot < winners.count, let rule = winners[slot], rule.category == .maddConnected {
+                    // The small waaw the face draws on this tatweel (17:7).
+                    out[rule, default: []].append(TajweedRuleLetter(text: Self.drawnSmallWaaw, painted: [0, 1]))
+                }
                 // Pause signs and the tatweel are not part of the letter.
                 if (0x06D6...0x06DB).contains(v) || v == 0x06DE || v == 0x06E9 || v == 0x0640 { continue }
                 if slot < winners.count, let rule = winners[slot] {
@@ -1608,25 +1673,41 @@ final class TajweedStore {
         var passage = whole.substring(with: NSRange(location: start, length: end - start))
         if !stopping {
             let rest = whole.substring(from: end)
-            passage += rest.contains(where: \.isLetter) ? rest : " " + firstWord(ofAyahAfter: surah, ayah)
+            passage += rest.contains(where: \.isLetter) ? rest : " " + firstWord(ofAyahAfter: surah, ayah).text
         }
         // The letters that open a surah are known by their ayah and stand first in it: a passage that starts
         // further in has none, and its first word is not one of them.
         return (start > 0 ? 0 : ayah, passage, NSRange(location: wordRange.location - start, length: wordRange.length))
     }
 
-    /// The word a reader goes on to from the place `end` of an ayah: the next one in it, or the first of the
-    /// next ayah.
-    func wordReadInto(surah: Int, ayah: Int, text: String, from end: Int) -> String {
-        let whole = text as NSString
-        guard end <= whole.length else { return firstWord(ofAyahAfter: surah, ayah) }
-        return Self.firstWord(in: whole.substring(from: end)) ?? firstWord(ofAyahAfter: surah, ayah)
+    /// The word a reader goes on to, and what stands between it and the word before.
+    struct NextWord: Equatable {
+        enum Place { case sameAyah, nextAyah, basmalah, nextSurah }
+        let text: String
+        let place: Place
     }
 
-    /// The next ayah's first word, or the basmalah that opens the next surah.
-    private func firstWord(ofAyahAfter surah: Int, _ ayah: Int) -> String {
-        QuranData.shared.ayah(surah: surah, ayah: ayah + 1)
-            .flatMap { Self.firstWord(in: $0.rawArabicText(surahId: surah, qiraahOverride: "")) } ?? "بِسۡمِ"
+    /// The word a reader goes on to from the place `end` of an ayah: the next one in it, or the first of what
+    /// follows the ayah.
+    func wordReadInto(surah: Int, ayah: Int, text: String, from end: Int) -> NextWord {
+        let whole = text as NSString
+        if end <= whole.length, let word = Self.firstWord(in: whole.substring(from: end)) {
+            return NextWord(text: word, place: .sameAyah)
+        }
+        return firstWord(ofAyahAfter: surah, ayah)
+    }
+
+    /// The next ayah's first word, or the basmalah that opens the next surah (Abu, 2026-12-22: "for end of an
+    /// ayah should we do next ayah? End of Surah do bismillah?"). At-Tawbah has none, so al-Anfaal is read into
+    /// its first word.
+    private func firstWord(ofAyahAfter surah: Int, _ ayah: Int) -> NextWord {
+        func opening(_ surah: Int, _ ayah: Int) -> String? {
+            QuranData.shared.ayah(surah: surah, ayah: ayah)
+                .flatMap { Self.firstWord(in: $0.rawArabicText(surahId: surah, qiraahOverride: "")) }
+        }
+        if let word = opening(surah, ayah + 1) { return NextWord(text: word, place: .nextAyah) }
+        if surah == 8, let word = opening(9, 1) { return NextWord(text: word, place: .nextSurah) }
+        return NextWord(text: "بِسۡمِ", place: .basmalah)
     }
 
     /// The first word that is read: 199 ayahs open on the ۞ of a quarter hizb, which stands as a word alone.
@@ -1667,7 +1748,8 @@ final class TajweedStore {
         func isTanween(_ unit: NoteUnit) -> Bool {
             if unit.has(Self.fathatayn, Self.dammatayn, Self.kasratayn,
                         Self.specialFathatayn, Self.specialDammatayn, Self.specialKasratayn) { return true }
-            return unit.base != "ن" && unit.has(Self.noteSmallHighMeem, Self.noteSmallLowMeem)
+            // A noon with no vowel turns into a meem itself (مِنۢ); one with a vowel carries a tanween (عَوَانُۢ).
+            return (unit.base != "ن" || unit.isVowelled) && unit.has(Self.noteSmallHighMeem, Self.noteSmallLowMeem)
         }
         /// Sounded while reading on (the reading notes' test): not under the silent sign, and not the
         /// alif or alif maqSoorah that only carries a tanween fath.
@@ -1819,7 +1901,11 @@ final class TajweedStore {
                 }
             case .maddSeparated, .maddConnected:
                 let pair = maddPair(i)
-                if let last = pair.last, let h = nextRead(last) {
+                if rule.category == .maddConnected, unit.base == nil, unit.isHamzah {
+                    // لِيَسُـُٔواْ (17:7): the long uu is the small waaw drawn over the hamza's own tatweel.
+                    cause = TajweedRuleCause(kind: .maddConnected, letters: [Self.drawnSmallWaaw, Self.noteLetter(unit.text)],
+                                             paintedIndex: 0, crossesWords: false, bases: ["و", "ء"], isTanween: false)
+                } else if let last = pair.last, let h = nextRead(last) {
                     if rule.category == .maddSeparated, units[h].word == units[last].word {
                         // One word in the writing and two in the reading: the particle, then its word.
                         let rest = units[h...].prefix { $0.word == units[h].word }.map { Self.noteLetter($0.text) }.joined()
@@ -2249,6 +2335,9 @@ final class TajweedStore {
     }
 
     /// A unit's text as a note shows it: the pause signs and ornaments left off.
+    /// The small waaw and its madd sign as the mushaf's face draws them at 17:7, where the text has neither.
+    private static let drawnSmallWaaw = "\u{06E5}\u{0653}"
+
     private static func noteLetter(_ text: String) -> String {
         String(String.UnicodeScalarView(text.unicodeScalars.filter {
             !(0x06D6...0x06DC).contains($0.value) && $0.value != 0x06DE && $0.value != 0x06E9
@@ -2875,6 +2964,15 @@ final class TajweedStore {
 
         appendExplicitMaddahPaintOps(text: text, clusters: clusters, words: words, finalAaridCarrier: finalAaridCarrier, ayahFinalNaturalIndex: ayahFinalMaddNaturalIndex, into: &ops)
 
+        // لِيَسُـُٔواْ (17:7): a long uu before the hamza, which this text leaves out of its characters and the mushaf's
+        // face draws over the tatweel, a small waaw under its madd sign (`Scripts/patch_word_ligature_colors.py`).
+        if isVisible(.maddConnected) {
+            for index in clusters.indices where carriesUnwrittenLongUu(clusters: clusters, index: index) {
+                guard let range = scalarRange(in: clusters[index], scalar: Self.tatweel) else { continue }
+                ops.append(PaintOp(range: range, priority: PaintPriority.explicitMaddConnected, category: .maddConnected))
+            }
+        }
+
         if isVisible(.maddNecessary) {
             for index in clusters.indices where isLazimCombinedAlifCluster(clusters[index]) {
                 if index == finalAaridCarrier { continue }
@@ -3314,6 +3412,26 @@ final class TajweedStore {
 
     private func utf16Length(of scalar: UnicodeScalar) -> Int {
         scalar.value > 0xFFFF ? 2 : 1
+    }
+
+    /// The small alif of فَٱدَّٰرَٰءۡتُمۡ (2:72) only seats the hamza after it: it is read raʾ, for no long vowel comes
+    /// before a hamza with a sukoon inside a word. The one such place in the Hafs text.
+    private func daggerAlifUnderAStillHamza(in text: String) -> Int? {
+        let units = Array(text.utf16)
+        guard units.count > 3 else { return nil }
+        for index in 0..<(units.count - 3)
+        where units[index] == 0x0670 && units[index + 1] == 0x0621 && units[index + 2] == 0x06E1 && units[index + 3] != 0x20 {
+            return index
+        }
+        return nil
+    }
+
+    /// A tatweel that carries a hamza with a damma, straight after a damma: read with a long uu between them.
+    private func carriesUnwrittenLongUu(clusters: [CharacterClusterInfo], index: Int) -> Bool {
+        guard index > 0, !isWhitespaceOnly(clusters[index - 1]) else { return false }
+        let cluster = clusters[index]
+        return cluster.contains(Self.tatweel) && cluster.contains(Self.hamzaAbove) && cluster.contains(Self.damma)
+            && clusters[index - 1].contains(Self.damma)
     }
 
     private func appendScalarPaintOps(
@@ -4434,7 +4552,7 @@ final class TajweedStore {
     /// word keeps its shape, so only the hamza and alif carry it now. Where the glyph's first character is plain and every
     /// painted character inside it has the same colour, the whole glyph takes that colour, so the rule
     /// shows on the glyph that carries it. A glyph whose first character has a rule of its own, or that
-    /// carries two different rules (رَٰءۡ 2:72, some sajdah words), can show only one and keeps the first.
+    /// carries two different rules (some sajdah words), can show only one and keeps the first.
     private func paintWholeGlyphs(_ attributed: NSMutableAttributedString, painted: [Bool], fontName: String) {
         // The greys say "not pronounced": spread over a glyph they would silence letters that are read
         // (the sajdah word سُجَّدٗاۤ 19:58 went grey from end to end), so they stay on their own letters.
@@ -4649,6 +4767,15 @@ final class TajweedStore {
             }
 
             let base = cluster.primaryArabicLetter
+
+            // نُـۨجِي (21:88): its second noon is written small over a tatweel, and hides before the jeem as a full
+            // one would.
+            if let noon = scalarRange(in: cluster, scalar: Self.smallHighNoon),
+               let nextIndex = nextArabicLetterClusterIndex(clusters: clusters, after: idx),
+               let nextBase = clusters[nextIndex].primaryArabicLetter {
+                appendNoonSoundPaintOps(sourceRange: noon, targetRange: nsRange(for: clusters[nextIndex]), nextLetter: nextBase, into: &ops)
+                continue
+            }
 
             if let base,
                (base == "ن" || base == "م") && hasShadda(cluster) {
@@ -5470,7 +5597,13 @@ final class QuranData: ObservableObject {
         static func latinText(_ ayahs: [Ayah]) -> String {
             [ayahs.map(\.textEnglishSaheeh).joined(separator: " "),
              ayahs.map(\.textEnglishMustafa).joined(separator: " "),
-             ayahs.map(\.textTransliteration).joined(separator: " ")].joined(separator: " ")
+             recitedText(ayahs)].joined(separator: " ")
+        }
+
+        /// The transliteration as it is shown, then as it is typed (`LatinSpelling.recited`).
+        static func recitedText(_ ayahs: [Ayah]) -> String {
+            let line = ayahs.map(\.textTransliteration).joined(separator: " ")
+            return line + " " + LatinSpelling.recited(line)
         }
 
         /// The entry's own Arabic, marks and all, in the riwayah the index was built from: what the
@@ -5516,8 +5649,7 @@ final class QuranData: ObservableObject {
                     + settings.cleanSearch(latin.map(\.textEnglishMustafa).joined(separator: " "))
                     + (translation == nil ? "" : " " + translated(entry))
             case .transliteration:
-                let transliteration = latin.map(\.textTransliteration).joined(separator: " ")
-                return settings.cleanSearch(transliteration) + " " + settings.foldedTransliterationForSearch(transliteration)
+                return settings.transliterationSearchLanes(latin.map(\.textTransliteration).joined(separator: " "))
             }
         }
 
@@ -5533,7 +5665,7 @@ final class QuranData: ObservableObject {
             switch scope.lane {
             case .all: text = Self.latinText(latin) + own
             case .translation: text = latin.map(\.textEnglishSaheeh).joined(separator: " ") + " " + latin.map(\.textEnglishMustafa).joined(separator: " ") + own
-            case .transliteration: text = latin.map(\.textTransliteration).joined(separator: " ")
+            case .transliteration: text = Self.recitedText(latin)
             }
             return letters.hold(in: text)
         }
@@ -5926,7 +6058,7 @@ final class QuranData: ObservableObject {
                         cleanArabic: clean,
                         englishSaheeh: latin.map(\.textEnglishSaheeh).joined(separator: " "),
                         englishMustafa: latin.map(\.textEnglishMustafa).joined(separator: " "),
-                        transliteration: latin.map(\.textTransliteration).joined(separator: " ")
+                        transliteration: LatinSpelling.recited(latin.map(\.textTransliteration).joined(separator: " "))
                     )
                 )
             }
@@ -6372,26 +6504,26 @@ final class QuranData: ObservableObject {
         guard pageChanged || juzChanged else { return nil }
 
         if let page = newAyah.page, let juz = newAyah.juz {
-            return "\(mushafPageLabel(forAbsolutePage: page, in: surah)) • Juz \(juz)"
+            return "\(mushafPageLabel(forAbsolutePage: page, in: surah)) • Juzʾ \(juz)"
         }
         if let page = newAyah.page {
             return mushafPageLabel(forAbsolutePage: page, in: surah)
         }
         if let juz = newAyah.juz {
-            return "Juz \(juz)"
+            return "Juzʾ \(juz)"
         }
         return nil
     }
 
     private func boundaryText(for ayah: Ayah, in surah: Surah?) -> String? {
         if let page = ayah.page, let juz = ayah.juz {
-            return "\(mushafPageLabel(forAbsolutePage: page, in: surah)) • Juz \(juz)"
+            return "\(mushafPageLabel(forAbsolutePage: page, in: surah)) • Juzʾ \(juz)"
         }
         if let page = ayah.page {
             return mushafPageLabel(forAbsolutePage: page, in: surah)
         }
         if let juz = ayah.juz {
-            return "Juz \(juz)"
+            return "Juzʾ \(juz)"
         }
         return nil
     }
@@ -6407,7 +6539,7 @@ final class QuranData: ObservableObject {
     }
 
     private func dividerModel(from text: String, style: BoundaryDividerStyle) -> BoundaryDividerModel {
-        if let juzRange = text.range(of: "Juz ") {
+        if let juzRange = text.range(of: "Juzʾ ") {
             let prefix = String(text[..<juzRange.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
             if prefix.isEmpty {
                 return BoundaryDividerModel(
@@ -6563,7 +6695,7 @@ final class QuranData: ObservableObject {
             return SurahSearchIndexEntry(
                 surahID: surah.id,
                 nameEnglishUpper: surah.nameEnglish.uppercased(),
-                nameTransliterationUpper: surah.nameTransliteration.uppercased(),
+                nameTransliterationUpper: surah.nameTransliteration.foldingLatinDiacritics.uppercased(),
                 searchableBlob: searchableBlob,
                 compactSearchableNames: names
                     .map { $0.replacingOccurrences(of: " ", with: "") }
@@ -6578,7 +6710,9 @@ final class QuranData: ObservableObject {
 
         for surah in surahs {
             ayah[surah.numberOfAyahs, default: []].append(surah.id)
-            page[surah.pageCount, default: []].append(surah.id)
+            // By the length its row prints, a part of a page as one: "pages = 2" answered with al-A'la,
+            // which touches two pages and reads "⅔ Page".
+            page[max(1, (surah.pageLengthTwelfths + 11) / 12), default: []].append(surah.id)
         }
 
         return (ayah: ayah, page: page)
@@ -6588,7 +6722,7 @@ final class QuranData: ObservableObject {
         Self.juzList.map { juz in
             let searchableBlob = [
                 settings.cleanSearch(juz.nameArabic),
-                settings.cleanSearch(juz.nameTransliteration),
+                settings.transliterationSearchLanes(juz.nameTransliteration),
                 settings.cleanSearch("juz \(juz.id)"),
                 settings.cleanSearch("juz\(juz.id)"),
                 settings.cleanSearch("para \(juz.id)")
@@ -6889,13 +7023,19 @@ final class QuranData: ObservableObject {
     }
 
     /// Aggregate counts for a single juz, computed from the ayahs actually assigned to it
-    /// (`ayah.juz == juz.id`) so surahs that straddle a juz boundary are split correctly.
+    /// (`ayah.juz == juz.id`) so surahs that straddle a juz boundary are split correctly. A page two juz
+    /// share is counted in the juz of its first ayah, as Quran Stats draws it, so the thirty add up to 604
+    /// (they came to 608 while each juz counted every page it touched).
     func juzStats(for juz: Juz) -> JuzStats {
         var surahIDs = Set<Int>()
         var ayahCount = 0
         var wordCount = 0
         var letterCount = 0
         var pages = Set<Int>()
+        // The page the juz before it ends on is that juz's.
+        let before = juz.startAyah > 1
+            ? surah(juz.startSurah)?.ayahs.last { $0.id < juz.startAyah }?.page
+            : surah(juz.startSurah - 1)?.ayahs.last?.page
 
         for surahID in juz.startSurah...juz.endSurah {
             guard let surah = surah(surahID) else { continue }
@@ -6904,7 +7044,7 @@ final class QuranData: ObservableObject {
                 ayahCount += 1
                 wordCount += ayah.wordCount
                 letterCount += ayah.letterCount
-                if let page = ayah.page { pages.insert(page) }
+                if let page = ayah.page, page != before { pages.insert(page) }
             }
         }
 
@@ -7085,7 +7225,7 @@ final class QuranData: ObservableObject {
         guard !trimmed.isEmpty else { return quran }
 
         let cleanedQuery = settings.cleanSearch(trimmed.replacingOccurrences(of: ":", with: ""))
-        let upperQuery = trimmed.uppercased()
+        let upperQuery = trimmed.foldingLatinDiacritics.uppercased()
         let normalizedQuery = cleanedQuery.replacingOccurrences(of: " ", with: "")
         let surahAyahPair = trimmed.split(separator: ":").map(String.init)
         let numericQuery: Int? = {
@@ -7267,21 +7407,21 @@ final class QuranData: ObservableObject {
     static let juzList: [Juz] = [
         Juz(id: 1,
             nameArabic: "الم",
-            nameTransliteration: "Alif Lam Meem",
+            nameTransliteration: "Alif Lām Mīm",
             startSurah: 1, startAyah: 1,
             endSurah: 2, endAyah: 141
         ),
 
         Juz(id: 2,
             nameArabic: "سَيَقُول",
-            nameTransliteration: "Sayaqoolu",
+            nameTransliteration: "Sayaqūlu",
             startSurah: 2, startAyah: 142,
             endSurah: 2, endAyah: 252
         ),
 
         Juz(id: 3,
             nameArabic: "تِلكَ ٱلرُّسُل",
-            nameTransliteration: "Tilka Ar-Rusul",
+            nameTransliteration: "Tilka r-Rusul",
             startSurah: 2, startAyah: 253,
             endSurah: 3, endAyah: 92
         ),
@@ -7294,147 +7434,147 @@ final class QuranData: ObservableObject {
         // `-auditJuzTables` checks all thirty against the pack.
         Juz(id: 4,
             nameArabic: "كُلُّ ٱلطَّعَامِ",
-            nameTransliteration: "Kullu At-Ta'am",
+            nameTransliteration: "Kullu ṭ-Ṭaʿām",
             startSurah: 3, startAyah: 93,
             endSurah: 4, endAyah: 23
         ),
 
         Juz(id: 5,
             nameArabic: "وَٱلمُحصَنَات",
-            nameTransliteration: "Wal-Muhsanat",
+            nameTransliteration: "Wa-l-Muḥṣanāt",
             startSurah: 4, startAyah: 24,
             endSurah: 4, endAyah: 147
         ),
 
         Juz(id: 6,
             nameArabic: "لَا يُحِبُّ ٱللهُ",
-            nameTransliteration: "Laa Yuhibbu Allahu",
+            nameTransliteration: "Lā Yuḥibbu llāh",
             startSurah: 4, startAyah: 148,
             endSurah: 5, endAyah: 81
         ),
 
         Juz(id: 7,
             nameArabic: "لَتَجِدَنَّ أَشَدّ",
-            nameTransliteration: "Latajidanna Ashadd",
+            nameTransliteration: "La-Tajidanna Ashadd",
             startSurah: 5, startAyah: 82,
             endSurah: 6, endAyah: 110
         ),
 
         Juz(id: 8,
             nameArabic: "وَلَو أَنَّنَا",
-            nameTransliteration: "Walaw Annana",
+            nameTransliteration: "Wa-Law Annanā",
             startSurah: 6, startAyah: 111,
             endSurah: 7, endAyah: 87
         ),
 
         Juz(id: 9,
             nameArabic: "قَالَ ٱلمَلَأُ",
-            nameTransliteration: "Qala Al-Mala'u",
+            nameTransliteration: "Qāla l-Malaʾ",
             startSurah: 7, startAyah: 88,
             endSurah: 8, endAyah: 40
         ),
 
         Juz(id: 10,
             nameArabic: "وَٱعلَمُوا",
-            nameTransliteration: "Wa'alamoo",
+            nameTransliteration: "Wa-ʿlamū",
             startSurah: 8, startAyah: 41,
             endSurah: 9, endAyah: 92
         ),
 
         Juz(id: 11,
             nameArabic: "إِنَّمَا ٱلسَّبِيلُ",
-            nameTransliteration: "Innama As-Sabeel",
+            nameTransliteration: "Innamā s-Sabīl",
             startSurah: 9, startAyah: 93,
             endSurah: 11, endAyah: 5
         ),
 
         Juz(id: 12,
             nameArabic: "وَمَا مِن دَآبَّة",
-            nameTransliteration: "Wamaa Min Daabbah",
+            nameTransliteration: "Wa-Mā Min Dābbah",
             startSurah: 11, startAyah: 6,
             endSurah: 12, endAyah: 52
         ),
 
         Juz(id: 13,
             nameArabic: "وَمَا أُبَرِّئُ",
-            nameTransliteration: "Wamaa Ubarri'u",
+            nameTransliteration: "Wa-Mā Ubarriʾu",
             startSurah: 12, startAyah: 53,
             endSurah: 14, endAyah: 52
         ),
 
         Juz(id: 14,
             nameArabic: "رُبَمَا",
-            nameTransliteration: "Rubamaa",
+            nameTransliteration: "Rubamā",
             startSurah: 15, startAyah: 1,
             endSurah: 16, endAyah: 128
         ),
 
         Juz(id: 15,
             nameArabic: "سُبحَانَ ٱلَّذِى",
-            nameTransliteration: "Subhaana Al-Ladhee",
+            nameTransliteration: "Subḥāna lladhī",
             startSurah: 17, startAyah: 1,
             endSurah: 18, endAyah: 74
         ),
 
         Juz(id: 16,
             nameArabic: "قَالَ أَلَم",
-            nameTransliteration: "Qala Alam",
+            nameTransliteration: "Qāla Alam",
             startSurah: 18, startAyah: 75,
             endSurah: 20, endAyah: 135
         ),
 
         Juz(id: 17,
             nameArabic: "ٱقتَرَبَ لِلنَّاسِ",
-            nameTransliteration: "Iqtaraba Lin-Naas",
+            nameTransliteration: "Iqtaraba li-n-Nās",
             startSurah: 21, startAyah: 1,
             endSurah: 22, endAyah: 78
         ),
 
         Juz(id: 18,
             nameArabic: "قَد أَفلَحَ",
-            nameTransliteration: "Qad Aflaha",
+            nameTransliteration: "Qad Aflaḥa",
             startSurah: 23, startAyah: 1,
             endSurah: 25, endAyah: 20
         ),
 
         Juz(id: 19,
             nameArabic: "وَقَالَ ٱلَّذِينَ",
-            nameTransliteration: "Waqaala Al-Ladheena",
+            nameTransliteration: "Wa-Qāla lladhīna",
             startSurah: 25, startAyah: 21,
             endSurah: 27, endAyah: 55
         ),
 
         Juz(id: 20,
             nameArabic: "فَمَا كَانَ جَوَاب",
-            nameTransliteration: "Fama Kaana Jawaab",
+            nameTransliteration: "Fa-Mā Kāna Jawāb",
             startSurah: 27, startAyah: 56,
             endSurah: 29, endAyah: 45
         ),
 
         Juz(id: 21,
             nameArabic: "وَلَا تُجَٰدِلُوٓاْ",
-            nameTransliteration: "Walaa Tujadiloo",
+            nameTransliteration: "Wa-Lā Tujādilū",
             startSurah: 29, startAyah: 46,
             endSurah: 33, endAyah: 30
         ),
 
         Juz(id: 22,
             nameArabic: "وَمَن يَّقنُت",
-            nameTransliteration: "Waman Yaqnut",
+            nameTransliteration: "Wa-Man Yaqnut",
             startSurah: 33, startAyah: 31,
             endSurah: 36, endAyah: 27
         ),
 
         Juz(id: 23,
             nameArabic: "وَمَآ أَنزَلۡنَا",
-            nameTransliteration: "Wammaa Anzalnaa",
+            nameTransliteration: "Wa-Mā Anzalnā",
             startSurah: 36, startAyah: 28,
             endSurah: 39, endAyah: 31
         ),
 
         Juz(id: 24,
             nameArabic: "فَمَن أَظلَم",
-            nameTransliteration: "Faman Adhlam",
+            nameTransliteration: "Fa-Man Aẓlam",
             startSurah: 39, startAyah: 32,
             endSurah: 41, endAyah: 46
         ),
@@ -7448,35 +7588,35 @@ final class QuranData: ObservableObject {
 
         Juz(id: 26,
             nameArabic: "حم",
-            nameTransliteration: "Ha Meem",
+            nameTransliteration: "Ḥāʾ Mīm",
             startSurah: 46, startAyah: 1,
             endSurah: 51, endAyah: 30
         ),
 
         Juz(id: 27,
             nameArabic: "قَالَ فَمَا خَطبُكُم",
-            nameTransliteration: "Qaala Famaa Khatbukum",
+            nameTransliteration: "Qāla Fa-Mā Khaṭbukum",
             startSurah: 51, startAyah: 31,
             endSurah: 57, endAyah: 29
         ),
 
         Juz(id: 28,
             nameArabic: "قَد سَمِعَ",
-            nameTransliteration: "Qad Sami'a",
+            nameTransliteration: "Qad Samiʿa",
             startSurah: 58, startAyah: 1,
             endSurah: 66, endAyah: 12
         ),
 
         Juz(id: 29,
             nameArabic: "تَبَارَك",
-            nameTransliteration: "Tabaarak",
+            nameTransliteration: "Tabārak",
             startSurah: 67, startAyah: 1,
             endSurah: 77, endAyah: 50
         ),
 
         Juz(id: 30,
             nameArabic: "عَمَّ",
-            nameTransliteration: "'Amma",
+            nameTransliteration: "ʿAmma",
             startSurah: 78, startAyah: 1,
             endSurah: 114, endAyah: 6
         )

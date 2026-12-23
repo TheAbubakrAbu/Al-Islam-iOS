@@ -63,6 +63,10 @@ struct AskAIChatView: View {
     #if DEBUG
     /// `-askAI "q1||q2||q3"`: the remaining questions, asked one at a time as each answer settles.
     @State private var debugQueue: [String] = []
+    /// `-askAIThemePage <theme id>`: a subject's page, open.
+    @State private var debugTheme: Int? = ProcessInfo.processInfo.arguments.firstIndex(of: "-askAIThemePage")
+        .map { ProcessInfo.processInfo.arguments.index(after: $0) }
+        .flatMap { ProcessInfo.processInfo.arguments.indices.contains($0) ? ThemeAtlas.shared.authoredShelf(key: ProcessInfo.processInfo.arguments[$0]) : nil }
     #endif
 
     /// Four starters, rotated by the day so the empty screen does not read the same every time; on an
@@ -100,6 +104,9 @@ struct AskAIChatView: View {
         .environment(\.isEnglishArticle, false)
         .navigationTitle("Ask AI")
         .navigationBarTitleDisplayMode(.inline)
+        #if DEBUG && (HAS_QURAN || HAS_HADITH)
+        .pushDestination(item: $debugTheme) { AskAIThemePage(shelf: $0) }
+        #endif
         .sheetDismissToolbarIf(presentedAsSheet)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -196,6 +203,7 @@ struct AskAIChatView: View {
             chat.focusArticle = focusArticle
             #if canImport(FoundationModels)
             if #available(iOS 26.0, *) { AskAIEngine.prewarm() }
+            AskAIThemeResolver.prewarm()
             #endif
             // The indexes only matter when a question can be asked.
             if OnDeviceAsk.isAvailable { AskAIRetriever.prewarm() }
@@ -597,15 +605,32 @@ struct AskAIChatView: View {
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         case .assistant:
-            AskAIAnswerCard(message: message, isLast: message.id == chat.messages.last?.id) { suggestion in
-                settings.hapticFeedback()
-                askedAboutArticle = true
-                chat.ask(suggestion)
-            } onRetry: {
-                settings.hapticFeedback()
-                chat.retryLast()
+            #if DEBUG
+            // `-askAIThemeLayout a|b|c|d|e|f`: the broad-answer layouts as real screens, until one is picked.
+            if let layout = AskAIThemeAnswerView.Layout.debugChoice {
+                AskAIThemeAnswerPreviewCard(layout: layout, isSettled: !chat.isAnswering)
+            } else {
+                answerCard(message)
             }
+            #else
+            answerCard(message)
+            #endif
         }
+    }
+
+    private func answerCard(_ message: AskAIConversation.Message) -> some View {
+        AskAIAnswerCard(message: message, isLast: message.id == chat.messages.last?.id) { suggestion in
+            settings.hapticFeedback()
+            askedAboutArticle = true
+            chat.ask(suggestion)
+        } onRetry: {
+            settings.hapticFeedback()
+            chat.retryLast()
+        }
+        #if DEBUG
+        // `-askAIThemeScroll <points>` pages through today's card too, for the before picture.
+        .background(AskAIDebugScroll(isReady: !chat.isAnswering && message.id == chat.messages.last?.id))
+        #endif
     }
 
     // MARK: Composer
@@ -1098,7 +1123,7 @@ private struct AskAIAnswerCard: View {
 
 /// The answer's prose: drag-selectable, in the app's rounded face, with each citation mark set as a
 /// small raised accent numeral (see `AskAIText.attributedAnswer`).
-private struct AskAIAnswerProse: View {
+struct AskAIAnswerProse: View {
     let text: String
     @Environment(\.sizeCategory) private var sizeCategory
     @Environment(\.appearance) private var appearance
@@ -1123,7 +1148,7 @@ private struct AskAIAnswerProse: View {
 /// One source beneath an answer: its number, its kind, its title, the app's own text quoted, the
 /// Arabic where there is one, and a footer saying where it comes from. A tap opens the real screen.
 @available(iOS 16.0, *)
-private struct AskAISourceCard: View {
+struct AskAISourceCard: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared

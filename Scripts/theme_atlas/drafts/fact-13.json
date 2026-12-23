@@ -1,0 +1,298 @@
+[
+ {
+  "theme": "family-of-the-prophet",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "He said that whoever makes his daughter Fatimah angry makes him angry. ['Sahih al-Bukhari 3714']",
+  "after": "He called his daughter Fatimah a part of him, and taught people to pray for his wives and offspring. ['Sahih al-Bukhari 3714', 'Sahih al-Bukhari 3369']",
+  "why": "Read alone, the opening left his wives out of his family; and the line on Fatimah's anger, which her own section gives in full, was the only thing said of her."
+ },
+ {
+  "theme": "family-of-the-prophet",
+  "section": "Who his household are",
+  "severity": "should",
+  "before": "WORDS Jami` at-Tirmidhi 3787: he called for Fatimah, Hasan, Husain, and wrapped them in a cloak, and 'Ali was behind him, so he wrapped him in the cloak",
+  "after": "WORDS Jami` at-Tirmidhi 3787: So Umm Salamah said: 'And am I with them O Messenger of Allah?' He said: 'You are in your place, and you are more virtuous to me.'",
+  "why": "The old run only repeated the sentence above it, and nothing showed that the passage holds Umm Salamah's question; whoever opened it would feel it was hidden."
+ },
+ {
+  "theme": "family-of-the-prophet",
+  "section": "Who his household are",
+  "severity": "should",
+  "before": "(none)",
+  "after": "Scholars mostly explain that the verse includes his wives. [scholars]",
+  "why": "The cloak narration is easily misread as shutting his wives out. That 33:33, set among verses that speak to them, includes them is the well-known view of most Sunni scholars."
+ },
+ {
+  "theme": "family-of-the-prophet",
+  "section": "The love and care owed to them",
+  "severity": "should",
+  "before": "Zayd ibn Arqam took this as the families of Ali, Aqil, Jafar and Abbas, though his wives are family too. ['Sahih Muslim 2408a']",
+  "after": "Zayd ibn Arqam said the Prophet's wives are family too, but that this meant the families of Ali, Aqil, Jafar and Abbas. ['Sahih Muslim 2408a']",
+  "why": "'His wives' read as Zayd's own wives, and 'though' hid that Zayd himself said both things."
+ },
+ {
+  "theme": "family-of-the-prophet",
+  "section": "The love and care owed to them",
+  "severity": "minor",
+  "before": "Abu Bakr said to look at Muhammad through his family. ['Sahih al-Bukhari 3713']",
+  "after": "Abu Bakr said to look at Muhammad through his family, by being good to them. ['Sahih al-Bukhari 3713']",
+  "why": "A phrase that puzzles, now followed by the meaning the passage gives it."
+ },
+ {
+  "theme": "family-of-the-prophet",
+  "section": "The love and care owed to them",
+  "severity": "should",
+  "before": "WORDS Jami` at-Tirmidhi 3788: my family - the people of my house - and they shall not split until they meet at the Hawd, so look at how you deal with them after me.",
+  "after": "WORDS Jami` at-Tirmidhi 3788: The Book of Allah is a rope extended from the sky to the earth, and my family - the people of my house - and they shall not split until they meet at the Hawd",
+  "why": "Cut from its first half, 'they shall not split' said that the family would never be divided; in the passage it is the Book and the family that do not part."
+ },
+ {
+  "theme": "family-of-the-prophet",
+  "section": "Ḥasan and Ḥusayn",
+  "severity": "minor",
+  "before": "Ibn Umar, speaking of the murder of the Prophet's grandson, recalled that he had called the two his sweet basils. ['Sahih al-Bukhari 3753']",
+  "after": "Ibn Umar, speaking of the murder of the Prophet's grandson, recalled that the Prophet had called the two his sweet basils. ['Sahih al-Bukhari 3753']",
+  "why": "'He had called' could be Ibn Umar."
+ },
+ {
+  "theme": "family-of-the-prophet",
+  "section": "Charity is not lawful for them",
+  "severity": "minor",
+  "before": "Charity is not lawful for the Prophet's family: he (ﷺ) took a date from a grandson's mouth and said that Muhammad's offspring do not eat what is given in charity. ['Sahih al-Bukhari 1485']",
+  "after": "Charity is not lawful for the Prophet's family: he (ﷺ) took a date from a grandson's mouth and said that Muhammad's offspring do not eat what is given in charity. ['Sahih al-Bukhari 1485', 'Sunan Abi Dawud 1650']",
+  "why": "'Not lawful' is in Abi Dawud 1650, not in Bukhari 1485, which was the only number."
+ },
+ {
+  "theme": "khadijah",
+  "section": "Her marriage and children",
+  "severity": "minor",
+  "before": "When Aishah told him he spoke as if there were no other woman on earth, he recalled what Khadijah had been like and said he had children from her. ['Sahih al-Bukhari 3818']",
+  "after": "When Aishah said it was as if there were no woman on earth but Khadijah, he recalled what she had been like and said he had children from her. ['Sahih al-Bukhari 3818']",
+  "why": "The passage does not say 'he spoke as if'; her words are about how he treated Khadijah's memory."
+ },
+ {
+  "theme": "death-of-the-prophet",
+  "section": "OPENING",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) died of an illness in Aishah's house, leaning against her chest, at the age of sixty-three. ['Sahih al-Bukhari 4442', 'Sahih al-Bukhari 4449', 'Sahih al-Bukhari 4466']",
+  "after": "The Prophet (ﷺ) died of an illness in Aishah's house, leaning against her chest, at the age of sixty-three. ['Sahih al-Bukhari 4433', 'Sahih al-Bukhari 4449', 'Sahih al-Bukhari 4466']",
+  "why": "That he died of the illness is in Bukhari 4433; 4442 tells only that it grew worse. The house is in 4449."
+ },
+ {
+  "theme": "death-of-the-prophet",
+  "section": "His last counsels",
+  "severity": "should",
+  "before": "Five days before his death he forbade taking graves as places of worship. ['Sahih Muslim 532']",
+  "after": "Five days before his death he forbade taking graves as places of worship; three days before, he said none should die except hoping for good from Allah. ['Sahih Muslim 532', 'Sahih Muslim 2877a']",
+  "why": "See the next entry; the two short sentences are joined to make room."
+ },
+ {
+  "theme": "death-of-the-prophet",
+  "section": "His last counsels",
+  "severity": "should",
+  "before": "Three days before it he told people to die only while hoping for good from Allah. ['Sahih Muslim 2877a']",
+  "after": "(taken out)",
+  "why": "'Told people to die only while hoping for good' could be read by someone in despair as permission to die so long as they hope. The passage forbids dying without hope."
+ },
+ {
+  "theme": "death-of-the-prophet",
+  "section": "His last counsels",
+  "severity": "should",
+  "before": "(none)",
+  "after": "Scholars explain this as keeping hope in His mercy, never as leave to seek death. [scholars]",
+  "why": "The shown words, which cannot be changed, say 'None of you should court death but only hoping good from Allah'. The well-known explanation (do not lose hope of mercy at the end) keeps them from being misread."
+ },
+ {
+  "theme": "miracles-of-the-prophet",
+  "section": "Little food made plenty",
+  "severity": "minor",
+  "before": "Jabir's dates paid his father's debts, and as much again remained. ['Sahih al-Bukhari 3580']",
+  "after": "After he prayed over them, Jabir's dates paid his father's debts, and as much again remained. ['Sahih al-Bukhari 3580']",
+  "why": "Without the supplication the sentence told of a debt paid, not of a sign."
+ },
+ {
+  "theme": "first-revelation",
+  "section": "Khadījah and Waraqah",
+  "severity": "minor",
+  "before": "She took him to her cousin Waraqah, an old man who had become a Christian; he said this was the angel sent to Musa, and that his people would drive him out. ['Sahih al-Bukhari 4953', 'Sahih al-Bukhari 3392']",
+  "after": "She took him to her cousin Waraqah, an old man who had become a Christian; he said this was the angel sent to Musa, and that the Prophet's people would drive him out. ['Sahih al-Bukhari 4953', 'Sahih al-Bukhari 3392']",
+  "why": "'His people' could be Waraqah's or Musa's."
+ },
+ {
+  "theme": "battle-of-badr",
+  "section": "The captives",
+  "severity": "minor",
+  "before": "Allah promised captives with good in their hearts something better than what was taken, and forgiveness. ['8:70']",
+  "after": "Allah promised captives with good in their hearts something better than the ransom taken from them, and forgiveness. ['8:70', 'Sunan Abi Dawud 2691']",
+  "why": "Says what 'what was taken' was, so that the explanation of 8:67 can be followed."
+ },
+ {
+  "theme": "battle-of-badr",
+  "section": "The captives",
+  "severity": "minor",
+  "before": "The ransom was four hundred dirhams each. ['Sunan Abi Dawud 2691']",
+  "after": "(taken out)",
+  "why": "The amount (still in the shown words) gives its room to the explanation of 8:67; it also stood between 'Allah promised' and 'He also says'."
+ },
+ {
+  "theme": "battle-of-badr",
+  "section": "The captives",
+  "severity": "serious",
+  "before": "(none)",
+  "after": "Scholars explain this as reproof for taking ransom before the enemy's strength was broken. [scholars]",
+  "why": "8:67 stood in its hardest words with no explanation, and read as praise of slaughter over mercy. The well-known explanation is the one Umar tells in Sahih Muslim 1763 (in this theme, in the section on the angels)."
+ },
+ {
+  "theme": "battle-of-uhud",
+  "section": "Hamzah and the martyrs",
+  "severity": "should",
+  "before": "Abdur-Rahman ibn Awf wept over Hamzah and Musab, martyrs he called better than himself. ['Sahih al-Bukhari 4045']",
+  "after": "Abdur-Rahman ibn Awf wept as he remembered the martyrs Hamzah and Musab, whom he called better than himself. ['Sahih al-Bukhari 4045']",
+  "why": "He did not weep 'over' them: he wept for fear that his own reward had been given in this life."
+ },
+ {
+  "theme": "battle-of-uhud",
+  "section": "Hamzah and the martyrs",
+  "severity": "minor",
+  "before": "WORDS Sahih al-Bukhari 1343: he would put that one first in the grave and say, \"I will be a witness on these on the Day of Resurrection.\"",
+  "after": "WORDS Sahih al-Bukhari 1343: \"Which of them had (knew) more of the Qur'an?\" When one of them was pointed out for him, he would put that one first in the grave",
+  "why": "'That one' had lost its meaning: the one who knew more of the Quran."
+ },
+ {
+  "theme": "battle-of-uhud",
+  "section": "Those who stood by him",
+  "severity": "minor",
+  "before": "WORDS Sahih al-Bukhari 4055: Throw (arrows); let my father and mother be sacrificed for you.",
+  "after": "WORDS Sahih al-Bukhari 4055: The Prophet (ﷺ) took out a quiver (of arrows) for me on the day of Uhud and said, \"Throw (arrows); let my father and mother be sacrificed for you.\"",
+  "why": "Alone, the old run did not say who spoke or when."
+ },
+ {
+  "theme": "conquest-of-makkah",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) came to Makkah with ten thousand Muslims and gave its people amnesty, except six whom he ordered killed. ['Sahih al-Bukhari 4276', \"Sunan an-Nasa'i 4067\"]",
+  "after": "The Prophet (ﷺ) came to Makkah with ten thousand Muslims and gave its people amnesty, except six whom he ordered killed; two of these were later accepted. ['Sahih al-Bukhari 4276', \"Sunan an-Nasa'i 4067\"]",
+  "why": "Read alone, it said all six were killed or stayed condemned; the same passage tells that two were accepted."
+ },
+ {
+  "theme": "conquest-of-makkah",
+  "section": "The promise, the broken treaty, the march",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) set out from Madinah in Ramadan with ten thousand Muslims, eight and a half years after moving there. ['Sahih al-Bukhari 4276']",
+  "after": "The Prophet (ﷺ) left Madinah in Ramadan with ten thousand Muslims, eight and a half years after moving there. ['Sahih al-Bukhari 4276']",
+  "why": "Two words shorter, to make room for the sentence on Hatib."
+ },
+ {
+  "theme": "conquest-of-makkah",
+  "section": "The promise, the broken treaty, the march",
+  "severity": "should",
+  "before": "(none)",
+  "after": "The Prophet accepted Hatib's excuse for a letter warning the Makkans. ['Sahih al-Bukhari 4274']",
+  "why": "The shown words accused a Companion who fought at Badr and left out that the Prophet accepted what he said."
+ },
+ {
+  "theme": "conquest-of-makkah",
+  "section": "The promise, the broken treaty, the march",
+  "severity": "should",
+  "before": "WORDS Sahih al-Bukhari 4274: The letter was addressed from Hatib, bin Abi Balta'a to some pagans of Mecca, telling them about what Allah's Apostle intended to do.",
+  "after": "WORDS Sahih al-Bukhari 4274: As regards him, he (i.e. Hatib) has told you the truth.",
+  "why": "The old run gave the accusation without the Prophet's answer."
+ },
+ {
+  "theme": "conquest-of-makkah",
+  "section": "Safety given, and those excepted",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) gave the Makkans amnesty: whoever entered Abu Sufyan's house, or closed his own door, was safe. [\"Sunan an-Nasa'i 4067\", 'Sunan Abi Dawud 3021']",
+  "after": "The Prophet (ﷺ) gave the Makkans amnesty: whoever entered Abu Sufyan's house, or closed his door, was safe. [\"Sunan an-Nasa'i 4067\", 'Sunan Abi Dawud 3021']",
+  "why": "One word shorter, for room."
+ },
+ {
+  "theme": "conquest-of-makkah",
+  "section": "Safety given, and those excepted",
+  "severity": "should",
+  "before": "He excepted four men and two women and ordered them killed; two of the men were, and two came and were accepted. [\"Sunan an-Nasa'i 4067\"]",
+  "after": "But he ordered four men and two women killed; two men were, and two came and were accepted, one after three refusals. [\"Sunan an-Nasa'i 4067\"]",
+  "why": "'Came and were accepted' hid that Abdullah ibn Sad was turned away three times first, which anyone who opens the passage reads."
+ },
+ {
+  "theme": "conquest-of-makkah",
+  "section": "Safety given, and those excepted",
+  "severity": "should",
+  "before": "(none)",
+  "after": "Scholars say the two killed had each murdered a Muslim. [scholars]",
+  "why": "Without a reason the killings read as arbitrary. That Ibn Khatal and Miqyas had each murdered a Muslim is told by the early biographers and repeated by the commentators."
+ },
+ {
+  "theme": "farewell-pilgrimage",
+  "section": "His counsel about women",
+  "severity": "serious",
+  "before": "The Prophet (ﷺ) ordered men to be good to women, and said that each has rights over the other; wives are owed food and clothing. ['Jami` at-Tirmidhi 1163', 'Sahih Muslim 1218a']",
+  "after": "The Prophet (ﷺ) ordered men to be good to women, because they are \"captives with you\", and gave each rights over the other. ['Jami` at-Tirmidhi 1163']",
+  "why": "The hardest phrase of the passage was in neither the sentences nor the shown words, only in the notes. In the passage it is the reason given for kindness, and it is now said so."
+ },
+ {
+  "theme": "farewell-pilgrimage",
+  "section": "His counsel about women",
+  "severity": "minor",
+  "before": "Only for open misconduct did he allow leaving their beds, then striking without harm, and nothing once they obey. ['Jami` at-Tirmidhi 1163']",
+  "after": "Only for open misconduct did he allow leaving their beds and striking without harm, and nothing once they obey. ['Jami` at-Tirmidhi 1163']",
+  "why": "The passage says 'and', not 'then'; the order of steps is from 4:34."
+ },
+ {
+  "theme": "farewell-pilgrimage",
+  "section": "His counsel about women",
+  "severity": "minor",
+  "before": "He himself never struck a woman or a servant, Aishah said. ['Sahih Muslim 2328a']",
+  "after": "He never struck a woman, Aishah said. ['Sahih Muslim 2328a']",
+  "why": "Shorter, for room; the servant is in the shown words."
+ },
+ {
+  "theme": "farewell-pilgrimage",
+  "section": "His counsel about women",
+  "severity": "serious",
+  "before": "(none)",
+  "after": "Scholars explain \"captives\" as being in a husband's charge, and say striking is better avoided. [scholars]",
+  "why": "The phrase must not read as ownership, nor the section as leave to hurt a wife. Both are well known (al-Nawawi on the word; al-Shafii on leaving it), and rights-of-spouses says the second too."
+ },
+ {
+  "theme": "battle-of-the-trench",
+  "section": "Banū Qurayẓah after the siege",
+  "severity": "serious",
+  "before": "Banu Qurayzah broke their treaty and fought, then accepted Sad ibn Muadh's verdict, which the Prophet (ﷺ) called Allah's judgment. ['Sahih al-Bukhari 4028', 'Sahih al-Bukhari 4121']",
+  "after": "Banu Qurayzah, a Jewish tribe, broke their treaty, were spared, then fought the Prophet (ﷺ), supporting the armies. ['Sahih al-Bukhari 4028', '33:26']",
+  "why": "It did not say who they were, that they had been let off once, or that they had sided with the besiegers (33:26): the reason was half told."
+ },
+ {
+  "theme": "battle-of-the-trench",
+  "section": "Banū Qurayẓah after the siege",
+  "severity": "should",
+  "before": "Their men were killed, and their women and children shared among the Muslims as captives; some were given safety. ['Sahih al-Bukhari 4028', 'Sahih al-Bukhari 4121']",
+  "after": "They accepted Sad ibn Muadh's verdict, which the Prophet called Allah's judgment: the men were killed, the women and children shared as captives. ['Sahih al-Bukhari 4121', 'Sahih al-Bukhari 4028']",
+  "why": "The verdict and what it was now stand together, so no one has to guess what was called Allah's judgment."
+ },
+ {
+  "theme": "battle-of-the-trench",
+  "section": "Banū Qurayẓah after the siege",
+  "severity": "should",
+  "before": "(none)",
+  "after": "Some were given safety; Madinah's other Jews were exiled. ['Sahih al-Bukhari 4028']",
+  "why": "The exile is in the same passage and was only in the notes."
+ },
+ {
+  "theme": "battle-of-the-trench",
+  "section": "Banū Qurayẓah after the siege",
+  "severity": "should",
+  "before": "WORDS Sahih al-Bukhari 4028: He then killed their men and distributed their women, children and property among the Muslims, but some of them came to the Prophet (ﷺ) and he granted them safety",
+  "after": "WORDS Sahih al-Bukhari 4028: He then killed their men and distributed their women, children and property among the Muslims, but some of them came to the Prophet (ﷺ) and he granted them safety, and they embraced Islam.",
+  "why": "Cut before 'and they embraced Islam', which tells who was given safety."
+ },
+ {
+  "theme": "hudaybiyah",
+  "section": "OPENING",
+  "severity": "minor",
+  "before": "Its terms seemed hard to the Companions, yet he told Umar that it was a victory. ['Sahih al-Bukhari 3182']",
+  "after": "Its terms seemed hard to the Companions, yet he told Umar that it was a victory. ['Sahih al-Bukhari 3182', 'Sahih al-Bukhari 4180']",
+  "why": "Bukhari 3182 tells only of Umar; that the believers disliked the terms is in 4180."
+ }
+]

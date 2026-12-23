@@ -239,7 +239,16 @@ final class MenuRowsTests: XCTestCase {
             XCTAssertEqual(rows.flatMap { $0 }, Array(0..<count), "\(count) items lost their order")
             XCTAssertTrue(rows.allSatisfy { (2...3).contains($0.count) }, "\(count) items came out as \(rows.map(\.count))")
         }
-        XCTAssertEqual(MenuRowTitle.rows(of: Settings.QuranSortMode.allCases).map(\.count), [3, 3, 3, 3])
+    }
+
+    /// Every sort is in the sort menu, once, and no group is so big that a line falls inside it twice.
+    func testTheSortMenuHoldsEverySortOnce() {
+        let groups = Settings.QuranSortMode.menuGroups
+        let modes = groups.flatMap(\.modes)
+        XCTAssertEqual(modes.count, Settings.QuranSortMode.allCases.count)
+        XCTAssertEqual(Set(modes), Set(Settings.QuranSortMode.allCases))
+        XCTAssertEqual(Set(groups.map(\.title)).count, groups.count, "two groups with one caption")
+        XCTAssertTrue(groups.allSatisfy { MenuRowTitle.rows(of: $0.modes).count <= 2 })
     }
 
     /// "Two Columns" was drawn "Two Col-umns". A name that fits, and a name of one word, are left alone.

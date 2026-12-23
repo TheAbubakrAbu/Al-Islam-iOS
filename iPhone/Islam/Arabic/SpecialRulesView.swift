@@ -397,15 +397,15 @@ enum SpecialRule: String, CaseIterable, Identifiable {
     /// Other names for the rule and its words, ranked like the title.
     private var aliases: [String] {
         switch self {
-        case .ishmaam: return ["Ishmam", "Ishmaam", "إشمام", "Ta'manna", "تأمنا"]
-        case .imaalah: return ["Imalah", "Imala", "Imaala", "إمالة", "Majraha", "مجراها"]
-        case .tasheel: return ["Tasheel", "Tashil", "Tas-hil", "تسهيل", "A'jamiyy", "أعجمي"]
-        case .sakt: return ["Sakta", "Saktah", "سكت", "سكتة"]
-        case .saadOrSeen: return ["Sad or Sin", "Saad or Sin", "Sad or Seen", "بصطة", "يبصط", "المصيطرون"]
-        case .waslExceptions: return ["WaSl Exceptions", "Hamzat al-WaSl Exceptions", "Against the Norm", "آلله", "آلآن", "آلذكرين"]
+        case .ishmaam: return ["Ishmam", "Ishmaam", "إشمام", "Taʾmannā", "تأمنا"]
+        case .imaalah: return ["Imalah", "Imālah", "Imālah", "إمالة", "Majraha", "مجراها"]
+        case .tasheel: return ["Tashīl", "Tashīl", "Tas-hīl", "تسهيل", "Aʿjamiyy", "أعجمي"]
+        case .sakt: return ["Saktah", "Saktah", "سكت", "سكتة"]
+        case .saadOrSeen: return ["Sad or Sin", "Ṣād or Sin", "Sad or Sīn", "بصطة", "يبصط", "المصيطرون"]
+        case .waslExceptions: return ["Waṣl Exceptions", "Hamzat al-Waṣl Exceptions", "Against the Norm", "آلله", "آلآن", "آلذكرين"]
         case .stopOnly: return ["Read at a Stop", "Upright Zero", "Rectangular Zero", "أنا", "قواريرا", "سلاسلا"]
-        case .fathaOrDamma: return ["Da'f", "Du'f", "ضعف"]
-        case .noonClear: return ["Idhaar", "Izhar", "Idhhar", "يس والقرآن", "ن والقلم"]
+        case .fathaOrDamma: return ["Ḍaʿf", "Ḍuʿf", "ضعف"]
+        case .noonClear: return ["Iẓhār", "Iẓhār", "Idhhar", "يس والقرآن", "ن والقلم"]
         }
     }
 

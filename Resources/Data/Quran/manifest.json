@@ -4,10 +4,10 @@
   "packs": [
     {
       "blocks": 4,
-      "bytes": 948856,
+      "bytes": 939596,
       "name": "quran",
       "records": 114,
-      "sha256": "2e7af35745a8a0f5faae26e5627487ad7472a61f3e41d739aa98f91d044003f1",
+      "sha256": "033fffb9553f37c53da634df8d2f5ff5d74633ae1e5684e0887fe1ff629a6887",
       "sourceBytes": 4663906,
       "units": 6236
     },
@@ -33,5 +33,5 @@
   "textCodec": "lzma",
   "totalPackBytes": 3116372,
   "blockNote": "Re-blocked 2026-08-29 by Scripts/reblock_packs.py: quran 2 MiB blocks, qiraat one solid block, surahinfos 1 MiB blocks.",
-  "transliterationNote": "Ayah transliteration replaced 2026-09-07 by Scripts/swap_transliteration.py with QUL's English Transliteration (Tajweed)."
+  "transliterationNote": "Ayah transliteration written from the pack's own Arabic by Scripts/quran_transliteration.py (through Scripts/transliteration_packs.py), with the surah names."
 }

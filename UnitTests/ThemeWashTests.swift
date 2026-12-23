@@ -116,3 +116,77 @@ final class ThemeWashTests: XCTestCase {
         }
     }
 }
+
+/// Multicolor (2026-12-22): one accent that answers with the tab it is drawn on (`AccentPlace`).
+@available(iOS 17.0, *)
+final class MulticolorTests: XCTestCase {
+    private typealias RGB = (r: Double, g: Double, b: Double)
+
+    private func traits(dark: Bool) -> UITraitCollection {
+        UITraitCollection(userInterfaceStyle: dark ? .dark : .light)
+    }
+
+    private func rgb(_ color: UIColor) -> RGB {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        color.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return (Double(r), Double(g), Double(b))
+    }
+
+    private func color(_ place: AccentPlace, dark: Bool) -> RGB {
+        rgb(AccentColor.multicolor.fixedColor(at: place, with: traits(dark: dark)))
+    }
+
+    private func luminance(_ c: RGB) -> Double {
+        func line(_ v: Double) -> Double { v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+        return 0.2126 * line(c.r) + 0.7152 * line(c.g) + 0.0722 * line(c.b)
+    }
+
+    private func contrast(_ x: RGB, _ y: RGB) -> Double {
+        let (a, b) = (luminance(x), luminance(y))
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    }
+
+    func testEachTabAnswersWithItsOwnColor() {
+        for dark in [true, false] {
+            let adhan = color(.adhan, dark: dark), quran = color(.quran, dark: dark), hadith = color(.hadith, dark: dark)
+            XCTAssertGreaterThan(adhan.r, adhan.b + 0.2, "Adhan is gold")
+            XCTAssertGreaterThan(quran.g, max(quran.r, quran.b) + 0.15, "Quran is green")
+            XCTAssertGreaterThan(hadith.b, max(hadith.r, hadith.g) + 0.15, "Hadith is blue")
+            XCTAssertTrue(color(.islam, dark: dark) == quran, "Islam is green too, its gold comes from the glow and the icon")
+            XCTAssertTrue(color(.app, dark: dark) == quran, "Settings and the launch screen wear the app's green")
+        }
+    }
+
+    /// The accent is read as words and marks, so every tab's color has to stand off the page.
+    func testEachColorReadsOnItsPage() {
+        for place in [AccentPlace.adhan, .quran, .hadith, .islam, .app] {
+            XCTAssertGreaterThan(contrast(color(place, dark: true), (0, 0, 0)), 4.5, "\(place) on black")
+            XCTAssertGreaterThan(contrast(color(place, dark: false), (1, 1, 1)), 3, "\(place) on white")
+        }
+    }
+
+    /// A sheet is outside every tab's own traits: it wears the tab the reader is on.
+    func testASheetWearsTheTabItWasOpenedFrom() {
+        let stored = AccentPlace.current
+        defer { AccentPlace.current = stored }
+        AccentPlace.current = .hadith
+        XCTAssertTrue(color(.here, dark: true) == color(.hadith, dark: true))
+        AccentPlace.current = .adhan
+        XCTAssertTrue(color(.here, dark: true) == color(.adhan, dark: true))
+    }
+
+    func testOneAccentIsTheSameOnEveryTab() {
+        let places = [AccentPlace.here, .app, .adhan, .quran, .hadith, .islam]
+        for place in places {
+            XCTAssertTrue(rgb(AccentColor.red.fixedColor(at: place, with: traits(dark: true)))
+                          == rgb(AccentColor.red.fixedColor(at: .app, with: traits(dark: true))))
+        }
+    }
+
+    func testMulticolorIsTheDefaultAndNotASwatch() {
+        XCTAssertEqual(AppIdentifiers.defaultAccent, .multicolor)
+        XCTAssertFalse(accentColors.contains(.multicolor), "it has its own row over the colors")
+        XCTAssertTrue(AccentColor.multicolor.isAppsOwn, "the glow belongs to it")
+        XCTAssertFalse(AccentColor.red.isAppsOwn)
+    }
+}

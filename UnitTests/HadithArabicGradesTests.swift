@@ -30,7 +30,8 @@ final class HadithArabicGradesTests: XCTestCase {
             let hadith = try XCTUnwrap(try shelf(sample.slug).hadith(numbered: sample.idInBook), "\(sample.slug):\(sample.idInBook)")
             XCTAssertEqual(hadith.row, sample.row, "\(sample.slug):\(sample.idInBook)")
             let verdicts = index.verdicts(slug: sample.slug, row: hadith.row)
-            XCTAssertEqual(HadithArabicGradeLine.joined(verdicts), sample.line, "\(sample.slug):\(sample.idInBook)")
+            // The samples are written without marks.
+            XCTAssertEqual(HadithArabicGradeLine.joined(verdicts).removingArabicDiacriticsAndSigns, sample.line, "\(sample.slug):\(sample.idInBook)")
             XCTAssertEqual(index.hasLine(slug: sample.slug, row: hadith.row), !sample.line.isEmpty)
         }
         // The Sahihs carry no grading in either language, by design.
@@ -72,7 +73,7 @@ final class HadithArabicGradesTests: XCTestCase {
                     XCTAssertTrue(english.indices.contains(place), "\(slug):\(hadith.idInBook)")
                     XCTAssertGreaterThan(place, last, "\(slug):\(hadith.idInBook)")
                     last = place
-                    if let own = HadithArabicGradeLine.plainTerms[verdict.grade], english.indices.contains(place),
+                    if let own = HadithArabicGradeLine.plainTerms[verdict.grade.removingArabicDiacriticsAndSigns], english.indices.contains(place),
                        HadithVerdictTier.of(english[place].grade) != own {
                         apart.append("\(slug):\(hadith.idInBook)")
                     }

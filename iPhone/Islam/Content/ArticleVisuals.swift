@@ -137,10 +137,10 @@ enum ArticleVisuals {
 
     /// Each of those pages' navigation titles: the list that stands in for the page carries it.
     static let titles: [String: String] = [
-        "AdhanOtherView": "Adhan",
+        "AdhanOtherView": "Adhān",
         "AhlulBaytView": "The People of the House",
         "AhlusSunnahView": "Ahl As-Sunnah",
-        "AhrufView": "7 AHruf (Modes)",
+        "AhrufView": "7 Aḥruf (Modes)",
         "AllahPillarView": "Who is Allah?",
         "AngelsView": "Belief in the Angels",
         "AqsaView": "Masjid Al-AqSa",
@@ -164,7 +164,7 @@ enum ArticleVisuals {
         "HadithPillarView": "What are Hadiths?",
         "HajjView": "Hajj",
         "HaramView": "Masjid Al-Haraam",
-        "HijriCalendarView": "Hijri Calendar",
+        "HijriCalendarView": "Hijrī Calendar",
         "HinduismAnswerView": "Answering Hinduism",
         "HowToFastView": "How to Fast",
         "HowToHajjView": "How to Perform Hajj",
@@ -174,14 +174,14 @@ enum ArticleVisuals {
         "IbnKathirView": "Ibn Kathir",
         "IbnQayyimView": "Ibn al-Qayyim",
         "IbnTaymiyyahView": "Ibn Taymiyyah",
-        "IqamahView": "Iqaamah",
+        "IqamahView": "Iqāmah",
         "IslamPillarView": "What is Islam?",
         "IstikharahView": "How to Pray Istikhaarah",
         "ItikafView": "How to Perform I‘tikaaf",
         "JanazahView": "How to Pray the Funeral Prayer",
         "JudaismAnswerView": "Answering Judaism",
         "JumuahView": "Jumuah",
-        "JuzView": "Thirty Juz",
+        "JuzView": "Thirty Juzʾ",
         "KhutbahView": "How to Give the KhuTbah",
         "KufrView": "Kufr",
         "LaterScholarsView": "Later Scholars",
@@ -189,29 +189,29 @@ enum ArticleVisuals {
         "MawlidView": "The Mawlid",
         "MissedPrayerView": "How to Make Up Missed Prayers",
         "MoonSightingView": "Sighting the New Month",
-        "MuqattaatPillarView": "MuqaTTa‘aat Letters",
+        "MuqattaatPillarView": "Muqaṭṭaʿāt Letters",
         "MuslimPillarView": "What is a Muslim?",
         "NabawiView": "Masjid An-Nabawi",
         "NamesOfAllahPillarView": "The 99 Names of Allah",
         "PaganismAnswerView": "Answering Paganism",
         "PlanePrayerView": "How to Pray on a Plane",
-        "ProphetAdamView": "Adam",
+        "ProphetAdamView": "Ādam",
         "ProphetAlyasaView": "Alyasa",
         "ProphetAyyubView": "Ayyub",
         "ProphetDawudView": "Dawud",
         "ProphetDhulKiflView": "Dhul-Kifl",
         "ProphetHarunView": "Harun",
         "ProphetHudView": "Hud",
-        "ProphetIbrahimView": "Ibrahim",
+        "ProphetIbrahimView": "Ibrāhīm",
         "ProphetIdrisView": "Idris",
         "ProphetIlyasView": "Ilyas",
-        "ProphetIsaView": "Isa",
+        "ProphetIsaView": "ʿĪsā",
         "ProphetIshaqView": "Ishaq",
         "ProphetIsmailView": "Isma‘il",
-        "ProphetLutView": "Lut",
+        "ProphetLutView": "Lūṭ",
         "ProphetMuhammadView": "Muhammad",
-        "ProphetMusaView": "Musa",
-        "ProphetNuhView": "Nuh",
+        "ProphetMusaView": "Mūsā",
+        "ProphetNuhView": "Nūḥ",
         "ProphetPillarView": "Who is the Prophet?",
         "ProphetSalihView": "Salih",
         "ProphetShuaybView": "Shu‘ayb",
@@ -219,11 +219,11 @@ enum ArticleVisuals {
         "ProphetYahyaView": "Yahya",
         "ProphetYaqubView": "Ya‘qub / Isra'il",
         "ProphetYunusView": "Yunus",
-        "ProphetYusufView": "Yusuf",
+        "ProphetYusufView": "Yūsuf",
         "ProphetZakariyaView": "Zakariya",
         "ProphetsView": "Belief in the Prophets",
         "QadarView": "Belief in Al-Qadar",
-        "QiraatView": "10 Qiraat (Recitations)",
+        "QiraatView": "10 Qirāʾāt (Recitations)",
         "QuranPillarView": "What is the Quran?",
         "QuranSunnahView": "Quran and Sunnah",
         "QuranWordsPillarView": "The Words of the Quran",
@@ -234,7 +234,7 @@ enum ArticleVisuals {
         "SahabahScholarsView": "Scholars of the SaHaabah",
         "SahabahView": "The SaHaabah",
         "SalafScholarsView": "The Salaf and the Imams",
-        "SalahView": "Salaah",
+        "SalahView": "Ṣalāh",
         "SawmView": "Sawm",
         "SeerahView": "The Seerah",
         "ShahadahView": "Shahaadah",
@@ -244,9 +244,9 @@ enum ArticleVisuals {
         "SujudSahwView": "How to Perform Sujood as-Sahw",
         "SunnahPillarView": "What is the Sunnah?",
         "TabariView": "At-Tabari",
-        "TafsirView": "Tafsir",
+        "TafsirView": "Tafsīr",
         "TahajjudView": "How to Pray Tahajjud",
-        "TajweedView": "Tajweed",
+        "TajweedView": "Tajwīd",
         "TakbiratView": "How to Pray Eid",
         "TaraweehView": "How to Pray TaraaweeH",
         "TawbahView": "How to Repent",
@@ -257,56 +257,56 @@ enum ArticleVisuals {
         "VoluntaryFastsView": "How to Fast Voluntary Fasts",
         "WitrView": "How to Pray Witr",
         "WivesView": "The Wives",
-        "WudhuView": "How to Make WuDu",
+        "WudhuView": "How to Make Wuḍūʾ",
         "ZakahView": "Zakaah",
         "ZakatFitrView": "How to Give Zakaat al-FiTr",
     ]
 
     private static let adhanOtherView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Adhan is the call that announces each of the five daily prayers, first given in Madinah by Bilal ibn RabaaH. It counts when it is called after the prayer's time has entered, in its own Arabic words and order, without a break, aloud, by a Muslim man. On Friday it is called as the imam sits on the minbar."),
+            .lead("In short: the Adhān is the call that announces each of the five daily prayers, first given in Madinah by Bilāl ibn Rabāḥ. It counts when it is called after the prayer's time has entered, in its own Arabic words and order, without a break, aloud, by a Muslim man. On Friday it is called as the imām sits on the minbar."),
             .root("adhan"),
             .figure("adhanCount"),
         ]),
         ArticleSection("HISTORY", [
             .chain([
                 ArticleChainLink("The Companions discuss", "How to announce the prayer: some suggest a bell or a horn"),
-                ArticleChainLink("The dream of Abdullah ibn Zayd", "He is shown the words of the Adhan"),
-                ArticleChainLink("The Prophet ﷺ confirms it", "A true vision, to be taught to Bilal"),
-                ArticleChainLink("Bilal ibn RabaaH gives the call", "His voice was the louder"),
-            ], caption: "How the Adhan began"),
+                ArticleChainLink("The dream of ʿAbdullāh ibn Zayd", "He is shown the words of the Adhān"),
+                ArticleChainLink("The Prophet ﷺ confirms it", "A true vision, to be taught to Bilāl"),
+                ArticleChainLink("Bilāl ibn Rabāḥ gives the call", "His voice was the louder"),
+            ], caption: "How the Adhān began"),
         ]),
-        ArticleSection("WORDS OF THE ADHAN", [
-            .versus(ArticleVersus.Side("Not “an laa”", arabic: "أَن لَا", caption: "The noon said clearly, then the laam: **incorrect**"),
-            ArticleVersus.Side("Say “allaa”", arabic: "أَلَّا", caption: "The noon gone into a **doubled laam**, with no hum"), quranic: false, correct: .right),
-            .table("The Adhan, phrase by phrase", columns: ["Phrase", "Meaning", "Times"], rows: [
-                ["Allahu Akbar", "Allah is the greatest", "4"],
-                ["Ashhadu allaa ilaaha illallah", "I bear witness that there is no deity but Allah", "2"],
-                ["Ashhadu anna Muhammadan rasool Allah", "I bear witness that Muhammad is the Messenger of Allah", "2"],
-                ["Hayya 'ala aS-Salaah", "Come to prayer", "2"],
-                ["Hayya 'ala al-falaaH", "Come to success", "2"],
-                ["Allahu Akbar", "Allah is the greatest", "2"],
-                ["La ilaaha illallah", "There is no deity but Allah", "1"],
-            ], note: "For Fajr only, “AS-Salaatu khayrun mina-nawm” (prayer is better than sleep) is added twice, after “Hayya ala al-falaaH” and before the closing takbeer."),
+        ArticleSection("WORDS OF THE ADHĀN", [
+            .versus(ArticleVersus.Side("Not “an lā”", arabic: "أَن لَا", caption: "The nūn said clearly, then the lām: **incorrect**"),
+            ArticleVersus.Side("Say “allā”", arabic: "أَلَّا", caption: "The nūn gone into a **doubled lām**, with no hum"), quranic: false, correct: .right),
+            .table("The Adhān, phrase by phrase", columns: ["Phrase", "Meaning", "Times"], rows: [
+                ["Allāhu akbar", "Allah is the greatest", "4"],
+                ["Ashhadu allā ilāha illā llāh", "I bear witness that there is no deity but Allah", "2"],
+                ["Ashhadu anna Muḥammadan rasūlu llāh", "I bear witness that Muhammad is the Messenger of Allah", "2"],
+                ["Ḥayya ʿalā ṣ-ṣalāh", "Come to prayer", "2"],
+                ["Ḥayya ʿalā l-falāḥ", "Come to success", "2"],
+                ["Allāhu akbar", "Allah is the greatest", "2"],
+                ["Lā ilāha illā llāh", "There is no deity but Allah", "1"],
+            ], note: "For Fajr only, “Aṣ-ṣalātu khayrun mina n-nawm” (prayer is better than sleep) is added twice, after “Ḥayya ala al-falāḥ” and before the closing takbīr."),
         ]),
         ArticleSection("WHAT MAKES IT VALID", [
             .checklist([
                 "**The time has entered.** Only Fajr may have a first call in the last part of the night",
-                "**Its own Arabic words, in their order.** A translation is not the Adhan",
+                "**Its own Arabic words, in their order.** A translation is not the Adhān",
                 "**One unbroken call, by one caller**",
                 "**The caller is a Muslim man of sound mind**",
-                "**It is called aloud, by someone present.** A recording played at prayer time is not an Adhan",
-            ], title: "Five conditions of a valid Adhan"),
+                "**It is called aloud, by someone present.** A recording played at prayer time is not an Adhān",
+            ], title: "Five conditions of a valid Adhān"),
             .figure("twoDawns"),
         ]),
-        ArticleSection("THE ADHAN FOR JUMUAH", [
+        ArticleSection("THE ADHĀN FOR JUMUAH", [
             .timeline([
-                ArticleMoment("Before the khuTbah", "The first Adhan", "Uthman’s call, added when Madinah grew, to tell people that Jumuah is near."),
-                ArticleMoment("The imam sits", "The second Adhan", "The one of the Prophet’s time, called as the imam sits on the minbar. After it, buying and selling stop for those who must attend."),
-                ArticleMoment("The imam comes down", "The Iqaamah", "After the khuTbah, and followed by the two rak‘ah."),
+                ArticleMoment("Before the khuṭbah", "The first Adhān", "ʿUthmān’s call, added when Madinah grew, to tell people that Jumuah is near."),
+                ArticleMoment("The imām sits", "The second Adhān", "The one of the Prophet’s time, called as the imām sits on the minbar. After it, buying and selling stop for those who must attend."),
+                ArticleMoment("The imām comes down", "The Iqāmah", "After the khuṭbah, and followed by the two rakʿah."),
             ], title: "The calls of a Friday"),
         ]),
-        ArticleSection("THE VIRTUE OF THE ADHAN", [
+        ArticleSection("THE VIRTUE OF THE ADHĀN", [
             .figure("adhanReply"),
         ]),
     ]
@@ -320,27 +320,27 @@ enum ArticleVisuals {
             .chain([
                 ArticleChainLink("The verse of purification (33:33)", "it sits in the middle of one continuous passage"),
                 ArticleChainLink("The passage is directed to the Prophet’s wives", "the verses before and after it show who is addressed"),
-                ArticleChainLink("Allah used the same expression of Ibrahim’s wife", "“people of the house”"),
+                ArticleChainLink("Allah used the same expression of Ibrāhīm’s wife", "“people of the house”"),
                 ArticleChainLink("The wives are part of the Ahlul Bayt", "the established Quranic usage, not an exception"),
             ], caption: "Why the wives are part of the Ahlul Bayt"),
         ]),
         ArticleSection("THE FAMILY OF THE CLOAK", [
             .figure("cloakFamily"),
         ]),
-        ArticleSection("THE BANU HAASHIM AND THE PROPHET'S KIN", [
+        ArticleSection("THE BANŪ HĀSHIM AND THE PROPHET'S KIN", [
             .tree("Ahlul Bayt", arabic: "أَهلُ البَيت", note: "“The People of the House”: the family of the Prophet ﷺ", branches: [
                 ArticleBranch("His wives", "The Mothers of the Believers, whom “O people of the household” addresses first and foremost."),
-                ArticleBranch("The family of the cloak", "His daughter Fatimah, his cousin and son-in-law Ali, and their sons al-Hasan and al-Husayn."),
-                ArticleBranch("His kin", "The relatives upon whom charity (Sadaqah) is forbidden: the families of Ali, Ja‘far, Aqeel, and al-Abbas."),
+                ArticleBranch("The family of the cloak", "His daughter Fāṭimah, his cousin and son-in-law ʿAlī, and their sons al-Ḥasan and al-Ḥusayn."),
+                ArticleBranch("His kin", "The relatives upon whom charity (Ṣadaqah) is forbidden: the families of ʿAlī, Jaʿfar, ʿAqīl, and al-ʿAbbās."),
             ]),
         ]),
         ArticleSection("THE BALANCED POSITION", [
             .versus(ArticleVersus.Side("The two errors", caption: "**Neglecting** their rights, or **exaggerating** beyond bounds: elevating them past the station Allah gave them, or using love of them as a pretext to curse the Companions."),
             ArticleVersus.Side("The straight path", caption: "Love and honor them without exaggeration, and love all the Companions of the Prophet ﷺ alongside them."), quranic: false, correct: .right),
             .checklist([
-                "Ali said the best of this ummah after its Prophet is **Abu Bakr, then Umar** (Sahih al-Bukhari 3671)",
-                "Umar married Ali’s daughter **Umm Kulthoom** (Sahih al-Bukhari 2881)",
-                "Ali named sons **Abu Bakr, Umar, and Uthman** (Ibn Sa‘d, aT-Tabaqaat 3/19–20)",
+                "ʿAlī said the best of this ummah after its Prophet is **Abū Bakr, then ʿUmar** (Ṣaḥīḥ al-Bukhārī 3671)",
+                "ʿUmar married ʿAlī’s daughter **Umm Kulthūm** (Ṣaḥīḥ al-Bukhārī 2881)",
+                "ʿAlī named sons **Abū Bakr, ʿUmar, and ʿUthmān** (Ibn Saʿd, aṭ-Ṭabaqāt 3/19–20)",
             ], title: "The Ahlul Bayt’s unity with the Companions"),
             .figure("householdMiddle"),
         ]),
@@ -348,30 +348,30 @@ enum ArticleVisuals {
 
     private static let ahlusSunnahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Ahl as-Sunnah wal-Jamaa‘ah are those who hold to the Sunnah of the Prophet upon the understanding of his Companions, united in creed."),
+            .lead("In short: Ahl as-Sunnah wa-l-Jamāʿah are those who hold to the Sunnah of the Prophet upon the understanding of his Companions, united in creed."),
             .root("sunnah"),
             .figure("generations"),
         ]),
         ArticleSection("OVERVIEW", [
-            .tree("Ahl as-Sunnah wal-Jamaa‘ah", arabic: "أَهلُ السُّنَّةِ وَالجَمَاعَة", note: "“The People of the Sunnah and the Community”", branches: [
+            .tree("Ahl as-Sunnah wa-l-Jamāʿah", arabic: "أَهلُ السُّنَّةِ وَالجَمَاعَة", note: "“The People of the Sunnah and the Community”", branches: [
                 ArticleBranch("Sunnah", "The Prophet’s way: his beliefs, statements, actions, and approvals."),
-                ArticleBranch("Jamaa‘ah", "The united body of the believers, and specifically the way of the Companions."),
+                ArticleBranch("Jamāʿah", "The united body of the believers, and specifically the way of the Companions."),
             ]),
         ]),
         ArticleSection("THE THREE FOUNDATIONS", [
             .checklist([
                 "**The Quran**: taken as it is, without distortion, denial, or asking “how”",
-                "**The authentic Sunnah**: binding revelation alongside the Quran, whether mutawaatir or an authentic single narration (aaHaad)",
+                "**The authentic Sunnah**: binding revelation alongside the Quran, whether mutawātir or an authentic single narration (āḥād)",
                 "**The understanding of the Salaf**: the Quran and Sunnah as the first three generations understood them",
             ], title: "The three foundations"),
         ]),
-        ArticleSection("THEIR CREED (AQEEDAH)", [
+        ArticleSection("THEIR CREED (ʿAQĪDAH)", [
             .table("Their creed in brief", columns: ["Matter", "What they hold"], rows: [
-                ["TawHeed", "Allah alone is worshipped, and He alone is the Lord"],
-                ["Names and Attributes", "Affirmed as Allah affirmed them, without tashbeeh or ta‘Teel"],
-                ["Iman", "Belief, statement, and action; it increases and decreases"],
+                ["Tawḥīd", "Allah alone is worshipped, and He alone is the Lord"],
+                ["Names and Attributes", "Affirmed as Allah affirmed them, without tashbīh or taʿṭīl"],
+                ["Īmān", "Belief, statement, and action; it increases and decreases"],
                 ["Qadar", "All occurs by Allah’s knowledge, writing, will, and creation; the servant has real choice"],
-                ["A major sin", "No takfeer of a Muslim for it, unless he deems it lawful"],
+                ["A major sin", "No takfīr of a Muslim for it, unless he deems it lawful"],
                 ["Love", "For all the Companions and the Ahlul Bayt, without exaggeration"],
             ]),
             .figure("middleWay"),
@@ -380,45 +380,45 @@ enum ArticleVisuals {
 
     private static let ahrufView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Quran was revealed in seven aHruf (modes of recitation) as a mercy easing its recitation for the different Arab tribes."),
+            .lead("In short: the Quran was revealed in seven aḥruf (modes of recitation) as a mercy easing its recitation for the different Arab tribes."),
             .root("ahruf"),
         ]),
         ArticleSection("WATCH", [
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
-                    ArticleVideoLink(title: "The seven aHruf and the ten qiraat, explained", url: "https://www.youtube.com/watch?v=8hj7u0F3yEg&t=34s")
+                    ArticleVideoLink(title: "The seven aḥruf and the ten qirāʾāt, explained", url: "https://www.youtube.com/watch?v=8hj7u0F3yEg&t=34s")
                 })
             },
         ]),
-        ArticleSection("PROPHETIC HADITH ON THE SEVEN AHRUF", [
+        ArticleSection("PROPHETIC HADITH ON THE SEVEN AḤRUF", [
             .ahrufStair,
             .figure("askedForMore"),
         ]),
-        ArticleSection("ARE THE SEVEN AHRUF THE SEVEN QIRAAT?", [
+        ArticleSection("ARE THE SEVEN AḤRUF THE SEVEN QIRĀʾĀT?", [
             .sevenAndSeven,
-            .table("What the AHruf are: three views", columns: ["The view", "Held by"], rows: [
-                ["Seven dialects of the Arabs, spread through the Quran", "Abu Ubayd al-Qaasim ibn Sallaam"],
-                ["Different words for one meaning, as halumma, aqbil and ta‘aal all mean “come”", "At-Tabari; Ibn Abd al-Barr gives it as the view of most scholars"],
-                ["Seven kinds of difference in wording, such as number, verb form and word order", "Ibn Qutaybah, and after him Ibn al-Jazari"],
-            ], note: "They agree that each Harf is revealed, that the wordings may differ while the meaning agrees, and that no Harf contradicts another."),
+            .table("What the Aḥruf are: three views", columns: ["The view", "Held by"], rows: [
+                ["Seven dialects of the Arabs, spread through the Quran", "Abū ʿUbayd al-Qāsim ibn Sallām"],
+                ["Different words for one meaning, as halumma, aqbil and taʿāl all mean “come”", "Aṭ-Ṭabarī; Ibn ʿAbd al-Barr gives it as the view of most scholars"],
+                ["Seven kinds of difference in wording, such as number, verb form and word order", "Ibn Qutaybah, and after him Ibn al-Jazarī"],
+            ], note: "They agree that each Ḥarf is revealed, that the wordings may differ while the meaning agrees, and that no Ḥarf contradicts another."),
             .figure("ahrufNotQiraat"),
         ]),
-        ArticleSection("THE AHRUF IN THE UTHMANIC MUSHAF", [
-            .tree("The muSHaf of Uthman and the seven AHruf", note: "Either way, nothing of the Quran was lost", branches: [
-                ArticleBranch("Upon one Harf", "The majority of the Salaf and the imams: it is upon one of the seven and contains the final review."),
+        ArticleSection("THE AḤRUF IN THE UTHMANIC MUṢḤAF", [
+            .tree("The muṣḥaf of ʿUthmān and the seven Aḥruf", note: "Either way, nothing of the Quran was lost", branches: [
+                ArticleBranch("Upon one Ḥarf", "The majority of the Salaf and the imāms: it is upon one of the seven and contains the final review."),
                 ArticleBranch("All seven", "Some jurists, reciters and theologians held instead that it contains all seven."),
             ]),
         ]),
-        ArticleSection("HOW AHRUF WERE PRESERVED", [
+        ArticleSection("HOW AḤRUF WERE PRESERVED", [
             .timeline([
-                ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "He taught the Companions each Harf personally", "Jibril reviewed the Quran with him every year in Ramadan, and twice in the year he passed away."),
-                ArticleMoment("12 AH (633 CE) · About a year later", "Abu Bakr commissioned the first complete compilation", "The Quran was gathered into one manuscript."),
-                ArticleMoment("c. 25 AH (645 CE) · Caliphate of Uthman", "The Ummah was unified upon official copies", "Written in the Uthmanic rasm, a bare skeletal script without dots or tashkeel, and sent to all the major cities."),
-                ArticleMoment("From then on", "Carried by oral transmission", "What the copies carry is preserved through ijaazahs and chains of narration (isnaad)."),
-            ], title: "How the AHruf were preserved"),
+                ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "He taught the Companions each Ḥarf personally", "Jibrīl reviewed the Quran with him every year in Ramaḍān, and twice in the year he passed away."),
+                ArticleMoment("12 AH (633 CE) · About a year later", "Abū Bakr commissioned the first complete compilation", "The Quran was gathered into one manuscript."),
+                ArticleMoment("c. 25 AH (645 CE) · Caliphate of ʿUthmān", "The Ummah was unified upon official copies", "Written in the Uthmanic rasm, a bare skeletal script without dots or tashkīl, and sent to all the major cities."),
+                ArticleMoment("From then on", "Carried by oral transmission", "What the copies carry is preserved through ijāzahs and chains of narration (isnād)."),
+            ], title: "How the Aḥruf were preserved"),
         ]),
-        ArticleSection("WHAT ABOUT THE 10 QIRAAT?", [
-            .isnad("The reading of Aasim: from the Prophet ﷺ through Uthman, Ali, Ibn Mas‘ud, Ubayy and Zayd ibn Thaabit, and Aasim’s teachers Abu Abd ar-RaHmaan as-Sulami, Zirr ibn Hubaysh and Abu Amr ash-Shaybaani, to Aasim (d. 127 AH / 745 CE), where it divides into Hafs (d. 180 AH / 796–97 CE) and Shu‘bah (d. 193 AH / 808–09 CE).", .hafsReading),
+        ArticleSection("WHAT ABOUT THE 10 QIRĀʾĀT?", [
+            .isnad("The reading of ʿĀṣim: from the Prophet ﷺ through ʿUthmān, ʿAlī, Ibn Masʿūd, Ubayy and Zayd ibn Thābit, and ʿĀṣim’s teachers Abū ʿAbd ar-Raḥmān as-Sulamī, Zirr ibn Ḥubaysh and Abū ʿAmr ash-Shaybānī, to ʿĀṣim (d. 127 AH / 745 CE), where it divides into Ḥafṣ (d. 180 AH / 796–97 CE) and Shuʿbah (d. 193 AH / 808–09 CE).", .hafsReading),
         ]),
     ]
 
@@ -428,7 +428,7 @@ enum ArticleVisuals {
             .root("allah"),
         ]),
         ArticleSection("OVERVIEW", [
-            .term("Al-Asma al-Husna", arabic: "الأَسمَاء الحُسنَى", meaning: "The Most Beautiful Names of Allah, such as the Most Gracious, the Most Merciful, the All-Knowing, and the King. They describe His perfect qualities."),
+            .term("Al-Asmāʾ al-Ḥusnā", arabic: "الأَسمَاء الحُسنَى", meaning: "The Most Beautiful Names of Allah, such as the Most Gracious, the Most Merciful, the All-Knowing, and the King. They describe His perfect qualities."),
             .checklist([
                 "Exactly as **Allah and His Messenger** affirmed them",
                 "Without **denying their meanings**",
@@ -439,7 +439,7 @@ enum ArticleVisuals {
         ArticleSection("ALLAH IN PRE-ISLAMIC TIMES", [
             .figure("beforeIslam"),
         ]),
-        ArticleSection("SURAH AL-IKHLAAS", [
+        ArticleSection("SŪRAH AL-IKHLĀṢ", [
             .figure("ikhlasTwo"),
         ]),
     ]
@@ -463,20 +463,20 @@ enum ArticleVisuals {
         ]),
         ArticleSection("ROLES AND RESPONSIBILITIES", [
             .table("The angels and their duties", columns: ["Angel", "Duty"], rows: [
-                ["Jibril", "Revelation: he conveyed Allah’s messages to the prophets"],
-                ["Meekaaeel", "Provisions, including rain and sustenance"],
+                ["Jibrīl", "Revelation: he conveyed Allah’s messages to the prophets"],
+                ["Mīkāʾīl", "Provisions, including rain and sustenance"],
                 ["Bearer of the Horn", "Will blow the Trumpet to end the world, and again for the resurrection"],
-                ["Malik", "Guardian of Hellfire"],
-                ["Kiraaman Kaatibeen", "Record every deed"],
-                ["Munkar and Nakeer", "Question the deceased in their graves about their faith"],
+                ["Mālik", "Guardian of Hellfire"],
+                ["Kirāman Kātibīn", "Record every deed"],
+                ["Munkar and Nakīr", "Question the deceased in their graves about their faith"],
                 ["Keeper of Paradise", "Appointed over its gates"],
-            ], note: "That the Bearer of the Horn is Israfil is the well-known position, though the reports that name Israfil as the one who blows are not sound."),
+            ], note: "That the Bearer of the Horn is Isrāfīl is the well-known position, though the reports that name Isrāfīl as the one who blows are not sound."),
         ]),
     ]
 
     private static let aqsaView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Masjid al-AqSa in Jerusalem is the third holiest mosque, the first Qiblah, and the destination of the Prophet's Night Journey (Isra and Mi‘raaj)."),
+            .lead("In short: Masjid al-Aqṣā in Jerusalem is the third holiest mosque, the first Qiblah, and the destination of the Prophet's Night Journey (Isrāʾ and Miʿrāj)."),
             .root("aqsa"),
             .figure("holyThree"),
         ]),
@@ -485,20 +485,17 @@ enum ArticleVisuals {
         ]),
         ArticleSection("SPIRITUAL SIGNIFICANCE", [
             .chain([
-                ArticleChainLink("The Night Journey (Isra)", "Its destination is Masjid Al-AqSa"),
+                ArticleChainLink("The Night Journey (Isrāʾ)", "Its destination is Masjid Al-Aqṣā"),
                 ArticleChainLink("The prayer of the prophets", "The Prophet ﷺ leads all the prophets in prayer"),
-                ArticleChainLink("The Ascension (Mi‘raaj)", "He then ascends to the heavens"),
-            ], caption: "Al-Isra wa al-Mi‘raaj at Masjid Al-AqSa"),
+                ArticleChainLink("The Ascension (Miʿrāj)", "He then ascends to the heavens"),
+            ], caption: "Al-Isrāʾ wa-l-Miʿrāj at Masjid Al-Aqṣā"),
         ]),
-        ArticleSection("REWARDS OF PRAYING IN MASJID AL-AQSA", [
-            .versus(ArticleVersus.Side("Not relied upon", caption: "The report of fifty thousand prayers for Masjid Al-AqSa (Sunan Ibn Majah 1413). Its chain is weak (Da‘if)."),
-            ArticleVersus.Side("Established", caption: "The authentic narration on prayer in the sacred mosques (Sahih al-Bukhari 1190)."), quranic: false, correct: .right),
+        ArticleSection("REWARDS OF PRAYING IN MASJID AL-AQṢĀ", [
+            .versus(ArticleVersus.Side("Not relied upon", caption: "The report of fifty thousand prayers for Masjid Al-Aqṣā (Sunan Ibn Mājah 1413). Its chain is weak (Ḍaʿīf)."),
+            ArticleVersus.Side("Established", caption: "The authentic narration on prayer in the sacred mosques (Ṣaḥīḥ al-Bukhārī 1190)."), quranic: false, correct: .right),
             .figure("mosqueReward"),
         ]),
-        ArticleSection("STRUCTURE AND FEATURES", [
-            .figure("aqsaPlan"),
-        ]),
-        ArticleSection("MASJID AL-AQSA", [
+        ArticleSection("MASJID AL-AQṢĀ", [
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     Image("Al Aqsa")
@@ -506,7 +503,7 @@ enum ArticleVisuals {
                     .aspectRatio(contentMode: .fit)
                     .cornerRadius(24)
                     #if os(iOS)
-                    .focusableImage("Al Aqsa", title: "Masjid al-AqSa")
+                    .focusableImage("Al Aqsa", title: "Masjid al-Aqṣā")
                     #endif
                     #if os(iOS)
                     .contextMenu {
@@ -524,6 +521,7 @@ enum ArticleVisuals {
                     #endif
                 })
             },
+            .figure("aqsaPlan"),
         ]),
     ]
 
@@ -550,46 +548,46 @@ enum ArticleVisuals {
 
     private static let bidahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: bid‘ah is a newly invented matter in the religion, in belief or in worship, that the Prophet and his Companions were not upon. Every bid‘ah is misguidance, however good it looks, because the religion was completed."),
+            .lead("In short: bidʿah is a newly invented matter in the religion, in belief or in worship, that the Prophet and his Companions were not upon. Every bidʿah is misguidance, however good it looks, because the religion was completed."),
             .root("bidah"),
             .figure("bidahLine"),
         ]),
-        ArticleSection("WHAT IS BID‘AH?", [
+        ArticleSection("WHAT IS BIDʿAH?", [
             .versus(ArticleVersus.Side("Worldly matters", caption: "Cars, phones, medicine. The default is **permission**."),
-            ArticleVersus.Side("Worship", caption: "What bid‘ah is about. The default is **prohibition** until the text permits."), quranic: false),
+            ArticleVersus.Side("Worship", caption: "What bidʿah is about. The default is **prohibition** until the text permits."), quranic: false),
         ]),
         ArticleSection("THE COMPANIONS IN ACTION", [
             .figure("kufahCircle"),
         ]),
-        ArticleSection("“BUT UMAR CALLED TARAAWEEH A GOOD BID‘AH”", [
+        ArticleSection("“BUT ʿUMAR CALLED TARĀWĪḤ A GOOD BIDʿAH”", [
             .chain([
-                ArticleChainLink("The Prophet ﷺ led TaraaweeH", "He led the people in it for three nights"),
+                ArticleChainLink("The Prophet ﷺ led Tarāwīḥ", "He led the people in it for three nights"),
                 ArticleChainLink("He stopped", "only for fear it would be made obligatory"),
                 ArticleChainLink("Revelation ended", "and that fear was gone"),
-                ArticleChainLink("Umar gathered the people", "behind one reciter in Ramadan"),
-                ArticleChainLink("A Sunnah revived", "A bid‘ah in the linguistic sense, not in the religious sense"),
-            ], caption: "Why Umar’s “excellent bid‘ah” is no proof for “good innovation”"),
+                ArticleChainLink("ʿUmar gathered the people", "behind one reciter in Ramaḍān"),
+                ArticleChainLink("A Sunnah revived", "A bidʿah in the linguistic sense, not in the religious sense"),
+            ], caption: "Why ʿUmar’s “excellent bidʿah” is no proof for “good innovation”"),
         ]),
-        ArticleSection("ASH-SHAAFI‘I AND THE “TWO KINDS” OF BID‘AH", [
-            .tree("Ash-Shafi‘i’s two kinds", note: "Nothing in either statement permits adding to worship what the Prophet ﷺ did not legislate", branches: [
+        ArticleSection("ASH-SHĀFIʿĪ AND THE “TWO KINDS” OF BIDʿAH", [
+            .tree("Ash-Shāfiʿī’s two kinds", note: "Nothing in either statement permits adding to worship what the Prophet ﷺ did not legislate", branches: [
                 ArticleBranch("Praiseworthy", arabic: "بِدعَةٌ مَحمُودَةٌ", "What agrees with the Sunnah: new **only in the language**."),
                 ArticleBranch("Blameworthy", arabic: "بِدعَةٌ مَذمُومَةٌ", "What opposes the Sunnah: “the innovation of misguidance.”"),
             ]),
         ]),
-        ArticleSection("WHAT THE FOUR IMAMS SAID", [
-            .table("The four imams on bid‘ah", columns: ["Imam", "Died", "What he said"], rows: [
-                ["Abu Hanifah", "150 AH", "The Book, then the Sunnah, then the sayings of the Companions"],
-                ["Malik", "179 AH", "“Whatever was not religion that day is not religion today”"],
-                ["Ash-Shafi‘i", "204 AH", "What opposes the Sunnah is blameworthy"],
-                ["Ahmad", "241 AH", "“Every innovation is misguidance”"],
+        ArticleSection("WHAT THE FOUR IMĀMS SAID", [
+            .table("The four imāms on bidʿah", columns: ["Imām", "Died", "What he said"], rows: [
+                ["Abū Ḥanīfah", "150 AH", "The Book, then the Sunnah, then the sayings of the Companions"],
+                ["Mālik", "179 AH", "“Whatever was not religion that day is not religion today”"],
+                ["Ash-Shāfiʿī", "204 AH", "What opposes the Sunnah is blameworthy"],
+                ["Aḥmad", "241 AH", "“Every innovation is misguidance”"],
             ], note: "One position: the measure is the Book, the Sunnah, and what the Companions were upon."),
         ]),
-        ArticleSection("BID‘AH IN BELIEF: IMAM MALIK AND THE RISING", [
-            .tree("Malik’s answer on the rising", note: "Each clause closes a door that a sect walked through", branches: [
+        ArticleSection("BIDʿAH IN BELIEF: IMĀM MĀLIK AND THE RISING", [
+            .tree("Mālik’s answer on the rising", note: "Each clause closes a door that a sect walked through", branches: [
                 ArticleBranch("“The rising is not unknown”", "Closes it on those who emptied the word of meaning or changed it to “conquered.”"),
                 ArticleBranch("“The ‘how’ is not comprehensible”", "Closes it on those who pictured it."),
                 ArticleBranch("“Believing in it is obligatory”", "Closes it on those who denied it."),
-                ArticleBranch("“Asking about it is an innovation”", "Closes the door of kalaam, arguing about Allah by philosophy."),
+                ArticleBranch("“Asking about it is an innovation”", "Closes the door of kalām, arguing about Allah by philosophy."),
             ]),
             .door(.article("AqeedahMadhabView")),
         ]),
@@ -604,8 +602,8 @@ enum ArticleVisuals {
                 "Fixing acts of worship to times and numbers the Sunnah did not fix",
                 "Building over graves and travelling to them for blessing",
                 "Reciting the intention aloud before prayer",
-                "Adding words to the adhan",
-            ], title: "Examples of bid‘ah", icon: "xmark.circle.fill"),
+                "Adding words to the adhān",
+            ], title: "Examples of bidʿah", icon: "xmark.circle.fill"),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .figure("bidahSix"),
@@ -620,14 +618,12 @@ enum ArticleVisuals {
         ]),
         ArticleSection("OVERVIEW", [
             .table("The revealed scriptures", columns: ["Scripture", "Given to"], rows: [
-                ["The Scrolls", "Ibrahim"],
-                ["The Torah", "Musa"],
-                ["The Psalms", "Dawud"],
-                ["The Gospel", "Isa"],
-                ["The Quran", "Muhammad ﷺ"],
+                ["The Scrolls", "Ibrāhīm"],
+                ["The Torah", "Mūsā"],
+                ["The Psalms", "Dāwūd"],
+                ["The Gospel", "ʿĪsā"],
+                ["The Quran", "Muḥammad ﷺ"],
             ], note: "Each guided its own nation and time, culminating in the Quran, the final and universal revelation."),
-        ]),
-        ArticleSection("PREVIOUS SCRIPTURES", [
             .figure("booksNamed"),
         ]),
         ArticleSection("DIFFERENCES BETWEEN SCRIPTURES", [
@@ -679,32 +675,32 @@ enum ArticleVisuals {
 
     private static let caliphatesView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Caliphate is the leadership that continued the Prophet's mission, beginning with the Rightly Guided Caliphs Abu Bakr, Umar, Uthman, and Ali."),
+            .lead("In short: the Caliphate is the leadership that continued the Prophet's mission, beginning with the Rightly Guided Caliphs Abū Bakr, ʿUmar, ʿUthmān, and ʿAlī."),
             .root("khalifah"),
             .figure("caliphYears"),
         ]),
-        ArticleSection("UMAR IBN AL-KHATTAAB (634–644 CE)", [
+        ArticleSection("ʿUMAR IBN AL-KHAṬṬĀB (634–644 CE)", [
             .figure("umarMap"),
         ]),
-        ArticleSection("ALI IBN ABI TALIB (656–661 CE)", [
+        ArticleSection("ʿALĪ IBN ABĪ ṬĀLIB (656–661 CE)", [
             .figure("aliMap"),
         ]),
-        ArticleSection("LEGACY OF THE RAASHIDOON", [
+        ArticleSection("LEGACY OF THE RĀSHIDŪN", [
             .table("The four Rightly Guided Caliphs", columns: ["Caliph", "Years (CE)", "How he was chosen"], rows: [
-                ["Abu Bakr", "632–634", "Through consensus at Saqeefah"],
-                ["Umar", "634–644", "Appointed by Abu Bakr before his death"],
-                ["Uthman", "644–656", "Through a council of six appointed by Umar"],
-                ["Ali", "656–661", "Chosen after Uthman’s martyrdom"],
-            ], note: "Safeenah counted the thirty years: two for Abu Bakr, ten for Umar, twelve for Uthman, and the remainder for Ali."),
+                ["Abū Bakr", "632–634", "Through consensus at Saqīfah"],
+                ["ʿUmar", "634–644", "Appointed by Abū Bakr before his death"],
+                ["ʿUthmān", "644–656", "Through a council of six appointed by ʿUmar"],
+                ["ʿAlī", "656–661", "Chosen after ʿUthmān’s martyrdom"],
+            ], note: "Safīnah counted the thirty years: two for Abū Bakr, ten for ʿUmar, twelve for ʿUthmān, and the remainder for ʿAlī."),
             .figure("caliphLands"),
             .figure("caliphateAges"),
             .figure("caliphateCapitals"),
         ]),
         ArticleSection("THE OTTOMAN CALIPHATE (1517–1924 CE)", [
             .timeline([
-                ArticleMoment("632–661 CE", "The Raashidoon Caliphs", "Abu Bakr, Umar, Uthman, and Ali: thirty years of the caliphate of prophethood."),
-                ArticleMoment("661–750 CE", "The Umayyads", "Beginning with Mu‘awiyah, the caliphate became a dynastic monarchy. Their capital was Damascus."),
-                ArticleMoment("750–1258 CE", "The Abbasids", "They moved the capital to Baghdad and began the Golden Age of Islam. The empire fell to the Mongols."),
+                ArticleMoment("632–661 CE", "The Rāshidūn Caliphs", "Abū Bakr, ʿUmar, ʿUthmān, and ʿAlī: thirty years of the caliphate of prophethood."),
+                ArticleMoment("661–750 CE", "The Umayyads", "Beginning with Muʿāwiyah, the caliphate became a dynastic monarchy. Their capital was Damascus."),
+                ArticleMoment("750–1258 CE", "The Abbasids", "They moved the capital to Baghdād and began the Golden Age of Islam. The empire fell to the Mongols."),
                 ArticleMoment("1517–1924 CE", "The Ottomans", "The first non-Arab dynasty to hold the widely recognised caliphate. Their capital was Istanbul. Abolished in 1924 CE."),
             ], title: "The caliphates in order"),
         ]),
@@ -712,7 +708,7 @@ enum ArticleVisuals {
 
     private static let christianityAnswerView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Muslims honour Isa (Jesus) as one of the greatest messengers, born of a virgin, and reject that he is God, the son of God, or part of a trinity. The Quran, the words of Jesus in the Gospels, and reason all point the same way: Jesus called to the worship of one God."),
+            .lead("In short: Muslims honour ʿĪsā (Jesus) as one of the greatest messengers, born of a virgin, and reject that he is God, the son of God, or part of a trinity. The Quran, the words of Jesus in the Gospels, and reason all point the same way: Jesus called to the worship of one God."),
             .figure("claimsGrid"),
         ]),
         ArticleSection("WHAT MUSLIMS BELIEVE ABOUT JESUS", [
@@ -724,7 +720,7 @@ enum ArticleVisuals {
                 "He healed the blind and the leper and raised the dead, by Allah’s permission",
                 "He was neither killed nor crucified, but raised alive to heaven",
                 "He will return before the end of the world",
-            ], title: "What every Muslim believes about Isa ibn Maryam"),
+            ], title: "What every Muslim believes about ʿĪsā ibn Maryam"),
             .figure("holyLandMap"),
             .figure("jesusShared"),
         ]),
@@ -745,9 +741,9 @@ enum ArticleVisuals {
         ]),
         ArticleSection("4. THE CRUCIFIXION AND ORIGINAL SIN", [
             .versus(ArticleVersus.Side("Original sin", caption: "All mankind inherits Adam’s sin, and God had to sacrifice His son to forgive it."),
-            ArticleVersus.Side("The answer", caption: "Adam repented and was forgiven (Quran 2:37). No one carries another’s guilt, and Allah forgives whom He wills, without a victim."), quranic: false, correct: .right),
+            ArticleVersus.Side("The answer", caption: "Ādam repented and was forgiven (Quran 2:37). No one carries another’s guilt, and Allah forgives whom He wills, without a victim."), quranic: false, correct: .right),
         ]),
-        ArticleSection("5. JESUS FORETOLD MUHAMMAD", [
+        ArticleSection("5. JESUS FORETOLD MUḤAMMAD", [
             .chain([
                 ArticleChainLink("Moses", "promised a prophet like himself “from among their brethren” (Deuteronomy 18:18), whom Ibn Taymiyyah and Ibn al-Qayyim identified as coming from the children of Ishmael"),
                 ArticleChainLink("Jesus", "promised “another Comforter” who would abide forever and guide to all truth (John 14:16, 16:13)"),
@@ -770,7 +766,7 @@ enum ArticleVisuals {
 
     private static let combinePrayersView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: a traveler may join Dhuhr with Asr, and Maghrib with Isha (**jam', جَمع**), praying the pair one after the other in the time of either one. Fajr is never joined to anything, and Asr is never joined to Maghrib. Each prayer keeps its own rak‘ah and its own iqaamah: joining changes only the time."),
+            .lead("In short: a traveler may join Dhuhr with Asr, and Maghrib with Isha (**jam', جَمع**), praying the pair one after the other in the time of either one. Fajr is never joined to anything, and Asr is never joined to Maghrib. Each prayer keeps its own rakʿah and its own iqāmah: joining changes only the time."),
             .root("jam"),
             .figure("combinePairs"),
         ]),
@@ -780,19 +776,19 @@ enum ArticleVisuals {
         ]),
         ArticleSection("EARLY OR LATE", [
             .tree("Joining a pair", note: "In the time of either prayer, whichever is easier", branches: [
-                ArticleBranch("Jam' taqdeem", "Early joining, in the time of the first: if you are stopped now and will be moving later."),
-                ArticleBranch("Jam' ta’kheer", "Late joining, in the time of the second: if you are moving now."),
+                ArticleBranch("Jam' taqdīm", "Early joining, in the time of the first: if you are stopped now and will be moving later."),
+                ArticleBranch("Jam' taʾkhīr", "Late joining, in the time of the second: if you are moving now."),
             ]),
             .figure("joinAsk"),
         ]),
-        ArticleSection("HOW MANY RAK‘AH", [
-            .table("Rak‘ah when joining", columns: ["Pair", "Traveling", "Not traveling"], rows: [
+        ArticleSection("HOW MANY RAKʿAH", [
+            .table("Rakʿah when joining", columns: ["Pair", "Traveling", "Not traveling"], rows: [
                 ["Dhuhr and Asr", "2 and 2", "4 and 4"],
                 ["Maghrib and Isha", "3 and 2", "3 and 4"],
             ], note: "Maghrib is never shortened. Fajr is two, in its own time."),
         ]),
         ArticleSection("SHORTENING IS NOT COMBINING", [
-            .versus(ArticleVersus.Side("Shortening", caption: "Belongs to **travel itself**: every four-rak‘ah prayer, from the time you leave your town until you return."),
+            .versus(ArticleVersus.Side("Shortening", caption: "Belongs to **travel itself**: every four-rakʿah prayer, from the time you leave your town until you return."),
             ArticleVersus.Side("Combining", caption: "Belongs to **need**. On the road, join; settled at your destination, it is better to pray each prayer in its own time, though joining stays allowed."), quranic: false),
         ]),
         ArticleSection("IN SUMMARY", [
@@ -803,7 +799,7 @@ enum ArticleVisuals {
 
     private static let compileView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Quran was preserved from the start by mass memorization and careful writing, gathered into one volume under Abu Bakr, and standardized under Uthman."),
+            .lead("In short: the Quran was preserved from the start by mass memorization and careful writing, gathered into one volume under Abū Bakr, and standardized under ʿUthmān."),
             .root("jam"),
             .figure("quranPath"),
         ]),
@@ -816,12 +812,12 @@ enum ArticleVisuals {
         ]),
         ArticleSection("OVERVIEW", [
             .timeline([
-                ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "Memorized and written down", "The Companions memorized it word for word, scribes such as Zayd ibn Thaabit wrote each passage as it was revealed, and Jibril reviewed it every Ramadan."),
-                ArticleMoment("12 AH (633 CE) · Abu Bakr", "Gathered into one manuscript", "After the Battle of Yamaamah, at the counsel of Umar, Zayd ibn Thaabit collected it from the written materials and the memorizers."),
-                ArticleMoment("c. 25 AH (645 CE) · Uthman", "Copied and sent to the cities", "A committee led by Zayd copied that compilation into standardized copies for Makkah, Kufah, Basrah, Sham and Madinah."),
+                ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "Memorized and written down", "The Companions memorized it word for word, scribes such as Zayd ibn Thābit wrote each passage as it was revealed, and Jibrīl reviewed it every Ramaḍān."),
+                ArticleMoment("12 AH (633 CE) · Abū Bakr", "Gathered into one manuscript", "After the Battle of Yamāmah, at the counsel of ʿUmar, Zayd ibn Thābit collected it from the written materials and the memorizers."),
+                ArticleMoment("c. 25 AH (645 CE) · ʿUthmān", "Copied and sent to the cities", "A committee led by Zayd copied that compilation into standardized copies for Makkah, Kūfah, Baṣrah, Shām and Madinah."),
             ], title: "Three stages of preservation"),
         ]),
-        ArticleSection("FIRST COMPILATION UNDER ABU BAKR", [
+        ArticleSection("FIRST COMPILATION UNDER ABŪ BAKR", [
             .checklist([
                 "Gathered from the **written materials** and from **those who had memorized it**",
                 "Corroborated by **multiple reliable witnesses**",
@@ -830,16 +826,16 @@ enum ArticleVisuals {
             ], title: "How Zayd verified each verse"),
             .figure("yamamahMap"),
         ]),
-        ArticleSection("STANDARDIZATION UNDER UTHMAN", [
+        ArticleSection("STANDARDIZATION UNDER ʿUTHMĀN", [
             .figure("uthmanCopies"),
         ]),
         ArticleSection("FROM THE PROPHET ﷺ TO THE CITIES", [
-            .isnad("The Quran, the speech of Allah, brought down by Jibril to the Prophet ﷺ, who taught it to his Companions, among them the four he named (Sahih al-Bukhari 4999) with Zayd ibn Thaabit and Ali; gathered into one volume by Zayd at Abu Bakr’s order in 12 AH (633 CE) and kept by Hafsah (Sahih al-Bukhari 4986); copied under Uthman by Zayd, Abdullah ibn az-Zubayr, Sa‘id ibn al-As and Abd ar-RaHmaan ibn al-Haarith (Sahih al-Bukhari 4987); and sent to Madinah, Makkah, Sham, Basrah and Kufah, where the ten readers taught.", .quranCompilation),
+            .isnad("The Quran, the speech of Allah, brought down by Jibrīl to the Prophet ﷺ, who taught it to his Companions, among them the four he named (Ṣaḥīḥ al-Bukhārī 4999) with Zayd ibn Thābit and ʿAlī; gathered into one volume by Zayd at Abū Bakr’s order in 12 AH (633 CE) and kept by Ḥafṣah (Ṣaḥīḥ al-Bukhārī 4986); copied under ʿUthmān by Zayd, ʿAbdullāh ibn az-Zubayr, Saʿīd ibn al-ʿĀṣ and ʿAbd ar-Raḥmān ibn al-Ḥārith (Ṣaḥīḥ al-Bukhārī 4987); and sent to Madinah, Makkah, Shām, Baṣrah and Kūfah, where the ten readers taught.", .quranCompilation),
         ]),
         ArticleSection("MANUSCRIPT EVIDENCE (HISTORICAL NOTES)", [
             .table("Early manuscripts historians cite", columns: ["Manuscript", "What is noted"], rows: [
                 ["Birmingham fragments", "Radiocarbon dated to the earliest period of Islam"],
-                ["Folios from San‘a", "The upper text is Uthmanic; the erased lower text of one palimpsest is a non-Uthmanic, Companion-type codex"],
+                ["Folios from Ṣanʿāʾ", "The upper text is Uthmanic; the erased lower text of one palimpsest is a non-Uthmanic, Companion-type codex"],
                 ["Early codices", "Associated with major centers and later libraries, such as Topkapi"],
             ], note: "The consonantal text aligns with the standardized Uthmanic tradition."),
         ]),
@@ -854,9 +850,9 @@ enum ArticleVisuals {
             .timeline([
                 ArticleMoment("The Trumpet", "Blown twice", "First to end all life, and then to resurrect everyone."),
                 ArticleMoment("Resurrection", "All people rise from their graves", "To face their Lord."),
-                ArticleMoment("The Reckoning", "**Hisaab**: every individual’s deeds are reviewed", "Those who receive their record in their right hand will rejoice, while those who receive it in their left will despair."),
-                ArticleMoment("The Scale", "**Meezaan**: deeds are weighed", "Good deeds that outweigh bad deeds will lead to Paradise."),
-                ArticleMoment("The Bridge", "**AS-SiraaT**: all people must cross it", "A bridge over Hellfire. The righteous will cross safely, while others will fall."),
+                ArticleMoment("The Reckoning", "**Ḥisāb**: every individual’s deeds are reviewed", "Those who receive their record in their right hand will rejoice, while those who receive it in their left will despair."),
+                ArticleMoment("The Scale", "**Mīzān**: deeds are weighed", "Good deeds that outweigh bad deeds will lead to Paradise."),
+                ArticleMoment("The Bridge", "**Aṣ-Ṣirāṭ**: all people must cross it", "A bridge over Hellfire. The righteous will cross safely, while others will fall."),
             ], title: "Stages of the Day of Judgment"),
             .figure("lastDay"),
         ]),
@@ -875,18 +871,18 @@ enum ArticleVisuals {
 
     private static let dhahabiView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: adh-Dhahabi (673–748 AH) was the hadith master and historian who wrote the biographies of the whole nation, judging every narrator and scholar by the standard of the Salaf."),
+            .lead("In short: adh-Dhahabī (673–748 AH) was the hadith master and historian who wrote the biographies of the whole nation, judging every narrator and scholar by the standard of the Salaf."),
             .figure("damascusCircle"),
         ]),
         ArticleSection("HIS LIFE", [
             .timeline([
                 ArticleMoment("673 AH / 1274 CE", "Born in Damascus", "To a family of Turkmen origin. His name comes from his father’s trade in gold."),
                 ArticleMoment("His first studies", "The Quran and its readings", "Then he gave himself to hadith."),
-                ArticleMoment("His travels", "Heard from more than a thousand teachers", "He travelled to Ba‘labakk, Aleppo, Cairo, Alexandria, Makkah, and Madinah."),
-                ArticleMoment("In Damascus", "Studied with Ibn Taymiyyah and al-Mizzi", "He was appointed to teach hadith at several schools."),
+                ArticleMoment("His travels", "Heard from more than a thousand teachers", "He travelled to Baʿlabakk, Aleppo, Cairo, Alexandria, Makkah, and Madinah."),
+                ArticleMoment("In Damascus", "Studied with Ibn Taymiyyah and al-Mizzī", "He was appointed to teach hadith at several schools."),
                 ArticleMoment("His last years", "Lost his sight"),
                 ArticleMoment("748 AH / 1348 CE", "His death"),
-            ], title: "The life of adh-Dhahabi"),
+            ], title: "The life of adh-Dhahabī"),
             .figure("dhahabiMap"),
         ]),
         ArticleSection("HIS STANDARD", [
@@ -896,14 +892,14 @@ enum ArticleVisuals {
                 "Learned in grammar and language",
                 "Upright",
                 "Modest",
-                "**Salafi**",
+                "**Salafī**",
             ], title: "What a hadith master must be"),
         ]),
     ]
 
     private static let duhaView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Salaat aD-DuHa (صَلَاة الضُّحَى)**, the forenoon prayer, is two or more rak‘ah prayed after the sun has risen a spear's length until shortly before Dhuhr. Two rak‘ah discharge the charity owed by every joint of the body each morning."),
+            .lead("In short: **Ṣalāt aḍ-Ḍuḥā (صَلَاة الضُّحَى)**, the forenoon prayer, is two or more rakʿah prayed after the sun has risen a spear's length until shortly before Dhuhr. Two rakʿah discharge the charity owed by every joint of the body each morning."),
             .root("duha"),
             .figure("duhaTime"),
         ]),
@@ -915,11 +911,11 @@ enum ArticleVisuals {
                 ArticleMoment("After sunrise", "Its time begins", "About fifteen to twenty minutes after sunrise, when the sun has risen the height of a spear."),
                 ArticleMoment("The hot morning", "Its best time", "When the morning has grown hot."),
                 ArticleMoment("Before the zenith", "Its time ends", "A little before the sun reaches its zenith."),
-            ], title: "The time of DuHa"),
+            ], title: "The time of Duha"),
         ]),
-        ArticleSection("HOW MANY RAK‘AH", [
+        ArticleSection("HOW MANY RAKʿAH", [
             .stats([
-                ArticleStat("2", "rak‘ah: the least"),
+                ArticleStat("2", "rakʿah: the least"),
                 ArticleStat("4", "the Prophet ﷺ prayed, and added"),
                 ArticleStat("8", "he prayed the day Makkah was opened"),
             ]),
@@ -933,7 +929,7 @@ enum ArticleVisuals {
             .figure("evilEyeSteps"),
         ]),
         ArticleSection("WHAT YOU ARE DEALING WITH", [
-            .tree("One hadith, the whole subject", note: "Sahih Muslim 2188", branches: [
+            .tree("One hadith, the whole subject", note: "Ṣaḥīḥ Muslim 2188", branches: [
                 ArticleBranch("The eye", "It is real."),
                 ArticleBranch("The decree", "It is above the eye."),
                 ArticleBranch("The cure", "It is a washing."),
@@ -942,17 +938,17 @@ enum ArticleVisuals {
         ]),
         ArticleSection("WHEN SOMETHING PLEASES YOU", [
             .table("Words of blessing", columns: ["Say", "Meaning"], rows: [
-                ["Allahumma baarik ‘alayh", "O Allah, send blessing upon him"],
-                ["Allahumma baarik ‘alayha", "Upon her"],
-                ["Allahumma baarik feeh", "Bless it"],
-                ["Baarakallahu feek", "May Allah bless you: said to the person directly"],
-                ["Ma sha' Allah, la quwwata illa billah", "What Allah willed; there is no power except in Allah. Joined to the blessing."],
+                ["Allāhumma bārik ʿalayh", "O Allah, send blessing upon him"],
+                ["Allāhumma bārik ʿalayhā", "Upon her"],
+                ["Allāhumma bārik fīh", "Bless it"],
+                ["Bārakallāhu fīk", "May Allah bless you: said to the person directly"],
+                ["Mā shāʾa llāh, lā quwwata illā bi-llāh", "What Allah willed; there is no power except in Allah. Joined to the blessing."],
             ]),
         ]),
         ArticleSection("GUARD YOURSELF EVERY DAY", [
             .checklist([
                 "**Seeking refuge in Allah** from his evil.",
-                "**Taqwa**: keeping to Allah's commands and prohibitions.",
+                "**Taqwā**: keeping to Allah's commands and prohibitions.",
                 "**Patience** with the envier: not fighting him, not complaining of him, not planning to harm him.",
                 "**Reliance on Allah.**",
                 "**Emptying the heart** of thinking about him.",
@@ -960,7 +956,7 @@ enum ArticleVisuals {
                 "**Repenting** from the sins that gave an enemy power over you.",
                 "**Charity and doing good**, as much as you can.",
                 "**Doing good to the envier himself**, which puts out his fire.",
-                "**Pure tawHeed**: looking past the causes to the One who causes.",
+                "**Pure tawḥīd**: looking past the causes to the One who causes.",
             ], title: "Ten Things That Turn Away the Envier's Harm"),
             .figure("refugeDay"),
         ]),
@@ -983,26 +979,26 @@ enum ArticleVisuals {
             ArticleVersus.Side("You do not know", caption: "You do not need to know: ruqyah is a complete treatment. Never ask a fortune-teller, a “reader” or a jinn."), quranic: false),
         ]),
         ArticleSection("KEY TERMS", [
-            .term("Al-'ayn", arabic: "العَيْن", meaning: "The evil eye: harm that strikes, by Allah's leave, from a look of envy, or of admiration that does not remember Allah."),
-            .term("Aa’in", arabic: "العَائِن", meaning: "The one the eye comes from, whether he meant it or not."),
-            .term("Ma‘een", arabic: "المَعِين", meaning: "The one struck by the eye."),
-            .term("Tabreek", arabic: "التَّبْرِيك", meaning: "Asking Allah to bless: “Allahumma baarik ‘alayh”, “Baarakallahu feek”. What the one who admires says."),
-            .term("Isti‘aadhah", arabic: "الاسْتِعَاذَة", meaning: "Seeking refuge in Allah: the surahs and words of refuge said morning, evening and over children."),
+            .term("Al-ʿayn", arabic: "العَيْن", meaning: "The evil eye: harm that strikes, by Allah's leave, from a look of envy, or of admiration that does not remember Allah."),
+            .term("ʿĀʾin", arabic: "العَائِن", meaning: "The one the eye comes from, whether he meant it or not."),
+            .term("Maʿīn", arabic: "المَعِين", meaning: "The one struck by the eye."),
+            .term("Tabrīk", arabic: "التَّبْرِيك", meaning: "Asking Allah to bless: “Allāhumma bārik ʿalayh”, “Bārakallāhu fīk”. What the one who admires says."),
+            .term("Istiʿādhah", arabic: "الِاسْتِعَاذَة", meaning: "Seeking refuge in Allah: the sūrahs and words of refuge said morning, evening and over children."),
             .term("Ruqyah", arabic: "الرُّقْيَة", meaning: "Reciting the Quran and the Prophet's supplications over the one afflicted, asking Allah alone for the cure."),
-            .term("Tameemah", arabic: "التَّمِيمَة", meaning: "An amulet or charm hung or worn for protection. Forbidden, and shirk when the heart relies on it. One made only of Quran is not hung either, on the sounder view."),
+            .term("Tamīmah", arabic: "التَّمِيمَة", meaning: "An amulet or charm hung or worn for protection. Forbidden, and shirk when the heart relies on it. One made only of Quran is not hung either, on the sounder view."),
         ]),
     ]
 
     private static let farewellView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Farewell Sermon was the Prophet's final address to the Ummah at Arafaat, summarizing the core teachings of Islam for all time."),
+            .lead("In short: the Farewell Sermon was the Prophet's final address to the Ummah at ʿArafāt, summarizing the core teachings of Islam for all time."),
             .figure("farewellDays"),
         ]),
         ArticleSection("FINAL DAYS OF THE PROPHET", [
             .timeline([
-                ArticleMoment("Dhu al-Hijjah, 10 AH", "The Farewell Sermon", "Delivered on the 9th, in the Uranah Valley near Mount Arafaat (632 CE)."),
+                ArticleMoment("Dhū al-Ḥijjah, 10 AH", "The Farewell Sermon", "Delivered on the 9th, in the ʿUranah Valley near Mount ʿArafāt (632 CE)."),
                 ArticleMoment("After the sermon", "He continued to guide the Ummah"),
-                ArticleMoment("Rabi‘ al-Awwal, 11 AH", "His passing", "In the home of A’ishah, his head resting on her lap. The 12th is the popular date, though the exact day is disputed."),
+                ArticleMoment("Rabīʿ al-Awwal, 11 AH", "His passing", "In the home of ʿĀʾishah, his head resting on her lap. The 12th is the popular date, though the exact day is disputed."),
             ], title: "From the sermon to his passing"),
         ]),
         ArticleSection("TEXT OF THE SERMON", [
@@ -1011,7 +1007,7 @@ enum ArticleVisuals {
         ArticleSection("KEY MESSAGES OF THE SERMON", [
             .table("Key messages of the sermon", columns: ["Theme", "The message"], rows: [
                 ["Sanctity", "Of life, property, and trust"],
-                ["Riba", "Interest abolished, along with unfair practices"],
+                ["Ribā", "Interest abolished, along with unfair practices"],
                 ["Marriage", "Rights and responsibilities within it"],
                 ["Equality", "The unity and equality of all humans"],
                 ["Guidance", "Adherence to the Quran and Sunnah"],
@@ -1021,14 +1017,14 @@ enum ArticleVisuals {
 
     private static let fiqhAqeedahManhajView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: aqeedah is what you believe, fiqh is what you do, and manhaj is how you understand and derive both from revelation."),
+            .lead("In short: ʿaqīdah is what you believe, fiqh is what you do, and manhaj is how you understand and derive both from revelation."),
         ]),
-        ArticleSection("AQEEDAH (BELIEF)", [
+        ArticleSection("ʿAQĪDAH (BELIEF)", [
             .root("aqeedah"),
         ]),
         ArticleSection("FIQH (JURISPRUDENCE)", [
             .root("fiqh"),
-            .versus(ArticleVersus.Side("Aqeedah", arabic: "عَقِيدَة", caption: "One for all the believers. It does not change with time or place."),
+            .versus(ArticleVersus.Side("ʿAqīdah", arabic: "عَقِيدَة", caption: "One for all the believers. It does not change with time or place."),
             ArticleVersus.Side("Fiqh", arabic: "فِقه", caption: "Sincere scholars sometimes differ in its detailed rulings. Such differences are excused; they are not division in the religion."), quranic: false),
             .figure("twoRewards"),
         ]),
@@ -1036,8 +1032,8 @@ enum ArticleVisuals {
             .root("manhaj"),
         ]),
         ArticleSection("HOW THEY RELATE", [
-            .tree("Aqeedah, fiqh, manhaj", note: "What a Muslim believes, what he does, and how he understands both", branches: [
-                ArticleBranch("Aqeedah", arabic: "عَقِيدَة", "What you believe: the foundation."),
+            .tree("ʿAqīdah, fiqh, manhaj", note: "What a Muslim believes, what he does, and how he understands both", branches: [
+                ArticleBranch("ʿAqīdah", arabic: "عَقِيدَة", "What you believe: the foundation."),
                 ArticleBranch("Fiqh", arabic: "فِقه", "What you do: the practice built on it."),
                 ArticleBranch("Manhaj", arabic: "مَنهَج", "How you understand both: the method."),
             ]),
@@ -1051,6 +1047,9 @@ enum ArticleVisuals {
             .root("ghusl"),
             .figure("ghuslSteps"),
         ]),
+        ArticleSection("OVERVIEW", [
+            .figure("ghuslWhen"),
+        ]),
         ArticleSection("WHEN GHUSL IS OBLIGATORY", [
             .checklist([
                 "After marital relations, whether or not there is emission",
@@ -1060,9 +1059,6 @@ enum ArticleVisuals {
                 "Upon accepting Islam",
                 "Upon death: the deceased is washed by the living",
             ], title: "Six occasions that require ghusl"),
-        ]),
-        ArticleSection("WHEN GHUSL IS RECOMMENDED", [
-            .figure("ghuslWhen"),
         ]),
         ArticleSection("HOW TO MAKE GHUSL", [
             .versus(ArticleVersus.Side("Sunnah in ghusl", caption: "The order of the steps and their repetition."),
@@ -1092,7 +1088,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("CHRISTIANITY VS. ISLAM", [
             .versus(ArticleVersus.Side("Christianity", caption: "The Trinity makes God **three persons in one essence**, and the Bible is **not preserved** in its original language or form."),
-            ArticleVersus.Side("Islam", caption: "**Absolute monotheism**, TawHeed, with no partners and no intermediaries, and a Quran **preserved exactly as it was revealed**, in its original Arabic."), quranic: false, correct: .right),
+            ArticleVersus.Side("Islam", caption: "**Absolute monotheism**, Tawḥīd, with no partners and no intermediaries, and a Quran **preserved exactly as it was revealed**, in its original Arabic."), quranic: false, correct: .right),
         ]),
         ArticleSection("THE COSMOLOGICAL ARGUMENT", [
             .figure("fromNothing"),
@@ -1116,17 +1112,17 @@ enum ArticleVisuals {
             .figure("tawhidThree"),
         ]),
         ArticleSection("MEANING OF BELIEF IN ALLAH", [
-            .tree("TawHeed", arabic: "تَوحِيد", note: "Affirming His Oneness: the three pillars of tawHeed", branches: [
-                ArticleBranch("Ar-Ruboobiyyah", arabic: "الرُّبُوبِيَّة", "Oneness of Lordship: believing that Allah alone is the Creator, Sustainer, and Manager of all that exists."),
-                ArticleBranch("Al-Uloohiyyah", arabic: "الأُلُوهِيَّة", "Oneness of Worship: worshiping Allah alone without associating partners with Him."),
-                ArticleBranch("Al-Asma wa aS-Sifaat", arabic: "الأَسمَاء وَالصِّفَات", "Oneness of Names and Attributes: affirming them as the Quran and Sunnah mention them, without distorting their meanings, denying them, asking how, or likening Him to His creation."),
+            .tree("Tawḥīd", arabic: "تَوحِيد", note: "Affirming His Oneness: the three pillars of tawḥīd", branches: [
+                ArticleBranch("Ar-Rubūbiyyah", arabic: "الرُّبُوبِيَّة", "Oneness of Lordship: believing that Allah alone is the Creator, Sustainer, and Manager of all that exists."),
+                ArticleBranch("Al-Ulūhiyyah", arabic: "الأُلُوهِيَّة", "Oneness of Worship: worshiping Allah alone without associating partners with Him."),
+                ArticleBranch("Al-Asmāʾ wa-ṣ-Ṣifāt", arabic: "الأَسمَاء وَالصِّفَات", "Oneness of Names and Attributes: affirming them as the Quran and Sunnah mention them, without distorting their meanings, denying them, asking how, or likening Him to His creation."),
             ]),
             .figure("tawhidBreaks"),
         ]),
-        ArticleSection("1. TAWHEED AR-RUBOOBIYYAH: HIS LORDSHIP", [
+        ArticleSection("1. TAWḤĪD AR-RUBŪBIYYAH: HIS LORDSHIP", [
             .door(.article("RububiyyahView")),
         ]),
-        ArticleSection("2. TAWHEED AL-ULOOHIYYAH: HIS RIGHT TO WORSHIP", [
+        ArticleSection("2. TAWḤĪD AL-ULŪHIYYAH: HIS RIGHT TO WORSHIP", [
             .tree("What worship rests on", note: "The believer joins all three", branches: [
                 ArticleBranch("Love", "Without fear, it leads to carelessness"),
                 ArticleBranch("Fear", "Alone, it leads to despair"),
@@ -1135,18 +1131,18 @@ enum ArticleVisuals {
             .door(.article("ShirkView")),
             .door(.article("UluhiyyahView")),
         ]),
-        ArticleSection("3. TAWHEED AL-ASMA WAS-SIFAAT: HIS NAMES AND ATTRIBUTES", [
+        ArticleSection("3. TAWḤĪD AL-ASMĀʾ WA-Ṣ-ṢIFĀT: HIS NAMES AND ATTRIBUTES", [
             .door(.article("AqeedahMadhabView")),
             .table("The four errors that break it", columns: ["Error", "What it is"], rows: [
-                ["TaHreef", "Twisting the meaning, as in reading “rose over” as “conquered”"],
-                ["Ta‘Teel", "Denying the attribute"],
-                ["Takyeef", "Describing how it is"],
-                ["Tamtheel", "Likening it to creation"],
+                ["Taḥrīf", "Twisting the meaning, as in reading “rose over” as “conquered”"],
+                ["Taʿṭīl", "Denying the attribute"],
+                ["Takyīf", "Describing how it is"],
+                ["Tamthīl", "Likening it to creation"],
             ]),
             .door(.article("AsmaSifatView")),
         ]),
         ArticleSection("HOW THE THREE FIT TOGETHER", [
-            .table("One ayah carries all three", columns: ["Category", "Its words in the ayah"], rows: [
+            .table("One āyah carries all three", columns: ["Category", "Its words in the āyah"], rows: [
                 ["Lordship", "“Lord of the heavens and the earth”"],
                 ["Right to worship", "“so worship Him”"],
                 ["Names and attributes", "“Do you know of any similarity to Him?”"],
@@ -1158,23 +1154,23 @@ enum ArticleVisuals {
 
     private static let hadithPillarView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: a Hadith is a recorded saying, action, or approval of Prophet Muhammad (peace and blessings be upon him). Hadiths preserve the Sunnah and clarify how to act on the Quran."),
+            .lead("In short: a Hadith is a recorded saying, action, or approval of Prophet Muḥammad (peace and blessings be upon him). Hadiths preserve the Sunnah and clarify how to act on the Quran."),
             .root("hadith"),
             .figure("hadithParts"),
         ]),
         ArticleSection("WATCH", [
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
-                    ArticleVideoLink(title: "Hadith Nabawi, Hadith Qudsi and the Quran: the difference", url: "https://www.youtube.com/watch?v=F7vfmGC-o-A")
+                    ArticleVideoLink(title: "Hadith Nabawī, Hadith Qudsī and the Quran: the difference", url: "https://www.youtube.com/watch?v=F7vfmGC-o-A")
                 })
             },
         ]),
         ArticleSection("OBEY ALLAH AND OBEY THE MESSENGER", [
             .stats([
-                ArticleStat("13", "ayahs that command obeying the Messenger"),
+                ArticleStat("13", "āyahs that command obeying the Messenger"),
                 ArticleStat("5", "say “Obey Allah and obey the Messenger,” the verb twice"),
-                ArticleStat("24", "ayahs that use the word obey of him"),
-                ArticleStat("33", "places Imam Ahmad counted, in every wording"),
+                ArticleStat("24", "āyahs that use the word obey of him"),
+                ArticleStat("33", "places Imām Aḥmad counted, in every wording"),
             ]),
         ]),
         ArticleSection("HELD BY EVERY MUSLIM FOR FOURTEEN CENTURIES", [
@@ -1184,12 +1180,12 @@ enum ArticleVisuals {
         ArticleSection("RELATIONSHIP WITH THE QURAN", [
             .figure("commandedAndShown"),
         ]),
-        ArticleSection("WHAT IS A HADITH QUDSI?", [
-            .versus(ArticleVersus.Side("The Quran", caption: "Allah’s speech in **wording and meaning**, carried by **mass transmission** in every letter, **recited in the prayer** as worship, and a **challenge** no one has met."), ArticleVersus.Side("A hadith qudsi", caption: "Revelation **attributed to Allah**, carried like any hadith by **chains that are graded**, **not recited as Quran** in the prayer, and **may be narrated by meaning**."), quranic: false),
+        ArticleSection("WHAT IS A HADITH QUDSĪ?", [
+            .versus(ArticleVersus.Side("The Quran", caption: "Allah’s speech in **wording and meaning**, carried by **mass transmission** in every letter, **recited in the prayer** as worship, and a **challenge** no one has met."), ArticleVersus.Side("A hadith qudsī", caption: "Revelation **attributed to Allah**, carried like any hadith by **chains that are graded**, **not recited as Quran** in the prayer, and **may be narrated by meaning**."), quranic: false),
             .door(.article("HadithScienceQudsiView")),
         ]),
         ArticleSection("AUTHENTICITY AND CLASSIFICATION", [
-            .isnad("Sahih al-Bukhari 1 and Sahih Muslim 1907: from the Prophet ﷺ through Umar ibn al-KhaTTaab, Alqamah ibn Waqqas and Muhammad ibn Ibrahim at-Taymi to Yahya ibn Sa‘id al-AnSaari, where the chain divides into al-Bukhari’s road (Sufyan ibn Uyaynah, al-Humaydi) and Muslim’s (Malik, al-Qa‘nabi).", .bukhariFirst),
+            .isnad("Ṣaḥīḥ al-Bukhārī 1 and Ṣaḥīḥ Muslim 1907: from the Prophet ﷺ through ʿUmar ibn al-Khaṭṭāb, ʿAlqamah ibn Waqqāṣ and Muḥammad ibn Ibrāhīm at-Taymī to Yaḥyā ibn Saʿīd al-Anṣārī, where the chain divides into al-Bukhārī’s road (Sufyān ibn ʿUyaynah, al-Ḥumaydī) and Muslim’s (Mālik, al-Qaʿnabī).", .bukhariFirst),
             .gradeLadder,
             .countLadder,
             .door(.article("HadithScienceAhadView")),
@@ -1203,7 +1199,7 @@ enum ArticleVisuals {
 
     private static let hajjView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Hajj is the pilgrimage to the Ka‘bah in Makkah, obligatory once in a lifetime for those able: a journey of submission, forgiveness, and unity."),
+            .lead("In short: Ḥajj is the pilgrimage to the Kaʿbah in Makkah, obligatory once in a lifetime for those able: a journey of submission, forgiveness, and unity."),
             .root("hajj"),
             .figure("hajjMap"),
         ]),
@@ -1211,43 +1207,43 @@ enum ArticleVisuals {
             .figure("hajjMentions"),
         ]),
         ArticleSection("HISTORICAL ROOTS", [
-            .tree("Whose faith Hajj commemorates", note: "Ibrahim, his wife Hajar, and their son Isma‘il", branches: [
-                ArticleBranch("Ibrahim", "Commanded with his son to build the Ka‘bah"),
-                ArticleBranch("Hajar", "Her search for water is reenacted as Sa‘i"),
-                ArticleBranch("Isma‘il", "Commanded with Ibrahim to build the Ka‘bah"),
+            .tree("Whose faith Ḥajj commemorates", note: "Ibrāhīm, his wife Hājar, and their son Ismāʿīl", branches: [
+                ArticleBranch("Ibrāhīm", "Commanded with his son to build the Kaʿbah"),
+                ArticleBranch("Ḥajar", "Her search for water is reenacted as Saʿy"),
+                ArticleBranch("Ismāʿīl", "Commanded with Ibrāhīm to build the Kaʿbah"),
             ]),
             .figure("saiHajar"),
         ]),
-        ArticleSection("RITUALS OF HAJJ", [
-            .table("The key rites of Hajj", columns: ["Rite", "What is done"], rows: [
-                ["IHraam", "Entering the sacred state with the intention"],
-                ["Tawaaf", "Circling the Ka‘bah seven times"],
-                ["Sa‘i", "Walking between Safa and Marwah"],
-                ["Arafaat", "Standing in supplication at Arafaat"],
-                ["Ramy al-Jamaraat", "Throwing pebbles at the pillars in Mina"],
-                ["Hady", "The sacrifice owed in tamattu' or qiraan"],
-                ["Tawaaf al-IfaaDah", "The obligatory circling of the Ka‘bah after Arafah"],
-            ], note: "Sa‘i recalls Hajar’s search for water, and the Hady recalls Ibrahim’s willingness to sacrifice his son."),
+        ArticleSection("RITUALS OF ḤAJJ", [
+            .table("The key rites of Ḥajj", columns: ["Rite", "What is done"], rows: [
+                ["Iḥrām", "Entering the sacred state with the intention"],
+                ["Ṭawāf", "Circling the Kaʿbah seven times"],
+                ["Saʿy", "Walking between Ṣafā and Marwah"],
+                ["ʿArafāt", "Standing in supplication at ʿArafāt"],
+                ["Ramy al-Jamarāt", "Throwing pebbles at the pillars in Minā"],
+                ["Hady", "The sacrifice owed in tamattuʿ or qirān"],
+                ["Ṭawāf al-Ifāḍah", "The obligatory circling of the Kaʿbah after ʿArafah"],
+            ], note: "Saʿy recalls Hājar’s search for water, and the Hady recalls Ibrāhīm’s willingness to sacrifice his son."),
             .figure("hajjDays"),
         ]),
     ]
 
     private static let haramView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Masjid al-Haraam in Makkah is the holiest mosque in Islam. It surrounds the Ka‘bah, the House of Allah and the Qiblah toward which all Muslims pray."),
+            .lead("In short: Masjid al-Ḥarām in Makkah is the holiest mosque in Islam. It surrounds the Kaʿbah, the House of Allah and the Qiblah toward which all Muslims pray."),
             .root("haram"),
         ]),
-        ArticleSection("SIGNIFICANCE OF THE KA‘BAH", [
-            .term("Ka‘bah", arabic: "ٱلكَعبَة", meaning: "“The Cube”: the symbolic House of Allah and the **Qiblah**, the direction of every Muslim’s prayer. Prophet Ibrahim and his son Prophet Isma‘il built it as a place of monotheistic worship."),
+        ArticleSection("SIGNIFICANCE OF THE KAʿBAH", [
+            .term("Kaʿbah", arabic: "ٱلكَعبَة", meaning: "“The Cube”: the symbolic House of Allah and the **Qiblah**, the direction of every Muslim’s prayer. Prophet Ibrāhīm and his son Prophet Ismāʿīl built it as a place of monotheistic worship."),
             .versus(ArticleVersus.Side("Not for benefit", caption: "The Black Stone is not touched or kissed to seek benefit from the stone itself."),
-            ArticleVersus.Side("To follow the Prophet ﷺ", caption: "Touching or kissing it during Tawaaf is a Sunnah, not obligatory, done only to follow him."), quranic: false, correct: .right),
+            ArticleVersus.Side("To follow the Prophet ﷺ", caption: "Touching or kissing it during Ṭawāf is a Sunnah, not obligatory, done only to follow him."), quranic: false, correct: .right),
             .figure("tawafPlan"),
             .figure("kabahParts"),
         ]),
         ArticleSection("SPIRITUAL REWARDS AND IMPORTANCE", [
             .figure("mosqueReward"),
         ]),
-        ArticleSection("MASJID AL-HARAAM", [
+        ArticleSection("MASJID AL-ḤARĀM", [
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     Image("Al Haram")
@@ -1255,7 +1251,7 @@ enum ArticleVisuals {
                     .aspectRatio(contentMode: .fit)
                     .cornerRadius(24)
                     #if os(iOS)
-                    .focusableImage("Al Haram", title: "Masjid al-Haraam")
+                    .focusableImage("Al Haram", title: "Masjid al-Ḥarām")
                     #endif
                     #if os(iOS)
                     .contextMenu {
@@ -1278,7 +1274,7 @@ enum ArticleVisuals {
 
     private static let hijriCalendarView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Hijri calendar is the Islamic lunar calendar of twelve months, dated from the Prophet's migration (Hijrah) to Madinah in 622 CE."),
+            .lead("In short: the Hijrī calendar is the Islamic lunar calendar of twelve months, dated from the Prophet's migration (Hijrah) to Madinah in 622 CE."),
             .root("hijrah"),
             .figure("yearRing"),
         ]),
@@ -1294,17 +1290,17 @@ enum ArticleVisuals {
         ]),
         ArticleSection("SACRED MONTHS", [
             .tree("The four sacred months", note: "Set apart by their sanctity and the prohibition of warfare", branches: [
-                ArticleBranch("Muharram", arabic: "مُحَرَّم", "The first month."),
+                ArticleBranch("Muḥarram", arabic: "مُحَرَّم", "The first month."),
                 ArticleBranch("Rajab", arabic: "رَجَب", "The seventh month."),
-                ArticleBranch("Dhul-Qadah", arabic: "ذُو ٱلقَعدَة", "The eleventh month."),
-                ArticleBranch("Dhul-Hijjah", arabic: "ذُو ٱلحِجَّة", "The twelfth month, the month of Hajj and Eid al-ADHa."),
+                ArticleBranch("Dhul-Qaʿdah", arabic: "ذُو ٱلقَعدَة", "The eleventh month."),
+                ArticleBranch("Dhul-Ḥijjah", arabic: "ذُو ٱلحِجَّة", "The twelfth month, the month of Ḥajj and ʿĪd al-Aḍḥā."),
             ]),
         ]),
     ]
 
     private static let hinduismAnswerView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Hinduism worships many gods through images and teaches rebirth and caste. The Quran answers with the argument of Ibrahim against idols, the oneness of the Creator, the resurrection instead of reincarnation, and the equality of all people before Allah."),
+            .lead("In short: Hinduism worships many gods through images and teaches rebirth and caste. The Quran answers with the argument of Ibrāhīm against idols, the oneness of the Creator, the resurrection instead of reincarnation, and the equality of all people before Allah."),
             .figure("oneLife"),
         ]),
         ArticleSection("WHAT HINDUISM TEACHES", [
@@ -1319,13 +1315,13 @@ enum ArticleVisuals {
                 ["Shvetashvatara Upanishad 4:19; Yajurveda 32:3", "“There is no pratima of Him”"],
             ], note: "Muslims read “no pratima” as “no image,” and many Hindu commentators as “no likeness” or “no equal.” Either reading says the same thing about worship: what has no likeness cannot be represented by a carved one."),
         ]),
-        ArticleSection("1. THE ARGUMENT OF IBRAHIM", [
+        ArticleSection("1. THE ARGUMENT OF IBRĀHĪM", [
             .chain([
-                ArticleChainLink("A people who carved and worshipped images", "Ibrahim grew up among them and challenged them"),
+                ArticleChainLink("A people who carved and worshipped images", "Ibrāhīm grew up among them and challenged them"),
                 ArticleChainLink("He broke the idols and left the largest"),
                 ArticleChainLink("They asked who had done it", "He told them to ask the big one, if it could speak"),
                 ArticleChainLink("They knew it could not speak"),
-            ], caption: "The argument of Ibrahim against the idols (Quran 21:52-54; 21:66-67)"),
+            ], caption: "The argument of Ibrāhīm against the idols (Quran 21:52-54; 21:66-67)"),
             .figure("worthyAsk"),
         ]),
         ArticleSection("2. THE CREATOR IS ONE, AND HAS NO IMAGE", [
@@ -1343,7 +1339,7 @@ enum ArticleVisuals {
             .checklist([
                 "**The Farewell Sermon:** no Arab has superiority over a non-Arab",
                 "Nor a white man over a black man, nor a black man over a white man, except by piety",
-                "**Bilal**, an Abyssinian former slave, gave the call to prayer from the roof of the Ka‘bah",
+                "**Bilāl**, an Abyssinian former slave, gave the call to prayer from the roof of the Kaʿbah",
                 "No priestly caste in Islam, and no untouchable",
                 "All stand shoulder to shoulder in one row",
             ], title: "Equality before Allah"),
@@ -1355,11 +1351,11 @@ enum ArticleVisuals {
 
     private static let howToFastView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: to fast (**Sawm, صَوم**) is to abstain from food, drink, and intimacy from dawn (**Fajr**) to sunset (**Maghrib**) with the intention of seeking Allah's pleasure, especially in Ramadan."),
+            .lead("In short: to fast (**Ṣawm, صَوم**) is to abstain from food, drink, and intimacy from dawn (**Fajr**) to sunset (**Maghrib**) with the intention of seeking Allah's pleasure, especially in Ramaḍān."),
             .root("sawm"),
             .figure("fastDay"),
         ]),
-        ArticleSection("2. EAT SUHOOR", [
+        ArticleSection("2. EAT SUḤŪR", [
             .figure("twoDawns"),
         ]),
         ArticleSection("WHAT INVALIDATES THE FAST", [
@@ -1376,32 +1372,32 @@ enum ArticleVisuals {
 
     private static let howToHajjView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Hajj (حَجّ)** is the pilgrimage to Makkah performed once in a lifetime by those able, over the days of **Dhul-Hijjah**: entering IHraam, standing at Arafah, and completing the rites the Prophet (peace and blessings be upon him) taught."),
+            .lead("In short: **Ḥajj (حَجّ)** is the pilgrimage to Makkah performed once in a lifetime by those able, over the days of **Dhul-Ḥijjah**: entering Iḥrām, standing at ʿArafah, and completing the rites the Prophet (peace and blessings be upon him) taught."),
             .root("hajj"),
             .figure("hajjDays"),
         ]),
         ArticleSection("BEFORE YOU GO", [
             .timeline([
-                ArticleMoment("Day 8", "Mina", "Pray Dhuhr, Asr, Maghrib, Isha, and Fajr there, each at its time, the four-unit prayers shortened to two."),
-                ArticleMoment("Day 9", "Arafah, then Muzdalifah", "Stand at Arafah in supplication until sunset: this standing is the essence of Hajj. After sunset, move to Muzdalifah for the night."),
-                ArticleMoment("Day 10", "Eid", "Stone Jamrat al-Aqabah with seven pebbles, offer the sacrifice if performing tamattu' or qiraan, shave or trim the hair, then perform Tawaaf al-IfaaDah and Sa‘i."),
-                ArticleMoment("Days 11–13", "Tashreeq", "Stay in Mina and stone the three pillars each afternoon. A pilgrim may leave after the 12th if he departs before sunset."),
-            ], title: "Hajj: 8th to 13th of Dhul-Hijjah"),
+                ArticleMoment("Day 8", "Minā", "Pray Dhuhr, Asr, Maghrib, Isha, and Fajr there, each at its time, the four-unit prayers shortened to two."),
+                ArticleMoment("Day 9", "ʿArafah, then Muzdalifah", "Stand at ʿArafah in supplication until sunset: this standing is the essence of Ḥajj. After sunset, move to Muzdalifah for the night."),
+                ArticleMoment("Day 10", "ʿĪd", "Stone Jamrat al-ʿAqabah with seven pebbles, offer the sacrifice if performing tamattuʿ or qirān, shave or trim the hair, then perform Ṭawāf al-Ifāḍah and Saʿy."),
+                ArticleMoment("Days 11–13", "Tashrīq", "Stay in Minā and stone the three pillars each afternoon. A pilgrim may leave after the 12th if he departs before sunset."),
+            ], title: "Ḥajj: 8th to 13th of Dhul-Ḥijjah"),
             .figure("hajjMap"),
         ]),
-        ArticleSection("1. ENTER IHRAAM", [
+        ArticleSection("1. ENTER IḤRĀM", [
             .figure("miqatMap"),
         ]),
-        ArticleSection("4. DAY 10: EID (YAWM AN-NAHR)", [
+        ArticleSection("4. DAY 10: ʿĪD (YAWM AN-NAHR)", [
             .versus(ArticleVersus.Side("After the stoning and the shaving", caption: "Everything but marital relations becomes lawful."),
-            ArticleVersus.Side("After the Tawaaf", caption: "All of it becomes lawful."), quranic: false),
+            ArticleVersus.Side("After the Ṭawāf", caption: "All of it becomes lawful."), quranic: false),
             .figure("tawafPlan"),
         ]),
     ]
 
     private static let howToPrayView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: prayer (**Salaah, صَلَاة**) is performed facing the Qiblah after purifying yourself, moving through standing, bowing, and prostrating while reciting the Quran and remembering Allah, praying as the Prophet (peace and blessings be upon him) prayed."),
+            .lead("In short: prayer (**Ṣalāh, صَلَاة**) is performed facing the Qiblah after purifying yourself, moving through standing, bowing, and prostrating while reciting the Quran and remembering Allah, praying as the Prophet (peace and blessings be upon him) prayed."),
             .root("salah"),
             .figure("prayerSteps"),
         ]),
@@ -1410,8 +1406,8 @@ enum ArticleVisuals {
             ArticleVersus.Side("Women cover in prayer", caption: "The whole body except the face and hands, and the feet too in the view of most scholars."), quranic: false),
             .figure("standPlans"),
         ]),
-        ArticleSection("NUMBER OF UNITS (RAK‘AH)", [
-            .table("The obligatory rak‘ah", columns: ["Prayer", "Rak‘ah"], rows: [
+        ArticleSection("NUMBER OF UNITS (RAKʿAH)", [
+            .table("The obligatory rakʿah", columns: ["Prayer", "Rakʿah"], rows: [
                 ["Fajr", "2"],
                 ["Dhuhr", "4"],
                 ["Asr", "4"],
@@ -1436,55 +1432,55 @@ enum ArticleVisuals {
 
     private static let howToUmrahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Umrah (عُمرَة)**, the “lesser pilgrimage,” which may be done at any time of year, is IHraam, Tawaaf around the Ka‘bah, Sa‘i between Safa and Marwah, and shaving or trimming the hair."),
+            .lead("In short: **ʿUmrah (عُمرَة)**, the “lesser pilgrimage,” which may be done at any time of year, is Iḥrām, Ṭawāf around the Kaʿbah, Saʿy between Ṣafā and Marwah, and shaving or trimming the hair."),
             .root("umrah"),
             .figure("umrahSteps"),
         ]),
-        ArticleSection("1. ENTER IHRAAM", [
+        ArticleSection("1. ENTER IḤRĀM", [
             .checklist([
                 "Perfume",
                 "Cutting hair or nails",
                 "Marital relations",
-            ], title: "Avoided while in IHraam"),
+            ], title: "Avoided while in Iḥrām"),
             .figure("miqatMap"),
         ]),
-        ArticleSection("2. TAWAAF", [
+        ArticleSection("2. ṬAWĀF", [
             .figure("tawafPlan"),
             .figure("kabahParts"),
         ]),
-        ArticleSection("3. SA‘I", [
+        ArticleSection("3. SAʿY", [
             .stats([
-                ArticleStat("7", "times around the Ka‘bah"),
-                ArticleStat("2", "rak‘ah behind Maqaam Ibrahim, if able"),
-                ArticleStat("7", "times between Safa and Marwah"),
+                ArticleStat("7", "times around the Kaʿbah"),
+                ArticleStat("2", "rakʿah behind Maqām Ibrāhīm, if able"),
+                ArticleStat("7", "times between Ṣafā and Marwah"),
             ]),
             .figure("saiWalk"),
         ]),
         ArticleSection("4. SHAVE OR TRIM", [
-            .versus(ArticleVersus.Side("Men", caption: "Shave the head (**Halq**) or trim it."),
-            ArticleVersus.Side("Women", caption: "Trim a fingertip's length (**TaqSeer**)."), quranic: false),
+            .versus(ArticleVersus.Side("Men", caption: "Shave the head (**Ḥalq**) or trim it."),
+            ArticleVersus.Side("Women", caption: "Trim a fingertip's length (**Taqṣīr**)."), quranic: false),
         ]),
     ]
 
     private static let howToZakahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Zakaah (زَكَاة)** is the obligatory annual charity of **2.5%** on wealth that reaches the **NiSaab (نِصَاب)** and is held for a full lunar year, given to those Allah named as its recipients."),
+            .lead("In short: **Zakāh (زَكَاة)** is the obligatory annual charity of **2.5%** on wealth that reaches the **Niṣāb (نِصَاب)** and is held for a full lunar year, given to those Allah named as its recipients."),
             .root("zakah"),
             .figure("zakahCoins"),
         ]),
         ArticleSection("1. CHECK IF YOU MUST PAY", [
             .figure("nisabBars"),
         ]),
-        ArticleSection("2. TOTAL YOUR ZAKAATABLE WEALTH", [
+        ArticleSection("2. TOTAL YOUR ZAKĀTABLE WEALTH", [
             .versus(ArticleVersus.Side("Counted", caption: "Cash and savings, gold and silver, money owed to you that you expect back, business merchandise, and investments held for gain."),
             ArticleVersus.Side("Not counted", caption: "Personal items: your home, car, and everyday belongings."), quranic: false),
         ]),
         ArticleSection("3. CALCULATE 2.5%", [
             .stats([
                 ArticleStat("2.5%", "one fortieth of the total"),
-                ArticleStat("85 g", "of gold: about the NiSaab"),
-                ArticleStat("595 g", "of silver: about the NiSaab"),
-                ArticleStat("1 year", "lunar, held in full (Hawl)"),
+                ArticleStat("85 g", "of gold: about the Niṣāb"),
+                ArticleStat("595 g", "of silver: about the Niṣāb"),
+                ArticleStat("1 year", "lunar, held in full (Ḥawl)"),
             ]),
         ]),
         ArticleSection("4. GIVE IT TO THOSE ENTITLED", [
@@ -1494,30 +1490,30 @@ enum ArticleVisuals {
 
     private static let ibnKathirView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Ibn Kathir (701–774 AH) wrote the most widely read tafsir of the Quran and the great history al-Bidaayah wan-Nihaayah, following the method of his teacher Ibn Taymiyyah: the Quran by the Quran, then the Sunnah, then the Salaf."),
+            .lead("In short: Ibn Kathīr (701–774 AH) wrote the most widely read tafsīr of the Quran and the great history al-Bidāyah wa-n-Nihāyah, following the method of his teacher Ibn Taymiyyah: the Quran by the Quran, then the Sunnah, then the Salaf."),
             .figure("damascusCircle"),
         ]),
         ArticleSection("HIS LIFE", [
             .timeline([
-                ArticleMoment("701 AH / 1301 CE", "Born in a village near BuSra in Syria", "His father, a preacher, died when he was a small child."),
+                ArticleMoment("701 AH / 1301 CE", "Born in a village near Buṣrā in Syria", "His father, a preacher, died when he was a small child."),
                 ArticleMoment("706 AH", "Brought to Damascus by his elder brother", "There he memorised the Quran and studied with the great scholars of the city."),
-                ArticleMoment("His teachers", "Al-Mizzi, Ibn Taymiyyah and adh-Dhahabi", "He married al-Mizzi’s daughter, and he loved and defended Ibn Taymiyyah."),
-                ArticleMoment("His teaching", "The Umayyad Mosque and several schools", "He succeeded adh-Dhahabi at the Umm as-Salih school."),
+                ArticleMoment("His teachers", "Al-Mizzī, Ibn Taymiyyah and adh-Dhahabī", "He married al-Mizzī’s daughter, and he loved and defended Ibn Taymiyyah."),
+                ArticleMoment("His teaching", "The Umayyad Mosque and several schools", "He succeeded adh-Dhahabī at the Umm aṣ-Ṣāliḥ school."),
                 ArticleMoment("End of his life", "Lost his sight"),
-                ArticleMoment("774 AH / 1373 CE", "Died in Sha‘ban", "By his own wish he was buried beside Ibn Taymiyyah in the Sufi cemetery of Damascus."),
-            ], title: "The life of Ibn Kathir"),
+                ArticleMoment("774 AH / 1373 CE", "Died in Shaʿbān", "By his own wish he was buried beside Ibn Taymiyyah in the Ṣūfī cemetery of Damascus."),
+            ], title: "The life of Ibn Kathīr"),
             .figure("kathirTeachers"),
         ]),
         ArticleSection("HIS WORKS", [
-            .table("His method of tafsir", columns: ["Order", "He explains the verse by"], rows: [
+            .table("His method of tafsīr", columns: ["Order", "He explains the verse by"], rows: [
                 ["First", "Other verses of the Quran"],
                 ["Second", "The hadith, with its grade"],
-                ["Third", "The Companions and the Taabi‘oon"],
+                ["Third", "The Companions and the Tābiʿūn"],
             ], note: "He warns against the Israelite reports and weak narrations."),
         ]),
         ArticleSection("HIS PLACE", [
             .tree("His two books", note: "The two that every later generation opened first", branches: [
-                ArticleBranch("The tafsir", "The creed of the Salaf is stated at every verse of the attributes."),
+                ArticleBranch("The tafsīr", "The creed of the Salaf is stated at every verse of the attributes."),
                 ArticleBranch("The history", "The Companions are defended and the sects are exposed."),
             ]),
         ]),
@@ -1535,7 +1531,7 @@ enum ArticleVisuals {
                 ArticleMoment("712 AH", "Devoted himself to Ibn Taymiyyah", "He stayed with him until the shaykh died."),
                 ArticleMoment("In the citadel", "Imprisoned with his teacher", "For holding that travelling to visit graves is not legislated. He spent the prison reading the Quran and in reflection."),
                 ArticleMoment("728 AH", "Ibn Taymiyyah died", "He was released after the shaykh’s death."),
-                ArticleMoment("751 AH / 1350 CE", "Died on 13 Rajab", "He had taught at the Sadriyyah school, led prayer at the Jawziyyah, and performed Hajj many times."),
+                ArticleMoment("751 AH / 1350 CE", "Died on 13 Rajab", "He had taught at the Ṣadriyyah school, led prayer at the Jawziyyah, and performed Ḥajj many times."),
             ], title: "The life of Ibn al-Qayyim"),
         ]),
         ArticleSection("HIS WORKS", [
@@ -1546,7 +1542,7 @@ enum ArticleVisuals {
                 ["A disorder", "Turning to Allah"],
                 ["A loneliness", "Intimacy with Him in solitude"],
                 ["A sorrow", "The joy of knowing Him and truthfulness in dealing with Him"],
-            ], note: "Madaarij as-Saalikeen 3/156"),
+            ], note: "Madārij as-Sālikīn 3/156"),
         ]),
     ]
 
@@ -1557,7 +1553,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("HIS LIFE", [
             .timeline([
-                ArticleMoment("661 AH / 1263 CE", "Born in Harraan", "On 10 Rabi‘ al-Awwal (22 January), in a family of Hanbali scholars."),
+                ArticleMoment("661 AH / 1263 CE", "Born in Ḥarrān", "On 10 Rabīʿ al-Awwal (22 January), in a family of Ḥanbalī scholars."),
                 ArticleMoment("667 AH", "The family fled to Damascus", "The Mongols were advancing. They carried their books on a cart."),
                 ArticleMoment("682 AH", "Took his father’s teaching post", "His father, who taught at the Umayyad Mosque, died. The son was twenty-one."),
             ], title: "His early years"),
@@ -1565,12 +1561,12 @@ enum ArticleVisuals {
         ArticleSection("THE MONGOLS AND THE TRIALS", [
             .timeline([
                 ArticleMoment("699 AH", "Went to the Mongol camp", "The Mongols under Ghazan had taken Damascus. He demanded the release of the prisoners."),
-                ArticleMoment("702 AH", "The battle of ShaqHab", "He stood among the soldiers and gave the fatwa that fighting the Mongols was obligatory. The Mongols were defeated."),
+                ArticleMoment("702 AH", "The battle of Shaqḥab", "He stood among the soldiers and gave the fatwā that fighting the Mongols was obligatory. The Mongols were defeated."),
                 ArticleMoment("705–707 AH", "Imprisoned in Cairo", "Over his creed."),
                 ArticleMoment("709 AH", "Imprisoned in Alexandria"),
-                ArticleMoment("720 AH", "Imprisoned in the citadel of Damascus", "Over a fatwa on divorce."),
+                ArticleMoment("720 AH", "Imprisoned in the citadel of Damascus", "Over a fatwā on divorce."),
                 ArticleMoment("726 AH", "Imprisoned for the last time", "Over his ruling that travelling to visit graves is not legislated."),
-                ArticleMoment("728 AH / 1328 CE", "Died in the citadel", "On 20 Dhul-Qa‘dah (26 September), denied ink and paper in the end. The crowd at his funeral was beyond counting."),
+                ArticleMoment("728 AH / 1328 CE", "Died in the citadel", "On 20 Dhul-Qaʿdah (26 September), denied ink and paper in the end. The crowd at his funeral was beyond counting."),
             ], title: "The Mongols and the trials"),
         ]),
         ArticleSection("HIS WORKS", [
@@ -1579,12 +1575,12 @@ enum ArticleVisuals {
         ArticleSection("HIS STUDENTS", [
             .table("His students and companions", columns: ["Name", "Who he was"], rows: [
                 ["Ibn al-Qayyim", "Never left him from 712 AH; imprisoned with him"],
-                ["Adh-Dhahabi", "The historian of Islam"],
-                ["Ibn Kathir", "The mufassir and historian"],
-                ["Al-Mizzi", "His older companion; master of the six books’ narrators"],
-                ["Ibn Abd al-Haadi", "Wrote his biography"],
-                ["Ibn MufliH", "The Hanbali jurist"],
-                ["Al-Bazzaar", "Recorded his manners"],
+                ["Adh-Dhahabī", "The historian of Islam"],
+                ["Ibn Kathīr", "The mufassir and historian"],
+                ["Al-Mizzī", "His older companion; master of the six books’ narrators"],
+                ["Ibn ʿAbd al-Hādī", "Wrote his biography"],
+                ["Ibn Mufliḥ", "The Ḥanbalī jurist"],
+                ["Al-Bazzār", "Recorded his manners"],
             ]),
             .figure("damascusCircle"),
         ]),
@@ -1592,51 +1588,51 @@ enum ArticleVisuals {
 
     private static let iqamahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Iqaamah is the second, shorter call, given when the imam is ready and the prayer is about to begin. Like the Adhan, it counts only after the time has entered, in its Arabic words and order, without a break; it is joined to the prayer that follows it."),
+            .lead("In short: the Iqāmah is the second, shorter call, given when the imām is ready and the prayer is about to begin. Like the Adhān, it counts only after the time has entered, in its Arabic words and order, without a break; it is joined to the prayer that follows it."),
             .root("iqamah"),
             .figure("adhanCount"),
         ]),
-        ArticleSection("WORDS OF THE IQAAMAH", [
-            .versus(ArticleVersus.Side("Not “an laa”", arabic: "أَن لَا", caption: "The noon said clearly, then the laam: **incorrect**"),
-            ArticleVersus.Side("Say “allaa”", arabic: "أَلَّا", caption: "The noon gone into a **doubled laam**, with no hum"), quranic: false, correct: .right),
+        ArticleSection("WORDS OF THE IQĀMAH", [
+            .versus(ArticleVersus.Side("Not “an lā”", arabic: "أَن لَا", caption: "The nūn said clearly, then the lām: **incorrect**"),
+            ArticleVersus.Side("Say “allā”", arabic: "أَلَّا", caption: "The nūn gone into a **doubled lām**, with no hum"), quranic: false, correct: .right),
         ]),
         ArticleSection("WHAT MAKES IT VALID", [
             .checklist([
-                "**The time has entered**: even the Iqaamah of Fajr comes after true dawn",
+                "**The time has entered**: even the Iqāmah of Fajr comes after true dawn",
                 "**Its Arabic words, in their order**, said without a break by one person",
                 "**A Muslim of sound mind gives it**",
                 "**It is joined to the prayer** that follows it",
-            ], title: "Four conditions of a valid Iqaamah"),
+            ], title: "Four conditions of a valid Iqāmah"),
         ]),
         ArticleSection("WHEN IT IS GIVEN", [
-            .versus(ArticleVersus.Side("The Adhan", caption: "The muadhin decides its time. Bilal called it as soon as the time came in."),
-            ArticleVersus.Side("The Iqaamah", caption: "The imam decides its time. It is given when he is present and ready, or at the time the mosque has fixed with his consent."), quranic: false),
+            .versus(ArticleVersus.Side("The Adhān", caption: "The muʾadhdhin decides its time. Bilāl called it as soon as the time came in."),
+            ArticleVersus.Side("The Iqāmah", caption: "The imām decides its time. It is given when he is present and ready, or at the time the mosque has fixed with his consent."), quranic: false),
             .figure("betweenCalls"),
         ]),
     ]
 
     private static let islamPillarView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Islam is the submission of the heart and life to Allah alone. It rests on five pillars of practice and six pillars of faith, and it is the one message of every prophet from Adam to Muhammad (peace be upon them)."),
+            .lead("In short: Islam is the submission of the heart and life to Allah alone. It rests on five pillars of practice and six pillars of faith, and it is the one message of every prophet from Ādam to Muḥammad (peace be upon them)."),
             .root("islam"),
         ]),
         ArticleSection("THE FIVE PILLARS", [
             .table("The five pillars of Islam", columns: ["Pillar", "Its root means", "What it is"], rows: [
-                ["Shahaadah", "To witness or testify", "The testimony of faith"],
-                ["Salaah", "To supplicate and to draw near", "Praying five times a day at prescribed times"],
-                ["Zakaah", "To purify and to grow", "Giving a portion of wealth to the needy"],
-                ["Sawm", "To abstain or hold back", "Fasting the month of Ramadan"],
-                ["Hajj", "To set out with purpose", "Pilgrimage to Makkah, once in a lifetime if able"],
+                ["Shahādah", "To witness or testify", "The testimony of faith"],
+                ["Ṣalāh", "To supplicate and to draw near", "Praying five times a day at prescribed times"],
+                ["Zakāh", "To purify and to grow", "Giving a portion of wealth to the needy"],
+                ["Ṣawm", "To abstain or hold back", "Fasting the month of Ramaḍān"],
+                ["Ḥajj", "To set out with purpose", "Pilgrimage to Makkah, once in a lifetime if able"],
             ]),
             .figure("fivePillars"),
         ]),
-        ArticleSection("THE SIX PILLARS OF IMAN", [
+        ArticleSection("THE SIX PILLARS OF ĪMĀN", [
             .root("iman"),
-            .tree("Iman", arabic: "إِيمَان", note: "The six core beliefs every Muslim must hold", branches: [
-                ArticleBranch("Allah", "**TawHeed**: the oneness of Allah, who has no partners or equals."),
-                ArticleBranch("The Angels", arabic: "مَلَائِكَة", "Created beings of light who serve Allah and carry out His commands, such as Jibril."),
+            .tree("Īmān", arabic: "إِيمَان", note: "The six core beliefs every Muslim must hold", branches: [
+                ArticleBranch("Allah", "**Tawḥīd**: the oneness of Allah, who has no partners or equals."),
+                ArticleBranch("The Angels", arabic: "مَلَائِكَة", "Created beings of light who serve Allah and carry out His commands, such as Jibrīl."),
                 ArticleBranch("The Books", arabic: "كُتُب", "The divine scriptures revealed by Allah, including the Torah, Gospel, Psalms, and the Quran, the final and unaltered revelation."),
-                ArticleBranch("The Messengers", arabic: "رُسُل", "Prophets sent to guide humanity, ending with Prophet Muhammad ﷺ."),
+                ArticleBranch("The Messengers", arabic: "رُسُل", "Prophets sent to guide humanity, ending with Prophet Muḥammad ﷺ."),
                 ArticleBranch("The Last Day", arabic: "يَوم القِيَامَة", "The Day of Judgment, when all people will stand before Allah and be held accountable for their deeds."),
                 ArticleBranch("Divine Decree", arabic: "القَدَر", "Everything, good and bad, happens by Allah’s will and wisdom, measured out precisely."),
             ]),
@@ -1644,7 +1640,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("PROPHETHOOD", [
             .versus(ArticleVersus.Side("Earlier prophets", caption: "Sent to every nation, each for his **specific people and time**."),
-            ArticleVersus.Side("Muhammad ﷺ", caption: "The **final and universal** messenger, sent for all of humanity until the end of time."), quranic: false),
+            ArticleVersus.Side("Muḥammad ﷺ", caption: "The **final and universal** messenger, sent for all of humanity until the end of time."), quranic: false),
         ]),
         ArticleSection("ISLAMIC VALUES", [
             .figure("righteousness"),
@@ -1653,20 +1649,20 @@ enum ArticleVisuals {
 
     private static let istikharahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Istikhaarah (إِستِخَارَة)** is asking Allah to choose for you. When a permissible matter is before you and you are unsure, pray two voluntary rak‘ah, then say the Prophet's supplication naming the matter, and go ahead with what your affairs open onto. It is not a dream to wait for; it is a decision entrusted to Allah."),
+            .lead("In short: **Istikhārah (إِستِخَارَة)** is asking Allah to choose for you. When a permissible matter is before you and you are unsure, pray two voluntary rakʿah, then say the Prophet's supplication naming the matter, and go ahead with what your affairs open onto. It is not a dream to wait for; it is a decision entrusted to Allah."),
             .root("istikharah"),
             .figure("istikharahSteps"),
         ]),
         ArticleSection("WHAT EACH PHRASE ASKS", [
-            .term("I seek Your choice by Your knowledge", arabic: "أَسْتَخِيرُكَ بِعِلْمِكَ", meaning: "Istikhaarah is from **khayr**, good: you ask Allah to choose the good for you, because He knows how the matter ends and you do not."),
+            .term("I seek Your choice by Your knowledge", arabic: "أَسْتَخِيرُكَ بِعِلْمِكَ", meaning: "Istikhārah is from **khayr**, good: you ask Allah to choose the good for you, because He knows how the matter ends and you do not."),
             .term("I seek Your power by Your power", arabic: "وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ", meaning: "You ask Him to make you able and to bring the matter about, because the power to do either is His alone."),
             .term("I ask You of Your great bounty", arabic: "وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ", meaning: "Whatever He then gives is a gift from His favour, not something you earned or were owed."),
-            .term("You are able and I am not, You know and I do not", arabic: "فَإِنَّكَ تَقْدِرُ وَلاَ أَقْدِرُ وَتَعْلَمُ وَلاَ أَعْلَمُ", meaning: "The reason for the asking, said plainly: all ability and all knowledge are His, and He is the Knower of the unseen (**‘allaam al-ghuyoob**)."),
-            .term("If You know this matter is good for me", arabic: "إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الأَمْرَ خَيْرٌ لِي", meaning: "Here you name the matter. Good is measured in three things, in this order: **my religion**, **my livelihood** (ma‘aashi) and **the end of my affair** (‘aaqibati amri), the outcome in this world and the next."),
-            .term("Or he said: the near and the far of my affair", arabic: "(أَوْ قَالَ: عَاجِلِ أَمْرِي وَآجِلِهِ)", meaning: "The narrator's note, in parentheses on the page: the Prophet's other wording for the third thing, **‘aajili amri wa aajilihi**, this life and the next. Say either wording where it falls, or both one after the other. The words “or he said” are the narrator's and are not recited."),
+            .term("You are able and I am not, You know and I do not", arabic: "فَإِنَّكَ تَقْدِرُ وَلاَ أَقْدِرُ وَتَعْلَمُ وَلاَ أَعْلَمُ", meaning: "The reason for the asking, said plainly: all ability and all knowledge are His, and He is the Knower of the unseen (**ʿallām al-ghuyūb**)."),
+            .term("If You know this matter is good for me", arabic: "إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الأَمْرَ خَيْرٌ لِي", meaning: "Here you name the matter. Good is measured in three things, in this order: **my religion**, **my livelihood** (maʿāshī) and **the end of my affair** (ʿāqibati amrī), the outcome in this world and the next."),
+            .term("Or he said: the near and the far of my affair", arabic: "(أَوْ قَالَ: عَاجِلِ أَمْرِي وَآجِلِهِ)", meaning: "The narrator's note, in parentheses on the page: the Prophet's other wording for the third thing, **ʿājili amrī wa-ājilihi**, this life and the next. Say either wording where it falls, or both one after the other. The words “or he said” are the narrator's and are not recited."),
             .term("Decree it for me, ease it for me, then bless me in it", arabic: "فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ", meaning: "Three requests in order: that it comes to be, that it comes easily, and that once it has come it carries blessing. A thing can be given and still be without barakah, so the third is asked for on its own."),
             .term("Turn it away from me and turn me away from it", arabic: "فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ", meaning: "If the matter is bad for you, both directions are asked for: that it leaves you, and that your heart leaves it, so you are not left longing for what was kept away."),
-            .term("Decree the good for me wherever it is, then make me content with it", arabic: "وَاقْدُرْ لِي الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ", meaning: "The closing: good from whatever direction Allah knows it to be, and a heart at peace with His choice. Contentment (**riDa**) is the fruit of Istikhaarah."),
+            .term("Decree the good for me wherever it is, then make me content with it", arabic: "وَاقْدُرْ لِي الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ", meaning: "The closing: good from whatever direction Allah knows it to be, and a heart at peace with His choice. Contentment (**riḍā**) is the fruit of Istikhārah."),
         ]),
         ArticleSection("WHEN TO PRAY IT", [
             .versus(ArticleVersus.Side("Pray it for", caption: "Any permissible matter whose outcome you cannot see: a marriage, a job, a journey, a purchase, a move."),
@@ -1677,16 +1673,16 @@ enum ArticleVisuals {
 
     private static let itikafView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **I‘tikaaf (إِعتِكَاف)** is to withdraw into a mosque and remain there for worship, leaving only for what is necessary. The Prophet (peace and blessings be upon him) observed it every year in the last ten nights of Ramadan, seeking Laylat al-Qadr, until he died."),
+            .lead("In short: **Iʿtikāf (إِعتِكَاف)** is to withdraw into a mosque and remain there for worship, leaving only for what is necessary. The Prophet (peace and blessings be upon him) observed it every year in the last ten nights of Ramaḍān, seeking Laylat al-Qadr, until he died."),
             .root("itikaf"),
             .figure("itikafNights"),
         ]),
         ArticleSection("WHERE AND WHEN", [
             .timeline([
-                ArticleMoment("The 20th of Ramadan", "Enter the mosque before sunset", "It is the eve of the 21st night."),
-                ArticleMoment("The last ten nights", "Remain in the mosque for worship", "The Sunnah time for i‘tikaaf."),
-                ArticleMoment("The last day", "Leave after sunset", "Or, as some of the Salaf did and Malik preferred, stay until going out to the Eid prayer."),
-            ], title: "The last ten nights of Ramadan"),
+                ArticleMoment("The 20th of Ramaḍān", "Enter the mosque before sunset", "It is the eve of the 21st night."),
+                ArticleMoment("The last ten nights", "Remain in the mosque for worship", "The Sunnah time for iʿtikāf."),
+                ArticleMoment("The last day", "Leave after sunset", "Or, as some of the Salaf did and Mālik preferred, stay until going out to the ʿĪd prayer."),
+            ], title: "The last ten nights of Ramaḍān"),
         ]),
         ArticleSection("HOW TO OBSERVE IT", [
             .figure("itikafAsk"),
@@ -1703,7 +1699,7 @@ enum ArticleVisuals {
 
     private static let janazahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Salaat al-Janaazah (صَلَاة الجَنَازَة)** is the funeral prayer, prayed standing with four takbeers and no bowing or prostration: al-FaatiHah after the first, the prayers upon the Prophet after the second, supplication for the deceased after the third, and the tasleem after the fourth. It is a collective obligation on the Muslims, and whoever attends until the burial is rewarded with two great mountains."),
+            .lead("In short: **Ṣalāt al-Janāzah (صَلَاة الجَنَازَة)** is the funeral prayer, prayed standing with four takbīrs and no bowing or prostration: al-Fātiḥah after the first, the prayers upon the Prophet after the second, supplication for the deceased after the third, and the taslīm after the fourth. It is a collective obligation on the Muslims, and whoever attends until the burial is rewarded with two great mountains."),
             .root("janazah"),
             .figure("janazahSteps"),
         ]),
@@ -1711,17 +1707,17 @@ enum ArticleVisuals {
             .table("The shroud", columns: ["For", "Cloths"], rows: [
                 ["Men", "Three"],
                 ["Women", "Three or, according to many scholars, five"],
-            ], note: "The hadith of the five is weak, so al-Albani held that women are shrouded like men."),
+            ], note: "The hadith of the five is weak, so al-Albānī held that women are shrouded like men."),
         ]),
         ArticleSection("WHERE TO STAND", [
-            .versus(ArticleVersus.Side("For a man", caption: "The imam stands at his head."),
-            ArticleVersus.Side("For a woman", caption: "The imam stands at her middle."), quranic: false),
+            .versus(ArticleVersus.Side("For a man", caption: "The imām stands at his head."),
+            ArticleVersus.Side("For a woman", caption: "The imām stands at her middle."), quranic: false),
             .figure("janazahPlans"),
         ]),
         ArticleSection("AFTER THE PRAYER", [
             .chain([
                 ArticleChainLink("Follow the funeral to the grave", "in silence and reflection"),
-                ArticleChainLink("The deceased is lowered", "on the right side facing the qiblah, with “Bismillah wa ‘ala sunnati Rasoolillah”"),
+                ArticleChainLink("The deceased is lowered", "on the right side facing the qiblah, with “Bismi llāh wa-ʿalā sunnati Rasūlillāh”"),
                 ArticleChainLink("The grave is filled"),
                 ArticleChainLink("Stand and ask for him", "forgiveness and steadfastness, for he is now being questioned"),
             ], caption: "After the prayer"),
@@ -1730,21 +1726,21 @@ enum ArticleVisuals {
 
     private static let judaismAnswerView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Muslims believe in Musa (Moses), the Torah, and all the prophets of the Children of Israel. The Quran answers the rejection of Jesus and Muhammad, the changing of the scripture, and the claim of a chosen race, and calls the Jews back to the covenant of their own prophets."),
+            .lead("In short: Muslims believe in Mūsā (Moses), the Torah, and all the prophets of the Children of Israel. The Quran answers the rejection of Jesus and Muḥammad, the changing of the scripture, and the claim of a chosen race, and calls the Jews back to the covenant of their own prophets."),
             .figure("ibrahimTree"),
         ]),
         ArticleSection("WHAT MUSLIMS BELIEVE", [
-            .tree("What Islam affirms", note: "Musa, the Tawrah, and the prophets of the Children of Israel. It forbids distinguishing between them.", branches: [
-                ArticleBranch("Musa", arabic: "مُوسَى", "One of the five greatest messengers."),
-                ArticleBranch("The Tawrah", arabic: "التَّورَاة", "Affirmed as revelation."),
-                ArticleBranch("The prophets", "Ibrahim, Ishaq, Ya‘qub, Yusuf, Dawud, Sulayman, and the others."),
+            .tree("What Islam affirms", note: "Mūsā, the Tawrāh, and the prophets of the Children of Israel. It forbids distinguishing between them.", branches: [
+                ArticleBranch("Mūsā", arabic: "مُوسَى", "One of the five greatest messengers."),
+                ArticleBranch("The Tawrāh", arabic: "التَّورَاة", "Affirmed as revelation."),
+                ArticleBranch("The prophets", "Ibrāhīm, Isḥāq, Yaʿqūb, Yūsuf, Dāwūd, Sulaymān, and the others."),
             ]),
         ]),
         ArticleSection("1. THE COVENANT AND THE PROPHETS WHO CAME AFTER", [
-            .versus(ArticleVersus.Side("Choosing among His messengers", caption: "Believing in Moses and rejecting Jesus and Muhammad is not faith in God."),
-            ArticleVersus.Side("The covenant they gave", caption: "To believe in what Allah would send after Musa."), quranic: false, correct: .right),
+            .versus(ArticleVersus.Side("Choosing among His messengers", caption: "Believing in Moses and rejecting Jesus and Muḥammad is not faith in God."),
+            ArticleVersus.Side("The covenant they gave", caption: "To believe in what Allah would send after Mūsā."), quranic: false, correct: .right),
         ]),
-        ArticleSection("2. MUHAMMAD IS IN THEIR SCRIPTURE", [
+        ArticleSection("2. MUḤAMMAD IS IN THEIR SCRIPTURE", [
             .chain([
                 ArticleChainLink("The promise to Moses", "God would raise up “a Prophet from among their brethren, like unto thee,” and put His words in his mouth"),
                 ArticleChainLink("“Their brethren”", "the children of Ishmael"),
@@ -1762,7 +1758,7 @@ enum ArticleVisuals {
             .table("Favour is a trust, not a bloodline", columns: ["The matter", "What the Quran says"], rows: [
                 ["The favour", "The Children of Israel were favoured with prophets and revelation (Quran 2:47)"],
                 ["Nobility", "Before Allah it is by faith and righteousness alone"],
-                ["Ibrahim", "Neither a Jew nor a Christian, though both peoples claim him"],
+                ["Ibrāhīm", "Neither a Jew nor a Christian, though both peoples claim him"],
             ]),
             .figure("ibrahimYears"),
         ]),
@@ -1780,7 +1776,7 @@ enum ArticleVisuals {
 
     private static let jumuahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Jumuah is the Friday congregational prayer that takes the place of Dhuhr: two khutbahs, then two rak‘ah recited aloud. It is an obligation on every Muslim man who is adult, sane, resident and free of an excuse, and it is only Jumuah when it is prayed in its time, in congregation, in a settled community, after the khuTbah."),
+            .lead("In short: Jumuah is the Friday congregational prayer that takes the place of Dhuhr: two khuṭbahs, then two rakʿah recited aloud. It is an obligation on every Muslim man who is adult, sane, resident and free of an excuse, and it is only Jumuah when it is prayed in its time, in congregation, in a settled community, after the khuṭbah."),
             .root("jumuah"),
             .figure("jumuahSteps"),
         ]),
@@ -1799,22 +1795,22 @@ enum ArticleVisuals {
                 ArticleBranch("Its time", "The time of Dhuhr, once the sun has passed its height."),
                 ArticleBranch("A congregation", "Jumuah is never prayed alone."),
                 ArticleBranch("A settled community", "A town or village where people live, not travellers camped on the road."),
-                ArticleBranch("The khuTbah before it", "A Jumuah prayed without one is not Jumuah."),
+                ArticleBranch("The khuṭbah before it", "A Jumuah prayed without one is not Jumuah."),
             ]),
         ]),
-        ArticleSection("THE KHUTBAH AND THE PRAYER", [
+        ArticleSection("THE KHUṬBAH AND THE PRAYER", [
             .chain([
-                ArticleChainLink("The imam climbs the minbar", "He greets the people and sits"),
-                ArticleChainLink("The Adhan", "Called while he sits"),
-                ArticleChainLink("The first khuTbah", "He stands for it, then sits briefly"),
-                ArticleChainLink("The second khuTbah", "He stands again"),
-                ArticleChainLink("The Iqaamah", "Given when he comes down"),
-                ArticleChainLink("Two rak‘ah", "He leads them, reciting aloud"),
-            ], caption: "The order of the khuTbah and the prayer"),
+                ArticleChainLink("The imām climbs the minbar", "He greets the people and sits"),
+                ArticleChainLink("The Adhān", "Called while he sits"),
+                ArticleChainLink("The first khuṭbah", "He stands for it, then sits briefly"),
+                ArticleChainLink("The second khuṭbah", "He stands again"),
+                ArticleChainLink("The Iqāmah", "Given when he comes down"),
+                ArticleChainLink("Two rakʿah", "He leads them, reciting aloud"),
+            ], caption: "The order of the khuṭbah and the prayer"),
         ]),
         ArticleSection("IF YOU ARRIVE LATE", [
-            .versus(ArticleVersus.Side("Jumuah missed", caption: "You join after the bowing of the second rak‘ah, in the prostrations or the tashahhud. Join with the intention of Dhuhr and complete four rak‘ah after his tasleem."),
-            ArticleVersus.Side("Jumuah caught", caption: "You reach the imam before he rises from the bowing of the second rak‘ah. After his tasleem, stand and pray one more rak‘ah."), quranic: false),
+            .versus(ArticleVersus.Side("Jumuah missed", caption: "You join after the bowing of the second rakʿah, in the prostrations or the tashahhud. Join with the intention of Dhuhr and complete four rakʿah after his taslīm."),
+            ArticleVersus.Side("Jumuah caught", caption: "You reach the imām before he rises from the bowing of the second rakʿah. After his taslīm, stand and pray one more rakʿah."), quranic: false),
             .figure("fridayLate"),
         ]),
         ArticleSection("IN SUMMARY", [
@@ -1832,7 +1828,7 @@ enum ArticleVisuals {
 
     private static let juzView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Quran is divided into thirty roughly equal parts called Juz, making it easy to read over a month, especially in Ramadan."),
+            .lead("In short: the Quran is divided into thirty roughly equal parts called Juzʾ, making it easy to read over a month, especially in Ramaḍān."),
             .root("juz"),
             .figure("juzParts"),
         ]),
@@ -1841,13 +1837,13 @@ enum ArticleVisuals {
         ]),
         ArticleSection("PURPOSE", [
             .stats([
-                ArticleStat("114", "Surahs (chapters)"),
-                ArticleStat("30", "Juz, roughly equal parts"),
-                ArticleStat("60", "Hizbs, two in each Juz"),
+                ArticleStat("114", "Sūrahs (chapters)"),
+                ArticleStat("30", "Juzʾ, roughly equal parts"),
+                ArticleStat("60", "Ḥizbs, two in each Juzʾ"),
             ]),
         ]),
         ArticleSection("HISTORICAL NOTES", [
-            .versus(ArticleVersus.Side("The division into 30 Juz", caption: "Standardized later, to make recitation easier."),
+            .versus(ArticleVersus.Side("The division into 30 Juzʾ", caption: "Standardized later, to make recitation easier."),
             ArticleVersus.Side("The Quran’s content", caption: "Unchanged since its revelation."), quranic: false),
             .figure("daysToFinish"),
         ]),
@@ -1855,23 +1851,23 @@ enum ArticleVisuals {
 
     private static let khutbahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Jumuah **khuTbah (خُطبَة)** is two addresses given standing on the minbar after the Adhan, with a short sitting between them, before the prayer. Open with the praise of Allah and the testimony, send blessings on the Prophet, counsel the people to fear Allah with the Quran and the authentic Sunnah, keep it short, then come down and lead two rak‘ah aloud."),
+            .lead("In short: the Jumuah **khuṭbah (خُطبَة)** is two addresses given standing on the minbar after the Adhān, with a short sitting between them, before the prayer. Open with the praise of Allah and the testimony, send blessings on the Prophet, counsel the people to fear Allah with the Quran and the authentic Sunnah, keep it short, then come down and lead two rakʿah aloud."),
             .root("khutbah"),
             .figure("khutbahParts"),
         ]),
         ArticleSection("WHAT MAKES IT VALID", [
             .checklist([
-                "A khuTbah given before the time of Jumuah",
-                "A khuTbah given after the prayer",
+                "A khuṭbah given before the time of Jumuah",
+                "A khuṭbah given after the prayer",
                 "A recording or a broadcast",
             ], title: "What does not count", icon: "xmark.circle.fill"),
-            .versus(ArticleVersus.Side("The Hanbali school", caption: "Four pillars for each khuTbah: praising Allah, sending blessings on the Prophet ﷺ, reciting at least one ayah, and counselling the people to fear Allah."),
-            ArticleVersus.Side("Ibn Taymiyyah and others", caption: "No fixed list binds it, only what truly makes it a khuTbah: the praise of Allah, the testimony, and real counsel."), quranic: false),
+            .versus(ArticleVersus.Side("The Ḥanbalī school", caption: "Four pillars for each khuṭbah: praising Allah, sending blessings on the Prophet ﷺ, reciting at least one āyah, and counselling the people to fear Allah."),
+            ArticleVersus.Side("Ibn Taymiyyah and others", caption: "No fixed list binds it, only what truly makes it a khuṭbah: the praise of Allah, the testimony, and real counsel."), quranic: false),
             .figure("khutbahMust"),
         ]),
         ArticleSection("STEP BY STEP", [
-            .versus(ArticleVersus.Side("First khuTbah", caption: "Begin with the praise of Allah, in the opening the Prophet ﷺ taught, KhuTbat al-Haajah. Then say “Amma ba‘d” and come to your subject."),
-            ArticleVersus.Side("Second khuTbah", caption: "Praise Allah again, send blessings on the Prophet ﷺ, add a brief reminder, and supplicate for the Muslims."), quranic: false),
+            .versus(ArticleVersus.Side("First khuṭbah", caption: "Begin with the praise of Allah, in the opening the Prophet ﷺ taught, Khuṭbat al-Ḥājah. Then say “Ammā baʿd” and come to your subject."),
+            ArticleVersus.Side("Second khuṭbah", caption: "Praise Allah again, send blessings on the Prophet ﷺ, add a brief reminder, and supplicate for the Muslims."), quranic: false),
         ]),
     ]
 
@@ -1886,8 +1882,8 @@ enum ArticleVisuals {
                 ArticleBranch("Minor kufr", arabic: "الكُفر الأَصغَر", "A **grave sin** the texts called “kufr” without meaning apostasy."),
             ]),
             .table("Sin and kufr: three positions", columns: ["Group", "Its position"], rows: [
-                ["The Khawaarij", "Made every major sin major kufr"],
-                ["The extreme Murji’ah", "Said no sin harms one who believes"],
+                ["The Khawārij", "Made every major sin major kufr"],
+                ["The extreme Murjiʾah", "Said no sin harms one who believes"],
                 ["Ahl as-Sunnah", "Keep major and minor kufr apart"],
             ]),
             .figure("kufrRuling"),
@@ -1902,14 +1898,14 @@ enum ArticleVisuals {
             ], title: "The nullifiers of Islam: 1 to 5", icon: "xmark.circle.fill"),
             .checklist([
                 "**6. Mocking** any part of the religion, its reward, or its punishment.",
-                "**7. Magic** (siHr), practising it or being pleased with it.",
+                "**7. Magic** (siḥr), practising it or being pleased with it.",
                 "**8. Supporting the disbelievers against the Muslims** out of loyalty to their religion.",
-                "**9. Believing that anyone may leave the Sharee‘ah of Muhammad** ﷺ.",
+                "**9. Believing that anyone may leave the Sharīʿah of Muḥammad** ﷺ.",
                 "**10. Turning away from the religion entirely**, neither learning it nor acting on it.",
             ], title: "The nullifiers of Islam: 6 to 10", icon: "xmark.circle.fill"),
             .figure("prayerKufr"),
         ]),
-        ArticleSection("THE RULES OF TAKFEER", [
+        ArticleSection("THE RULES OF TAKFĪR", [
             .chain([
                 ArticleChainLink("An act that breaks Islam", "Knowing what breaks Islam is one thing; declaring a specific person a disbeliever is another"),
                 ArticleChainLink("The conditions are met", "He knows the ruling and intends the act"),
@@ -1922,33 +1918,33 @@ enum ArticleVisuals {
 
     private static let laterScholarsView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: after Ibn Taymiyyah's circle, the creed and the hadith of the Salaf were carried by scholars such as Ibn Rajab, Ibn Hajar, Muhammad ibn Abd al-Wahhaab, and, in our own era, Ibn Baz, al-Albani, and Ibn al-Uthaymin."),
+            .lead("In short: after Ibn Taymiyyah's circle, the creed and the hadith of the Salaf were carried by scholars such as Ibn Rajab, Ibn Ḥajar, Muḥammad ibn ʿAbd al-Wahhāb, and, in our own era, Ibn Bāz, al-Albānī, and Ibn al-ʿUthaymīn."),
             .figure("scholarAges"),
         ]),
         ArticleSection("THE EIGHTH AND NINTH CENTURIES", [
-            .versus(ArticleVersus.Side("Ibn Rajab’s Fath al-Bari", caption: "His commentary on Sahih al-Bukhari, left unfinished."),
-            ArticleVersus.Side("Ibn Hajar’s Fath al-Bari", caption: "On Sahih al-Bukhari too: the greatest commentary on any hadith book."), quranic: false),
+            .versus(ArticleVersus.Side("Ibn Rajab’s Fatḥ al-Bārī", caption: "His commentary on Ṣaḥīḥ al-Bukhārī, left unfinished."),
+            ArticleVersus.Side("Ibn Ḥajar’s Fatḥ al-Bārī", caption: "On Ṣaḥīḥ al-Bukhārī too: the greatest commentary on any hadith book."), quranic: false),
         ]),
         ArticleSection("THE REVIVAL IN NAJD", [
             .chain([
                 ArticleChainLink("What he found", "the people of Arabia calling upon the dead at graves and trees"),
-                ArticleChainLink("What he did", "returned them to tawHeed with the Quran and Sunnah"),
-                ArticleChainLink("Who supported him", "Muhammad ibn Sa‘ood"),
+                ArticleChainLink("What he did", "returned them to tawḥīd with the Quran and Sunnah"),
+                ArticleChainLink("Who supported him", "Muḥammad ibn Saʿūd"),
                 ArticleChainLink("What came of it", "the creed of the Salaf became the creed of a state, and its books spread through the nation"),
-            ], caption: "The call of Muhammad ibn Abd al-Wahhaab in Najd"),
+            ], caption: "The call of Muḥammad ibn ʿAbd al-Wahhāb in Najd"),
             .figure("najdMap"),
         ]),
         ArticleSection("THE SCHOLARS OF OUR ERA", [
             .versus(ArticleVersus.Side("Where they differed", caption: "At times in fiqh and in judgement, as scholars do."),
             ArticleVersus.Side("Where they were one", caption: "In creed: the creed of the Salaf."), quranic: false),
             .timeline([
-                ArticleMoment("736–795 AH", "Ibn Rajab al-Hanbali", "The student of Ibn al-Qayyim."),
-                ArticleMoment("773–852 AH", "Ibn Hajar al-Asqalaani", "The Commander of the Believers in hadith of his age."),
-                ArticleMoment("1115–1206 AH", "Muhammad ibn Abd al-Wahhaab", "Returned the people of Arabia to tawHeed."),
-                ArticleMoment("1173–1250 AH", "Ash-Shawkaani", "The judge of Yemen, who left the Zaydi school for the Sunnah."),
-                ArticleMoment("1330–1420 AH", "Ibn Baz", "The Grand Mufti of Saudi Arabia."),
-                ArticleMoment("1332–1420 AH", "Al-Albani", "The hadith master of the age."),
-                ArticleMoment("1347–1421 AH", "Ibn al-Uthaymin", "The teacher of the Qaasim."),
+                ArticleMoment("736–795 AH", "Ibn Rajab al-Ḥanbalī", "The student of Ibn al-Qayyim."),
+                ArticleMoment("773–852 AH", "Ibn Ḥajar al-ʿAsqalānī", "The Commander of the Believers in hadith of his age."),
+                ArticleMoment("1115–1206 AH", "Muḥammad ibn ʿAbd al-Wahhāb", "Returned the people of Arabia to tawḥīd."),
+                ArticleMoment("1173–1250 AH", "Ash-Shawkānī", "The judge of Yemen, who left the Zaydī school for the Sunnah."),
+                ArticleMoment("1330–1420 AH", "Ibn Bāz", "The Grand Muftī of Saudi Arabia."),
+                ArticleMoment("1332–1420 AH", "Al-Albānī", "The hadith master of the age."),
+                ArticleMoment("1347–1421 AH", "Ibn al-ʿUthaymīn", "The teacher of the Qāsim."),
             ], title: "From Ibn Rajab to our era"),
         ]),
         ArticleSection("HOW TO TAKE FROM THE SCHOLARS", [
@@ -1967,25 +1963,25 @@ enum ArticleVisuals {
 
     private static let makeDuaView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Dua (دُعَاء)** is worship itself: calling on Allah alone, with certainty, humility, praise and persistence, at the times and in the states He loves. Every sincere dua is answered: granted, deferred to the Hereafter, or exchanged for a harm turned away."),
+            .lead("In short: **Duʿāʾ (دُعَاء)** is worship itself: calling on Allah alone, with certainty, humility, praise and persistence, at the times and in the states He loves. Every sincere duʿāʾ is answered: granted, deferred to the Hereafter, or exchanged for a harm turned away."),
             .root("dua"),
             .figure("duaTimes"),
         ]),
-        ArticleSection("THE MANNERS OF DUA", [
+        ArticleSection("THE MANNERS OF DUʿĀʾ", [
             .figure("duaOrder"),
         ]),
         ArticleSection("THE TIMES OF ANSWER", [
             .table("The times of answer", columns: ["When", "The moment"], rows: [
                 ["The night", "Its last third"],
-                ["In the prayer", "In prostration, and after the tashahhud before the tasleem"],
-                ["Around the prayer", "Between the adhan and the iqaamah, and after the obligatory prayers"],
-                ["Friday", "An hour the scholars place at the end of the day before Maghrib, or between the khuTbah and the prayer"],
+                ["In the prayer", "In prostration, and after the tashahhud before the taslīm"],
+                ["Around the prayer", "Between the adhān and the iqāmah, and after the obligatory prayers"],
+                ["Friday", "An hour the scholars place at the end of the day before Maghrib, or between the khuṭbah and the prayer"],
                 ["A person's state", "When traveling, when oppressed, and a father for his child"],
-                ["Days and places", "The day of Arafah, Ramadan and Laylat al-Qadr; Zamzam for the pilgrim"],
+                ["Days and places", "The day of ʿArafah, Ramaḍān and Laylat al-Qadr; Zamzam for the pilgrim"],
             ]),
         ]),
         ArticleSection("THE THREE ANSWERS", [
-            .tree("The three answers", note: "Allah gives one of three for a dua free of sin and the cutting of ties", branches: [
+            .tree("The three answers", note: "Allah gives one of three for a duʿāʾ free of sin and the cutting of ties", branches: [
                 ArticleBranch("Granted", "His request, soon."),
                 ArticleBranch("Stored", "Kept for him in the Hereafter."),
                 ArticleBranch("Exchanged", "An equal harm is turned away."),
@@ -1995,18 +1991,18 @@ enum ArticleVisuals {
 
     private static let mawlidView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Prophet, his Companions, the Successors, and the four imams never celebrated his birthday. The mawlid appeared centuries later, so it is an innovation, and love for the Prophet is shown by following him."),
+            .lead("In short: the Prophet, his Companions, the Successors, and the four imāms never celebrated his birthday. The mawlid appeared centuries later, so it is an innovation, and love for the Prophet is shown by following him."),
         ]),
         ArticleSection("THE HISTORY", [
             .timeline([
-                ArticleMoment("After his passing", "No Muslim celebrated his birthday", "For more than three hundred years: not the Companions, not the Taabi‘oon, not Abu Hanifah, Malik, ash-Shafi‘i, or Ahmad."),
-                ArticleMoment("Fourth century AH", "The Fatimids were the first to hold it", "The Ubaydi Ismaa‘eeli Shia who ruled Egypt. Al-Maqreezi lists it among the festivals they instituted."),
-                ArticleMoment("Early seventh century AH", "It reached the Sunni world", "Al-MuDhaffar, the ruler of Irbil (d. 630 AH), began holding lavish yearly public celebrations."),
+                ArticleMoment("After his passing", "No Muslim celebrated his birthday", "For more than three hundred years: not the Companions, not the Tābiʿūn, not Abū Ḥanīfah, Mālik, ash-Shāfiʿī, or Aḥmad."),
+                ArticleMoment("Fourth century AH", "The Fatimids were the first to hold it", "The ʿUbaydī Ismāʿīlī Shīʿah who ruled Egypt. Al-Maqrīzī lists it among the festivals they instituted."),
+                ArticleMoment("Early seventh century AH", "It reached the Sunnī world", "Al-Muẓaffar, the ruler of Irbil (d. 630 AH), began holding lavish yearly public celebrations."),
             ], title: "How the Mawlid began"),
             .chain([
                 ArticleChainLink("The Salaf had every reason and every ability", "to celebrate his birthday"),
                 ArticleChainLink("They did not", "For more than three hundred years no Muslim did"),
-                ArticleChainLink("So leaving it is the Sunnah", "Ibn Taymiyyah, IqtiDaa’ aS-SiraaT al-Mustaqeem 2/123"),
+                ArticleChainLink("So leaving it is the Sunnah", "Ibn Taymiyyah, Iqtiḍāʾ aṣ-Ṣirāṭ al-Mustaqīm 2/123"),
             ], caption: "Ibn Taymiyyah’s decisive point"),
             .figure("mawlidYears"),
         ]),
@@ -2043,7 +2039,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("PRAYERS LEFT ON PURPOSE", [
             .tree("Making up what was left deliberately", note: "Two views. On both: repent immediately and guard every remaining prayer.", branches: [
-                ArticleBranch("Not made up", "Ibn Taymiyyah, Ibn Baz, Ibn al-Uthaymin and al-Albani: no valid make-up. The door is sincere repentance and abundant voluntary prayer."),
+                ArticleBranch("Not made up", "Ibn Taymiyyah, Ibn Bāz, Ibn al-ʿUthaymīn and al-Albānī: no valid make-up. The door is sincere repentance and abundant voluntary prayer."),
                 ArticleBranch("Made up", "Most of the scholars and the four schools: make them up, as many as you can estimate, alongside repentance."),
             ]),
         ]),
@@ -2051,12 +2047,12 @@ enum ArticleVisuals {
 
     private static let moonSightingView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: a Hijri month begins when the new crescent is sighted, and if it cannot be seen the month before is completed as thirty days. Sighting, not calculation, is what the Sunnah made the sign."),
+            .lead("In short: a Hijrī month begins when the new crescent is sighted, and if it cannot be seen the month before is completed as thirty days. Sighting, not calculation, is what the Sunnah made the sign."),
             .root("hilal"),
             .figure("monthDays"),
         ]),
         ArticleSection("THE RULE", [
-            .tree("How a Hijri month begins", note: "Two ways and no third; doubt never begins a month", branches: [
+            .tree("How a Hijrī month begins", note: "Two ways and no third; doubt never begins a month", branches: [
                 ArticleBranch("Sighting", arabic: "رُؤيَة", "The crescent is seen by a trustworthy witness."),
                 ArticleBranch("Completing thirty", arabic: "إِكمَال", "The month in progress reaches thirty days, and the next starts by itself."),
             ]),
@@ -2068,9 +2064,9 @@ enum ArticleVisuals {
         ]),
         ArticleSection("ONE SIGHTING, OR EACH LAND ITS OWN?", [
             .table("Two positions of the scholars", columns: ["Position", "Held by"], rows: [
-                ["Each region follows its own sighting", "The practice of Ibn Uthaymin"],
-                ["One sighting binds all Muslims", "Ibn Baz and the Permanent Committee"],
-            ], note: "Both are the ijtihaad of scholars on a question the texts leave open. In practice a Muslim fasts, breaks the fast and prays Eid with the Muslims of the land he is in."),
+                ["Each region follows its own sighting", "The practice of Ibn ʿUthaymīn"],
+                ["One sighting binds all Muslims", "Ibn Bāz and the Permanent Committee"],
+            ], note: "Both are the ijtihād of scholars on a question the texts leave open. In practice a Muslim fasts, breaks the fast and prays ʿĪd with the Muslims of the land he is in."),
         ]),
         ArticleSection("WHAT DEPENDS ON IT", [
             .figure("lunarSolar"),
@@ -2079,7 +2075,7 @@ enum ArticleVisuals {
 
     private static let muqattaatPillarView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the MuqaTTa‘aat are the disconnected letters (like Alif-Lam-Meem) that open twenty-nine surahs, recited letter by letter."),
+            .lead("In short: the Muqaṭṭaʿāt are the disconnected letters (like Alif-Lām-Mīm) that open twenty-nine sūrahs, recited letter by letter."),
             .root("muqattaat"),
             .figure("openingLetters"),
         ]),
@@ -2090,17 +2086,17 @@ enum ArticleVisuals {
                 })
             },
         ]),
-        ArticleSection("MUQATTA‘AAT", [
-            .tree("Surahs named for their letters", note: "Some also include Noon, because Surah al-Qalam opens with Noon", branches: [
-                ArticleBranch("Ta Ha", arabic: "طه", "Surah 20"),
-                ArticleBranch("Ya Sin", arabic: "يسٓ", "Surah 36"),
-                ArticleBranch("Sad", arabic: "صٓ", "Surah 38"),
-                ArticleBranch("Qaaf", arabic: "قٓ", "Surah 50"),
+        ArticleSection("MUQAṬṬAʿĀT", [
+            .tree("Sūrahs named for their letters", note: "Some also include Nūn, because Sūrah al-Qalam opens with Nūn", branches: [
+                ArticleBranch("Ṭā-Hā", arabic: "طه", "Sūrah 20"),
+                ArticleBranch("Yā-Sīn", arabic: "يسٓ", "Sūrah 36"),
+                ArticleBranch("Ṣād", arabic: "صٓ", "Sūrah 38"),
+                ArticleBranch("Qāf", arabic: "قٓ", "Sūrah 50"),
             ]),
         ]),
         ArticleSection("PATTERNS", [
             .stats([
-                ArticleStat("29", "surahs open with them"),
+                ArticleStat("29", "sūrahs open with them"),
                 ArticleStat("14", "distinct combinations"),
                 ArticleStat("6", "times each for the two commonest"),
             ]),
@@ -2110,51 +2106,46 @@ enum ArticleVisuals {
 
     private static let muslimPillarView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: a Muslim is one who submits to Allah alone, following the Quran and the Sunnah of Prophet Muhammad (peace and blessings be upon him) as understood by his Companions, his family, and the first righteous generations."),
+            .lead("In short: a Muslim is one who submits to Allah alone, following the Quran and the Sunnah of Prophet Muḥammad (peace and blessings be upon him) as understood by his Companions, his family, and the first righteous generations."),
         ]),
         ArticleSection("OVERVIEW", [
             .term("Muslim", arabic: "مُسلِم", meaning: "“One who submits”: someone who surrenders to Allah rather than to his own desires or the passing things of this world. The word shares the root **s-l-m** with Islam, a root carrying the meanings of submission, safety, and peace."),
             .figure("slmRoot"),
-        ]),
-        ArticleSection("SUBMISSION TO ALLAH ALONE", [
             .figure("ibrahimYears"),
         ]),
         ArticleSection("AS THE FIRST GENERATIONS UNDERSTOOD IT", [
             .tree("The first believers", note: "The Quran and Sunnah are understood as they understood them", branches: [
-                ArticleBranch("The SaHaabah", arabic: "صَحَابَة", "The Companions"),
+                ArticleBranch("The Ṣaḥābah", arabic: "صَحَابَة", "The Companions"),
                 ArticleBranch("Ahl al-Bayt", arabic: "أَهل البَيت", "The Prophet’s household, which includes his wives"),
                 ArticleBranch("The Salaf", arabic: "السَّلَف", "The righteous first three generations"),
             ]),
         ]),
-        ArticleSection("WHAT IS A MU'MIN (BELIEVER)?", [
-            .term("Mu’min", arabic: "مُؤمِن", meaning: "A true believer: one whose faith lives in the heart and shows in action."),
+        ArticleSection("WHAT IS A MUʾMIN (BELIEVER)?", [
+            .term("Muʾmin", arabic: "مُؤمِن", meaning: "A true believer: one whose faith lives in the heart and shows in action."),
         ]),
     ]
 
     private static let nabawiView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Masjid an-Nabawi in Madinah is the Prophet's own mosque and the second holiest in Islam, home to the RawDah and his resting place."),
+            .lead("In short: Masjid an-Nabawī in Madinah is the Prophet's own mosque and the second holiest in Islam, home to the Rawḍah and his resting place."),
             .root("masjid"),
         ]),
         ArticleSection("OVERVIEW", [
             .stats([
                 ArticleStat("622 CE", "built by the Prophet ﷺ"),
                 ArticleStat("2nd", "holiest site in Islam"),
-                ArticleStat("1,000", "times the reward, Masjid Al-Haraam excepted"),
+                ArticleStat("1,000", "times the reward, Masjid Al-Ḥarām excepted"),
             ]),
+            .figure("mosqueReward"),
         ]),
         ArticleSection("SIGNIFICANCE", [
-            .term("RawDah", arabic: "ٱلرَّوضَة", meaning: "The area between the Prophet’s pulpit and his house, which he described as a garden from the gardens of Paradise."),
-            .figure("nabawiPlan"),
+            .term("Rawḍah", arabic: "ٱلرَّوضَة", meaning: "The area between the Prophet’s pulpit and his house, which he described as a garden from the gardens of Paradise."),
         ]),
         ArticleSection("A WARNING AGAINST SHIRK", [
             .versus(ArticleVersus.Side("Forbidden", caption: "Asking the Prophet ﷺ for help or intercession is shirk. Praying toward his grave, circling it, or touching it seeking blessing is a doorway to shirk."),
-            ArticleVersus.Side("Honouring him", caption: "Love him, follow him, and send Salaah and salaam upon him abundantly, while every act of worship is directed to Allah alone."), quranic: false, correct: .right),
+            ArticleVersus.Side("Honouring him", caption: "Love him, follow him, and send Ṣalāh and salām upon him abundantly, while every act of worship is directed to Allah alone."), quranic: false, correct: .right),
         ]),
-        ArticleSection("SPIRITUAL BENEFITS", [
-            .figure("mosqueReward"),
-        ]),
-        ArticleSection("MASJID AN-NABAWI", [
+        ArticleSection("MASJID AN-NABAWĪ", [
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     Image("An Nabawi")
@@ -2162,7 +2153,7 @@ enum ArticleVisuals {
                     .aspectRatio(contentMode: .fit)
                     .cornerRadius(24)
                     #if os(iOS)
-                    .focusableImage("An Nabawi", title: "Masjid an-Nabawi")
+                    .focusableImage("An Nabawi", title: "Masjid an-Nabawī")
                     #endif
                     #if os(iOS)
                     .contextMenu {
@@ -2180,6 +2171,7 @@ enum ArticleVisuals {
                     #endif
                 })
             },
+            .figure("nabawiPlan"),
         ]),
     ]
 
@@ -2196,15 +2188,15 @@ enum ArticleVisuals {
             ], title: "What it means to encompass the Names"),
         ]),
         ArticleSection("WHY THE LIST IS NOT IN THE HADITH", [
-            .versus(ArticleVersus.Side("The hadith", caption: "Narrated in **Bukhari and Muslim**. It states the count and the promise, and stops there."),
-            ArticleVersus.Side("The numbered list", caption: "Appears in **Jami‘ at-Tirmidhi 3507**, an addition the scholars of hadith grade **Da‘if**, weak. It is a scholarly compilation."), quranic: false, correct: .left),
+            .versus(ArticleVersus.Side("The hadith", caption: "Narrated in **Bukhārī and Muslim**. It states the count and the promise, and stops there."),
+            ArticleVersus.Side("The numbered list", caption: "Appears in **Jāmiʿ at-Tirmidhī 3507**, an addition the scholars of hadith grade **Ḍaʿīf**, weak. It is a scholarly compilation."), quranic: false, correct: .left),
             .figure("listGrid"),
         ]),
         ArticleSection("THE NAMES IN THE QURAN", [
             .figure("hashrNames"),
         ]),
         ArticleSection("HOW THEY ARE AFFIRMED", [
-            .tree("IlHaad", arabic: "إِلحَاد", note: "Deviation in His names, which Allah warns against (7:180)", branches: [
+            .tree("Ilḥād", arabic: "إِلحَاد", note: "Deviation in His names, which Allah warns against (7:180)", branches: [
                 ArticleBranch("Denying", "Denying a name He affirmed"),
                 ArticleBranch("Inventing", "Giving Him a name He never gave Himself"),
                 ArticleBranch("Twisting", "Twisting a name away from its meaning"),
@@ -2224,14 +2216,14 @@ enum ArticleVisuals {
                 ArticleBranch("Idols", "Carved from stone and wood."),
                 ArticleBranch("Spirits of the dead"),
                 ArticleBranch("Sacred trees and stones"),
-                ArticleBranch("The sun, moon, and stars", "Whatever sets and vanishes cannot be a lord, as Ibrahim saw."),
+                ArticleBranch("The sun, moon, and stars", "Whatever sets and vanishes cannot be a lord, as Ibrāhīm saw."),
                 ArticleBranch("The spirits of places"),
             ]),
             .chain([
-                ArticleChainLink("Righteous men", "Wadd, Suwaa‘, Yaghooth, Ya‘ooq, and NaSr were their names"),
+                ArticleChainLink("Righteous men", "Wadd, Suwāʿ, Yaghūth, Yaʿūq, and Naṣr were their names"),
                 ArticleChainLink("Excess in honouring them", "Every idol began this way"),
-                ArticleChainLink("The idols of the people of Nuh", "Bearing the names of those men"),
-            ], caption: "How idol worship began, as Ibn Abbas explained (Sahih al-Bukhari 4920)"),
+                ArticleChainLink("The idols of the people of Nūḥ", "Bearing the names of those men"),
+            ], caption: "How idol worship began, as Ibn ʿAbbās explained (Ṣaḥīḥ al-Bukhārī 4920)"),
         ]),
         ArticleSection("1. THE PAGANS ADMIT THE CREATOR", [
             .chain([
@@ -2252,7 +2244,7 @@ enum ArticleVisuals {
         ArticleSection("4. THE END OF THE IDOLS", [
             .stats([
                 ArticleStat("8 AH", "the Prophet ﷺ entered Makkah"),
-                ArticleStat("360", "idols struck around the Ka‘bah"),
+                ArticleStat("360", "idols struck around the Kaʿbah"),
             ]),
             .figure("idolsMap"),
         ]),
@@ -2282,9 +2274,9 @@ enum ArticleVisuals {
                 ["Voluntary", "May be prayed seated, facing wherever the plane is heading"],
             ]),
         ]),
-        ArticleSection("WUDU ON BOARD", [
-            .tree("WuDu on board", branches: [
-                ArticleBranch("Water", "Use the basin, with little water. Wipe over socks you put on while in wuDu instead of washing your feet."),
+        ArticleSection("WUḌŪʾ ON BOARD", [
+            .tree("Wuḍūʾ on board", branches: [
+                ArticleBranch("Water", "Use the basin, with little water. Wipe over socks you put on while in wuḍūʾ instead of washing your feet."),
                 ArticleBranch("No usable water", "Make tayammum on a surface that carries dust."),
                 ArticleBranch("Neither water nor dust", "Pray as you are before you let the time pass."),
             ]),
@@ -2297,7 +2289,7 @@ enum ArticleVisuals {
 
     private static let prophetAdamView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Adam (peace be upon him) is the first man and the first prophet, whom Allah created with His own hand and taught the names of all things."),
+            .lead("In short: Ādam (peace be upon him) is the first man and the first prophet, whom Allah created with His own hand and taught the names of all things."),
             .figure("adamSteps"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2306,14 +2298,14 @@ enum ArticleVisuals {
         ArticleSection("HIS STORY", [
             .timeline([
                 ArticleMoment("The Garden", "Settled there with his wife", "Allah permitted them everything in it but one tree."),
-                ArticleMoment("The tree", "ShayTaan whispered until they ate from it", "The Quran says they both ate, and does not blame the woman for it."),
-                ArticleMoment("The return", "Adam turned back to his Lord", "He did not argue or persist, and Allah taught him the very words with which to do it."),
+                ArticleMoment("The tree", "Shayṭān whispered until they ate from it", "The Quran says they both ate, and does not blame the woman for it."),
+                ArticleMoment("The return", "Ādam turned back to his Lord", "He did not argue or persist, and Allah taught him the very words with which to do it."),
                 ArticleMoment("The earth", "Sent down, but not abandoned", "Allah promised guidance, and made the response to it the dividing line."),
             ], title: "From the Garden to the earth"),
         ]),
         ArticleSection("LESSONS", [
-            .versus(ArticleVersus.Side("Iblis", caption: "He sinned, and refused to repent."),
-            ArticleVersus.Side("Adam", caption: "He sinned, and he repented. His repentance restored him."), quranic: false, correct: .right),
+            .versus(ArticleVersus.Side("Iblīs", caption: "He sinned, and refused to repent."),
+            ArticleVersus.Side("Ādam", caption: "He sinned, and he repented. His repentance restored him."), quranic: false, correct: .right),
         ]),
         ArticleSection("HIS FULL STORY", [
             .door(.article("StoryAdamView")),
@@ -2322,14 +2314,14 @@ enum ArticleVisuals {
 
     private static let prophetAlyasaView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Alyasa (peace be upon him) is named twice in the Quran, both times among the chosen and the excellent, with no episode of his life related."),
+            .lead("In short: Alyasaʿ (peace be upon him) is named twice in the Quran, both times among the chosen and the excellent, with no episode of his life related."),
             .figure("holyLandMap"),
         ]),
         ArticleSection("AT A GLANCE", [
             .facts("alyasa"),
         ]),
         ArticleSection("WHAT IS AND IS NOT ESTABLISHED", [
-            .versus(ArticleVersus.Side("Not established", caption: "That he was the companion and successor of Ilyas. It is neither affirmed nor denied."),
+            .versus(ArticleVersus.Side("Not established", caption: "That he was the companion and successor of Ilyās. It is neither affirmed nor denied."),
             ArticleVersus.Side("What Allah states", caption: "His rank, stated twice: chosen above the worlds, and among the excellent."), quranic: false, correct: .right),
         ]),
         ArticleSection("HIS FULL STORY", [
@@ -2339,7 +2331,7 @@ enum ArticleVisuals {
 
     private static let prophetAyyubView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Ayyub (peace be upon him) lost his health, his wealth and his children, and the Quran names him the model of patience because he never complained of his Lord."),
+            .lead("In short: Ayyūb (peace be upon him) lost his health, his wealth and his children, and the Quran names him the model of patience because he never complained of his Lord."),
             .root("sabr"),
             .figure("ayyubSteps"),
         ]),
@@ -2351,7 +2343,7 @@ enum ArticleVisuals {
                 "He did not ask for removal",
                 "He did not ask why",
                 "He mentioned Allah's mercy before he mentioned his own need",
-            ], title: "How Ayyub called on his Lord"),
+            ], title: "How Ayyūb called on his Lord"),
             .chain([
                 ArticleChainLink("Given", "wealth, family and health"),
                 ArticleChainLink("Taken", "all of it, and he bore it for years"),
@@ -2366,7 +2358,7 @@ enum ArticleVisuals {
 
     private static let prophetDawudView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Dawud (peace be upon him) killed Jalut as a young man, was given kingship and the Zabur, and the mountains and birds joined him when he praised Allah."),
+            .lead("In short: Dāwūd (peace be upon him) killed Jālūt as a young man, was given kingship and the Zabūr, and the mountains and birds joined him when he praised Allah."),
             .figure("dawudNight"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2374,12 +2366,12 @@ enum ArticleVisuals {
         ]),
         ArticleSection("WHAT HE WAS GIVEN", [
             .checklist([
-                "**Kingship and wisdom**, after he killed Jalut",
-                "**The Zabur**, the Psalms",
+                "**Kingship and wisdom**, after he killed Jālūt",
+                "**The Zabūr**, the Psalms",
                 "**The mountains and the birds**, subjected to praise along with him",
                 "**Iron**, softened in his hands",
-            ], title: "What Dawud was given"),
-            .table("The worship of Dawud", columns: ["Worship", "His measure"], rows: [
+            ], title: "What Dāwūd was given"),
+            .table("The worship of Dāwūd", columns: ["Worship", "His measure"], rows: [
                 ["The night", "He slept half of it, prayed a third, and slept its last sixth"],
                 ["Fasting", "Every other day"],
             ], note: "The Prophet ﷺ called this the most beloved to Allah, not the most extreme."),
@@ -2410,7 +2402,7 @@ enum ArticleVisuals {
 
     private static let prophetHarunView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Harun (peace be upon him) was the brother Musa asked for, sent with him to Pharaoh, and left in charge when Musa went to the mountain."),
+            .lead("In short: Hārūn (peace be upon him) was the brother Mūsā asked for, sent with him to Pharaoh, and left in charge when Mūsā went to the mountain."),
             .figure("twoImrans"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2418,11 +2410,11 @@ enum ArticleVisuals {
         ]),
         ArticleSection("HIS STORY", [
             .timeline([
-                ArticleMoment("The request", "Musa asked for him by name", "He was more eloquent than Musa, and Musa said so."),
+                ArticleMoment("The request", "Mūsā asked for him by name", "He was more eloquent than Mūsā, and Mūsā said so."),
                 ArticleMoment("Before Pharaoh", "The two went together", "They were told together not to fear."),
-                ArticleMoment("Forty nights", "Musa left him over his people", "In his absence as-Saamiri made the calf. Harun warned them and they would not listen."),
-                ArticleMoment("Musa's return", "He seized his brother by the head and beard", "Harun had feared that acting against them would split the people. Musa then prayed for them both."),
-            ], title: "Beside Musa"),
+                ArticleMoment("Forty nights", "Mūsā left him over his people", "In his absence as-Sāmirī made the calf. Hārūn warned them and they would not listen."),
+                ArticleMoment("Mūsā's return", "He seized his brother by the head and beard", "Hārūn had feared that acting against them would split the people. Mūsā then prayed for them both."),
+            ], title: "Beside Mūsā"),
         ]),
         ArticleSection("HIS FULL STORY", [
             .door(.article("StoryHarunView")),
@@ -2431,7 +2423,7 @@ enum ArticleVisuals {
 
     private static let prophetHudView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Hud (peace be upon him) was sent to the people of ‘Ad, who were the strongest of their age, and their strength is what destroyed them."),
+            .lead("In short: Hūd (peace be upon him) was sent to the people of ʿĀd, who were the strongest of their age, and their strength is what destroyed them."),
             .figure("hudMap"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2442,10 +2434,10 @@ enum ArticleVisuals {
             ArticleVersus.Side("What it was", caption: "A wind Allah loosed against them for seven nights and eight days."), quranic: false, correct: .right),
             .chain([
                 ArticleChainLink("Their strength", "a physique and a power no people before them had"),
-                ArticleChainLink("Hud's warning", "he reminded them whose gift it was, and warned them in the valleys of al-AHqaaf"),
+                ArticleChainLink("Hūd's warning", "he reminded them whose gift it was, and warned them in the valleys of al-Aḥqāf"),
                 ArticleChainLink("Their answer", "they said their fathers did this, and dared him to bring the punishment"),
                 ArticleChainLink("The wind", "it left them fallen as though they were hollow trunks of palm trees"),
-            ], caption: "The story of ‘Ad in four steps"),
+            ], caption: "The story of ʿĀd in four steps"),
         ]),
         ArticleSection("HIS FULL STORY", [
             .door(.article("StoryHudView")),
@@ -2454,7 +2446,7 @@ enum ArticleVisuals {
 
     private static let prophetIbrahimView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Ibrahim (peace be upon him) is the friend of Allah and the father of the prophets, who broke his people's idols, was thrown into the fire, and was ready to sacrifice his son."),
+            .lead("In short: Ibrāhīm (peace be upon him) is the friend of Allah and the father of the prophets, who broke his people's idols, was thrown into the fire, and was ready to sacrifice his son."),
             .root("khalil"),
             .figure("ibrahimMap"),
         ]),
@@ -2463,7 +2455,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("THE IDOLS AND THE FIRE", [
             .chain([
-                ArticleChainLink("He reasoned with them", "his people, and his own father Aazar, carved and worshipped idols"),
+                ArticleChainLink("He reasoned with them", "his people, and his own father Āzar, carved and worshipped idols"),
                 ArticleChainLink("He broke the idols", "all but the largest"),
                 ArticleChainLink("He told them to ask the idols", "he said the largest had done it, and they were forced to admit that idols do not speak"),
                 ArticleChainLink("They built a fire", "and he was thrown in"),
@@ -2472,16 +2464,16 @@ enum ArticleVisuals {
         ]),
         ArticleSection("THE SACRIFICE", [
             .timeline([
-                ArticleMoment("In old age", "Allah gave him a son", "The Quran does not name him in this passage. The stronger view is that he was **Isma‘il**."),
+                ArticleMoment("In old age", "Allah gave him a son", "The Quran does not name him in this passage. The stronger view is that he was **Ismāʿīl**."),
                 ArticleMoment("The dream", "He was commanded to sacrifice him", "He did not hide it from the boy. He asked him."),
                 ArticleMoment("The reply", "The son would be found among the patient", "By Allah's will, he said."),
                 ArticleMoment("The submission", "Both submitted, and he laid him down"),
-                ArticleMoment("The ransom", "Allah called out", "He ransomed the boy with a great sacrifice. Muslims commemorate this every year at **Eid al-ADHa**."),
+                ArticleMoment("The ransom", "Allah called out", "He ransomed the boy with a great sacrifice. Muslims commemorate this every year at **ʿĪd al-Aḍḥā**."),
             ], title: "The sacrifice, step by step"),
             .figure("onlySon"),
         ]),
-        ArticleSection("THE KA‘BAH AND THE CALL", [
-            .versus(ArticleVersus.Side("What he left", caption: "His wife Hajar and the infant Isma‘il, in a barren valley with no crop and no water."),
+        ArticleSection("THE KAʿBAH AND THE CALL", [
+            .versus(ArticleVersus.Side("What he left", caption: "His wife Hājar and the infant Ismāʿīl, in a barren valley with no crop and no water."),
             ArticleVersus.Side("What came of it", caption: "Zamzam sprang there, and the valley he left them in is Makkah."), quranic: false),
         ]),
         ArticleSection("HIS FULL STORY", [
@@ -2491,7 +2483,7 @@ enum ArticleVisuals {
 
     private static let prophetIdrisView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Idris (peace be upon him) is praised in the Quran as a man of truth and a prophet whom Allah raised to a high station."),
+            .lead("In short: Idrīs (peace be upon him) is praised in the Quran as a man of truth and a prophet whom Allah raised to a high station."),
         ]),
         ArticleSection("AT A GLANCE", [
             .facts("idris"),
@@ -2504,7 +2496,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("WHAT IS AND IS NOT ESTABLISHED", [
             .versus(ArticleVersus.Side("Not established", caption: "That he is Enoch, that he was the first to write with the pen and the first to sew garments, and that he was raised alive to the heavens."),
-            ArticleVersus.Side("Authentic", caption: "The Prophet ﷺ met him in the fourth heaven on the night of the Mi‘raaj (Sahih Muslim 162)."), quranic: false, correct: .right),
+            ArticleVersus.Side("Authentic", caption: "The Prophet ﷺ met him in the fourth heaven on the night of the Miʿrāj (Ṣaḥīḥ Muslim 162)."), quranic: false, correct: .right),
             .figure("idrisVoices"),
         ]),
         ArticleSection("HIS FULL STORY", [
@@ -2514,7 +2506,7 @@ enum ArticleVisuals {
 
     private static let prophetIlyasView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Ilyas (peace be upon him) was sent to a people who worshipped an idol called Ba‘l, and he called them back to Allah alone."),
+            .lead("In short: Ilyās (peace be upon him) was sent to a people who worshipped an idol called Baʿl, and he called them back to Allah alone."),
             .figure("ilyasMap"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2522,7 +2514,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("HIS STORY", [
             .versus(ArticleVersus.Side("Not established", caption: "The many stories told of him, including that he is still alive."),
-            ArticleVersus.Side("What the Quran gives", caption: "He called a people who had taken the idol Ba‘l beside Allah, and they denied him. Allah names him among the guided, in the line of Ibrahim."), quranic: false, correct: .right),
+            ArticleVersus.Side("What the Quran gives", caption: "He called a people who had taken the idol Baʿl beside Allah, and they denied him. Allah names him among the guided, in the line of Ibrāhīm."), quranic: false, correct: .right),
         ]),
         ArticleSection("HIS FULL STORY", [
             .door(.article("StoryIlyasView")),
@@ -2531,7 +2523,7 @@ enum ArticleVisuals {
 
     private static let prophetIsaView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Isa (peace be upon him) was born to Maryam without a father, given the Injil, raised up by Allah before he could be killed, and will return before the Hour. He is a servant of Allah, not His son."),
+            .lead("In short: ʿĪsā (peace be upon him) was born to Maryam without a father, given the Injīl, raised up by Allah before he could be killed, and will return before the Hour. He is a servant of Allah, not His son."),
             .root("masih"),
             .figure("isaReturn"),
         ]),
@@ -2540,7 +2532,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("HIS BIRTH AND SIGNS", [
             .timeline([
-                ArticleMoment("His creation", "Created without a father", "The Quran compares it to the creation of Adam, who had neither father nor mother."),
+                ArticleMoment("His creation", "Created without a father", "The Quran compares it to the creation of Ādam, who had neither father nor mother."),
                 ArticleMoment("His birth", "Maryam bore him alone under a palm tree", "She had withdrawn to a remote place."),
                 ArticleMoment("In the cradle", "He spoke as an infant", "Her people had accused her. His first recorded words are **“Indeed, I am the servant of Allah”** (Quran 19:30)."),
                 ArticleMoment("His signs", "A bird from clay, healing, reviving the dead", "He healed the blind and the leper. The Quran attaches **by Allah's permission** to each one."),
@@ -2552,8 +2544,8 @@ enum ArticleVisuals {
                 ArticleChainLink("Neither killed nor crucified", "the Quran states it directly"),
                 ArticleChainLink("Raised", "Allah raised him to Himself"),
                 ArticleChainLink("He will return", "before the Day of Judgement"),
-                ArticleChainLink("He will break the cross", "and rule by the Sharee‘ah of Muhammad ﷺ"),
-            ], caption: "What happened to Isa, and what is to come"),
+                ArticleChainLink("He will break the cross", "and rule by the Sharīʿah of Muḥammad ﷺ"),
+            ], caption: "What happened to ʿĪsā, and what is to come"),
         ]),
         ArticleSection("WHAT MUSLIMS DO NOT BELIEVE", [
             .versus(ArticleVersus.Side("What Muslims reject", caption: "That he is Allah, or the son of Allah, or one of three. To claim it is **shirk**."),
@@ -2567,7 +2559,7 @@ enum ArticleVisuals {
 
     private static let prophetIshaqView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Ishaq (peace be upon him) was the son given to Ibrahim and Sarah in old age as glad tidings, and a prophet from whose line came the prophets of the Children of Israel."),
+            .lead("In short: Isḥāq (peace be upon him) was the son given to Ibrāhīm and Sārah in old age as glad tidings, and a prophet from whose line came the prophets of the Children of Israel."),
             .figure("ibrahimTree"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2575,15 +2567,15 @@ enum ArticleVisuals {
         ]),
         ArticleSection("OVERVIEW", [
             .chain([
-                ArticleChainLink("Ibrahim and Sarah", "his parents"),
-                ArticleChainLink("Ishaq", "the second son of Ibrahim"),
+                ArticleChainLink("Ibrāhīm and Sārah", "his parents"),
+                ArticleChainLink("Ishaq", "the second son of Ibrāhīm"),
                 ArticleChainLink("Ya‘qub", "his son"),
-                ArticleChainLink("The twelve tribes", "came from Ya‘qub"),
+                ArticleChainLink("The twelve tribes", "came from Yaʿqūb"),
                 ArticleChainLink("The prophets of the Children of Israel", "almost every prophet sent to them"),
-            ], caption: "What came through Ishaq"),
+            ], caption: "What came through Isḥāq"),
         ]),
         ArticleSection("HIS STORY", [
-            .versus(ArticleVersus.Side("Sarah", caption: "Old and barren. She laughed in astonishment at the news."),
+            .versus(ArticleVersus.Side("Sārah", caption: "Old and barren. She laughed in astonishment at the news."),
             ArticleVersus.Side("The news", caption: "A son, a prophet, and a line of prophets after him."), quranic: false),
         ]),
         ArticleSection("HIS FULL STORY", [
@@ -2593,7 +2585,7 @@ enum ArticleVisuals {
 
     private static let prophetIsmailView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Isma‘il (peace be upon him) is the son Ibrahim was commanded to sacrifice, who helped him raise the Ka‘bah, and the forefather of Prophet Muhammad."),
+            .lead("In short: Ismāʿīl (peace be upon him) is the son Ibrāhīm was commanded to sacrifice, who helped him raise the Kaʿbah, and the forefather of Prophet Muḥammad."),
             .figure("ibrahimTree"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2602,14 +2594,14 @@ enum ArticleVisuals {
         ArticleSection("OVERVIEW", [
             .chain([
                 ArticleChainLink("Ibrahim", "his father"),
-                ArticleChainLink("Isma‘il", "the elder son, born to Hajar"),
-                ArticleChainLink("The Arabs of the Hijaz", "descend from him"),
-                ArticleChainLink("Prophet Muhammad ﷺ", "through him"),
+                ArticleChainLink("Isma‘il", "the elder son, born to Ḥajar"),
+                ArticleChainLink("The Arabs of the Ḥijāz", "descend from him"),
+                ArticleChainLink("Prophet Muḥammad ﷺ", "through him"),
             ], caption: "The line to the last of the prophets"),
         ]),
         ArticleSection("HIS STORY", [
             .timeline([
-                ArticleMoment("As an infant", "Left with his mother Hajar in the valley of Makkah", "Zamzam sprang for him there."),
+                ArticleMoment("As an infant", "Left with his mother Hājar in the valley of Makkah", "Zamzam sprang for him there."),
                 ArticleMoment("As a boy", "The one his father saw in the dream", "His answer when told of it is the reason he is honoured."),
                 ArticleMoment("When he was grown", "He raised the foundations of the House with his father", "The two of them prayed while they built."),
             ], title: "Three stages of his life"),
@@ -2621,7 +2613,7 @@ enum ArticleVisuals {
 
     private static let prophetLutView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Lut (peace be upon him) was sent to a people who invented an obscenity no nation had committed before, and they were destroyed for it."),
+            .lead("In short: Lūṭ (peace be upon him) was sent to a people who invented an obscenity no nation had committed before, and they were destroyed for it."),
             .figure("lutMap"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2643,7 +2635,7 @@ enum ArticleVisuals {
 
     private static let prophetMuhammadView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Muhammad (peace and blessings be upon him) is the final Messenger, sent to all of humanity, given the Quran, and the example every Muslim follows."),
+            .lead("In short: Muḥammad (peace and blessings be upon him) is the final Messenger, sent to all of humanity, given the Quran, and the example every Muslim follows."),
             .root("muhammad"),
             .figure("seerahYears"),
         ]),
@@ -2668,7 +2660,7 @@ enum ArticleVisuals {
 
     private static let prophetMusaView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Musa (peace be upon him) is the prophet Allah spoke to directly, who confronted Pharaoh, brought the Children of Israel out of Egypt, and received the Torah."),
+            .lead("In short: Mūsā (peace be upon him) is the prophet Allah spoke to directly, who confronted Pharaoh, brought the Children of Israel out of Egypt, and received the Torah."),
             .root("kalim"),
             .figure("musaMap"),
         ]),
@@ -2688,7 +2680,7 @@ enum ArticleVisuals {
         ArticleSection("THE CALL AND PHARAOH", [
             .chain([
                 ArticleChainLink("The magicians were gathered"),
-                ArticleChainLink("Musa's staff", "swallowed what they had made"),
+                ArticleChainLink("Mūsā's staff", "swallowed what they had made"),
                 ArticleChainLink("They knew at once", "that it was not magic"),
                 ArticleChainLink("They believed on the spot"),
                 ArticleChainLink("Their answer to Pharaoh", "he threatened to crucify them, and their answer is one of the great statements of faith in the Quran"),
@@ -2709,7 +2701,7 @@ enum ArticleVisuals {
 
     private static let prophetNuhView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Nuh (peace be upon him) called his people to Allah alone for 950 years, and when they refused, Allah saved him and the believers in the ark and drowned the rest."),
+            .lead("In short: Nūḥ (peace be upon him) called his people to Allah alone for 950 years, and when they refused, Allah saved him and the believers in the ark and drowned the rest."),
             .figure("nuhMap"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2720,7 +2712,7 @@ enum ArticleVisuals {
                 ArticleChainLink("Righteous men", "the idols carried their names"),
                 ArticleChainLink("Their images", "made after them"),
                 ArticleChainLink("Idols", "the images came to be worshipped"),
-            ], caption: "How the idols of Nuh's people began"),
+            ], caption: "How the idols of Nūḥ's people began"),
             .timeline([
                 ArticleMoment("950 years", "He called his people", "They clung to the idols of their fathers."),
                 ArticleMoment("At the end", "He prayed against them", "Only after every approach had failed."),
@@ -2736,13 +2728,13 @@ enum ArticleVisuals {
 
     private static let prophetPillarView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Prophet Muhammad (peace and blessings be upon him) is the final messenger of Allah, sent as a mercy to all creation. He conveyed the Quran and embodied it in his character."),
+            .lead("In short: Prophet Muḥammad (peace and blessings be upon him) is the final messenger of Allah, sent as a mercy to all creation. He conveyed the Quran and embodied it in his character."),
             .root("muhammad"),
         ]),
         ArticleSection("OVERVIEW", [
             .timeline([
-                ArticleMoment("Around 570 CE", "Born in Makkah", "Into the noble tribe of Quraysh. Orphaned young, he became known as **Al-Ameen**, “the Trustworthy.”"),
-                ArticleMoment("Age 40", "The first revelation", "In the cave of Hira, through the angel Jibril: the beginning of his prophethood and of the revelation of the Quran."),
+                ArticleMoment("Around 570 CE", "Born in Makkah", "Into the noble tribe of Quraysh. Orphaned young, he became known as **Al-Amīn**, “the Trustworthy.”"),
+                ArticleMoment("Age 40", "The first revelation", "In the cave of Ḥirāʾ, through the angel Jibrīl: the beginning of his prophethood and of the revelation of the Quran."),
                 ArticleMoment("Age 63", "He passed away in Madinah", "He left behind the Quran and Sunnah as guidance for humanity."),
             ], title: "His life in brief"),
         ]),
@@ -2763,7 +2755,7 @@ enum ArticleVisuals {
 
     private static let prophetSalihView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Salih (peace be upon him) was sent to Thamud with a she-camel as a clear sign, and when they hamstrung her the punishment came."),
+            .lead("In short: Ṣāliḥ (peace be upon him) was sent to Thamūd with a she-camel as a clear sign, and when they hamstrung her the punishment came."),
             .figure("salihMap"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2776,7 +2768,7 @@ enum ArticleVisuals {
                 ArticleMoment("The demand", "They asked for a sign"),
                 ArticleMoment("The sign", "Allah sent them a she-camel as a trial", "A share of the water was hers alone."),
                 ArticleMoment("The hamstringing", "The wretched one among them was roused to it", "And they hamstrung her."),
-                ArticleMoment("Three days", "The time Salih gave them"),
+                ArticleMoment("Three days", "The time Ṣāliḥ gave them"),
                 ArticleMoment("The third day", "The cry seized them", "They lay lifeless in their homes."),
             ], title: "From the sign to the cry"),
         ]),
@@ -2787,7 +2779,7 @@ enum ArticleVisuals {
 
     private static let prophetShuaybView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Shu‘ayb (peace be upon him) was sent to Madyan, a people who cheated in weights and measures, and he tied honest trade directly to faith."),
+            .lead("In short: Shuʿayb (peace be upon him) was sent to Madyan, a people who cheated in weights and measures, and he tied honest trade directly to faith."),
             .figure("shuaybMap"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2795,9 +2787,9 @@ enum ArticleVisuals {
         ]),
         ArticleSection("HIS STORY", [
             .versus(ArticleVersus.Side("Madyan", caption: "They mocked him for thinking prayer had anything to do with their wealth."),
-            ArticleVersus.Side("Shu‘ayb", caption: "Worship and honest dealing are one religion, not two."), quranic: false, correct: .right),
-            .versus(ArticleVersus.Side("Commonly said", caption: "That the father of the two women in Madyan, whom Musa served ten years, was Shu‘ayb."),
-            ArticleVersus.Side("What the Quran says", caption: "It does not name that father. The identification of him as Shu‘ayb is not established."), quranic: false, correct: .right),
+            ArticleVersus.Side("Shuʿayb", caption: "Worship and honest dealing are one religion, not two."), quranic: false, correct: .right),
+            .versus(ArticleVersus.Side("Commonly said", caption: "That the father of the two women in Madyan, whom Mūsā served ten years, was Shuʿayb."),
+            ArticleVersus.Side("What the Quran says", caption: "It does not name that father. The identification of him as Shuʿayb is not established."), quranic: false, correct: .right),
         ]),
         ArticleSection("HIS FULL STORY", [
             .door(.article("StoryShuaybView")),
@@ -2806,7 +2798,7 @@ enum ArticleVisuals {
 
     private static let prophetSulaymanView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Sulayman (peace be upon him) was given a kingdom like no one after him, understood the speech of birds and ants, and ruled over the jinn and the wind."),
+            .lead("In short: Sulaymān (peace be upon him) was given a kingdom like no one after him, understood the speech of birds and ants, and ruled over the jinn and the wind."),
             .figure("sulaymanMap"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2815,19 +2807,19 @@ enum ArticleVisuals {
         ArticleSection("HIS STORY", [
             .table("Four episodes of his story", columns: ["Episode", "What happened", "His response"], rows: [
                 ["The ant", "He overheard her warn her colony", "Gratitude for the power, not pride"],
-                ["The hoopoe", "It brought news of a queen in Saba", "He checked the report before acting"],
+                ["The hoopoe", "It brought news of a queen in Sabaʾ", "He checked the report before acting"],
                 ["The letter", "He sent it to the queen", "It called her to Islam, not to himself"],
                 ["The throne", "Brought in the time it takes to blink", "About himself, not about the marvel"],
             ]),
             .chain([
-                ArticleChainLink("Sulayman died", "the jinn made to labour for him did not know it"),
+                ArticleChainLink("Sulaymān died", "the jinn made to labour for him did not know it"),
                 ArticleChainLink("A worm ate through his staff", "and he fell"),
                 ArticleChainLink("The jinn do not know the unseen", "the Quran gives this as the proof"),
             ], caption: "What his death proved"),
         ]),
         ArticleSection("MAGIC IS NOT HIS", [
             .versus(ArticleVersus.Side("The false association", caption: "Magic, and talismans bearing his name."),
-            ArticleVersus.Side("The truth", caption: "Magic is **kufr**, disbelief, and Sulayman did not disbelieve. Any amulet, seal or ring sold in his name is a lie against a prophet."), quranic: false, correct: .right),
+            ArticleVersus.Side("The truth", caption: "Magic is **kufr**, disbelief, and Sulaymān did not disbelieve. Any amulet, seal or ring sold in his name is a lie against a prophet."), quranic: false, correct: .right),
         ]),
         ArticleSection("HIS FULL STORY", [
             .door(.article("StorySulaymanView")),
@@ -2836,7 +2828,7 @@ enum ArticleVisuals {
 
     private static let prophetYahyaView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Yahya (peace be upon him) was given wisdom as a child, and Allah greeted him with peace on the day he was born, the day he dies, and the day he is raised."),
+            .lead("In short: Yaḥyā (peace be upon him) was given wisdom as a child, and Allah greeted him with peace on the day he was born, the day he dies, and the day he is raised."),
             .figure("imranTree"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2849,12 +2841,12 @@ enum ArticleVisuals {
                 "Given wisdom as a child",
                 "Dutiful to his parents",
                 "Not arrogant or disobedient",
-            ], title: "What Allah says of Yahya"),
+            ], title: "What Allah says of Yaḥyā"),
             .timeline([
                 ArticleMoment("His birth", "Peace on the day he was born"),
                 ArticleMoment("His death", "Peace on the day he dies"),
-                ArticleMoment("His resurrection", "Peace on the day he is raised", "The same threefold greeting is given to Isa."),
-            ], title: "Allah's greeting of peace to Yahya"),
+                ArticleMoment("His resurrection", "Peace on the day he is raised", "The same threefold greeting is given to ʿĪsā."),
+            ], title: "Allah's greeting of peace to Yaḥyā"),
         ]),
         ArticleSection("HIS FULL STORY", [
             .door(.article("StoryYahyaView")),
@@ -2863,7 +2855,7 @@ enum ArticleVisuals {
 
     private static let prophetYaqubView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Ya‘qub (peace be upon him), also called Isra’il, is the father of the twelve tribes, whose patience at losing Yusuf the Quran holds up as beautiful patience."),
+            .lead("In short: Yaʿqūb (peace be upon him), also called Isrāʾīl, is the father of the twelve tribes, whose patience at losing Yūsuf the Quran holds up as beautiful patience."),
             .root("sabr"),
             .figure("yaqubMap"),
         ]),
@@ -2871,9 +2863,9 @@ enum ArticleVisuals {
             .facts("yaqub"),
         ]),
         ArticleSection("HIS STORY", [
-            .term("Sabrun jameel", arabic: "صَبرٌ جَمِيل", meaning: "Beautiful patience: grief borne without complaint to anyone but Allah."),
+            .term("Ṣabrun jamīl", arabic: "صَبرٌ جَمِيل", meaning: "Beautiful patience: grief borne without complaint to anyone but Allah."),
             .timeline([
-                ArticleMoment("The dream", "Yusuf told him of it", "He understood at once what it meant and what his brothers would do."),
+                ArticleMoment("The dream", "Yūsuf told him of it", "He understood at once what it meant and what his brothers would do."),
                 ArticleMoment("The shirt", "They brought it stained with false blood", "He did not scream or curse. He answered with beautiful patience."),
                 ArticleMoment("His grief", "He wept until his eyes turned white", "He lost his second son too, and still he did not despair."),
                 ArticleMoment("On his deathbed", "He gathered his sons", "He asked them one question: what they would worship after him."),
@@ -2886,7 +2878,7 @@ enum ArticleVisuals {
 
     private static let prophetYunusView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Yunus (peace be upon him) left his people without permission, was swallowed by the whale, and the dua he made in that darkness is answered for anyone who says it."),
+            .lead("In short: Yūnus (peace be upon him) left his people without permission, was swallowed by the whale, and the duʿāʾ he made in that darkness is answered for anyone who says it."),
             .figure("yunusMap"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2894,10 +2886,10 @@ enum ArticleVisuals {
         ]),
         ArticleSection("HIS STORY", [
             .chain([
-                ArticleChainLink("Allah's oneness and perfection", "his dua declares these first"),
+                ArticleChainLink("Allah's oneness and perfection", "his duʿāʾ declares these first"),
                 ArticleChainLink("His own wrong", "only then does he confess"),
                 ArticleChainLink("The answer", "that order is why it is answered"),
-            ], caption: "The order of the Dua of Yunus"),
+            ], caption: "The order of the Duʿāʾ of Yūnus"),
             .timeline([
                 ArticleMoment("His people", "He called them and they did not answer", "He left them in anger, before he was given permission to."),
                 ArticleMoment("The ship", "Lots were drawn", "He was thrown into the sea and swallowed by the whale."),
@@ -2912,7 +2904,7 @@ enum ArticleVisuals {
 
     private static let prophetYusufView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Yusuf (peace be upon him) was thrown in a well by his brothers, sold as a slave, imprisoned though innocent, raised to authority over Egypt, and then forgave them all."),
+            .lead("In short: Yūsuf (peace be upon him) was thrown in a well by his brothers, sold as a slave, imprisoned though innocent, raised to authority over Egypt, and then forgave them all."),
             .figure("yusufSteps"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2924,7 +2916,7 @@ enum ArticleVisuals {
                 ArticleMoment("The well", "His brothers threw him into the bottom of it", "They came back at nightfall weeping, with a false-bloodied shirt."),
                 ArticleMoment("Sold in Egypt", "A caravan drew him out", "It sold him for a trifling price, and he grew up in the house of a man of rank."),
                 ArticleMoment("The locked doors", "The man's wife sought to seduce him", "His answer was one sentence, and he chose prison over her."),
-                ArticleMoment("Prison", "He remained there several years", "He called two fellow prisoners to tawHeed before he interpreted their dreams."),
+                ArticleMoment("Prison", "He remained there several years", "He called two fellow prisoners to tawḥīd before he interpreted their dreams."),
                 ArticleMoment("The king's dream", "Summoned, he refused to leave", "Not until his innocence was established. The women confessed."),
                 ArticleMoment("Authority", "Over the storehouses of Egypt"),
                 ArticleMoment("His brothers", "They came seeking food and did not know him", "When he finally told them, he did not take a single thing back from them."),
@@ -2937,7 +2929,7 @@ enum ArticleVisuals {
 
     private static let prophetZakariyaView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Zakariya (peace be upon him) was an old man with a barren wife who asked Allah for an heir in private, and was given Yahya."),
+            .lead("In short: Zakariyyā (peace be upon him) was an old man with a barren wife who asked Allah for an heir in private, and was given Yaḥyā."),
             .figure("imranTree"),
         ]),
         ArticleSection("AT A GLANCE", [
@@ -2945,7 +2937,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("HIS STORY", [
             .versus(ArticleVersus.Side("The impossibility", caption: "He was old, his bones had weakened, his head was aflame with grey, and his wife had been barren all her life."),
-            ArticleVersus.Side("The answer", caption: "News of a son, and Allah named the child Himself: Yahya."), quranic: false),
+            ArticleVersus.Side("The answer", caption: "News of a son, and Allah named the child Himself: Yaḥyā."), quranic: false),
         ]),
         ArticleSection("HIS FULL STORY", [
             .door(.article("StoryZakariyyaView")),
@@ -2954,7 +2946,7 @@ enum ArticleVisuals {
 
     private static let prophetsView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Allah sent prophets to call people to worship Him alone, from Adam to the final Messenger, Muhammad."),
+            .lead("In short: Allah sent prophets to call people to worship Him alone, from Ādam to the final Messenger, Muḥammad."),
             .root("nabi"),
             .figure("namedBars"),
         ]),
@@ -2962,105 +2954,105 @@ enum ArticleVisuals {
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetAdamView() }) {
-                        ProphetLinkRow(name: "Adam", arabic: "آدَم", sentTo: "The first man, and the first prophet")
+                        ProphetLinkRow(name: "Ādam", arabic: "آدَم", sentTo: "The first man, and the first prophet")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetIdrisView() }) {
-                        ProphetLinkRow(name: "Idris", arabic: "إِدرِيس", sentTo: "Raised by Allah to a high station")
+                        ProphetLinkRow(name: "Idrīs", arabic: "إِدرِيس", sentTo: "Raised by Allah to a high station")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetNuhView() }) {
-                        ProphetLinkRow(name: "Nuh", arabic: "نُوح", sentTo: "Sent to his people for 950 years")
+                        ProphetLinkRow(name: "Nūḥ", arabic: "نُوح", sentTo: "Sent to his people for 950 years")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetHudView() }) {
-                        ProphetLinkRow(name: "Hud", arabic: "هُود", sentTo: "Sent to ‘Ad, of the sand dunes")
+                        ProphetLinkRow(name: "Hūd", arabic: "هُود", sentTo: "Sent to ʿĀd, of the sand dunes")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetSalihView() }) {
-                        ProphetLinkRow(name: "Salih", arabic: "صَالِح", sentTo: "Sent to Thamud, of al-Hijr")
+                        ProphetLinkRow(name: "Ṣāliḥ", arabic: "صَالِح", sentTo: "Sent to Thamūd, of al-Ḥijr")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetIbrahimView() }) {
-                        ProphetLinkRow(name: "Ibrahim", arabic: "إِبرَاهِيم", sentTo: "The friend of Allah, father of the prophets")
+                        ProphetLinkRow(name: "Ibrāhīm", arabic: "إِبرَاهِيم", sentTo: "The friend of Allah, father of the prophets")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetLutView() }) {
-                        ProphetLinkRow(name: "Lut", arabic: "لُوط", sentTo: "Sent to the cities of the plain")
+                        ProphetLinkRow(name: "Lūṭ", arabic: "لُوط", sentTo: "Sent to the cities of the plain")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetIsmailView() }) {
-                        ProphetLinkRow(name: "Isma‘il", arabic: "إِسمَاعِيل", sentTo: "True to his promise; built the Ka‘bah")
+                        ProphetLinkRow(name: "Ismāʿīl", arabic: "إِسمَاعِيل", sentTo: "True to his promise; built the Kaʿbah")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetIshaqView() }) {
-                        ProphetLinkRow(name: "Ishaq", arabic: "إِسحَاق", sentTo: "The glad tidings given to Ibrahim")
+                        ProphetLinkRow(name: "Isḥāq", arabic: "إِسحَاق", sentTo: "The glad tidings given to Ibrāhīm")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetYaqubView() }) {
-                        ProphetLinkRow(name: "Ya‘qub", arabic: "يَعقُوب", sentTo: "Isra’il, father of the twelve tribes")
+                        ProphetLinkRow(name: "Yaʿqūb", arabic: "يَعقُوب", sentTo: "Isrāʾīl, father of the twelve tribes")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetYusufView() }) {
-                        ProphetLinkRow(name: "Yusuf", arabic: "يُوسُف", sentTo: "The best of stories, told in full")
+                        ProphetLinkRow(name: "Yūsuf", arabic: "يُوسُف", sentTo: "The best of stories, told in full")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetAyyubView() }) {
-                        ProphetLinkRow(name: "Ayyub", arabic: "أَيُّوب", sentTo: "An excellent servant, patient in loss")
+                        ProphetLinkRow(name: "Ayyūb", arabic: "أَيُّوب", sentTo: "An excellent servant, patient in loss")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetShuaybView() }) {
-                        ProphetLinkRow(name: "Shu‘ayb", arabic: "شُعَيب", sentTo: "Sent to Madyan, on honest trade")
+                        ProphetLinkRow(name: "Shuʿayb", arabic: "شُعَيب", sentTo: "Sent to Madyan, on honest trade")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetMusaView() }) {
-                        ProphetLinkRow(name: "Musa", arabic: "مُوسَى", sentTo: "Spoken to by Allah; given the Torah")
+                        ProphetLinkRow(name: "Mūsā", arabic: "مُوسَى", sentTo: "Spoken to by Allah; given the Torah")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetHarunView() }) {
-                        ProphetLinkRow(name: "Harun", arabic: "هَارُون", sentTo: "Given to Musa as an answered prayer")
+                        ProphetLinkRow(name: "Hārūn", arabic: "هَارُون", sentTo: "Given to Mūsā as an answered prayer")
                     }
                 })
             },
@@ -3074,63 +3066,63 @@ enum ArticleVisuals {
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetDawudView() }) {
-                        ProphetLinkRow(name: "Dawud", arabic: "دَاوُود", sentTo: "Prophet and king; given the Zabur")
+                        ProphetLinkRow(name: "Dāwūd", arabic: "دَاوُود", sentTo: "Prophet and king; given the Zabūr")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetSulaymanView() }) {
-                        ProphetLinkRow(name: "Sulayman", arabic: "سُلَيمَان", sentTo: "Given a kingdom like no one after him")
+                        ProphetLinkRow(name: "Sulaymān", arabic: "سُلَيمَان", sentTo: "Given a kingdom like no one after him")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetIlyasView() }) {
-                        ProphetLinkRow(name: "Ilyas", arabic: "إِليَاس", sentTo: "Sent to a people who worshipped Ba‘l")
+                        ProphetLinkRow(name: "Ilyās", arabic: "إِليَاس", sentTo: "Sent to a people who worshipped Baʿl")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetAlyasaView() }) {
-                        ProphetLinkRow(name: "Alyasa", arabic: "اليَسَع", sentTo: "Chosen by Allah above the worlds")
+                        ProphetLinkRow(name: "Alyasaʿ", arabic: "اليَسَع", sentTo: "Chosen by Allah above the worlds")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetYunusView() }) {
-                        ProphetLinkRow(name: "Yunus", arabic: "يُونُس", sentTo: "Dhun-Noon, of the whale")
+                        ProphetLinkRow(name: "Yūnus", arabic: "يُونُس", sentTo: "Dhun-Nūn, of the whale")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetZakariyaView() }) {
-                        ProphetLinkRow(name: "Zakariya", arabic: "زَكَرِيَّا", sentTo: "Answered in old age with Yahya")
+                        ProphetLinkRow(name: "Zakariyyā", arabic: "زَكَرِيَّا", sentTo: "Answered in old age with Yaḥyā")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetYahyaView() }) {
-                        ProphetLinkRow(name: "Yahya", arabic: "يَحيَى", sentTo: "Given wisdom while still a child")
+                        ProphetLinkRow(name: "Yaḥyā", arabic: "يَحيَى", sentTo: "Given wisdom while still a child")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetIsaView() }) {
-                        ProphetLinkRow(name: "Isa", arabic: "عِيسَى", sentTo: "Son of Maryam; given the Injil")
+                        ProphetLinkRow(name: "ʿĪsā", arabic: "عِيسَى", sentTo: "Son of Maryam; given the Injīl")
                     }
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { ProphetMuhammadView() }) {
-                        ProphetLinkRow(name: "Muhammad", arabic: "مُحَمَّد", sentTo: "The seal of the prophets ﷺ")
+                        ProphetLinkRow(name: "Muḥammad", arabic: "مُحَمَّد", sentTo: "The seal of the prophets ﷺ")
                     }
                 })
             },
@@ -3138,8 +3130,8 @@ enum ArticleVisuals {
         ]),
         ArticleSection("PROPHETS AND MESSENGERS", [
             .root("rasul"),
-            .versus(ArticleVersus.Side("Prophet (Nabi)", arabic: "نَبِيّ", caption: "Receives revelation from Allah. Not every prophet is a messenger."),
-            ArticleVersus.Side("Messenger (Rasool)", arabic: "رَسُول", caption: "Sent with a message to a people, often with a new scripture or divine law. Every messenger is a prophet."), quranic: false),
+            .versus(ArticleVersus.Side("Prophet (Nabī)", arabic: "نَبِيّ", caption: "Receives revelation from Allah. Not every prophet is a messenger."),
+            ArticleVersus.Side("Messenger (Rasūl)", arabic: "رَسُول", caption: "Sent with a message to a people, often with a new scripture or divine law. Every messenger is a prophet."), quranic: false),
             .figure("prophetsRings"),
         ]),
         ArticleSection("THE CHILDREN OF ISRAEL", [
@@ -3147,7 +3139,7 @@ enum ArticleVisuals {
                 ArticleChainLink("Allah favoured them", "More prophets were sent to the Children of Israel than to any other people"),
                 ArticleChainLink("The favour came with a covenant", "To worship Allah alone, to uphold the Torah, and to obey the prophets sent to them"),
                 ArticleChainLink("They broke it repeatedly", "They worshipped the calf, twisted the words of the scripture, and rejected and killed the prophets"),
-                ArticleChainLink("The covenant was withdrawn", "The message was carried on through the line of Isma‘il, in Prophet Muhammad ﷺ"),
+                ArticleChainLink("The covenant was withdrawn", "The message was carried on through the line of Ismāʿīl, in Prophet Muḥammad ﷺ"),
             ], caption: "The covenant was about obedience, never about lineage"),
         ]),
         ArticleSection("VISUAL GUIDE", [
@@ -3178,11 +3170,11 @@ enum ArticleVisuals {
         ]),
         ArticleSection("ABOUT THE CHARTS", [
             .table("Relationships stated between the prophets", columns: ["Prophet", "Relation"], rows: [
-                ["Isma‘il and Ishaq", "Sons of Ibrahim"],
-                ["Ya‘qub", "Son of Ishaq"],
-                ["Yusuf", "Son of Ya‘qub"],
-                ["Harun", "Brother of Musa"],
-                ["Yahya", "Son of Zakariya"],
+                ["Ismāʿīl and Isḥāq", "Sons of Ibrāhīm"],
+                ["Yaʿqūb", "Son of Isḥāq"],
+                ["Yūsuf", "Son of Yaʿqūb"],
+                ["Hārūn", "Brother of Mūsā"],
+                ["Yaḥyā", "Son of Zakariyyā"],
             ], note: "Stated by the Quran and the authentic Sunnah. Most of the intermediate generations in the second chart come from the reports of the People of the Scripture, which are neither affirmed nor denied."),
         ]),
         ArticleSection("IMAGE CREDITS", [
@@ -3205,8 +3197,8 @@ enum ArticleVisuals {
         ]),
         ArticleSection("COMPONENTS OF QADR", [
             .tree("Qadar", arabic: "قَدَر", note: "The divine decree and its four components", branches: [
-                ArticleBranch("Knowledge (Ilm)", arabic: "عِلم", "He knows everything that has happened, is happening, and will happen."),
-                ArticleBranch("Writing (Kitaabah)", arabic: "كِتَابَة", "All things are written in Al-LawH Al-MaHfooDh, the Preserved Tablet."),
+                ArticleBranch("Knowledge (ʿIlm)", arabic: "عِلم", "He knows everything that has happened, is happening, and will happen."),
+                ArticleBranch("Writing (Kitābah)", arabic: "كِتَابَة", "All things are written in Al-Lawḥ Al-Maḥfūẓ, the Preserved Tablet."),
                 ArticleBranch("Will (Mashiah)", arabic: "مَشِيئَة", "Whatever Allah wills happens, and whatever He does not will does not happen."),
                 ArticleBranch("Creation (Khalq)", arabic: "خَلق", "Allah is the Creator of all things, including actions, circumstances, and outcomes."),
             ]),
@@ -3222,19 +3214,19 @@ enum ArticleVisuals {
 
     private static let qiraatView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the ten Qiraat are the authentic, mass-transmitted ways of reciting the Quran, each traced through a continuous chain to the Prophet."),
+            .lead("In short: the ten Qirāʾāt are the authentic, mass-transmitted ways of reciting the Quran, each traced through a continuous chain to the Prophet."),
             .root("qiraat"),
             .figure("tenCities"),
         ]),
         ArticleSection("WATCH", [
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
-                    ArticleVideoLink(title: "The seven aHruf and the ten qiraat, explained", url: "https://www.youtube.com/watch?v=8hj7u0F3yEg&t=34s")
+                    ArticleVideoLink(title: "The seven aḥruf and the ten qirāʾāt, explained", url: "https://www.youtube.com/watch?v=8hj7u0F3yEg&t=34s")
                 })
             },
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
-                    ArticleVideoLink(title: "The anomalous (shaadhdh) qiraat", url: "https://www.youtube.com/watch?v=CeV6w0rCilQ&t=80s")
+                    ArticleVideoLink(title: "The anomalous (shādhdh) qirāʾāt", url: "https://www.youtube.com/watch?v=CeV6w0rCilQ&t=80s")
                 })
             },
         ]),
@@ -3244,20 +3236,21 @@ enum ArticleVisuals {
             .sevenAndSeven,
             .timeline([
                 ArticleMoment("To 11 AH · The Prophet ﷺ", "He taught the Quran to his Companions", "Each of them read as he had been taught, and taught others the same way."),
-                ArticleMoment("c. 25 AH · Uthman", "Copies sent to the great cities", "Each city read by its copy and by what the Companions there had taught."),
-                ArticleMoment("1st and 2nd centuries AH", "Imams of recitation in every city", "Each chose his reading from what he had received, within his city’s copy."),
-                ArticleMoment("c. 300 AH · Ibn Mujaahid", "Kitaab as-Sab‘ah", "Seven imams, the first book to keep to those seven."),
-                ArticleMoment("d. 590 AH · ash-ShaaTibi", "The seven in verse", "Hirz al-Amaani, the poem students of the seven memorise to this day."),
-                ArticleMoment("d. 833 AH · Ibn al-Jazari", "The ten", "An-Nashr, and the three readings set beside the seven: the standard since."),
+                ArticleMoment("c. 25 AH · ʿUthmān", "Copies sent to the great cities", "Each city read by its copy and by what the Companions there had taught."),
+                ArticleMoment("1st and 2nd centuries AH", "Imāms of recitation in every city", "Each chose his reading from what he had received, within his city’s copy."),
+                ArticleMoment("c. 300 AH · Ibn Mujāhid", "Kitāb as-Sabʿah", "Seven imāms, the first book to keep to those seven."),
+                ArticleMoment("d. 590 AH · ash-Shāṭibī", "The seven in verse", "Ḥirz al-Amānī, the poem students of the seven memorise to this day."),
+                ArticleMoment("d. 833 AH · Ibn al-Jazarī", "The ten", "An-Nashr, and the three readings set beside the seven: the standard since."),
             ], title: "From the Companions to the ten"),
             .qiraatWithinAhruf,
+            .figure("threePoems"),
         ]),
-        ArticleSection("WHAT IS A QIRAAH?", [
+        ArticleSection("WHAT IS A QIRĀʾAH?", [
             .checklist([
                 "Agreement with the **Uthmanic rasm**",
                 "Sound **Arabic** language",
-                "Authentic, widespread transmission (**tawaatur**)",
-            ], title: "Three criteria of a canonical Qiraah"),
+                "Authentic, widespread transmission (**tawātur**)",
+            ], title: "Three criteria of a canonical Qirāʾah"),
         ]),
         ArticleSection("HOW THE READINGS DIFFER", [
             .tree("How the readings differ", note: "Three kinds, and no fourth category of contradiction", branches: [
@@ -3267,21 +3260,21 @@ enum ArticleVisuals {
             ]),
             .door(.article("RiwayatDifferencesView")),
         ]),
-        ArticleSection("QIRAAH (قِرَاءَة) VS RIWAAYAH (رِوَايَة)", [
-            .versus(ArticleVersus.Side("Qiraah", arabic: "قِرَاءَة", caption: "The recitation method attributed to an Imam of recitation, such as Naafi or Aasim."),
-            ArticleVersus.Side("Riwaayah", arabic: "رِوَايَة", caption: "The transmission of that Qiraah by a primary narrator. Each Qiraah has two: “Hafs an Aasim” is the riwaayah of Hafs from the Qiraah of Aasim."), quranic: false),
+        ArticleSection("QIRĀʾAH (قِرَاءَة) VS RIWĀYAH (رِوَايَة)", [
+            .versus(ArticleVersus.Side("Qirāʾah", arabic: "قِرَاءَة", caption: "The recitation method attributed to an Imām of recitation, such as Nāfiʿ or ʿĀṣim."),
+            ArticleVersus.Side("Riwāyah", arabic: "رِوَايَة", caption: "The transmission of that Qirāʾah by a primary narrator. Each Qirāʾah has two: “Ḥafṣ ʿan ʿĀṣim” is the riwāyah of Ḥafṣ from the Qirāʾah of ʿĀṣim."), quranic: false),
         ]),
         ArticleSection("COMMON CLARIFICATIONS", [
-            .table("The ten imams and their cities", columns: ["City", "Imams"], rows: [
-                ["Madinah", "Naafi, Abu Ja‘far"],
-                ["Makkah", "Ibn Kathir"],
-                ["Basrah", "Abu Amr, Ya‘qub al-HaDrami"],
-                ["Damascus", "Ibn Aamir"],
-                ["Kufah", "Aasim, Hamzah, al-Kisaa’i"],
-                ["Baghdad", "Khalaf al-Bazzaar, transmitting the Kufan tradition"],
-            ], note: "Abu Ja‘far, Ya‘qub and Khalaf are the three that complete the ten. The other seven were codified by Imam Abu Bakr Ibn Mujaahid."),
+            .table("The ten imāms and their cities", columns: ["City", "Imāms"], rows: [
+                ["Madinah", "Nāfiʿ, Abū Jaʿfar"],
+                ["Makkah", "Ibn Kathīr"],
+                ["Baṣrah", "Abū ʿAmr, Yaʿqūb al-Ḥaḍramī"],
+                ["Damascus", "Ibn ʿĀmir"],
+                ["Kūfah", "ʿĀṣim, Ḥamzah, al-Kisāʾī"],
+                ["Baghdād", "Khalaf al-Bazzār, transmitting the Kufan tradition"],
+            ], note: "Abū Jaʿfar, Yaʿqūb and Khalaf are the three that complete the ten. The other seven were codified by Imām Abū Bakr Ibn Mujāhid."),
         ]),
-        ArticleSection("THE SEVEN QIRAAT (القِرَاءَاتُ السَّبعُ)", ArticleVisuals.blocks(
+        ArticleSection("THE SEVEN QIRĀʾĀT (القِرَاءَاتُ السَّبعُ)", ArticleVisuals.blocks(
             (QiraatProfiles.masters(in: QiraatProfiles.sevenIDs)).map { master in
                 ArticleBlock.row {
                     AnyView(ArticleCopiedRow { appearance in
@@ -3298,7 +3291,7 @@ enum ArticleVisuals {
                 }
             }
         )),
-        ArticleSection("THE THREE COMPLETING QIRAAT (القِرَاءَاتُ الثَّلَاثُ المُتَمِّمَةُ)", ArticleVisuals.blocks(
+        ArticleSection("THE THREE COMPLETING QIRĀʾĀT (القِرَاءَاتُ الثَّلَاثُ المُتَمِّمَةُ)", ArticleVisuals.blocks(
             (QiraatProfiles.masters(in: QiraatProfiles.threeIDs)).map { master in
                 ArticleBlock.row {
                     AnyView(ArticleCopiedRow { appearance in
@@ -3315,7 +3308,7 @@ enum ArticleVisuals {
                 }
             }
         )),
-        ArticleSection("THE 14 RIWAYAAT OF THE SEVEN", ArticleVisuals.blocks(
+        ArticleSection("THE 14 RIWĀYĀT OF THE SEVEN", ArticleVisuals.blocks(
             (QiraatProfiles.masters(in: QiraatProfiles.sevenIDs)).flatMap { master in
                 (QiraatProfiles.narrators(ofMaster: master.id)).map { narrator in
                 ArticleBlock.row {
@@ -3334,7 +3327,7 @@ enum ArticleVisuals {
             }
             }
         )),
-        ArticleSection("THE 6 RIWAYAAT OF THE THREE", ArticleVisuals.blocks(
+        ArticleSection("THE 6 RIWĀYĀT OF THE THREE", ArticleVisuals.blocks(
             (QiraatProfiles.masters(in: QiraatProfiles.threeIDs)).flatMap { master in
                 (QiraatProfiles.narrators(ofMaster: master.id)).map { narrator in
                 ArticleBlock.row {
@@ -3353,7 +3346,7 @@ enum ArticleVisuals {
             }
             }
         )),
-        ArticleSection("THE COMPANIONS BEHIND EACH QIRAAH", [
+        ArticleSection("THE COMPANIONS BEHIND EACH QIRĀʾAH", [
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
                     OpenScreenLink(screen: .qiraatIsnadIndex) {
@@ -3377,16 +3370,13 @@ enum ArticleVisuals {
                 })
             },
         ]),
-        ArticleSection("THE TEXTS STUDENTS MEMORISE", [
-            .figure("threePoems"),
-        ]),
         ArticleSection("PRACTICAL STUDY & ADVICE", [
             .chain([
-                ArticleChainLink("Hafs an Aasim", "With tajweed, first"),
-                ArticleChainLink("A second riwaayah, or the seven", "Memorising ash-ShaaTibiyyah"),
-                ArticleChainLink("The ten by the Sughra", "Adding ad-Durrah"),
-                ArticleChainLink("The Kubra", "With Tayyibat an-Nashr"),
-            ], caption: "The usual road, each stage read to a teacher who holds ijaazah"),
+                ArticleChainLink("Hafs an Aasim", "With tajwīd, first"),
+                ArticleChainLink("A second riwāyah, or the seven", "Memorising ash-Shāṭibiyyah"),
+                ArticleChainLink("The ten by the Ṣughrā", "Adding ad-Durrah"),
+                ArticleChainLink("The Kubrā", "With Ṭayyibat an-Nashr"),
+            ], caption: "The usual road, each stage read to a teacher who holds ijāzah"),
         ]),
         ArticleSection("VISUAL GUIDE", [
             ArticleBlock.row {
@@ -3396,7 +3386,7 @@ enum ArticleVisuals {
                     .scaledToFit()
                     .frame(maxWidth: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .focusableImage("Qiraat1", title: "The Ten Qiraat")
+                    .focusableImage("Qiraat1", title: "The Ten Qirāʾāt")
                 })
             },
             ArticleBlock.row {
@@ -3406,7 +3396,7 @@ enum ArticleVisuals {
                     .scaledToFit()
                     .frame(maxWidth: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .focusableImage("Qiraat2", title: "The Ten Qiraat")
+                    .focusableImage("Qiraat2", title: "The Ten Qirāʾāt")
                 })
             },
             ArticleBlock.row {
@@ -3432,7 +3422,7 @@ enum ArticleVisuals {
 
     private static let quranPillarView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Quran is the literal, final word of Allah, revealed to Prophet Muhammad (peace and blessings be upon him) over 23 years. It is miraculous in its language and perfectly preserved."),
+            .lead("In short: the Quran is the literal, final word of Allah, revealed to Prophet Muḥammad (peace and blessings be upon him) over 23 years. It is miraculous in its language and perfectly preserved."),
             .root("quran"),
             .figure("makkiMadani"),
         ]),
@@ -3441,9 +3431,9 @@ enum ArticleVisuals {
         ]),
         ArticleSection("ELOQUENCE AND MIRACULOUS NATURE", [
             .chain([
-                ArticleChainLink("An unlettered man", "The Prophet ﷺ was ummi: he could neither read nor write, and had never studied poetry, scripture, or the sciences of language."),
+                ArticleChainLink("An unlettered man", "The Prophet ﷺ was ummī: he could neither read nor write, and had never studied poetry, scripture, or the sciences of language."),
                 ArticleChainLink("Masters of the spoken word", "Poetry was the Arabs’ pride, yet they could not place the Quran: none of their categories fit."),
-                ArticleChainLink("An open challenge", "Produce even a single surah like it (Quran 2:23), made openly to the very people best equipped to meet it."),
+                ArticleChainLink("An open challenge", "Produce even a single sūrah like it (Quran 2:23), made openly to the very people best equipped to meet it."),
                 ArticleChainLink("Never met", "A man who could not write produced, over 23 years, a book their greatest poets could not imitate."),
             ], caption: "The argument the Quran makes about itself"),
         ]),
@@ -3472,8 +3462,8 @@ enum ArticleVisuals {
             .root("sunnah"),
             .table("The Sunnah explains the Quran", columns: ["The Quran commands", "The Sunnah shows"], rows: [
                 ["Prayer", "How to pray"],
-                ["Zakaah", "How much to pay"],
-                ["Hajj", "What to do at each station"],
+                ["Zakāh", "How much to pay"],
+                ["Ḥajj", "What to do at each station"],
             ]),
             .figure("obeyWord"),
         ]),
@@ -3483,11 +3473,11 @@ enum ArticleVisuals {
             .figure("sunnahDetails"),
         ]),
         ArticleSection("HOW A HADITH IS TRUSTED", [
-            .tree("The grades of a hadith", note: "Only Sahih and hasan reports are evidence", branches: [
-                ArticleBranch("Sahih", "**Authentic:** every narrator is trustworthy and precise, the chain is connected, and the text has no hidden defect or contradiction of stronger reports."),
-                ArticleBranch("Hasan", "**Good:** slightly below that."),
-                ArticleBranch("Da‘if", "**Weak:** a condition fails."),
-                ArticleBranch("MawDoo‘", "**Fabricated:** it is a lie."),
+            .tree("The grades of a hadith", note: "Only Ṣaḥīḥ and ḥasan reports are evidence", branches: [
+                ArticleBranch("Ṣaḥīḥ", "**Authentic:** every narrator is trustworthy and precise, the chain is connected, and the text has no hidden defect or contradiction of stronger reports."),
+                ArticleBranch("Ḥasan", "**Good:** slightly below that."),
+                ArticleBranch("Ḍaʿīf", "**Weak:** a condition fails."),
+                ArticleBranch("Mawḍūʿ", "**Fabricated:** it is a lie."),
             ]),
             .figure("sahihTests"),
         ]),
@@ -3499,7 +3489,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("THE NUMBERS", [
             .stats([
-                ArticleStat("77,430", "words in the Hafs muSHaf"),
+                ArticleStat("77,430", "words in the Ḥafṣ muṣḥaf"),
                 ArticleStat("About 4,800", "dictionary words (lemmas)"),
                 ArticleStat("1,642", "roots"),
                 ArticleStat("About 1,950", "dictionary words that occur only once"),
@@ -3530,21 +3520,21 @@ enum ArticleVisuals {
             },
         ]),
         ArticleSection("KEY TERMS", [
-            .term("Kalimah", arabic: "كَلِمَة", meaning: "A word. In counting the Quran, each word as it is written in the muSHaf, with its attached letters and pronouns: لَهُمۡ is one kalimah."),
-            .term("Lemma (dictionary word)", arabic: "المَدْخَل المُعْجَمِيّ", meaning: "The form of a word you look up in a dictionary. قَالَ, قَالُوٓاْ and يَقُولُ are three kalimat of one lemma. The Quran has about 4,800."),
-            .term("Jidhr (root)", arabic: "جِذْر", meaning: "The core letters, usually three, that a family of words is built on, such as ق و ل for saying. The Quran's words grow out of 1,642 roots."),
-            .term("Tadabbur", arabic: "تَدَبُّر", meaning: "Reflecting on the aayaat to understand them and act on them, the purpose Allah names in Quran 38:29 and 47:24."),
+            .term("Kalimah", arabic: "كَلِمَة", meaning: "A word. In counting the Quran, each word as it is written in the muṣḥaf, with its attached letters and pronouns: لَهُمۡ is one kalimah."),
+            .term("Lemma (dictionary word)", arabic: "المَدخَل المُعجَمِيّ", meaning: "The form of a word you look up in a dictionary. قَالَ, قَالُوٓاْ and يَقُولُ are three kalimat of one lemma. The Quran has about 4,800."),
+            .term("Jidhr (root)", arabic: "جِذر", meaning: "The core letters, usually three, that a family of words is built on, such as ق و ل for saying. The Quran's words grow out of 1,642 roots."),
+            .term("Tadabbur", arabic: "تَدَبُّر", meaning: "Reflecting on the āyāt to understand them and act on them, the purpose Allah names in Quran 38:29 and 47:24."),
         ]),
     ]
 
     private static let rawatibView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the **Sunnah Rawaatib (السُّنَن الرَّوَاتِب)** are the twelve voluntary rak‘ah the Prophet (peace and blessings be upon him) kept around the five prayers every day: four before Dhuhr and two after, two after Maghrib, two after Isha, and two before Fajr. Whoever keeps them is promised a house in Paradise."),
+            .lead("In short: the **Sunnah Rawātib (السُّنَن الرَّوَاتِب)** are the twelve voluntary rakʿah the Prophet (peace and blessings be upon him) kept around the five prayers every day: four before Dhuhr and two after, two after Maghrib, two after Isha, and two before Fajr. Whoever keeps them is promised a house in Paradise."),
             .figure("rawatibDots"),
         ]),
         ArticleSection("THE TWELVE", [
-            .term("Sunnah Rawaatib", arabic: "السُّنَن الرَّوَاتِب", meaning: "The twelve voluntary rak‘ah the Prophet ﷺ kept around the five prayers every day."),
-            .table("The twelve rawaatib", columns: ["Prayer", "Before", "After"], rows: [
+            .term("Sunnah Rawātib", arabic: "السُّنَن الرَّوَاتِب", meaning: "The twelve voluntary rakʿah the Prophet ﷺ kept around the five prayers every day."),
+            .table("The twelve rawātib", columns: ["Prayer", "Before", "After"], rows: [
                 ["Fajr", "2", ""],
                 ["Dhuhr", "4", "2"],
                 ["Maghrib", "", "2"],
@@ -3556,13 +3546,13 @@ enum ArticleVisuals {
 
     private static let riwayatDifferencesView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: all twenty riwayat share one Uthmanic skeleton. What changes on the page is the marks around it: the hamzah kept, eased or dropped, a dot on the joining alef where Hafs writes a small ṣad, and dots under the letters where a vowel tilts."),
+            .lead("In short: all twenty riwāyāt share one Uthmanic skeleton. What changes on the page is the marks around it: the hamzah kept, eased or dropped, a dot on the joining alif where Ḥafṣ writes a small ṣad, and dots under the letters where a vowel tilts."),
             .root("riwayah"),
         ]),
         ArticleSection("ONE SKELETON, DIFFERENT MARKS", [
             .stats([
-                ArticleStat("20", "riwayat, each with its own printed mushaf"),
-                ArticleStat("10", "qiraat, two riwayat each"),
+                ArticleStat("20", "riwāyāt, each with its own printed muṣḥaf"),
+                ArticleStat("10", "qirāʾāt, two riwāyāt each"),
                 ArticleStat("1", "Uthmanic skeleton under all of them"),
             ]),
             .figure("pageLayers"),
@@ -3577,54 +3567,54 @@ enum ArticleVisuals {
             ]),
             .figure("hamzahFour"),
         ]),
-        ArticleSection("THE MAdd SIGN", [
+        ArticleSection("THE MADD SIGN", [
             .stats([
-                ArticleStat("5,652", "madd signs in Hafs’s text"),
+                ArticleStat("5,652", "madd signs in Ḥafṣ’s text"),
                 ArticleStat("6,335", "in Warsh’s, who stretches more"),
-                ArticleStat("2,424", "in Qaaloon’s"),
-                ArticleStat("2,340", "in as-Soosi’s"),
+                ArticleStat("2,424", "in Qālūn’s"),
+                ArticleStat("2,340", "in as-Sūsī’s"),
             ]),
         ]),
         ArticleSection("OTHER THINGS YOU WILL NOTICE", [
-            .table("The count each mushaf follows", columns: ["The mushaf of", "Count", "Ayahs"], rows: [
+            .table("The count each muṣḥaf follows", columns: ["The muṣḥaf of", "Count", "Ayahs"], rows: [
                 ["Hafs", "Kufan", "6,236"],
-                ["Warsh, Qaaloon", "Later Madinan", "6,214"],
-                ["al-Bazzi, Qunbul", "Makkan", "6,220"],
-                ["Hishaam, Ibn Dhakwaan", "Syrian", "6,226"],
-            ], note: "The words are the same; only where an ayah ends differs."),
+                ["Warsh, Qālūn", "Later Madinan", "6,214"],
+                ["al-Bazzī, Qunbul", "Makkan", "6,220"],
+                ["Hishām, Ibn Dhakwān", "Syrian", "6,226"],
+            ], note: "The words are the same; only where an āyah ends differs."),
         ]),
-        ArticleSection("THE COLORS OF A RIWAAYAH'S MUSHAF", [
-            .versus(ArticleVersus.Side("Hafs’s mushaf", caption: "Prints **no khilaf**, since Hafs is the reading the others are measured against. The app colors it by the ordinary tajweed code."),
+        ArticleSection("THE COLORS OF A RIWĀYAH'S MUṢḤAF", [
+            .versus(ArticleVersus.Side("Ḥafṣ’s muṣḥaf", caption: "Prints **no khilāf**, since Ḥafṣ is the reading the others are measured against. The app colors it by the ordinary tajwīd code."),
             ArticleVersus.Side("The nineteen prints", caption: "Each carries its **own legend box**, up to the eight colors of Warsh’s, and the page is colored the way that print colors it."), quranic: false),
         ]),
         ArticleSection("WARSH'S TWO MADDS", [
             .figure("warshLengths"),
         ]),
-        ArticleSection("ISHMAAM: A SAD WITH A SHADE OF ZAAY", [
+        ArticleSection("ISHMĀM: A ṢĀD WITH A SHADE OF ZĀY", [
             .figure("pathThreeWays"),
         ]),
         ArticleSection("KEY TERMS", [
-            .term("Rasm", arabic: "رَسم", meaning: "The skeleton of the mushaf as the Companions wrote it, without dots or vowels. It is the same in every riwayah, apart from a few dozen places where the copies Uthman sent to the cities differ by a letter or a word, each reading agreeing with one of those copies."),
-            .term("DabT", arabic: "ضَبط", meaning: "From **ض-ب-ط**, to make exact: the marks added to the rasm (vowels, sukoon, shadda, madd and the signs for hamzah and wasl), which differ from one riwayah’s mushaf to another."),
-            .term("Tas-hil", arabic: "تَسهِيل", meaning: "From **س-ه-ل**, to make easy: pronouncing a hamzah between itself and the long vowel it leans towards. Its mushafs draw a dot in its place."),
-            .term("Ibdaal", arabic: "إِبدَال", meaning: "From **ب-د-ل**, to exchange: turning a hamzah into a long vowel, as in يُومِنُونَ."),
+            .term("Rasm", arabic: "رَسم", meaning: "The skeleton of the muṣḥaf as the Companions wrote it, without dots or vowels. It is the same in every riwāyah, apart from a few dozen places where the copies ʿUthmān sent to the cities differ by a letter or a word, each reading agreeing with one of those copies."),
+            .term("Ḍabṭ", arabic: "ضَبط", meaning: "From **ض-ب-ط**, to make exact: the marks added to the rasm (vowels, sukūn, shaddah, madd and the signs for hamzah and waṣl), which differ from one riwāyah’s muṣḥaf to another."),
+            .term("Tas-hīl", arabic: "تَسهِيل", meaning: "From **س-ه-ل**, to make easy: pronouncing a hamzah between itself and the long vowel it leans towards. Its muṣḥafs draw a dot in its place."),
+            .term("Ibdāl", arabic: "إِبدَال", meaning: "From **ب-د-ل**, to exchange: turning a hamzah into a long vowel, as in يُومِنُونَ."),
             .term("Naql", arabic: "نَقل", meaning: "From **ن-ق-ل**, to move: moving a hamzah’s vowel onto the quiet letter before it and dropping the hamzah, Warsh’s way."),
-            .term("Idkhaal", arabic: "إِدخَال", meaning: "From **د-خ-ل**, to put in: a short alef inserted between two hamzahs."),
-            .term("Hamzat al-wasl", arabic: "هَمزَة الوَصل", meaning: "The joining alef, sounded only when a word begins with it; written with a small ṣad over the alef in Hafs (ٱلۡحَمۡدُ) and with a dot in the Madani mushafs (اِ۬لۡحَمۡدُ)."),
-            .term("Imaalah", arabic: "إِمَالَة", meaning: "From **م-ي-ل**, to lean: tilting a fatha towards a kasra, marked with a filled dot."),
-            .term("Taqleel", arabic: "تَقلِيل", meaning: "From **ق-ل-ل**, to lessen: the half tilt between a fatha and an imalah, marked with a hollow ring."),
-            .term("Silah", arabic: "صِلَة", meaning: "From **و-ص-ل**, to join: joining a pronoun’s vowel to a long vowel, written with a small waw."),
-            .term("Al-madd al-munfasil", arabic: "المَدّ المُنفَصِل", meaning: "The separated madd: a long vowel ending one word before a hamzah beginning the next."),
-            .term("Al-idgham al-kabir", arabic: "الإِدغَام الكَبِير", meaning: "The great merging: a voweled letter merged into the same or a close letter after it, a mark of as-Soosi’s reading."),
-            .term("Khilaaf", arabic: "خِلَاف", meaning: "From **خ-ل-ف**, to differ: the word or letter a riwayah reads differently from Hafs, the first color in every print’s legend."),
+            .term("Idkhāl", arabic: "إِدخَال", meaning: "From **د-خ-ل**, to put in: a short alif inserted between two hamzahs."),
+            .term("Hamzat al-waṣl", arabic: "هَمزَة الوَصل", meaning: "The joining alif, sounded only when a word begins with it; written with a small ṣad over the alif in Ḥafṣ (ٱلۡحَمۡدُ) and with a dot in the Madanī muṣḥafs (اِ۬لۡحَمۡدُ)."),
+            .term("Imaalah", arabic: "إِمَالَة", meaning: "From **م-ي-ل**, to lean: tilting a fatḥah towards a kasrah, marked with a filled dot."),
+            .term("Taqlīl", arabic: "تَقلِيل", meaning: "From **ق-ل-ل**, to lessen: the half tilt between a fatḥah and an imālah, marked with a hollow ring."),
+            .term("ṣilah", arabic: "صِلَة", meaning: "From **و-ص-ل**, to join: joining a pronoun’s vowel to a long vowel, written with a small wāw."),
+            .term("Al-madd al-munfaṣil", arabic: "المَدّ المُنفَصِل", meaning: "The separated madd: a long vowel ending one word before a hamzah beginning the next."),
+            .term("Al-idghām al-kabīr", arabic: "الإِدغَام الكَبِير", meaning: "The great merging: a voweled letter merged into the same or a close letter after it, a mark of as-Sūsī’s reading."),
+            .term("Khilāf", arabic: "خِلَاف", meaning: "From **خ-ل-ف**, to differ: the word or letter a riwāyah reads differently from Ḥafṣ, the first color in every print’s legend."),
             .term("Madd al-badal", arabic: "مَدّ البَدَل", meaning: "The madd of exchange: the long vowel after a hamzah, ءَامَنُواْ, which Warsh may stretch to four or six counts."),
-            .term("Madd al-lin", arabic: "مَدّ اللِّين", meaning: "The soft madd: a wāw or yā resting after a fatḥah, as in شَيۡءٞ, which Warsh stretches before a hamzah."),
-            .term("Ha ad-damir", arabic: "هَاء الضَّمِير", meaning: "The pronoun hā, -hu and -hi; Ibn Kathir joins it to a long vowel after a resting letter too, عَلَيۡهِۦ."),
-            .term("Al-idgham aS-saghir", arabic: "الإِدغَام الصَّغِير", meaning: "The small merging: a resting letter merged into the letter after it, the dhāl of إِذۡ, the dāl of قَدۡ, a nūn or a tanween, in the lists each reading carries."),
-            .term("Ghunnah", arabic: "غُنَّة", meaning: "The nasal hum of nūn and mīm; Abu Ja‘far keeps it on a nūn before خ and غ, where the other readings pronounce the nūn clearly."),
+            .term("Madd al-līn", arabic: "مَدّ اللِّين", meaning: "The soft madd: a wāw or yā resting after a fatḥah, as in شَيۡءٞ, which Warsh stretches before a hamzah."),
+            .term("Ha aḍ-ḍamīr", arabic: "هَاء الضَّمِير", meaning: "The pronoun hā, -hu and -hi; Ibn Kathīr joins it to a long vowel after a resting letter too, عَلَيۡهِۦ."),
+            .term("Al-idghām aṣ-ṣaghīr", arabic: "الإِدغَام الصَّغِير", meaning: "The small merging: a resting letter merged into the letter after it, the dhāl of إِذۡ, the dāl of قَدۡ, a nūn or a tanwīn, in the lists each reading carries."),
+            .term("Ghunnah", arabic: "غُنَّة", meaning: "The nasal hum of nūn and mīm; Abū Jaʿfar keeps it on a nūn before خ and غ, where the other readings pronounce the nūn clearly."),
             .term("Ishmaam", arabic: "إِشمَام", meaning: "From **ش-م-م**, to give a scent of: here, a ṣād pronounced with a trace of zāy, in أَصۡدَقُ and its like, and in ٱلصِّرَٰطَ for Khalaf."),
-            .term("Tarqeeq and taghlidh", arabic: "تَرقِيق وَتَغلِيظ", meaning: "Thinning and thickening: Warsh’s thin rā after a kasrah or a yā, and his thick lām after ص, ط and ظ."),
-            .term("Sakt", arabic: "سَكت", meaning: "From **س-ك-ت**, to fall silent: a short pause on a resting letter without taking a breath; Hafs’s four places, Hamzah’s rule, Abu Ja‘far’s opening letters."),
+            .term("Tarqīq and taghlidh", arabic: "تَرقِيق وَتَغلِيظ", meaning: "Thinning and thickening: Warsh’s thin rā after a kasrah or a yā, and his thick lām after ص, ط and ظ."),
+            .term("Sakt", arabic: "سَكت", meaning: "From **س-ك-ت**, to fall silent: a short pause on a resting letter without taking a breath; Ḥafṣ’s four places, Ḥamzah’s rule, Abū Jaʿfar’s opening letters."),
         ]),
     ]
 
@@ -3650,66 +3640,66 @@ enum ArticleVisuals {
         ArticleSection("WATER, OIL AND HONEY", [
             .tree("Reciting over a person, water or oil", branches: [
                 ArticleBranch("Better", "Reciting directly over the person and blowing, as the Sunnah shows."),
-                ArticleBranch("Permitted", "Reciting into water or olive oil, then drinking it or wiping with it: so held Ibn Baz and the Standing Committee, and some of the Salaf did it."),
+                ArticleBranch("Permitted", "Reciting into water or olive oil, then drinking it or wiping with it: so held Ibn Bāz and the Standing Committee, and some of the Salaf did it."),
                 ArticleBranch("Forbidden", "Blowing into water to take the reciter's own blessing, rather than the Quran's."),
             ]),
         ]),
         ArticleSection("PROTECTION BEFORE AFFLICTION", [
             .table("Protection, and when to say it", columns: ["When", "What to say"], rows: [
-                ["Morning and evening", "The remembrances, with “Bismillahil-ladhi la yaDurru…” three times"],
-                ["Stopping at a place", "“A‘oodhu bikalimaatillahit-taammaati min sharri ma khalaq”: nothing will harm you until you move on"],
-                ["Lying down to sleep", "Ayat al-Kursi: a guardian from Allah stays with you until morning"],
-                ["At night", "The last two aayaat of al-Baqarah"],
+                ["Morning and evening", "The remembrances, with “Bismi llāhi lladhī lā yaḍurru…” three times"],
+                ["Stopping at a place", "“Aʿūdhu bi-kalimāti llāhi t-tāmmāti min sharri mā khalaq”: nothing will harm you until you move on"],
+                ["Lying down to sleep", "Āyat al-Kursī: a guardian from Allah stays with you until morning"],
+                ["At night", "The last two āyāt of al-Baqarah"],
             ]),
         ]),
         ArticleSection("KEY TERMS", [
             .term("Ruqyah", arabic: "رُقْيَة", meaning: "Recitation over the sick or afflicted, seeking cure from Allah. With the Quran and the authentic supplications it is Sunnah; with shirk or unknown words it is forbidden."),
             .term("Nafth", arabic: "نَفْث", meaning: "Light blowing with a trace of moisture after reciting, over the person or into the hands: more than a breath, less than spitting."),
-            .term("Al-'ayn", arabic: "العَيْن", meaning: "The evil eye: harm that strikes, by Allah's leave, from a look of envy, or of admiration that does not remember Allah."),
-            .term("SiHr", arabic: "السِّحْر", meaning: "Magic: real, learned from the devils, and kufr to practise. It harms no one except by Allah's permission."),
-            .term("Tameemah", arabic: "تَمِيمَة", meaning: "An amulet or charm hung or worn for protection. Shirk when it is relied on. The Salaf differed over one made only of Quran; the sounder view is that it is not hung either."),
+            .term("Al-ʿayn", arabic: "العَيْن", meaning: "The evil eye: harm that strikes, by Allah's leave, from a look of envy, or of admiration that does not remember Allah."),
+            .term("Siḥr", arabic: "السِّحْر", meaning: "Magic: real, learned from the devils, and kufr to practise. It harms no one except by Allah's permission."),
+            .term("Tamīmah", arabic: "تَمِيمَة", meaning: "An amulet or charm hung or worn for protection. Shirk when it is relied on. The Salaf differed over one made only of Quran; the sounder view is that it is not hung either."),
             .term("Nushrah", arabic: "نُشْرَة", meaning: "Undoing magic. With ruqyah and lawful medicine it is allowed; with magic it is the work of the devil."),
         ]),
     ]
 
     private static let sacredMonthsView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: four of the twelve Hijri months are sacred (Dhul-Qadah, Dhul-Hijjah, Muharram, and Rajab), and Allah singled them out for honour, forbade fighting in them, and warned against wronging oneself in them."),
+            .lead("In short: four of the twelve Hijrī months are sacred (Dhul-Qaʿdah, Dhul-Ḥijjah, Muḥarram, and Rajab), and Allah singled them out for honour, forbade fighting in them, and warned against wronging oneself in them."),
             .root("haram"),
             .figure("sacredYear"),
         ]),
         ArticleSection("WHAT THEIR SANCTITY MEANS", [
             .timeline([
-                ArticleMoment("Dhul-Qadah", "The journey out", "Fighting was forbidden so that pilgrims and traders could travel to Makkah and home again in safety."),
-                ArticleMoment("Dhul-Hijjah", "The Hajj"),
-                ArticleMoment("Muharram", "The journey home"),
-                ArticleMoment("Rajab", "Umrah", "In the middle of the year, for those who came for Umrah."),
+                ArticleMoment("Dhul-Qaʿdah", "The journey out", "Fighting was forbidden so that pilgrims and traders could travel to Makkah and home again in safety."),
+                ArticleMoment("Dhul-Ḥijjah", "The Ḥajj"),
+                ArticleMoment("Muḥarram", "The journey home"),
+                ArticleMoment("Rajab", "ʿUmrah", "In the middle of the year, for those who came for ʿUmrah."),
             ], title: "Safe travel in the sacred months"),
         ]),
-        ArticleSection("AN-NASI: MOVING THE MONTHS", [
+        ArticleSection("AN-NASĪʾ: MOVING THE MONTHS", [
             .chain([
                 ArticleChainLink("A sacred month does not suit a war", "The Arabs before Islam want to fight in it"),
-                ArticleChainLink("The month is postponed", "Muharram is declared ordinary that year, and Safar made sacred instead"),
+                ArticleChainLink("The month is postponed", "Muḥarram is declared ordinary that year, and Ṣafar made sacred instead"),
                 ArticleChainLink("The count of four is kept", "But the months themselves are moved"),
                 ArticleChainLink("Allah calls it an increase in disbelief"),
                 ArticleChainLink("The months return to their true places", "The Prophet ﷺ opened his Farewell Sermon with it, and they have stayed there since"),
-            ], caption: "An-Nasi: moving the sacred months"),
+            ], caption: "An-Nasīʾ: moving the sacred months"),
             .figure("nasiMonths"),
         ]),
-        ArticleSection("MUHARRAM AND THE DAY OF ASHURA", [
+        ArticleSection("MUḤARRAM AND THE DAY OF ʿĀSHŪRĀʾ", [
             .versus(ArticleVersus.Side("Not from the Sunnah", caption: "Anything else built onto the day: mourning, celebration, a special dish, a gathering."),
-            ArticleVersus.Side("The day of Ashura", caption: "The tenth of Muharram is a fast. The Prophet ﷺ fasted it and told the Muslims to fast it."), quranic: false, correct: .right),
+            ArticleVersus.Side("The day of ʿĀshūrāʾ", caption: "The tenth of Muḥarram is a fast. The Prophet ﷺ fasted it and told the Muslims to fast it."), quranic: false, correct: .right),
         ]),
-        ArticleSection("DHUL-HIJJAH AND ITS FIRST TEN DAYS", [
+        ArticleSection("DHUL-ḤIJJAH AND ITS FIRST TEN DAYS", [
             .figure("hijjahDays"),
         ]),
         ArticleSection("WHAT IS NOT ESTABLISHED IN RAJAB", [
             .table("In Rajab, with no authentic basis", columns: ["Practice", "About it"], rows: [
-                ["Salaat ar-Raghaa’ib", "On the first Friday night of Rajab: declared a rejected innovation"],
+                ["Ṣalāt ar-Raghāʾib", "On the first Friday night of Rajab: declared a rejected innovation"],
                 ["Fasting Rajab", "In full, or singling out its days because it is Rajab"],
-                ["Umrah of Rajab", "A’ishah denied the Prophet ﷺ ever performed Umrah in Rajab"],
-                ["The twenty-seventh night", "Its date for al-Isra wal-Mi‘raaj is not established, and no worship was legislated for it"],
-                ["The Ateerah", "A sacrifice of the days of ignorance, which Islam abolished"],
+                ["ʿUmrah of Rajab", "ʿĀʾishah denied the Prophet ﷺ ever performed ʿUmrah in Rajab"],
+                ["The twenty-seventh night", "Its date for al-Isrāʾ wa-l-Miʿrāj is not established, and no worship was legislated for it"],
+                ["The ʿAtīrah", "A sacrifice of the days of ignorance, which Islam abolished"],
             ], note: "Fasting Mondays and Thursdays, or the three white days, when they fall in Rajab is what the Sunnah already asks."),
         ]),
     ]
@@ -3730,32 +3720,32 @@ enum ArticleVisuals {
         ]),
         ArticleSection("THE FIRST SCHOLARS", [
             .table("Singled out for knowledge", columns: ["Field", "Companion"], rows: [
-                ["Quran recitation", "Ubayy ibn Ka‘b, the master of the reciters"],
-                ["Tafsir", "Abdullah ibn Abbas, “the Interpreter of the Quran”"],
-                ["Hadith narration", "Abu Hurayrah, its most prolific narrator"],
-                ["Lawful and unlawful", "Mu‘adh ibn Jabal, the most knowledgeable in it"],
-                ["Inheritance law", "Zayd ibn Thaabit, the most knowledgeable in it"],
-                ["Judging", "Ali ibn Abi Talib, a judge of the highest rank"],
+                ["Quran recitation", "Ubayy ibn Kaʿb, the master of the reciters"],
+                ["Tafsīr", "ʿAbdullāh ibn ʿAbbās, “the Interpreter of the Quran”"],
+                ["Hadith narration", "Abū Hurayrah, its most prolific narrator"],
+                ["Lawful and unlawful", "Muʿādh ibn Jabal, the most knowledgeable in it"],
+                ["Inheritance law", "Zayd ibn Thābit, the most knowledgeable in it"],
+                ["Judging", "ʿAlī ibn Abī Ṭālib, a judge of the highest rank"],
             ]),
         ]),
         ArticleSection("THE RIGHTLY GUIDED CALIPHS", [
             .timeline([
-                ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "Zayd ibn Thaabit was his scribe of revelation"),
-                ArticleMoment("12 AH (633 CE) · Abu Bakr", "Ordered the first collection of the Quran", "He chose Zayd ibn Thaabit to collect it."),
-                ArticleMoment("c. 25 AH (645 CE) · Uthman", "Gathered the nation upon one written Quran", "He chose Zayd to head its transcription and sent official copies to the great cities."),
-                ArticleMoment("Today", "The muSHaf every Muslim reads"),
+                ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "Zayd ibn Thābit was his scribe of revelation"),
+                ArticleMoment("12 AH (633 CE) · Abū Bakr", "Ordered the first collection of the Quran", "He chose Zayd ibn Thābit to collect it."),
+                ArticleMoment("c. 25 AH (645 CE) · ʿUthmān", "Gathered the nation upon one written Quran", "He chose Zayd to head its transcription and sent official copies to the great cities."),
+                ArticleMoment("Today", "The muṣḥaf every Muslim reads"),
             ], title: "How the Quran was gathered"),
         ]),
         ArticleSection("THE SCHOLARS AMONG THE COMPANIONS", [
             .table("Schools rooted in a Companion", columns: ["Companion", "His students", "The school"], rows: [
-                ["Abdullah ibn Mas‘ud", "Alqamah, al-Aswad, Masrooq", "The Iraqi school of fiqh"],
-                ["Abdullah ibn Abbas", "Mujaahid, Ikrimah, Sa‘id ibn Jubayr, ATaa’", "The Makkan school of tafsir"],
-                ["Abdullah ibn Umar", "Naafi‘ and Saalim", "A root of Imam Malik’s Madinan school"],
-            ], note: "Ibn Mas‘ud’s line ran on through Ibrahim an-Nakha‘i and Hammaad to Abu Hanifah."),
+                ["ʿAbdullāh ibn Masʿūd", "ʿAlqamah, al-Aswad, Masrūq", "The Iraqi school of fiqh"],
+                ["ʿAbdullāh ibn ʿAbbās", "Mujāhid, ʿIkrimah, Saʿīd ibn Jubayr, ʿAṭāʾ", "The Makkan school of tafsīr"],
+                ["ʿAbdullāh ibn ʿUmar", "Nāfiʿ and Sālim", "A root of Imām Mālik’s Madinan school"],
+            ], note: "Ibn Masʿūd’s line ran on through Ibrāhīm an-Nakhaʿī and Ḥammād to Abū Ḥanīfah."),
             .stats([
-                ArticleStat("6th", "to accept Islam: Ibn Mas‘ud"),
-                ArticleStat("2,000+", "hadith narrated from A’ishah"),
-                ArticleStat("5,000+", "hadith through Abu Hurayrah"),
+                ArticleStat("6th", "to accept Islam: Ibn Masʿūd"),
+                ArticleStat("2,000+", "hadith narrated from ʿĀʾishah"),
+                ArticleStat("5,000+", "hadith through Abū Hurayrah"),
                 ArticleStat("10 yrs", "Anas served the Prophet ﷺ"),
             ]),
             .figure("companionCities"),
@@ -3765,24 +3755,24 @@ enum ArticleVisuals {
 
     private static let sahabahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the SaHaabah are the Companions who accompanied the Prophet, believed in him, and carried Islam to the world, the best generation of this Ummah."),
+            .lead("In short: the Ṣaḥābah are the Companions who accompanied the Prophet, believed in him, and carried Islam to the world, the best generation of this Ummah."),
             .root("sahabah"),
             .figure("caliphYears"),
         ]),
         ArticleSection("OVERVIEW", [
             .table("Four Companions at a glance", columns: ["Companion", "Known for", "About him"], rows: [
-                ["Abu Bakr", "AS-Siddeeq, the Truthful", "The Prophet’s closest friend; the first Caliph"],
-                ["Umar", "Strength, justice, and piety", "The second Caliph; expanded the Islamic state"],
-                ["Uthman", "Generosity, modesty, and devotion", "Unified the Ummah upon official copies of the Quran"],
-                ["Ali", "Eloquence, bravery, and deep understanding", "The Prophet’s cousin and son-in-law"],
+                ["Abū Bakr", "Aṣ-Ṣiddīq, the Truthful", "The Prophet’s closest friend; the first Caliph"],
+                ["ʿUmar", "Strength, justice, and piety", "The second Caliph; expanded the Islamic state"],
+                ["ʿUthmān", "Generosity, modesty, and devotion", "Unified the Ummah upon official copies of the Quran"],
+                ["ʿAlī", "Eloquence, bravery, and deep understanding", "The Prophet’s cousin and son-in-law"],
             ]),
         ]),
-        ArticleSection("ALI IBN ABI TALIB", [
+        ArticleSection("ʿALĪ IBN ABĪ ṬĀLIB", [
             .figure("caliphsByMarriage"),
         ]),
-        ArticleSection("MUHAJIRIN & ANSAR", [
-            .versus(ArticleVersus.Side("Muhajirin", caption: "Emigrated with the Prophet ﷺ from Makkah to Madinah, leaving their wealth and homes for the sake of Allah."),
-            ArticleVersus.Side("Ansar", caption: "The residents of Madinah, who welcomed the Prophet ﷺ and his followers and supported them in every way."), quranic: false),
+        ArticleSection("MUHĀJIRĪN & ANṢĀR", [
+            .versus(ArticleVersus.Side("Muhājirīn", caption: "Emigrated with the Prophet ﷺ from Makkah to Madinah, leaving their wealth and homes for the sake of Allah."),
+            ArticleVersus.Side("Anṣār", caption: "The residents of Madinah, who welcomed the Prophet ﷺ and his followers and supported them in every way."), quranic: false),
         ]),
         ArticleSection("LEGACY", [
             .figure("companionCities"),
@@ -3791,59 +3781,59 @@ enum ArticleVisuals {
 
     private static let salafScholarsView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Taabi‘oon learned from the Companions, their students became the imams of fiqh and hadith, and together these three generations are the Salaf whose understanding defines Ahl as-Sunnah."),
+            .lead("In short: the Tābiʿūn learned from the Companions, their students became the imāms of fiqh and hadith, and together these three generations are the Salaf whose understanding defines Ahl as-Sunnah."),
             .root("salaf"),
             .figure("scholarAges"),
         ]),
-        ArticleSection("THE TAABI‘OON (SUCCESSORS)", [
+        ArticleSection("THE TĀBIʿŪN (SUCCESSORS)", [
             .root("tabiun"),
         ]),
-        ArticleSection("THE IMAMS OF FIQH", [
+        ArticleSection("THE IMĀMS OF FIQH", [
             .timeline([
-                ArticleMoment("80–150 AH", "Abu Hanifah", "Taught by Hammaad, the student of Ibrahim an-Nakha‘i, the jurist of Iraq."),
-                ArticleMoment("93–179 AH", "Malik", "Taught by Ibn Shihaab az-Zuhri of Madinah."),
-                ArticleMoment("150–204 AH", "Ash-Shafi‘i", "Taught by Sufyan ibn Uyaynah, the hadith master of Makkah, and by Wakee‘ in Kufah."),
-                ArticleMoment("164–241 AH", "Ahmad ibn Hanbal", "Also taught by Sufyan ibn Uyaynah and Wakee‘. His companions were the teachers of al-Bukhari."),
-            ], title: "The four imams and their teachers"),
+                ArticleMoment("80–150 AH", "Abū Ḥanīfah", "Taught by Ḥammād, the student of Ibrāhīm an-Nakhaʿī, the jurist of Iraq."),
+                ArticleMoment("93–179 AH", "Mālik", "Taught by Ibn Shihāb az-Zuhrī of Madinah."),
+                ArticleMoment("150–204 AH", "Ash-Shāfiʿī", "Taught by Sufyān ibn ʿUyaynah, the hadith master of Makkah, and by Wakīʿ in Kūfah."),
+                ArticleMoment("164–241 AH", "Aḥmad ibn Ḥanbal", "Also taught by Sufyān ibn ʿUyaynah and Wakīʿ. His companions were the teachers of al-Bukhārī."),
+            ], title: "The four imāms and their teachers"),
             .figure("imamsMap"),
         ]),
-        ArticleSection("THE IMAMS OF HADITH", [
+        ArticleSection("THE IMĀMS OF HADITH", [
             .table("The authors of the six books", columns: ["Author", "Died", "Known for"], rows: [
-                ["Al-Bukhari", "256 AH", "His Sahih, the most authentic book after the Quran"],
-                ["Muslim", "261 AH", "His Sahih, second in authenticity, first in arrangement"],
-                ["Abu Dawud", "275 AH", "His Sunan, the hadith of rulings"],
-                ["At-Tirmidhi", "279 AH", "Recorded each hadith’s grade and the jurists’ opinions"],
-                ["An-Nasa’i", "303 AH", "The strictest of the Sunan authors in narrators"],
-                ["Ibn Majah", "273 AH", "His Sunan, the sixth of the six books"],
+                ["Al-Bukhārī", "256 AH", "His Ṣaḥīḥ, the most authentic book after the Quran"],
+                ["Muslim", "261 AH", "His Ṣaḥīḥ, second in authenticity, first in arrangement"],
+                ["Abū Dāwūd", "275 AH", "His Sunan, the hadith of rulings"],
+                ["At-Tirmidhī", "279 AH", "Recorded each hadith’s grade and the jurists’ opinions"],
+                ["An-Nasāʾī", "303 AH", "The strictest of the Sunan authors in narrators"],
+                ["Ibn Mājah", "273 AH", "His Sunan, the sixth of the six books"],
             ]),
             .figure("sixMap"),
         ]),
         ArticleSection("WHAT MADE THEM THE SALAF", [
             .chain([
-                ArticleChainLink("The imams of hadith", "the generation after the four imams, whose collections preserve the Sunnah"),
-                ArticleChainLink("The four imams of fiqh", "from the third generation and the students they taught"),
-                ArticleChainLink("Atbaa‘ at-Taabi‘een", "the third generation, the students of the Taabi‘oon"),
+                ArticleChainLink("The imāms of hadith", "the generation after the four imāms, whose collections preserve the Sunnah"),
+                ArticleChainLink("The four imāms of fiqh", "from the third generation and the students they taught"),
+                ArticleChainLink("Atbāʿ at-Tābiʿīn", "the third generation, the students of the Tābiʿūn"),
                 ArticleChainLink("The Taabi‘oon", "met the Companions and took the religion from them"),
-                ArticleChainLink("The Companions", "the teachers of the Taabi‘oon"),
+                ArticleChainLink("The Companions", "the teachers of the Tābiʿūn"),
             ], caption: "The religion carried by chains of teacher and student"),
         ]),
     ]
 
     private static let salahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Salaah is the five daily prayers: a direct connection between the servant and Allah, and the first deed a person will be asked about on the Day of Judgment."),
+            .lead("In short: Ṣalāh is the five daily prayers: a direct connection between the servant and Allah, and the first deed a person will be asked about on the Day of Judgment."),
             .root("salah"),
             .figure("prayerDay"),
         ]),
         ArticleSection("OVERVIEW", [
             .stats([
                 ArticleStat("5", "prayers every day"),
-                ArticleStat("17", "obligatory rak‘ah a day"),
+                ArticleStat("17", "obligatory rakʿah a day"),
                 ArticleStat("2nd", "pillar of Islam"),
             ]),
         ]),
         ArticleSection("TIMINGS", [
-            .table("The five daily prayers", columns: ["Prayer", "Its time", "Rak‘ah"], rows: [
+            .table("The five daily prayers", columns: ["Prayer", "Its time", "Rakʿah"], rows: [
                 ["Fajr", "Dawn, before sunrise", "2"],
                 ["Dhuhr", "After the sun passes its zenith", "4"],
                 ["Asr", "Late afternoon", "4"],
@@ -3852,10 +3842,10 @@ enum ArticleVisuals {
             ]),
             .figure("asrShadow"),
         ]),
-        ArticleSection("NUMBER OF UNITS (RAK‘AH)", [
+        ArticleSection("NUMBER OF UNITS (RAKʿAH)", [
             .figure("rakahDots"),
         ]),
-        ArticleSection("IMPORTANCE OF SALAAH", [
+        ArticleSection("IMPORTANCE OF ṢALĀH", [
             .figure("fiftyToFive"),
             .figure("salahMentions"),
         ]),
@@ -3863,15 +3853,15 @@ enum ArticleVisuals {
 
     private static let sawmView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Sawm is fasting from dawn to sunset, especially in Ramadan, abstaining from food, drink, and desires to draw nearer to Allah and attain God-consciousness."),
+            .lead("In short: Ṣawm is fasting from dawn to sunset, especially in Ramaḍān, abstaining from food, drink, and desires to draw nearer to Allah and attain God-consciousness."),
             .root("sawm"),
             .figure("fastDay"),
         ]),
         ArticleSection("METHOD", [
             .timeline([
-                ArticleMoment("Before dawn", "**SuHoor**", "A recommended Sunnah meal, with which the fasting day begins."),
+                ArticleMoment("Before dawn", "**Suḥūr**", "A recommended Sunnah meal, with which the fasting day begins."),
                 ArticleMoment("The fasting hours", "Fasting and worship", "Acts of worship such as prayer, Quran recitation, and charity."),
-                ArticleMoment("Sunset", "**IfTaar**", "The fast ends, traditionally broken with dates and water as the Prophet ﷺ did."),
+                ArticleMoment("Sunset", "**Ifṭār**", "The fast ends, traditionally broken with dates and water as the Prophet ﷺ did."),
             ], title: "The fasting day"),
             .figure("twoDawns"),
         ]),
@@ -3879,28 +3869,28 @@ enum ArticleVisuals {
             .table("When a fast is missed", columns: ["Situation", "The ruling"], rows: [
                 ["A passing reason", "The days are made up later"],
                 ["Menstruation, postnatal bleeding", "She must not fast, and makes the days up afterward"],
-                ["Can never fast", "Feeds a poor person for each day missed: the **fidya**"],
+                ["Can never fast", "Feeds a poor person for each day missed: the **fidyah**"],
             ], note: "Those who can never fast are such as the very elderly, or the chronically ill with no hope of recovery."),
         ]),
         ArticleSection("REWARDS OF FASTING", [
             .figure("fastYear"),
         ]),
-        ArticleSection("SIGNIFICANCE OF RAMADAN", [
+        ArticleSection("SIGNIFICANCE OF RAMAḌĀN", [
             .figure("qadrMonths"),
         ]),
     ]
 
     private static let seerahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Seerah is the life story of Prophet Muhammad: his character, mission, and example, drawn from the Quran and authentic reports."),
+            .lead("In short: the Sīrah is the life story of Prophet Muḥammad: his character, mission, and example, drawn from the Quran and authentic reports."),
             .root("seerah"),
             .figure("seerahYears"),
         ]),
         ArticleSection("BEFORE PROPHETHOOD", [
-            .term("Al-Ameen", arabic: "الأَمِين", meaning: "“The Trustworthy”: what his people called him even before revelation, for his honesty and noble character."),
+            .term("Al-Amīn", arabic: "الأَمِين", meaning: "“The Trustworthy”: what his people called him even before revelation, for his honesty and noble character."),
         ]),
         ArticleSection("THE MAKKAN PERIOD", [
-            .term("Isra and Mi‘raaj", arabic: "الإِسرَاء وَالمِعرَاج", meaning: "The night journey to Jerusalem and the ascension through the heavens, during which the five daily prayers were made obligatory."),
+            .term("Isrāʾ and Miʿrāj", arabic: "الإِسرَاء وَالمِعرَاج", meaning: "The night journey to Jerusalem and the ascension through the heavens, during which the five daily prayers were made obligatory."),
             .figure("seerahMap"),
         ]),
         ArticleSection("THE HIJRAH", [
@@ -3913,12 +3903,12 @@ enum ArticleVisuals {
         ]),
         ArticleSection("THE FAREWELL AND HIS PASSING", [
             .timeline([
-                ArticleMoment("570 CE", "His birth in Makkah", "Among the tribe of Quraysh. His father Abdullah died before his birth, and his mother Aminah when he was six."),
-                ArticleMoment("At about twenty-five", "His marriage to Khadijah"),
-                ArticleMoment("At forty", "The first revelation", "In the cave of Hira, the angel Jibril brought it, beginning with Iqra. It began twenty-three years of revelation."),
-                ArticleMoment("About thirteen years", "The call in Makkah", "He called people to TawHeed and met mockery, boycott, and severe persecution. In this period came the Isra and Mi‘raaj."),
-                ArticleMoment("622 CE", "The Hijrah to Madinah", "The Islamic (Hijri) calendar begins from it."),
-                ArticleMoment("630 CE", "Makkah entered peacefully", "After Badr, UHud, the Battle of the Trench, and the Treaty of Hudaybiyah. It was cleansed of idols."),
+                ArticleMoment("570 CE", "His birth in Makkah", "Among the tribe of Quraysh. His father ʿAbdullāh died before his birth, and his mother Āminah when he was six."),
+                ArticleMoment("At about twenty-five", "His marriage to Khadījah"),
+                ArticleMoment("At forty", "The first revelation", "In the cave of Ḥirāʾ, the angel Jibrīl brought it, beginning with Iqraʾ. It began twenty-three years of revelation."),
+                ArticleMoment("About thirteen years", "The call in Makkah", "He called people to Tawḥīd and met mockery, boycott, and severe persecution. In this period came the Isrāʾ and Miʿrāj."),
+                ArticleMoment("622 CE", "The Hijrah to Madinah", "The Islamic (Hijrī) calendar begins from it."),
+                ArticleMoment("630 CE", "Makkah entered peacefully", "After Badr, Uḥud, the Battle of the Trench, and the Treaty of Ḥudaybiyah. It was cleansed of idols."),
                 ArticleMoment("10 AH", "The Farewell Pilgrimage", "He delivered his Farewell Sermon before a great gathering of believers."),
                 ArticleMoment("11 AH / 632 CE", "His passing in Madinah", "At the age of sixty-three. He is buried there."),
             ], title: "His life in order"),
@@ -3928,19 +3918,19 @@ enum ArticleVisuals {
 
     private static let shahadahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Shahaadah is the testimony that there is no god but Allah and that Muhammad is His Messenger. It is the doorway into Islam and the foundation of all faith."),
+            .lead("In short: the Shahādah is the testimony that there is no god but Allah and that Muḥammad is His Messenger. It is the doorway into Islam and the foundation of all faith."),
             .root("shahadah"),
             .figure("shahadahHalves"),
         ]),
         ArticleSection("OVERVIEW", [
-            .tree("The Shahaadah", arabic: "شَهَادَة", note: "The first and most fundamental pillar of Islam", branches: [
+            .tree("The Shahādah", arabic: "شَهَادَة", note: "The first and most fundamental pillar of Islam", branches: [
                 ArticleBranch("Allah alone", "Affirms the Oneness of Allah: worship is for Him alone"),
-                ArticleBranch("His Messenger", "Accepts Muhammad ﷺ as His final Prophet, and adheres to his teachings"),
+                ArticleBranch("His Messenger", "Accepts Muḥammad ﷺ as His final Prophet, and adheres to his teachings"),
             ]),
         ]),
         ArticleSection("VERSIONS", [
-            .versus(ArticleVersus.Side("First version", arabic: "رَسُولُ ٱللَّهِ", caption: "Ends “Muhammad is **the messenger of Allah**.” The wording of the adhan and the iqaamah."),
-            ArticleVersus.Side("Second version", arabic: "عَبدُهُ وَرَسُولُهُ", caption: "Ends “Muhammad is **His servant and messenger**.” The wording of the tashahhud in every prayer and of the testimony after wuDu."), quranic: false),
+            .versus(ArticleVersus.Side("First version", arabic: "رَسُولُ ٱللَّهِ", caption: "Ends “Muhammad is **the messenger of Allah**.” The wording of the adhān and the iqāmah."),
+            ArticleVersus.Side("Second version", arabic: "عَبدُهُ وَرَسُولُهُ", caption: "Ends “Muḥammad is **His servant and messenger**.” The wording of the tashahhud in every prayer and of the testimony after wuḍūʾ."), quranic: false),
         ]),
         ArticleSection("SIGNIFICANCE", [
             .figure("tashahhudDay"),
@@ -3949,21 +3939,21 @@ enum ArticleVisuals {
 
     private static let shiaAnswerView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Shia claim that Ali was appointed by divine text, that the imams are infallible, and that the Companions betrayed the Prophet. The Quran praises the Companions, Ali himself ranked Abu Bakr and Umar above himself, and the imamate is found nowhere among the pillars of Islam."),
+            .lead("In short: the Shīʿah claim that ʿAlī was appointed by divine text, that the imāms are infallible, and that the Companions betrayed the Prophet. The Quran praises the Companions, ʿAlī himself ranked Abū Bakr and ʿUmar above himself, and the imamate is found nowhere among the pillars of Islam."),
             .figure("shiaYears"),
         ]),
-        ArticleSection("WHO ARE THE SHIA?", [
+        ArticleSection("WHO ARE THE SHĪʿAH?", [
             .table("Twelver beliefs and their answers", columns: ["The Twelvers hold", "The answer"], rows: [
-                ["The Prophet ﷺ appointed Ali by explicit command", "Ali pledged allegiance to Abu Bakr, then Umar, then Uthman"],
-                ["Ali and eleven of his descendants are infallible imams", "No one after the Prophet ﷺ is infallible"],
+                ["The Prophet ﷺ appointed ʿAlī by explicit command", "ʿAlī pledged allegiance to Abū Bakr, then ʿUmar, then ʿUthmān"],
+                ["ʿAlī and eleven of his descendants are infallible imāms", "No one after the Prophet ﷺ is infallible"],
                 ["Belief in the imamate is a pillar of the religion", "It is in neither the Quran nor the Sunnah"],
-                ["The twelfth imam went into hiding in 260 AH and is still alive", "A hidden imam has no basis in any text"],
+                ["The twelfth imām went into hiding in 260 AH and is still alive", "A hidden imām has no basis in any text"],
                 ["Most of the Companions betrayed the Prophet ﷺ after his death", "Allah declared Himself pleased with the Companions"],
             ]),
             .timeline([
-                ArticleMoment("37 AH", "**Shee‘at Ali** stand with Ali at Siffeen", "An alignment in a dispute among Muslims, not a creed. Only later did the name narrow to those who held that Ali had been appointed by divine text."),
-                ArticleMoment("122 AH", "Zayd ibn Ali rises in Kufah", "He refused to disavow Abu Bakr and Umar. Those who deserted him became the **RaafiDah**, “the rejecters”; those who stayed with him, the **Zaydiyyah**."),
-                ArticleMoment("260 AH", "The twelfth imam", "The Twelvers hold that he went into hiding in this year and is still alive."),
+                ArticleMoment("37 AH", "**Shīʿat ʿAlī** stand with ʿAlī at Ṣiffīn", "An alignment in a dispute among Muslims, not a creed. Only later did the name narrow to those who held that ʿAlī had been appointed by divine text."),
+                ArticleMoment("122 AH", "Zayd ibn ʿAlī rises in Kūfah", "He refused to disavow Abū Bakr and ʿUmar. Those who deserted him became the **Rāfiḍah**, “the rejecters”; those who stayed with him, the **Zaydiyyah**."),
+                ArticleMoment("260 AH", "The twelfth imām", "The Twelvers hold that he went into hiding in this year and is still alive."),
             ], title: "The names and their dates"),
         ]),
         ArticleSection("1. ALLAH PRAISED THE COMPANIONS", [
@@ -3974,42 +3964,42 @@ enum ArticleVisuals {
                 ArticleChainLink("A claim against Allah and His Messenger", "before it is a claim against the Companions"),
             ], caption: "Where the claim against the Companions leads"),
         ]),
-        ArticleSection("2. ALI HIMSELF ON ABU BAKR AND UMAR", [
+        ArticleSection("2. ʿALĪ HIMSELF ON ABŪ BAKR AND ʿUMAR", [
             .checklist([
-                "He ranked Abu Bakr and Umar above himself",
-                "He gave his daughter Umm Kulthoom in marriage to Umar",
-                "He named three of his own sons Abu Bakr, Umar, and Uthman",
-                "He pledged allegiance to Abu Bakr, then Umar, then Uthman, and served under them",
-            ], title: "Ali’s own conduct toward Abu Bakr, Umar, and Uthman"),
+                "He ranked Abū Bakr and ʿUmar above himself",
+                "He gave his daughter Umm Kulthūm in marriage to ʿUmar",
+                "He named three of his own sons Abū Bakr, ʿUmar, and ʿUthmān",
+                "He pledged allegiance to Abū Bakr, then ʿUmar, then ʿUthmān, and served under them",
+            ], title: "ʿAlī’s own conduct toward Abū Bakr, ʿUmar, and ʿUthmān"),
             .figure("caliphYears"),
             .figure("aliChildren"),
         ]),
         ArticleSection("3. THE IMAMATE IS NOT A PILLAR", [
-            .versus(ArticleVersus.Side("“Mawla” does not mean", caption: "Ruler. The word was not said to appoint Ali."),
-            ArticleVersus.Side("“Mawla” means", caption: "Beloved, ally, and supporter. At Ghadeer Khumm it was said to defend Ali’s honour."), quranic: false, correct: .right),
+            .versus(ArticleVersus.Side("“Mawlā” does not mean", caption: "Ruler. The word was not said to appoint ʿAlī."),
+            ArticleVersus.Side("“Mawlā” means", caption: "Beloved, ally, and supporter. At Ghadīr Khumm it was said to defend ʿAlī’s honour."), quranic: false, correct: .right),
         ]),
-        ArticleSection("6. FATIMAH AND THE INHERITANCE", [
+        ArticleSection("6. FĀṬIMAH AND THE INHERITANCE", [
             .figure("propheticFamily"),
         ]),
-        ArticleSection("7. MUT‘AH, WAILING, AND TAQIYYAH", [
+        ArticleSection("7. MUTʿAH, WAILING, AND TAQIYYAH", [
             .table("Three practices and the texts", columns: ["Practice", "What the texts say"], rows: [
-                ["Mut‘ah", "Temporary marriage was forbidden by the Prophet ﷺ, and Ali himself narrates the prohibition"],
-                ["Wailing", "The self-beating and wailing of Ashura is what the Prophet ﷺ disowned"],
+                ["Mutʿah", "Temporary marriage was forbidden by the Prophet ﷺ, and ʿAlī himself narrates the prohibition"],
+                ["Wailing", "The self-beating and wailing of ʿĀshūrāʾ is what the Prophet ﷺ disowned"],
                 ["Taqiyyah", "The Quran allows hiding faith only under real compulsion (Quran 16:106)"],
             ]),
         ]),
         ArticleSection("8. THE QURAN IS PRESERVED", [
-            .versus(ArticleVersus.Side("Some classical Twelver sources", caption: "Including narrations in al-Kulayni’s al-Kaafi: they claim the Quran was altered and that the true Quran is with the hidden imam."),
-            ArticleVersus.Side("Ahl as-Sunnah", caption: "Reject this absolutely and hold every Muslim to Allah’s promise (Quran 15:9). The Quran the Shia recite is the same muSHaf Uthman sent to the cities."), quranic: false, correct: .right),
+            .versus(ArticleVersus.Side("Some classical Twelver sources", caption: "Including narrations in al-Kulaynī’s al-Kāfī: they claim the Quran was altered and that the true Quran is with the hidden imām."),
+            ArticleVersus.Side("Ahl as-Sunnah", caption: "Reject this absolutely and hold every Muslim to Allah’s promise (Quran 15:9). The Quran the Shīʿah recite is the same muṣḥaf ʿUthmān sent to the cities."), quranic: false, correct: .right),
         ]),
-        ArticleSection("AL-BUKHARI AND THE IMAMS ON THE RAAFIDAH", [
-            .table("What the imams said about the RaafiDah", columns: ["Imam", "What he said"], rows: [
-                ["Sufyan ath-Thawri (d. 161 AH / 778 CE)", "Whoever holds that Ali had more right to rule than Abu Bakr and Umar has declared the Muhajirun and Ansar wrong"],
-                ["Malik (d. 179 AH / 795 CE)", "Rage against any Companion is struck by Quran 48:29; do not narrate from the RaafiDah"],
-                ["Ash-Shafi‘i (d. 204 AH / 820 CE)", "No people of desires are more given to false testimony"],
-                ["Ahmad (d. 241 AH / 855 CE)", "The RaafiDi reviles Abu Bakr and Umar; whoever reviles them and A’ishah is not upon Islam"],
-                ["Al-Bukhari (d. 256 AH / 870 CE)", "Praying behind a Jahmi or a RaafiDi is like praying behind Jews and Christians"],
-                ["Abu Zur‘ah (d. 264 AH / 878 CE)", "Whoever disparages a Companion is a zindeeq attacking the witnesses of the Quran"],
+        ArticleSection("AL-BUKHĀRĪ AND THE IMĀMS ON THE RĀFIḌAH", [
+            .table("What the imāms said about the Rāfiḍah", columns: ["Imām", "What he said"], rows: [
+                ["Sufyān ath-Thawrī (d. 161 AH / 778 CE)", "Whoever holds that ʿAlī had more right to rule than Abū Bakr and ʿUmar has declared the Muhājirūn and Anṣār wrong"],
+                ["Mālik (d. 179 AH / 795 CE)", "Rage against any Companion is struck by Quran 48:29; do not narrate from the Rāfiḍah"],
+                ["Ash-Shāfiʿī (d. 204 AH / 820 CE)", "No people of desires are more given to false testimony"],
+                ["Aḥmad (d. 241 AH / 855 CE)", "The Rāfiḍī reviles Abū Bakr and ʿUmar; whoever reviles them and ʿĀʾishah is not upon Islam"],
+                ["Al-Bukhārī (d. 256 AH / 870 CE)", "Praying behind a Jahmī or a Rāfiḍī is like praying behind Jews and Christians"],
+                ["Abū Zurʿah (d. 264 AH / 878 CE)", "Whoever disparages a Companion is a zindīq attacking the witnesses of the Quran"],
             ]),
         ]),
     ]
@@ -4027,11 +4017,12 @@ enum ArticleVisuals {
         ArticleSection("PURIFICATION WHEN ILL", [
             .table("Purification, case by case", columns: ["The difficulty", "What to do"], rows: [
                 ["Water harms you", "Tayammum on clean earth or a dusty wall"],
-                ["You cannot move", "Someone may help you make wuDu or tayammum"],
+                ["You cannot move", "Someone may help you make wuḍūʾ or tayammum"],
                 ["A wound or cast", "Wipe over it and wash the rest"],
-                ["Incontinence, continuous bleeding", "WuDu for each prayer after its time begins; what escapes afterward does not harm"],
+                ["Incontinence, continuous bleeding", "Wuḍūʾ for each prayer after its time begins; what escapes afterward does not harm"],
                 ["Impure clothes or bedding", "Change or wash them when possible; if not, pray as you are"],
             ]),
+            .figure("wuduOrEarth"),
         ]),
         ArticleSection("COMBINING WHEN ILL", [
             .tree("What may be combined", note: "When praying each prayer in its time is a real hardship", branches: [
@@ -4043,13 +4034,13 @@ enum ArticleVisuals {
 
     private static let sufismAnswerView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: purifying the heart is part of Islam, but the later Sufi orders added intermediaries, grave veneration, invented dhikr, absolute obedience to shaykhs, and claims that Allah dwells in or is one with creation. Each of these is answered by the Quran and the Sunnah."),
+            .lead("In short: purifying the heart is part of Islam, but the later Ṣūfī orders added intermediaries, grave veneration, invented dhikr, absolute obedience to shaykhs, and claims that Allah dwells in or is one with creation. Each of these is answered by the Quran and the Sunnah."),
             .figure("sufiYears"),
         ]),
         ArticleSection("WHAT IS SUFISM?", [
-            .tree("Tareeqah", arabic: "طَرِيقَة", note: "A road, and here an order with its own way of travelling to Allah. Each order had:", branches: [
+            .tree("Ṭarīqah", arabic: "طَرِيقَة", note: "A road, and here an order with its own way of travelling to Allah. Each order had:", branches: [
                 ArticleBranch("A shaykh", arabic: "شَيخ", "An elder or master."),
-                ArticleBranch("Bay‘ah", arabic: "بَيعَة", "A pledge of obedience to the shaykh, sealed by a clasp of hands."),
+                ArticleBranch("Bayʿah", arabic: "بَيعَة", "A pledge of obedience to the shaykh, sealed by a clasp of hands."),
                 ArticleBranch("Dhikr", arabic: "ذِكر", "Set formulas of the remembrance of Allah."),
                 ArticleBranch("Ranks of “saints”"),
             ]),
@@ -4058,27 +4049,27 @@ enum ArticleVisuals {
                 ["Building over graves", "Graves are not shrines"],
                 ["Dhikr with music and dancing", "The Prophet ﷺ taught the words, times, and numbers of dhikr"],
                 ["The shaykh’s word above the text", "The shaykh is not above the text: revelation ended with the Prophet ﷺ"],
-                ["Hulool and waHdat al-wujood", "Allah is the Creator, separate from and above His creation"],
+                ["Ḥulūl and waḥdat al-wujūd", "Allah is the Creator, separate from and above His creation"],
             ]),
         ]),
         ArticleSection("1. CLOSENESS TO ALLAH IS THROUGH WHAT HE LEGISLATED", [
             .chain([
                 ArticleChainLink("The obligations", "first"),
                 ArticleChainLink("The voluntary acts", "those the Prophet ﷺ taught"),
-                ArticleChainLink("Closeness to Allah", "no rank of wali is reached by other than faith and taqwa"),
-            ], caption: "How the awliyaa’ of Allah reach Him: there is no third road of secret litanies"),
+                ArticleChainLink("Closeness to Allah", "no rank of walī is reached by other than faith and taqwā"),
+            ], caption: "How the awliyāʾ of Allah reach Him: there is no third road of secret litanies"),
         ]),
         ArticleSection("2. NO INTERMEDIARIES BETWEEN THE SERVANT AND ALLAH", [
-            .versus(ArticleVersus.Side("What Umar did not do", caption: "In a drought he did not go to the Prophet’s grave, a few steps away, to ask him."),
-            ArticleVersus.Side("What Umar did", caption: "He asked the Prophet’s living uncle to supplicate for rain."), quranic: false, correct: .right),
+            .versus(ArticleVersus.Side("What ʿUmar did not do", caption: "In a drought he did not go to the Prophet’s grave, a few steps away, to ask him."),
+            ArticleVersus.Side("What ʿUmar did", caption: "He asked the Prophet’s living uncle to supplicate for rain."), quranic: false, correct: .right),
         ]),
         ArticleSection("4. INVENTED DHIKR AND GATHERINGS", [
             .figure("bidahLine"),
         ]),
         ArticleSection("7. ALLAH IS NOT HIS CREATION", [
             .tree("Two doctrines the Salaf never knew", note: "Not Islam by any school. Allah is the Creator, separate from and above His creation, and nothing is like Him.", branches: [
-                ArticleBranch("Hulool", arabic: "حُلُول", "That Allah dwells in creation."),
-                ArticleBranch("WaHdat al-wujood", arabic: "وَحدَة الوُجُود", "The oneness of being: that everything is Him."),
+                ArticleBranch("Ḥulūl", arabic: "حُلُول", "That Allah dwells in creation."),
+                ArticleBranch("Waḥdat al-wujūd", arabic: "وَحدَة الوُجُود", "The oneness of being: that everything is Him."),
             ]),
         ]),
         ArticleSection("COMMON QUESTIONS", [
@@ -4096,29 +4087,29 @@ enum ArticleVisuals {
 
     private static let sujudSahwView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Sujood as-Sahw (سُجُود السَّهو)** is two prostrations that repair a slip in the prayer: something added, something omitted, or a doubt about the count. For a missed required act, or a doubt where neither side seems more likely, they are made before the tasleem; for an addition, an early tasleem, or a doubt settled on the more likely side, after it. The Prophet (peace and blessings be upon him) forgot in prayer and taught his ummah exactly what to do."),
+            .lead("In short: **Sujūd as-Sahw (سُجُود السَّهو)** is two prostrations that repair a slip in the prayer: something added, something omitted, or a doubt about the count. For a missed required act, or a doubt where neither side seems more likely, they are made before the taslīm; for an addition, an early taslīm, or a doubt settled on the more likely side, after it. The Prophet (peace and blessings be upon him) forgot in prayer and taught his ummah exactly what to do."),
             .root("sahw"),
             .figure("sahwCases"),
         ]),
         ArticleSection("THREE CASES", [
-            .table("Before or after the tasleem", columns: ["The slip", "What you do", "Prostrate"], rows: [
+            .table("Before or after the taslīm", columns: ["The slip", "What you do", "Prostrate"], rows: [
                 ["Something added", "Complete the prayer", "After"],
                 ["A required act missed", "Such as the first tashahhud: once upright, continue", "Before"],
                 ["Doubt, one side more likely", "Act on the more likely side", "After"],
                 ["Doubt, neither more likely", "Build on the smaller number", "Before"],
-                ["An early tasleem", "Complete what remains", "After"],
-            ], note: "A missed pillar (ruku, sujood, al-FaatiHah) is gone back to if you have not reached its place in the next rak‘ah; otherwise that rak‘ah is void and the next stands in for it, with prostration after the tasleem."),
+                ["An early taslīm", "Complete what remains", "After"],
+            ], note: "A missed pillar (rukūʿ, sujūd, al-Fātiḥah) is gone back to if you have not reached its place in the next rakʿah; otherwise that rakʿah is void and the next stands in for it, with prostration after the taslīm."),
             .figure("sahwAsk"),
         ]),
         ArticleSection("HOW TO PERFORM IT", [
-            .versus(ArticleVersus.Side("You do not prostrate", caption: "Behind an imam, for your own slip while he leads."),
-            ArticleVersus.Side("You prostrate", caption: "With the imam for his slip, and for a slip in what you pray alone after him."), quranic: false),
+            .versus(ArticleVersus.Side("You do not prostrate", caption: "Behind an imām, for your own slip while he leads."),
+            ArticleVersus.Side("You prostrate", caption: "With the imām for his slip, and for a slip in what you pray alone after him."), quranic: false),
         ]),
     ]
 
     private static let sunnahPillarView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Sunnah is the way of Prophet Muhammad (peace and blessings be upon him): his words, actions, and approvals. It explains the Quran and is the second source of Islam."),
+            .lead("In short: the Sunnah is the way of Prophet Muḥammad (peace and blessings be upon him): his words, actions, and approvals. It explains the Quran and is the second source of Islam."),
             .root("sunnah"),
             .figure("sunnahDay"),
         ]),
@@ -4131,7 +4122,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("HADITH LITERATURE", [
             .chain([
-                ArticleChainLink("The major collections", "Among them Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami‘ at-Tirmidhi, Sunan an-Nasa’i, and Sunan Ibn Majah"),
+                ArticleChainLink("The major collections", "Among them Ṣaḥīḥ al-Bukhārī, Ṣaḥīḥ Muslim, Sunan Abī Dāwūd, Jāmiʿ at-Tirmidhī, Sunan an-Nasāʾī, and Sunan Ibn Mājah"),
                 ArticleChainLink("Hadith", "The recorded narrations, meticulously verified by scholars to ensure their authenticity"),
                 ArticleChainLink("The Prophet ﷺ", "His sayings, actions, and approvals"),
             ], caption: "How the Sunnah is preserved, back to its source"),
@@ -4143,18 +4134,18 @@ enum ArticleVisuals {
 
     private static let tabariView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Ibn Jareer at-Tabari (224–310 AH) wrote the greatest early tafsir and the great early history of Islam, gathering the explanations of the Companions and Taabi‘oon with their chains."),
+            .lead("In short: Ibn Jarīr aṭ-Ṭabarī (224–310 AH) wrote the greatest early tafsīr and the great early history of Islam, gathering the explanations of the Companions and Tābiʿūn with their chains."),
             .figure("tabariMap"),
         ]),
         ArticleSection("HIS LIFE", [
             .timeline([
-                ArticleMoment("224 AH / 839 CE", "Born in Aamul in Tabaristan", "On the southern shore of the Caspian Sea."),
+                ArticleMoment("224 AH / 839 CE", "Born in Āmul in Tabaristan", "On the southern shore of the Caspian Sea."),
                 ArticleMoment("Age seven", "Memorised the Quran"),
                 ArticleMoment("Age eight", "Led the prayer"),
                 ArticleMoment("Age nine", "Wrote hadith"),
-                ArticleMoment("In search of knowledge", "Travelled to Rayy, Baghdad, Basrah, Kufah, Syria, and Egypt"),
-                ArticleMoment("310 AH / 923 CE", "His death", "He had settled in Baghdad, where he taught until he died."),
-            ], title: "The life of at-Tabari"),
+                ArticleMoment("In search of knowledge", "Travelled to Rayy, Baghdād, Baṣrah, Kūfah, Syria, and Egypt"),
+                ArticleMoment("310 AH / 923 CE", "His death", "He had settled in Baghdād, where he taught until he died."),
+            ], title: "The life of aṭ-Ṭabarī"),
             .stats([
                 ArticleStat("40", "pages a day, it is said"),
                 ArticleStat("40 yrs", "at that pace, it is said"),
@@ -4169,28 +4160,29 @@ enum ArticleVisuals {
                 "The believers will **see their Lord** on the Day of Resurrection",
                 "**Faith** is word and deed, and it increases and decreases",
                 "The **decree**, good and bad, is from Allah",
-                "The best of the nation after its Prophet: **Abu Bakr, Umar, Uthman, and Ali**",
-            ], title: "The creed in SareeH as-Sunnah"),
+                "The best of the nation after its Prophet: **Abū Bakr, ʿUmar, ʿUthmān, and ʿAlī**",
+            ], title: "The creed in Ṣarīḥ as-Sunnah"),
         ]),
     ]
 
     private static let tafsirView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Tafsir is the explanation of the Quran's meanings, soundest when the Quran is explained by the Quran, the Sunnah, and the understanding of the early generations."),
+            .lead("In short: Tafsīr is the explanation of the Quran's meanings, soundest when the Quran is explained by the Quran, the Sunnah, and the understanding of the early generations."),
             .root("tafsir"),
         ]),
         ArticleSection("OVERVIEW", [
-            .versus(ArticleVersus.Side("Tafsir bir-Ra’y", arabic: "تَفسِير بِالرَّأي", caption: "In the censured sense: interpreting the Quran by mere opinion, away from its established meaning and the understanding of the Salaf."),
-            ArticleVersus.Side("Tafsir", arabic: "تَفسِير", caption: "Explaining and clarifying the meanings of the Quran: its words, rulings, and wisdoms."), quranic: false, correct: .right),
+            .versus(ArticleVersus.Side("Tafsīr bi-r-Raʾy", arabic: "تَفسِير بِالرَّأي", caption: "In the censured sense: interpreting the Quran by mere opinion, away from its established meaning and the understanding of the Salaf."),
+            ArticleVersus.Side("Tafsīr", arabic: "تَفسِير", caption: "Explaining and clarifying the meanings of the Quran: its words, rulings, and wisdoms."), quranic: false, correct: .right),
         ]),
         ArticleSection("HOW THE QURAN IS EXPLAINED", [
-            .tree("Tafsir bil-ma’thoor", arabic: "بِالمَأثُور", note: "By transmission: the soundest tafsir, in this order", branches: [
+            .tree("Tafsīr bi-l-maʾthūr", arabic: "بِالمَأثُور", note: "By transmission: the soundest tafsīr, in this order", branches: [
                 ArticleBranch("1. The Quran by the Quran", "A matter left general in one place is often clarified in another."),
                 ArticleBranch("2. The Quran by the Sunnah", "The Prophet ﷺ explained what was revealed to him."),
                 ArticleBranch("3. The Companions", "Their statements: they witnessed the revelation and knew its context best."),
                 ArticleBranch("4. The Successors", "The statements of the Companions’ students, followed by explanation through the Arabic language."),
             ]),
             .figure("clearAyahs"),
+            .figure("tafsirYears"),
         ]),
         ArticleSection("CONDITIONS OF THE MUFASSIR", [
             .checklist([
@@ -4201,51 +4193,48 @@ enum ArticleVisuals {
                 "The sciences of the Quran",
             ], title: "What explaining the Quran requires"),
         ]),
-        ArticleSection("WELL-KNOWN WORKS", [
-            .figure("tafsirYears"),
-        ]),
     ]
 
     private static let tahajjudView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Tahajjud (تَهَجُّد)**, or Qiyaam al-Layl, is the voluntary prayer offered after sleeping some of the night, prayed two rak‘ah at a time and closed with Witr. It is the best prayer after the obligatory ones, and the hour in which Allah asks who is calling on Him."),
+            .lead("In short: **Tahajjud (تَهَجُّد)**, or Qiyām al-Layl, is the voluntary prayer offered after sleeping some of the night, prayed two rakʿah at a time and closed with Witr. It is the best prayer after the obligatory ones, and the hour in which Allah asks who is calling on Him."),
             .root("tahajjud"),
             .figure("nightThirds"),
         ]),
         ArticleSection("ITS TIME", [
             .figure("dawudNight"),
         ]),
-        ArticleSection("HOW MANY RAK‘AH", [
+        ArticleSection("HOW MANY RAKʿAH", [
             .stats([
-                ArticleStat("2", "rak‘ah are night prayer"),
-                ArticleStat("11", "rak‘ah: the habit of the Prophet ﷺ"),
-                ArticleStat("13", "rak‘ah, at times"),
+                ArticleStat("2", "rakʿah are night prayer"),
+                ArticleStat("11", "rakʿah: the habit of the Prophet ﷺ"),
+                ArticleStat("13", "rakʿah, at times"),
             ]),
         ]),
         ArticleSection("STEP BY STEP", [
             .chain([
                 ArticleChainLink("Remembering Allah", "undoes one knot"),
-                ArticleChainLink("WuDu", "undoes the second"),
+                ArticleChainLink("Wuḍūʾ", "undoes the second"),
                 ArticleChainLink("Prayer", "undoes the third"),
-            ], caption: "Satan ties three knots on the sleeper (Sahih al-Bukhari 1142)"),
+            ], caption: "Satan ties three knots on the sleeper (Ṣaḥīḥ al-Bukhārī 1142)"),
             .figure("nightKnots"),
         ]),
     ]
 
     private static let tajweedView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Tajweed is the science of reciting the Quran correctly: giving each letter its proper articulation and every rule its due."),
+            .lead("In short: Tajwīd is the science of reciting the Quran correctly: giving each letter its proper articulation and every rule its due."),
             .root("tajweed"),
         ]),
         ArticleSection("WATCH", [
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
-                    ArticleVideoLink(title: "Tajweed lessons, letter by letter: the Learn Arabic 101 channel", url: "https://www.youtube.com/@Arabic101")
+                    ArticleVideoLink(title: "Tajwīd lessons, letter by letter: the Learn Arabic 101 channel", url: "https://www.youtube.com/@Arabic101")
                 })
             },
         ]),
-        ArticleSection("WHY LEARN TAJWEED?", [
-            .table("Four reasons to learn Tajweed", columns: ["Reason", "What it means"], rows: [
+        ArticleSection("WHY LEARN TAJWĪD?", [
+            .table("Four reasons to learn Tajwīd", columns: ["Reason", "What it means"], rows: [
                 ["Honoring the Quran", "Reciting the final revelation with care and precision is a form of respect"],
                 ["Preventing misunderstandings", "Even a single changed sound can give an entirely different meaning"],
                 ["Spiritual connection", "Proper recitation encourages mindfulness and deeper reflection"],
@@ -4258,7 +4247,7 @@ enum ArticleVisuals {
                 "Master the **basic rules** first, then build your skills gradually",
                 "**Practice consistently**",
                 "**Record your recitation** to catch mistakes and improve pronunciation",
-            ], title: "Getting started with Tajweed"),
+            ], title: "Getting started with Tajwīd"),
         ]),
         ArticleSection("FOR MORE DETAILS", [
             ArticleBlock.row {
@@ -4266,7 +4255,7 @@ enum ArticleVisuals {
                     OpenScreenLink(screen: .tajweedFoundations) {
                         TajweedFoundationsView()
                     } label: {
-                        TajweedDoorLabel(title: "Tajweed Foundations", caption: "Every rule on a page of its own, with examples and the letters it applies to")
+                        TajweedDoorLabel(title: "Tajwīd Foundations", caption: "Every rule on a page of its own, with examples and the letters it applies to")
                     }
                 })
             },
@@ -4275,27 +4264,27 @@ enum ArticleVisuals {
 
     private static let takbiratView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the Eid prayer is two rak‘ah with extra takbeers, prayed in congregation after sunrise with no Adhan and no Iqaamah, followed by the khuTbah."),
+            .lead("In short: the ʿĪd prayer is two rakʿah with extra takbīrs, prayed in congregation after sunrise with no Adhān and no Iqāmah, followed by the khuṭbah."),
             .root("eid"),
             .figure("eidTakbirs"),
         ]),
         ArticleSection("THE TIME OF THE PRAYER", [
-            .versus(ArticleVersus.Side("Eid al-FiTr", caption: "Eat an odd number of dates before leaving. It is prayed a little later, so people have time to give Zakaat al-FiTr."),
-            ArticleVersus.Side("Eid al-ADHa", caption: "Do not eat until after the prayer. It is prayed early, so people can go and sacrifice."), quranic: false),
+            .versus(ArticleVersus.Side("ʿĪd al-Fiṭr", caption: "Eat an odd number of dates before leaving. It is prayed a little later, so people have time to give Zakāt al-Fiṭr."),
+            ArticleVersus.Side("ʿĪd al-Aḍḥā", caption: "Do not eat until after the prayer. It is prayed early, so people can go and sacrifice."), quranic: false),
         ]),
-        ArticleSection("HOW TO PRAY EID", [
+        ArticleSection("HOW TO PRAY ʿĪD", [
             .stats([
-                ArticleStat("2", "rak‘ah, recited out loud"),
-                ArticleStat("7", "takbeers before reciting, first rak‘ah"),
-                ArticleStat("5", "takbeers before reciting, second rak‘ah"),
+                ArticleStat("2", "rakʿah, recited out loud"),
+                ArticleStat("7", "takbīrs before reciting, first rakʿah"),
+                ArticleStat("5", "takbīrs before reciting, second rakʿah"),
             ]),
         ]),
-        ArticleSection("TAKBEERAT AL-EID", [
+        ArticleSection("TAKBĪRAT AL-ʿĪD", [
             .root("takbir"),
-            .table("When the Eid takbeer is said", columns: ["Takbeer", "When"], rows: [
-                ["Eid al-FiTr", "After the new moon confirming the end of Ramadan, until the Eid prayer"],
-                ["Eid al-ADHa, unrestricted", "From the start of Dhu al-Hijjah until sunset on the 13th"],
-                ["Eid al-ADHa, after the prayers", "From Fajr of Arafah Day (the 9th), for those not on Hajj, until Asr of the 13th"],
+            .table("When the ʿĪd takbīr is said", columns: ["Takbīr", "When"], rows: [
+                ["ʿĪd al-Fiṭr", "After the new moon confirming the end of Ramaḍān, until the ʿĪd prayer"],
+                ["ʿĪd al-Aḍḥā, unrestricted", "From the start of Dhū al-Ḥijjah until sunset on the 13th"],
+                ["ʿĪd al-Aḍḥā, after the prayers", "From Fajr of ʿArafah Day (the 9th), for those not on Ḥajj, until Asr of the 13th"],
             ]),
             .figure("hijjahDays"),
         ]),
@@ -4303,25 +4292,27 @@ enum ArticleVisuals {
 
     private static let taraweehView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **TaraaweeH (تَرَاوِيح)** is the night prayer of Ramadan, prayed after Isha two rak‘ah at a time and closed with Witr, alone or in congregation. Whoever stands in it out of faith and hope of reward is forgiven his past sins."),
+            .lead("In short: **Tarāwīḥ (تَرَاوِيح)** is the night prayer of Ramaḍān, prayed after Isha two rakʿah at a time and closed with Witr, alone or in congregation. Whoever stands in it out of faith and hope of reward is forgiven his past sins."),
             .root("taraweeh"),
             .figure("taraweehMonth"),
+        ]),
+        ArticleSection("ITS VIRTUE", [
+            .figure("taraweehGroups"),
         ]),
         ArticleSection("HOW IT BEGAN", [
             .timeline([
                 ArticleMoment("Three nights", "The Prophet ﷺ prayed it in the mosque", "The people gathered behind him."),
                 ArticleMoment("After that", "He stayed in his house", "Fearing it would be made obligatory upon them."),
-                ArticleMoment("After his death", "Umar gathered the people behind one reciter", "Ubayy ibn Ka‘b. The gathering behind one imam was a Sunnah the Prophet ﷺ had begun."),
+                ArticleMoment("After his death", "ʿUmar gathered the people behind one reciter", "Ubayy ibn Kaʿb. The gathering behind one imām was a Sunnah the Prophet ﷺ had begun."),
             ], title: "How the congregation began"),
-            .figure("taraweehGroups"),
         ]),
-        ArticleSection("HOW MANY RAK‘AH", [
-            .table("How many rak‘ah", columns: ["Number", "What is said of it"], rows: [
-                ["11", "The night prayer of the Prophet ﷺ himself, in Ramadan and outside it"],
+        ArticleSection("HOW MANY RAKʿAH", [
+            .table("How many rakʿah", columns: ["Number", "What is said of it"], rows: [
+                ["11", "The night prayer of the Prophet ﷺ himself, in Ramaḍān and outside it"],
                 ["11 or 13", "With long, unhurried recitation, follows the Prophet ﷺ most closely"],
                 ["20", "Beside the Witr, the best-known number in all four schools"],
                 ["More", "With shorter recitation, is also good"],
-            ], note: "The majority of the scholars, including Ibn Baz and Ibn al-Uthaymin, hold that there is no fixed limit, while some, such as al-Albani, held to eleven."),
+            ], note: "The majority of the scholars, including Ibn Bāz and Ibn al-ʿUthaymīn, hold that there is no fixed limit, while some, such as al-Albānī, held to eleven."),
         ]),
     ]
 
@@ -4346,41 +4337,41 @@ enum ArticleVisuals {
 
     private static let tawhidView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: tawHeed is to single Allah out in everything that belongs to Him alone: in His lordship, in His worship, and in His names and attributes. It is why the messengers were sent and the meaning of “there is no deity except Allah.” Its opposite, shirk, is the one sin Allah has said He will never forgive for the one who dies upon it."),
+            .lead("In short: tawḥīd is to single Allah out in everything that belongs to Him alone: in His lordship, in His worship, and in His names and attributes. It is why the messengers were sent and the meaning of “there is no deity except Allah.” Its opposite, shirk, is the one sin Allah has said He will never forgive for the one who dies upon it."),
             .root("tawhid"),
             .figure("tawhidThree"),
         ]),
-        ArticleSection("WHAT IS TAWHEED?", [
-            .tree("TawHeed", arabic: "تَوحِيد", note: "Singling Allah out in everything that belongs to Him alone", branches: [
-                ArticleBranch("Ar-Ruboobiyyah", arabic: "الرُّبُوبِيَّة", "His lordship: Allah alone creates, owns, provides and controls all that happens."),
-                ArticleBranch("Al-Uloohiyyah", arabic: "الأُلُوهِيَّة", "His worship: every act of worship belongs to Him and to no one else."),
-                ArticleBranch("Al-Asma waS-Sifaat", arabic: "الأَسمَاء وَالصِّفَات", "His names and attributes: He is described as He described Himself."),
+        ArticleSection("WHAT IS TAWḤĪD?", [
+            .tree("Tawḥīd", arabic: "تَوحِيد", note: "Singling Allah out in everything that belongs to Him alone", branches: [
+                ArticleBranch("Ar-Rubūbiyyah", arabic: "الرُّبُوبِيَّة", "His lordship: Allah alone creates, owns, provides and controls all that happens."),
+                ArticleBranch("Al-Ulūhiyyah", arabic: "الأُلُوهِيَّة", "His worship: every act of worship belongs to Him and to no one else."),
+                ArticleBranch("Al-Asmāʾ wa-ṣ-Ṣifāt", arabic: "الأَسمَاء وَالصِّفَات", "His names and attributes: He is described as He described Himself."),
             ]),
         ]),
-        ArticleSection("1. TAWHEED AR-RUBOOBIYYAH", [
+        ArticleSection("1. TAWḤĪD AR-RUBŪBIYYAH", [
             .chain([
                 ArticleChainLink("The pagans of Makkah already believed in Allah’s lordship", "They were not atheists. Allah puts the question to them and reports their own answer."),
                 ArticleChainLink("Allah still called them disbelievers", "Their blood and wealth were not protected by that belief."),
-                ArticleChainLink("Affirming the Creator, on its own, saves nobody", "Iblis affirms it."),
+                ArticleChainLink("Affirming the Creator, on its own, saves nobody", "Iblīs affirms it."),
             ], caption: "The point most people miss"),
             .door(.article("RububiyyahView")),
         ]),
-        ArticleSection("2. TAWHEED AL-ULOOHIYYAH", [
+        ArticleSection("2. TAWḤĪD AL-ULŪHIYYAH", [
             .door(.article("UluhiyyahView")),
         ]),
-        ArticleSection("3. TAWHEED AL-ASMA WAS-SIFAAT", [
+        ArticleSection("3. TAWḤĪD AL-ASMĀʾ WA-Ṣ-ṢIFĀT", [
             .door(.article("AsmaSifatView")),
         ]),
         ArticleSection("WHERE THE THREE CATEGORIES COME FROM", [
-            .table("The three categories in the Quran", columns: ["Category", "Quran 19:65", "Surat al-Fatihah"], rows: [
-                ["Ruboobiyyah", "“Lord of the heavens and the earth”", "“Lord of the worlds”"],
-                ["Uloohiyyah", "“so worship Him”", "“It is You we worship”"],
+            .table("The three categories in the Quran", columns: ["Category", "Quran 19:65", "Sūrat al-Fātiḥah"], rows: [
+                ["Rubūbiyyah", "“Lord of the heavens and the earth”", "“Lord of the worlds”"],
+                ["Ulūhiyyah", "“so worship Him”", "“It is You we worship”"],
                 ["Names and attributes", "“Do you know of any similarity to Him?”", "“the Entirely Merciful, the Especially Merciful”"],
             ]),
         ]),
-        ArticleSection("THE WORD: LA ILAAHA ILLA ALLAH", [
+        ArticleSection("THE WORD: LĀ ILĀHA ILLĀ LLĀH", [
             .versus(ArticleVersus.Side("Nafy: negation", arabic: "نَفي", caption: "“There is no deity” rejects everything worshipped besides Allah."),
-            ArticleVersus.Side("Ithbaat: affirmation", arabic: "إِثبَات", caption: "“Except Allah” gives all worship back to Him alone."), quranic: false),
+            ArticleVersus.Side("Ithbāt: affirmation", arabic: "إِثبَات", caption: "“Except Allah” gives all worship back to Him alone."), quranic: false),
         ]),
         ArticleSection("THE CONDITIONS OF THE TESTIMONY", [
             .table("The seven conditions of the testimony", columns: ["Condition", "The opposite of"], rows: [
@@ -4393,7 +4384,7 @@ enum ArticleVisuals {
                 ["Love", "Hating what it requires"],
             ], note: "The scholars gathered them from the Quran and the Sunnah; each one is a verse."),
         ]),
-        ArticleSection("WHAT TAWHEED EARNS", [
+        ArticleSection("WHAT TAWḤĪD EARNS", [
             .figure("faithWeights"),
         ]),
         ArticleSection("WHAT BREAKS IT: SHIRK", [
@@ -4405,17 +4396,17 @@ enum ArticleVisuals {
         ArticleSection("HOW TO GUARD IT", [
             .checklist([
                 "**Learn it:** a person cannot avoid what he cannot recognise.",
-                "**Ask Allah for it,** as Ibrahim did after a lifetime upon it.",
+                "**Ask Allah for it,** as Ibrāhīm did after a lifetime upon it.",
                 "**Guard the means:** shirk never begins as shirk; it begins as exaggeration in a righteous man.",
-                "**Say often** the words the Prophet ﷺ taught Abu Bakr, seeking refuge in Allah from associating anything with Him.",
-            ], title: "How to guard tawHeed"),
+                "**Say often** the words the Prophet ﷺ taught Abū Bakr, seeking refuge in Allah from associating anything with Him.",
+            ], title: "How to guard tawḥīd"),
             .figure("tawhidFirst"),
         ]),
     ]
 
     private static let tayammumView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Tayammum (تَيَمُّم)** is the dry purification Allah allows when water cannot be found or cannot be used: make the intention, strike clean earth once with both palms, and wipe the face and then the hands. It stands in for wuDu and for ghusl alike, and it ends the moment water becomes usable."),
+            .lead("In short: **Tayammum (تَيَمُّم)** is the dry purification Allah allows when water cannot be found or cannot be used: make the intention, strike clean earth once with both palms, and wipe the face and then the hands. It stands in for wuḍūʾ and for ghusl alike, and it ends the moment water becomes usable."),
             .root("tayammum"),
             .figure("tayammumSteps"),
         ]),
@@ -4427,14 +4418,14 @@ enum ArticleVisuals {
             .figure("wuduOrEarth"),
         ]),
         ArticleSection("WHAT TO USE", [
-            .term("Clean earth", arabic: "صَعِيد طَيِّب", meaning: "**sa‘eed Tayyib**: anything that is of the earth's surface and is clean, such as soil, sand, dust, or a stone or dusty wall."),
+            .term("Clean earth", arabic: "صَعِيد طَيِّب", meaning: "**saʿīd Ṭayyib**: anything that is of the earth's surface and is clean, such as soil, sand, dust, or a stone or dusty wall."),
         ]),
         ArticleSection("STEP BY STEP", [
             .figure("handReach"),
         ]),
         ArticleSection("WHAT BREAKS IT", [
             .checklist([
-                "Everything that breaks wuDu",
+                "Everything that breaks wuḍūʾ",
                 "Water is found",
                 "Using water is no longer harmful",
             ], title: "What ends tayammum", icon: "xmark.circle.fill"),
@@ -4443,7 +4434,7 @@ enum ArticleVisuals {
 
     private static let travelPrayerView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: a traveler shortens the four-rak‘ah prayers to two (**qaSr, قَصر**) and may combine Dhuhr with Asr and Maghrib with Isha (**jam', جَمع**) when moving. Fajr and Maghrib are never shortened. Shortening is Allah's charity to His servants, and the Prophet (peace and blessings be upon him) never prayed four on a journey."),
+            .lead("In short: a traveler shortens the four-rakʿah prayers to two (**qaṣr, قَصر**) and may combine Dhuhr with Asr and Maghrib with Isha (**jam', جَمع**) when moving. Fajr and Maghrib are never shortened. Shortening is Allah's charity to His servants, and the Prophet (peace and blessings be upon him) never prayed four on a journey."),
             .root("qasr"),
             .figure("travelRakah"),
         ]),
@@ -4455,14 +4446,14 @@ enum ArticleVisuals {
             ], title: "When a traveler shortens"),
             .figure("travelerAsk"),
         ]),
-        ArticleSection("SHORTENING (QASR)", [
-            .table("A traveler's rak‘ah", columns: ["Prayer", "Rak‘ah"], rows: [
+        ArticleSection("SHORTENING (QAṢR)", [
+            .table("A traveler's rakʿah", columns: ["Prayer", "Rakʿah"], rows: [
                 ["Fajr", "2, as always"],
                 ["Dhuhr", "2"],
                 ["Asr", "2"],
                 ["Maghrib", "3, as always"],
                 ["Isha", "2"],
-            ], note: "Praying behind a resident imam, the traveler completes four with him."),
+            ], note: "Praying behind a resident imām, the traveler completes four with him."),
         ]),
         ArticleSection("COMBINING (JAM')", [
             .root("jam"),
@@ -4478,7 +4469,7 @@ enum ArticleVisuals {
 
     private static let udhiyahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: the **UDHiyah (أُضحِيَة)** is the sacrifice of a sheep, goat, cow or camel on Eid al-ADHa or the three days after it, in worship of Allah alone and in remembrance of Ibrahim (peace be upon him). It is slaughtered after the Eid prayer with “Bismillah, Allahu Akbar,” and its meat is eaten, gifted and given to the poor."),
+            .lead("In short: the **Uḍḥiyah (أُضحِيَة)** is the sacrifice of a sheep, goat, cow or camel on ʿĪd al-Aḍḥā or the three days after it, in worship of Allah alone and in remembrance of Ibrāhīm (peace be upon him). It is slaughtered after the ʿĪd prayer with “Bismi llāh, Allāhu akbar,” and its meat is eaten, gifted and given to the poor."),
             .root("udhiyah"),
             .figure("udhiyahShares"),
         ]),
@@ -4492,9 +4483,9 @@ enum ArticleVisuals {
         ]),
         ArticleSection("WHEN", [
             .timeline([
-                ArticleMoment("1 Dhul-Hijjah", "No cutting of hair or nails", "For whoever intends to sacrifice, until the sacrifice."),
-                ArticleMoment("10 Dhul-Hijjah", "Its time begins after the Eid prayer", "Slaughtering before the prayer is not a sacrifice."),
-                ArticleMoment("13 Dhul-Hijjah", "Its time ends at sunset"),
+                ArticleMoment("1 Dhul-Ḥijjah", "No cutting of hair or nails", "For whoever intends to sacrifice, until the sacrifice."),
+                ArticleMoment("10 Dhul-Ḥijjah", "Its time begins after the ʿĪd prayer", "Slaughtering before the prayer is not a sacrifice."),
+                ArticleMoment("13 Dhul-Ḥijjah", "Its time ends at sunset"),
             ], title: "The days of the sacrifice"),
             .figure("hijjahDays"),
         ]),
@@ -4505,30 +4496,30 @@ enum ArticleVisuals {
 
     private static let voluntaryFastsView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: beyond Ramadan, the Prophet (peace and blessings be upon him) fasted and recommended Mondays and Thursdays, three days a month, the six days of Shawwal, the day of Arafah, Ashura, and much of Sha‘ban and Muharram. Each fast is intended before dawn (or, for a voluntary fast, during the day if nothing has been eaten) and observed as Ramadan is."),
+            .lead("In short: beyond Ramaḍān, the Prophet (peace and blessings be upon him) fasted and recommended Mondays and Thursdays, three days a month, the six days of Shawwāl, the day of ʿArafah, ʿĀshūrāʾ, and much of Shaʿbān and Muḥarram. Each fast is intended before dawn (or, for a voluntary fast, during the day if nothing has been eaten) and observed as Ramaḍān is."),
             .figure("fastYear"),
         ]),
         ArticleSection("THREE DAYS A MONTH", [
             .figure("whiteDays"),
         ]),
-        ArticleSection("THE SIX OF SHAWWAL", [
+        ArticleSection("THE SIX OF SHAWWĀL", [
             .figure("shawwalSix"),
         ]),
-        ArticleSection("ARAFAH AND ASHURA", [
+        ArticleSection("ʿARAFAH AND ʿĀSHŪRĀʾ", [
             .table("What each fast expiates", columns: ["Day", "Date", "Expiates"], rows: [
-                ["Arafah", "9 Dhul-Hijjah", "The year before and the year after"],
-                ["Ashura", "10 Muharram", "The year before"],
-            ], note: "The pilgrim at Arafah does not fast; everyone else is urged to."),
+                ["ʿArafah", "9 Dhul-Ḥijjah", "The year before and the year after"],
+                ["ʿĀshūrāʾ", "10 Muḥarram", "The year before"],
+            ], note: "The pilgrim at ʿArafah does not fast; everyone else is urged to."),
             .timeline([
-                ArticleMoment("Musa", "The day Musa fasted", "The day Allah saved the Children of Israel from their enemy."),
-                ArticleMoment("In Madinah", "The Prophet ﷺ fasted it and commanded it", "He found the Jews fasting Ashura in gratitude for that day."),
+                ArticleMoment("Mūsā", "The day Mūsā fasted", "The day Allah saved the Children of Israel from their enemy."),
+                ArticleMoment("In Madinah", "The Prophet ﷺ fasted it and commanded it", "He found the Jews fasting ʿĀshūrāʾ in gratitude for that day."),
                 ArticleMoment("End of his life", "He intended to add the ninth to it"),
-            ], title: "The fast of Ashura"),
+            ], title: "The fast of ʿĀshūrāʾ"),
         ]),
         ArticleSection("DAYS NOT TO FAST", [
             .tree("When not to fast", branches: [
-                ArticleBranch("Both Eids", "Fasting is forbidden."),
-                ArticleBranch("Tashreeq", "The three days after Eid al-ADHa: forbidden."),
+                ArticleBranch("Both ʿĪds", "Fasting is forbidden."),
+                ArticleBranch("Tashrīq", "The three days after ʿĪd al-Aḍḥā: forbidden."),
                 ArticleBranch("Every day", "One should not fast perpetually."),
             ]),
         ]),
@@ -4536,7 +4527,7 @@ enum ArticleVisuals {
 
     private static let witrView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Witr (وِتر)**, the odd-numbered prayer, closes the night's prayer. It is prayed after Isha and before Fajr, as one, three, five or more rak‘ah ending in one, and the Prophet (peace and blessings be upon him) never left it, at home or on a journey."),
+            .lead("In short: **Witr (وِتر)**, the odd-numbered prayer, closes the night's prayer. It is prayed after Isha and before Fajr, as one, three, five or more rakʿah ending in one, and the Prophet (peace and blessings be upon him) never left it, at home or on a journey."),
             .root("witr"),
             .figure("witrNight"),
         ]),
@@ -4547,17 +4538,17 @@ enum ArticleVisuals {
             .versus(ArticleVersus.Side("If you trust yourself to wake", caption: "Pray Witr in the last part of the night, its best time."),
             ArticleVersus.Side("If you fear you will not", caption: "Pray it before sleeping."), quranic: false),
         ]),
-        ArticleSection("HOW MANY RAK‘AH", [
-            .table("The forms of Witr", columns: ["Rak‘ah", "How it is prayed"], rows: [
+        ArticleSection("HOW MANY RAKʿAH", [
+            .table("The forms of Witr", columns: ["Rakʿah", "How it is prayed"], rows: [
                 ["1", "On its own: valid Witr"],
-                ["3", "Two with tasleem then one, or three in one sitting with one tashahhud at the end (the Hanafis also sit after the second)"],
+                ["3", "Two with taslīm then one, or three in one sitting with one tashahhud at the end (the Ḥanafīs also sit after the second)"],
                 ["5, 7 or 9", "In one sitting, with a tashahhud only at the end (in nine, in the eighth and the ninth)"],
                 ["11 or 13", "Two by two, then one: the usual night prayer of the Prophet ﷺ"],
             ]),
             .figure("witrNumbers"),
         ]),
-        ArticleSection("THE QUNOOT", [
-            .term("Qunoot", arabic: "قُنُوت", meaning: "A supplication in the last rak‘ah of Witr, before or after the ruku. It is Sunnah."),
+        ArticleSection("THE QUNŪT", [
+            .term("Qunūt", arabic: "قُنُوت", meaning: "A supplication in the last rakʿah of Witr, before or after the rukūʿ. It is Sunnah."),
         ]),
     ]
 
@@ -4573,7 +4564,7 @@ enum ArticleVisuals {
                 ArticleStat("4", "the limit set for his Ummah"),
             ]),
         ]),
-        ArticleSection("AA'ISHAH", [
+        ArticleSection("ʿĀʾISHAH", [
             .stats([
                 ArticleStat("2,210", "hadiths she narrated"),
                 ArticleStat("4th", "highest hadith narrator of all time"),
@@ -4592,20 +4583,20 @@ enum ArticleVisuals {
 
     private static let wudhuView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: WuDu is the minor ablution. It is a condition for the validity of the prayer, and it wipes away sins as it is performed."),
+            .lead("In short: Wuḍūʾ is the minor ablution. It is a condition for the validity of the prayer, and it wipes away sins as it is performed."),
             .root("wudu"),
             .figure("wuduSteps"),
         ]),
         ArticleSection("THE COMMAND IN THE QURAN", [
-            .tree("The acts of wuDu", note: "Which are obligatory and which are Sunnah", branches: [
-                ArticleBranch("Four obligatory parts", "The face, the arms to the elbows, wiping the head, and the feet to the ankles, all named in one verse. Rinsing the mouth and nose is part of washing the face in the Hanbali school and in the fatwas of Ibn Baz and Ibn Uthaymin."),
+            .tree("The acts of wuḍūʾ", note: "Which are obligatory and which are Sunnah", branches: [
+                ArticleBranch("Four obligatory parts", "The face, the arms to the elbows, wiping the head, and the feet to the ankles, all named in one verse. Rinsing the mouth and nose is part of washing the face in the Ḥanbalī school and in the fatwās of Ibn Bāz and Ibn ʿUthaymīn."),
                 ArticleBranch("A condition", "The intention."),
                 ArticleBranch("Also required", "The order and the continuity of the washing."),
                 ArticleBranch("Sunnah", "Everything else in the description, following the way the Prophet ﷺ did it."),
             ]),
             .figure("handReach"),
         ]),
-        ArticleSection("HOW TO MAKE WUDU", [
+        ArticleSection("HOW TO MAKE WUḌŪʾ", [
             .table("What is washed, and how often", columns: ["Part", "How", "Times"], rows: [
                 ["Hands", "Up to the wrists", "3"],
                 ["Mouth, nose", "Rinse the mouth; sniff water into the nose and blow it out", "3"],
@@ -4613,16 +4604,16 @@ enum ArticleVisuals {
                 ["Arms", "To and including the elbow, right then left", "3 each"],
                 ["Head", "Wiped, front to back and back; then the ears", "1"],
                 ["Feet", "To and including the ankle, right then left", "3 each"],
-            ], note: "It begins with the intention in the heart and “Bismillah”, and ends with the closing testimony."),
+            ], note: "It begins with the intention in the heart and “Bismi llāh”, and ends with the closing testimony."),
         ]),
-        ArticleSection("WHAT BREAKS WUDU", [
+        ArticleSection("WHAT BREAKS WUḌŪʾ", [
             .checklist([
                 "Anything that exits from the front or back passage: urine, stool, or wind",
                 "Deep sleep, in which a person loses awareness",
                 "Loss of consciousness, whether from fainting, intoxication, or illness",
                 "Touching the private parts directly with the hand, without a barrier",
                 "Eating camel meat",
-            ], title: "Five things that break wuDu", icon: "xmark.circle.fill"),
+            ], title: "Five things that break wuḍūʾ", icon: "xmark.circle.fill"),
         ]),
         ArticleSection("IN SUMMARY", [
             ArticleBlock.row {
@@ -4639,7 +4630,7 @@ enum ArticleVisuals {
 
     private static let zakahView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: Zakaah is an obligatory charity (2.5% of qualifying wealth held for a lunar year) that purifies wealth and supports those in need."),
+            .lead("In short: Zakāh is an obligatory charity (2.5% of qualifying wealth held for a lunar year) that purifies wealth and supports those in need."),
             .root("zakah"),
             .figure("zakahCoins"),
         ]),
@@ -4647,7 +4638,7 @@ enum ArticleVisuals {
             .figure("zakahMentions"),
         ]),
         ArticleSection("PURPOSE", [
-            .tree("The purpose of Zakaah", branches: [
+            .tree("The purpose of Zakāh", branches: [
                 ArticleBranch("Spiritual purification", "Cleanses the soul from greed and materialism, fostering gratitude to Allah."),
                 ArticleBranch("Economic justice", "Redistributes wealth to support those in need, reducing poverty and inequality."),
                 ArticleBranch("Community strengthening", "Strengthens ties within the Muslim community by helping the less fortunate."),
@@ -4659,8 +4650,8 @@ enum ArticleVisuals {
         ArticleSection("CALCULATION", [
             .stats([
                 ArticleStat("2.5%", "of savings and assets that qualify"),
-                ArticleStat("85 g", "of gold, the NiSaab by value"),
-                ArticleStat("595 g", "of silver, the NiSaab by value"),
+                ArticleStat("85 g", "of gold, the Niṣāb by value"),
+                ArticleStat("595 g", "of silver, the Niṣāb by value"),
                 ArticleStat("1", "full lunar year on the wealth"),
             ]),
             .figure("nisabBars"),
@@ -4669,7 +4660,7 @@ enum ArticleVisuals {
 
     private static let zakatFitrView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Zakaat al-FiTr (زَكَاة الفِطر)** is one sa' of staple food, about 2 to 3 kg depending on the food, given for every Muslim in the household before the Eid al-FiTr prayer. It purifies the fasting person from idle talk and feeds the poor on the day of Eid."),
+            .lead("In short: **Zakāt al-Fiṭr (زَكَاة الفِطر)** is one sa' of staple food, about 2 to 3 kg depending on the food, given for every Muslim in the household before the ʿĪd al-Fiṭr prayer. It purifies the fasting person from idle talk and feeds the poor on the day of ʿĪd."),
             .root("fitr"),
             .figure("fitrMeasure"),
         ]),
@@ -4679,16 +4670,16 @@ enum ArticleVisuals {
         ArticleSection("WHAT AND HOW MUCH", [
             .table("How much is a sa'", columns: ["Measured by", "Amount"], rows: [
                 ["The hands", "About four double handfuls"],
-                ["Ibn Uthaymin", "About 2.04 kg of good wheat"],
-                ["Ibn Baz", "About 3 kg"],
+                ["Ibn ʿUthaymīn", "About 2.04 kg of good wheat"],
+                ["Ibn Bāz", "About 3 kg"],
             ], note: "A sa' is a measure of volume, so its weight depends on the food. Giving 3 kg is safe."),
         ]),
         ArticleSection("WHEN", [
             .timeline([
                 ArticleMoment("A day or two earlier", "It may already be given", "As the Companions did."),
-                ArticleMoment("Last sunset of Ramadan", "Its time begins"),
-                ArticleMoment("Morning of Eid", "The best time", "Before the Eid prayer."),
-                ArticleMoment("The Eid prayer", "Its time ends"),
+                ArticleMoment("Last sunset of Ramaḍān", "Its time begins"),
+                ArticleMoment("Morning of ʿĪd", "The best time", "Before the ʿĪd prayer."),
+                ArticleMoment("The ʿĪd prayer", "Its time ends"),
                 ArticleMoment("After the prayer", "A sin if delayed without excuse", "It must still be given."),
             ], title: "When it is given"),
         ]),

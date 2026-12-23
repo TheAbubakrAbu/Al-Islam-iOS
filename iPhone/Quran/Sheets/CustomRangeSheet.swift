@@ -1270,12 +1270,12 @@ struct PlayCustomRangeSheet: View {
                         .lineLimit(2)
 
                     if selectedRangeReciter?.defaultToMinshawi == true {
-                        Text("Ayahs default to \(Reciter.minshawiAyahFallbackName).")
+                        Text("Ayahs default to \(Reciter.minshawiAyahFallbackName.markedName).")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if let note = selectedRangeReciter?.ayahMurattalStyleNote {
-                        Text("Ayahs play in \(note).")
+                        Text("Ayahs play in \(note.markedName).")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

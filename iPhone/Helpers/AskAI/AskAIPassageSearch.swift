@@ -125,8 +125,8 @@ enum AskAIWords {
                 }
             } else if value == 0x2019 || value == 0x02BC {
                 skipping = !current.isEmpty
-            } else if scalar.properties.generalCategory == .nonspacingMark {
-                continue
+            } else if value == 0x02BF || value == 0x02BE || value == 0x02BB || scalar.properties.generalCategory == .nonspacingMark {
+                continue                    // the app's own ʿ and ʾ: "Kaʿbah" and "duʿāʾ" are one word each
             } else if let base = Self.unaccented[value] {
                 if !skipping { current.append(base) }
             } else {

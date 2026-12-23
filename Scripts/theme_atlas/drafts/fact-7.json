@@ -1,0 +1,234 @@
+[
+ {
+  "theme": "mixing-of-men-and-women",
+  "section": "Secret companions, and being alone together",
+  "severity": "should",
+  "before": "What Allah makes lawful is marriage sought in chastity, not unlawful relations or secret lovers. ['5:5', '4:25'] One of these verses is about marrying believing slave women, with their people's permission and their due given to them. ['4:25'] The Prophet (ﷺ) said no man should be alone with a woman without a relative she cannot marry (mahram) present. ['Sahih al-Bukhari 5233']",
+  "after": "Allah allows marriage that seeks chastity, not unlawful relations or secret lovers. ['5:5', '4:25'] The Prophet (ﷺ) said no man should be alone with a woman without a relative she cannot marry. ['Sahih al-Bukhari 5233'] One verse, on marrying slave women, gives them half a free woman's punishment for adultery. ['4:25'] Scholars say this is for a court and a ruler, never for private people. [scholars]",
+  "why": "4:25 names a punishment that anyone who opens the verse will see; the text told only its marriage half. Now said plainly, with who may punish beside it."
+ },
+ {
+  "theme": "mixing-of-men-and-women",
+  "section": "The women's pledge was taken by word",
+  "severity": "minor",
+  "before": "Scholars differ on whether shaking hands with an elderly woman is an exception. [scholars]",
+  "after": "Scholars differ on whether a man may shake hands with an elderly woman. [scholars]",
+  "why": "'An exception' pointed to a rule the section had not stated."
+ },
+ {
+  "theme": "mixing-of-men-and-women",
+  "section": "Keeping apart at mosque and in street",
+  "severity": "should",
+  "before": "words Sahih Muslim 440a: The best rows for men are the first rows, and the worst ones the last ones, and the best rows for women are the last ones",
+  "after": "words Sahih Muslim 440a: The best rows for men are the first rows, and the worst ones the last ones, and the best rows for women are the last ones and the worst ones for them are the first ones.",
+  "why": "The run stopped just before the half a critic would quote ('the worst ones for them are the first ones')."
+ },
+ {
+  "theme": "imitating-others-and-festivals",
+  "section": "Being distinct in appearance and worship",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) asked Muslims to differ from others in some outward things: keeping the beard, dyeing the hair, praying in shoes. ['Sahih al-Bukhari 5892', 'Sahih al-Bukhari 5899', 'Sunan Abi Dawud 652']",
+  "after": "The Prophet (ﷺ) told Muslims to differ from others in some outward things: keeping the beard, dyeing the hair, praying in shoes. ['Sahih al-Bukhari 5892', 'Sahih al-Bukhari 5899', 'Sunan Abi Dawud 652']",
+  "why": "The passages are commands ('Do the opposite', 'Act differently'); 'asked' softened them."
+ },
+ {
+  "theme": "lawful-and-unlawful-animals",
+  "section": "The lizard, the rabbit and fowl",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars differ on whether this lizard may be eaten. [scholars]",
+  "why": "Two narrations stood against each other with nothing said; the schools do differ (the Hanafis disallow it)."
+ },
+ {
+  "theme": "games-and-sports",
+  "section": "Archery, riding and racing",
+  "severity": "should",
+  "before": "Scholars explain this as prizes for those who compete, not bets placed by onlookers. [scholars]",
+  "after": "Scholars explain this as prizes for those who compete, not bets by onlookers; they differ on whether all competitors may stake money. [scholars]",
+  "why": "'Prizes for those who compete' alone could be read as leave for players to bet against each other, which most of the schools do not allow without a further condition."
+ },
+ {
+  "theme": "killing-harmful-creatures",
+  "section": "Killing geckos",
+  "severity": "minor",
+  "before": "Another narration says the creature blew the fire on Ibrahim. ['Sahih al-Bukhari 3359']",
+  "after": "Another narration, whose English says \"salamander\", tells that this creature blew the fire on Ibrahim. ['Sahih al-Bukhari 3359']",
+  "why": "A reader who opens the passage finds 'salamander', not gecko; the text now says so."
+ },
+ {
+  "theme": "killing-harmful-creatures",
+  "section": "Ants, bees and frogs are not killed",
+  "severity": "serious",
+  "before": "Scholars differ on whether the ban covers ants that do harm. [scholars]",
+  "after": "Scholars explain this ban as being about ants that do no harm. [scholars]",
+  "why": "False as written: jurists of the schools allow killing ants that do harm and cannot be kept away; they differ on other points (which ants, disliked or forbidden)."
+ },
+ {
+  "theme": "lost-property",
+  "section": "Announcing it for a year",
+  "severity": "should",
+  "before": "When no one claimed a purse Ubai had found, he told him to use it unless its owner came. ['Sahih al-Bukhari 2426']",
+  "after": "Ubai found a purse and announced it for two years before the Prophet told him to use it unless its owner came. ['Sahih al-Bukhari 2426']",
+  "why": "The passage has him sent back to announce it a second year; the text skipped that and read as if one failed search was enough."
+ },
+ {
+  "theme": "adornment-and-perfume",
+  "section": "The Prophet and perfume",
+  "severity": "should",
+  "before": "For Friday, he spoke of a bath, cleaning the teeth, and perfume if it is available. ['Sahih al-Bukhari 880']",
+  "after": "For men on Friday, he spoke of a bath, cleaning the teeth, and perfume if it is available. ['Sahih al-Bukhari 880']",
+  "why": "The passage says 'every male Muslim'; without it a woman would read it as perfume for the mosque, which the next section forbids her."
+ },
+ {
+  "theme": "adornment-and-perfume",
+  "section": "Kohl, henna and care of the hair",
+  "severity": "minor",
+  "before": "A narration graded weak by some says he told a woman that henna on her nails would set her hand apart from a man's. ['Sunan Abi Dawud 4166']",
+  "after": "In a narration some grade weak, he told a woman whose hand he could not tell from a man's that a woman would mark her nails, meaning with henna. ['Sunan Abi Dawud 4166']",
+  "why": "The old sentence was near the passage but not what it says."
+ },
+ {
+  "theme": "adornment-and-perfume",
+  "section": "Showing adornment, and to whom",
+  "severity": "serious",
+  "before": "Allah tells believing women to show their adornment, beyond what necessarily appears, only to their husbands, close family and others He names. ['24:31'] The Prophet (ﷺ) warned that women dressed yet appearing naked, inclined to evil and drawing their husbands to it, will not enter Paradise. ['Sahih Muslim 2128'] Allah calls all believers to turn to Him in repentance. ['24:31']",
+  "after": "Allah tells believing women to show adornment, beyond what necessarily appears, only to husbands, close family and others He names, and all believers to repent. ['24:31'] The Prophet (ﷺ) said women dressed yet appearing naked, inclined to evil and drawing husbands to it, are people of Hell who will not enter Paradise. ['Sahih Muslim 2128'] Scholars explain this as a warning, not Paradise closed forever. [scholars]",
+  "why": "'Will not enter Paradise' stood as a closed door, and 'denizens of Hell' was left out. Now both are said, with the known explanation (an-Nawawi) that a believer is not shut out for good."
+ },
+ {
+  "theme": "imitating-the-opposite-sex",
+  "section": "The effeminate men of Madinah",
+  "severity": "should",
+  "before": "Scholars say punishment is for a court and a ruler, never for private people. [scholars]",
+  "after": "Scholars say this is for a court and a ruler, never for private people. [scholars]",
+  "why": "The safeguard in its one agreed wording; 'this' also ties it to turning people out of houses, so no one reads that as leave to put out a child or relative."
+ },
+ {
+  "theme": "imitating-the-opposite-sex",
+  "section": "No killing, and no name-calling",
+  "severity": "minor",
+  "before": "Scholars say punishment is for a court and a ruler, never for private people. [scholars]",
+  "after": "Scholars say this is for a court and a ruler, never for private people. [scholars]",
+  "why": "The safeguard in its one agreed wording."
+ },
+ {
+  "theme": "imitating-the-opposite-sex",
+  "section": "Male and female, each as created",
+  "severity": "minor",
+  "before": "He tells people not to wish for what He has given to others more than to them, for men and women each have a share of what they earn. ['4:32']",
+  "after": "He tells people not to wish for what He has given to others more than to them, and says men and women each have a share of what they earn. ['4:32']",
+  "why": "The verse sets the two side by side; 'for' made one the reason for the other."
+ },
+ {
+  "theme": "partnership-and-agency",
+  "section": "Good partners and partners who wrong",
+  "severity": "should",
+  "before": "In a narration that some grade weak, Saib told the Prophet (ﷺ) that he had been the best of partners, one who did not contend or dispute. ['Sunan Ibn Majah 2287']",
+  "after": "In a narration that some grade weak, Saib told the Prophet (ﷺ), \"you were the best of partners, you did not contend or dispute.\" ['Sunan Ibn Majah 2287']",
+  "why": "'Told the Prophet that he had been the best' could mean Saib himself."
+ },
+ {
+  "theme": "partnership-and-agency",
+  "section": "Sharing the work and the yield",
+  "severity": "minor",
+  "before": "Rafi said he forbade rent that hung on one part of a field surviving, but a definite payment such as money does no harm. ['Sahih Muslim 1547l']",
+  "after": "Rafi said the rent he forbade depended on which part of a field survived; a definite payment such as money does no harm. ['Sahih Muslim 1547l']",
+  "why": "'Rent that hung on one part of a field surviving' was hard to follow."
+ },
+ {
+  "theme": "provision",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "Allah provides for every creature on earth, and no soul will die until it has received all its provision, the Prophet (ﷺ) said. ['11:6', 'Sunan Ibn Majah 2144']",
+  "after": "Allah says the provision of every creature on earth is upon Him, and the Prophet (ﷺ) said no soul will die until it has received all its provision. ['11:6', 'Sunan Ibn Majah 2144']",
+  "why": "Allah's own words (11:6) read as the Prophet's."
+ },
+ {
+  "theme": "wealth-as-a-test",
+  "section": "Plenty and want are both tests",
+  "severity": "should",
+  "before": "Allah tries people by giving them plenty, and He tries them by giving them little. ['89:15', '89:16']",
+  "after": "Allah tries people by giving them plenty and by giving them little; it is people who call the one honor and the other humiliation. ['89:15', '89:16']",
+  "why": "The shown words end 'My Lord has humiliated me': a poor reader could take that as Allah's verdict, not man's complaint."
+ },
+ {
+  "theme": "relief-after-hardship",
+  "section": "No soul burdened beyond its strength",
+  "severity": "minor",
+  "before": "The same verse holds a prayer: \"Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us.\" ['2:286']",
+  "after": "One of these verses holds a prayer: \"Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us.\" ['2:286']",
+  "why": "'The same verse' followed a sentence that names two verses."
+ },
+ {
+  "theme": "softening-the-heart",
+  "section": "Remembering death and visiting graves",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars differ on whether women may visit graves too. [scholars]",
+  "why": "'Told people to visit them' settled for women what the schools differ on."
+ },
+ {
+  "theme": "softening-the-heart",
+  "section": "Weeping from awe of Allah",
+  "severity": "minor",
+  "before": "Among seven whom Allah will shade, on the Day when there is no shade but His, is a person who remembers Him alone and whose eyes flood with tears. ['Sahih al-Bukhari 660']",
+  "after": "Among seven whom Allah will shade, on the Day when there is no shade but His, is a person who remembers Him in private and whose eyes flood with tears. ['Sahih al-Bukhari 660']",
+  "why": "'Remembers Him alone' could mean 'only Him'; the passage says in seclusion."
+ },
+ {
+  "theme": "mixing-of-men-and-women",
+  "section": "Secret companions, and being alone together",
+  "severity": "minor",
+  "before": "One verse, on marrying slave women, gives them half a free woman's punishment for adultery. ['4:25']",
+  "after": "One verse, on marrying slave women, gives them half a free woman's punishment if they then commit adultery. ['4:25']",
+  "why": "Second reading: the verse sets this only 'once they are sheltered in marriage'; the condition is now kept."
+ },
+ {
+  "theme": "lawful-and-unlawful-animals",
+  "section": "Fanged beasts, taloned birds and the hyena",
+  "severity": "should",
+  "before": "Scholars differ on whether the hyena may be eaten. [scholars]",
+  "after": "Scholars differ on whether birds of prey and the hyena may be eaten. [scholars]",
+  "why": "The Malikis allow birds of prey, so the ban on taloned birds is not agreed among the four schools; only the hyena was marked as disputed."
+ },
+ {
+  "theme": "games-and-sports",
+  "section": "Archery, riding and racing",
+  "severity": "should",
+  "before": "words Sahih Muslim 1917: Prepare to meet them with as much strength as you can afford. Beware, strength consists in archery.",
+  "after": "words Sahih Muslim 1917: Beware, strength consists in archery.",
+  "why": "'Prepare to meet them with as much strength as you can afford' is about battle; alone, in a section on sport, it read as an open order against an unnamed 'them'."
+ },
+ {
+  "theme": "killing-harmful-creatures",
+  "section": "Snakes, and warning those in houses",
+  "severity": "should",
+  "before": "words Sahih Muslim 2236c: he who would see anything from these occupants should warn him three times; and if he appears after that, he should kill him for he is a satan.",
+  "after": "words Sahih Muslim 2236c: There is a group of jinns in Medina who accepted Islam, so he who would see anything from these occupants should warn him three times",
+  "why": "The run had lost its subject and ended 'he should kill him for he is a satan', an open order to kill an unnamed 'him'. The sentence above it still says to kill it if it appears again."
+ },
+ {
+  "theme": "imitating-the-opposite-sex",
+  "section": "No killing, and no name-calling",
+  "severity": "minor",
+  "before": "Allah tells believers not to ridicule or insult one another, or use offensive nicknames. ['49:11'] Scholars say this is for a court and a ruler, never for private people. [scholars]",
+  "after": "Scholars say this is for a court and a ruler, never for private people. [scholars] Allah tells believers not to ridicule or insult one another, or use offensive nicknames. ['49:11']",
+  "why": "Order only: 'this' must follow the banishment, not the verse on nicknames."
+ },
+ {
+  "theme": "partnership-and-agency",
+  "section": "Sharing the work and the yield",
+  "severity": "should",
+  "before": "Rafi said the rent he forbade depended on which part of a field survived; a definite payment such as money does no harm. ['Sahih Muslim 1547l']",
+  "after": "Rafi said the rent the Prophet forbade depended on which part of a field survived; a definite payment such as money does no harm. ['Sahih Muslim 1547l']",
+  "why": "'The rent he forbade' could be Rafi's own ban; it was the Prophet's."
+ },
+ {
+  "theme": "worry-and-anxiety",
+  "section": "Nothing reaches you but what is written",
+  "severity": "should",
+  "before": "When something happens, he said, do not say, \"If I had not done that.\" ['Sahih Muslim 2664']",
+  "after": "When something happens, he said, say that Allah did what He had ordained, not, \"If I had not done that.\" ['Sahih Muslim 2664']",
+  "why": "Only the forbidden half was given; the passage also says what to say instead, which is what a worried reader needs."
+ }
+]

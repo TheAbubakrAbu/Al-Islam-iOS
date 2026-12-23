@@ -80,7 +80,7 @@ WORDS = {
     "nasara": ("the Christians", "النَّصَارَى", FRONT + "(?:نصري|نصارى|نصاري|نصرانيا)"),
     "yahud": ("the Jews", "اليَهُود", FRONT + "(?:يهود|يهوديا)"),
     "peopleofbook": ("the People of the Book", "أَهْل الكِتَاب", "pair:اهل الكتب"),
-    "istighfar": ("asking forgiveness", "الاسْتِغْفَار", "root:غ ف ر"),
+    "istighfar": ("asking forgiveness", "الِاسْتِغْفَار", "root:غ ف ر"),
     "ad": ("the people of ‘Ad", "عَاد", "lemma:عَاد"),
     "thamud": ("Thamud", "ثَمُود", "lemma:ثَمُود"),
     "judgment": ("the Reckoning", "الحِسَاب", "lemma:حِسَاب"),

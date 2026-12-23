@@ -273,14 +273,11 @@ struct DuaShareSheet: View {
     private var optionsMenu: some View {
         Menu {
             if actionMode == .image {
-                Picker("Arabic Font", selection: shareFaceBinding) {
-                    Text("Uthmaani").tag(Settings.IslamArabicFace.uthmani)
-                    Text("IndoPak").tag(Settings.IslamArabicFace.indopak)
-                    Text("Hijaazi").tag(Settings.IslamArabicFace.hijazi)
-                    Text("Koofi").tag(Settings.IslamArabicFace.kufi)
-                    Text("Basic").tag(Settings.IslamArabicFace.basic)
-                }
-                .pickerStyle(.menu)
+                ArabicFaceMenuRows(
+                    uthmani: String(localized: "Uthmaani"), indopak: String(localized: "IndoPak"),
+                    hijazi: String(localized: "Hijaazi"), kufi: String(localized: "Koofi"),
+                    selection: shareFaceBinding.wrappedValue
+                ) { shareFaceBinding.wrappedValue = $0 }
             }
             // `.automatic`, not the app's padded switch: inside a menu that style draws double-height
             // rows with stray checkmarks (see the memory note on menu toggles).
@@ -602,11 +599,148 @@ private extension DuaLinkSheet.Target {
 enum DuaLinks {
     /// The keys of every dua the Dua page authors, read without resolving them: resolving keeps the
     /// identity and the transliteration a key is made from.
-    static let authoredKeys: Set<String> = Set(DuaLibrary.authored.flatMap(\.items).compactMap(\.linkKey))
+    static let authoredKeys: Set<String> = Set(DuaLibrary.authored.flatMap(\.items).compactMap(\.linkKey) + former.keys)
+
+    /// The keys links were shared under before the duas were written with marks, each with the dua's key
+    /// today, so an old link still opens its dua.
+    private static let former: [String: String] = [
+        // <former-keys>
+        "14-41-rabbanagh-fir-li-wa-liwaalidayya-wa-lil-mu-mineena-yawma-yaqoomul-hisaab": "rabbana-ghfir-li-wa-li-walidayya-wa-li-l",
+        "18-10-rabbana-aatina-min-ladunka-rahmatan-wa-hayyi--lana-min-amrina-rashada": "rabbana-atina-min-ladunka-rahmatan-wa-hayyi-lana",
+        "2-127-rabbana-taqabbal-minna-innaka-antas-samee-ul--aleem": "rabbana-taqabbal-minna-innaka-anta-s-samiu-l",
+        "2-286-rabbana-la-tu-aakhidhna-in-naseena-aw-akhta-na": "rabbana-la-tuakhidhna-in-nasina-aw-akhtana",
+        "20-25-26-rabbi-ishrah-li-sadri-wa-yassir-li-amri": "rabbi-shrah-li-sadri-wa-yassir-li-amri",
+        "20-45-rabbana-innana-nakhaafu-an-yafruta--alayna-aw-an-yatgha": "rabbana-innana-nakhafu-an-yafruta-alayna-aw-an",
+        "21-83-anni-massaniyad-durru-wa-anta-arhamur-raahimeen": "anni-massaniya-d-durru-wa-anta-arhamu-r-rahimin",
+        "21-89-rabbi-la-tadharni-fardan-wa-anta-khayrul-waaritheen": "rabbi-la-tadharni-fardan-wa-anta-khayru-l",
+        "23-109-rabbana-aamanna-faghfir-lana-warhamna-wa-anta-khayrur-raahimeen": "rabbana-amanna-fa-ghfir-lana-wa-rhamna-wa-anta",
+        "26-83-rabbi-hab-li-hukman-wa-alhiqni-bis-saaliheen": "rabbi-hab-li-hukman-wa-alhiqni-bi-s-salihin",
+        "28-24-rabbi-inni-lima-anzalta-ilayya-min-khayrin-faqeer": "rabbi-inni-li-ma-anzalta-ilayya-min-khayrin",
+        "3-16-rabbana-innana-aamanna-faghfir-lana-dhunoobana-wa-qina--adhaaban-naar": "rabbana-innana-amanna-fa-ghfir-lana-dhunubana-wa",
+        "3-173-hasbunallahu-wa-ni-mal-wakeel": "hasbuna-llahu-wa-nima-l-wakil",
+        "3-191-rabbana-ma-khalaqta-haadha-baatilan-subhaanaka-faqina--adhaaban-naar": "rabbana-ma-khalaqta-hadha-batilan-subhanaka-fa",
+        "3-53-rabbana-aamanna-bima-anzalta-wattaba-nar-rasoola-faktubna-ma-ash-shaahideen": "rabbana-amanna-bi-ma-anzalta-wa-ttabana-r-rasula",
+        "35-34-inna-rabbana-la-ghafoorun-shakoor": "inna-rabbana-la-ghafurun-shakur",
+        "5-83-rabbana-aamanna-faktubna-ma-ash-shaahideen": "rabbana-amanna-fa-ktubna-maa-sh-shahidin",
+        "59-10-rabbana-innaka-ra-oofur-raheem": "rabbana-innaka-raufun-rahim",
+        "60-4-rabbana--alayka-tawakkalna-wa-ilayka-anabna-wa-ilaykal-maseer": "rabbana-alayka-tawakkalna-wa-ilayka-anabna-wa",
+        "66-8-rabbana-atmim-lana-noorana-waghfir-lana--innaka--ala-kulli-shay-in-qadeer": "rabbana-atmim-lana-nurana-wa-ghfir-lana-innaka",
+        "7-126-rabbana-afrigh--alayna-sabran-wa-tawaffana-muslimeen": "rabbana-afrigh-alayna-sabran-wa-tawaffana",
+        "7-47-rabbana-la-taj-alna-ma-al-qawmidh-dhaalimeen": "rabbana-la-tajalna-maa-l-qawmi-z-zalimin",
+        "7-89-rabbanaf-tah-baynana-wa-bayna-qawmina-bil-haqqi-wa-anta-khayrul-faatiheen": "rabbana-ftah-baynana-wa-bayna-qawmina-bi-l-haqqi",
+        "a-oodhu-bikalimaatillahit-taammaati-min-sharri": "audhu-bi-kalimati-llahi-t-tammati-min-sharri-ma",
+        "a-oodhu-billahil-adheem-wa-biwajhihil-kareem-wa": "audhu-bi-llahi-l-azim-wa-bi-wajhihi-l-karim-wa",
+        "aayiboona-taa-iboona-aabidoona-li-rabbina": "ayibuna-taibuna-abiduna-li-rabbina-hamidun",
+        "alhamdu-lillahil-ladhi-ahyaana-ba-da-ma-amaatana": "al-hamdu-li-llahi-lladhi-ahyana-bada-ma-amatana",
+        "alhamdu-lillahil-ladhi-at-amana-wa-saqaana-wa": "al-hamdu-li-llahi-lladhi-atamana-wa-saqana-wa",
+        "alhamdu-lillahil-ladhi-at-amani-haadhat-ta-aama": "al-hamdu-li-llahi-lladhi-atamani-hadha-t-taama",
+        "allahu-akbar-34-times-subhaanallah-33-times": "allahu-akbar-34-times-subhana-llah-33-times-al",
+        "allahu-la-ilaaha-illa-huwa-al-hayyul-qayyoom-la": "allahu-la-ilaha-illa-huwa-al-hayyu-l-qayyum-la",
+        "allahumma-a-inni-ala-dhikrika-wa-shukrika-wa": "allahumma-ainni-ala-dhikrika-wa-shukrika-wa",
+        "allahumma-anta-rabbi-la-ilaaha-illa-anta": "allahumma-anta-rabbi-la-ilaha-illa-anta",
+        "allahumma-baarik-lana-feehi-wa-zidna-minhu": "allahumma-barik-lana-fihi-wa-zidna-minh",
+        "allahumma-faatiras-samaawaati-wal-ard-aalimal": "allahumma-fatira-s-samawati-wa-l-ard-alima-l",
+        "allahumma-ftah-li-abwaaba-rahmatik": "allahumma-ftah-li-abwaba-rahmatik",
+        "allahumma-inna-nas-aluka-fi-safarina-haadhal": "allahumma-inna-nasaluka-fi-safarina-hadha-l",
+        "allahumma-inni-a-oodhu-bika-an-adilla-aw-udall": "allahumma-inni-audhu-bika-an-adilla-aw-udall-aw",
+        "allahumma-inni-a-oodhu-bika-min-wa-thaa-is": "allahumma-inni-audhu-bika-min-wathai-s-safari-wa",
+        "allahumma-inni-a-oodhu-bika-min-zawaali-ni": "allahumma-inni-audhu-bika-min-zawali-nimatika-wa",
+        "allahumma-inni-a-oodhu-bika-minal-ajzi-wal-kasal": "allahumma-inni-audhu-bika-mina-l-ajzi-wa-l-kasal",
+        "allahumma-inni-a-oodhu-bika-minal-hammi-wal": "allahumma-inni-audhu-bika-mina-l-hammi-wa-l",
+        "allahumma-inni-a-oodhu-bika-minal-kufri-wal-faqr": "allahumma-inni-audhu-bika-mina-l-kufri-wa-l-faqr",
+        "allahumma-inni-abduka-ibnu-abdika-ibnu-amatika": "allahumma-inni-abduk-ibnu-abdik-ibnu-amatika",
+        "allahumma-inni-as-aluka-al-afwa-wal-aafiyah-fi": "allahumma-inni-asaluka-l-afwa-wa-l-afiyata-fi-d",
+        "allahumma-inni-as-aluka-al-huda-wa-at-tuqa-wal": "allahumma-inni-asaluka-l-huda-wa-t-tuqa-wa-l",
+        "allahumma-inni-as-aluka-ilman-naafi-an-wa-rizqan": "allahumma-inni-asaluka-ilman-nafian-wa-rizqan",
+        "allahumma-inni-as-aluka-min-fadlik": "allahumma-inni-asaluka-min-fadlik",
+        "allahumma-inni-as-alukal-aafiyata-fid-dunya-wal": "afiyah-morning-evening",
+        "allahumma-inni-dhalamtu-nafsi-dhulman-katheeran": "allahumma-inni-zalamtu-nafsi-zulman-kathiran-wa",
+        "allahumma-khalaqta-nafsi-wa-anta-tawaffaaha-laka": "allahumma-khalaqta-nafsi-wa-anta-tawaffaha-laka",
+        "allahumma-qini-adhaabaka-yawma-tab-athu-ibaadak": "allahumma-qini-adhabaka-yawma-tabathu-ibadak",
+        "allahumma-rabbana-anzil-alayna-maa-idatan-minas": "alahumma-rabbana-anzil-alayna-maidatan-mina-s",
+        "amsayna-wa-amsal-mulku-lillah-walhamdu-lillah-la": "amsayna-wa-amsa-l-mulku-li-llah-wa-l-hamdu-li",
+        "anni-massaniyad-durru-wa-anta-arhamur-raahimeen": "anni-massaniya-d-durru-wa-anta-arhamu-r-rahimin",
+        "astaghfirullahal-ladhi-la-ilaaha-illa-huwal": "astaghfiru-llaha-lladhi-la-ilaha-illa-huwa-l",
+        "astawdi-ullaha-deenaka-wa-amaanataka-wa": "astawdiu-llaha-dinaka-wa-amanataka-wa-khawatima",
+        "bismika-allahumma-amootu-wa-ahya": "bismika-llahumma-amutu-wa-ahya",
+        "bismillah-tawakkaltu-alallah-la-hawla-wa-la": "bismi-llah-tawakkaltu-ala-llah-la-hawla-wa-la",
+        "bismillahi-awwalahu-wa-aakhirah": "bismi-llahi-awwalahu-wa-akhirah",
+        "bismillahil-ladhi-la-yadurru-ma-a-ismihi-shay-un": "bismi-llahi-lladhi-la-yadurru-maa-smihi-shayun",
+        "dhahabadh-dhama-u-wabtallatil-urooqu-wa-thabatal": "dhahaba-z-zamau-wa-btallati-l-uruqu-wa-thabata-l",
+        "hasbunallahu-wa-ni-mal-wakeel": "hasbuna-llahu-wa-nima-l-wakil",
+        "inna-rabbana-la-ghafoorun-shakoor": "inna-rabbana-la-ghafurun-shakur",
+        "jami--at-tirmidhi-3524-ya-hayyu-ya-qayyoom--bi-rahmatika-astagheeth": "ya-hayyu-ya-qayyum-bi-rahmatika-astaghith",
+        "la-hawla-wa-la-quwwata-illa-billah": "la-hawla-wa-la-quwwata-illa-bi-llah",
+        "la-ilaaha-illa-anta-subhaanaka-inni-kuntu-minadh": "la-ilaha-illa-anta-subhanaka-inni-kuntu-mina-z",
+        "la-ilaaha-illallahul-adheemul-haleem-la-ilaaha": "la-ilaha-illa-llahu-l-azimu-l-halim-la-ilaha",
+        "rabbana-aamanna-bima-anzalta-wattaba-nar-rasoola": "rabbana-amanna-bi-ma-anzalta-wa-ttabana-r-rasula",
+        "rabbana-aamanna-faghfir-lana-warhamna-wa-anta": "rabbana-amanna-fa-ghfir-lana-wa-rhamna-wa-anta",
+        "rabbana-aamanna-faktubna-ma-ash-shaahideen": "rabbana-amanna-fa-ktubna-maa-sh-shahidin",
+        "rabbana-aatina-fid-dunya-hasanatan-wa-fil": "rabbana-atina-fi-d-dunya-hasanatan-wa-fi-l",
+        "rabbana-aatina-min-ladunka-rahmatan-wa-hayyi": "rabbana-atina-min-ladunka-rahmatan-wa-hayyi-lana",
+        "rabbana-afrigh-alayna-sabran-wa-thabbit": "rabbana-afrigh-alayna-sabran-wa-thabbit-aqdamana",
+        "rabbana-atmim-lana-noorana-waghfir-lana-innaka": "rabbana-atmim-lana-nurana-wa-ghfir-lana-innaka",
+        "rabbana-dhalamna-anfusana-wa-in-lam-taghfir-lana": "rabbana-zalamna-anfusana-wa-in-lam-taghfir-lana",
+        "rabbana-faghfir-lana-dhunoobana-wa-kaffir-anna": "rabbana-fa-ghfir-lana-dhunubana-wa-kaffir-anna",
+        "rabbana-hab-lana-min-azwaajina-wa-dhurriyyaatina": "rabbana-hab-lana-min-azwajina-wa-dhurriyyatina",
+        "rabbana-innaka-jaami-un-nasi-liyawmin-la-rayba": "rabbana-innaka-jamiu-n-nasi-li-yawmin-la-rayba",
+        "rabbana-innaka-man-tudkhilin-naara-faqad": "rabbana-innaka-man-tudkhili-n-nara-fa-qad",
+        "rabbana-innaka-ra-oofur-raheem": "rabbana-innaka-raufun-rahim",
+        "rabbana-innaka-ta-lamu-ma-nukhfi-wa-ma-nu-lin-wa": "rabbana-innaka-talamu-ma-nukhfi-wa-ma-nulinu-wa",
+        "rabbana-innana-aamanna-faghfir-lana-dhunoobana": "rabbana-innana-amanna-fa-ghfir-lana-dhunubana-wa",
+        "rabbana-innana-nakhaafu-an-yafruta-alayna-aw-an": "rabbana-innana-nakhafu-an-yafruta-alayna-aw-an",
+        "rabbana-innana-sami-na-munaadiyan-yunaadi-lil": "rabbana-innana-samina-munadiyan-yunadi-li-l",
+        "rabbana-la-taj-alna-fitnatan-lil-qawmidh": "rabbana-la-tajalna-fitnatan-li-l-qawmi-z-zalimin",
+        "rabbana-la-taj-alna-fitnatan-lilladheena-kafaru": "rabbana-la-tajalna-fitnatan-li-lladhina-kafaru",
+        "rabbana-la-taj-alna-ma-al-qawmidh-dhaalimeen": "rabbana-la-tajalna-maa-l-qawmi-z-zalimin",
+        "rabbana-la-tu-aakhidhna-in-naseena-aw-akhta-na": "rabbana-la-tuakhidhna-in-nasina-aw-akhtana",
+        "rabbana-la-tuzigh-quloobana-ba-da-idh-hadaytana": "rabbana-la-tuzigh-qulubana-bada-idh-hadaytana-wa",
+        "rabbana-ma-khalaqta-haadha-baatilan-subhaanaka": "rabbana-ma-khalaqta-hadha-batilan-subhanaka-fa",
+        "rabbana-taqabbal-minna-innaka-antas-samee-ul": "rabbana-taqabbal-minna-innaka-anta-s-samiu-l",
+        "rabbana-wa-aatina-ma-wa-adtana-ala-rusulika-wa": "rabbana-wa-atina-ma-waadtana-ala-rusulika-wa-la",
+        "rabbana-wa-adkhilhum-jannaati-adninil-lati-wa": "rabbana-wa-adkhilhum-jannati-adnini-llati",
+        "rabbana-wa-la-tahmil-alayna-isran-kama-hamaltahu": "rabbana-wa-la-tahmil-alayna-isran-ka-ma",
+        "rabbana-wa-la-tuhammilna-ma-la-taaqata-lana-bih": "rabbana-wa-la-tuhammilna-ma-la-taqata-lana-bihi",
+        "rabbana-waj-alna-muslimayni-laka-wa-min": "rabbana-wa-jalna-muslimayni-laka-wa-min",
+        "rabbana-wasi-ta-kulla-shay-in-rahmatan-wa-ilman": "rabbana-wasita-kulla-shayin-rahmatan-wa-ilman-fa",
+        "rabbanaf-tah-baynana-wa-bayna-qawmina-bil-haqqi": "rabbana-ftah-baynana-wa-bayna-qawmina-bi-l-haqqi",
+        "rabbanagh-fir-lana-dhunoobana-wa-israafana-fi": "rabbana-ghfir-lana-dhunubana-wa-israfana-fi",
+        "rabbanagh-fir-lana-wa-li-ikhwaaninal-ladheena": "rabbana-ghfir-lana-wa-li-ikhwanina-lladhina",
+        "rabbanagh-fir-li-wa-liwaalidayya-wa-lil-mu": "rabbana-ghfir-li-wa-li-walidayya-wa-li-l",
+        "rabbanas-rif-anna-adhaaba-jahannam-inna": "rabbana-srif-anna-adhaba-jahannama-inna-adhabaha",
+        "rabbi-awzi-ni-an-ashkura-ni-matakal-lati-an-amta": "rabbi-awzini-an-ashkura-nimataka-llati-anamta",
+        "rabbi-ghfir-li-wa-liwaalidayya-wa-liman-dakhala": "rabbi-ghfir-li-wa-li-walidayya-wa-li-man-dakhala",
+        "rabbi-ghfir-li-wa-tub-alayya-innaka-antat": "rabbi-ghfir-li-wa-tub-alayya-innaka-anta-t",
+        "rabbi-hab-li-hukman-wa-alhiqni-bis-saaliheen": "rabbi-hab-li-hukman-wa-alhiqni-bi-s-salihin",
+        "rabbi-inni-lima-anzalta-ilayya-min-khayrin": "rabbi-inni-li-ma-anzalta-ilayya-min-khayrin",
+        "rabbi-ishrah-li-sadri-wa-yassir-li-amri": "rabbi-shrah-li-sadri-wa-yassir-li-amri",
+        "rabbi-la-tadharni-fardan-wa-anta-khayrul": "rabbi-la-tadharni-fardan-wa-anta-khayru-l",
+        "rabbij-alni-muqeemas-salati-wa-min-dhurriyyati": "rabbi-jalni-muqima-s-salati-wa-min-dhurriyyati",
+        "radeetu-billahi-rabban-wa-bil-islaami-deenan-wa": "raditu-bi-llahi-rabban-wa-bi-l-islami-dinan-wa",
+        "sahih-al-bukhari-6324-bismika-allahumma-amootu-wa-ahya": "bismika-llahumma-amutu-wa-ahya",
+        "sahih-muslim-1342-aayiboona--taa-iboona---aabidoona--li-rabbina-haamidoon": "ayibuna-taibuna-abiduna-li-rabbina-hamidun",
+        "sahih-muslim-2692-subhaanallahi-wa-bihamdih": "subhana-llahi-wa-bi-hamdih",
+        "sahih-muslim-2704--sahih-al-bukhari-6384-la-hawla-wa-la-quwwata-illa-billah": "la-hawla-wa-la-quwwata-illa-bi-llah",
+        "sahih-muslim-2708-a-oodhu-bikalimaatillahit-taammaati-min-sharri-ma-khalaq": "audhu-bi-kalimati-llahi-t-tammati-min-sharri-ma",
+        "sahih-muslim-713-allahumma-ftah-li-abwaaba-rahmatik": "allahumma-ftah-li-abwaba-rahmatik",
+        "sahih-muslim-713-allahumma-inni-as-aluka-min-fadlik": "allahumma-inni-asaluka-min-fadlik",
+        "subhaanaka-allahumma-rabbi-bika-wada-tu-janbi-wa": "subhanaka-llahumma-rabbi-bika-wadatu-janbi-wa",
+        "subhaanakallahumma-wa-bihamdika-ashhadu-allaa": "subhanaka-llahumma-wa-bi-hamdika-ashhadu-an-la",
+        "subhaanal-ladhi-sakhkhara-lana-haadha-wa-ma": "subhana-lladhi-sakhkhara-lana-hadha-wa-ma-kunna",
+        "subhaanallahi-wa-bihamdih": "subhana-llahi-wa-bi-hamdih",
+        "subhaanallahi-wa-bihamdihi-adada-khalqihi-wa": "subhana-llahi-wa-bi-hamdihi-adada-khalqihi-wa",
+        "sunan-abi-dawud-2600-astawdi-ullaha-deenaka-wa-amaanataka-wa-khawaateema--amalik": "astawdiu-llaha-dinaka-wa-amanataka-wa-khawatima",
+        "sunan-abi-dawud-3767-bismillahi-awwalahu-wa-aakhirah": "bismi-llahi-awwalahu-wa-akhirah",
+        "sunan-abi-dawud-5045-allahumma-qini--adhaabaka-yawma-tab-athu--ibaadak": "allahumma-qini-adhabaka-yawma-tabathu-ibadak",
+        "ya-ghulaam-sammi-allah-wa-kul-bi-yameenik-wa-kul": "ya-ghulam-sammi-llah-wa-kul-bi-yaminik-wa-kul",
+        "ya-hayyu-ya-qayyoom-bi-rahmatika-astagheeth": "ya-hayyu-ya-qayyum-bi-rahmatika-astaghith",
+        // </former-keys>
+    ]
 
     /// The dua and the title of the collection it is in: the Dua page's collections first, then
     /// Hisn al-Muslim (whose ids are the book's own, "hisn-12").
     static func dua(_ key: String, in library: DuaLibrary) -> (item: DuaItem, collection: String)? {
+        let key = former[key] ?? key
         for collection in library.collections {
             if let item = collection.items.first(where: { $0.linkKey == key }) {
                 return (item, collection.displayTitle)

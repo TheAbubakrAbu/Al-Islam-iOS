@@ -164,7 +164,7 @@ struct FigureCycleView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             GeometryReader { geometry in
-                let wide = geometry.size.width, reach = min(wide * 0.36, 132), middle = CGPoint(x: wide / 2, y: geometry.size.height / 2 - 6 + (three ? reach * 0.23 : 0))
+                let wide = geometry.size.width, reach = min(wide * 0.36, 132), middle = CGPoint(x: wide / 2, y: geometry.size.height / 2 - 6 + (three ? reach * 0.2 : 0))
                 ZStack {
                     Canvas { context, _ in ring(context, middle, reach) }
                     VStack(spacing: 1) {
@@ -178,7 +178,7 @@ struct FigureCycleView: View {
                     }
                 }
             }
-            .aspectRatio(three ? 1.24 : 1.02, contentMode: .fit).frame(maxWidth: 380).frame(maxWidth: .infinity)
+            .aspectRatio(three ? 1.19 : 1.02, contentMode: .fit).frame(maxWidth: 380).frame(maxWidth: .infinity)
             .fixedSize(horizontal: false, vertical: true)
             .dynamicTypeSize(...DynamicTypeSize.large)
             .accessibilityHidden(true)
@@ -974,33 +974,61 @@ struct FigureSplitView: View {
                     }
                 }
                 .frame(height: 28).accessibilityHidden(true)
-                HStack(spacing: 7) { ForEach(split.branches.indices, id: \.self) { index in branch(split.branches[index]) } }
-                    .fixedSize(horizontal: false, vertical: true)
+                // The heads are one height, and so is what stands under them, whichever has the most words.
+                Grid(horizontalSpacing: 7, verticalSpacing: 0) {
+                    GridRow { ForEach(split.branches.indices, id: \.self) { index in head(split.branches[index]).clipShape(HalfRounded(top: true)) } }
+                    GridRow { ForEach(split.branches.indices, id: \.self) { index in held(split.branches[index]).clipShape(HalfRounded(top: false)) } }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: split.branches.map { ([$0.name, $0.note].filter { !$0.isEmpty }.joined(separator: ", ")) + ": " + $0.holds.joined(separator: "; ") }.joined(separator: ". ")))
             }
         }
         .environment(\.layoutDirection, .leftToRight)
     }
 
     private func branch(_ branch: FigureSplit.Branch) -> some View {
-        let hue = FigurePaint.color(branch.paint)
-        return VStack(spacing: 6) {
-            VStack(spacing: 1) {
-                Text(verbatim: branch.name).font(.caption.weight(.bold)).foregroundStyle(.white)
-                if !branch.note.isEmpty { Text(verbatim: branch.note).font(.caption2).foregroundStyle(.white.opacity(0.92)) }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 6).padding(.vertical, 7).frame(maxWidth: .infinity)
-            .background(hue)
+        VStack(spacing: 0) { head(branch); held(branch) }
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .accessibilityElement(children: .combine)
+    }
+
+    private func head(_ branch: FigureSplit.Branch) -> some View {
+        VStack(spacing: 1) {
+            Text(verbatim: branch.name).font(.caption.weight(.bold)).foregroundStyle(.white)
+            if !branch.note.isEmpty { Text(verbatim: branch.note).font(.caption2).foregroundStyle(.white.opacity(0.92)) }
+        }
+        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 6).padding(.vertical, 7)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(FigurePaint.color(branch.paint))
+    }
+
+    private func held(_ branch: FigureSplit.Branch) -> some View {
+        VStack(spacing: 6) {
             ForEach(branch.holds, id: \.self) { held in
                 Text(verbatim: held).font(.caption2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 6)
             }
         }
         .multilineTextAlignment(.center)
-        .padding(.bottom, branch.holds.isEmpty ? 0 : 8)
+        .padding(.vertical, branch.holds.isEmpty ? 0 : 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(hue.opacity(0.13))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .accessibilityElement(children: .combine)
+        .background(FigurePaint.color(branch.paint).opacity(0.13))
+    }
+}
+
+/// A card's head or its foot: rounded at that end only.
+private struct HalfRounded: Shape {
+    let top: Bool
+    func path(in rect: CGRect) -> Path {
+        let corner = min(12, rect.width / 2, rect.height), round = top ? rect.minY : rect.maxY, flat = top ? rect.maxY : rect.minY
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: flat))
+        path.addArc(tangent1End: CGPoint(x: rect.minX, y: round), tangent2End: CGPoint(x: rect.maxX, y: round), radius: corner)
+        path.addArc(tangent1End: CGPoint(x: rect.maxX, y: round), tangent2End: CGPoint(x: rect.maxX, y: flat), radius: corner)
+        path.addLine(to: CGPoint(x: rect.maxX, y: flat))
+        path.closeSubpath()
+        return path
     }
 }
 

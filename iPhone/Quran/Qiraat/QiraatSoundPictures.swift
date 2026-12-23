@@ -528,6 +528,7 @@ private struct QiraatCountDriftInk: View, Equatable {
 struct QiraatCountTiles: View {
     let range: [ClosedRange<Int>]
     let accent: Color
+    var open: ((QiraatNumbersDoor) -> Void)? = nil
 
     fileprivate static let columns = 12
 
@@ -558,7 +559,9 @@ struct QiraatCountTiles: View {
                 let text = span.lowerBound == span.upperBound ? String(localized: "\(span.lowerBound) ayahs in every text")
                     : String(localized: "\(span.lowerBound) to \(span.upperBound) ayahs")
                 return DataCallout("\(spot + 1). \(QiraatPrintNumbers.surahName(spot + 1))".localizedDigits, value: text)
-            }
+            },
+            // A surah the texts count differently opens the list on it; any other, the list itself.
+            tap: open.map { open in { spot in open(.surahCounts(spot + 1)) } }
         )
         .aspectRatio(CGFloat(Self.columns) / (10 * 0.86), contentMode: .fit)
         .frame(maxWidth: 480)

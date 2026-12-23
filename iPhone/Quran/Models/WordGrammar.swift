@@ -819,6 +819,8 @@ struct WordRootPage: View {
     /// The word's grammar (the Grammar page's), which says why a word has no root: a particle, a
     /// pronoun, a name.
     var grammar: WordGrammar? = nil
+    /// The count Quran Words opened the word with (`WordMeaningSheet.countedUses`).
+    var countedUses: Int? = nil
     /// Moves the card to another word (an occurrence, or another form's first use).
     let onOpenWord: (WordLocation) -> Void
 
@@ -911,6 +913,12 @@ struct WordRootPage: View {
                             Text(lemmaCount == 1 ? String(localized: "This form: once") : String(localized: "This form: \(lemmaCount) times"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                            if let countedUses, countedUses != lemmaCount {
+                                Text("Quran Words, which groups its forms differently: \(countedUses) times")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
                     Spacer()

@@ -159,6 +159,15 @@ struct FlightPlan: Codable, Equatable {
         departure = detected ? time : time.addingTimeInterval(-Self.taxiOut)
     }
 
+    /// Late, with nothing to say how far it has left to fly: the landing goes half an hour ahead.
+    mutating func setLandingAhead(of now: Date) {
+        guard landing < now.addingTimeInterval(10 * 60) else { return }
+        anchor = nil
+        arrivalIsEstimate = nil
+        let slide = takeoff.timeIntervalSince(detected ? departure : departure.addingTimeInterval(Self.taxiOut))
+        arrival = now.addingTimeInterval(30 * 60 + Self.taxiIn - slide)
+    }
+
     /// Already in the air, having left at about `guess`. The guess is never taken so early that the
     /// flight would be over by now: somebody aboard has at least the descent ahead.
     mutating func leftInTheAir(around guess: Date, now: Date) {
@@ -203,7 +212,12 @@ struct FlightPlan: Codable, Equatable {
         }
         let printedTakeoff = detected ? departure : departure.addingTimeInterval(Self.taxiOut)
         let slide = takeoff.timeIntervalSince(printedTakeoff)
-        return max(arrival.addingTimeInterval(-Self.taxiIn + slide), takeoff.addingTimeInterval(10 * 60))
+        let printed = max(arrival.addingTimeInterval(-Self.taxiIn + slide), takeoff.addingTimeInterval(10 * 60))
+        guard let anchor, let destination else { return printed }
+        // Seen climbing, coming down or circling, which says little about when it lands. But however late
+        // the ticket's time is by now, what was left then still has to be flown.
+        let left = FlightGeometry.distance(from: anchor.coordinate, to: destination.coordinate)
+        return max(printed, anchor.time.addingTimeInterval(left / 260 + 5 * 60))
     }
 
     /// Whether the landing is known (a destination was given) or only a horizon.

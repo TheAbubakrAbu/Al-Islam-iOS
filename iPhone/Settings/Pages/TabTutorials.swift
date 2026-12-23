@@ -209,6 +209,15 @@ enum TutorialCatalog {
         return steps
     }()
 
+    /// The part of its page each card is about, ringed in the card's picture (`PlacePicture`). A settings
+    /// page rings its own row, so those cards need none.
+    static let spots: [String: PlacePicture.Spot] = [
+        "adhan.times": .times, "adhan.notifications": .bell, "adhan.qibla": .compass, "adhan.tracker": .tracker, "adhan.sky": .sky,
+        "quran.tab": .card, "quran.modes": .book, "quran.moving": .title, "quran.gestures": .ayah, "quran.listen": .play, "quran.tajweed": .words, "quran.search": .search,
+        "hadith.books": .tiles, "hadith.reading": .ayah, "hadith.grades": .grade, "hadith.bookmarks": .mark, "hadith.menu": .menu, "hadith.chains": .chain, "hadith.search": .search,
+        "islam.starthere": .card, "islam.library": .tiles, "islam.favorites": .mark, "islam.basics": .tiles, "islam.arabic": .tiles, "islam.remember": .tiles, "islam.search": .search,
+    ]
+
     /// The tab's cards the reader can use right now, in order.
     static func steps(for tab: TutorialTab) -> [TutorialStep] {
         all.filter { $0.tab == tab && $0.isAvailable() }
@@ -243,17 +252,17 @@ enum TutorialCatalog {
                      actions: [.setting(.notifications, label: InterfaceText("Notifications"))]),
         TutorialStep(id: "adhan.qibla", tab: .adhan, systemImage: "location.north.circle.fill",
                      title: InterfaceText("The Qiblah and the Hijri date"),
-                     detail: InterfaceText("Tap the compass beside your city to make it larger and show your coordinates. Tap the date for the “Hijri Calendar”, or hold it to copy. If your local date differs, “Hijri Offset” moves it by up to three days."),
+                     detail: InterfaceText("Your city and today's Hijri date share the top row with the Qiblah: tap the compass for a larger one with your coordinates, or hold it to see it full screen. Tap your city for the times in any other. If your local date differs, “Hijri Offset” moves it by up to three days."),
                      place: InterfaceText("Adhan tab"),
                      actions: [.setting(.prayerPage(.manualOffsets), label: InterfaceText("Manual Offsets"))]),
-        // The tracker's own section rule: the reader's switch under ON THE ADHAN TAB, and Simple Mode's
-        // (shown to someone who marked a prayer in the last fourteen days).
+        // Always offered unless the reader put the tracker away: it is not on the tab before the first
+        // prayer is marked (`TabSection.waitsForUse`), and this is where a newcomer hears of it.
         TutorialStep(id: "adhan.tracker", tab: .adhan, systemImage: "checkmark.circle.fill",
                      title: InterfaceText("Track your prayers"),
-                     detail: InterfaceText("Under the prayer times, the Prayer Tracker has a circle for each prayer. Once a prayer's time has begun, tap its circle to mark it on time, or hold it for late or missed. “History & Insights” shows your record and streaks."),
+                     detail: InterfaceText("Once a prayer's time has begun, tap it in the list and mark it. From then on the Prayer Tracker stays under the times, with a circle for each prayer: tap one for on time, or hold it for late or missed. “History & Insights” shows your record and streaks."),
                      place: InterfaceText("Adhan tab, Prayer Tracker"),
                      actions: [.setting(.prayerTracker, label: InterfaceText("Prayer Tracker"))],
-                     isAvailable: { Settings.shared.showsTabSection(.adhanTracker) }),
+                     isAvailable: { Settings.shared.tabSectionChoice(.adhanTracker) != false }),
         TutorialStep(id: "adhan.sky", tab: .adhan, systemImage: NewerSymbol.named("sun.horizon.fill"),
                      title: InterfaceText("The sky"),
                      detail: skyDetail,
@@ -284,16 +293,16 @@ enum TutorialCatalog {
     private static let quran: [TutorialStep] = [
         TutorialStep(id: "quran.tab", tab: .quran, systemImage: "character.book.closed.ar",
                      title: InterfaceText("Your Quran tab"),
-                     detail: InterfaceText("Your Summary comes first, with the “Last Read Ayah” and the “Ayah of the Day”, then every surah: tap one to read it. Hold a surah for “Favorite Surah” to keep it under Favorites. Ayahs you bookmark gather under Bookmarks."),
+                     detail: InterfaceText("Your Summary comes first, with “Continue Reading” and the “Ayah of the Day”, then every surah: tap one to read it, or change their order with the button beside Surahs. Hold a surah for “Favorite” to keep it under Favorites. Ayahs you bookmark gather under Bookmarks."),
                      place: InterfaceText("Quran tab")),
         TutorialStep(id: "quran.modes", tab: .quran, systemImage: "book.fill",
                      title: InterfaceText("List or pages"),
-                     detail: InterfaceText("The list shows ayah by ayah with the translation; pages show the mushaf. Switch between “List”, “Pages” and “Printed PDF” with the book button at the top of the reader."),
-                     place: InterfaceText("Quran reader, book button at the top"),
+                     detail: InterfaceText("The list shows ayah by ayah with the translation; pages show the mushaf. Switch between “List”, “Pages” and “Printed PDF” in the menu under the surah's name at the top."),
+                     place: InterfaceText("Quran reader, surah's name at the top"),
                      actions: [.setting(.quranSettings, label: InterfaceText("Quran Settings"))]),
         TutorialStep(id: "quran.moving", tab: .quran, systemImage: "arrow.left.arrow.right",
                      title: InterfaceText("Moving around"),
-                     detail: InterfaceText("Hold the surah title for “Choose Surah”; a tap opens its full menu. On pages, swipe to turn, and tap the page or juz number on the pill at the foot to jump. In the list, “Previous” and “Next” at the end move between surahs."),
+                     detail: InterfaceText("Hold the surah title for “Choose Surah”; a tap opens its full menu. Tap the page or juz under the surah's name to jump to another one, and swipe to turn pages. In the list, “Previous” and “Next” at the end move between surahs."),
                      place: InterfaceText("Quran reader")),
         TutorialStep(id: "quran.gestures", tab: .quran, systemImage: "hand.tap.fill",
                      title: InterfaceText("Tap, double tap, hold"),
@@ -307,7 +316,7 @@ enum TutorialCatalog {
                      showsReciter: true),
         TutorialStep(id: "quran.tajweed", tab: .quran, systemImage: "paintpalette.fill",
                      title: InterfaceText("Tajweed colors"),
-                     detail: InterfaceText("“Show Tajweed Colors” is on from the start. Tap the “Legend” pill in the reader for the full guide to the colors, or hold it for a quick look."),
+                     detail: InterfaceText("“Show Tajweed Colors” is on from the start. Tap the ring of colored dots at the bottom of the reader for the full guide to the colors, or hold it for a quick look."),
                      place: InterfaceText("Quran reader"),
                      actions: [.setting(.quranPage(.arabicText), label: InterfaceText("Arabic Text"))]),
         TutorialStep(id: "quran.english", tab: .quran, systemImage: "textformat",
@@ -517,7 +526,7 @@ struct TabTutorialView: View {
             let step = steps[index]
             TourCard(systemImage: step.systemImage, tint: tab.tint, secondaryTint: tab.secondaryTint,
                      index: index, count: steps.count, title: step.title.display, detail: step.detail.display,
-                     place: step.place.display, status: status(for: step),
+                     place: step.place, spot: TutorialCatalog.spots[step.id], status: status(for: step),
                      actions: step.actions.map { action in
                          TourCard.Action(id: action.id, title: action.label, systemImage: action.systemImage) { perform(action) }
                      })

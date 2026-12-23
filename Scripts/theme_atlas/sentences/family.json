@@ -1,0 +1,2012 @@
+[
+ {
+  "id": "asking-permission",
+  "opening": [
+   {
+    "t": "Allah tells believers not to enter homes other than their own until they are sure of a welcome and have greeted the people inside.",
+    "refs": [
+     "24:27"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) said that whoever asks three times and is not let in should go back.",
+    "refs": [
+     "Sahih al-Bukhari 6245"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Ask leave and greet before entering",
+    "say": [
+     {
+      "t": "Allah says not to enter a house that is not yours until you are sure of a welcome and have greeted its people, and to go back if you are told to.",
+      "refs": [
+       "24:27",
+       "24:28"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) had a man taught to say: \"Peace be upon you. May I enter?\"",
+      "refs": [
+       "Sunan Abi Dawud 5177"
+      ]
+     }
+    ],
+    "words": {
+     "24:27": "do not enter houses other than your own houses until you ascertain welcome and greet their inhabitants",
+     "24:28": "And if it is said to you, \"Go back,\" then go back; it is purer for you.",
+     "Sunan Abi Dawud 5177": "\"Say: Peace be upon you. May I enter?\""
+    }
+   },
+   {
+    "label": "Three times, then go back",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that whoever asks permission to enter three times and is not given it should go back.",
+      "refs": [
+       "Sahih al-Bukhari 6245"
+      ]
+     },
+     {
+      "t": "Abu Musa did just that at Umar's door.",
+      "refs": [
+       "Sahih al-Bukhari 6245"
+      ]
+     },
+     {
+      "t": "When Umar asked for a witness, Abu Sa'id confirmed that the Prophet (ﷺ) had said so.",
+      "refs": [
+       "Sahih al-Bukhari 6245"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6245": "If anyone of you asks the permission to enter thrice, and the permission is not given, then he should return."
+    }
+   },
+   {
+    "label": "Permission is because of the gaze",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that asking permission was ordered because of the gaze.",
+      "refs": [
+       "Sahih al-Bukhari 6241"
+      ]
+     },
+     {
+      "t": "So serious was it that he told a man who had peeped into his home that, had he known, he would have pierced his eye with his comb.",
+      "refs": [
+       "Sahih al-Bukhari 6241"
+      ]
+     },
+     {
+      "t": "At doors he stood to one side, because doors had no curtains then.",
+      "refs": [
+       "Sunan Abi Dawud 5186"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6241": "The order of taking permission to enter has been enjoined because of that sight, (that one should not look unlawfully at the state of others).",
+     "Sunan Abi Dawud 5186": "he did not face it squarely, but faced the right or left corner, and said: Peace be upon you!"
+    }
+   },
+   {
+    "label": "Saying who you are",
+    "say": [
+     {
+      "t": "A bare \"I\" is a poor answer when someone asks who is at the door.",
+      "refs": [
+       "Sahih al-Bukhari 6250"
+      ]
+     },
+     {
+      "t": "Jabir told that he knocked, the Prophet (ﷺ) asked who it was, and he answered \"I\".",
+      "refs": [
+       "Sahih al-Bukhari 6250"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) repeated the word as if he disliked it.",
+      "refs": [
+       "Sahih al-Bukhari 6250"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6250": "I replied, \"I\" He said, \"I, I?\" He repeated it as if he disliked it."
+    }
+   },
+   {
+    "label": "Within the household",
+    "say": [
+     {
+      "t": "Even at home there are three times of privacy: before the dawn prayer, at the noon rest, and after the night prayer.",
+      "refs": [
+       "24:58"
+      ]
+     },
+     {
+      "t": "Allah says that children who have not reached puberty, and slaves, should ask before coming in at these times.",
+      "refs": [
+       "24:58"
+      ]
+     },
+     {
+      "t": "Once children reach puberty, they ask at all times.",
+      "refs": [
+       "24:59"
+      ]
+     }
+    ],
+    "words": {
+     "24:58": "before the dawn prayer and when you put aside your clothing [for rest] at noon and after the night prayer. [These are] three times of privacy for you.",
+     "24:59": "when the children among you reach puberty, let them ask permission [at all times] as those before them have done"
+    }
+   },
+   {
+    "label": "Places no one lives in",
+    "say": [
+     {
+      "t": "Allah says there is no blame in entering houses that are nobody's home, when there is some use in them for you; scholars give inns and shops as examples.",
+      "refs": [
+       "24:29"
+      ]
+     },
+     {
+      "t": "The verse speaks only of houses no one lives in, not of a home whose people are away.",
+      "refs": [
+       "24:29"
+      ]
+     },
+     {
+      "t": "He knows what you show and what you hide.",
+      "refs": [
+       "24:29"
+      ]
+     }
+    ],
+    "words": {
+     "24:29": "There is no blame upon you for entering houses not inhabited in which there is convenience for you."
+    }
+   }
+  ]
+ },
+ {
+  "id": "death-and-condolence",
+  "opening": [
+   {
+    "t": "When someone dies, believers say: \"Indeed we belong to Allah, and indeed to Him we will return.\"",
+    "refs": [
+     "2:156",
+     "Sahih Muslim 918b"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) wept for his own son, but warned against wailing.",
+    "refs": [
+     "Sahih al-Bukhari 1303",
+     "Sahih Muslim 934"
+    ]
+   },
+   {
+    "t": "Charity for the dead and the prayers of a good child still benefit them.",
+    "refs": [
+     "Sahih Muslim 1631",
+     "Sahih al-Bukhari 1388"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "What to say when death strikes",
+    "say": [
+     {
+      "t": "\"Indeed we belong to Allah, and indeed to Him we will return.\"",
+      "refs": [
+       "2:156"
+      ]
+     },
+     {
+      "t": "Allah says His blessings and mercy are upon those who say this when disaster strikes.",
+      "refs": [
+       "2:157",
+       "2:156"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) taught adding: \"O Allah, reward me for my affliction and give me something better than it in exchange for it.\"",
+      "refs": [
+       "Sahih Muslim 918b"
+      ]
+     }
+    ],
+    "words": {
+     "2:156": "\"Indeed we belong to Allah, and indeed to Him we will return.\"",
+     "2:157": "Those are the ones upon whom are blessings from their Lord and mercy.",
+     "Sahih Muslim 918b": "O Allah, reward me for my affliction and give me something better than it in exchange for it"
+    }
+   },
+   {
+    "label": "At the side of the dying",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said to encourage the dying to say, \"There is no god but Allah.\"",
+      "refs": [
+       "Sahih Muslim 916a"
+      ]
+     },
+     {
+      "t": "At Abu Salama's death he closed the dead man's eyes, told the family to pray only for good, because the angels say Amen to it, and asked Allah to forgive him and light his grave.",
+      "refs": [
+       "Sahih Muslim 920a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 916a": "Exhort to recite\" There is no god but Allah\" to those of you who are dying.",
+     "Sahih Muslim 920a": "Do not supplicate for yourselves anything but good, for angels say\" Amen\" to what you say."
+    }
+   },
+   {
+    "label": "Tears with patience",
+    "say": [
+     {
+      "t": "Tears are mercy, the Prophet (ﷺ) said as he wept for his dying son Ibrahim: the eyes weep and the heart grieves, but we say only what pleases our Lord.",
+      "refs": [
+       "Sahih al-Bukhari 1303"
+      ]
+     },
+     {
+      "t": "Allah promises Paradise to a believer who stays patient when someone dear dies, hoping for His reward.",
+      "refs": [
+       "Sahih al-Bukhari 6424"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1303": "The eyes are shedding tears and the heart is grieved, and we will not say except what pleases our Lord",
+     "Sahih al-Bukhari 1283": "the patience is at the first stroke of a calamity.",
+     "Sahih al-Bukhari 6424": "I have nothing to give but Paradise as a reward to my believer slave, who, if I cause his dear friend (or relative) to die, remains patient (and hopes for Allah's Reward)."
+    }
+   },
+   {
+    "label": "The limits of mourning",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) warned against slapping the cheeks, tearing clothes and wailing, as people did before Islam.",
+      "refs": [
+       "Sahih al-Bukhari 1294",
+       "Sahih Muslim 934"
+      ]
+     },
+     {
+      "t": "He said it is not lawful for a woman to stay in mourning, leaving off perfume, for more than three days, except for her husband: then it is four months and ten days.",
+      "refs": [
+       "Sahih al-Bukhari 1280"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1294": "He who slaps his cheeks, tears his clothes and follows the ways and traditions of the Days of Ignorance is not one of us.",
+     "Sahih Muslim 934": "If the wailing woman does not repent before she dies, she will be made to stand on the Day of Resurrection wearing a garment of pitch",
+     "Sahih al-Bukhari 1280": "It is not legal for a woman who believes in Allah and the Last Day to mourn for more than three days for any dead person except her husband"
+    }
+   },
+   {
+    "label": "Consoling and helping the bereaved",
+    "say": [
+     {
+      "t": "Go to them, console them and bring them food.",
+      "refs": [
+       "Sahih al-Bukhari 1284",
+       "Sunan an-Nasa'i 2088",
+       "Jami` at-Tirmidhi 998"
+      ]
+     },
+     {
+      "t": "When news of Ja'far's death came, the Prophet (ﷺ) told people to cook for his family.",
+      "refs": [
+       "Jami` at-Tirmidhi 998"
+      ]
+     },
+     {
+      "t": "He comforted a father who had lost his little son: the boy would reach Paradise before him and open its gate for him.",
+      "refs": [
+       "Sunan an-Nasa'i 2088"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1284": "Whatever Allah takes is for Him and whatever He gives, is for Him, and everything with Him has a limited fixed term (in this world)",
+     "Sunan an-Nasa'i 2088": "to come to any of the gates of Paradise on the Day of Resurrection, and find that he arrived there before you, and he is opening the gate for you?",
+     "Jami` at-Tirmidhi 998": "Prepare some food for the family of Ja'far, for indeed something has happened to them that will keep them busy.",
+     "Sunan Ibn Majah 1601": "There is no believer who consoles for his brother for a calamity, but Allah will clothe him with garments of honor on the Day of Resurrection."
+    }
+   },
+   {
+    "label": "Good done for the dead afterwards",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that a person's deeds end at death except three: ongoing charity, knowledge that benefits people, and a righteous child who prays for them.",
+      "refs": [
+       "Sahih Muslim 1631"
+      ]
+     },
+     {
+      "t": "A man asked whether charity given for his mother, who had died suddenly, would bring her the reward, and he said yes.",
+      "refs": [
+       "Sahih al-Bukhari 1388"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1631": "his acts come to an end, but three, recurring charity, or knowledge (by which people) benefit, or a pious son, who prays for him",
+     "Sahih al-Bukhari 1388": "So, if I give alms now on her behalf, will she get the reward?\" The Prophet (ﷺ) replied in the affirmative."
+    }
+   }
+  ]
+ },
+ {
+  "id": "gifts",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said, \"Give gifts and you will love one another.\"",
+    "refs": [
+     "Al-Adab Al-Mufrad 594"
+    ]
+   },
+   {
+    "t": "He said he would accept even a very small gift, he gave something in return, and he likened the person who takes a gift back to a dog that swallows its own vomit.",
+    "refs": [
+     "Sahih al-Bukhari 2568",
+     "Sahih al-Bukhari 2585",
+     "Sahih al-Bukhari 2622"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Gifts that bring love",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said, \"Give gifts and you will love one another.\"",
+      "refs": [
+       "Al-Adab Al-Mufrad 594"
+      ]
+     },
+     {
+      "t": "No gift from a neighbor should be looked down on, however small.",
+      "refs": [
+       "Sahih al-Bukhari 2566"
+      ]
+     },
+     {
+      "t": "When Aishah asked which of her two neighbors to give to, he said the one whose door was nearer.",
+      "refs": [
+       "Sahih al-Bukhari 2259"
+      ]
+     }
+    ],
+    "words": {
+     "Al-Adab Al-Mufrad 594": "Give gifts and you will love one another.",
+     "Sahih al-Bukhari 2566": "None of you should look down upon the gift sent by her female neighbor even if it were the trotters of the sheep",
+     "Sahih al-Bukhari 2259": "I have two neighbors and would like to know to which of them I should give presents.\" He replied, \"To the one whose door is nearer to you."
+    }
+   },
+   {
+    "label": "Accepting what is given",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said he would accept a gift even if it were only a sheep's trotter, and he did not refuse perfume.",
+      "refs": [
+       "Sahih al-Bukhari 2568",
+       "Sahih al-Bukhari 2582"
+      ]
+     },
+     {
+      "t": "He told Umar to take what was given to him without asking or greed, and not to run after what was not given.",
+      "refs": [
+       "Sahih al-Bukhari 1473"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2568": "I shall accept the gift even if it were an arm or a trotter of a sheep.",
+     "Sahih al-Bukhari 2576": "If he was told that it was Sadaqa, he would tell his companions to eat it, but if it was a gift, he would hurry to share it with them.",
+     "Sahih al-Bukhari 2582": "The Prophet (ﷺ) used not to reject the gifts of perfume.",
+     "Sahih al-Bukhari 1473": "If you are given something from this property, without asking for it or having greed for it take it; and if not given, do not run for it."
+    }
+   },
+   {
+    "label": "Giving in return, or giving thanks",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) accepted gifts and gave something in return.",
+      "refs": [
+       "Sahih al-Bukhari 2585"
+      ]
+     },
+     {
+      "t": "He said a favor should be repaid, and whoever has nothing to repay it with should praise the one who did it.",
+      "refs": [
+       "Al-Adab Al-Mufrad 215"
+      ]
+     },
+     {
+      "t": "To say \"May Allah reward you in goodness\" is the most a person can do in praise.",
+      "refs": [
+       "Jami` at-Tirmidhi 2035"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2585": "Allah's Messenger (ﷺ) used to accept gifts and used to give something in return.",
+     "Jami` at-Tirmidhi 2035": "Whoever some good was done to him, and he says: 'May Allah reward you in goodness' then he has done the most that he can of praise.",
+     "Al-Adab Al-Mufrad 215": "Whoever has a favour done for him should repay it. If he cannot find anything he can use to repay it, he should praise the one who did it."
+    }
+   },
+   {
+    "label": "Taking a gift back",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said it is not lawful to give a gift and then take it back, except for a father with what he gives his child, and he likened it to a dog returning to its vomit.",
+      "refs": [
+       "Sunan Abi Dawud 3539",
+       "Sahih al-Bukhari 2622"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether some other gifts may be taken back.",
+      "refs": [
+       "Sunan Abi Dawud 3539"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2622": "He who takes back his present is like a dog that swallows back its vomit.",
+     "Sunan Abi Dawud 3539": "It is not lawful for a man to make a donation or give a gift and then take it back, except a father regarding what he gives his child.",
+     "Sahih al-Bukhari 1490": "Neither buy, nor take back your alms which you have given, even if the seller were willing to sell it for one Dirham"
+    }
+   },
+   {
+    "label": "Gifts to and from non-Muslims",
+    "say": [
+     {
+      "t": "Allah does not forbid kindness to those who do not fight you over religion or expel you.",
+      "refs": [
+       "60:8"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told Asma to keep good relations with her pagan mother.",
+      "refs": [
+       "Sahih al-Bukhari 2620"
+      ]
+     },
+     {
+      "t": "A Christian sent him a cloak, yet he declined a polytheist's camel, saying such gifts were forbidden him; scholars explain this differently.",
+      "refs": [
+       "Sahih al-Bukhari 2615",
+       "Sunan Abi Dawud 3057"
+      ]
+     }
+    ],
+    "words": {
+     "60:8": "Allah does not forbid you from those who do not fight you because of religion and do not expel you from your homes - from being righteous toward them",
+     "Sahih al-Bukhari 2620": "My mother has come to me and she desires to receive a reward from me, shall I keep good relations with her?\" The Prophet (ﷺ) said, \"Yes, keep good relation with her.",
+     "Sahih al-Bukhari 2615": "The present was sent to the Prophet (ﷺ) by Ukaidir (a Christian) from Dauma.",
+     "Sahih al-Bukhari 2619": "So, `Umar sent it to his brother at Mecca before he embraced Islam.",
+     "Sunan Abi Dawud 3057": "Have you embraced Islam? I replied: No. The Prophet (ﷺ) said: I have been prohibited to accept the present of polytheists."
+    }
+   },
+   {
+    "label": "A gift for life (ʿumrā)",
+    "say": [
+     {
+      "t": "Something given to a person \"for life\" (umra) belongs to them and then to their heirs, the Prophet (ﷺ) said, and does not go back to the giver.",
+      "refs": [
+       "Sahih Muslim 1625a",
+       "Sahih al-Bukhari 2625"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether this holds for every gift made in this way.",
+      "refs": [
+       "Sahih Muslim 1625a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1625a": "Any man who is given a gift for life, it belongs to him and his heirs.",
+     "Sahih al-Bukhari 2625": "The Prophet (ﷺ) gave the verdict that `Umra is for the one to whom it is presented."
+    }
+   }
+  ]
+ },
+ {
+  "id": "hospitality",
+  "opening": [
+   {
+    "t": "Whoever believes in Allah and the Last Day should honor their guest, the Prophet (ﷺ) said.",
+    "refs": [
+     "Sahih al-Bukhari 6018",
+     "Sahih al-Bukhari 6135"
+    ]
+   },
+   {
+    "t": "A guest is given better food for a day and a night and fed for three days; beyond that is charity, and a guest should not become a burden.",
+    "refs": [
+     "Sahih al-Bukhari 6135"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Honouring the guest is part of faith",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that anyone who believes in Allah and the Last Day should be generous to their guest.",
+      "refs": [
+       "Sahih al-Bukhari 6018"
+      ]
+     },
+     {
+      "t": "He said it alongside not harming a neighbor, and saying what is good or keeping quiet.",
+      "refs": [
+       "Sahih al-Bukhari 6018"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6018": "anybody who believes in Allah and the Last Day should entertain his guest generously"
+    }
+   },
+   {
+    "label": "Ibrāhīm and his honoured guests",
+    "say": [
+     {
+      "t": "Ibrahim welcomed guests he did not know.",
+      "refs": [
+       "51:24",
+       "51:25"
+      ]
+     },
+     {
+      "t": "Allah tells how he answered their greeting of peace, went to his family and came back with a fat roasted calf, set it near them and said, \"Will you not eat?\"",
+      "refs": [
+       "51:25",
+       "51:26",
+       "51:27"
+      ]
+     }
+    ],
+    "words": {
+     "51:24": "Has there reached you the story of the honored guests of Abraham?",
+     "51:25": "He answered, \"[And upon you] peace, [you are] a people unknown.",
+     "51:26": "Then he went to his family and came with a fat [roasted] calf",
+     "51:27": "And placed it near them; he said, \"Will you not eat?\""
+    }
+   },
+   {
+    "label": "The guest's due and its limit",
+    "say": [
+     {
+      "t": "A guest is given better food for a day and a night, and food for three days; beyond that is charity, and no guest may stay until it burdens the host.",
+      "refs": [
+       "Sahih al-Bukhari 6135"
+      ]
+     },
+     {
+      "t": "People the Prophet (ﷺ) sent out were told to take a guest's due if refused; scholars differ on whether that applies to others.",
+      "refs": [
+       "Sahih al-Bukhari 6137"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6135": "a guest is to be entertained with food for three days, and whatever is offered beyond that, is regarded as something given in charity.",
+     "Sahih al-Bukhari 6137": "if they do not do then you should take from them the right of the guest, which they ought to give."
+    }
+   },
+   {
+    "label": "Hosting even with little",
+    "say": [
+     {
+      "t": "Allah praises the people of Madinah who put others before themselves even while in need.",
+      "refs": [
+       "59:9"
+      ]
+     },
+     {
+      "t": "One of them and his wife gave the Prophet's guest the only food they had and went to bed hungry.",
+      "refs": [
+       "Sahih al-Bukhari 3798"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) also said that food for two is enough for three.",
+      "refs": [
+       "Sahih al-Bukhari 5392"
+      ]
+     }
+    ],
+    "words": {
+     "59:9": "give [them] preference over themselves, even though they are in privation.",
+     "Sahih al-Bukhari 3798": "both of them pretended to be eating, but they really went to bed hungry.",
+     "Sahih al-Bukhari 5392": "The food for two persons is sufficient for three, and the food of three persons is sufficient for four persons."
+    }
+   },
+   {
+    "label": "Invitations and the guest's manners",
+    "say": [
+     {
+      "t": "An invitation to a wedding banquet should be accepted, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 5173"
+      ]
+     },
+     {
+      "t": "The Quran told guests at his home to enter when invited and to leave after eating, without staying on to talk.",
+      "refs": [
+       "33:53"
+      ]
+     },
+     {
+      "t": "When an uninvited man followed him to a meal, he let the host decide whether to admit him.",
+      "refs": [
+       "Sahih al-Bukhari 5434"
+      ]
+     }
+    ],
+    "words": {
+     "33:53": "when you are invited, then enter; and when you have eaten, disperse without seeking to remain for conversation.",
+     "Sahih al-Bukhari 5173": "If anyone of you is invited to a wedding banquet, he must go for it (accept the invitation).",
+     "Sahih al-Bukhari 5434": "now another man has followed us. If you wish you can admit him, and if you wish you can refuse him."
+    }
+   }
+  ]
+ },
+ {
+  "id": "inheritance",
+  "opening": [
+   {
+    "t": "Allah Himself set the shares of children, parents, spouses, brothers and sisters, for women as well as men, after any bequest and debt.",
+    "refs": [
+     "4:11",
+     "4:12",
+     "4:176",
+     "4:7"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) allowed a bequest of a third, and said none is to be made to an heir.",
+    "refs": [
+     "Sahih al-Bukhari 2744",
+     "Sunan Abi Dawud 2870"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The fixed shares: children, parents, spouses",
+    "say": [
+     {
+      "t": "Allah sets shares for children, parents, spouses, brothers and sisters, after any bequest and debt.",
+      "refs": [
+       "4:11",
+       "4:12",
+       "4:176"
+      ]
+     },
+     {
+      "t": "A son has the share of two daughters.",
+      "refs": [
+       "4:11"
+      ]
+     },
+     {
+      "t": "A husband has half, or a quarter if there is a child; a wife has a quarter, or an eighth if there is a child.",
+      "refs": [
+       "4:12"
+      ]
+     },
+     {
+      "t": "The shares depend on who survives.",
+      "refs": [
+       "4:11",
+       "4:12",
+       "4:176"
+      ]
+     }
+    ],
+    "words": {
+     "4:11": "Allah instructs you concerning your children: for the male, what is equal to the share of two females.",
+     "4:12": "for the wives is one fourth if you leave no child. But if you leave a child, then for them is an eighth of what you leave",
+     "4:176": "If a man dies, leaving no child but [only] a sister, she will have half of what he left."
+    }
+   },
+   {
+    "label": "Relatives inherit, men and women",
+    "say": [
+     {
+      "t": "Women as well as men have a share of what parents and close relatives leave, whether it is little or much, and Allah calls it an obligatory share.",
+      "refs": [
+       "4:7"
+      ]
+     },
+     {
+      "t": "He says that blood relatives are more entitled in His decree.",
+      "refs": [
+       "8:75"
+      ]
+     }
+    ],
+    "words": {
+     "4:7": "For men is a share of what the parents and close relatives leave, and for women is a share of what the parents and close relatives leave, be it little or much",
+     "4:33": "for all, We have made heirs to what is left by parents and relatives",
+     "8:75": "those of [blood] relationship are more entitled [to inheritance] in the decree of Allah"
+    }
+   },
+   {
+    "label": "What remains after the shares",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said to give the shares set in the Quran to those entitled to them.",
+      "refs": [
+       "Sahih al-Bukhari 6732"
+      ]
+     },
+     {
+      "t": "Whatever remains after that goes to the closest male relative of the person who died.",
+      "refs": [
+       "Sahih al-Bukhari 6732"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6732": "Then whatever remains, should be given to the closest male relative of the deceased."
+    }
+   },
+   {
+    "label": "Bequests: the third and the heir",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) allowed a bequest of a third, and said even that is a great deal.",
+      "refs": [
+       "Sahih al-Bukhari 2744"
+      ]
+     },
+     {
+      "t": "The Quran prescribed a bequest for parents and near relatives; he said Allah has given each their due, so none is made to an heir.",
+      "refs": [
+       "2:180",
+       "Sunan Abi Dawud 2870"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether the other heirs may agree to one.",
+      "refs": [
+       "Sunan Abi Dawud 2870"
+      ]
+     }
+    ],
+    "words": {
+     "2:180": "a bequest for the parents and near relatives according to what is acceptable - a duty upon the righteous",
+     "Sahih al-Bukhari 2744": "One-third, yet even one-third is too much.",
+     "Sahih al-Bukhari 2738": "It is not permissible for any Muslim who has something to will to stay for two nights without having his last will and testament written and kept ready with him.",
+     "Sunan Abi Dawud 2870": "Allah has appointed for everyone who has a right what is due to him, and no bequest must be made to an heir."
+    }
+   },
+   {
+    "label": "Who does not inherit",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that a Muslim does not inherit from a disbeliever, nor a disbeliever from a Muslim.",
+      "refs": [
+       "Sahih al-Bukhari 6764"
+      ]
+     },
+     {
+      "t": "He also said that a murderer does not inherit.",
+      "refs": [
+       "Jami` at-Tirmidhi 2109"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether someone who killed by accident is included.",
+      "refs": [
+       "Jami` at-Tirmidhi 2109"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6764": "A Muslim cannot be the heir of a disbeliever, nor can a disbeliever be the heir of a Muslim.",
+     "Jami` at-Tirmidhi 2109": "The murderer will not inherit."
+    }
+   },
+   {
+    "label": "These shares are Allah's limits",
+    "say": [
+     {
+      "t": "After setting out the shares, Allah calls them His limits.",
+      "refs": [
+       "4:13"
+      ]
+     },
+     {
+      "t": "He promises lasting gardens to whoever obeys Him and His Messenger, and warns of the Fire for whoever disobeys them and goes beyond His limits.",
+      "refs": [
+       "4:13",
+       "4:14"
+      ]
+     }
+    ],
+    "words": {
+     "4:13": "These are the limits [set by] Allah, and whoever obeys Allah and His Messenger will be admitted by Him to gardens [in Paradise]",
+     "4:14": "whoever disobeys Allah and His Messenger and transgresses His limits - He will put him into the Fire"
+    }
+   }
+  ]
+ },
+ {
+  "id": "kindness-to-parents",
+  "opening": [
+   {
+    "t": "Allah commands goodness to parents right beside worshipping Him alone.",
+    "refs": [
+     "17:23",
+     "4:36"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) named the mother three times before the father.",
+    "refs": [
+     "Sahih al-Bukhari 5971"
+    ]
+   },
+   {
+    "t": "If parents press you to worship anything besides Allah, do not obey them in that, but still keep them company with kindness.",
+    "refs": [
+     "31:15"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Commanded next to worshipping Allah alone",
+    "say": [
+     {
+      "t": "Allah commands that you worship none but Him and treat your parents well.",
+      "refs": [
+       "17:23",
+       "4:36"
+      ]
+     },
+     {
+      "t": "If they reach old age with you, do not say even \"uff\" to them or push them away.",
+      "refs": [
+       "17:23"
+      ]
+     },
+     {
+      "t": "Speak to them nobly, and ask Him to have mercy on them, as they raised you when you were small.",
+      "refs": [
+       "17:23",
+       "17:24"
+      ]
+     }
+    ],
+    "words": {
+     "17:23": "your Lord has decreed that you not worship except Him, and to parents, good treatment.",
+     "17:24": "\"My Lord, have mercy upon them as they brought me up [when I was] small.\"",
+     "4:36": "Worship Allah and associate nothing with Him, and to parents do good",
+     "31:14": "Be grateful to Me and to your parents; to Me is the [final] destination."
+    }
+   },
+   {
+    "label": "The mother's right",
+    "say": [
+     {
+      "t": "The mother comes first.",
+      "refs": [
+       "Sahih al-Bukhari 5971"
+      ]
+     },
+     {
+      "t": "Asked who most deserves good company, the Prophet (ﷺ) said \"Your mother\" three times, then \"Your father\".",
+      "refs": [
+       "Sahih al-Bukhari 5971"
+      ]
+     },
+     {
+      "t": "Allah recalls the hardship in which she carried and bore her child.",
+      "refs": [
+       "46:15"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told a man who wanted to fight to stay with his mother, \"for Paradise is beneath her feet.\"",
+      "refs": [
+       "Sunan an-Nasa'i 3104"
+      ]
+     }
+    ],
+    "words": {
+     "46:15": "His mother carried him with hardship and gave birth to him with hardship",
+     "Sahih al-Bukhari 5971": "Who is more entitled to be treated with the best companionship by me?\" The Prophet (ﷺ) said, \"Your mother.\" The man said. \"Who is next?\" The Prophet said, \"Your mother.\"",
+     "Sunan an-Nasa'i 3104": "Then stay with her, for Paradise is beneath her feet."
+    }
+   },
+   {
+    "label": "Among the deeds Allah loves most",
+    "say": [
+     {
+      "t": "Asked which deed is dearest to Allah, the Prophet (ﷺ) named prayer at its proper time, then goodness to parents, then jihad in Allah's cause.",
+      "refs": [
+       "Sahih al-Bukhari 527"
+      ]
+     },
+     {
+      "t": "He told a man who asked to join the fighting to serve his living parents.",
+      "refs": [
+       "Sahih al-Bukhari 3004"
+      ]
+     },
+     {
+      "t": "The Lord's pleasure, he said, is in the parent's pleasure.",
+      "refs": [
+       "Jami` at-Tirmidhi 1899"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 527": "\"What is the next (in goodness)?\" He replied, \"To be good and dutiful to your parents\"",
+     "Sahih al-Bukhari 3004": "\"Are your parents alive?\" He replied in the affirmative. The Prophet (ﷺ) said to him, \"Then exert yourself in their service.\"",
+     "Jami` at-Tirmidhi 1899": "The Lord's pleasure is in the parent's pleasure, and the Lord's anger is in the parent's anger."
+    }
+   },
+   {
+    "label": "Undutifulness among the gravest sins",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) named being undutiful to parents among the biggest of the great sins, right after joining partners with Allah.",
+      "refs": [
+       "Sahih al-Bukhari 5976"
+      ]
+     },
+     {
+      "t": "Another is cursing them, as when a man insults someone's father, who then insults his.",
+      "refs": [
+       "Sahih al-Bukhari 5973"
+      ]
+     },
+     {
+      "t": "He spoke of the loss of one who has a parent in old age, yet does not enter Paradise.",
+      "refs": [
+       "Sahih Muslim 2551a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5976": "the biggest of the great sins?\" We said, \"Yes, O Allah's Messenger (ﷺ)\" He said, \"To join partners in worship with Allah: to be undutiful to one's parents.\"",
+     "Sahih Muslim 2551a": "He who sees either of his parents during their old age or he sees both of them, but he does not enter Paradise.",
+     "Sahih al-Bukhari 5973": "It is one of the greatest sins that a man should curse his parents."
+    }
+   },
+   {
+    "label": "When parents ask for what is wrong",
+    "say": [
+     {
+      "t": "If parents press you to worship others beside Allah, do not obey them, Allah says, but keep them company in this world with kindness.",
+      "refs": [
+       "31:15",
+       "29:8"
+      ]
+     },
+     {
+      "t": "When Asma's mother, who was a pagan, came to her, the Prophet (ﷺ) told Asma to keep good relations with her.",
+      "refs": [
+       "Sahih al-Bukhari 2620"
+      ]
+     }
+    ],
+    "words": {
+     "31:15": "if they endeavor to make you associate with Me that of which you have no knowledge, do not obey them but accompany them in [this] world with appropriate kindness",
+     "29:8": "We have enjoined upon man goodness to parents. But if they endeavor to make you associate with Me that of which you have no knowledge, do not obey them.",
+     "Sahih al-Bukhari 2620": "shall I keep good relations with her?\" The Prophet (ﷺ) said, \"Yes, keep good relation with her."
+    }
+   },
+   {
+    "label": "Kindness that continues after them",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that the finest goodness a son can do is to treat kindly the people his father loved.",
+      "refs": [
+       "Sahih Muslim 2552a"
+      ]
+     },
+     {
+      "t": "Ibn Umar acted on it: he seated a desert Arab on the donkey he had been riding and gave him his own turban, because Umar had loved the man's father dearly.",
+      "refs": [
+       "Sahih Muslim 2552a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2552a": "The finest act of goodness on the part of a son is to treat kindly the loved ones of his father."
+    }
+   }
+  ]
+ },
+ {
+  "id": "marrying-non-muslims",
+  "opening": [
+   {
+    "t": "The Quran allows Muslim men to marry chaste Jewish and Christian women.",
+    "refs": [
+     "5:5"
+    ]
+   },
+   {
+    "t": "It forbids marrying idolaters, women or men, until they believe, and says believing women are not lawful wives for disbelievers.",
+    "refs": [
+     "2:221",
+     "60:10"
+    ]
+   },
+   {
+    "t": "Family who are not Muslim are still owed kindness.",
+    "refs": [
+     "31:15",
+     "Sahih al-Bukhari 2620"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Women of the People of the Book",
+    "say": [
+     {
+      "t": "Allah makes chaste women of those given the Scripture before (Jews and Christians) lawful for Muslim men to marry, when they are given their bridal gift and the aim is chastity, not affairs.",
+      "refs": [
+       "5:5"
+      ]
+     },
+     {
+      "t": "Ibn Umar answered against it, saying that calling Jesus Lord is ascribing partners to Allah.",
+      "refs": [
+       "Sahih al-Bukhari 5285"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether it is disliked.",
+      "refs": [
+       "5:5",
+       "Sahih al-Bukhari 5285"
+      ]
+     }
+    ],
+    "words": {
+     "5:5": "[lawful in marriage are] chaste women from among the believers and chaste women from among those who were given the Scripture before you, when you have given them their due compensation",
+     "Sahih al-Bukhari 5285": "Allah has made it unlawful for the believers to marry ladies who ascribe partners in worship to Allah"
+    }
+   },
+   {
+    "label": "Idolaters, until they believe",
+    "say": [
+     {
+      "t": "Allah says not to marry idolaters, women or men, until they believe.",
+      "refs": [
+       "2:221"
+      ]
+     },
+     {
+      "t": "A believer, even one who is enslaved, is better than an idolater who pleases you, for they invite to the Fire, while Allah invites to Paradise and forgiveness.",
+      "refs": [
+       "2:221"
+      ]
+     }
+    ],
+    "words": {
+     "2:221": "do not marry polytheistic women until they believe. And a believing slave woman is better than a polytheist, even though she might please you."
+    }
+   },
+   {
+    "label": "A believing woman and a disbelieving man",
+    "say": [
+     {
+      "t": "Allah says that believing women are not lawful wives for disbelievers, nor are those men lawful husbands for them.",
+      "refs": [
+       "60:10"
+      ]
+     },
+     {
+      "t": "The four schools of law apply this to every man who is not Muslim, Jews and Christians included.",
+      "refs": [
+       "60:10"
+      ]
+     },
+     {
+      "t": "Umm Sulaim would not marry Abu Talhah until he became Muslim, and that was her dowry.",
+      "refs": [
+       "Sunan an-Nasa'i 3341"
+      ]
+     }
+    ],
+    "words": {
+     "60:10": "they are not lawful [wives] for them, nor are they lawful [husbands] for them",
+     "Sunan an-Nasa'i 3341": "you are a disbeliever and I am a Muslim, and it is not permissible for me to marry you. If you become Muslim, that will be my dowry"
+    }
+   },
+   {
+    "label": "When one spouse becomes Muslim first",
+    "say": [
+     {
+      "t": "Ibn Abbas said that a woman who emigrated to the Muslims was returned to her husband if he too came over before she remarried.",
+      "refs": [
+       "Sahih al-Bukhari 5286"
+      ]
+     },
+     {
+      "t": "He narrated that the Prophet (ﷺ) returned his daughter Zaynab to Abul-As after six years, on their first marriage.",
+      "refs": [
+       "Jami` at-Tirmidhi 1143"
+      ]
+     },
+     {
+      "t": "Scholars explain that Abul-As was a Muslim by then, and differ on when such a marriage ends.",
+      "refs": [
+       "Jami` at-Tirmidhi 1143",
+       "Sahih al-Bukhari 5286"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 1143": "returned his daughter Zainab to Abul-As bin Ar-Rabi after six years in the first marriage without renewing the marriage",
+     "Sahih al-Bukhari 5286": "if her husband emigrated too before she got married, then she would be returned to him"
+    }
+   },
+   {
+    "label": "Religion first when choosing",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that a woman is married for four things: her wealth, her family, her beauty and her religion.",
+      "refs": [
+       "Sahih al-Bukhari 5090"
+      ]
+     },
+     {
+      "t": "He told the one who is choosing to marry the religious woman.",
+      "refs": [
+       "Sahih al-Bukhari 5090"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5090": "A woman is married for four things, i.e., her wealth, her family status, her beauty and her religion. So you should marry the religious woman"
+    }
+   },
+   {
+    "label": "Kindness to family who are not Muslim",
+    "say": [
+     {
+      "t": "Allah does not forbid goodness and justice toward people who do not fight you over religion or drive you from your homes.",
+      "refs": [
+       "60:8"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told Asma to keep good relations with her pagan mother.",
+      "refs": [
+       "Sahih al-Bukhari 2620"
+      ]
+     },
+     {
+      "t": "If parents press you to worship others, do not obey them, but keep them company with kindness.",
+      "refs": [
+       "31:15"
+      ]
+     }
+    ],
+    "words": {
+     "60:8": "Allah does not forbid you from those who do not fight you because of religion and do not expel you from your homes - from being righteous toward them",
+     "Sahih al-Bukhari 2620": "Yes, keep good relation with her.",
+     "31:15": "if they endeavor to make you associate with Me that of which you have no knowledge, do not obey them but accompany them in [this] world with appropriate kindness"
+    }
+   }
+  ]
+ },
+ {
+  "id": "neighbors",
+  "opening": [
+   {
+    "t": "Allah commands kindness to neighbors, near and far.",
+    "refs": [
+     "4:36"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) said Jibril urged it so often that he thought neighbors would be made heirs.",
+    "refs": [
+     "Sahih al-Bukhari 6014"
+    ]
+   },
+   {
+    "t": "He swore that a person whose neighbor does not feel safe from his evil does not believe.",
+    "refs": [
+     "Sahih al-Bukhari 6016"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Kindness to the neighbor is commanded",
+    "say": [
+     {
+      "t": "Allah commands good treatment of the near neighbor and the one farther away, along with parents, relatives and those in need.",
+      "refs": [
+       "4:36"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said Jibril urged this so much that he thought neighbors would be made his heirs.",
+      "refs": [
+       "Sahih al-Bukhari 6014"
+      ]
+     },
+     {
+      "t": "The best neighbor to Allah is the one who is best to his neighbor.",
+      "refs": [
+       "Jami` at-Tirmidhi 1944"
+      ]
+     }
+    ],
+    "words": {
+     "4:36": "to parents do good, and to relatives, orphans, the needy, the near neighbor, the neighbor farther away, the companion at your side, the traveler",
+     "Sahih al-Bukhari 6014": "Gabriel continued to recommend me about treating the neighbors Kindly and politely so much so that I thought he would order me to make them as my heirs.",
+     "Sahih Muslim 47a": "he who believes in Allah and the Last Day should treat his neighbour with kindness",
+     "Jami` at-Tirmidhi 1944": "the neighbor that is the best to Allah is the one that is best to his neighbor."
+    }
+   },
+   {
+    "label": "Harming a neighbor and faith",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) swore three times that a person whose neighbor does not feel safe from his evil does not believe, and said he will not enter Paradise.",
+      "refs": [
+       "Sahih al-Bukhari 6016",
+       "Sahih Muslim 46"
+      ]
+     },
+     {
+      "t": "A woman who prayed, fasted and gave charity but hurt her neighbors with her tongue, he said, was of the people of the Fire.",
+      "refs": [
+       "Al-Adab Al-Mufrad 119"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6016": "By Allah, he does not believe!\" It was said, \"Who is that, O Allah's Messenger (ﷺ)?\" He said, \"That person whose neighbor does not feel safe from his evil.\"",
+     "Sahih Muslim 46": "He will not enter Paradise whose neighbour is not secure from his wrongful conduct.",
+     "Al-Adab Al-Mufrad 119": "gives sadaqa, but injures her neighbours with her tongue.' The Messenger of Allah, may Allah bless him and grant him peace, said, 'There is no good in her."
+    }
+   },
+   {
+    "label": "Sharing food and gifts with neighbors",
+    "say": [
+     {
+      "t": "Add water to the broth and give some to your neighbor, the Prophet (ﷺ) said, and look down on no gift.",
+      "refs": [
+       "Sahih Muslim 2625b",
+       "Sahih al-Bukhari 6017"
+      ]
+     },
+     {
+      "t": "He said whoever eats his fill while his neighbor goes hungry is not a believer.",
+      "refs": [
+       "Al-Adab Al-Mufrad 112"
+      ]
+     },
+     {
+      "t": "When a sheep was slaughtered, Abdullah ibn Amr asked twice whether their Jewish neighbor had been given some.",
+      "refs": [
+       "Jami` at-Tirmidhi 1943"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2625b": "when you prepare the broth, add water to that and give that (as a present) to your neighbour.",
+     "Sahih al-Bukhari 6017": "A neighbouress should not look down upon the present of her neighbouress even it were the hooves of a sheep.",
+     "Sahih al-Bukhari 6020": "I have two neighbors! To whom shall I send my gifts?\" He said, \"To the one whose gate in nearer to you.\"",
+     "Jami` at-Tirmidhi 1943": "Have you given some to our neighbor, the Jew? I heard the Messenger of Allah saying: 'Jibril continued to advise me about (treating) the neighbors",
+     "Al-Adab Al-Mufrad 112": "He is not a believer whose stomach is filled while his neighbor goes hungry."
+    }
+   },
+   {
+    "label": "Forbearance between neighbors",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said no one should stop a neighbor fixing a wooden peg in his wall; scholars differ on whether this is a duty.",
+      "refs": [
+       "Sahih al-Bukhari 2463"
+      ]
+     },
+     {
+      "t": "He told a man who complained of his neighbor to be patient.",
+      "refs": [
+       "Sunan Abi Dawud 5153"
+      ]
+     },
+     {
+      "t": "Later he had him put his belongings in the road; people asked, and the neighbor promised to stop.",
+      "refs": [
+       "Sunan Abi Dawud 5153"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2463": "No one should prevent his neighbor from fixing a wooden peg in his wall.",
+     "Sunan Abi Dawud 5153": "go and have patience. He again came to him twice or thrice. He then said: Go and throw your property in the way."
+    }
+   }
+  ]
+ },
+ {
+  "id": "people-of-the-book",
+  "opening": [
+   {
+    "t": "The Quran calls Jews and Christians to worship Allah alone and believe in His Messenger (ﷺ), rejects that Allah is three or has a son, and says they differ.",
+    "refs": [
+     "3:64",
+     "4:171",
+     "5:15",
+     "3:113"
+    ]
+   },
+   {
+    "t": "Kindness and justice are allowed toward those who do not fight Muslims over religion or expel them.",
+    "refs": [
+     "60:8"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The call to a common word",
+    "say": [
+     {
+      "t": "The Quran calls them to a word that is fair to both sides: to worship none but Allah and associate nothing with Him.",
+      "refs": [
+       "3:64"
+      ]
+     },
+     {
+      "t": "It tells Muslims to argue with them only in the best way, except with those who do injustice, and to say that \"our God and your God is one.\"",
+      "refs": [
+       "29:46"
+      ]
+     }
+    ],
+    "words": {
+     "3:64": "come to a word that is equitable between us and you - that we will not worship except Allah and not associate anything with Him",
+     "29:46": "do not argue with the People of the Scripture except in a way that is best, except for those who commit injustice among them",
+     "Sahih al-Bukhari 4485": "Do not believe the people of the Scripture or disbelieve them, but say:-- \"We believe in Allah and what is revealed to us.\""
+    }
+   },
+   {
+    "label": "They are not all alike",
+    "say": [
+     {
+      "t": "Allah says they are not all the same.",
+      "refs": [
+       "3:113"
+      ]
+     },
+     {
+      "t": "Among them are people who recite His verses at night, and who believe in what was revealed to Muslims and to them; their reward is with Him.",
+      "refs": [
+       "3:113",
+       "3:199"
+      ]
+     },
+     {
+      "t": "Some would return a fortune entrusted to them, and others would not return one coin unless pressed.",
+      "refs": [
+       "3:75"
+      ]
+     }
+    ],
+    "words": {
+     "3:113": "They are not [all] the same; among the People of the Scripture is a community standing [in obedience], reciting the verses of Allah during periods of the night",
+     "3:114": "They believe in Allah and the Last Day, and they enjoin what is right and forbid what is wrong and hasten to good deeds.",
+     "3:75": "among the People of the Scripture is he who, if you entrust him with a great amount [of wealth], he will return it to you.",
+     "3:199": "among the People of the Scripture are those who believe in Allah and what was revealed to you and what was revealed to them"
+    }
+   },
+   {
+    "label": "What the Quran corrects in their belief",
+    "say": [
+     {
+      "t": "Allah is one God, the Quran says, exalted above having a son.",
+      "refs": [
+       "4:171",
+       "5:73"
+      ]
+     },
+     {
+      "t": "Isa (Jesus), the son of Maryam, is His messenger, His word directed to Maryam, and a soul from Him, created at His command.",
+      "refs": [
+       "4:171"
+      ]
+     },
+     {
+      "t": "The Quran tells them not to say \"Three\", and says those who call Allah the third of three have disbelieved.",
+      "refs": [
+       "4:171",
+       "5:73"
+      ]
+     }
+    ],
+    "words": {
+     "4:171": "The Messiah, Jesus, the son of Mary, was but a messenger of Allah and His word which He directed to Mary and a soul [created at a command] from Him.",
+     "5:73": "They have certainly disbelieved who say, \"Allah is the third of three.\" And there is no god except one God."
+    }
+   },
+   {
+    "label": "Called to believe in the final Messenger",
+    "say": [
+     {
+      "t": "The Quran says Allah's Messenger has come to them, with a light and a clear Book.",
+      "refs": [
+       "5:15"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said a Jew or Christian who hears of him and dies without believing in his message is of the Fire; one who believed in their own prophet and then in him has a double reward.",
+      "refs": [
+       "Sahih Muslim 153",
+       "Sahih al-Bukhari 97"
+      ]
+     }
+    ],
+    "words": {
+     "5:15": "O People of the Scripture, there has come to you Our Messenger making clear to you much of what you used to conceal of the Scripture and overlooking much.",
+     "Sahih Muslim 153": "hears about me, but does not affirm his belief in that with which I have been sent and dies in this state (of disbelief), he shall be but one of the denizens of Hell-Fire.",
+     "Sahih al-Bukhari 97": "Three persons will have a double reward: 1. A Person from the people of the scriptures who believed in his prophet (Jesus or Moses) and then believed in the Prophet (ﷺ) Muhammad"
+    }
+   },
+   {
+    "label": "Their food, marriage and fair dealing",
+    "say": [
+     {
+      "t": "Allah allows Muslims their food, and marriage to their chaste women, when the bridal gift is given and chastity is the aim.",
+      "refs": [
+       "5:5"
+      ]
+     },
+     {
+      "t": "He does not forbid kindness and justice to those who do not fight Muslims over religion or expel them.",
+      "refs": [
+       "60:8"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said whoever kills someone under treaty will not smell Paradise.",
+      "refs": [
+       "Sahih al-Bukhari 3166"
+      ]
+     }
+    ],
+    "words": {
+     "5:5": "the food of those who were given the Scripture is lawful for you and your food is lawful for them.",
+     "60:8": "Allah does not forbid you from those who do not fight you because of religion and do not expel you from your homes - from being righteous toward them",
+     "Sahih al-Bukhari 2068": "The Prophet (ﷺ) purchased food grains from a Jew on credit and mortgaged his iron armor to him.",
+     "Sahih al-Bukhari 3166": "Whoever killed a person having a treaty with the Muslims, shall not smell the smell of Paradise"
+    }
+   },
+   {
+    "label": "Alliance and following their way",
+    "say": [
+     {
+      "t": "The Quran tells believers not to take Jews and Christians as allies, and warns against following their desires after knowledge has come.",
+      "refs": [
+       "5:51",
+       "2:120"
+      ]
+     },
+     {
+      "t": "Another verse says that Allah only forbids making allies of those who fight Muslims over religion, expel them from their homes and aid in expelling them.",
+      "refs": [
+       "60:9"
+      ]
+     }
+    ],
+    "words": {
+     "5:51": "do not take the Jews and the Christians as allies. They are [in fact] allies of one another.",
+     "2:120": "never will the Jews or the Christians approve of you until you follow their religion. Say, \"Indeed, the guidance of Allah is the [only] guidance.\"",
+     "60:9": "Allah only forbids you from those who fight you because of religion and expel you from your homes and aid in your expulsion - [forbids] that you make allies of them."
+    }
+   }
+  ]
+ },
+ {
+  "id": "polygyny",
+  "opening": [
+   {
+    "t": "Allah allows a man to marry up to four wives, on condition that he is just; if he fears he will not be, then only one.",
+    "refs": [
+     "4:3"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) gave each of his wives her own day and night, and warned against leaning to one.",
+    "refs": [
+     "Sahih al-Bukhari 2593",
+     "Sunan Abi Dawud 2133"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Up to four, on condition of justice",
+    "say": [
+     {
+      "t": "Allah allows a man two, three or four wives; if he fears he will not be just, then only one, or a slave woman he owned (slavery existed at the time).",
+      "refs": [
+       "4:3"
+      ]
+     },
+     {
+      "t": "Two men came to Islam with more wives, one with ten and one with eight; the Prophet (ﷺ) told each to choose four.",
+      "refs": [
+       "Jami` at-Tirmidhi 1128",
+       "Sunan Ibn Majah 1952"
+      ]
+     }
+    ],
+    "words": {
+     "4:3": "marry those that please you of [other] women, two or three or four. But if you fear that you will not be just, then [marry only] one or those your right hand possesses.",
+     "Jami` at-Tirmidhi 1128": "he had ten wives in Jahiliyyah who accepted Islam along with him. So the Prophet ordered (him) to chose four (of them).",
+     "Sunan Ibn Majah 1952": "I became Muslim and I had eight wives. I went to the Prophet and told him about that. He said: 'Choose four of them.'"
+    }
+   },
+   {
+    "label": "Justice between wives",
+    "say": [
+     {
+      "t": "No husband can be equal in feeling, Allah says, but he must not lean wholly to one and leave another hanging.",
+      "refs": [
+       "4:129"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) gave each wife a day and a night.",
+      "refs": [
+       "Sahih al-Bukhari 2593"
+      ]
+     },
+     {
+      "t": "He warned that a man who leans to one of two wives will come on Resurrection Day with a side hanging down.",
+      "refs": [
+       "Sunan Abi Dawud 2133"
+      ]
+     }
+    ],
+    "words": {
+     "4:129": "you will never be able to be equal [in feeling] between wives, even if you should strive [to do so]. So do not incline completely [toward one] and leave another hanging.",
+     "Sahih al-Bukhari 2593": "He used to fix for each of them a day and a night.",
+     "Sahih al-Bukhari 5214": "if someone marries a virgin and he has already a matron wife then he should stay for seven days with her (the virgin) and then by turns",
+     "Sunan Abi Dawud 2133": "When a man has two wives and he is inclined to one of them, he will come on the Day of resurrection with a side hanging down."
+    }
+   },
+   {
+    "label": "Women who may not be combined",
+    "say": [
+     {
+      "t": "Allah forbids being married to two sisters at the same time; what was done before this rule came is excepted, and scholars explain this as forgiven, not continued.",
+      "refs": [
+       "4:23"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said the same man should not be married to a woman and her aunt, whether the aunt is on her father's side or her mother's.",
+      "refs": [
+       "Sahih al-Bukhari 5109"
+      ]
+     }
+    ],
+    "words": {
+     "4:23": "And [also prohibited are] the wives of your sons who are from your [own] loins, and that you take [in marriage] two sisters simultaneously, except for what has already occurred.",
+     "Sahih al-Bukhari 5109": "A woman and her paternal aunt should not be married to the same man; and similarly, a woman and her maternal aunt should not be married to the same man."
+    }
+   }
+  ]
+ },
+ {
+  "id": "raising-children",
+  "opening": [
+   {
+    "t": "Children are in their parents' care, and parents will answer for them.",
+    "refs": [
+     "Sahih al-Bukhari 7138"
+    ]
+   },
+   {
+    "t": "Teach them to worship Allah alone, pray and have good manners.",
+    "refs": [
+     "31:13",
+     "31:17",
+     "31:18"
+    ]
+   },
+   {
+    "t": "Show them mercy and affection, be fair between them, and be generous to daughters, who become a shield from the Fire.",
+    "refs": [
+     "Sahih al-Bukhari 5997",
+     "Sahih al-Bukhari 2587",
+     "Sahih al-Bukhari 5995"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "A trust parents will answer for",
+    "say": [
+     {
+      "t": "Allah tells believers to protect themselves and their families from the Fire.",
+      "refs": [
+       "66:6"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said everyone is a guardian responsible for those in their care, and named both the man and the woman of a home.",
+      "refs": [
+       "Sahih al-Bukhari 7138"
+      ]
+     },
+     {
+      "t": "He said every child is born with true faith, and parents can turn the child from it.",
+      "refs": [
+       "Sahih al-Bukhari 1385"
+      ]
+     }
+    ],
+    "words": {
+     "66:6": "O you who have believed, protect yourselves and your families from a Fire whose fuel is people and stones",
+     "Sahih al-Bukhari 7138": "Surely, everyone of you is a guardian and responsible for his charges.",
+     "Sahih al-Bukhari 1385": "Every child is born with a true faith of Islam (i.e. to worship none but Allah Alone) and his parents convert him to Judaism or Christianity or Magianism"
+    }
+   },
+   {
+    "label": "Luqmān's advice to his son",
+    "say": [
+     {
+      "t": "Luqman told his son to associate nothing with Allah, and that Allah brings to light even a wrong the weight of a mustard seed.",
+      "refs": [
+       "31:13",
+       "31:16"
+      ]
+     },
+     {
+      "t": "He told him to pray, enjoin what is right, forbid what is wrong and be patient, to avoid contempt and boasting, and to lower his voice.",
+      "refs": [
+       "31:17",
+       "31:18",
+       "31:19"
+      ]
+     }
+    ],
+    "words": {
+     "31:13": "O my son, do not associate [anything] with Allah. Indeed, association [with him] is great injustice.",
+     "31:16": "if wrong should be the weight of a mustard seed and should be within a rock or [anywhere] in the heavens or in the earth, Allah will bring it forth.",
+     "31:17": "O my son, establish prayer, enjoin what is right, forbid what is wrong, and be patient over what befalls you.",
+     "31:18": "do not turn your cheek [in contempt] toward people and do not walk through the earth exultantly.",
+     "31:19": "be moderate in your pace and lower your voice"
+    }
+   },
+   {
+    "label": "Teaching prayer and manners",
+    "say": [
+     {
+      "t": "Allah says to enjoin prayer on your family.",
+      "refs": [
+       "20:132"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said to tell children to pray at seven.",
+      "refs": [
+       "Sunan Abi Dawud 495"
+      ]
+     },
+     {
+      "t": "The same narration mentions hitting at ten, but scholars forbid any harm or injury to a child.",
+      "refs": [
+       "Sunan Abi Dawud 495"
+      ]
+     },
+     {
+      "t": "He taught a boy in his care to mention Allah's name and eat with his right hand.",
+      "refs": [
+       "Sahih al-Bukhari 5376"
+      ]
+     }
+    ],
+    "words": {
+     "20:132": "enjoin prayer upon your family [and people] and be steadfast therein.",
+     "Sunan Abi Dawud 495": "Command your children to pray when they become seven years old",
+     "Sahih al-Bukhari 5376": "Mention the Name of Allah and eat with your right hand, and eat of the dish what is nearer to you."
+    }
+   },
+   {
+    "label": "Mercy and affection to children",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) kissed Al-Hasan bin Ali, and when a man said he had never kissed any of his ten children, he answered, \"Whoever is not merciful to others will not be treated mercifully.\"",
+      "refs": [
+       "Sahih al-Bukhari 5997"
+      ]
+     },
+     {
+      "t": "He prayed while carrying his granddaughter Umamah, putting her down to bow and lifting her when he stood.",
+      "refs": [
+       "Sahih al-Bukhari 5996"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5997": "Whoever is not merciful to others will not be treated mercifully.",
+     "Sahih al-Bukhari 5998": "I cannot put mercy in your heart after Allah has taken it away from it.",
+     "Sahih al-Bukhari 5996": "He prayed, and when he wanted to bow, he put her down, and when he stood up, he lifted her up."
+    }
+   },
+   {
+    "label": "Fairness between children",
+    "say": [
+     {
+      "t": "\"Be afraid of Allah, and be just to your children,\" the Prophet (ﷺ) told a father who had given a gift to one son and not to the others.",
+      "refs": [
+       "Sahih al-Bukhari 2587"
+      ]
+     },
+     {
+      "t": "He refused to witness it, calling it injustice, and the father took it back.",
+      "refs": [
+       "Sahih al-Bukhari 2650",
+       "Sahih al-Bukhari 2587"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether giving equally is a duty or strongly encouraged.",
+      "refs": [
+       "Sahih al-Bukhari 2587"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2587": "Be afraid of Allah, and be just to your children.",
+     "Sahih al-Bukhari 2650": "Do not make me a witness for injustice."
+    }
+   },
+   {
+    "label": "Raising daughters",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that whoever brings up two girls properly until they are grown will be with him on the Day of Resurrection, and he interlaced his fingers to show how close.",
+      "refs": [
+       "Sahih Muslim 2631"
+      ]
+     },
+     {
+      "t": "He also said that daughters treated generously will be a shield from the Fire for whoever has charge of them.",
+      "refs": [
+       "Sahih al-Bukhari 5995"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2631": "He, who brought up two girls properly till they grew up, he and I would come (together) (very closely) on the Day of Resurrection",
+     "Sahih al-Bukhari 5995": "Whoever is in charge of (put to test by) these daughters and treats them generously, then they will act as a shield for him from the (Hell) Fire."
+    }
+   }
+  ]
+ },
+ {
+  "id": "waiting-period",
+  "opening": [
+   {
+    "t": "A divorced woman waits three periods, or three months if she does not menstruate, but not at all if divorced before being touched.",
+    "refs": [
+     "2:228",
+     "65:4",
+     "33:49"
+    ]
+   },
+   {
+    "t": "A widow waits four months and ten days.",
+    "refs": [
+     "2:234"
+    ]
+   },
+   {
+    "t": "A pregnant woman, divorced or widowed, waits until she gives birth.",
+    "refs": [
+     "65:4",
+     "Sahih al-Bukhari 5320",
+     "Sahih al-Bukhari 5318"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The divorced woman's waiting period",
+    "say": [
+     {
+      "t": "Divorced women wait three periods; scholars differ on whether this counts the bleeding or the clean times between.",
+      "refs": [
+       "2:228"
+      ]
+     },
+     {
+      "t": "Those who no longer menstruate, or have not menstruated, wait three months, and pregnant women until they give birth.",
+      "refs": [
+       "65:4"
+      ]
+     },
+     {
+      "t": "A woman divorced before her husband has touched her has no waiting period.",
+      "refs": [
+       "33:49"
+      ]
+     }
+    ],
+    "words": {
+     "2:228": "Divorced women remain in waiting for three periods",
+     "65:4": "those who no longer expect menstruation among your women - if you doubt, then their period is three months, and [also for] those who have not menstruated.",
+     "33:49": "divorce them before you have touched them, then there is not for you any waiting period to count concerning them"
+    }
+   },
+   {
+    "label": "Her home and upkeep while she waits",
+    "say": [
+     {
+      "t": "Allah says divorced women are not to be turned out of home while they wait, nor to leave, unless they commit clear immorality.",
+      "refs": [
+       "65:1"
+      ]
+     },
+     {
+      "t": "They are housed, not harmed, and supported until birth if pregnant.",
+      "refs": [
+       "65:6"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) let one go out to pick her dates.",
+      "refs": [
+       "Sahih Muslim 1483"
+      ]
+     },
+     {
+      "t": "Scholars differ on what is due after a final divorce.",
+      "refs": [
+       "65:6"
+      ]
+     }
+    ],
+    "words": {
+     "65:1": "Do not turn them out of their [husbands'] houses, nor should they [themselves] leave [during that period] unless they are committing a clear immorality.",
+     "65:6": "Lodge them [in a section] of where you dwell out of your means and do not harm them in order to oppress them.",
+     "Sahih Muslim 1483": "Certainly you can pluck (dates) from your palm trees, for perhaps you may give charity or do an act of kindness."
+    }
+   },
+   {
+    "label": "The widow's four months and ten days",
+    "say": [
+     {
+      "t": "A widow who is not pregnant waits four months and ten days.",
+      "refs": [
+       "2:234"
+      ]
+     },
+     {
+      "t": "After that there is no blame in what she does in an acceptable manner.",
+      "refs": [
+       "2:234"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said mourning for anyone else is no more than three days, and told Furayah to stay in her house until the term ended.",
+      "refs": [
+       "Sahih al-Bukhari 1280",
+       "Sunan Abi Dawud 2300"
+      ]
+     }
+    ],
+    "words": {
+     "2:234": "those who are taken in death among you and leave wives behind - they, [the wives, shall] wait four months and ten [days]",
+     "Sahih al-Bukhari 1280": "except her husband, for whom she should mourn for four months and ten days",
+     "Sunan Abi Dawud 2300": "Stay in your house till the term lapses."
+    }
+   },
+   {
+    "label": "The pregnant woman's term",
+    "say": [
+     {
+      "t": "A pregnant widow's waiting period ends when she gives birth, even if that is only days after her husband's death.",
+      "refs": [
+       "Sahih al-Bukhari 5320",
+       "Sahih al-Bukhari 5318"
+      ]
+     },
+     {
+      "t": "Subaiah gave birth soon after losing her husband, and the Prophet (ﷺ) told her she could marry.",
+      "refs": [
+       "Sahih al-Bukhari 5320",
+       "Sahih al-Bukhari 5318"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5318": "About ten days later (after having delivered her child), she went to the Prophet (ﷺ) and he said (to her), \"You can marry now.\"",
+     "Sahih al-Bukhari 5320": "She came to the Prophet and asked permission to remarry, and the Prophet (ﷺ) gave her permission, and she got married."
+    }
+   },
+   {
+    "label": "What a widow avoids while mourning",
+    "say": [
+     {
+      "t": "While mourning her husband, a widow does not use kohl or perfume, or wear dyed clothes, except asb (cloth dyed before weaving).",
+      "refs": [
+       "Sahih al-Bukhari 5342"
+      ]
+     },
+     {
+      "t": "Asked about kohl for a widow with an eye disease, the Prophet (ﷺ) said no.",
+      "refs": [
+       "Sahih al-Bukhari 5336"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether it is allowed when truly needed as medicine.",
+      "refs": [
+       "Sahih al-Bukhari 5336"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5342": "she should neither put kohl in her eyes, nor perfume herself, nor wear dyed clothes, except a garment of 'Asb",
+     "Sahih al-Bukhari 5336": "It is just a matter of four months and ten days."
+    }
+   },
+   {
+    "label": "Proposals during the waiting period",
+    "say": [
+     {
+      "t": "No marriage contract is to be made until the waiting period ends.",
+      "refs": [
+       "2:235"
+      ]
+     },
+     {
+      "t": "Allah says there is no blame in hinting at a proposal to a widow, or keeping the thought to yourself, but no secret promises, only proper words.",
+      "refs": [
+       "2:235"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether hinting is allowed with some divorced women.",
+      "refs": [
+       "2:235"
+      ]
+     }
+    ],
+    "words": {
+     "2:235": "do not determine to undertake a marriage contract until the decreed period reaches its end"
+    }
+   }
+  ]
+ }
+]

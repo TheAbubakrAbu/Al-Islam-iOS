@@ -64,12 +64,12 @@ final class SimpleTrimCatalogTests: XCTestCase {
         }
 
         settings.simpleMode = true
-        XCTAssertFalse(settings.hides(.playTestMode, unless: true))
-        XCTAssertTrue(settings.hides(.playTestMode, unless: false))
+        XCTAssertFalse(settings.hides(.qadaRow, unless: true))
+        XCTAssertTrue(settings.hides(.qadaRow, unless: false))
 
         settings.simpleMode = false
-        XCTAssertFalse(settings.hides(.playTestMode, unless: true))
-        XCTAssertFalse(settings.hides(.playTestMode, unless: false))
+        XCTAssertFalse(settings.hides(.qadaRow, unless: true))
+        XCTAssertFalse(settings.hides(.qadaRow, unless: false))
     }
 
     /// Pinned on purpose: a new hide is a new catalog case, and the number moves with it. 45 from
@@ -81,7 +81,13 @@ final class SimpleTrimCatalogTests: XCTestCase {
     /// 44 since 2026-12-13: `.sortRow` went, when the Quran tab's sort row started showing in Simple
     /// too and the ⋯ menu's copy of it was dropped. 45 since 2026-12-20: `.hadithGrades`, the Hadith
     /// tab's grades chart, which Simple Mode leaves to the Stats page until it is turned on.
+    /// 44 since 2026-12-22: `.dateStepper` went, when the Adhan tab's day stepper moved behind the
+    /// calendar button beside PRAYER TIMES for everyone. 42 later that day: `.quranTodayPill` and
+    /// `.surahShuffle` went, when the Quran tab's More menu took Today and Random Surah for everyone.
+    /// 36 since 2026-12-23: the calmer Quran reader is everyone's, so `.pageJuzLine`, `.topSurahPair`, `.ayahPlayMenu`,
+    /// `.ayahLongMenu` and `.translationCaption` went, and `.playTestMode` with them, since Test Mode is in plain
+    /// sight for everyone.
     func testCatalogCount() {
-        XCTAssertEqual(SimpleTrim.allCases.count, 45)
+        XCTAssertEqual(SimpleTrim.allCases.count, 36)
     }
 }

@@ -650,7 +650,7 @@ final class IslamPicturesTests: XCTestCase {
             }
         }
         let drawn = ArticleFigures.all.values.reduce(0) { sum, figure in
-            if case .map(let map) = figure.kind, !map.isLocal { return sum + map.places.filter { !$0.name.isEmpty }.count }
+            if case .map(let map) = figure.kind, !map.isLocal { return sum + map.places.filter { !$0.atlas.isEmpty }.count }
             return sum
         }
         XCTAssertEqual(places.reduce(0) { $0 + $1.maps }, drawn, "every dot of every map is counted")

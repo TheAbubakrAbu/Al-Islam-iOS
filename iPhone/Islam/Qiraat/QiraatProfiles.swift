@@ -111,16 +111,16 @@ enum QiraatProfiles {
     static let specialistsNote = "Taught by specialists with ijazah and heard in recordings; no region recites it in public worship today."
 
     private static let masterRegions: [String: String] = [
-        Settings.Riwayah.nafiTeacher: "The Maghreb and West Africa through Warsh, Libya and Tunisia through Qalun. The second most recited reading in the world.",
+        Settings.Riwayah.nafiTeacher: "The Maghreb and West Africa through Warsh, Libya and Tunisia through Qālūn. The second most recited reading in the world.",
         Settings.Riwayah.ibnKathirTeacher: "Historically the reading of Makkah. Today taught by specialists and heard in recordings; no region recites it in public worship.",
-        Settings.Riwayah.abiAmrTeacher: "Sudan, Chad and Somalia through ad-Duri, with pockets of Nigeria. As-Susi is studied rather than recited regionally.",
+        Settings.Riwayah.abiAmrTeacher: "Sudan, Chad and Somalia through ad-Dūrī, with pockets of Nigeria. As-Sūsī is studied rather than recited regionally.",
         Settings.Riwayah.ibnAmirTeacher: "Historically Damascus and greater Syria. Today taught by specialists and heard in recordings.",
         Settings.Riwayah.asimTeacher: "Most of the Muslim world, through Hafs. That means the Middle East, Turkey, South and Southeast Asia and the diaspora; Shu‘bah is taught by specialists.",
-        Settings.Riwayah.hamzahTeacher: "Historically Kufah. Today taught by specialists and heard in recordings.",
-        Settings.Riwayah.kisaiTeacher: "Historically Kufah and Baghdad. Today taught by specialists and heard in recordings.",
+        Settings.Riwayah.hamzahTeacher: "Historically Kūfah. Today taught by specialists and heard in recordings.",
+        Settings.Riwayah.kisaiTeacher: "Historically Kūfah and Baghdād. Today taught by specialists and heard in recordings.",
         Settings.Riwayah.abiJafarTeacher: "Historically Madinah. Today taught by specialists and heard in recordings.",
         Settings.Riwayah.yaqubTeacher: "Historically Basrah. Today taught by specialists and heard in recordings.",
-        Settings.Riwayah.khalafAshirTeacher: "Historically Kufah and Baghdad. Today taught by specialists and heard in recordings.",
+        Settings.Riwayah.khalafAshirTeacher: "Historically Kūfah and Baghdād. Today taught by specialists and heard in recordings.",
     ]
 
     private static let narratorRegions: [String: String] = [
@@ -134,16 +134,16 @@ enum QiraatProfiles {
         Settings.Riwayah.susi: specialistsNote,
         Settings.Riwayah.hisham: "Historically Damascus and greater Syria. " + specialistsNote,
         Settings.Riwayah.ibnDhakwan: "Historically Damascus and greater Syria. " + specialistsNote,
-        Settings.Riwayah.khalaf: "Historically Kufah. " + specialistsNote,
-        Settings.Riwayah.khallad: "Historically Kufah. " + specialistsNote,
-        Settings.Riwayah.abuHarith: "Historically Kufah and Baghdad. " + specialistsNote,
-        Settings.Riwayah.duriKisai: "Historically Kufah and Baghdad. " + specialistsNote,
+        Settings.Riwayah.khalaf: "Historically Kūfah. " + specialistsNote,
+        Settings.Riwayah.khallad: "Historically Kūfah. " + specialistsNote,
+        Settings.Riwayah.abuHarith: "Historically Kūfah and Baghdād. " + specialistsNote,
+        Settings.Riwayah.duriKisai: "Historically Kūfah and Baghdād. " + specialistsNote,
         Settings.Riwayah.ibnWardan: "Historically Madinah. " + specialistsNote,
         Settings.Riwayah.ibnJammaz: "Historically Madinah. " + specialistsNote,
-        Settings.Riwayah.ruways: "Historically Basrah. " + specialistsNote,
-        Settings.Riwayah.rawh: "Historically Basrah. " + specialistsNote,
-        Settings.Riwayah.ishaq: "Historically Baghdad. " + specialistsNote,
-        Settings.Riwayah.idris: "Historically Baghdad. " + specialistsNote,
+        Settings.Riwayah.ruways: "Historically Baṣrah. " + specialistsNote,
+        Settings.Riwayah.rawh: "Historically Baṣrah. " + specialistsNote,
+        Settings.Riwayah.ishaq: "Historically Baghdād. " + specialistsNote,
+        Settings.Riwayah.idris: "Historically Baghdād. " + specialistsNote,
     ]
 
     static func recitedToday(master id: String) -> String {

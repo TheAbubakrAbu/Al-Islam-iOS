@@ -1117,7 +1117,7 @@ struct LetterTajweedProfile: View {
             #if os(iOS)
             // The Makhaarij page's two pictures as well, the letter picked out on each (Abu, 2026-10-23:
             // "use the other main pictures too for each letter"). Its own row, not a link: a tap enlarges.
-            MakhrajChartsRow(letters: [letter], exits: MakhrajChart.exits(of: letter), subject: String(localized: "Where \(letterData.transliteration) is made"))
+            MakhrajChartsRow(letters: [letter], exits: MakhrajChart.exits(of: letter), subject: String(localized: "Where \(letterData.displayName) is made"))
                 .id("makhrajCharts")
             #endif
 
@@ -1283,7 +1283,7 @@ struct LetterTajweedProfile: View {
         if letter == "ا" {
             return String(localized: "Alif only ever follows a fatha, so it never comes after a noon sakinah, a meem sakinah or the laam of \u{0671}\u{0644}. Tap an example to select it, then press play to hear it.")
         }
-        return String(localized: "What happens when \(letterData.transliteration) FOLLOWS each of these. Every example is from the Quran: tap one to select it, then press play to hear it.")
+        return String(localized: "What happens when \(letterData.displayName) FOLLOWS each of these. Every example is from the Quran: tap one to select it, then press play to hear it.")
     }
 
     // MARK: Sound-alikes
@@ -1333,7 +1333,7 @@ private struct SoundAlikeLink: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 if let partner {
-                    Text(partner.transliteration.prefix(1).localizedUppercase + partner.transliteration.dropFirst())
+                    Text(partner.transliteration)
                         .font(WatchMetric.pick(Font.subheadline.weight(.semibold), watch: Font.caption2.weight(.semibold)))
                         .foregroundColor(.primary)
                 }
@@ -1477,8 +1477,8 @@ struct SoundAlikeLettersView: View {
         }
     }
 
-    /// The pair's names with their glyphs: uppercased, "taa" and "Taa" (the heavy twin's capital) read
-    /// as the same word, and three of the pairs are exactly such twins (ت ط, ه ح, ذ ظ).
+    /// The pair's names with their glyphs: "TĀʾ" and "ṬĀʾ" are a dot apart, and three of the pairs are
+    /// exactly such twins (ت ط, ه ح, ذ ظ).
     private func pairTitle(_ pair: SoundAlikePair) -> String {
         let names = [pair.first, pair.second].map { glyph in
             let name = LetterTraits.letterData(for: glyph)?.transliteration.uppercased() ?? ""

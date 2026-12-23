@@ -20,7 +20,7 @@ struct IslamIndexHero {
         source: "Quran 3:19",
         // No figures: the building under it already counts the five and the six.
         // The hadith sciences and the answers to other paths left for their own resources on 2026-11-30.
-        message: "The five pillars of Islam, the six of iman and the three of tawHeed, then the Quran, history, the scholars and the way of the Salaf. Tap a pillar to open it."
+        message: "The five pillars of Islam, the six of īmān and the three of tawḥīd, then the Quran, history, the scholars and the way of the Salaf. Tap a pillar to open it."
     )
 
     /// English, as the guides are.
@@ -2836,7 +2836,7 @@ struct ProphetQuote: View {
     // every standard English rendering of this sermon says white (Abu, 2026-11-09).
     // "God\u{2011}consciousness": a non-breaking hyphen, so the word never splits as "God-" at the end of
     // one line and "consciousness)." alone on the next (Abu, 2026-11-27: the quote "looks chopped").
-    private let quoteText = "“O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a white man over a black man, nor of a black man over a white man, except by taqwa (piety, righteousness, and God\u{2011}consciousness).”"
+    private let quoteText = "“O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a white man over a black man, nor of a black man over a white man, except by taqwā (piety, righteousness, and God\u{2011}consciousness).”"
     // 23489 is the ar-Risalah edition's number, the numbering the app's Musnad Ahmad follows since it
     // carries the whole book (2026-11-10), so "ahmad 23489" in the Hadith tab opens this narration.
     private let attributionText1 = String(localized: "Farewell Pilgrimage\nMusnad Ahmad 23489 (Sahih, al-Albani)")
@@ -2880,7 +2880,7 @@ struct ProphetQuote: View {
                     .foregroundStyle(.secondary)
 
                 Button {
-                    AppClipboard.copy("O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a white man over a black man, nor of a black man over a white man, except by taqwa (piety, righteousness, and God-consciousness).\n\n– Farewell Pilgrimage\nMusnad Ahmad 23489 (Sahih, al-Albani)\n\nMina, the middle day of Tashreeq\n12 Dhul-Hijjah 10 AH, March 632 CE")
+                    AppClipboard.copy("O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a white man over a black man, nor of a black man over a white man, except by taqwā (piety, righteousness, and God-consciousness).\n\n– Farewell Pilgrimage\nMusnad Aḥmad 23489 (Ṣaḥīḥ, al-Albānī)\n\nMinā, the middle day of Tashrīq\n12 Dhul-Ḥijjah 10 AH, March 632 CE")
                 } label: {
                     Label("Copy Text", systemImage: "doc.on.doc")
                 }

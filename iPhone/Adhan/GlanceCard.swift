@@ -47,16 +47,29 @@ struct GlanceCard: View {
         let _ = RenderCounter.hit("GlanceCard")
         if let flight {
             TimelineView(.periodic(from: .now, by: 60)) { context in
-                wall(flightGroups(flight, at: context.date), flying: flight.reading(at: context.date), at: context.date)
+                // Past the landing time the Earth keeps the plane where it lands, not the city it left.
+                wall(flightGroups(flight, at: context.date), flying: flight.reading(at: flight.lastMomentAloft(at: context.date)),
+                     at: context.date)
             }
         } else {
             wall(groups)
         }
     }
 
+    /// A tile's symbol by what it is about (`AdhanInk`); all one accent outside the color pilot.
+    private func ink(_ tile: GlanceItem) -> Color {
+        switch tile.icon {
+        case "sun.max.fill", "sun.max.circle.fill", "sun.max.trianglebadge.exclamationmark": return settings.adhanInk(.stats)
+        case "moon.zzz.fill", "moon.stars.fill": return settings.adhanInk(.night)
+        case "fork.knife", "calendar": return settings.adhanInk(.calendar)
+        case "function", "figure.stand": return settings.adhanInk(.quiet)
+        default: return settings.adhanInk(.place)
+        }
+    }
+
     /// `flying`: where the plane is, in the air.
     private func wall(_ groups: [GlanceGroup], flying: FlightReading? = nil, at now: Date = Date()) -> some View {
-        let accent = settings.accentColor.color
+        let accent = settings.adhanInk(.place)
         // One VStack of per-group blocks rather than one grid with Sections: a group with an ODD
         // number of tiles has to end in a full-width tile, and a LazyVGrid cell cannot span columns
         // (Abu, 2026-10-05: "it shouldnt be like that thats not how it is on iphone theres full
@@ -79,7 +92,7 @@ struct GlanceCard: View {
                     // height on each self-sizing pass, which iOS 26 traps on.
                     SummaryTileGrid(columns: columns.count, alignment: .top) {
                         ForEach(paired) { tile in
-                            GlanceTile(tile: tile, accent: accent, onSelect: onSelect)
+                            GlanceTile(tile: tile, accent: ink(tile), onSelect: onSelect)
                                 .equatable()
                         }
                     }
@@ -88,12 +101,12 @@ struct GlanceCard: View {
                 if let lone = loneTile(group.tiles) {
                     // Full width: nothing to stay level with, so the value takes the lines it needs
                     // instead of always reserving two (which left this tile visibly over-tall).
-                    GlanceTile(tile: lone, accent: accent, onSelect: onSelect, fullWidth: true)
+                    GlanceTile(tile: lone, accent: ink(lone), onSelect: onSelect, fullWidth: true)
                         .equatable()
                 }
 
                 if let footer = group.footer {
-                    GlanceTile(tile: footer, accent: accent, onSelect: onSelect, fullWidth: true)
+                    GlanceTile(tile: footer, accent: ink(footer), onSelect: onSelect, fullWidth: true)
                         .equatable()
                 }
             }
@@ -107,7 +120,7 @@ struct GlanceCard: View {
     @ViewBuilder
     private func globesRow(accent: Color, flying: FlightReading?, at now: Date) -> some View {
         let here = flying?.coordinate ?? EarthGlobe.here(live.currentLocation)
-        let moon = GlanceMoonTile(hour: GlanceMoonTile.currentHour(), accent: accent, zoomNamespace: globeZoom, onSelect: onSelect)
+        let moon = GlanceMoonTile(hour: GlanceMoonTile.currentHour(), accent: settings.adhanInk(.night), zoomNamespace: globeZoom, onSelect: onSelect)
         if let here {
             let home = EarthGlobe.home(settings.homeLocation, here: here)
             SummaryTileGrid(columns: columns.count, alignment: .top) {
@@ -259,9 +272,11 @@ struct GlanceCard: View {
         }
         if let destination = flight.plan.destination {
             let clock = FlightFormat.time(flight.landing.addingTimeInterval(FlightPlan.taxiIn), in: destination.timeZone)
+            let gate = String(localized: "\(clock) in \(destination.spokenCity.cityDisplay)")
+            // Past its time there is nothing left to count down: it stood at "1 min" until the landing was known.
             here.append(.init(icon: "airplane.arrival", title: String(localized: "Landing"),
-                              value: "\(FlightFormat.duration(flight.landing.timeIntervalSince(now)))\n"
-                                  + String(localized: "\(clock) in \(destination.spokenCity.cityDisplay)"), action: .flight))
+                              value: now < flight.landing ? "\(FlightFormat.duration(flight.landing.timeIntervalSince(now)))\n\(gate)" : gate,
+                              action: .flight))
         }
 
         let day = flight.day(around: now)
@@ -934,7 +949,7 @@ private struct GlanceTile: View, Equatable {
         .padding(.vertical, 9)
         .overlay(alignment: .topTrailing) { GlanceChevron() }
         .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .contentSurface(rectangle: true, useColor: 0.15, flat: true)
+        .contentSurface(rectangle: true, useColor: Settings.shared.adhanWash(0.15), flat: true)
     }
 
     /// The headline in semibold primary; the detail (when present) as a caption-secondary second
@@ -1013,7 +1028,7 @@ private struct GlanceGlobeTileFrame<Icon: View, Picture: View>: View {
         .padding(.vertical, 9)
         .overlay(alignment: .topTrailing) { GlanceChevron() }
         .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .contentSurface(rectangle: true, useColor: 0.15, flat: true)
+        .contentSurface(rectangle: true, useColor: Settings.shared.adhanWash(0.15), flat: true)
     }
 }
 

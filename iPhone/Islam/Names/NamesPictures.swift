@@ -152,11 +152,11 @@ struct NamePair: Identifiable, Hashable {
 
     /// Names outside the list of ninety-nine that the Quran closes ayahs with, numbered past its end.
     static let others: [Int: (arabic: String, said: String)] = [
-        100: ("\u{0627}\u{0644}\u{0642}\u{064E}\u{062F}\u{0650}\u{064A}\u{0631}", "Al-Qadeer"),
-        101: ("\u{0627}\u{0644}\u{0634}\u{0651}\u{064E}\u{0627}\u{0643}\u{0650}\u{0631}", "Ash-Shaakir"),
-        102: ("\u{0627}\u{0644}\u{062E}\u{064E}\u{0644}\u{0651}\u{064E}\u{0627}\u{0642}", "Al-Khallaaq"),
-        103: ("\u{0627}\u{0644}\u{0642}\u{064E}\u{0631}\u{0650}\u{064A}\u{0628}", "Al-Qareeb"),
-        104: ("\u{0627}\u{0644}\u{0645}\u{064E}\u{0644}\u{0650}\u{064A}\u{0643}", "Al-Maleek"),
+        100: ("\u{0627}\u{0644}\u{0642}\u{064E}\u{062F}\u{0650}\u{064A}\u{0631}", "Al-Qadīr"),
+        101: ("\u{0627}\u{0644}\u{0634}\u{0651}\u{064E}\u{0627}\u{0643}\u{0650}\u{0631}", "Ash-Shākir"),
+        102: ("\u{0627}\u{0644}\u{062E}\u{064E}\u{0644}\u{0651}\u{064E}\u{0627}\u{0642}", "Al-Khallāq"),
+        103: ("\u{0627}\u{0644}\u{0642}\u{064E}\u{0631}\u{0650}\u{064A}\u{0628}", "Al-Qarīb"),
+        104: ("\u{0627}\u{0644}\u{0645}\u{064E}\u{0644}\u{0650}\u{064A}\u{0643}", "Al-Malīk"),
     ]
 
     static func arabic(_ number: Int) -> String {
@@ -316,7 +316,8 @@ private struct NamesThreads: View {
                     Spacer(minLength: 8)
                     Text("\(Self.totals[lit] ?? 0) ayahs").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.secondary)
                 }
-                DataRowChart(bars: mine.prefix(8).map { DataBar(id: $0.id, label: $0.title, value: Double($0.places.count), spoken: String(localized: "\($0.places.count) ayahs")) },
+                // Every pair, so the bars add up to the count over them.
+                DataRowChart(bars: mine.map { DataBar(id: $0.id, label: $0.title, value: Double($0.places.count), spoken: String(localized: "\($0.places.count) ayahs")) },
                              labelLimit: 190, tint: appearance.accent) { bar in
                     if let pair = mine.first(where: { $0.id == bar.id }) { open(pair) }
                 }
@@ -488,7 +489,7 @@ private struct NamesFacing: View {
         Facing(id: 20, other: 21, words: String(localized: "He withholds and He grants abundance"), source: ("quran:2:245", "Quran 2:245")),
         Facing(id: 24, other: 25, words: String(localized: "He honors whom He wills and humbles whom He wills"), source: ("quran:3:26", "Quran 3:26")),
         Facing(id: 22, other: 23, words: String(localized: "He lowers the scale and raises it"), source: ("muslim:179", "Muslim 179")),
-        Facing(id: 71, other: 72, words: String(localized: "He brings forward and He puts back"), source: ("bukhari:1120", "Bukhari 1120")),
+        Facing(id: 71, other: 72, words: String(localized: "He brings forward and He puts back"), source: ("bukhari:1120", "Bukhārī 1120")),
     ]
 
     let names: [NameOfAllah]

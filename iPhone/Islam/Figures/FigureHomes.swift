@@ -684,7 +684,7 @@ enum FigureHomes {
         "writtenAfter": ["DominoChristianityView", "DominoIslamView"],
         "writtenAges": ["HadithPreservationView", "HadithRejectorsView", "HadithScienceOrientalistsView"],
         "writtenOn": ["PreservationWritingView"],
-        "wuduOrEarth": ["TayammumView"],
+        "wuduOrEarth": ["TayammumView", "SickPrayerView"],
         "wuduSteps": ["WudhuView"],
         "yahyaIsa": ["StoryYahyaView"],
         "yamamahMap": ["CompileView", "PreservationMemoryView"],

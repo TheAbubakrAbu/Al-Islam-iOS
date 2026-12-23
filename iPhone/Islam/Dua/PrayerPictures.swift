@@ -188,13 +188,13 @@ private struct PrayerReader: View {
     private func words(_ step: PrayerStep) -> (arabic: String?, said: String, source: (String, String)) {
         switch step.posture {
         case .standing:
-            return (nil, step.rakah <= 2 ? String(localized: "Al-FaatiHah, then some more of the Quran") : String(localized: "Al-FaatiHah alone"), ("bukhari:776", "Bukhari 776"))
-        case .bowing: return ("\u{0633}\u{064F}\u{0628}\u{062D}\u{064E}\u{0627}\u{0646}\u{064E} \u{0631}\u{064E}\u{0628}\u{0651}\u{0650}\u{064A}\u{064E} \u{0627}\u{0644}\u{0639}\u{064E}\u{0638}\u{0650}\u{064A}\u{0645}", "SubHaana Rabbi al-ADheem", ("abudawud:871", "Abu Dawud 871, Sahih"))
-        case .rising: return ("\u{0631}\u{064E}\u{0628}\u{0651}\u{064E}\u{0646}\u{064E}\u{0627} \u{0648}\u{064E}\u{0644}\u{064E}\u{0643}\u{064E} \u{0627}\u{0644}\u{062D}\u{064E}\u{0645}\u{062F}", "Rabbana wa laka al-Hamd", ("bukhari:789", "Bukhari 789"))
-        case .sujood, .forgetfulness: return ("\u{0633}\u{064F}\u{0628}\u{062D}\u{064E}\u{0627}\u{0646}\u{064E} \u{0631}\u{064E}\u{0628}\u{0651}\u{0650}\u{064A}\u{064E} \u{0627}\u{0644}\u{0623}\u{064E}\u{0639}\u{0644}\u{064E}\u{0649}", "SubHaana Rabbi al-A\u{2018}la", ("abudawud:871", "Abu Dawud 871, Sahih"))
-        case .sitting: return ("\u{0631}\u{064E}\u{0628}\u{0651}\u{0650} \u{0627}\u{063A}\u{0641}\u{0650}\u{0631} \u{0644}\u{0650}\u{064A}", "Rabbi ighfir li", ("abudawud:874", "Abu Dawud 874, Sahih"))
-        case .middleTashahhud: return ("\u{0627}\u{0644}\u{062A}\u{0651}\u{064E}\u{062D}\u{0650}\u{064A}\u{0651}\u{064E}\u{0627}\u{062A}\u{064F} \u{0644}\u{0650}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}", String(localized: "At-taHiyyaatu lillah, to its end"), ("bukhari:831", "Bukhari 831"))
-        case .finalTashahhud: return ("\u{0627}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{064F}\u{0645}\u{0651}\u{064E} \u{0635}\u{064E}\u{0644}\u{0651}\u{0650} \u{0639}\u{064E}\u{0644}\u{064E}\u{0649} \u{0645}\u{064F}\u{062D}\u{064E}\u{0645}\u{0651}\u{064E}\u{062F}", String(localized: "The tashahhud, blessings on the Prophet \u{FDFA}, then the tasleem"), ("bukhari:6357", "Bukhari 6357"))
+            return (nil, step.rakah <= 2 ? String(localized: "Al-FaatiHah, then some more of the Quran") : String(localized: "Al-FaatiHah alone"), ("bukhari:776", "Bukhārī 776"))
+        case .bowing: return ("\u{0633}\u{064F}\u{0628}\u{062D}\u{064E}\u{0627}\u{0646}\u{064E} \u{0631}\u{064E}\u{0628}\u{0651}\u{0650}\u{064A}\u{064E} \u{0627}\u{0644}\u{0639}\u{064E}\u{0638}\u{0650}\u{064A}\u{0645}", "Subḥāna Rabbi al-ʿAẓīm", ("abudawud:871", "Abū Dāwūd 871, Ṣaḥīḥ"))
+        case .rising: return ("\u{0631}\u{064E}\u{0628}\u{0651}\u{064E}\u{0646}\u{064E}\u{0627} \u{0648}\u{064E}\u{0644}\u{064E}\u{0643}\u{064E} \u{0627}\u{0644}\u{062D}\u{064E}\u{0645}\u{062F}", "Rabbanā wa-laka l-ḥamd", ("bukhari:789", "Bukhārī 789"))
+        case .sujood, .forgetfulness: return ("\u{0633}\u{064F}\u{0628}\u{062D}\u{064E}\u{0627}\u{0646}\u{064E} \u{0631}\u{064E}\u{0628}\u{0651}\u{0650}\u{064A}\u{064E} \u{0627}\u{0644}\u{0623}\u{064E}\u{0639}\u{0644}\u{064E}\u{0649}", "Subḥāna Rabbi al-Aʿlā", ("abudawud:871", "Abū Dāwūd 871, Ṣaḥīḥ"))
+        case .sitting: return ("\u{0631}\u{064E}\u{0628}\u{0651}\u{0650} \u{0627}\u{063A}\u{0641}\u{0650}\u{0631} \u{0644}\u{0650}\u{064A}", "Rabbi ghfir lī", ("abudawud:874", "Abū Dāwūd 874, Ṣaḥīḥ"))
+        case .middleTashahhud: return ("\u{0627}\u{0644}\u{062A}\u{0651}\u{064E}\u{062D}\u{0650}\u{064A}\u{0651}\u{064E}\u{0627}\u{062A}\u{064F} \u{0644}\u{0650}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}", String(localized: "At-taHiyyaatu lillah, to its end"), ("bukhari:831", "Bukhārī 831"))
+        case .finalTashahhud: return ("\u{0627}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{064F}\u{0645}\u{0651}\u{064E} \u{0635}\u{064E}\u{0644}\u{0651}\u{0650} \u{0639}\u{064E}\u{0644}\u{064E}\u{0649} \u{0645}\u{064F}\u{062D}\u{064E}\u{0645}\u{0651}\u{064E}\u{062F}", String(localized: "The tashahhud, blessings on the Prophet \u{FDFA}, then the tasleem"), ("bukhari:6357", "Bukhārī 6357"))
         }
     }
 
@@ -317,7 +317,7 @@ private struct SevenParts: View {
                 .font(.subheadline.weight(.semibold))
                 .multilineTextAlignment(.center)
                 .frame(minHeight: 40)
-            PictureSource("bukhari:812", "Bukhari 812")
+            PictureSource("bukhari:812", "Bukhārī 812")
         }
         .frame(maxWidth: .infinity)
     }
@@ -338,10 +338,10 @@ private struct ForgetfulnessTree: View {
 
     private static let slips: [Slip] = [
         Slip(id: 0, title: String(localized: "I do not know how many I prayed, and neither number seems likelier"), act: String(localized: "Go by the smaller number and finish."), after: false, source: ("muslim:571a", "Muslim 571")),
-        Slip(id: 1, title: String(localized: "I do not know how many, but one number seems likelier"), act: String(localized: "Go by the likelier one and finish."), after: true, source: ("bukhari:401", "Bukhari 401")),
-        Slip(id: 2, title: String(localized: "I stood up without the middle tashahhud"), act: String(localized: "Once you are upright, carry on and do not go back."), after: false, source: ("bukhari:1224", "Bukhari 1224")),
-        Slip(id: 3, title: String(localized: "I added something"), act: String(localized: "If you are in an extra rakah, sit at once. Then finish."), after: true, source: ("bukhari:1226", "Bukhari 1226")),
-        Slip(id: 4, title: String(localized: "I said the tasleem too early"), act: String(localized: "Stand, pray what was left, and say the tasleem."), after: true, source: ("bukhari:1228", "Bukhari 1228")),
+        Slip(id: 1, title: String(localized: "I do not know how many, but one number seems likelier"), act: String(localized: "Go by the likelier one and finish."), after: true, source: ("bukhari:401", "Bukhārī 401")),
+        Slip(id: 2, title: String(localized: "I stood up without the middle tashahhud"), act: String(localized: "Once you are upright, carry on and do not go back."), after: false, source: ("bukhari:1224", "Bukhārī 1224")),
+        Slip(id: 3, title: String(localized: "I added something"), act: String(localized: "If you are in an extra rakah, sit at once. Then finish."), after: true, source: ("bukhari:1226", "Bukhārī 1226")),
+        Slip(id: 4, title: String(localized: "I said the tasleem too early"), act: String(localized: "Stand, pray what was left, and say the tasleem."), after: true, source: ("bukhari:1228", "Bukhārī 1228")),
     ]
 
     private static func ending(after: Bool) -> [PrayerStep] {

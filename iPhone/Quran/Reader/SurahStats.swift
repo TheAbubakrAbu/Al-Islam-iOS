@@ -29,9 +29,9 @@ struct SurahStats: Decodable {
 }
 
 extension Surah {
-    /// The app's own drawing of where a surah came down: the Kaaba for a Makkan surah, the Prophet's
-    /// Mosque for a Madinan one, its Green Dome on the arcade beside the tall tiered minaret. They took the
-    /// place of the Kaaba and mosque emoji (Abu, 2026-12-21: "use custom ones that look better and cleaner").
+    /// The app's own drawing of where a surah came down: the Kaaba for a Makkan surah, the Prophet's Green Dome for
+    /// a Madinan one. They took the place of the Kaaba and mosque emoji (Abu, 2026-12-21: "use custom ones that
+    /// look better and cleaner"; 2026-12-22: "look more like just the dome rather than just the emoji").
     var revelationSymbol: Image { SacredCitySign(type == "makkan" ? .makkah : .madinah).image }
 
     /// The symbol as text, to sit in a line of words.
@@ -40,8 +40,8 @@ extension Surah {
 
 /// The app's drawings of the two cities, symbol sets in Assets.xcassets: a symbol takes the size of the words
 /// beside it. In their own colors (Abu, 2026-12-21: "Use color for the svgs for Mecca and Medina"): the
-/// black kiswah with its gold band and door, and the Green Dome over the stone of the mosque. The colors are
-/// the Sign color sets beside them, lighter on a dark screen, where a black Kaaba would be lost.
+/// black kiswah with its gold band and door, and the ribbed Green Dome on its stone drum. The colors are the
+/// Sign color sets beside them; the kiswah is black on every screen, with a thin edge on a dark one.
 struct SacredCitySign {
     enum City: String { case makkah, madinah }
     let city: City

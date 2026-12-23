@@ -610,7 +610,7 @@ struct ShareAyahSheet: View {
 
     private static func qiraahLabels(displayQiraah: String) -> (english: String, arabic: String) {
         let option = Settings.Riwayah.option(for: displayQiraah)
-        return (option.label, option.arabic)
+        return (option.label.markedName, option.arabic)
     }
 
     /// The card's appearance and its information lines, as the toolbar options menu (Design Grammar
@@ -624,14 +624,13 @@ struct ShareAyahSheet: View {
             if shareSettings.arabic {
                 if actionMode == .image {
                     // The face is a property of the drawn card, not of the text.
-                    Picker("Arabic Font", selection: shareArabicFontBinding) {
-                        Text("Uthmani").tag(Settings.hafsUthmaniFontName)
-                        Text("Indopak").tag(Settings.indopakFontName)
-                        Text("Hijazi").tag(Settings.hijaziFontName)
-                        Text("Kufi").tag(Settings.kufiFontName)
-                        Text("Basic").tag(Settings.systemArabicFontName)
-                    }
-                    .pickerStyle(.menu)
+                    ArabicFaceMenuRows(faces: [
+                        (Settings.hafsUthmaniFontName, String(localized: "Uthmani"), Settings.hafsUthmaniFontName),
+                        (Settings.indopakFontName, String(localized: "Indopak"), Settings.indopakFontName),
+                        (Settings.hijaziFontName, String(localized: "Hijazi"), Settings.hijaziFontName),
+                        (Settings.kufiFontName, String(localized: "Kufi"), Settings.kufiFontName),
+                        (Settings.systemArabicFontName, String(localized: "Basic"), Settings.systemArabicFontName),
+                    ], selection: shareArabicFontBinding.wrappedValue) { shareArabicFontBinding.wrappedValue = $0 }
                 }
                 // `.automatic`, not the app's padded switch: inside a menu that style draws
                 // double-height rows with stray checkmarks (see the memory note on menu toggles).
@@ -679,7 +678,7 @@ struct ShareAyahSheet: View {
                 // Which riwayah the shared Arabic is taken from.
                 Picker("Riwayah", selection: $shareQiraah) {
                     ForEach(Settings.Riwayah.textOptions, id: \.tag) { option in
-                        Text(AppLanguage.isArabicScript ? option.displayLabel(omitsDefaultSuffix: true) : option.label)
+                        Text(AppLanguage.isArabicScript ? option.displayLabel(omitsDefaultSuffix: true) : option.label.markedName)
                             .tag(option.tag)
                     }
                 }

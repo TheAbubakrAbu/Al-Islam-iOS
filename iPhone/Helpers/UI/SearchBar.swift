@@ -26,6 +26,9 @@ struct SearchBar: View {
     /// The words the list on the page is answering, for a page that answers a beat after they are typed;
     /// nil: the words in the field. The list goes back to its top when they change (`SearchedList`).
     var answeredText: String?
+    /// Only what a field at rest looks like, for a button that opens the real one somewhere else (the mushaf
+    /// reader's search): no typing, no keyboard focus, and nothing for VoiceOver to land on.
+    var isPicture = false
 
     private let settings = Settings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -39,6 +42,7 @@ struct SearchBar: View {
         focusRequestID: Int = 0,
         placeholder: String = String(localized: "Search"),
         answeredText: String? = nil,
+        isPicture: Bool = false,
         onSearchButtonClicked: (() -> Void)? = nil,
         onFocusChanged: ((Bool) -> Void)? = nil
     ) {
@@ -51,6 +55,7 @@ struct SearchBar: View {
         self.focusRequestID = focusRequestID
         self.placeholder = placeholder
         self.answeredText = answeredText
+        self.isPicture = isPicture
         self.onSearchButtonClicked = onSearchButtonClicked
         self.onFocusChanged = onFocusChanged
     }
@@ -63,6 +68,7 @@ struct SearchBar: View {
                 cancelToken: cancelToken,
                 placeholder: placeholder,
                 answeredText: answeredText ?? text,
+                isPicture: isPicture,
                 onSearchButtonClicked: onSearchButtonClicked,
                 onFocusChanged: { focused in
                     withAnimation(.easeInOut(duration: 0.2)) { isEditing = focused }
@@ -144,6 +150,7 @@ private struct SystemSearchField: UIViewRepresentable {
     var cancelToken: Int
     var placeholder: String
     var answeredText: String
+    var isPicture: Bool
     var onSearchButtonClicked: (() -> Void)?
     var onFocusChanged: ((Bool) -> Void)?
 
@@ -179,6 +186,11 @@ private struct SystemSearchField: UIViewRepresentable {
         // Don't let the field's intrinsic width fight the SwiftUI frame.
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        if isPicture {
+            field.isUserInteractionEnabled = false
+            field.isAccessibilityElement = false
+            field.accessibilityElementsHidden = true
+        }
         #if DEBUG
         // The payload rides in "-searchPasteText <string>" and is planted on the pasteboard IN-PROCESS:
         // a same-app paste skips the iOS cross-app paste permission dialog, which is untappable here.

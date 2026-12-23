@@ -44,7 +44,7 @@ enum QuranLetterCounts {
     ]
     static let loneHamza = 2783
 
-    /// The seven always said heavy, خُصَّ ضَغْطٍ قِظْ.
+    /// The seven always said heavy, خُصَّ ضَغطٍ قِظ.
     static let alwaysHeavy: Set<String> = ["خ", "ص", "ض", "غ", "ط", "ق", "ظ"]
 
     static let total = table.reduce(0) { $0 + $1.count }
@@ -59,7 +59,7 @@ struct QuranLettersView: View {
         let total = QuranLetterCounts.total
         let ranked = QuranLetterCounts.table.sorted { $0.count > $1.count }
         // `displayName`: the Arabic name (قَاف) in an Arabic or Urdu interface, where the notes below are
-        // Arabic sentences, and the Latin "qaaf" everywhere else.
+        // Arabic sentences, and the Latin "qāf" everywhere else.
         let names = Dictionary(standardArabicLetters.map { ($0.letter, $0.displayName) }, uniquingKeysWith: { first, _ in first })
         let firstFour = ranked.prefix(4)
         let firstFourShare = Double(firstFour.reduce(0) { $0 + $1.count }) / Double(total)
@@ -69,11 +69,8 @@ struct QuranLettersView: View {
         let rarest = ranked.last
         let firstFourNames = firstFour.map { names[$0.letter] ?? $0.letter }.formatted(.list(type: .and))
         let heaviest = heavy.max { $0.count < $1.count }
-        // It opens a sentence: "Qaaf alone is ...".
-        let heaviestName: String = {
-            let name = names[heaviest?.letter ?? ""] ?? ""
-            return name.prefix(1).uppercased() + name.dropFirst()
-        }()
+        // It opens a sentence: "Qāf alone is ...".
+        let heaviestName = (names[heaviest?.letter ?? ""] ?? "").capitalizingFirstLetter
         let label: (String) -> String = { letter in
             // A left-to-right mark first, so the letter leads and the name follows in every row.
             "\u{200E}\(letter)  \(names[letter] ?? "")"
@@ -125,7 +122,7 @@ struct QuranLettersView: View {
             Section {
                 DataChartBlock(
                     title: String(localized: "The seven heavy letters against the rest"),
-                    note: String(localized: "The seven letters always said with a full, heavy mouth (خُصَّ ضَغْطٍ قِظْ) are \(heavyShare.formatted(.percent.precision(.fractionLength(1)))) of the letters: about one in \(Int((1 / heavyShare).rounded())). \(heaviestName) alone is \((Double(heaviest?.count ?? 0) / Double(max(heavyCount, 1))).formatted(.percent.precision(.fractionLength(0)))) of them.")
+                    note: String(localized: "The seven letters always said with a full, heavy mouth (خُصَّ ضَغطٍ قِظ) are \(heavyShare.formatted(.percent.precision(.fractionLength(1)))) of the letters: about one in \(Int((1 / heavyShare).rounded())). \(heaviestName) alone is \((Double(heaviest?.count ?? 0) / Double(max(heavyCount, 1))).formatted(.percent.precision(.fractionLength(0)))) of them.")
                 ) {
                     VStack(alignment: .leading, spacing: 10) {
                         DataSplitBar(parts: [

@@ -294,6 +294,10 @@ final class NaggingChoicesTests: XCTestCase {
         let changed = settings.notificationDay(day, nextFajr: prayer("Fajr", hour: 24))
         XCTAssertEqual(changed.map(\.name), ["Fajr", "Shurooq", "Dhuhr", "Asr", "Maghrib", "Isha"])
         XCTAssertEqual(changed.filter { !$0.isOn }.map(\.name), ["Asr"], "a prayer that is off stays in the day, as off")
+
+        settings.setNotification(false, forPrayer: "Shurooq")
+        let kept = settings.notificationDay(day, nextFajr: prayer("Fajr", hour: 24), keeping: ["Shurooq"])
+        XCTAssertEqual(kept.first { $0.name == "Shurooq" }?.isOn, false, "a time turned off in the preview can be tapped back on")
     }
 
     func testThePreviewAsksAboutThePrayerThatIsEnding() {

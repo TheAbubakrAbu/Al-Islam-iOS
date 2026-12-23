@@ -336,9 +336,7 @@ struct RevisionSurahPicker: View {
         guard !trimmed.isEmpty else { return quranData.quran }
         if let number = Int(trimmed) { return quranData.quran.filter { $0.id == number } }
         return quranData.quran.filter { surah in
-            surah.nameTransliteration.localizedCaseInsensitiveContains(trimmed)
-                || surah.nameEnglish.localizedCaseInsensitiveContains(trimmed)
-                || surah.nameArabic.contains(trimmed)
+            surah.isNamed(trimmed)
         }
     }
 

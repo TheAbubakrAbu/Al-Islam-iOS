@@ -322,7 +322,7 @@ enum HadithShareText {
     static func arabicNumber(_ number: String) -> String {
         let introduction = "Introduction "
         guard number.hasPrefix(introduction) else { return arabicDigits(number) }
-        return "المقدمة " + arabicDigits(String(number.dropFirst(introduction.count)))
+        return "المُقَدِّمَة " + arabicDigits(String(number.dropFirst(introduction.count)))
     }
 
     /// The Arabic title as the reference prints it: bare when the share hides tashkeel, so the heading
@@ -333,7 +333,7 @@ enum HadithShareText {
 
     /// "[Sahih al-Bukhari 1]", the ayah share's "[Al-Baqarah 2:120]" for hadith.
     static func englishReference(book: HadithCatalogBook, number: String) -> String {
-        "[\(book.englishTitle) \(number)]"
+        "[\(book.markedTitle) \(number)]"
     }
 
     /// ASCII digits to Arabic-Indic (٠…٩); everything else passes through.
@@ -421,7 +421,7 @@ enum HadithShareText {
             let node = tree.nodes[index]
             switch node.kind {
             case .root:
-                let head = english ? HadithIsnadEnglish.prophet : "رسول الله ﷺ"
+                let head = english ? HadithIsnadEnglish.prophet : "رَسُولُ اللَّهِ ﷺ"
                 for child in node.children { walk(child, [head], depth: depth + 1) }
             case .narrator:
                 let arabic = node.narratorID.flatMap { labels.names[$0] }.flatMap { $0.isEmpty ? nil : $0 } ?? node.text
@@ -1312,14 +1312,11 @@ struct HadithShareSheet: View {
         Menu {
             if actionMode == .image {
                 // The face is a property of the drawn card, not of the text.
-                Picker("Arabic Font", selection: shareFaceBinding) {
-                    Text("Uthmani").tag(Settings.IslamArabicFace.uthmani)
-                    Text("IndoPak").tag(Settings.IslamArabicFace.indopak)
-                    Text("Hijazi").tag(Settings.IslamArabicFace.hijazi)
-                    Text("Kufi").tag(Settings.IslamArabicFace.kufi)
-                    Text("Basic").tag(Settings.IslamArabicFace.basic)
-                }
-                .pickerStyle(.menu)
+                ArabicFaceMenuRows(
+                    uthmani: String(localized: "Uthmani"), indopak: String(localized: "IndoPak"),
+                    hijazi: String(localized: "Hijazi"), kufi: String(localized: "Kufi"),
+                    selection: shareFaceBinding.wrappedValue
+                ) { shareFaceBinding.wrappedValue = $0 }
             }
             // `.automatic`, not the app's padded switch: inside a menu that style draws double-height
             // rows with stray checkmarks (see the memory note on menu toggles).

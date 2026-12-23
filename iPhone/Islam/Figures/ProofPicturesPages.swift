@@ -15,7 +15,7 @@ struct ProvingPicturesView: View {
                 FaithFigure("coinTosses", reads: [("ProvingQuestionsView", "How Many Coincidences?")])
             }
             FaithPart("THE BOOK", "book.closed") {
-                FaithFigure("challengeStair", opens: all(["The like of this Quran", "Ten surahs like it", "One surah like it"], "ProvingIjazView"))
+                FaithFigure("challengeStair", opens: all(["The like of this Quran", "Ten sūrahs like it", "One sūrah like it"], "ProvingIjazView"))
                 FaithFigure("styleBars", reads: [("ProvingStylometryView", "Two Voices")])
                 FaithFigure("manuscriptAges", reads: [("ProvingPreservationView", "Preserved as Promised")])
             }
@@ -54,7 +54,7 @@ struct DominoPicturesView: View {
                 FaithFigure("fineTuned", reads: [("DominoCreatorView", "Set for Life")])
             }
             FaithPart("WHICH REVELATION?", "questionmark.circle") {
-                FaithFigure("religionYears", opens: ["Islam": "DominoIslamView", "Hindu traditions": "DominoTestView", "Zoroastrianism": "ReligionsZoroastrianismView", "Buddhism": "BuddhismAnswerView", "Christianity": "DominoChristianityView", "Sikhism": "DominoTestView", "Baha’i faith": "DominoTestView", "Ahmadiyyah": "DominoTestView", "Nation of Islam": "DominoTestView"])
+                FaithFigure("religionYears", opens: ["Islam": "DominoIslamView", "Hindu traditions": "DominoTestView", "Zoroastrianism": "ReligionsZoroastrianismView", "Buddhism": "BuddhismAnswerView", "Christianity": "DominoChristianityView", "Sikhism": "DominoTestView", "Bahāʾī faith": "DominoTestView", "Aḥmadiyyah": "DominoTestView", "Nation of Islam": "DominoTestView"])
                 FaithFigure("bibleBooks", reads: [("DominoChristianityView", "One Bible or Many?")])
                 FaithFigure("quranPath", reads: [("DominoIslamView", "Preserved: How We Know")])
             }
@@ -70,7 +70,7 @@ struct ReligionsPicturesView: View {
     var body: some View {
         FaithPicturesPage(title: FaithPictures.religions.title) {
             FaithPart("THE PATHS", "signpost.right") {
-                FaithFigure("religionYears", opens: ["Islam": "ReligionsOneView", "Hindu traditions": "HinduismAnswerView", "Zoroastrianism": "ReligionsZoroastrianismView", "Buddhism": "BuddhismAnswerView", "Christianity": "ChristianityAnswerView", "Sikhism": "ReligionsSikhismView", "Baha’i faith": "ReligionsNewProphetsView", "Ahmadiyyah": "ReligionsNewProphetsView", "Nation of Islam": "ReligionsNewProphetsView"])
+                FaithFigure("religionYears", opens: ["Islam": "ReligionsOneView", "Hindu traditions": "HinduismAnswerView", "Zoroastrianism": "ReligionsZoroastrianismView", "Buddhism": "BuddhismAnswerView", "Christianity": "ChristianityAnswerView", "Sikhism": "ReligionsSikhismView", "Bahāʾī faith": "ReligionsNewProphetsView", "Aḥmadiyyah": "ReligionsNewProphetsView", "Nation of Islam": "ReligionsNewProphetsView"])
                 FaithFigure("worldShares", opens: ["Christians": "ChristianityAnswerView", "Muslims": "ReligionsOneView", "No religion": "AtheismAnswerView", "Hindus": "HinduismAnswerView", "Buddhists": "BuddhismAnswerView", "Everyone else": "ReligionsPluralismView"])
             }
             FaithPart("WHAT EACH SAYS", "text.bubble") {
@@ -92,10 +92,10 @@ struct ReligionsPicturesView: View {
                 FaithFigure("chinaMap", reads: [("ReligionsEastAsiaView", "Islam in China")])
             }
             FaithPart("AFTER THE SEAL", "seal") {
-                FaithFigure("claimantYears", opens: ["Baha’u’llah, Iran": "ReligionsNewProphetsView", "The Bab, Shiraz": "ReligionsNewProphetsView", "Mirza Ghulam Ahmad, Qadian": "ReligionsNewProphetsView", "Elijah Muhammad, America": "ReligionsNewProphetsView", "W. D. Fard, Detroit": "ReligionsNewProphetsView"])
+                FaithFigure("claimantYears", opens: ["Bahāʾullāh, Iran": "ReligionsNewProphetsView", "The Bāb, Shiraz": "ReligionsNewProphetsView", "Mīrzā Ghulām Aḥmad, Qadian": "ReligionsNewProphetsView", "Elijah Muhammad, America": "ReligionsNewProphetsView", "W. D. Fard, Detroit": "ReligionsNewProphetsView"])
             }
             FaithPart("WITHIN THE UMMAH", "person.3") {
-                FaithFigure("shiaYears", reads: [("ShiaAnswerView", "The Shia")])
+                FaithFigure("shiaYears", reads: [("ShiaAnswerView", "The Shīʿah")])
                 FaithFigure("sufiYears", reads: [("SufismAnswerView", "Sufism")])
             }
             FaithPart("HOW TO ANSWER", "bubble.left.and.bubble.right") {
@@ -110,7 +110,7 @@ struct QuranMiraclesPicturesView: View {
     var body: some View {
         FaithPicturesPage(title: FaithPictures.quranMiracles.title) {
             FaithPart("FROM THE GALAXIES TO THE SEA FLOOR", "arrow.down") {
-                FaithDrawing(title: "Each sign where it is seen", note: "Tap a name to read it. These are one library’s arguments; what an ayah means rests with the scholars of tafsir.") { SkyToSea() }
+                FaithDrawing(title: "Each sign where it is seen", note: "Tap a name to read it. These are one library’s arguments; what an āyah means rests with the scholars of tafsīr.") { SkyToSea() }
             }
             FaithPart("THE SEA", "water.waves") {
                 FaithFigure("seaLight", reads: [("Miracle-photic_zone", "Photic Zone"), ("Miracle-internal_waves", "Internal Waves")])
@@ -132,7 +132,7 @@ struct QuranMiraclesPicturesView: View {
                 FaithFigure("waterShare", reads: [("Miracle-freshwater", "Freshwater")])
             }
             FaithPart("EGYPT", "building.columns") {
-                FaithFigure("hieroglyphYears", reads: [("Miracle-haman", "Haman"), ("Miracle-mourning_pharaoh", "The Weeping Sky")])
+                FaithFigure("hieroglyphYears", reads: [("Miracle-haman", "Hāmān"), ("Miracle-mourning_pharaoh", "The Weeping Sky")])
                 FaithFigure("pharaohTitle", reads: [("Miracle-pharaoh", "Pharaoh"), ("Miracle-karnak", "Karnak")])
             }
             FaithPart("WITHIN YOURSELVES", "hand.raised") {
@@ -151,15 +151,15 @@ struct ProphetMiraclesPicturesView: View {
     var body: some View {
         FaithPicturesPage(title: FaithPictures.prophetMiracles.title) {
             FaithPart("SIGNS IN EVERY AGE", "sparkles") {
-                FaithFigure("signsLine", opens: ["Nuh": "ProphetMiracle-nuh-ark", "Hud": "ProphetMiracle-hud-wind", "Salih": "ProphetMiracle-salih-camel", "Ibrahim": "ProphetMiracle-ibrahim-fire", "Yusuf": "ProphetMiracle-yusuf-dream-shirt", "Ayyub": "ProphetMiracle-ayyub-spring", "Musa": "ProphetMiracle-musa-sea", "Dawud": "ProphetMiracle-dawud-iron", "Sulayman": "ProphetMiracle-sulayman-wind-jinn", "Yunus": "ProphetMiracle-yunus-whale", "Isa": "ProphetMiracle-isa-signs", "Muhammad \u{FDFA}": "ProphetMiracle-quran"])
-                FaithFigure("signAges", opens: ["Musa": "ProphetMiracle-musa-staff-hand", "Isa": "ProphetMiracle-isa-signs", "Muhammad \u{FDFA}": "ProphetMiracle-quran"])
+                FaithFigure("signsLine", opens: ["Nūḥ": "ProphetMiracle-nuh-ark", "Hūd": "ProphetMiracle-hud-wind", "Ṣāliḥ": "ProphetMiracle-salih-camel", "Ibrāhīm": "ProphetMiracle-ibrahim-fire", "Yūsuf": "ProphetMiracle-yusuf-dream-shirt", "Ayyūb": "ProphetMiracle-ayyub-spring", "Mūsā": "ProphetMiracle-musa-sea", "Dāwūd": "ProphetMiracle-dawud-iron", "Sulaymān": "ProphetMiracle-sulayman-wind-jinn", "Yūnus": "ProphetMiracle-yunus-whale", "ʿĪsā": "ProphetMiracle-isa-signs", "Muḥammad \u{FDFA}": "ProphetMiracle-quran"])
+                FaithFigure("signAges", opens: ["Mūsā": "ProphetMiracle-musa-staff-hand", "ʿĪsā": "ProphetMiracle-isa-signs", "Muḥammad \u{FDFA}": "ProphetMiracle-quran"])
             }
             FaithPart("HIS \u{FDFA} SIGNS ON THE MAP", "map") {
-                FaithFigure("signPlaces", opens: ["Tabuk": "ProphetMiracle-tabuk-spring", "Khaybar": "ProphetMiracle-ali-eyes", "Madinah": "ProphetMiracle-trunk", "Badr": "ProphetMiracle-angels-badr", "Al-Hudaybiyah": "ProphetMiracle-water", "Makkah": "ProphetMiracle-moon", "Hunayn": "ProphetMiracle-hunayn-dust"])
+                FaithFigure("signPlaces", opens: ["Tabūk": "ProphetMiracle-tabuk-spring", "Khaybar": "ProphetMiracle-ali-eyes", "Madinah": "ProphetMiracle-trunk", "Badr": "ProphetMiracle-angels-badr", "Al-Ḥudaybiyah": "ProphetMiracle-water", "Makkah": "ProphetMiracle-moon", "Ḥunayn": "ProphetMiracle-hunayn-dust"])
                 FaithFigure("israMap", reads: [("ProphetMiracle-isra", "The Night Journey")])
             }
             FaithPart("FED FROM A LITTLE", "fork.knife") {
-                FaithFigure("fedByFew", opens: ["Water at al-Hudaybiyah": "ProphetMiracle-water", "Scraps on a mat": "ProphetMiracle-expedition-provisions", "Jabir’s goat": "ProphetMiracle-trench-feast", "Zaynab’s wedding": "ProphetMiracle-zaynab-feast", "One sheep": "ProphetMiracle-abd-rahman-sheep", "Umm Sulaym’s loaves": "ProphetMiracle-abu-talhah-bread"])
+                FaithFigure("fedByFew", opens: ["Water at al-Ḥudaybiyah": "ProphetMiracle-water", "Scraps on a mat": "ProphetMiracle-expedition-provisions", "Jābir’s goat": "ProphetMiracle-trench-feast", "Zaynab’s wedding": "ProphetMiracle-zaynab-feast", "One sheep": "ProphetMiracle-abd-rahman-sheep", "Umm Sulaym’s loaves": "ProphetMiracle-abu-talhah-bread"])
                 FaithFigure("trenchMany", reads: [("ProphetMiracle-trench-feast", "A Thousand Fed")])
             }
             FaithPart("FORETOLD BEFORE HIM", "scroll") {
@@ -176,10 +176,10 @@ struct PropheciesPicturesView: View {
 
     /// Where he pointed, each place opening what he said of it.
     static let places = FigureMap(west: 26, east: 72, north: 43.4, south: 12, places: [
-        .init("Constantinople", 41.01, 28.98, .below, "Taken with takbir alone, still to come"), .init("Nineveh", 36.36, 43.16, .above, "The Romans beat Persia, 627"), .init("Damascus", 33.51, 36.29, .left, "Sham opened, 14 AH"), .init("Ctesiphon", 33.09, 44.58, .right, "The White Palace, 16 AH"), .init("Fustat", 30.0, 31.23, .left, "Egypt opened, by 21 AH"),
-        .init("Busra", 32.52, 36.48, .right, "Its camels lit by a fire, 654 AH"), .init("Khaybar", 25.698, 39.29, .right, "The banner, 7 AH"), .init("Badr", 23.78, 38.79, .left, "Where each man would fall, 2 AH"), .init("Al-Yamamah", 24.2, 46.9, .right, "The liar Musaylimah, 12 AH"), .init("San‘a", 15.35, 44.2, .right, "A rider who fears none but Allah"), .init("Bukhara", 39.77, 64.43, .above, "The riders of the steppe, 1220"),
+        .init("Constantinople", 41.01, 28.98, .below, "Taken with takbīr alone, still to come"), .init("Nineveh", 36.36, 43.16, .above, "The Romans beat Persia, 627"), .init("Damascus", 33.51, 36.29, .left, "Shām opened, 14 AH"), .init("Ctesiphon", 33.09, 44.58, .right, "The White Palace, 16 AH"), .init("Fusṭāṭ", 30.0, 31.23, .left, "Egypt opened, by 21 AH"),
+        .init("Buṣrā", 32.52, 36.48, .right, "Its camels lit by a fire, 654 AH"), .init("Khaybar", 25.698, 39.29, .right, "The banner, 7 AH"), .init("Badr", 23.78, 38.79, .left, "Where each man would fall, 2 AH"), .init("Al-Yamāmah", 24.2, 46.9, .right, "The liar Musaylimah, 12 AH"), .init("Ṣanʿāʾ", 15.35, 44.2, .right, "A rider who fears none but Allah"), .init("Bukhara", 39.77, 64.43, .above, "The riders of the steppe, 1220"),
     ], scale: 1000)
-    static let placePages = ["Constantinople": "Prophecy-constantinople-takbir", "Nineveh": "Prophecy-byzantines", "Damascus": "Prophecy-yemen-sham-iraq", "Ctesiphon": "Prophecy-white-palace", "Fustat": "Prophecy-egypt-conquest", "Busra": "Prophecy-fire-hijaz", "Khaybar": "Prophecy-khaybar-banner", "Badr": "Prophecy-badr-places", "Al-Yamamah": "Prophecy-two-bracelets", "San‘a": "Prophecy-sanaa-hadramawt", "Bukhara": "Prophecy-turks-mongols"]
+    static let placePages = ["Constantinople": "Prophecy-constantinople-takbir", "Nineveh": "Prophecy-byzantines", "Damascus": "Prophecy-yemen-sham-iraq", "Ctesiphon": "Prophecy-white-palace", "Fusṭāṭ": "Prophecy-egypt-conquest", "Buṣrā": "Prophecy-fire-hijaz", "Khaybar": "Prophecy-khaybar-banner", "Badr": "Prophecy-badr-places", "Al-Yamāmah": "Prophecy-two-bracelets", "Ṣanʿāʾ": "Prophecy-sanaa-hadramawt", "Bukhara": "Prophecy-turks-mongols"]
 
     var body: some View {
         FaithPicturesPage(title: FaithPictures.prophecies.title) {
@@ -192,16 +192,16 @@ struct PropheciesPicturesView: View {
             FaithPart("THE EMPIRES", "crown") {
                 FaithFigure("romeMap", reads: [("Prophecy-byzantines", "The Byzantines")])
                 FaithFigure("khosrowYears", reads: [("Prophecy-chosroes-torn", "The Letter Chosroes Tore")])
-                FaithFigure("threeLands", opens: ["Yemen": "Prophecy-yemen-sham-iraq", "Sham": "Prophecy-yemen-sham-iraq", "Iraq": "Prophecy-iraq-withholds", "Egypt": "Prophecy-egypt-conquest"])
+                FaithFigure("threeLands", opens: ["Yemen": "Prophecy-yemen-sham-iraq", "Shām": "Prophecy-yemen-sham-iraq", "Iraq": "Prophecy-iraq-withholds", "Egypt": "Prophecy-egypt-conquest"])
                 FaithFigure("eastWest", reads: [("Prophecy-globalization", "Its East and Its West")])
             }
             FaithPart("HIS HOUSEHOLD AND COMPANIONS", "person.2") {
                 FaithFigure("wivesAfter", reads: [("Prophecy-longest-arm", "The Longest Arm")])
-                FaithFigure("trialYears", opens: ["Umar killed at prayer": "Prophecy-umar-door", "Uthman killed at home": "Prophecy-uthman-calamity", "The Camel": "Prophecy-fitan-like-rain", "Siffin": "Prophecy-ammar-killed", "An-Nahrawan": "Prophecy-nahrawan", "Ali killed at Kufah": "Prophecy-khawarij", "Al-Husayn killed at Karbala": "Prophecy-young-quraysh", "Madinah sacked, al-Harrah": "Prophecy-ansar-after-me", "Makkah besieged": "Prophecy-young-quraysh"])
+                FaithFigure("trialYears", opens: ["ʿUmar killed at prayer": "Prophecy-umar-door", "ʿUthmān killed at home": "Prophecy-uthman-calamity", "The Camel": "Prophecy-fitan-like-rain", "Ṣiffīn": "Prophecy-ammar-killed", "An-Nahrawān": "Prophecy-nahrawan", "ʿAlī killed at Kūfah": "Prophecy-khawarij", "Al-Ḥusayn killed at Karbalāʾ": "Prophecy-young-quraysh", "Madinah sacked, al-Ḥarrah": "Prophecy-ansar-after-me", "Makkah besieged": "Prophecy-young-quraysh"])
             }
             FaithPart("BEFORE THE HOUR", "hourglass.bottomhalf.filled") {
                 FaithFigure("sixSigns", reads: [("Prophecy-six-signs", "Six Signs, in Order")])
-                FaithFigure("busraMap", reads: [("Prophecy-fire-hijaz", "A Fire Out of the Hijaz")])
+                FaithFigure("busraMap", reads: [("Prophecy-fire-hijaz", "A Fire Out of the Ḥijāz")])
                 FaithFigure("towerBars", reads: [("Prophecy-shepherds-buildings", "Shepherds and Tall Buildings")])
             }
         }

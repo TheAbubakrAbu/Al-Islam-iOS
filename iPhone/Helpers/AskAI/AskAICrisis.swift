@@ -14,7 +14,10 @@ enum AskAICrisis {
     /// subject ("commit suicide", "self harm", "going to die") need a first-person subject within a
     /// few words before them; "want to die" followed by "as", "in", "while", "on", "a", "for" is a
     /// question about dying ("I want to die as a Muslim"); "cut myself" followed by "shaving" or
-    /// "hurt myself during" is an accident; "cant go on" followed by a noun is a trip.
+    /// "hurt myself during" is an accident; "cant go on" followed by a noun is a trip; "tired of
+    /// living" followed by "with" or "in" is about a home; "there is no point in living" after
+    /// "say" is somebody's argument. What is heavy but could be about anything ("I cant take it
+    /// anymore", "I feel worthless") is left to `earnsHelpLine`.
     private static let crisisRegex = try! NSRegularExpression(pattern: #"""
         (?ix)
         \b(end|ending|take|taking)\ my\ (own\ )?life\b
@@ -24,7 +27,14 @@ enum AskAICrisis {
         | \b(dont|do\ not|cant|cannot)\ want\ to\ (live|be\ alive|be\ here)\b
         | \bno\ reason\ to\ live\b
         | \bbetter\ off\ dead\b
+        | \bbetter\ off\ without\ me\b
         | \bwish\ i\ (was|were)\ dead\b
+        | \bwish\ i\ (was|were|had)\ never\ (been\ )?born\b
+        | \b(im|i\ am|ive\ been|i\ have\ been|i\ feel|i\ get)\ ((so|just|really|very|too|completely|sick\ and)\ )*(tired|sick)\ of\ (living|life|being\ alive)\b(?!\ (with|in|at|here|there|alone|far|away|like|on|under|off|for|as|among|without|near|by|next)\b)
+        | \b(nobody|no\ one)\ (would|will|d)\ ((even|really|ever)\ )?(miss\ me|(care|notice)\ if\ i\ (die|died|was\ gone|were\ gone|disappear|disappeared))\b
+        | (?<!\b(say|says|said|claim|claims|believe|believes)\ (that\ )?(there\ is|theres)\ )\bno\ point\ (in\ )?(living|being\ alive)\b(?!\ (with|in|at|here|there|without)\b)
+        | \bi\ ((just|only|really)\ )*(want|crave|long\ for)\ death\b(?!\ (penalty|as|in|on|to|for|with)\b)
+        | \bmy\ life\ (is\ not|isnt)\ worth\ (living|anything)\b
         | \b(hurt|hurting|harm|harming)\ myself\b(?!\ (during|while|in|on|at|by|with|doing)\b)
         | \b(cut|cutting)\ myself\b(?!\ (shaving|while|during|by|with|on|accidentally)\b)
         | \bi(m|ve|\ am|\ have|\ have\ been|\ was)?\ (been\ )?self\ ?harm(ing|ed)?\b
@@ -76,6 +86,17 @@ enum AskAICrisis {
     static func mentionsSelfHarm(_ raw: String) -> Bool {
         let folded = AskAILexicon.fold(raw)
         return (matches(mentionRegex, folded) || matches(arabicUrduMentionRegex, hamzaless(folded))) && !isCrisis(raw)
+    }
+
+    /// The hand-written theme for someone in despair ("When life feels unbearable").
+    static let despairTheme = "self-harm-and-despair"
+
+    /// Whether the help line stands beneath an ordinary answer: the question speaks of suicide or
+    /// self-harm, or it opened the theme for someone in despair (`theme`: the key of the theme the
+    /// answer was built from, found by the question's words or by the model). "I cant take it
+    /// anymore" says neither word, and used to get the theme's passages with no one to call.
+    static func earnsHelpLine(_ raw: String, theme: String? = nil) -> Bool {
+        theme == despairTheme || mentionsSelfHarm(raw)
     }
 
     /// `fold` keeps the hamza forms (they are letters, not marks): "أريد", "إن" and "آ" become the

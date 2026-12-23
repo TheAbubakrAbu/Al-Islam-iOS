@@ -29,18 +29,18 @@ struct QiraatCity: Identifiable {
         QiraatCity(name: "Madinah", arabic: "المَدِينَة", imams: [Settings.Riwayah.nafiTeacher, Settings.Riwayah.abiJafarTeacher]),
         QiraatCity(name: "Makkah", arabic: "مَكَّة", imams: [Settings.Riwayah.ibnKathirTeacher]),
         QiraatCity(name: "Damascus", arabic: "الشَّام", imams: [Settings.Riwayah.ibnAmirTeacher]),
-        QiraatCity(name: "Basrah", arabic: "البَصرَة", imams: [Settings.Riwayah.abiAmrTeacher, Settings.Riwayah.yaqubTeacher]),
-        QiraatCity(name: "Kufah", arabic: "الكُوفَة", imams: [Settings.Riwayah.asimTeacher, Settings.Riwayah.hamzahTeacher, Settings.Riwayah.kisaiTeacher]),
-        QiraatCity(name: "Baghdad", arabic: "بَغدَاد", imams: [Settings.Riwayah.khalafAshirTeacher]),
+        QiraatCity(name: "Baṣrah", arabic: "البَصرَة", imams: [Settings.Riwayah.abiAmrTeacher, Settings.Riwayah.yaqubTeacher]),
+        QiraatCity(name: "Kūfah", arabic: "الكُوفَة", imams: [Settings.Riwayah.asimTeacher, Settings.Riwayah.hamzahTeacher, Settings.Riwayah.kisaiTeacher]),
+        QiraatCity(name: "Baghdād", arabic: "بَغدَاد", imams: [Settings.Riwayah.khalafAshirTeacher]),
     ]
 
     /// The imams' names as the articles spell them.
     static let spelling: [String: String] = [
-        Settings.Riwayah.nafiTeacher: "Naafi‘", Settings.Riwayah.abiJafarTeacher: "Abu Ja‘far",
-        Settings.Riwayah.ibnKathirTeacher: "Ibn Kathir", Settings.Riwayah.ibnAmirTeacher: "Ibn Aamir",
-        Settings.Riwayah.abiAmrTeacher: "Abu Amr", Settings.Riwayah.yaqubTeacher: "Ya‘qub",
-        Settings.Riwayah.asimTeacher: "Aasim", Settings.Riwayah.hamzahTeacher: "Hamzah",
-        Settings.Riwayah.kisaiTeacher: "al-Kisaa’i", Settings.Riwayah.khalafAshirTeacher: "Khalaf",
+        Settings.Riwayah.nafiTeacher: "Nāfiʿ", Settings.Riwayah.abiJafarTeacher: "Abū Jaʿfar",
+        Settings.Riwayah.ibnKathirTeacher: "Ibn Kathīr", Settings.Riwayah.ibnAmirTeacher: "Ibn ʿĀmir",
+        Settings.Riwayah.abiAmrTeacher: "Abū ʿAmr", Settings.Riwayah.yaqubTeacher: "Yaʿqūb",
+        Settings.Riwayah.asimTeacher: "ʿĀṣim", Settings.Riwayah.hamzahTeacher: "Ḥamzah",
+        Settings.Riwayah.kisaiTeacher: "al-Kisāʾī", Settings.Riwayah.khalafAshirTeacher: "Khalaf",
     ]
 
     static func name(_ id: String) -> String { spelling[id] ?? id }
@@ -75,6 +75,7 @@ struct QiraatJourneyCard: View {
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .sharesArticleCard("From the Prophet ﷺ to the ten")
         .padding(.vertical, 3)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: Self.spokenSummary))
@@ -115,7 +116,7 @@ struct QiraatJourneyCard: View {
     /// The largest text sizes: a city a row, its imams under it, and no fan.
     private func stacked(_ accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: "The Prophet ﷺ taught his Companions, they taught in the cities, and in each city imams took the reading from them.")
+            Text(verbatim: "The Prophet ﷺ taught his Companions, they taught in the cities, and in each city imāms took the reading from them.")
                 .font(.footnote)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -133,9 +134,9 @@ struct QiraatJourneyCard: View {
 
     private func legend(_ accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 7) {
-            legendRow(seven: true, accent: accent, text: "The seven of Ibn Mujaahid’s Kitaab as-Sab‘ah, around 300 AH")
-            legendRow(seven: false, accent: accent, text: "The three Ibn al-Jazari (d. 833 AH) confirmed with them: the ten")
-            Text(verbatim: "Each number is the imam’s place among the ten, and each year the year he died (AH). Baghdad was only founded in 145 AH, so its line runs from Kufah: Khalaf read the Kufan way and taught in Baghdad.")
+            legendRow(seven: true, accent: accent, text: "The seven of Ibn Mujāhid’s Kitāb as-Sabʿah, around 300 AH")
+            legendRow(seven: false, accent: accent, text: "The three Ibn al-Jazarī (d. 833 AH) confirmed with them: the ten")
+            Text(verbatim: "Each number is the imām’s place among the ten, and each year the year he died (AH). Baghdād was only founded in 145 AH, so its line runs from Kūfah: Khalaf read the Kufan way and taught in Baghdād.")
                 .font(.caption2)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -162,8 +163,8 @@ struct QiraatJourneyCard: View {
             }
             return "\(city.name): " + imams.joined(separator: "; ")
         }
-        return "From the Prophet ﷺ, through his Companions, to six cities and the ten imams. " + cities.joined(separator: ". ")
-            + ". Seven are those of Ibn Mujaahid’s Kitaab as-Sab‘ah; Abu Ja‘far, Ya‘qub and Khalaf are the three Ibn al-Jazari confirmed with them."
+        return "From the Prophet ﷺ, through his Companions, to six cities and the ten imāms. " + cities.joined(separator: ". ")
+            + ". Seven are those of Ibn Mujāhid’s Kitāb as-Sabʿah; Abū Jaʿfar, Yaʿqūb and Khalaf are the three Ibn al-Jazarī confirmed with them."
     }
 }
 
@@ -362,7 +363,7 @@ struct AhrufStairCard: View {
         let accent = appearance.accent
         VStack(alignment: .leading, spacing: 12) {
             ArticleCardTitle(text: "One, two, three, then seven", systemImage: "stairs", accent: accent)
-            Text(verbatim: "Four times Jibril came to the Prophet ﷺ with how his people were to recite, and three times he asked Allah for more ease.")
+            Text(verbatim: "Four times Jibrīl came to the Prophet ﷺ with how his people were to recite, and three times he asked Allah for more ease.")
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -382,7 +383,7 @@ struct AhrufStairCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
 
-            Text(verbatim: "Sahih Muslim 821")
+            Text(verbatim: "Ṣaḥīḥ Muslim 821")
                 .font(.caption2.weight(.semibold))
                 .foregroundColor(accent)
         }
@@ -390,9 +391,10 @@ struct AhrufStairCard: View {
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .sharesArticleCard("One, two, three, then seven")
         .padding(.vertical, 3)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "Four times Jibril came to the Prophet ﷺ with how his people were to recite the Quran. First in one Harf, and he said: my people are not capable of doing it. Then in two, then in three, and each time he asked Allah for more ease. The fourth time in seven aHruf: whichever they recite, they would be right (Sahih Muslim 821)."))
+        .accessibilityLabel(Text(verbatim: "Four times Jibrīl came to the Prophet ﷺ with how his people were to recite the Quran. First in one Ḥarf, and he said: my people are not capable of doing it. Then in two, then in three, and each time he asked Allah for more ease. The fourth time in seven aḥruf: whichever they recite, they would be right (Ṣaḥīḥ Muslim 821)."))
     }
 
     private func step(_ index: Int, accent: Color) -> some View {
@@ -452,13 +454,13 @@ struct SevenAndSevenCard: View {
     var body: some View {
         let accent = appearance.accent
         VStack(alignment: .leading, spacing: 12) {
-            ArticleCardTitle(text: "Seven readers, seven aHruf", systemImage: "equal.circle", accent: accent)
+            ArticleCardTitle(text: "Seven readers, seven aḥruf", systemImage: "equal.circle", accent: accent)
 
             let layout = dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 6))
             layout {
-                panel(accent: accent, numbered: true, title: "THE SEVEN QIRAAT",
-                      caption: "Seven imams of the first two centuries AH, gathered in one book by Ibn Mujaahid around 300 AH")
+                panel(accent: accent, numbered: true, title: "THE SEVEN QIRĀʾĀT",
+                      caption: "Seven imāms of the first two centuries AH, gathered in one book by Ibn Mujāhid around 300 AH")
                 VStack(spacing: 2) {
                     Text(verbatim: "=")
                         .font(.system(size: 30, weight: .bold, design: .rounded))
@@ -469,17 +471,17 @@ struct SevenAndSevenCard: View {
                         .multilineTextAlignment(.center)
                         .fixedSize()
                 }
-                panel(accent: accent, numbered: false, title: "THE SEVEN AHRUF",
+                panel(accent: accent, numbered: false, title: "THE SEVEN AḤRUF",
                       caption: "The modes the Quran was revealed in, taught by the Prophet ﷺ himself")
             }
             // Both panels take the taller one's height.
             .fixedSize(horizontal: false, vertical: true)
 
-            Text(verbatim: "Ibn Mujaahid kept to the number of the copies Uthman sent out, and it fell on seven, the number of the aHruf. Those who did not know the history took the seven readings for the seven aHruf.")
+            Text(verbatim: "Ibn Mujāhid kept to the number of the copies ʿUthmān sent out, and it fell on seven, the number of the aḥruf. Those who did not know the history took the seven readings for the seven aḥruf.")
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: "Makki ibn Abi Taalib, in Ibn Hajar, Fath al-Bari 9/31–32")
+            Text(verbatim: "Makkī ibn Abī Ṭālib, in Ibn Ḥajar, Fatḥ al-Bārī 9/31–32")
                 .font(.caption2.weight(.semibold))
                 .foregroundColor(accent)
         }
@@ -487,9 +489,10 @@ struct SevenAndSevenCard: View {
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .sharesArticleCard("Seven readers, seven aḥruf")
         .padding(.vertical, 3)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "Seven readers and seven aHruf share a number and nothing else. The seven Qiraat: seven imams of the first two centuries AH, gathered in one book by Ibn Mujaahid around 300 AH. The seven aHruf: the modes the Quran was revealed in, taught by the Prophet ﷺ himself. Ibn Mujaahid kept to the number of the copies Uthman sent out, and it fell on seven, the number of the aHruf; those who did not know the history took the seven readings for the seven aHruf (Makki ibn Abi Taalib, in Ibn Hajar, Fath al-Bari 9/31–32)."))
+        .accessibilityLabel(Text(verbatim: "Seven readers and seven aḥruf share a number and nothing else. The seven Qirāʾāt: seven imāms of the first two centuries AH, gathered in one book by Ibn Mujāhid around 300 AH. The seven aḥruf: the modes the Quran was revealed in, taught by the Prophet ﷺ himself. Ibn Mujāhid kept to the number of the copies ʿUthmān sent out, and it fell on seven, the number of the aḥruf; those who did not know the history took the seven readings for the seven aḥruf (Makkī ibn Abī Ṭālib, in Ibn Ḥajar, Fatḥ al-Bārī 9/31–32)."))
     }
 
     private func panel(accent: Color, numbered: Bool, title: String, caption: String) -> some View {
@@ -544,11 +547,11 @@ struct QiraatWithinAhrufCard: View {
     var body: some View {
         let accent = appearance.accent
         VStack(alignment: .leading, spacing: 12) {
-            ArticleCardTitle(text: "The ten, inside the seven aHruf", systemImage: "square.3.layers.3d.down.right", accent: accent)
+            ArticleCardTitle(text: "The ten, inside the seven aḥruf", systemImage: "square.3.layers.3d.down.right", accent: accent)
 
-            ring(accent: accent, level: 0, title: "THE SEVEN AHRUF", caption: "The modes the Quran was revealed in") {
+            ring(accent: accent, level: 0, title: "THE SEVEN AḤRUF", caption: "The modes the Quran was revealed in") {
                 ring(accent: accent, level: 1, title: "THE UTHMANIC COPIES", caption: "The whole of the final review, in one written skeleton") {
-                    ring(accent: accent, level: 2, title: "THE TEN QIRAAT", caption: "And their twenty riwaayaat, all read today") {
+                    ring(accent: accent, level: 2, title: "THE TEN QIRĀʾĀT", caption: "And their twenty riwāyāt, all read today") {
                         LeadingChipFlow(spacing: 5) {
                             ForEach(QiraatProfiles.sevenIDs + QiraatProfiles.threeIDs, id: \.self) { id in
                                 Text(verbatim: QiraatCity.name(id))
@@ -563,14 +566,14 @@ struct QiraatWithinAhrufCard: View {
                 }
             }
 
-            Text(verbatim: "“These readings that are recited today, whose narrations are sound from the imams, are part of the seven aHruf in which the Quran was revealed.”")
+            Text(verbatim: "“These readings that are recited today, whose narrations are sound from the imāms, are part of the seven aḥruf in which the Quran was revealed.”")
                 .font(.subheadline)
                 .foregroundColor(.primary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: "Makki ibn Abi Taalib, in Ibn Hajar, Fath al-Bari 9/31")
+            Text(verbatim: "Makkī ibn Abī Ṭālib, in Ibn Ḥajar, Fatḥ al-Bārī 9/31")
                 .font(.caption2.weight(.semibold))
                 .foregroundColor(accent)
-            Text(verbatim: "Whether the copies are upon one Harf, as most of the Salaf held, or carry what their skeleton can of all seven, as Ibn al-Jazari put it, the ten lie inside them.")
+            Text(verbatim: "Whether the copies are upon one Ḥarf, as most of the Salaf held, or carry what their skeleton can of all seven, as Ibn al-Jazarī put it, the ten lie inside them.")
                 .font(.caption2)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -579,9 +582,10 @@ struct QiraatWithinAhrufCard: View {
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .sharesArticleCard("The ten, inside the seven aḥruf")
         .padding(.vertical, 3)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "The ten Qiraat, and their twenty riwaayaat, lie inside the Uthmanic copies, which hold the whole of the final review in one written skeleton, and those lie inside the seven aHruf the Quran was revealed in. Makki ibn Abi Taalib: these readings that are recited today, whose narrations are sound from the imams, are part of the seven aHruf in which the Quran was revealed (in Ibn Hajar, Fath al-Bari 9/31)."))
+        .accessibilityLabel(Text(verbatim: "The ten Qirāʾāt, and their twenty riwāyāt, lie inside the Uthmanic copies, which hold the whole of the final review in one written skeleton, and those lie inside the seven aḥruf the Quran was revealed in. Makkī ibn Abī Ṭālib: these readings that are recited today, whose narrations are sound from the imāms, are part of the seven aḥruf in which the Quran was revealed (in Ibn Ḥajar, Fatḥ al-Bārī 9/31)."))
     }
 
     /// One ring of the three, deeper ones a little stronger.

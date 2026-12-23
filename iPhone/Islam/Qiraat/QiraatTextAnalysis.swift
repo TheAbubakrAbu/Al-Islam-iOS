@@ -130,7 +130,7 @@ enum QiraatTextAnalysis {
         // are one ayah short in as-Saffat, ‘Abasa and at-Takwir, the three ayahs that reading alone
         // does not count (6,217 less 3). So Abu Ja‘far sits under the earlier count, Naafi alone under the later.
         ("Madani al-Awwal", 6217, String(localized: "Abu Amr al-BaSri; Abu Ja‘far counts 6214")),
-        ("Madani al-Aakhir", 6214, String(localized: "Naafi")),
+        ("Madanī al-Ākhir", 6214, String(localized: "Naafi")),
         ("BaSri", 6204, String(localized: "Ruways; RawH counts 6206")),
     ]
 
@@ -143,7 +143,7 @@ enum QiraatTextAnalysis {
         case "Makki": return String(localized: "count.makki", defaultValue: "Makki")
         case "BaSri": return String(localized: "count.basri", defaultValue: "BaSri")
         case "Madani al-Awwal": return String(localized: "count.madaniAwwal", defaultValue: "Madani al-Awwal")
-        case "Madani al-Aakhir": return String(localized: "count.madaniAkhir", defaultValue: "Madani al-Aakhir")
+        case "Madanī al-Ākhir": return String(localized: "count.madaniAkhir", defaultValue: "Madanī al-Ākhir")
         case "BaSri (Ya‘qub)": return String(localized: "count.basriYaqub", defaultValue: "BaSri (Ya‘qub)")
         default: return name.localizedDisplay
         }
@@ -475,11 +475,11 @@ struct QiraatTextAnalysisView: View {
                 .font(.footnote)
                 .foregroundColor(.secondary)
 
-            reference("an-Nashr fi al-Qiraat al-Ashr", "Ibn al-Jazari (d. 833 AH). The standard reference for all ten readings and their chains.")
-            reference("ad-Durrah al-MuDiyyah", "Ibn al-Jazari. The three readings beyond the seven, Abu Ja‘far, Ya‘qub and Khalaf al-Aashir, recorded as their differences from ash-ShaaTibiyyah.")
-            reference("Hirz al-Amaani (ash-ShaaTibiyyah)", "ash-ShaaTibi (d. 590 AH). The seven readings in verse; the reference every later work measures against.")
-            reference("al-Bayaan fi Add Ay al-Quran", "ad-Daani (d. 444 AH). The classical treatment of ayah counting and why the traditions differ.")
-            reference("Kitaab Adad Ay al-Quran", "al-AnTaaki (d. 377 AH). The agreed and disputed ayah counts of the Makki, Madani, Koofi, BaSri and Shaami traditions.")
+            reference("an-Nashr fī al-Qirāʾāt al-ʿAshr", "Ibn al-Jazari (d. 833 AH). The standard reference for all ten readings and their chains.")
+            reference("ad-Durrah al-Muḍiyyah", "Ibn al-Jazari. The three readings beyond the seven, Abu Ja‘far, Ya‘qub and Khalaf al-Aashir, recorded as their differences from ash-ShaaTibiyyah.")
+            reference("Ḥirz al-Amānī (ash-Shāṭibiyyah)", "ash-ShaaTibi (d. 590 AH). The seven readings in verse; the reference every later work measures against.")
+            reference("al-Bayān fī ʿAdd Āy al-Qurʾān", "ad-Daani (d. 444 AH). The classical treatment of ayah counting and why the traditions differ.")
+            reference("Kitāb Adad Ay al-Qurʾān", "al-AnTaaki (d. 377 AH). The agreed and disputed ayah counts of the Makki, Madani, Koofi, BaSri and Shaami traditions.")
 
             Link(destination: QiraatProfiles.sourceURL) {
                 HStack {

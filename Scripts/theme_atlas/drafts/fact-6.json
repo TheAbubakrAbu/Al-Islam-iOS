@@ -1,0 +1,194 @@
+[
+ {
+  "theme": "al-aqsa-and-jerusalem",
+  "section": "Mūsā and the Holy Land",
+  "severity": "minor",
+  "before": "Allah then forbade it to them for forty years, while they wandered through the land. ['5:26']",
+  "after": "Allah then forbade it for forty years to those of them who were defiantly disobedient, while they wandered through the land. ['5:26']",
+  "why": "The ban read as if Allah forbade the land for no reason straight after giving it; 5:26 gives the reason in its own words."
+ },
+ {
+  "theme": "forbidden-fasting-days",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) forbade fasting on the two Eid days, joining one day's fast to the next, and fasting Friday by itself. ['Sahih al-Bukhari 1990', 'Sahih al-Bukhari 1964', 'Sahih al-Bukhari 1985']",
+  "after": "The Prophet (ﷺ) forbade fasting on the two Eid days and joining one day's fast to the next, and said not to fast Friday by itself. ['Sahih al-Bukhari 1990', 'Sahih al-Bukhari 1964', 'Sahih al-Bukhari 1985']",
+  "why": "In 1985 he says that none should fast on Friday unless with a day beside it; 'forbade' put it level with the two Eids, and the four schools do not all even dislike it."
+ },
+ {
+  "theme": "forbidden-fasting-days",
+  "section": "Friday or Saturday by itself",
+  "severity": "should",
+  "before": "Scholars differ on whether fasting Saturday by itself is disliked. [no number]",
+  "after": "Scholars differ on whether fasting Friday or Saturday by itself is disliked. [no number]",
+  "why": "The schools differ on Friday by itself as well (Abu Hanifa and Malik did not dislike it); naming only Saturday made Friday look settled."
+ },
+ {
+  "theme": "handling-the-quran",
+  "section": "OPENING",
+  "severity": "minor",
+  "before": "A letter of the Prophet (ﷺ) said that only one who is pure must touch the Quran, and Allah says to seek refuge in Him from Satan when reciting it. ['Mishkat al-Masabih 465', '16:98']",
+  "after": "A letter of the Prophet (ﷺ) said that only someone who is pure may touch the Quran, and Allah says to seek refuge in Him from Satan when reciting it. ['Mishkat al-Masabih 465', '16:98']",
+  "why": "'Only one who is pure must touch' reads in plain English like a duty to touch it."
+ },
+ {
+  "theme": "handling-the-quran",
+  "section": "Touching it, and purity",
+  "severity": "serious",
+  "before": "Allah says of the noble Quran that none touch it except the purified. ['56:77', '56:79'] | A letter the Prophet (ﷺ) sent to Amr ibn Hazm said that only one who is pure must touch it. ['Mishkat al-Masabih 465'] | Scholars differ on whether the verse means people or the angels, and on whether a phone screen is treated like a copy. [no number]",
+  "after": "Allah says that the noble Quran is in a well-protected Register, and that none touch it except the purified. ['56:77', '56:78', '56:79'] | A letter the Prophet (ﷺ) sent to Amr ibn Hazm said that only someone who is pure may touch it. ['Mishkat al-Masabih 465'] | The four schools ask for wudu to touch a copy; scholars differ on whether the verse means angels, and whether a phone counts. [no number]",
+  "why": "Two faults. The verse was tied straight to the copy in our hands with 56:78 (the well-protected Register) left out, which is why scholars differ on whom it means. And 'Scholars differ' on the verse alone let a reader think wudu is disputed among the four schools, when all four ask for it before touching a copy; only the phone screen is an open question today."
+ },
+ {
+  "theme": "riba",
+  "section": "Trade is allowed and ribā forbidden",
+  "severity": "serious",
+  "before": "Whoever receives an admonition from his Lord and stops may have what is past, and his affair rests with Allah. ['2:275'] | Whoever returns to it is warned of abiding in the Fire. ['2:275']",
+  "after": "Whoever is admonished by his Lord and stops may have what is past, and his affair rests with Allah; whoever returns to it is warned of abiding eternally in the Fire. ['2:275'] | Scholars explain \"eternally\" as for one who holds interest lawful, not for a believer who sins. [no number]",
+  "why": "2:275 says 'they will abide eternally therein'; 'eternally' had been dropped, and a reader who opens the verse finds it. It is now said, with the explanation of Ahl as-Sunnah, so that it is not a closed door to a Muslim who took interest."
+ },
+ {
+  "theme": "riba",
+  "section": "Like for like, hand to hand",
+  "severity": "should",
+  "before": "When Bilal swapped two measures of poor dates for one of fine dates, he called it riba and said to sell for money first. ['Sahih al-Bukhari 2312']",
+  "after": "When Bilal swapped two measures of poor dates for one of fine dates, the Prophet called it riba and told him to sell the poor dates for money first. ['Sahih al-Bukhari 2312']",
+  "why": "'When Bilal swapped ... he called it riba' made Bilal the speaker; it is the Prophet who says it."
+ },
+ {
+  "theme": "debt",
+  "section": "Repaying, and repaying well",
+  "severity": "minor",
+  "before": "He repaid a camel with an older one, and said that the best are those who repay most handsomely. ['Sahih al-Bukhari 2393']",
+  "after": "The Prophet repaid a camel with an older one, and said that the best are those who repay most handsomely. ['Sahih al-Bukhari 2393']",
+  "why": "'He' followed a sentence about a wealthy person who delays."
+ },
+ {
+  "theme": "debt",
+  "section": "The weight of a debt left unpaid",
+  "severity": "should",
+  "before": "A debt stays after death: a believer's soul is suspended by it until it is settled for him, the Prophet (ﷺ) said. ['Jami` at-Tirmidhi 1078'] | Even a martyr is forgiven every sin except debt. ['Sahih Muslim 1886a'] | The Prophet held back from leading the funeral prayer of a man who owed three dinars, until Abu Qatada promised to pay them. ['Sahih al-Bukhari 2289']",
+  "after": "A believer's soul is suspended by his debt until it is settled for him, the Prophet (ﷺ) said, and a martyr is forgiven every sin except debt. ['Jami` at-Tirmidhi 1078', 'Sahih Muslim 1886a'] | He did not lead one debtor's funeral prayer until Abu Qatada promised to pay. ['Sahih al-Bukhari 2289'] | Scholars explain this as about one who could repay and did not, not one who meant to repay and was unable. [no number]",
+  "why": "Someone who owes and cannot pay read three heavy narrations with no way out. Scholars (Ibn Abd al-Barr, al-Qurtubi and others) take them as about one who could repay and did not; Sahih al-Bukhari 2387 in this theme says that Allah repays for whoever meant to. The first sentences are shortened to make room."
+ },
+ {
+  "theme": "debt",
+  "section": "Seeking refuge from debt",
+  "severity": "minor",
+  "before": "Asked why, he said that a person in debt tells lies when he speaks and breaks his promises. ['Sahih al-Bukhari 2397']",
+  "after": "Asked why he so often sought refuge from debt, he said that a person in debt tells lies when he speaks and breaks his promises. ['Sahih al-Bukhari 2397']",
+  "why": "2397 asks why he so often sought refuge from debt, not from the worry and grief of the sentence before."
+ },
+ {
+  "theme": "dogs",
+  "section": "The vessel a dog has licked",
+  "severity": "minor",
+  "before": "Scholars differ on whether a dog's saliva and coat are impure (najis), and so on whether skin or clothes it has touched need washing. [no number]",
+  "after": "Scholars differ on whether a dog's saliva and coat are impure (najis), and therefore on whether skin or clothes it has touched need washing. [no number]",
+  "why": "'and so on whether' reads as 'and so on'."
+ },
+ {
+  "theme": "dogs",
+  "section": "Mercy shown to a thirsty dog",
+  "severity": "serious",
+  "before": "He said that there is a reward for serving any living creature. ['Sahih al-Bukhari 2363']",
+  "after": "The Prophet said that there is a reward for serving any living creature. ['Sahih al-Bukhari 2363']",
+  "why": "'Allah also forgave a prostitute ... He said that there is a reward' made Allah the speaker of the Prophet's words."
+ },
+ {
+  "theme": "lowering-the-gaze",
+  "section": "The command to lower the gaze",
+  "severity": "should",
+  "before": "Ibn Abbas likened the adultery of the eyes, a forbidden gaze, to minor sins. ['Sahih al-Bukhari 6243']",
+  "after": "The Prophet called a forbidden gaze the adultery of the eyes, and Ibn Abbas knew nothing closer than this to the minor sins (lamam). ['Sahih al-Bukhari 6243']",
+  "why": "The words 'the adultery of the eyes' are the Prophet's, reported by Abu Hurayrah; they were given to Ibn Abbas, who only compared them to minor sins (lamam)."
+ },
+ {
+  "theme": "lowering-the-gaze",
+  "section": "Guarding one's chastity",
+  "severity": "should",
+  "before": "Scholars differ on whether masturbation is forbidden in every case. [no number]",
+  "after": "The four schools generally forbid masturbation, but scholars differ on whether fear of falling into adultery excuses it. [no number]",
+  "why": "True as it stood, but it read as an open question. The Malikis, Shafiis and Hanbalis hold it forbidden and the Hanafis hold it prohibitively disliked; the known difference is the excuse of someone who fears falling into adultery."
+ },
+ {
+  "theme": "hair-and-beard",
+  "section": "The practices of fiṭrah",
+  "severity": "serious",
+  "before": "Anas said that these were not to be neglected for more than forty nights. ['Sahih Muslim 258']",
+  "after": "Anas said that the moustache, the nails, and the hair of the armpits and the pubes were not to be neglected for more than forty nights. ['Sahih Muslim 258']",
+  "why": "The forty nights in Muslim 258 are for the moustache, the nails, the armpits and the pubes; 'these' stretched them to circumcision and to letting the beard grow."
+ },
+ {
+  "theme": "hair-and-beard",
+  "section": "Dyeing grey hair, and black dye",
+  "severity": "minor",
+  "before": "Grey hair may be dyed, but not black: the Prophet (ﷺ) said to change a man's white hair with something but avoid black. ['Sahih Muslim 2102b']",
+  "after": "Grey hair may be dyed: the Prophet (ﷺ) said to change a man's white hair with something, but to avoid black. ['Sahih Muslim 2102b']",
+  "why": "'but not black' stated as settled what the last sentence says scholars differ on; the Prophet's own words carry it."
+ },
+ {
+  "theme": "altering-creation",
+  "section": "Tattooing, plucking and filing the teeth",
+  "severity": "should",
+  "before": "Ibn Masud said the same of women who remove facial hair or space their teeth to look beautiful, changing what Allah created. ['Sahih al-Bukhari 5931']",
+  "after": "Ibn Masud said that Allah and the Prophet cursed women who remove facial hair or space their teeth to look beautiful, changing what Allah created. ['Sahih al-Bukhari 5931']",
+  "why": "In 5931 Ibn Masud gives the curse as Allah's and the Prophet's; 'said the same' left it looking like his own opinion."
+ },
+ {
+  "theme": "sleep-etiquette",
+  "section": "Words said before sleeping and on waking",
+  "severity": "should",
+  "before": "He confirmed that Ayat al-Kursi in bed brings a guard from Allah until morning, and said that the last two verses of al-Baqarah at night are sufficient. ['Sahih al-Bukhari 5010', 'Sahih al-Bukhari 5009']",
+  "after": "He confirmed what a night visitor told Abu Hurayrah, that Ayat al-Kursi in bed brings a guard from Allah until morning, and said that the last two verses of al-Baqarah at night are sufficient. ['Sahih al-Bukhari 5010', 'Sahih al-Bukhari 5009']",
+  "why": "The words on Ayat al-Kursi are spoken in 5010 by the thief who came to Abu Hurayrah; the Prophet confirmed them. A reader who opens it must not feel that this was left out."
+ },
+ {
+  "theme": "medicine",
+  "section": "Plague and contagion",
+  "severity": "minor",
+  "before": "words Sahih al-Bukhari 5771: suffering from a disease should not be mixed up with healthy cattle",
+  "after": "words Sahih al-Bukhari 5771: The cattle (sheep, cows, camels, etc.) suffering from a disease should not be mixed up with healthy cattle",
+  "why": "The run had no subject: 'suffering from a disease should not be mixed up' made no sense alone."
+ },
+ {
+  "theme": "naming-and-newborns",
+  "section": "The ʿaqīqah",
+  "severity": "should",
+  "before": "An aqiqah is sacrificed for a newborn: two sheep for a boy and one for a girl, the Prophet (ﷺ) said. ['Sunan Abi Dawud 2834'] | It is made on a boy's seventh day, when his head is shaved and he is named. ['Sunan Abi Dawud 2838'] | For al-Hasan he offered one sheep, and had his hair's weight given in silver as charity. ['Jami` at-Tirmidhi 1519']",
+  "after": "An aqiqah is two sheep for a boy and one for a girl, the Prophet (ﷺ) said, and a boy's is made on the seventh day, when his head is shaved and he is named. ['Sunan Abi Dawud 2834', 'Sunan Abi Dawud 2838'] | For al-Hasan he offered one sheep, and had his hair's weight given in silver as charity. ['Jami` at-Tirmidhi 1519'] | Scholars differ on whether an aqiqah is a duty, recommended or only allowed. [no number]",
+  "why": "The schools differ on its standing (the Hanafis do not hold it to be a sunnah like the others, and some early scholars held it a duty), and a family that cannot afford it would act on this. The first two sentences are joined to make room; nothing is dropped."
+ },
+ {
+  "theme": "naming-and-newborns",
+  "section": "Sons and daughters are Allah's gift",
+  "severity": "should",
+  "before": "He condemns those who grieve at the news of a girl and think of keeping her in humiliation or burying her. ['16:58', '16:59']",
+  "after": "Of those who grieve at the news of a girl and think of keeping her in humiliation or burying her, He says that evil is what they decide. ['16:58', '16:59']",
+  "why": "16:59 says 'evil is what they decide' of keeping her in humiliation or burying her; 'condemns those who grieve' was wider than the verse and hard on a parent who was only disappointed."
+ },
+ {
+  "theme": "naming-and-newborns",
+  "section": "Sons and daughters are Allah's gift",
+  "severity": "should",
+  "before": "Scholars explain \"the male is not like the female,\" in the story of Maryam's birth, as about temple service, not worth. [no number]",
+  "after": "Scholars explain \"the male is not like the female,\" in the story of Maryam's birth, as about serving in the temple. [no number]",
+  "why": "The temple service is the well-known explanation; 'not worth' is a modern gloss that the classical commentaries do not state in one voice, so it comes out."
+ },
+ {
+  "theme": "awrah",
+  "section": "The thigh, and from navel to knee",
+  "severity": "should",
+  "before": "words Sunan Abi Dawud 4114: he should not look at her private part below the navel and above the knees.",
+  "after": "words Sunan Abi Dawud 4114: When one of you marries his female servant to his slave or to his employee, he should not look at her private part below the navel and above the knees.",
+  "why": "Cut to its second half, 'her' read as any woman, even a man's own wife. The narration is about a servant he has married to another man."
+ },
+ {
+  "theme": "awrah",
+  "section": "Bathhouses and undressing outside the home",
+  "severity": "should",
+  "before": "Scholars explain this as undressing where others may see, not every other place. [no number]",
+  "after": "Scholars explain this as undressing where others may see, and differ on whether a covered woman may use a bathhouse. [no number]",
+  "why": "The scholars' sentence was right for the narration of Aishah but left a woman entering a bathhouse as settled; the schools differ when she stays covered (Hanafis allow it, Hanbalis want a need)."
+ }
+]

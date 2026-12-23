@@ -69,7 +69,9 @@ struct NameOfAllah: Identifiable, Equatable {
         let stripped = s
             .normalizingArabicIndicDigitsToWestern
             .filter { !unwanted.contains($0) }
-        return (stripped.applyingTransform(.stripDiacritics, reverse: false) ?? stripped).lowercased()
+        // The Latin marks first: stripping accents alone leaves ʿ and ʾ standing in "Al-ʿAlīm".
+        let plain = stripped.foldingLatinDiacritics
+        return (plain.applyingTransform(.stripDiacritics, reverse: false) ?? plain).lowercased()
     }
 
     private static func parseFirstFound(_ found: String) -> (surah: Int, ayah: Int)? {
@@ -382,11 +384,13 @@ final class NamesViewModel: ObservableObject {
             return cached
         }
 
+        let spellings = LatinSpelling.alternatives(of: cleanedQuery)
         let direct = namesOfAllah.filter { name in
             if cleanedQuery.allSatisfy(\.isNumber), let n = Int(cleanedQuery) {
                 return name.number == n
             }
-            return name.searchTokens.contains { $0.contains(cleanedQuery) } || Int(cleanedQuery) == name.number
+            return name.searchTokens.contains { $0.contains(cleanedQuery) || $0.containsAny(of: spellings) }
+                || Int(cleanedQuery) == name.number
         }
         // Nothing spelled that way: fold the spelling and ask again. A fallback only, so every query
         // that already finds a name returns exactly what it did before.
@@ -457,7 +461,9 @@ struct NamesView: View {
         let stripped = s
             .normalizingArabicIndicDigitsToWestern
             .filter { !unwanted.contains($0) }
-        return (stripped.applyingTransform(.stripDiacritics, reverse: false) ?? stripped).lowercased()
+        // The Latin marks first: stripping accents alone leaves ʿ and ʾ standing in "Al-ʿAlīm".
+        let plain = stripped.foldingLatinDiacritics
+        return (plain.applyingTransform(.stripDiacritics, reverse: false) ?? plain).lowercased()
     }
 
     private var filteredNames: [NameOfAllah] {
@@ -508,9 +514,9 @@ struct NamesView: View {
         let texts = names.map { "\($0.transliteration) \($0.meaning) \($0.otherNames.joined(separator: " ")) \($0.desc)" }
         // Keyed by the name's number, so index -> name resolution survives any reorder of the source.
         let keys = names.map { String($0.number) }
-        // v4 (2026-11-27): respelled again (prophets and common names plain, ظ as Dh, hadith books as the
-        // Hadith tab writes them; Scripts/transliteration.py), so an earlier build in Caches holds stale texts.
-        semanticEngine.prepare(corpusID: Self.semanticCorpusID, version: "v4-\(texts.count)", texts: texts, keys: keys)
+        // v5 (2026-12-22): respelled with marks (Scripts/transliteration_marks.py), which the engine folds away
+        // before it embeds a word, so an earlier build in Caches holds stale texts.
+        semanticEngine.prepare(corpusID: Self.semanticCorpusID, version: "v5-\(texts.count)", texts: texts, keys: keys)
     }
 
     private func runAISearch(query: String) {
@@ -1844,7 +1850,7 @@ func nameContextItems(_ name: NameOfAllah, isFavorite: Bool, onScrollTo: (() -> 
         MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
             NameSharePresenter.shared.present(name)
         }
-        MenuRowButton(String(localized: "View Fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right") {
+        MenuRowButton(String(localized: "Full Screen"), systemImage: "arrow.up.left.and.arrow.down.right") {
             FocusOverlayPresenter.shared.present(.name(name))
         }
     }

@@ -65,7 +65,7 @@ final class HadithTabReturnTests: XCTestCase {
             if element.elementType == .staticText { texts.append(element) }
         }
         let floor = app.frame.height * 0.2
-        let titles = texts.filter { $0.label == "Sahih al-Bukhari" && $0.frame.minY > floor && $0.frame.maxY < app.frame.height }
+        let titles = texts.filter { $0.label == "Ṣaḥīḥ al-Bukhārī" && $0.frame.minY > floor && $0.frame.maxY < app.frame.height }
         guard let title = titles.min(by: { $0.frame.minY < $1.frame.minY }) else { return nil }
         let number = texts
             .filter { abs($0.frame.midY - title.frame.midY) < 4 && $0.frame.maxX <= title.frame.minX + 1

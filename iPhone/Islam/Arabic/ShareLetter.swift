@@ -18,7 +18,7 @@ extension LetterData {
 
     /// The name a Share sheet and a link's title give the letter: "Baa".
     var shareTitle: String {
-        transliteration.prefix(1).localizedUppercase + transliteration.dropFirst()
+        transliteration
     }
 }
 
@@ -297,14 +297,11 @@ struct LetterShareSheet: View {
 
     private var optionsMenu: some View {
         Menu {
-            Picker("Arabic Font", selection: shareFaceBinding) {
-                Text("Uthmaani").tag(Settings.IslamArabicFace.uthmani)
-                Text("IndoPak").tag(Settings.IslamArabicFace.indopak)
-                Text("Hijaazi").tag(Settings.IslamArabicFace.hijazi)
-                Text("Koofi").tag(Settings.IslamArabicFace.kufi)
-                Text("Basic").tag(Settings.IslamArabicFace.basic)
-            }
-            .pickerStyle(.menu)
+            ArabicFaceMenuRows(
+                uthmani: String(localized: "Uthmaani"), indopak: String(localized: "IndoPak"),
+                hijazi: String(localized: "Hijaazi"), kufi: String(localized: "Koofi"),
+                selection: shareFaceBinding.wrappedValue
+            ) { shareFaceBinding.wrappedValue = $0 }
         } label: {
             Image(systemName: "slider.horizontal.3")
         }

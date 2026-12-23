@@ -19,15 +19,15 @@ struct ProphetsPicturesView: View {
                 FaithFigure("imranTree")
             }
             FaithPart("ACROSS THE QURAN", "text.book.closed") {
-                FaithDrawing(title: "Where each prophet is named", note: "The surahs run from left to right, 1 to 114. The darker the mark, the more of that surah\u{2019}s ayahs name him. Touch a mark to read it; tap a name for his story.") { ProphetsAcrossSurahs() }
+                FaithDrawing(title: "Where each prophet is named", note: "The sūrahs run from left to right, 1 to 114. The darker the mark, the more of that sūrah\u{2019}s āyahs name him. Touch a mark to read it; tap a name for his story.") { ProphetsAcrossSurahs() }
             }
             FaithPart("THE LANDS", "map") {
-                FaithFigure("nationsMap", opens: ["Al-Hijr": "StorySalihView", "Madyan": "StoryShuaybView", "Makkah": "StoryKabahView", "Dead Sea": "StoryLutView", "Memphis": "StoryMusaEarlyView", "Ma\u{2019}rib": "StoryNationsView", "Nuh": "StoryNuhView", "\u{2018}Ad": "StoryHudView", "Thamud": "StorySalihView"])
+                FaithFigure("nationsMap", opens: ["Al-Ḥijr": "StorySalihView", "Madyan": "StoryShuaybView", "Makkah": "StoryKabahView", "Dead Sea": "StoryLutView", "Memphis": "StoryMusaEarlyView", "Maʾrib": "StoryNationsView", "Nūḥ": "StoryNuhView", "ʿĀd": "StoryHudView", "Thamūd": "StorySalihView"])
                 FaithFigure("ibrahimMap")
                 FaithFigure("musaMap")
                 NavigationLink { LazyDestination { AtlasView() } } label: { AtlasDoorLabel() }
             }
-            FaithPart("THE NATIONS", "person.3") { FaithFigure("nationsBars", opens: ["Pharaoh": "StoryMusaEarlyView", "Thamud": "StorySalihView", "\u{2018}Ad": "StoryHudView", "Madyan": "StoryShuaybView", "Saba\u{2019}": "StoryNationsView"]) }
+            FaithPart("THE NATIONS", "person.3") { FaithFigure("nationsBars", opens: ["Pharaoh": "StoryMusaEarlyView", "Thamūd": "StorySalihView", "ʿĀd": "StoryHudView", "Madyan": "StoryShuaybView", "Sabaʾ": "StoryNationsView"]) }
         }
     }
 }
@@ -38,7 +38,7 @@ struct CompanionsPicturesView: View {
         FaithPicturesPage(title: FaithPictures.companions.title) {
             FaithPart("HIS FAMILY", "house") {
                 FaithFigure("propheticFamily", opens: ["muhammad": "SeerahView", "khadijah": "CompanionKhadijahAishahView", "ali": "CompanionAliView", "fatimah": "CompanionFatimahView", "hasan": "CompanionFatimahView", "husayn": "CompanionFatimahView", "hamzah": "CompanionUnclesView", "abbas": "CompanionUnclesView", "abutalib": "CompanionUnclesView"])
-                FaithFigure("wivesLives", opens: ["Khadijah": "CompanionKhadijahAishahView", "A\u{2019}ishah": "CompanionKhadijahAishahView"])
+                FaithFigure("wivesLives", opens: ["Khadījah": "CompanionKhadijahAishahView", "ʿĀʾishah": "CompanionKhadijahAishahView"])
             }
             FaithPart("HIS LIFE", "calendar.day.timeline.left") {
                 FaithFigure("seerahYears")
@@ -46,11 +46,11 @@ struct CompanionsPicturesView: View {
                 FaithFigure("battlesMap")
             }
             FaithPart("THE CALIPHS", "building.columns") {
-                FaithFigure("caliphYears", opens: ["Abu Bakr": "CompanionAbuBakrView", "Umar": "CompanionUmarView", "Uthman": "CompanionUthmanView", "Ali": "CompanionAliView", "Al-Hasan": "CompanionFatimahView"])
-                FaithFigure("caliphLands", opens: ["Abu Bakr": "CompanionAbuBakrView", "Umar": "CompanionUmarView", "Uthman": "CompanionUthmanView"])
+                FaithFigure("caliphYears", opens: ["Abū Bakr": "CompanionAbuBakrView", "ʿUmar": "CompanionUmarView", "ʿUthmān": "CompanionUthmanView", "ʿAlī": "CompanionAliView", "Al-Ḥasan": "CompanionFatimahView"])
+                FaithFigure("caliphLands", opens: ["Abū Bakr": "CompanionAbuBakrView", "ʿUmar": "CompanionUmarView", "ʿUthmān": "CompanionUthmanView"])
             }
             FaithPart("WHO CARRIED HIS WORDS", "text.quote") {
-                FaithFigure("narratorBars", opens: ["Abu Hurayrah": "CompanionAbuHurayrahView", "A\u{2019}ishah": "CompanionKhadijahAishahView"])
+                FaithFigure("narratorBars", opens: ["Abū Hurayrah": "CompanionAbuHurayrahView", "ʿĀʾishah": "CompanionKhadijahAishahView"])
                 FaithFigure("companionCities")
                 NavigationLink { LazyDestination { AtlasView() } } label: { AtlasDoorLabel() }
             }
@@ -73,7 +73,7 @@ struct PreservationPicturesView: View {
             }
             #if HAS_QURAN
             FaithPart("HOW IT CAME DOWN", "arrow.down") {
-                FaithDrawing(title: "The surahs as they came down", note: "A column for each surah, as tall as its ayahs. The order of revelation is the one most often printed; the scholars differ over some of it, and many surahs came down in parts.") { SurahsAsTheyCame() }
+                FaithDrawing(title: "The sūrahs as they came down", note: "A column for each sūrah, as tall as its āyahs. The order of revelation is the one most often printed; the scholars differ over some of it, and many sūrahs came down in parts.") { SurahsAsTheyCame() }
             }
             #endif
             FaithPart("GATHERED AND COPIED", "doc.on.doc") {
@@ -99,8 +99,8 @@ struct HadithSciencePicturesView: View {
                 FaithFigure("hadithParts")
             }
             FaithPart("HOW IT IS TESTED", "checkmark.seal") {
-                FaithFigure("sahihTests", opens: ["Connected": "HadithScienceBreaksView", "Upright": "HadithScienceRijalView", "Precise": "HadithScienceRijalView", "Not odd": "HadithSciencesView", "No hidden flaw": "HadithSciencesView", "Sahih": "HadithScienceGradesView"])
-                FaithFigure("gradeLines")
+                FaithFigure("sahihTests", opens: ["Connected": "HadithScienceBreaksView", "Upright": "HadithScienceRijalView", "Precise": "HadithScienceRijalView", "Not odd": "HadithSciencesView", "No hidden flaw": "HadithSciencesView", "Ṣaḥīḥ": "HadithScienceGradesView"])
+                FaithFigure("chainCuts")
                 FaithFigure("narratorRanks")
             }
             FaithPart("HOW MANY CARRIED IT", "person.3") { FaithFigure("ahadLadder") }
@@ -130,8 +130,8 @@ struct PillarsPicturesView: View {
     /// Sixty years of worship, by the lunar year of 354 days.
     static let lifetime: [(name: String, says: String, symbol: String, paint: Int, page: String)] = {
         let years = 60, days = 354
-        return [("Prayers", (5 * days * years).formatted(), "sun.max.fill", 2, "SalahView"), ("Rak\u{2018}ah", (17 * days * years).formatted(), "arrow.up.arrow.down", 1, "SalahView"),
-                ("Ramadans", years.formatted(), "moon.fill", 4, "SawmView"), ("Times zakah falls due", "up to \(years)", "scalemass.fill", 5, "ZakahView"), ("Hajj", "once", "cube.fill", 0, "HajjView"), ("Shahadah", "always", "quote.bubble.fill", 3, "ShahadahView")]
+        return [("Prayers", (5 * days * years).formatted(), "sun.max.fill", 2, "SalahView"), ("Rakʿah", (17 * days * years).formatted(), "arrow.up.arrow.down", 1, "SalahView"),
+                ("Ramaḍāns", years.formatted(), "moon.fill", 4, "SawmView"), ("Times zakāh falls due", "up to \(years)", "scalemass.fill", 5, "ZakahView"), ("Ḥajj", "once", "cube.fill", 0, "HajjView"), ("Shahādah", "always", "quote.bubble.fill", 3, "ShahadahView")]
     }()
 
     var body: some View {
@@ -141,7 +141,7 @@ struct PillarsPicturesView: View {
                 FaithFigure("rakahDots")
             }
             FaithPart("ACROSS A YEAR", "calendar") {
-                FaithFigure("fastYear", opens: ["Ramadan": "SawmView", "Ashura": "SacredMonthsView", "Sha\u{2018}ban": "VoluntaryFastsView", "Six of Shawwal": "VoluntaryFastsView", "The day of Arafah": "VoluntaryFastsView"])
+                FaithFigure("fastYear", opens: ["Ramaḍān": "SawmView", "ʿĀshūrāʾ": "SacredMonthsView", "Shaʿbān": "VoluntaryFastsView", "Six of Shawwāl": "VoluntaryFastsView", "The day of ʿArafah": "VoluntaryFastsView"])
                 FaithFigure("zakahCoins")
             }
             FaithPart("ACROSS A LIFE", "infinity") {
@@ -170,19 +170,19 @@ struct GuidesPicturesView: View {
 
     var body: some View {
         FaithPicturesPage(title: FaithPictures.guides.title) {
-            FaithPart("HAJJ", "map") {
-                FaithFigure("hajjMap", opens: all(["The Ka\u{2018}bah", "Mina", "Muzdalifah", "Arafah"], "HowToHajjView"))
-                FaithFigure("hajjDays", opens: all(["Mina", "Arafah", "Muzdalifah", "Eid", "Mina again", "Farewell"], "HowToHajjView"))
+            FaithPart("ḤAJJ", "map") {
+                FaithFigure("hajjMap", opens: all(["The Kaʿbah", "Minā", "Muzdalifah", "ʿArafah"], "HowToHajjView"))
+                FaithFigure("hajjDays", opens: all(["Minā", "ʿArafah", "Muzdalifah", "ʿĪd", "Minā again", "Farewell"], "HowToHajjView"))
                 FaithFigure("miqatMap")
             }
-            FaithPart("UMRAH", "arrow.triangle.2.circlepath") {
-                FaithFigure("umrahSteps", opens: all(["Ihram", "Tawaf", "Sa\u{2018}i", "Hair"], "HowToUmrahView"))
+            FaithPart("ʿUMRAH", "arrow.triangle.2.circlepath") {
+                FaithFigure("umrahSteps", opens: all(["Iḥrām", "Ṭawāf", "Saʿy", "Hair"], "HowToUmrahView"))
                 FaithFigure("tawafPlan")
                 FaithFigure("saiWalk")
             }
-            FaithPart("WUDU", "drop") { FaithFigure("wuduSteps", opens: all(["Hands", "Mouth and nose", "Face", "Arms", "Head", "Feet"], "WudhuView")) }
+            FaithPart("WUḌŪʾ", "drop") { FaithFigure("wuduSteps", opens: all(["Hands", "Mouth and nose", "Face", "Arms", "Head", "Feet"], "WudhuView")) }
             FaithPart("THE PRAYER", "figure.mind.and.body") {
-                FaithFigure("prayerSteps", opens: all(["Takbir", "Standing", "Ruku\u{2018}", "Rise", "Sit", "Sujud", "Next rak\u{2018}ah"], "HowToPrayView"))
+                FaithFigure("prayerSteps", opens: all(["Takbīr", "Standing", "Rukūʿ", "Rise", "Sit", "Sujūd", "Next rakʿah"], "HowToPrayView"))
                 FaithFigure("sevenBones")
                 FaithFigure("travelRakah")
             }

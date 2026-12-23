@@ -130,7 +130,7 @@ final class HadithNarratorsTests: XCTestCase {
         XCTAssertEqual(all.count, pack.narratorCount)
         XCTAssertEqual(all.map(\.id), Array(1...pack.narratorCount), "the index is by id")
         let ibnMasud = try XCTUnwrap(all.first { $0.key == "عبد الله بن مسعود" }, "Ibn Mas'ud has a page")
-        XCTAssertEqual(ibnMasud.english, "Abdullah ibn Mas'ud")
+        XCTAssertEqual(ibnMasud.english, "ʿAbdullāh ibn Masʿūd")
         XCTAssertEqual(ibnMasud.generation, 1, "a Companion")
         XCTAssertGreaterThan(ibnMasud.narrations, 400, "his students' bare عبد الله is his")
         XCTAssertTrue(ibnMasud.forms.contains { HadithIsnadEnglish.fold($0.name) == "ابن مسعود" }, "\(ibnMasud.forms)")
@@ -163,7 +163,7 @@ final class HadithNarratorsTests: XCTestCase {
         XCTAssertNil(all.first { $0.english == "Li" || $0.english.hasPrefix("Li ") })
 
         let ali = try XCTUnwrap(all.first { $0.key.hasPrefix("علي بن ابي طالب") }, "Ali ibn Abi Talib has a page")
-        XCTAssertEqual(ali.english, "Ali ibn Abi Talib")
+        XCTAssertEqual(ali.english, "ʿAlī ibn Abī Ṭālib")
         XCTAssertEqual(HadithIsnadEnglish.fold(ali.name), "علي بن ابي طالب", ali.name)
         XCTAssertEqual(ali.generation, 1, "a Companion")
         XCTAssertGreaterThan(ali.fromProphet, 500)
@@ -178,7 +178,7 @@ final class HadithNarratorsTests: XCTestCase {
             let profile = try XCTUnwrap(all.first { $0.key == key || $0.key.hasPrefix(key + " ") }, key)
             XCTAssertEqual(profile.teacher, 0, key)
         }
-        let khudri = try XCTUnwrap(all.first { $0.english == "Abu Sa'id al-Khudri" })
+        let khudri = try XCTUnwrap(all.first { $0.english == "Abū Saʿīd al-Khudrī" })
         XCTAssertEqual(khudri.teacher, 0)
         XCTAssertGreaterThan(khudri.fromProphet, 1_000)
 
@@ -230,8 +230,8 @@ final class HadithNarratorsTests: XCTestCase {
         for node in nodes.dropFirst() {
             XCTAssertFalse(node.name.isEmpty, node.arabic)
         }
-        XCTAssertEqual(nodes.dropFirst().first?.name, "Umar ibn al-Khattab")
-        XCTAssertEqual(chain.bottom.first?.nodes.first?.name, "al-Bukhari")
+        XCTAssertEqual(nodes.dropFirst().first?.name, "ʿUmar ibn al-Khaṭṭāb")
+        XCTAssertEqual(chain.bottom.first?.nodes.first?.name, "al-Bukhārī")
         let subtitles = (chain.top + chain.bottom).compactMap(\.subtitle)
         XCTAssertTrue(subtitles.contains("narrated to us"), "\(subtitles)")
         XCTAssertTrue(subtitles.contains("I heard"), "\(subtitles)")
@@ -396,10 +396,10 @@ final class HadithNarratorsTests: XCTestCase {
         model.query = "aishah"
         XCTAssertTrue(model.isNarrowed)
         // Her page is titled in full since 2026-12-13, by the fullest form the books write of her.
-        XCTAssertTrue(model.buckets.flatMap(\.rows).contains { $0.english == "A'ishah Umm al-Mu'minin" })
+        XCTAssertTrue(model.buckets.flatMap(\.rows).contains { $0.english == "ʿĀʾishah Umm al-Muʾminīn" })
         XCTAssertLessThan(model.shown, 100)
         model.query = "عائشة"
-        XCTAssertTrue(model.buckets.flatMap(\.rows).contains { $0.english == "A'ishah Umm al-Mu'minin" })
+        XCTAssertTrue(model.buckets.flatMap(\.rows).contains { $0.english == "ʿĀʾishah Umm al-Muʾminīn" })
         model.query = ""
         XCTAssertEqual(model.shown, model.profiles.count)
 
@@ -551,7 +551,7 @@ final class HadithNarratorsTests: XCTestCase {
         }
         let bukhari = try XCTUnwrap(HadithCatalogBook.bySlug["bukhari"])
         XCTAssertTrue(HadithCatalogBook.droppingAuthorInBrackets(bukhari.longDescription, authorArabic: bukhari.authorArabic)
-            .hasPrefix("Compiled over sixteen years by Imam al-Bukhari, who sifted its 7,277 hadiths (numbered up to 7,563"))
+            .hasPrefix("Compiled over sixteen years by Imām al-Bukhārī, who sifted its 7,277 hadiths (numbered up to 7,563"))
         let qudsi = try XCTUnwrap(HadithCatalogBook.bySlug["qudsi40"])
         XCTAssertEqual(HadithCatalogBook.droppingAuthorInBrackets(qudsi.longDescription, authorArabic: qudsi.authorArabic), qudsi.longDescription,
                        "a term the story teaches stays")

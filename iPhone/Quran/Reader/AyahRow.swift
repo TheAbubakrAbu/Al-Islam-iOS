@@ -176,9 +176,6 @@ struct AyahRow: View, Equatable {
     /// or toggles this one when there is nothing to run from (`SurahView.extendSelection`). Nil
     /// falls back to the plain toggle.
     var onExtendSelection: (() -> Void)? = nil
-    /// Starts select mode with THIS ayah already checked: the ⋯ menu's "Select Ayahs". Nil where the
-    /// host has no select mode, and the row is left out of the menu there.
-    var onBeginSelecting: (() -> Void)? = nil
 
     /// Fired when the ayah's actual text block (Arabic / translations) scrolls into view, not just the
     /// row's number/menu header. Drives last-read tracking and automatic khatm marking so an ayah only
@@ -433,10 +430,6 @@ struct AyahRow: View, Equatable {
         settings.setBookmarkNote(surah: surah.id, ayah: ayah.id, note: text)
     }
 
-    private func removeNote() {
-        settings.removeBookmarkNoteWithUndo(surah: surah.id, ayah: ayah.id)
-    }
-
     /// The Arabic as this row shows it. `beginner` overrides the ayah's Beginner Mode choice: the word
     /// features line their meanings up against the UNSPACED words and then draw the spaced ones.
     private func arabicDisplayText(beginner beginnerOverride: Bool? = nil) -> String {
@@ -504,7 +497,7 @@ struct AyahRow: View, Equatable {
                 ayah.textArabic(for: comparisonQiraahOverride ?? settings.displayQiraahForArabic, surahID: surah.id),
                 whitespace: false
             ).removingArabicDiacriticsAndSigns,
-            transliteration: settings.cleanSearch(ayah.textTransliteration, whitespace: false).removingArabicDiacriticsAndSigns,
+            transliteration: settings.transliterationSearchLanes(ayah.textTransliteration),
             saheeh: settings.cleanSearch(ayah.textEnglishSaheeh, whitespace: false).removingArabicDiacriticsAndSigns,
             mustafa: settings.cleanSearch(ayah.textEnglishMustafa, whitespace: false).removingArabicDiacriticsAndSigns,
             other: settings.otherMeaning(surah: surah.id, ayah: ayah.id)
@@ -1067,16 +1060,15 @@ struct AyahRow: View, Equatable {
     /// taps; and down only the header's own 2 pt of padding, short of the Arabic line under them. The
     /// control's label wears the slop as padding and the control takes it back as negative padding, so
     /// the row's layout does not move.
-    private static let playHitSlop = EdgeInsets(top: 8, leading: 4, bottom: 2, trailing: 2)
     private static let ellipsisHitSlop = EdgeInsets(top: 8, leading: 2, bottom: 2, trailing: 8)
 
-    /// A header control's icon wearing its hit slop (see `playHitSlop`).
+    /// A header control's icon wearing its hit slop (see `ellipsisHitSlop`).
     private func headerControlIcon(_ systemName: String, slop: EdgeInsets) -> some View {
         Image(systemName: systemName)
             .resizable()
             .aspectRatio(contentMode: .fit)
             .frame(width: 25, height: 25)
-            .foregroundColor(settings.accentColor.color)
+            .foregroundColor(settings.readerControlInk)
             // The glass is the 28pt slot, the S:A pill's own height, not the glyph's 25: hugging the
             // glyph, the button read 3pt shorter than the pill beside it (Abu, 2026-11-16: "make sure
             // the ellipses button height" matches, in every ayah and hadith row).
@@ -1258,9 +1250,9 @@ struct AyahRow: View, Equatable {
         #if os(iOS)
         // An arrival that names its words by place lights those, not a spelling (`arrivalWords`).
         let placed = hasSearch ? arrivalWordSpans() : nil
+        let marked = hasSearch ? LineSpans() : markedMeaning(markedWords)
         let cross = placed ?? (hasSearch ? crossLanguageSpans(query: activeTerm)
-                                         : (arabic: [NSRange](), saheeh: [NSRange](), mustafa: [NSRange](),
-                                            transliteration: [NSRange]()))
+                                         : (arabic: [], saheeh: marked.saheeh, mustafa: marked.mustafa, transliteration: marked.transliteration))
         let arabicByPlace = placed != nil
         #else
         let cross: (arabic: [NSRange], saheeh: [NSRange], mustafa: [NSRange], transliteration: [NSRange])
@@ -1273,8 +1265,9 @@ struct AyahRow: View, Equatable {
         // Saheeh takes precedence when both translations would be forced. Forced lines are LATCHED (see
         // `latchedForcedLines`) so clearing the arrival doesn't shrink the row and jiggle the list.
         let forcedTranslit = hafsOnly && mTranslit
-        let forcedSaheeh = hafsOnly && (mSaheeh || !cross.saheeh.isEmpty)
-        let forcedMustafa = hafsOnly && (mMustafa || (!cross.mustafa.isEmpty && !forcedSaheeh))
+        // A marked word lights the lines that are on screen and brings up none.
+        let forcedSaheeh = hafsOnly && hasSearch && (mSaheeh || !cross.saheeh.isEmpty)
+        let forcedMustafa = hafsOnly && hasSearch && (mMustafa || (!cross.mustafa.isEmpty && !forcedSaheeh))
         let forcedArabic = !settings.showArabicText && (mArabic || !cross.arabic.isEmpty)
         let forcedNow = [forcedTranslit, forcedSaheeh, forcedMustafa, forcedArabic]
 
@@ -1386,7 +1379,7 @@ struct AyahRow: View, Equatable {
                     if settings.showSimilarAyahCounts, hafsOnly, !isSelecting, !compact {
                         let similarCount = SimilarAyahIndex.shared.count(surah: surah.id, ayah: ayah.id)
                         if similarCount.ayahs > 0 {
-                            SimilarAyahCountChip(count: similarCount, accent: settings.accentColor.color) {
+                            SimilarAyahCountChip(count: similarCount, accent: settings.readerControlInk) {
                                 requestSheet(.secondary(.similarAyahs))
                             }
                             .padding(.leading, 4)
@@ -1431,37 +1424,10 @@ struct AyahRow: View, Equatable {
                                 .frame(width: 28, height: 28)
                         }
 
-                        // Simple Mode folds the play menu into the one ayah menu, whose first action is
-                        // Play This Ayah (Docs/Product/Simple Mode Guide.md).
-                        //
-                        // A tap opens the playback MENU and a hold opens Play Custom Range (Abu, 2026-10-23:
-                        // "return it as a menu... if you hold it open custom range"). The ⋯ beside it has the
-                        // same tap / hold shape (`ShortcutMenu`), so the pair behaves alike. For two days
-                        // (2026-10-21) the tap played and the hold opened the menu. Until 2026-11-01 a double
-                        // tap played from here to the end of the surah; it went with every other menu
-                        // button's double tap (Abu: "lag ... check all menus"), because a double-tap shortcut
-                        // made every plain tap wait out UIKit's double-tap interval before the menu opened.
-                        // Play From Ayah is a row of the menu. The one ayah stays the text's double tap
-                        // (`ayahDoubleTap`).
-                        if settings.isHafsDisplay, !settings.hides(.ayahPlayMenu) {
-                            ShortcutMenu(
-                                hold: MenuShortcut(String(localized: "Play Custom Range")) {
-                                    settings.hapticFeedback()
-                                    requestSheet(.secondary(.customRange))
-                                }
-                            ) {
-                                Text("Ayah Playback")
-                                    .foregroundStyle(.secondary)
-
-                                ayahPlaybackItems()
-                            } label: {
-                                headerControlIcon("play.circle", slop: Self.playHitSlop)
-                            }
-                            .padding(Self.playHitSlop.negated)
-                            .accessibilityLabel("Ayah Playback")
-                            .accessibilityIdentifier("ayahPlayButton")
-                        }
-
+                        // One button on each ayah (2026-12-23): its menu holds Play This and Custom Range, and More
+                        // Actions the rest of the playback (Choose Reciter, Repeat, Play From Ayah). The ▶
+                        // that stood beside it went with the calmer reader; a double tap on the text still
+                        // plays the ayah (`ayahDoubleTap`).
                         ShortcutMenu(
                             hold: MenuShortcut(String(localized: "Share Ayah")) {
                                 settings.hapticFeedback()
@@ -1473,17 +1439,7 @@ struct AyahRow: View, Equatable {
                             // fit Highlight; the two reader menus stay alike). The bookmark-row,
                             // daily and list-row menus keep theirs, on both sides.
 
-                            // The same list every other ayah menu shows (user rule 2026-09-05: the Quran
-                            // tab's long press, this menu and the page's sheet offer the same actions),
-                            // minus playback: the ▶ beside it IS the playback menu, so Play Ayah is not
-                            // repeated here (Abu, 2026-10-23: "remove that from three ellipses"). Simple
-                            // Mode is the other exception: five actions and More Actions, which opens the
-                            // long-press sheet with all of them (Abu, 2026-10-10).
-                            if settings.hides(.ayahLongMenu) {
-                                simpleMenuBlock(isBookmarked: isBookmarked)
-                            } else {
-                                menuBlock(isBookmarked: isBookmarked)
-                            }
+                            menuBlock(isBookmarked: isBookmarked)
                         } label: {
                             headerControlIcon("ellipsis.circle", slop: Self.ellipsisHitSlop)
                         }
@@ -1520,6 +1476,7 @@ struct AyahRow: View, Equatable {
                     crossTranslit: cross.transliteration,
                     crossSaheeh: cross.saheeh,
                     crossMustafa: cross.mustafa,
+                    contrast: hasSearch ? LineSpans() : markedMeaning(contrastWords),
                     // The place only while the reader is searched: reading in order, the title bar
                     // already says where you are.
                     showsPlace: hafsOnly && !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -1761,6 +1718,59 @@ struct AyahRow: View, Equatable {
     }
     #endif
 
+    /// Spans of the lines under the Arabic.
+    struct LineSpans {
+        var saheeh: [NSRange] = []
+        var mustafa: [NSRange] = []
+        var transliteration: [NSRange] = []
+    }
+
+    /// The Hafs text is on screen, whose words the marks, the recitation and the word card count.
+    private var showsHafsText: Bool {
+        comparisonQiraahOverride.map { $0.isEmpty || $0 == "Hafs" } ?? settings.isHafsDisplay
+    }
+
+    /// What renders `words` (`markedWords`, `contrastWords`) in the lines under the Arabic, by their places (the
+    /// alignment pack, then their own glosses), never by their spelling.
+    private func markedMeaning(_ words: [Int]) -> LineSpans {
+        #if os(iOS)
+        guard !words.isEmpty, showsHafsText, let spans = CrossLanguageWordHighlight.rendering(
+            places: words, surah: surah.id, ayah: ayah, transliteration: settings.showTransliteration) else { return LineSpans() }
+        return LineSpans(saheeh: spans.saheeh, mustafa: spans.mustafa, transliteration: spans.transliteration)
+        #else
+        return LineSpans()
+        #endif
+    }
+
+    /// A line under the Arabic, handed what renders the word lit there now: the one being recited, or the one whose
+    /// card is open. A host of its own, as the Arabic's: a word tick re-renders this line of the playing row and
+    /// nothing else.
+    @ViewBuilder
+    private func withLitWord<Line: View>(@ViewBuilder _ line: @escaping (LineSpans) -> Line) -> some View {
+        #if os(iOS)
+        PlayingWordHost(surah: surah.id, ayahs: [ayah.id], active: isPlayingThis) { playing in
+            line(litMeaning(playing))
+        }
+        #else
+        line(LineSpans())
+        #endif
+    }
+
+    #if os(iOS)
+    private func litMeaning(_ playing: WordHighlightState.PlayingWord?) -> LineSpans {
+        guard playing != nil || openWordIndex != nil, showsHafsText else { return LineSpans() }
+        let line = settings.showTransliteration || latchedForcedLines[0]
+        let spans = playing.flatMap {
+            CrossLanguageWordHighlight.rendering(word: $0.index, of: $0.count, surah: surah.id, ayah: ayah, transliteration: line)
+        } ?? openWordIndex.flatMap {
+            CrossLanguageWordHighlight.rendering(token: $0, of: arabicDisplayText(beginner: false), surah: surah.id, ayah: ayah,
+                                                 transliteration: line)
+        }
+        guard let spans else { return LineSpans() }
+        return LineSpans(saheeh: spans.saheeh, mustafa: spans.mustafa, transliteration: spans.transliteration)
+    }
+    #endif
+
     /// Whether a normalized field carries the normalized query: the whole phrase, or, for a query of
     /// several words, every word of it somewhere in the field (short Latin words aside), the search
     /// rows' rule (`AyahSearchRow.sourceMatchesQuery`). The list's filter found the row by its words,
@@ -1882,6 +1892,7 @@ struct AyahRow: View, Equatable {
         crossTranslit: [NSRange] = [],
         crossSaheeh: [NSRange] = [],
         crossMustafa: [NSRange] = [],
+        contrast: LineSpans = LineSpans(),
         showsPlace: Bool = false
     ) -> some View {
         // The first English line opens with the ayah's number, except in a compact row, whose pill
@@ -1913,8 +1924,9 @@ struct AyahRow: View, Equatable {
         #else
         let namesTranslation = !compact || (settings.showEnglishSaheeh && settings.showEnglishMustafa)
         #endif
-        let saheehCaption: String? = settings.hides(.translationCaption, unless: showEnglishMustafa) || !namesTranslation
-            ? nil : "— Saheeh International"
+        // Named under the ayah only beside a second translation, to tell the two apart. Alone, the list
+        // names it once, after the last ayah.
+        let saheehCaption: String? = showEnglishMustafa && namesTranslation ? "\u{2014} Saheeh International" : nil
 
         VStack(alignment: .leading, spacing: compact ? 4 : Self.textGap) {
             if !currentNote.isEmpty {
@@ -2168,16 +2180,20 @@ struct AyahRow: View, Equatable {
             if showTranslit {
                 let prefix = prefixOnTranslit ? "\(ayah.id). " : ""
                 let txt = prefix + ayah.textTransliteration
-                HighlightedSnippet(
-                    source: txt,
-                    term: highlightQuery,
-                    font: .system(size: fontSizeEN),
-                    accent: settings.accentColor.color,
-                    fg: englishColor,
-                    highlightAllahNames: choices.highlightAllah,
-                    guaranteeMatch: matchedTranslit,
-                    extraHighlightRanges: Self.offsetSpans(crossTranslit, by: (prefix as NSString).length)
-                )
+                withLitWord { lit in
+                    HighlightedSnippet(
+                        source: txt,
+                        term: highlightQuery,
+                        font: .system(size: fontSizeEN),
+                        accent: settings.accentColor.color,
+                        fg: englishColor,
+                        highlightAllahNames: choices.highlightAllah,
+                        guaranteeMatch: matchedTranslit,
+                        extraHighlightRanges: Self.offsetSpans(crossTranslit, by: (prefix as NSString).length),
+                        contrastRanges: Self.offsetSpans(contrast.transliteration, by: (prefix as NSString).length),
+                        washRanges: Self.offsetSpans(lit.transliteration, by: (prefix as NSString).length)
+                    )
+                }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .lineLimit(nil)
@@ -2191,16 +2207,20 @@ struct AyahRow: View, Equatable {
                 let prefix = prefixOnSaheeh ? "\(ayah.id). " : ""
                 let txt = prefix + ayah.textEnglishSaheeh
                 VStack(alignment: .leading, spacing: 2) {
-                    HighlightedSnippet(
-                        source: txt,
-                        term: highlightQuery,
-                        font: .system(size: fontSizeEN),
-                        accent: settings.accentColor.color,
-                        fg: englishColor,
-                        highlightAllahNames: choices.highlightAllah,
-                        guaranteeMatch: matchedSaheeh,
-                        extraHighlightRanges: Self.offsetSpans(crossSaheeh, by: (prefix as NSString).length)
-                    )
+                    withLitWord { lit in
+                        HighlightedSnippet(
+                            source: txt,
+                            term: highlightQuery,
+                            font: .system(size: fontSizeEN),
+                            accent: settings.accentColor.color,
+                            fg: englishColor,
+                            highlightAllahNames: choices.highlightAllah,
+                            guaranteeMatch: matchedSaheeh,
+                            extraHighlightRanges: Self.offsetSpans(crossSaheeh, by: (prefix as NSString).length),
+                            contrastRanges: Self.offsetSpans(contrast.saheeh, by: (prefix as NSString).length),
+                            washRanges: Self.offsetSpans(lit.saheeh, by: (prefix as NSString).length)
+                        )
+                    }
                     // The translation's name tells two apart; with the default alone on screen, Simple
                     // Mode drops it.
                     // Verbatim: the caption names the English text it sits under, inside its
@@ -2220,16 +2240,20 @@ struct AyahRow: View, Equatable {
                 let prefix = prefixOnMustafa ? "\(ayah.id). " : ""
                 let txt = prefix + ayah.textEnglishMustafa
                 VStack(alignment: .leading, spacing: 2) {
-                    HighlightedSnippet(
-                        source: txt,
-                        term: highlightQuery,
-                        font: .system(size: fontSizeEN),
-                        accent: settings.accentColor.color,
-                        fg: englishColor,
-                        highlightAllahNames: choices.highlightAllah,
-                        guaranteeMatch: matchedMustafa,
-                        extraHighlightRanges: Self.offsetSpans(crossMustafa, by: (prefix as NSString).length)
-                    )
+                    withLitWord { lit in
+                        HighlightedSnippet(
+                            source: txt,
+                            term: highlightQuery,
+                            font: .system(size: fontSizeEN),
+                            accent: settings.accentColor.color,
+                            fg: englishColor,
+                            highlightAllahNames: choices.highlightAllah,
+                            guaranteeMatch: matchedMustafa,
+                            extraHighlightRanges: Self.offsetSpans(crossMustafa, by: (prefix as NSString).length),
+                            contrastRanges: Self.offsetSpans(contrast.mustafa, by: (prefix as NSString).length),
+                            washRanges: Self.offsetSpans(lit.mustafa, by: (prefix as NSString).length)
+                        )
+                    }
                     // Always named, Simple Mode or not: it is the translation someone chose over the
                     // default, so the screen says which one it is (Docs/Product/Simple Mode Guide.md, rule 2).
                     footerLine(caption: namesTranslation ? "— Clear Quran (Mustafa Khattab)" : nil,
@@ -2288,51 +2312,6 @@ struct AyahRow: View, Equatable {
     }
 
     #if os(iOS)
-    /// The ayah's playback actions: the ▶ button's menu, flat (Abu, 2026-10-21: "organize all menus...
-    /// if need be put menus in menus"; since 2026-10-23 the ⋯ menu no longer repeats them as a Play
-    /// Ayah submenu). The Quran tab's hold menu from Play This Ayah down, row for row, with its Ayah
-    /// Playback submenu opened in place: Play This Ayah, Play Word by Word, who recites, then Repeat
-    /// Ayah, Play Custom Range and Play From Ayah. It is the actions sheet's play tiles in their
-    /// order too. Until 2026-11-18 the three ran three ways round (this one opened on Choose Reciter
-    /// and ended on Play This Ayah), and Abu: "context menu for quran isnt the same as long hold
-    /// ayah". Play Custom Range appears once: it used to end the Repeat submenu as well. The host
-    /// presents the reciter list (`AyahSecondarySheet.reciter`).
-    @ViewBuilder
-    private func ayahPlaybackItems() -> some View {
-        AyahPlayMenuRow(surah: surah.id, ayah: ayah.id)
-
-        Button {
-            settings.hapticFeedback()
-            requestSheet(.secondary(.reciter))
-        } label: {
-            ChooseReciterMenuLabel()
-        }
-
-        Divider()
-
-        Menu {
-            RepeatCountMenuItems { count in
-                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: count)
-            }
-        } label: {
-            Label("Repeat Ayah", systemImage: "repeat")
-        }
-
-        Button {
-            settings.hapticFeedback()
-            requestSheet(.secondary(.customRange))
-        } label: {
-            Label("Play Custom Range", systemImage: "slider.horizontal.3")
-        }
-
-        Menu {
-            ayahPlayFromMenuItems(surah: surah.id, ayah: ayah.id, settings: settings,
-                                  quranPlayer: quranPlayer)
-        } label: {
-            Label("Play From Ayah", systemImage: "play.circle.fill")
-        }
-    }
-
     /// The three things done most to an ayah, side by side at the top of its menu (2026-12-21): the first
     /// line and the last two until then. The Quran tab's hold menu and the ayah sheet's ⋯ open on the same row.
     private func ayahQuickRow(isBookmarked: Bool) -> some View {
@@ -2348,132 +2327,13 @@ struct AyahRow: View, Equatable {
         }
     }
 
-    /// Add Note on its own; once a note is saved, one Note submenu holds Edit and Remove instead of
-    /// two rows (the ⋯ menu's row budget, 2026-10-21).
-    @ViewBuilder
-    private func noteMenuItems(isBookmarked: Bool) -> some View {
-        if currentNote.isEmpty {
-            Button {
-                settings.hapticFeedback()
-                if !isBookmarked {
-                    settings.ensureBookmarkExists(surah: surah.id, ayah: ayah.id)
-                }
-                requestSheet(.secondary(.note))
-            } label: {
-                Label("Add Note", systemImage: "note.text")
-            }
-        } else {
-            Menu {
-                Button {
-                    settings.hapticFeedback()
-                    requestSheet(.secondary(.note))
-                } label: {
-                    Label("Edit Note", systemImage: "note.text")
-                }
-
-                Button(role: .destructive) {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        removeNote()
-                    }
-                } label: {
-                    Label("Remove Note", systemImage: "minus.circle")
-                }
-            } label: {
-                Label("Note", systemImage: "note.text")
-            }
-        }
-    }
-
-    /// The deeper study of the ayah as one submenu: the repeated phrases, the two comparisons and
-    /// the AI summary. See Tafsir stays outside it, the study action a reader reaches for most
-    /// (Simple Mode's five). Nothing when none of them applies.
-    @ViewBuilder
-    private func studyMenu(canShowTafsir: Bool) -> some View {
-        // Similar Ayahs and Mutashabihat read against the Hafs text like the tafsir, and show whenever
-        // the pack is bundled (probing THIS ayah would parse 4.5 MB of JSON on menu open; the sheet
-        // handles the no-matches case).
-        let similar = canShowTafsir && SimilarAyahsStore.isBundled
-        let mutashabihat = canShowTafsir && MutashabihatStore.isBundled
-        let qiraah = settings.showQiraahDetails
-        let translation = canCompareEnglishText
-        // Hidden without Apple Intelligence rather than present and dead (the OnDeviceAsk pattern).
-        let summarize = canShowTafsir && AyahSummarizeSheet.isOffered
-
-        if similar || mutashabihat || qiraah || translation || summarize {
-            Menu {
-                if similar {
-                    // How many, and in how many surahs, under the title (Abu, 2026-11-28: "mention it
-                    // all when I hold down an ayah"): from the index, not the sheet's pack.
-                    let similarCount = SimilarAyahIndex.shared.count(surah: surah.id, ayah: ayah.id)
-                    Button {
-                        settings.hapticFeedback()
-                        requestSheet(.secondary(.similarAyahs))
-                    } label: {
-                        Label {
-                            Text("Similar Ayahs")
-                            if similarCount.ayahs > 0 {
-                                Text(verbatim: SimilarAyahCountText.full(similarCount))
-                            }
-                        } icon: {
-                            Image(systemName: "doc.text.magnifyingglass")
-                        }
-                    }
-                }
-
-                if mutashabihat {
-                    Button {
-                        settings.hapticFeedback()
-                        requestSheet(.secondary(.mutashabihat))
-                    } label: {
-                        Label("Mutashabihat", systemImage: "text.quote")
-                    }
-                }
-
-                if (similar || mutashabihat) && (qiraah || translation) {
-                    Divider()
-                }
-
-                if qiraah {
-                    Button {
-                        settings.hapticFeedback()
-                        requestSheet(.secondary(.qiraah))
-                    } label: {
-                        Label("Qiraah Comparison", systemImage: "character.book.closed.fill.ar")
-                    }
-                }
-
-                if translation {
-                    Button {
-                        settings.hapticFeedback()
-                        requestSheet(.secondary(.translations))
-                    } label: {
-                        Label("Translation Comparison", systemImage: "character.book.closed")
-                    }
-                }
-
-                if summarize {
-                    Divider()
-
-                    Button {
-                        settings.hapticFeedback()
-                        requestSheet(.secondary(.summarize))
-                    } label: {
-                        Label("Summarize with AI", systemImage: "text.append")
-                    }
-                }
-            } label: {
-                Label("Study Ayah", systemImage: "books.vertical")
-            }
-        }
-    }
     #endif
 
-    /// Simple Mode's ayah menu (Docs/Product/Simple Mode Guide.md): the five actions a reader reaches for, then
-    /// More Actions, which opens the long-press sheet holding every action there is. Each item is the
-    /// full menu's own action, so the two can never drift in what a tap does.
+    /// The ayah's ⋯ menu: the five actions a reader reaches for, then More Actions, which opens the
+    /// long-press sheet holding every action there is. Everyone's since 2026-12-23; it was Simple Mode's,
+    /// beside a menu of ten rows.
     @ViewBuilder
-    private func simpleMenuBlock(isBookmarked: Bool) -> some View {
+    private func menuBlock(isBookmarked: Bool) -> some View {
         #if os(iOS)
         let canShowTafsir: Bool = {
             if let override = comparisonQiraahOverride {
@@ -2499,7 +2359,7 @@ struct AyahRow: View, Equatable {
 
         // Ayah audio is Hafs-numbered, so playback follows the play menu's own gate.
         if settings.isHafsDisplay {
-            AyahPlayMenuRow(surah: surah.id, ayah: ayah.id)
+            AyahPlayMenuRow(surah: surah.id, ayah: ayah.id) { requestSheet(.secondary(.customRange)) }
         }
 
         if canShowTafsir {
@@ -2522,113 +2382,6 @@ struct AyahRow: View, Equatable {
         #endif
     }
 
-    /// The full ⋯ menu: ten rows at most, in four groups (Abu, 2026-10-21: "organize all menus and
-    /// context menus... make sure not too long if need be put menus in menus"; it was sixteen). Mark
-    /// (bookmark, highlight, note), study (tafsir, the Study Ayah submenu, the per-ayah settings),
-    /// and text (select, copy, share); playback is the ▶ button beside the menu. The Quran tab's ayah
-    /// menu (`AyahContextMenuModifier`) is this list block for block (user rule 2026-09-05), plus the
-    /// surah, Play This Ayah and an Ayah Playback submenu, since no ▶ sits beside a Quran tab row.
-    @ViewBuilder
-    private func menuBlock(isBookmarked: Bool) -> some View {
-        #if os(iOS)
-        let canShowTafsir: Bool = {
-            if let override = comparisonQiraahOverride {
-                return override.isEmpty || override == "Hafs"
-            }
-            return settings.isHafsDisplay
-        }()
-
-        Group {
-            ayahQuickRow(isBookmarked: isBookmarked)
-
-            // While searching within the surah, the row's TAP scrolls down to the ayah in the full list -
-            // the same jump offered here for discoverability (and as a swipe action on the row).
-            if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Button {
-                    settings.hapticFeedback()
-                    withAnimation {
-                        scrollDown = ayah.id
-                    }
-                } label: {
-                    Label("Scroll Down to Ayah", systemImage: "arrow.down.to.line")
-                }
-
-                Divider()
-            }
-
-            // Directly under the bookmark, because it IS a bookmark action: picking a color saves
-            // the ayah and paints its bookmark in that color - the same Highlight menu page mode's
-            // actions sheet and the history cards already offer (list-mode parity, user rule).
-            Menu {
-                ayahHighlightMenuItems(surah: surah.id, ayah: ayah.id, settings: settings)
-            } label: {
-                Label(
-                    ayahHighlight == nil ? "Highlight" : "Highlight: \(ayahHighlight!.title)",
-                    systemImage: "highlighter"
-                )
-            }
-
-            noteMenuItems(isBookmarked: isBookmarked)
-
-            Divider()
-
-            if canShowTafsir {
-                Button {
-                    settings.hapticFeedback()
-                    requestSheet(.secondary(.tafsir))
-                } label: {
-                    Label("See Tafsir", systemImage: "text.book.closed")
-                }
-            }
-
-            // About this Surah, where the ayah sheet has it (Abu, 2026-12-13: "Also have a button for
-            // Surah info"); the surah header's info button opens the same sheet.
-            Button {
-                settings.hapticFeedback()
-                requestSheet(.secondary(.surahInfo))
-            } label: {
-                Label("Surah Info", systemImage: "info.circle")
-            }
-
-            studyMenu(canShowTafsir: canShowTafsir)
-
-            // Was a per-ayah "Beginner Mode" toggle: now the whole "Apply Settings" menu (Abu,
-            // 2026-09-05) - beginner spacing, tajweed, tashkeel, dots, Highlight Allah, word by word,
-            // several at once, pinned to THIS ayah, with a reset when it differs from the app.
-            if settings.showArabicText {
-                Menu {
-                    ayahDisplayMenuItems(refs: [HighlightedAyahRef(surahID: surah.id, ayahID: ayah.id)],
-                                         settings: settings, offersWordByWord: true)
-                } label: {
-                    Label("Apply Settings", systemImage: "slider.horizontal.3")
-                }
-            }
-
-            Divider()
-
-            Button {
-                settings.hapticFeedback()
-                requestSheet(.secondary(.selectText))
-            } label: {
-                // The actions sheet's symbol, not `highlighter`, which is the Highlight row's in
-                // this same menu (2026-11-18).
-                Label("Select Text", systemImage: "selection.pin.in.out")
-            }
-
-            // Select mode from the ayah you are on, with it already checked (2026-11-18): the title
-            // menu's Select Ayahs started with nothing, two menus away from the row. The actions sheet
-            // carries the same action as a tile, in the same place (`AyahActionsSheet.textActions`).
-            if let onBeginSelecting {
-                Button {
-                    settings.hapticFeedback()
-                    onBeginSelecting()
-                } label: {
-                    Label("Select Ayahs", systemImage: "checkmark.circle")
-                }
-            }
-        }
-        #endif
-    }
 }
 
 private extension View {

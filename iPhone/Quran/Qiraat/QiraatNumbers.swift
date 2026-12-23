@@ -258,6 +258,34 @@ struct QiraatWordNumbers {
         var reference: String { "\(surah):\(ayah)".localizedDigits }
         /// Who reads the reading at `index`.
         func voices(_ index: Int) -> [Int] { masks.indices.filter { masks[$0] & (1 << UInt16(index)) != 0 } }
+        /// The same, as riwayah tags (Hafs is "").
+        func tags(_ index: Int) -> [String] { voices(index).map { QiraatRoster.voices[$0].tag } }
+
+        /// Where the word is read two ways and the table names all twenty: how many stand on the smaller side.
+        var split: Int? {
+            guard readings.count == 2, masks.allSatisfy({ $0 == 1 || $0 == 2 }) else { return nil }
+            let first = masks.filter { $0 == 1 }.count
+            let fewer = min(first, masks.count - first)
+            return fewer > 0 ? fewer : nil
+        }
+
+        /// The readings here that one narrator reads and no other of the twenty.
+        func aloneReadings(voice: Int) -> [Int] {
+            readings.indices.filter { voices($0) == [voice] }
+        }
+
+        /// The readings here that one imam reads, both his narrators with him, and no other of the ten.
+        func aloneReadings(imam: Int) -> [Int] {
+            readings.indices.filter { reading in
+                let readers = voices(reading)
+                return readers.count == 2 && readers.allSatisfy { QiraatRoster.voices[$0].imam == imam }
+            }
+        }
+
+        /// Whether two of the twenty, both named here, read it differently.
+        func parts(_ a: Int, _ b: Int) -> Bool {
+            masks[a] != 0 && masks[b] != 0 && masks[a] & masks[b] == 0
+        }
     }
 
     private(set) var places: [Place] = []
@@ -291,6 +319,14 @@ struct QiraatWordNumbers {
 
     private static let lock = NSLock()
     nonisolated(unsafe) private static var counted: QiraatWordNumbers?
+
+    /// The numbers where they are already counted, for a page that opens after one that counted them. Nil
+    /// while they are being counted too: the caller's own task waits for them, the main thread does not.
+    static var ifMade: QiraatWordNumbers? {
+        guard lock.try() else { return nil }
+        defer { lock.unlock() }
+        return counted
+    }
 
     /// Counted once, off the main thread.
     static func make() -> QiraatWordNumbers {
@@ -400,6 +436,79 @@ struct QiraatWordNumbers {
             }
         }
         return points.map { CGPoint(x: $0.x, y: $0.y) }
+    }
+}
+
+// MARK: - The places behind a count
+
+/// A set of the places where the ten part: what a figure on Qiraat Stats counts, as a list to read
+/// (Abu, 2026-12-22: "x amount of ayahs have 5 different readings ... but let me actually see it").
+enum QiraatPlaceSet: Hashable {
+    /// Every place, or those read so many ways, or with one kind of change: the list's own two filters.
+    case browse(ways: Int?, kind: QiraatChangeKind?)
+    /// Read two ways, with this many of the twenty on the smaller side.
+    case split(Int)
+    /// A reading one imam has to himself, both his narrators with him (`QiraatRoster.imams`).
+    case aloneImam(Int)
+    /// A reading one narrator has to himself (`QiraatRoster.voices`).
+    case aloneVoice(Int)
+    /// Where two of the twenty part.
+    case part(Int, Int)
+
+    static let all = QiraatPlaceSet.browse(ways: nil, kind: nil)
+
+    func holds(_ place: QiraatWordNumbers.Place) -> Bool {
+        switch self {
+        case let .browse(ways, kind):
+            return (ways == nil || place.readings.count == ways) && (kind == nil || place.kind == kind)
+        case let .split(fewer): return place.split == fewer
+        case let .aloneImam(imam): return !place.aloneReadings(imam: imam).isEmpty
+        case let .aloneVoice(voice): return !place.aloneReadings(voice: voice).isEmpty
+        case let .part(a, b): return place.parts(a, b)
+        }
+    }
+
+    func places(in numbers: QiraatWordNumbers) -> [QiraatWordNumbers.Place] {
+        numbers.places.filter(holds)
+    }
+
+    /// The readings of a place this set is about, to set in the accent: the one read alone. Nil leaves
+    /// the accent to every reading that is not Hafs's.
+    func marked(in place: QiraatWordNumbers.Place) -> [Int]? {
+        switch self {
+        case let .aloneImam(imam): return place.aloneReadings(imam: imam)
+        case let .aloneVoice(voice): return place.aloneReadings(voice: voice)
+        default: return nil
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .browse: return String(localized: "Where the Ten Part")
+        case let .split(fewer): return String(localized: "\(fewer) Against \(20 - fewer)")
+        case let .aloneImam(imam): return String(localized: "\(QiraatRoster.imams[imam].name) Alone")
+        case let .aloneVoice(voice): return String(localized: "\(QiraatRoster.voices[voice].fullName) Alone")
+        case let .part(a, b): return String(localized: "\(QiraatRoster.voices[a].name) and \(QiraatRoster.voices[b].name)")
+        }
+    }
+
+    /// What the list holds, in a sentence over it.
+    func note(_ numbers: QiraatWordNumbers) -> String {
+        switch self {
+        case .browse:
+            return String(localized: "Every word the ten read in more than one way, in the order of the mushaf, with who reads each way. Tap a place to open it in the Qiraat Explorer.")
+        case let .split(fewer):
+            return String(localized: "The words read two ways where \(fewer) of the twenty narrators read one way and \(20 - fewer) the other.")
+        case let .aloneImam(imam):
+            let name = QiraatRoster.imams[imam].name
+            return String(localized: "The readings \(name) has to himself among the ten, both his narrators with him, set in color. Each is mass-transmitted and recited as the Quran.")
+        case let .aloneVoice(voice):
+            let name = QiraatRoster.voices[voice].fullName
+            return String(localized: "The readings \(name) has to himself among the twenty narrators, set in color. Each is mass-transmitted and recited as the Quran.")
+        case let .part(a, b):
+            let alike = numbers.alike[a][b], named = numbers.named[a][b]
+            return String(localized: "The two are both named at \(named.formatted()) of the places where the ten part, and read alike at \(alike.formatted()) of them. These are the rest. Tap a place to set the two side by side.")
+        }
     }
 }
 

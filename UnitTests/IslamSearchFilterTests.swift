@@ -57,7 +57,7 @@ final class IslamSearchFilterTests: XCTestCase {
         XCTAssertEqual(number, 1)
         let found = hits("bukhari 1")
         XCTAssertFalse(found.isEmpty, "Bukhari 1 (actions are by intentions) is quoted")
-        let exact = try NSRegularExpression(pattern: #"Bukha{1,2}ri 1\b(?![\d])"#)
+        let exact = try NSRegularExpression(pattern: #"Bukh[aā]{1,2}r[iī] 1\b(?![\d])"#)
         for hit in found {
             let text = hit.section.text
             XCTAssertNotNil(exact.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
@@ -117,14 +117,14 @@ final class IslamSearchFilterTests: XCTestCase {
     /// Abu: "if I did Bukhari Shia or Shia Bukhari I can see Bukhari quote about Shias/rafidha". A passage
     /// takes a word from its article's name, and the one most ABOUT the query leads.
     func testAWordFromTheArticlesNameCounts() {
-        let imams = "AL-BUKHARI AND THE IMAMS ON THE RAAFIDAH"
+        let imams = "AL-BUKHĀRĪ AND THE IMĀMS ON THE RĀFIḌAH"
         for query in ["Bukhari Shia", "Shia Bukhari", "bukhari rafidha", "rafidah bukhari"] {
             let first = hits(query).first
             XCTAssertEqual(first?.article.id, "ShiaAnswerView", query)
             XCTAssertEqual(first?.section.heading, imams, query)
         }
-        XCTAssertEqual(hits("Tirmidhi Shia").first?.section.heading, "AT-TIRMIDHI'S NARRATIONS ON ABU BAKR AND UMAR")
-        XCTAssertTrue(hits("Shia Bukhari").first?.snippet.contains("al-Bukhari") ?? false, "the window is about al-Bukhari")
+        XCTAssertEqual(hits("Tirmidhi Shia").first?.section.heading, "AT-TIRMIDHĪ'S NARRATIONS ON ABŪ BAKR AND ʿUMAR")
+        XCTAssertTrue(hits("Shia Bukhari").first?.snippet.contains("al-Bukhārī") ?? false, "the window is about al-Bukhari")
     }
 
     func testCommasAskForEveryTerm() {

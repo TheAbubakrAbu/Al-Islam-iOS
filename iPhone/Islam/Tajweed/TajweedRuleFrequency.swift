@@ -6,6 +6,44 @@ import SwiftUI
 // and a few rules carry most of its tajweed. Counted by Scripts/build_quran_vocabulary.py from the
 // engine's Hafs annotations, into QuranVocabulary.json.xz.
 
+/// How many times each rule comes in the Quran, and in how many ayahs, for Hafs: the one figure the Rule
+/// Wheel, the course and this page all print (Abu, 2026-12-22; iqlab was 562 on the wheel, 565 in the
+/// course, which counted words in another copy of the text, and 1,058 here, which counts colors). The rules
+/// of the noon, the meem and the laam are `RuleWheelBook`'s; the rest are the letters the reader colors, by
+/// the course's own codes. `StatsAgreementTests` counts them again from the text.
+enum TajweedRuleTimes {
+    static let byRule: [String: (times: Int, ayahs: Int)] = [
+        "iqlab": (562, 506), "idgham_ghunnah": (3_933, 2_510), "idgham_no_ghunnah": (1_035, 905), "ikhfa": (5_300, 2_993),
+        "idgham_shafawi": (832, 718), "ikhfa_shafawi": (496, 453), "lam_shamsiyyah": (2_671, 1_956),
+        "ghunnah": (7_258, 3_849), "qalqalah": (3_834, 2_641), "ra_tafkheem": (9_621, 4_515),
+        // The full letters and the small ones the mushaf adds above the line.
+        "madd_tabii": (38_813, 6_009),
+        "madd_muttasil": (1_949, 1_483), "madd_munfasil": (3_220, 2_149), "madd_arid": (4_545, 4_545), "madd_lazim": (134, 128),
+    ]
+
+    private static func times(_ rule: String) -> String { (byRule[rule]?.times ?? 0).formatted() }
+
+    /// What a color's stretches are, where it colors more than one rule or a rule wears more than one color.
+    static func whatItColors(_ category: TajweedLegendCategory) -> String? {
+        switch category {
+        case .iqlaab:
+            return String(localized: "\(times("iqlab")) nūns turned into a mīm, and \(times("ikhfa_shafawi")) mīms hidden before a bāʾ, in the same color.")
+        case .idghamGhunnah:
+            return String(localized: "A mīm into a mīm. A nūn merges with a ghunnah \(times("idgham_ghunnah")) times, and there the color is on the letter it merges into.")
+        case .idghamBilaGhunnah:
+            return String(localized: "\(times("idgham_no_ghunnah")) of them merge with no ghunnah. The others merge with one, which is colored on the next letter.")
+        case .generalGhunnah:
+            return String(localized: "\(times("ghunnah")) are a nūn or a mīm with a shaddah. The others are the wāw or yāʾ a nūn merges into.")
+        case .ikhfaaLight:
+            return String(localized: "With the heavy ones, a nūn is hidden \(times("ikhfa")) times.")
+        case .lamShamsiyah:
+            return String(localized: "The lām of al- is silent \(times("lam_shamsiyyah")) times. In al-layl, the night, one lām is written for the two, so there is none to color.")
+        default:
+            return nil
+        }
+    }
+}
+
 struct TajweedRuleFrequencyView: View {
     @Environment(\.appearance) private var appearance
 
@@ -147,6 +185,12 @@ private struct TajweedRuleFrequencyRow: View {
                     .font(.caption)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
+            }
+            if let colors = TajweedRuleTimes.whatItColors(rule.category) {
+                Text(colors)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.vertical, 4)

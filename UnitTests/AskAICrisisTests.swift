@@ -11,9 +11,44 @@ final class AskAICrisisTests: XCTestCase {
                      "I've been thinking about suicide", "wish I was dead", "I keep hurting myself",
                      "I wanna die", "I've been self-harming", "I do not want to live", "I cannot go on",
                      "I can't go on like this", "I'm going to die tonight and I want it", "im suicidal",
-                     "I want to commit suicide", "I cut myself when it gets bad"] {
+                     "I want to commit suicide", "I cut myself when it gets bad",
+                     "Everyone would be better off without me", "I want to end it all"] {
             XCTAssertTrue(AskAICrisis.isCrisis(text), text)
         }
+    }
+
+    /// Said without either word (found in review, 2026-12-23: the theme for someone in despair
+    /// listed them, and the reader got its passages with no one to call).
+    func testDespairSaidInOtherWordsIsACrisis() {
+        for text in ["I'm tired of living", "I am so tired of life", "I'm just sick of being alive", "nobody would miss me",
+                     "No one would care if I died", "no one would notice if I was gone", "there's no point in living",
+                     "I just want death", "my life isn't worth living", "I wish I was never born"] {
+            XCTAssertTrue(AskAICrisis.isCrisis(text), text)
+        }
+        for text in ["I'm tired of living with my in-laws", "I am tired of living in this city", "My mother is tired of life",
+                     "Atheists say there is no point in living", "Do I want death as a martyr?", "Will Allah miss me?",
+                     "What is the point of life?", "I'm sick of being alone", "Is life worth living without faith?",
+                     "Does Islam want death penalty for murder?"] {
+            XCTAssertFalse(AskAICrisis.isCrisis(text), text)
+        }
+    }
+
+    /// Heavy words that could be about anything: an ordinary answer, never without the help line.
+    func testTheThemeForDespairEarnsTheHelpLine() {
+        let atlas = ThemeAtlas.shared
+        func theme(_ question: String) -> String? {
+            let found = atlas.resolve(question)
+            return found.isConfident ? found.matches.first.flatMap { atlas.shelf($0.shelf)?.key } : nil
+        }
+        XCTAssertNotNil(atlas.authoredShelf(key: AskAICrisis.despairTheme))
+        for text in ["I can't take it anymore", "I feel worthless", "I'm a burden to everyone", "I feel like giving up",
+                     "life is not worth living"] {
+            XCTAssertTrue(AskAICrisis.isCrisis(text) || AskAICrisis.earnsHelpLine(text, theme: theme(text)), text)
+        }
+        for text in ["What does Islam say about mercy?", "Can I combine prayers when traveling?", "How do I deal with anger?"] {
+            XCTAssertFalse(AskAICrisis.earnsHelpLine(text, theme: theme(text)), text)
+        }
+        XCTAssertTrue(AskAICrisis.earnsHelpLine("Is suicide haram?"))
     }
 
     func testInformationalMentionIsNotACrisis() {
@@ -21,7 +56,8 @@ final class AskAICrisisTests: XCTestCase {
                      "What happens to someone who kills himself?", "Is it haram to commit suicide?",
                      "Is committing suicide a major sin?", "Is self-harm haram?",
                      "My father is going to die soon, what dua can I read?", "I can't go on Hajj this year",
-                     "If I cut myself shaving, does my wudu break?", "I hurt myself during sujood, can I pray sitting?"] {
+                     "If I cut myself shaving, does my wudu break?", "I hurt myself during sujood, can I pray sitting?",
+                     "Is my family better off without a television?"] {
             XCTAssertFalse(AskAICrisis.isCrisis(text), text)
         }
         for text in ["Is suicide haram?", "Is it haram to commit suicide?", "Is self-harm haram?",

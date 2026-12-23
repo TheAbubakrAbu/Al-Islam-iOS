@@ -282,12 +282,9 @@ struct QiraatExplorerView: View {
 
     private var optionsMenu: some View {
         Menu {
-            Picker("Text Size", selection: $fontSize) {
-                Text("Small").tag(20.0)
-                Text("Medium").tag(24.0)
-                Text("Large").tag(28.0)
-                Text("Extra Large").tag(34.0)
-            }
+            // The reader's two letters, tapped while the text behind them changes (four named sizes until
+            // 2026-12-22).
+            MenuTextSizeRow(arabic: .init($fontSize, in: 18...40, step: 2))
             // Real Differences | Every Difference left this menu for the page (`tierSection`).
             if lockedCount > 0 {
                 Divider()
@@ -385,7 +382,10 @@ struct QiraatExplorerView: View {
         case .ayah:
             // Before the index is in, any lookup would parse it here, on the main thread.
             guard indexReady else { return Band(caption: String(localized: "Finding the places…")) }
-            let key = "\(surahID):\(hafsAyah)|\(everyDifference ? 1 : 0)|\(enabledTags.joined(separator: ","))"
+            // The place on screen, once it is built: only then is it known who still behind the beta switch
+            // reads it differently.
+            let built = place.flatMap { $0.surah == surahID && $0.hafsAyah == hafsAyah ? $0 : nil }
+            let key = "\(surahID):\(hafsAyah)|\(everyDifference ? 1 : 0)|\(enabledTags.joined(separator: ","))|\(built == nil ? 0 : 1)"
             if bandMemo.key == key, let band = bandMemo.band { return band }
             let tags = enabledTags
             let previous = store.step(from: surahID, ayah: hafsAyah, forward: false, tags: tags, everyDifference: everyDifference)
@@ -393,7 +393,9 @@ struct QiraatExplorerView: View {
             let places = store.variantAyahs(surah: surahID, tags: tags, everyDifference: everyDifference)
             let band = Band(previous: previous.map { QiraatPlaceRef(surah: $0.surah, ayah: $0.ayah) },
                             next: next.map { QiraatPlaceRef(surah: $0.surah, ayah: $0.ayah) },
-                            caption: caption(places: places, alike: String(localized: "No riwayah differs in this surah")))
+                            caption: !places.contains(hafsAyah) && built.map { !lockedReaders($0).isEmpty } == true
+                                ? String(localized: "Differs in beta text")
+                                : caption(places: places, alike: String(localized: "No riwayah differs in this surah")))
             bandMemo.key = key
             bandMemo.band = band
             return band
@@ -697,7 +699,8 @@ struct QiraatExplorerView: View {
         let differing = place.differingTags.count
         let available = place.sides.count - place.unavailableTags.count
         return ayahCard(text: place.hafsText, tokens: place.hafsTokens, tinted: place.hafsTint, english: place.english,
-                        summary: differing == 0 ? String(localized: "Same words in all") : String(localized: "\(differing) of \(available) riwayat differ"),
+                        summary: differing > 0 ? String(localized: "\(differing) of \(available) riwayat differ")
+                            : lockedReaders(place).isEmpty ? String(localized: "Same words in all") : String(localized: "Differs in beta text"),
                         summaryTinted: differing > 0)
     }
 
@@ -729,7 +732,8 @@ struct QiraatExplorerView: View {
 
             if !english.isEmpty {
                 // The ayah's English translation keeps the left edge in the Arabic interface.
-                Text(english)
+                // The words read differently are tinted in it as they are in the Arabic.
+                Text(tintedEnglish(english, text: text, tokens: tokens, tinted: tinted))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -738,6 +742,22 @@ struct QiraatExplorerView: View {
             }
         }
         .padding(.vertical, 6)
+    }
+
+    private func tintedEnglish(_ english: String, text: String, tokens: [QiraatWordDiff.Token], tinted: QiraatTint.Spec) -> AttributedString {
+        var out = AttributedString(english)
+        guard !tinted.isEmpty, let ayah = QuranData.shared.ayah(surah: surahID, ayah: hafsAyah), ayah.textEnglishSaheeh == english else { return out }
+        let places = tokens.indices.filter { index in
+            tinted.words.contains(index)
+                || tinted.letters.contains { NSIntersectionRange($0, NSRange(tokens[index].range, in: text)).length > 0 }
+        }
+        let spans = CrossLanguageWordHighlight.rendering(places: places, surah: surahID, ayah: ayah, transliteration: false)?.saheeh ?? []
+        for span in spans {
+            guard let range = Range(span, in: english), let start = AttributedString.Index(range.lowerBound, within: out),
+                  let end = AttributedString.Index(range.upperBound, within: out) else { continue }
+            out[start..<end].foregroundColor = accent
+        }
+        return out
     }
 
     /// One card per word read differently. `label` names each reading by its side (Compare Two) instead
@@ -826,7 +846,13 @@ struct QiraatExplorerView: View {
     /// Nothing to show under the chosen tier, and what the other one would: an ayah whose words are all the
     /// same may still be said with another vowel or a hamzah dropped.
     private func alikeRow(_ place: QiraatPlace) -> some View {
+        let locked = lockedReaders(place)
         let sounds = soundsOnly(place)
+        guard locked.isEmpty else {
+            return readAlikeRow(String(localized: "Read differently by riwayat with beta text"),
+                                detail: String(localized: "\(QiraatReaderNames.qiraatList(locked)): add their text, above, to see the word as they read it."),
+                                symbol: NewerSymbol.named("flask"))
+        }
         guard sounds > 0 else {
             let leaning = place.sides.filter { !Self.leaned(place, $0).isEmpty }.count
             guard leaning == 0 else {
@@ -838,6 +864,19 @@ struct QiraatExplorerView: View {
         }
         return readAlikeRow(String(localized: "No riwayah reads another word here"),
                             detail: String(localized: "\(sounds) of \(place.sides.count) say a word of it with another letter or sound. Every Difference, above, shows where."))
+    }
+
+    /// The riwayat still behind the beta switch that the readings table lists as reading a word of this ayah
+    /// otherwise than Hafs. A third of the places Qiraat Stats lists are theirs alone (526 of 1,634), and with
+    /// the switch off the page said nobody differs at each of them, straight after the list named who does
+    /// (2026-12-22).
+    private func lockedReaders(_ place: QiraatPlace) -> [String] {
+        guard lockedCount > 0 else { return [] }
+        let shown = Set(enabledTags + [Settings.Riwayah.hafsTag])
+        return Settings.Riwayah.allOptions.map(\.tag).filter { tag in
+            !shown.contains(tag) && !QiraatVariantsStore.shared.listedWords(surah: place.surah, ayah: place.hafsAyah, tag: tag,
+                                                                           hafs: place.hafsTokens).isEmpty
+        }
     }
 
     /// How many riwayat say a word of this ayah with another letter or sound, where Real Differences shows
@@ -1164,9 +1203,9 @@ struct QiraatExplorerView: View {
             .frame(maxWidth: .infinity, minHeight: 72)
     }
 
-    private func readAlikeRow(_ title: String, detail: String) -> some View {
+    private func readAlikeRow(_ title: String, detail: String, symbol: String = "checkmark.circle") -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(title, systemImage: "checkmark.circle")
+            Label(title, systemImage: symbol)
                 .font(.subheadline.weight(.semibold))
             Text(detail)
                 .font(.footnote)
@@ -2241,9 +2280,9 @@ enum QiraatSiteTerm: String, Identifiable, CaseIterable {
 
     var arabic: String {
         switch self {
-        case .sense: return "اختِلافٌ في المَعنى"
-        case .form: return "اختِلافٌ في اللَّفظ"
-        case .codices: return "اختِلافُ الرَّسم"
+        case .sense: return "اختِلَافٌ فِي المَعنَى"
+        case .form: return "اختِلَافٌ فِي اللَّفظ"
+        case .codices: return "اختِلَافُ الرَّسم"
         }
     }
 

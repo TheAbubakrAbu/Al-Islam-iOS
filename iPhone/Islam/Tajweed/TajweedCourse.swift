@@ -379,8 +379,6 @@ final class TajweedLessonsStore: @unchecked Sendable {
     struct Course {
         let stages: [TajweedCourseStage]
         let chapters: [TajweedLessonChapter]
-        /// Rule code -> (ayahs, words) across the corpus.
-        let ruleCounts: [String: (ayahs: Int, words: Int)]
 
         /// Every lesson, in course order.
         var lessons: [TajweedLesson] { chapters.flatMap(\.lessons) }
@@ -505,10 +503,8 @@ final class TajweedLessonsStore: @unchecked Sendable {
             return TajweedCourseStage(id: id, titleEn: row["titleEn"] as? String ?? id.capitalized,
                                       titleAr: row["titleAr"] as? String ?? "", blurb: row["blurb"] as? String ?? "")
         }
-        var ruleCounts: [String: (ayahs: Int, words: Int)] = [:]
-        for (code, value) in root["ruleCounts"] as? [String: [String: Any]] ?? [:] {
-            ruleCounts[code] = (value["ayahs"] as? Int ?? 0, value["words"] as? Int ?? 0)
-        }
+        // The pack's own "ruleCounts" are left: they count words in another copy of the text, and the app
+        // prints one count of a rule everywhere (`TajweedRuleTimes`).
 
         let chapters = rows.compactMap { chapter -> TajweedLessonChapter? in
             guard let id = chapter["id"] as? String,
@@ -522,7 +518,7 @@ final class TajweedLessonsStore: @unchecked Sendable {
                                         lessons: lessons)
         }
         guard !chapters.isEmpty else { return nil }
-        return Course(stages: stages, chapters: chapters, ruleCounts: ruleCounts)
+        return Course(stages: stages, chapters: chapters)
     }
 
     private static func parseLesson(_ lesson: [String: Any]) -> TajweedLesson? {

@@ -1049,17 +1049,14 @@ struct NowPlayingView: View {
         #if os(iOS)
         // In a reader the play button is Stop while this bar is up, which takes Test Mode's usual home
         // (that button's menu) away until the recitation ends, so its rows ride here meanwhile. Only the
-        // readers supply `onOpenPlayback`. Simple Mode trims them, and the divider above them, while Test
-        // Mode is off.
+        // readers supply `onOpenPlayback`.
         if onOpenPlayback != nil {
-            QuranTestModeMenuGate(settings: settings) {
-                Divider()
+            Divider()
 
-                QuranTestModeMenuSection(
-                    settings: settings,
-                    available: !(settings.quranPageMode && settings.resolvedMushafPageLanguage.isPDF)
-                )
-            }
+            QuranTestModeMenuSection(
+                settings: settings,
+                available: !(settings.quranPageMode && settings.resolvedMushafPageLanguage.isPDF)
+            )
         }
         #endif
 

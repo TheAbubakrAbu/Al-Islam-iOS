@@ -53,6 +53,39 @@ final class QiraatNumbersTests: XCTestCase {
         XCTAssertEqual(words.splits, [143, 424, 48, 159, 46, 221, 75, 172, 84, 61])
     }
 
+    /// A count on the page opens the places it counts (`QiraatPlaceSet`), so each list is as long as its
+    /// figure (Abu, 2026-12-22: "let me actually see it").
+    func testEveryListIsAsLongAsItsCount() {
+        let words = QiraatWordNumbers.make()
+        XCTAssertEqual(QiraatPlaceSet.all.places(in: words).count, words.places.count)
+        for (ways, count) in words.ways {
+            XCTAssertEqual(QiraatPlaceSet.browse(ways: ways, kind: nil).places(in: words).count, count, "\(ways) ways")
+        }
+        for kind in Set(words.places.map(\.kind)) {
+            XCTAssertEqual(QiraatPlaceSet.browse(ways: nil, kind: kind).places(in: words).count,
+                           words.places.filter { $0.kind == kind }.count)
+        }
+        for (index, count) in words.splits.enumerated() {
+            XCTAssertEqual(QiraatPlaceSet.split(index + 1).places(in: words).count, count, "\(index + 1) against \(19 - index)")
+        }
+        // The alone figures count readings; a list holds each of their places once, those readings in colour.
+        for voice in voices {
+            let listed = QiraatPlaceSet.aloneVoice(voice.index).places(in: words)
+            XCTAssertEqual(listed.reduce(0) { $0 + $1.aloneReadings(voice: voice.index).count }, words.aloneVoice[voice.index], voice.tag)
+            XCTAssertTrue(listed.allSatisfy { QiraatPlaceSet.aloneVoice(voice.index).marked(in: $0)?.isEmpty == false }, voice.tag)
+        }
+        for imam in QiraatRoster.imams {
+            let listed = QiraatPlaceSet.aloneImam(imam.index).places(in: words)
+            XCTAssertEqual(listed.reduce(0) { $0 + $1.aloneReadings(imam: imam.index).count }, words.aloneImam[imam.index], imam.id)
+        }
+        // Two narrators part wherever both are named and they do not read alike.
+        for a in voices.indices {
+            for b in voices.indices where a < b {
+                XCTAssertEqual(QiraatPlaceSet.part(a, b).places(in: words).count, words.named[a][b] - words.alike[a][b], "\(a) and \(b)")
+            }
+        }
+    }
+
     func testEveryPlaceIsInTheMushafsOrder() {
         let places = QiraatWordNumbers.make().places
         for (one, next) in zip(places, places.dropFirst()) {
@@ -222,8 +255,8 @@ final class QiraatNumbersTests: XCTestCase {
 
     func testTheLetterTableNamesWhatChanges() {
         XCTAssertEqual(notes(table("مَٰلِكِ", "مَلِكِ")), [[["Alif"], nil]])
-        XCTAssertEqual(notes(table("يَكۡذِبُونَ", "يُكَذِّبُونَ")), [[["Fathah"], ["Dammah"]], [["Sukoon"], ["Fathah"]], [["Kasrah"], ["Shaddah", "Kasrah"]]])
-        XCTAssertEqual(notes(table("تَعۡمَلُونَ", "يَعۡمَلُونَ")), [[["Taa"], ["Yaa"]]])
+        XCTAssertEqual(notes(table("يَكۡذِبُونَ", "يُكَذِّبُونَ")), [[["Fatḥah"], ["Ḍammah"]], [["Sukūn"], ["Fatḥah"]], [["Kasrah"], ["Shaddah", "Kasrah"]]])
+        XCTAssertEqual(notes(table("تَعۡمَلُونَ", "يَعۡمَلُونَ")), [[["Tāʾ"], ["Yāʾ"]]])
         // The same word written two ways by two prints has nothing to set out.
         XCTAssertNil(table("ٱلنَّاسِ", "اَ۬لنَّاسِ"))
     }

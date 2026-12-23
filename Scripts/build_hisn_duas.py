@@ -17,6 +17,7 @@ import json, lzma, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from transliteration import restyle_hisn  # noqa: E402
+import transliteration_packs as MARKS  # noqa: E402
 
 TILAWA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Downloads/Islam/Tilawa")
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -83,8 +84,9 @@ def main():
                      "benefits": strip(e["benefits"]), "repeat": e["repeat"], "reference": strip(e["reference"]),
                      "audio": audio.get(e["id"], "")} for e in ents],
     }
-    # the Islam tab's one transliteration style (Scripts/transliteration.py)
+    # the app's one transliteration style (Scripts/transliteration_marks.py)
     root = restyle_hisn(root)
+    MARKS.hisn(root, MARKS.plainly)
     # The source writes the honorific twice in two chapter titles and their entries ("Prayers upon the
     # Prophet (ﷺ) ﷺ after the tashahhud", "How the Prophet (ﷺ) ﷺ made tasbeeH"): once is the book's.
     # U+0092 is a Windows apostrophe that came through as a control character.

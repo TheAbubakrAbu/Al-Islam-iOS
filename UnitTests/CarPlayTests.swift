@@ -13,7 +13,7 @@ final class CarPlayTests: XCTestCase {
         XCTAssertEqual(groups.count, 12)
         XCTAssertEqual(groups.flatMap { Array($0) }, Array(1...114))
         XCTAssertEqual(groups.last, 111...114)
-        XCTAssertEqual(CarPlayContent.groupTitle(groups[1]), "Surahs 11–20")
+        XCTAssertEqual(CarPlayContent.groupTitle(groups[1]), "Sūrahs 11–20")
     }
 
     func testListenTabWithNothingPlayedYetOffersARandomSurah() {
@@ -22,7 +22,7 @@ final class CarPlayTests: XCTestCase {
             surahs: Self.surahs, playback: CarPlayPlayback(), maxItems: 100, maxSections: 10
         )
         XCTAssertEqual(sections, [CarPlaySection(rows: [
-            CarPlayRow(text: "Random Surah", artwork: .symbol("shuffle"), action: .playRandomSurah)
+            CarPlayRow(text: "Random Sūrah", artwork: .symbol("shuffle"), action: .playRandomSurah)
         ])])
     }
 
@@ -46,10 +46,10 @@ final class CarPlayTests: XCTestCase {
             maxSections: 10
         )
 
-        XCTAssertEqual(sections.map(\.header), ["Continue Listening", "Favorite Surahs", "Bookmarks", "Recently Played"])
+        XCTAssertEqual(sections.map(\.header), ["Continue Listening", "Favorite Sūrahs", "Bookmarks", "Recently Played"])
 
         let resume = sections[0].rows
-        XCTAssertEqual(resume.map(\.text), ["Al-Baqarah", "Al-Kahf, Ayah 10", "Random Surah"])
+        XCTAssertEqual(resume.map(\.text), ["Al-Baqarah", "Al-Kahf, Āyah 10", "Random Sūrah"])
         XCTAssertEqual(resume[0].detail, "\(reciter.displayNameWithEnglishQiraah) · 12:30 of 2:05:10")
         XCTAssertTrue(resume[0].isPlaying)
         XCTAssertEqual(resume[0].action, .resumeLastSurah)
@@ -57,7 +57,7 @@ final class CarPlayTests: XCTestCase {
 
         // An unknown surah number is skipped, not shown as a broken row.
         XCTAssertEqual(sections[1].rows.map(\.action), [.playSurah(1), .playSurah(18)])
-        XCTAssertEqual(sections[1].rows[0].detail, "The Opening · 7 ayahs")
+        XCTAssertEqual(sections[1].rows[0].detail, "The Opening · 7 āyahs")
 
         XCTAssertEqual(sections[2].rows, [CarPlayRow(
             text: "Al-Baqarah 2:255", detail: "Ayat al-Kursi", artwork: .symbol("bookmark.fill"),
@@ -76,7 +76,7 @@ final class CarPlayTests: XCTestCase {
             surahs: Self.surahs, playback: CarPlayPlayback(), maxItems: 5, maxSections: 10
         )
         XCTAssertEqual(sections.flatMap(\.rows).count, 5)
-        XCTAssertEqual(sections.map(\.header), [nil, "Favorite Surahs"])
+        XCTAssertEqual(sections.map(\.header), [nil, "Favorite Sūrahs"])
         XCTAssertTrue(CarPlayContent.listenSections(
             lastSurah: nil, lastAyah: nil, favorites: favorites, bookmarks: [], history: [],
             surahs: Self.surahs, playback: CarPlayPlayback(), maxItems: 100, maxSections: 1
@@ -92,7 +92,7 @@ final class CarPlayTests: XCTestCase {
         XCTAssertEqual(sections.count, 2)
         XCTAssertEqual(sections[0].rows.map(\.text), ["Al-Kahf", "Al-Baqarah"])
         XCTAssertEqual(sections[0].rows.map(\.action), [.playQueued(queue[0].id), .playQueued(queue[1].id)])
-        XCTAssertEqual(sections[0].rows[0].detail, "The Cave · 110 ayahs")
+        XCTAssertEqual(sections[0].rows[0].detail, "The Cave · 110 āyahs")
         XCTAssertEqual(sections[1].rows.map(\.action), [.clearQueue])
         XCTAssertTrue(CarPlayContent.upNextSections(queue: [], surahs: Self.surahs).isEmpty)
     }
@@ -101,11 +101,11 @@ final class CarPlayTests: XCTestCase {
         let group = try XCTUnwrap(CarPlayContent.reciterGroups(includeRiwayat: false).first { $0.id == "murattal" })
         XCTAssertGreaterThan(group.reciters.count, 12)
         // A long group reads A to Z in the car (the phone keeps its curated order).
-        let sorted = group.reciters.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        let sorted = group.reciters.sorted { $0.displayName.foldingLatinDiacritics.localizedStandardCompare($1.displayName.foldingLatinDiacritics) == .orderedAscending }
 
         let slices = CarPlayContent.reciterGroupSections(group, page: nil, selectedID: nil, maxItems: 12)[0].rows
         XCTAssertEqual(slices.count, Int((Double(group.reciters.count) / 12).rounded(.up)))
-        XCTAssertEqual(slices[0].text, "\(sorted[0].name) to \(sorted[11].name)")
+        XCTAssertEqual(slices[0].text, "\(sorted[0].displayName) to \(sorted[11].displayName)")
         XCTAssertEqual(slices[0].action, .openReciterGroup(id: "murattal", page: 0))
 
         let selected = sorted[13]
@@ -162,8 +162,8 @@ final class CarPlayTests: XCTestCase {
         XCTAssertEqual(byID["al-imran-night"]?.start, .ayah(surah: 3, ayah: 190))
 
         let muawwidhat = try XCTUnwrap(byID["muawwidhat-morning"])
-        XCTAssertEqual(muawwidhat.title, "Al-Mu'awwidhat")
-        XCTAssertEqual(muawwidhat.detail, "Al-Ikhlas, al-Falaq and an-Nas, morning and evening")
+        XCTAssertEqual(muawwidhat.title, "Al-Muʿawwidhāt")
+        XCTAssertEqual(muawwidhat.detail, "Al-Ikhlāṣ, al-Falaq and an-Nās, morning and evening")
         XCTAssertEqual(muawwidhat.surahs, [112, 113, 114])
         XCTAssertNil(muawwidhat.weekday)
 
@@ -216,9 +216,9 @@ final class CarPlayTests: XCTestCase {
         XCTAssertTrue(CarPlayContent.reciterGroups(includeRiwayat: false).allSatisfy { !$0.isRiwayah })
         let riwayat = CarPlayContent.reciterGroups(includeRiwayat: true).filter(\.isRiwayah)
         XCTAssertEqual(riwayat.count, 19)
-        XCTAssertEqual(riwayat.first?.title, Settings.Riwayah.shubah)
-        XCTAssertEqual(riwayat.last?.title, recitersIdris.first?.qiraah)
-        XCTAssertTrue(riwayat.allSatisfy { group in group.reciters.allSatisfy { $0.qiraah == group.title } })
+        XCTAssertEqual(riwayat.first?.title, Settings.Riwayah.shubah.markedName)
+        XCTAssertEqual(riwayat.last?.title, recitersIdris.first?.qiraah?.markedName)
+        XCTAssertTrue(riwayat.allSatisfy { group in group.reciters.allSatisfy { $0.qiraah?.markedName == group.title } })
     }
 
     func testReciterTabNeverClipsAwayTheBrowseRows() {
@@ -230,7 +230,7 @@ final class CarPlayTests: XCTestCase {
         XCTAssertLessThanOrEqual(sections.flatMap(\.rows).count, 12)
         XCTAssertEqual(sections.last?.header, "All Reciters")
         XCTAssertEqual(sections.last?.rows.map(\.text), [
-            Settings.randomReciterName, "Normal (Murattal)", "Slow & Melodic (Mujawwad)", "Teaching (Muallim)", "Other Riwayat",
+            Settings.randomReciterName, "Normal (Murattal)", "Slow & Melodic (Mujawwad)", "Teaching (Muʿallim)", "Other Riwāyāt",
         ])
         XCTAssertEqual(sections.first?.rows.first?.accessory, .checkmark)
     }
@@ -249,9 +249,9 @@ final class CarPlayTests: XCTestCase {
         XCTAssertEqual(sections[0].rows[0].text, Settings.randomReciterName)
         let downloaded = sections[1].rows.compactMap(\.detail)
         XCTAssertEqual(downloaded, [
-            "All \(full.carriedSurahCount) surahs on this iPhone",
-            "12 of \(reciters[1].carriedSurahCount) surahs on this iPhone",
-            "Downloading, 3 of \(reciters[2].carriedSurahCount) surahs",
+            "All \(full.carriedSurahCount) sūrahs on this iPhone",
+            "12 of \(reciters[1].carriedSurahCount) sūrahs on this iPhone",
+            "Downloading, 3 of \(reciters[2].carriedSurahCount) sūrahs",
         ])
         XCTAssertEqual(sections.last?.rows.first?.accessory, .checkmark)
     }
@@ -313,17 +313,17 @@ final class CarPlayTests: XCTestCase {
         defer { controller.stop() }
 
         let tabs = try XCTUnwrap(car.root as? CPTabBarTemplate)
-        XCTAssertEqual(tabs.templates.map { ($0 as? CPListTemplate)?.title }, ["Listen", "Surahs", "Reciters", "Prayers"])
-        XCTAssertEqual(tabs.templates.map(\.tabTitle), ["Listen", "Surahs", "Reciters", "Prayers"])
+        XCTAssertEqual(tabs.templates.map { ($0 as? CPListTemplate)?.title }, ["Listen", "Sūrahs", "Reciters", "Prayers"])
+        XCTAssertEqual(tabs.templates.map(\.tabTitle), ["Listen", "Sūrahs", "Reciters", "Prayers"])
 
         let index = controller.surahsTemplate.sections.flatMap(\.items).compactMap { $0 as? CPListItem }
         XCTAssertEqual(index.count, 12)
-        XCTAssertEqual(index[1].text, "Surahs 11–20")
+        XCTAssertEqual(index[1].text, "Sūrahs 11–20")
         XCTAssertEqual(index[1].accessoryType, .disclosureIndicator)
 
         tap(index[1])
         let pushed = try XCTUnwrap(car.stack.last as? CPListTemplate)
-        XCTAssertEqual(pushed.title, "Surahs 11–20")
+        XCTAssertEqual(pushed.title, "Sūrahs 11–20")
         let surahs = pushed.sections.flatMap(\.items).compactMap { $0 as? CPListItem }
         XCTAssertEqual(surahs.map(\.text), (11...20).map { QuranData.shared.surah($0)?.nameTransliteration })
         XCTAssertNotNil(surahs.first?.image)
@@ -349,7 +349,7 @@ final class CarPlayTests: XCTestCase {
         let list = try XCTUnwrap(car.stack.last as? CPListTemplate)
         XCTAssertEqual(list.title, "Slow & Melodic (Mujawwad)")
         let choice = recitersMujawwad.first { $0.id != savedID } ?? recitersMujawwad[0]
-        let row = try XCTUnwrap(list.sections.flatMap(\.items).compactMap { $0 as? CPListItem }.first { $0.text == choice.name })
+        let row = try XCTUnwrap(list.sections.flatMap(\.items).compactMap { $0 as? CPListItem }.first { $0.text == choice.displayName })
 
         tap(row)
         XCTAssertEqual(settings.reciterId, choice.id)

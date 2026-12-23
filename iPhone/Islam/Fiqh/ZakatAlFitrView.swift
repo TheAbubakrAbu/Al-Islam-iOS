@@ -113,7 +113,7 @@ struct ZakatAlFitrView: View {
                     ArticleLead(String(localized: "A separate obligation from the zakaah on wealth, and it is not worked out on wealth at all. One sa\u{2018} of the staple food people eat, for every person you are responsible for, given before the Eid prayer."),
                                 eyebrow: String(localized: "IN SHORT"))
 
-                    ScriptureQuote(hadith: "bukhari:1503", cite: "Sahih al-Bukhari 1503",
+                    ScriptureQuote(hadith: "bukhari:1503", cite: "Ṣaḥīḥ al-Bukhārī 1503",
                                    arabic: 29...62, english: 0...46)
                 }
 

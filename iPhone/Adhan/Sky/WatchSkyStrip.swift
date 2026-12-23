@@ -28,7 +28,11 @@ struct WatchSkyCard: View {
     /// never meet.
     @ObservedObject private var scrubber = DayScrubber.shared
 
-    private static let arcHeight: CGFloat = WatchScreen.isNarrow ? 38 : 46
+    /// Tall enough that the digits stand under the curve with air on both sides (Abu, 2026-12-22: "not
+    /// much horizontal padding between countdown and the solar graph").
+    private static let arcHeight: CGFloat = WatchScreen.isNarrow ? 42 : 50
+    /// The digits' own height at the reader's text size, which decides how wide the arc is beside them.
+    @ScaledMetric(relativeTo: .title3) private var digitHeight: CGFloat = 14
 
     /// Re-drawn every minute: the sun crosses the card in hours, and the digits tick by themselves.
     var body: some View {
@@ -42,7 +46,7 @@ struct WatchSkyCard: View {
         let arc = DayArc(around: now, settings: settings)
         let period = settings.skyPeriodName(at: shown)
 
-        return VStack(spacing: 2) {
+        return VStack(spacing: 1) {
             titleLine
 
             ZStack(alignment: .bottom) {
@@ -52,8 +56,13 @@ struct WatchSkyCard: View {
                         .accessibilityHidden(true)
                 }
 
-                digits(shown: shown)
-                    .padding(.bottom, 2)
+                GeometryReader { geo in
+                    digits(shown: shown)
+                        .padding(.horizontal, arc == nil ? 4 : SkyArc.inset(besideDigits: digitHeight, in: geo.size))
+                        .frame(width: geo.size.width, height: geo.size.height, alignment: .bottom)
+                        // The line's own descent is empty under digits: they stand just off the horizon.
+                        .offset(y: 2)
+                }
             }
             .frame(height: Self.arcHeight)
             .overlay {
@@ -65,7 +74,7 @@ struct WatchSkyCard: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 10)
         .padding(.top, 6)
-        .padding(.bottom, 9)
+        .padding(.bottom, 8)
         .background(ground(period: period, isNight: arc?.isNight ?? false))
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .environment(\.colorScheme, .dark)
@@ -89,7 +98,7 @@ struct WatchSkyCard: View {
 
             Spacer(minLength: 4)
 
-            Text(ClockFormat.string((preview ?? next).time))
+            ClockText((preview ?? next).time, period: .small)
                 .font(.caption2.monospacedDigit())
                 .opacity(0.9)
                 .lineLimit(1)
@@ -107,13 +116,11 @@ struct WatchSkyCard: View {
                 Text(next.time, style: .timer)
             }
         }
-        .font(.system(WatchScreen.isNarrow || scrubber.isScrubbing ? .title3 : .title2, design: .rounded).monospacedDigit().weight(.bold))
+        .font(.system(.title3, design: .rounded).monospacedDigit().weight(.bold))
         .lineLimit(1)
         .minimumScaleFactor(0.5)
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        // Inside the arc: its two feet stay in sight beside the digits.
-        .padding(.horizontal, 20)
         .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
     }
 
@@ -233,8 +240,7 @@ private struct SkyArc: View {
 
     var body: some View {
         GeometryReader { geo in
-            // Room for the sun at the top of the arc and at either foot.
-            let frame = CGRect(x: 4, y: 5, width: geo.size.width - 8, height: geo.size.height - 5)
+            let frame = Self.frame(in: geo.size)
             let fraction = arc.fraction(of: date)
             let body = Self.point(at: fraction, in: frame)
 
@@ -259,7 +265,7 @@ private struct SkyArc: View {
                 }
 
                 if arc.isNight {
-                    MoonPhaseView(date: date, diameter: 11)
+                    MoonPhaseView(date: date, diameter: Self.moonSize)
                         .position(body)
                 } else {
                     Circle()
@@ -276,6 +282,26 @@ private struct SkyArc: View {
         }
         // Time runs left to right on the arc in every language, as it does on the phone's sky.
         .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private static let moonSize: CGFloat = 11
+
+    /// What the digits leave free on each side, so the sun or the moon passes them with a clear gap
+    /// wherever it is: the arc is measured where its body would be level with the digits' top.
+    static func inset(besideDigits height: CGFloat, in size: CGSize) -> CGFloat {
+        let frame = frame(in: size)
+        let descent: CGFloat = 3, gap: CGFloat = WatchScreen.isNarrow ? 5 : 8
+        // Arabic, Urdu and the other digits with their own zero stand taller than the Western ones.
+        let height = AppLanguage.localeZero == nil ? height : height * 1.1
+        let level = min((descent + height + moonSize / 2) / max(frame.height, 1), 0.9)
+        // The curve is a parabola standing on the card's horizon.
+        let halfWidth = frame.width / 2 * (1 - level).squareRoot()
+        return size.width / 2 - halfWidth + moonSize / 2 + gap
+    }
+
+    /// Room for the sun at the top of the arc and at either foot.
+    private static func frame(in size: CGSize) -> CGRect {
+        CGRect(x: 4, y: 5, width: size.width - 8, height: size.height - 5)
     }
 
     private static func path(in frame: CGRect) -> Path {

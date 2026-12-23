@@ -40,17 +40,17 @@ private struct DuaHours: View {
         func hours(_ span: (start: Date, end: Date)) -> String { String(localized: "\(Settings.shared.formatDate(span.start)) to \(Settings.shared.formatDate(span.end))") }
         return [
             Row(id: "third", title: String(localized: "The last third of the night"), detail: hours((day.lastThird, day.fajr)), color: DataPalette.categorical(6),
-                sources: [("bukhari:1145", "Bukhari 1145; Muslim 758")]),
+                sources: [("bukhari:1145", "Bukhārī 1145; Muslim 758")]),
             Row(id: "adhan", title: String(localized: "Between the adhan and the iqaamah"), detail: String(localized: "Five times a day"), color: appearance.accent,
-                sources: [("abudawud:521", "Abu Dawud 521, Sahih")]),
+                sources: [("abudawud:521", "Abū Dāwūd 521, Ṣaḥīḥ")]),
             Row(id: "friday", title: String(localized: "Friday\u{2019}s last hour"), detail: String(localized: "About \(Settings.shared.formatDate(friday.start)) until Maghrib"), color: DataPalette.categorical(1),
-                sources: [("abudawud:1048", "Abu Dawud 1048, Sahih")]),
+                sources: [("abudawud:1048", "Abū Dāwūd 1048, Ṣaḥīḥ")]),
             Row(id: "sujood", title: String(localized: "In prostration"), detail: String(localized: "The nearest a servant is to their Lord"), color: nil, systemImage: "arrow.down.to.line",
                 sources: [("muslim:482", "Muslim 482")]),
             Row(id: "waking", title: String(localized: "On waking in the night"), detail: String(localized: "With the words of the hadith first"), color: nil, systemImage: "moon.zzz",
-                sources: [("bukhari:1154", "Bukhari 1154")]),
+                sources: [("bukhari:1154", "Bukhārī 1154")]),
             Row(id: "three", title: String(localized: "A traveler, a parent, anyone wronged"), detail: String(localized: "Three duas with no doubt about them"), color: nil, systemImage: "person.3",
-                sources: [("abudawud:1536", "Abu Dawud 1536, Hasan")]),
+                sources: [("abudawud:1536", "Abū Dāwūd 1536, Ḥasan")]),
         ]
     }
 
@@ -202,8 +202,8 @@ private struct DuaRoad: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("As long as it is not for a sin or for cutting off family, and you do not give up on it.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                PictureSource("abudawud:1481", "Abu Dawud 1481, Sahih")
-                PictureSource("ahmed:11133", "Musnad Ahmad 11133, Hasan")
+                PictureSource("abudawud:1481", "Abū Dāwūd 1481, Ṣaḥīḥ")
+                PictureSource("ahmed:11133", "Musnad Aḥmad 11133, Ḥasan")
                 PictureSource("muslim:2735", "Muslim 2735")
             }
             .frame(maxWidth: .infinity, alignment: .leading)

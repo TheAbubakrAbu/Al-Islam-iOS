@@ -1,0 +1,309 @@
+#if os(iOS)
+import SwiftUI
+import CoreLocation
+
+// Traveling Mode and Flight Mode in pictures (Abu, 2026-12-22, of the traveling page: "all text", "do flight
+// mode too"): the distance that makes the difference, the five prayers as a traveler has them, how fast the
+// day goes by in the air, why the sun sets later from a plane, and where each prayer of a flight is prayed.
+
+// MARK: - Traveling
+
+/// Home, the 48 miles round it, and where the phone is now.
+struct HomeDistancePicture: View {
+    let home: String
+    /// Metres from home, nil when either end is unknown or the two are the same place.
+    let away: CLLocationDistance?
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.layoutDirection) private var direction
+
+    /// The line sits at the middle: what is short of it fills the first half, and beyond it each doubling
+    /// takes the same step, so Jeddah and Jakarta both fit.
+    private var place: CGFloat {
+        guard let away else { return 0 }
+        let line = Settings.travelThresholdM
+        guard away > line else { return CGFloat(0.5 * away / line) }
+        return min(0.5 + CGFloat(log2(away / line)) * 0.075, 0.94)
+    }
+
+    var body: some View {
+        let accent = appearance.accent, traveling = (away ?? 0) >= Settings.travelThresholdM
+        HeightFromWidth(height: { _ in 132 }) {
+            GeometryReader { geometry in
+                let width = geometry.size.width, ground: CGFloat = 78, left: CGFloat = 26, right = width - 14
+                let line = left + (right - left) * 0.5, here = left + (right - left) * place
+                ZStack(alignment: .topLeading) {
+                    // Beyond the line the mode is on.
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(accent.opacity(0.12))
+                        .frame(width: right - line + 14, height: 104)
+                        .offset(x: line)
+                    Capsule().fill(Color.primary.opacity(0.14)).frame(width: right - left, height: 4).offset(x: left, y: ground - 2)
+                    if away != nil {
+                        Capsule().fill(accent).frame(width: max(here - left, 4), height: 4).offset(x: left, y: ground - 2)
+                    }
+                    Path { path in
+                        path.move(to: CGPoint(x: line, y: 26)); path.addLine(to: CGPoint(x: line, y: ground + 14))
+                    }
+                    .stroke(accent, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+
+                    chip("house.fill", filled: false).position(x: left, y: ground)
+                    label(home, detail: String(localized: "Home")).frame(width: line - 8, alignment: .leading).offset(x: 0, y: ground + 22)
+                    Text(verbatim: TravelingModeBanner.distanceText(Settings.travelThresholdM))
+                        .font(.caption2.weight(.bold)).foregroundStyle(accent)
+                        .fixedSize().position(x: line, y: 14)
+                    Text("Traveling Mode").font(.caption2.weight(.semibold)).foregroundStyle(accent)
+                        .frame(width: right - line, alignment: .center).offset(x: line + 7, y: 30)
+                    if let away {
+                        chip(traveling ? "suitcase.fill" : "figure.walk", filled: true).position(x: max(here, left + 34), y: ground)
+                        label(TravelingModeBanner.distanceText(away), detail: String(localized: "You, now"))
+                            // Short of the line it stands over the road: under it is the home city's name.
+                            .fixedSize().position(x: traveling ? min(max(here, line + 34), right - 26) : min(max(here, left + 38), line - 34),
+                                                  y: traveling ? ground + 38 : ground - 34)
+                    }
+                }
+                .environment(\.layoutDirection, .leftToRight)
+            }
+        }
+        .insidePicture()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("How Far From Home"))
+        .accessibilityValue(Text(verbatim: away.map { String(localized: "You are \(TravelingModeBanner.distanceText($0)) away now.") } ?? home))
+    }
+
+    private func chip(_ symbol: String, filled: Bool) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 13, weight: .bold))
+            .foregroundStyle(filled ? Color.white : appearance.accent)
+            .frame(width: 30, height: 30)
+            .background(Circle().fill(filled ? appearance.accent : Color(.secondarySystemGroupedBackground)))
+            .overlay(Circle().strokeBorder(appearance.accent, lineWidth: 1.5))
+    }
+
+    private func label(_ title: String, detail: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: title).font(.caption.weight(.semibold)).lineLimit(1)
+            Text(verbatim: detail).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+        }
+    }
+}
+
+/// The five prayers at home and on a journey: a block for each rakah, and the two pairs that may be joined.
+struct TravelPrayersPicture: View {
+    @Environment(\.appearance) private var appearance
+
+    private struct Column: Identifiable {
+        let id: String
+        let name: String
+        let home: Int
+        let away: Int
+    }
+
+    private static let columns = [
+        Column(id: "Fajr", name: String(localized: "Fajr"), home: 2, away: 2),
+        Column(id: "Dhuhr", name: String(localized: "Dhuhr"), home: 4, away: 2),
+        Column(id: "Asr", name: String(localized: "Asr"), home: 4, away: 2),
+        Column(id: "Maghrib", name: String(localized: "Maghrib"), home: 3, away: 3),
+        Column(id: "Isha", name: String(localized: "Isha"), home: 4, away: 2),
+    ]
+
+    private static let block = CGSize(width: 30, height: 11)
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            row(String(localized: "At home"), tall: 4) { $0.home }.fixedSize(horizontal: false, vertical: true)
+            row(String(localized: "Traveling"), tall: 3) { $0.away }.fixedSize(horizontal: false, vertical: true)
+                .background(alignment: .bottom) {
+                    // The two pairs, each in one frame.
+                    GeometryReader { geometry in
+                        let step = geometry.size.width / 5, direction = AppLanguage.isRightToLeft
+                        ForEach([1, 3], id: \.self) { first in
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(appearance.accent.opacity(0.12))
+                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(appearance.accent.opacity(0.4), lineWidth: 1))
+                                .frame(width: step * 2 - 4, height: geometry.size.height - 14)
+                                .position(x: direction ? geometry.size.width - step * CGFloat(first + 1) : step * CGFloat(first + 1), y: geometry.size.height / 2 + 13)
+                        }
+                    }
+                    .environment(\.layoutDirection, .leftToRight)
+                }
+        }
+        .padding(.bottom, 6)
+        .insidePicture()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Your Prayers on a Journey"))
+        .accessibilityValue(Text(verbatim: Self.columns.map { "\($0.name): \($0.home), \($0.away)" }.joined(separator: "; ")))
+    }
+
+    private func row(_ title: String, tall: Int, count: @escaping (Column) -> Int) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            HStack(alignment: .bottom, spacing: 0) {
+                ForEach(Self.columns) { column in
+                    VStack(spacing: 5) {
+                        VStack(spacing: 3) {
+                            ForEach(0..<count(column), id: \.self) { _ in
+                                RoundedRectangle(cornerRadius: 3.5, style: .continuous).fill(appearance.accent.opacity(0.85))
+                                    .frame(width: Self.block.width, height: Self.block.height)
+                            }
+                        }
+                        .frame(height: CGFloat(tall) * (Self.block.height + 3) - 3, alignment: .bottom)
+                        Text(verbatim: column.name).font(.caption2.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
+                            // Its own height, always: offered a point less, one row of names came out smaller than the other.
+                            .frame(minHeight: 14).layoutPriority(1)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.vertical, 2)
+        }
+    }
+}
+
+// MARK: - In the air
+
+/// How much of the day goes by in an hour: on the ground, flying east to meet the sun, and flying west after it.
+struct FlightDayPace: View {
+    /// A jet's speed over the ground, and the latitude it is taken at.
+    static let kilometresAnHour = 830.0
+    static let latitude = 45.0
+
+    /// Minutes of the day in an hour's flight: the sun crosses 15° an hour, and the plane adds or takes its own.
+    static func minutes(east: Bool) -> Double {
+        let degrees = kilometresAnHour / (111.32 * cos(latitude * .pi / 180))
+        return 60 * (1 + (east ? degrees : -degrees) / 15)
+    }
+
+    var body: some View {
+        let east = Self.minutes(east: true), west = Self.minutes(east: false)
+        DataRowChart(bars: [bar("east", String(localized: "Flying east"), east), bar("ground", String(localized: "On the ground"), 60), bar("west", String(localized: "Flying west"), west)],
+                     figure: { String(localized: "\(Int($0.value.rounded())) min") })
+    }
+
+    private func bar(_ id: String, _ label: String, _ minutes: Double) -> DataBar {
+        DataBar(id: id, label: label, value: minutes, spoken: String(localized: "\(Int(minutes.rounded())) min"))
+    }
+}
+
+/// Why the sun sets later from a plane: from up there the edge of the Earth is farther off and lower, so the
+/// sun the ground has lost is still in sight. The Earth's curve and the plane's height are far larger here
+/// than they are.
+struct FlightHorizonPicture: View {
+    var body: some View {
+        HeightFromWidth(height: { min($0 * 0.56, 220) }) {
+            Canvas { context, size in
+                let w = size.width, h = size.height
+                context.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(
+                    Gradient(colors: [SkyHeightPalette.color(-14), SkyHeightPalette.color(-6), SkyHeightPalette.color(-1)]),
+                    startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: w, y: h * 0.75)))
+                // The Earth, its top under the traveler.
+                let radius = w * 0.95, top = CGPoint(x: w * 0.27, y: h * 0.66), center = CGPoint(x: top.x, y: top.y + radius)
+                let earth = Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+                let plane = CGPoint(x: top.x, y: h * 0.2)
+                // The plane's line of sight, touching the Earth and going on past it.
+                let distance = center.y - plane.y, angle = acos(radius / distance)
+                let touch = CGPoint(x: center.x + radius * sin(angle), y: center.y - radius * cos(angle))
+                func along(_ from: CGPoint, _ to: CGPoint, x: CGFloat) -> CGPoint {
+                    CGPoint(x: x, y: from.y + (to.y - from.y) * (x - from.x) / (to.x - from.x))
+                }
+                let far = along(plane, touch, x: w * 0.9)
+                // The sun: under the ground's level line, on the plane's.
+                let sun = CGPoint(x: w * 0.88, y: (top.y + far.y) / 2 + 2)
+                context.fill(Path(ellipseIn: CGRect(x: sun.x - 44, y: sun.y - 44, width: 88, height: 88)), with: .radialGradient(
+                    Gradient(colors: [Color(red: 1, green: 0.8, blue: 0.4).opacity(0.85), .clear]), center: sun, startRadius: 6, endRadius: 44))
+                context.fill(Path(ellipseIn: CGRect(x: sun.x - 11, y: sun.y - 11, width: 22, height: 22)), with: .color(Color(red: 1, green: 0.86, blue: 0.5)))
+                context.fill(earth, with: .linearGradient(Gradient(colors: [Color(red: 0.13, green: 0.27, blue: 0.33), Color(red: 0.05, green: 0.1, blue: 0.16)]),
+                                                          startPoint: top, endPoint: CGPoint(x: top.x, y: h)))
+                context.stroke(earth, with: .color(.white.opacity(0.35)), lineWidth: 1)
+
+                var level = Path(), sight = Path()
+                level.move(to: CGPoint(x: top.x, y: top.y - 7)); level.addLine(to: CGPoint(x: w, y: top.y - 7))
+                sight.move(to: plane); sight.addLine(to: along(plane, touch, x: w))
+                context.stroke(level, with: .color(.white.opacity(0.55)), style: StrokeStyle(lineWidth: 1.3, dash: [4, 4]))
+                context.stroke(sight, with: .color(Color(red: 1, green: 0.86, blue: 0.5)), style: StrokeStyle(lineWidth: 1.5))
+
+                func words(_ text: String, _ at: CGPoint, _ anchor: UnitPoint, bold: Bool = true) {
+                    context.draw(Text(verbatim: text).font(.system(size: 11.5, weight: bold ? .bold : .medium, design: .rounded)).foregroundColor(.white), at: at, anchor: anchor)
+                }
+                context.draw(Text(Image(systemName: "airplane")).font(.system(size: 20, weight: .bold)).foregroundColor(.white), at: plane)
+                context.draw(Text(Image(systemName: "figure.stand")).font(.system(size: 15, weight: .bold)).foregroundColor(.white), at: CGPoint(x: top.x, y: top.y - 8))
+                words(String(localized: "From the plane: still in sight"), CGPoint(x: plane.x + 20, y: plane.y - 6), .leading)
+                words(String(localized: "On the ground: the sun has set"), CGPoint(x: 14, y: top.y + 34), .leading)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .environment(\.layoutDirection, .leftToRight)
+        .insidePicture()
+        .accessibilityElement()
+        .accessibilityLabel(Text("Why the Sun Sets Later Up There"))
+        .accessibilityValue(Text(verbatim: "\(String(localized: "On the ground: the sun has set")). \(String(localized: "From the plane: still in sight"))"))
+    }
+}
+
+/// Where a prayer of the flight is prayed: three prayers' times beside the flight, one for each answer.
+struct FlightWherePicture: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.layoutDirection) private var direction
+
+    private struct Lane: Identifiable {
+        let id: Int
+        let from: Double
+        let to: Double
+        /// Where it is prayed.
+        let at: Double
+        let title: String
+        let detail: String
+    }
+
+    private static let takeoff = 0.27, landing = 0.73
+    private static let lanes = [
+        Lane(id: 0, from: 0.38, to: 0.6, at: 0.14, title: String(localized: "Before you board"), detail: String(localized: "It may be joined with the prayer before it")),
+        Lane(id: 1, from: 0.33, to: 0.66, at: 0.5, title: String(localized: "On board"), detail: String(localized: "Its time comes in and ends in the air")),
+        Lane(id: 2, from: 0.52, to: 0.97, at: 0.86, title: String(localized: "After you land"), detail: String(localized: "Its time is still open on the ground")),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("Takeoff", systemImage: "airplane.departure")
+                Spacer(minLength: 8)
+                Label("Landing", systemImage: "airplane.arrival")
+            }
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 28)
+            ForEach(Self.lanes) { lane in
+                VStack(alignment: .leading, spacing: 5) {
+                    bar(lane)
+                    Text(verbatim: lane.title).font(.caption.weight(.semibold))
+                        + Text(verbatim: "  " + lane.detail).font(.caption).foregroundColor(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func bar(_ lane: Lane) -> some View {
+        GeometryReader { geometry in
+            let width = geometry.size.width, mirrored = direction == .rightToLeft
+            let x: (Double) -> CGFloat = { mirrored ? width * CGFloat(1 - $0) : width * CGFloat($0) }
+            let middle: (Double, Double) -> CGFloat = { (x($0) + x($1)) / 2 }
+            ZStack {
+                RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(0.07))
+                Rectangle().fill(Color(red: 0.36, green: 0.62, blue: 0.9).opacity(0.22))
+                    .frame(width: width * CGFloat(Self.landing - Self.takeoff)).position(x: middle(Self.takeoff, Self.landing), y: 14)
+                Capsule().fill(appearance.accent.opacity(0.4))
+                    .frame(width: width * CGFloat(lane.to - lane.from), height: 10).position(x: middle(lane.from, lane.to), y: 14)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 10, weight: .heavy)).foregroundStyle(.white)
+                    .frame(width: 20, height: 20).background(Circle().fill(appearance.accent))
+                    .position(x: x(lane.at), y: 14)
+            }
+            .environment(\.layoutDirection, .leftToRight)
+        }
+        .frame(height: 28)
+        .accessibilityHidden(true)
+    }
+}
+#endif

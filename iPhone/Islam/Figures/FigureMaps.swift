@@ -17,10 +17,13 @@ struct FigureMap: Equatable {
         /// What a finger on it reads.
         var note = ""
         var mark: Mark = .town
+        /// The place's own name for the Atlas, where this map labels it with who or what was there ("Caesar", at
+        /// Jerusalem); empty for a spot that is no place of its own.
+        var atlas: String
         var id: String { name }
 
-        init(_ name: String, _ latitude: Double, _ longitude: Double, _ side: Side = .right, _ note: String = "", mark: Mark = .town) {
-            self.name = name; self.latitude = latitude; self.longitude = longitude; self.side = side; self.note = note; self.mark = mark
+        init(_ name: String, _ latitude: Double, _ longitude: Double, _ side: Side = .right, _ note: String = "", mark: Mark = .town, atlas: String? = nil) {
+            self.name = name; self.latitude = latitude; self.longitude = longitude; self.side = side; self.note = note; self.mark = mark; self.atlas = atlas ?? name
         }
     }
 

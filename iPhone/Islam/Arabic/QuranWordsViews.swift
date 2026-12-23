@@ -28,6 +28,8 @@ struct QuranWordsView: View {
 
     @State private var vocabulary: QuranVocabulary? = QuranVocabularyStore.shared.ifLoaded
     @State private var session: QuranWordsSessionView.Mode?
+    /// A word tapped on the most-common chart: its card, as a row of a tier opens it.
+    @State private var studied: QuranWord?
     @State private var confirmReset = false
 
     #if DEBUG
@@ -77,6 +79,9 @@ struct QuranWordsView: View {
         .navigationTitle("Quran Words")
         .navigationBarTitleDisplayMode(.inline)
         .openScreen(.quranWords)
+        .sheet(item: $studied) { word in
+            QuranWordStudySheet(word: word)
+        }
         .task {
             guard let loaded = await QuranVocabularyStore.shared.loaded() else { return }
             if vocabulary == nil { vocabulary = loaded }
@@ -238,7 +243,11 @@ struct QuranWordsView: View {
                     let meaning = word.meaning.split(separator: ";").first.map(String.init) ?? word.meaning
                     return DataBar(id: word.key, label: "\(word.arabic)  \(meaning)", value: Double(word.uses),
                                    spoken: String(localized: "\(word.uses) times"))
-                }, rowHeight: 28, labelFont: .callout)
+                }, rowHeight: 28, labelFont: .callout, select: { bar in
+                    // A bar is a word of the list, so it opens that word's card (Abu, 2026-12-22: "let me
+                    // actually see it").
+                    studied = vocabulary.words.first { $0.key == bar.id }
+                })
             }
 
             QuranWordsCoverageChart(vocabulary: vocabulary)
@@ -579,7 +588,7 @@ struct QuranWordStudySheet: View {
             WordMeaningSheet(surah: surah, ayah: ayah,
                              word: tokens.indices.contains(word.token) ? tokens[word.token] : word.arabic,
                              meaning: "", position: word.token + 1, total: tokens.count,
-                             startTab: word.root.isEmpty ? .meaning : .root)
+                             startTab: word.root.isEmpty ? .meaning : .root, countedUses: word.uses)
                 .environmentObject(Settings.shared)
         } else {
             EmptyStateView("The Quran is still loading. Try again in a moment.", symbol: "book", tint: .orange, size: .page)

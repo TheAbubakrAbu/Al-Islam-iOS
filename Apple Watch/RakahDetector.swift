@@ -141,12 +141,17 @@ struct RakahDetector {
     /// when this sample completed a rakah.
     @discardableResult
     mutating func add(x: Double, y: Double, z: Double, rotation: Double, at time: TimeInterval) -> Bool {
+        // One sample that is not a number would stay in the smoothing for good.
+        guard x.isFinite, y.isFinite, z.isFinite, time.isFinite else { return false }
         var elapsed = lastTime.map { time - $0 } ?? 0
         if elapsed > tuning.gap {
-            // The app was paused. Nothing half-seen before the gap is believed after it.
+            // The app was paused. Nothing half-seen before the gap is believed after it, and the
+            // time not seen is not time held down: a look at the watch before the pause would
+            // otherwise count as a sujood the moment the app ran again.
             if hasStood { unseen += elapsed }
             pendingSince = nil
             bowSince = nil
+            if downSince != nil { downSince = time }
             elapsed = 0
         }
         elapsed = max(0, elapsed)

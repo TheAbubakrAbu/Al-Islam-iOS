@@ -24,6 +24,11 @@ Rules:
 
 - Icon headers belong to tab roots and to an Islam tab resource's own screen (Abu, 2026-12-13, section 9). A
   settings page or a page opened FROM a resource (an article, a lesson, a letter) never puts a symbol on its header.
+- **Multicolor is the default accent** (2026-12-22): the accent answers with the tab it is drawn in (`AccentPlace`: Adhan
+  gold, Quran green, Hadith blue, Islam and Settings green). Read the accent as always and it is right, sheets included. Color
+  drawn for another place (CarPlay, a shared picture) names its place: `accentColor.fixedColor(at:with:)`. A second color inside
+  a tab comes from `adhanInk`, on symbols, bars and outlines and never on words; help and resources wear `quietInk`. Never wash
+  a colored ground in gold.
 - Accent title and icon only for a section that is YOURS (Your Summary, Favorites, Bookmarks, Saved Reflections,
   Last Read, Khatm Progress, Start Here, Need a Hand?). Catalogs, settings, search results and Ask AI stay gray, and
   so does every header on the Adhan tab, the Prayer Tracker with them (section 9b). The icon follows its title.
@@ -121,13 +126,18 @@ colours, its Arabic leading because the counter holds the trailing edge.
 ### 3b. The two tab roots
 
 The Quran and Hadith roots are the same screen with different content, and share every part: `YOUR SUMMARY`
-is `SectionHeaderLine` with the accent sparkles and the Today pill, each tile carries its own +/- that
-unfolds that tile's recents under the grid (the Quran's four, the Hadith of the Day's earlier days and
-where each book was left), `NEED A HAND?` / `BOOKMARKS` / `FAVORITES` are `SectionPillHeader`, the catalog
-headers are the icon header with the count pill and the shuffle, search results are `SectionPillHeader`
+is `SectionHeaderLine` with the accent sparkles, one line per place to pick up from and the day's text last,
+`NEED A HAND?` / `BOOKMARKS` / `FAVORITES` are `SectionPillHeader`, the catalog
+headers are the icon header, search results are `SectionPillHeader`
 with the magnifier, and a section the other tab lacks (ABOUT HADITH & THE SUNNAH) is still an icon header
 over door rows with a footer, never a card of its own. The sub-screens pair the same way: both History
 screens open with the article kit's lead card, Browse by Theme and Browse by Topic with a `ResourceHero`.
+
+The Quran tab took the calmer form first (2026-12-22, Docs/Product/Motto Redesign Research.md), and the Hadith
+tab follows when it has its turn; until then it still has the Today pill, the + on its summary lines, the outline
+stars and the count. The form: a list's sort is a pill beside the title of the list it orders, never a row at the
+bottom, and the arrow lit on the pill is the order in use (`SortOrderSymbol`; one arrow alone read as "scroll up"). A star marks a favorite and nothing else
+(`gridFavoriteStar(showsOutline: false)`). What a door already holds is not unfolded in the summary as well.
 
 ## 4. Buttons and chips
 
@@ -492,12 +502,23 @@ root, the Alphabet's SAY IT FAST) has no count, and START HERE and CONTINUE neve
   a menu there; ways to lay the page out (grid or list, the Alphabet's grouping) are toolbar items.
 - **A toolbar menu** of options is `slider.horizontal.3`; a menu of actions (the Journal's New Entry and Export)
   is `ellipsis.circle`.
-- **The Quran reader's bar** (Abu, 2026-12-21): the title's menu is about the SURAH (Choose Surah, Surah Info, Select
-  Ayahs), the `book` button beside the gear is about the READING: List, Pages and Printed PDF in one row, then what
-  goes with that layout (the list's text sizes and Compact, a page's Language, the print's Appearance), then Test Mode. A
-  new way to read goes there, never into the title. The two buttons are glass circles of their own and leave an upright
-  phone's title 206 pt of 402, so the pill drops the Arabic number, shrinks as one piece and keeps one centre for every
-  surah (`TitlePillRoom`).
+- **The Quran reader's bar** (Abu, 2026-12-23): the back button, the title and the gear, nothing else, so the title
+  stands in the middle. Its second line is the city's sign, what the name means and the length. The title's menu holds
+  everything about the surah and how it is read: Choose Surah, Surah Info and Select Ayahs in one row, List, Pages and
+  Printed PDF in the next, then Reading Options (the list's text sizes and Compact, a page's Language, the print's
+  Appearance), Test Mode ("shouldn't be hidden"), then the star. A finer option goes in Reading Options, so the menu stays short; it
+  was a `book` button of its own from 2026-12-21 because the menu had grown too long.
+- **The Quran reader's chrome** (2026-12-23): the list and the pages have one layout, point for point. Under the title,
+  `ReaderPlaceBar`: the page and how much of the surah is read, the juz and how much of it is, and the qiraah as a third
+  part when another one is being read or comparison is on. A tap opens the page and juz wheel under it
+  (`ReaderJumpWheel`). In the list the rows end in the title's ground behind the strip (`readerTopBar`), never showing
+  between the bars. At the bottom, one row: the Legend, the search field, play. Search stays at the bottom, in reach
+  (Abu: "it's annoying to go all the way up"). A phone held sideways has the place in the bottom row, since its page has
+  no height to give. Round controls hold a symbol alone, as large as the play triangle: a word under it was cut by the
+  circle. Controls beside the text wear `readerControlInk`, so the text keeps the color. One button on each ayah, the ⋯.
+  A new reader control goes into one of the menus, not into a second row.
+- **An ayah's menu plays it** (Abu, 2026-12-23): Play This, Custom Range and Word by Word in one row
+  (`AyahPlayMenuRow`), in every ayah menu.
 - **A limit is said in words, on the rows that have it** (the reciter list, 2026-12-21): a dot of its color and a few
   words under the name. Nothing marks a row where everything works, and no list needs a color key.
 - **The screen's title is the tile's** ("Islamic Wallpapers", "Hijri Date Converter"); the spellings of
@@ -608,6 +629,50 @@ pictures by then; what was bare was the pages one level in.
 - **A painted wallpaper** is the whole of a computer's screen, and on a phone it is seen through a window under the clock.
   A scene joins `WallpaperDesign.scenes` only if it stands without its story.
 
+### 9h. More kinds of figure, and two on every article (2026-12-22)
+
+Abu: "Now go add more diagrams in all articles". The first round leaned on icon tiles, the kind that says least, so this
+one brought kinds that have a shape of their own (`FigureKindsMore.swift`) and drawings by hand (`FigureDrawings.swift`).
+
+- **Pick the kind by the shape of the thing.** A ruling reached by questions: `ask`. What comes round: `cycle`. Ranks, a
+  narrowing, an order: `stack` (`.pyramid`, `.funnel`, `.wall`). What two things share: `overlap`. The middle between two errors:
+  `between`. Dates and the gaps between them: `years`. Parts of a whole: `share`. How far something reaches: `bands`. Who stands
+  where: `plans`. Two sides in numbers: `sides`. A chain with a link missing: `links`. Kinds of one thing: `split`. Where the Quran
+  says a word: `mentions`. If a plain list would do as well, it is not a figure. `steps` is the last choice, not the first.
+- **Every article has at least two**, every prophecy and miracle at least one (`IslamPicturesTests`), and none repeats a card
+  already on its page. A page with nothing that can be drawn honestly is left alone and named in the test.
+- **Two in the Short version, not only in the Full.** An article opens Short unless the reader chose otherwise, so a figure in an
+  `ArticleOnly(.long)` or `only: .long` section is one most readers never see. Put it in a section both versions show, or in the
+  Short one too (`Scripts/verify_islam_corpus.py` counts).
+- **An `ask` gives a ruling, so walk it with real people** before it ships: someone at home, someone sick, a woman, someone in
+  doubt. The fact-check of this round found seven paths that ended wrong for one of them.
+- **An `overlap` claims that a side is only that side's.** If the other holds it too, it goes in the middle, or the figure is a `split`.
+- **A `mentions` chart is counted, never typed** (`Scripts/build_quran_mentions.py`), in ayahs, and an ayah where the word means
+  something else is listed in the script and left out.
+- **No mark stands for the Prophet ﷺ**: a plan of a prayer he led shows the rows and not his place.
+- **A sign of the Hour that has not come** is drawn in words only: what the hadith says of it, and what it does not.
+- **Check at the iPhone's text sizes.** The Mac draws `.caption` at 10 points and the phone at 12, so a sheet rendered on a Mac hides words
+  that will not fit.
+- **The heads of a `split` are one height**, as its cards are.
+
+### 9i. Charts on the working screens (2026-12-22)
+
+The pages where a reader does something, not only the ones where they look at figures.
+
+- **Every chart can be sent.** `DataChartBlock`, an article's figure, table, tree and timeline end their title in one
+  small grey share button (`ShareChartButton`). A block becomes shareable with `.sharesChart(_:)`; the picture is a
+  photograph of the block as it stands on the page (its picker's choice, its text size, its colors), never a second
+  drawing. `shares: false` for a block that is a door or tiles. A new chart uses `DataChartBlock` and gets it for free.
+- **A chart over a list leads into it.** Where a set of ayahs is long enough to be lost in, the 114 surahs stand over it
+  (`SurahSpread`, from three surahs up) and a tap goes to that surah's first row; a hadith topic does the same by book.
+  Under that size the list is its own picture and gets none.
+- **A choice shows what it does to the reader's own day.** A calculation method is drawn at the reader's place, today,
+  with their minutes beside every method's name. Never a sample city.
+- **A page of explanations opens each part with its picture**, then the rows that say it in words.
+- **A badge is a medal** (`BadgeMedal`): its family's shape and enamel in a gold rim, the same medal in grey until it is
+  earned. The accent stays on the ring and the bar round it.
+- **A tip shows where it is** (`PlacePicture`), read off its own place line. A place that is no screen has no picture.
+
 ## 10. The watch (2026-12-15)
 
 The watch app is the phone's own files compiled for watchOS, so a page is designed twice: once for each. The
@@ -616,7 +681,8 @@ same order, words and colours; less of each. A 40 mm face is 162 by 197 pt and a
 ### 10a. Sizes
 
 - **Text**: `.caption2` (14 or 15 pt) is a row's name and a page's prose (`Font.prose`), `.footnote` (12 or 13) is
-  everything under it: captions, values, headers, citations. Nothing smaller. `.body` and `.headline` are for one
+  everything under it: captions, values, headers, citations. Nothing smaller. The one exception is AM and PM after a
+  time (`ClockText(period: .small)`, 9 pt), a mark beside digits that carry the meaning. `.body` and `.headline` are for one
   thing on a page, its hero. `.caption` is a step LARGER than `.caption2` there: never use it for a caption.
 - **Metrics**: `WatchMetric.pick(phone, watch:)` where one number differs, `WatchScreen` for the shared ones (chip
   20 or 22 pt, gap 6 or 8, row 36). `WatchScreen.isNarrow` is the 40 and 41 mm faces.
@@ -656,6 +722,11 @@ same order, words and colours; less of each. A 40 mm face is 162 by 197 pt and a
   label and its value: side by side only when both fit, else the value goes under (`BesideOrBelow`).
 - Two things side by side on the phone are one over the other there (`ArticleVersus`): half a face broke a label
   into "MAKHAAR IJ".
+- Tiles across the face: at least 4 pt inside each on both sides, and columns that share out the spare width
+  (`EvenMarginColumns`), not equal ones: "Shurooq" was pressed against its edges beside a "Fajr" with room to spare
+  (Abu, 2026-12-22: "too squished and chopped"). A tile's corner is 10 pt; 14 cut into the words.
+- Words inside a drawn curve take their width from the curve (`SkyArc.inset`), never a fixed margin: the moon sat on
+  the countdown's first digit.
 - Numbers worth seeing are a line each, figure then words. Three tiles across broke the words in pieces.
 - No web page opens on the watch: a tap draws "URL failed to load" over the face. A link there is `WebLink` (its
   words alone), and a section that is only a link or a video is the phone's.
@@ -952,19 +1023,35 @@ sometimes buggy".
 
 Abu: "Use color for the svgs for Mecca and Medina". The Kaaba and the Prophet's Mosque (`makkah`, `madinah`) are the
 one pair of symbols in the app that does not take the accent or the text's color: a black kiswah with its gold band
-and door, a green dome over stone. Draw them through `SacredCitySign` (or `Surah.revelationSymbol`), never
+and door, the Green Dome alone over its stone drum (no minaret and no arcade: Abu, 2026-12-22, "look more like just the
+dome rather than just the emoji"). The kiswah is black in both appearances ("darker and blacker"); on a dark screen a thin
+lighter edge (`SignKiswahEdge`) keeps it from vanishing. Draw them through `SacredCitySign` (or `Surah.revelationSymbol`), never
 `Image("makkah")`, which has no color and shows the Kaaba as a solid block; in a menu, which tints its symbols, through
 `SacredCitySign.picture`. Each layer names a Sign color set in
-Assets.xcassets, and each set has a lighter value for a dark screen, where a black Kaaba would be lost. The watch has the
+Assets.xcassets, and each set has its own value for a dark screen. The watch has the
 lighter value under its own idiom: its build drops the dark appearance.
 
-### 14g. Two that look the same are shown once (2026-12-21)
+### 14g. A word's Simple tab: one row for each way of reading (2026-12-22)
 
-Abu: "if simple and normal are the exact same (if tajweed is on then tajweed and text else just text) just show one".
-On a word's Simple tab, Normal and Simple are compared for each way of reading: the same signs, and the same colors
-while the tajweed colors are on, make one word named "Normal and Simple", as tall as the two beside it
-(`WordSimplifier.isDrawnAlike`). A last yaa keeps the two apart, since only the simple word's face gives it dots. Keep
-Going and Stop Here are never folded together: that they read the same is itself the answer, and the heading says so.
+Abu: "show what it looks like word alone if u keep going compared to word when u actually keep going ... khayrul and
+khayrun", and of a card as tall as the two beside it: "why are these different heights? I thought we said never to do
+that".
+
+- **Rows, not columns:** Word Alone (khayrun), Keep Going (khayrul lakum), Stop Here (khayr), always in that order. In a
+  row, Normal and Simple stand side by side. Every card on the page is one height; one that stands for both spellings
+  takes the row's width, never two rows' height.
+- **What comes out the same is shown once**, the letters and, while the tajweed colors are on, the colors: Normal and
+  Simple in one card (`WordSimplifier.isDrawnAlike`; a last yaa keeps them apart, since only the simple word's face gives
+  it dots), Keep Going or Stop Here in one row, Word Alone or Stop Here in one row. The word alone has a row only
+  where the next word changes it.
+- **The next word is shown, dimmed, only where it changes this one.** An ayah's last word is read into the next ayah, a
+  surah's into the basmalah and on, and al-Anfaal's into At-Tawbah, which has no basmalah
+  (`TajweedStore.wordReadInto`). Joining a surah's end to the basmalah and stopping there is not allowed, so the line
+  says "and on into the next surah".
+- **Stop Here says what the mushaf says of it**, with the Legend's own words and card (`StopSignInfo.gist`): the pause
+  sign, "Fine to stop" at an ayah's end, or that there is no sign. A short pause belongs to Keep Going.
+- `WordSimplifier.Juncture` names what the next word does, and the line under Keep Going says it. A new case needs its
+  line: `testEveryJunctureInTheQuran` fails when a word changes and nothing is said.
 
 ## 15. Times, and the Adhan tab's looks (2026-12-21)
 
@@ -974,19 +1061,35 @@ Going and Stop Here are never folded together: that they read the same is itself
   phone's clock and disagree with the time beside them once a reader has chosen 12 or 24 hours, or hidden AM and PM.
   VoiceOver and Siri use `ClockFormat.spoken`, which always says AM or PM.
 - **AM and PM are never dropped for room.** Where the whole time does not fit, they go small beside the digits
-  (`ClockText(_, period: .small)`) or on a line of their own (`.under`). Only the lock screen's narrowest rows and the
-  watch's tiles leave them out.
+  (`ClockText(_, period: .small)`, the watch's tiles too) or on a line of their own (`.under`). Only the lock screen's
+  narrowest rows leave them out.
 - **The current prayer wears the same well in every layout** (`PrayerCellWell`). What tells the layouts apart is the
   arrangement and whether the other cells have a ground: Filled Cards do, Simple Grid has hairlines, Compact Rows and
   Two Columns nothing.
 - **Columns fill in reading order, the first one first.** An odd count leaves its gap at the end of the last column.
 - **A row of cells is equal until one needs more** (`BalancedLinesLayout.columnWidths`): then each takes what it needs
-  and the rest is shared, before anything moves to a second line.
+  and the rest is shared, before anything moves to a second line. A shorter second line sits in the middle under the
+  first (Abu, 2026-12-22, from a picture of both; it started at the edge for two days before that).
 - **Weather is drawn on the countdown card alone.** The whole-tab sky takes its colours and hides its stars for it, and
   nothing falls or drifts behind the rows' words.
+- **The whole-tab sky is never shaded with black, nor with any one colour** (2026-12-22, Abu: "make it look really damn
+  nice"). A colour too light for white text is turned down with its strength kept (`SkyGradient.pageTones`): mixing a
+  shade in made the day mauve and brown. Orange turned down is brown, so a warm sky leans to rose as it darkens, and
+  blue goes to gold by way of lilac. The light is laid over it from where the sun is (`SkyPageLight`).
+- **What stands on the page is made of the page.** Its cards wear the sky's own deep colour (`SkyPageCard`), as thin as a
+  grey caption at 4.5:1 allows over the lightest of it (`SkyGradient.pageCard`, held by `SkyWeatherTests`, a sky the reader
+  made white included), and by night they are lighter than the sky, not holes in it. The countdown card has their corner
+  and their shade. A header there is white at 0.82.
+- **The weather's other readings go only where there is room** (`SkyWeather.extras`): beside the temperature between the
+  eyebrows in Horizon, over it in Dial's corner. Rain when it is likely, UV while the sun is up, humidity, wind, and on
+  a wide card visibility. **In Horizon each is a pill of its own and the temperature's is in the middle** (Abu, 2026-12-22,
+  of one long pill: "looks too chopped"): they come in pairs, one to each side (`SkyWeather.rows`, `SkyPillsLayout`), and
+  where a pair does not fit beside a long eyebrow the temperature stands alone.
+- **The two prayers' names are one size.** The header is drawn at its natural size whenever that fits (`SkyPrayerColumns`):
+  a text with a `minimumScaleFactor` shrinks with room to spare, so "Dhuhr" stood at 17 pt beside "Asr" at 20.
 - **The countdown has three looks** (`SkyCountdownStyle`): Horizon, Dial and None, the plain card. All three are the
   same height or near it and keep the same words in the same corners, so the button in the bottom trailing corner
-  (`SkyCountdownSwitch`, one tap to the next look, wearing its symbol) never moves from under the finger. Wherever they
+  (`SkyCountdownSwitch`, between Horizon and Dial and never to None, wearing the next one's symbol) never moves from under the finger. Wherever they
   are listed they stand in one row: low in the ⋯ menu, under Prayer Times Layout (never at its top), and three tiles under Layout in Settings. None is
   `showSkyView` turned off, not a stored value of its own, so Show Sky brings back the look that was on.
 - **A handful of choices people switch between often is one row of a menu, not a submenu**: section 16.
@@ -999,11 +1102,20 @@ and better". The parts are in `iPhone/Helpers/UI/MenuRows.swift`; the system dra
 important actions, "use the same layout for the same kind of thing").
 
 - **Two or three ways to show one thing are a row**, the one that is on lit: `MenuChoiceRows`. List or Grid is
-  `MenuGridSwitch` on every tab. More choices are rows of three (the six prayer layouts, the twelve sorts). Never a line
-  whose name is the state you are NOT in ("Show as Grid").
+  `MenuGridSwitch` on every tab. More choices are rows of three (the six prayer layouts, the five Arabic faces). Never a
+  line whose name is the state you are NOT in ("Show as Grid").
+- **A line between two rows says a new group begins.** The system draws one there and nothing removes it, so four rows
+  with no captions read as four unexplained lines (the sorts, 2026-12-22: "organize it better make the lines better if
+  not maybe we should revert"). Choices that fall into kinds get a `MenuChoiceRows` each, with a caption: Browse By,
+  Other Orders, Surah Length, Special Ayahs. A name too long for a third of the row goes in a group of two.
+- **Six choices or fewer stand open in the menu**, never behind a submenu (a page's Language, the prayer layouts, Arabic
+  Font, Edit and Remove Note, Play Hadith's two languages). A door to more of them is the last button of the row
+  (`MenuMoreChoices`, "Other Languages…"). A submenu is for a list that is longer, or a group used once in a while (Study
+  Ayah, Repeat Ayah).
 - **An item's menu opens on the two or three things done most to it**, a `MenuRow` in one order: mark it (Bookmark,
-  Favorite), Copy, Share. They are lit or filled when on, and keep one name in both states. Highlight and notes come next,
-  then study, then playback, then the rest.
+  Favorite), Copy, Share. They are lit or filled when on, and keep one name in both states. Next is the highlighter, six
+  dots on one line under the name of the color it wears (`HighlightMenuRow`), and the note, then study, then playback,
+  then the rest. A tile or a bar button that is only the highlighter opens the colors with their names.
 - **What stays a line**: a choice whose name is a sentence or a person (a riwayah, a translation, a search rule), anything
   that opens a submenu, a destructive action, and an action met once in a while. A row of symbols nobody knows by heart
   is slower than three lines.

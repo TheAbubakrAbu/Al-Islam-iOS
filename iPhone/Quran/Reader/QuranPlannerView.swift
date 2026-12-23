@@ -1384,9 +1384,44 @@ struct QuranPlannerView: View {
         }
         .themedListRowBackground()
 
+        revisionPagesSection(plan.scope)
+
         reminderSection
 
         revisionManageSection
+    }
+
+    // MARK: The pages
+
+    @ViewBuilder
+    private var khatmPagesSection: some View {
+        let quran = quranData.quran
+        if quran.count == 114 {
+            Section {
+                PlannerPages(kind: .read, atlas: PlannerPages.atlas(quran, key: "all") { _, _ in true },
+                             share: PlannerPages.share(quran, holds: { _, _ in true }, done: { settings.isKhatmAyahComplete(surah: $0, ayah: $1) }), open: openPage)
+            }
+            .themedListRowBackground()
+        }
+    }
+
+    @ViewBuilder
+    private func revisionPagesSection(_ scope: QuranRevisionPlan.Scope) -> some View {
+        let quran = quranData.quran
+        if quran.count == 114, !scope.isEmpty {
+            Section {
+                PlannerPages(kind: .revised, atlas: PlannerPages.atlas(quran, key: "\(scope)", holds: scope.holds),
+                             share: PlannerPages.share(quran, holds: scope.holds, done: { settings.isRevisionAyahRevised(surah: $0, ayah: $1) }), open: openPage)
+            }
+            .themedListRowBackground()
+        }
+    }
+
+    /// Opens the reader on a page tapped in the picture, once the sheet is down.
+    private func openPage(_ sheet: MushafAtlas.Sheet) {
+        settings.hapticFeedback()
+        pendingRead = QuranPlannerPendingRead(surah: sheet.firstSurah, ayah: sheet.firstAyah)
+        presentationMode.wrappedValue.dismiss()
     }
 
     private func revisionStatsGrid(plan: QuranRevisionPlan, progress: RevisionProgress) -> some View {
@@ -1581,8 +1616,13 @@ struct QuranPlannerView: View {
             }
             .padding(.vertical, 4)
             .listRowSeparator(.hidden)
+
+            KhatmRoad(plan: plan, totalAyahs: totalAyahs, completed: totalCompleted, doneToday: doneToday)
+                .listRowSeparator(.hidden)
         }
         .themedListRowBackground()
+
+        khatmPagesSection
 
         reminderSection
 

@@ -373,7 +373,7 @@ enum QuranRankedSearch {
             // The Latin an entry was built from: its own ayah's on Hafs, the aligned Hafs ayah(s)' under
             // another riwayah (what the index does, 2026-10-04). Read off the own-NUMBERED ayah instead,
             // these lanes credited the row one ayah off under Warsh and wrote that to Caches.
-            let transliteration = snapshot.latinAyahs(of: entry).map(\.textTransliteration).joined(separator: " ")
+            let transliteration = LatinSpelling.recited(snapshot.latinAyahs(of: entry).map(\.textTransliteration).joined(separator: " "))
             let tokens = entry.englishTokens
             if let shape = transliterationShape(transliteration), !shape.isEmpty {
                 let count = shape.count
@@ -478,7 +478,7 @@ enum QuranRankedSearch {
             guard snapshot.surahs.indices.contains(si), snapshot.surahs[si].ayahs.indices.contains(ai) else { return [] }
             var text = ""
             var depth = 0
-            for character in snapshot.latinAyahs(of: entry).map(\.textTransliteration).joined(separator: " ") {
+            for character in LatinSpelling.recited(snapshot.latinAyahs(of: entry).map(\.textTransliteration).joined(separator: " ")) {
                 if character == "(" { depth += 1; continue }
                 if character == ")" { depth = Swift.max(0, depth - 1); continue }
                 if depth == 0 { text.append(character) }
@@ -2578,16 +2578,16 @@ enum NamedAyah {
     }
 
     private static let table: [(entry: Entry, latin: [String], arabic: [String])] = [
-        (Entry(surah: 2, ayah: 255, title: "Ayat al-Kursi"),
+        (Entry(surah: 2, ayah: 255, title: "Āyat al-Kursī"),
          ["ayatul kursi", "ayat al kursi", "ayat kursi", "ayah al kursi", "ayah kursi", "ayathul kursi",
           "ayat ul kursi", "ayat el kursi", "ayatal kursiy", "throne verse", "the throne verse",
           "verse of the throne", "the verse of the throne"],
          ["آية الكرسي", "اية الكرسي", "آيه الكرسي"]),
-        (Entry(surah: 24, ayah: 35, title: "Ayat an-Nur"),
+        (Entry(surah: 24, ayah: 35, title: "Āyat an-Nūr"),
          ["ayatun nur", "ayat an nur", "ayat al nur", "ayat nur", "ayah an nur", "ayat un nur", "ayat en nur",
           "light verse", "the light verse", "verse of light", "the verse of light"],
          ["آية النور", "اية النور"]),
-        (Entry(surah: 2, ayah: 282, title: "Ayat ad-Dayn"),
+        (Entry(surah: 2, ayah: 282, title: "Āyat ad-Dayn"),
          ["ayatud dayn", "ayat ad dayn", "ayat al dayn", "ayat dayn", "ayah ad dayn", "ayat ud dayn",
           "ayat al mudayanah", "ayatul mudayanah", "debt verse", "the debt verse", "verse of debt",
           "the verse of debt"],

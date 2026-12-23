@@ -209,7 +209,7 @@ final class WordSimplifierTests: XCTestCase {
                 for range in WordTokens.ranges(in: text) {
                     let word = (text as NSString).substring(with: range)
                     guard word.contains(where: \.isLetter) else { continue }
-                    let next = TajweedStore.shared.wordReadInto(surah: surah.id, ayah: ayah.id, text: text, from: NSMaxRange(range))
+                    let next = TajweedStore.shared.wordReadInto(surah: surah.id, ayah: ayah.id, text: text, from: NSMaxRange(range)).text
                     var alike = [false, false]
                     for stopping in [false, true] {
                         let context: WordSimplifier.Context = stopping ? .stop() : .keepGoing(into: next)
@@ -444,7 +444,7 @@ final class WordSimplifierTests: XCTestCase {
                 for range in WordTokens.ranges(in: text) {
                     let word = (text as NSString).substring(with: range)
                     guard word.contains(where: \.isLetter) else { continue }
-                    let next = TajweedStore.shared.wordReadInto(surah: surah.id, ayah: ayah.id, text: text, from: NSMaxRange(range))
+                    let next = TajweedStore.shared.wordReadInto(surah: surah.id, ayah: ayah.id, text: text, from: NSMaxRange(range)).text
                     let place = "\(surah.id):\(ayah.id) \(word) \(next)"
                     let going = WordSimplifier.simplify(word, options: all, context: .keepGoing(into: next))
                     for change in going.changes { counts["\(change.kind)", default: 0] += 1 }
@@ -498,13 +498,178 @@ final class WordSimplifierTests: XCTestCase {
         XCTAssertLessThan(spent, 1)
     }
 
+    // MARK: Alone, into the next word, stopped on
+
+    private func latins(_ word: String, into next: String) -> [String?] {
+        [WordSimplifier.latin(WordSimplifier.alone(word), context: .keepGoing()),
+         WordSimplifier.latin(word, context: .keepGoing(into: next)),
+         WordSimplifier.latin(word, context: .stop())]
+    }
+
+    /// Abu, 2026-12-22: "khayrul and khayrun get what I'm saying?"
+    func testAloneAndIntoTheNextWord() {
+        let khayr = "\u{062E}\u{064E}\u{064A}\u{06E1}\u{0631}\u{065E}", lakum = "\u{0644}\u{0651}\u{064E}\u{0643}\u{064F}\u{0645}\u{06E1}"
+        XCTAssertEqual(WordSimplifier.alone(khayr), "\u{062E}\u{064E}\u{064A}\u{06E1}\u{0631}\u{064C}")
+        XCTAssertEqual(latins(khayr, into: lakum), ["khayrun", "khayrul", "khayr"])
+        XCTAssertEqual(WordSimplifier.juncture(khayr, into: lakum), .merges)
+        // The next word as it is read there: its shaddah is the merge's, written in the word before.
+        XCTAssertEqual(WordSimplifier.simplify(lakum, options: all, context: .readInto(.merged)).text, "\u{0644}\u{064E}\u{0643}\u{064F}\u{0645}\u{06E1}")
+        XCTAssertEqual(WordSimplifier.latin(lakum, context: .readInto(.merged)), "lakum")
+
+        // فِي ٱلۡأَرۡضِ: fii, fi lʾarDi.
+        let fii = "\u{0641}\u{0650}\u{064A}", ard = "\u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}"
+        XCTAssertEqual(latins(fii, into: ard), ["fii", "fi", "fii"])
+        XCTAssertEqual(WordSimplifier.latin(ard, context: .readInto(.joined)), "lʾarDi")
+
+        // مِنۢ بَعۡدِ: min, mim, min. And عَوَانُۢ بَيۡنَ (2:68), a tanween on a noon.
+        let minn = "\u{0645}\u{0650}\u{0646}\u{06E2}", ba = "\u{0628}\u{064E}\u{0639}\u{06E1}\u{062F}\u{0650}"
+        XCTAssertEqual(latins(minn, into: ba), ["min", "mim", "min"])
+        let awaan = "\u{0639}\u{064E}\u{0648}\u{064E}\u{0627}\u{0646}\u{064F}\u{06E2}"
+        XCTAssertEqual(latins(awaan, into: ba), ["ʿawaanun", "ʿawaanum", "ʿawaan"])
+        XCTAssertEqual(WordSimplifier.simplify(awaan, options: .asWritten, context: .stop()).text,
+                       "\u{0639}\u{064E}\u{0648}\u{064E}\u{0627}\u{0646}\u{06E1}")
+
+        // قَالُوٓاْ إِنَّا: stretched only for the hamza after it.
+        let qaaluu = "\u{0642}\u{064E}\u{0627}\u{0644}\u{064F}\u{0648}\u{0653}\u{0627}\u{0652}", inna = "\u{0625}\u{0650}\u{0646}\u{0651}\u{064E}\u{0627}"
+        XCTAssertEqual(WordSimplifier.juncture(qaaluu, into: inna), .stretches)
+        XCTAssertFalse(WordSimplifier.alone(qaaluu).unicodeScalars.contains("\u{0653}"))
+        // حِطَّةٞ نَّغۡفِرۡ (2:58): a noon into a noon, merged though it is spelled the same.
+        let hittah = "\u{062D}\u{0650}\u{0637}\u{0651}\u{064E}\u{0629}\u{065E}", naghfir = "\u{0646}\u{0651}\u{064E}\u{063A}\u{06E1}\u{0641}\u{0650}\u{0631}\u{06E1}"
+        XCTAssertEqual(WordSimplifier.juncture(hittah, into: naghfir), .merges)
+        // خَلَقَ لَكُم: nothing is done to it.
+        XCTAssertEqual(WordSimplifier.juncture("\u{062E}\u{064E}\u{0644}\u{064E}\u{0642}\u{064E}", into: lakum), .plain)
+    }
+
+    /// ٱلۡأٓخِرَةِ: the hamza and the long aa the mushaf writes on one alif, apart, as they are read (Abu, 2026-12-10:
+    /// "الأخرة is ال ءا خرة"), the madd's color on the alif alone.
+    @MainActor
+    func testHamzaAndLongAlif() async throws {
+        try await requireEveryRule()
+        let word = "\u{0671}\u{0644}\u{06E1}\u{0623}\u{0653}\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}"
+        let result = WordSimplifier.simplify(word, options: all, context: .stop(0x064E))
+        XCTAssertTrue(result.text.contains("\u{0621}\u{064E}\u{0627}"), result.text)
+        XCTAssertEqual(WordSimplifier.latin(word, context: .stop(0x064E)), "alʾaakhirah")
+        XCTAssertEqual(WordSimplifier.beats(word, startVowel: 0x064E).map(\.latin), ["al", "ʾaa", "khi", "rah"])
+        // شَيۡءٌ: the hamza joins to nothing, so no line is drawn to it.
+        XCTAssertFalse(WordSimplifier.beats("\u{0634}\u{064E}\u{064A}\u{06E1}\u{0621}\u{064E}\u{0644}\u{064E}", startVowel: nil).contains { $0.arabic.contains("\u{0640}\u{0621}") || $0.arabic.hasSuffix("\u{06E1}\u{0640}") })
+        // ٱلۡـَٰٔنَ and يَسۡـَٔلُونَ: a hamza on the line is read.
+        XCTAssertEqual(WordSimplifier.latin("\u{0671}\u{0644}\u{06E1}\u{0640}\u{064E}\u{0670}\u{0654}\u{0646}\u{064E}", context: .keepGoing(0x064E)), "alʾaana")
+        XCTAssertEqual(WordSimplifier.latin("\u{064A}\u{064E}\u{0633}\u{06E1}\u{0640}\u{064E}\u{0654}\u{0644}\u{064F}\u{0648}\u{0646}\u{064E}", context: .keepGoing()), "yasʾaluuna")
+        // Four words written their own way: مَجۡر۪ىٰهَا, نُـۨجِي, فَٱدَّٰرَٰءۡتُمۡ and لِيَسُـُٔواْ.
+        for (surah, ayah, start, latin) in [(11, 41, "\u{0645}\u{064E}\u{062C}\u{06E1}\u{0631}", "majreehaa"), (21, 88, "\u{0646}\u{064F}\u{0640}", "nunjii"),
+                                            (2, 72, "\u{0641}\u{064E}\u{0671}\u{062F}", "faddaaraʾtum"), (17, 7, "\u{0644}\u{0650}\u{064A}\u{064E}\u{0633}\u{064F}", "liyasuuʾuu")] {
+            let (text, ranges) = try tokens(surah, ayah)
+            let word = (text as NSString).substring(with: ranges[try token(surah, ayah, start)])
+            XCTAssertEqual(WordSimplifier.latin(word, context: .keepGoing()), latin, WordSimplifier.simplify(word, options: all).text)
+        }
+        // 2:94 ٱلدَّارُ ٱلۡأٓخِرَةُ.
+        let index = try token(2, 94, "\u{0671}\u{0644}\u{06E1}\u{0623}\u{0653}\u{062E}")
+        let rules = try worn(2, 94, index, stopping: false)
+        XCTAssertTrue(rules.contains { $0.letter == "\u{0627}" && $0.category == .maddNatural }, "\(rules)")
+        XCTAssertFalse(rules.contains { $0.letter == "\u{0621}" }, "\(rules)")
+    }
+
+    /// What follows an ayah's last word: the next ayah, the basmalah of the next surah, and for al-Anfaal the
+    /// first word of At-Tawbah, which has none.
+    @MainActor
+    func testWhatAnAyahIsReadInto() async throws {
+        await QuranData.shared.waitUntilLoaded()
+        func after(_ surah: Int, _ ayah: Int) throws -> TajweedStore.NextWord {
+            let (text, ranges) = try tokens(surah, ayah)
+            return TajweedStore.shared.wordReadInto(surah: surah, ayah: ayah, text: text, from: NSMaxRange(try XCTUnwrap(ranges.last)))
+        }
+        XCTAssertEqual(try after(112, 1).place, .nextAyah)
+        XCTAssertEqual(try after(112, 4), TajweedStore.NextWord(text: "بِسۡمِ", place: .basmalah))
+        XCTAssertEqual(try after(114, 6).place, .basmalah)
+        XCTAssertEqual(try after(8, 75).place, .nextSurah)
+        XCTAssertTrue(try after(8, 75).text.unicodeScalars.starts(with: "\u{0628}\u{064E}\u{0631}".unicodeScalars))
+    }
+
+    /// Every word of the Quran, alone, read on and stopped on: whenever the next word changes how it is written or
+    /// colored, the page can say what it did, and when nothing is said, nothing changes.
+    @MainActor
+    func testEveryJunctureInTheQuran() async throws {
+        try await requireEveryRule()
+        let natural = TajweedWordRule(category: .maddNatural, alias: nil)
+        var counts: [String: Int] = [:], faults: [String: [String]] = [:], seen = Set<String>(), rows = [0, 0, 0, 0]
+        var odd: [String: Int] = [:]
+        for surah in QuranData.shared.quran {
+            for ayah in surah.ayahs {
+                let text = ayah.rawArabicText(surahId: surah.id, qiraahOverride: "")
+                let latin = WordByWordStore.shared.transliterations(surah: surah.id, ayah: ayah.id) ?? []
+                for (index, range) in WordTokens.ranges(in: text).enumerated() {
+                    let word = (text as NSString).substring(with: range)
+                    guard word.contains(where: \.isLetter) else { continue }
+                    let next = TajweedStore.shared.wordReadInto(surah: surah.id, ayah: ayah.id, text: text, from: NSMaxRange(range)).text
+                    guard seen.insert(word + " " + next).inserted else { continue }
+                    let place = "\(surah.id):\(ayah.id) \(word) \(next)"
+                    let alone = WordSimplifier.alone(word), juncture = WordSimplifier.juncture(word, into: next)
+                    counts["\(juncture)", default: 0] += 1
+
+                    let before = (text as NSString).substring(to: range.location)
+                    let aloneText = before + alone + " " + WordSimplifier.neutralNext(after: alone)
+                    let aloneRange = NSRange(location: range.location, length: alone.utf16.count)
+                    func drafts(_ options: WordSimplifier.Options) -> [String] {
+                        [(alone, WordSimplifier.Context.keepGoing(), aloneText, aloneRange, false),
+                         (word, .keepGoing(into: next), text, range, false), (word, .stop(), text, range, true)].map { source, context, passage, place, stopping in
+                            let result = WordSimplifier.simplify(source, options: options, context: context)
+                            let painters = TajweedStore.shared.wordPainters(surah: surah.id, ayah: ayah.id, text: passage,
+                                                                            wordRange: place, stopping: stopping)
+                            return result.text + "|" + result.origins.map { $0?.rule(in: painters, longVowel: natural).map { "\($0.category)" } ?? "-" }.joined(separator: ",")
+                        }
+                    }
+                    let written = drafts(.asWritten), simple = drafts(all)
+                    let changes = written[0] != written[1] || simple[0] != simple[1]
+                    if changes, juncture == .plain { faults["changed and nothing said", default: []].append(place + " \(written[0]) \(written[1])") }
+                    if !changes, juncture != .plain { faults["said and nothing changed: \(juncture)", default: []].append(place) }
+                    let stopIsAlone = written[0] == written[2] && simple[0] == simple[2]
+                    let stopIsGoing = written[1] == written[2] && simple[1] == simple[2]
+                    rows[juncture == .plain ? (stopIsGoing ? 1 : 2) : stopIsAlone ? 2 : 3] += 1
+                    if juncture != .plain, stopIsGoing { faults["read on as stopped", default: []].append(place) }
+
+                    // The spelling of its sounds, against the word by word pack's own.
+                    if latin.indices.contains(index), let own = WordSimplifier.latin(alone, context: .keepGoing()) {
+                        let pack = Self.plain(latin[index], word), mine = Self.plain(own, word)
+                        if pack != mine { odd["\(word) pack \(pack) mine \(mine)", default: 0] += 1 }
+                    }
+                    if juncture == .merges, let own = WordSimplifier.latin(word, context: .keepGoing(into: next)),
+                       let into = WordSimplifier.latin(next, context: .readInto(.merged)), own.last != into.first,
+                       !["th", "sh", "dh", "kh", "gh", "Dh"].contains(where: into.hasPrefix) {
+                        faults["merged into another letter", default: []].append(place + " \(own) \(into)")
+                    }
+                }
+            }
+        }
+        print("JUNCTURES \(seen.count) \(counts.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")); rows 1: \(rows[1]), 2: \(rows[2]), 3: \(rows[3])")
+        print("LATIN odd \(odd.count): \(odd.sorted { $0.value > $1.value }.prefix(400).map(\.key).joined(separator: " ; "))")
+        for (fault, places) in faults { print("FAULT \(fault) \(places.count): \(places.prefix(30).joined(separator: " ; "))") }
+        XCTAssertTrue(faults.isEmpty)
+    }
+
+    /// A spelling of sounds with its style taken off, to compare two of them: doubled letters once, the laam of
+    /// al- before a sun letter gone, the vowel a word is started on and the length of a last vowel left out.
+    private static func plain(_ latin: String, _ word: String) -> String {
+        var out = latin.lowercased()
+        for (from, to) in [("ā", "aa"), ("ī", "ii"), ("ū", "uu"), ("ḥ", "h"), ("ṣ", "s"), ("ḍ", "d"), ("ṭ", "t"), ("ẓ", "dh"), ("ʿ", ""), ("ʾ", ""),
+                           ("'", ""), ("ʼ", ""), ("’", ""), ("-", ""), ("ẓ", "dh"), ("z̧", "dh")] {
+            out = out.replacingOccurrences(of: from, with: to)
+        }
+        if word.hasPrefix("\u{0671}"), let first = out.first, "aiu".contains(first) { out.removeFirst() }
+        for (pattern, with) in [("(th|sh|dh|kh|gh)\\1", "$1"), ("([^aiu])\\1", "$1"), ("^(w?a?[bk]?[aiu]?|f?a?|li)l(?=(th|sh|dh|[tdrzsn])[aiu])", "$1"),
+                                ("aa(?=h[aiu]*$)", "a"), ("([aiu])\\1$", "$1"), ("^(wa|fa|bi|ka|la|li|ta|a)[aiu](?=[^aiu])", "$1"),
+                                ("on$", "un"), ("nb", "mb"), ("aa(?=(t|h)[aiu]n?$)", "a")] {
+            out = out.replacingOccurrences(of: pattern, with: with, options: .regularExpression)
+        }
+        return out
+    }
+
     // MARK: Letters card
 
     /// بِسۡمِ: start, middle, end.
     func testLetterPositions() {
         let letters = WordLetterBreakdown.letters(of: "\u{0628}\u{0650}\u{0633}\u{06E1}\u{0645}\u{0650}")
         XCTAssertEqual(letters.map(\.position), [.start, .middle, .end])
-        XCTAssertEqual(letters.map(\.name), ["baa", "seen", "meem"])
+        XCTAssertEqual(letters.map(\.name), ["bāʾ", "sīn", "mīm"])
         // A letter that never joins forward leaves the next one standing alone at the start of its part.
         let daar = WordLetterBreakdown.letters(of: "\u{062F}\u{064E}\u{0627}\u{0631}\u{064F}")
         XCTAssertEqual(daar.map(\.position), [.alone, .alone, .alone])

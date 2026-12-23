@@ -44,7 +44,7 @@ final class SurahSwapTests: XCTestCase {
         walk(from: 110, toward: "Next", steps: 4)
     }
 
-    /// 114 to 110, tapping the pair above each surah's first ayah.
+    /// 114 to 110, tapping the same pair: the one above the first ayah went on 2026-12-23.
     func testPreviousShowsEachSurahsOwnArabic() {
         walk(from: 114, toward: "Previous", steps: 4)
     }
@@ -62,7 +62,7 @@ final class SurahSwapTests: XCTestCase {
         var rows = readRows(app, surah: surah)
         for step in 1...steps {
             let target = direction == "Next" ? surah + 1 : surah - 1
-            flick(app, toEnd: direction == "Next")
+            flick(app, toEnd: true)
             XCTAssertTrue(tapPair(app, direction), "step \(step): no \(direction) button on screen in \(surah)")
             Thread.sleep(forTimeInterval: 2.5)
             XCTAssertEqual(app.state, .runningForeground, "step \(step): the app died going \(direction) from \(surah)")
@@ -79,18 +79,17 @@ final class SurahSwapTests: XCTestCase {
 
     /// Every row of the surah on screen, from the top: ayah number to its Arabic, read from the row's
     /// own text (the Arabic line ends in the ayah's number in Arabic-Indic digits). Fails unless the
-    /// list shows `surah` and every ayah the header counts was read.
+    /// list shows `surah` and every one of its ayahs was read.
     private func readRows(_ app: XCUIApplication, surah: Int) -> [Int: String] {
         flick(app, toEnd: false)
         var rows: [Int: String] = [:]
         var headers: Set<String> = []
-        var expected: Int?
+        let expected = Self.ayahCounts[surah]
         for _ in 0..<10 {
             if let snapshot = try? app.snapshot() {
                 visit(snapshot) { element in
                     guard element.elementType == .staticText, element.frame.intersects(app.frame) else { return }
                     let label = element.label
-                    if let count = Self.ayahCount(label) { expected = count }
                     if label.range(of: #"^\d+:\d+$"#, options: .regularExpression) != nil { headers.insert(label) }
                     if let (number, arabic) = Self.arabicLine(label) { rows[number] = arabic }
                 }
@@ -103,16 +102,13 @@ final class SurahSwapTests: XCTestCase {
         if let expected {
             XCTAssertEqual(rows.count, expected, "read \(rows.count) of surah \(surah)'s \(expected) ayahs")
         } else {
-            XCTFail("no ayah count in surah \(surah)'s header")
+            XCTFail("no ayah count for surah \(surah)")
         }
         return rows
     }
 
-    /// "5 AYAHS - <1 PAGE" in the pinned header.
-    private static func ayahCount(_ label: String) -> Int? {
-        guard let match = label.range(of: #"^\d+ AYAHS"#, options: .regularExpression) else { return nil }
-        return Int(label[match].split(separator: " ")[0])
-    }
+    /// The walked surahs' ayahs, in Hafs. The list no longer prints the count over the ayahs.
+    private static let ayahCounts = [110: 3, 111: 5, 112: 4, 113: 5, 114: 6]
 
     /// An ayah's Arabic line: Arabic letters, then a space and the ayah's number in Arabic-Indic digits.
     private static func arabicLine(_ label: String) -> (Int, String)? {

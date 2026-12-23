@@ -103,6 +103,9 @@ enum OpenScreen: String, Hashable, CaseIterable {
     /// A narrator of the hadith chains, by his number: his page draws whom he narrated from and whom he
     /// passed it on to, and each of them has a page that draws him back (always used with `id:`).
     case hadithNarrator
+    /// A subject's page (`AskAIThemePage`), by its theme's id: each lists the subjects beside it, and
+    /// those list it back (always used with `id:`).
+    case theme
     /// The tabs' Stats pages (`StatsHost`), whose title menu opens any of the others, and whose View All
     /// opens Your Progress, which offers Your Stats. Qiraat Stats is `qiraatNumbers` above.
     case adhanStats
@@ -148,6 +151,7 @@ enum OpenScreen: String, Hashable, CaseIterable {
         case .tajweedRuleFrequency:   return String(localized: "You came here from the rule counts")
         case .specialRule:            return String(localized: "You came here from this page")
         case .hadithNarrator:         return String(localized: "You came here from this narrator")
+        case .theme:                  return String(localized: "You came here from this page")
         case .adhanStats, .quranStats, .hadithStats, .islamStats, .yourStats:
             return String(localized: "You came here from this page")
         }

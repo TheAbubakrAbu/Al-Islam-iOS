@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""The Islam tab's one transliteration style, and the pass that holds the tab to it.
+"""The Islam tab's older transliteration style (November 2026), kept as the first step of the newer one.
+
+SUPERSEDED 2026-12-22 by Scripts/transliteration_marks.py, which writes the whole app with marks (ṣaḥīḥ, ʿaqīdah).
+What is still used here: the reader of Swift literals, the English word list, and the `restyle_*` functions the
+pack builders run on their source's many spellings before the marks go on. Nothing below describes what the app
+shows today.
 
 Abu, 2026-11-26: "Let's be consistent with our transliteration in all of Islam tab". The style below
 is not invented: it is what most of the tab was already written in (counted over every string in
@@ -1638,46 +1643,6 @@ def rename_catalog_keys(pairs, all_swift_text):
     return renamed
 
 
-def main():
-    if '--settle' in sys.argv:
-        settled = settle_recitation()
-        print(f'{len(settled)} recited words settled, {sum(1 for k, v in settled.items() if k != v)} respelled')
-        if '--write' not in sys.argv:
-            return
-    write = '--write' in sys.argv
-    if not write and '--check' not in sys.argv:
-        print(__doc__); return
-    import tempfile, shutil
-    changes = []
-    swift_pairs = []
-    base = ROOT
-    if not write:
-        tmp = Path(tempfile.mkdtemp())
-        shutil.copytree(ROOT / 'iPhone/Islam', tmp / 'iPhone/Islam')
-        base = tmp
-    for path in sorted((base / 'iPhone/Islam').rglob('*.swift')):
-        rel = str(path.relative_to(base))
-        if rel in SKIP_FILES:
-            continue
-        for s0, e, old, new in restyle_swift(path, rel):
-            changes.append((rel, old, new)); swift_pairs.append((old, new))
-    if not write:
-        for rel, old, new in changes:
-            print(f'{rel}\n  - {old[:160]}\n  + {new[:160]}')
-        print(f'{len(changes)} strings would change'); return
-    all_swift = '\n'.join(p.read_text() for p in (ROOT / 'iPhone').rglob('*.swift'))
-    renamed = rename_catalog_keys(swift_pairs, all_swift)
-    data = ROOT / 'Resources/Data/Islam'
-    for name, fn in (('HisnDuas', restyle_hisn), ('NamesDetails', restyle_names_details),
-                     ('Miracles', restyle_miracles), ('DailyReminders', restyle_daily)):
-        p = data / f'{name}.json.xz'
-        _write_xz_json(p, fn(_xz_json(p)))
-    recs = restyle_names_pack(ROOT / 'Resources/Data/namesofallah.qpk')
-    restyle_names_fallback(ROOT / 'iPhone/Islam/Names/NamesOfAllahFallback.swift', recs)
-    restyle_reading_bank(ROOT / 'iPhone/Islam/Arabic/ArabicReadingBank.swift')
-    print(f'{len(changes)} strings restyled in {len({c[0] for c in changes})} files; {renamed} catalog keys renamed;'
-          f' 4 packs, the 99 Names, the reading bank')
-
-
 if __name__ == '__main__':
-    main()
+    raise SystemExit('Superseded on 2026-12-22: the app writes its Arabic with marks now. '
+                     'Run Scripts/transliteration_marks.py (--check, --source, --catalog, --packs).')

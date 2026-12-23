@@ -591,9 +591,8 @@ struct TajweedLessonDetailView: View {
                                                 subtitle: String(localized: "Real ayahs, recited by your reciter. Tap play and listen for the words in the box."),
                                                 accent: accent)
                             .articleAnchor(TajweedLesson.anchor("examples"))) {
-                if let count = lesson.ruleCode.flatMap({ TajweedLessonsStore.shared.courseIfLoaded?.ruleCounts[$0] }),
-                   count.ayahs > 0 {
-                    Label("This rule occurs in \(count.ayahs.formatted()) ayahs of the mushaf.", systemImage: "text.magnifyingglass")
+                if let count = lesson.ruleCode.flatMap({ TajweedRuleTimes.byRule[$0] }) {
+                    Label("This rule comes \(count.times.formatted()) times in the Quran, in \(count.ayahs.formatted()) āyahs.", systemImage: "text.magnifyingglass")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -1501,7 +1500,7 @@ extension TajweedLesson {
         var passages: [(heading: String, text: String)] = [("", summary)]
         if let definition {
             passages.append(("Definition", [definition.literal.isEmpty ? nil : "Literally: \(definition.literal)",
-                                            definition.technical.isEmpty ? nil : "In tajweed: \(definition.technical)"]
+                                            definition.technical.isEmpty ? nil : "In tajwīd: \(definition.technical)"]
                 .compactMap { $0 }.joined(separator: "\n")))
         }
         if let ruleCard {

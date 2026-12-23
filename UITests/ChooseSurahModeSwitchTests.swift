@@ -31,10 +31,10 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
     func testPickedMidPageSurahThenReadAsListOpensThatSurah() {
         let app = launch(["-quranPageMode", "-mushafPageLanguage", "arabic", "-lastRead", "2:1", "-openSurahPicker"])
         pickSurah(app, 5)
-        assertTitle(app, names: "Al-Ma'idah", after: "picking al-Ma'idah in page mode")
+        assertTitle(app, names: "Al-Māʾidah", after: "picking al-Ma'idah in page mode")
         switchReadingMode(app, to: "List")
         assertListShows(app, surah: 5)
-        assertTitle(app, names: "Al-Ma'idah", after: "List")
+        assertTitle(app, names: "Al-Māʾidah", after: "List")
     }
 
     /// Page mode on al-Ikhlas (page 604); Choose Surah picks al-Falaq on the SAME page: nothing turns,
@@ -65,7 +65,7 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         switchReadingMode(app, to: "List")
         assertListShows(app, surah: 5)
         switchReadingMode(app, to: "Pages")
-        assertTitle(app, names: "Al-Ma'idah", after: "the second Read as Pages")
+        assertTitle(app, names: "Al-Māʾidah", after: "the second Read as Pages")
         assertPage(app, 106)
     }
 
@@ -76,7 +76,7 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
     /// be the surah that opens.
     func testTheGridOpensOnTheSurahBeingReadAndATilePicksItsSurah() {
         let app = launch(["-quranListMode", "-lastRead", "67:1", "-openSurahPicker"], grid: true)
-        XCTAssertTrue(app.staticTexts["Choose Surah"].waitForExistence(timeout: 15), "the Choose Surah sheet did not open")
+        XCTAssertTrue(app.staticTexts["Choose Sūrah"].waitForExistence(timeout: 15), "the Choose Surah sheet did not open")
         let tile = surah(app, 67), beside = surah(app, 68)
         XCTAssertTrue(tile.waitForExistence(timeout: 5), "the grid did not open on Al-Mulk")
         XCTAssertTrue(tile.isHittable, "Al-Mulk is off the screen")
@@ -96,7 +96,7 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         XCTAssertFalse(surah(app, 68).exists)
 
         tile.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1)
-        let item = app.buttons["Scroll To Surah"].firstMatch
+        let item = app.buttons["Scroll To Sūrah"].firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: 5), "holding the tile did not open its menu")
         item.tap()
 
@@ -110,7 +110,7 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
     // MARK: Helpers
 
     private func surah(_ app: XCUIApplication, _ id: Int) -> XCUIElement {
-        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Surah \(id),")).firstMatch
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Sūrah \(id),")).firstMatch
     }
 
     private func launch(_ arguments: [String], grid: Bool = false) -> XCUIApplication {
@@ -133,7 +133,7 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
     /// element lands on the number badge, whose own tap gesture favorites the surah (the recording of
     /// the first run showed "Remove from favorites?" instead of a pick).
     private func pickSurah(_ app: XCUIApplication, _ id: Int) {
-        let sheetTitle = app.staticTexts["Choose Surah"]
+        let sheetTitle = app.staticTexts["Choose Sūrah"]
         XCTAssertTrue(sheetTitle.waitForExistence(timeout: 15), "the Choose Surah sheet did not open")
         let row = surah(app, id)
         let sort = app.buttons["Asc"]
@@ -181,13 +181,13 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         XCTFail("the Choose Surah sheet is still open after tapping surah \(id)")
     }
 
-    /// Opens the reader's reading menu (the book button) and taps List, Pages or Printed PDF.
+    /// Opens the reader's title menu and taps List, Pages or Printed PDF.
     private func switchReadingMode(_ app: XCUIApplication, to item: String) {
-        let menu = app.buttons["readerReadingMenu"]
-        XCTAssertTrue(menu.waitForExistence(timeout: 10), "no reading menu on screen")
+        let menu = app.buttons["readerTitleMenu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 10), "no title menu on screen")
         menu.tap()
         let button = app.buttons[item].firstMatch
-        XCTAssertTrue(button.waitForExistence(timeout: 5), "the reading menu has no \(item)")
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "the title menu has no \(item)")
         button.tap()
         Thread.sleep(forTimeInterval: 4)
     }

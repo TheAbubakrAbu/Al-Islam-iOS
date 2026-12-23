@@ -530,9 +530,9 @@ struct LongVowelDiagram: View {
     @Environment(\.appearance) private var appearance
 
     private static let rows: [(short: String, letter: String, long: String, reading: String)] = [
-        ("بَ", "ا", "بَ[ا]", "baa"),
-        ("بُ", "و", "بُ[و]", "boo"),
-        ("بِ", "ي", "بِ[ي]", "bee"),
+        ("بَ", "ا", "بَ[ا]", "bā"),
+        ("بُ", "و", "بُ[و]", "bū"),
+        ("بِ", "ي", "بِ[ي]", "bī"),
     ]
 
     var body: some View {
@@ -582,9 +582,9 @@ struct RootFamilyDiagram: View {
     private static let root = ["ك", "ت", "ب"]
     private static let words: [(arabic: String, reading: String, gloss: String)] = [
         ("[كَ][تَ][بَ]", "kataba", String(localized: "he wrote")),
-        ("[كِ][تَ]ا[ب]", "kitaab", String(localized: "a book")),
-        ("[كَ]ا[تِ][ب]", "kaatib", String(localized: "a writer")),
-        ("مَ[كۡ][تُ]و[ب]", "maktoob", String(localized: "written")),
+        ("[كِ][تَ]ا[ب]", "kitāb", String(localized: "a book")),
+        ("[كَ]ا[تِ][ب]", "kātib", String(localized: "a writer")),
+        ("مَ[كۡ][تُ]و[ب]", "maktūb", String(localized: "written")),
     ]
 
     var body: some View {

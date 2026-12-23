@@ -1345,7 +1345,7 @@ private struct IsnadPlainList: View {
 #endif
 
 extension ArticleIsnad {
-    private static let prophet = IsnadNode(name: "Prophet Muhammad ﷺ", arabic: "رَسُولُ اللَّهِ ﷺ", detail: "d. 11 AH (632 CE)", role: .prophet)
+    private static let prophet = IsnadNode(name: "Prophet Muḥammad ﷺ", arabic: "رَسُولُ اللَّهِ ﷺ", detail: "d. 11 AH (632 CE)", role: .prophet)
 
     private static func node(_ name: String, _ arabic: String, _ detail: String, _ role: IsnadNode.Role) -> IsnadNode {
         IsnadNode(name: name, arabic: arabic, detail: detail, role: role)
@@ -1360,24 +1360,24 @@ extension ArticleIsnad {
     /// the shelf; death dates from Ibn Hajar's Taqrib at-Tahdhib.
     static let bukhariFirst = ArticleIsnad(
         title: "Actions Are by Intentions",
-        subtitle: "Sahih al-Bukhari 1 · Sahih Muslim 1907",
+        subtitle: "Ṣaḥīḥ al-Bukhārī 1 · Ṣaḥīḥ Muslim 1907",
         chain: IsnadChain(
             top: [
                 layer("THE PROPHET ﷺ", prophet),
-                layer("THE COMPANION", node("Umar ibn al-KhaTTaab", "عُمَرُ بنُ الخَطَّابِ", "from the minbar, d. 23 AH (644 CE)", .companion)),
-                layer("THE SUCCESSOR", node("Alqamah ibn Waqqas al-Laythi", "عَلقَمَةُ بنُ وَقَّاصٍ اللَّيثِيُّ", "of Madinah, d. 65–86 AH (684–705 CE)", .successor)),
-                layer("HIS STUDENT", node("Muhammad ibn Ibrahim at-Taymi", "مُحَمَّدُ بنُ إِبرَاهِيمَ التَّيمِيُّ", "of Madinah, d. 120 AH (738 CE)", .successor)),
-                layer("WHERE THE CHAIN DIVIDES", node("Yahya ibn Sa‘id al-AnSaari", "يَحيَى بنُ سَعِيدٍ الأَنصَارِيُّ", "of Madinah, d. 144 AH (761–62 CE) or after", .imam)),
+                layer("THE COMPANION", node("ʿUmar ibn al-Khaṭṭāb", "عُمَرُ بنُ الخَطَّابِ", "from the minbar, d. 23 AH (644 CE)", .companion)),
+                layer("THE SUCCESSOR", node("ʿAlqamah ibn Waqqāṣ al-Laythī", "عَلقَمَةُ بنُ وَقَّاصٍ اللَّيثِيُّ", "of Madinah, d. 65–86 AH (684–705 CE)", .successor)),
+                layer("HIS STUDENT", node("Muḥammad ibn Ibrāhīm at-Taymī", "مُحَمَّدُ بنُ إِبرَاهِيمَ التَّيمِيُّ", "of Madinah, d. 120 AH (738 CE)", .successor)),
+                layer("WHERE THE CHAIN DIVIDES", node("Yaḥyā ibn Saʿīd al-Anṣārī", "يَحيَى بنُ سَعِيدٍ الأَنصَارِيُّ", "of Madinah, d. 144 AH (761–62 CE) or after", .imam)),
             ],
             branches: [
                 IsnadBranch(id: "bukhari", highlighted: true, layers: [
-                    layer("HIS STUDENT", node("Sufyan ibn Uyaynah", "سُفيَانُ بنُ عُيَينَةَ", "of Makkah, d. 198 AH (814 CE)", .link)),
-                    layer("HIS STUDENT", node("al-Humaydi", "عَبدُ اللَّهِ بنُ الزُّبَيرِ الحُمَيدِيُّ", "of Makkah, d. 219 AH (834 CE)", .link)),
-                    layer("THE COLLECTOR", node("al-Bukhari", "مُحَمَّدُ بنُ إِسمَاعِيلَ البُخَارِيُّ", "d. 256 AH (870 CE)", .narrator)),
+                    layer("HIS STUDENT", node("Sufyān ibn ʿUyaynah", "سُفيَانُ بنُ عُيَينَةَ", "of Makkah, d. 198 AH (814 CE)", .link)),
+                    layer("HIS STUDENT", node("al-Ḥumaydī", "عَبدُ اللَّهِ بنُ الزُّبَيرِ الحُمَيدِيُّ", "of Makkah, d. 219 AH (834 CE)", .link)),
+                    layer("THE COLLECTOR", node("al-Bukhārī", "مُحَمَّدُ بنُ إِسمَاعِيلَ البُخَارِيُّ", "d. 256 AH (870 CE)", .narrator)),
                 ]),
                 IsnadBranch(id: "muslim", highlighted: true, layers: [
-                    layer("HIS STUDENT", node("Malik ibn Anas", "مَالِكُ بنُ أَنَسٍ", "of Madinah, d. 179 AH (795 CE)", .link)),
-                    layer("HIS STUDENT", node("al-Qa‘nabi", "عَبدُ اللَّهِ بنُ مَسلَمَةَ القَعنَبِيُّ", "of Basrah, d. 221 AH (836 CE)", .link)),
+                    layer("HIS STUDENT", node("Mālik ibn Anas", "مَالِكُ بنُ أَنَسٍ", "of Madinah, d. 179 AH (795 CE)", .link)),
+                    layer("HIS STUDENT", node("al-Qaʿnabī", "عَبدُ اللَّهِ بنُ مَسلَمَةَ القَعنَبِيُّ", "of Baṣrah, d. 221 AH (836 CE)", .link)),
                     layer("THE COLLECTOR", node("Muslim", "مُسلِمُ بنُ الحَجَّاجِ", "d. 261 AH (875 CE)", .narrator)),
                 ]),
             ]))
@@ -1392,35 +1392,35 @@ extension ArticleIsnad {
         chain: IsnadChain(
             top: [
                 IsnadLayer(title: "", nodes: [IsnadNode(name: "The Prophet ﷺ", arabic: "", role: .prophet)]),
-                IsnadLayer(title: "", nodes: [IsnadNode(name: "Umar ibn al-KhaTTaab", arabic: "", role: .companion, count: "1")]),
-                IsnadLayer(title: "", nodes: [IsnadNode(name: "Alqamah ibn Waqqas", arabic: "", role: .link, count: "1")]),
-                IsnadLayer(title: "", nodes: [IsnadNode(name: "Muhammad ibn Ibrahim at-Taymi", arabic: "", role: .link, count: "1")]),
-                IsnadLayer(title: "", nodes: [IsnadNode(name: "Yahya ibn Sa‘id al-AnSaari", arabic: "", role: .link, count: "1")]),
+                IsnadLayer(title: "", nodes: [IsnadNode(name: "ʿUmar ibn al-Khaṭṭāb", arabic: "", role: .companion, count: "1")]),
+                IsnadLayer(title: "", nodes: [IsnadNode(name: "ʿAlqamah ibn Waqqāṣ", arabic: "", role: .link, count: "1")]),
+                IsnadLayer(title: "", nodes: [IsnadNode(name: "Muḥammad ibn Ibrāhīm at-Taymī", arabic: "", role: .link, count: "1")]),
+                IsnadLayer(title: "", nodes: [IsnadNode(name: "Yaḥyā ibn Saʿīd al-Anṣārī", arabic: "", role: .link, count: "1")]),
             ],
             branches: [],
-            fan: IsnadFan(rays: 9, caption: "then a great many narrators from Yahya")),
+            fan: IsnadFan(rays: 9, caption: "then a great many narrators from Yaḥyā")),
         compact: true)
 
     /// The Sahifah of Hammam ibn Munabbih, which both Sahihs take from ‘Abd ar-Razzaq: Sahih al-Bukhari
     /// 2073 through Yahya ibn Musa, Sahih Muslim 225 through Muhammad ibn Rafi‘ (read from both rows).
     static let hammamSahifah = ArticleIsnad(
-        title: "The SaHeefah of Hammaam",
-        subtitle: "Sahih al-Bukhari 2073 · Sahih Muslim 225",
+        title: "The Ṣaḥīfah of Hammām",
+        subtitle: "Ṣaḥīḥ al-Bukhārī 2073 · Ṣaḥīḥ Muslim 225",
         chain: IsnadChain(
             top: [
                 layer("THE PROPHET ﷺ", prophet),
-                layer("THE COMPANION", node("Abu Hurayrah", "أَبُو هُرَيرَةَ", "d. 57–59 AH (676–79 CE)", .companion)),
-                layer("WHO WROTE IT DOWN", node("Hammaam ibn Munabbih", "هَمَّامُ بنُ مُنَبِّهٍ", "of San‘a, d. 132 AH (749–50 CE)", .successor)),
-                layer("HIS STUDENT", node("Ma‘mar ibn Raashid", "مَعمَرُ بنُ رَاشِدٍ", "of Basrah, settled in Yemen, d. 154 AH (771 CE)", .link)),
-                layer("WHERE THE CHAIN DIVIDES", node("Abd ar-Razzaaq aS-San‘aani", "عَبدُ الرَّزَّاقِ الصَّنعَانِيُّ", "author of the MuSannaf, d. 211 AH (826–27 CE)", .imam)),
+                layer("THE COMPANION", node("Abū Hurayrah", "أَبُو هُرَيرَةَ", "d. 57–59 AH (676–79 CE)", .companion)),
+                layer("WHO WROTE IT DOWN", node("Hammām ibn Munabbih", "هَمَّامُ بنُ مُنَبِّهٍ", "of Ṣanʿāʾ, d. 132 AH (749–50 CE)", .successor)),
+                layer("HIS STUDENT", node("Maʿmar ibn Rāshid", "مَعمَرُ بنُ رَاشِدٍ", "of Baṣrah, settled in Yemen, d. 154 AH (771 CE)", .link)),
+                layer("WHERE THE CHAIN DIVIDES", node("ʿAbd ar-Razzāq aṣ-Ṣanʿānī", "عَبدُ الرَّزَّاقِ الصَّنعَانِيُّ", "author of the Muṣannaf, d. 211 AH (826–27 CE)", .imam)),
             ],
             branches: [
                 IsnadBranch(id: "bukhari", highlighted: true, layers: [
-                    layer("HIS STUDENT", node("Yahya ibn Musa", "يَحيَى بنُ مُوسَى", "of Balkh, d. 240 AH (854–55 CE)", .link)),
-                    layer("THE COLLECTOR", node("al-Bukhari", "مُحَمَّدُ بنُ إِسمَاعِيلَ البُخَارِيُّ", "d. 256 AH (870 CE)", .narrator)),
+                    layer("HIS STUDENT", node("Yaḥyā ibn Mūsā", "يَحيَى بنُ مُوسَى", "of Balkh, d. 240 AH (854–55 CE)", .link)),
+                    layer("THE COLLECTOR", node("al-Bukhārī", "مُحَمَّدُ بنُ إِسمَاعِيلَ البُخَارِيُّ", "d. 256 AH (870 CE)", .narrator)),
                 ]),
                 IsnadBranch(id: "muslim", highlighted: true, layers: [
-                    layer("HIS STUDENT", node("Muhammad ibn Raafi‘", "مُحَمَّدُ بنُ رَافِعٍ", "of Nishapur, d. 245 AH (859–60 CE)", .link)),
+                    layer("HIS STUDENT", node("Muḥammad ibn Rāfiʿ", "مُحَمَّدُ بنُ رَافِعٍ", "of Nishapur, d. 245 AH (859–60 CE)", .link)),
                     layer("THE COLLECTOR", node("Muslim", "مُسلِمُ بنُ الحَجَّاجِ", "d. 261 AH (875 CE)", .narrator)),
                 ]),
             ]))
@@ -1429,15 +1429,15 @@ extension ArticleIsnad {
     /// ash-Shafi‘i, Malik's student, and Ahmad, ash-Shafi‘i's: the chain the scholars called golden.
     static let goldenChain = ArticleIsnad(
         title: "The Golden Chain",
-        subtitle: "Malik from Naafi‘ from Ibn Umar",
+        subtitle: "Mālik from Nāfiʿ from Ibn ʿUmar",
         chain: IsnadChain(
             top: [
                 layer("THE PROPHET ﷺ", prophet),
-                layer("THE COMPANION", node("Abdullah ibn Umar", "عَبدُ اللَّهِ بنُ عُمَرَ", "d. 73 AH (693 CE)", .companion)),
-                layer("HIS FREED SLAVE", node("Naafi‘", "نَافِعٌ مَولَى ابنِ عُمَرَ", "of Madinah, d. 117 AH (735–36 CE)", .successor)),
-                layer("THE IMAM OF MADINAH", node("Malik ibn Anas", "مَالِكُ بنُ أَنَسٍ", "d. 179 AH (795 CE)", .narrator)),
-                layer("HIS STUDENT", node("ash-Shafi‘i", "مُحَمَّدُ بنُ إِدرِيسَ الشَّافِعِيُّ", "d. 204 AH (820 CE)", .link)),
-                layer("HIS STUDENT", node("Ahmad ibn Hanbal", "أَحمَدُ بنُ حَنبَلٍ", "d. 241 AH (855 CE)", .link)),
+                layer("THE COMPANION", node("ʿAbdullāh ibn ʿUmar", "عَبدُ اللَّهِ بنُ عُمَرَ", "d. 73 AH (693 CE)", .companion)),
+                layer("HIS FREED SLAVE", node("Nāfiʿ", "نَافِعٌ مَولَى ابنِ عُمَرَ", "of Madinah, d. 117 AH (735–36 CE)", .successor)),
+                layer("THE IMĀM OF MADINAH", node("Mālik ibn Anas", "مَالِكُ بنُ أَنَسٍ", "d. 179 AH (795 CE)", .narrator)),
+                layer("HIS STUDENT", node("ash-Shāfiʿī", "مُحَمَّدُ بنُ إِدرِيسَ الشَّافِعِيُّ", "d. 204 AH (820 CE)", .link)),
+                layer("HIS STUDENT", node("Aḥmad ibn Ḥanbal", "أَحمَدُ بنُ حَنبَلٍ", "d. 241 AH (855 CE)", .link)),
             ],
             branches: []))
 
@@ -1447,64 +1447,64 @@ extension ArticleIsnad {
     /// the Prophet named.
     static let quranCompilation = ArticleIsnad(
         title: "How the Quran Reached Us",
-        subtitle: "From the Prophet ﷺ to the copies of Uthman",
+        subtitle: "From the Prophet ﷺ to the copies of ʿUthmān",
         chain: IsnadChain(
             top: [
                 layer("THE SPEECH OF", node("Allah, Exalted is He", "اللَّهُ عَزَّ وَجَلَّ", "His speech, not created", .source)),
-                layer("BROUGHT DOWN BY", node("Jibril", "جِبرِيلُ عَلَيهِ السَّلَامُ", "the trustworthy Spirit (26:193)", .companion)),
+                layer("BROUGHT DOWN BY", node("Jibrīl", "جِبرِيلُ عَلَيهِ السَّلَامُ", "the trustworthy Spirit (26:193)", .companion)),
                 layer("TO", prophet),
                 layer("WHO TAUGHT IT TO THE COMPANIONS",
-                      node("Abdullah ibn Mas‘ud", "عَبدُ اللَّهِ بنُ مَسعُودٍ", "d. 32 AH (653 CE)", .companion),
-                      node("Saalim, mawla of Abu Hudhayfah", "سَالِمٌ مَولَى أَبِي حُذَيفَةَ", "fell at al-Yamaamah, 12 AH (633 CE)", .companion),
-                      node("Mu‘adh ibn Jabal", "مُعَاذُ بنُ جَبَلٍ", "d. 18 AH (639 CE)", .companion),
-                      node("Ubayy ibn Ka‘b", "أُبَيُّ بنُ كَعبٍ", "d. 30 AH (650–51 CE)", .companion),
-                      node("Zayd ibn Thaabit", "زَيدُ بنُ ثَابِتٍ", "his scribe, d. 45 AH (665 CE)", .companion),
-                      node("Ali ibn Abi Talib", "عَلِيُّ بنُ أَبِي طَالِبٍ", "d. 40 AH (661 CE)", .companion)),
+                      node("ʿAbdullāh ibn Masʿūd", "عَبدُ اللَّهِ بنُ مَسعُودٍ", "d. 32 AH (653 CE)", .companion),
+                      node("Sālim, mawlā of Abū Ḥudhayfah", "سَالِمٌ مَولَى أَبِي حُذَيفَةَ", "fell at al-Yamāmah, 12 AH (633 CE)", .companion),
+                      node("Muʿādh ibn Jabal", "مُعَاذُ بنُ جَبَلٍ", "d. 18 AH (639 CE)", .companion),
+                      node("Ubayy ibn Kaʿb", "أُبَيُّ بنُ كَعبٍ", "d. 30 AH (650–51 CE)", .companion),
+                      node("Zayd ibn Thābit", "زَيدُ بنُ ثَابِتٍ", "his scribe, d. 45 AH (665 CE)", .companion),
+                      node("ʿAlī ibn Abī Ṭālib", "عَلِيُّ بنُ أَبِي طَالِبٍ", "d. 40 AH (661 CE)", .companion)),
                 layer("GATHERED INTO ONE VOLUME, 12 AH (633 CE)",
-                      node("Abu Bakr aS-Siddeeq", "أَبُو بَكرٍ الصِّدِّيقُ", "ordered it at Umar's counsel, d. 13 AH (634 CE)", .imam),
-                      node("Zayd ibn Thaabit", "زَيدُ بنُ ثَابِتٍ", "gathered it from the written pieces and the memories of men", .link)),
-                layer("KEPT BY", node("Hafsah bint Umar", "حَفصَةُ بِنتُ عُمَرَ", "the sheets passed from Abu Bakr to Umar, then to her", .link)),
-                layer("COPIED UNDER UTHMAN, c. 25 AH (c. 645 CE)",
-                      node("Uthman ibn Affan", "عُثمَانُ بنُ عَفَّانَ", "ordered the copies, d. 35 AH (656 CE)", .imam),
-                      node("Zayd ibn Thaabit", "زَيدُ بنُ ثَابِتٍ", "d. 45 AH (665 CE)", .link),
-                      node("Abdullah ibn az-Zubayr", "عَبدُ اللَّهِ بنُ الزُّبَيرِ", "d. 73 AH (692 CE)", .link),
-                      node("Sa‘id ibn al-As", "سَعِيدُ بنُ العَاصِ", "d. c. 59 AH (c. 679 CE)", .link),
-                      node("Abd ar-RaHmaan ibn al-Haarith", "عَبدُ الرَّحمَنِ بنُ الحَارِثِ بنِ هِشَامٍ", "d. 43 AH (663–64 CE)", .link)),
+                      node("Abū Bakr aṣ-Ṣiddīq", "أَبُو بَكرٍ الصِّدِّيقُ", "ordered it at ʿUmar's counsel, d. 13 AH (634 CE)", .imam),
+                      node("Zayd ibn Thābit", "زَيدُ بنُ ثَابِتٍ", "gathered it from the written pieces and the memories of men", .link)),
+                layer("KEPT BY", node("Ḥafṣah bint ʿUmar", "حَفصَةُ بِنتُ عُمَرَ", "the sheets passed from Abū Bakr to ʿUmar, then to her", .link)),
+                layer("COPIED UNDER ʿUTHMĀN, c. 25 AH (c. 645 CE)",
+                      node("ʿUthmān ibn ʿAffān", "عُثمَانُ بنُ عَفَّانَ", "ordered the copies, d. 35 AH (656 CE)", .imam),
+                      node("Zayd ibn Thābit", "زَيدُ بنُ ثَابِتٍ", "d. 45 AH (665 CE)", .link),
+                      node("ʿAbdullāh ibn az-Zubayr", "عَبدُ اللَّهِ بنُ الزُّبَيرِ", "d. 73 AH (692 CE)", .link),
+                      node("Saʿīd ibn al-ʿĀṣ", "سَعِيدُ بنُ العَاصِ", "d. c. 59 AH (c. 679 CE)", .link),
+                      node("ʿAbd ar-Raḥmān ibn al-Ḥārith", "عَبدُ الرَّحمَنِ بنُ الحَارِثِ بنِ هِشَامٍ", "d. 43 AH (663–64 CE)", .link)),
                 layer("SENT TO THE CITIES, AND READ THERE BY",
-                      node("Madinah", "المَدِينَةُ", "Naafi‘ and Abu Ja‘far", .student),
-                      node("Makkah", "مَكَّةُ", "Ibn Kathir", .student),
-                      node("Sham", "الشَّامُ", "Ibn Aamir", .student),
-                      node("Basrah", "البَصرَةُ", "Abu Amr and Ya‘qub", .student),
-                      node("Kufah", "الكُوفَةُ", "Aasim, Hamzah, al-Kisaa’i and Khalaf", .student)),
+                      node("Madinah", "المَدِينَةُ", "Nāfiʿ and Abū Jaʿfar", .student),
+                      node("Makkah", "مَكَّةُ", "Ibn Kathīr", .student),
+                      node("Shām", "الشَّامُ", "Ibn ʿĀmir", .student),
+                      node("Baṣrah", "البَصرَةُ", "Abū ʿAmr and Yaʿqūb", .student),
+                      node("Kūfah", "الكُوفَةُ", "ʿĀṣim, Ḥamzah, al-Kisāʾī and Khalaf", .student)),
             ],
             branches: []))
 
     /// Where the four imams learned: the Kufan road from Ibn Mas‘ud to Abu Hanifah, and the Madinan road
     /// from Ibn ‘Umar to Malik, ash-Shafi‘i and Ahmad.
     static let madhhabImams = ArticleIsnad(
-        title: "Where the Four Imams Learned",
-        subtitle: "From the Companions to the four madhaahib",
+        title: "Where the Four Imāms Learned",
+        subtitle: "From the Companions to the four madhāhib",
         chain: IsnadChain(
             top: [
                 layer("THE PROPHET ﷺ", prophet),
             ],
             branches: [
                 IsnadBranch(id: "kufa", highlighted: true, layers: [
-                    layer("THE COMPANION", node("Abdullah ibn Mas‘ud", "عَبدُ اللَّهِ بنُ مَسعُودٍ", "taught in Kufah, d. 32 AH (653 CE)", .companion)),
-                    layer("HIS STUDENT", node("Alqamah ibn Qays", "عَلقَمَةُ بنُ قَيسٍ النَّخَعِيُّ", "d. after 60 AH (after 679 CE)", .successor)),
-                    layer("HIS STUDENT", node("Ibrahim an-Nakha‘i", "إِبرَاهِيمُ النَّخَعِيُّ", "d. 96 AH (714–15 CE)", .successor)),
-                    layer("HIS STUDENT", node("Hammaad ibn Abi Sulayman", "حَمَّادُ بنُ أَبِي سُلَيمَانَ", "d. 120 AH (738 CE)", .link)),
-                    layer("THE IMAM", node("Abu Hanifah", "أَبُو حَنِيفَةَ النُّعمَانُ", "d. 150 AH (767 CE)", .narrator)),
+                    layer("THE COMPANION", node("ʿAbdullāh ibn Masʿūd", "عَبدُ اللَّهِ بنُ مَسعُودٍ", "taught in Kūfah, d. 32 AH (653 CE)", .companion)),
+                    layer("HIS STUDENT", node("ʿAlqamah ibn Qays", "عَلقَمَةُ بنُ قَيسٍ النَّخَعِيُّ", "d. after 60 AH (after 679 CE)", .successor)),
+                    layer("HIS STUDENT", node("Ibrāhīm an-Nakhaʿī", "إِبرَاهِيمُ النَّخَعِيُّ", "d. 96 AH (714–15 CE)", .successor)),
+                    layer("HIS STUDENT", node("Ḥammād ibn Abī Sulaymān", "حَمَّادُ بنُ أَبِي سُلَيمَانَ", "d. 120 AH (738 CE)", .link)),
+                    layer("THE IMĀM", node("Abū Ḥanīfah", "أَبُو حَنِيفَةَ النُّعمَانُ", "d. 150 AH (767 CE)", .narrator)),
                     layer("HIS STUDENTS",
-                          node("Abu Yusuf", "أَبُو يُوسُفَ", "d. 182 AH (798 CE)", .student),
-                          node("Muhammad ash-Shaybaani", "مُحَمَّدُ بنُ الحَسَنِ الشَّيبَانِيُّ", "d. 189 AH (805 CE)", .student)),
+                          node("Abū Yūsuf", "أَبُو يُوسُفَ", "d. 182 AH (798 CE)", .student),
+                          node("Muḥammad ash-Shaybānī", "مُحَمَّدُ بنُ الحَسَنِ الشَّيبَانِيُّ", "d. 189 AH (805 CE)", .student)),
                 ]),
                 IsnadBranch(id: "madinah", highlighted: true, layers: [
-                    layer("THE COMPANION", node("Abdullah ibn Umar", "عَبدُ اللَّهِ بنُ عُمَرَ", "of Madinah, d. 73 AH (693 CE)", .companion)),
-                    layer("HIS STUDENT", node("Naafi‘", "نَافِعٌ مَولَى ابنِ عُمَرَ", "d. 117 AH (735–36 CE)", .successor)),
-                    layer("THE IMAM", node("Malik ibn Anas", "مَالِكُ بنُ أَنَسٍ", "d. 179 AH (795 CE)", .narrator)),
-                    layer("HIS STUDENT", node("ash-Shafi‘i", "مُحَمَّدُ بنُ إِدرِيسَ الشَّافِعِيُّ", "d. 204 AH (820 CE)", .narrator)),
-                    layer("HIS STUDENT", node("Ahmad ibn Hanbal", "أَحمَدُ بنُ حَنبَلٍ", "d. 241 AH (855 CE)", .narrator)),
+                    layer("THE COMPANION", node("ʿAbdullāh ibn ʿUmar", "عَبدُ اللَّهِ بنُ عُمَرَ", "of Madinah, d. 73 AH (693 CE)", .companion)),
+                    layer("HIS STUDENT", node("Nāfiʿ", "نَافِعٌ مَولَى ابنِ عُمَرَ", "d. 117 AH (735–36 CE)", .successor)),
+                    layer("THE IMĀM", node("Mālik ibn Anas", "مَالِكُ بنُ أَنَسٍ", "d. 179 AH (795 CE)", .narrator)),
+                    layer("HIS STUDENT", node("ash-Shāfiʿī", "مُحَمَّدُ بنُ إِدرِيسَ الشَّافِعِيُّ", "d. 204 AH (820 CE)", .narrator)),
+                    layer("HIS STUDENT", node("Aḥmad ibn Ḥanbal", "أَحمَدُ بنُ حَنبَلٍ", "d. 241 AH (855 CE)", .narrator)),
                 ]),
             ]))
 
@@ -1516,6 +1516,6 @@ extension ArticleIsnad {
         #else
         let chain = IsnadChain(top: [], branches: [])
         #endif
-        return ArticleIsnad(title: "Hafs an Aasim", subtitle: "The chain of the reading most Muslims recite", chain: chain)
+        return ArticleIsnad(title: "Ḥafṣ ʿan ʿĀṣim", subtitle: "The chain of the reading most Muslims recite", chain: chain)
     }
 }

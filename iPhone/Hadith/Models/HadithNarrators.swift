@@ -18,8 +18,10 @@ import Foundation
 
 /// The six counts a profile carries, in the pack's order (`grade_category` in the script): the
 /// strongest word of each grader's verdict, "graders differ" when they disagree, "none" for a book
-/// that records no grading. The pack weighs every grader, which the app shows for All Graders alone; by
-/// one grader (`HadithGrader`) the counts are made again and nothing is "graders differ". The two Sahihs carry no grade line by design and count as sahih.
+/// that records no grading. The app counts them again by the grader the reader goes by, All Graders among
+/// them (`HadithGraderTable`), by the rule that draws the badges, so a chart, a filter and a row agree. By
+/// one grader nothing is "graders differ". The two Sahihs carry no grade line by design and count as sahih,
+/// but for Muslim's Introduction, his own words on narrators, which is not of the hadiths he vouched for.
 enum HadithGradeCategory: Int, CaseIterable {
     case sahih = 0, hasan, daif, differ, other, none
 
@@ -158,12 +160,22 @@ final class HadithGraderTable: @unchecked Sendable {
     /// choice reads its file again.
     private var counts: [Key: [UInt8]] = [:]
 
+    /// The rows of Sahih Muslim that are its Introduction (chapter 0), at the foot of the book: they wear
+    /// no badge, and so count under no grade.
+    static let muslimIntroduction = 7_368 ..< 7_459
+
     /// A book's `HadithGradeCategory` per row by the chosen grader. `pack` is the same as
-    /// Scripts/build_hadith_chains.py counted it over every grader, which is what All Graders shows, and
-    /// what the two Sahihs and the books that record no grading are either way.
+    /// Scripts/build_hadith_chains.py counted it over every grader: what al-Bukhari and the books that
+    /// record no grading are either way, and which rows have a verdict at all. Its own "graders differ" is
+    /// not shown: it read some verdicts otherwise than the badges do (223 rows, 190 of them Ahmad's).
     func categories(slug: String, pack: [UInt8], grader: HadithGrader) -> [UInt8] {
         let none = UInt8(HadithGradeCategory.none.rawValue)
-        guard grader != .all, slug != "bukhari", slug != "muslim", pack.contains(where: { $0 != none }) else { return pack }
+        if slug == "muslim", pack.count == Self.muslimIntroduction.upperBound {
+            var counted = pack
+            for row in Self.muslimIntroduction { counted[row] = none }
+            return counted
+        }
+        guard slug != "bukhari", slug != "muslim", pack.contains(where: { $0 != none }) else { return pack }
         lock.lock()
         defer { lock.unlock() }
         let key = Key(slug: slug, grader: grader)
@@ -177,6 +189,14 @@ final class HadithGraderTable: @unchecked Sendable {
         var counted = pack
         for row in pack.indices where pack[row] != none {
             let start = row * Self.slots
+            if grader == .all {
+                // The one grade every grader who names one agrees on, as the badge has it.
+                let grades = Set(verdicts[start ..< start + Self.slots].compactMap { byte in
+                    byte >= 1 && byte < Self.namesNone ? HadithVerdictTier(rawValue: Int(byte) - 1).map(HadithGradeCategory.init(tier:)) : nil
+                })
+                counted[row] = UInt8((grades.count > 1 ? .differ : grades.first ?? HadithGradeCategory.other).rawValue)
+                continue
+            }
             let named = order.lazy.map { verdicts[start + $0] }.first { $0 >= 1 && $0 < Self.namesNone }
             let tier = named.flatMap { HadithVerdictTier(rawValue: Int($0) - 1) }
             counted[row] = UInt8((tier.map(HadithGradeCategory.init(tier:)) ?? .other).rawValue)
@@ -218,8 +238,7 @@ final class HadithGraderTable: @unchecked Sendable {
     /// Every book read into Caches, once a shelf, so the first page to count grades finds them there: a
     /// narrator's page counts his on its first frame. Off the main thread.
     func prewarm() {
-        guard HadithGrader.current != .all,
-              let folder = Self.fileURL(slug: "")?.deletingLastPathComponent(),
+        guard let folder = Self.fileURL(slug: "")?.deletingLastPathComponent(),
               !FileManager.default.fileExists(atPath: folder.path) else { return }
         for book in HadithCatalogBook.all {
             guard let rows = HadithPictureData.shared.rowCount(book.slug) else { continue }
@@ -373,6 +392,30 @@ struct HadithNarratorProfile: Identifiable {
 
     func count(_ grade: HadithGradeCategory) -> Int {
         grades.indices.contains(grade.rawValue) ? grades[grade.rawValue] : 0
+    }
+
+    /// The seven Companions with more than a thousand reports, by the count the scholars pass on: the
+    /// reports under each name in the Musnad of Baqi ibn Makhlad, repeated chains and all, as Ibn al-Jawzi
+    /// gives them (the articles' own table, `SahabahAndSalaf`). One book's count, where `narrations` runs
+    /// over every book on the shelf, so a page that gives one says what the other is. By `key`.
+    static let countsInBaqi: [String: Int] = [
+        "ابو هريره دوسي": 5_374, "عبد الله بن عمر عدوي": 2_630, "انس بن مالك انصاري": 2_286,
+        "عائشه بنت ابي بكر صديق": 2_210, "عبد الله بن عباس قرشي": 1_660, "جابر بن عبد الله انصاري": 1_540,
+        "ابو سعيد خدري": 1_170,
+    ]
+
+    /// The figure usually quoted for one of the seven, nil for anyone else. A key is not one man's alone (a
+    /// late narrator named 65 times shares Ibn ‘Umar's), and only the Companion himself passes his own figure.
+    var countInBaqi: Int? {
+        guard generation == 1, let count = Self.countsInBaqi[key], narrations > count else { return nil }
+        return count
+    }
+
+    /// What this app's count is beside that figure.
+    var countBesideBaqi: String? {
+        countInBaqi.map {
+            String(localized: "The figure usually quoted, \($0.formatted()), was counted in one book, the Musnad of Baqi ibn Makhlad. This one runs over every book here, so it is higher.")
+        }
     }
 
     /// The same narrator with other grade counts: the pack's are over every grader

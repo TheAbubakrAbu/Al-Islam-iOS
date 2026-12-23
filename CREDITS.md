@@ -30,7 +30,7 @@ App Store: <https://apps.apple.com/us/app/al-islam-islamic-pillars/id6449729655>
 
 ### Quran
 
-- **English transliteration of the Quran** - the **English Transliteration (Tajweed)** dataset of **QUL (Tarteel)**, written the way each ayah is recited; the app's original transliteration came from **Risan Bagja Pradana**'s quran-json - <https://qul.tarteel.ai/resources/transliteration> · <https://github.com/risan/quran-json>
+- **English transliteration of the Quran** - the app's own, made from its Arabic text of Hafs by `Scripts/quran_transliteration.py` in the spelling the rest of the app uses, and checked against **Risan Bagja Pradana**'s quran-json, where the app's first transliteration came from - <https://github.com/risan/quran-json>
 - **English Saheeh International translation** - **Global Quran** - <https://globalquran.com/download/data/>
 - **English Clear Quran translation** - **Dr. Mustafa Khattab**, *The Clear Quran* - <https://theclearquran.org/>
 - **All Quranic Arabic text and all qiraat/riwayaat data** - **quran-data-kfgqpc (KFGQPC)** - <https://github.com/thetruetruth/quran-data-kfgqpc>

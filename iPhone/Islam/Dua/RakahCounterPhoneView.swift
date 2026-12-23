@@ -66,9 +66,14 @@ final class FloorCameraFeed: NSObject, AVCaptureDepthDataOutputDelegate, AVCaptu
     private var isConfigured = false
     private var videoFrames = 0
 
+    private var observers: [NSObjectProtocol] = []
+
     func start() {
         queue.async { [self] in
-            if !isConfigured { isConfigured = configure() }
+            if !isConfigured {
+                isConfigured = configure()
+                if isConfigured { observe() }
+            }
             guard isConfigured, !session.isRunning else { return }
             session.startRunning()
         }
@@ -78,6 +83,31 @@ final class FloorCameraFeed: NSObject, AVCaptureDepthDataOutputDelegate, AVCaptu
         queue.async { [self] in
             if session.isRunning { session.stopRunning() }
         }
+    }
+
+    deinit {
+        observers.forEach(NotificationCenter.default.removeObserver)
+    }
+
+    /// A camera that stops in the middle of a prayer says why in the readings, and after an error
+    /// it is started again: the first version went quiet with no trace, and stayed quiet.
+    private func observe() {
+        let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: nil) { [weak self] note in
+            let error = note.userInfo?[AVCaptureSessionErrorKey] as? NSError
+            self?.queue.async {
+                guard let self else { return }
+                self.onNote?("camera: error \(error?.code ?? 0), starting it again")
+                if !self.session.isRunning { self.session.startRunning() }
+            }
+        })
+        observers.append(center.addObserver(forName: AVCaptureSession.wasInterruptedNotification, object: session, queue: nil) { [weak self] note in
+            let reason = (note.userInfo?[AVCaptureSessionInterruptionReasonKey] as? NSNumber)?.intValue
+            self?.queue.async { self?.onNote?("camera: interrupted, reason \(reason ?? 0)") }
+        })
+        observers.append(center.addObserver(forName: AVCaptureSession.interruptionEndedNotification, object: session, queue: nil) { [weak self] _ in
+            self?.queue.async { self?.onNote?("camera: interruption over") }
+        })
     }
 
     /// The way Apple's own depth sample sets the camera up: the 640 x 480 preset, then the smallest
@@ -316,8 +346,28 @@ struct RakahCounterLog {
             .appendingPathComponent("Rakah Counter Readings.csv")
     }
 
+    /// One writer at a time, in order: the last save is the one that stays.
+    private static let writer = DispatchQueue(label: "rakahCounter.readings", qos: .utility)
+
+    /// Written now, and waited for: Done reads the file next.
     func save() {
-        try? lines.joined(separator: "\n").write(to: Self.fileURL, atomically: true, encoding: .utf8)
+        let lines = lines
+        Self.writer.sync {
+            try? lines.joined(separator: "\n").write(to: Self.fileURL, atomically: true, encoding: .utf8)
+        }
+    }
+
+    /// Written behind the prayer, so an app that is closed mid-prayer still leaves its readings.
+    func saveInBackground() {
+        let lines = lines
+        Self.writer.async {
+            try? lines.joined(separator: "\n").write(to: Self.fileURL, atomically: true, encoding: .utf8)
+        }
+    }
+
+    /// The last prayer's readings go as the next one starts.
+    static func forget() {
+        writer.async { try? FileManager.default.removeItem(at: fileURL) }
     }
 }
 
@@ -365,8 +415,19 @@ final class PhoneRakahCounterSession: ObservableObject {
     private var log = RakahCounterLog()
     private var isFlat = false
     private var isRunning = false
-    private var idleTimerWasDisabled = false
+    /// The screen is being held awake through the app's one lock (`ScreenWakeLock`).
+    private var holdsScreen = false
+    private var sensorsStarted = false
     private var watch: Timer?
+    /// When the count last moved, by sensing or by hand.
+    private var lastCountAt: TimeInterval = 0
+    private var lastSavedAt: TimeInterval = 0
+    private var restartedCameraAt: TimeInterval?
+
+    /// Left running with nothing counted for this long, the camera and the screen are let go...
+    private static let leftRunningAfter: TimeInterval = 30 * 60
+    /// ...and for this long once the prayer is complete.
+    private static let leftCompleteAfter: TimeInterval = 10 * 60
 
     private var startedAt: TimeInterval = 0
     /// When the camera last sent anything, depth or picture.
@@ -392,9 +453,21 @@ final class PhoneRakahCounterSession: ObservableObject {
         guard !isRunning else { return }
         isRunning = true
         startedAt = CACurrentMediaTime()
-        // The screen stays on for the whole prayer, then goes back to what it was.
-        idleTimerWasDisabled = UIApplication.shared.isIdleTimerDisabled
-        UIApplication.shared.isIdleTimerDisabled = true
+        lastCountAt = startedAt
+        lastSavedAt = startedAt
+        // The screen stays on for the whole prayer. Through the app's one lock, never by writing the
+        // flag here: the lock writes it again from its own count every time the app comes back to the
+        // front (ScreenWakeLock.reassert), so a flag set behind its back was cleared by the camera
+        // permission question on the very first prayer, by Control Center, by a call, and the phone
+        // then locked itself a minute into the standing.
+        ScreenWakeLock.shared.acquire()
+        holdsScreen = true
+        RakahCounterLog.forget()
+        let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.check() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        watch = timer
         guard mode == .sensing else { return }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
@@ -414,20 +487,29 @@ final class PhoneRakahCounterSession: ObservableObject {
     func stop() {
         guard isRunning else { return }
         isRunning = false
-        UIApplication.shared.isIdleTimerDisabled = idleTimerWasDisabled
-        watch?.invalidate()
-        watch = nil
-        feed.stop()
-        motion.stopDeviceMotionUpdates()
+        letGo()
         if log.lines.count > 1 {
             log.note("done: \(engine.rakahsDone) of \(target), depth frames \(depthFrames), light frames \(lightFrames)", at: seconds)
             log.save()
         }
     }
 
+    /// The camera, the motion sensor, the timer and the screen, let go once.
+    private func letGo() {
+        watch?.invalidate()
+        watch = nil
+        feed.stop()
+        motion.stopDeviceMotionUpdates()
+        if holdsScreen {
+            holdsScreen = false
+            ScreenWakeLock.shared.release()
+        }
+    }
+
     func adjust(by delta: Int) {
         engine.adjust(by: delta)
         counter = engine
+        lastCountAt = CACurrentMediaTime()
         log.note("button \(delta > 0 ? "+" : "")\(delta): \(engine.rakahsDone)", at: seconds)
     }
 
@@ -437,6 +519,9 @@ final class PhoneRakahCounterSession: ObservableObject {
         // The permission question may have taken a while: the clock for "nothing yet" starts here.
         startedAt = CACurrentMediaTime()
         lastSensorAt = startedAt
+        lastCountAt = startedAt
+        lastSavedAt = startedAt
+        sensorsStarted = true
         if motion.isDeviceMotionAvailable {
             motion.deviceMotionUpdateInterval = 0.2
             motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
@@ -467,11 +552,6 @@ final class PhoneRakahCounterSession: ObservableObject {
             }
         }
         feed.start()
-        let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.check() }
-        }
-        RunLoop.main.add(timer, forMode: .common)
-        watch = timer
     }
 
     private func take(depth: FloorReading.Depth) {
@@ -499,6 +579,7 @@ final class PhoneRakahCounterSession: ObservableObject {
 
     private func feedEngine(_ reading: FloorReading) {
         let changed = engine.add(reading, flat: isFlat)
+        if changed { lastCountAt = reading.time }
         if engine.basis != .none { hasSeen = true }
         let redraw = changed || engine.phase != counter.phase || engine.isCovered != counter.isCovered
             || engine.basis != counter.basis
@@ -510,6 +591,38 @@ final class PhoneRakahCounterSession: ObservableObject {
     private func check() {
         guard isRunning else { return }
         let now = CACurrentMediaTime()
+
+        // Left on the floor: nothing ends a prayer but Done, and the camera, its projector and a
+        // screen held awake would otherwise run until the battery is flat. The count stays up, and a
+        // tap still counts.
+        if now - lastCountAt > (engine.isComplete ? Self.leftCompleteAfter : Self.leftRunningAfter) {
+            log.note("left running: the camera and the screen are let go", at: seconds)
+            letGo()
+            if sensorsStarted {
+                mode = .tapping(.notAnswering)
+                log.saveInBackground()
+            }
+            return
+        }
+        guard sensorsStarted else { return }
+
+        // The readings so far, kept every twenty seconds: an app closed mid-prayer leaves them.
+        if now - lastSavedAt > 20, log.lines.count > 1 {
+            lastSavedAt = now
+            log.saveInBackground()
+        }
+
+        // It was answering and has stopped for three seconds: start it again, once per silence. (An
+        // interruption ends by itself; a camera stopped by an error does not.)
+        if depthFrames + lightFrames > 0, now - lastSensorAt > 3 {
+            if restartedCameraAt == nil {
+                restartedCameraAt = now
+                log.note("camera silent for 3 s: starting it again", at: seconds)
+                feed.start()
+            }
+        } else {
+            restartedCameraAt = nil
+        }
 
         // Nothing at all for a second: the rules that run on time (a quiet camera over a sujood, the
         // end of a group) still have to move, so the silence itself is fed as a reading.
@@ -540,8 +653,10 @@ final class PhoneRakahCounterSession: ObservableObject {
             let since = blindSince ?? now
             blindSince = since
             if now - since > (hasSeen ? 20 : 5), mode == .sensing {
-                mode = .tapping(.cannotSee)
-                log.note("cannot see: tapping", at: seconds)
+                // Too dark to tell, or a camera that has stopped sending: say which.
+                let silent = now - lastSensorAt > 5
+                mode = .tapping(silent ? .notAnswering : .cannotSee)
+                log.note(silent ? "camera stopped: tapping" : "cannot see: tapping", at: seconds)
             }
         } else {
             blindSince = nil
@@ -606,13 +721,22 @@ struct RakahCounterPhoneView: View {
     @AppStorage("rakahCounterTarget") private var target = 4
     @State private var isPraying = false
     @State private var lastCount: Int?
-    @State private var previewSujood: Int?
+    @State private var previewSujood: Int? = RakahCounterPhoneView.previewArgument
 
     private static let targets = [2, 3, 4]
     private let hasDepthCamera = FloorCameraFeed.hasDepthCamera
     private let hasCamera = FloorCameraFeed.hasCamera
     /// The last prayer's readings are there to share (`RakahCounterLog`).
     @State private var hasReadings = false
+    #if HAS_ADHAN
+    /// The Prayer Tracker's slot for the prayer just counted, when the count and the time name one
+    /// (RakahTrackerLink.swift): its three answers sit under LAST PRAYER.
+    @State private var lastPrayer: RakahTrackerQuestion?
+    /// Set as a prayer ends, spent as the counting screen closes: the question is asked once.
+    @State private var owesQuestion = false
+    /// "Did you pray Dhuhr?", up.
+    @State private var asking: RakahTrackerQuestion?
+    #endif
     private static let creditURL = URL(string: "https://github.com/3dBelal/rakah-counter")!
 
     var body: some View {
@@ -630,10 +754,11 @@ struct RakahCounterPhoneView: View {
         }
         .navigationTitle("Rakah Counter")
         .onAppear(perform: matchCurrentPrayer)
-        .fullScreenCover(isPresented: $isPraying) {
-            RakahCounterPrayingView(target: target, previewSujood: previewSujood) { count in
+        .fullScreenCover(isPresented: $isPraying, onDismiss: askAboutLastPrayer) {
+            RakahCounterPrayingView(target: target, previewSujood: previewSujood) { count, countedAt in
                 lastCount = count
                 hasReadings = FileManager.default.fileExists(atPath: RakahCounterLog.fileURL.path)
+                noteLastPrayer(count: count, countedAt: countedAt)
                 isPraying = false
             }
         }
@@ -647,13 +772,33 @@ struct RakahCounterPhoneView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { isPraying = true }
                 return
             }
-            guard let index = arguments.firstIndex(of: "-rakahCounterPreview"), arguments.indices.contains(index + 1),
-                  let sujood = Int(arguments[index + 1]) else { return }
+            // `-rakahCounterFinished N`: a prayer of N rakahs has just ended, so LAST PRAYER and the
+            // tracker's question show as they do after Done. The match is the real one, against now.
+            if let index = arguments.firstIndex(of: "-rakahCounterFinished"), arguments.indices.contains(index + 1),
+               let count = Int(arguments[index + 1]), lastCount == nil {
+                lastCount = count
+                noteLastPrayer(count: count, countedAt: Date())
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { askAboutLastPrayer() }
+                return
+            }
+            guard previewSujood != nil else { return }
             target = 4
-            previewSujood = sujood
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { isPraying = true }
         }
         #endif
+    }
+
+    /// `-rakahCounterPreview N`, read once: the state holds it from the first frame. Set later, in
+    /// onAppear, the cover was sometimes built from the nil before it, since nothing else in the body
+    /// reads it, and the preview was skipped.
+    private static var previewArgument: Int? {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-rakahCounterPreview"), arguments.indices.contains(index + 1) {
+            return Int(arguments[index + 1])
+        }
+        #endif
+        return nil
     }
 
     private var list: some View {
@@ -697,6 +842,11 @@ struct RakahCounterPhoneView: View {
                         .foregroundColor(settings.accentColor.color)
                         .frame(maxWidth: .infinity)
                 }
+                #if HAS_ADHAN
+                // On the row Start was pressed on, so it is on screen when the counting screen closes
+                // (a presentation on a row that is scrolled away never comes up).
+                .rakahTrackerQuestion($asking)
+                #endif
             } footer: {
                 if hasCamera {
                     VStack(alignment: .leading, spacing: 6) {
@@ -710,8 +860,7 @@ struct RakahCounterPhoneView: View {
             if let lastCount {
                 // Gray: it stands between gray sections (`SectionIconHeader.accentTitle`'s rule).
                 Section {
-                    (lastCount == 1 ? Text("1 rakah") : Text("\(lastCount) rakahs"))
-                        .foregroundColor(.secondary)
+                    lastPrayerRow(count: lastCount)
                     if hasReadings {
                         ShareLink(item: RakahCounterLog.fileURL) {
                             Label("Share the Readings", systemImage: "square.and.arrow.up")
@@ -722,7 +871,7 @@ struct RakahCounterPhoneView: View {
                     ResourceSectionHeader(String(localized: "LAST PRAYER"), icon: "clock.arrow.circlepath")
                 } footer: {
                     if hasReadings {
-                        Text("If the count was wrong, the readings show why: how near and how bright it was, second by second, in numbers. No picture. To see them live, touch and hold the rakah number while it counts.")
+                        Text("If the count was wrong, the readings show why: how near and how bright it was, second by second, in numbers. No picture. To see them live, touch and hold the rakʿah number while it counts.")
                     }
                 }
             }
@@ -733,7 +882,7 @@ struct RakahCounterPhoneView: View {
                     if hasCamera {
                         Text(String(localized: "Put the phone where your chest comes down, between where your knees and your hands will be.").namingThisDevice)
                         Text(String(localized: "A sujood counts when your body stays over the phone for about a second. The number changes as you rise from the second sujood.").namingThisDevice)
-                        Text("Sujood close together are one rakah. If it sees only one of your two, the number moves on once you are standing again.")
+                        Text("Sujūd close together are one rakʿah. If it sees only one of your two, the number moves on once you are standing again.")
                         Text("It shows when the tashahhud comes and when you are in the last rakah. Sujood as-sahw at the end adds nothing.")
                         Text(String(localized: "Lifting the phone pauses the count until you put it down again.").namingThisDevice)
                         if hasDepthCamera {
@@ -779,9 +928,55 @@ struct RakahCounterPhoneView: View {
             return String(localized: "Lay your phone face up on the floor where your chest comes down in sujood. Its Face ID camera measures how close you are, and every two sujood make one rakah. The screen stays dark and silent.").namingThisDevice
         }
         if hasCamera {
-            return String(localized: "Lay your phone face up on the floor where your chest comes down in sujood. Its camera notices the dark as you come down over it, and every two sujood make one rakah. The screen stays dark and silent.").namingThisDevice
+            return String(localized: "Lay your phone face up on the floor where your chest comes down in sujūd. Its camera notices the dark as you come down over it, and every two sujūd make one rakʿah. The screen stays dark and silent.").namingThisDevice
         }
         return String(localized: "This iPhone has no Face ID camera to notice your sujood, so the screen is a large, dark counter: tap anywhere on it after each rakah.").namingThisDevice
+    }
+
+    /// How many rakahs the last prayer came to. When the count and the time name a prayer the tracker
+    /// records, its name leads the row and the tracker's own three answers follow, as they do
+    /// inside a prayer's card on the Adhan tab: one row, so it reads as one thing about that prayer.
+    @ViewBuilder
+    private func lastPrayerRow(count: Int) -> some View {
+        let rakahs = (count == 1 ? Text("1 rakah") : Text("\(count) rakahs")).foregroundColor(.secondary)
+        #if HAS_ADHAN
+        if let lastPrayer {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(lastPrayer.displayName)
+                    Spacer(minLength: 8)
+                    rakahs
+                }
+                PrayerMarkChooser(prayer: lastPrayer.prayer, day: lastPrayer.day)
+            }
+        } else {
+            rakahs
+        }
+        #else
+        rakahs
+        #endif
+    }
+
+    /// A prayer just ended: which of the tracker's prayers it was, if the count and the time say.
+    /// `countedAt` is when its first rakah was counted, which is nearer the takbir than Done is: a
+    /// Dhuhr finished a minute into Asr's time is still Dhuhr.
+    private func noteLastPrayer(count: Int, countedAt: Date) {
+        #if HAS_ADHAN
+        lastPrayer = settings.rakahTrackerQuestion(counted: count, at: countedAt)
+        owesQuestion = true
+        #endif
+    }
+
+    /// The counting screen has closed: ask, once, when the tracker has no answer for that prayer.
+    /// Not of someone who put the tracker away by hand (its three answers still sit under LAST
+    /// PRAYER); a tracker Simple Mode leaves off the tab still asks (`raisesRakahTrackerQuestion`).
+    private func askAboutLastPrayer() {
+        #if HAS_ADHAN
+        guard owesQuestion else { return }
+        owesQuestion = false
+        guard let lastPrayer, settings.raisesRakahTrackerQuestion(lastPrayer) else { return }
+        asking = lastPrayer
+        #endif
     }
 
     /// Opened during a fard prayer's time, the choice starts at that prayer's rakahs (Fajr 2,
@@ -825,13 +1020,17 @@ struct RakahCounterPhoneView: View {
 private struct RakahCounterPrayingView: View {
     @StateObject private var session: PhoneRakahCounterSession
     private let previewSujood: Int?
-    private let onFinish: (Int) -> Void
+    private let onFinish: (Int, Date) -> Void
     private let accent = Settings.shared.accentColor.color
+    /// When the first rakah was counted: the time the Prayer Tracker's question goes by
+    /// (RakahTrackerLink.swift). Gone again if the count is taken back to none.
+    @State private var firstCountedAt: Date?
 
     /// One green pulse at the edges when counting starts.
     @State private var pulse = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(target: Int, previewSujood: Int?, onFinish: @escaping (Int) -> Void) {
+    init(target: Int, previewSujood: Int?, onFinish: @escaping (Int, Date) -> Void) {
         _session = StateObject(wrappedValue: PhoneRakahCounterSession(target: target))
         self.previewSujood = previewSujood
         self.onFinish = onFinish
@@ -901,11 +1100,30 @@ private struct RakahCounterPrayingView: View {
             pulse = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { pulse = false }
         }
+        .onChange(of: counter.rakahsDone) { done in
+            if done == 0 {
+                firstCountedAt = nil
+            } else if firstCountedAt == nil {
+                firstCountedAt = Date()
+            }
+        }
     }
 
-    @ViewBuilder
+    /// Room for a number of lines whatever the words are, so the rakah number holds still when a
+    /// line appears, grows or goes. (A clear colour as the empty line grew to fill, took a third
+    /// of the spare height, and the number sat low and jumped.) At the accessibility text sizes
+    /// the room is one line: there the words need the height more than the number needs to hold.
+    private func room<Words: View>(lines: Int, @ViewBuilder for words: () -> Words) -> some View {
+        ZStack(alignment: .top) {
+            Text(verbatim: Array(repeating: " ", count: typeSize.isAccessibilitySize ? 1 : lines).joined(separator: "\n"))
+                .hidden()
+                .accessibilityHidden(true)
+            words()
+        }
+    }
+
     private var topLine: some View {
-        Group {
+        room(lines: 2) {
             switch session.mode {
             case .sensing:
                 if let readout = session.readout {
@@ -913,17 +1131,15 @@ private struct RakahCounterPrayingView: View {
                     Text(verbatim: readout)
                 } else if counter.basis == .light && counter.phase == .counting {
                     Text("Counting by light")
-                } else {
-                    Color.clear
                 }
             case .tapping(.noCamera):
                 Text("Tap anywhere after each rakah")
             case .tapping(.denied):
                 Text("Camera access is off, so tap anywhere after each rakah. You can allow it in Settings.")
             case .tapping(.notAnswering):
-                Text("The camera is not answering, so tap anywhere after each rakah.")
+                Text("The camera is not answering, so tap anywhere after each rakʿah.")
             case .tapping(.cannotSee):
-                Text("It is too dark here to see you, so tap anywhere after each rakah.")
+                Text("It is too dark here to see you, so tap anywhere after each rakʿah.")
             }
         }
         .font(.footnote)
@@ -932,7 +1148,6 @@ private struct RakahCounterPrayingView: View {
         .foregroundColor(.white.opacity(isManual ? 0.6 : 0.4))
         .multilineTextAlignment(.center)
         .padding(.horizontal, 32)
-        .frame(minHeight: 20)
     }
 
     private var number: some View {
@@ -958,27 +1173,27 @@ private struct RakahCounterPrayingView: View {
     }
 
     /// A dot for each sujood of the rakah: the doubt "was that one sujood or two?" answered.
-    @ViewBuilder
+    /// Counting by taps has none to show, but their room stays, so the number does not move
+    /// when the screen changes to taps in the middle of a prayer.
     private var sujoodDots: some View {
-        if !isManual {
-            HStack(spacing: 14) {
-                ForEach(0..<2, id: \.self) { index in
-                    Circle()
-                        .fill(index < counter.sujoodInRakah ? accent.opacity(0.6) : Color.white.opacity(0.12))
-                        .frame(width: 12, height: 12)
-                }
+        HStack(spacing: 14) {
+            ForEach(0..<2, id: \.self) { index in
+                Circle()
+                    .fill(index < counter.sujoodInRakah ? accent.opacity(0.6) : Color.white.opacity(0.12))
+                    .frame(width: 12, height: 12)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(counter.sujoodInRakah == 1 ? Text("1 sujood made") : Text("\(counter.sujoodInRakah) sujood made"))
         }
+        .opacity(isManual ? 0 : 1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(counter.sujoodInRakah == 1 ? Text("1 sujood made") : Text("\(counter.sujoodInRakah) sujood made"))
+        .accessibilityHidden(isManual)
     }
 
     private var caption: some View {
-        captionText
+        room(lines: 3) { captionText }
             .font(.title3.weight(.medium))
             .foregroundColor(.white.opacity(0.45))
             .multilineTextAlignment(.center)
-            .frame(minHeight: 60, alignment: .top)
     }
 
     private var captionText: Text {
@@ -1004,7 +1219,7 @@ private struct RakahCounterPrayingView: View {
             Button {
                 Settings.shared.hapticFeedback()
                 session.stop()
-                onFinish(counter.rakahsDone)
+                onFinish(counter.rakahsDone, firstCountedAt ?? Date())
             } label: {
                 Text("Done")
                     .font(.headline)
@@ -1033,4 +1248,39 @@ private struct RakahCounterPrayingView: View {
         .accessibilityLabel(label)
     }
 }
+
+#if HAS_ADHAN
+private extension View {
+    /// "Did you pray Dhuhr?" after a counted prayer: the question, the answers and the line under
+    /// them are the ones a tapped prayer notification asks with (AppDelegate), so the two never read
+    /// differently. Yes is "on time" while the prayer's time runs; past it (Isha after the middle of
+    /// the night) the reader says which.
+    func rakahTrackerQuestion(_ asking: Binding<RakahTrackerQuestion?>) -> some View {
+        confirmationDialog(
+            asking.wrappedValue.map { String(localized: "Did you pray \($0.displayName)?") } ?? "",
+            isPresented: Binding(get: { asking.wrappedValue != nil }, set: { if !$0 { asking.wrappedValue = nil } }),
+            titleVisibility: .visible,
+            presenting: asking.wrappedValue
+        ) { question in
+            let record: @MainActor (PrayerMark) -> Void = { mark in
+                Settings.shared.hapticFeedback()
+                Settings.shared.recordTrackerMark(mark, for: question.prayerName, on: question.day)
+            }
+            if question.offersLate {
+                Button("Yes, on time") { record(.onTime) }
+                Button("Yes, but late") { record(.late) }
+            } else {
+                Button("Yes, I prayed it") { record(.onTime) }
+            }
+            Button("Dismiss", role: .cancel) {}
+        } message: { _ in
+            if Settings.shared.naggingMode {
+                Text("Answering yes marks it in the prayer tracker and stops the remaining reminders.")
+            } else {
+                Text("Answering yes marks it in the prayer tracker.")
+            }
+        }
+    }
+}
+#endif
 #endif

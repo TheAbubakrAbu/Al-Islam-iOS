@@ -66,7 +66,7 @@ Al-Islam is a simply designed and feature-rich app that helps Muslims strengthen
 ## The Complete Quran
 - View by Surah or Juz, with Juz displaying the starting ayah.
 - Read as a scrolling ayah list or as a mushaf, page by page.
-- Read in Arabic, English transliteration, and translation (Saheeh International and Clear Quran).
+- Read in Arabic, English transliteration (Library of Congress letters), and translation (Saheeh International and Clear Quran).
 - Color-coded tajweed with a built-in reference for the rules.
 - Tap any word to see what that word means on its own: all 77,629 words of the Quran, bundled and offline, with the word lit in place while its card is up.
 - Tafsir for any ayah (Ibn Kathir, Maarif Ul Quran, and Tazkirul Quran in English, plus Ibn Kathir, al-Tabari, and as-Sa'di in Arabic), fetched once and saved for offline reading, with an option to download all tafsirs.

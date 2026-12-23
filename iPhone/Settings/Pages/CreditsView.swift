@@ -88,9 +88,9 @@ struct CreditItem: Identifiable, Hashable {
         CreditItem(id: "saheeh", title: String(localized: "Saheeh International translation: Global Quran"),
                    detail: String(localized: "Credit for the English Saheeh International translation of the Quran data goes to Global Quran"),
                    url: "https://globalquran.com/download/data/", group: .quran, keywords: "english translation"),
-        CreditItem(id: "transliteration", title: String(localized: "English transliteration: QUL (Tarteel) and Risan Bagja Pradana"),
-                   detail: String(localized: "Credit for the ayah transliteration, written the way each ayah is recited, goes to the English Transliteration (Tajweed) dataset of the Quranic Universal Library by Tarteel; the app's original transliteration came from Risan Bagja Pradana's quran-json"),
-                   url: "https://qul.tarteel.ai/resources/transliteration", group: .quran, keywords: "quran json latin pronunciation tajweed"),
+        CreditItem(id: "transliteration", title: String(localized: "English transliteration: the app's own"),
+                   detail: String(localized: "The ayah transliteration is made by the app from its own Arabic text of Ḥafṣ, in the spelling every other page uses, and checked against Risan Bagja Pradana's quran-json, where the app's first transliteration came from"),
+                   url: "https://github.com/risan/quran-json", group: .quran, keywords: "quran json latin pronunciation tarteel qul"),
         CreditItem(id: "translation-api", title: String(localized: "Translation comparison API: Al Quran Cloud"),
                    detail: String(localized: "Credit for the English Quran translation comparison API goes to Al Quran Cloud"),
                    url: "https://alquran.cloud/api", group: .quran, keywords: "translations compare"),
@@ -195,7 +195,7 @@ struct CreditItem: Identifiable, Hashable {
         // of the rows as arranged here (the third, the Hadith-JSON-Engine). The second credits the copy
         // the numbers and the Arabic section headings were read from, under its own license.
         CreditItem(id: "musnad-arabic", title: String(localized: "Full Arabic text of Musnad Ahmad: Open-Hadith-Data (ODbL)"),
-                   detail: String(localized: "The Arabic text of Musnad Ahmad, apart from the 1,374 narrations that carry an English translation, contains information from Open-Hadith-Data by Muhammad Hashim, which is made available under the Open Database License (ODbL) 1.0, opendatacommons.org/licenses/odbl, with its contents under the Database Contents License 1.0"),
+                   detail: String(localized: "The Arabic text of Musnad Ahmad, apart from the 1,359 narrations that carry an English translation, contains information from Open-Hadith-Data by Muhammad Hashim, which is made available under the Open Database License (ODbL) 1.0, opendatacommons.org/licenses/odbl, with its contents under the Database Contents License 1.0"),
                    url: "https://github.com/mhashim6/Open-Hadith-Data", group: .hadith, keywords: "ahmad ahmed ibn hanbal musnad arabic odbl open database license mhashim6"),
         CreditItem(id: "musnad-numbering", title: String(localized: "Musnad Ahmad numbering and section headings: ar-Risalah edition, via OpenITI (CC BY-NC-SA 4.0)"),
                    detail: String(localized: "The numbers and section headings of Musnad Ahmad follow the ar-Risalah edition (Shuaib Al Arnaut, Adil Murshid and others, 2001), read from the OpenITI corpus's copy of the Shamela text, which is released under CC BY-NC-SA 4.0; the Arabic section headings come from that copy, the narrations' wording does not"),
@@ -243,13 +243,13 @@ struct CreditItem: Identifiable, Hashable {
 
     /// Case- and diacritic-insensitive, the Settings search's folding.
     static func fold(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+        text.foldedForLatinSearch
     }
 
     /// True when every word of the query appears in the title, the line or the keywords.
-    func matches(_ terms: [String]) -> Bool {
+    func matches(_ terms: [[String]]) -> Bool {
         let haystack = Self.fold("\(title) \(detail) \(keywords)")
-        return terms.allSatisfy { haystack.contains($0) }
+        return terms.allSatisfy { haystack.containsAny(of: $0) }
     }
 }
 
@@ -378,16 +378,16 @@ struct CreditsView: View {
         scrollTarget = rowID
     }
 
-    private var terms: [String] {
-        CreditItem.fold(query).split(separator: " ").map(String.init).filter { !$0.isEmpty }
+    private var terms: [[String]] {
+        LatinSpelling.terms(of: query)
     }
 
     @ViewBuilder
     private var searchResults: some View {
         let words = terms
         let credits = SearchRank.sorted(CreditItem.all.filter { $0.matches(words) }, by: query) { [$0.title] }
-        let apps = appsByAbubakr.filter { app in words.allSatisfy { CreditItem.fold(app.title).contains($0) } }
-        let bots = botsByAbubakr.filter { bot in words.allSatisfy { CreditItem.fold(bot.title).contains($0) } }
+        let apps = appsByAbubakr.filter { app in words.allSatisfy { CreditItem.fold(app.title).containsAny(of: $0) } }
+        let bots = botsByAbubakr.filter { bot in words.allSatisfy { CreditItem.fold(bot.title).containsAny(of: $0) } }
 
         if credits.isEmpty, apps.isEmpty, bots.isEmpty {
             Section {

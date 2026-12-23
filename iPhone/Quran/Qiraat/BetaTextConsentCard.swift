@@ -68,7 +68,7 @@ struct BetaTextConsentCard: View {
                     .buttonStyle(.glassAction(tinted: false))
                 }
 
-                Text("Change anytime: Quran Settings → Beta Text, or the book button at the top of the reader.")
+                Text("Change anytime: Quran Settings → Beta Text, or the surah's name at the top of the reader.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

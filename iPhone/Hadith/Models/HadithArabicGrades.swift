@@ -161,7 +161,7 @@ struct HadithArabicGradeLine: View {
     @Environment(\.appearance) private var appearance
 
     /// The interface's own word for "Grade" in Arabic (the catalog's "Grade: ").
-    static let label = "الدرجة: "
+    static let label = "الدَّرَجَة: "
 
     /// "حسن صحيح (الألباني) · إسناده حسن (زبير علي زئي)": the shared and copied text's line.
     static func joined(_ verdicts: [HadithArabicGradeIndex.Verdict]) -> String {
@@ -177,7 +177,7 @@ struct HadithArabicGradeLine: View {
         return ([verdicts[first]] + verdicts.indices.filter { $0 != first }.map { verdicts[$0] }, true)
     }
 
-    /// The four rungs' own terms, which say their rung themselves.
+    /// The four rungs' own terms, which say their rung themselves (without their marks).
     static let plainTerms: [String: HadithVerdictTier] = [
         "صحيح": .sahih, "حسن صحيح": .sahih, "حسن": .hasan, "ضعيف": .daif, "موضوع": .mawdoo,
     ]
@@ -187,7 +187,7 @@ struct HadithArabicGradeLine: View {
     /// sunnah.com's Arabic and English differ (Abu Dawud 481 and 485, al-Albani: حسن beside "Sahih",
     /// صحيح beside "Hasan"); each line is coloured as it reads.
     static func tier(_ verdict: HadithArabicGradeIndex.Verdict, english: [(name: String, grade: String)]) -> HadithVerdictTier? {
-        if let own = plainTerms[verdict.grade] { return own }
+        if let own = plainTerms[verdict.grade.removingArabicDiacriticsAndSigns] { return own }
         guard let index = verdict.english, english.indices.contains(index) else { return nil }
         return HadithVerdictTier.of(english[index].grade)
     }

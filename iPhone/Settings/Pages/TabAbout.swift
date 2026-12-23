@@ -285,8 +285,18 @@ struct TabCapsuleRow: View {
     let openAbout: () -> Void
 
     var body: some View {
-        TabDoorCapsules(doors: TabHelpCapsules.doors(for: tab, openAbout: openAbout) + doors + resourceDoors,
-                        underTiles: underTiles)
+        TabDoorCapsules(doors: allDoors, underTiles: underTiles)
+    }
+
+    private var allDoors: [TabDoorCapsule] {
+        let help = TabHelpCapsules.doors(for: tab, openAbout: openAbout)
+        // Multicolor leaves these in the quiet ink, so the tab's own doors are what stands out.
+        guard Settings.shared.wearsMulticolor else { return help + doors + resourceDoors }
+        return help.map(quieted) + doors + resourceDoors.map(quieted)
+    }
+
+    private func quieted(_ door: TabDoorCapsule) -> TabDoorCapsule {
+        TabDoorCapsule(door.title, systemImage: door.systemImage, tint: Settings.shared.quietInk, action: door.action)
     }
 
     /// The tab's related resources, after its own doors: ONE capsule that opens them all on a page of

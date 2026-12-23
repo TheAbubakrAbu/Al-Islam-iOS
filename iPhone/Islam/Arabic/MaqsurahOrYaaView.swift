@@ -100,10 +100,10 @@ struct MaqsurahOrYaaView: View {
 
                 HStack(spacing: 0) {
                     rowHead(String(localized: "Modern print"))
-                    Text("\u{0641}\u{064A}")
+                    Text("\u{0641}\u{0650}\u{064A}")
                         .font(.system(size: Self.glyphSize))
                         .shapeCell(steps: settings.arabicLetterSizeIndex)
-                    Text("\u{0639}\u{0644}\u{0649}")
+                    Text("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}")
                         .font(.system(size: Self.glyphSize))
                         .shapeCell(steps: settings.arabicLetterSizeIndex)
                 }
@@ -252,14 +252,14 @@ struct MaqsurahOrYaaView: View {
     private var bareSection: some View {
         Section {
             quranRow("\u{0647}\u{064F}\u{062F}\u{0657}\u{0649} \u{0644}\u{0651}\u{0650}\u{0644}\u{06E1}\u{0645}\u{064F}\u{062A}\u{0651}\u{064E}\u{0642}\u{0650}\u{064A}\u{0646}\u{064E}",
-                     reading: "hudal-lil-muttaqeen",
+                     reading: "hudan li-l-muttaqīn",
                      note: String(localized: "Guidance for the righteous (2:2): a tanween before it, so the tanween is what you say"))
             quranRow("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649} \u{0671}\u{0644}\u{06E1}\u{0645}\u{064E}\u{0644}\u{064E}\u{0670}\u{0653}\u{0626}\u{0650}\u{0643}\u{064E}\u{0629}\u{0650}",
-                     reading: "'alal-malaaa'ikati",
+                     reading: "ʿala l-malāʾikati",
                      note: String(localized: "To the angels (2:31): hamzatul waSl next, so you read straight into the laam"))
             // Not Musa (2:53): WHY THE SMALL ALIF GOES sets that one beside 2:54.
             quranRow("\u{0639}\u{0650}\u{064A}\u{0633}\u{064E}\u{0649} \u{0671}\u{0628}\u{06E1}\u{0646}\u{064E} \u{0645}\u{064E}\u{0631}\u{06E1}\u{064A}\u{064E}\u{0645}\u{064E}",
-                     reading: "'Eesabna maryama",
+                     reading: "ʿīsa bna maryama",
                      note: String(localized: "'Isa son of Maryam (2:87): the same rule on a name, before a noun that opens with hamzatul waSl"))
         } header: {
             Text("ON ITS OWN: \u{0649}")
@@ -271,13 +271,13 @@ struct MaqsurahOrYaaView: View {
     private var daggerSection: some View {
         Section {
             quranRow("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670} \u{0647}\u{064F}\u{062F}\u{0657}\u{0649}",
-                     reading: "'alaa hudan",
+                     reading: "ʿalā hudan",
                      note: String(localized: "On guidance (2:5)"))
             quranRow("\u{0625}\u{0650}\u{0644}\u{064E}\u{0649}\u{0670} \u{0634}\u{064E}\u{064A}\u{064E}\u{0670}\u{0637}\u{0650}\u{064A}\u{0646}\u{0650}\u{0647}\u{0650}\u{0645}\u{06E1}",
-                     reading: "ilaa shayaaTeenihim",
+                     reading: "ilā shayāṭīnihim",
                      note: String(localized: "With their devils (2:14)"))
             quranRow("\u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649}\u{0670} \u{0644}\u{0650}\u{0642}\u{064E}\u{0648}\u{06E1}\u{0645}\u{0650}\u{0647}\u{0650}\u{06E6}",
-                     reading: "Musaa liqawmihee",
+                     reading: "mūsā li-qawmihī",
                      note: String(localized: "Musa to his people (2:54)"))
         } header: {
             Text("WITH ALIF SAGHEERAH: \u{0649}\u{0670}")
@@ -289,13 +289,13 @@ struct MaqsurahOrYaaView: View {
     private var maddSection: some View {
         Section {
             quranRow("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}\u{0653} \u{0625}\u{0650}\u{0628}\u{06E1}\u{0631}\u{064E}\u{0670}\u{0647}\u{0650}\u{064A}\u{0645}\u{064E}",
-                     reading: "'alaaa ibraaheema",
+                     reading: "ʿalā ibrāhīma",
                      note: String(localized: "To Ibrahim (3:84)"))
             quranRow("\u{062D}\u{064E}\u{062A}\u{0651}\u{064E}\u{0649}\u{0670}\u{0653} \u{0625}\u{0650}\u{0630}\u{064E}\u{0627}",
-                     reading: "Hattaaa idhaa",
+                     reading: "ḥattā idhā",
                      note: String(localized: "Until, when (3:152)"))
             quranRow("\u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649}\u{0670}\u{0653} \u{0623}\u{064E}\u{0631}\u{06E1}\u{0628}\u{064E}\u{0639}\u{0650}\u{064A}\u{0646}\u{064E}",
-                     reading: "Musaaa arba'eena",
+                     reading: "mūsā arbaʿīna",
                      note: String(localized: "Musa, forty (2:51)"))
 
             TajweedLessonLink(lessonID: "mudood-chart") {
@@ -320,7 +320,7 @@ struct MaqsurahOrYaaView: View {
     private var whySection: some View {
         Section {
             quranRow("\u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649} \u{0671}\u{0644}\u{06E1}\u{0643}\u{0650}\u{062A}\u{064E}\u{0670}\u{0628}\u{064E} \u{00B7} \u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649}\u{0670} \u{0644}\u{0650}\u{0642}\u{064E}\u{0648}\u{06E1}\u{0645}\u{0650}\u{0647}\u{0650}\u{06E6}",
-                     reading: "Musal-kitaaba \u{00B7} Musaa liqawmihee",
+                     reading: "mūsa l-kitāba \u{00B7} mūsā li-qawmihī",
                      note: String(localized: "Musa the Scripture \u{00B7} Musa to his people (2:53, 2:54): one name, one ayah apart, spelled two ways"))
 
             Text("The letter after hamzatul waSl always has a sukoon or a shaddah, and Arabic never says a long vowel straight into one. So when you read on, the \u{201C}aa\u{201D} of alif maqSoorah is not said, and the small alif, the mark that shows that \u{201C}aa\u{201D}, is left off with it. A full letter stays written either way: \u{0641}\u{0650}\u{064A} \u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650} still prints the yaa of \u{0641}\u{0650}\u{064A}, though you say \u{201C}fil-arDi\u{201D} (2:11).")
@@ -336,15 +336,15 @@ struct MaqsurahOrYaaView: View {
 
     private var yaaSection: some View {
         Section {
-            quranRow("\u{0641}\u{0650}\u{064A}", reading: "fee",
+            quranRow("\u{0641}\u{0650}\u{064A}", reading: "fī",
                      note: String(localized: "In (2:10): a kasra before it, the long \u{201C}ee\u{201D}"), letter: "\u{064A}")
-            quranRow("\u{0671}\u{0644}\u{0651}\u{064E}\u{0630}\u{0650}\u{064A}", reading: "alladhee",
+            quranRow("\u{0671}\u{0644}\u{0651}\u{064E}\u{0630}\u{0650}\u{064A}", reading: "alladhī",
                      note: String(localized: "The one who (2:17): a kasra before it again"), letter: "\u{064A}")
-            quranRow("\u{0631}\u{064E}\u{0628}\u{0651}\u{0650}\u{064A}", reading: "rabbee",
+            quranRow("\u{0631}\u{064E}\u{0628}\u{0651}\u{0650}\u{064A}", reading: "rabbī",
                      note: String(localized: "My Lord (3:51): the kasra rides on the shaddah before it"), letter: "\u{064A}")
             quranRow("\u{0647}\u{0650}\u{064A}\u{064E}", reading: "hiya",
                      note: String(localized: "It is (2:68): a fatha on the yaa itself, so it is the consonant \u{201C}y\u{201D}"), letter: "\u{064A}")
-            quranRow("\u{0639}\u{064E}\u{0644}\u{064E}\u{064A}\u{0651}\u{064E}", reading: "'alayya",
+            quranRow("\u{0639}\u{064E}\u{0644}\u{064E}\u{064A}\u{0651}\u{064E}", reading: "ʿalayya",
                      note: String(localized: "On me (4:72): a shaddah and a fatha on it; only a yaa carries those"), letter: "\u{064A}")
         } header: {
             Text("YAA AT THE END OF A WORD")
@@ -374,13 +374,13 @@ struct MaqsurahOrYaaView: View {
 
     private var sideBySideSection: some View {
         Section {
-            quranRow("\u{0639}\u{0650}\u{064A}\u{0633}\u{064E}\u{0649}\u{0670}", reading: "'Eesaa",
+            quranRow("\u{0639}\u{0650}\u{064A}\u{0633}\u{064E}\u{0649}\u{0670}", reading: "ʿĪsā",
                      note: String(localized: "'Isa (3:52): a yaa as the long \u{201C}ee\u{201D} in the middle, alif maqSoorah at the end"))
-            quranRow("\u{064A}\u{064E}\u{062D}\u{06E1}\u{064A}\u{064E}\u{0649}\u{0670}", reading: "Yahyaa",
+            quranRow("\u{064A}\u{064E}\u{062D}\u{06E1}\u{064A}\u{064E}\u{0649}\u{0670}", reading: "Yaḥyā",
                      note: String(localized: "Yahya (19:7): two yaas with fathas of their own, then alif maqSoorah"))
-            quranRow("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670} \u{00B7} \u{0639}\u{064E}\u{0644}\u{064E}\u{064A}\u{0651}\u{064E}", reading: "'alaa \u{00B7} 'alayya",
+            quranRow("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670} \u{00B7} \u{0639}\u{064E}\u{0644}\u{064E}\u{064A}\u{0651}\u{064E}", reading: "ʿalā \u{00B7} ʿalayya",
                      note: String(localized: "On \u{00B7} on me (2:5, 4:72): the same three letters, alif maqSoorah then yaa"))
-            quranRow("\u{0625}\u{0650}\u{0644}\u{064E}\u{0649}\u{0670} \u{00B7} \u{0625}\u{0650}\u{0644}\u{064E}\u{064A}\u{0651}\u{064E}", reading: "ilaa \u{00B7} ilayya",
+            quranRow("\u{0625}\u{0650}\u{0644}\u{064E}\u{0649}\u{0670} \u{00B7} \u{0625}\u{0650}\u{0644}\u{064E}\u{064A}\u{0651}\u{064E}", reading: "ilā \u{00B7} ilayya",
                      note: String(localized: "To \u{00B7} to Me (2:142, 3:55): the same pair"))
         } header: {
             Text("SIDE BY SIDE")
@@ -839,47 +839,47 @@ struct MaqsurahPracticeView: View {
 
     /// Single words, each the Hafs text's spelling at the reference given.
     private static let letterItems: [Item] = [
-        Item(arabic: "\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}", reading: "'alaa", gloss: "on", reference: "2:5", kind: .dagger,
+        Item(arabic: "\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}", reading: "ʿalā", gloss: "on", reference: "2:5", kind: .dagger,
              why: String(localized: "The small alif over it marks alif maqSoorah: the long \u{201C}aa\u{201D}.")),
-        Item(arabic: "\u{0625}\u{0650}\u{0644}\u{064E}\u{0649}\u{0670}", reading: "ilaa", gloss: "to", reference: "2:142", kind: .dagger,
+        Item(arabic: "\u{0625}\u{0650}\u{0644}\u{064E}\u{0649}\u{0670}", reading: "ilā", gloss: "to", reference: "2:142", kind: .dagger,
              why: String(localized: "A fatha on the laam before it and a small alif over it: alif maqSoorah.")),
-        Item(arabic: "\u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649}\u{0670}", reading: "Musaa", gloss: "Musa", reference: "2:54", kind: .dagger,
+        Item(arabic: "\u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649}\u{0670}", reading: "mūsā", gloss: "Musa", reference: "2:54", kind: .dagger,
              why: String(localized: "A fatha on the seen before it and a small alif over it: alif maqSoorah.")),
-        Item(arabic: "\u{0628}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}", reading: "balaa", gloss: "Yes", reference: "2:81", kind: .dagger,
+        Item(arabic: "\u{0628}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}", reading: "balā", gloss: "Yes", reference: "2:81", kind: .dagger,
              why: String(localized: "The small alif over it marks alif maqSoorah: \u{201C}balaa\u{201D}.")),
-        Item(arabic: "\u{0645}\u{064E}\u{062A}\u{064E}\u{0649}\u{0670}", reading: "mataa", gloss: "When", reference: "2:214", kind: .dagger,
+        Item(arabic: "\u{0645}\u{064E}\u{062A}\u{064E}\u{0649}\u{0670}", reading: "matā", gloss: "When", reference: "2:214", kind: .dagger,
              why: String(localized: "A fatha on the taa before it and a small alif over it: alif maqSoorah.")),
-        Item(arabic: "\u{062D}\u{064E}\u{062A}\u{0651}\u{064E}\u{0649}\u{0670}", reading: "Hattaa", gloss: "until", reference: "2:55", kind: .dagger,
+        Item(arabic: "\u{062D}\u{064E}\u{062A}\u{0651}\u{064E}\u{0649}\u{0670}", reading: "ḥattā", gloss: "until", reference: "2:55", kind: .dagger,
              why: String(localized: "The fatha rides on the shaddah before it, and the small alif marks alif maqSoorah.")),
-        Item(arabic: "\u{0648}\u{064E}\u{0643}\u{064E}\u{0641}\u{064E}\u{0649}\u{0670}", reading: "wakafaa", gloss: "And sufficient is", reference: "4:6", kind: .dagger,
+        Item(arabic: "\u{0648}\u{064E}\u{0643}\u{064E}\u{0641}\u{064E}\u{0649}\u{0670}", reading: "wa-kafā", gloss: "And sufficient is", reference: "4:6", kind: .dagger,
              why: String(localized: "A fatha on the faa before it and a small alif over it: alif maqSoorah.")),
         Item(arabic: "\u{0647}\u{064F}\u{062F}\u{0657}\u{0649}", reading: "hudan", gloss: "guidance", reference: "2:2", kind: .bare,
              why: String(localized: "A tanween on the daal before it: alif maqSoorah on its own. Joined, it reads \u{201C}hudan\u{201D}; stop on it and it is \u{201C}hudaa\u{201D}.")),
-        Item(arabic: "\u{0639}\u{0650}\u{064A}\u{0633}\u{064E}\u{0649}\u{0670}", reading: "'Eesaa", gloss: "'Isa", reference: "3:52", kind: .dagger,
+        Item(arabic: "\u{0639}\u{0650}\u{064A}\u{0633}\u{064E}\u{0649}\u{0670}", reading: "ʿĪsā", gloss: "ʿĪsā", reference: "3:52", kind: .dagger,
              why: String(localized: "The last letter carries a small alif: alif maqSoorah. The yaa in the middle, after a kasra, is the long \u{201C}ee\u{201D}.")),
-        Item(arabic: "\u{064A}\u{064E}\u{062D}\u{06E1}\u{064A}\u{064E}\u{0649}\u{0670}", reading: "Yahyaa", gloss: "Yahya", reference: "19:7", kind: .dagger,
+        Item(arabic: "\u{064A}\u{064E}\u{062D}\u{06E1}\u{064A}\u{064E}\u{0649}\u{0670}", reading: "Yaḥyā", gloss: "Yahya", reference: "19:7", kind: .dagger,
              why: String(localized: "A small alif over the last letter: alif maqSoorah. The two yaas before it carry fathas, so they are consonants.")),
-        Item(arabic: "\u{0641}\u{0650}\u{064A}", reading: "fee", gloss: "in", reference: "2:10", kind: .yaaVowel,
+        Item(arabic: "\u{0641}\u{0650}\u{064A}", reading: "fī", gloss: "in", reference: "2:10", kind: .yaaVowel,
              why: String(localized: "A kasra on the faa before it and nothing on the letter: a yaa, the long \u{201C}ee\u{201D}.")),
-        Item(arabic: "\u{0644}\u{0650}\u{064A}", reading: "lee", gloss: "to Me", reference: "2:152", kind: .yaaVowel,
+        Item(arabic: "\u{0644}\u{0650}\u{064A}", reading: "lī", gloss: "to Me", reference: "2:152", kind: .yaaVowel,
              why: String(localized: "A kasra on the laam before it: a yaa, read \u{201C}lee\u{201D}.")),
-        Item(arabic: "\u{0671}\u{0644}\u{0651}\u{064E}\u{0630}\u{0650}\u{064A}", reading: "alladhee", gloss: "the one who", reference: "2:17", kind: .yaaVowel,
+        Item(arabic: "\u{0671}\u{0644}\u{0651}\u{064E}\u{0630}\u{0650}\u{064A}", reading: "alladhī", gloss: "the one who", reference: "2:17", kind: .yaaVowel,
              why: String(localized: "A kasra on the dhaal before it: a yaa, the long \u{201C}ee\u{201D}.")),
-        Item(arabic: "\u{0671}\u{0644}\u{0651}\u{064E}\u{062A}\u{0650}\u{064A}", reading: "allatee", gloss: "whose", reference: "2:24", kind: .yaaVowel,
+        Item(arabic: "\u{0671}\u{0644}\u{0651}\u{064E}\u{062A}\u{0650}\u{064A}", reading: "allatī", gloss: "whose", reference: "2:24", kind: .yaaVowel,
              why: String(localized: "A kasra on the taa before it: a yaa, the long \u{201C}ee\u{201D}.")),
-        Item(arabic: "\u{0631}\u{064E}\u{0628}\u{0651}\u{0650}\u{064A}", reading: "rabbee", gloss: "my Lord", reference: "3:51", kind: .yaaVowel,
+        Item(arabic: "\u{0631}\u{064E}\u{0628}\u{0651}\u{0650}\u{064A}", reading: "rabbī", gloss: "my Lord", reference: "3:51", kind: .yaaVowel,
              why: String(localized: "The kasra rides on the shaddah before it: a yaa, the long \u{201C}ee\u{201D}.")),
-        Item(arabic: "\u{0625}\u{0650}\u{0646}\u{0651}\u{0650}\u{064A}", reading: "innee", gloss: "Indeed, I", reference: "2:30", kind: .yaaVowel,
+        Item(arabic: "\u{0625}\u{0650}\u{0646}\u{0651}\u{0650}\u{064A}", reading: "innī", gloss: "Indeed, I", reference: "2:30", kind: .yaaVowel,
              why: String(localized: "A kasra under the doubled noon before it: a yaa, read \u{201C}innee\u{201D}.")),
-        Item(arabic: "\u{062A}\u{064E}\u{062C}\u{06E1}\u{0631}\u{0650}\u{064A}", reading: "tajree", gloss: "flow", reference: "2:25", kind: .yaaVowel,
+        Item(arabic: "\u{062A}\u{064E}\u{062C}\u{06E1}\u{0631}\u{0650}\u{064A}", reading: "tajrī", gloss: "flow", reference: "2:25", kind: .yaaVowel,
              why: String(localized: "A kasra on the raa before it: a yaa, the long \u{201C}ee\u{201D}.")),
-        Item(arabic: "\u{064A}\u{064E}\u{0647}\u{06E1}\u{062F}\u{0650}\u{064A}", reading: "yahdee", gloss: "He guides", reference: "2:142", kind: .yaaVowel,
+        Item(arabic: "\u{064A}\u{064E}\u{0647}\u{06E1}\u{062F}\u{0650}\u{064A}", reading: "yahdī", gloss: "He guides", reference: "2:142", kind: .yaaVowel,
              why: String(localized: "A kasra on the daal before it: a yaa, the long \u{201C}ee\u{201D}.")),
         Item(arabic: "\u{0647}\u{0650}\u{064A}\u{064E}", reading: "hiya", gloss: "it (is)", reference: "2:68", kind: .yaaConsonant,
              why: String(localized: "The letter carries a fatha of its own, and only a yaa can: the consonant \u{201C}y\u{201D}, \u{201C}hiya\u{201D}.")),
-        Item(arabic: "\u{0645}\u{064E}\u{0639}\u{0650}\u{064A}\u{064E}", reading: "ma'iya", gloss: "with me", reference: "7:105", kind: .yaaConsonant,
+        Item(arabic: "\u{0645}\u{064E}\u{0639}\u{0650}\u{064A}\u{064E}", reading: "maʿiya", gloss: "with me", reference: "7:105", kind: .yaaConsonant,
              why: String(localized: "A fatha on the letter itself: a yaa, the consonant \u{201C}y\u{201D}.")),
-        Item(arabic: "\u{0639}\u{064E}\u{0644}\u{064E}\u{064A}\u{0651}\u{064E}", reading: "'alayya", gloss: "on me", reference: "4:72", kind: .yaaConsonant,
+        Item(arabic: "\u{0639}\u{064E}\u{0644}\u{064E}\u{064A}\u{0651}\u{064E}", reading: "ʿalayya", gloss: "on me", reference: "4:72", kind: .yaaConsonant,
              why: String(localized: "A shaddah and a fatha on the letter itself: a yaa, \u{201C}'alayya\u{201D}. Compare عَلَىٰ, \u{201C}'alaa\u{201D}.")),
         Item(arabic: "\u{0625}\u{0650}\u{0644}\u{064E}\u{064A}\u{0651}\u{064E}", reading: "ilayya", gloss: "to Myself", reference: "3:55", kind: .yaaConsonant,
              why: String(localized: "A shaddah and a fatha on the letter itself: a yaa, \u{201C}ilayya\u{201D}. Compare إِلَىٰ, \u{201C}ilaa\u{201D}.")),
@@ -888,43 +888,43 @@ struct MaqsurahPracticeView: View {
     /// Two-word phrases, so the reason for the spelling (the word after it) is on screen.
     private static let lengthItems: [Item] = [
         Item(arabic: "\u{0647}\u{064F}\u{062F}\u{0657}\u{0649} \u{0644}\u{0651}\u{0650}\u{0644}\u{06E1}\u{0645}\u{064F}\u{062A}\u{0651}\u{064E}\u{0642}\u{0650}\u{064A}\u{0646}\u{064E}",
-             reading: "hudal-lil-muttaqeen", gloss: "guidance for the righteous", reference: "2:2", kind: .bare,
+             reading: "hudan li-l-muttaqīn", gloss: "guidance for the righteous", reference: "2:2", kind: .bare,
              why: String(localized: "Nothing over it, and a tanween before it: the tanween is what you say, so the alif is not read. Stopping on هُدٗى, it is \u{201C}hudaa\u{201D}.")),
         Item(arabic: "\u{0639}\u{064E}\u{0644}\u{064E}\u{0649} \u{0671}\u{0644}\u{06E1}\u{0645}\u{064E}\u{0644}\u{064E}\u{0670}\u{0653}\u{0626}\u{0650}\u{0643}\u{064E}\u{0629}\u{0650}",
-             reading: "'alal-malaaa'ikati", gloss: "to the angels", reference: "2:31", kind: .bare,
+             reading: "ʿala l-malāʾikati", gloss: "to the angels", reference: "2:31", kind: .bare,
              why: String(localized: "Nothing over it, and the next word opens with hamzatul waSl: the long vowel drops and you read straight into the laam.")),
         Item(arabic: "\u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649} \u{0671}\u{0644}\u{06E1}\u{0643}\u{0650}\u{062A}\u{064E}\u{0670}\u{0628}\u{064E}",
-             reading: "Musal-kitaaba", gloss: "Musa the Scripture", reference: "2:53", kind: .bare,
+             reading: "mūsā l-kitāba", gloss: "Mūsā the Scripture", reference: "2:53", kind: .bare,
              why: String(localized: "Nothing over it, and hamzatul waSl next: not read when joined, \u{201C}Musal-kitaaba\u{201D}.")),
         Item(arabic: "\u{0639}\u{0650}\u{064A}\u{0633}\u{064E}\u{0649} \u{0671}\u{0628}\u{06E1}\u{0646}\u{064E}",
-             reading: "'Eesabna", gloss: "'Isa, the son", reference: "2:87", kind: .bare,
+             reading: "ʿīsa bna", gloss: "ʿĪsā, the son", reference: "2:87", kind: .bare,
              why: String(localized: "Nothing over it, and hamzatul waSl next: the long vowel drops, \u{201C}'Eesabna\u{201D}.")),
         Item(arabic: "\u{0648}\u{064E}\u{062A}\u{064E}\u{0631}\u{064E}\u{0649} \u{0671}\u{0644}\u{06E1}\u{0645}\u{064F}\u{062C}\u{06E1}\u{0631}\u{0650}\u{0645}\u{0650}\u{064A}\u{0646}\u{064E}",
-             reading: "wa taral-mujrimeena", gloss: "and you will see the criminals", reference: "14:49", kind: .bare,
+             reading: "wa-tara l-mujrimīna", gloss: "and you will see the criminals", reference: "14:49", kind: .bare,
              why: String(localized: "Nothing over it, and hamzatul waSl next: not read when joined, \u{201C}taral-mujrimeena\u{201D}.")),
         Item(arabic: "\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670} \u{0647}\u{064F}\u{062F}\u{0657}\u{0649}",
-             reading: "'alaa hudan", gloss: "on guidance", reference: "2:5", kind: .dagger,
+             reading: "ʿalā hudan", gloss: "on guidance", reference: "2:5", kind: .dagger,
              why: String(localized: "A small alif over it and an ordinary letter next: the natural 2 counts.")),
         Item(arabic: "\u{0625}\u{0650}\u{0644}\u{064E}\u{0649}\u{0670} \u{0634}\u{064E}\u{064A}\u{064E}\u{0670}\u{0637}\u{0650}\u{064A}\u{0646}\u{0650}\u{0647}\u{0650}\u{0645}\u{06E1}",
-             reading: "ilaa shayaaTeenihim", gloss: "with their devils", reference: "2:14", kind: .dagger,
+             reading: "ilā shayāṭīnihim", gloss: "with their devils", reference: "2:14", kind: .dagger,
              why: String(localized: "A small alif with no madd sign: 2 counts.")),
         Item(arabic: "\u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649}\u{0670} \u{0644}\u{0650}\u{0642}\u{064E}\u{0648}\u{06E1}\u{0645}\u{0650}\u{0647}\u{0650}\u{06E6}",
-             reading: "Musaa liqawmihee", gloss: "Musa to his people", reference: "2:54", kind: .dagger,
+             reading: "mūsā li-qawmihī", gloss: "Mūsā to his people", reference: "2:54", kind: .dagger,
              why: String(localized: "A small alif over it and a laam next: 2 counts.")),
         Item(arabic: "\u{0628}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670} \u{0648}\u{064E}\u{0644}\u{064E}\u{0670}\u{0643}\u{0650}\u{0646}",
-             reading: "balaa wa laakin", gloss: "Yes, but", reference: "2:260", kind: .dagger,
+             reading: "balā wa-lākin", gloss: "Yes, but", reference: "2:260", kind: .dagger,
              why: String(localized: "A small alif with no madd sign: 2 counts.")),
         Item(arabic: "\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}\u{0653} \u{0625}\u{0650}\u{0628}\u{06E1}\u{0631}\u{064E}\u{0670}\u{0647}\u{0650}\u{064A}\u{0645}\u{064E}",
-             reading: "'alaaa ibraaheema", gloss: "to Ibrahim", reference: "3:84", kind: .madd,
+             reading: "ʿalā ibrāhīma", gloss: "to Ibrāhīm", reference: "3:84", kind: .madd,
              why: String(localized: "The madd sign over the small alif, and a hamza opens the next word: madd munfasil, 4 or 5 counts.")),
         Item(arabic: "\u{0625}\u{0650}\u{0644}\u{064E}\u{0649}\u{0670}\u{0653} \u{0623}\u{064E}\u{0634}\u{064E}\u{062F}\u{0651}\u{0650}",
-             reading: "ilaaa ashaddi", gloss: "to the most severe", reference: "2:85", kind: .madd,
+             reading: "ilā ashaddi", gloss: "to the most severe", reference: "2:85", kind: .madd,
              why: String(localized: "A hamza opens the next word, so the small alif carries the madd sign: 4 or 5 counts.")),
         Item(arabic: "\u{062D}\u{064E}\u{062A}\u{0651}\u{064E}\u{0649}\u{0670}\u{0653} \u{0625}\u{0650}\u{0630}\u{064E}\u{0627}",
-             reading: "Hattaaa idhaa", gloss: "until, when", reference: "3:152", kind: .madd,
+             reading: "ḥattā idhā", gloss: "until, when", reference: "3:152", kind: .madd,
              why: String(localized: "The madd sign, then a hamza: madd munfasil, 4 or 5 counts.")),
         Item(arabic: "\u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649}\u{0670}\u{0653} \u{0623}\u{064E}\u{0631}\u{06E1}\u{0628}\u{064E}\u{0639}\u{0650}\u{064A}\u{0646}\u{064E}",
-             reading: "Musaaa arba'eena", gloss: "Musa, forty", reference: "2:51", kind: .madd,
+             reading: "mūsā arbaʿīna", gloss: "Mūsā, forty", reference: "2:51", kind: .madd,
              why: String(localized: "The madd sign over the small alif, and a hamza next: 4 or 5 counts.")),
     ]
 }

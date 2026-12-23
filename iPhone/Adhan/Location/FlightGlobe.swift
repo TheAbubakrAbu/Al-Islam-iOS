@@ -417,8 +417,11 @@ struct FlightGlobe: View, Equatable {
         let ends: [(FlightCoordinate?, String?, End)] = [(scene.home, scene.homeLabel, .home),
                                                          (scene.destination, scene.destinationLabel, .destination),
                                                          (scene.origin, scene.originLabel, .origin)]
+        var marks: [CGPoint] = []
+        var names: [(text: GraphicsContext.ResolvedText, width: CGFloat, at: CGPoint, below: Bool)] = []
         for (end, label, kind) in ends {
             guard let end, let at = view.place(end, middle: middle, radius: radius) else { continue }
+            marks.append(at)
             let dot = Path(ellipseIn: CGRect(x: at.x - 3.5, y: at.y - 3.5, width: 7, height: 7))
             switch kind {
             case .origin:
@@ -443,16 +446,42 @@ struct FlightGlobe: View, Equatable {
             }
             let offset = hypot(at.x - middle.x, at.y - middle.y)
             if let label, !label.isEmpty, offset > 30 || scene.course == nil {
-                // Toward the middle of the disc when the end is near its edge, so it stays inside;
-                // and never past the frame's sides, which cut "Makkah" to "Makkal" on a small globe.
-                let below = at.y < middle.y - radius * 0.55
+                // Toward the middle of the disc when the end is near its edge, so it stays inside.
                 let text = context.resolve(Text(verbatim: label).font(.system(size: 11, weight: .heavy, design: .rounded)).foregroundColor(.white))
-                let width = text.measure(in: size).width
-                let x = min(max(at.x, width / 2 + 2), max(size.width - width / 2 - 2, width / 2 + 2))
-                var shadowed = context
-                shadowed.addFilter(.shadow(color: .black.opacity(0.7), radius: 2))
-                shadowed.draw(text, at: CGPoint(x: x, y: at.y + (below ? 12 : -12)), anchor: .center)
+                names.append((text, text.measure(in: size).width, at, at.y < middle.y - radius * 0.55))
             }
+        }
+
+        // You first, so of two names that meet it is the other that gives way.
+        names.reverse()
+        let spots = Self.nameSpots(names.map { ($0.at, $0.width, $0.below) }, marks: marks, in: size)
+        var shadowed = context
+        shadowed.addFilter(.shadow(color: .black.opacity(0.7), radius: 2))
+        for (name, spot) in zip(names, spots) {
+            if let spot { shadowed.draw(name.text, at: CGPoint(x: spot.midX, y: spot.midY), anchor: .center) }
+        }
+    }
+
+    /// Where each name goes: over or under its own mark, whichever it asks for, and across the mark when
+    /// another name or mark is there already ("New York, NY" was printed over "Irvine, CA" for anyone
+    /// away from home on their own coast). With both taken it is left out, and its mark still says what
+    /// it is; the first name always has its place. Never past the frame's sides, which cut "Makkah" to
+    /// "Makkal" on a small globe.
+    static func nameSpots(_ names: [(at: CGPoint, width: CGFloat, below: Bool)], marks: [CGPoint], in size: CGSize) -> [CGRect?] {
+        var taken: [CGRect] = []
+        return names.enumerated().map { index, name in
+            let x = min(max(name.at.x, name.width / 2 + 2), max(size.width - name.width / 2 - 2, name.width / 2 + 2))
+            func spot(below: Bool) -> CGRect {
+                CGRect(x: x - name.width / 2, y: name.at.y + (below ? 12 : -12) - 6, width: name.width, height: 12)
+            }
+            let others = marks.filter { $0 != name.at }.map { CGRect(x: $0.x - 5, y: $0.y - 5, width: 10, height: 10) }
+            let sides = [spot(below: name.below), spot(below: !name.below)]
+            let free = sides.first { side in
+                side.minY >= 0 && side.maxY <= size.height && !(taken + others).contains { $0.intersects(side) }
+            }
+            guard let chosen = free ?? (index == 0 ? sides[0] : nil) else { return nil }
+            taken.append(chosen)
+            return chosen
         }
     }
 }

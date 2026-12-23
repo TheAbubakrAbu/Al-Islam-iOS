@@ -21,6 +21,10 @@ import Foundation
 //
 //   `Surah`'s memberwise init sums its ayahs' counts, and the dataset's surah totals equal the
 //   sum of their ayahs exactly (verified, 0 of 114 differ), so surahs are safe to build normally.
+//
+//   Since 2026-12-22 every way of building an ayah passes its two counts through `Ayah.counts`,
+//   which takes the ۞ ornament out of the words and the hamza on the line out of the letters, so
+//   the app has one figure for each (77,430 words, 322,604 letters) wherever it prints one.
 
 extension Ayah {
     /// Builds an ayah from packed values, preserving `wordCount` / `letterCount` exactly as the
@@ -38,8 +42,10 @@ extension Ayah {
         self.textEnglishMustafa = textEnglishMustafa
         self.juz = juz
         self.page = page
-        self.wordCount = wordCount
-        self.letterCount = letterCount
+        // The dataset's counts, less the ۞ ornaments and the hamzas on the line (`Ayah.counts`).
+        let counted = Ayah.counts(words: wordCount, letters: letterCount, in: textHafs)
+        self.wordCount = counted.words
+        self.letterCount = counted.letters
         self.textWarsh = textWarsh
         self.textQaloon = textQaloon
         self.textDuri = textDuri

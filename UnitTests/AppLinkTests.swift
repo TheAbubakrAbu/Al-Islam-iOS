@@ -411,10 +411,10 @@ final class AppLinkTests: XCTestCase {
     /// never move; every dhikr has its own id and names where it comes from.
     func testTheDhikrListKeepsItsOrderAndCitesEachOne() {
         XCTAssertEqual(Array(commonDhikrItems.prefix(9)).map(\.transliteration), [
-            "SubHaanAllah", "AlHamdulillah", "Allahu Akbar", "La ilaaha illallah", "Astaghfirullah",
-            "La Hawla wala quwwata illa billah", "SubHaanAllahi wa biHamdihi, SubHaanAllahil-‘ADheem",
-            "Allahumma Salli ‘ala Muhammad wa ‘ala aali Muhammad",
-            "La ilaaha illallah waHdahu la shareeka lah, lahul-mulk wa lahul-Hamd, wa huwa ‘ala kulli shay’in qadeer",
+            "Subḥāna llāh", "Al-ḥamdu li-llāh", "Allahu Akbar", "Lā ilāha illā llāh", "Astaghfiru llāh",
+            "Lā ḥawla wa-lā quwwata illā bi-llāh", "Subḥāna llāhi wa-bi-ḥamdihi, subḥāna llāhi l-ʿaẓīm",
+            "Allāhumma ṣalli ʿalā muḥammadin wa-ʿalā āli muḥammad",
+            "Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd, wa-huwa ʿalā kulli shayʾin qadīr",
         ])
         XCTAssertGreaterThan(commonDhikrItems.count, 20)
         XCTAssertEqual(Set(commonDhikrItems.map(\.id)).count, commonDhikrItems.count)
@@ -447,9 +447,10 @@ final class AppLinkTests: XCTestCase {
             }
             seen[key] = item
             XCTAssertEqual(DuaLinks.dua(key, in: DuaLibrary.shared)?.item.transliteration, item.transliteration, key)
+            XCTAssertEqual(item.resolved().linkKey, key, "a dua is shared by the same key once its words are read")
         }
         XCTAssertEqual(DuaItem.linkSlug("Rabbana aatina fid-dunya hasanatan"), "rabbana-aatina-fid-dunya-hasanatan")
-        XCTAssertEqual(DuaItem.linkSlug("A‘oodhu bikalimaatillahit-taammaati"), "a-oodhu-bikalimaatillahit-taammaati")
+        XCTAssertEqual(DuaItem.linkSlug("A‘oodhu bikalimaatillahit-taammaati"), "aoodhu-bikalimaatillahit-taammaati")
         XCTAssertNil(AppLink(key: "dhikr", value: "0"))
         XCTAssertNil(AppLink(key: "dua", value: "two words"))
     }
@@ -543,7 +544,7 @@ final class AppLinkTests: XCTestCase {
         }
         let sukoon = try XCTUnwrap(IslamArticles.all.first { $0.id == TajweedTopic.sukoon.articleID })
         XCTAssertTrue(sukoon.translatedForSearch().sections.contains {
-            $0.landing == String(localized: "The 4 Types of Sukoon Marks in the Quran")
+            $0.landing == String(localized: "The 4 Types of Sukūn Marks in the Quran")
         })
     }
 

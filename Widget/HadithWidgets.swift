@@ -28,7 +28,7 @@ enum HadithWidgetEntries {
     static let sample = HadithWidgetSnapshot.Card(
         slug: "bukhari",
         idInBook: 1,
-        reference: "Sahih al-Bukhari 1",
+        reference: "Ṣaḥīḥ al-Bukhārī 1",
         arabic: "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
         english: "The reward of deeds depends upon the intentions, and every person will get the reward according to what he has intended.",
         note: nil,
@@ -241,12 +241,12 @@ struct ChosenHadithQuery: EntityQuery, EntityStringQuery {
     func entities(matching string: String) async throws -> [ChosenHadithEntity] {
         let query = string.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return try await suggestedEntities() }
-        let folded = query.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        let spellings = LatinSpelling.alternatives(of: query)
         return bookmarks.filter { card in
             [card.reference, card.note ?? "", card.english, card.id]
                 .joined(separator: " ")
-                .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-                .contains(folded)
+                .foldedForLatinSearch
+                .containsAny(of: spellings)
         }
         .map(ChosenHadithEntity.init)
     }

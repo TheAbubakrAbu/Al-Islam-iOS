@@ -1,0 +1,202 @@
+[
+ {
+  "theme": "tawassul",
+  "section": "Asking through the Prophet and the righteous",
+  "severity": "minor",
+  "before": "A righteous person may be asked to pray for others: Umar asked al-Abbas to pray for rain, and the Prophet (ﷺ) said that whoever meets Uwais should ask him to pray for their forgiveness. ['Sahih al-Bukhari 1010', 'Sahih Muslim 2542a']",
+  "after": "Righteous people may be asked to pray for others: Umar asked al-Abbas to pray for rain, and the Prophet (ﷺ) said whoever meets Uwais should ask him to pray for their forgiveness. ['Sahih al-Bukhari 1010', 'Sahih Muslim 2542a']",
+  "why": "Two words shorter, only to make room for the next sentence; meaning unchanged."
+ },
+ {
+  "theme": "tawassul",
+  "section": "Asking through the Prophet and the righteous",
+  "severity": "should",
+  "before": "He also taught a blind man a supplication that turns to Allah by His Prophet. ['Jami` at-Tirmidhi 3578']",
+  "after": "A blind man asked the Prophet to pray; he taught him to turn to Allah by His Prophet. ['Jami` at-Tirmidhi 3578']",
+  "why": "The words were taught to a man who had come to the living Prophet and asked for his prayer; without that the sentence reads as a general formula, which is the very point scholars differ on."
+ },
+ {
+  "theme": "khawarij",
+  "section": "When they broke away and fought",
+  "severity": "serious",
+  "before": "words Sahih al-Bukhari 3611: Their belief will not go beyond their throats (i.e. they will have practically no belief), so wherever you meet them, kill them",
+  "after": "words Sahih al-Bukhari 3611: there will appear some young foolish people who will use (in their claim) the best speech of all people (i.e. the Qur'an) and they will abandon Islam",
+  "why": "The run shown alone read as an order to kill whoever has little belief, wherever met: 'them' had no name and no limit. The order itself is still said plainly in the sentence, with the ruler's sentence after it."
+ },
+ {
+  "theme": "khawarij",
+  "section": "They kill the people of Islam",
+  "severity": "minor",
+  "before": "He said that if he lived to see them he would kill them as Ad were killed, but he did not let anyone kill the man who had challenged him. ['Sahih al-Bukhari 3344']",
+  "after": "He said if he lived to see them he would kill them as the people of Ad were killed, but he did not let anyone kill the man who had challenged him. ['Sahih al-Bukhari 3344']",
+  "why": "'Ad' alone means nothing to a new reader; the passage says the people of Ad."
+ },
+ {
+  "theme": "khawarij",
+  "section": "The sanctity of a Muslim's faith and blood",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said whoever prays as we do, faces our qibla and eats our slaughtered animals is a Muslim, and warned against calling a brother a disbeliever. ['Sahih al-Bukhari 391', 'Sahih al-Bukhari 6103']",
+  "after": "The Prophet (ﷺ) said whoever prays as we do, faces our qibla (direction of prayer) and eats our slaughtered animals is a Muslim, and warned against calling a brother a disbeliever. ['Sahih al-Bukhari 391', 'Sahih al-Bukhari 6103']",
+  "why": "A term gets its meaning in the same sentence."
+ },
+ {
+  "theme": "awliya",
+  "section": "Wonders granted to the righteous",
+  "severity": "minor",
+  "before": "words Sahih al-Bukhari 465: were led by two lights like lamps (going in front of them from Allah as a miracle) lighting the way in front of them",
+  "after": "words Sahih al-Bukhari 465: Two of the companions of the Prophet (ﷺ) departed from him on a dark night and were led by two lights like lamps (going in front of them from Allah as a miracle)",
+  "why": "The run began without its subject, so a reader could not tell who was led."
+ },
+ {
+  "theme": "the-unseen",
+  "section": "The keys of the unseen",
+  "severity": "should",
+  "before": "Scholars explain that a scan sees what has already formed, while Allah knows all about the child before that. []",
+  "after": "Scholars explain that a scan sees only what has already formed; before that, and about the life ahead, the knowledge is with Allah alone. []",
+  "why": "The old wording did not say what is Allah's alone, which is the narration's point, and could be read as if His knowledge were only of the time before. The explanation itself is well known, so it stays."
+ },
+ {
+  "theme": "fitrah",
+  "section": "The nature Allah made people upon",
+  "severity": "minor",
+  "before": "Every child is born upon the natural faith, to worship Allah alone; the Prophet (ﷺ) said it is the parents who then make the child a Jew, a Christian or a Magian. ['Sahih al-Bukhari 1385']",
+  "after": "Every child is born upon the natural faith, to worship Allah alone; the Prophet (ﷺ) said it is the parents who then make the child a Jew, a Christian or a Magian (Zoroastrian). ['Sahih al-Bukhari 1385']",
+  "why": "A term gets its meaning in the same sentence."
+ },
+ {
+  "theme": "allegiance-and-disavowal",
+  "section": "Kindness and justice to the peaceable",
+  "severity": "minor",
+  "before": "words Sahih al-Bukhari 5978: I asked the Prophet, \"May I treat her kindly?\" He replied, \"Yes.\"",
+  "after": "words Sahih al-Bukhari 5978: My mother came to me, hoping (for my favor) during the lifetime of the Prophet. I asked the Prophet, \"May I treat her kindly?\" He replied, \"Yes.\"",
+  "why": "'Her' had no name: the run now says it is Asma's mother."
+ },
+ {
+  "theme": "allegiance-and-disavowal",
+  "section": "Those not to be taken as allies",
+  "severity": "should",
+  "before": "words 5:51: do not take the Jews and the Christians as allies. They are [in fact] allies of one another.",
+  "after": "words 5:51: do not take the Jews and the Christians as allies. They are [in fact] allies of one another. And whoever is an ally to them among you - then indeed, he is [one] of them.",
+  "why": "Cut before the half that is hard, and no sentence mentions it; a reader who opens the verse would feel it was hidden."
+ },
+ {
+  "theme": "allegiance-and-disavowal",
+  "section": "Ibrāhīm, his people and his father",
+  "severity": "should",
+  "before": "Allah calls Ibrahim and those with him an excellent example: they disowned what their people worshipped besides Him, with enmity until those people believed in Allah alone. ['60:4']",
+  "after": "Allah calls Ibrahim and those with him an excellent example: they disowned their people and what they worshipped besides Him, with enmity and hatred until those people believed in Allah alone. ['60:4']",
+  "why": "The verse says 'disassociated from you and from whatever you worship' and 'animosity and hatred'; the draft left out the people and the hatred, which anyone opening the verse sees."
+ },
+ {
+  "theme": "reflecting-on-creation",
+  "section": "The heavens, the sun and the moon",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said an eclipse is a sign of Allah, not caused by anyone's death or birth. ['Sahih al-Bukhari 1042']",
+  "after": "The Prophet (ﷺ) said the sun and the moon are two of Allah's signs, and do not eclipse because of anyone's death or birth. ['Sahih al-Bukhari 1042']",
+  "why": "The passage calls the sun and the moon the signs, not the eclipse."
+ },
+ {
+  "theme": "rights-of-spouses",
+  "section": "What a wife owes her husband",
+  "severity": "should",
+  "before": "Allah puts men in charge of women by what He gave and what they spend; a wife asks her husband before admitting guests, or fasting voluntarily while he is home. ['4:34', 'Sahih al-Bukhari 5195']",
+  "after": "Allah puts men in charge of women by what He gave one over the other and what they spend; a wife's guests need her husband's permission. ['4:34', 'Sahih al-Bukhari 5195']",
+  "why": "'By what He gave' did not say to whom and left out 'one over the other', the words a critic quotes; 'asks before' was softer than 'except with his permission'. The rule on voluntary fasting is left to the shown words of the same hadith, for want of room."
+ },
+ {
+  "theme": "rights-of-spouses",
+  "section": "What a wife owes her husband",
+  "severity": "serious",
+  "before": "If he fears arrogance, the verse names advice, a separate bed, then striking, which the Prophet (ﷺ) limited to open misconduct and no harm. ['4:34', 'Jami` at-Tirmidhi 1163']",
+  "after": "If he fears arrogance, the verse names advice, a separate bed, then striking, and nothing once she obeys; the Prophet (ﷺ) limited striking to open misconduct, without harm. ['4:34', 'Jami` at-Tirmidhi 1163']",
+  "why": "A limit stated in both passages was dropped: 'if they obey you, seek no means against them'."
+ },
+ {
+  "theme": "cruelty-in-marriage",
+  "section": "Harm and oppression are forbidden",
+  "severity": "minor",
+  "before": "Allah forbids keeping a wife in order to harm her, and says that whoever does so has wronged himself. ['2:231']",
+  "after": "In a verse about divorce, Allah forbids keeping a wife in order to harm her, and says that whoever does so has wronged himself. ['2:231']",
+  "why": "The verse says this about a divorced wife whose waiting period is ending; the setting belongs with the claim."
+ },
+ {
+  "theme": "mahr",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "It may be as small as an iron ring, and he may not take it back from her unjustly. ['Sahih al-Bukhari 5150', '4:20']",
+  "after": "The Prophet (ﷺ) told one man to marry even with an iron ring, and a husband may not take his wife's mahr back unjustly. ['Sahih al-Bukhari 5150', '4:20']",
+  "why": "Too sure: the four schools differ on a smallest amount (the section says so), so the opening may not state it as a settled rule."
+ },
+ {
+  "theme": "mahr",
+  "section": "Keeping it moderate",
+  "severity": "minor",
+  "before": "Umar told people not to go to extremes in the mahr, for the Prophet (ﷺ) did not go above twelve uqiyahs for any of his wives or daughters. ['Sunan Abi Dawud 2106']",
+  "after": "Umar told people not to go to extremes in the mahr, for the Prophet (ﷺ) did not go above twelve uqiyahs (a measure of silver) for any of his wives or daughters. ['Sunan Abi Dawud 2106']",
+  "why": "A term gets its meaning in the same sentence."
+ },
+ {
+  "theme": "divorce",
+  "section": "Reconciliation comes first",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said Satan praises the one who divides husband and wife. ['Sahih Muslim 2813b']",
+  "after": "The Prophet (ﷺ) said Satan praises whichever of his helpers divides a husband and wife. ['Sahih Muslim 2813b']",
+  "why": "The passage speaks of the helpers Satan sends out. 'The one who divides' could be read as a relative or friend helping someone leave a harmful marriage."
+ },
+ {
+  "theme": "divorce",
+  "section": "How a divorce is given",
+  "severity": "should",
+  "before": "Allah says to divorce at the start of the waiting period, to count it, and not to turn the wife out of the home meanwhile, unless she commits a clear immorality. ['65:1']",
+  "after": "Allah says to divorce at the start of the waiting period and count it; the wife is neither turned out nor leaves home meanwhile, unless she commits a clear immorality. ['65:1']",
+  "why": "Half of the command was dropped: the verse also says 'nor should they [themselves] leave', which a divorced woman would act on."
+ },
+ {
+  "theme": "divorce",
+  "section": "How a divorce is given",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) told Ibn Umar to take back a wife he had divorced while she was menstruating, and said divorce is serious even in jest. ['Sahih al-Bukhari 5251', 'Sunan Abi Dawud 2194']",
+  "after": "The Prophet (ﷺ) had Ibn Umar take back a wife he had divorced during her period, and said divorce is serious even in jest. ['Sahih al-Bukhari 5251', 'Sunan Abi Dawud 2194']",
+  "why": "He said it to Umar about his son ('Order him'), not to Ibn Umar."
+ },
+ {
+  "theme": "divorce",
+  "section": "How a divorce is given",
+  "severity": "should",
+  "before": "(no such sentence)",
+  "after": "Scholars allow her to leave if she is in danger. []",
+  "why": "Goes with the half of 65:1 that was restored: someone being hurt at home must not read it as an order to stay. Leaving for need or fear during the waiting period is well known in all four schools."
+ },
+ {
+  "theme": "divorce",
+  "section": "The three divorces",
+  "severity": "serious",
+  "before": "After a third divorce, Allah says she is not lawful to him until she marries another husband, who then divorces her or dies. ['2:230']",
+  "after": "After a third divorce, she is not lawful to him until she marries another man, the marriage is consummated, and he divorces her or dies. ['2:230', 'Sahih al-Bukhari 5260']",
+  "why": "A dropped condition: the Prophet told Rifa'a's former wife she could not return until the new marriage was consummated (Bukhari 5260, in this section). 'Allah says' went because that condition is the Prophet's word, not the verse's."
+ },
+ {
+  "theme": "divorce",
+  "section": "The three divorces",
+  "severity": "should",
+  "before": "Scholars differ on whether three divorces given at once count as three or as one. []",
+  "after": "The four schools count three divorces given at once as three; some other scholars count them as one. []",
+  "why": "'Scholars differ' suggests the four schools are split. They are not: all four count three. Beside the shown words of Muslim 1472b a reader could wrongly take a finished divorce as one."
+ },
+ {
+  "theme": "orphans",
+  "section": "Guarding the orphan's property",
+  "severity": "should",
+  "before": "words Sunan Abi Dawud 2872: Use the property of your orphan without spending it lavishly, hurrying and taking it as your own property.",
+  "after": "words Sunan Abi Dawud 2872: I am poor, I have nothing (with me), and I have an orphan. He said: Use the property of your orphan without spending it lavishly, hurrying and taking it as your own property.",
+  "why": "The permission was given to a poor guardian; shown without that it reads as leave for any guardian to use an orphan's money."
+ },
+ {
+  "theme": "women-in-islam",
+  "section": "Her property, consent, learning and worship",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said a woman is asked before she is married, gave women a day for lessons, and said not to keep them from the mosque. ['Sahih al-Bukhari 5136', 'Sahih al-Bukhari 101', 'Sahih Muslim 442a']",
+  "after": "The Prophet (ﷺ) said a woman is asked before she is married, gave women a day for lessons, and said not to refuse them permission for the mosque. ['Sahih al-Bukhari 5136', 'Sahih al-Bukhari 101', 'Sahih Muslim 442a']",
+  "why": "The passage has a condition, 'when women ask permission', which the draft dropped."
+ }
+]

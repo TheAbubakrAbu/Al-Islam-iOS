@@ -141,7 +141,9 @@ struct JournalPicturesView: View {
 
     @ViewBuilder
     private func sections(_ entries: [JournalEntry]) -> some View {
-        let words = entries.reduce(0) { $0 + $1.wordCount }
+        // The words of the squares under them, which are the last year's.
+        let year = Set(months(entries).flatMap(\.days).map(\.key))
+        let words = entries.reduce(0) { $0 + (year.contains(Settings.dayKey($1.createdAt)) ? $1.wordCount : 0) }
         let kinds = JournalKind.allCases.compactMap { kind -> (String, Color, Int)? in
             let count = entries.filter { $0.kind == kind }.count
             return count > 0 ? (kind.title, kind.color, count) : nil
@@ -259,7 +261,7 @@ private enum JournalYearSeed {
             return range.lowerBound + Int(state % UInt64(range.upperBound - range.lowerBound + 1))
         }
         let kinds: [JournalKind] = [.khutbah, .khutbah, .study, .study, .reflection, .note, .note, .lecture, .classNotes, .dua]
-        let tags = ["tafsir", "gratitude", "patience", "fiqh", "seerah", "arabic"], speakers = ["Sh. Yasir", "Sh. Yasir", "Ust. Ahmad", "Sh. Omar"]
+        let tags = ["tafsir", "gratitude", "patience", "fiqh", "seerah", "arabic"], speakers = ["Sh. Yāsir", "Sh. Yāsir", "Ust. Aḥmad", "Sh. Omar"]
         return (0 ..< 64).map { index in
             let kind = kinds[roll(0 ... 9)]
             var entry = JournalEntry(kind: kind, title: "Entry \(index + 1)")

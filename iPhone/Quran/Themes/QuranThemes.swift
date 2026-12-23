@@ -123,16 +123,18 @@ final class ThematicTopicsStore: @unchecked Sendable {
         }
         let folds = foldedTopics ?? []
         lock.unlock()
+        let spellings = LatinSpelling.alternatives(of: folded)
         var hits: [(topic: ThemeTopic, name: String)] = []
         for (index, topic) in all.enumerated() where folds.indices.contains(index) {
             let fold = folds[index]
-            if fold.name.contains(folded) || fold.category.contains(folded) || fold.description.contains(folded) {
+            if fold.name.containsAny(of: spellings) || fold.category.containsAny(of: spellings)
+                || fold.description.containsAny(of: spellings) {
                 hits.append((topic, fold.name))
             }
         }
         hits.sort { a, b in
             let an = a.name, bn = b.name
-            let aExact = an == folded, bExact = bn == folded
+            let aExact = spellings.contains(an), bExact = spellings.contains(bn)
             if aExact != bExact { return aExact }
             let aPrefix = an.hasPrefix(folded), bPrefix = bn.hasPrefix(folded)
             if aPrefix != bPrefix { return aPrefix }
@@ -516,15 +518,16 @@ struct ThemesBrowseView: View {
         }
         let query = settings.cleanSearch(trimmedQuery, whitespace: true)
         guard !query.isEmpty else { return groups }
+        let spellings = LatinSpelling.alternatives(of: query)
 
         return groups.compactMap { group in
-            if settings.cleanSearch(group.domain, whitespace: true).contains(query) {
+            if settings.cleanSearch(group.domain, whitespace: true).containsAny(of: spellings) {
                 return group
             }
             let topics = group.topics.filter { topic in
-                settings.cleanSearch(topic.name, whitespace: true).contains(query)
-                || settings.cleanSearch(topic.description, whitespace: true).contains(query)
-                || settings.cleanSearch(topic.category, whitespace: true).contains(query)
+                settings.cleanSearch(topic.name, whitespace: true).containsAny(of: spellings)
+                || settings.cleanSearch(topic.description, whitespace: true).containsAny(of: spellings)
+                || settings.cleanSearch(topic.category, whitespace: true).containsAny(of: spellings)
                 // The QUL topics' Arabic name, now on the row itself: قلب finds Heart.
                 || (!topic.arabicName.isEmpty && settings.cleanSearch(topic.arabicName, whitespace: true).contains(query))
             }
@@ -836,7 +839,9 @@ struct ThemeTopicDetailView: View {
         // the tree, or ayahs to count. A bare heading ("Adversity", over its subtopics) repeated it.
         let heading = qul.flatMap { !$0.arabic.isEmpty || !ancestors.isEmpty || !topic.ayahs.isEmpty ? $0 : nil }
         let wiki = qul.flatMap { $0.wiki.isEmpty ? nil : URL(string: $0.wiki) }
+        let counts = Dictionary(grouping: topic.ayahs.compactMap { $0.split(separator: ":").first.flatMap { Int($0) } }, by: { $0 }).mapValues(\.count)
 
+        ScrollViewReader { proxy in
         List {
             if heading != nil || !topic.description.isEmpty || wiki != nil {
                 Section {
@@ -929,6 +934,16 @@ struct ThemeTopicDetailView: View {
                 }
             }
 
+            // Where it is spoken of, over the list it leads into.
+            if SurahSpread.isWorthDrawing(counts) {
+                Section {
+                    SurahSpread(counts: counts, unit: { $0 == 1 ? String(localized: "\($0) ayah") : String(localized: "\($0) ayahs") }) { surah in
+                        guard let first = topic.ayahs.first(where: { $0.hasPrefix("\(surah):") }) else { return }
+                        withAnimation(.easeInOut) { proxy.scrollTo(first, anchor: .top) }
+                    }
+                }
+            }
+
             // Not for a topic that only gathers subtopics: it was an "AYAHS 0" header over nothing.
             if !topic.ayahs.isEmpty {
                 Section {
@@ -941,6 +956,7 @@ struct ThemeTopicDetailView: View {
             }
         }
         .applyConditionalListStyle()
+        }
         .navigationTitle(topic.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .listedAyahSheets($rowSheet)

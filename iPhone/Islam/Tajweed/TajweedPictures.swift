@@ -326,9 +326,16 @@ struct RuleWheelView: View {
     }
 
     private func legend(_ letters: [(letter: Character, rule: RuleWheelBook.Rule)]) -> some View {
-        var rules: [(rule: RuleWheelBook.Rule, count: Int)] = []
+        let entries = book.entries[wheel] ?? [:]
+        var rules: [(rule: RuleWheelBook.Rule, count: Int, times: Int)] = []
         for entry in letters {
-            if let index = rules.firstIndex(where: { $0.rule == entry.rule }) { rules[index].count += 1 } else { rules.append((entry.rule, 1)) }
+            let times = entries[entry.letter]?.count ?? 0
+            if let index = rules.firstIndex(where: { $0.rule == entry.rule }) {
+                rules[index].count += 1
+                rules[index].times += times
+            } else {
+                rules.append((entry.rule, 1, times))
+            }
         }
         return VStack(alignment: .leading, spacing: 6) {
             ForEach(rules, id: \.rule) { one in
@@ -336,7 +343,9 @@ struct RuleWheelView: View {
                     Circle().fill(one.rule.color).frame(width: 8, height: 8)
                     Text(one.rule.title)
                     Spacer(minLength: 8)
-                    Text(one.count == 1 ? String(localized: "1 letter") : String(localized: "\(one.count) letters")).monospacedDigit()
+                    Text((one.count == 1 ? String(localized: "1 letter") : String(localized: "\(one.count) letters"))
+                         + " · " + String(localized: "\(one.times) times")).monospacedDigit()
+                        .multilineTextAlignment(.trailing)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -752,7 +761,10 @@ struct TajweedPicturesView: View {
     private func gathering(_ vocabulary: QuranVocabulary) -> some View {
         let index = vocabulary.tajweed.firstIndex { $0.category == rule } ?? 0
         let counts = vocabulary.tajweedBySurah.map { $0.indices.contains(index) ? $0[index] : 0 }
-        let words = vocabulary.surahs.map(\.words)
+        // The mushaf's own count of each surah's words, the one its facts and Quran Stats print; the corpus
+        // joins and splits a few words and was one off in seven surahs.
+        let mushaf = QuranData.shared.quran.map(\.wordCount)
+        let words = mushaf.count == vocabulary.surahs.count ? mushaf : vocabulary.surahs.map(\.words)
         let rates = counts.indices.map { Double(counts[$0]) / Double(max(words[$0], 1)) }
         let top = rates.indices.max { rates[$0] < rates[$1] } ?? 0
         return Section {

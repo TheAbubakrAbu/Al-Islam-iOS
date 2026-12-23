@@ -107,7 +107,10 @@ struct ProphetsAcrossSurahs: View {
     @ScaledMetric(relativeTo: .caption) private var row: CGFloat = 20
 
     var body: some View {
-        let all = mostFirst ? ProphetFacts.all.sorted { $0.times > $1.times } : ProphetFacts.all
+        // The 25 prophets the Quran names. The facts hold Maryam too, for her story's card, and she made
+        // this a chart of 26 under "each prophet" beside pages that say 25.
+        let prophets = ProphetFacts.all.filter { $0.key != "maryam" }
+        let all = mostFirst ? prophets.sorted { $0.times > $1.times } : prophets
         VStack(spacing: 12) {
             Picker(selection: $mostFirst) {
                 Text(verbatim: "As they came").tag(false)
@@ -153,7 +156,7 @@ struct ProphetsAcrossSurahs: View {
                             if parts.count > 1, let surah = prophet.surahs.first(where: { $0.number == Int(parts[1]) }) {
                                 return DataCallout(prophet.name, value: "\(surah.number). \(surah.name), \(surah.ayahs.count) \(surah.ayahs.count == 1 ? "ayah" : "ayahs")")
                             }
-                            return DataCallout(prophet.name, value: "Named \(prophet.times) times in \(prophet.surahs.count) surahs")
+                            return DataCallout(prophet.name, value: "Named \(prophet.times) times in \(prophet.surahs.count) sūrahs")
                         }, tap: { id in
                             if let prophet = ProphetFacts.named(String(id.prefix { $0 != " " })), let page = prophet.stories.first ?? (prophet.pillars.isEmpty ? nil : prophet.pillars) { doors.open(page) }
                         })
@@ -162,7 +165,7 @@ struct ProphetsAcrossSurahs: View {
             }
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityRepresentation {
-                VStack { ForEach(all, id: \.key) { prophet in Text(verbatim: "\(prophet.name), named \(prophet.times) times in \(prophet.surahs.count) surahs") } }
+                VStack { ForEach(all, id: \.key) { prophet in Text(verbatim: "\(prophet.name), named \(prophet.times) times in \(prophet.surahs.count) sūrahs") } }
             }
         }
     }
@@ -184,7 +187,7 @@ struct SurahsAsTheyCame: View {
         VStack(spacing: 12) {
             Picker(selection: $asRevealed) {
                 Text(verbatim: "As revealed").tag(true)
-                Text(verbatim: "As in the mushaf").tag(false)
+                Text(verbatim: "As in the muṣḥaf").tag(false)
             } label: { Text(verbatim: "Order") }
             .pickerStyle(.segmented)
             GeometryReader { geometry in
@@ -205,14 +208,14 @@ struct SurahsAsTheyCame: View {
                     }, callout: { index in
                         guard surahs.indices.contains(index) else { return nil }
                         let surah = surahs[index]
-                        return DataCallout(surah.nameTransliteration, value: "\(surah.numberOfAyahs) ayahs, \(surah.type == "makkan" ? "Makkan" : "Madinan")" + (surah.revelationOrder.map { ", number \($0) to come down" } ?? ""))
+                        return DataCallout(surah.nameTransliteration, value: "\(surah.numberOfAyahs) āyahs, \(surah.type == "makkan" ? "Makkan" : "Madinan")" + (surah.revelationOrder.map { ", number \($0) to come down" } ?? ""))
                     })
                 }
             }
             .frame(height: height)
             .environment(\.layoutDirection, .leftToRight)
-            .accessibilityElement().accessibilityLabel(Text(verbatim: "The 114 surahs as columns as tall as their ayahs, \(asRevealed ? "in the order they came down" : "in the order of the mushaf")"))
-            FigureLegend(items: [("Makkan: \(surahs.filter { $0.type == "makkan" }.count) surahs", 0), ("Madinan: \(surahs.filter { $0.type != "makkan" }.count) surahs", 1)])
+            .accessibilityElement().accessibilityLabel(Text(verbatim: "The 114 sūrahs as columns as tall as their āyahs, \(asRevealed ? "in the order they came down" : "in the order of the mushaf")"))
+            FigureLegend(items: [("Makkan: \(surahs.filter { $0.type == "makkan" }.count) sūrahs", 0), ("Madinan: \(surahs.filter { $0.type != "makkan" }.count) sūrahs", 1)])
         }
     }
 
@@ -360,12 +363,12 @@ enum FaithPictures: String, CaseIterable, Identifiable {
 
     var caption: String {
         switch self {
-        case .stories: return "One family tree, the lands of the nations, and every prophet across the 114 surahs"
+        case .stories: return "One family tree, the lands of the nations, and every prophet across the 114 sūrahs"
         case .companions: return "The Prophet\u{2019}s \u{FDFA} family, the caliphs side by side, and who narrated most"
-        case .preservation: return "The road to your hand, the surahs as they came down, and the oldest leaves"
+        case .preservation: return "The road to your hand, the sūrahs as they came down, and the oldest leaves"
         case .hadithScience: return "One hadith spreading, the five tests, and the size of the books"
         case .pillars: return "Worship across a day, a year and a life, and how the beliefs connect"
-        case .guides: return "Hajj on the map and day by day, umrah, wudu and the prayer"
+        case .guides: return "Ḥajj on the map and day by day, ʿumrah, wuḍūʾ and the prayer"
         case .sunnahs: return "All \(SunnahView.entries.count) round the clock, at the hour each one falls"
         case .proving: return "Every chapter a strand of one rope, the shrinking challenge, and the years no one could read Egypt"
         case .domino: return "Seven dominoes to push, where each path stops, and one number set for life"

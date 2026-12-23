@@ -1,0 +1,3145 @@
+[
+ {
+  "id": "wudu",
+  "title": "Wuḍūʾ (ablution)",
+  "scope": "how it is done, its virtue",
+  "aliases": [
+   "wudu",
+   "wuzu",
+   "how to make wudu",
+   "steps of wudu",
+   "performing wudu",
+   "washing before prayer",
+   "virtue of wudu",
+   "supplication after wudu",
+   "wudu washes away sins",
+   "how many times to wash in wudu",
+   "washing the feet in wudu",
+   "wiping the head in wudu",
+   "rinsing the mouth and nose",
+   "wash my face and arms",
+   "washing arms up to the elbows",
+   "wash feet up to the ankles",
+   "wash hands face and feet",
+   "missed a spot while washing",
+   "heels still dry after washing",
+   "praying without wudu",
+   "which body parts to wash",
+   "wash each limb three times",
+   "sniffing water into the nose",
+   "abdest",
+   "wazu"
+  ],
+  "facets": [
+   {
+    "label": "Commanded before the prayer",
+    "key": [
+     "5:6",
+     "Sahih al-Bukhari 135",
+     "Sahih Muslim 224a"
+    ]
+   },
+   {
+    "label": "How the Prophet made wuḍūʾ",
+    "key": [
+     "Sahih al-Bukhari 159",
+     "Sahih al-Bukhari 185",
+     "Sahih al-Bukhari 140"
+    ]
+   },
+   {
+    "label": "Washing every part fully",
+    "key": [
+     "Sahih Muslim 243",
+     "Sahih al-Bukhari 165",
+     "Sahih al-Bukhari 161"
+    ]
+   },
+   {
+    "label": "The reward of wuḍūʾ",
+    "key": [
+     "Sahih Muslim 244",
+     "Sahih Muslim 245",
+     "Sahih al-Bukhari 136",
+     "Sahih Muslim 251a"
+    ]
+   },
+   {
+    "label": "What to say after wuḍūʾ",
+    "key": [
+     "Sahih Muslim 234a"
+    ]
+   }
+  ],
+  "related": [
+   "what-breaks-wudu",
+   "ghusl",
+   "tayammum",
+   "wiping-over-socks",
+   "purity-and-impurity"
+  ]
+ },
+ {
+  "id": "what-breaks-wudu",
+  "title": "What breaks wuḍūʾ",
+  "scope": "passing wind, sleep, touching; what does not break it",
+  "aliases": [
+   "what nullifies wudu",
+   "what invalidates wudu",
+   "nullifiers of wudu",
+   "wudu breakers",
+   "does passing wind break wudu",
+   "does sleep break wudu",
+   "does touching my wife break wudu",
+   "farting wudu",
+   "is my wudu still valid",
+   "lost my wudu",
+   "do I need to repeat wudu",
+   "nawaqid wudu",
+   "unsure if wudu broke",
+   "does eating break wudu",
+   "passed gas during prayer",
+   "not sure if I passed gas",
+   "stomach rumbling in prayer",
+   "dozed off while sitting",
+   "wash again after a nap",
+   "asleep on the couch after wudu",
+   "kissing my spouse and then praying",
+   "touched my husband after wudu",
+   "touched my private part",
+   "used the toilet after wudu",
+   "wash again after camel meat",
+   "madhi",
+   "discharge after arousal"
+  ],
+  "facets": [
+   {
+    "label": "Relieving oneself and passing wind",
+    "key": [
+     "5:6",
+     "Sahih al-Bukhari 135"
+    ]
+   },
+   {
+    "label": "When unsure whether wind passed",
+    "key": [
+     "Sahih al-Bukhari 137",
+     "Sahih Muslim 362"
+    ]
+   },
+   {
+    "label": "Sleep and dozing",
+    "key": [
+     "Sunan Abi Dawud 203",
+     "Jami` at-Tirmidhi 96",
+     "Sunan Abi Dawud 200"
+    ]
+   },
+   {
+    "label": "Discharge and touching the private part",
+    "key": [
+     "Sahih Muslim 303a",
+     "Sunan Abi Dawud 181",
+     "Sunan Abi Dawud 182"
+    ]
+   },
+   {
+    "label": "Camel meat and cooked food",
+    "key": [
+     "Sahih Muslim 360a",
+     "Sahih al-Bukhari 207",
+     "Sunan an-Nasa'i 185"
+    ]
+   },
+   {
+    "label": "Touching or kissing a spouse",
+    "key": [
+     "4:43",
+     "Sunan Abi Dawud 179",
+     "Sahih al-Bukhari 382"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 200": "The Companions during the"
+  },
+  "related": [
+   "wudu",
+   "ghusl",
+   "tayammum",
+   "wiping-over-socks",
+   "purity-and-impurity"
+  ]
+ },
+ {
+  "id": "ghusl",
+  "title": "Ghusl (the full bath)",
+  "scope": "when it is required and how; the Friday bath",
+  "aliases": [
+   "ghusl",
+   "ghusul",
+   "full bath",
+   "ritual bath",
+   "how to perform ghusl",
+   "bath after intercourse",
+   "janabah",
+   "junub",
+   "bath after a wet dream",
+   "when is ghusl required",
+   "Friday bath",
+   "ghusl on Friday",
+   "major impurity",
+   "shower after sex",
+   "sleeping while junub",
+   "ghusal",
+   "gusl",
+   "janaba",
+   "janabat",
+   "shower after being intimate",
+   "nocturnal emission",
+   "full body wash",
+   "pouring water over the whole body",
+   "undo my braids to bathe",
+   "going to bed before showering",
+   "intercourse without ejaculation",
+   "how to wash after sex",
+   "shower before Friday prayer"
+  ],
+  "facets": [
+   {
+    "label": "The command to wash when junub",
+    "key": [
+     "5:6",
+     "4:43"
+    ]
+   },
+   {
+    "label": "What makes the bath required",
+    "key": [
+     "Sahih Muslim 348",
+     "Sahih al-Bukhari 282",
+     "Sahih al-Bukhari 320"
+    ]
+   },
+   {
+    "label": "How the Prophet bathed",
+    "key": [
+     "Sahih al-Bukhari 248",
+     "Sahih al-Bukhari 257",
+     "Sahih Muslim 330a"
+    ]
+   },
+   {
+    "label": "The Friday bath",
+    "key": [
+     "Sahih al-Bukhari 877",
+     "Sahih al-Bukhari 879",
+     "Jami` at-Tirmidhi 497"
+    ]
+   },
+   {
+    "label": "Before one has bathed",
+    "key": [
+     "Sahih al-Bukhari 287",
+     "Sahih al-Bukhari 283"
+    ]
+   }
+  ],
+  "related": [
+   "wudu",
+   "tayammum",
+   "menstruation",
+   "friday-prayer",
+   "purity-and-impurity"
+  ]
+ },
+ {
+  "id": "tayammum",
+  "title": "Tayammum (dry ablution)",
+  "scope": "when water is not found or cannot be used",
+  "aliases": [
+   "tayammum",
+   "tayamum",
+   "dry wudu",
+   "wudu without water",
+   "water not available",
+   "cannot find water",
+   "purify with earth",
+   "wiping with dust",
+   "cannot use water",
+   "clean earth instead of water",
+   "tayammum when sick",
+   "how to perform tayammum",
+   "tayammam",
+   "teyemmum",
+   "water used up on a road trip",
+   "water is freezing cold",
+   "wound that must stay dry",
+   "injury that must not touch water",
+   "skin condition worsens with water",
+   "water available again after I prayed",
+   "camping with no water",
+   "stranded with no water",
+   "striking the ground with my hands",
+   "wiping face and hands with soil",
+   "using sand to purify",
+   "bandage or cast in wudu"
+  ],
+  "facets": [
+   {
+    "label": "The permission for it",
+    "key": [
+     "5:6",
+     "4:43",
+     "Sahih al-Bukhari 335"
+    ]
+   },
+   {
+    "label": "How the Prophet showed it",
+    "key": [
+     "Sahih al-Bukhari 338",
+     "Sahih al-Bukhari 343"
+    ]
+   },
+   {
+    "label": "When no water is found",
+    "key": [
+     "Sahih al-Bukhari 348",
+     "Sahih Muslim 522a",
+     "Jami` at-Tirmidhi 124"
+    ]
+   },
+   {
+    "label": "When water would cause harm",
+    "key": [
+     "Sunan Abi Dawud 334",
+     "Sunan Abi Dawud 337"
+    ]
+   },
+   {
+    "label": "If water is found after praying",
+    "key": [
+     "Sunan an-Nasa'i 433"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 338": "`Ammar bin Yasir said to `Umar,",
+   "Sunan Abi Dawud 334": "I was afraid, if I washed I would die."
+  },
+  "related": [
+   "wudu",
+   "ghusl",
+   "what-breaks-wudu",
+   "prayer-of-the-sick",
+   "travel"
+  ]
+ },
+ {
+  "id": "wiping-over-socks",
+  "title": "Wiping over leather socks (khuff) and socks",
+  "scope": "conditions and time limit",
+  "aliases": [
+   "can I wipe over my socks",
+   "wipe over khuff",
+   "masah over socks",
+   "masah alal khuffain",
+   "wiping over leather socks",
+   "wipe over shoes",
+   "how long can I wipe over socks",
+   "time limit for wiping",
+   "wudu with socks on",
+   "khuffain",
+   "masah",
+   "wiping over the turban",
+   "wash feet or wipe socks",
+   "take my socks off to wash",
+   "wet hands over my socks",
+   "wudu with boots on",
+   "wudu at work with shoes on",
+   "thin cotton socks",
+   "regular socks instead of leather",
+   "khuff",
+   "khufayn",
+   "socks on for three days travelling",
+   "keeping my feet warm in wudu",
+   "wipe top or bottom of the sock",
+   "wudu without removing my socks",
+   "socks"
+  ],
+  "facets": [
+   {
+    "label": "The Prophet wiped over his khuff",
+    "key": [
+     "Sahih al-Bukhari 203",
+     "Sahih al-Bukhari 387",
+     "Sahih al-Bukhari 202"
+    ]
+   },
+   {
+    "label": "Put on after a complete wuḍūʾ",
+    "key": [
+     "Sahih al-Bukhari 206"
+    ]
+   },
+   {
+    "label": "The time limit",
+    "key": [
+     "Sahih Muslim 276a",
+     "Jami` at-Tirmidhi 96",
+     "Sunan Abi Dawud 157"
+    ]
+   },
+   {
+    "label": "Wiping the top, not the sole",
+    "key": [
+     "Sunan Abi Dawud 162",
+     "Sunan Abi Dawud 161"
+    ]
+   },
+   {
+    "label": "Cloth socks, sandals and the turban",
+    "key": [
+     "Jami` at-Tirmidhi 99",
+     "Sunan Abi Dawud 146",
+     "Sahih al-Bukhari 205"
+    ]
+   }
+  ],
+  "related": [
+   "wudu",
+   "what-breaks-wudu",
+   "tayammum",
+   "travel"
+  ]
+ },
+ {
+  "id": "menstruation",
+  "title": "Menstruation (ḥayḍ)",
+  "scope": "what a menstruating woman does and does not do",
+  "aliases": [
+   "menstruation",
+   "menses",
+   "period and prayer",
+   "fasting on my period",
+   "hayd",
+   "haid",
+   "menstruating woman",
+   "can a woman pray during her period",
+   "make up prayers after period",
+   "monthly cycle",
+   "husband and wife during her period",
+   "got my period in Ramadan",
+   "got my period at hajj",
+   "touching my wife on her period",
+   "missed prayers because of my period",
+   "shower when my period ends",
+   "discharge after my period ends",
+   "bleeding after having a baby",
+   "is a woman on her period impure",
+   "period lasting longer than usual",
+   "cooking for my husband on my period",
+   "haiz",
+   "periods"
+  ],
+  "facets": [
+   {
+    "label": "No prayer or fasting during the period",
+    "key": [
+     "Sahih Muslim 335c",
+     "Sahih al-Bukhari 321"
+    ]
+   },
+   {
+    "label": "Husband and wife during the period",
+    "key": [
+     "2:222",
+     "Sahih Muslim 302",
+     "Sahih Muslim 293a"
+    ]
+   },
+   {
+    "label": "Daily life goes on as usual",
+    "key": [
+     "Sahih al-Bukhari 297",
+     "Sahih Muslim 298a",
+     "Sahih al-Bukhari 295"
+    ]
+   },
+   {
+    "label": "Ḥajj and ʿĪd during the period",
+    "key": [
+     "Sahih al-Bukhari 305",
+     "Sahih al-Bukhari 974"
+    ]
+   },
+   {
+    "label": "When it ends, and other bleeding",
+    "key": [
+     "Sahih al-Bukhari 306",
+     "Sahih al-Bukhari 314",
+     "Sahih al-Bukhari 326",
+     "Jami` at-Tirmidhi 139"
+    ]
+   }
+  ],
+  "related": [
+   "ghusl",
+   "purity-and-impurity",
+   "who-may-not-fast",
+   "missed-prayers",
+   "women-in-islam"
+  ]
+ },
+ {
+  "id": "purity-and-impurity",
+  "title": "Purity and impurity",
+  "scope": "water, urine, cleaning after the toilet, the dog's saliva",
+  "aliases": [
+   "taharah",
+   "tahara",
+   "najasah",
+   "najis",
+   "impure things",
+   "ritual purity",
+   "cleanliness",
+   "is this water pure",
+   "urine on clothes",
+   "removing impurity",
+   "dog licked the bowl",
+   "wash seven times",
+   "blood on clothes",
+   "baby urine",
+   "sea water for wudu",
+   "pee on my clothes",
+   "baby peed on me",
+   "child peed on the prayer mat",
+   "urine drops on my underwear",
+   "clothes not clean for prayer",
+   "change my clothes to pray",
+   "dirt on my shoes in prayer",
+   "stepped in filth with my shoes",
+   "what makes clothes impure",
+   "period blood on my clothes",
+   "tanned animal skin",
+   "cleanliness is half of faith",
+   "napak",
+   "najasa"
+  ],
+  "facets": [
+   {
+    "label": "Allah loves those who purify themselves",
+    "key": [
+     "2:222",
+     "9:108",
+     "74:4",
+     "Sahih Muslim 223"
+    ]
+   },
+   {
+    "label": "Water is pure and purifies",
+    "key": [
+     "25:48",
+     "8:11",
+     "Sunan Abi Dawud 66",
+     "Sunan Abi Dawud 83",
+     "Sunan Abi Dawud 63"
+    ]
+   },
+   {
+    "label": "Urine and keeping clean of it",
+    "key": [
+     "Sahih al-Bukhari 220",
+     "Sahih al-Bukhari 218",
+     "Sahih al-Bukhari 223"
+    ]
+   },
+   {
+    "label": "Cleaning after relieving oneself",
+    "key": [
+     "Sahih Muslim 262a",
+     "Sahih al-Bukhari 150"
+    ]
+   },
+   {
+    "label": "Vessels a dog or cat drank from",
+    "key": [
+     "Sahih Muslim 279d",
+     "Sunan Abi Dawud 75"
+    ]
+   },
+   {
+    "label": "Removing impurity from clothes, sandals and hides",
+    "key": [
+     "Sahih al-Bukhari 227",
+     "Sunan Abi Dawud 650",
+     "Sahih Muslim 366a"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 650": "When the Messenger of Allah (ﷺ) finished his prayer,"
+  },
+  "related": [
+   "wudu",
+   "ghusl",
+   "toilet-etiquette",
+   "dogs",
+   "cats"
+  ]
+ },
+ {
+  "id": "siwak",
+  "title": "The tooth-stick (siwāk)",
+  "scope": "cleaning the teeth with the tooth-stick; before prayer and wudu; brushing the teeth",
+  "aliases": [
+   "siwak",
+   "miswak",
+   "miswaak",
+   "sewak",
+   "toothstick",
+   "tooth stick",
+   "brushing teeth",
+   "cleaning the teeth",
+   "toothbrush",
+   "oral hygiene",
+   "clean mouth before prayer",
+   "miswak before prayer",
+   "bad breath before prayer",
+   "brush my teeth before praying",
+   "dental hygiene",
+   "twig for cleaning teeth",
+   "brushing teeth when I wake up",
+   "taking care of my teeth",
+   "smelly mouth",
+   "meswak",
+   "misvak",
+   "arak twig"
+  ],
+  "facets": [
+   {
+    "label": "Urged at every prayer",
+    "key": [
+     "Sahih al-Bukhari 887",
+     "Sahih al-Bukhari 888"
+    ]
+   },
+   {
+    "label": "Cleans the mouth and pleases the Lord",
+    "key": [
+     "Sunan an-Nasa'i 5",
+     "Sahih Muslim 261a"
+    ]
+   },
+   {
+    "label": "When the Prophet used it",
+    "key": [
+     "Sahih al-Bukhari 245",
+     "Sahih Muslim 253a",
+     "Sahih al-Bukhari 880",
+     "Sahih al-Bukhari 244"
+    ]
+   },
+   {
+    "label": "In his last moments",
+    "key": [
+     "Sahih al-Bukhari 4438"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 4438": "Allah's Messenger (ﷺ) looked at it, so I took"
+  },
+  "related": [
+   "wudu",
+   "hair-and-beard",
+   "friday-prayer",
+   "purity-and-impurity"
+  ]
+ },
+ {
+  "id": "adhan",
+  "title": "The call to prayer (adhān)",
+  "scope": "its words, virtue, what to say on hearing it",
+  "aliases": [
+   "adhan",
+   "azan",
+   "athan",
+   "ezan",
+   "muezzin",
+   "muadhdhin",
+   "iqamah",
+   "iqama",
+   "words of the adhan",
+   "what to say when hearing the adhan",
+   "supplication after the adhan",
+   "replying to the adhan",
+   "virtue of calling the adhan",
+   "between adhan and iqamah",
+   "how the adhan began",
+   "beginning of the adhan",
+   "azaan",
+   "adhaan",
+   "muazzin",
+   "iqamat",
+   "call to prayer",
+   "final call before the congregation stands",
+   "hearing the call to prayer",
+   "giving the adhan when praying alone",
+   "hayya ala salah",
+   "satan flees from the call",
+   "dua between the two calls"
+  ],
+  "facets": [
+   {
+    "label": "In the Quran, and how it began",
+    "key": [
+     "62:9",
+     "5:58",
+     "Sahih al-Bukhari 604"
+    ]
+   },
+   {
+    "label": "The words of the adhān and iqāmah",
+    "key": [
+     "Sunan Abi Dawud 499",
+     "Sahih Muslim 379",
+     "Sahih al-Bukhari 603"
+    ]
+   },
+   {
+    "label": "The virtue of the adhān and of the one who calls it",
+    "key": [
+     "Sahih al-Bukhari 609",
+     "Sahih al-Bukhari 615",
+     "Sahih Muslim 387",
+     "Sahih al-Bukhari 608"
+    ]
+   },
+   {
+    "label": "What to say on hearing it",
+    "key": [
+     "Sahih al-Bukhari 611",
+     "Sahih Muslim 385",
+     "Sahih al-Bukhari 614",
+     "Sahih Muslim 384",
+     "Sahih Muslim 386"
+    ]
+   },
+   {
+    "label": "Supplication between adhān and iqāmah",
+    "key": [
+     "Jami` at-Tirmidhi 212"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 604": "During those days, the practice of Adhan",
+   "Sahih al-Bukhari 615": "Allah's Messenger (ﷺ) said,"
+  },
+  "related": [
+   "prayer-times",
+   "congregational-prayer",
+   "mosques",
+   "supplication",
+   "salawat"
+  ]
+ },
+ {
+  "id": "prayer-times",
+  "title": "The times of the five prayers",
+  "scope": "when each of the five prayers begins and ends; praying on time; times when prayer is not offered",
+  "aliases": [
+   "prayer times",
+   "prayer timings",
+   "when does fajr end",
+   "when does asr start",
+   "time of fajr",
+   "time of asr",
+   "time of maghrib",
+   "time of isha",
+   "time of dhuhr",
+   "time of zuhr",
+   "praying at the start of its time",
+   "delaying the prayer",
+   "forbidden times to pray",
+   "when not to pray after asr",
+   "praying at sunrise or sunset",
+   "latest time to pray isha",
+   "latest time for fajr",
+   "asr just before sunset",
+   "when does maghrib end",
+   "isha after midnight",
+   "praying at the last minute",
+   "praying right at midday",
+   "shadow length for asr",
+   "praying dhuhr in extreme heat",
+   "noon prayer",
+   "afternoon prayer",
+   "namaz waqt"
+  ],
+  "facets": [
+   {
+    "label": "Prayer is at set times",
+    "key": [
+     "4:103",
+     "17:78",
+     "11:114",
+     "30:17",
+     "30:18"
+    ]
+   },
+   {
+    "label": "Where each time begins and ends",
+    "key": [
+     "Sahih Muslim 612d",
+     "Sahih Muslim 613a",
+     "Jami` at-Tirmidhi 149"
+    ]
+   },
+   {
+    "label": "Praying early, and when a prayer is delayed",
+    "key": [
+     "Sahih al-Bukhari 527",
+     "Sahih al-Bukhari 560",
+     "Sahih al-Bukhari 533",
+     "Jami` at-Tirmidhi 154"
+    ]
+   },
+   {
+    "label": "Praying at the very end of the time",
+    "key": [
+     "Sahih al-Bukhari 579",
+     "Sahih Muslim 622"
+    ]
+   },
+   {
+    "label": "Times when prayer is not offered",
+    "key": [
+     "Sahih Muslim 831",
+     "Sahih al-Bukhari 586",
+     "Jami` at-Tirmidhi 868"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 622": "Have you said the afternoon prayer?"
+  },
+  "related": [
+   "obligation-of-prayer",
+   "missed-prayers",
+   "combining-prayers",
+   "adhan",
+   "night-prayer"
+  ]
+ },
+ {
+  "id": "obligation-of-prayer",
+  "title": "The five daily prayers",
+  "scope": "their obligation and virtue; leaving the prayer",
+  "aliases": [
+   "five prayers",
+   "obligatory prayers",
+   "fard prayers",
+   "importance of prayer",
+   "why five prayers a day",
+   "is prayer compulsory",
+   "leaving the prayer",
+   "abandoning prayer",
+   "skipping prayers",
+   "stopped praying",
+   "neglecting the prayer",
+   "virtue of prayer",
+   "I don't pray",
+   "doesn't pray",
+   "establish prayer",
+   "teaching children to pray",
+   "lazy about praying",
+   "struggling to pray five times",
+   "returning to prayer after years away",
+   "purpose of praying five times",
+   "husband or wife who does not pray",
+   "waking my family for prayer",
+   "five prayers wash away sins",
+   "punishment for skipping the five prayers",
+   "consistent with my prayers",
+   "is leaving prayer disbelief",
+   "prayer is the first thing judged",
+   "farz namaz"
+  ],
+  "facets": [
+   {
+    "label": "Commanded by Allah",
+    "key": [
+     "4:103",
+     "2:238",
+     "20:14",
+     "29:45"
+    ]
+   },
+   {
+    "label": "Five prayers each day and night",
+    "key": [
+     "Sahih al-Bukhari 1395",
+     "Sahih al-Bukhari 46"
+    ]
+   },
+   {
+    "label": "They wash away sins",
+    "key": [
+     "Sahih al-Bukhari 528",
+     "Sahih Muslim 233a"
+    ]
+   },
+   {
+    "label": "The first deed to be reckoned",
+    "key": [
+     "Jami` at-Tirmidhi 413"
+    ]
+   },
+   {
+    "label": "Leaving the prayer",
+    "key": [
+     "19:59",
+     "19:60",
+     "74:42",
+     "74:43",
+     "Sahih Muslim 82a",
+     "Sunan Abi Dawud 1420"
+    ]
+   },
+   {
+    "label": "Enjoining it on the family",
+    "key": [
+     "20:132"
+    ]
+   }
+  ],
+  "at": {
+   "Jami` at-Tirmidhi 413": "He said: 'I heard Allah's Messenger (ﷺ) say:",
+   "Sunan Abi Dawud 1420": "I heard the Messenger of Allah (ﷺ) say:"
+  },
+  "related": [
+   "islam-and-its-pillars",
+   "prayer-times",
+   "how-to-pray",
+   "missed-prayers",
+   "humility-in-prayer"
+  ]
+ },
+ {
+  "id": "humility-in-prayer",
+  "title": "Humility in prayer (khushūʿ)",
+  "scope": "focus and presence of heart in the prayer; a wandering mind; whispers and distraction; calm in each posture",
+  "aliases": [
+   "khushu",
+   "khushoo",
+   "concentration in prayer",
+   "focus in prayer",
+   "distracted in prayer",
+   "mind wanders in prayer",
+   "thoughts during prayer",
+   "humble in prayer",
+   "devotion in prayer",
+   "satan distracts me in prayer",
+   "rushing the prayer",
+   "wandering thoughts in prayer",
+   "presence of heart in prayer",
+   "looking around in prayer",
+   "daydreaming in prayer",
+   "hard to concentrate while praying",
+   "praying on autopilot",
+   "prayer feels robotic",
+   "prayer feels boring and repetitive",
+   "thinking about work during prayer",
+   "zoning out while praying",
+   "speeding through my prayer",
+   "food is served at prayer time",
+   "eyes wander during prayer",
+   "phone buzzing during prayer",
+   "reciting the words without thinking",
+   "children distract me while praying",
+   "khusyu"
+  ],
+  "facets": [
+   {
+    "label": "The humble in prayer are praised",
+    "key": [
+     "23:1",
+     "23:2",
+     "2:45",
+     "2:238"
+    ]
+   },
+   {
+    "label": "A prayer with the heart present",
+    "key": [
+     "Sahih Muslim 228",
+     "Sahih Muslim 234a",
+     "Sunan Abi Dawud 904",
+     "Sunan Ibn Majah 4171"
+    ]
+   },
+   {
+    "label": "Calm in every posture",
+    "key": [
+     "Sahih al-Bukhari 757"
+    ]
+   },
+   {
+    "label": "What takes the mind away",
+    "key": [
+     "Sahih al-Bukhari 751",
+     "Sahih al-Bukhari 373",
+     "Sahih al-Bukhari 5465",
+     "Sahih al-Bukhari 750"
+    ]
+   },
+   {
+    "label": "Satan's whispers in the prayer",
+    "key": [
+     "Sahih Muslim 2203a",
+     "Sahih Muslim 389a"
+    ]
+   },
+   {
+    "label": "A prayer with little remembrance",
+    "key": [
+     "4:142",
+     "Sunan Abi Dawud 796"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 757": "The man said, \"By Him Who sent you",
+   "Sahih al-Bukhari 373": "the Prophet (ﷺ) prayed in"
+  },
+  "related": [
+   "how-to-pray",
+   "whispers-of-satan",
+   "softening-the-heart",
+   "obligation-of-prayer",
+   "remembrance-of-allah"
+  ]
+ },
+ {
+  "id": "congregational-prayer",
+  "title": "Praying in congregation",
+  "scope": "twenty-seven degrees; walking to the mosque",
+  "aliases": [
+   "congregational prayer",
+   "prayer in jamaah",
+   "jamaat",
+   "praying together",
+   "group prayer",
+   "twenty-seven times reward",
+   "walking to the mosque",
+   "is congregation obligatory",
+   "praying fajr in the mosque",
+   "missing the congregation",
+   "praying at home instead of the mosque",
+   "reward of praying in the masjid",
+   "praying alone or with others",
+   "praying in the mosque",
+   "men praying in the mosque",
+   "jamat",
+   "berjamaah",
+   "mosque is far from my home",
+   "home is close to the mosque",
+   "imam already started when I arrived",
+   "hurrying to the mosque when prayer starts",
+   "tired and skipping fajr at the mosque",
+   "isha at the masjid",
+   "reward for every step to the masjid",
+   "praying together with friends",
+   "praying with my family at home"
+  ],
+  "facets": [
+   {
+    "label": "Praying together in the Quran",
+    "key": [
+     "2:43",
+     "4:102"
+    ]
+   },
+   {
+    "label": "Twenty-five or twenty-seven times the prayer alone",
+    "key": [
+     "Sahih al-Bukhari 645",
+     "Sahih al-Bukhari 647"
+    ]
+   },
+   {
+    "label": "Coming when the call is heard",
+    "key": [
+     "Sahih Muslim 653",
+     "Sahih Muslim 654a",
+     "Sahih al-Bukhari 644"
+    ]
+   },
+   {
+    "label": "Walking to the mosque",
+    "key": [
+     "Sahih Muslim 666",
+     "Sahih Muslim 663a",
+     "Sahih al-Bukhari 636",
+     "Jami` at-Tirmidhi 223"
+    ]
+   },
+   {
+    "label": "Fajr and Isha in congregation",
+    "key": [
+     "Sahih Muslim 656a",
+     "Sahih al-Bukhari 657"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 663a": "It was said to him or I said to him:"
+  },
+  "related": [
+   "mosques",
+   "friday-prayer",
+   "adhan",
+   "obligation-of-prayer",
+   "brotherhood"
+  ]
+ },
+ {
+  "id": "friday-prayer",
+  "title": "The Friday prayer (Jumuah)",
+  "scope": "its obligation, virtue and etiquette; the hour of response",
+  "aliases": [
+   "jumuah",
+   "jumah",
+   "jummah",
+   "juma",
+   "jumua",
+   "Friday sermon",
+   "khutbah",
+   "missing Friday prayer",
+   "hour of response on Friday",
+   "sunnahs of Friday",
+   "virtue of Friday",
+   "is jumuah obligatory",
+   "etiquette of Friday",
+   "going early to jumuah",
+   "talking during the khutbah",
+   "jumma",
+   "jumat",
+   "khutba",
+   "leaving work for Friday prayer",
+   "skipped three Friday prayers",
+   "do women go to Friday prayer",
+   "walked in during the sermon",
+   "on my phone during the sermon",
+   "two rakahs while the imam is speaking",
+   "when is dua accepted on Friday",
+   "closing my shop for Friday prayer",
+   "perfume and best clothes on Friday",
+   "Friday congregation",
+   "how many rakahs in jumuah",
+   "friday"
+  ],
+  "facets": [
+   {
+    "label": "The command to come when called",
+    "key": [
+     "62:9",
+     "62:10",
+     "62:11",
+     "Sunan Abi Dawud 1067"
+    ]
+   },
+   {
+    "label": "The warning against missing it",
+    "key": [
+     "Sahih Muslim 865",
+     "Sunan Abi Dawud 1052"
+    ]
+   },
+   {
+    "label": "The best day of the week",
+    "key": [
+     "Sahih Muslim 854b",
+     "Sahih al-Bukhari 876",
+     "Sunan Abi Dawud 1047"
+    ]
+   },
+   {
+    "label": "Bathing, going early and listening",
+    "key": [
+     "Sahih al-Bukhari 883",
+     "Sahih al-Bukhari 881",
+     "Sahih al-Bukhari 934",
+     "Sahih al-Bukhari 930"
+    ]
+   },
+   {
+    "label": "The hour when supplication is answered",
+    "key": [
+     "Sahih al-Bukhari 935",
+     "Sahih Muslim 853",
+     "Sunan Abi Dawud 1048"
+    ]
+   },
+   {
+    "label": "The sermon",
+    "key": [
+     "Sahih al-Bukhari 920",
+     "Sahih Muslim 862b"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 1047": "The Prophet (ﷺ) said: Among"
+  },
+  "related": [
+   "congregational-prayer",
+   "ghusl",
+   "mosques",
+   "salawat",
+   "supplication"
+  ]
+ },
+ {
+  "id": "sunnah-prayers",
+  "title": "The regular sunnah prayers",
+  "scope": "twelve rak'ahs; the two before Fajr; Duha",
+  "aliases": [
+   "sunnah prayers",
+   "rawatib",
+   "sunan rawatib",
+   "voluntary prayers",
+   "nafl prayers",
+   "nawafil",
+   "twelve rakahs",
+   "sunnah before fajr",
+   "two rakahs before fajr",
+   "duha prayer",
+   "dhuha",
+   "forenoon prayer",
+   "sunnah before and after zuhr",
+   "sunnah after maghrib and isha",
+   "optional prayers",
+   "extra prayers",
+   "nafil",
+   "nafila",
+   "ishraq",
+   "chasht prayer",
+   "mid-morning rakahs",
+   "sunnah muakkadah",
+   "prayers that build a house in Paradise",
+   "skipping sunnah rakahs",
+   "sunnah rakahs for each prayer",
+   "rakahs before and after the fard",
+   "praying sunnah at home or mosque",
+   "four before dhuhr",
+   "closer to Allah with extra prayers"
+  ],
+  "facets": [
+   {
+    "label": "Twelve rakʿahs each day",
+    "key": [
+     "Sahih Muslim 728a",
+     "Jami` at-Tirmidhi 415",
+     "Sahih al-Bukhari 1180",
+     "Sahih al-Bukhari 1182"
+    ]
+   },
+   {
+    "label": "The two rakʿahs before Fajr",
+    "key": [
+     "Sahih Muslim 725a",
+     "Sahih al-Bukhari 1163",
+     "Sahih Muslim 726"
+    ]
+   },
+   {
+    "label": "The Duha prayer",
+    "key": [
+     "Sahih Muslim 720",
+     "Sahih al-Bukhari 1178",
+     "Sahih Muslim 719a",
+     "Sahih Muslim 748a"
+    ]
+   },
+   {
+    "label": "Drawing near through voluntary prayer",
+    "key": [
+     "Sahih al-Bukhari 6502",
+     "Jami` at-Tirmidhi 413"
+    ]
+   },
+   {
+    "label": "Praying them at home",
+    "key": [
+     "Sahih al-Bukhari 731",
+     "Sahih Muslim 777a"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 720": "In the morning charity is",
+   "Jami` at-Tirmidhi 413": "He said: 'I heard Allah's Messenger (ﷺ) say:",
+   "Sahih al-Bukhari 731": "Allah's Messenger (ﷺ) made"
+  },
+  "related": [
+   "night-prayer",
+   "witr",
+   "obligation-of-prayer",
+   "small-consistent-deeds",
+   "voluntary-fasts"
+  ]
+ },
+ {
+  "id": "night-prayer",
+  "title": "The night prayer (tahajjud)",
+  "scope": "qiyam al-layl; the last third of the night",
+  "aliases": [
+   "tahajjud",
+   "tahajud",
+   "qiyam al-layl",
+   "qiyamul layl",
+   "qiyam",
+   "praying at night",
+   "waking up to pray at night",
+   "last third of the night",
+   "standing at night in prayer",
+   "night vigil",
+   "prayer before dawn",
+   "how to pray tahajjud",
+   "virtue of tahajjud",
+   "tahajjut",
+   "teheccud",
+   "qiyaam",
+   "praying in the small hours",
+   "praying in the middle of the night",
+   "gave up my night prayers",
+   "praying while everyone sleeps",
+   "Allah descends to the lowest heaven",
+   "dua in the final hours of night",
+   "midnight prayer",
+   "waking my wife to pray at night",
+   "satan ties knots while I sleep",
+   "sleepy but want to pray at night",
+   "how many rakahs at night"
+  ],
+  "facets": [
+   {
+    "label": "Rising at night in the Quran",
+    "key": [
+     "17:79",
+     "73:2",
+     "73:6",
+     "32:16",
+     "32:17",
+     "51:17"
+    ]
+   },
+   {
+    "label": "The best prayer after the obligatory",
+    "key": [
+     "Sahih Muslim 1163a",
+     "Sahih al-Bukhari 1131"
+    ]
+   },
+   {
+    "label": "The last third of the night",
+    "key": [
+     "Sahih al-Bukhari 1145",
+     "Sahih Muslim 757a",
+     "Jami` at-Tirmidhi 3579"
+    ]
+   },
+   {
+    "label": "How the Prophet prayed at night",
+    "key": [
+     "Sahih al-Bukhari 1130",
+     "Sahih al-Bukhari 1147"
+    ]
+   },
+   {
+    "label": "Rising for it and keeping it up",
+    "key": [
+     "Sahih al-Bukhari 1142",
+     "Sahih al-Bukhari 1152",
+     "Sunan Abi Dawud 1308",
+     "Jami` at-Tirmidhi 2485"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 1142": "Allah's Messenger (ﷺ) said,",
+   "Jami` at-Tirmidhi 2485": "It was said that the Messenger of Allah"
+  },
+  "related": [
+   "witr",
+   "taraweeh",
+   "laylat-al-qadr",
+   "supplication",
+   "seeking-forgiveness"
+  ]
+ },
+ {
+  "id": "witr",
+  "title": "The Witr prayer",
+  "scope": "the odd-numbered prayer that ends the night; how many units; the qunut; making it up",
+  "aliases": [
+   "witr",
+   "witir",
+   "vitr",
+   "witr prayer",
+   "qunut",
+   "qunoot",
+   "qunoot supplication",
+   "supplication in witr",
+   "how many rakahs is witr",
+   "is witr obligatory",
+   "last prayer of the night",
+   "witr after isha",
+   "missed witr",
+   "odd rakah prayer",
+   "vitir",
+   "witar",
+   "kunut",
+   "single rakah after isha",
+   "three rakahs after isha",
+   "odd number of rakahs",
+   "one last rakah before sleeping",
+   "prayer that closes the night",
+   "allahumma ihdini",
+   "dua in the last rakah"
+  ],
+  "facets": [
+   {
+    "label": "How strongly it is urged",
+    "key": [
+     "Jami` at-Tirmidhi 453",
+     "Sahih al-Bukhari 1178",
+     "Sunan Abi Dawud 1420"
+    ]
+   },
+   {
+    "label": "The last prayer of the night",
+    "key": [
+     "Sahih al-Bukhari 998",
+     "Sahih Muslim 755a",
+     "Sahih al-Bukhari 996",
+     "Jami` at-Tirmidhi 470"
+    ]
+   },
+   {
+    "label": "How many rakʿahs",
+    "key": [
+     "Sahih al-Bukhari 990",
+     "Sunan Abi Dawud 1422",
+     "Sunan an-Nasa'i 1699"
+    ]
+   },
+   {
+    "label": "The Qunūt supplication",
+    "key": [
+     "Sunan Abi Dawud 1425",
+     "Sunan an-Nasa'i 1747"
+    ]
+   },
+   {
+    "label": "When missed, and on a journey",
+    "key": [
+     "Sunan Abi Dawud 1431",
+     "Sahih al-Bukhari 1000"
+    ]
+   }
+  ],
+  "related": [
+   "night-prayer",
+   "sunnah-prayers",
+   "taraweeh",
+   "supplication"
+  ]
+ },
+ {
+  "id": "istikhara",
+  "title": "The prayer for guidance (Istikhārah)",
+  "scope": "asking Allah to choose when deciding something: marriage, a job, a move; the prayer and its supplication; consulting",
+  "aliases": [
+   "istikhara",
+   "istikharah",
+   "istekhara",
+   "istikhara supplication",
+   "prayer for a decision",
+   "making a hard decision",
+   "cannot decide what to do",
+   "asking Allah to choose for me",
+   "guidance in a decision",
+   "choosing between two options",
+   "unsure about a decision",
+   "two rakahs before a decision",
+   "istakhara",
+   "istihara",
+   "istikhaarah",
+   "prayer before accepting a proposal",
+   "unsure whether to marry him",
+   "choosing between two jobs",
+   "major life decision",
+   "struggling to make up my mind",
+   "sign after praying for guidance",
+   "deciding where to live",
+   "asking for advice before deciding",
+   "second thoughts after deciding",
+   "afraid of choosing wrong"
+  ],
+  "facets": [
+   {
+    "label": "The prayer and its supplication",
+    "key": [
+     "Sahih al-Bukhari 1166"
+    ]
+   },
+   {
+    "label": "The Companions asking Allah to choose",
+    "key": [
+     "Sunan Ibn Majah 1557"
+    ]
+   },
+   {
+    "label": "Consult, then rely on Allah",
+    "key": [
+     "3:159",
+     "42:38"
+    ]
+   },
+   {
+    "label": "Allah knows what is good for you",
+    "key": [
+     "2:216",
+     "28:68"
+    ]
+   },
+   {
+    "label": "At peace with what follows",
+    "key": [
+     "65:3",
+     "Sahih Muslim 2664"
+    ]
+   }
+  ],
+  "related": [
+   "trust-in-allah",
+   "supplication",
+   "divine-decree",
+   "marriage",
+   "contentment"
+  ]
+ },
+ {
+  "id": "shortening-prayer",
+  "title": "Shortening the prayer on a journey",
+  "scope": "qasr",
+  "aliases": [
+   "qasr",
+   "qasr prayer",
+   "shortening prayers",
+   "shortening the prayer when traveling",
+   "traveler's prayer",
+   "praying two rakahs while traveling",
+   "prayer on a trip",
+   "how many days can I shorten",
+   "how far to travel to shorten",
+   "musafir prayer",
+   "prayers while travelling",
+   "praying while traveling",
+   "sunnah prayers on a journey",
+   "qasar",
+   "kasr",
+   "safar namaz",
+   "praying on a road trip",
+   "praying at the airport",
+   "shortening on a long flight",
+   "on vacation do I pray in full",
+   "prayers while staying in a hotel",
+   "four rakahs become two",
+   "shorter prayers away from home",
+   "half prayers when travelling",
+   "how many miles counts as travel",
+   "work trip prayers",
+   "how long a stay counts as travel"
+  ],
+  "facets": [
+   {
+    "label": "The verse and the gift of shortening",
+    "key": [
+     "4:101",
+     "Sahih Muslim 686a"
+    ]
+   },
+   {
+    "label": "Two rakʿahs on a journey",
+    "key": [
+     "Sahih Muslim 687a",
+     "Sahih al-Bukhari 350",
+     "Sahih al-Bukhari 1102",
+     "Sahih Muslim 688a"
+    ]
+   },
+   {
+    "label": "How far and how long a stay",
+    "key": [
+     "Sahih al-Bukhari 1081",
+     "Sahih al-Bukhari 1080",
+     "Sahih Muslim 691",
+     "Sahih al-Bukhari 1089"
+    ]
+   },
+   {
+    "label": "Praying the full four on a journey",
+    "key": [
+     "Sahih al-Bukhari 1084",
+     "Sahih al-Bukhari 1090"
+    ]
+   },
+   {
+    "label": "The sunnah prayers on a journey",
+    "key": [
+     "Sahih Muslim 689a",
+     "Sahih al-Bukhari 1104"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 689a": "I said: They are engaged in glorifying Allah,"
+  },
+  "related": [
+   "combining-prayers",
+   "travel",
+   "who-may-not-fast",
+   "prayer-times"
+  ]
+ },
+ {
+  "id": "combining-prayers",
+  "title": "Combining two prayers",
+  "scope": "on a journey, in rain, at Arafah and Muzdalifah",
+  "aliases": [
+   "combining prayers",
+   "combine prayers when traveling",
+   "joining prayers",
+   "jam between prayers",
+   "pray zuhr and asr together",
+   "pray maghrib and isha together",
+   "combining prayers in rain",
+   "combine prayers at work",
+   "combining at Arafah and Muzdalifah",
+   "praying two prayers together",
+   "combining dhuhr and asr",
+   "combining prayers at home",
+   "pray asr early with dhuhr",
+   "delay maghrib and pray it with isha",
+   "maghrib and isha at the same time",
+   "merging prayers",
+   "exam clashes with dhuhr and asr",
+   "long shift at work prayers",
+   "surgeon in a long operation",
+   "prayers during a heavy storm",
+   "jam taqdim",
+   "jam takhir"
+  ],
+  "facets": [
+   {
+    "label": "On a journey",
+    "key": [
+     "Sahih al-Bukhari 1107",
+     "Sahih al-Bukhari 1111",
+     "Sahih al-Bukhari 1106",
+     "Sahih Muslim 706a"
+    ]
+   },
+   {
+    "label": "In Madinah without fear or journey",
+    "key": [
+     "Sahih Muslim 705b",
+     "Sahih al-Bukhari 543"
+    ]
+   },
+   {
+    "label": "At ʿArafah and Muzdalifah",
+    "key": [
+     "Sahih al-Bukhari 1662",
+     "Sahih al-Bukhari 1673"
+    ]
+   },
+   {
+    "label": "Each prayer otherwise in its time",
+    "key": [
+     "4:103",
+     "Sahih al-Bukhari 1682",
+     "Sunan Abi Dawud 441"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 1662": "I said to him, \"If you want to follow"
+  },
+  "related": [
+   "shortening-prayer",
+   "travel",
+   "prayer-times",
+   "rites-of-hajj",
+   "prayer-of-the-sick"
+  ]
+ },
+ {
+  "id": "prayer-of-the-sick",
+  "title": "Praying when sick or unable to stand",
+  "scope": "pray standing, if you cannot then sitting",
+  "aliases": [
+   "praying while sick",
+   "praying sitting down",
+   "praying in a chair",
+   "cannot stand in prayer",
+   "sick and cannot stand to pray",
+   "praying lying down",
+   "praying in the hospital",
+   "unable to prostrate",
+   "praying with an injury",
+   "praying after surgery",
+   "too ill to pray",
+   "disabled prayer",
+   "elderly praying sitting",
+   "knee pain in prayer",
+   "praying in bed",
+   "back pain when I bow",
+   "pregnant and struggling to prostrate",
+   "praying in a wheelchair",
+   "prayer with a broken leg",
+   "dizzy when standing in prayer",
+   "bedridden",
+   "praying by nodding my head",
+   "arthritis in my knees",
+   "sick and missing my usual worship",
+   "wudu in a hospital bed",
+   "chronic illness and prayer",
+   "kneeling on the floor hurts"
+  ],
+  "facets": [
+   {
+    "label": "Standing, then sitting, then on the side",
+    "key": [
+     "Sahih al-Bukhari 1117"
+    ]
+   },
+   {
+    "label": "The Prophet praying seated",
+    "key": [
+     "Sahih al-Bukhari 688",
+     "Sahih al-Bukhari 1118",
+     "Sahih al-Bukhari 664"
+    ]
+   },
+   {
+    "label": "The reward when illness holds one back",
+    "key": [
+     "Sahih al-Bukhari 2996"
+    ]
+   },
+   {
+    "label": "No burden beyond ability",
+    "key": [
+     "2:286",
+     "64:16",
+     "22:78",
+     "Sahih al-Bukhari 7288"
+    ]
+   },
+   {
+    "label": "Purifying when ill",
+    "key": [
+     "4:43"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 664": "So Abu Bakr came out to lead the prayer."
+  },
+  "related": [
+   "tayammum",
+   "medicine",
+   "illness-as-expiation",
+   "combining-prayers",
+   "how-to-pray"
+  ]
+ },
+ {
+  "id": "forgetting-in-prayer",
+  "title": "Forgetfulness in the prayer (sujūd as-sahw)",
+  "scope": "the prostration of forgetfulness",
+  "aliases": [
+   "sujud as-sahw",
+   "sajdah sahw",
+   "sajda sahw",
+   "sahw",
+   "prostration of forgetfulness",
+   "forgot how many rakahs",
+   "unsure how many rakahs",
+   "mistake in prayer",
+   "doubt in prayer",
+   "lost count in prayer",
+   "added an extra rakah",
+   "forgot the tashahhud",
+   "forgot a rakah",
+   "missed a rakah",
+   "prostration for a mistake",
+   "sujood sahw",
+   "sajda sahu",
+   "sujud sahwi",
+   "third or fourth rakah",
+   "was it two rakahs or three",
+   "prayed five instead of four",
+   "gave salam before the prayer was complete",
+   "stood up instead of sitting",
+   "forgot the middle sitting",
+   "restart my prayer after a mistake",
+   "keep losing count of my rakahs",
+   "two extra prostrations at the end",
+   "imam made a mistake"
+  ],
+  "facets": [
+   {
+    "label": "When unsure how many rakʿahs",
+    "key": [
+     "Sahih Muslim 571a",
+     "Sahih al-Bukhari 401",
+     "Jami` at-Tirmidhi 398",
+     "Sahih al-Bukhari 1232"
+    ]
+   },
+   {
+    "label": "Missing the first sitting",
+    "key": [
+     "Sahih al-Bukhari 1224"
+    ]
+   },
+   {
+    "label": "Ending the prayer too early",
+    "key": [
+     "Sahih al-Bukhari 1227",
+     "Sahih Muslim 574a"
+    ]
+   },
+   {
+    "label": "Praying an extra rakʿah",
+    "key": [
+     "Sahih al-Bukhari 1226"
+    ]
+   },
+   {
+    "label": "Forgetfulness is pardoned",
+    "key": [
+     "2:286",
+     "Sunan Ibn Majah 2045"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 401": "When he turned his face to us he said,"
+  },
+  "related": [
+   "how-to-pray",
+   "humility-in-prayer",
+   "whispers-of-satan",
+   "missed-prayers"
+  ]
+ },
+ {
+  "id": "eid-prayer",
+  "title": "The ʿĪd prayers",
+  "scope": "and the etiquette of Eid",
+  "aliases": [
+   "eid",
+   "eid al-fitr prayer",
+   "eid al-adha prayer",
+   "eid ul fitr",
+   "sunnah of eid",
+   "etiquette of eid",
+   "how the eid prayer is performed",
+   "what to do on eid day",
+   "eid takbir",
+   "women going to eid prayer",
+   "eid celebration",
+   "eid sermon",
+   "eating before eid prayer",
+   "bayram",
+   "hari raya",
+   "idul fitri",
+   "lebaran",
+   "eidgah",
+   "festival prayer",
+   "holiday prayer",
+   "the two Muslim holidays",
+   "end of Ramadan celebration",
+   "seven takbirs in the first rakah",
+   "girls singing on the holiday",
+   "fasting on the day of the festival",
+   "different route back from the prayer"
+  ],
+  "facets": [
+   {
+    "label": "Two festivals given to the Muslims",
+    "key": [
+     "Sunan Abi Dawud 1134",
+     "Sahih al-Bukhari 952"
+    ]
+   },
+   {
+    "label": "How the ʿĪd prayer is offered",
+    "key": [
+     "Sahih al-Bukhari 956",
+     "Sahih al-Bukhari 964",
+     "Sunan Abi Dawud 1149",
+     "Sunan Abi Dawud 1147",
+     "Sunan Abi Dawud 1153"
+    ]
+   },
+   {
+    "label": "Women and girls come out too",
+    "key": [
+     "Sahih al-Bukhari 971",
+     "Sahih Muslim 890a"
+    ]
+   },
+   {
+    "label": "Eating, and the way there and back",
+    "key": [
+     "Sahih al-Bukhari 953",
+     "Jami` at-Tirmidhi 542",
+     "Sahih al-Bukhari 986"
+    ]
+   },
+   {
+    "label": "Takbīr, and no fasting on ʿĪd",
+    "key": [
+     "2:185",
+     "Sahih al-Bukhari 1990"
+    ]
+   },
+   {
+    "label": "On ʿĪd al-Aḍḥā, prayer before sacrifice",
+    "key": [
+     "108:2",
+     "Sahih al-Bukhari 951"
+    ]
+   }
+  ],
+  "related": [
+   "zakat-al-fitr",
+   "sacrifice",
+   "friday-prayer",
+   "dhul-hijjah",
+   "fasting-ramadan"
+  ]
+ },
+ {
+  "id": "mosques",
+  "title": "Mosques",
+  "scope": "building them, their etiquette, the prayer on entering, women going to the mosque",
+  "aliases": [
+   "masjid",
+   "masajid",
+   "going to the masjid",
+   "building a mosque",
+   "etiquette of the mosque",
+   "entering the mosque",
+   "supplication for entering the mosque",
+   "tahiyyat al-masjid",
+   "tahiyyatul masjid",
+   "two rakahs on entering the mosque",
+   "women going to the mosque",
+   "can women pray in the mosque",
+   "garlic and onion mosque",
+   "the three mosques",
+   "supplication for entering the masjid",
+   "mosque rules",
+   "musjid",
+   "mesjid",
+   "masjed",
+   "pray two before sitting down",
+   "eating garlic before going to pray",
+   "Aqsa in Jerusalem"
+  ],
+  "facets": [
+   {
+    "label": "The houses of Allah and building them",
+    "key": [
+     "9:18",
+     "24:36",
+     "72:18",
+     "Sahih al-Bukhari 450",
+     "Sahih Muslim 671"
+    ]
+   },
+   {
+    "label": "On entering and leaving",
+    "key": [
+     "Sahih al-Bukhari 444",
+     "Sahih Muslim 713a"
+    ]
+   },
+   {
+    "label": "The etiquette of the mosque",
+    "key": [
+     "7:31",
+     "Sahih Muslim 285",
+     "Sahih Muslim 564a",
+     "Sahih Muslim 568a",
+     "Sahih al-Bukhari 415"
+    ]
+   },
+   {
+    "label": "Women going to the mosque",
+    "key": [
+     "Sahih Muslim 442a",
+     "Sunan Abi Dawud 567",
+     "Sahih Muslim 443a"
+    ]
+   },
+   {
+    "label": "The three mosques",
+    "key": [
+     "Sahih al-Bukhari 1189",
+     "Sahih al-Bukhari 1190"
+    ]
+   }
+  ],
+  "related": [
+   "congregational-prayer",
+   "friday-prayer",
+   "itikaf",
+   "adhan",
+   "women-in-islam"
+  ]
+ },
+ {
+  "id": "how-to-pray",
+  "title": "How the prayer is performed",
+  "scope": "pray as you have seen me pray; al-Fatihah; the tashahhud",
+  "aliases": [
+   "steps of the prayer",
+   "description of the prayer",
+   "method of prayer",
+   "learn to pray",
+   "teach me to pray",
+   "the Prophet's way of praying",
+   "reciting al-fatihah in prayer",
+   "what to recite in prayer",
+   "tashahhud",
+   "at-tahiyyat",
+   "what to say in ruku",
+   "what to say in sujud",
+   "raising the hands in prayer",
+   "pillars of the prayer",
+   "prayer positions",
+   "new convert or revert learning to pray",
+   "how to read namaz",
+   "unit of prayer",
+   "body posture in prayer",
+   "what to say in sujood",
+   "where to put my hands when standing",
+   "forehead and nose on the ground",
+   "words said when bowing and prostrating",
+   "opening takbir",
+   "subhana rabbiyal azeem",
+   "reciting Fatiha behind the imam",
+   "ending the prayer with salam",
+   "attahiyat",
+   "tashahud"
+  ],
+  "facets": [
+   {
+    "label": "Pray as you have seen me pray",
+    "key": [
+     "Sahih al-Bukhari 631",
+     "Sahih al-Bukhari 757",
+     "Sunan Abi Dawud 61"
+    ]
+   },
+   {
+    "label": "How the Prophet stood, bowed and prostrated",
+    "key": [
+     "Sahih al-Bukhari 828",
+     "Sahih Muslim 498",
+     "Sahih al-Bukhari 812",
+     "Sahih al-Bukhari 740",
+     "Sahih al-Bukhari 735",
+     "Jami` at-Tirmidhi 257"
+    ]
+   },
+   {
+    "label": "Reciting al-Fātiḥah",
+    "key": [
+     "Sahih al-Bukhari 756",
+     "Sahih Muslim 395a",
+     "Sunan an-Nasa'i 922"
+    ]
+   },
+   {
+    "label": "What is said in each posture",
+    "key": [
+     "Sunan Abi Dawud 871",
+     "Sahih al-Bukhari 744",
+     "Sahih al-Bukhari 794"
+    ]
+   },
+   {
+    "label": "The tashahhud, the blessings and the salām",
+    "key": [
+     "Sahih al-Bukhari 835",
+     "Sahih al-Bukhari 6357",
+     "Sahih Muslim 588a",
+     "Sahih Muslim 582"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 631": "Then he asked us to go back to our families",
+   "Sahih al-Bukhari 757": "The man said, \"By Him Who sent you",
+   "Sahih al-Bukhari 835": "The Prophet (ﷺ) said, \"Don't say As-Salam be on Allah,",
+   "Sahih al-Bukhari 6357": "we said, 'O Allah's Messenger (ﷺ)! We know how"
+  },
+  "related": [
+   "obligation-of-prayer",
+   "humility-in-prayer",
+   "wudu",
+   "forgetting-in-prayer",
+   "sunnah-prayers"
+  ]
+ },
+ {
+  "id": "missed-prayers",
+  "title": "Missed prayers",
+  "scope": "whoever sleeps through or forgets a prayer",
+  "aliases": [
+   "qada prayers",
+   "qadha",
+   "qaza prayer",
+   "make up missed prayers",
+   "forgot to pray",
+   "forgetting to pray",
+   "overslept fajr",
+   "slept through fajr",
+   "slept through a prayer",
+   "prayer time has passed",
+   "late prayer",
+   "woke up after sunrise",
+   "delayed a prayer on purpose",
+   "overslept and missed Fajr",
+   "alarm did not go off for fajr",
+   "slept through my alarm",
+   "missed asr at work",
+   "napped through maghrib",
+   "asleep before praying isha",
+   "backlog of missed prayers",
+   "qaza umri",
+   "kaza",
+   "caught one rakah before sunrise",
+   "which missed prayer to pray first",
+   "guilty for missing a prayer",
+   "busy and the prayer time passed",
+   "missed the fajr sunnah"
+  ],
+  "facets": [
+   {
+    "label": "Pray it when you remember",
+    "key": [
+     "20:14",
+     "Sahih al-Bukhari 597",
+     "Jami` at-Tirmidhi 177"
+    ]
+   },
+   {
+    "label": "The Prophet making up a prayer",
+    "key": [
+     "Sahih al-Bukhari 595",
+     "Sahih al-Bukhari 596"
+    ]
+   },
+   {
+    "label": "No blame for sleep or forgetting",
+    "key": [
+     "Sunan Abi Dawud 441",
+     "Sunan an-Nasa'i 3432"
+    ]
+   },
+   {
+    "label": "Letting the time pass knowingly",
+    "key": [
+     "4:103",
+     "19:59",
+     "107:4",
+     "107:5",
+     "Sahih al-Bukhari 553",
+     "19:60"
+    ]
+   },
+   {
+    "label": "Catching one rakʿah in time",
+    "key": [
+     "Sahih al-Bukhari 579"
+    ]
+   },
+   {
+    "label": "Missed sunnah, Witr and night prayers",
+    "key": [
+     "Jami` at-Tirmidhi 423",
+     "Sunan Abi Dawud 1431",
+     "Sahih Muslim 747"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 595": "The Prophet (ﷺ) got up when the edge",
+   "Sahih al-Bukhari 596": "On the day of Al-Khandaq"
+  },
+  "related": [
+   "prayer-times",
+   "obligation-of-prayer",
+   "forgetting-in-prayer",
+   "menstruation",
+   "repentance"
+  ]
+ },
+ {
+  "id": "what-breaks-the-prayer",
+  "title": "What breaks the prayer",
+  "scope": "speaking, losing wudu, movement; what is disliked: glancing about, hands on the hips, praying when food is served",
+  "aliases": [
+   "what invalidates the prayer",
+   "nullifiers of prayer",
+   "does it break my prayer",
+   "what breaks salah",
+   "is my prayer still valid",
+   "speaking in salah",
+   "moving a lot in prayer",
+   "carrying a child in prayer",
+   "mubtilat as-salah",
+   "disliked acts in prayer",
+   "makruh in salah",
+   "praying when food is served",
+   "passed wind during prayer",
+   "looking up at the sky in prayer",
+   "talked by accident while praying",
+   "farted while praying",
+   "think I passed gas in prayer",
+   "replying to someone in mid prayer",
+   "returning a greeting during prayer",
+   "fidgeting during prayer",
+   "glancing around in salah",
+   "praying while hungry with food ready",
+   "holding my pee while praying",
+   "things that ruin my prayer"
+  ],
+  "facets": [
+   {
+    "label": "Speaking in the prayer",
+    "key": [
+     "2:238",
+     "Sahih al-Bukhari 1200",
+     "Sahih Muslim 537a",
+     "Sahih al-Bukhari 1199",
+     "Sahih al-Bukhari 1203"
+    ]
+   },
+   {
+    "label": "Losing wuḍūʾ during the prayer",
+    "key": [
+     "Sahih al-Bukhari 135",
+     "Sahih al-Bukhari 137",
+     "Sunan Abi Dawud 1114"
+    ]
+   },
+   {
+    "label": "Movement that was allowed",
+    "key": [
+     "Sahih al-Bukhari 516",
+     "Sunan Abi Dawud 921",
+     "Sunan Abi Dawud 922",
+     "Sahih al-Bukhari 1207"
+    ]
+   },
+   {
+    "label": "Glancing, looking up, hands on hips",
+    "key": [
+     "Sahih al-Bukhari 751",
+     "Sahih al-Bukhari 750",
+     "Sahih al-Bukhari 1220"
+    ]
+   },
+   {
+    "label": "When food is served or nature calls",
+    "key": [
+     "Sahih Muslim 560a",
+     "Sahih al-Bukhari 673"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 537a": "Talking to persons is not fitting during the prayer",
+   "Sahih Muslim 560a": "No prayer can be (rightly said) when the food is there"
+  },
+  "related": [
+   "forgetting-in-prayer",
+   "humility-in-prayer",
+   "how-to-pray",
+   "what-breaks-wudu",
+   "sutrah"
+  ]
+ },
+ {
+  "id": "leading-the-prayer",
+  "title": "The imām and those behind him",
+  "scope": "who leads, following the imam and not going ahead of him, keeping it light, where followers stand, women leading women",
+  "aliases": [
+   "leading the prayer",
+   "most entitled to be imam",
+   "imam of the prayer",
+   "following the imam",
+   "praying behind the imam",
+   "imamah in prayer",
+   "can a woman lead the prayer",
+   "woman imam for other women",
+   "reciting fatihah behind the imam",
+   "imam prays sitting",
+   "going ahead of the imam",
+   "raising the head before the imam",
+   "imam makes the prayer too long",
+   "where does the follower stand",
+   "muqtadi",
+   "mamum",
+   "best reciter leads the prayer",
+   "leading my family in prayer",
+   "moving before the imam does",
+   "imam recites very long surahs",
+   "standing beside the imam",
+   "wife praying behind her husband",
+   "silent or reciting behind the imam",
+   "praying next to my wife at home",
+   "becoming an imam",
+   "mother leading her daughters in prayer",
+   "the imam"
+  ],
+  "facets": [
+   {
+    "label": "Who has most right to lead",
+    "key": [
+     "Sahih Muslim 673a",
+     "Sahih al-Bukhari 628",
+     "Sahih al-Bukhari 692"
+    ]
+   },
+   {
+    "label": "Following the imām, standing or seated",
+    "key": [
+     "Sahih al-Bukhari 691",
+     "Sahih al-Bukhari 689",
+     "Sahih Muslim 426",
+     "Sahih al-Bukhari 683"
+    ]
+   },
+   {
+    "label": "The imām keeps the prayer light",
+    "key": [
+     "Sahih al-Bukhari 703",
+     "Sahih al-Bukhari 705",
+     "Sahih al-Bukhari 707"
+    ]
+   },
+   {
+    "label": "Where the followers stand",
+    "key": [
+     "Sahih al-Bukhari 699",
+     "Sahih al-Bukhari 380",
+     "Sahih Muslim 660b",
+     "Sahih Muslim 440a"
+    ]
+   },
+   {
+    "label": "A woman leading her household",
+    "key": [
+     "Sunan Abi Dawud 592"
+    ]
+   },
+   {
+    "label": "Reciting behind the imām",
+    "key": [
+     "7:204",
+     "Sahih al-Bukhari 756",
+     "Sahih Muslim 395a",
+     "Sunan Ibn Majah 846",
+     "Sunan Ibn Majah 850",
+     "Sunan Abi Dawud 826"
+    ]
+   }
+  ],
+  "related": [
+   "congregational-prayer",
+   "prayer-rows",
+   "joining-the-prayer-late",
+   "how-to-pray",
+   "friday-prayer"
+  ],
+  "at": {
+   "Sahih al-Bukhari 689": "Pray standing if he prays standing and bow",
+   "Sahih al-Bukhari 683": "Allah's Messenger (ﷺ) sat beside Abu Bakr",
+   "Sahih al-Bukhari 705": "The Prophet said thrice"
+  }
+ },
+ {
+  "id": "joining-the-prayer-late",
+  "title": "Joining the prayer late",
+  "scope": "arriving after the imam began: walking calmly, joining him as he is, catching a rak'ah, completing what was missed",
+  "aliases": [
+   "came late to the prayer",
+   "latecomer to the prayer",
+   "masbuq",
+   "masbooq",
+   "catching the rakah",
+   "caught the imam in ruku",
+   "running to catch the prayer",
+   "congregation already started when I arrived",
+   "completing missed rakahs after the imam",
+   "joined in the second rakah",
+   "arrived late for congregation",
+   "what you missed complete it",
+   "missed the first rakah with the imam",
+   "caught only the end of Friday prayer",
+   "walked in while everyone was already praying",
+   "imam was in sujood when I arrived",
+   "running late for salah",
+   "rushing to the mosque for prayer",
+   "rakahs left over after the imam finishes",
+   "arrived late for jumuah",
+   "only caught the last rakah",
+   "one rakah before the time runs out",
+   "joined halfway through the prayer",
+   "missed part of the congregation prayer"
+  ],
+  "facets": [
+   {
+    "label": "Walking to it calmly",
+    "key": [
+     "Sahih al-Bukhari 636",
+     "Sahih al-Bukhari 635"
+    ]
+   },
+   {
+    "label": "Joining the imām as he is",
+    "key": [
+     "Jami` at-Tirmidhi 591",
+     "Sunan Abi Dawud 893",
+     "Sahih al-Bukhari 783"
+    ]
+   },
+   {
+    "label": "What counts as catching the prayer",
+    "key": [
+     "Sahih al-Bukhari 580",
+     "Sahih Muslim 607b",
+     "Sunan an-Nasa'i 558"
+    ]
+   },
+   {
+    "label": "Catching one rakʿah of Friday",
+    "key": [
+     "Sunan Ibn Majah 1123",
+     "Sunan Ibn Majah 1121"
+    ]
+   },
+   {
+    "label": "One rakʿah before the time ends",
+    "key": [
+     "Sahih al-Bukhari 579",
+     "Sahih al-Bukhari 556"
+    ]
+   }
+  ],
+  "related": [
+   "congregational-prayer",
+   "leading-the-prayer",
+   "prayer-rows",
+   "missed-prayers",
+   "friday-prayer"
+  ]
+ },
+ {
+  "id": "qiblah",
+  "title": "Facing the qiblah",
+  "scope": "facing the Ka'bah in prayer, the change from Jerusalem, when the direction is unknown, voluntary prayer on a mount",
+  "aliases": [
+   "qiblah",
+   "qibla",
+   "kiblat",
+   "direction of prayer",
+   "facing the wrong way in salah",
+   "change of the qiblah",
+   "prayed in the wrong direction",
+   "do not know the qiblah direction",
+   "which way to face when praying",
+   "finding the qiblah",
+   "praying on a mount",
+   "qiblah on a plane",
+   "tahwil al-qiblah",
+   "compass for the prayer direction",
+   "lost and cannot find the prayer direction",
+   "why do Muslims face Makkah",
+   "praying towards the kaaba",
+   "kibla",
+   "qibla direction in a hotel room",
+   "qibla app was wrong",
+   "found out I faced the wrong direction",
+   "praying in a moving car or train",
+   "prayed toward Jerusalem before Makkah"
+  ],
+  "facets": [
+   {
+    "label": "Turn your face to the Sacred Mosque",
+    "key": [
+     "2:144",
+     "2:149",
+     "2:150",
+     "Sahih al-Bukhari 6251"
+    ]
+   },
+   {
+    "label": "The change from Jerusalem",
+    "key": [
+     "2:142",
+     "2:143",
+     "Sahih al-Bukhari 399",
+     "Sahih al-Bukhari 403"
+    ]
+   },
+   {
+    "label": "When the direction is unknown or approximate",
+    "key": [
+     "2:115",
+     "Jami` at-Tirmidhi 345",
+     "Jami` at-Tirmidhi 342"
+    ]
+   },
+   {
+    "label": "Voluntary prayer on a mount",
+    "key": [
+     "Sahih al-Bukhari 400",
+     "Sahih al-Bukhari 1000",
+     "Sahih Muslim 700c"
+    ]
+   },
+   {
+    "label": "Righteousness is more than a direction",
+    "key": [
+     "2:177"
+    ]
+   }
+  ],
+  "related": [
+   "how-to-pray",
+   "kaaba-and-makkah",
+   "al-aqsa-and-jerusalem",
+   "sutrah",
+   "travel"
+  ],
+  "at": {
+   "Sahih al-Bukhari 6251": "When you stand for prayer, perform ablution properly"
+  }
+ },
+ {
+  "id": "prostration-of-recitation",
+  "title": "Prostration of recitation and thanks",
+  "scope": "prostrating at the verses of prostration: which they are, what is said; the prostration of thanks at good news",
+  "aliases": [
+   "prostration of recitation",
+   "sajdat at-tilawah",
+   "sajda tilawat",
+   "sujud at-tilawah",
+   "surahs with a sajdah",
+   "places of sajdah in the Quran",
+   "sajdah in Surah Sad",
+   "prostrating while reciting",
+   "what to say in sajdah tilawah",
+   "is sajdah tilawah compulsory",
+   "sujud ash-shukr",
+   "sajdah shukr",
+   "prostration of gratitude",
+   "prostration of thanks",
+   "prostrating at good news",
+   "heard a verse of sajdah",
+   "sajdah symbol in the Quran",
+   "sajda when hearing recitation",
+   "prostrating out of happiness",
+   "got good news and want to prostrate",
+   "thanking Allah with a sajdah",
+   "prostrate when I pass my exam",
+   "reached a sajdah while reading",
+   "sujood to thank Allah"
+  ],
+  "facets": [
+   {
+    "label": "Some of the verses of prostration",
+    "key": [
+     "32:15",
+     "41:37",
+     "53:62",
+     "96:19",
+     "7:206",
+     "17:109"
+    ]
+   },
+   {
+    "label": "The Prophet prostrated at them",
+    "key": [
+     "Sahih al-Bukhari 1075",
+     "Sahih al-Bukhari 1071",
+     "Sahih Muslim 578c",
+     "Sahih al-Bukhari 766",
+     "Sahih al-Bukhari 1069",
+     "Sunan an-Nasa'i 957"
+    ]
+   },
+   {
+    "label": "When the prostration was left",
+    "key": [
+     "Sahih al-Bukhari 1072",
+     "Sahih al-Bukhari 1077"
+    ]
+   },
+   {
+    "label": "What is said, and its merit",
+    "key": [
+     "Jami` at-Tirmidhi 3425",
+     "Jami` at-Tirmidhi 3424",
+     "Sahih Muslim 81a"
+    ]
+   },
+   {
+    "label": "Prostrating in thanks at good news",
+    "key": [
+     "Sunan Abi Dawud 2774",
+     "Sunan Ibn Majah 1393",
+     "Sunan Ibn Majah 1392"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 1077": "When we recite the verses of Sajda",
+   "Jami` at-Tirmidhi 3424": "Record for me a reward with You for it"
+  },
+  "related": [
+   "forgetting-in-prayer",
+   "reciting-quran",
+   "how-to-pray",
+   "gratitude",
+   "pondering-the-quran"
+  ]
+ },
+ {
+  "id": "eclipse-prayer",
+  "title": "The eclipse prayer",
+  "scope": "the sun and moon are two signs, not eclipsed for anyone's death; the long prayer, charity and supplication",
+  "aliases": [
+   "eclipse",
+   "solar eclipse",
+   "lunar eclipse",
+   "eclipse of the sun",
+   "eclipse of the moon",
+   "salat al-kusuf",
+   "salat al-khusuf",
+   "kusuf",
+   "khusuf",
+   "giving charity during an eclipse",
+   "how to pray the eclipse prayer",
+   "blood moon",
+   "sun eclipsed when Ibrahim died",
+   "sun and moon two signs of Allah",
+   "sky went dark in the daytime",
+   "eclipse bad omen",
+   "scared of the eclipse",
+   "eclipse superstition",
+   "sun covered by the moon",
+   "is an eclipse a punishment",
+   "kusoof",
+   "length of the eclipse prayer",
+   "is the sun disappearing a sign"
+  ],
+  "facets": [
+   {
+    "label": "Two signs, not for anyone's death",
+    "key": [
+     "41:37",
+     "Sahih al-Bukhari 1043",
+     "Sahih al-Bukhari 1048",
+     "Sahih al-Bukhari 1041"
+    ]
+   },
+   {
+    "label": "The long prayer and its bowings",
+    "key": [
+     "Sahih al-Bukhari 1044",
+     "Sahih al-Bukhari 1051",
+     "Sahih al-Bukhari 1047",
+     "Sahih al-Bukhari 1065",
+     "Sahih al-Bukhari 1040"
+    ]
+   },
+   {
+    "label": "Calling the people together",
+    "key": [
+     "Sahih al-Bukhari 1045"
+    ]
+   },
+   {
+    "label": "Sermon, charity and supplication",
+    "key": [
+     "Sahih Muslim 901a",
+     "Sahih al-Bukhari 1059",
+     "Sahih al-Bukhari 1063",
+     "Sahih al-Bukhari 1054"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 901a": "The sun and the moon are two signs"
+  },
+  "related": [
+   "rain-prayer",
+   "sunnah-prayers",
+   "congregational-prayer",
+   "reflecting-on-creation"
+  ]
+ },
+ {
+  "id": "rain-prayer",
+  "title": "Praying for rain; wind and thunder",
+  "scope": "the prayer for rain and its supplications; what to say at rain, wind and thunder; rain is not from the stars",
+  "aliases": [
+   "special prayer for rain",
+   "salat al-istisqa",
+   "istisqa",
+   "asking Allah for rain",
+   "drought and no rain",
+   "dua when it rains",
+   "what to say when it thunders",
+   "thunder and lightning",
+   "dua for strong wind",
+   "cursing the wind",
+   "storm",
+   "rain because of a star",
+   "rain is a mercy",
+   "no rain for months",
+   "crops dying without rain",
+   "standing in the rain",
+   "too much rain and flooding",
+   "scared of thunder",
+   "hurricane",
+   "tornado",
+   "thunderstorm",
+   "angry at the wind and bad weather",
+   "hearing thunder"
+  ],
+  "facets": [
+   {
+    "label": "Asking forgiveness and asking for rain",
+    "key": [
+     "71:10",
+     "71:11",
+     "11:52",
+     "42:28"
+    ]
+   },
+   {
+    "label": "The prayer for rain",
+    "key": [
+     "Sahih al-Bukhari 1024",
+     "Sahih al-Bukhari 1012",
+     "Sunan Abi Dawud 1165",
+     "Sunan Abi Dawud 1173"
+    ]
+   },
+   {
+    "label": "The supplication for rain",
+    "key": [
+     "Sahih al-Bukhari 1013",
+     "Sahih al-Bukhari 1031",
+     "Sunan Abi Dawud 1169"
+    ]
+   },
+   {
+    "label": "When rain falls",
+    "key": [
+     "Sahih al-Bukhari 1032",
+     "Sahih Muslim 898"
+    ]
+   },
+   {
+    "label": "At wind, clouds and thunder",
+    "key": [
+     "13:13",
+     "Sahih Muslim 899b",
+     "Jami` at-Tirmidhi 2252",
+     "Sunan Abi Dawud 5097",
+     "Al-Adab Al-Mufrad 723"
+    ]
+   },
+   {
+    "label": "Rain is from Allah, not the stars",
+    "key": [
+     "56:69",
+     "Sahih al-Bukhari 846"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 1165": "went out wearing old clothes",
+   "Sunan Abi Dawud 1173": "He then raised his hands, and kept raising them",
+   "Sahih al-Bukhari 846": "whoever said that the rain was due to the Blessings"
+  },
+  "related": [
+   "eclipse-prayer",
+   "supplication",
+   "seeking-forgiveness",
+   "fortune-tellers-and-omens",
+   "tawassul"
+  ]
+ },
+ {
+  "id": "prayer-rows",
+  "title": "The rows in prayer",
+  "scope": "straightening the rows and closing gaps, the first row and right side, the women's rows, praying alone behind a row",
+  "aliases": [
+   "straightening the rows",
+   "prayer rows",
+   "closing the gaps in the row",
+   "gaps between worshippers",
+   "standing shoulder to shoulder in prayer",
+   "feet touching in the row",
+   "first row",
+   "front row in the mosque",
+   "saff",
+   "saff in salah",
+   "right side of the row",
+   "women's rows",
+   "women standing behind the men",
+   "praying alone behind the row",
+   "rows like the angels",
+   "how close to stand beside someone praying",
+   "someone's feet touching mine in prayer",
+   "lining up for prayer",
+   "crooked rows in the mosque",
+   "standing alone at the back in prayer",
+   "person next to me leaves a gap",
+   "best row for men and women",
+   "women praying at the back",
+   "straight lines in salah",
+   "reward of the front row"
+  ],
+  "facets": [
+   {
+    "label": "Straighten the rows, close the gaps",
+    "key": [
+     "Sahih al-Bukhari 723",
+     "Sahih al-Bukhari 719",
+     "Sahih al-Bukhari 717",
+     "Sahih al-Bukhari 725",
+     "Sunan Abi Dawud 666"
+    ]
+   },
+   {
+    "label": "Rows like the rows of angels",
+    "key": [
+     "37:165",
+     "Sahih Muslim 430a"
+    ]
+   },
+   {
+    "label": "The first row and the right side",
+    "key": [
+     "Sahih al-Bukhari 615",
+     "Sahih Muslim 438a",
+     "Sunan Ibn Majah 997",
+     "Sunan Abi Dawud 671",
+     "Sahih Muslim 709"
+    ]
+   },
+   {
+    "label": "Where the women stand",
+    "key": [
+     "Sahih Muslim 440a",
+     "Sahih al-Bukhari 380"
+    ]
+   },
+   {
+    "label": "Praying alone behind the row",
+    "key": [
+     "Sunan Abi Dawud 682",
+     "Sunan Ibn Majah 1003",
+     "Sahih al-Bukhari 783"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 430a": "Why don't you draw yourselves up in rows as angels do",
+   "Sunan Ibn Majah 1003": "He finished the prayer and saw a man on his own"
+  },
+  "related": [
+   "congregational-prayer",
+   "leading-the-prayer",
+   "joining-the-prayer-late",
+   "mosques",
+   "how-to-pray"
+  ]
+ },
+ {
+  "id": "sutrah",
+  "title": "The sutrah (barrier in prayer)",
+  "scope": "a barrier in front of the one praying, its height and nearness, passing in front of him, what cuts the prayer",
+  "aliases": [
+   "sutrah",
+   "sutra",
+   "barrier in front when praying",
+   "object in front while praying",
+   "passing in front of someone praying",
+   "walking in front of a praying person",
+   "crossing in front of a worshipper",
+   "someone walked in front of me praying",
+   "stopping someone passing in front",
+   "woman donkey and black dog",
+   "what cuts the prayer",
+   "height of the sutrah",
+   "praying toward a pillar",
+   "child walks in front while I pray",
+   "kids running in front while I pray",
+   "putting a bag in front when praying",
+   "praying behind a chair or wall",
+   "wife lying in front while I pray",
+   "need to walk past someone praying",
+   "blocking someone from passing while I pray",
+   "dog passes in front of my prayer",
+   "does a woman passing cut the prayer",
+   "how far from the wall to pray"
+  ],
+  "facets": [
+   {
+    "label": "Praying toward something in front",
+    "key": [
+     "Sahih al-Bukhari 494",
+     "Sunan Abi Dawud 698",
+     "Sahih al-Bukhari 507",
+     "Sahih al-Bukhari 502"
+    ]
+   },
+   {
+    "label": "Its height, and standing near it",
+    "key": [
+     "Sahih Muslim 500a",
+     "Sahih Muslim 499a",
+     "Sahih al-Bukhari 496"
+    ]
+   },
+   {
+    "label": "Passing in front of one who prays",
+    "key": [
+     "Sahih al-Bukhari 510"
+    ]
+   },
+   {
+    "label": "Stopping one who tries to pass",
+    "key": [
+     "Sahih Muslim 505",
+     "Sahih Muslim 506a",
+     "Sunan Abi Dawud 708"
+    ]
+   },
+   {
+    "label": "What cuts the prayer and what does not",
+    "key": [
+     "Sahih Muslim 510a",
+     "Sahih al-Bukhari 511",
+     "Sahih Muslim 511",
+     "Sahih al-Bukhari 493",
+     "Sahih al-Bukhari 382"
+    ]
+   }
+  ],
+  "related": [
+   "qiblah",
+   "what-breaks-the-prayer",
+   "how-to-pray",
+   "humility-in-prayer",
+   "mosques"
+  ]
+ },
+ {
+  "id": "prayers-of-need-and-repentance",
+  "title": "Prayers of need, repentance and tasbīḥ",
+  "scope": "two rak'ahs at a time of need, after a sin and after wudu; the prayer of glorification (salat at-tasbih)",
+  "aliases": [
+   "salat al-hajah",
+   "salatul hajat",
+   "prayer of need",
+   "prayer in time of need",
+   "salat at-tawbah",
+   "prayer of repentance",
+   "two rakahs after a sin",
+   "salat at-tasbih",
+   "salatul tasbeeh",
+   "four rakahs of tasbih",
+   "prayer after wudu",
+   "tahiyyat al-wudu",
+   "two rakahs after ablution",
+   "hajah prayer",
+   "special prayer when I desperately need something",
+   "what to pray after committing a sin",
+   "praying two rakats for forgiveness",
+   "salatul tawbah",
+   "tasbih namaz",
+   "praying when distressed",
+   "prayer to solve my problems",
+   "namaz for a wish to come true",
+   "extra prayer after making wudu"
+  ],
+  "facets": [
+   {
+    "label": "Turning to prayer in need",
+    "key": [
+     "2:153",
+     "2:45",
+     "Sunan Abi Dawud 1319",
+     "Sunan Ibn Majah 1385"
+    ]
+   },
+   {
+    "label": "Praying after a sin",
+    "key": [
+     "3:135",
+     "11:114",
+     "Sunan Abi Dawud 1521",
+     "Sahih al-Bukhari 526"
+    ]
+   },
+   {
+    "label": "Two rakʿahs after wuḍūʾ",
+    "key": [
+     "Sahih al-Bukhari 1149",
+     "Sahih al-Bukhari 159",
+     "Sahih Muslim 234a"
+    ]
+   },
+   {
+    "label": "The prayer of glorification (tasbīḥ)",
+    "key": [
+     "Sunan Abi Dawud 1297",
+     "Sunan Ibn Majah 1386"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 1521": "When a servant (of Allah) commits a sin",
+   "Sahih al-Bukhari 159": "If anyone performs ablution like that of mine",
+   "Sunan Abi Dawud 1297": "you should pray four rak'ahs",
+   "Sunan Ibn Majah 1385": "So he told him to perform ablution"
+  },
+  "related": [
+   "istikhara",
+   "repentance",
+   "sunnah-prayers",
+   "night-prayer",
+   "wudu"
+  ]
+ },
+ {
+  "id": "irregular-bleeding-and-nifas",
+  "title": "Bleeding after birth and between periods",
+  "scope": "bleeding after childbirth and how long prayer is left; bleeding outside the period: she washes and prays",
+  "aliases": [
+   "bleeding after giving birth",
+   "bleeding after childbirth",
+   "postpartum bleeding",
+   "lochia",
+   "forty days after giving birth",
+   "when to pray again after childbirth",
+   "irregular bleeding",
+   "abnormal bleeding",
+   "bleeding that does not stop",
+   "prolonged bleeding",
+   "mustahadah",
+   "spotting after my period",
+   "spotting between periods",
+   "brown discharge after my period",
+   "telling period blood from other blood",
+   "istihadah",
+   "nifas",
+   "postnatal bleeding",
+   "bleeding between periods",
+   "still bleeding after ten days",
+   "praying with continuous bleeding",
+   "light spotting can I pray",
+   "period came twice this month",
+   "praying again after having a baby",
+   "bleeding after a c-section",
+   "yellow discharge",
+   "fasting while spotting",
+   "intimacy during irregular bleeding",
+   "istihaza"
+  ],
+  "facets": [
+   {
+    "label": "Bleeding that is not the period",
+    "key": [
+     "Sahih al-Bukhari 306",
+     "Sahih al-Bukhari 325"
+    ]
+   },
+   {
+    "label": "Telling the two apart",
+    "key": [
+     "Sunan an-Nasa'i 215",
+     "Sunan Abi Dawud 274",
+     "Sunan Abi Dawud 307"
+    ]
+   },
+   {
+    "label": "Washing, and wuḍūʾ for each prayer",
+    "key": [
+     "Sahih al-Bukhari 228",
+     "Sahih al-Bukhari 327",
+     "Sunan Abi Dawud 297",
+     "Sunan an-Nasa'i 213"
+    ]
+   },
+   {
+    "label": "Worship and marriage during it",
+    "key": [
+     "Sahih al-Bukhari 2037",
+     "Sunan Abi Dawud 310"
+    ]
+   },
+   {
+    "label": "After childbirth",
+    "key": [
+     "Jami` at-Tirmidhi 139",
+     "Sunan Abi Dawud 312",
+     "Sahih Muslim 1209"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 228": "Perform ablution for every prayer"
+  },
+  "related": [
+   "menstruation",
+   "ghusl",
+   "what-breaks-wudu",
+   "combining-prayers",
+   "purity-and-impurity"
+  ]
+ }
+]

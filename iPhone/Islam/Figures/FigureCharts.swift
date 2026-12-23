@@ -222,7 +222,7 @@ struct FigureRing: Equatable {
         Part(name, (Double(month - 1) + (from - 1) / 30) / 12, (Double(month - 1) + to / 30) / 12, paint, note)
     }
 
-    static let months = ["Muharram", "Safar", "Rabi\u{2018} I", "Rabi\u{2018} II", "Jumada I", "Jumada II", "Rajab", "Sha\u{2018}ban", "Ramadan", "Shawwal", "Dhul-Qa\u{2018}dah", "Dhul-Hijjah"]
+    static let months = ["Muḥarram", "Ṣafar", "Rabīʿ I", "Rabīʿ II", "Jumādā I", "Jumādā II", "Rajab", "Shaʿbān", "Ramaḍān", "Shawwāl", "Dhul-Qaʿdah", "Dhul-Ḥijjah"]
 }
 
 struct FigureRingView: View {

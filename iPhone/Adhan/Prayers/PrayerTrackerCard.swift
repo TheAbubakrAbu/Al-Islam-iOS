@@ -457,7 +457,7 @@ private struct TrackerWeekStrip: View {
     let select: (Date) -> Void
 
     var body: some View {
-        let accent = settings.accentColor.accent2
+        let accent = settings.adhanInk(.tracker)
         let calendar = Calendar.current
 
         HStack(spacing: 0) {
@@ -562,13 +562,14 @@ private struct TrackerSunnahRow: View {
 
     var body: some View {
         let prayed = settings.sunnahPrayed(on: day)
-        let accent = settings.accentColor.accent2
+        let accent = settings.adhanInk(.tracker)
+        let chip = settings.adhanChip(.tracker)
 
         Menu {
             TrackerSunnahMenuItems(day: day)
         } label: {
             HStack(spacing: 12) {
-                AccentIconChip(systemImage: "sparkles", tint: accent, size: 26)
+                AccentIconChip(systemImage: "sparkles", tint: chip.fill, size: 26, glyph: chip.glyph)
 
                 // The dots and the count under the name when the line can't hold all three at full
                 // size, rather than the name shrinking (Abu, 2026-12-10: "it's chopped"). 28: the old
@@ -722,7 +723,8 @@ struct PrayerTrackerSection: View {
                         }
                     } label: {
                         HStack(spacing: 12) {
-                            AccentIconChip(systemImage: "chart.bar.xaxis", tint: settings.accentColor.accent2, size: 26)
+                            AccentIconChip(systemImage: "chart.bar.xaxis", tint: settings.adhanChip(.tracker).fill, size: 26,
+                                           glyph: settings.adhanChip(.tracker).glyph)
 
                             Text("History & Insights")
                                 .font(.subheadline.weight(.semibold))
@@ -758,7 +760,7 @@ struct PrayerTrackerSection: View {
                         .monospacedDigit()
                 }
                 .font(.caption2.weight(.semibold))
-                .foregroundColor(settings.accentColor.accent2)
+                .foregroundColor(settings.adhanInk(.tracker))
             }
         }
     }
@@ -968,7 +970,7 @@ struct TrackerRingBadge: View {
             } else if prayed == total {
                 Image(systemName: "checkmark")
                     .font(.system(size: size * 0.3, weight: .bold))
-                    .foregroundColor(marks.allSatisfy { $0 == .onTime } ? PrayerMark.onTime.tint : settings.accentColor.accent2)
+                    .foregroundColor(marks.allSatisfy { $0 == .onTime } ? PrayerMark.onTime.tint : settings.adhanInk(.tracker))
             } else {
                 Text("\(prayed)/\(total)".localizedDigits)
                     .font(.system(size: size * 0.27, weight: .semibold).monospacedDigit())

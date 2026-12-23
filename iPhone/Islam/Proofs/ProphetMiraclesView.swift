@@ -124,7 +124,7 @@ struct ProphetMiraclesView: View {
                         systemImage: "staroflife.fill",
                         headline: "We have already sent Our messengers with clear evidences.",
                         source: "Quran 57:25",
-                        message: "Every prophet was given something his people could not explain away, and it was always chosen to speak to them: sorcery in Egypt, medicine among the people of Isa, language among the Arabs. Read in that order, the signs given to Muhammad (peace and blessings be upon him) are not an odd claim to assess on their own. They are the last entry in a pattern Muslims, Jews and Christians already accept, and most of them were seen by crowds and reported by named witnesses.",
+                        message: "Every prophet was given something his people could not explain away, and it was always chosen to speak to them: sorcery in Egypt, medicine among the people of ʿĪsā, language among the Arabs. Read in that order, the signs given to Muḥammad (peace and blessings be upon him) are not an odd claim to assess on their own. They are the last entry in a pattern Muslims, Jews and Christians already accept, and most of them were seen by crowds and reported by named witnesses.",
                         stats: [
                             ResourceHeroStat("\(Self.entries.count)", "articles"),
                             ResourceHeroStat("\(grouped.count)", "groups"),
@@ -161,7 +161,7 @@ struct ProphetMiraclesView: View {
                             .article("GodPillarView"),
                             .provingIslam,
                         ],
-                        footer: "Suggested by Yaqeen Institute (\u{201C}The Physical Miracles of Prophet Muhammad\u{201D}), islammessage.org and mysalahmat.com, with their permission. The verses and narrations are quoted from the Quran and hadith collections bundled in this app."
+                        footer: "Suggested by Yaqeen Institute (\u{201C}The Physical Miracles of Prophet Muḥammad\u{201D}), islammessage.org and mysalahmat.com, with their permission. The verses and narrations are quoted from the Quran and hadith collections bundled in this app."
                     )
                 } else {
                     let matches = results

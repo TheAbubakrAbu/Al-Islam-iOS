@@ -287,12 +287,12 @@ VISUAL_WORDS = {"ArticleStat", "ArticleChainLink", "ArticleVersus", "Side", "Art
 # guides' spelling: missed at first, so 24 guides opened their Diagrams version with no summary).
 LEAD_RE = re.compile(r"(?<![\w.])ArticleLead\(\s*(?:verbatim:\s*|articleMarkdown:\s*)?(" + STR + r")\s*\)", re.S)
 # Headings as a contents list shows them: sentence capitals, the small words small, and the tab's
-# transliteration (Scripts/transliteration.py), which ALL-CAPS headings cannot show.
+# transliteration (Scripts/transliteration_marks.py), which ALL-CAPS headings cannot show.
 CONTENTS_SMALL = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on", "or", "the", "to",
-                  "with", "vs"}
+                  "with", "vs", "ibn", "bint"}
 CONTENTS_UPPER = {"ce", "bce", "ah", "bh", "ai", "ii", "iii", "iv", "dna", "uk", "us"}
 # The article, alone or after "wa" (and): al-, ar-, as- ... wal-, was- ...
-ARTICLE_PREFIX_RE = re.compile(r"^((?:w)?a(?:l|r|s|sh|t|th|d|dh|z|n))-(?=\w)")
+ARTICLE_PREFIX_RE = re.compile(r"^((?:w)?a(?:l|r|s|sh|t|th|d|dh|z|n|ṣ|ḍ|ṭ|ẓ))-(?=\w)")
 QUOTE_RE = re.compile(r"(?:ScriptureQuote|(?<!\w)\.quote)\(\s*text:\s*(" + STR + r")", re.S)
 # The same card's Arabic (`arabic:` after the text). It goes to the section's SEARCH-ONLY Arabic
 # (`"arabic"` in the pack, 2026-11-24, Abu: "Searching up Arabic or for verses and Hadiths in Islam
@@ -1211,13 +1211,13 @@ def table_text(call: str) -> list:
 
 
 def contents_title(heading: str) -> str:
-    """A section heading as the contents show it: "NUMBER OF UNITS (RAK‘AH)" -> "Number of Units (Rak‘ah)",
-    "TAWHEED AR-RUBOOBIYYAH" -> "TawHeed ar-Ruboobiyyah"."""
-    import transliteration
+    """A section heading as the contents show it: "NUMBER OF UNITS (RAKʿAH)" -> "Number of Units (Rakʿah)",
+    "TAWḤĪD AR-RUBŪBIYYAH" -> "Tawḥīd ar-Rubūbiyyah"."""
+    import transliteration_marks
 
     def capital(word):
         for i, c in enumerate(word):
-            if c.isalpha():
+            if c.isalpha() and c not in "ʿʾ":
                 return word[:i] + c.upper() + word[i + 1:]
         return word
 
@@ -1242,7 +1242,7 @@ def contents_title(heading: str) -> str:
             out.append(low[:at] + (prefix.group(1) if i else prefix.group(1).capitalize()) + "-" + capital(low[at + prefix.end():]))
         else:
             out.append(compound(low))
-    return transliteration.prose(" ".join(out))
+    return transliteration_marks.mark(" ".join(out))
 
 
 def view_block(case: str, args: str):
@@ -1477,6 +1477,7 @@ def file_articles(path, tajweed=False):
     """The articles of one source file, each {"id", "title", "sections"}; an article written twice also
     carries "_minutes" (short, long) and "_words" (short, long) for the tools (popped before the pack).
     `tajweed`: a file of interface text (TAJWEED_SOURCES, PAGE_SOURCES), read peeled of `String(localized:)`."""
+    import transliteration_marks
     found = []
     if True:
         src = tajweed_body(path.read_text()) if tajweed else path.read_text()
@@ -1680,6 +1681,12 @@ def file_articles(path, tajweed=False):
                     hits.append((m.start(), "visual", ("link", None, False)))
             if path in PAGE_SOURCES:
                 hits += page_hits(src, body)
+            # A picture's words reach the page through the catalog, which marks them; here they are joined into
+            # sentences no catalog key matches, so they are marked as they are joined. (The interface-text pages
+            # are marked line by line in `mark_interface_text`, which keeps their keys.)
+            if not tajweed:
+                hits = [(at, kind, transliteration_marks.mark(line) if kind == "computed" else line)
+                        for at, kind, line in hits]
             # A section header IS a Text(...), so it matches twice - keep the heading, drop the twin.
             headings = {pos for pos, kind, _ in hits if kind == "heading"}
             hits = [h for h in hits if not (h[1] == "text" and h[0] in headings)]
@@ -1950,6 +1957,45 @@ def write_figure_homes():
     print(f"{out.relative_to(ROOT)}: {len(homes)} figures in {len({p for v in homes.values() for p in v})} pages")
 
 
+def mark_interface_text(items):
+    """The pages written as interface text (TAJWEED_SOURCES, PAGE_SOURCES, the qiraat profiles) keep plain
+    catalog keys in their source and show the catalog's English, which carries the transliteration's marks. The
+    pack holds what the page shows, and beside it the keys (`titleKey`, `headingKey`, `textKey`) that
+    `IslamArticle.translatedForSearch` looks the page up by in the other languages."""
+    import transliteration_marks as marks
+    catalog = json.loads((ROOT / "Resources/Localizable.xcstrings").read_text(encoding="utf-8"))["strings"]
+    english = {}
+    for key, entry in catalog.items():
+        value = entry.get("localizations", {}).get("en", {}).get("stringUnit", {}).get("value")
+        if value:
+            english.setdefault(key.replace("\u2019", "'"), value)
+    interface = {a["id"] for path in TAJWEED_SOURCES + PAGE_SOURCES for a in file_articles(path, tajweed=True)}
+    interface |= {a["id"] for a in qiraat_profile_articles()}
+
+    def shown(line, own):
+        value = english.get(line.replace("\u2019", "'"))
+        return value if value is not None else marks.mark(line) if own else line
+
+    changed = 0
+    for article in items:
+        own = article["id"] in interface
+        title = shown(article["title"], own)
+        if title != article["title"]:
+            if own:
+                article["titleKey"] = article["title"]
+            article["title"] = title
+        for section in article["sections"]:
+            heading = shown(section["heading"], own) if section["heading"] else ""
+            text = "\n".join(shown(line, own).replace("\u2019", "'") for line in section["text"].split("\n"))
+            for name, value in (("heading", heading), ("text", text)):
+                if value != section[name]:
+                    changed += 1
+                    if own:
+                        section[name + "Key"] = section[name]
+                    section[name] = value
+    print(f"{changed} headings and texts read as the pages show them, {len(interface)} pages of interface text")
+
+
 def main():
     write_figure_homes()
     if "--homes" in sys.argv:
@@ -1965,6 +2011,7 @@ def main():
     for a in items:
         for key in ("_minutes", "_words", "_contents", "_visuals", "_cards"):
             a.pop(key, None)
+    mark_interface_text(items)
     payload = json.dumps({"version": 1, "articles": items}, ensure_ascii=False).encode()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     # Raw deflate, no zlib header: what `compression_decode_buffer(COMPRESSION_ZLIB)` reads.

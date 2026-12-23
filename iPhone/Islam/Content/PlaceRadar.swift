@@ -253,7 +253,7 @@ private struct WalkThere: View {
             Text("Each footprint here is \(each) steps.").font(.caption).foregroundStyle(.secondary)
             Text("For each step, once the wudoo’ is done well and only the prayer brings you out, you are raised a degree and a sin is taken away.")
                 .font(.subheadline).fixedSize(horizontal: false, vertical: true)
-            PictureSource("bukhari:647", "Bukhari 647")
+            PictureSource("bukhari:647", "Bukhārī 647")
         }
     }
 }

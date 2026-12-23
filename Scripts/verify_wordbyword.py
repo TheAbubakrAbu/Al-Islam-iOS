@@ -11,10 +11,11 @@ Quran text, so a stale or partially-rewritten pack cannot slip through:
      the invariant the reader indexes on. A short array would silently show the
      wrong word's meaning or the wrong word's transliteration;
   5. the two layers agree token for token on which entries are empty, so a word
-     that has a gloss also has a transliteration and vice versa;
-  6. rebuilding from source reproduces the pack byte for byte.
+     that has a gloss also has a transliteration (four words are glossed with their
+     neighbour, and have a transliteration alone);
+  6. rebuilding the glosses from source reproduces them.
 
-Run:  python3 Scripts/verify_wordbyword.py [word-by-word-en.json] [word-by-word-translit.json]
+Run:  python3 Scripts/verify_wordbyword.py [word-by-word-en.json]
 """
 
 from __future__ import annotations
@@ -82,28 +83,28 @@ def main() -> None:
             glosses, latin = entries["en"], entries["tr"]
             if len(glosses) == len(latin):
                 for position, (gloss, translit) in enumerate(zip(glosses, latin)):
-                    if bool(gloss) != bool(translit):
+                    if gloss and not translit:
                         problems.append(
                             f"{surah['id']}:{ayah['id']} token {position + 1}: "
                             f"gloss {gloss!r} but transliteration {translit!r}"
                         )
 
-    # Byte-for-byte reproducibility from source, when the source is reachable.
+    # The glosses rebuild from their source, when it is reachable. The transliteration is written from the Hafs
+    # text (Scripts/quran_transliteration.py), and TransliterationMarksTests holds it to the reader's own line.
     source = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else _builder.DEFAULT_SOURCE
-    translit_source = (pathlib.Path(sys.argv[2]) if len(sys.argv) > 2
-                       else _builder.DEFAULT_TRANSLIT_SOURCE)
-    if source.exists() and translit_source.exists():
-        english, en_failures, _, _ = _builder.build_layer(
+    if source.exists():
+        english, failures, _, _ = _builder.build_layer(
             quran, json.loads(source.read_text(encoding="utf-8")), "e", "english")
-        latin, tr_failures, _, _ = _builder.build_layer(
-            quran, json.loads(translit_source.read_text(encoding="utf-8")), "t", "translit")
-        for line in en_failures + tr_failures:
-            problems.append(f"rebuild: {line}")
-        if {"v": 2, "en": english, "tr": latin} != packed:
-            problems.append("pack does not match a fresh build from source")
+        problems += [f"rebuild: {line}" for line in failures]
+        # The names in a gloss carry the app's marks (Mūsā, Ibrāhīm).
+        import functools
+        import transliteration_packs
+        mark = functools.lru_cache(None)(transliteration_packs.gloss)
+        marked = {surah: [[mark(word) if word else word for word in row] for row in rows] for surah, rows in english.items()}
+        if marked != packed["en"]:
+            problems.append("the glosses do not match a fresh build from source")
     else:
-        missing = [str(p) for p in (source, translit_source) if not p.exists()]
-        print(f"note: source not found ({', '.join(missing)}) - skipped the rebuild check")
+        print(f"note: source not found ({source}) - skipped the rebuild check")
 
     if problems:
         print(f"FAILED: {len(problems)} problem(s)", file=sys.stderr)

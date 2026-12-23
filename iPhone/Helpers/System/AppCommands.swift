@@ -36,6 +36,8 @@ enum AppCommandCenter {
     /// already there, the sidebar ("Search the whole Quran").
     static func focusSearchField() {
         guard let window = keyWindow, let top = topController(in: window) else { return }
+        // A Quran page's field is not on the screen until it is asked for.
+        if top === window.rootViewController, let readerSearch, readerSearch.open() { return }
         var fields: [UITextField] = []
         collectSearchFields(in: top.view, window: window, into: &fields)
         // The page is the trailing column, whichever side that is in the reader's language.
@@ -48,6 +50,10 @@ enum AppCommandCenter {
         let next = fields.firstIndex { $0.isFirstResponder }.map { ($0 + 1) % fields.count } ?? 0
         fields[next].becomeFirstResponder()
     }
+
+    /// The Quran reader on the screen, which brings up a page's search; false in the list, or when it is up
+    /// already, so the fields are looked for as on any other page.
+    static var readerSearch: (id: UUID, open: () -> Bool)?
 
     private static var keyWindow: UIWindow? {
         UIApplication.shared.connectedScenes

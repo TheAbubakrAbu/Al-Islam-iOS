@@ -1,0 +1,2635 @@
+[
+ {
+  "id": "backbiting",
+  "title": "Backbiting",
+  "scope": "ghibah; speaking of someone in their absence what they dislike",
+  "aliases": [
+   "backbiting",
+   "ghibah",
+   "gheebah",
+   "gheebat",
+   "ghiba",
+   "gossip",
+   "talking behind someone's back",
+   "talking behind people's backs",
+   "speaking badly about people",
+   "badmouthing",
+   "talking about people's faults",
+   "eating your brother's flesh",
+   "talking about someone who is absent",
+   "ghibat",
+   "gheeba",
+   "gossiping about a friend",
+   "gossiping about people at work",
+   "venting about someone to a friend",
+   "sitting with people who gossip",
+   "backbiting if it is true",
+   "pointing out someone's flaws to others",
+   "criticizing someone behind their back",
+   "expiation for backbiting",
+   "is it gossip to warn a friend",
+   "defending someone being gossiped about"
+  ],
+  "facets": [
+   {
+    "label": "What backbiting is",
+    "key": [
+     "Jami` at-Tirmidhi 1934"
+    ]
+   },
+   {
+    "label": "How grave it is",
+    "key": [
+     "49:12",
+     "Sunan Abi Dawud 4878",
+     "Sunan Abi Dawud 4875",
+     "Sunan Abi Dawud 4880",
+     "Sunan Abi Dawud 4876"
+    ]
+   },
+   {
+    "label": "Its cost on the Day of Resurrection",
+    "key": [
+     "Sahih Muslim 2581",
+     "Sahih al-Bukhari 2449"
+    ]
+   },
+   {
+    "label": "Defending the one who is absent",
+    "key": [
+     "Jami` at-Tirmidhi 1931",
+     "Sunan Abi Dawud 4883"
+    ]
+   },
+   {
+    "label": "Speaking of a fault for a need",
+    "key": [
+     "4:148",
+     "Sahih al-Bukhari 5364",
+     "Sahih al-Bukhari 6054",
+     "Sahih Muslim 1480p"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2581": "He (the Holy Prophet) said: The poor of my Umma",
+   "Sahih al-Bukhari 6054": "The Prophet (ﷺ) said, \"Admit him. What an evil",
+   "Sahih Muslim 1480p": "Allah's Messenger (ﷺ) said to me: When your period"
+  },
+  "related": [
+   "tale-carrying",
+   "guarding-the-tongue",
+   "suspicion-and-spying",
+   "mockery-and-insults",
+   "rights-of-a-muslim"
+  ]
+ },
+ {
+  "id": "tale-carrying",
+  "title": "Tale-carrying and slander",
+  "scope": "namimah; spreading talk to cause discord; buhtan",
+  "aliases": [
+   "tale-carrying",
+   "tale-bearing",
+   "namimah",
+   "nameemah",
+   "namima",
+   "slander",
+   "buhtan",
+   "false accusation",
+   "spreading rumours",
+   "malicious gossip",
+   "two-faced person",
+   "two-faced people",
+   "turning people against each other",
+   "defamation",
+   "spreading lies about someone",
+   "chugli",
+   "bohtan",
+   "tohmat",
+   "stirring things up between friends",
+   "falsely accused by someone",
+   "accusing an innocent person",
+   "attacking someone's reputation",
+   "sharing unverified news",
+   "verifying news before sharing it",
+   "two-faced friend",
+   "setting friends against each other"
+  ],
+  "facets": [
+   {
+    "label": "The warning against tale-carrying",
+    "key": [
+     "68:11",
+     "Sahih Muslim 105a",
+     "Sahih al-Bukhari 6055"
+    ]
+   },
+   {
+    "label": "What tale-carrying is",
+    "key": [
+     "Sahih Muslim 2606",
+     "Al-Adab Al-Mufrad 425"
+    ]
+   },
+   {
+    "label": "The two-faced person",
+    "key": [
+     "Sahih al-Bukhari 6058",
+     "Sunan Abi Dawud 4873"
+    ]
+   },
+   {
+    "label": "Accusing the innocent (buhtan)",
+    "key": [
+     "4:112",
+     "33:58",
+     "24:23",
+     "Sahih al-Bukhari 6857",
+     "Sunan Abi Dawud 3597"
+    ]
+   },
+   {
+    "label": "When a report or rumour reaches you",
+    "key": [
+     "49:6",
+     "24:12",
+     "24:15",
+     "24:16"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 3597": "He then said: I heard the Messenger of Allah"
+  },
+  "related": [
+   "backbiting",
+   "lying",
+   "reconciling-people",
+   "guarding-the-tongue",
+   "suspicion-and-spying"
+  ]
+ },
+ {
+  "id": "lying",
+  "title": "Lying",
+  "scope": "falsehood; when lying is excused (reconciling people)",
+  "aliases": [
+   "lying",
+   "liar",
+   "telling lies",
+   "kadhib",
+   "kidhb",
+   "white lies",
+   "lying as a joke",
+   "lying to make people laugh",
+   "when is lying allowed",
+   "lying to reconcile",
+   "dishonesty",
+   "untruthful",
+   "false speech",
+   "lied to my parents",
+   "lying to my wife",
+   "lying to my children",
+   "exaggerating when I speak",
+   "lying on my CV",
+   "lying to be kind to someone",
+   "habitual liar",
+   "jhoot",
+   "kizb",
+   "telling half truths",
+   "April Fools pranks",
+   "lying about the Prophet",
+   "lying to make peace between friends"
+  ],
+  "facets": [
+   {
+    "label": "Falsehood and truth in the Quran",
+    "key": [
+     "16:105",
+     "9:119"
+    ]
+   },
+   {
+    "label": "Where lying leads",
+    "key": [
+     "Sahih al-Bukhari 6094",
+     "Sahih al-Bukhari 6096"
+    ]
+   },
+   {
+    "label": "A sign of hypocrisy",
+    "key": [
+     "Sahih al-Bukhari 33"
+    ]
+   },
+   {
+    "label": "Jokes, promises to children and hearsay",
+    "key": [
+     "Sunan Abi Dawud 4990",
+     "Sunan Abi Dawud 4991",
+     "Sunan Abi Dawud 4800",
+     "Sahih Muslim Introduction 5"
+    ]
+   },
+   {
+    "label": "Lying about Allah and His Messenger",
+    "key": [
+     "16:116",
+     "39:60",
+     "Sahih al-Bukhari 107"
+    ]
+   },
+   {
+    "label": "Words said to reconcile people",
+    "key": [
+     "Sahih al-Bukhari 2692",
+     "Sahih Muslim 2605a"
+    ]
+   }
+  ],
+  "related": [
+   "truthfulness",
+   "hypocrisy",
+   "false-testimony",
+   "reconciling-people",
+   "guarding-the-tongue"
+  ]
+ },
+ {
+  "id": "envy",
+  "title": "Envy",
+  "scope": "hasad; do not envy one another; the two cases where envy is allowed",
+  "aliases": [
+   "envy",
+   "envious",
+   "jealousy",
+   "jealous",
+   "hasad",
+   "hasid",
+   "ghibtah",
+   "begrudging",
+   "resenting someone's success",
+   "wishing a blessing removed",
+   "the envier",
+   "hassad",
+   "jelous",
+   "jealosy",
+   "jealous of my friend's success",
+   "jealous of my brother or sister",
+   "cannot be happy for other people's blessings",
+   "people are jealous of me",
+   "hiding my blessings from jealous people",
+   "protection from envy",
+   "jealousy of Yusuf's brothers"
+  ],
+  "facets": [
+   {
+    "label": "Envy in the Quran",
+    "key": [
+     "113:5",
+     "4:54",
+     "2:109"
+    ]
+   },
+   {
+    "label": "Do not envy one another",
+    "key": [
+     "Sahih al-Bukhari 6065",
+     "Sahih Muslim 2563a",
+     "Jami` at-Tirmidhi 2510"
+    ]
+   },
+   {
+    "label": "Ādam's sons and Yūsuf's brothers",
+    "key": [
+     "5:27",
+     "12:8",
+     "12:9"
+    ]
+   },
+   {
+    "label": "The two who may be envied",
+    "key": [
+     "Sahih al-Bukhari 73",
+     "Sahih al-Bukhari 5025"
+    ]
+   },
+   {
+    "label": "Asking Allah and wishing others well",
+    "key": [
+     "4:32",
+     "20:131",
+     "Sahih al-Bukhari 13",
+     "Sahih Muslim 2963c"
+    ]
+   }
+  ],
+  "related": [
+   "comparing-with-others",
+   "contentment",
+   "magic-and-evil-eye",
+   "brotherhood",
+   "gratitude"
+  ]
+ },
+ {
+  "id": "arrogance",
+  "title": "Arrogance and pride",
+  "scope": "kibr; rejecting the truth and looking down on people",
+  "aliases": [
+   "arrogance",
+   "pride",
+   "proud",
+   "kibr",
+   "takabbur",
+   "haughty",
+   "haughtiness",
+   "feeling superior",
+   "better than everyone",
+   "look down on others",
+   "ego",
+   "belittling people",
+   "despising people",
+   "mutakabbir",
+   "ghuroor",
+   "takabur",
+   "magroor",
+   "being cocky",
+   "being a snob",
+   "being pompous",
+   "condescending to people",
+   "refusing to admit I am wrong",
+   "rejecting the truth out of pride",
+   "look down on poor people",
+   "mustard seed of pride",
+   "arrogance of Iblis",
+   "arrogant about my knowledge"
+  ],
+  "facets": [
+   {
+    "label": "What arrogance is",
+    "key": [
+     "Sahih Muslim 91a"
+    ]
+   },
+   {
+    "label": "Allah does not like the arrogant",
+    "key": [
+     "16:23",
+     "31:18",
+     "17:37",
+     "7:146"
+    ]
+   },
+   {
+    "label": "The arrogance of Iblīs",
+    "key": [
+     "2:34",
+     "7:12",
+     "7:13"
+    ]
+   },
+   {
+    "label": "Greatness belongs to Allah alone",
+    "key": [
+     "Sahih Muslim 2620",
+     "Sunan Abi Dawud 4090"
+    ]
+   },
+   {
+    "label": "The end of the arrogant",
+    "key": [
+     "39:72",
+     "28:83",
+     "Sahih al-Bukhari 4918",
+     "Jami` at-Tirmidhi 2492"
+    ]
+   },
+   {
+    "label": "Pride in dress",
+    "key": [
+     "Sahih al-Bukhari 5784"
+    ]
+   }
+  ],
+  "related": [
+   "humility",
+   "boasting-and-self-praise",
+   "showing-off",
+   "jinn-and-satan",
+   "good-character"
+  ]
+ },
+ {
+  "id": "showing-off",
+  "title": "Showing off",
+  "scope": "riya; the minor shirk; doing deeds to be seen",
+  "aliases": [
+   "showing off",
+   "riya",
+   "riyaa",
+   "ostentation",
+   "minor shirk",
+   "hidden shirk",
+   "lesser shirk",
+   "deeds to be seen by people",
+   "praying to impress people",
+   "worship for people's praise",
+   "seeking reputation",
+   "sumah",
+   "insincere worship",
+   "good deeds for attention",
+   "wanting people's praise",
+   "showing off my good deeds",
+   "riyakari",
+   "ria",
+   "dikhawa",
+   "sharing my good deeds on social media",
+   "praying longer when people are watching",
+   "afraid my good deeds are riya",
+   "telling people about my good deeds",
+   "leaving good deeds for fear of riya",
+   "seeking fame through religion",
+   "fake piety"
+  ],
+  "facets": [
+   {
+    "label": "Worship and charity done to be seen",
+    "key": [
+     "4:142",
+     "2:264",
+     "4:38",
+     "107:4",
+     "107:5",
+     "107:6"
+    ]
+   },
+   {
+    "label": "A hidden form of shirk",
+    "key": [
+     "18:110",
+     "Sahih Muslim 2985",
+     "Sunan Ibn Majah 4204"
+    ]
+   },
+   {
+    "label": "Allah exposes the one who shows off",
+    "key": [
+     "Sahih al-Bukhari 6499"
+    ]
+   },
+   {
+    "label": "The first judged on the Last Day",
+    "key": [
+     "Sahih Muslim 1905a"
+    ]
+   },
+   {
+    "label": "Sincerity, and praise that was not sought",
+    "key": [
+     "98:5",
+     "Sahih al-Bukhari 1",
+     "Sahih Muslim 2642a"
+    ]
+   }
+  ],
+  "related": [
+   "sincerity-and-intention",
+   "shirk",
+   "boasting-and-self-praise",
+   "hypocrisy",
+   "humility-in-prayer"
+  ]
+ },
+ {
+  "id": "miserliness-and-greed",
+  "title": "Miserliness and greed",
+  "scope": "bukhl, shuhh, hoarding wealth, love of wealth",
+  "aliases": [
+   "miserliness",
+   "miser",
+   "stingy",
+   "stinginess",
+   "bukhl",
+   "bakhil",
+   "shuhh",
+   "greed",
+   "greedy",
+   "hoarding wealth",
+   "love of money",
+   "love of wealth",
+   "tight-fisted",
+   "refusing to spend",
+   "obsessed with money",
+   "kanjoos",
+   "bakheel",
+   "lalach",
+   "being cheap with my family",
+   "hate spending money",
+   "afraid giving will make me poor",
+   "is saving money hoarding",
+   "penny pinching",
+   "selfish with my money",
+   "withholding money from my family",
+   "greed for power and status",
+   "two wolves among sheep",
+   "rich but never gives"
+  ],
+  "facets": [
+   {
+    "label": "Withholding what Allah has given",
+    "key": [
+     "3:180",
+     "47:38",
+     "4:37"
+    ]
+   },
+   {
+    "label": "Hoarding gold and silver",
+    "key": [
+     "9:34",
+     "9:35",
+     "104:2",
+     "104:3"
+    ]
+   },
+   {
+    "label": "Greed and what it destroys",
+    "key": [
+     "64:16",
+     "Sahih Muslim 2578",
+     "Jami` at-Tirmidhi 2376",
+     "Sunan an-Nasa'i 3110"
+    ]
+   },
+   {
+    "label": "Man's love of wealth",
+    "key": [
+     "89:20",
+     "100:8",
+     "Sahih al-Bukhari 6439"
+    ]
+   },
+   {
+    "label": "The miser and the giver",
+    "key": [
+     "Sahih al-Bukhari 1442",
+     "Sahih al-Bukhari 1443",
+     "Sahih al-Bukhari 1433"
+    ]
+   },
+   {
+    "label": "Seeking refuge from miserliness",
+    "key": [
+     "Sahih al-Bukhari 6365"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 1443": "almsgiver and a miser is like the example of"
+  },
+  "related": [
+   "generosity",
+   "charity",
+   "zakat",
+   "wealth-as-a-test",
+   "love-of-this-world"
+  ]
+ },
+ {
+  "id": "suspicion-and-spying",
+  "title": "Suspicion and spying",
+  "scope": "avoid much assumption; do not spy",
+  "aliases": [
+   "suspicion",
+   "suspicious",
+   "spying",
+   "tajassus",
+   "bad assumptions",
+   "assuming the worst",
+   "thinking badly of people",
+   "bad opinion of people",
+   "snooping",
+   "eavesdropping",
+   "prying",
+   "searching for faults",
+   "invading privacy",
+   "checking my husband's phone",
+   "checking my wife's phone",
+   "giving the benefit of the doubt",
+   "su al-zann",
+   "badgumani",
+   "reading someone's private messages",
+   "overhearing a private conversation",
+   "peeping into someone's house",
+   "jumping to conclusions",
+   "paranoid about people",
+   "distrusting people",
+   "suspecting my spouse without proof",
+   "hiding someone's faults",
+   "being nosy"
+  ],
+  "facets": [
+   {
+    "label": "Avoid much suspicion",
+    "key": [
+     "49:12",
+     "Sahih al-Bukhari 6066"
+    ]
+   },
+   {
+    "label": "Think well and verify first",
+    "key": [
+     "24:12",
+     "17:36",
+     "49:6"
+    ]
+   },
+   {
+    "label": "Do not search out people's faults",
+    "key": [
+     "Sunan Abi Dawud 4888",
+     "Jami` at-Tirmidhi 2032",
+     "Sunan Abi Dawud 4890"
+    ]
+   },
+   {
+    "label": "Eavesdropping and looking into homes",
+    "key": [
+     "Sahih al-Bukhari 7042",
+     "Sahih al-Bukhari 6241"
+    ]
+   },
+   {
+    "label": "Covering a Muslim's faults",
+    "key": [
+     "Sahih al-Bukhari 2442"
+    ]
+   },
+   {
+    "label": "Clearing away grounds for suspicion",
+    "key": [
+     "Sahih al-Bukhari 3281"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 3281": "Two Ansari men passed by, and when they saw"
+  },
+  "related": [
+   "backbiting",
+   "asking-permission",
+   "rights-of-a-muslim",
+   "brotherhood",
+   "tale-carrying"
+  ]
+ },
+ {
+  "id": "mockery-and-insults",
+  "title": "Mockery, insults and name-calling",
+  "scope": "let not a people ridicule another; cursing; foul speech",
+  "aliases": [
+   "mockery",
+   "mocking",
+   "making fun of people",
+   "making fun of someone",
+   "ridicule",
+   "insults",
+   "calling people names",
+   "cursing",
+   "swearing at someone",
+   "swear words",
+   "bad language",
+   "foul language",
+   "profanity",
+   "bullying",
+   "verbal abuse",
+   "teasing my friends",
+   "mocking someone's looks",
+   "body shaming",
+   "hurtful nicknames",
+   "cussing",
+   "swearing when angry",
+   "cyberbullying",
+   "trolling people",
+   "being sarcastic",
+   "insulting someone's parents",
+   "humiliating someone",
+   "gaali",
+   "speaking ill of the dead",
+   "insulting another religion"
+  ],
+  "facets": [
+   {
+    "label": "Do not ridicule or call names",
+    "key": [
+     "49:11",
+     "104:1",
+     "9:79",
+     "Sahih Muslim 2564a"
+    ]
+   },
+   {
+    "label": "Insulting a Muslim",
+    "key": [
+     "Sahih al-Bukhari 48",
+     "Sahih Muslim 2587",
+     "Sahih al-Bukhari 5973"
+    ]
+   },
+   {
+    "label": "Cursing people and things",
+    "key": [
+     "Sahih Muslim 2597",
+     "Sahih Muslim 2599",
+     "Sahih Muslim 2598c"
+    ]
+   },
+   {
+    "label": "Foul and obscene speech",
+    "key": [
+     "Jami` at-Tirmidhi 1977",
+     "Sahih al-Bukhari 6046",
+     "Jami` at-Tirmidhi 2002"
+    ]
+   },
+   {
+    "label": "Mocking Allah, His verses or the believers",
+    "key": [
+     "9:65",
+     "9:66",
+     "83:29"
+    ]
+   },
+   {
+    "label": "Reviling others' gods, and the dead",
+    "key": [
+     "6:108",
+     "Sahih al-Bukhari 1393"
+    ]
+   }
+  ],
+  "related": [
+   "guarding-the-tongue",
+   "backbiting",
+   "controlling-anger",
+   "good-character",
+   "gentleness"
+  ]
+ },
+ {
+  "id": "hypocrisy",
+  "title": "Hypocrisy",
+  "scope": "nifaq; the signs of the hypocrite",
+  "aliases": [
+   "hypocrisy",
+   "hypocrite",
+   "hypocritical",
+   "nifaq",
+   "nifaaq",
+   "munafiq",
+   "munafiqun",
+   "munafiqeen",
+   "munafiqin",
+   "pretending to believe",
+   "pretending to be religious",
+   "fake Muslim",
+   "munafik",
+   "munafiqoon",
+   "double standards in religion",
+   "pretending to be pious",
+   "living a double life",
+   "afraid of being a hypocrite",
+   "worried I am a munafiq",
+   "three signs of a hypocrite",
+   "faking my faith",
+   "faith on the tongue not the heart",
+   "hypocrites in the depths of Hell",
+   "minor and major hypocrisy"
+  ],
+  "facets": [
+   {
+    "label": "The signs of the hypocrite",
+    "key": [
+     "Sahih al-Bukhari 33",
+     "Sahih al-Bukhari 34"
+    ]
+   },
+   {
+    "label": "Belief on the tongue only",
+    "key": [
+     "2:8",
+     "2:9",
+     "2:14",
+     "63:1"
+    ]
+   },
+   {
+    "label": "How the hypocrites pray",
+    "key": [
+     "4:142",
+     "Sahih al-Bukhari 657",
+     "Jami` at-Tirmidhi 160"
+    ]
+   },
+   {
+    "label": "Their end, and the door of repentance",
+    "key": [
+     "4:145",
+     "4:146",
+     "9:68",
+     "57:13"
+    ]
+   },
+   {
+    "label": "Fearing hypocrisy in oneself",
+    "key": [
+     "Sahih Muslim 2750a"
+    ]
+   }
+  ],
+  "related": [
+   "lying",
+   "betrayal",
+   "showing-off",
+   "faith",
+   "low-faith"
+  ]
+ },
+ {
+  "id": "oppression",
+  "title": "Oppression and injustice",
+  "scope": "zulm; the supplication of the oppressed; darkness on the Day of Resurrection",
+  "aliases": [
+   "oppression",
+   "injustice",
+   "zulm",
+   "dhulm",
+   "oppressor",
+   "the oppressed",
+   "tyranny",
+   "tyrant",
+   "treated unjustly",
+   "mistreated",
+   "unjust treatment",
+   "unfair treatment",
+   "abuse of power",
+   "zalim",
+   "mazlum",
+   "usurping rights",
+   "zulum",
+   "mazloom",
+   "zaalim",
+   "being bullied at work",
+   "exploited by someone powerful",
+   "dua of the oppressed",
+   "will my oppressor be punished",
+   "why do oppressors go unpunished",
+   "victim of injustice",
+   "took my land unjustly",
+   "bankrupt of good deeds on Judgment Day",
+   "muflis",
+   "being harassed",
+   "deprived of my rights"
+  ],
+  "facets": [
+   {
+    "label": "Allah wrongs no one and forbids it",
+    "key": [
+     "4:40",
+     "10:44",
+     "Sahih Muslim 2577a"
+    ]
+   },
+   {
+    "label": "Respite for the oppressor, then seizure",
+    "key": [
+     "14:42",
+     "11:102",
+     "Sahih al-Bukhari 4686",
+     "Sahih al-Bukhari 2447"
+    ]
+   },
+   {
+    "label": "The supplication of the oppressed",
+    "key": [
+     "Sahih al-Bukhari 2448"
+    ]
+   },
+   {
+    "label": "Rights settled on the Day of Resurrection",
+    "key": [
+     "Sahih al-Bukhari 2449",
+     "Sahih Muslim 2581",
+     "Sahih Muslim 2582",
+     "Sahih al-Bukhari 2452"
+    ]
+   },
+   {
+    "label": "Helping the oppressed, stopping the oppressor",
+    "key": [
+     "11:113",
+     "Sahih al-Bukhari 2444"
+    ]
+   },
+   {
+    "label": "The one wronged: defence and pardon",
+    "key": [
+     "42:40",
+     "42:41",
+     "42:42",
+     "4:148"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2581": "He (the Holy Prophet) said: The poor of my Umma"
+  },
+  "related": [
+   "justice",
+   "supplication",
+   "resurrection-and-judgment",
+   "forgiving-others",
+   "helping-others"
+  ]
+ },
+ {
+  "id": "betrayal",
+  "title": "Betrayal and breaking promises",
+  "scope": "khiyanah; treachery",
+  "aliases": [
+   "betrayal",
+   "betraying",
+   "treachery",
+   "khiyanah",
+   "khiyana",
+   "breaking promises",
+   "broken promise",
+   "broke a promise",
+   "breaking a covenant",
+   "backstabbing",
+   "traitor",
+   "disloyalty",
+   "ghadr",
+   "breaking my word",
+   "betraying a trust",
+   "going back on my word",
+   "khiyanat",
+   "ghaddar",
+   "bewafa",
+   "stabbed in the back by a friend",
+   "betrayed by a friend",
+   "revealing someone's secret",
+   "betrayed by someone I trusted",
+   "someone who never keeps promises",
+   "someone broke my trust",
+   "disloyal friend",
+   "embezzling money",
+   "misusing what I was entrusted with"
+  ],
+  "facets": [
+   {
+    "label": "Do not betray a trust",
+    "key": [
+     "8:27",
+     "4:107",
+     "Sunan Abi Dawud 3535",
+     "Sahih al-Bukhari 6496"
+    ]
+   },
+   {
+    "label": "Keeping covenants and promises",
+    "key": [
+     "16:91",
+     "13:25",
+     "3:77",
+     "17:34"
+    ]
+   },
+   {
+    "label": "A sign of hypocrisy",
+    "key": [
+     "Sahih al-Bukhari 3178"
+    ]
+   },
+   {
+    "label": "The betrayer on the Day of Resurrection",
+    "key": [
+     "Sahih al-Bukhari 6177",
+     "Sahih al-Bukhari 2227"
+    ]
+   },
+   {
+    "label": "No treachery, even with an enemy",
+    "key": [
+     "8:58",
+     "Sahih al-Bukhari 3166"
+    ]
+   },
+   {
+    "label": "Seeking refuge from treachery",
+    "key": [
+     "Sunan an-Nasa'i 5468"
+    ]
+   }
+  ],
+  "related": [
+   "keeping-promises-and-trusts",
+   "hypocrisy",
+   "lying",
+   "truthfulness",
+   "cheating"
+  ]
+ },
+ {
+  "id": "wastefulness",
+  "title": "Wastefulness and extravagance",
+  "scope": "israf, tabdhir",
+  "aliases": [
+   "wastefulness",
+   "wasteful",
+   "wasting money",
+   "wasting food",
+   "wasting water",
+   "extravagance",
+   "extravagant",
+   "israf",
+   "israaf",
+   "tabdhir",
+   "tabzeer",
+   "overspending",
+   "spending too much money",
+   "squandering wealth",
+   "lavish lifestyle",
+   "living in luxury",
+   "fuzool kharchi",
+   "fazool kharchi",
+   "tabzir",
+   "wasting leftover food",
+   "impulse buying",
+   "lavish wedding",
+   "buying luxuries",
+   "splurging on myself",
+   "spending more than I earn",
+   "wasting water in wudu",
+   "consumerism",
+   "overconsumption"
+  ],
+  "facets": [
+   {
+    "label": "Eat and drink without excess",
+    "key": [
+     "7:31",
+     "6:141",
+     "Sunan Ibn Majah 3605",
+     "Jami` at-Tirmidhi 2380"
+    ]
+   },
+   {
+    "label": "The wasteful and the devils",
+    "key": [
+     "17:26",
+     "17:27"
+    ]
+   },
+   {
+    "label": "Between waste and stinginess",
+    "key": [
+     "25:67",
+     "17:29"
+    ]
+   },
+   {
+    "label": "Wasting wealth",
+    "key": [
+     "Sahih Muslim 1715a",
+     "Sahih al-Bukhari 2408"
+    ]
+   },
+   {
+    "label": "Using only what is needed",
+    "key": [
+     "Sahih al-Bukhari 201",
+     "Sahih Muslim 2084",
+     "Sahih Muslim 2034"
+    ]
+   },
+   {
+    "label": "Asked about every blessing",
+    "key": [
+     "102:8"
+    ]
+   }
+  ],
+  "related": [
+   "moderation",
+   "miserliness-and-greed",
+   "eating-and-drinking",
+   "gratitude",
+   "wealth-as-a-test"
+  ]
+ },
+ {
+  "id": "love-of-this-world",
+  "title": "Attachment to this world",
+  "scope": "dunya versus the Hereafter; zuhd",
+  "aliases": [
+   "dunya",
+   "zuhd",
+   "love of this world",
+   "worldly life",
+   "materialism",
+   "materialistic",
+   "asceticism",
+   "chasing the world",
+   "attached to worldly things",
+   "detachment from the world",
+   "this world and the hereafter",
+   "preferring this life over the hereafter",
+   "worldly distractions",
+   "enjoying this life",
+   "duniya",
+   "dunia",
+   "hubbud dunya",
+   "zuhud",
+   "obsessed with work and status",
+   "chasing money and status",
+   "forgetting the akhirah",
+   "ambition for worldly success",
+   "like a wayfarer in this world",
+   "world is a prison for the believer",
+   "attached to material things",
+   "living only for money and work",
+   "renouncing the world"
+  ],
+  "facets": [
+   {
+    "label": "What the life of this world is",
+    "key": [
+     "57:20",
+     "29:64",
+     "18:46",
+     "3:14"
+    ]
+   },
+   {
+    "label": "The Hereafter is better and lasting",
+    "key": [
+     "28:60",
+     "87:16",
+     "87:17",
+     "Sahih Muslim 2858"
+    ]
+   },
+   {
+    "label": "Whoever makes this world his aim",
+    "key": [
+     "42:20",
+     "17:18",
+     "17:19",
+     "Jami` at-Tirmidhi 2465"
+    ]
+   },
+   {
+    "label": "How little the world weighs with Allah",
+    "key": [
+     "Jami` at-Tirmidhi 2320",
+     "Sahih Muslim 2957a"
+    ]
+   },
+   {
+    "label": "Living here as a traveler (zuhd)",
+    "key": [
+     "Sahih al-Bukhari 6416",
+     "Jami` at-Tirmidhi 2377",
+     "Sunan Ibn Majah 4102",
+     "Sahih Muslim 2956"
+    ]
+   },
+   {
+    "label": "Your lawful share of this world",
+    "key": [
+     "28:77",
+     "7:32"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2957a": "Who amongst you would like to have this for a dirham?"
+  },
+  "related": [
+   "contentment",
+   "wealth-as-a-test",
+   "death",
+   "purpose-of-life",
+   "miserliness-and-greed"
+  ]
+ },
+ {
+  "id": "hard-heartedness",
+  "title": "Hardness of the heart",
+  "scope": "and what softens it",
+  "aliases": [
+   "hard heart",
+   "hardened heart",
+   "heart feels dead",
+   "dead heart",
+   "heart of stone",
+   "qaswah",
+   "qaswat al-qalb",
+   "cold heart",
+   "numb heart",
+   "spiritually numb",
+   "rust on the heart",
+   "sealed heart",
+   "feel nothing in worship",
+   "feel nothing when I pray",
+   "eyes that do not weep",
+   "sangdil",
+   "being heartless",
+   "my heart feels nothing",
+   "indifferent to sin",
+   "sinning without feeling guilty",
+   "desensitized to haram",
+   "causes of a hard heart",
+   "laughing too much deadens the heart",
+   "feeling spiritually dead",
+   "cold and uncaring toward people"
+  ],
+  "facets": [
+   {
+    "label": "Hearts that became hard",
+    "key": [
+     "2:74",
+     "57:16",
+     "39:22",
+     "6:43"
+    ]
+   },
+   {
+    "label": "Sin and heedlessness harden it",
+    "key": [
+     "83:14",
+     "5:13",
+     "Jami` at-Tirmidhi 3334",
+     "Sunan Ibn Majah 4193"
+    ]
+   },
+   {
+    "label": "The Quran and remembrance soften it",
+    "key": [
+     "39:23",
+     "13:28",
+     "8:2",
+     "59:21"
+    ]
+   },
+   {
+    "label": "Remembering death and visiting graves",
+    "key": [
+     "Sunan Abi Dawud 3235",
+     "Jami` at-Tirmidhi 2307"
+    ]
+   },
+   {
+    "label": "A heart without mercy",
+    "key": [
+     "Sahih al-Bukhari 5998",
+     "Sahih al-Bukhari 5997"
+    ]
+   },
+   {
+    "label": "Asking Allah for a humble heart",
+    "key": [
+     "Sunan an-Nasa'i 5442"
+    ]
+   }
+  ],
+  "related": [
+   "softening-the-heart",
+   "sins-and-their-effects",
+   "remembrance-of-allah",
+   "low-faith",
+   "visiting-graves"
+  ]
+ },
+ {
+  "id": "cutting-family-ties",
+  "title": "Cutting the ties of kinship",
+  "scope": "the one who severs will not enter Paradise",
+  "aliases": [
+   "cutting ties",
+   "cutting off relatives",
+   "cutting off family",
+   "cutting off my brother",
+   "cutting off my sister",
+   "severing kinship",
+   "severing family ties",
+   "breaking ties of kinship",
+   "estranged family",
+   "family estrangement",
+   "stopped speaking to relatives",
+   "stopped speaking to my brother",
+   "no contact with family",
+   "boycotting relatives",
+   "disowning family",
+   "toxic relatives",
+   "qata rahmi",
+   "not spoken to my father for years",
+   "toxic family",
+   "blocked my family members",
+   "keeping distance from family",
+   "estranged from my husband's family",
+   "my parents disowned me",
+   "lost touch with my relatives",
+   "never visiting my relatives",
+   "not returning my relatives' calls"
+  ],
+  "facets": [
+   {
+    "label": "Severing kinship in the Quran",
+    "key": [
+     "47:22",
+     "47:23",
+     "13:25",
+     "4:1"
+    ]
+   },
+   {
+    "label": "Its punishment here and hereafter",
+    "key": [
+     "Sahih al-Bukhari 5984",
+     "Sunan Abi Dawud 4902"
+    ]
+   },
+   {
+    "label": "Allah cuts off whoever cuts it",
+    "key": [
+     "Sahih al-Bukhari 5987",
+     "Sahih al-Bukhari 5989"
+    ]
+   },
+   {
+    "label": "When relatives cut you off",
+    "key": [
+     "Sahih al-Bukhari 5991",
+     "Sahih Muslim 2558a"
+    ]
+   },
+   {
+    "label": "Estrangement past three days, and grudges",
+    "key": [
+     "Sahih al-Bukhari 6077",
+     "Sahih Muslim 2565a"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2558a": "Allah's Messenger, I have"
+  },
+  "related": [
+   "ties-of-kinship",
+   "kindness-to-parents",
+   "reconciling-people",
+   "forgiving-others",
+   "brotherhood"
+  ]
+ },
+ {
+  "id": "false-testimony",
+  "title": "False testimony and false oaths",
+  "scope": "shahadat al-zur; the oath that plunges",
+  "aliases": [
+   "false testimony",
+   "false witness",
+   "perjury",
+   "lying under oath",
+   "false oath",
+   "swearing falsely",
+   "shahadat zur",
+   "yamin ghamus",
+   "swearing by Allah on a lie",
+   "lying in court",
+   "concealing testimony",
+   "fake evidence",
+   "hiding the truth as a witness",
+   "jhooti gawahi",
+   "jhooti qasam",
+   "shahadat zoor",
+   "lying to cover for a friend",
+   "signing a false affidavit",
+   "forging a signature",
+   "swore a false oath",
+   "making a false claim in court",
+   "lying to a judge",
+   "the oath that plunges into Hell"
+  ],
+  "facets": [
+   {
+    "label": "Bearing witness truthfully",
+    "key": [
+     "4:135",
+     "25:72",
+     "2:283",
+     "22:30"
+    ]
+   },
+   {
+    "label": "False witness among the greatest sins",
+    "key": [
+     "Sahih al-Bukhari 2654",
+     "Sahih al-Bukhari 2653"
+    ]
+   },
+   {
+    "label": "A false oath to take a right",
+    "key": [
+     "3:77",
+     "Sahih Muslim 137a",
+     "Sahih al-Bukhari 6675",
+     "Sahih al-Bukhari 2369"
+    ]
+   },
+   {
+    "label": "Oaths used to deceive",
+    "key": [
+     "16:94",
+     "58:16",
+     "Sahih al-Bukhari 2087"
+    ]
+   },
+   {
+    "label": "Winning a case by a false claim",
+    "key": [
+     "2:188",
+     "Sahih al-Bukhari 7169"
+    ]
+   }
+  ],
+  "related": [
+   "oaths-and-vows",
+   "testimony-and-contracts",
+   "lying",
+   "justice",
+   "major-sins"
+  ]
+ },
+ {
+  "id": "cheating",
+  "title": "Cheating and fraud",
+  "scope": "whoever cheats is not of us; giving short measure",
+  "aliases": [
+   "fraud",
+   "cheating in business",
+   "cheating in trade",
+   "cheating customers",
+   "cheating people",
+   "cheating in exams",
+   "cheating on a test",
+   "deception",
+   "deceiving people",
+   "ghish",
+   "scam",
+   "short measure",
+   "hiding defects",
+   "selling faulty goods",
+   "tatfif",
+   "swindling",
+   "dhoka",
+   "ghash",
+   "milawat",
+   "plagiarism",
+   "peeking at someone's exam answers",
+   "paying someone to sit my exam",
+   "overcharging customers",
+   "misleading customers",
+   "selling counterfeit goods",
+   "lying to sell something",
+   "tampering with the scales",
+   "cheating"
+  ],
+  "facets": [
+   {
+    "label": "Whoever cheats is not one of us",
+    "key": [
+     "Sunan Ibn Majah 2224",
+     "Sahih Muslim 101"
+    ]
+   },
+   {
+    "label": "Giving short measure",
+    "key": [
+     "83:1",
+     "83:2",
+     "83:3",
+     "11:85",
+     "17:35"
+    ]
+   },
+   {
+    "label": "Hiding a defect in what you sell",
+    "key": [
+     "Sahih al-Bukhari 2079",
+     "Sunan Ibn Majah 2246"
+    ]
+   },
+   {
+    "label": "Taking people's wealth wrongfully",
+    "key": [
+     "4:29",
+     "2:188"
+    ]
+   },
+   {
+    "label": "A ruler who deceives his people",
+    "key": [
+     "Sahih al-Bukhari 7151"
+    ]
+   }
+  ],
+  "related": [
+   "trade-ethics",
+   "lawful-earning",
+   "truthfulness",
+   "betrayal",
+   "bribery"
+  ]
+ },
+ {
+  "id": "bribery",
+  "title": "Bribery",
+  "scope": "the curse on the giver and the taker",
+  "aliases": [
+   "bribery",
+   "bribe",
+   "rishwah",
+   "rishwa",
+   "kickback",
+   "gifts to officials",
+   "gift for a favor",
+   "corrupt officials",
+   "paying to get a job",
+   "paying under the table",
+   "baksheesh",
+   "rishwat",
+   "rashwa",
+   "paying off an official",
+   "bribing an official",
+   "forced to pay a bribe",
+   "difference between a gift and a bribe",
+   "accepting gifts from clients",
+   "hush money",
+   "bribing a judge"
+  ],
+  "facets": [
+   {
+    "label": "The curse on giver and taker",
+    "key": [
+     "Sunan Abi Dawud 3580",
+     "Jami` at-Tirmidhi 1336",
+     "Sunan Ibn Majah 2313"
+    ]
+   },
+   {
+    "label": "Unlawful gain through rulers and judges",
+    "key": [
+     "2:188",
+     "5:42"
+    ]
+   },
+   {
+    "label": "Gifts to those in office",
+    "key": [
+     "Sahih al-Bukhari 7174",
+     "Sunan Abi Dawud 2943",
+     "Sahih Muslim 1833a"
+    ]
+   },
+   {
+    "label": "A gift for interceding",
+    "key": [
+     "Sunan Abi Dawud 3541"
+    ]
+   },
+   {
+    "label": "Sulaymān refuses the queen's gift",
+    "key": [
+     "27:35",
+     "27:36"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 7174": "When he returned (with the money) he said"
+  },
+  "related": [
+   "lawful-earning",
+   "justice",
+   "leadership",
+   "cheating",
+   "oppression"
+  ]
+ },
+ {
+  "id": "major-sins",
+  "title": "The major sins",
+  "scope": "the seven destroyers; what counts as a major sin",
+  "aliases": [
+   "major sins",
+   "kabair",
+   "kabirah",
+   "seven destructive sins",
+   "seven deadly sins",
+   "seven sins",
+   "biggest sins",
+   "gravest sins",
+   "worst sins",
+   "great sins",
+   "mubiqat",
+   "major and minor sins",
+   "serious sins",
+   "enormities",
+   "kabeera",
+   "kabira",
+   "kabaair",
+   "mortal sins",
+   "heinous sins",
+   "does a major sin mean disbelief",
+   "avoiding major sins wipes out minor sins",
+   "greatest of the major sins",
+   "repenting from a major sin"
+  ],
+  "facets": [
+   {
+    "label": "Avoiding them wipes out lesser sins",
+    "key": [
+     "4:31",
+     "53:32",
+     "42:37",
+     "Sahih Muslim 233c"
+    ]
+   },
+   {
+    "label": "The seven that destroy",
+    "key": [
+     "Sahih al-Bukhari 2766"
+    ]
+   },
+   {
+    "label": "The greatest of the major sins",
+    "key": [
+     "Sahih al-Bukhari 2654",
+     "Sahih al-Bukhari 4477",
+     "Sahih al-Bukhari 6675"
+    ]
+   },
+   {
+    "label": "Sins the Quran names together",
+    "key": [
+     "25:68",
+     "6:151"
+    ]
+   },
+   {
+    "label": "Repentance and hope after a major sin",
+    "key": [
+     "25:70",
+     "39:53",
+     "Sahih al-Bukhari 1237",
+     "Jami` at-Tirmidhi 2435",
+     "4:48"
+    ]
+   }
+  ],
+  "related": [
+   "shirk",
+   "repentance",
+   "sins-and-their-effects",
+   "seeking-forgiveness",
+   "intercession"
+  ]
+ },
+ {
+  "id": "guarding-the-tongue",
+  "title": "Guarding the tongue",
+  "scope": "say good or stay silent; the tongue's harvest",
+  "aliases": [
+   "guarding the tongue",
+   "controlling my tongue",
+   "control my tongue",
+   "sins of the tongue",
+   "dangers of the tongue",
+   "harvest of the tongue",
+   "speak good or stay silent",
+   "staying silent",
+   "excessive speech",
+   "useless speech",
+   "hurtful words",
+   "careless words",
+   "think before speaking",
+   "hifz al-lisan",
+   "speech etiquette",
+   "being too talkative",
+   "sharp tongue",
+   "keeping my mouth shut",
+   "blurting things out",
+   "speaking without thinking",
+   "idle chatter",
+   "laghw",
+   "meddling in other people's lives",
+   "interfering in people's affairs",
+   "careless remarks",
+   "knowing when to stay quiet",
+   "the tongue"
+  ],
+  "facets": [
+   {
+    "label": "Every word is recorded",
+    "key": [
+     "50:18",
+     "24:24"
+    ]
+   },
+   {
+    "label": "Say what is good or stay silent",
+    "key": [
+     "33:70",
+     "17:53",
+     "Sahih al-Bukhari 6475",
+     "Jami` at-Tirmidhi 2501"
+    ]
+   },
+   {
+    "label": "One careless word",
+    "key": [
+     "Sahih al-Bukhari 6478",
+     "Sahih Muslim 2988a"
+    ]
+   },
+   {
+    "label": "The tongue's harvest",
+    "key": [
+     "Jami` at-Tirmidhi 2410",
+     "Jami` at-Tirmidhi 2616",
+     "Jami` at-Tirmidhi 2407"
+    ]
+   },
+   {
+    "label": "Safety and Paradise in guarding it",
+    "key": [
+     "Sahih al-Bukhari 6474",
+     "Jami` at-Tirmidhi 2406",
+     "Sahih al-Bukhari 10"
+    ]
+   },
+   {
+    "label": "Leaving what does not concern you",
+    "key": [
+     "4:114",
+     "Jami` at-Tirmidhi 2317"
+    ]
+   }
+  ],
+  "at": {
+   "Jami` at-Tirmidhi 2616": "Then he said: 'Shall I not inform you about what"
+  },
+  "related": [
+   "backbiting",
+   "lying",
+   "mockery-and-insults",
+   "tale-carrying",
+   "truthfulness"
+  ]
+ },
+ {
+  "id": "laziness",
+  "title": "Laziness and procrastination",
+  "scope": "seeking refuge from incapacity and laziness; take advantage of five before five",
+  "aliases": [
+   "laziness",
+   "lazy",
+   "procrastination",
+   "procrastinating",
+   "kasal",
+   "lack of motivation",
+   "unmotivated",
+   "putting things off",
+   "delaying good deeds",
+   "sloth",
+   "idleness",
+   "productivity",
+   "being productive",
+   "no energy for worship",
+   "susti",
+   "kahili",
+   "too lazy to get up for Fajr",
+   "too lazy to pray",
+   "no motivation to study",
+   "feeling unproductive",
+   "wasting my potential",
+   "being hardworking",
+   "feeling sluggish",
+   "lethargic"
+  ],
+  "facets": [
+   {
+    "label": "Seeking refuge from incapacity and laziness",
+    "key": [
+     "Sahih al-Bukhari 6367",
+     "Sahih al-Bukhari 6369"
+    ]
+   },
+   {
+    "label": "Strive and seek Allah's help",
+    "key": [
+     "53:39",
+     "94:7",
+     "Sahih Muslim 2664",
+     "Sahih al-Bukhari 1471"
+    ]
+   },
+   {
+    "label": "Hasten to good before it is late",
+    "key": [
+     "3:133",
+     "63:10",
+     "63:11",
+     "Sahih Muslim 118"
+    ]
+   },
+   {
+    "label": "Health and free time before they pass",
+    "key": [
+     "Sahih al-Bukhari 6412",
+     "Sahih al-Bukhari 6416"
+    ]
+   },
+   {
+    "label": "Laziness in the prayer",
+    "key": [
+     "4:142",
+     "9:54",
+     "Sahih al-Bukhari 1142"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 1142": "Allah's Messenger (ﷺ) said,"
+  },
+  "related": [
+   "time-and-youth",
+   "small-consistent-deeds",
+   "steadfastness",
+   "lawful-earning",
+   "night-prayer"
+  ]
+ },
+ {
+  "id": "despair",
+  "title": "Despair",
+  "scope": "losing hope in Allah's mercy; nobody despairs except the lost",
+  "aliases": [
+   "despair",
+   "hopeless",
+   "hopelessness",
+   "losing hope",
+   "giving up hope",
+   "beyond forgiveness",
+   "too sinful to be forgiven",
+   "sins too great to forgive",
+   "never be forgiven",
+   "despondent",
+   "despondency",
+   "mayoosi",
+   "mayus",
+   "Allah will never forgive me",
+   "losing all hope in Allah",
+   "feeling hopeless about my future",
+   "being pessimistic",
+   "doubting Allah's mercy"
+  ],
+  "facets": [
+   {
+    "label": "Do not despair of Allah's mercy",
+    "key": [
+     "39:53",
+     "12:87",
+     "15:56"
+    ]
+   },
+   {
+    "label": "The vastness of His mercy",
+    "key": [
+     "7:156",
+     "Sahih al-Bukhari 3194",
+     "Sahih al-Bukhari 6469"
+    ]
+   },
+   {
+    "label": "No sin too great for repentance",
+    "key": [
+     "Jami` at-Tirmidhi 3540",
+     "Sahih Muslim 2621",
+     "Sahih Muslim 2766a"
+    ]
+   },
+   {
+    "label": "Losing hope when hardship strikes",
+    "key": [
+     "41:49",
+     "30:36"
+    ]
+   },
+   {
+    "label": "Ease after hardship, good thoughts of Allah",
+    "key": [
+     "94:5",
+     "94:6",
+     "Sahih al-Bukhari 7405"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2766a": "He then asked about the learned persons of the earth"
+  },
+  "related": [
+   "hope-in-allah",
+   "repentance",
+   "mercy",
+   "self-harm-and-despair",
+   "relief-after-hardship"
+  ]
+ },
+ {
+  "id": "boasting-and-self-praise",
+  "title": "Boasting and self-admiration",
+  "scope": "ujb; do not claim purity for yourselves",
+  "aliases": [
+   "boasting",
+   "bragging",
+   "self-admiration",
+   "ujb",
+   "conceit",
+   "vanity",
+   "self-praise",
+   "praising myself",
+   "full of myself",
+   "impressed with my own deeds",
+   "claiming purity",
+   "narcissism",
+   "narcissist",
+   "flaunting wealth",
+   "self-righteous",
+   "fakhr",
+   "ujub",
+   "khudpasandi",
+   "showing off my wealth",
+   "proud of my good deeds",
+   "flexing on people",
+   "obsessed with my looks",
+   "thinking my people are superior",
+   "excessive flattery"
+  ],
+  "facets": [
+   {
+    "label": "Do not claim purity for yourselves",
+    "key": [
+     "53:32",
+     "4:49",
+     "Sahih al-Bukhari 6192"
+    ]
+   },
+   {
+    "label": "Allah does not like the boastful",
+    "key": [
+     "57:23",
+     "31:18",
+     "Sunan Abi Dawud 4895"
+    ]
+   },
+   {
+    "label": "Admiring oneself and one's blessings",
+    "key": [
+     "28:78",
+     "39:49",
+     "18:34",
+     "9:25",
+     "Sahih al-Bukhari 5789"
+    ]
+   },
+   {
+    "label": "Boasting of ancestry",
+    "key": [
+     "49:13",
+     "Sunan Abi Dawud 5116",
+     "Sahih Muslim 934"
+    ]
+   },
+   {
+    "label": "Praising a person to his face",
+    "key": [
+     "Sahih al-Bukhari 6061",
+     "Sahih Muslim 3002a"
+    ]
+   },
+   {
+    "label": "Every blessing and deed is from Allah",
+    "key": [
+     "16:53",
+     "49:17",
+     "Sahih al-Bukhari 6463"
+    ]
+   }
+  ],
+  "related": [
+   "arrogance",
+   "humility",
+   "showing-off",
+   "gratitude",
+   "sincerity-and-intention"
+  ]
+ },
+ {
+  "id": "verifying-news",
+  "title": "Checking news and spreading rumours",
+  "scope": "verify news before acting on it or passing it on; hearsay; speaking without knowledge; rumours in times of fear",
+  "aliases": [
+   "verifying news",
+   "fake news",
+   "false news",
+   "tabayyun",
+   "fact checking",
+   "passing on rumours",
+   "believing rumours",
+   "hearsay",
+   "forwarding messages without checking",
+   "sharing unverified information",
+   "misinformation",
+   "repeating everything I hear",
+   "believing everything I hear",
+   "disobedient one brings news",
+   "checking before sharing news",
+   "fabricated hadith",
+   "spreading rumors",
+   "speaking without knowledge",
+   "shared a post that was not true",
+   "reposting without checking",
+   "false WhatsApp message",
+   "heard a rumour about a coworker",
+   "conspiracy theories",
+   "believing what I see on social media",
+   "sharing a hadith that is fake",
+   "spreading panic",
+   "commenting on religion without knowledge",
+   "heard something terrible about my friend"
+  ],
+  "facets": [
+   {
+    "label": "Verify before you act",
+    "key": [
+     "49:6",
+     "4:94",
+     "27:27"
+    ]
+   },
+   {
+    "label": "Passing on all that one hears",
+    "key": [
+     "Sahih Muslim Introduction 5",
+     "24:15",
+     "Sunan Abi Dawud 4972",
+     "Sahih al-Bukhari 1477"
+    ]
+   },
+   {
+    "label": "Speaking without knowledge",
+    "key": [
+     "17:36",
+     "6:116",
+     "16:43",
+     "7:33"
+    ]
+   },
+   {
+    "label": "Rumours in times of fear",
+    "key": [
+     "4:83",
+     "Sahih Muslim 1479a",
+     "Sahih al-Bukhari 2627",
+     "33:60"
+    ]
+   },
+   {
+    "label": "When something is said about a believer",
+    "key": [
+     "24:12",
+     "24:16",
+     "24:19"
+    ]
+   },
+   {
+    "label": "What is reported from the Prophet",
+    "key": [
+     "Sahih al-Bukhari 3461",
+     "Sahih Muslim Introduction 6"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 1479a": "I stood at the door of the mosque"
+  },
+  "related": [
+   "lying",
+   "tale-carrying",
+   "suspicion-and-spying",
+   "guarding-the-tongue",
+   "judging-others"
+  ]
+ },
+ {
+  "id": "arguing-and-quarrelling",
+  "title": "Arguing and quarrelling",
+  "scope": "the fierce disputer; leaving an argument even when right; disputing about the Quran and the decree; the best way",
+  "aliases": [
+   "people who always argue",
+   "arguments",
+   "quarreling over small things",
+   "quarrelsome person",
+   "argumentative person",
+   "pointless disputes",
+   "winning an argument",
+   "leaving an argument when right",
+   "debating people",
+   "jidal",
+   "mira",
+   "arguing about religion",
+   "arguing online",
+   "avoiding arguments",
+   "most quarrelsome person",
+   "always fighting with my siblings",
+   "cannot let an argument go",
+   "having the last word",
+   "debating atheists online",
+   "arguing in the comments",
+   "right but kept arguing",
+   "disagreeing respectfully",
+   "constant bickering at home",
+   "picking fights",
+   "heated debate about religion"
+  ],
+  "facets": [
+   {
+    "label": "The fierce disputer",
+    "key": [
+     "2:204",
+     "Sahih al-Bukhari 2457",
+     "Sahih al-Bukhari 34",
+     "18:54"
+    ]
+   },
+   {
+    "label": "Leaving the argument, even when right",
+    "key": [
+     "Sunan Abi Dawud 4800",
+     "25:63",
+     "Sunan Abi Dawud 4836"
+    ]
+   },
+   {
+    "label": "Arguing for its own sake",
+    "key": [
+     "43:58",
+     "Jami` at-Tirmidhi 3253",
+     "22:8",
+     "Sunan Ibn Majah 253"
+    ]
+   },
+   {
+    "label": "Disputing about the Quran and the decree",
+    "key": [
+     "Sahih Muslim 2666",
+     "Sunan Abi Dawud 4603",
+     "Sahih al-Bukhari 5060",
+     "Sunan Ibn Majah 85"
+    ]
+   },
+   {
+    "label": "What is lost through quarrelling",
+    "key": [
+     "8:46",
+     "Sahih al-Bukhari 49"
+    ]
+   },
+   {
+    "label": "Arguing only in the best way",
+    "key": [
+     "16:125",
+     "29:46",
+     "17:53"
+    ]
+   }
+  ],
+  "related": [
+   "controlling-anger",
+   "calling-to-islam",
+   "unity",
+   "guarding-the-tongue",
+   "reconciling-people"
+  ]
+ },
+ {
+  "id": "slander-of-chaste-women",
+  "title": "Accusing the chaste, and the story of the Ifk",
+  "scope": "accusing someone of zina without four witnesses; the false story against Aishah and the verses that cleared her",
+  "aliases": [
+   "ifk",
+   "incident of the ifk",
+   "slander against Aishah",
+   "Aisha falsely accused",
+   "Aisha's innocence",
+   "qadhf accusation",
+   "qazf",
+   "accusing without four witnesses",
+   "accusing someone of zina",
+   "false accusation of adultery",
+   "slandering chaste women",
+   "husband accuses his wife of adultery",
+   "lian",
+   "li'an",
+   "mulaanah",
+   "calling a woman unchaste",
+   "qadhf",
+   "accusing a chaste woman",
+   "ruining a woman's reputation",
+   "falsely accused of sleeping around",
+   "paternity doubts",
+   "is the baby really mine",
+   "husband accuses me with no proof",
+   "rumours that she is not a virgin",
+   "Aishah and the lost necklace",
+   "Aishah left behind by the caravan",
+   "eighty lashes for a false accusation",
+   "calling a girl a prostitute"
+  ],
+  "facets": [
+   {
+    "label": "Accusing without four witnesses",
+    "key": [
+     "24:4",
+     "24:23",
+     "Sahih al-Bukhari 2766",
+     "Sahih al-Bukhari 6858",
+     "24:5"
+    ]
+   },
+   {
+    "label": "A husband's accusation or doubt (liʿān)",
+    "key": [
+     "24:6",
+     "24:7",
+     "24:8",
+     "24:9",
+     "Sahih al-Bukhari 2671",
+     "Sahih al-Bukhari 5305"
+    ]
+   },
+   {
+    "label": "The false story against ʿĀʾishah",
+    "key": [
+     "24:11",
+     "Sahih al-Bukhari 2661",
+     "Sahih al-Bukhari 7370"
+    ]
+   },
+   {
+    "label": "Her innocence revealed",
+    "key": [
+     "24:26",
+     "Sahih al-Bukhari 4753",
+     "Sunan Abi Dawud 4474"
+    ]
+   },
+   {
+    "label": "What the believers should have said",
+    "key": [
+     "24:12",
+     "24:16",
+     "24:15",
+     "24:17"
+    ]
+   },
+   {
+    "label": "Pardoning afterwards",
+    "key": [
+     "24:22",
+     "Sahih al-Bukhari 6679"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2661": "When that state of Allah's Messenger",
+   "Sahih al-Bukhari 4753": "Allah willing, you are Alright",
+   "Sahih al-Bukhari 6679": "Abu Bakr As-Siddiq who used to provide",
+   "Sahih al-Bukhari 7370": "What do you suggest me regarding"
+  },
+  "related": [
+   "aishah",
+   "tale-carrying",
+   "zina",
+   "verifying-news",
+   "prescribed-punishments"
+  ]
+ },
+ {
+  "id": "mocking-the-religion",
+  "title": "Mocking Allah and the religion",
+  "scope": "making sport of Allah, His verses or His Messenger; leaving those who mock; not reviling what others worship",
+  "aliases": [
+   "mocking Islam",
+   "making fun of Islam",
+   "making fun of the religion",
+   "memes about Islam",
+   "jokes about Allah",
+   "blasphemy",
+   "insulting Allah",
+   "insulting the Prophet",
+   "insulting Islam",
+   "istihza",
+   "cartoons of the Prophet",
+   "insulting other religions",
+   "insulting their gods",
+   "sitting with those who mock",
+   "disrespecting the religion",
+   "joking about religion",
+   "jokes about the adhan",
+   "funny videos about religion",
+   "swore at Allah when angry",
+   "laughed at a joke about Islam",
+   "comedian making fun of religion",
+   "making fun of Hindu gods",
+   "disrespectful words about Allah",
+   "regret joking about the religion"
+  ],
+  "facets": [
+   {
+    "label": "Mocking Allah, His verses and His Messenger",
+    "key": [
+     "9:65",
+     "9:66",
+     "2:231",
+     "45:9",
+     "5:58"
+    ]
+   },
+   {
+    "label": "Speaking ill of Allah; the careless word",
+    "key": [
+     "Sahih al-Bukhari 4974",
+     "Sahih al-Bukhari 4826",
+     "Sahih al-Bukhari 6478"
+    ]
+   },
+   {
+    "label": "Leaving the company of those who mock",
+    "key": [
+     "4:140",
+     "6:68"
+    ]
+   },
+   {
+    "label": "Not reviling what others worship",
+    "key": [
+     "6:108"
+    ]
+   },
+   {
+    "label": "Messengers were mocked too, and patience",
+    "key": [
+     "6:10",
+     "15:95",
+     "36:30",
+     "3:186",
+     "Sahih al-Bukhari 6024",
+     "Sahih al-Bukhari 6099"
+    ]
+   },
+   {
+    "label": "Turning back, and accusing others",
+    "key": [
+     "4:146",
+     "Sahih al-Bukhari 6045"
+    ]
+   }
+  ],
+  "related": [
+   "harmed-for-your-faith",
+   "mockery-and-insults",
+   "hypocrisy",
+   "guarding-the-tongue",
+   "repentance"
+  ],
+  "at": {
+   "Sahih al-Bukhari 4974": "As for his abusing Me"
+  }
+ },
+ {
+  "id": "heedlessness",
+  "title": "Heedlessness (ghaflah)",
+  "scope": "living unaware of Allah and the end: unseeing hearts, rivalry in wealth, waking before the cover is lifted",
+  "aliases": [
+   "ghaflah of the heart",
+   "ghaflat",
+   "ghafla",
+   "ghafil",
+   "heedless people",
+   "heedless hearts",
+   "negligent of Allah",
+   "forgetting my Lord",
+   "forgetting the Hereafter",
+   "distracted from Allah",
+   "distracted by worldly life",
+   "living as if I will never die",
+   "spiritually asleep",
+   "rivalry in worldly increase",
+   "too busy for Allah",
+   "ghaflah",
+   "forgetting Allah",
+   "living on autopilot",
+   "too caught up in my career",
+   "my heart feels asleep",
+   "busy with my children and forget Allah",
+   "chasing more and more until the grave",
+   "wasted years far from Allah",
+   "careless about the Hereafter",
+   "Hanzalah thought he was a hypocrite",
+   "wake up from a careless life"
+  ],
+  "facets": [
+   {
+    "label": "Hearts that do not understand",
+    "key": [
+     "7:179",
+     "10:7",
+     "30:7",
+     "10:8"
+    ]
+   },
+   {
+    "label": "The reckoning draws near unnoticed",
+    "key": [
+     "21:1",
+     "21:2",
+     "19:39",
+     "Sahih al-Bukhari 4730"
+    ]
+   },
+   {
+    "label": "Diverted by gathering more",
+    "key": [
+     "102:1",
+     "102:2",
+     "63:9",
+     "Sahih Muslim 2958a",
+     "15:3"
+    ]
+   },
+   {
+    "label": "Do not be among the heedless",
+    "key": [
+     "7:205",
+     "18:28",
+     "59:19",
+     "Sahih Muslim 865",
+     "Sunan Abi Dawud 1398"
+    ]
+   },
+   {
+    "label": "When the cover is lifted",
+    "key": [
+     "50:22",
+     "39:56"
+    ]
+   },
+   {
+    "label": "Waking the heart in time",
+    "key": [
+     "57:16",
+     "59:18",
+     "7:201",
+     "Sahih Muslim 2750a"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 4730": "Then the Prophet, recited",
+   "Sahih Muslim 2750a": "By Him in Whose Hand is my life"
+  },
+  "related": [
+   "love-of-this-world",
+   "hard-heartedness",
+   "remembrance-of-allah",
+   "low-faith",
+   "softening-the-heart"
+  ]
+ },
+ {
+  "id": "stealing-and-usurping",
+  "title": "Stealing and seizing property",
+  "scope": "taking what belongs to another: theft, land, wealth by a false oath; giving it back before the Day",
+  "aliases": [
+   "is stealing a sin",
+   "stealing money",
+   "shoplifting",
+   "stealing from a shop",
+   "stole when I was young",
+   "returning stolen money",
+   "giving back what I stole",
+   "ghasb",
+   "usurping property",
+   "seizing land",
+   "taking someone's land",
+   "taking someone's property",
+   "taking things without permission",
+   "stolen goods",
+   "robbery",
+   "consuming people's wealth wrongfully",
+   "secretly took cash from my mother's purse",
+   "stole from my job",
+   "hid my friend's phone as a joke",
+   "neighbour took part of my land",
+   "moving the boundary of my land",
+   "using someone's things without asking",
+   "roommate eats my food without asking",
+   "secretly returning what I took",
+   "pickpocket",
+   "repentance of a thief",
+   "stealing"
+  ],
+  "facets": [
+   {
+    "label": "Do not consume wealth wrongfully",
+    "key": [
+     "4:29",
+     "2:188",
+     "4:10",
+     "Sahih al-Bukhari 1739"
+    ]
+   },
+   {
+    "label": "The thief and the robber",
+    "key": [
+     "60:12",
+     "Sahih al-Bukhari 2474",
+     "Sahih al-Bukhari 6707",
+     "Sahih al-Bukhari 6810"
+    ]
+   },
+   {
+    "label": "Seizing land",
+    "key": [
+     "Sahih al-Bukhari 2452",
+     "Sahih al-Bukhari 2454"
+    ]
+   },
+   {
+    "label": "Taking by a false oath or claim",
+    "key": [
+     "3:77",
+     "Sahih al-Bukhari 2356",
+     "Sahih Muslim 137a",
+     "Sahih al-Bukhari 2458"
+    ]
+   },
+   {
+    "label": "Taking in jest or without permission",
+    "key": [
+     "Sunan Abi Dawud 5003",
+     "Sahih al-Bukhari 2435"
+    ]
+   },
+   {
+    "label": "Making it right before the Day",
+    "key": [
+     "5:39",
+     "Sahih al-Bukhari 2449",
+     "Sahih Muslim 2581",
+     "Sahih al-Bukhari 2648"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 1739": "No doubt! Your blood",
+   "Sahih al-Bukhari 6707": "Congratulations to him",
+   "Sahih Muslim 2581": "He (the Holy Prophet) said: The poor of my Umma",
+   "Sahih al-Bukhari 2458": "I am only a human being"
+  },
+  "related": [
+   "oppression",
+   "prescribed-punishments",
+   "cheating",
+   "false-testimony",
+   "repentance"
+  ]
+ }
+]

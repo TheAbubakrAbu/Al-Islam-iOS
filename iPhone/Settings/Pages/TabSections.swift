@@ -13,8 +13,8 @@ import SwiftUI
 // - Each tab's settings page carries a switch per section (`TabSectionsSettingsSection`), in Simple
 //   Mode too: that switch is how a section Simple Mode leaves out comes back.
 // - Two keys hold it all (Settings.swift): the reader's choice per section and the folded set. A
-//   section nobody chose follows its default: shown, or Simple Mode's rule where the section has one
-//   (`simpleModeHides`). A choice wins in both modes, so At a Glance turned on stays on in Simple Mode
+//   section nobody chose follows its default: shown, or waiting for its first use (`waitsForUse`), or
+//   Simple Mode's rule where the section has one (`simpleModeHides`). A choice wins in both modes, so At a Glance turned on stays on in Simple Mode
 //   and the tracker turned off stays off in Full.
 // - Hiding never changes behaviour (Simple Mode's rule 1): with the tracker off, a prayer is still
 //   marked from its detail and from its notification, and History & Insights stays in Prayer Settings.
@@ -206,6 +206,18 @@ enum TabSection: CaseIterable, Identifiable {
         }
     }
 
+    /// A section that has nothing to say until it is used, so its tab leaves it out until then (Abu,
+    /// 2026-12-22: "I don't want overwhelming"): the tracker, before any prayer has been marked. A prayer
+    /// is marked from its own detail or its notification, and the tracker is under the times from then on.
+    func waitsForUse(_ settings: Settings) -> Bool {
+        switch self {
+        #if HAS_ADHAN
+        case .adhanTracker: return !settings.hasUsedPrayerTracker
+        #endif
+        default: return false
+        }
+    }
+
     /// The sections on one tab, in the order the tab shows them.
     static func sections(on area: HelpDoorArea) -> [TabSection] {
         allCases.filter { $0.area == area }
@@ -259,7 +271,7 @@ enum TabSectionStore {
         keys.sorted().joined(separator: ",")
     }
 
-    /// The reader's choice where there is one; otherwise shown unless Simple Mode leaves it out.
+    /// The reader's choice where there is one; otherwise shown unless its default leaves it out.
     static func shows(choice: Bool?, simpleModeHides: () -> Bool) -> Bool {
         choice ?? !simpleModeHides()
     }
@@ -278,12 +290,25 @@ extension Settings {
         choices[section.key] = shown
         let raw = TabSectionStore.choicesRaw(choices)
         if raw != tabSectionChoicesRaw { tabSectionChoicesRaw = raw }
-        if shown == true, !tabSectionExpanded(section) { setTabSectionExpanded(section, true) }
+        guard shown == true else { return }
+        if !tabSectionExpanded(section) { setTabSectionExpanded(section, true) }
+        if !tabSectionDoorOpen(section) { setTabSectionDoorOpen(section, true) }
     }
+
+    #if HAS_ADHAN
+    /// Whether the tracker has anything in it: a prayer marked, ever, or a Qada count set up. What the
+    /// Adhan tab waits for before it shows the PRAYER TRACKER (`TabSection.waitsForUse`).
+    var hasUsedPrayerTracker: Bool {
+        hasTrackedPrayers || hasQadaLedger
+    }
+
+    #endif
 
     /// Whether the section is on its tab at all.
     func showsTabSection(_ section: TabSection) -> Bool {
-        TabSectionStore.shows(choice: tabSectionChoice(section)) { section.simpleModeHides(self) }
+        TabSectionStore.shows(choice: tabSectionChoice(section)) {
+            section.waitsForUse(self) || section.simpleModeHides(self)
+        }
     }
 
     /// Whether the section's rows are showing under its header, or folded away (the header's arrow).
@@ -296,6 +321,35 @@ extension Settings {
         if expanded { collapsed.remove(section.key) } else { collapsed.insert(section.key) }
         let raw = TabSectionStore.keysRaw(collapsed)
         if raw != tabSectionsCollapsedRaw { tabSectionsCollapsedRaw = raw }
+    }
+
+    /// Whether a section that waits behind one row has been opened from it (At a Glance on a phone).
+    /// Closed until it is, and then as it was left. In the folded list under a name of its own, so the
+    /// wide window's folding header and the phone's row each keep their own answer.
+    func tabSectionDoorOpen(_ section: TabSection) -> Bool {
+        TabSectionStore.keys(tabSectionsCollapsedRaw).contains(section.key + ".open")
+    }
+
+    func setTabSectionDoorOpen(_ section: TabSection, _ open: Bool) {
+        var keys = TabSectionStore.keys(tabSectionsCollapsedRaw)
+        if open { keys.insert(section.key + ".open") } else { keys.remove(section.key + ".open") }
+        let raw = TabSectionStore.keysRaw(keys)
+        if raw != tabSectionsCollapsedRaw { tabSectionsCollapsedRaw = raw }
+    }
+}
+
+extension View {
+    /// The question before a section leaves its tab, wherever it is asked from.
+    func confirmsTabSectionRemoval(_ section: TabSection, isPresented: Binding<Bool>) -> some View {
+        confirmationDialog(String(localized: "Remove \(section.name)?"), isPresented: isPresented, titleVisibility: .visible) {
+            Button("Remove", role: .destructive) {
+                Settings.shared.hapticFeedback()
+                withAnimation(.easeInOut) { Settings.shared.setTabSectionChoice(section, false) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("It leaves the \(section.area.tabName) tab. You can bring it back in \(section.area.settingsPageName).")
+        }
     }
 }
 
@@ -336,15 +390,7 @@ struct TabSectionHeader<Readout: View>: View {
             readout()
             SectionFoldControls(title: section.header, isExpanded: expanded, onRemove: { confirmingRemove = true })
         }
-        .confirmationDialog(String(localized: "Remove \(section.name)?"), isPresented: $confirmingRemove, titleVisibility: .visible) {
-            Button("Remove", role: .destructive) {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) { settings.setTabSectionChoice(section, false) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("It leaves the \(section.area.tabName) tab. You can bring it back in \(section.area.settingsPageName).")
-        }
+        .confirmsTabSectionRemoval(section, isPresented: $confirmingRemove)
     }
 }
 
@@ -383,11 +429,17 @@ struct TabSectionsSettingsSection: View {
         )
     }
 
-    /// How the tab's own controls work, and, while Simple Mode is leaving any of these out, which.
+    /// How the tab's own controls work, what is waiting for its first use, and, while Simple Mode is
+    /// leaving any of these out, which.
     private func footer(_ sections: [TabSection]) -> String {
-        let howTo = String(localized: "On the tab, the arrow beside a section's title folds it. A folded section's trash removes it until it is turned on here.")
+        var howTo = String(localized: "On the tab, the arrow beside a section's title folds it. A folded section's trash removes it until it is turned on here.")
+        let waiting = sections.filter { settings.tabSectionChoice($0) == nil && $0.waitsForUse(settings) }
+        if let first = waiting.first {
+            howTo += " " + String(localized: "\(first.name) joins the tab once you mark a prayer, or when it is turned on here.",
+                                  comment: "Under the switches for the Adhan tab's sections; the name is Prayer Tracker")
+        }
         let leftOut = sections
-            .filter { settings.tabSectionChoice($0) == nil && $0.simpleModeHides(settings) }
+            .filter { settings.tabSectionChoice($0) == nil && !$0.waitsForUse(settings) && $0.simpleModeHides(settings) }
             .map(\.name)
         guard let first = leftOut.first else { return howTo }
         if leftOut.count == 1 {

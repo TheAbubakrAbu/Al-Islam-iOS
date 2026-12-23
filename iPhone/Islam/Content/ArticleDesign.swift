@@ -148,7 +148,7 @@ private struct ArticleCardRowWhen: ViewModifier {
         content
             // Not a card: what the List-wide `themedListRowBackground()` gives a row. A row's own
             // background wins over the List-wide one, so a bare nil would wipe the theme's.
-            .listRowBackground(isCard ? Color.clear : (skyPageFill ? SkyPageFill.rowColor : appearance.themeRowBackground))
+            .listRowBackground(isCard ? AnyView(Color.clear) : (skyPageFill ? AnyView(SkyPageCard()) : appearance.themeRowBackground.map { AnyView($0) }))
             .listRowInsets(isCard ? EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0) : nil)
             .listRowSeparator(isCard ? .hidden : .automatic)
         #else
@@ -1361,14 +1361,14 @@ struct QiraatReadingsCard: View {
     /// The Ten in their classical order (Naafi‘ first, Khalaf last), spelled as the articles spell them.
     static let readerOrder = [7, 8, 9, 1, 5, 2, 4, 6, 10, 3]
     static let readerNames: [Int: String] = [
-        1: "Ibn Aamir", 2: "Hamzah", 3: "Khalaf", 4: "al-Kisaa’i", 5: "Aasim",
-        6: "Abu Ja‘far", 7: "Naafi‘", 8: "Ibn Kathir", 9: "Abu Amr", 10: "Ya‘qub",
+        1: "Ibn ʿĀmir", 2: "Ḥamzah", 3: "Khalaf", 4: "al-Kisāʾī", 5: "ʿĀṣim",
+        6: "Abū Jaʿfar", 7: "Nāfiʿ", 8: "Ibn Kathīr", 9: "Abū ʿAmr", 10: "Yaʿqūb",
     ]
     static let transmitterNames: [Int: String] = [
-        1: "Hafs", 2: "Shu‘bah", 3: "Qaaloon", 4: "Warsh", 5: "al-Bazzi", 6: "Qunbul", 7: "ad-Doori",
-        8: "as-Soosi", 9: "Hishaam", 10: "Ibn Dhakwaan", 11: "Khalaf", 12: "Khallaad", 13: "ad-Doori",
-        14: "Abu al-Haarith", 15: "Ibn Wardaan", 16: "Ibn Jammaaz", 17: "Ruways", 18: "RawH",
-        19: "Ishaq", 20: "Idris",
+        1: "Ḥafṣ", 2: "Shuʿbah", 3: "Qālūn", 4: "Warsh", 5: "al-Bazzī", 6: "Qunbul", 7: "ad-Dūrī",
+        8: "as-Sūsī", 9: "Hishām", 10: "Ibn Dhakwān", 11: "Khalaf", 12: "Khallād", 13: "ad-Dūrī",
+        14: "Abū al-Ḥārith", 15: "Ibn Wardān", 16: "Ibn Jammāz", 17: "Ruways", 18: "Rawḥ",
+        19: "Isḥāq", 20: "Idrīs",
     ]
 }
 
@@ -1468,7 +1468,7 @@ private struct QiraatReadingsCardBody: View {
     private func column(_ reading: QiraatVariantsStore.Reading, isHafs: Bool, accent: Color) -> some View {
         VStack(spacing: 8) {
             // Every column keeps the chip's line, so the words sit level whichever one is Hafs's.
-            Text(verbatim: "HAFS")
+            Text(verbatim: "ḤAFṢ")
                 .font(.caption2.weight(.heavy))
                 .tracking(AppLanguage.letterSpacing(0.8))
                 .foregroundColor(accent)
@@ -1523,8 +1523,8 @@ private struct QiraatReadingsCardBody: View {
                     .tracking(AppLanguage.letterSpacing(1))
                     .foregroundColor(accent)
                 Text(verbatim: count == 2
-                     ? "Without its dots and vowels, as Uthman’s copies were written, it carries both."
-                     : "Without its dots and vowels, as Uthman’s copies were written, it carries every one.")
+                     ? "Without its dots and vowels, as ʿUthmān’s copies were written, it carries both."
+                     : "Without its dots and vowels, as ʿUthmān’s copies were written, it carries every one.")
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1635,42 +1635,42 @@ struct HadithVerdict: Identifiable, Hashable {
 
 extension HadithGrade {
     static let verdicts: [HadithVerdict] = [
-        HadithVerdict(name: "Accepted", term: "Maqbool", arabic: "مَقبُول",
+        HadithVerdict(name: "Accepted", term: "Maqbūl", arabic: "مَقبُول",
                       ruling: "Taken as the Prophet’s word: a proof in belief and in law",
                       grades: [
-            HadithGrade(name: "Sahih", arabic: "صَحِيح", english: "Authentic",
+            HadithGrade(name: "Ṣaḥīḥ", arabic: "صَحِيح", english: "Authentic",
                         definition: "An unbroken chain of upright narrators with precise memory from beginning to end, with no irregularity against stronger narrators and no hidden defect.",
                         kinds: [
-                            HadithGradeKind("Li-dhaatihi", "لِذَاتِهِ", "In itself: its own chain meets every condition"),
-                            HadithGradeKind("Li-ghayrihi", "لِغَيرِهِ", "Through another: a hasan chain raised by a second route"),
+                            HadithGradeKind("Li-dhātihi", "لِذَاتِهِ", "In itself: its own chain meets every condition"),
+                            HadithGradeKind("Li-ghayrihi", "لِغَيرِهِ", "Through another: a ḥasan chain raised by a second route"),
                         ],
-                        note: "**Muttafaq ‘alayh (مُتَّفَق عَلَيه)**, “agreed upon”: narrated by both al-Bukhari and Muslim. The highest rank of the Sahih.",
+                        note: "**Muttafaq ʿalayh (مُتَّفَق عَلَيه)**, “agreed upon”: narrated by both al-Bukhārī and Muslim. The highest rank of the Ṣaḥīḥ.",
                         rank: 0),
-            HadithGrade(name: "Hasan", arabic: "حَسَن", english: "Good",
-                        definition: "The same conditions, except that a narrator's memory is a little lighter than the Sahih narrator's. Still upright, still connected, still sound.",
+            HadithGrade(name: "Ḥasan", arabic: "حَسَن", english: "Good",
+                        definition: "The same conditions, except that a narrator's memory is a little lighter than the Ṣaḥīḥ narrator's. Still upright, still connected, still sound.",
                         kinds: [
-                            HadithGradeKind("Li-dhaatihi", "لِذَاتِهِ", "In itself: its own chain is good"),
+                            HadithGradeKind("Li-dhātihi", "لِذَاتِهِ", "In itself: its own chain is good"),
                             HadithGradeKind("Li-ghayrihi", "لِغَيرِهِ", "Through another: a mildly weak chain raised by others like it"),
                         ],
-                        note: "At-Tirmidhi’s **hasan Sahih** joins the two grades: on Ibn Hajar’s reading, Sahih by one chain and hasan by another, or a critic weighing it between the two. It is never below hasan.",
+                        note: "At-Tirmidhī’s **ḥasan Ṣaḥīḥ** joins the two grades: on Ibn Ḥajar’s reading, Ṣaḥīḥ by one chain and ḥasan by another, or a critic weighing it between the two. It is never below ḥasan.",
                         rank: 1),
         ]),
-        HadithVerdict(name: "Rejected", term: "Mardood", arabic: "مَردُود",
+        HadithVerdict(name: "Rejected", term: "Mardūd", arabic: "مَردُود",
                       ruling: "Not established as his words: not taken as religion",
                       grades: [
-            HadithGrade(name: "Da‘if", arabic: "ضَعِيف", english: "Weak",
+            HadithGrade(name: "Ḍaʿīf", arabic: "ضَعِيف", english: "Weak",
                         definition: "Missing one or more of those conditions: a break in the chain, an unknown narrator, a weak memory, or a narrator whose uprightness is in question. Not thereby declared a lie, only not established.",
                         kinds: [
-                            HadithGradeKind("Mursal, munqaTi‘", "مُرسَل، مُنقَطِع", "A broken chain: a narrator is missing"),
+                            HadithGradeKind("Mursal, munqaṭiʿ", "مُرسَل، مُنقَطِع", "A broken chain: a narrator is missing"),
                             HadithGradeKind("Munkar", "مُنكَر", "A weak narrator contradicting reliable ones"),
-                            HadithGradeKind("Matrook", "مَترُوك", "Carried by a narrator accused of lying"),
+                            HadithGradeKind("Matrūk", "مَترُوك", "Carried by a narrator accused of lying"),
                         ],
-                        note: "A mild weakness, such as a poor memory or a small gap, can be raised to hasan li-ghayrihi by routes like it. A **very weak** report (**Da‘if jiddan, ضَعِيف جِدًّا**), munkar or matrook, cannot, however many routes it has.",
+                        note: "A mild weakness, such as a poor memory or a small gap, can be raised to ḥasan li-ghayrihi by routes like it. A **very weak** report (**Ḍaʿīf jiddan, ضَعِيف جِدًّا**), munkar or matrūk, cannot, however many routes it has.",
                         rank: 2),
-            HadithGrade(name: "MawDoo‘", arabic: "مَوضُوع", english: "Fabricated",
-                        definition: "A report invented and attributed to the Prophet (peace and blessings be upon him), usually exposed by a known liar in its chain or by its matn. Ibn aS-Salaah called it the worst of the weak.",
+            HadithGrade(name: "Mawḍūʿ", arabic: "مَوضُوع", english: "Fabricated",
+                        definition: "A report invented and attributed to the Prophet (peace and blessings be upon him), usually exposed by a known liar in its chain or by its matn. Ibn aṣ-Ṣalāh called it the worst of the weak.",
                         kinds: [
-                            HadithGradeKind("Laa aSla lahu", "لَا أَصلَ لَهُ", "“It has no basis”: a saying with no chain at all, only on people’s tongues"),
+                            HadithGradeKind("Lā aṣla lahu", "لَا أَصلَ لَهُ", "“It has no basis”: a saying with no chain at all, only on people’s tongues"),
                         ],
                         note: "Never narrated except to expose it. The Prophet ﷺ warned that whoever lies about him deliberately is to take his seat in the Fire.",
                         rank: 3),
@@ -1681,16 +1681,16 @@ extension HadithGrade {
     static let all: [HadithGrade] = verdicts.flatMap(\.grades)
 
     /// The line under the scale: how the second question, how many carried it, meets the first.
-    static let scaleFootnote = "Mutawaatir (مُتَوَاتِر) and aaHaad (آحَاد) answer another question: how many carried a report. A mutawaatir report is accepted with certainty and needs no weighing of its narrators; every aaHaad report, most of the Sunnah among them, is weighed on this scale."
+    static let scaleFootnote = "Mutawātir (مُتَوَاتِر) and āḥād (آحَاد) answer another question: how many carried a report. A mutawātir report is accepted with certainty and needs no weighing of its narrators; every āḥād report, most of the Sunnah among them, is weighed on this scale."
 
     /// Counted by how many carried it rather than by how strong they were: the second axis every
     /// grading also has, from the fewest to the most (`HadithCountLadder` draws it; the corpus
     /// builder reads these literals, three strings a row).
     static let byNumber: [(name: String, arabic: String, meaning: String)] = [
-        ("Ghareeb", "غَرِيب", "One narrator at its narrowest level"),
-        ("Azeez", "عَزِيز", "Two narrators at its narrowest level"),
-        ("Mashhoor", "مَشهُور", "Three or more at its narrowest level"),
-        ("Mutawaatir", "مُتَوَاتِر", "Too many, at every level, to agree on a lie"),
+        ("Gharīb", "غَرِيب", "One narrator at its narrowest level"),
+        ("ʿAzīz", "عَزِيز", "Two narrators at its narrowest level"),
+        ("Mashhūr", "مَشهُور", "Three or more at its narrowest level"),
+        ("Mutawātir", "مُتَوَاتِر", "Too many, at every level, to agree on a lie"),
     ]
 
     /// The count each of those is named by, in `byNumber`'s order: what its medallion shows.
@@ -1699,7 +1699,7 @@ extension HadithGrade {
     /// The line under the count (the corpus builder reads it): what aaHaad is, as a word and as a
     /// verdict (Abu, 2026-11-28: "Why is ahad spelled that way is it not just أحد or is آحاد"). It is
     /// آحاد, the plural, written with both long vowels: aaHaad.
-    static let countFootnote = "Everything short of mutawaatir is called aaHaad (آحَاد), the plural of aHad (أَحَد), one: reports carried by ones. AaHaad is a count, not a weakness: most of the Sunnah is aaHaad and Sahih, and it is binding."
+    static let countFootnote = "Everything short of mutawātir is called āḥād (آحَاد), the plural of aḥad (أَحَد), one: reports carried by ones. Āḥād is a count, not a weakness: most of the Sunnah is āḥād and Ṣaḥīḥ, and it is binding."
 }
 
 /// The scale of hadith grades in its two verdicts, accepted above and rejected below: each side's

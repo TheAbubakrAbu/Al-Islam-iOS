@@ -537,10 +537,13 @@ enum CrossLanguageWordHighlight {
     /// the row then paints by spelling. The translation and transliteration lines light what
     /// renders the words, by the pack and then the words' own glosses (sources 1 and 2 above, never
     /// the lexicon's guess); pass "" for a line the row does not light.
+    ///
+    /// `lightsSmallWords`: a word whose English is "in", "from" or "those who" lights it too
+    /// (`smallWordSpans`), for a row about one tapped word. A search leaves them out.
     static func quranSpans(litWords places: [Int], surah: Int, ayah: Int, rawText: String, displayText: String,
                            beginnerSpaced: Bool = false, saheeh: String, mustafa: String,
-                           transliteration: String = "") -> QuranSpans? {
-        let key = "w\(places)\u{0000}\(surah):\(ayah)\u{0000}\(displayText.hashValue)\u{0000}\(saheeh.hashValue)\u{0000}\(mustafa.hashValue)\u{0000}\(transliteration.hashValue)" as NSString
+                           transliteration: String = "", lightsSmallWords: Bool = false) -> QuranSpans? {
+        let key = "w\(lightsSmallWords ? "s" : "")\(places)\u{0000}\(surah):\(ayah)\u{0000}\(displayText.hashValue)\u{0000}\(saheeh.hashValue)\u{0000}\(mustafa.hashValue)\u{0000}\(transliteration.hashValue)" as NSString
         if let cached = quranSpansCache.object(forKey: key) { return cached.spans }
         let ranges = WordTokens.ranges(in: displayText, beginnerSpaced: beginnerSpaced)
         guard let shown = displayTokens(ofRawPlaces: places, rawText: rawText, displayCount: ranges.count),
@@ -569,7 +572,18 @@ enum CrossLanguageWordHighlight {
             if let alignment = WordAlignmentStore.shared.arabicTokens(
                 surah: surah, ayah: ayah, translation: translation, english: text,
                 rawArabic: rawText, displayArabic: displayText) {
-                let spans = englishSpans(rendering: tokens, alignment: alignment, in: text)
+                var spans = englishSpans(rendering: tokens, alignment: alignment, in: text)
+                if lightsSmallWords,
+                   let glosses = WordByWordStore.shared.glosses(surah: surah, ayah: ayah, rawText: rawText, displayText: displayText),
+                   glosses.count == ranges.count {
+                    let known = Set(alignment.compactMap { $0 })
+                    for word in shown where !known.contains(word) {
+                        spans += smallWordSpans(rendering: word, glosses: glosses, alignment: alignment, in: text)
+                    }
+                    spans.sort { $0.location < $1.location }
+                    // A marked phrase reads as one run across the small words between its own.
+                    if shown.count > 1 { spans = bridgingGlueWords(spans, in: text as NSString) }
+                }
                 if !spans.isEmpty { return spans }
             }
             return wordSpans(of: ownTerms(), in: text)
@@ -580,6 +594,31 @@ enum CrossLanguageWordHighlight {
                                  rawText: rawText, displayText: displayText))
         quranSpansCache.setObject(QuranSpansEntry(spans), forKey: key)
         return spans
+    }
+
+    /// What renders the words at `places` of an ayah, wherever they are lit in its Arabic: recited, tapped, marked
+    /// by a list, read differently in another riwayah (Abu, 2026-12-22: "highlight for words for English when the
+    /// Arabic is highlighted and anywhere else it applies"). The places count every token of the raw Hafs text,
+    /// so what the reader hides or spaces out on screen changes nothing here.
+    static func rendering(places: [Int], surah: Int, ayah: Ayah, transliteration: Bool) -> QuranSpans? {
+        guard !places.isEmpty, WordByWordStore.isBundled else { return nil }
+        let raw = ayah.rawArabicText(surahId: surah, qiraahOverride: "")
+        return quranSpans(litWords: places, surah: surah, ayah: ayah.id, rawText: raw, displayText: raw,
+                          saheeh: ayah.textEnglishSaheeh, mustafa: ayah.textEnglishMustafa,
+                          transliteration: transliteration ? ayah.textTransliteration : "", lightsSmallWords: true)
+    }
+
+    /// The same for one word, counted as `QuranWords` counts them; nil when the ayah has another number of words.
+    static func rendering(word: Int, of count: Int, surah: Int, ayah: Ayah, transliteration: Bool) -> QuranSpans? {
+        let raw = ayah.rawArabicText(surahId: surah, qiraahOverride: "")
+        guard let place = QuranWords.tokenIndex(ofWord: word, in: raw, expecting: count) else { return nil }
+        return rendering(places: [place], surah: surah, ayah: ayah, transliteration: transliteration)
+    }
+
+    /// The same for the word on screen at `token` of `shown`.
+    static func rendering(token: Int, of shown: String, surah: Int, ayah: Ayah, transliteration: Bool) -> QuranSpans? {
+        guard let word = QuranWords.wordIndex(ofToken: token, in: shown) else { return nil }
+        return rendering(word: word, of: QuranWords.count(in: shown), surah: surah, ayah: ayah, transliteration: transliteration)
     }
 
     /// Where the words at `places` of the raw text stand among the DISPLAYED text's words: the same
@@ -1045,6 +1084,126 @@ enum CrossLanguageWordHighlight {
         return bridgingGlueWords(spans, in: ns)
     }
 
+    // MARK: Small words
+
+    /// The English small words that stand for each other between a gloss and a translation ("on" and "upon",
+    /// "indeed" and "surely").
+    private static let smallWordTwins: [String: Set<String>] = {
+        let groups: [Set<String>] = [
+            ["in", "into", "within", "on", "at", "upon", "among"], ["on", "upon", "over", "to", "against"],
+            ["to", "unto", "toward", "towards", "for"], ["from", "of", "among", "than"], ["with", "by"], ["for", "to"],
+            ["not", "no", "never", "nor", "neither", "none", "nothing", "without"],
+            ["indeed", "surely", "truly", "verily", "certainly"],
+            ["that", "which", "what", "whatever", "who", "whoever", "whom", "whose"], ["then", "so", "and"],
+            ["is", "was", "were", "are", "be", "been", "had"], ["he", "him", "his"], ["they", "them", "their"],
+            ["you", "your"], ["we", "us", "our"], ["i", "me", "my"], ["it", "its"], ["this", "these"],
+            ["except", "but", "only", "other"], ["if", "when"], ["all", "every", "each"]
+        ]
+        var twins: [String: Set<String>] = [:]
+        for group in groups { for word in group { twins[word, default: []].formUnion(group) } }
+        for word in ["who", "whoever", "whom", "what", "which"] { twins[word]?.insert("those") }
+        twins["those"] = ["these", "they", "such"]
+        return twins
+    }()
+
+    private static let joiningWords: Set<String> = ["and", "so", "then", "but", "or"]
+    /// How far from its neighbours' English a small word may stand, in words.
+    private static let smallWordReach = 4.0
+
+    /// The English of a word the pack leaves without any: فِي is "in" and ٱلَّذِينَ "those who", which the pack
+    /// never places, since a search for them should light nothing. A tapped word is another matter (Abu,
+    /// 2026-12-22). What it says comes from its own gloss, and which "in" it is from where the words beside it
+    /// are in the line: the nearest one before the next word's English or after the last one's, inside the same
+    /// sentence and outside a translator's insertion. Read by hand on 280 words of the two translations,
+    /// about 95 in 100 are right; nothing is lit when nothing is near.
+    private static func smallWordSpans(rendering word: Int, glosses: [String], alignment: [Int?], in english: String) -> [NSRange] {
+        let ranges = WordAlignmentStore.englishTokenRanges(in: english)
+        guard ranges.count == alignment.count, glosses.indices.contains(word) else { return [] }
+        let ns = english as NSString
+        func plain(_ text: String) -> String {
+            String(text.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+                .filter { ("a"..."z").contains($0) || $0 == "'" })
+        }
+        let gloss = glosses[word].replacingOccurrences(of: "\\([^)]*\\)", with: " ", options: .regularExpression)
+            .split(separator: " ").map { plain(String($0)) }
+            .filter { !$0.isEmpty && !["the", "a", "an", "allah"].contains($0) }
+        guard !gloss.isEmpty else { return [] }
+
+        // A phrase glossed whole on each of its words (مِن قَبۡلِكَ, "before you") is lit by the word that has it.
+        if gloss.count > 1 {
+            for beside in [word + 1, word - 1] where glosses.indices.contains(beside) && glosses[beside] == glosses[word] {
+                let shared = englishSpans(rendering: [beside], alignment: alignment, in: english)
+                if !shared.isEmpty { return shared }
+            }
+        }
+
+        var first: [Int: Int] = [:], last: [Int: Int] = [:]
+        for (index, owner) in alignment.enumerated() {
+            guard let owner else { continue }
+            if first[owner] == nil { first[owner] = index }
+            last[owner] = index
+        }
+        let next = ((word + 1)...(word + 3)).first { first[$0] != nil }.map { (at: first[$0]!, away: $0 - word) }
+        let previous = (1...3).first { last[word - $0] != nil }.map { (at: last[word - $0]!, away: $0) }
+
+        var tokens: [String] = [], closes: [Bool] = [], isFree: [Bool] = []
+        var depth = 0
+        for (index, range) in ranges.enumerated() {
+            let raw = ns.substring(with: range)
+            let opened = raw.filter { $0 == "[" || $0 == "\u{02F9}" }.count, closed = raw.filter { $0 == "]" || $0 == "\u{02FA}" }.count
+            tokens.append(plain(raw))
+            closes.append(raw.contains { ".;:?!".contains($0) })
+            isFree.append(alignment[index] == nil && depth == 0 && opened == 0)
+            depth = max(0, depth + opened - closed)
+        }
+        func says(_ index: Int, _ wanted: String) -> Bool {
+            isFree[index] && (tokens[index] == wanted || smallWordTwins[wanted]?.contains(tokens[index]) == true)
+        }
+
+        // "and not" is looked for by its "not", "some of them" never by its "of".
+        let heads = gloss.enumerated().filter { !joiningWords.contains($0.element) && !($0.element == "of" && gloss.count > 1) }
+        var best: (cost: Double, token: Int, place: Int)?
+        for index in tokens.indices {
+            for (place, wanted) in heads.isEmpty ? Array(gloss.enumerated()) : heads where says(index, wanted) {
+                var far = Double.infinity
+                if let next, index < next.at, !closes[index..<next.at].contains(true) {
+                    far = Double(next.at - index) + Double(next.away - 1) * 0.5
+                }
+                if let previous, index > previous.at, !closes[previous.at..<index].contains(true) {
+                    far = min(far, Double(index - previous.at) + Double(previous.away - 1) * 0.5 + 0.25)
+                }
+                if tokens[index] != wanted { far += 1 }
+                guard far <= smallWordReach else { continue }
+                let cost = far + Double(place) * 0.1
+                if best.map({ cost < $0.cost }) ?? true { best = (cost, index, place) }
+            }
+        }
+        guard let best else { return [] }
+
+        // The rest of the gloss beside it: "those" and "who", "for" and "them".
+        var lit: Set<Int> = [best.token]
+        var at = best.token
+        for wanted in gloss[(best.place + 1)...] {
+            if let found = ((at + 1)..<(at + 3)).first(where: { tokens.indices.contains($0) && says($0, wanted) }) { lit.insert(found); at = found }
+        }
+        at = best.token
+        for wanted in gloss[..<best.place].reversed() {
+            if let found = [at - 1, at - 2].first(where: { tokens.indices.contains($0) && says($0, wanted) }) { lit.insert(found); at = found }
+        }
+        var spans: [NSRange] = [], previousToken: Int?
+        for index in lit.sorted() {
+            let span = trimmedWordSpan(ranges[index], in: ns)
+            guard span.length > 0 else { continue }
+            if let before = previousToken, before == index - 1, let open = spans.last {
+                spans[spans.count - 1] = NSUnionRange(open, span)
+            } else {
+                spans.append(span)
+            }
+            previousToken = index
+        }
+        return spans
+    }
+
     /// The Arabic words under what an ENGLISH query matched in `english`, by the pack. A word counts
     /// as matched when the match begins at or before its first letter: letters found only INSIDE a
     /// word ("aight" in "straight") are painted where they are and are not that word. Under a word
@@ -1213,7 +1372,7 @@ enum CrossLanguageWordHighlight {
         let ns = displayText as NSString
         for (index, gloss) in glosses.enumerated() {
             let glossWords = namedWords(
-                gloss.lowercased()
+                gloss.foldingLatinDiacritics.lowercased()
                     .components(separatedBy: CharacterSet.alphanumerics.inverted)
                     .filter { $0.count >= 3 },
                 foldedToken: lookupFold(ns.substring(with: tokenRanges[index])))
@@ -1995,7 +2154,7 @@ enum CrossLanguageWordHighlight {
         while let open = text.firstIndex(of: "("), let close = text[open...].firstIndex(of: ")") {
             text.removeSubrange(open...close)
         }
-        return text.lowercased()
+        return text.foldingLatinDiacritics.lowercased()
             .components(separatedBy: CharacterSet.alphanumerics.inverted)
             .filter { $0.count >= 3 && !stopwords.contains($0) }
     }
@@ -3574,8 +3733,8 @@ private struct WordRiwayahReading: Identifiable {
     /// whose cell header already says which imam these are.
     var rawiNames: String {
         options.map { option in
-            let label = option.tag.isEmpty ? "Hafs an Asim" : option.label
-            guard let cut = label.range(of: " an ") else { return label }
+            let label = (option.tag.isEmpty ? "Hafs an Asim" : option.label).markedName
+            guard let cut = label.range(of: " \u{02BF}an ") ?? label.range(of: " an ") else { return label }
             return String(label[..<cut.lowerBound])
         }
         .joined(separator: " · ")
@@ -4488,6 +4647,9 @@ struct WordMeaningSheet: View {
     /// The page a door always opens the card on: Quran Words opens a word on its Root page, every ayah
     /// it is in. Nil in the readers, whose card opens on the page last open (`openingTab`).
     let startTab: WordStudyTab?
+    /// How many times Quran Words says the word is used, when it opened the card: its lists group a word's
+    /// forms otherwise than the Root page does, so the page gives that count beside its own.
+    let countedUses: Int?
 
     /// Where the card is now; nil = the word that was tapped.
     @State private var current: WordLocation?
@@ -4526,7 +4688,7 @@ struct WordMeaningSheet: View {
     static let lastTabKey = "wordStudyLastTab"
 
     init(surah: Surah, ayah: Ayah, word: String, meaning: String, position: Int, total: Int,
-         startTab: WordStudyTab? = nil) {
+         startTab: WordStudyTab? = nil, countedUses: Int? = nil) {
         self.surah = surah
         self.ayah = ayah
         self.word = word
@@ -4534,6 +4696,7 @@ struct WordMeaningSheet: View {
         self.position = position
         self.total = total
         self.startTab = startTab
+        self.countedUses = countedUses
         _tab = State(initialValue: Self.openingTab(
             start: startTab,
             remembered: UserDefaults.standard.string(forKey: Self.lastTabKey),
@@ -4944,7 +5107,7 @@ struct WordMeaningSheet: View {
             settings.hapticFeedback()
             withAnimation(.easeInOut(duration: 0.2)) { tab = .grammar }
         } label: {
-            Text(value.prefix(1).capitalized + value.dropFirst())
+            Text(value.capitalizingFirstLetter)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.primary.opacity(0.85))
                 .padding(.horizontal, 11)
@@ -5149,7 +5312,8 @@ struct WordMeaningSheet: View {
                             selected: $selectedSegment)
         case .root:
             if MorphologyStore.isBundled {
-                WordRootPage(location: focus.location, fontName: hafsFontName, grammar: grammar) { location in
+                WordRootPage(location: focus.location, fontName: hafsFontName, grammar: grammar,
+                             countedUses: current == nil ? countedUses : nil) { location in
                     withAnimation(.easeInOut(duration: 0.2)) { current = location }
                 }
             }

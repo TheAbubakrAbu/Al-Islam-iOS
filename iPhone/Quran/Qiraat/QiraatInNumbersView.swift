@@ -19,6 +19,10 @@ enum QiraatNumbersDoor: Hashable {
     case place(surah: Int, ayah: Int)
     /// The Explorer's Compare Two, at a place.
     case pair(String, String, surah: Int, ayah: Int)
+    /// The places a figure counts, as a list (`QiraatPlaceListView`).
+    case places(QiraatPlaceSet)
+    /// How each text counts the surahs they count differently, opened on one of them.
+    case surahCounts(Int?)
 
     init(_ spot: QiraatFlower.Spot) {
         switch spot {
@@ -53,6 +57,10 @@ struct QiraatNumbersDestination: View {
             } else {
                 QiraatExplorerView(surah: surah, ayah: ayah)
             }
+        case let .places(set):
+            QiraatPlaceListView(set)
+        case let .surahCounts(focus):
+            QiraatSurahCountsView(focus: focus)
         }
     }
 }
@@ -121,6 +129,10 @@ struct QiraatInNumbersView: View {
 
     @State private var topic: QiraatNumbersTopic
     @State private var door: QiraatNumbersDoor?
+    #if DEBUG
+    /// Set once by `-scrollToQiraatPlaces`: the list scrolls to the door under the ways chart.
+    @State private var shotScroll = false
+    #endif
     @State private var land: [WorldLand.DegreeRing] = []
     @State private var words: QiraatWordNumbers?
     @State private var strips: [QiraatPrintNumbers.Strip] = []
@@ -190,6 +202,9 @@ struct QiraatInNumbersView: View {
                 .themedListRowBackground()
             }
             .applyConditionalListStyle()
+            #if DEBUG
+            .onChange(of: shotScroll) { _ in proxy.scrollTo(Self.placeDoor, anchor: .bottom) }
+            #endif
         }
         .navigationTitle("Qiraat Stats")
         .navigationBarTitleDisplayMode(.inline)
@@ -198,8 +213,42 @@ struct QiraatInNumbersView: View {
             QiraatNumbersDestination(door: $0)
                 .carryingOpenScreens(openScreens.union([.qiraatNumbers]), openScreenInstances)
         }
-        .task(id: topic) { await load() }
+        .task(id: topic) {
+            await load()
+            #if DEBUG
+            await openForAShot()
+            #endif
+        }
     }
+
+    #if DEBUG
+    private static var shotOpened = false
+
+    /// `-scrollToQiraatPlaces`: the list door under the ways chart. `-openQiraatPlaces all | ways:3 | split:3 |
+    /// counts | place:78:23`: the list a count opens, or one place. Headless verification only, once a launch.
+    private func openForAShot() async {
+        guard !Self.shotOpened else { return }
+        Self.shotOpened = true
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-scrollToQiraatPlaces") {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            shotScroll = true
+        }
+        guard let index = arguments.firstIndex(of: "-openQiraatPlaces"), arguments.indices.contains(index + 1) else { return }
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        let parts = arguments[index + 1].split(separator: ":")
+        let number = parts.count > 1 ? Int(parts[1]) : nil
+        switch parts.first.map(String.init) {
+        case "counts": door = .surahCounts(number)
+        case "split": door = .places(.split(number ?? 2))
+        case "ways": door = .places(.browse(ways: number, kind: nil))
+        case "place": door = .place(surah: number ?? 1, ayah: parts.count > 2 ? Int(parts[2]) ?? 1 : 1)
+        default: door = .places(.all)
+        }
+    }
+    #endif
+
+    static let placeDoor = "placeDoor"
 
     /// Each part's figures are counted the first time it is shown, off the main thread.
     private func load() async {
@@ -370,6 +419,8 @@ struct QiraatInNumbersView: View {
                            note: String(localized: "The ten read a word in more than one way at \(words.places.count.formatted()) places, in \(words.ayahs.formatted()) ayahs, \(share) of the Quran's. Nearly all of them have two readings. What runs through a whole reading, such as a tilted vowel, is not counted here: it is under Sounds. Riwaayah Statistics counts the printed pages instead, so its figures differ.")) {
                 QiraatWays(numbers: words, accent: appearance.accent, open: open)
             }
+            QiraatPlaceListDoorRow(count: words.places.count) { open(.places(.all)) }
+                .id(Self.placeDoor)
         } header: {
             Text("WHERE THE TEN PART")
         }
@@ -418,7 +469,7 @@ struct QiraatInNumbersView: View {
         return Section {
             DataChartBlock(title: String(localized: "How the twenty divide"),
                            note: String(localized: "Where a word has two readings, how many of the twenty read each. Most often it is one imam against the rest, with both his narrators: \(pairs.formatted()) places. In \(one.formatted()) a single narrator stands alone.")) {
-                QiraatDivisions(splits: words.splits, accent: appearance.accent)
+                QiraatDivisions(splits: words.splits, accent: appearance.accent, open: open)
             }
         } header: {
             Text("TWENTY BEADS")
@@ -513,7 +564,7 @@ struct QiraatInNumbersView: View {
         Section {
             DataChartBlock(title: String(localized: "The surahs everyone counts alike"),
                            note: String(localized: "The 114 surahs in order. \(counts.surahsAlike) of them, the quiet tiles, have the same number of ayahs in every text; the stronger a tile, the further apart the counts.")) {
-                QiraatCountTiles(range: counts.range, accent: appearance.accent)
+                QiraatCountTiles(range: counts.range, accent: appearance.accent, open: open)
             }
         } header: {
             Text("SURAH BY SURAH")
@@ -664,8 +715,7 @@ struct QiraatClosenessSection: View {
                 QiraatOrbit(name: voice.name, color: voice.color, bodies: QiraatRoster.voices.filter { $0.index != voice.index }.map {
                     QiraatOrbit.Neighbor(index: $0.index, name: $0.fullName, color: $0.color, share: numbers.share(voice.index, $0.index))
                 }, open: { other in
-                    let place = numbers.places.first { $0.masks[voice.index] & $0.masks[other] == 0 && $0.masks[voice.index] != 0 && $0.masks[other] != 0 }
-                    door = .pair(voice.tag, QiraatRoster.voices[other].tag, at: place)
+                    door = .places(.part(voice.index, other))
                 })
             }
         case let .imam(id):

@@ -1,0 +1,1435 @@
+[
+ {
+  "id": "forbidden-foods",
+  "opening": [
+   {
+    "t": "Allah tells people to eat what is lawful and good.",
+    "refs": [
+     "2:168",
+     "5:88"
+    ]
+   },
+   {
+    "t": "Forbidden are dead animals (except fish and locusts), blood spilled out, pork, and what is dedicated to other than Allah.",
+    "refs": [
+     "6:145",
+     "2:173",
+     "Sunan Ibn Majah 3314"
+    ]
+   },
+   {
+    "t": "Someone forced by need, not desiring it or passing the limit, carries no sin.",
+    "refs": [
+     "2:173"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "What the Quran names as forbidden",
+    "say": [
+     {
+      "t": "The Quran forbids dead animals, blood spilled out, pork, and what is dedicated to other than Allah.",
+      "refs": [
+       "6:145",
+       "2:173",
+       "5:3"
+      ]
+     },
+     {
+      "t": "It adds animals killed by strangling, a blow, a fall or goring, or partly eaten by a wild animal, unless slaughtered before they die.",
+      "refs": [
+       "5:3"
+      ]
+     },
+     {
+      "t": "Someone forced by need, not desiring it or passing the limit, has no sin.",
+      "refs": [
+       "2:173"
+      ]
+     }
+    ],
+    "words": {
+     "2:173": "He has only forbidden to you dead animals, blood, the flesh of swine, and that which has been dedicated to other than Allah.",
+     "5:3": "Prohibited to you are dead animals, blood, the flesh of swine, and that which has been dedicated to other than Allah",
+     "6:145": "a dead animal or blood spilled out or the flesh of swine - for indeed, it is impure"
+    }
+   },
+   {
+    "label": "Beasts of prey and domestic donkeys",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) forbade eating fanged beasts of prey, birds with talons, and the meat of domestic donkeys.",
+      "refs": [
+       "Sahih Muslim 1934a",
+       "Sahih Muslim 1936",
+       "Sahih al-Bukhari 5530"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether birds of prey, and some of the beasts, are strictly forbidden.",
+      "refs": [
+       "Sahih Muslim 1934a",
+       "Sahih al-Bukhari 5530"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1934a": "prohibited the eating of all fanged beasts of prey, and all the birds having talons",
+     "Sahih al-Bukhari 5530": "forbade the eating of the meat of beasts having fangs",
+     "Sahih Muslim 1936": "prohibited (the eating) of the flesh of domestic asses"
+    }
+   },
+   {
+    "label": "When a person is forced by necessity",
+    "say": [
+     {
+      "t": "Someone forced by necessity to eat what is forbidden is met with mercy, as long as they neither desire it nor go past the limit: Allah says He is Forgiving and Merciful.",
+      "refs": [
+       "16:115"
+      ]
+     },
+     {
+      "t": "What a person is compelled to is an exception to what He has forbidden.",
+      "refs": [
+       "6:119"
+      ]
+     }
+    ],
+    "words": {
+     "16:115": "whoever is forced [by necessity], neither desiring [it] nor transgressing [its limit] - then indeed, Allah is Forgiving and Merciful",
+     "6:119": "He has explained in detail to you what He has forbidden you, excepting that to which you are compelled"
+    }
+   },
+   {
+    "label": "The good things are lawful",
+    "say": [
+     {
+      "t": "Allah tells all people to eat what is lawful and good on the earth.",
+      "refs": [
+       "2:168"
+      ]
+     },
+     {
+      "t": "He tells believers not to forbid the good things He has made lawful, and not to go too far.",
+      "refs": [
+       "5:87"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) is described as making good things lawful and lifting people's burdens.",
+      "refs": [
+       "7:157"
+      ]
+     }
+    ],
+    "words": {
+     "2:168": "eat from whatever is on earth [that is] lawful and good and do not follow the footsteps of Satan",
+     "5:88": "eat of what Allah has provided for you [which is] lawful and good",
+     "7:157": "makes lawful for them the good things and prohibits for them the evil and relieves them of their burden",
+     "5:87": "do not prohibit the good things which Allah has made lawful to you and do not transgress"
+    }
+   },
+   {
+    "label": "What comes from the sea, and locusts",
+    "say": [
+     {
+      "t": "Allah says that game from the sea and its food are lawful.",
+      "refs": [
+       "5:96"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said of the sea that its dead are lawful, and he is reported to have named fish and locusts as permitted even when dead.",
+      "refs": [
+       "Jami` at-Tirmidhi 69",
+       "Sunan Ibn Majah 3314"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether sea creatures other than fish are included.",
+      "refs": [
+       "5:96",
+       "Jami` at-Tirmidhi 69"
+      ]
+     }
+    ],
+    "words": {
+     "5:96": "Lawful to you is game from the sea and its food as provision for you and the travelers",
+     "Jami` at-Tirmidhi 69": "Its water is pure, and its dead are lawful.",
+     "Sunan Ibn Majah 3314": "Two kinds of dead meat and two kinds of blood have been permitted to us. The two kinds of dead meat are fish and locusts",
+     "Sahih al-Bukhari 5495": "we used to eat locusts with him"
+    }
+   }
+  ]
+ },
+ {
+  "id": "gold-and-silk",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said that wearing gold and silk is unlawful for the men of his community and lawful for its women.",
+    "refs": [
+     "Jami` at-Tirmidhi 1720"
+    ]
+   },
+   {
+    "t": "He wore a silver ring, and forbade eating and drinking from gold and silver vessels.",
+    "refs": [
+     "Sahih al-Bukhari 5870",
+     "Sahih al-Bukhari 5865",
+     "Sahih al-Bukhari 5837"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Forbidden to men, lawful for women",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that wearing silk and gold is unlawful for the men of his community and lawful for its women.",
+      "refs": [
+       "Jami` at-Tirmidhi 1720",
+       "Sunan Abi Dawud 4057"
+      ]
+     },
+     {
+      "t": "So his warning, that whoever wears silk in this world will not wear it in the Hereafter, concerns men.",
+      "refs": [
+       "Sahih al-Bukhari 5832",
+       "Jami` at-Tirmidhi 1720"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 1720": "Wearing silk and gold has made unlawful for the males of my Ummah and lawful for its females.",
+     "Sunan Abi Dawud 4057": "both of these are prohibited to the males of my community",
+     "Sahih al-Bukhari 5832": "Whoever wears silk in this world shall not wear it in the Hereafter."
+    }
+   },
+   {
+    "label": "A man's ring: gold and silver",
+    "say": [
+     {
+      "t": "A silver ring is what the Prophet (ﷺ) himself wore, and its stone was silver too.",
+      "refs": [
+       "Sahih al-Bukhari 5870",
+       "Sahih al-Bukhari 5865"
+      ]
+     },
+     {
+      "t": "He threw away a gold ring of his own, and he pulled one off a man's hand, likening it to a live coal from Hell.",
+      "refs": [
+       "Sahih al-Bukhari 5865",
+       "Sahih Muslim 2090"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2090": "One of you is wishing live coal from Hell, and putting it on his hand.",
+     "Sahih al-Bukhari 5865": "he threw away that golden ring and then wore a silver ring",
+     "Sahih al-Bukhari 5870": "The ring of the Prophet (ﷺ) was of silver, and its stone was of silver too."
+    }
+   },
+   {
+    "label": "A little silk, and silk for illness",
+    "say": [
+     {
+      "t": "Umar wrote that the Prophet (ﷺ) forbade silk except a small amount, shown with two fingers, which the narrator took to mean embroidery.",
+      "refs": [
+       "Sahih al-Bukhari 5828"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) also allowed two men to wear silk because they had an itch.",
+      "refs": [
+       "Sahih al-Bukhari 5839"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether that allowance is open to others.",
+      "refs": [
+       "Sahih al-Bukhari 5839"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5828": "had forbidden the use of silk except this much, then he pointed with his index and middle fingers",
+     "Sahih al-Bukhari 5839": "allowed Az-Zubair and `Abdur-Rahman to wear silk because they were suffering from an itch"
+    }
+   },
+   {
+    "label": "Vessels of gold and silver",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) forbade drinking and eating from gold and silver vessels.",
+      "refs": [
+       "Sahih al-Bukhari 5837",
+       "Sahih al-Bukhari 5633"
+      ]
+     },
+     {
+      "t": "He said these things are for the unbelievers in this world and for the believers in the Hereafter.",
+      "refs": [
+       "Sahih al-Bukhari 5633"
+      ]
+     },
+     {
+      "t": "Umm Salamah narrated that whoever drinks from a silver vessel takes the fire of Hell into his belly.",
+      "refs": [
+       "Sahih Muslim 2065a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5633": "Do not drink in gold or silver utensils",
+     "Sahih Muslim 2065a": "He who drinks in the vessel of silver in fact drinks down in his belly the fire of Hell.",
+     "Sahih al-Bukhari 5837": "forbade us to drink out of gold and silver vessels, or eat in it"
+    }
+   },
+   {
+    "label": "Gold and silk in Paradise",
+    "say": [
+     {
+      "t": "Allah promises gardens beneath which rivers flow to those who believe and do righteous deeds.",
+      "refs": [
+       "22:23"
+      ]
+     },
+     {
+      "t": "There they will be adorned with bracelets of gold and pearl, and their garments will be silk.",
+      "refs": [
+       "22:23"
+      ]
+     }
+    ],
+    "words": {
+     "22:23": "They will be adorned therein with bracelets of gold and pearl, and their garments therein will be silk."
+    }
+   }
+  ]
+ },
+ {
+  "id": "hijab",
+  "opening": [
+   {
+    "t": "Allah tells believing women to draw their headcovers over their chests and bring their outer garments over themselves, and He tells men as well as women to lower their gaze.",
+    "refs": [
+     "24:31",
+     "33:59",
+     "24:30"
+    ]
+   },
+   {
+    "t": "Scholars differ on whether the face and hands must also be covered.",
+    "refs": [
+     "Sunan Abi Dawud 4104"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The khimār and the outer garment",
+    "say": [
+     {
+      "t": "Allah tells believing women to draw their headcovers over their chests, to show their adornment (except what necessarily appears) only to husbands, close family and others He names, and to wear outer garments.",
+      "refs": [
+       "24:31",
+       "33:59"
+      ]
+     },
+     {
+      "t": "Older women with no wish to marry may put aside the outer garments without displaying adornment, though keeping them is better.",
+      "refs": [
+       "24:60"
+      ]
+     }
+    ],
+    "words": {
+     "24:31": "not expose their adornment except that which [necessarily] appears thereof and to wrap [a portion of] their headcovers over their chests",
+     "33:59": "tell your wives and your daughters and the women of the believers to bring down over themselves [part] of their outer garments.",
+     "24:60": "women of post-menstrual age who have no desire for marriage - there is no blame upon them for putting aside their outer garments [but] not displaying adornment."
+    }
+   },
+   {
+    "label": "How the first Muslim women responded",
+    "say": [
+     {
+      "t": "When the verses came down, they acted on them.",
+      "refs": [
+       "Sunan Abi Dawud 4102",
+       "Sunan Abi Dawud 4101"
+      ]
+     },
+     {
+      "t": "Aishah told that the early emigrant women tore their thick garments to make veils, and Umm Salamah that the women of the Ansar came out in outer garments.",
+      "refs": [
+       "Sunan Abi Dawud 4102",
+       "Sunan Abi Dawud 4101"
+      ]
+     },
+     {
+      "t": "For Eid, the Prophet (ﷺ) said a woman without a veil should share her companion's.",
+      "refs": [
+       "Sahih al-Bukhari 351"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 4101": "the women of Ansar came out as if they had crows over their heads by wearing outer garments.",
+     "Sahih al-Bukhari 351": "What about one who does not have a veil?\" He said, \"Let her share the veil of her companion.\"",
+     "Sunan Abi Dawud 4102": "they tore their thick outer garments and made veils from them."
+    }
+   },
+   {
+    "label": "The face and the hands",
+    "say": [
+     {
+      "t": "Scholars differ on whether a woman must cover her face and hands.",
+      "refs": [
+       "Sunan Abi Dawud 4104"
+      ]
+     },
+     {
+      "t": "A report that the Prophet (ﷺ) said only these two should show has a break in its chain, as Abu Dawud noted.",
+      "refs": [
+       "Sunan Abi Dawud 4104"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) also said a woman in ihram (the pilgrim's state) should not cover her face or wear gloves.",
+      "refs": [
+       "Sahih al-Bukhari 1838"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 4104": "when a woman reaches the age of menstruation, it does not suit her that she displays her parts of body except this and this, and he pointed to his face and hands.",
+     "Sahih al-Bukhari 1838": "the Muhrima (a woman in the state of Ihram) should not cover her face, or wear gloves.",
+     "Sahih al-Bukhari 6228": "the Prophet (ﷺ) held out his hand backwards and caught the chin of Al-Fadl and turned his face (to the owner sides in order that he should not gaze at her."
+    }
+   },
+   {
+    "label": "The Prophet's wives and the screen",
+    "say": [
+     {
+      "t": "Allah told the believers to ask the Prophet's wives for things from behind a partition, as purer for the hearts of both.",
+      "refs": [
+       "33:53"
+      ]
+     },
+     {
+      "t": "He told the women of that household to stay in their homes and not display themselves as in the earlier days of ignorance.",
+      "refs": [
+       "33:33"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether the partition applies to other women.",
+      "refs": [
+       "33:53"
+      ]
+     }
+    ],
+    "words": {
+     "33:53": "when you ask [his wives] for something, ask them from behind a partition. That is purer for your hearts and their hearts.",
+     "33:33": "abide in your houses and do not display yourselves as [was] the display of the former times of ignorance."
+    }
+   },
+   {
+    "label": "Lowering the gaze",
+    "say": [
+     {
+      "t": "Allah tells believing men to lower their gaze and guard their private parts, and says that this is purer for them.",
+      "refs": [
+       "24:30"
+      ]
+     },
+     {
+      "t": "When Jarir asked about a sudden glance that falls on someone, the Prophet (ﷺ) told him to turn his eyes away.",
+      "refs": [
+       "Sahih Muslim 2159"
+      ]
+     }
+    ],
+    "words": {
+     "24:30": "Tell the believing men to reduce [some] of their vision and guard their private parts. That is purer for them.",
+     "Sahih Muslim 2159": "He commanded me that I should turn away my eyes."
+    }
+   },
+   {
+    "label": "A woman's covering in prayer",
+    "say": [
+     {
+      "t": "A woman covers her head when she prays.",
+      "refs": [
+       "Sunan Abi Dawud 641"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that Allah does not accept the prayer of a woman who has reached puberty unless she wears a veil (a headcover).",
+      "refs": [
+       "Sunan Abi Dawud 641"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 641": "Allah does not accept the prayer of a woman who has reached puberty unless she wears a veil."
+    }
+   }
+  ]
+ },
+ {
+  "id": "images-and-statues",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) gave severe warnings to picture makers, and said angels do not enter a house with a picture of a living creature.",
+    "refs": [
+     "Sahih al-Bukhari 5950",
+     "Sahih al-Bukhari 3225"
+    ]
+   },
+   {
+    "t": "Ibn Abbas advised keeping to trees and lifeless things.",
+    "refs": [
+     "Sahih al-Bukhari 2225"
+    ]
+   },
+   {
+    "t": "Scholars differ on which pictures the warnings cover.",
+    "refs": [
+     "Sahih al-Bukhari 5950"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "What was said about image-makers",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that picture makers will receive the severest punishment from Allah.",
+      "refs": [
+       "Sahih al-Bukhari 5950"
+      ]
+     },
+     {
+      "t": "On the Day of Resurrection they will be told to give life to what they made, and they will not be able to.",
+      "refs": [
+       "Sahih al-Bukhari 5963",
+       "Sahih al-Bukhari 5951"
+      ]
+     },
+     {
+      "t": "Scholars differ on which kinds of picture this covers.",
+      "refs": [
+       "Sahih al-Bukhari 5950"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5950": "The people who will receive the severest punishment from Allah will be the picture makers.",
+     "Sahih al-Bukhari 5951": "Those who make these pictures will be punished on the Day of Resurrection, and it will be said to them. 'Make alive what you have created.'",
+     "Sahih al-Bukhari 5963": "Whoever makes a picture in this world will be asked to put life into it on the Day of Resurrection, but he will not be able to do so."
+    }
+   },
+   {
+    "label": "Angels and a house with images",
+    "say": [
+     {
+      "t": "Angels do not enter a house where there is a dog or a picture of a living creature, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 3225"
+      ]
+     },
+     {
+      "t": "Jibril once stayed outside for this reason, and asked for the image's head to be cut off, so that it looked like a tree, and for the curtain to be made into cushions.",
+      "refs": [
+       "Sunan Abi Dawud 4158"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 3225": "Angels (of Mercy) do not enter a house wherein there is a dog or a picture of a living creature (a human being or an animal).",
+     "Sahih al-Bukhari 2105": "The angels do not enter a house where there are pictures.",
+     "Sunan Abi Dawud 4158": "order the head of the image which is in the house to be cut off so that it resembles the form of a tree"
+    }
+   },
+   {
+    "label": "Trees, lifeless things and designs on cloth",
+    "say": [
+     {
+      "t": "Ibn Abbas advised a man who lived by making pictures to picture trees and lifeless things instead.",
+      "refs": [
+       "Sahih al-Bukhari 2225"
+      ]
+     },
+     {
+      "t": "One report excepts a design in a garment.",
+      "refs": [
+       "Sahih al-Bukhari 5958"
+      ]
+     },
+     {
+      "t": "Yet the Prophet (ﷺ) tore a curtain with pictures, and Aishah's household made cushions of it.",
+      "refs": [
+       "Sahih al-Bukhari 5954"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether flat pictures on cloth are allowed.",
+      "refs": [
+       "Sahih al-Bukhari 5958",
+       "Sahih al-Bukhari 5954"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2225": "If you insist on making pictures I advise you to make pictures of trees and any other unanimated objects.",
+     "Sahih al-Bukhari 5958": "Didn't you hear him saying: 'except a design in a garment'?",
+     "Sahih al-Bukhari 5954": "he tore it and said, \"The people who will receive the severest punishment on the Day of Resurrection will be those who try to make the like of Allah's creations.\""
+    }
+   },
+   {
+    "label": "Children's dolls",
+    "say": [
+     {
+      "t": "Aishah used to play with dolls in front of the Prophet (ﷺ), and when her playmates left out of shyness he sent them back to her.",
+      "refs": [
+       "Sahih Muslim 2440a"
+      ]
+     },
+     {
+      "t": "Once he asked about a toy horse with wings.",
+      "refs": [
+       "Sunan Abi Dawud 4932"
+      ]
+     },
+     {
+      "t": "She answered that Solomon had horses with wings, and he laughed heartily.",
+      "refs": [
+       "Sunan Abi Dawud 4932"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2440a": "she used to play with dolls in the presence of Allah's Messenger (ﷺ)",
+     "Sunan Abi Dawud 4932": "He asked: What is this? She replied: My dolls. Among them he saw a horse with wings made of rags"
+    }
+   },
+   {
+    "label": "Statues, idols and images at graves",
+    "say": [
+     {
+      "t": "The Quran tells how Ibrahim challenged his people over the statues they were devoted to.",
+      "refs": [
+       "21:52"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) condemned those who build a place of worship at a pious man's grave and put pictures in it.",
+      "refs": [
+       "Sahih al-Bukhari 427"
+      ]
+     },
+     {
+      "t": "Ali said the Prophet (ﷺ) sent him on a mission to efface images and level high graves.",
+      "refs": [
+       "Sahih Muslim 969a"
+      ]
+     }
+    ],
+    "words": {
+     "21:52": "What are these statues to which you are devoted?",
+     "Sahih al-Bukhari 427": "they would build a place of worship at his grave and make these pictures in it. They will be the worst creature in the sight of Allah on the Day of Resurrection.",
+     "Sahih Muslim 969a": "Should I not send you on the same mission as Allah's Messenger (ﷺ) sent me? Do not leave an image without obliterating it, or a high grave without levelling It."
+    }
+   }
+  ]
+ },
+ {
+  "id": "lawful-earning",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said no one eats a better meal than one earned by their own hands.",
+    "refs": [
+     "Sahih al-Bukhari 2072"
+    ]
+   },
+   {
+    "t": "Allah tells people to seek His bounty, to eat what is lawful, and not to take one another's wealth unjustly.",
+    "refs": [
+     "62:10",
+     "2:168",
+     "2:188"
+    ]
+   },
+   {
+    "t": "Begging is only for real need.",
+    "refs": [
+     "Sahih Muslim 1044"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Go out and seek Allah's bounty",
+    "say": [
+     {
+      "t": "When the prayer is over, Allah says, spread out through the land and seek His bounty, and remember Him often.",
+      "refs": [
+       "62:10"
+      ]
+     },
+     {
+      "t": "He made the earth easy for you, to walk upon and to eat of what He provides.",
+      "refs": [
+       "67:15"
+      ]
+     },
+     {
+      "t": "There is no blame in seeking His bounty, even during Hajj.",
+      "refs": [
+       "2:198"
+      ]
+     }
+    ],
+    "words": {
+     "62:10": "disperse within the land and seek from the bounty of Allah, and remember Allah often that you may succeed.",
+     "67:15": "It is He who made the earth tame for you - so walk among its slopes and eat of His provision",
+     "2:198": "There is no blame upon you for seeking bounty from your Lord [during Hajj]."
+    }
+   },
+   {
+    "label": "Eating from the work of one's hand",
+    "say": [
+     {
+      "t": "No one has eaten a better meal than one earned with their own hands, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 2072"
+      ]
+     },
+     {
+      "t": "The prophets worked too.",
+      "refs": [
+       "Sahih al-Bukhari 2262"
+      ]
+     },
+     {
+      "t": "Dawud ate from the work of his hands, Zakariyya was a carpenter, and every prophet herded sheep; he himself did so for the people of Makkah.",
+      "refs": [
+       "Sahih al-Bukhari 2072",
+       "Sahih Muslim 2379",
+       "Sahih al-Bukhari 2262"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2072": "Nobody has ever eaten a better meal than that which one has earned by working with one's own hands.",
+     "Sahih al-Bukhari 2262": "Allah did not send any prophet but shepherded sheep.",
+     "Sahih Muslim 2379": "Zakariyya (peace be upon him) was a carpenter."
+    }
+   },
+   {
+    "label": "Working instead of begging",
+    "say": [
+     {
+      "t": "Gathering firewood and selling it is better than asking people, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 1471"
+      ]
+     },
+     {
+      "t": "He allowed begging only for someone in debt, someone whose property a disaster destroyed, and someone whose poverty three sensible people of their community confirm, and only until the need is met.",
+      "refs": [
+       "Sahih Muslim 1044"
+      ]
+     },
+     {
+      "t": "Begging to grow richer is asking for live coals.",
+      "refs": [
+       "Sahih Muslim 1041"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1471": "bring a bundle of wood (from the forest) over his back and sell it and Allah will save his face (from the Hell-Fire) because of that, rather than to ask the people",
+     "Sahih Muslim 1041": "He who begs the riches of others to increase his own is asking only for live coals, so let him ask a little or much.",
+     "Sahih al-Bukhari 1429": "The upper hand is better than the lower hand. The upper hand is that of the giver and the lower (hand) is that of the beggar.",
+     "Sahih Muslim 1044": "begging is not permissible but for one of the three (classes) of persons"
+    }
+   },
+   {
+    "label": "Taking only what is lawful",
+    "say": [
+     {
+      "t": "Allah tells people to eat what is lawful and good, and not to take one another's wealth unjustly or by bribing rulers.",
+      "refs": [
+       "2:168",
+       "2:188"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) spoke of a dust-covered traveler calling on his Lord while his food, drink and clothes are unlawful, and asked how his supplication could then be accepted.",
+      "refs": [
+       "Sahih Muslim 1015"
+      ]
+     }
+    ],
+    "words": {
+     "2:168": "eat from whatever is on earth [that is] lawful and good and do not follow the footsteps of Satan.",
+     "2:188": "do not consume one another's wealth unjustly or send it [in bribery] to the rulers",
+     "Sahih Muslim 1015": "his diet is unlawful, his drink is unlawful, and his clothes are unlawful and his nourishment is unlawful. How can then his supplication be accepted?",
+     "Sahih al-Bukhari 2059": "A time will come when one will not care how one gains one's money, legally or illegally."
+    }
+   }
+  ]
+ },
+ {
+  "id": "music-and-singing",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) warned of people who would treat musical instruments as lawful, along with wine and unlawful sex.",
+    "refs": [
+     "Sahih al-Bukhari 5590"
+    ]
+   },
+   {
+    "t": "He also allowed singing on Eid, and singing with the duff (a hand drum) at weddings.",
+    "refs": [
+     "Sahih al-Bukhari 952",
+     "Sunan an-Nasa'i 3369",
+     "Sahih al-Bukhari 5147"
+    ]
+   },
+   {
+    "t": "Scholars differ on singing and instruments beyond that.",
+    "refs": [
+     "Sahih al-Bukhari 5590"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Verses cited, and how they were read",
+    "say": [
+     {
+      "t": "Allah warns of people who buy \"the amusement of speech\" to mislead others from His way and who ridicule it.",
+      "refs": [
+       "31:6"
+      ]
+     },
+     {
+      "t": "Ibn Abbas, a Companion, said that this means singing and things like it.",
+      "refs": [
+       "Al-Adab Al-Mufrad 786"
+      ]
+     },
+     {
+      "t": "The verse itself does not name music, and scholars differ on what it covers.",
+      "refs": [
+       "31:6"
+      ]
+     }
+    ],
+    "words": {
+     "31:6": "he who buys the amusement of speech to mislead [others] from the way of Allah without knowledge and who takes it in ridicule.",
+     "Al-Adab Al-Mufrad 786": "Ibn 'Abbas said about \"There are some people who trade in distracting tales\" (31:5) that it means singing and things like it."
+    }
+   },
+   {
+    "label": "Narrations that mention musical instruments",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) warned that some of his followers would treat musical instruments as lawful, along with wine and unlawful sex.",
+      "refs": [
+       "Sahih al-Bukhari 5590"
+      ]
+     },
+     {
+      "t": "He called the bell the musical instrument of Satan, and forbade the drum called kubah, together with wine and gambling.",
+      "refs": [
+       "Sahih Muslim 2114",
+       "Sunan Abi Dawud 3685"
+      ]
+     },
+     {
+      "t": "Scholars differ on which instruments and occasions these words cover.",
+      "refs": [
+       "Sahih al-Bukhari 5590",
+       "Sahih Muslim 2114",
+       "Sunan Abi Dawud 3685"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5590": "there will be some people who will consider illegal sexual intercourse, the wearing of silk, the drinking of alcoholic drinks and the use of musical instruments, as lawful.",
+     "Sunan Ibn Majah 4020": "People among my nation will drink wine, calling it by another name, and musical instruments will be played for them and singing girls (will sing for them).",
+     "Sahih Muslim 2114": "The bell is the musical instrument of the Satan.",
+     "Sunan Abi Dawud 3685": "forbade wine (khamr), game of chance (maysir), drum (kubah), and wine made from millet (ghubayrah), saying: Every intoxicant is forbidden."
+    }
+   },
+   {
+    "label": "Singing and the duff on joyful occasions",
+    "say": [
+     {
+      "t": "When Abu Bakr objected to two girls singing in Aishah's house, the Prophet (ﷺ) said it was their Eid.",
+      "refs": [
+       "Sahih al-Bukhari 952"
+      ]
+     },
+     {
+      "t": "After a wedding, girls beat the duff (a hand drum) and recited verses, and he let them go on.",
+      "refs": [
+       "Sahih al-Bukhari 5147"
+      ]
+     },
+     {
+      "t": "A woman who wanted to beat it for him was told: only if you vowed to.",
+      "refs": [
+       "Jami` at-Tirmidhi 3690"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 952": "\"O Abu Bakr! There is an `Id for every nation and this is our `Id.\"",
+     "Sahih al-Bukhari 5147": "\"Leave this (saying) and keep on saying the verses which you had been saying before.\"",
+     "Sunan an-Nasa'i 3369": "What differentiates between the lawful and the unlawful is the Duff, and the voice (singing) for the wedding.",
+     "Sunan an-Nasa'i 3383": "We were granted a concession allowing entertainment at weddings.",
+     "Sahih al-Bukhari 5162": "Haven't you got any amusement (during the marriage ceremony) as the Ansar like amusement?",
+     "Jami` at-Tirmidhi 3690": "If you have taken an oath, then beat it, and if you have not then do not."
+    }
+   },
+   {
+    "label": "Poetry chanted at work and on journeys",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) recited verses of poetry while he carried earth from the trench, drawing out his voice on the last words.",
+      "refs": [
+       "Sahih al-Bukhari 4106"
+      ]
+     },
+     {
+      "t": "He told Anjasha, a camel driver with a nice voice, to go slowly and not break \"the glass vessels\", by which, Qatada said, he meant the women.",
+      "refs": [
+       "Sahih al-Bukhari 6211"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 4106": "I heard him reciting the poetic verses composed by Ibn Rawaha while he was carrying the earth",
+     "Sahih al-Bukhari 6211": "he had a nice voice. The Prophet (ﷺ) said to him, \"(Drive) slowly, O Anjasha! Do not break the glass vessels!\""
+    }
+   }
+  ]
+ },
+ {
+  "id": "oaths-and-vows",
+  "opening": [
+   {
+    "t": "Oaths are sworn by Allah alone, and there is no blame for one that was not meant.",
+    "refs": [
+     "Sahih al-Bukhari 6646",
+     "Jami` at-Tirmidhi 1535",
+     "2:225"
+    ]
+   },
+   {
+    "t": "If something better than the oath appears, do it and make expiation.",
+    "refs": [
+     "Sahih al-Bukhari 6622",
+     "Sahih Muslim 1650a"
+    ]
+   },
+   {
+    "t": "A vow to obey Allah is kept; a vow to disobey Him is not.",
+    "refs": [
+     "Sahih al-Bukhari 6696"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Swearing by Allah alone",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said Allah forbids swearing by one's fathers: whoever takes an oath should swear by Allah or keep quiet.",
+      "refs": [
+       "Sahih al-Bukhari 6646"
+      ]
+     },
+     {
+      "t": "In a severe warning, he called swearing by other than Allah disbelief or shirk (giving Allah partners).",
+      "refs": [
+       "Jami` at-Tirmidhi 1535"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether such an oath is forbidden or disliked.",
+      "refs": [
+       "Jami` at-Tirmidhi 1535",
+       "Sahih al-Bukhari 6646"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6646": "Allah forbids you to swear by your fathers, so whoever has to take an oath, he should swear by Allah or keep quiet.",
+     "Jami` at-Tirmidhi 1535": "Whoever swears by other than Allah, he has committed disbelief or shirk."
+    }
+   },
+   {
+    "label": "Oaths that are meant and unmeant",
+    "say": [
+     {
+      "t": "Allah does not blame people for what is unintentional in their oaths, only for what their hearts meant.",
+      "refs": [
+       "2:225"
+      ]
+     },
+     {
+      "t": "An oath confirmed with Allah as witness is not to be broken.",
+      "refs": [
+       "16:91"
+      ]
+     },
+     {
+      "t": "Nor is an oath by Him to become an excuse for not doing good or making peace.",
+      "refs": [
+       "2:224"
+      ]
+     }
+    ],
+    "words": {
+     "2:225": "Allah does not impose blame upon you for what is unintentional in your oaths, but He imposes blame upon you for what your hearts have earned.",
+     "16:91": "do not break oaths after their confirmation while you have made Allah, over you, a witness",
+     "2:224": "do not make [your oath by] Allah an excuse against being righteous and fearing Allah and making peace among people"
+    }
+   },
+   {
+    "label": "The expiation of a broken oath",
+    "say": [
+     {
+      "t": "The expiation (kaffarah) for breaking an oath you meant is to feed ten needy people as you feed your own family, or clothe them, or free a slave.",
+      "refs": [
+       "5:89"
+      ]
+     },
+     {
+      "t": "Whoever cannot find or afford that fasts three days.",
+      "refs": [
+       "5:89"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that if something better appears, do it and expiate.",
+      "refs": [
+       "Sahih al-Bukhari 6622",
+       "Sahih Muslim 1650a"
+      ]
+     }
+    ],
+    "words": {
+     "5:89": "its expiation is the feeding of ten needy people from the average of that which you feed your [own] families or clothing them or the freeing of a slave",
+     "66:2": "Allah has already ordained for you [Muslims] the dissolution of your oaths.",
+     "Sahih al-Bukhari 6622": "whenever you take an oath to do something and later you find that something else is better than the first, then do the better one and make expiation for your oath",
+     "Sahih Muslim 1650a": "He who took an oath and (later on) found something better than that should do that, and expiate for (breaking) his vow."
+    }
+   },
+   {
+    "label": "The false oath",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) counted the false oath (al-ghamus) among the biggest sins.",
+      "refs": [
+       "Sahih al-Bukhari 6675"
+      ]
+     },
+     {
+      "t": "He said that for whoever takes a Muslim's right by a false oath, even a twig, Allah makes the Fire due and forbids Paradise.",
+      "refs": [
+       "Sahih Muslim 137a"
+      ]
+     },
+     {
+      "t": "Allah warns those who trade their oaths for a small price.",
+      "refs": [
+       "3:77"
+      ]
+     }
+    ],
+    "words": {
+     "3:77": "those who exchange the covenant of Allah and their [own] oaths for a small price will have no share in the Hereafter",
+     "Sahih al-Bukhari 6675": "The biggest sins are: To join others in worship with Allah; to be undutiful to one's parents; to kill somebody unlawfully; and to take an oath Al-Ghamus.",
+     "Sahih Muslim 137a": "He who appropriated the right of a Muslim by (swearing a false) oath, Allah would make Hell-fire necessary for him and would declare Paradise forbidden for him."
+    }
+   },
+   {
+    "label": "Making and keeping vows",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said a vow to obey Allah is kept, and a vow to disobey Him is not.",
+      "refs": [
+       "Sahih al-Bukhari 6696"
+      ]
+     },
+     {
+      "t": "He said the expiation for breaking a vow is that of a broken oath; scholars differ on which vows this covers.",
+      "refs": [
+       "Sahih Muslim 1645"
+      ]
+     },
+     {
+      "t": "He told people not to make vows, saying that vowing prevents nothing.",
+      "refs": [
+       "Sahih al-Bukhari 6608"
+      ]
+     }
+    ],
+    "words": {
+     "76:7": "They [are those who] fulfill [their] vows and fear a Day whose evil will be widespread.",
+     "Sahih al-Bukhari 6696": "Whoever vows that he will be obedient to Allah, should remain obedient to Him; and whoever made a vow that he will disobey Allah, should not disobey Him.",
+     "Sahih al-Bukhari 6608": "vowing does not prevent anything, but it makes a miser to spend his property",
+     "Sahih Muslim 1645": "The expiation of the (breach of) a vow is the same as that of the (breach of an oath).",
+     "Sahih al-Bukhari 6704": "Order him to speak and let him come in the shade, and make him sit down, but let him complete his fast."
+    }
+   }
+  ]
+ },
+ {
+  "id": "travel",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) set out by glorifying Allah and asking Him for an easy journey.",
+    "refs": [
+     "Sahih Muslim 1342"
+    ]
+   },
+   {
+    "t": "He warned against traveling alone at night, and said to return to family soon.",
+    "refs": [
+     "Sahih al-Bukhari 2998",
+     "Sahih al-Bukhari 1804"
+    ]
+   },
+   {
+    "t": "He told women to travel with a mahram; scholars differ on whether safe company is enough.",
+    "refs": [
+     "Sahih al-Bukhari 1862"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The supplication of the journey",
+    "say": [
+     {
+      "t": "Once settled on your ride, Allah says, remember His favor and exalt Him who put it in your service, and say that we will return to our Lord.",
+      "refs": [
+       "43:13",
+       "43:14"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) would say Allahu akbar three times, then words like these, and ask for piety, an easy journey and care for his family.",
+      "refs": [
+       "Sahih Muslim 1342"
+      ]
+     }
+    ],
+    "words": {
+     "43:13": "Exalted is He who has subjected this to us, and we could not have [otherwise] subdued it.",
+     "43:14": "And indeed we, to our Lord, will [surely] return.",
+     "Sahih Muslim 1342": "O Allah, lighten this journey of ours, and make its distance easy for us. O Allah, Thou art (our) companion during the journey, and guardian of (our) family."
+    }
+   },
+   {
+    "label": "Setting out: company, a leader, a farewell",
+    "say": [
+     {
+      "t": "If people knew what he knew about traveling alone, the Prophet (ﷺ) said, nobody would travel alone at night.",
+      "refs": [
+       "Sahih al-Bukhari 2998"
+      ]
+     },
+     {
+      "t": "Three on a journey should choose one as leader.",
+      "refs": [
+       "Sunan Abi Dawud 2608"
+      ]
+     },
+     {
+      "t": "He used to bid travelers farewell by entrusting their religion, their trusts and their last deeds to Allah, and he prayed for blessing in the early mornings.",
+      "refs": [
+       "Jami` at-Tirmidhi 3443",
+       "Sunan Abi Dawud 2606"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2998": "If the people knew what I know about traveling alone, then nobody would travel alone at night.",
+     "Sunan Abi Dawud 2608": "When three are on a journey, they should appoint one of them as their commander.",
+     "Jami` at-Tirmidhi 3443": "I entrust to Allah your religion, and your trusts, and the last of your deeds",
+     "Sunan Abi Dawud 2606": "O Allah, bless my people in their early mornings."
+    }
+   },
+   {
+    "label": "A woman's journey and her maḥram",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said a woman should not travel without a mahram (her husband or a man she can never marry); some reports name one day, others three.",
+      "refs": [
+       "Sahih al-Bukhari 1862",
+       "Sahih al-Bukhari 1088",
+       "Sahih Muslim 1338a"
+      ]
+     },
+     {
+      "t": "He also foretold a woman traveling from al-Hira to the Kabah, fearing none but Allah.",
+      "refs": [
+       "Sahih al-Bukhari 3595"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether safe company is enough, chiefly for obligatory Hajj.",
+      "refs": [
+       "Sahih al-Bukhari 1862",
+       "Sahih al-Bukhari 1860"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1862": "A woman should not travel except with a Dhu-Mahram (her husband or a man with whom that woman cannot marry at all according to the Islamic Jurisprudence)",
+     "Sahih al-Bukhari 1088": "It is not permissible for a woman who believes in Allah and the Last Day to travel for one day and night except with a Mahram.",
+     "Sahih Muslim 1338a": "A woman should not set out on three (days' journey) except when she has a Mahram with her.",
+     "Sahih al-Bukhari 3595": "you will certainly see that a lady in a Howdah traveling from Al-Hira will (safely reach Mecca and) perform the Tawaf of the Ka`ba, fearing none but Allah.",
+     "Sahih al-Bukhari 1860": "'Umar(ra) in his last Hajj allowed the wives of the Prophet(ﷺ) to perform Hajj and he sent with them 'Uthman bin 'Affan(ra) and 'Abdur-Rahman bin 'Auf(ra) as escorts."
+    }
+   },
+   {
+    "label": "On the road",
+    "say": [
+     {
+      "t": "When you stop at a place, seek refuge in the perfect word of Allah from the evil of what He has created.",
+      "refs": [
+       "Sahih Muslim 2708a"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that nothing will harm whoever says this until they move on.",
+      "refs": [
+       "Sahih Muslim 2708a"
+      ]
+     },
+     {
+      "t": "He also counted the traveler's supplication among three that are answered.",
+      "refs": [
+       "Jami` at-Tirmidhi 3448"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2708a": "I seek refuge in the Perfect Word of Allah from the evil of what He has created,\" nothing would harm him until he marches from that stopping place.",
+     "Jami` at-Tirmidhi 3448": "Three supplications are responded to: The supplication of the oppressed, the supplication of the traveler, and the supplication of the parent against his child."
+    }
+   },
+   {
+    "label": "Returning home",
+    "say": [
+     {
+      "t": "Travel keeps a person from eating, drinking and sleeping properly, the Prophet (ﷺ) said, so go back to your family quickly once your need is met.",
+      "refs": [
+       "Sahih al-Bukhari 1804"
+      ]
+     },
+     {
+      "t": "Back in the forenoon, he first prayed two rakats in the mosque.",
+      "refs": [
+       "Sahih al-Bukhari 3088"
+      ]
+     },
+     {
+      "t": "He forbade coming home at night; scholars explain this as arriving without notice.",
+      "refs": [
+       "Sahih al-Bukhari 1801"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1804": "when one's needs are fulfilled, one should return quickly to one's family.",
+     "Sahih al-Bukhari 3088": "Whenever the Prophet (ﷺ) returned from a journey in the forenoon, he would enter the Mosque and offer two rak`at before sitting.",
+     "Sahih al-Bukhari 1801": "The Prophet (ﷺ) forbade going to one's family at night (on arrival from a journey)."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zina",
+  "opening": [
+   {
+    "t": "Allah forbids even going near zina (sex outside marriage).",
+    "refs": [
+     "17:32"
+    ]
+   },
+   {
+    "t": "The texts name lashes, and stoning for the married; accusers must bring four witnesses, and scholars say only a court and ruler may punish.",
+    "refs": [
+     "24:2",
+     "Sahih Muslim 1690a",
+     "24:4"
+    ]
+   },
+   {
+    "t": "For those who repent, believe and do good, Allah replaces evil deeds with good.",
+    "refs": [
+     "25:70"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Do not come near it",
+    "say": [
+     {
+      "t": "Allah says not even to go near zina (sex outside marriage), and calls it an immorality and an evil way.",
+      "refs": [
+       "17:32"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) named adultery with a neighbor's wife among the greatest sins.",
+      "refs": [
+       "Sahih al-Bukhari 4477"
+      ]
+     },
+     {
+      "t": "He said an adulterer is not a believer during the act; scholars explain this as incomplete faith, not as leaving Islam.",
+      "refs": [
+       "Sahih al-Bukhari 5578"
+      ]
+     }
+    ],
+    "words": {
+     "17:32": "do not approach unlawful sexual intercourse. Indeed, it is ever an immorality and is evil as a way.",
+     "25:68": "those who do not invoke with Allah another deity or kill the soul which Allah has forbidden [to be killed], except by right, and do not commit unlawful sexual intercourse.",
+     "Sahih al-Bukhari 4477": "\"What is next?\" He said, \"To commit illegal sexual intercourse with the wife of your neighbor.\"",
+     "Sahih al-Bukhari 5578": "An adulterer, at the time he is committing illegal sexual intercourse is not a believer"
+    }
+   },
+   {
+    "label": "Its punishment",
+    "say": [
+     {
+      "t": "Allah sets a hundred lashes for the unmarried who are found guilty.",
+      "refs": [
+       "24:2"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) added a year's banishment for them, and named lashes and stoning for the married; scholars differ on whether the banishment and the married person's lashes apply.",
+      "refs": [
+       "Sahih Muslim 1690a"
+      ]
+     },
+     {
+      "t": "Scholars say this is for a court and a ruler, never for private people.",
+      "refs": [
+       "24:2",
+       "Sahih Muslim 1690a"
+      ]
+     }
+    ],
+    "words": {
+     "24:2": "The [unmarried] woman or [unmarried] man found guilty of sexual intercourse - lash each one of them with a hundred lashes",
+     "Sahih Muslim 1690a": "in case of married male committing adultery with a married female, they shall receive one hundred lashes and be stoned to death."
+    }
+   },
+   {
+    "label": "Four witnesses, and the confession turned away",
+    "say": [
+     {
+      "t": "Those who accuse a chaste woman without four witnesses are themselves to be punished, Allah says.",
+      "refs": [
+       "24:4"
+      ]
+     },
+     {
+      "t": "When a man confessed, the Prophet (ﷺ) turned away until he had said it four times, asked if he was mad and if he was married, and only then sentenced him to stoning.",
+      "refs": [
+       "Sahih al-Bukhari 6815"
+      ]
+     },
+     {
+      "t": "Scholars say only a court may judge this.",
+      "refs": [
+       "24:4",
+       "Sahih al-Bukhari 6815"
+      ]
+     }
+    ],
+    "words": {
+     "24:4": "those who accuse chaste women and then do not produce four witnesses - lash them with eighty lashes and do not accept from them testimony ever after.",
+     "24:13": "when they do not produce the witnesses, then it is they, in the sight of Allah, who are the liars.",
+     "Sahih al-Bukhari 6824": "\"Probably you have only kissed (the lady), or winked, or looked at her?\"",
+     "Sahih al-Bukhari 6815": "The Prophet (ﷺ) turned his face to the other side, but that man repeated his statement four times"
+    }
+   },
+   {
+    "label": "The door of repentance",
+    "say": [
+     {
+      "t": "For those who repent, believe and do good, Allah will replace their evil deeds with good.",
+      "refs": [
+       "25:70"
+      ]
+     },
+     {
+      "t": "A woman asked to be punished for adultery; after she gave birth, the Prophet (ﷺ), as judge, had her stoned, and praised her repentance.",
+      "refs": [
+       "Sahih Muslim 1696a"
+      ]
+     },
+     {
+      "t": "He told a man who confessed an unnamed sin, and then prayed with him, that Allah had forgiven him.",
+      "refs": [
+       "Sahih al-Bukhari 6823"
+      ]
+     }
+    ],
+    "words": {
+     "25:70": "those who repent, believe and do righteous work. For them Allah will replace their evil deeds with good.",
+     "Sahih Muslim 1696a": "She has made such a repentance that if it were to be divided among seventy men of Medina, it would be enough.",
+     "Sahih al-Bukhari 6823": "\"Haven't you prayed with us?' He said, \"Yes.\" The Prophet (ﷺ) said, \"Allah has forgiven your sin.\"",
+     "Sahih al-Bukhari 526": "good deeds remove (annul) the evil deeds (small sins)"
+    }
+   },
+   {
+    "label": "What guards against it",
+    "say": [
+     {
+      "t": "Allah tells believing men to lower their gaze and guard their private parts.",
+      "refs": [
+       "24:30"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that whoever can marry should, because it helps with both, and whoever cannot should fast.",
+      "refs": [
+       "Sahih al-Bukhari 5066"
+      ]
+     },
+     {
+      "t": "Among those Allah will shade is a man who refuses a charming woman's invitation, saying, \"I am afraid of Allah.\"",
+      "refs": [
+       "Sahih al-Bukhari 6806"
+      ]
+     }
+    ],
+    "words": {
+     "24:30": "Tell the believing men to reduce [some] of their vision and guard their private parts. That is purer for them.",
+     "Sahih al-Bukhari 5066": "Whoever among you can marry, should marry, because it helps him lower his gaze and guard his modesty",
+     "Sahih al-Bukhari 6806": "a man who is called by a charming lady of noble birth to commit illegal sexual intercourse with her, and he says, 'I am afraid of Allah,'",
+     "Sahih al-Bukhari 6243": "The adultery of the eyes is the sight (to gaze at a forbidden thing), the adultery of the tongue is the talk"
+    }
+   }
+  ]
+ }
+]

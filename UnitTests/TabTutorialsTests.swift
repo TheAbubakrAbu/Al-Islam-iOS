@@ -310,7 +310,7 @@ final class TabTutorialsTests: XCTestCase {
     func testMoreOptionsEntriesResolveFromTheirOldIDs() {
         let moved = SettingsSearchEntry.all.filter { $0.path.hasSuffix(" \u{2192} More Options") }
         let titles = Set(moved.map(\.englishTitle))
-        for title in ["Keep Sheet Open", "Hide Tashkeel & Dots", "Show English Meanings", "Default List View", "Play the Launch Screen"] {
+        for title in ["Keep Sheet Open", "Hide Tashkīl & Dots", "Show English Meanings", "Default List View", "Play the Launch Screen"] {
             XCTAssertTrue(titles.contains(title), "\(title) is not behind a More Options door")
         }
         for entry in moved {

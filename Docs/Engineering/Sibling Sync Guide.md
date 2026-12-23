@@ -281,7 +281,9 @@ Since 2026-12-01 the Islamic Journal is in Worship & Remembrance in every app
 (`IslamDestination.group`). The same day the section became two rows of three in every app: Dua,
 Dhikr and Tasbih, then the 99 Names, the journal and the phone's Rakah Counter
 (`RakahCounterPhoneView`, iPhone/Islam/Dua/RakahCounterPhoneView.swift, and since 2026-12-22 its counting
-in RakahFloorCounter.swift beside it; the companion apps need both in their targets). The Names and the journal were full rows until then; `fullRowResources` now
+in RakahFloorCounter.swift beside it; the companion apps need both in their targets, and
+RakahTrackerLink.swift in the iPhone and Watch targets: the counter's question for the Prayer Tracker,
+all of it inside `#if HAS_ADHAN`, so it is in Al-Adhan and compiles to nothing in Al-Quran). The Names and the journal were full rows until then; `fullRowResources` now
 holds only the Qiraat Explorer. Arabic Practice joined Arabic & Tajweed
 the same day, after Arabic Alphabet (the alphabet's practice shelf, moved out as Arabic Grammar was).
 Al-Islam's section is then two rows of three: Arabic Alphabet, Arabic Practice, Arabic Grammar, then

@@ -930,18 +930,18 @@ enum GrammarKitDemo {
             ],
             steps: [
                 GrammarStep(
-                    title: "Both parts are raf\u{2019}",
+                    title: "Both parts are rafʿ",
                     look: "Listen for the u-sound at the end of each part.",
                     items: [
                         .example(.quran(arabic: "ٱللَّهُ ٱلصَّمَدُ", reference: "112:2",
                                         parts: [.job("ٱللَّهُ", .subject), .job("ٱلصَّمَدُ", .predicate, ending: "دُ")],
                                         translation: "{subject|Allah}, {predicate|the Eternal Refuge}.",
-                                        reading: "allaahu S-Samad",
-                                        why: "Both parts end in a damma: allaah-u, aS-Samad-u. That u-sound is raf\u{2019}.")),
+                                        reading: "allāhu ṣ-ṣamad",
+                                        why: "Both parts end in a ḍammah: allāh-u, aṣ-Ṣamad-u. That u-sound is rafʿ.")),
                         .example(.quran(arabic: "مُّحَمَّدٞ رَّسُولُ ٱللَّهِ", reference: "48:29",
                                         parts: [.job("مُّحَمَّدٞ", .subject, ending: "دٞ"), .job("رَّسُولُ ٱللَّهِ", .predicate)],
-                                        translation: "{subject|Muhammad} is {predicate|the Messenger of Allah}.",
-                                        reading: "muHammadur rasoolu llaah")),
+                                        translation: "{subject|Muḥammad} is {predicate|the Messenger of Allah}.",
+                                        reading: "muḥammadun rasūlu llāh")),
                     ],
                     check: GrammarCheck(prompt: "Which word is the subject?", arabic: "ٱللَّهُ ٱلصَّمَدُ", reference: "112:2",
                                         choices: ["ٱللَّهُ", "ٱلصَّمَدُ"], answer: 0,
@@ -953,7 +953,7 @@ enum GrammarKitDemo {
                         .example(.quran(arabic: "ٱلۡحَمۡدُ لِلَّهِ", reference: "1:2",
                                         parts: [.job("ٱلۡحَمۡدُ", .subject), .job("لِلَّهِ", .predicate)],
                                         translation: "{subject|All praise} is due {predicate|to Allah}.",
-                                        reading: "al-Hamdu lillaah")),
+                                        reading: "al-ḥamdu li-llāh")),
                         .words([GrammarWord(arabic: "رَبُّهُ", reading: "rabbuhu", english: "his Lord", ending: "هُ")]),
                     ],
                     check: GrammarCheck(prompt: "Is there a word for is in Arabic?", choices: ["Yes", "No"], answer: 1,
@@ -962,7 +962,7 @@ enum GrammarKitDemo {
             remember: [
                 "A nominal sentence starts with a noun: the {subject|subject}.",
                 "The {predicate|predicate} says something about it. There is no word for is.",
-                "Both are raf\u{2019}: they end in the u-sound.",
+                "Both are rafʿ: they end in the u-sound.",
             ])
     }
 }

@@ -30,13 +30,13 @@ struct AtlasPlace: Identifiable, Equatable, Sendable {
         var spots: [Spot] = []
         for (key, figure) in ArticleFigures.all.sorted(by: { $0.key < $1.key }) {
             guard case .map(let map) = figure.kind, !map.isLocal else { continue }
-            for place in map.places where !place.name.isEmpty {
+            for place in map.places where !place.atlas.isEmpty {
                 let at = spots.firstIndex { abs($0.latitude - place.latitude) < 0.16 && abs($0.longitude - place.longitude) < 0.16 }
                     ?? spots.firstIndex { spot in
-                        abs(spot.latitude - place.latitude) < 5 && abs(spot.longitude - place.longitude) < 5 && spot.names.keys.contains { plain($0) == plain(place.name) }
+                        abs(spot.latitude - place.latitude) < 5 && abs(spot.longitude - place.longitude) < 5 && spot.names.keys.contains { plain($0) == plain(place.atlas) }
                     }
                 let index = at ?? { spots.append(Spot(latitude: place.latitude, longitude: place.longitude)); return spots.count - 1 }()
-                spots[index].names[place.name, default: 0] += 1
+                spots[index].names[place.atlas, default: 0] += 1
                 spots[index].maps += 1
                 if place.mark != .unsure { spots[index].sure = true }
                 for page in FigureHomes.pages[key] ?? [] { spots[index].pages[page, default: 0] += 1 }
@@ -60,7 +60,7 @@ enum AtlasWindow: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .arabia: return "Arabia"
-        case .sham: return "Sham & Egypt"
+        case .sham: return "Shām & Egypt"
         case .iraq: return "Iraq & Persia"
         case .lands: return "The Muslim Lands"
         case .world: return "The World"

@@ -1108,15 +1108,15 @@ struct AsrProofs: View {
             VStack(alignment: .leading, spacing: 16) {
                 evidence(String(localized: "For one length"), [
                     (String(localized: "Jibril came to the Prophet ﷺ for Asr when a man's shadow was as long as he is tall, and the next day when it was twice as long, then said the time of each prayer lies between the two."),
-                     "nasai:526", "Nasai 526, Sahih"),
+                     "nasai:526", "Nasāʾī 526, Ṣaḥīḥ"),
                     (String(localized: "The Prophet ﷺ also said that the time of Dhuhr is when the sun has passed its height and a man's shadow is as long as he is, as long as Asr has not come."),
                      "muslim:612d", "Muslim 612"),
                 ])
                 evidence(String(localized: "For two lengths"), [
                     (String(localized: "In strong heat the Prophet ﷺ had the call to Dhuhr held back until the shadows of the low hills could be seen. Hanafi scholars reason that this comes after the first length, so Dhuhr was still open then."),
-                     "bukhari:539", "Bukhari 539"),
+                     "bukhari:539", "Bukhārī 539"),
                     (String(localized: "He likened the nations to workers hired for parts of one day: until midday, from midday to Asr, and from Asr to sunset. The first two groups said they had worked more for less pay. Hanafi scholars reason that midday to Asr must then be longer than Asr to sunset, which fits two lengths."),
-                     "bukhari:2268", "Bukhari 2268"),
+                     "bukhari:2268", "Bukhārī 2268"),
                 ])
                 Text("Scholars on each side have answered the other's evidence, and later Hanafi scholars have given fatwa on either time. By the later one, Asr has begun on both.")
                     .font(.subheadline)

@@ -1,0 +1,152 @@
+# Everyday words and the library's word for the same thing. The words on the left are filed with
+# the word on the right, in a title and in a question alike. One row a line; only words that mean
+# the same thing (a related subject is a theme's alias, not a row here).
+mom mum mommy mama mummy = mother
+dad daddy papa = father
+kid kids = child
+die dies died dying = death
+ablution wudhu wudoo = wudu
+salah salat namaz = prayer
+sawm siyam = fasting
+zakah = zakat
+dua duas duaa = supplication
+jannah = paradise
+jahannam hellfire = hell
+shaytan shaitan devil = satan
+liquor booze beer = alcohol
+kaaba kaba = kabah
+sharia syariah = shariah
+
+# Phrases: the words on the left, standing together, are read as the words on the right (in a
+# title and in a question alike). For words the app's word splitter breaks ("i'tikaf" is cut at
+# its apostrophe), words it drops ("show" is an asking word), and words whose stem collides with
+# another's ("wine" and "win").
+show off => showing off
+shows off => showing off
+showed off => showing off
+show-off => showing off
+pass away => die
+passed away => die
+passes away => die
+passing away => die
+i'tikaf => itikaf
+qur'an => quran
+du'a => dua
+du'aa => dua
+ka'bah => kabah
+ka'ba => kabah
+ka'aba => kabah
+shari'ah => shariah
+shari'a => shariah
+jumu'ah => jumuah
+jumu'a => jumuah
+wine => alcohol
+wines => alcohol
+
+# Words people in distress use, read as the subject that answers them (a bare "punish" or "angry"
+# belongs to other subjects, so these are phrases, not aliases).
+angry at allah => upset with allah
+
+# Words that are another subject when they stand together.
+surah sad => surah saad
+surat sad => surah saad
+sura sad => surah saad
+lying down => reclining
+unity of allah => oneness of allah
+unity of god => oneness of allah
+divine unity => oneness of allah
+
+# A person who writes that they are being hit is asking about harm, not about the verse of discord.
+hits me => is abusive
+hit me => is abusive
+hitting me => is abusive
+beats me => is abusive
+beat me => is abusive
+beating me => is abusive
+slaps me => is abusive
+slapped me => is abusive
+# The wordings of a person in distress that a chapter heading would otherwise answer first.
+commit suicide => suicidal thoughts
+kill myself => suicidal thoughts
+killing myself => suicidal thoughts
+feel suicidal => suicidal thoughts
+end my life => suicidal thoughts
+ending my life => suicidal thoughts
+hate myself => feel worthless
+# Only when it is Allah who is named: a husband or a parent who punishes is another question.
+allah punishing me => hardship a punishment
+allah is punishing me => hardship a punishment
+god punishing me => hardship a punishment
+god is punishing me => hardship a punishment
+allah angry with me => allah displeased with me
+allah is angry with me => allah displeased with me
+god angry with me => allah displeased with me
+god is angry with me => allah displeased with me
+angry with allah => upset with allah
+# Bad news only: good things happen to people too.
+this happening to me => trials and tests
+keep happening to me => trials and tests
+bad things happening to me => trials and tests
+bad things happen => trials and tests
+mus-haf => mushaf
+
+# "Quran" is a word the matcher leaves out (it is in half of all questions), so these questions were
+# left with "changed" and "together" alone.
+quran been changed => quran preserved
+quran ever been changed => quran preserved
+quran changed => quran preserved
+quran ever changed => quran preserved
+quran change => quran preserved
+quran been altered => quran preserved
+quran altered => quran preserved
+quran been corrupted => quran preserved
+quran corrupted => quran preserved
+put the quran together => compiled the quran
+duas in the quran => rabbana duas
+duas from the quran => rabbana duas
+quranic duas => rabbana duas
+# "My prayers are not answered" is about asking Allah, not about the five prayers.
+answer my prayers => answer my supplication
+answer my prayer => answer my supplication
+answers prayers => answers supplication
+answering my prayers => answering my supplication
+prayers are not answered => supplication not answered
+prayers not answered => supplication not answered
+prayers unanswered => supplication not answered
+unanswered prayers => supplication not answered
+who is not muslim => non-muslim
+who isn't muslim => non-muslim
+not help the muslims => give the muslims victory
+not helping the muslims => give the muslims victory
+# "Dating" and the fruit share a stem.
+dating => courtship
+go on a date => courtship
+going on a date => courtship
+make a lot of money => pay zakat on wealth
+earn a lot of money => pay zakat on wealth
+
+# Names whose every word is one the matcher sets aside ("help", "good", "bad", "people"), so they
+# could open nothing.
+betting => gambling
+place a bet => gambling
+bets => gambling
+helping others => lending a hand
+help others => lending a hand
+helping people => lending a hand
+help people => lending a hand
+helping someone in need => lending a hand
+help someone in need => lending a hand
+worst sins => major sins
+great sins => major sins
+biggest sin => major sins
+biggest sins => major sins
+worst sin => major sins
+always wanting more => contentment
+good morals => good character
+being a good person => good character
+be a good person => good character
+nothing is going right => relief after hardship
+things get better => relief after hardship
+starting over with allah => repentance
+start over with allah => repentance
+something bad happens => worry about the future

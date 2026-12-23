@@ -90,6 +90,10 @@ struct AskAISource: Identifiable, Equatable, Codable {
     /// The words the retrieval matched this source on (folded), for this turn's prompt only: a
     /// long hadith is clipped around the sentence that holds them instead of from its opening.
     var focusTerms: [String] = []
+    /// The words the model's window starts at, when a hand-written theme points at the sentence
+    /// that carries its point (ThemeAtlas `starts`): a long narration read from its opening handed
+    /// the model the story and cut the saying. This turn only, never saved.
+    var focusStart: String? = nil
     /// What else the app holds on this verse or hadith, read with it (AskAIDepth.swift): another
     /// translation, a tafsir, how the readings differ, the hadith's explanation, its other
     /// narrations. Set under the source's line in the prompt, cited by its number, listed on its card.
@@ -216,11 +220,23 @@ struct AskAISource: Identifiable, Equatable, Codable {
         }
     }
 
+    /// The part of the text a prompt carries: from the words the source's theme points at when it
+    /// has them, else around the sentence that holds `terms`, else its opening.
+    func promptText(characters limit: Int, around terms: [String]) -> String {
+        focusStart.flatMap { Self.clip(text, to: limit, startingAt: $0) }
+            ?? (terms.isEmpty ? Self.clip(text, to: limit) : Self.clip(text, to: limit, around: terms))
+    }
+
+    /// The chapter a narration stands under in its book, or empty.
+    var chapterHeading: String {
+        provenance.lazy.compactMap { $0.hasPrefix(Self.chapterMark) ? String($0.dropFirst(Self.chapterMark.count)) : nil }.first ?? ""
+    }
+    static let chapterMark = "Chapter: "
+
     /// The line the model is given: number, an optional SUBJECT mark, the reference, where it comes
     /// from, then the text clipped to the turn's budget; under it, a line for each note read with it.
     func promptLine(number: Int, characters: Int) -> String {
-        let limit = min(maxCharacters, characters)
-        let clipped = focusTerms.isEmpty ? Self.clip(text, to: limit) : Self.clip(text, to: limit, around: focusTerms)
+        let clipped = promptText(characters: min(maxCharacters, characters), around: focusTerms)
         let origin = provenance.isEmpty ? "" : " (" + provenance.joined(separator: "; ") + ")"
         let subject = isSubject ? " SUBJECT OF THE QUESTION:" : ""
         let quoted = wasQuotedBefore ? " (you already quoted this in your previous answer: build on it, do not quote it again)" : ""
@@ -293,6 +309,19 @@ struct AskAISource: Identifiable, Equatable, Codable {
         return "\u{2026} " + clip(String(trimmed[best.start...]), to: max(80, limit - 2))
     }
 
+    /// Clipped from `words` on (a hand-written theme's pointer), when the text is longer than the
+    /// window and the words are not its opening. The window starts exactly there and never backs
+    /// up to an earlier sentence: one nobody chose can open on a ruling without its condition.
+    /// Nil when the words are not in the text (another translation, another copy): the caller
+    /// then clips as it would have.
+    static func clip(_ text: String, to limit: Int, startingAt words: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count > limit, !words.isEmpty,
+              let found = trimmed.range(of: words, options: .caseInsensitive),
+              found.lowerBound > trimmed.startIndex else { return nil }
+        return "\u{2026} " + clip(String(trimmed[found.lowerBound...]), to: max(80, limit - 2))
+    }
+
     /// The provenance as one footer line ("Surah Al-Baqarah (The Cow) · Saheeh International").
     var provenanceLine: String { provenance.joined(separator: " \u{00B7} ") }
 }
@@ -312,7 +341,7 @@ enum AskAISourceFactory {
                      isSubject: Bool = false, maxCharacters: Int = 500) -> AskAISource? {
         guard let surah = quranData.surah(surahID), let ayah = quranData.ayah(surah: surahID, ayah: ayahID) else { return nil }
         let reference = "\(surahID):\(ayahID)"
-        let revelation = surah.type.lowercased().hasPrefix("mec") || surah.type.lowercased().hasPrefix("mak") ? "Makki" : (surah.type.lowercased().hasPrefix("med") || surah.type.lowercased().hasPrefix("mad") ? "Madani" : surah.type)
+        let revelation = surah.type.lowercased().hasPrefix("mec") || surah.type.lowercased().hasPrefix("mak") ? "Makkī" : (surah.type.lowercased().hasPrefix("med") || surah.type.lowercased().hasPrefix("mad") ? "Madanī" : surah.type)
         return AskAISource(
             kind: .ayah(surah: surahID, ayah: ayahID),
             reference: reference,
@@ -337,7 +366,7 @@ enum AskAISourceFactory {
         let reference = "\(book.englishTitle) \(hadith.displayNumber)"
         var provenance = ["\(book.englishTitle), compiled by \(book.authorEnglish) (\(book.era))"]
         if let chapter = data.chapter(of: hadith), !chapter.english.isEmpty {
-            provenance.append("Chapter: " + AskAISource.clip(chapter.english, to: 90))
+            provenance.append(AskAISource.chapterMark + AskAISource.clip(chapter.english, to: 90))
         }
         let narrator = all.narrator.trimmingCharacters(in: CharacterSet(charactersIn: ": \n"))
         if !narrator.isEmpty { provenance.append(AskAISource.clip(narrator, to: 90)) }
@@ -345,7 +374,7 @@ enum AskAISourceFactory {
         if !grades.isEmpty {
             provenance.append("Grade: " + HadithGradeLine.joined(grades))
         } else if book.slug == "bukhari" || book.slug == "muslim" {
-            provenance.append("Grade: sahih (the whole collection is graded sahih)")
+            provenance.append("Grade: ṣaḥīḥ (the whole collection is graded ṣaḥīḥ)")
         }
         // The narrator line is part of what the model should read ("Narrated Anas:" is who is
         // speaking), and the card shows it the same way.
@@ -374,13 +403,13 @@ enum AskAISourceFactory {
               let entry = TafsirStore.shared.entry(author: .ibnKathir, surah: surahID, ayah: ayahID) else { return nil }
         let plain = AskAIText.plainProse(entry.content)
         guard !plain.isEmpty else { return nil }
-        let reference = "Tafsir Ibn Kathir on \(surahID):\(ayahID)"
+        let reference = "Tafsīr Ibn Kathīr on \(surahID):\(ayahID)"
         return AskAISource(
             kind: .tafsir(surah: surahID, ayah: ayahID, author: TafsirAuthor.ibnKathir.rawValue),
             reference: reference,
             title: reference,
             text: plain,
-            provenance: ["Tafsir Ibn Kathir, English edition, commentary on Surah \(surah.nameTransliteration) \(surahID):\(ayahID)"],
+            provenance: ["Tafsīr Ibn Kathīr, English edition, commentary on Surah \(surah.nameTransliteration) \(surahID):\(ayahID)"],
             aliases: ["ibn kathir", "tafsir ibn kathir", "ibn kathir on \(surahID):\(ayahID)"],
             maxCharacters: maxCharacters)
     }
@@ -795,7 +824,7 @@ enum AskAISourceFactory {
         }
         if topics.contains(.qibla) {
             let bearing = Qibla(coordinates: Coordinates(latitude: place.location.latitude, longitude: place.location.longitude)).direction
-            text += "\nThe qiblah from \(place.name): the Ka‘bah lies \(Int(bearing.rounded())) degrees clockwise from true north, to the \(compassPoint(bearing)). The Qiblah compass in the Adhan tab points to it."
+            text += "\nThe qiblah from \(place.name): the Kaʿbah lies \(Int(bearing.rounded())) degrees clockwise from true north, to the \(compassPoint(bearing)). The Qiblah compass in the Adhan tab points to it."
         }
 
         let plainToday = place.isHere && isToday && !topics.contains(.week)
@@ -854,6 +883,7 @@ enum AskAISourceFactory {
         formatter.calendar = calendar
         formatter.locale = Locale(identifier: "en_US")
         formatter.dateFormat = "d MMMM y"
+        formatter.useMarkedHijriMonths()
         return formatter.string(from: adjusted) + " AH"
     }
 
@@ -884,7 +914,7 @@ enum AskAISourceFactory {
         let wanted = words.map { $0 == "arafat" ? "arafah" : $0 == "ramadhan" ? "ramadan" : $0 == "hijjah" || $0 == "dhul" ? "dhul-hijjah" : $0 }
         // "End of Eid Al-Adha" answers no "when is Eid".
         let named = found.filter { event in
-            wanted.contains { event.title.lowercased().contains($0) } && !event.title.hasPrefix("End of")
+            wanted.contains { event.title.foldingLatinDiacritics.lowercased().contains($0) } && !event.title.hasPrefix("End of")
         }
         let inYear = civilYear.map { wanted in named.filter { civil.component(.year, from: $0.date) == wanted } } ?? []
         let chosen: [(title: String, date: Date, night: Bool)]

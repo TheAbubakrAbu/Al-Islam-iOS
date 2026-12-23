@@ -106,6 +106,22 @@ Traps:
   needs `.environment(\.layoutDirection, .leftToRight)` around its `.trailing` frame, or the natural
   alignment of a UIKit text view.
 
+### Arabic words in English carry marks
+
+The app writes Arabic one way in English since 2026-12-22: ṣaḥīḥ, duʿāʾ, Ramaḍān, with the prayers' names left plain (the rules are in
+`Docs/Product/Transliteration Design.md`). What that means here:
+
+- **A key that was plain stays plain** (`"Sahih"`, `"Play Adhan Automatically"`). Its marked spelling is the
+  catalog's **English value**, so saved settings, comparisons and all fourteen translations go on as they were.
+  Never respell such a literal by hand: the key would change and its translations would be lost.
+- **A new string is written with its marks**, and is then its own key.
+- `en.lproj` therefore holds every key whose English differs from it, and `InterfaceText.english` returns the
+  marked English: never compare it with a plain literal. A stored name that is shown (a reciter, a riwayah) goes
+  through `.markedName`.
+- An English value marked `shouldTranslate: false` belongs to a key that is a stored name and has no translation.
+- A translator works from the marked English but writes their own language's usual spelling, as before.
+- After new strings: `python3 Scripts/transliteration_marks.py --check-text`, then `--catalog` and `--source`.
+
 ## Digits
 
 Every number on screen follows the locale's digits, the way Apple's own formatting does. The locale is the

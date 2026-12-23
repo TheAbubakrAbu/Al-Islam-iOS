@@ -600,7 +600,10 @@ struct QuranWordsPicturesView: View {
                 DataChartBlock(title: String(localized: "Where the once-only words are"),
                                note: String(localized: "Each surah\u{2019}s share of words whose dictionary form comes nowhere else in the Quran. The short surahs at the end have the most.")) {
                     let counts = Dictionary(grouping: vocabulary.once, by: \.surah).mapValues(\.count)
-                    let words = vocabulary.surahs.map(\.words)
+                    // The mushaf's own count of each surah's words, the one its facts and Quran Stats print;
+                    // the corpus joins and splits a few words and was one off in seven surahs.
+                    let mushaf = QuranData.shared.quran.map(\.wordCount)
+                    let words = mushaf.count == vocabulary.surahs.count ? mushaf : vocabulary.surahs.map(\.words)
                     SurahColumns(values: words.indices.map { Double(counts[$0 + 1] ?? 0) / Double(max(words[$0], 1)) },
                                  color: appearance.accent, label: String(localized: "Where the once-only words are")) { index in
                         DataCallout("\(index + 1). \(names[index])", value: String(localized: "\(counts[index + 1] ?? 0) of its \(words[index]) words"))

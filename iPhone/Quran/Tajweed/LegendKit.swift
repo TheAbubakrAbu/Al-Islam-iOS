@@ -162,6 +162,23 @@ struct LegendHeading: View {
 
 // MARK: - Tiles
 
+/// A mark in its entry's color, deep enough to read. The mushaf's grey and its pale blue are made for whole
+/// words on the page: as two small letters on white they were all but gone, and the dark red on black.
+/// The plate behind the mark, the tile and its number keep the color as the mushaf has it.
+@MainActor
+enum LegendInk {
+    private static var known: [Color: Color] = [:]
+
+    static func legible(_ color: Color) -> Color {
+        // The text's own colors already read.
+        if color == .primary || color == .secondary { return color }
+        if let ink = known[color] { return ink }
+        let ink = AccentContrast.legibleColor(UIColor(color))
+        known[color] = ink
+        return ink
+    }
+}
+
 /// A tile's plate: the letters, the sign or the color, on a wash of the entry's color.
 struct LegendPlate<Content: View>: View {
     let color: Color
@@ -174,7 +191,7 @@ struct LegendPlate<Content: View>: View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
             .fill(LinearGradient(colors: [color.opacity(0.24), color.opacity(0.11)],
                                  startPoint: .topLeading, endPoint: .bottomTrailing))
-            .overlay { content().foregroundStyle(color) }
+            .overlay { content().foregroundStyle(LegendInk.legible(color)) }
     }
 }
 
@@ -311,6 +328,7 @@ private struct LegendHiddenMark: View {
 struct LegendKeyTile<Mark: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
+    var arabic: String? = nil
     var subtitle: String? = nil
     var pill: LegendPill? = nil
     let color: Color
@@ -327,11 +345,16 @@ struct LegendKeyTile<Mark: View>: View {
             LegendPlate(color: ink, radius: 10, content: mark)
                 .frame(width: plate.width, height: plate.height)
             VStack(alignment: .leading, spacing: 0) {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(dimmed ? Color.secondary : Color.primary)
-                    .lineLimit(grows ? nil : titleLines)
-                    .minimumScaleFactor(0.85)
+                LegendTileName(title: title, dimmed: dimmed, alignment: .topLeading, scale: 0.85) { _ in grows ? nil : titleLines }
+                // One line, as under the large tiles. Text a step or two larger would wrap or cut it in half a
+                // row, so there it waits on the card; the largest sizes give the tile the whole row.
+                if let arabic, !grows || typeSize.isAccessibilitySize {
+                    Text(arabic)
+                        .arabicName(.caption2)
+                        .foregroundStyle(Color.secondaryOnGlass)
+                        .lineLimit(grows ? nil : 1)
+                        .minimumScaleFactor(0.8)
+                }
                 HStack(spacing: 4) {
                     if let subtitle {
                         Text(subtitle)
@@ -346,7 +369,8 @@ struct LegendKeyTile<Mark: View>: View {
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // Larger text can wrap the line under one name alone: from the top, the two names stay level.
+            .frame(maxWidth: .infinity, maxHeight: grows ? .infinity : nil, alignment: .topLeading)
         }
         .padding(5)
         .padding(.trailing, 2)
@@ -357,6 +381,7 @@ struct LegendKeyTile<Mark: View>: View {
 
 /// One entry of a page of few, which has the room to be large: the plate over its words.
 struct LegendTile<Plate: View>: View {
+    @Environment(\.legendRowNames) private var rowNames
     let title: String
     var subtitle: String? = nil
     /// The number that ends the subtitle's line.
@@ -387,17 +412,15 @@ struct LegendTile<Plate: View>: View {
 
     private var words: some View {
         VStack(spacing: 2) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(dimmed ? Color.secondary : Color.primary)
-                // Two words take two lines; a single word wider than the tile shrinks a little instead of
-                // breaking with a hyphen.
-                .lineLimit(title.contains(" ") ? nil : 1)
-                .minimumScaleFactor(0.8)
+            // Two words take two lines; a single word wider than the tile shrinks a little instead of breaking
+            // with a hyphen.
+            LegendTileName(title: title, dimmed: dimmed, alignment: .top, scale: 0.8) { $0.contains(" ") ? nil : 1 }
             if let arabic {
-                Text(arabic)
-                    .arabicName(.caption)
-                    .foregroundStyle(Color.secondaryOnGlass)
+                LegendLevelWords(text: arabic, row: rowNames.arabic, alignment: .top) { text in
+                    Text(text)
+                        .arabicName(.caption)
+                        .foregroundStyle(Color.secondaryOnGlass)
+                }
             }
             if let subtitle {
                 // The number under the words where the two miss one line.
@@ -430,11 +453,72 @@ struct LegendTile<Plate: View>: View {
     }
 }
 
+/// What the tiles of one row are called, in English and in Arabic.
+private struct LegendRowNames {
+    var names: [String] = []
+    var arabic: [String] = []
+}
+
+private struct LegendRowNamesKey: EnvironmentKey {
+    static let defaultValue = LegendRowNames()
+}
+
+private extension EnvironmentValues {
+    var legendRowNames: LegendRowNames {
+        get { self[LegendRowNamesKey.self] }
+        set { self[LegendRowNamesKey.self] = newValue }
+    }
+}
+
+/// Words in a box as tall as the tallest of their row: beside a name of two lines, a name of one leaves the
+/// second empty, so what stands under the names is level across the row (Abu, 2026-12-22: "Look at how words
+/// are in different heights bring them same height").
+private struct LegendLevelWords<Words: View>: View {
+    let text: String
+    let row: [String]
+    let alignment: Alignment
+    @ViewBuilder let words: (String) -> Words
+
+    var body: some View {
+        ZStack(alignment: alignment) {
+            ForEach(row.filter { $0 != text }, id: \.self) { other in
+                words(other)
+                    .hidden()
+                    .accessibilityHidden(true)
+            }
+            words(text)
+        }
+    }
+}
+
+/// A tile's name.
+private struct LegendTileName: View {
+    @Environment(\.legendRowNames) private var rowNames
+    let title: String
+    let dimmed: Bool
+    let alignment: Alignment
+    let scale: CGFloat
+    let lines: (String) -> Int?
+
+    var body: some View {
+        LegendLevelWords(text: title, row: rowNames.names, alignment: alignment) { text in
+            Text(text)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(dimmed ? Color.secondary : Color.primary)
+                .lineLimit(lines(text))
+                .minimumScaleFactor(scale)
+        }
+    }
+}
+
 /// Tiles two a row (one a row at the accessibility text sizes), both as tall as the taller, and an odd
-/// last tile the whole row, so no row ends in a hole.
+/// last tile the whole row, so no row ends in a hole. `name` and `arabic`: what each tile is called, so the
+/// words under the names stay level where one takes more lines than the other.
 struct LegendTileRows<Item: Identifiable, Tile: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let items: [Item]
+    let name: KeyPath<Item, String>
+    var arabic: KeyPath<Item, String>? = nil
     @ViewBuilder let tile: (Item) -> Tile
 
     private struct Row: Identifiable {
@@ -453,6 +537,8 @@ struct LegendTileRows<Item: Identifiable, Tile: View>: View {
                 ForEach(row.items) { tile($0) }
             }
             .fixedSize(horizontal: false, vertical: true)
+            .environment(\.legendRowNames, LegendRowNames(names: row.items.map { $0[keyPath: name] },
+                                                          arabic: arabic.map { path in row.items.map { $0[keyPath: path] } } ?? []))
         }
     }
 }

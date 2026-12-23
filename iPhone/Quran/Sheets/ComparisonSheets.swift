@@ -129,6 +129,7 @@ struct AyahQiraahComparisonSheet: View {
         guard !query.isEmpty else { return options }
         return options.filter { option in
             option.label.localizedStandardContains(query) ||
+            option.label.markedName.foldingLatinDiacritics.localizedStandardContains(query) ||
             option.arabicCaption.localizedStandardContains(query) ||
             option.teacher.localizedStandardContains(query) ||
             option.teacherArabic.localizedStandardContains(query) ||
@@ -531,7 +532,7 @@ struct AyahQiraahComparisonSheet: View {
 
         ForEach(grouped, id: \.teacher) { group in
             Section(header: HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(verbatim: group.teacher.localizedUppercase)
+                Text(verbatim: group.teacher.markedName.localizedUppercase)
                 Text(verbatim: group.teacherArabic).arabicName(.footnote)
             }) {
                 ForEach(group.options) { option in
@@ -1578,7 +1579,7 @@ struct AyahEnglishComparisonSheet: View {
         let plain = query.foldingLatinDiacritics
         return "Transliteration".localizedStandardContains(plain) ||
             arabic.localizedCaseInsensitiveContains(query) ||
-            ayah.textTransliteration.localizedStandardContains(plain)
+            settings.transliterationSearchLanes(ayah.textTransliteration).contains(settings.cleanSearch(plain, whitespace: true))
     }
 
     // The translation the reader is currently displaying - pinned above the list so every row can be

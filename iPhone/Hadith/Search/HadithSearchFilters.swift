@@ -336,7 +336,9 @@ struct HadithSearchFilters: Equatable {
         let slug = book.slug
         if Self.sahihayn.contains(slug) {
             let passes = wanted.contains(.sahih)
-            return { _ in passes }
+            // Muslim's Introduction is his own words, not of the hadiths he vouched for: no badge, no grade.
+            guard slug == "muslim" else { return { _ in passes } }
+            return { row in passes && !HadithGraderTable.muslimIntroduction.contains(row) }
         }
         let pack = data.pack
         return { row in

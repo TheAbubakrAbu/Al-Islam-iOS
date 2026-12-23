@@ -526,6 +526,18 @@ struct ArticleRootCard: View {
 
 // MARK: - A card's title
 
+extension View {
+    /// Lets an article's card be sent as a picture from the button at the end of its title (ShareChart.swift).
+    /// The watch has neither.
+    func sharesArticleCard(_ title: String) -> some View {
+        #if os(iOS)
+        sharesChart(title)
+        #else
+        self
+        #endif
+    }
+}
+
 /// The title over a table or a timeline, written as its article wrote it (a sentence, with the tab's
 /// transliteration: "The conditions of wuDu"), so not the tracked capitals of an eyebrow, which a
 /// spelling like that does not survive. The checklist's title is the same weight and colour.
@@ -535,6 +547,18 @@ struct ArticleCardTitle: View {
     let accent: Color
 
     var body: some View {
+        #if os(iOS)
+        // The share button of a card that can be sent as a picture (`sharesChart`), at the end of its title.
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            title.frame(maxWidth: .infinity, alignment: .leading)
+            ShareChartButton()
+        }
+        #else
+        title
+        #endif
+    }
+
+    private var title: some View {
         HStack(alignment: .firstTextBaseline, spacing: WatchMetric.pick(7, watch: 5)) {
             Image(systemName: systemImage)
                 .font(.footnote.weight(.bold))
@@ -599,6 +623,7 @@ struct ArticleTableCard: View {
         .padding(.horizontal, WatchMetric.pick(14, watch: 10))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.55))
+        .sharesArticleCard(title)
         .articleCardMargin()
     }
 
@@ -758,6 +783,7 @@ struct ArticleTreeCard: View {
         .padding(.horizontal, WatchMetric.pick(14, watch: 10))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.55))
+        .sharesArticleCard(trunk)
         .articleCardMargin()
     }
 
@@ -792,7 +818,8 @@ struct ArticleTreeCard: View {
             }
         }
         .padding(.vertical, WatchMetric.pick(10, watch: 6))
-        .padding(.horizontal, WatchMetric.pick(14, watch: 8))
+        // Room at both ends for the share button in the corner, so the centred name never runs under it.
+        .padding(.horizontal, WatchMetric.pick(32, watch: 8))
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -800,6 +827,11 @@ struct ArticleTreeCard: View {
                                      startPoint: .topLeading, endPoint: .bottomTrailing))
         )
         .accessibilityElement(children: .combine)
+        #if os(iOS)
+        .overlay(alignment: .topTrailing) {
+            ShareChartButton(ink: .white.opacity(0.85)).padding(.top, 8).padding(.trailing, 7)
+        }
+        #endif
     }
 
     /// Two or three branches under a crossbar: each cell draws its own piece of the bar (the half
@@ -1023,6 +1055,7 @@ struct ArticleTimelineCard: View {
         .padding(.horizontal, WatchMetric.pick(14, watch: 10))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .sharesArticleCard(title ?? "")
         .articleCardMargin()
     }
 }

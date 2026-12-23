@@ -948,7 +948,7 @@ extension FocusItem {
 
     /// `withDetails` adds the name's second half (Other Names, the description, and the two doors);
     /// see `FocusNameDetails`. A TAP passes true, in the grid and (since 2026-09-25) the list
-    /// alike: it is the one way to that content in both. The context menu's "View Fullscreen"
+    /// alike: it is the one way to that content in both. The context menu's "Full Screen"
     /// passes false, the name alone at full size.
     static func name(_ name: NameOfAllah, withDetails: Bool = false) -> FocusItem {
         FocusItem(

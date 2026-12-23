@@ -252,14 +252,14 @@ struct ProphecyLag: View {
     struct Item { let id: String, name: String, days: Double, says: String }
     private static let year = 354.0
     static let items: [Item] = [
-        .init(id: "mutah-martyrs", name: "Three deaths at Mu’tah", days: 1, says: "the same day"), .init(id: "najashi", name: "The Negus has died", days: 1, says: "the same day"),
+        .init(id: "mutah-martyrs", name: "Three deaths at Muʾtah", days: 1, says: "the same day"), .init(id: "najashi", name: "The Negus has died", days: 1, says: "the same day"),
         .init(id: "badr-places", name: "Where each would fall at Badr", days: 1.4, says: "the next day"), .init(id: "khaybar-banner", name: "Tomorrow, at Khaybar", days: 1.4, says: "the next day"),
-        .init(id: "farewell-hajj", name: "I may not perform Hajj again", days: 90, says: "3 months"), .init(id: "fatimah-first", name: "Fatimah, the first to follow", days: 177, says: "6 months"),
+        .init(id: "farewell-hajj", name: "I may not perform Ḥajj again", days: 90, says: "3 months"), .init(id: "fatimah-first", name: "Fāṭimah, the first to follow", days: 177, says: "6 months"),
         .init(id: "enter-masjid-haram", name: "You will enter the Mosque", days: year, says: "a year"), .init(id: "two-bracelets", name: "The two liars", days: year * 1.7, says: "within 2 years"),
-        .init(id: "byzantines", name: "The Romans will win", days: year * 9, says: "within 9 years"), .init(id: "return-to-makkah", name: "Brought back to Makkah", days: year * 8, says: "8 years"), .init(id: "abu-lahab", name: "Abu Lahab", days: year * 10, says: "10 years"),
+        .init(id: "byzantines", name: "The Romans will win", days: year * 9, says: "within 9 years"), .init(id: "return-to-makkah", name: "Brought back to Makkah", days: year * 8, says: "8 years"), .init(id: "abu-lahab", name: "Abū Lahab", days: year * 10, says: "10 years"),
         .init(id: "longest-arm", name: "The longest arm", days: year * 10.5, says: "about 10 years"), .init(id: "trench-rock", name: "The cities of Chosroes", days: year * 11, says: "about 11 years"),
-        .init(id: "umm-haram-sea", name: "The first fleet", days: year * 21, says: "about 20 years"), .init(id: "uhud-martyrs", name: "Two martyrs on Uhud", days: year * 29, says: "about 30 years"), .init(id: "hasan-reconciles", name: "Al-Hasan’s peace", days: year * 32, says: "about 30 years"), .init(id: "ammar-killed", name: "Ammar", days: year * 36, says: "36 years"),
-        .init(id: "thaqif-liar", name: "The destroyer of Thaqif", days: year * 62, says: "about 60 years"), .init(id: "turks-mongols", name: "Faces like shields", days: year * 610, says: "about 600 years"), .init(id: "fire-hijaz", name: "The fire of the Hijaz", days: year * 645, says: "about 640 years"), .init(id: "shepherds-buildings", name: "The herders’ towers", days: year * 1400, says: "1,400 years"),
+        .init(id: "umm-haram-sea", name: "The first fleet", days: year * 21, says: "about 20 years"), .init(id: "uhud-martyrs", name: "Two martyrs on Uḥud", days: year * 29, says: "about 30 years"), .init(id: "hasan-reconciles", name: "Al-Ḥasan’s peace", days: year * 32, says: "about 30 years"), .init(id: "ammar-killed", name: "ʿAmmār", days: year * 36, says: "36 years"),
+        .init(id: "thaqif-liar", name: "The destroyer of Thaqīf", days: year * 62, says: "about 60 years"), .init(id: "turks-mongols", name: "Faces like shields", days: year * 610, says: "about 600 years"), .init(id: "fire-hijaz", name: "The fire of the Ḥijāz", days: year * 645, says: "about 640 years"), .init(id: "shepherds-buildings", name: "The herders’ towers", days: year * 1400, says: "1,400 years"),
     ].sorted { $0.days < $1.days }
 
     private static let ticks: [(days: Double, says: String)] = [(1, "day"), (29.5, "month"), (year, "year"), (year * 10, "10"), (year * 100, "100"), (year * 1000, "1,000 years")]

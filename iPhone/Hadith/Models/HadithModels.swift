@@ -172,7 +172,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
         // The Six Books (al-Kutub as-Sittah), in chronological order of their compilers.
         HadithCatalogBook(
             slug: "bukhari",
-            englishTitle: "Sahih al-Bukhari", arabicTitle: "صَحِيح البُخارِي",
+            englishTitle: "Sahih al-Bukhari", arabicTitle: "صَحِيحُ البُخَارِيّ",
             group: .six,
             authorEnglish: "Imam Muhammad ibn Ismail al-Bukhari", authorArabic: "الإِمَامُ مُحَمَّدُ بنُ إِسمَاعِيلَ البُخَارِيُّ",
             era: "d. 256 AH / 870 CE",
@@ -181,15 +181,15 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["bukhari", "bukharee", "bukhary", "albukhari", "bokhari", "buhari", "bukhaari"],
             arabicAliases: ["البخاري", "صحيح البخاري", "بخاري"],
             name: Name(
-                meaning: "The Authentic Collection of al-Bukhari, “the man from Bukhara”",
-                fullArabic: "الجامِع المُسنَد الصَحِيح المُختَصَر مِن أُمُور رَسُولِ اللَّه ﷺ وَسُنَنِه وَأَيّامِه",
-                fullTransliteration: "al-Jami’ al-Musnad as-Sahih al-Mukhtasar min Umur Rasul Allah ﷺ wa Sunanihi wa Ayyamihi",
+                meaning: "The Authentic Collection of al-Bukhārī, “the man from Bukhara”",
+                fullArabic: "الجَامِعُ المُسنَدُ الصَّحِيحُ المُختَصَرُ مِن أُمُورِ رَسُولِ اللَّهِ ﷺ وَسُنَنِهِ وَأَيَّامِه",
+                fullTransliteration: "al-Jāmiʿ al-Musnad aṣ-Ṣaḥīḥ al-Mukhtaṣar min Umūr Rasūl Allāh ﷺ wa-Sunanihi wa-Ayyāmihi",
                 fullMeaning: "The Abridged, Authentic, Comprehensive Collection with Connected Chains, of the Affairs of the Messenger of Allah ﷺ, His Sunnah, and His Days"
             )
         ),
         HadithCatalogBook(
             slug: "muslim",
-            englishTitle: "Sahih Muslim", arabicTitle: "صَحِيح مُسلِم",
+            englishTitle: "Sahih Muslim", arabicTitle: "صَحِيحُ مُسلِم",
             group: .six,
             authorEnglish: "Imam Muslim ibn al-Hajjaj", authorArabic: "الإِمَامُ مُسلِمُ بنُ الحَجَّاجِ",
             era: "d. 261 AH / 875 CE",
@@ -198,9 +198,9 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["muslim", "sahihmuslim", "muslem", "moslem"],
             arabicAliases: ["مسلم", "صحيح مسلم"],
             name: Name(
-                meaning: "The Authentic Collection of Muslim, Imam Muslim ibn al-Hajjaj",
-                fullArabic: "المُسنَد الصَحِيح المُختَصَر بِنَقل العَدل عَن العَدل إِلَى رَسُولِ اللَّه ﷺ",
-                fullTransliteration: "al-Musnad as-Sahih al-Mukhtasar bi-Naql al-‘Adl ‘an al-‘Adl ila Rasul Allah ﷺ",
+                meaning: "The Authentic Collection of Muslim, Imām Muslim ibn al-Ḥajjāj",
+                fullArabic: "المُسنَدُ الصَّحِيحُ المُختَصَرُ بِنَقلِ العَدلِ عَنِ العَدلِ إِلَى رَسُولِ اللَّهِ ﷺ",
+                fullTransliteration: "al-Musnad aṣ-Ṣaḥīḥ al-Mukhtaṣar bi-Naql al-ʿAdl ʿan al-ʿAdl ilā Rasūl Allāh ﷺ",
                 fullMeaning: "The Abridged, Authentic Collection with Connected Chains, Transmitted by the Upright from the Upright up to the Messenger of Allah ﷺ"
             )
         ),
@@ -215,15 +215,15 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["ibnmajah", "majah", "ibnmaja", "maja"],
             arabicAliases: ["ابن ماجه", "سنن ابن ماجه", "ماجه"],
             name: Name(
-                meaning: "The Sunan of Ibn Majah: the Prophet’s ﷺ practices (sunan, the plural of sunnah), arranged by legal topic",
-                fullArabic: "كِتاب السُنَن",
-                fullTransliteration: "Kitab as-Sunan",
+                meaning: "The Sunan of Ibn Mājah: the Prophet’s ﷺ practices (sunan, the plural of sunnah), arranged by legal topic",
+                fullArabic: "كِتَابُ السُّنَن",
+                fullTransliteration: "Kitāb as-Sunan",
                 fullMeaning: "The Book of the Sunnahs"
             )
         ),
         HadithCatalogBook(
             slug: "abudawud",
-            englishTitle: "Sunan Abi Dawud", arabicTitle: "سُنَن أَبِي داوُد",
+            englishTitle: "Sunan Abi Dawud", arabicTitle: "سُنَنُ أَبِي دَاوُد",
             group: .six,
             authorEnglish: "Imam Abu Dawud as-Sijistani", authorArabic: "الإِمَامُ أَبُو دَاوُدَ السِّجِستَانِيُّ",
             era: "d. 275 AH / 889 CE",
@@ -232,15 +232,15 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["abudawud", "abidawud", "abudaud", "abidaud", "dawud", "daud", "dawood", "abudawood", "dawoud", "daood", "abu"],
             arabicAliases: ["أبو داود", "أبي داود", "سنن أبي داود", "داود", "أبو داوود", "أبي داوود"],
             name: Name(
-                meaning: "The Sunan of Abu Dawud (“Abi” is “Abu” after “of” in Arabic): the Prophet’s ﷺ practices, arranged by legal topic",
-                fullArabic: "كِتاب السُنَن",
-                fullTransliteration: "Kitab as-Sunan",
+                meaning: "The Sunan of Abū Dāwūd (“Abī” is “Abū” after “of” in Arabic): the Prophet’s ﷺ practices, arranged by legal topic",
+                fullArabic: "كِتَابُ السُّنَن",
+                fullTransliteration: "Kitāb as-Sunan",
                 fullMeaning: "The Book of the Sunnahs"
             )
         ),
         HadithCatalogBook(
             slug: "tirmidhi",
-            englishTitle: "Jami` at-Tirmidhi", arabicTitle: "جامِع التِرمِذِي",
+            englishTitle: "Jami` at-Tirmidhi", arabicTitle: "جَامِعُ التِّرمِذِيّ",
             group: .six,
             authorEnglish: "Imam Muhammad ibn Isa at-Tirmidhi", authorArabic: "الإِمَامُ مُحَمَّدُ بنُ عِيسَى التِّرمِذِيُّ",
             era: "d. 279 AH / 892 CE",
@@ -249,15 +249,15 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["tirmidhi", "tirmizi", "tirmidhee", "attirmidhi", "altirmidhi", "tirmidi", "termizi", "termidhi", "tirmithi", "tirmizee"],
             arabicAliases: ["الترمذي", "جامع الترمذي", "سنن الترمذي"],
             name: Name(
-                meaning: "The Comprehensive Collection of at-Tirmidhi, “the man from Tirmidh”",
-                fullArabic: "الجامِع المُختَصَر مِن السُنَن عَن رَسُولِ اللَّه ﷺ وَمَعرِفَة الصَحِيح وَالمَعلُول وَما عَلَيه العَمَل",
-                fullTransliteration: "al-Jami’ al-Mukhtasar min as-Sunan ‘an Rasul Allah ﷺ wa Ma’rifat as-Sahih wa’l-Ma’lul wa ma ‘alayhi al-‘Amal",
+                meaning: "The Comprehensive Collection of at-Tirmidhī, “the man from Tirmidh”",
+                fullArabic: "الجَامِعُ المُختَصَرُ مِنَ السُّنَنِ عَن رَسُولِ اللَّهِ ﷺ وَمَعرِفَةُ الصَّحِيحِ وَالمَعلُولِ وَمَا عَلَيهِ العَمَل",
+                fullTransliteration: "al-Jāmiʿ al-Mukhtaṣar min as-Sunan ʿan Rasūl Allāh ﷺ wa-Maʿrifat aṣ-Ṣaḥīḥ wa-l-Maʿlūl wa-mā ʿalayhi al-ʿAmal",
                 fullMeaning: "The Abridged Comprehensive Collection of the Sunnahs from the Messenger of Allah ﷺ, and Knowing the Authentic, the Defective, and What Is Acted Upon"
             )
         ),
         HadithCatalogBook(
             slug: "nasai",
-            englishTitle: "Sunan an-Nasa'i", arabicTitle: "سُنَن النَسائِي",
+            englishTitle: "Sunan an-Nasa'i", arabicTitle: "سُنَنُ النَّسَائِيّ",
             group: .six,
             authorEnglish: "Imam Ahmad ibn Shu'ayb an-Nasa'i", authorArabic: "الإِمَامُ أَحمَدُ بنُ شُعَيبٍ النَّسَائِيُّ",
             era: "d. 303 AH / 915 CE",
@@ -266,16 +266,16 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["nasai", "nisai", "nasaee", "annasai", "alnasai", "annisai", "alnisai", "nasaai", "nassai", "nasayi"],
             arabicAliases: ["النسائي", "سنن النسائي"],
             name: Name(
-                meaning: "The Sunan of an-Nasa’i, “the man from Nasa”: the Prophet’s ﷺ practices, arranged by legal topic",
-                fullArabic: "المُجتَبَى مِن السُنَن",
-                fullTransliteration: "al-Mujtaba min as-Sunan",
+                meaning: "The Sunan of an-Nasāʾī, “the man from Nasā”: the Prophet’s ﷺ practices, arranged by legal topic",
+                fullArabic: "المُجتَبَى مِنَ السُّنَن",
+                fullTransliteration: "al-Mujtabā min as-Sunan",
                 fullMeaning: "The Selection from the Sunan"
             )
         ),
         // The early collections - all compiled before the Six Books - chronologically.
         HadithCatalogBook(
             slug: "malik",
-            englishTitle: "Muwatta Malik", arabicTitle: "مُوَطَّأ مالِك",
+            englishTitle: "Muwatta Malik", arabicTitle: "مُوَطَّأُ مَالِك",
             group: .early,
             authorEnglish: "Imam Malik ibn Anas", authorArabic: "الإِمَامُ مَالِكُ بنُ أَنَسٍ",
             era: "d. 179 AH / 795 CE",
@@ -284,15 +284,15 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["malik", "muwatta", "muwattamalik", "almuwatta", "muatta", "mowatta", "muwata"],
             arabicAliases: ["مالك", "الموطأ", "موطأ مالك", "موطأ الإمام مالك"],
             name: Name(
-                meaning: "Malik’s Well-Trodden Path",
+                meaning: "Mālik’s Well-Trodden Path",
                 fullArabic: "المُوَطَّأ",
-                fullTransliteration: "al-Muwatta",
+                fullTransliteration: "al-Muwaṭṭaʾ",
                 fullMeaning: "The Well-Trodden Path"
             )
         ),
         HadithCatalogBook(
             slug: "ahmed",
-            englishTitle: "Musnad Ahmad", arabicTitle: "مُسنَد أَحمَد",
+            englishTitle: "Musnad Ahmad", arabicTitle: "مُسنَدُ أَحمَد",
             group: .early,
             authorEnglish: "Imam Ahmad ibn Hanbal", authorArabic: "الإِمَامُ أَحمَدُ بنُ حَنبَلٍ",
             era: "d. 241 AH / 855 CE",
@@ -301,15 +301,15 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["ahmad", "ahmed", "musnadahmad", "musnadahmed"],
             arabicAliases: ["أحمد", "مسند أحمد", "مسند الإمام أحمد"],
             name: Name(
-                meaning: "The Musnad of Ahmad: hadiths arranged by the Companion who narrates them",
-                fullArabic: "مُسنَد الإِمام أَحمَد بن حَنبَل",
-                fullTransliteration: "Musnad al-Imam Ahmad ibn Hanbal",
-                fullMeaning: "Imam Ahmad ibn Hanbal’s Collection, Arranged by Companion"
+                meaning: "The Musnad of Aḥmad: hadiths arranged by the Companion who narrates them",
+                fullArabic: "مُسنَدُ الإِمَامِ أَحمَدَ بنِ حَنبَل",
+                fullTransliteration: "Musnad al-Imām Aḥmad ibn Ḥanbal",
+                fullMeaning: "Imām Aḥmad ibn Ḥanbal’s Collection, Arranged by Companion"
             )
         ),
         HadithCatalogBook(
             slug: "darimi",
-            englishTitle: "Sunan ad-Darimi", arabicTitle: "سُنَن الدارِمِي",
+            englishTitle: "Sunan ad-Darimi", arabicTitle: "سُنَنُ الدَّارِمِيّ",
             group: .early,
             authorEnglish: "Imam Abdullah ibn Abd ar-Rahman ad-Darimi", authorArabic: "الإِمَامُ عَبدُ اللَّهِ بنُ عَبدِ الرَّحمَنِ الدَّارِمِيُّ",
             era: "d. 255 AH / 869 CE",
@@ -318,16 +318,16 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["darimi", "daremi", "addarimi", "aldarimi"],
             arabicAliases: ["الدارمي", "سنن الدارمي", "مسند الدارمي"],
             name: Name(
-                meaning: "The Sunan of ad-Darimi, “the man of the tribe of Darim”: the Prophet’s ﷺ practices, arranged by legal topic",
-                fullArabic: "مُسنَد الدارِمِي",
-                fullTransliteration: "Musnad ad-Darimi",
-                fullMeaning: "The Musnad of ad-Darimi, a Collection with Connected Chains"
+                meaning: "The Sunan of ad-Dārimī, “the man of the tribe of Dārim”: the Prophet’s ﷺ practices, arranged by legal topic",
+                fullArabic: "مُسنَدُ الدَّارِمِيّ",
+                fullTransliteration: "Musnad ad-Dārimī",
+                fullMeaning: "The Musnad of ad-Dārimī, a Collection with Connected Chains"
             )
         ),
         // The forties - short, foundational collections, usually the first hadith book a student studies.
         HadithCatalogBook(
             slug: "qudsi40",
-            englishTitle: "Forty Hadith Qudsi", arabicTitle: "الأَحادِيث القُدسِيَّة",
+            englishTitle: "Forty Hadith Qudsi", arabicTitle: "الأَحَادِيثُ القُدسِيَّة",
             group: .forties,
             authorEnglish: "Related by the Prophet ﷺ from His Lord", authorArabic: "يَروِيهِ النَّبِيُّ ﷺ عَن رَبِّهِ",
             // The Ibrahim and Johnson-Davies selection this book follows, first published in Beirut
@@ -338,15 +338,15 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["qudsi", "qudsi40", "hadithqudsi", "kudsi", "qudsee"],
             arabicAliases: ["القدسي", "القدسية", "الحديث القدسي", "الأحاديث القدسية", "الأربعون القدسية"],
             name: Name(
-                meaning: "Forty Sacred Hadiths: qudsi means “holy,” words whose meaning is from Allah",
-                fullArabic: "الأَربَعُون القُدسِيَّة",
-                fullTransliteration: "al-Arba’un al-Qudsiyyah",
+                meaning: "Forty Sacred Hadiths: qudsī means “holy,” words whose meaning is from Allah",
+                fullArabic: "الأَربَعُونَ القُدسِيَّة",
+                fullTransliteration: "al-Arbaʿūn al-Qudsiyyah",
                 fullMeaning: "The Forty Sacred Hadiths"
             )
         ),
         HadithCatalogBook(
             slug: "nawawi40",
-            englishTitle: "The Forty Hadith of Imam Nawawi", arabicTitle: "الأَربَعُون النَوَوِيَّة",
+            englishTitle: "The Forty Hadith of Imam Nawawi", arabicTitle: "الأَربَعُونَ النَّوَوِيَّة",
             group: .forties,
             authorEnglish: "Imam Yahya ibn Sharaf an-Nawawi", authorArabic: "الإِمَامُ يَحيَى بنُ شَرَفٍ النَّوَوِيُّ",
             era: "d. 676 AH / 1277 CE",
@@ -355,15 +355,15 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["nawawi", "nawawi40", "arbaeen", "arbain", "arbaeennawawi", "fortynawawi", "nawawee", "nawawy"],
             arabicAliases: ["النووي", "النووية", "الأربعون النووية", "الأربعين النووية"],
             name: Name(
-                meaning: "The Forty of Imam an-Nawawi, “the man from Nawa”",
-                fullArabic: "الأَربَعِين فِي مَبانِي الإِسلام وَقَواعِد الأَحكام",
-                fullTransliteration: "al-Arba’in fi Mabani al-Islam wa Qawa’id al-Ahkam",
+                meaning: "The Forty of Imām an-Nawawī, “the man from Nawā”",
+                fullArabic: "الأَربَعِينَ فِي مَبَانِي الإِسلَامِ وَقَوَاعِدِ الأَحكَام",
+                fullTransliteration: "al-Arbaʿīn fī Mabānī al-Islām wa-Qawāʿid al-Aḥkām",
                 fullMeaning: "The Forty on the Foundations of Islam and the Principles of Its Rulings"
             )
         ),
         HadithCatalogBook(
             slug: "shahwaliullah40",
-            englishTitle: "Forty Hadith of Shah Waliullah", arabicTitle: "أَربَعُونَ الشَّاه وَلِيِّ اللَّهِ",
+            englishTitle: "Forty Hadith of Shah Waliullah", arabicTitle: "أَربَعُونَ الشَّاهِ وَلِيِّ اللَّه",
             group: .forties,
             authorEnglish: "Shah Waliullah ad-Dihlawi", authorArabic: "شَاه وَلِيُّ اللَّهِ الدِّهلَوِيُّ",
             era: "d. 1176 AH / 1762 CE",
@@ -372,16 +372,16 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["shahwaliullah", "waliullah", "shahwaliullah40"],
             arabicAliases: ["شاه ولي الله", "ولي الله الدهلوي", "الدهلوي"],
             name: Name(
-                meaning: "The Forty of Shah Waliullah: Waliullah means “friend of Allah”",
+                meaning: "The Forty of Shāh Waliyyullāh: Waliyyullāh means “friend of Allah”",
                 fullArabic: "الأَربَعِين",
-                fullTransliteration: "al-Arba’in",
+                fullTransliteration: "al-Arbaʿīn",
                 fullMeaning: "The Forty"
             )
         ),
         // Other books, chronologically.
         HadithCatalogBook(
             slug: "aladab_almufrad",
-            englishTitle: "Al-Adab Al-Mufrad", arabicTitle: "الأَدَب المُفرَد",
+            englishTitle: "Al-Adab Al-Mufrad", arabicTitle: "الأَدَبُ المُفرَد",
             group: .other,
             authorEnglish: "Imam Muhammad ibn Ismail al-Bukhari", authorArabic: "الإِمَامُ مُحَمَّدُ بنُ إِسمَاعِيلَ البُخَارِيُّ",
             era: "d. 256 AH / 870 CE",
@@ -390,15 +390,15 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["adab", "adabmufrad", "adabalmufrad", "aladabalmufrad"],
             arabicAliases: ["الأدب المفرد", "الأدب"],
             name: Name(
-                meaning: "The Book of Manners, Standing on Its Own: mufrad means “singled out,” apart from the chapter on manners in his Sahih",
-                fullArabic: "الأَدَب المُفرَد",
+                meaning: "The Book of Manners, Standing on Its Own: mufrad means “singled out,” apart from the chapter on manners in his Ṣaḥīḥ",
+                fullArabic: "الأَدَبُ المُفرَد",
                 fullTransliteration: "al-Adab al-Mufrad",
                 fullMeaning: "Manners, Singled Out in a Book of Their Own"
             )
         ),
         HadithCatalogBook(
             slug: "shamail_muhammadiyah",
-            englishTitle: "Shama'il Muhammadiyah", arabicTitle: "الشَمائِل المُحَمَّدِيَّة",
+            englishTitle: "Shama'il Muhammadiyah", arabicTitle: "الشَّمَائِلُ المُحَمَّدِيَّة",
             group: .other,
             authorEnglish: "Imam Muhammad ibn Isa at-Tirmidhi", authorArabic: "الإِمَامُ مُحَمَّدُ بنُ عِيسَى التِّرمِذِيُّ",
             era: "d. 279 AH / 892 CE",
@@ -407,15 +407,15 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["shamail", "shamaail", "shamailmuhammadiyah"],
             arabicAliases: ["الشمائل", "الشمائل المحمدية"],
             name: Name(
-                meaning: "The Noble Traits of Muhammad ﷺ",
-                fullArabic: "الشَمائِل المُحَمَّدِيَّة وَالخَصائِل المُصطَفَوِيَّة",
-                fullTransliteration: "ash-Shama’il al-Muhammadiyyah wa’l-Khasa’il al-Mustafawiyyah",
-                fullMeaning: "The Noble Qualities of Muhammad ﷺ and the Characteristics of the Chosen One"
+                meaning: "The Noble Traits of Muḥammad ﷺ",
+                fullArabic: "الشَّمَائِلُ المُحَمَّدِيَّةُ وَالخَصَائِلُ المُصطَفَوِيَّة",
+                fullTransliteration: "ash-Shamāʾil al-Muḥammadiyyah wa-l-Khaṣāʾil al-Muṣṭafawiyyah",
+                fullMeaning: "The Noble Qualities of Muḥammad ﷺ and the Characteristics of the Chosen One"
             )
         ),
         HadithCatalogBook(
             slug: "riyad_assalihin",
-            englishTitle: "Riyad as-Salihin", arabicTitle: "رِياض الصالِحِين",
+            englishTitle: "Riyad as-Salihin", arabicTitle: "رِيَاضُ الصَّالِحِين",
             group: .other,
             authorEnglish: "Imam Yahya ibn Sharaf an-Nawawi", authorArabic: "الإِمَامُ يَحيَى بنُ شَرَفٍ النَّوَوِيُّ",
             era: "d. 676 AH / 1277 CE",
@@ -425,14 +425,14 @@ struct HadithCatalogBook: Identifiable, Hashable {
             arabicAliases: ["رياض الصالحين", "رياض"],
             name: Name(
                 meaning: "Gardens of the Righteous",
-                fullArabic: "رِياض الصالِحِين مِن كَلام سَيِّد المُرسَلِين",
-                fullTransliteration: "Riyad as-Salihin min Kalam Sayyid al-Mursalin",
+                fullArabic: "رِيَاضُ الصَّالِحِينَ مِن كَلَامِ سَيِّدِ المُرسَلِين",
+                fullTransliteration: "Riyāḍ aṣ-Ṣāliḥīn min Kalām Sayyid al-Mursalīn",
                 fullMeaning: "Gardens of the Righteous, from the Words of the Master of the Messengers ﷺ"
             )
         ),
         HadithCatalogBook(
             slug: "mishkat_almasabih",
-            englishTitle: "Mishkat al-Masabih", arabicTitle: "مِشكاة المَصابِيح",
+            englishTitle: "Mishkat al-Masabih", arabicTitle: "مِشكَاةُ المَصَابِيح",
             group: .other,
             authorEnglish: "Imam al-Khatib at-Tabrizi", authorArabic: "الإِمَامُ الخَطِيبُ التِّبرِيزِيُّ",
             era: "d. c. 741 AH / 1340 CE",
@@ -442,14 +442,14 @@ struct HadithCatalogBook: Identifiable, Hashable {
             arabicAliases: ["مشكاة المصابيح", "المشكاة", "مشكاة"],
             name: Name(
                 meaning: "The Niche of the Lamps",
-                fullArabic: "مِشكاة المَصابِيح",
-                fullTransliteration: "Mishkat al-Masabih",
+                fullArabic: "مِشكَاةُ المَصَابِيح",
+                fullTransliteration: "Mishkāt al-Maṣābīḥ",
                 fullMeaning: "The Niche of the Lamps"
             )
         ),
         HadithCatalogBook(
             slug: "bulugh_almaram",
-            englishTitle: "Bulugh al-Maram", arabicTitle: "بُلُوغ المَرام",
+            englishTitle: "Bulugh al-Maram", arabicTitle: "بُلُوغُ المَرَام",
             group: .other,
             authorEnglish: "Imam Ibn Hajar al-Asqalani", authorArabic: "الإِمَامُ ابنُ حَجَرٍ العَسقَلَانِيُّ",
             era: "d. 852 AH / 1449 CE",
@@ -459,8 +459,8 @@ struct HadithCatalogBook: Identifiable, Hashable {
             arabicAliases: ["بلوغ المرام", "بلوغ"],
             name: Name(
                 meaning: "Attaining the Goal",
-                fullArabic: "بُلُوغ المَرام مِن أَدِلَّة الأَحكام",
-                fullTransliteration: "Bulugh al-Maram min Adillat al-Ahkam",
+                fullArabic: "بُلُوغُ المَرَامِ مِن أَدِلَّةِ الأَحكَام",
+                fullTransliteration: "Bulūgh al-Marām min Adillat al-Aḥkām",
                 fullMeaning: "Attaining the Goal from the Evidences of the Rulings"
             )
         ),
@@ -473,7 +473,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
         // its rows; with no catalog entry nothing on the Hadith tab opens, lists or searches it.
         HadithCatalogBook(
             slug: "virtues_quran",
-            englishTitle: "Virtues of the Qur'an", arabicTitle: "فَضائِل الآيات وَالسُّوَر",
+            englishTitle: "Virtues of the Qur'an", arabicTitle: "فَضَائِلُ الآيَاتِ وَالسُّوَر",
             group: .other,
             authorEnglish: "Shaykh Suleiman Hani", authorArabic: "الشَّيخُ سُلَيمَانُ هَانِي",
             era: "15th century AH / 21st century CE",
@@ -482,15 +482,15 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["virtues", "virtuesofthequran", "virtuesquran", "fadail"],
             arabicAliases: ["فضائل الآيات والسور", "فضائل القرآن"],
             name: Name(
-                meaning: "The Virtues of the Verses and Surahs",
-                fullArabic: "الجامِع المُختَصَر لِفَضائِل الآيات وَالسُّوَر",
-                fullTransliteration: "al-Jami' al-Mukhtasar li-Fada'il al-Ayat wa as-Suwar",
-                fullMeaning: "The Concise Compilation of the Virtues of the Verses and Surahs"
+                meaning: "The Virtues of the Verses and Sūrahs",
+                fullArabic: "الجَامِعُ المُختَصَرُ لِفَضَائِلِ الآيَاتِ وَالسُّوَر",
+                fullTransliteration: "al-Jāmiʿ al-Mukhtaṣar li-Faḍāʾil al-Āyāt wa-s-Suwar",
+                fullMeaning: "The Concise Compilation of the Virtues of the Verses and Sūrahs"
             )
         ),
         HadithCatalogBook(
             slug: "thulathiyyat",
-            englishTitle: "Three-Narrator Ahadith", arabicTitle: "ثُلاثِيّات مُسنَد أَحمَد",
+            englishTitle: "Three-Narrator Ahadith", arabicTitle: "ثُلَاثِيَّاتُ مُسنَدِ أَحمَد",
             group: .other,
             authorEnglish: "Imam Ahmad ibn Hanbal", authorArabic: "الإِمَامُ أَحمَدُ بنُ حَنبَلٍ",
             era: "d. 241 AH / 855 CE",
@@ -499,10 +499,10 @@ struct HadithCatalogBook: Identifiable, Hashable {
             aliases: ["thulathiyyat", "thulathiyat", "threenarrator", "thulathi"],
             arabicAliases: ["ثلاثيات", "ثلاثيات مسند أحمد", "الثلاثيات"],
             name: Name(
-                meaning: "The Three-Narrator Hadiths of the Musnad of Ahmad",
-                fullArabic: "ثُلاثِيّات مُسنَد الإِمام أَحمَد",
-                fullTransliteration: "Thulathiyyat Musnad al-Imam Ahmad",
-                fullMeaning: "The Three-Narrator Hadiths of Imam Ahmad's Musnad"
+                meaning: "The Three-Narrator Hadiths of the Musnad of Aḥmad",
+                fullArabic: "ثُلَاثِيَّاتُ مُسنَدِ الإِمَامِ أَحمَد",
+                fullTransliteration: "Thulāthiyyāt Musnad al-Imām Aḥmad",
+                fullMeaning: "The Three-Narrator Hadiths of Imām Aḥmad's Musnad"
             )
         ),
     ]
@@ -587,24 +587,28 @@ extension HadithCatalogBook {
 // ("Sahih al-Bukhari 1" in bookmarks, history and last read), the on-device model and the logs all keep
 // the English fields.
 extension HadithCatalogBook {
-    /// The book's title: `arabicTitle` in the Arabic interface, the catalog's translation of
-    /// `englishTitle` in the other languages, `englishTitle` in English.
+    /// The book's title: `arabicTitle` in the Arabic interface, otherwise what the catalog shows for
+    /// `englishTitle`: the translation, or in English the title with its marks ("Ṣaḥīḥ al-Bukhārī").
     var displayTitle: String {
         if AppLanguage.isArabicScript && !arabicTitle.isEmpty { return arabicTitle }
-        return AppLanguage.isEnglish ? englishTitle : englishTitle.localizedDisplay
+        return englishTitle.localizedDisplay
     }
 
     /// The compiler's name, the same way as `displayTitle`.
     var displayAuthor: String {
         if AppLanguage.isArabicScript && !authorArabic.isEmpty { return authorArabic }
-        return AppLanguage.isEnglish ? authorEnglish : authorEnglish.localizedDisplay
+        return authorEnglish.localizedDisplay
     }
 
-    /// "Sahih al-Bukhari 1" as the reader sees it. English is the saved form exactly, "\(englishTitle)
-    /// \(number)"; Arabic reads "صَحِيح البُخارِي ١", the number in the interface's digits; Russian
+    /// The title and the compiler in the app's English in every language ("Ṣaḥīḥ al-Bukhārī"), for a line
+    /// that stays English: the reader's title pill, a shared narration, a citation. Never compared or saved.
+    var markedTitle: String { englishTitle.englishDisplay }
+    var markedAuthor: String { authorEnglish.englishDisplay }
+
+    /// "Sahih al-Bukhari 1" as the reader sees it. English reads "Ṣaḥīḥ al-Bukhārī 1"; Arabic reads "صَحِيح البُخارِي ١", the number in the interface's digits; Russian
     /// "Сахих аль-Бухари 1".
     func displayReference(_ number: String) -> String {
-        guard !AppLanguage.isEnglish else { return "\(englishTitle) \(number)" }
+        guard !AppLanguage.isEnglish else { return "\(displayTitle) \(number)" }
         return "\(displayTitle) \(Self.displayNumber(number))"
     }
 
@@ -619,14 +623,23 @@ extension HadithCatalogBook {
     }
 
     /// A SAVED reference (a bookmark's, the last read's, a history entry's), rebuilt for display:
-    /// outside English its English title is swapped for the book's `displayTitle` (Arabic, «Сахих
-    /// аль-Бухари», ...) and its number put in the interface's digits. English, an unknown book, or a
-    /// reference that does not open with the book's title comes back exactly as stored.
+    /// its title is swapped for the book's `displayTitle` ("Ṣaḥīḥ al-Bukhārī", «Сахих аль-Бухари», ...)
+    /// and, outside English, its number put in the interface's digits. The title is read with or without
+    /// its marks: a bookmark saved years ago holds "Sahih al-Bukhari 1", a page's own citation is written
+    /// "Ṣaḥīḥ al-Bukhārī 1". An unknown book, or a reference that does not open with the book's title,
+    /// comes back exactly as stored.
     static func displayReference(stored reference: String, slug: String) -> String {
-        guard !AppLanguage.isEnglish, let book = bySlug[slug] else { return reference }
-        let prefix = book.englishTitle + " "
-        guard reference.hasPrefix(prefix) else { return reference }
-        return book.displayReference(String(reference.dropFirst(prefix.count)))
+        guard let book = bySlug[slug] else { return reference }
+        let title = book.englishTitle.foldedForLatinSearch
+        var space = reference.firstIndex(of: " ")
+        while let end = space {
+            let head = reference[..<end]
+            if head.count + 2 >= title.count, String(head).foldedForLatinSearch == title {
+                return book.displayReference(String(reference[reference.index(after: end)...]))
+            }
+            space = reference[reference.index(after: end)...].firstIndex(of: " ")
+        }
+        return reference
     }
 }
 
@@ -1156,7 +1169,7 @@ struct HadithBookData: @unchecked Sendable {
         guard !query.folded.isEmpty else { return true }
         return query.isArabic
             ? chapter.foldArabic.contains(query.folded)
-            : chapter.foldEnglish.contains(query.folded)
+            : chapter.foldEnglish.containsAny(of: LatinSpelling.alternatives(of: query.folded))
     }
 }
 

@@ -273,11 +273,14 @@ struct DayAndNightView: View {
     @State private var place: StatsPlace?
     @State private var other: StatsPlace?
     @State private var otherDay: SunDay?
+    /// The Hijri day the calendar's pictures stand on, read again whenever the day is built.
+    @State private var hijri = AdhanHijriToday.now()
 
     /// The place shown, by name.
     private var shown: Location? { place?.location ?? live.currentLocation }
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             ResourceHeroSection(ResourceHero(
                 eyebrow: String(localized: "ADHAN STATS"),
@@ -319,15 +322,22 @@ struct DayAndNightView: View {
                 EmptyStateView("Prayer times need a location before a calendar can be built.", symbol: "location.slash")
             }
 
+            hijriSections
+
             if dayLeads { TabProgressSections(tab: .adhan, door: $progressDoor) }
 
-            if day != nil {
-                Section {
+            Section {
+                if day != nil {
                     NavigationLink {
                         PrayerYearView(place: place, other: other)
                     } label: {
                         Label("The Year in Prayer Times", systemImage: "chart.xyaxis.line")
                     }
+                }
+                NavigationLink(destination: LazyDestination {
+                    HijriPicturesView(year: hijri.year, month: hijri.month, day: hijri.day, shift: hijri.shift)
+                }) {
+                    Label(String(localized: "The Calendar in Pictures"), systemImage: "moonphase.waxing.crescent")
                 }
             }
         }
@@ -343,7 +353,18 @@ struct DayAndNightView: View {
         .onChange(of: scenePhase) { phase in
             if phase == .active { build(source) }
         }
+        #if DEBUG
+        // `-scrollToHijriPictures`: the calendar's pictures sit under the sun's, out of a headless shot's reach.
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-scrollToHijriPictures") else { return }
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            proxy.scrollTo(Self.hijriPictures, anchor: .top)
+        }
+        #endif
+        }
     }
+
+    private static let hijriPictures = "hijriPictures"
 
     /// Everything the day is worked out from: the place, the list's times (the method, the school and the
     /// offsets are in them) and the prayer now, which turns the day over at Fajr. The page stays open under
@@ -366,6 +387,9 @@ struct DayAndNightView: View {
 
     /// `source` is passed in: an `onChange` closure belongs to the view before the change.
     private func build(_ source: Int) {
+        // The prayer now is part of `source`, so this runs at Maghrib, when the Hijri day may turn.
+        let today = AdhanHijriToday.now(settings)
+        if today != hijri { hijri = today }
         guard let location = shown else { day = nil; otherDay = nil; return }
         // Again once the next Fajr has come, when the page was left open overnight.
         func ended(_ day: SunDay?) -> Bool { day.flatMap { day in day.nextFajr.map { day.wall(Date()) >= $0 } } ?? true }
@@ -605,6 +629,41 @@ struct DayAndNightView: View {
             .tint(settings.accentColor.color)
         } header: {
             Text("WHEN ASR BEGINS")
+        }
+    }
+
+    // MARK: The Hijri calendar
+
+    /// The Hijri calendar's own pictures (Abu, 2026-12-22: "include Hijri calendar diagrams and charts in
+    /// Hijri calendar in adhan as well as adhan stats"): this month by its moons, the year as a wheel and
+    /// Ramadan through the seasons. They count by this tab's own day, Maghrib and the adjustment included,
+    /// and they are the reader's own calendar whichever city the page is looking at.
+    @ViewBuilder
+    private var hijriSections: some View {
+        Section {
+            DataChartBlock(title: String(localized: "Slide round the month and watch its moon"), note: nil) {
+                MonthOfMoons(year: hijri.year, month: hijri.month, day: hijri.day, shift: hijri.shift)
+                    .id(hijri.stamp)
+            }
+            .id(Self.hijriPictures)
+        } header: {
+            Text("THE MONTH")
+        }
+        Section {
+            DataChartBlock(title: String(localized: "Twelve months, four of them sacred"), note: nil) {
+                YearWheel(year: hijri.year, month: hijri.month, today: (hijri.month, hijri.day), shift: hijri.shift)
+                    .id(hijri.stamp)
+            }
+        } header: {
+            Text(String(localized: "hijri.year", defaultValue: "THE YEAR"))
+        }
+        Section {
+            DataChartBlock(title: String(localized: "Ramadan walks back through the seasons, and comes home after 33 years"), note: nil) {
+                RamadanWalk(year: hijri.year, shift: hijri.shift)
+                    .id(hijri.year)
+            }
+        } header: {
+            Text("RAMADAN'S WALK")
         }
     }
 

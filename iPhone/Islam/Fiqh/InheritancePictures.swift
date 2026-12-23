@@ -39,7 +39,7 @@ private struct FamilyExample: Identifiable {
         FamilyExample(id: 1, title: String(localized: "A husband and both parents"), counts: [.husband: 1, .father: 1, .mother: 1],
                       words: String(localized: "The mother takes a third of what is left after the husband's share, so the father has twice her share. ‘Umar judged it so.")),
         FamilyExample(id: 2, title: String(localized: "A daughter, a son's daughter and a sister"), counts: [.daughters: 1, .granddaughters: 1, .fullSisters: 1],
-                      words: String(localized: "A half, a sixth, and the rest to the sister. Ibn Mas‘ud gave it as the Prophet ﷺ had judged it."), source: ("bukhari:6736", "Bukhari 6736")),
+                      words: String(localized: "A half, a sixth, and the rest to the sister. Ibn Mas‘ud gave it as the Prophet ﷺ had judged it."), source: ("bukhari:6736", "Bukhārī 6736")),
         FamilyExample(id: 3, title: String(localized: "A wife, two daughters and both parents"), counts: [.wives: 1, .daughters: 2, .father: 1, .mother: 1],
                       words: String(localized: "The shares come to more than the whole, so all of them shrink together and the wife's eighth becomes a ninth.")),
         FamilyExample(id: 4, title: String(localized: "A mother and a daughter"), counts: [.mother: 1, .daughters: 1],
@@ -371,13 +371,17 @@ struct FixedShares: View {
     struct Row { let name: String; let claims: [Claim] }
 
     static let shares: [Fraction] = [Fraction(1, 2), Fraction(1, 4), Fraction(1, 8), Fraction(2, 3), Fraction(1, 3), Fraction(1, 6)]
+    /// The view the calculator follows (Abu Bakr's), which its own notes set beside Zayd's.
+    private static var besideGrandfather: String {
+        String(localized: "The father's father shuts her out too, on the view the calculator follows.")
+    }
     static let rows: [Row] = [
         Row(name: String(localized: "Husband"), claims: [Claim(share: 0, ground: .spouses, when: String(localized: "When she left no child")),
                                                         Claim(share: 1, ground: .spouses, when: String(localized: "When she left a child"))]),
         Row(name: String(localized: "Wives"), claims: [Claim(share: 1, ground: .spouses, when: String(localized: "When he left no child, shared if there are several")),
                                                       Claim(share: 2, ground: .spouses, when: String(localized: "When he left a child, shared if there are several"))]),
         Row(name: String(localized: "Father"), claims: [Claim(share: 5, ground: .children, when: String(localized: "When there is a child"))]),
-        Row(name: String(localized: "Mother"), claims: [Claim(share: 4, ground: .children, when: String(localized: "When there is no child and fewer than two siblings")),
+        Row(name: String(localized: "Mother"), claims: [Claim(share: 4, ground: .children, when: String(localized: "When there is no child and fewer than two siblings") + ". " + String(localized: "Beside a husband or wife and the father, it is a third of what the husband or wife leaves.")),
                                                        Claim(share: 5, ground: .children, when: String(localized: "When there is a child, or two siblings or more"))]),
         Row(name: String(localized: "Father's father"), claims: [Claim(share: 5, ground: .agreed, when: String(localized: "When there is a child and the father has died"))]),
         Row(name: String(localized: "Grandmother"), claims: [Claim(share: 5, ground: .agreed, when: String(localized: "When the mother has died, shared if there are two"))]),
@@ -386,13 +390,13 @@ struct FixedShares: View {
         Row(name: String(localized: "Son's daughters"), claims: [Claim(share: 0, ground: .agreed, when: String(localized: "One alone, with no child and no son's son")),
                                                                 Claim(share: 3, ground: .agreed, when: String(localized: "Two or more, with no child and no son's son")),
                                                                 Claim(share: 5, ground: .agreed, when: String(localized: "Beside one daughter, completing two thirds (Bukhari 6736)"))]),
-        Row(name: String(localized: "Full sisters"), claims: [Claim(share: 0, ground: .sisters, when: String(localized: "One alone, with no child, no father and no brother")),
-                                                             Claim(share: 3, ground: .sisters, when: String(localized: "Two or more, with no child, no father and no brother"))]),
+        Row(name: String(localized: "Full sisters"), claims: [Claim(share: 0, ground: .sisters, when: String(localized: "One alone, with no child, no father and no brother") + ". " + besideGrandfather),
+                                                             Claim(share: 3, ground: .sisters, when: String(localized: "Two or more, with no child, no father and no brother") + ". " + besideGrandfather)]),
         Row(name: String(localized: "Paternal half-sisters"), claims: [Claim(share: 0, ground: .sisters, when: String(localized: "One alone, when there are no full siblings either")),
                                                                       Claim(share: 3, ground: .sisters, when: String(localized: "Two or more, when there are no full siblings either")),
                                                                       Claim(share: 5, ground: .agreed, when: String(localized: "Beside one full sister, completing two thirds"))]),
-        Row(name: String(localized: "Maternal half-siblings"), claims: [Claim(share: 5, ground: .spouses, when: String(localized: "One alone, with no child and no father")),
-                                                                       Claim(share: 4, ground: .spouses, when: String(localized: "Two or more, brothers and sisters alike, with no child and no father"))]),
+        Row(name: String(localized: "Maternal half-siblings"), claims: [Claim(share: 5, ground: .spouses, when: String(localized: "One alone, with no child, no father and no father's father")),
+                                                                       Claim(share: 4, ground: .spouses, when: String(localized: "Two or more, brothers and sisters alike, with no child, no father and no father's father"))]),
     ]
 
     @Environment(\.appearance) private var appearance
@@ -532,8 +536,8 @@ private struct EstateSteps: View {
     private static let steps: [Step] = [
         Step(name: String(localized: "The burial"), words: String(localized: "What it costs to wash, shroud and bury"), from: 1, cut: 0.08, color: DataPalette.categorical(2), source: nil),
         Step(name: String(localized: "Every debt"), words: String(localized: "What was owed to people, and to Allah, such as unpaid zakaah"), from: 0.92, cut: 0.2, color: DataPalette.categorical(7), source: ("quran:4:11", "Quran 4:11")),
-        Step(name: String(localized: "A bequest"), words: String(localized: "A third of what is left at most, and to no one who already inherits"), from: 0.72, cut: 0.24, color: DataPalette.categorical(3), source: ("bukhari:2744", "Bukhari 2744")),
-        Step(name: String(localized: "The heirs"), words: String(localized: "All that remains, by the shares"), from: 0.48, cut: 0.48, color: DataPalette.categorical(5), source: ("bukhari:6732", "Bukhari 6732")),
+        Step(name: String(localized: "A bequest"), words: String(localized: "A third of what is left at most, and to no one who already inherits"), from: 0.72, cut: 0.24, color: DataPalette.categorical(3), source: ("bukhari:2744", "Bukhārī 2744")),
+        Step(name: String(localized: "The heirs"), words: String(localized: "All that remains, by the shares"), from: 0.48, cut: 0.48, color: DataPalette.categorical(5), source: ("bukhari:6732", "Bukhārī 6732")),
     ]
 
     var body: some View {

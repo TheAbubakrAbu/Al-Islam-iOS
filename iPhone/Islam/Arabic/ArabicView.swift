@@ -187,7 +187,7 @@ struct ArabicView: View {
 
     private var filteredStandard: [LetterData] {
         guard !searchText.isEmpty else { return standardArabicLetters }
-        let st = searchText.foldingLatinDiacritics.lowercased()
+        let st = LatinSpelling.alternatives(of: searchText.trimmingCharacters(in: .whitespacesAndNewlines))
         // The letter NAMED for the query leads the ones that match by a trait ("ba" before every
         // letter whose family or sound mentions it).
         return SearchRank.sorted(standardArabicLetters.filter { matchesSearch($0, st) }, by: searchText) {
@@ -198,24 +198,23 @@ struct ArabicView: View {
     private var filteredOther: [LetterData] {
         let allOtherLetters = otherArabicLetters + nonArabicArabicScriptLetters
         guard !searchText.isEmpty else { return allOtherLetters }
-        let st = searchText.foldingLatinDiacritics.lowercased()
+        let st = LatinSpelling.alternatives(of: searchText.trimmingCharacters(in: .whitespacesAndNewlines))
         return allOtherLetters.filter {
-            $0.letter.lowercased().contains(st)
-                || $0.name.lowercased().contains(st)
-                || $0.transliteration.lowercased().contains(st)
+            $0.letter.containsAny(of: st) || $0.name.foldedForLatinSearch.containsAny(of: st)
+                || $0.transliteration.foldedForLatinSearch.containsAny(of: st)
         }
     }
 
-    private func matchesSearch(_ letter: LetterData, _ st: String) -> Bool {
+    private func matchesSearch(_ letter: LetterData, _ st: [String]) -> Bool {
         var parts: [String] = [
-            letter.letter.lowercased(),
-            letter.name.lowercased(),
-            letter.transliteration.lowercased()
+            letter.letter,
+            letter.name.foldedForLatinSearch,
+            letter.transliteration.foldedForLatinSearch
         ]
 
-        // The alphabet spells this letter "nuun", and every tajweed page in the app calls it "noon"
-        // (noon sakinah): either spelling has to find it.
-        if letter.transliteration == "nuun" { parts += ["noon", "nun"] }
+        // The names people know the letters by, where they are not the app's own with its marks off
+        // ("noon", "seen", "ha'", "dhad"): either has to find the letter.
+        parts += Self.otherLetterNames[letter.letter] ?? []
 
         if let weight = letter.weight {
             switch weight {
@@ -231,26 +230,37 @@ struct ArabicView: View {
         }
 
         if let rule = letter.weightRule?.lowercased() {
-            parts.append(rule)
+            parts.append(rule.foldedForLatinSearch)
         }
 
         // Every family the letter belongs to: "whistling", "safeer", "hams", "throat", "sun",
         // "ikhfaa"... so the search doubles as a filter by tajweed trait.
         parts += LetterTraits.searchTerms(for: letter.letter)
 
-        return parts.contains { $0.contains(st) }
+        return parts.contains { $0.containsAny(of: st) }
     }
+
+    private static let otherLetterNames: [String: [String]] = [
+        "ب": ["baa", "beh"], "ت": ["taa", "teh"], "ث": ["thaa", "theh"], "ج": ["jeem", "geem"], "ح": ["haa", "hha"],
+        "خ": ["khaa"], "د": ["daal"], "ذ": ["dhaal", "thal", "zal"], "ر": ["raa", "reh"], "ز": ["zaay", "zai", "zayn"],
+        "س": ["seen"], "ش": ["sheen"], "ص": ["saad", "swad"], "ض": ["daad", "dhad", "dhaad", "dwad"], "ط": ["taa", "tah"],
+        "ظ": ["dhaa", "zaa", "zah"], "ع": ["ain", "ayin"], "غ": ["ghain", "gain"], "ف": ["faa", "feh"], "ق": ["qaaf"],
+        "ك": ["kaaf"], "ل": ["laam"], "م": ["meem"], "ن": ["noon", "nuun"], "ه": ["haa", "heh"], "و": ["waaw", "waw"],
+        "ي": ["yaa", "yeh"], "ا": ["alef"], "ة": ["taa marbutah", "ta marbuta"], "ٱ": ["hamzatul wasl", "hamzat wasl"],
+        "ى": ["alif maqsura", "alef maksura"],
+    ]
 
     /// Families whose own name matches the query, offered above the letters: typing "safeer" should
     /// lead to the whistling family itself, not only to its three letters.
     private var matchingFamilies: [LetterFamily] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).foldingLatinDiacritics.lowercased()
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).foldedForLatinSearch
         guard query.count >= 3 else { return [] }
+        let spellings = LatinSpelling.alternatives(of: query)
         return LetterTraits.allFamilies.filter { family in
-            family.name.lowercased().contains(query)
-                || family.meaning.lowercased().contains(query)
+            family.name.foldedForLatinSearch.containsAny(of: spellings)
+                || family.meaning.foldedForLatinSearch.containsAny(of: spellings)
                 || family.arabic.contains(query)
-                || family.keywords.contains { $0.contains(query) }
+                || family.keywords.contains { $0.foldedForLatinSearch.containsAny(of: spellings) }
         }
     }
 
@@ -281,8 +291,8 @@ struct ArabicView: View {
     private static func letterEnglishText(_ letter: LetterData) -> String {
         var parts = ["The Arabic letter \(letter.transliteration), pronounced with the sound \"\(letter.sound)\"."]
         switch letter.weight {
-        case .heavy: parts.append("A heavy (tafkhim, isti'la) letter.")
-        case .light: parts.append("A light (tarqiq) letter.")
+        case .heavy: parts.append("A heavy (tafkhīm, istiʿlāʾ) letter.")
+        case .light: parts.append("A light (tarqīq) letter.")
         case .conditional: parts.append("Its weight is conditional.")
         case .followsPrevious: parts.append("It follows the previous letter's weight.")
         case nil: break
@@ -295,7 +305,7 @@ struct ArabicView: View {
             let qualities = LetterTraits.sifaat(of: glyph).map { "\($0.name) (\($0.meaning.lowercased()))" }
             if !qualities.isEmpty { parts.append("Its qualities: \(qualities.joined(separator: ", ")).") }
             if let rule = LetterTraits.family(of: glyph, on: .noonSakinah) {
-                parts.append("After noon sakinah or tanween it causes \(rule.name) (\(rule.meaning.lowercased())).")
+                parts.append("After nūn sākinah or tanwīn it causes \(rule.name) (\(rule.meaning.lowercased())).")
             }
             if let lam = LetterTraits.family(of: glyph, on: .lamOfAl) {
                 parts.append("It is one of the \(lam.meaning.lowercased()).")
@@ -317,7 +327,7 @@ struct ArabicView: View {
         let texts = Self.semanticCorpusItems.map { Self.letterEnglishText($0) }
         // Keyed by the letter's id, so index -> letter resolution survives any reorder of the source.
         let keys = Self.semanticCorpusItems.map { String($0.id) }
-        semanticEngine.prepare(corpusID: Self.semanticCorpusID, version: "v2-\(texts.count)", texts: texts, keys: keys)
+        semanticEngine.prepare(corpusID: Self.semanticCorpusID, version: "v3-\(texts.count)", texts: texts, keys: keys)
     }
 
     private func runAISearch(query: String) {
@@ -811,7 +821,7 @@ struct ArabicView: View {
         #if os(watchOS)
         // Tiles, right to left as the alphabet runs: 28 rows were nine screens of it. The whole grid is
         // one List row, so its tiles write the one `door`.
-        // Wider tiles where a name needs them: "marbuutah" and "maqSoorah" were cut short in four.
+        // Wider tiles where a name needs them: "Marbūṭah" and "Maqṣūrah" were cut short in four.
         let hasLongWord = letters.contains { letter in
             letter.transliteration.split(separator: " ").contains { $0.count > 7 }
         }

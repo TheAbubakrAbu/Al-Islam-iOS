@@ -53,7 +53,9 @@ struct AdhanView: View {
     @State private var showsFullSky = false
     @State private var fullSkyWantsDay = false
     /// The flight's globe over the whole screen (`FlightGlobeViewer`), from the globe on its card.
-    @State private var showsFlightGlobe = false
+    /// Holds the flight it opened on: read from `flight` instead, a landing emptied the screen and took
+    /// its X with it.
+    @State private var flightGlobe: FlightTimeline?
     /// Where the Earth and Moon tiles' globes, the sky card and its moons are, for their viewers to grow
     /// out of.
     @Namespace private var globeZoom
@@ -260,13 +262,19 @@ struct AdhanView: View {
         sideColumnShown && !(plan.isTall && showsGlance)
     }
 
-    /// The glance wall folds from its header and can be put away (TabSections.swift). Simple Mode
-    /// leaves it out until Prayer Settings turns it on: each tile is a shortcut to a door the tab
-    /// already has (the calendar button, the compass, the city pill, the sky's moon). Folded, the card
-    /// is not in the List at all.
+    /// The glance wall, which can be put away (TabSections.swift). Under the times on a phone it is one
+    /// row that opens in place (`GlanceDoor`); beside them on a wide window it has the room, so it stands
+    /// open there and folds from its header, as it does in the air, where its tiles are the plane's.
+    /// Folded or closed, the card is not in the List at all.
     @ViewBuilder
     private var glanceSection: some View {
-        if showsGlance {
+        if showsGlance, !sideColumnShown, flightBoard == nil {
+            let isOpen = settings.tabSectionDoorOpen(.adhanGlance)
+            Section {
+                GlanceDoor(isOpen: isOpen)
+                if isOpen { GlanceCard(onSelect: handleGlance, globeZoom: globeZoom) }
+            }
+        } else if showsGlance {
             Section(header: TabSectionHeader(.adhanGlance)) {
                 if settings.tabSectionExpanded(.adhanGlance) {
                     // In the air its tiles are the plane's (`GlanceCard.flight`).
@@ -302,44 +310,35 @@ struct AdhanView: View {
     /// "a consistent name for it everywhere", then "maybe call it charts or stats").
     private var calendarCapsules: [TabDoorCapsule] {
         [
-            TabDoorCapsule(String(localized: "Stats"), systemImage: "chart.bar.xaxis") {
+            TabDoorCapsule(String(localized: "Stats"), systemImage: "chart.bar.xaxis", tint: settings.adhanInk(.stats)) {
                 if pushedCalendar == nil { pushedCalendar = .dayAndNight }
             },
-            TabDoorCapsule(String(localized: "Prayer Calendar"), systemImage: "calendar") {
+            TabDoorCapsule(String(localized: "Prayer Calendar"), systemImage: "calendar", tint: settings.adhanInk(.calendar)) {
                 if pushedCalendar == nil { pushedCalendar = .prayerCalendar }
             },
-            TabDoorCapsule(String(localized: "Hijri Calendar"), systemImage: "moon.stars") {
+            TabDoorCapsule(String(localized: "Hijri Calendar"), systemImage: "moon.stars", tint: settings.adhanInk(.calendar)) {
                 if pushedCalendar == nil { pushedCalendar = .hijriCalendar }
             },
         ]
     }
 
     /// The tab's ⋯ More menu: the Tutorial (also a capsule; the tutorial's closing card names this menu), then
-    /// how the tab looks, the prayer list's layout as a submenu (Abu, 2026-10-11: "have it be a menu that opens the
-    /// other"), the current one ticked inside it and named under the row, with the countdown's looks under it;
-    /// then the notifications. The two calendars it held are capsules under the location now (`calendarCapsules`).
+    /// how the tab looks, open, each look under its own small picture: the prayer list's six layouts (a submenu
+    /// from 2026-10-11 to 2026-12-22), with the countdown's three under them; then the notifications. The two
+    /// calendars it held are capsules under the location now (`calendarCapsules`).
     @ViewBuilder
     private var adhanMoreItems: some View {
         TutorialMenuItem(tab: .adhan)
 
         Divider()
 
-        let layout = PrayerList.PrayerDisplayMode(rawValue: prayerDisplayModeRawValue) ?? .standard
-        Menu {
-            // Six layouts, each under its own small picture: two rows of three.
-            MenuChoiceRows(
-                String(localized: "Prayer Times Layout"), showsTitle: false,
-                choices: PrayerList.PrayerDisplayMode.allCases.map {
-                    MenuChoice($0.rawValue, $0.displayName, systemImage: $0.menuSymbol)
-                },
-                selection: layout.rawValue
-            ) { prayerDisplayModeRawValue = $0 }
-        } label: {
-            // The second Text is the row's subtitle (the Files app's Sort By): which layout is on,
-            // without opening the submenu.
-            Label("Prayer Times Layout", systemImage: layout.menuSymbol)
-            Text(layout.displayName)
-        }
+        MenuChoiceRows(
+            String(localized: "Prayer Times Layout"),
+            choices: PrayerList.PrayerDisplayMode.allCases.map {
+                MenuChoice($0.rawValue, $0.displayName, systemImage: $0.menuSymbol)
+            },
+            selection: (PrayerList.PrayerDisplayMode(rawValue: prayerDisplayModeRawValue) ?? .standard).rawValue
+        ) { prayerDisplayModeRawValue = $0 }
 
         countdownRow
 
@@ -361,7 +360,7 @@ struct AdhanView: View {
     /// row sits low, above the notifications.
     private var countdownRow: some View {
         MenuChoiceRows(
-            String(localized: "Countdown"), showsTitle: false,
+            String(localized: "Countdown"),
             choices: SkyCountdownStyle.allCases.map { MenuChoice($0, $0.title, systemImage: $0.symbol) },
             selection: SkyCountdownStyle.chosen
         ) { style in
@@ -370,10 +369,12 @@ struct AdhanView: View {
     }
     #endif
 
-    private var adhanContent: some View {
-        List {
-            Group {
-                #if os(iOS)
+    #if os(iOS)
+    /// Where you are, how long is left, the day's times (Abu, 2026-12-22, the motto on this tab first:
+    /// "I like trial"). The tracker follows once a prayer has been marked, and At a Glance waits behind
+    /// one row, so what most people open the tab for is on the first screen.
+    @ViewBuilder
+    private var phoneSections: some View {
                 // Date/location and the sky are their own sections again - sharing one made the sky's rounded
                 // card fight the rows above it. `compactListSectionSpacing` below closes the gap between them
                 // so they still read as one stacked header rather than two floating islands.
@@ -390,8 +391,10 @@ struct AdhanView: View {
                                   openResource: { resource in if !showAbout, openResource == nil { openResource = resource } }) { showAbout = true }
                 }
 
-                // Flight Mode, off and most likely wanted: asked for here until it is answered.
+                // Flight Mode, off and most likely wanted: asked for here until it is answered. And the
+                // landing, for as long as it is news: under the sky it was below the first screen.
                 flightOfferSection
+                flightLandedSection
 
                 if let board = flightBoard {
                     // In the air (FlightMode.swift): the sky, the countdown and the list below are
@@ -399,7 +402,7 @@ struct AdhanView: View {
                     // flight's own board stands in their place until it lands.
                     FlightBoardSections(timeline: board, open: openFlightMode, learnMore: openFlightExplainer,
                                         globeZoom: globeZoom,
-                                        openGlobe: { if !isPresentingOver { showsFlightGlobe = true } })
+                                        openGlobe: { if !isPresentingOver { flightGlobe = board } })
                     travelingSection
                     if showsTracker, !trackerIsBeside { PrayerTrackerSection() }
                 } else {
@@ -435,6 +438,15 @@ struct AdhanView: View {
                 // it is a capsule in the row under the location now, HelpDoors.swift.)
 
                 if !sideColumnShown { glanceSection }
+    }
+
+    #endif
+
+    private var adhanContent: some View {
+        List {
+            Group {
+                #if os(iOS)
+                phoneSections
                 #else
                 // Watch: the countdown and prayer times come first (that's the whole reason you raised your
                 // wrist), then one compact card holding the date, the city and the Qibla - three separate
@@ -560,7 +572,7 @@ struct AdhanView: View {
             // keeps the trailing slot. Leading tints the first accent, trailing the second, the same
             // split the app uses for sections.
             ToolbarItem(placement: .navigationBarLeading) {
-                TabMoreMenu { adhanMoreItems }
+                TabMoreMenu(tint: settings.adhanInk(.words)) { adhanMoreItems }
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
@@ -575,7 +587,7 @@ struct AdhanView: View {
                 } label: {
                     Image(systemName: "gear")
                 }
-                .tint(settings.accentColor.accent2)
+                .tint(settings.adhanInk(.words))
                 .accessibilityLabel("Adhan Settings")
             }
         }
@@ -686,11 +698,9 @@ struct AdhanView: View {
                 .moonZoomTransition(request.source, in: globeZoom)
         }
         // The flight's globe full screen, grown out of the one on its card (EarthGlobe.swift).
-        .fullScreenCover(isPresented: $showsFlightGlobe) {
-            if let timeline = flight.timeline {
-                FlightGlobeViewer(timeline: timeline)
-                    .moonZoomTransition("flightGlobe", in: globeZoom)
-            }
+        .fullScreenCover(item: $flightGlobe) { timeline in
+            FlightGlobeViewer(timeline: timeline)
+                .moonZoomTransition("flightGlobe", in: globeZoom)
         }
         // The sky full screen, grown out of the card (iOS 18). Raised here and not by the card: see
         // `SkyView.onOpenFullSky`.
@@ -818,7 +828,7 @@ struct AdhanView: View {
 
     /// One of the full-screen pictures is up, so nothing under it can be seen.
     private var coversWholeScreen: Bool {
-        qiblaCover != nil || showingEarth || glanceMoon != nil || showsFullSky || showsFlightGlobe
+        qiblaCover != nil || showingEarth || glanceMoon != nil || showsFullSky || flightGlobe != nil
     }
 
     private func handleGlance(_ action: GlanceAction) {
@@ -849,7 +859,7 @@ struct AdhanView: View {
         case .earth:
             guard !sheetIsUp else { return }
             // In the air the Earth is the one with the plane on it.
-            if flightBoard == nil { showingEarth = true } else { showsFlightGlobe = true }
+            if let board = flightBoard { flightGlobe = board } else { showingEarth = true }
         case .flight:
             openFlightMode()
         case .moon:
@@ -962,8 +972,8 @@ struct AdhanView: View {
         flight.status == .inFlight ? flight.timeline : nil
     }
 
-    /// Flight Mode outside the flight itself: one row for a flight set up and still to leave (within
-    /// a day: a flight typed in a week ahead says nothing until then), and one for the landing.
+    /// Flight Mode before the flight: one row for a flight set up and still to leave (within a day: a
+    /// flight typed in a week ahead says nothing until then), waiting to be found, or paused.
     @ViewBuilder
     private var flightSection: some View {
         if flight.status == .waiting, let plan = flight.plan {
@@ -990,7 +1000,13 @@ struct AdhanView: View {
                     .listRowBackground(Color.clear)
             }
             .transition(.opacity.combined(with: .move(edge: .top)))
-        } else if flight.status == .off, let arrival = flight.arrival {
+        }
+    }
+
+    /// "Landed in New York", until it is put away.
+    @ViewBuilder
+    private var flightLandedSection: some View {
+        if flight.status == .off, let arrival = flight.arrival {
             Section {
                 FlightModeBanner(kind: .arrived(arrival)) {
                     withAnimation(.easeInOut) { flight.arrival = nil }
@@ -1529,6 +1545,54 @@ struct AdhanView: View {
     #endif
 }
 
+#if os(iOS)
+/// At a Glance on a phone: one row that opens its tiles in place and stays as it was left. The wall of
+/// tiles stood open at the foot of the tab until 2026-12-22, each one a shortcut to something the tab
+/// already has. A hold offers to take it off the tab, as a folded section's trash does.
+private struct GlanceDoor: View {
+    private let settings = Settings.shared
+    let isOpen: Bool
+    @State private var confirmingRemove = false
+
+    var body: some View {
+        let chip = settings.adhanChip(.quiet)
+        Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut) { settings.setTabSectionDoorOpen(.adhanGlance, !isOpen) }
+        } label: {
+            HStack(spacing: 12) {
+                AccentIconChip(systemImage: "square.grid.2x2", tint: chip.fill, glyph: chip.glyph)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("At a Glance")
+                        .font(.subheadline.weight(.semibold))
+                    Text("Daylight, fasting, the night, the moon", comment: "What the At a Glance tiles on the Adhan tab are about")
+                        .font(.footnote)
+                        .foregroundStyle(Color.primary.opacity(0.75))
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.primary.opacity(0.6))
+                    .rotationEffect(.degrees(isOpen ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(isOpen ? String(localized: "Expanded") : String(localized: "Collapsed"))
+        .contextMenu {
+            Button(role: .destructive) {
+                settings.hapticFeedback()
+                confirmingRemove = true
+            } label: {
+                Label("Remove", systemImage: "trash")
+            }
+        }
+        .confirmsTabSectionRemoval(.adhanGlance, isPresented: $confirmingRemove)
+    }
+}
+#endif
+
 private struct DateAndLocationSection: View {
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
@@ -1545,12 +1609,11 @@ private struct DateAndLocationSection: View {
     #endif
 
     var body: some View {
-        if let hijriDate = settings.hijriDate {
-            HijriDateRow(hijriDate: hijriDate)
-        }
-
         #if os(iOS)
         if flight.status == .inFlight, let timeline = flight.timeline {
+            if let hijriDate = settings.hijriDate {
+                HijriDateRow(hijriDate: hijriDate)
+            }
             // In the air the phone's last city is not where the reader is: the aircraft's own place
             // stands in (FlightModeView.swift), the compass points from it, and the same direction
             // from the nose stands right under the compass (Abu, 2026-12-21, on a real flight: the
@@ -1568,6 +1631,9 @@ private struct DateAndLocationSection: View {
                 .onTapGesture(perform: toggleQibla)
         }
         #else
+        if let hijriDate = settings.hijriDate {
+            HijriDateRow(hijriDate: hijriDate)
+        }
         CurrentLocationRow(showBigQibla: showBigQibla, toggleQibla: toggleQibla)
             .animation(.easeInOut, value: showBigQibla)
         #endif
@@ -1582,6 +1648,8 @@ private struct DateAndLocationSection: View {
 
 }
 
+/// The date in a row of its own: in the air, and on the watch. On the ground a phone says it under the
+/// city (`CurrentLocationRow`) since 2026-12-22, and the Hijri Calendar this row opened is a capsule.
 private struct HijriDateRow: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -1598,7 +1666,8 @@ private struct HijriDateRow: View {
                 // English one to "Rabiʿ II 15, 1448..." and shrank the Arabic by half. There they stack.
                 if dynamicTypeSize.isAccessibilitySize {
                     HStack(alignment: .top, spacing: 12) {
-                        AccentIconChip(systemImage: "calendar", size: 26)
+                        AccentIconChip(systemImage: "calendar", tint: settings.adhanChip(.calendar).fill, size: 26,
+                                       glyph: settings.adhanChip(.calendar).glyph)
 
                         VStack(alignment: .leading, spacing: 4) {
                             englishDate
@@ -1613,7 +1682,8 @@ private struct HijriDateRow: View {
                     // goes under the English when they don't, as it does there, instead of each one
                     // shrinking by up to half on its own (2026-12-10).
                     HStack(spacing: 12) {
-                        AccentIconChip(systemImage: "calendar", size: 26)
+                        AccentIconChip(systemImage: "calendar", tint: settings.adhanChip(.calendar).fill, size: 26,
+                                       glyph: settings.adhanChip(.calendar).glyph)
 
                         BesideOrBelow(spacing: 12, lineSpacing: 4) {
                             englishDate
@@ -1656,7 +1726,7 @@ private struct HijriDateRow: View {
     private var arabicDate: some View {
         Text(hijriDate.arabic.localizedDigits)
             .font(.footnote)
-            .foregroundColor(settings.accentColor.color)
+            .foregroundColor(settings.adhanInk(.words))
     }
     #endif
 }
@@ -1694,7 +1764,7 @@ private struct RowCompass: View {
                 Settings.shared.hapticFeedback()
                 open()
             })
-            .accessibilityAction(named: Text("View Fullscreen")) { open() }
+            .accessibilityAction(named: Text("Full Screen")) { open() }
             #endif
     }
 }
@@ -1816,7 +1886,7 @@ private struct CurrentLocationRow: View {
                 settings.hapticFeedback()
                 openQibla()
             } label: {
-                Label("View Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
+                Label("Full Screen", systemImage: "arrow.up.left.and.arrow.down.right")
             }
 
             Divider()
@@ -1827,72 +1897,60 @@ private struct CurrentLocationRow: View {
     @ViewBuilder
     private var locationLabel: some View {
         #if os(iOS)
+        // Where and when on one line: the city over the Hijri date, which had a row each until
+        // 2026-12-22. A tap opens the city's prayer times; the compass beside it keeps its own tap.
         if let currentLoc = live.currentLocation {
-            let currentCity = currentLoc.displayCity
-
             Button {
                 settings.hapticFeedback()
                 showingPrayerTimesMap = true
             } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "location.fill")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 18, height: 18)
-                        .foregroundColor(settings.accentColor.color)
-                        .padding(.trailing, 8)
+                placeAndDate(currentLoc.displayCity, symbol: "location.fill")
+                    .contentShape(Rectangle())
+                    // In a List a row's context menu answers a hold ANYWHERE on the row, the
+                    // compass included. On iOS 18 and later the compass's own hold goes first and
+                    // opens it full screen with no menu (`QiblaHold`; Abu, 2026-12-14: "why do i
+                    // need a context menu I just want to hold it down then it opens large
+                    // screen"). Before iOS 18 there is no way to beat the menu to the touch, so
+                    // there the compass leads this menu as Full Screen.
+                    .contextMenu {
+                        legacyFullscreenItem
 
-                    Text(currentCity)
-                        .font(.subheadline)
-                        .lineLimit(nil)
-                        // In a List a row's context menu answers a hold ANYWHERE on the row, the
-                        // compass included. On iOS 18 and later the compass's own hold goes first and
-                        // opens it full screen with no menu (`QiblaHold`; Abu, 2026-12-14: "why do i
-                        // need a context menu I just want to hold it down then it opens large
-                        // screen"). Before iOS 18 there is no way to beat the menu to the touch, so
-                        // there the compass leads this menu as View Fullscreen.
-                        .contextMenu {
-                            legacyFullscreenItem
+                        MenuRow(String(localized: "City Actions")) {
+                            MenuRowButton(String(localized: "Copy City Name"), systemImage: "doc.on.doc", columns: 2) {
+                                AppClipboard.copy(currentLoc.city.cityDisplay)
+                            }
 
-                            MenuRow(String(localized: "City Actions")) {
-                                MenuRowButton(String(localized: "Copy City Name"), systemImage: "doc.on.doc", columns: 2) {
-                                    AppClipboard.copy(currentLoc.city.cityDisplay)
-                                }
-
-                                // The coordinates were only copyable from the pill that appears when the compass is
-                                // enlarged, which is a strange place to have to go looking for them.
-                                if let location = live.currentLocation,
-                                   location.latitude != 1000, location.longitude != 1000 {
-                                    MenuRowButton(String(localized: "Copy Coordinates"), systemImage: "location.circle", columns: 2) {
-                                        // In Arabic the formatted line carries direction marks and Arabic
-                                        // digits no other app can read: copy the plain pair there.
-                                        AppClipboard.copy(AppLanguage.isArabicScript
-                                            ? "\(location.latitude), \(location.longitude)"
-                                            : formatCoordinates(latitude: location.latitude, longitude: location.longitude))
-                                    }
+                            // The coordinates were only copyable from the pill that appears when the compass is
+                            // enlarged, which is a strange place to have to go looking for them.
+                            if currentLoc.latitude != 1000, currentLoc.longitude != 1000 {
+                                MenuRowButton(String(localized: "Copy Coordinates"), systemImage: "location.circle", columns: 2) {
+                                    // In Arabic the formatted line carries direction marks and Arabic
+                                    // digits no other app can read: copy the plain pair there.
+                                    AppClipboard.copy(AppLanguage.isArabicScript
+                                        ? "\(currentLoc.latitude), \(currentLoc.longitude)"
+                                        : formatCoordinates(latitude: currentLoc.latitude, longitude: currentLoc.longitude))
                                 }
                             }
                         }
-                }
-                .padding(12)
-                // Clean capsule glass - no .cornerRadius() clip, which previously cut the capsule into a
-                // hard-edged box that looked wrong in Sepia.
-                .conditionalGlassEffect()
+
+                        if let hijriDate = settings.hijriDate {
+                            MenuRow(String(localized: "Date Actions")) {
+                                MenuRowButton(hijriDate.companionCopyTitle, systemImage: "doc.on.doc", columns: 2) {
+                                    AppClipboard.copy(hijriDate.companionLine)
+                                }
+                                // In Arabic every date on the row is Arabic: this one is named for its calendar.
+                                MenuRowButton(AppLanguage.isArabicScript ? String(localized: "Copy Hijri Date") : String(localized: "Copy Arabic Date"),
+                                              systemImage: "doc.on.doc", columns: 2) {
+                                    AppClipboard.copy(hijriDate.arabic)
+                                }
+                            }
+                        }
+                    }
             }
             .buttonStyle(.plain)
+            .accessibilityHint("City Prayer Times")
         } else {
-            HStack(spacing: 0) {
-                Image(systemName: "location.slash")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: 18, height: 18)
-                    .foregroundColor(settings.accentColor.color)
-                    .padding(.trailing, 8)
-
-                Text("No location")
-                    .font(.subheadline)
-                    .lineLimit(nil)
-            }
+            placeAndDate(String(localized: "No location"), symbol: "location.slash")
         }
         #else
         Group {
@@ -1906,6 +1964,29 @@ private struct CurrentLocationRow: View {
         .lineLimit(2)
         #endif
     }
+
+    #if os(iOS)
+    private func placeAndDate(_ place: String, symbol: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(settings.adhanInk(.place))
+                    .accessibilityHidden(true)
+                Text(place)
+                    .font(.headline)
+            }
+            if let hijriDate = settings.hijriDate {
+                // In an Arabic interface the companion is today's Gregorian date, so the Hijri one leads.
+                Text(AppLanguage.isArabicScript ? hijriDate.arabic.localizedDigits : hijriDate.companionLine)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.primary.opacity(0.75))
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    #endif
 
     /// The altitude the row draws: the live fix, or in DEBUG the `-fakeAltitude <metres>` override.
     /// CoreLocation in the simulator reports no vertical accuracy, so the real reading never arrives
@@ -1938,7 +2019,7 @@ private struct CurrentLocationRow: View {
                 HStack(spacing: 6) {
                     Image(systemName: "globe")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(settings.accentColor.color)
+                        .foregroundStyle(settings.adhanInk(.place))
 
                     // Wraps rather than shrinking below the elevation line under it (2026-12-10).
                     Text(formatCoordinates(latitude: loc.latitude, longitude: loc.longitude))
@@ -1953,7 +2034,7 @@ private struct CurrentLocationRow: View {
                     HStack(spacing: 6) {
                         Image(systemName: NewerSymbol.named("mountain.2.fill"))
                             .font(.system(size: 11, weight: .semibold))
-                            .foregroundStyle(settings.accentColor.color)
+                            .foregroundStyle(settings.adhanInk(.place))
 
                         Text(formatElevation(metres: altitude.metres))
                             .font(.caption2)

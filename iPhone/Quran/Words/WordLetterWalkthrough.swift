@@ -798,11 +798,8 @@ struct WordLetterWalkthrough: View {
         }
     }
 
-    /// "saad" → "Saad", "'ayn" → "'Ayn".
-    static func title(_ name: String) -> String {
-        guard let index = name.firstIndex(where: \.isLetter) else { return name }
-        return name.replacingCharacters(in: index...index, with: name[index].uppercased())
-    }
+    /// "ṣād" → "Ṣād", "ʿayn" → "ʿAyn".
+    static func title(_ name: String) -> String { name.capitalizingFirstLetter }
 }
 
 private extension String {

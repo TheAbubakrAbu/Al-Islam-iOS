@@ -43,6 +43,8 @@ struct AppearanceEnvironment: Equatable {
     var glassTint: Color?
     var showAccentGlow: Bool
     var alIslamGlow: Bool
+    /// `Settings.wearsMulticolor`: each tab in its own color (`AccentPlace`).
+    var multicolor: Bool
     /// `PerformanceProfile.shouldFlattenMaterials`: flat fills on the pre-Liquid-Glass fallback.
     var flattenMaterials: Bool
     /// `PerformanceProfile.shouldDropShadows`: `.softShadow` becomes a no-op.
@@ -158,6 +160,7 @@ struct AppearanceEnvironment: Equatable {
             glassTint: settings.themeGlassTint,
             showAccentGlow: settings.showAccentGlow,
             alIslamGlow: settings.alIslamGlow,
+            multicolor: settings.wearsMulticolor,
             flattenMaterials: profile.shouldFlattenMaterials,
             dropShadows: profile.shouldDropShadows,
             reduceAnimations: profile.shouldReduceAnimations,
@@ -2113,8 +2116,12 @@ extension EnvironmentValues {
 /// their opacities - the accent one for the normal glow, the yellow (leading) + green (trailing)
 /// pair for the Al-Islam glow, the app icon's palette split across the top corners. Everything
 /// collapses to invisible when the glow is off or a custom reading theme owns the background.
+///
+/// Under Multicolor each tab washes in its own color, and the yellow and green stay with the Islam tab
+/// (gold and green are its colors) and the app's own pages.
 struct AccentGlowOverlay: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.accentPlace) private var accentPlace
     @Environment(\.colorScheme) private var systemColorScheme
 
     /// How far down the wash reaches before it is fully faded. The default covers the navigation
@@ -2136,7 +2143,8 @@ struct AccentGlowOverlay: View {
     @ViewBuilder
     var body: some View {
         let strength = resolvedStrength
-        let brand = appearance.alIslamGlow
+        let place = accentPlace.resolved
+        let brand = appearance.multicolor ? place == .islam || place == .app : appearance.alIslamGlow
 
         // Nothing to draw: skip the GeometryReader and the three zero-opacity gradients rather than
         // composing (and compositing) invisible layers behind ~90 screens. The wash lives inside a
@@ -2836,7 +2844,7 @@ struct ThemedListRowBackground: ViewModifier {
         // looks anyway (they no longer sync to the watch).
         #if os(iOS)
         if skyPageFill {
-            content.listRowBackground(SkyPageFill.rowColor)
+            content.listRowBackground(SkyPageCard())
         } else if let rowColor = appearance.themeRowBackground {
             content.listRowBackground(rowColor)
         } else {
@@ -2850,10 +2858,39 @@ struct ThemedListRowBackground: ViewModifier {
 
 /// The Adhan tab under its whole-tab sky (`Settings.skyFillsAdhanTab`, SkyPageBackground.swift).
 /// Declared for every platform (the watch compiles the modifiers that read it; only iOS ever sets it).
-enum SkyPageFill {
-    /// What every row wears over the sky: a dark glass, so the gradient shows through and the white
-    /// text the dark scheme gives the rows stays legible over a pale midday blue.
-    static let rowColor = Color.black.opacity(0.30)
+final class SkyPageTone: ObservableObject {
+    static let shared = SkyPageTone()
+
+    /// What every row wears over the sky: a glass of the sky's own deep colour (`SkyGradient.pageCard`), so the
+    /// page shows through and white text reads on it at any hour. It was black until 2026-12-22, which is grey
+    /// over a day and a hole in a night.
+    var card: Color { deep.opacity(opacity) }
+    /// The same colour whole, for a shade that comes and goes (the countdown card's).
+    private(set) var deep = Color.black
+    private var opacity = 0.30
+    private var hasStarted = false
+
+    /// The colour before anything is on screen, so nothing is told of it.
+    func start(_ first: () -> (Color, Double)) {
+        guard !hasStarted else { return }
+        hasStarted = true
+        (deep, opacity) = first()
+    }
+
+    func wear(_ next: (deep: Color, opacity: Double)) {
+        guard next.deep != deep || next.opacity != opacity else { return }
+        objectWillChange.send()
+        (deep, opacity) = next
+    }
+}
+
+/// A row's ground, or a card's, under the whole-tab sky. It turns with the sky from one prayer to the next.
+struct SkyPageCard: View {
+    @ObservedObject private var tone = SkyPageTone.shared
+
+    var body: some View {
+        tone.card.animation(.easeInOut(duration: 1), value: tone.card)
+    }
 }
 
 private struct SkyPageFillKey: EnvironmentKey {
@@ -2958,7 +2995,7 @@ struct RowWashBackground: View {
     private var ground: some View {
         ZStack {
             if skyPageFill {
-                SkyPageFill.rowColor
+                SkyPageCard()
             } else {
                 appearance.themeRowBackground
                     ?? Color(usesDefaultView ? UIColor.secondarySystemGroupedBackground : UIColor.systemBackground)
@@ -4553,15 +4590,21 @@ extension View {
     /// The corner favorite star every grid tile shares: a small overlay (never part of the tile's own
     /// stack, so it costs no layout) tucked into the top-trailing corner with a hair of breathing room.
     /// The visible glyph is small; the tap target is padded well past it.
+    ///
+    /// `showsOutline: false` draws the star on favorites alone, so it marks something: 114 outlines said
+    /// nothing about 114 surahs (the Quran tab, 2026-12-22). The tile's hold offers Favorite either way.
     func gridFavoriteStar(
         isFavorite: Bool,
         accent: Color,
         accessibilityName: String,
+        showsOutline: Bool = true,
         onToggle: @escaping () -> Void
     ) -> some View {
         overlay(alignment: .topTrailing) {
-            GridFavoriteStar(isFavorite: isFavorite, accent: accent, accessibilityName: accessibilityName,
-                             onToggle: onToggle)
+            if isFavorite || showsOutline {
+                GridFavoriteStar(isFavorite: isFavorite, accent: accent, accessibilityName: accessibilityName,
+                                 onToggle: onToggle)
+            }
         }
     }
 
@@ -4661,7 +4704,7 @@ private struct RowSelectionHighlight: ViewModifier {
         // Idle: the system's cell, or what the List-wide `themedListRowBackground()` gives a row
         // (the sky's glass, the theme's row color). A row's own background wins over the
         // List-wide one, so a bare nil here would wipe those.
-        if skyPageFill, !isActive { return AnyView(SkyPageFill.rowColor) }
+        if skyPageFill, !isActive { return AnyView(SkyPageCard()) }
         return appearance.themeRowBackground.map { AnyView($0) }
     }
     #endif
@@ -5327,6 +5370,8 @@ struct AccentIconChip: View {
     /// their own single one.
     var secondaryTint: Color? = nil
     var size: CGFloat = 29
+    /// The symbol on it: white, unless the ground is too pale to carry white.
+    var glyph: Color = .white
 
     /// On the watch a row's chip is one size wherever it is drawn, whatever the phone's row asks for;
     /// only a chip that is the picture of its page (40 pt and up) keeps its own.
@@ -5348,7 +5393,7 @@ struct AccentIconChip: View {
             .environment(\.locale, Self.latinScriptSymbols.contains(systemImage) ? Locale(identifier: "en") : locale)
             // Scales with the chip (~footnote at the default 29pt), so mini chips stay balanced.
             .font(.system(size: size * 0.45, weight: .semibold))
-            .foregroundColor(.white)
+            .foregroundColor(glyph)
             .frame(width: size, height: size)
             .background(
                 RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
@@ -5407,6 +5452,7 @@ enum HeaderSymbol {
 /// `ArabicTopicSearchTests.testNoHeaderDrawsABareGlyph` holds every header and hero to it.
 struct SectionIconHeader: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.skyPageFill) private var skyPageFill
 
     let title: String
     /// nil draws the bare title: `SectionPillHeader` without an icon.
@@ -5454,7 +5500,12 @@ struct SectionIconHeader: View {
                 .minimumScaleFactor(0.8)
         }
         #else
-        label
+        if skyPageFill, !accentTitle {
+            // The header's gray is made for a plain page; over a sky it sinks into it.
+            label.foregroundStyle(Color.white.opacity(0.82))
+        } else {
+            label
+        }
         #endif
     }
 
@@ -6135,23 +6186,21 @@ struct SectionHeaderPill: View {
 }
 
 /// The pill itself, for a header whose door is a link of its own.
-struct SectionHeaderPillLabel: View {
+struct SectionHeaderPillLabel<Symbol: View>: View {
     @Environment(\.appearance) private var appearance
 
     let title: String
-    let systemImage: String?
+    let symbol: Symbol
 
-    init(_ title: String, systemImage: String? = nil) {
+    init(_ title: String, @ViewBuilder symbol: () -> Symbol) {
         self.title = title
-        self.systemImage = systemImage
+        self.symbol = symbol()
     }
 
     var body: some View {
         HStack(spacing: 4) {
-            if let systemImage {
-                Image(systemName: systemImage)
-                    .accessibilityHidden(true)
-            }
+            symbol
+                .accessibilityHidden(true)
             Text(title)
                 .lineLimit(1)
         }
@@ -6166,6 +6215,25 @@ struct SectionHeaderPillLabel: View {
         .overlay(Capsule().strokeBorder(appearance.accent.opacity(0.3), lineWidth: 0.75))
         // Taller to the finger than to the eye.
         .contentShape(Rectangle().inset(by: -5))
+    }
+}
+
+extension SectionHeaderPillLabel where Symbol == Image? {
+    init(_ title: String, systemImage: String? = nil) {
+        self.init(title) { systemImage.map { Image(systemName: $0) } }
+    }
+}
+
+/// The sort symbol with the order in use lit: up for ascending, down for descending. The two arrows
+/// together say "sort"; one arrow alone read as "scroll up" (2026-12-22).
+struct SortOrderSymbol: View {
+    let descending: Bool
+
+    var body: some View {
+        HStack(spacing: -1.5) {
+            Image(systemName: "arrow.up").opacity(descending ? 0.35 : 1)
+            Image(systemName: "arrow.down").opacity(descending ? 1 : 0.35)
+        }
     }
 }
 

@@ -1,0 +1,649 @@
+[
+ {
+  "id": "sacrifice",
+  "opening": [
+   {
+    "t": "The Eid sacrifice is offered to Allah alone, after the Eid prayer.",
+    "refs": [
+     "108:2",
+     "6:162",
+     "Sahih al-Bukhari 5545"
+    ]
+   },
+   {
+    "t": "The meat and blood do not reach Him; what reaches Him is piety.",
+    "refs": [
+     "22:37"
+    ]
+   },
+   {
+    "t": "The meat is for eating, for feeding others and for storing.",
+    "refs": [
+     "Sahih al-Bukhari 5569",
+     "22:36"
+    ]
+   },
+   {
+    "t": "Scholars differ on whether the sacrifice is a duty.",
+    "refs": [
+     "Sunan Ibn Majah 3123"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "A rite offered to Allah alone",
+    "say": [
+     {
+      "t": "Allah says to pray to Him and sacrifice to Him.",
+      "refs": [
+       "108:2"
+      ]
+     },
+     {
+      "t": "The meat and blood do not reach Him; what reaches Him is your piety.",
+      "refs": [
+       "22:37"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) is told to say that his prayer, his sacrifice, his living and his dying are for Allah, Lord of the worlds.",
+      "refs": [
+       "6:162"
+      ]
+     }
+    ],
+    "words": {
+     "108:2": "So pray to your Lord and sacrifice [to Him alone].",
+     "22:37": "Their meat will not reach Allah, nor will their blood, but what reaches Him is piety from you.",
+     "6:162": "my prayer, my rites of sacrifice, my living and my dying are for Allah, Lord of the worlds"
+    }
+   },
+   {
+    "label": "The Prophet's practice and urging",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) slaughtered two horned rams with his own hands, naming Allah over them.",
+      "refs": [
+       "Sahih al-Bukhari 5565"
+      ]
+     },
+     {
+      "t": "He said that whoever can afford a sacrifice but offers none should not come near the prayer place.",
+      "refs": [
+       "Sunan Ibn Majah 3123"
+      ]
+     },
+     {
+      "t": "In his time a man sacrificed one sheep for himself and his household.",
+      "refs": [
+       "Jami` at-Tirmidhi 1505"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether it is a duty.",
+      "refs": [
+       "Sunan Ibn Majah 3123"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5565": "He slaughtered them with his own hands and mentioned Allah's Name over them and said Takbir",
+     "Sunan Ibn Majah 3123": "Whoever can afford it, but does not offer a sacrifice, let him not come near our prayer place.",
+     "Jami` at-Tirmidhi 1505": "A man would sacrifice a sheep for himself and the people in his household. They would eat from it and feed others",
+     "Sahih Muslim 1318a": "sacrificed a camel for seven persons and a cow for seven persons"
+    }
+   },
+   {
+    "label": "Its time is after the ʿĪd prayer",
+    "say": [
+     {
+      "t": "The time for the sacrifice is after the Eid prayer.",
+      "refs": [
+       "Sahih al-Bukhari 5546",
+       "Sahih al-Bukhari 5545"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that whoever slaughters before the prayer has only given his family meat, and it does not count as a sacrifice.",
+      "refs": [
+       "Sahih al-Bukhari 5545"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5546": "whoever slaughtered it after the prayer, he slaughtered it at the right time and followed the tradition of the Muslims",
+     "Sahih al-Bukhari 5545": "whoever slaughtered (the sacrifice) before the prayer, what he offered was just meat he presented to his family, and that will not be considered as Nusak (sacrifice)"
+    }
+   },
+   {
+    "label": "Which animals are fit",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said to sacrifice only a grown animal, or, if that is difficult, a ram of more than six months.",
+      "refs": [
+       "Sahih Muslim 1963"
+      ]
+     },
+     {
+      "t": "He named four animals to avoid: one clearly blind in one eye, one clearly sick, one clearly lame, and one with a broken leg and no marrow.",
+      "refs": [
+       "Sunan Abi Dawud 2802"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1963": "Sacrifice only a grown-up animal, unless it is difficult for you, in which case sacrifice a ram (of even less than a year, but more than six months' age).",
+     "Sunan Abi Dawud 2802": "Four (types of animals) should be avoided in sacrifice: A One-eyed animal which has obviously lost the sight of one eye, a sick animal which is obviously sick"
+    }
+   },
+   {
+    "label": "Hair and nails before the sacrifice",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that once Dhul-Hijjah begins, someone who intends to offer a sacrifice should not cut their hair or trim their nails until the animal is sacrificed.",
+      "refs": [
+       "Sahih Muslim 1977g"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether this is required or recommended.",
+      "refs": [
+       "Sahih Muslim 1977g"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1977g": "he should not get his hair cut or nails trimmed until he has sacrificed the animal"
+    }
+   },
+   {
+    "label": "Eating, sharing and storing the meat",
+    "say": [
+     {
+      "t": "Allah says to eat from the animals and feed the needy and those who beg.",
+      "refs": [
+       "22:36"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said to eat the meat, feed others and store it.",
+      "refs": [
+       "Sahih al-Bukhari 5569"
+      ]
+     },
+     {
+      "t": "One year he had limited keeping it to three days, because people were having a hard time and he wanted them helped.",
+      "refs": [
+       "Sahih al-Bukhari 5569"
+      ]
+     }
+    ],
+    "words": {
+     "22:36": "eat from them and feed the needy and the beggar",
+     "Sahih al-Bukhari 5569": "Eat of it and feed of it to others and store of it"
+    }
+   }
+  ]
+ },
+ {
+  "id": "voluntary-fasts",
+  "opening": [
+   {
+    "t": "Beyond Ramadan, the Prophet (ﷺ) encouraged fasting Arafah and Ashura, six days of Shawwal, Mondays and Thursdays, and three days a month.",
+    "refs": [
+     "Sahih Muslim 1162b",
+     "Sahih Muslim 1164a",
+     "Jami` at-Tirmidhi 747"
+    ]
+   },
+   {
+    "t": "He said the fasts most beloved to Allah are those of Dawud, every other day.",
+    "refs": [
+     "Sahih al-Bukhari 1131"
+    ]
+   },
+   {
+    "t": "He forbade fasting on the two Eids.",
+    "refs": [
+     "Sahih al-Bukhari 1991"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The day of ʿArafah and ʿĀshūrāʾ",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said he hoped that fasting Arafah makes up for the sins of the year before and after, and Ashura for the year before; scholars differ on Arafah for pilgrims there.",
+      "refs": [
+       "Sunan Ibn Majah 1730",
+       "Sunan Ibn Majah 1738"
+      ]
+     },
+     {
+      "t": "He fasted Ashura, as Musa had, and intended to fast the ninth the next year, but died first.",
+      "refs": [
+       "Sahih al-Bukhari 2004",
+       "Sahih Muslim 1134a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2004": "\"We have more claim over Moses than you.\" So, the Prophet fasted on that day",
+     "Sahih Muslim 1134a": "When the next year comes, God willing, we would observe fast on the 9th",
+     "Sunan Ibn Majah 1730": "Fasting on the Day of ‘Arafah, I hope from Allah, expiates for the sins of the year before and the year after.",
+     "Sunan Ibn Majah 1738": "Fasting the day of ‘Ashura’, I hope, will expiate for the sins of the previous year."
+    }
+   },
+   {
+    "label": "Six days of Shawwāl",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that whoever fasts Ramadan and then six days of Shawwal, the month after it, is like someone who fasts all the time.",
+      "refs": [
+       "Sahih Muslim 1164a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1164a": "He who observed the fast of Ramadan and then followed it with six (fasts) of Shawwal. it would be as if he fasted perpetually."
+    }
+   },
+   {
+    "label": "Mondays, Thursdays and three days a month",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that deeds are presented on Monday and Thursday, and that he loved to be fasting then.",
+      "refs": [
+       "Jami` at-Tirmidhi 747"
+      ]
+     },
+     {
+      "t": "He advised Abu Huraira to fast three days a month, and told Abu Dharr to make those days the thirteenth, fourteenth and fifteenth.",
+      "refs": [
+       "Sahih al-Bukhari 1981",
+       "Jami` at-Tirmidhi 761"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 747": "Deeds are presented on Monday and Thursday, and I love that my deeds be presented while I am fasting.",
+     "Sahih al-Bukhari 1981": "advised me to observe three things: (1) to fast three days a month;",
+     "Jami` at-Tirmidhi 761": "When you fast three days out of a month, then fast the thirteenth, fourteenth, and fifteenth.",
+     "Sahih Muslim 1162b": "Three days' fasting every month and of the whole of Ramadan every year is a perpetual fast."
+    }
+   },
+   {
+    "label": "Muḥarram, Shaʿbān and the fast of Dāwūd",
+    "say": [
+     {
+      "t": "The best fast after Ramadan is in Allah's month, Muharram, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih Muslim 1163a"
+      ]
+     },
+     {
+      "t": "Aishah said that, apart from Ramadan, she did not see him fast in any month more than Shaban.",
+      "refs": [
+       "Sahih al-Bukhari 1969"
+      ]
+     },
+     {
+      "t": "He said the fasts most beloved to Allah are those of Dawud, who fasted every other day.",
+      "refs": [
+       "Sahih al-Bukhari 1131"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1163a": "The most excellent fast after Ramadan is God's month. al-Muharram",
+     "Sahih al-Bukhari 1969": "did not see him fasting in any month more than in the month of Sha'ban.",
+     "Sahih al-Bukhari 1131": "the most beloved fasts to Allah are those of David."
+    }
+   },
+   {
+    "label": "Days he told people not to fast",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) forbade fasting on the two Eids.",
+      "refs": [
+       "Sahih al-Bukhari 1991"
+      ]
+     },
+     {
+      "t": "He called the days of Tashriq (the three days after Eid al-Adha) days of eating and drinking.",
+      "refs": [
+       "Sahih Muslim 1141a"
+      ]
+     },
+     {
+      "t": "He also said not to fast on a Friday unless you fast the day before or after it.",
+      "refs": [
+       "Sahih al-Bukhari 1985"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1991": "forbade the fasting of `Id-ul-Fitr and `Id-ul-Adha (two feast days)",
+     "Sahih al-Bukhari 1985": "None of you should fast on Friday unless he fasts a day before or after it.",
+     "Sahih Muslim 1141a": "The days of Tashriq are the days of eating and drinking."
+    }
+   },
+   {
+    "label": "A day's fast for Allah's sake",
+    "say": [
+     {
+      "t": "Whoever fasts one day for Allah's pleasure, Allah will keep their face away from the Fire by the distance of a seventy-year journey, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 2840"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2840": "anyone who fasts for one day for Allah's Pleasure, Allah will keep his face away from the (Hell) fire for (a distance covered by a journey of) seventy years."
+    }
+   }
+  ]
+ },
+ {
+  "id": "what-breaks-the-fast",
+  "opening": [
+   {
+    "t": "From dawn to sunset, a fasting person gives up food, drink and sexual relations.",
+    "refs": [
+     "2:187",
+     "Sahih al-Bukhari 1894"
+    ]
+   },
+   {
+    "t": "Someone who eats or drinks forgetfully should complete the fast.",
+    "refs": [
+     "Sahih al-Bukhari 1933"
+    ]
+   },
+   {
+    "t": "One who vomits on purpose must make the day up, and a woman makes up the fasts missed in her period.",
+    "refs": [
+     "Jami` at-Tirmidhi 720",
+     "Sahih Muslim 335c"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "What the fasting person gives up",
+    "say": [
+     {
+      "t": "From dawn until sunset, the fasting person gives up food, drink and sexual relations.",
+      "refs": [
+       "2:187",
+       "Sahih al-Bukhari 1894"
+      ]
+     },
+     {
+      "t": "Allah allows all three at night, but not relations while staying in the mosque for worship.",
+      "refs": [
+       "2:187"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) called fasting a shield, and said to answer anyone who picks a fight or insults you with: I am fasting.",
+      "refs": [
+       "Sahih al-Bukhari 1894"
+      ]
+     }
+    ],
+    "words": {
+     "2:187": "eat and drink until the white thread of dawn becomes distinct to you from the black thread [of night]. Then complete the fast until the sunset.",
+     "Sahih al-Bukhari 1894": "(Allah says about the fasting person), 'He has left his food, drink and desires for My sake. The fast is for Me."
+    }
+   },
+   {
+    "label": "Intercourse by day and its expiation",
+    "say": [
+     {
+      "t": "To a man who had slept with his wife while fasting in Ramadan, the Prophet (ﷺ) named the expiation (kaffarah): free a slave; if he could not, fast two months in a row; if he could not, feed sixty poor people.",
+      "refs": [
+       "Sahih al-Bukhari 6711"
+      ]
+     },
+     {
+      "t": "He could do none, and was given dates to feed his own family.",
+      "refs": [
+       "Sahih al-Bukhari 6711"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6711": "Can you afford to manumit a slave?\" He said, \"No.\" The Prophet (ﷺ) said, \"Can you fast for two successive months?\" He said, \"No.\" The Prophet (ﷺ) said, \"Can you feed sixty poor persons?"
+    }
+   },
+   {
+    "label": "Eating or drinking forgetfully",
+    "say": [
+     {
+      "t": "Someone who eats or drinks forgetfully should go on and complete the fast, the Prophet (ﷺ) said, for that food and drink were given to him by Allah.",
+      "refs": [
+       "Sahih al-Bukhari 1933"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether the day must also be made up later.",
+      "refs": [
+       "Sahih al-Bukhari 1933"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1933": "If somebody eats or drinks forgetfully then he should complete his fast, for what he has eaten or drunk, has been given to him by Allah."
+    }
+   },
+   {
+    "label": "Vomiting and cupping",
+    "say": [
+     {
+      "t": "Whoever is overcome by vomiting does not have to make up the fast, the Prophet (ﷺ) said, but whoever vomits on purpose does.",
+      "refs": [
+       "Jami` at-Tirmidhi 720"
+      ]
+     },
+     {
+      "t": "On cupping the narrations differ: Ibn Abbas said the Prophet (ﷺ) was cupped while fasting, and Thawban heard him say it breaks the fast.",
+      "refs": [
+       "Sahih al-Bukhari 1938",
+       "Sunan Abi Dawud 2367"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether it does.",
+      "refs": [
+       "Sunan Abi Dawud 2367",
+       "Sahih al-Bukhari 1938"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 720": "Whoever is overcome by vomiting, then he is not required to make up (the fast), and whoever vomits on purpose, then he must make it up.",
+     "Sahih al-Bukhari 1938": "The Prophet (ﷺ) was cupped while he was in the state of Ihram, and also while he was observing a fast.",
+     "Sahih al-Bukhari 1940": "Anas bin Malik was asked whether they disliked the cupping for a fasting person. He replied in the negative and said, \"Only if it causes weakness.\"",
+     "Sunan Abi Dawud 2367": "A man who cupped and a man who has himself cupped broke their fast."
+    }
+   },
+   {
+    "label": "Kissing, bathing and rinsing the mouth",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) kissed his wives while fasting, though Aishah said no one had more control over his desires.",
+      "refs": [
+       "Sahih al-Bukhari 1927"
+      ]
+     },
+     {
+      "t": "He likened Umar's kiss to rinsing the mouth.",
+      "refs": [
+       "Sunan Abi Dawud 2385"
+      ]
+     },
+     {
+      "t": "At times he woke needing a full bath (ghusl), then bathed and fasted.",
+      "refs": [
+       "Sahih al-Bukhari 1925"
+      ]
+     },
+     {
+      "t": "In wudu, he said, draw water deeply into the nose except when fasting.",
+      "refs": [
+       "Jami` at-Tirmidhi 788"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1927": "The Prophet (ﷺ) used to kiss and embrace (his wives) while he was fasting, and he had more power to control his desires than any of you.",
+     "Sahih al-Bukhari 1925": "used to get up in the morning in the state of Janaba after having sexual relations with his wives. He would then take a bath and fast.",
+     "Sunan Abi Dawud 2385": "Messenger of Allah, I have done a big deed; I kissed while I was fasting. He said: What do you think if you rinse your mouth with water while you are fasting.",
+     "Jami` at-Tirmidhi 788": "Perform Wudu well, and go between the fingers, and perform Istinshaq extensively except when fasting."
+    }
+   },
+   {
+    "label": "Menstruation and the fast",
+    "say": [
+     {
+      "t": "A woman leaves the fast during her period and makes up those days later, but she does not make up the prayers.",
+      "refs": [
+       "Sahih Muslim 335c"
+      ]
+     },
+     {
+      "t": "Aishah said that this is what the women were ordered to do when it happened to them.",
+      "refs": [
+       "Sahih Muslim 335c"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 335c": "We passed through this (period of menstruation), and we were ordered to complete the fasts, but were not ordered to complete the prayers."
+    }
+   }
+  ]
+ },
+ {
+  "id": "zakat-al-fitr",
+  "opening": [
+   {
+    "t": "At the end of Ramadan, food is given for every Muslim, young or old: one sa (about 3 kilograms), such as dates or barley.",
+    "refs": [
+     "Sahih al-Bukhari 1503",
+     "Sahih Muslim 984a",
+     "Sahih al-Bukhari 1510"
+    ]
+   },
+   {
+    "t": "It purifies the fast from empty talk, feeds the poor, and is paid before the Eid prayer.",
+    "refs": [
+     "Sunan Abi Dawud 1609",
+     "Sahih al-Bukhari 1509"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Who must give it and how much",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) made it a duty for every Muslim, male or female, young or old, free or enslaved: one sa (about 3 kilograms) of dates or barley, paid before people go out to the Eid prayer.",
+      "refs": [
+       "Sahih al-Bukhari 1503",
+       "Sahih Muslim 984a"
+      ]
+     },
+     {
+      "t": "Scholars differ on how much a person must own before it is due.",
+      "refs": [
+       "Sahih al-Bukhari 1503"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1503": "one Sa' of dates or one Sa' of barley as Zakat-ul-Fitr on every Muslim slave or free, male or female, young or old",
+     "Sahih Muslim 984a": "for every freeman, or slave, male and female among the Muslims-one sa' of dried dates, or one sa' of barley."
+    }
+   },
+   {
+    "label": "What it is given in",
+    "say": [
+     {
+      "t": "It was given as food.",
+      "refs": [
+       "Sahih al-Bukhari 1510",
+       "Sahih al-Bukhari 1506"
+      ]
+     },
+     {
+      "t": "Abu Said al-Khudri said that in the Prophet's lifetime they gave one sa of food, which was barley, raisins, cottage cheese or dates.",
+      "refs": [
+       "Sahih al-Bukhari 1510"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether its value may be given in money instead.",
+      "refs": [
+       "Sahih al-Bukhari 1510"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1506": "We used to give one Sa' of meal or one Sa' of barley or one Sa' of dates, or one Sa' of cottage cheese or one Sa' of Raisins (dried grapes)",
+     "Sahih al-Bukhari 1510": "we used to give one Sa' of food (edible things) as Sadaqat-ul-Fitr (to the poor)."
+    }
+   },
+   {
+    "label": "Its purpose",
+    "say": [
+     {
+      "t": "Ibn Abbas said the Prophet (ﷺ) prescribed it to purify the fast from empty and obscene talk, and as food for the poor.",
+      "refs": [
+       "Sunan Abi Dawud 1609"
+      ]
+     },
+     {
+      "t": "Paid before the Eid prayer, it is accepted as zakat; paid after it, it is charity like any other charity.",
+      "refs": [
+       "Sunan Abi Dawud 1609"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 1609": "a purification of the fasting from empty and obscene talk and as food for the poor."
+    }
+   },
+   {
+    "label": "Given before the ʿĪd prayer",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) ordered people to pay it before going to the Eid prayer.",
+      "refs": [
+       "Sahih al-Bukhari 1509"
+      ]
+     },
+     {
+      "t": "Nafi said that people used to give it even a day or two before Eid.",
+      "refs": [
+       "Sahih al-Bukhari 1511"
+      ]
+     },
+     {
+      "t": "Scholars differ on how much earlier than that it may be given.",
+      "refs": [
+       "Sahih al-Bukhari 1511"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1509": "The Prophet (ﷺ) ordered the people to pay Zakat-ul-Fitr before going to the `Id prayer.",
+     "Sahih al-Bukhari 1511": "People used to give Sadaqat-ul-Fitr (even) a day or two before the `Id."
+    }
+   }
+  ]
+ }
+]

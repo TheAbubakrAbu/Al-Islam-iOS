@@ -89,6 +89,9 @@ struct HadithNumbers {
         let generation: Int
         let narrations: Int
         let fromProphet: Int
+        /// What the count is beside the one usually quoted, for the seven who narrated most
+        /// (`HadithNarratorProfile.countBesideBaqi`).
+        var beside: String? = nil
 
         var displayName: String { HadithNumbers.narratorName(arabic: arabic, english: english) }
     }
@@ -135,6 +138,30 @@ struct HadithNumbers {
     var roads: [HadithPictureData.Road] = []
 
     /// `opened`: every book of the shelf and its data, opened on the main actor.
+    /// Kept for the session under how many books were open when it was counted (`StatsCount`): a count
+    /// made before every book had opened is made again once they have.
+    private static let kept = StatsCount<Int, HadithNumbers>()
+    /// The books are open from launch (`HadithStore.prewarmBooks`); the store is the main actor's.
+    @MainActor private static var opened: [(book: HadithCatalogBook, data: HadithBookData)] {
+        let store = HadithStore.shared
+        return HadithCatalogBook.all.compactMap { book in store.book(book).map { (book: book, data: $0) } }
+    }
+
+    /// The figures, if they have been counted for the books open now.
+    @MainActor static var ifMade: HadithNumbers? { kept.ifMade(opened.count) }
+
+    /// The figures, counted off the main thread the first time.
+    @MainActor static func counted(priority: TaskPriority = .userInitiated) async -> HadithNumbers {
+        let opened = Self.opened
+        return await kept.counted(opened.count, priority: priority) { make(opened) }
+    }
+
+    /// For `StatsWarmup`: the figures and the shelf's grades, counted ahead of the page.
+    @MainActor static func warm() async {
+        if ifMade == nil { _ = await counted(priority: .utility) }
+        if HadithShelfGrades.ifMade == nil { _ = await HadithShelfGrades.counted(priority: .utility) }
+    }
+
     static func make(_ opened: [(book: HadithCatalogBook, data: HadithBookData)]) -> HadithNumbers {
         var numbers = HadithNumbers()
         let counts = HadithKindCounts.shelf()
@@ -174,7 +201,7 @@ struct HadithNumbers {
         numbers.shelf = opened.map { shelfBook($0.book, data: $0.data) }
         numbers.narrators = profiles.filter { $0.generation > 0 && $0.narrations > 0 }.map { profile in
             NarratorDot(id: profile.id, arabic: profile.name, english: profile.english, generation: profile.generation,
-                        narrations: profile.narrations, fromProphet: profile.fromProphet)
+                        narrations: profile.narrations, fromProphet: profile.fromProphet, beside: profile.countBesideBaqi)
         }
         let companions = numbers.narrators.filter { $0.generation == 1 }.sorted { $0.narrations > $1.narrations }.prefix(30)
         (numbers.companions, numbers.companionsAspect) = pack(Array(companions))
@@ -404,6 +431,7 @@ struct HadithInNumbersView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     private let settings = Settings.shared
 
+    /// What the session has counted already, so a swap from another Stats page lands on the charts.
     @State private var numbers: HadithNumbers?
     /// The grades on their own: counted again when the reader goes by another grader.
     @State private var grades: HadithShelfGrades?
@@ -427,6 +455,8 @@ struct HadithInNumbersView: View {
         }
         #endif
         _topic = State(initialValue: topic)
+        _numbers = State(initialValue: HadithNumbers.ifMade)
+        _grades = State(initialValue: HadithShelfGrades.ifMade)
     }
 
     var body: some View {
@@ -482,14 +512,11 @@ struct HadithInNumbersView: View {
         }
         .task {
             guard numbers == nil else { return }
-            // The books are open from launch (`HadithStore.prewarmBooks`); the store is the main actor's.
-            let store = HadithStore.shared
-            let opened = HadithCatalogBook.all.compactMap { book in store.book(book).map { (book: book, data: $0) } }
-            numbers = await Task.detached(priority: .userInitiated) { HadithNumbers.make(opened) }.value
+            numbers = await HadithNumbers.counted()
         }
         .task(id: grader) {
             guard grades?.grader.rawValue != grader else { return }
-            let made = await Task.detached(priority: .userInitiated) { HadithShelfGrades.make() }.value
+            let made = await HadithShelfGrades.counted()
             if !Task.isCancelled { grades = made }
         }
     }
@@ -567,6 +594,17 @@ struct HadithInNumbersView: View {
         }
     }
 
+    /// The list behind a kind's total (Abu, 2026-12-22: "let me actually see it"): the Hadith tab's own
+    /// page of that kind, under the picture that counts it.
+    private func kindRow(_ kind: HadithClass, count: Int) -> some View {
+        Button { door = .kind(kind) } label: {
+            SettingsRowLabel(title: kind.title, systemImage: "list.bullet.rectangle",
+                             value: count.formatted(), showsChevron: true)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private func openChapter(_ slug: String, _ chapter: Int, _ hadith: Int?) {
         door = .chapter(slug: slug, chapter: chapter, hadith: hadith)
     }
@@ -581,7 +619,7 @@ struct HadithInNumbersView: View {
             let share = (Double(largest.hadiths) / Double(total)).formatted(.percent.precision(.fractionLength(0)))
             note += " " + String(localized: "\(largest.book.displayTitle) alone holds \(share) of them.")
         }
-        note += " " + String(localized: "The six books stand tallest, then the early collections, the other books and the forties, whose forty hadiths each are drawn a sliver wide. Slide a finger along the shelf to read each book, and tap one to open it.")
+        note += " " + String(localized: "The six books stand tallest, then the early collections, the other books and the forties, whose forty or so hadiths each are drawn a sliver wide. Slide a finger along the shelf to read each book, and tap one to open it.")
         return Section {
             DataChartBlock(title: String(localized: "Every book on the shelf"), note: note) {
                 HadithShelfPicture(books: numbers.shelf, accent: appearance.accent) { door = .book($0) }
@@ -751,6 +789,7 @@ struct HadithInNumbersView: View {
                 DataChartBlock(title: String(localized: "Where al-Bukhari and Muslim agree"), note: note) {
                     HadithMarkLanes(books: books, kind: .agreed, accent: appearance.accent, open: openChapter)
                 }
+                kindRow(HadithClass(.agreed), count: books.reduce(0) { $0 + $1.agreed })
             } header: {
                 Text("AGREED UPON")
             }
@@ -781,6 +820,7 @@ struct HadithInNumbersView: View {
                                note: String(localized: "In a hadith qudsi the Prophet ﷺ relates what Allah said, in words that are not the Quran. Each star is one, where it stands in its book: \(total.formatted()) in \(books.count) books. Slide a finger along a lane to read each, and tap one to open it.")) {
                     HadithMarkLanes(books: books, kind: .qudsi, accent: appearance.accent, open: openChapter)
                 }
+                kindRow(HadithClass(.qudsi), count: total)
             } header: {
                 Text("HADITH QUDSI")
             }
@@ -953,7 +993,8 @@ struct HadithInNumbersView: View {
     private func ringsSection(_ numbers: HadithNumbers) -> some View {
         Section {
             DataChartBlock(title: String(localized: "Every narrator, generation by generation"),
-                           note: String(localized: "Each dot is one of the \(numbers.narrators.count.formatted()) narrators the chains place, in the ring of their generation round the Prophet ﷺ: the Companions nearest, the Successors next, and so on out to the compilers' teachers. The more narrations, the bigger the dot. Names are counted as the chains write them. Slide a finger over the rings to read each narrator, and tap one to open the narrator's page.")) {
+                           note: String(localized: "Each dot is one of the \(numbers.narrators.count.formatted()) narrators the chains place, in the ring of their generation round the Prophet ﷺ: the Companions nearest, the Successors next, and so on out to the compilers' teachers. The more narrations, the bigger the dot. Names are counted as the chains write them. Slide a finger over the rings to read each narrator, and tap one to open the narrator's page.")
+                               + " " + String(localized: "\(numbers.unplacedNarrators.formatted()) more, whose chains never reach him, have no ring.")) {
                 NarratorRings(narrators: numbers.narrators, accent: appearance.accent) { door = .narrator($0) }
             }
         } header: {
@@ -982,7 +1023,8 @@ struct HadithInNumbersView: View {
         if let first = numbers.companions.first {
             Section {
                 DataChartBlock(title: String(localized: "The Companions who narrated most"),
-                               note: String(localized: "The \(numbers.companions.count) Companions named in the most narrations, each bubble as large as the narrations whose chains name them; \(first.narrator.displayName) leads with \(first.narrator.narrations.formatted()). Names are counted as the chains write them. Slide a finger over the bubbles to read each, and tap one to open the page.")) {
+                               note: String(localized: "The \(numbers.companions.count) Companions named in the most narrations, each bubble as large as the narrations whose chains name them; \(first.narrator.displayName) leads with \(first.narrator.narrations.formatted()). Names are counted as the chains write them. Slide a finger over the bubbles to read each, and tap one to open the page.")
+                                   + (first.narrator.beside.map { " " + $0 } ?? "")) {
                     CompanionBubbles(bubbles: numbers.companions, aspect: numbers.companionsAspect, accent: appearance.accent) {
                         door = .narrator($0)
                     }
@@ -999,7 +1041,10 @@ struct HadithInNumbersView: View {
                 DataRowChart(bars: numbers.topNarrators.map { entry in
                     DataBar(id: "\(entry.id)", label: entry.name, value: Double(entry.narrations),
                             spoken: String(localized: "\(entry.narrations) narrations"))
-                }, emphasized: 3)
+                }, emphasized: 3, select: { bar in
+                    // Every bar opens its narrator, not only the three rows under the chart.
+                    if let id = Int(bar.id) { door = .narrator(id) }
+                })
             }
             ForEach(numbers.topNarrators.prefix(3), id: \.id) { entry in
                 Button {

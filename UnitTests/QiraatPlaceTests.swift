@@ -315,18 +315,18 @@ final class QiraatPlaceTests: XCTestCase {
     /// Shu'bah)", a riwayah alone as "Warsh an Nafi", every pair before every lone riwayah, each in the
     /// classical order of the ten, and the count of riwayat named.
     func testReaderNamesPairQiraatFirstThenLoneRiwayat() {
-        XCTAssertEqual(QiraatReaderNames.grouped([""]), ["Hafs an Asim"])
-        XCTAssertEqual(QiraatReaderNames.grouped(["", Settings.Riwayah.shubah]), ["Asim (Hafs and Shu\u{2018}bah)"])
+        XCTAssertEqual(QiraatReaderNames.grouped([""]), ["Ḥafṣ ʿan ʿĀṣim"])
+        XCTAssertEqual(QiraatReaderNames.grouped(["", Settings.Riwayah.shubah]), ["ʿĀṣim (Ḥafṣ and Shuʿbah)"])
         // Nafi comes before Asim in the ten, but a lone riwayah waits for every pair.
         XCTAssertEqual(QiraatReaderNames.grouped([warsh, "", Settings.Riwayah.shubah, Settings.Riwayah.buzzi]),
-                       ["Asim (Hafs and Shu\u{2018}bah)", "Warsh an Nafi", "al-Bazzi an Ibn Kathir"])
+                       ["ʿĀṣim (Ḥafṣ and Shuʿbah)", "Warsh ʿan Nāfiʿ", "al-Bazzī ʿan Ibn Kathīr"])
         XCTAssertEqual(QiraatReaderNames.grouped([qalun, warsh, duri, Settings.Riwayah.duriKisai]),
-                       ["Nafi (Warsh and Qalun)", "ad-Duri an Abi Amr", "ad-Duri an al-Kisai"])
+                       ["Nāfiʿ (Warsh and Qālūn)", "ad-Dūrī ʿan Abī ʿAmr", "ad-Dūrī ʿan al-Kisāʾī"])
         XCTAssertEqual(QiraatReaderNames.grouped([Settings.Riwayah.khalaf, Settings.Riwayah.khallad], marksBeta: true),
-                       ["Hamzah (Khalaf and Khallad, Beta)"])
-        XCTAssertEqual(QiraatReaderNames.grouped([Settings.Riwayah.khalaf], marksBeta: true), ["Khalaf an Hamzah (Beta)"])
-        XCTAssertEqual(QiraatReaderNames.count(["", Settings.Riwayah.shubah, warsh]), "3 riwayat")
-        XCTAssertEqual(QiraatReaderNames.count([warsh]), "1 riwayah")
+                       ["Ḥamzah (Khalaf and Khallād, Beta)"])
+        XCTAssertEqual(QiraatReaderNames.grouped([Settings.Riwayah.khalaf], marksBeta: true), ["Khalaf ʿan Ḥamzah (Beta)"])
+        XCTAssertEqual(QiraatReaderNames.count(["", Settings.Riwayah.shubah, warsh]), "3 riwāyāt")
+        XCTAssertEqual(QiraatReaderNames.count([warsh]), "1 riwāyah")
         XCTAssertEqual(QiraatReaderNames.list(["Nafi", "Ibn Kathir", "Abu Amr"]), "Nafi, Ibn Kathir and Abu Amr")
     }
 
@@ -335,11 +335,11 @@ final class QiraatPlaceTests: XCTestCase {
     /// riwayat; a riwayah its twin does not share keeps its own name.
     func testReadersAreNamedByQiraahFirst() {
         let qiraat = QiraatReaderNames.qiraat([warsh, "", Settings.Riwayah.shubah, qalun, duri])
-        XCTAssertEqual(qiraat.map(\.name), ["Nafi", "Asim", "ad-Duri an Abi Amr"])
+        XCTAssertEqual(qiraat.map(\.name), ["Nāfiʿ", "ʿĀṣim", "ad-Dūrī ʿan Abī ʿAmr"])
         XCTAssertEqual(qiraat.map(\.whole), [true, true, false])
-        XCTAssertEqual(qiraat[0].riwayat, "Warsh and Qalun")
-        XCTAssertEqual(qiraat[1].riwayat, "Hafs and Shu\u{2018}bah")
-        XCTAssertEqual(QiraatReaderNames.qiraatList(["", Settings.Riwayah.shubah, duri]), "Asim and ad-Duri an Abi Amr")
+        XCTAssertEqual(qiraat[0].riwayat, "Warsh and Qālūn")
+        XCTAssertEqual(qiraat[1].riwayat, "Ḥafṣ and Shuʿbah")
+        XCTAssertEqual(QiraatReaderNames.qiraatList(["", Settings.Riwayah.shubah, duri]), "ʿĀṣim and ad-Dūrī ʿan Abī ʿAmr")
         XCTAssertTrue(QiraatReaderNames.qiraat([Settings.Riwayah.khalaf, Settings.Riwayah.khallad])[0].beta)
     }
 
@@ -352,13 +352,13 @@ final class QiraatPlaceTests: XCTestCase {
         XCTAssertEqual(tree.nodes.filter { $0.kind == .imam }.count, 10)
         XCTAssertTrue(narrators.allSatisfy { tree.nodes[$0].children.isEmpty && tree.nodes[$0].row == tree.lastRow })
         // A link two narrators share is drawn once: al-Yazidi under Abu Amr, for ad-Duri and as-Susi.
-        XCTAssertEqual(tree.nodes.filter { $0.kind == .link && $0.english == "Yahya al-Yazidi" }.count, 1)
+        XCTAssertEqual(tree.nodes.filter { $0.kind == .link && $0.english == "Yaḥyā al-Yazīdī" }.count, 1)
         // Hafs's road: the Prophet ﷺ, Asim's Companions and Successors, Asim, Hafs.
         let road = tree.highlighted.map { tree.nodes[$0] }
         XCTAssertEqual(road.count, 5)
         XCTAssertTrue(road.contains { $0.kind == .imam && $0.masterID == Settings.Riwayah.asimTeacher })
         XCTAssertTrue(road.contains { $0.kind == .narrator && $0.narratorTag == "" })
-        XCTAssertTrue(tree.middleLine.hasSuffix("Asim → Hafs"), tree.middleLine)
+        XCTAssertTrue(tree.middleLine.hasSuffix("ʿĀṣim → Ḥafṣ"), tree.middleLine)
 
         let layout = QiraatTreeLayout(tree: tree)
         // The Prophet ﷺ in the middle of the whole, Hafs straight under him.
@@ -379,7 +379,7 @@ final class QiraatPlaceTests: XCTestCase {
     /// A shared ayah's chain: its own imam's branch, the riwayah down the middle and its twin beside it.
     func testAnAyahSharesItsRiwayahsChain() {
         let tree = QiraatTree(masters: [Settings.Riwayah.nafiTeacher], highlighting: warsh)
-        XCTAssertEqual(tree.nodes.filter { $0.kind == .narrator }.map(\.english).sorted(), ["Qalun", "Warsh"])
+        XCTAssertEqual(tree.nodes.filter { $0.kind == .narrator }.map(\.english).sorted(), ["Qālūn", "Warsh"])
         let drawing = ShareChainDrawing.qiraat(QiraatTreeLayout(tree: tree))
         XCTAssertEqual(drawing.chips.count, tree.nodes.count)
         XCTAssertEqual(drawing.links.count, tree.nodes.count - 1)

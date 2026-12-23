@@ -465,6 +465,15 @@ final class CompactRowsLayoutTests: XCTestCase {
         XCTAssertEqual(tight, [50, 150], "too little room: scaled together")
         XCTAssertEqual(BalancedLinesLayout.columnWidths(needs: [], available: 200), [])
     }
+
+    /// Where a line is short, Islamic Midnight goes by "Midnight", and every other prayer by its own name.
+    func testOnlyMidnightHasAShorterName() {
+        func prayer(_ name: String) -> iPhone.Prayer {
+            iPhone.Prayer(nameArabic: "", nameTransliteration: name, nameEnglish: "", time: Date(), image: "", rakah: "", sunnahBefore: "", sunnahAfter: "")
+        }
+        XCTAssertEqual(prayer("Islamic Midnight").shortDisplayName, String(localized: "Midnight"))
+        for name in ["Fajr", "Maghrib/Isha", "Last Third"] { XCTAssertEqual(prayer(name).shortDisplayName, prayer(name).displayName) }
+    }
 }
 
 /// Time Format (`ClockFormat`): the phone's clock unless the reader chose one, AM and PM where they are
@@ -554,7 +563,7 @@ final class SkyDialTests: XCTestCase {
         XCTAssertEqual(time(-630), "18:00")
     }
 
-    func testTheButtonGoesThroughAllThreeLooksAndNoneKeepsTheOneBefore() {
+    func testTheButtonGoesBetweenTheTwoSkiesAndNoneKeepsTheOneBefore() {
         let settings = Settings.shared
         let before = (settings.showSkyView, settings.skyCountdownStyle)
         defer { (settings.showSkyView, settings.skyCountdownStyle) = before }
@@ -564,6 +573,9 @@ final class SkyDialTests: XCTestCase {
         SkyCountdownStyle.chosen.next.choose()
         XCTAssertEqual(SkyCountdownStyle.chosen, .dial)
         SkyCountdownStyle.chosen.next.choose()
+        XCTAssertEqual(SkyCountdownStyle.chosen, .horizon, "the button never turns the sky off")
+        SkyCountdownStyle.dial.choose()
+        SkyCountdownStyle.plain.choose()
         XCTAssertEqual(SkyCountdownStyle.chosen, .plain)
         XCTAssertFalse(settings.showSkyView)
 
@@ -571,7 +583,115 @@ final class SkyDialTests: XCTestCase {
         XCTAssertEqual(SkyCountdownStyle.chosen, .dial, "Show Sky brings back the look that was on")
         SkyCountdownStyle.plain.choose()
         SkyCountdownStyle.chosen.next.choose()
-        XCTAssertEqual(SkyCountdownStyle.chosen, .horizon)
+        XCTAssertEqual(SkyCountdownStyle.chosen, .dial, "from none, the button brings back the same sky")
+    }
+
+    /// A phone and its compass in a car. `road` turns the car with the phone in it.
+    private struct Ride {
+        var follow = CompassFollow()
+        /// Which way the car and the phone in it point, in degrees.
+        var car = 0.0, phone = 0.0
+        /// The heading is the car's, as iOS gives it once the car is moving.
+        var isDriving = false
+        var isValid = true, isSending = true
+
+        mutating func turn(_ degrees: Double = 0, road: Double = 0, over seconds: Double) {
+            let steps = Int((seconds * 10).rounded())
+            for _ in 0..<steps {
+                phone += degrees / Double(steps)
+                car += road / Double(steps)
+                if isSending { follow.read(isValid ? CompassFollow.wrapped(isDriving ? car : car + phone) : nil) }
+                follow.turn(by: (degrees + road) / Double(steps), in: 0.1)
+            }
+        }
+        mutating func rest(_ seconds: Double) { turn(over: seconds) }
+        mutating func wave() { for side in [70.0, -70, 70, -70] { turn(side, over: 0.6) }; rest(1) }
+        /// How far the direction carried by the phone's own turning is from where it points.
+        var error: Double { follow.carried.map { abs(CompassFollow.signed($0 - car - phone)) } ?? 999 }
+    }
+
+    func testACompassThatFollowsThePhoneIsNeverCalledLost() {
+        var ride = Ride()
+        ride.rest(2)
+        for (degrees, seconds) in [(90.0, 2.0), (-200, 1), (30, 4), (720, 5), (-45, 0.5), (180, 8)] {
+            ride.turn(degrees, over: seconds)
+            XCTAssertFalse(ride.follow.isLost, "\(degrees) degrees in \(seconds) s")
+            ride.rest(1.5)
+            XCTAssertFalse(ride.follow.isLost)
+        }
+        ride.wave()
+        XCTAssertFalse(ride.follow.isLost)
+        // On a table for a minute, and a heading that corrects itself while nobody turns.
+        ride.isSending = false
+        ride.rest(60)
+        ride.isSending = true
+        ride.car += 55
+        ride.rest(3)
+        ride.turn(90, over: 2)
+        ride.rest(2)
+        XCTAssertFalse(ride.follow.isLost)
+        XCTAssertLessThan(ride.error, 1)
+    }
+
+    /// Abu, 2026-12-22: "in a car sometimes it freezes".
+    func testInAMovingCarTheNeedleFollowsThePhoneAndNothingIsClaimed() {
+        var ride = Ride()
+        ride.isDriving = true
+        ride.rest(3)
+        ride.turn(90, over: 2)
+        ride.rest(1)
+        XCTAssertTrue(ride.follow.isLost, "the phone turned and the heading stayed the car's")
+        XCTAssertLessThan(ride.error, 1, "the needle goes by the phone")
+        // The heading moves with the road, and that is not an answer.
+        ride.turn(road: 50, over: 4)
+        ride.turn(road: -90, over: 5)
+        ride.rest(3)
+        ride.wave()
+        XCTAssertTrue(ride.follow.isLost)
+        XCTAssertLessThan(ride.error, 1)
+
+        ride.isDriving = false
+        ride.rest(1)
+        var slowly = ride
+        ride.wave()
+        XCTAssertFalse(ride.follow.isLost, "stopped, and waved in a figure 8")
+        slowly.turn(70, over: 4)
+        XCTAssertFalse(slowly.follow.isLost, "or only turned")
+
+        // Opened on the road with the phone held across the car: its first heading was wrong.
+        var late = Ride()
+        (late.isDriving, late.phone) = (true, 70)
+        late.rest(3)
+        for _ in 0..<3 { late.turn(-30, over: 1); late.rest(2) }
+        XCTAssertTrue(late.follow.isLost, "small turns add up")
+        late.isDriving = false
+        late.rest(1)
+        late.wave()
+        XCTAssertFalse(late.follow.isLost)
+        XCTAssertLessThan(late.error, 1, "and the compass is believed again")
+    }
+
+    func testACompassWithNothingValidToSayIsLost() {
+        var ride = Ride()
+        ride.rest(2)
+        ride.isValid = false
+        ride.rest(1)
+        XCTAssertFalse(ride.follow.isLost, "one bad second is nothing")
+        ride.rest(1)
+        XCTAssertTrue(ride.follow.isLost)
+        ride.turn(60, over: 1)
+        XCTAssertLessThan(ride.error, 1)
+        ride.isValid = true
+        ride.rest(0.1)
+        XCTAssertFalse(ride.follow.isLost, "the first valid reading is believed")
+
+        var never = Ride()
+        never.isSending = false
+        never.rest(3)
+        XCTAssertFalse(never.follow.isLost, "still waiting for the first")
+        never.rest(2)
+        XCTAssertTrue(never.follow.isLost)
+        XCTAssertNil(never.follow.carried)
     }
 
     func testTheDialFitsTheHorizonCardAndLeavesTheCornersTheirWords() {

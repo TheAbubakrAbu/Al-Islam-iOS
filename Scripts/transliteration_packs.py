@@ -1,0 +1,1022 @@
+#!/usr/bin/env python3
+"""Writes the marked transliteration (Docs/Product/Transliteration Design.md) into the data packs.
+
+Run through Scripts/transliteration_marks.py --packs. Every step reads the pack the way the app does, changes
+only the fields named here, writes it back in the same container and reads it again. Running it a second time
+changes nothing. Ids, slugs, tags, keywords, aliases, published translations and the English of a hadith are never
+touched, and its Arabic only gains the vowels its edition left out (Scripts/hadith_vowels.py).
+"""
+import collections
+import json
+import lzma
+import pathlib
+import re
+import struct
+import sys
+import unicodedata
+import zlib
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import arabic_marks as AR  # noqa: E402
+import arabic_translit as ARABIC  # noqa: E402
+import arabic_translit_marks as NAMES  # noqa: E402
+import compress_shipped as SHIPPED  # noqa: E402
+import hadith_vowels as VOWELS  # noqa: E402
+import reblock_packs as PACKS  # noqa: E402
+import transliteration_marks as M  # noqa: E402
+
+ROOT = HERE.parent
+DATA = ROOT / 'Resources/Data'
+
+SURAHS = '''Al-Fātiḥah, Al-Baqarah, Āli ʿImrān, An-Nisāʾ, Al-Māʾidah, Al-Anʿām, Al-Aʿrāf, Al-Anfāl, At-Tawbah, Yūnus,
+Hūd, Yūsuf, Ar-Raʿd, Ibrāhīm, Al-Ḥijr, An-Naḥl, Al-Isrāʾ, Al-Kahf, Maryam, Ṭā-Hā, Al-Anbiyāʾ, Al-Ḥajj, Al-Muʾminūn,
+An-Nūr, Al-Furqān, Ash-Shuʿarāʾ, An-Naml, Al-Qaṣaṣ, Al-ʿAnkabūt, Ar-Rūm, Luqmān, As-Sajdah, Al-Aḥzāb, Sabaʾ, Fāṭir,
+Yā-Sīn, Aṣ-Ṣāffāt, Ṣād, Az-Zumar, Ghāfir, Fuṣṣilat, Ash-Shūrā, Az-Zukhruf, Ad-Dukhān, Al-Jāthiyah, Al-Aḥqāf, Muḥammad,
+Al-Fatḥ, Al-Ḥujurāt, Qāf, Adh-Dhāriyāt, Aṭ-Ṭūr, An-Najm, Al-Qamar, Ar-Raḥmān, Al-Wāqiʿah, Al-Ḥadīd, Al-Mujādilah,
+Al-Ḥashr, Al-Mumtaḥanah, Aṣ-Ṣaff, Al-Jumuʿah, Al-Munāfiqūn, At-Taghābun, Aṭ-Ṭalāq, At-Taḥrīm, Al-Mulk, Al-Qalam,
+Al-Ḥāqqah, Al-Maʿārij, Nūḥ, Al-Jinn, Al-Muzzammil, Al-Muddaththir, Al-Qiyāmah, Al-Insān, Al-Mursalāt, An-Nabaʾ,
+An-Nāziʿāt, ʿAbasa, At-Takwīr, Al-Infiṭār, Al-Muṭaffifīn, Al-Inshiqāq, Al-Burūj, Aṭ-Ṭāriq, Al-Aʿlā, Al-Ghāshiyah,
+Al-Fajr, Al-Balad, Ash-Shams, Al-Layl, Aḍ-Ḍuḥā, Ash-Sharḥ, At-Tīn, Al-ʿAlaq, Al-Qadr, Al-Bayyinah, Az-Zalzalah,
+Al-ʿĀdiyāt, Al-Qāriʿah, At-Takāthur, Al-ʿAṣr, Al-Humazah, Al-Fīl, Quraysh, Al-Māʿūn, Al-Kawthar, Al-Kāfirūn, An-Naṣr,
+Al-Masad, Al-Ikhlāṣ, Al-Falaq, An-Nās'''.replace('\n', ' ').split(', ')
+assert len(SURAHS) == 114
+
+# The pack's English line for the surahs whose "meaning" is the name itself.
+SURAH_ENGLISH = {20: 'Ṭā-Hā', 31: 'Luqmān', 36: 'Yā-Sīn', 38: 'The Letter “Ṣād”', 47: 'Muḥammad', 50: 'The Letter “Qāf”'}
+
+# Surahs whose Arabic name the source gave a hamza it does not have, or left a letter short of its vowel.
+SURAH_ARABIC = {82: 'الِانفِطَار', 84: 'الِانشِقَاق', 88: 'الغَاشِيَة'}
+
+ALLAH = '''Ar-Raḥmān, Ar-Raḥīm, Al-Malik, Al-Quddūs, As-Salām, Al-Muʾmin, Al-Muhaymin, Al-ʿAzīz, Al-Jabbār,
+Al-Mutakabbir, Al-Khāliq, Al-Bāriʾ, Al-Muṣawwir, Al-Ghaffār, Al-Qahhār, Al-Wahhāb, Ar-Razzāq, Al-Fattāḥ, Al-ʿAlīm,
+Al-Qābiḍ, Al-Bāsiṭ, Al-Khāfiḍ, Ar-Rāfiʿ, Al-Muʿizz, Al-Mudhill, As-Samīʿ, Al-Baṣīr, Al-Ḥakam, Al-ʿAdl, Al-Laṭīf,
+Al-Khabīr, Al-Ḥalīm, Al-ʿAẓīm, Al-Ghafūr, Ash-Shakūr, Al-ʿAliyy, Al-Kabīr, Al-Ḥafīẓ, Al-Muqīt, Al-Ḥasīb, Al-Jalīl,
+Al-Karīm, Ar-Raqīb, Al-Mujīb, Al-Wāsiʿ, Al-Ḥakīm, Al-Wadūd, Al-Majīd, Al-Bāʿith, Ash-Shahīd, Al-Ḥaqq, Al-Wakīl,
+Al-Qawiyy, Al-Matīn, Al-Waliyy, Al-Ḥamīd, Al-Muḥṣī, Al-Mubdiʾ, Al-Muʿīd, Al-Muḥyī, Al-Mumīt, Al-Ḥayy, Al-Qayyūm,
+Al-Wājid, Al-Mājid, Al-Wāḥid, Al-Aḥad, Aṣ-Ṣamad, Al-Qādir, Al-Muqtadir, Al-Muqaddim, Al-Muʾakhkhir, Al-Awwal, Al-Ākhir,
+Aẓ-Ẓāhir, Al-Bāṭin, Al-Wālī, Al-Mutaʿālī, Al-Barr, At-Tawwāb, Al-Muntaqim, Al-ʿAfuww, Ar-Raʾūf, Mālik al-Mulk,
+Dhul-Jalāli wa-l-Ikrām, Al-Muqsiṭ, Al-Jāmiʿ, Al-Ghaniyy, Al-Mughnī, Al-Māniʿ, Aḍ-Ḍārr, An-Nāfiʿ, An-Nūr, Al-Hādī,
+Al-Badīʿ, Al-Bāqī, Al-Wārith, Ar-Rashīd, Aṣ-Ṣabūr'''.replace('\n', ' ').split(', ')
+assert len(ALLAH) == 99
+NAME = {i + 1: n for i, n in enumerate(ALLAH)}
+
+
+# ------------------------------------------------------------------------------------------ containers
+
+def read_json(path):
+    data = path.read_bytes()
+    return json.loads(lzma.decompress(data) if path.suffix == '.xz' else zlib.decompress(data, -15))
+
+
+def write_json(path, value, preset=None):
+    raw = json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    if path.suffix == '.xz':
+        blob = lzma.compress(raw, format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC32,
+                             filters=[{'id': lzma.FILTER_LZMA2, 'preset': 9 | lzma.PRESET_EXTREME}])
+    else:
+        packer = zlib.compressobj(9, zlib.DEFLATED, -15)
+        blob = packer.compress(raw) + packer.flush()
+    path.write_bytes(blob)
+
+
+class Step:
+    """One pack: `change(value, note)` edits it in place; `note(old, new)` returns new and remembers it."""
+
+    def __init__(self, path):
+        self.path, self.changes = DATA / path, []
+
+    def note(self, old, new):
+        if old != new:
+            self.changes.append((old, new))
+        return new
+
+    def json(self, change, write):
+        value = read_json(self.path)
+        change(value, self.note)
+        if self.changes and write:
+            write_json(self.path, value)
+            assert read_json(self.path) == value
+        return self
+
+
+def plainly(old, new):
+    """The `note` of a builder that is making the pack: nothing to remember."""
+    return new
+
+
+def marked(note, holder, *keys, by=M.mark):
+    for key in keys:
+        if isinstance(holder[key] if isinstance(holder, list) else holder.get(key), str) and holder[key]:
+            holder[key] = note(holder[key], by(holder[key]))
+
+
+# ------------------------------------------------------------------------------------------ duas
+
+# Book titles the source glues with the case ending (Fatḥul-Bārī), written as every other title is.
+GLUED = re.compile(r"(?<![\wʿʾ])([\wʿʾ]{3,})u([lrnszdtṣṭḍẓ]|sh|dh|th)-(?=[\wʿʾ])")
+KEPT_GLUED = ('dhu', 'ulu', 'hamzat', 'ʿabd', 'abd')
+
+
+def titles_apart(text):
+    def apart(match):
+        stem, letter = match.group(1), match.group(2)
+        if (stem + 'u').lower().startswith(('dhu', 'ulu', 'hamzat')) or stem.lower() in ('dh', 'ul'):
+            return match.group(0)
+        return f'{stem} a{letter}-'
+    return GLUED.sub(apart, text)
+
+
+REFERENCE = [('Abdul-Azlz', 'Abdul-Aziz'), ('TuHfatul-Akhydr', 'TuHfatul-Akhyaar'), ('Ath-Thahabi', 'Adh-Dhahabi'),
+             ('Aal-Imraan', 'Āli ʿImrān'), ("'Aayaat", 'Āyāt'), ('li-Ahdaith Ar-Rasool', 'li-Aḥādīth ar-Rasūl'), ('Said bin ManSoor', 'Saʿīd bin Manṣūr'),
+             ("'Amalul-Yawm", '‘Amal al-Yawm'), ('Amalul-Yawm', '‘Amal al-Yawm')]
+
+
+def reference(text):
+    for old, new in REFERENCE:
+        text = text.replace(old, new)
+    return M.mark(titles_apart(M.mark(text)))
+
+
+# Hisn al-Muslim: Latin whose joins the general rules cannot read, by what it is, and vowels its print has wrong.
+HISN_LATIN = {
+    "ahlad-diyāri minal-muʾminīna wa-l-muslimīn, wa inna in shāʾ Allāhu bikum": "ahla d-diyāri mina l-muʾminīna wa-l-muslimīn, wa-innā in shāʾa llāhu bikum",
+    "[wa-yarḥamullahul-mustaqdimīna minnā": "[wa-yarḥamu llāhu l-mustaqdimīna minnā",
+    "nasʾalullaha lana wa lakumul-ʿāfiyah": "nasʾalu llāha lanā wa-lakumu l-ʿāfiyah",
+    "[Allahumma minka wa lak]": "[Allāhumma minka wa-lak]",
+    "Amsaynā ʿalā fiṭratil-Islam": "Amsaynā ʿalā fiṭrati l-islām",
+    "Hayya 'alas-Salāh": "Ḥayya ʿalā ṣ-ṣalāh", "Hayya 'alal-Falāh": "Ḥayya ʿalā l-falāḥ",
+    "Jibraīl, Mīkaīl and Israfīl": "Jibrāʾīl, Mīkāʾīl and Isrāfīl",
+    "Lā ḥawla wa lā quwwata 'illā billāh": "Lā ḥawla wa-lā quwwata illā bi-llāh",
+}
+HISN_ARABIC = {"أِوْ": "أَوْ", "قَضَاؤكَ": "قَضَاؤُكَ", "وَعلَى": "وَعَلَى", "وَلَكُمْ العَافِيَة": "وَلَكُمُ العَافِيَة"}
+
+
+def replaced(note, item, table, *fields):
+    for field in fields:
+        if item.get(field):
+            text = item[field]
+            for old, new in table.items():
+                text = text.replace(old, new)
+            item[field] = note(item[field], text)
+
+
+def hisn(value, note):
+    for shelf in value['categories'] + value['collections']:
+        marked(note, shelf, 'arabic', by=AR.title)
+    for category in value['categories']:
+        marked(note, category, 'label')
+    for entry in value['entries']:
+        if entry.get('duaArabic'):
+            entry['duaArabic'] = note(entry['duaArabic'], AR.dua(entry['number'], entry['arabic'], entry['duaArabic']))
+        entry['arabic'] = note(entry['arabic'], AR.dua(entry['number'], entry['arabic']))
+        marked(note, entry, 'title', 'notes', 'benefits')
+        marked(note, entry, 'reference', by=reference)
+        marked(note, entry, 'transliteration', 'duaTransliteration', by=M.mark_label)
+        replaced(note, entry, HISN_LATIN, 'transliteration', 'duaTransliteration', 'translation', 'reference')
+        replaced(note, entry, HISN_ARABIC, 'arabic', 'duaArabic')
+
+
+# Two lines whose Latin came from another source, or was misspelled.
+DAILY = {
+    'Rabbana aatina fid dunya Hasanatanw wa fil aakhirati Hasanatanw wa qina azaaban Naar':
+        'Rabbanā ātinā fī d-dunyā ḥasanatan wa-fī l-ākhirati ḥasanatan wa-qinā ʿadhāba n-nār',
+    'SubHaanaka Allahumma wa biHamdik, ash-hadu an la ilaaha illa ant, astaghfiruka wa atibu ilayk.':
+        'Subḥānaka llāhumma wa-bi-ḥamdik, ashhadu an lā ilāha illā ant, astaghfiruka wa-atūbu ilayk.',
+}
+
+
+def daily(value, note):
+    for entry in value['entries']:
+        if entry.get('type') != 'name' and AR.unlisted(entry.get('ar') or ''):
+            entry['ar'] = note(entry['ar'], AR.dua('', entry['ar']))
+        target = str(entry.get('target', ''))
+        if entry.get('type') == 'name' and target.startswith('names:'):
+            name = NAME[int(target.split(':')[1])]
+            entry['tr'] = note(entry.get('tr', ''), name)
+            if ':' in entry.get('short', ''):
+                entry['short'] = note(entry['short'], name + entry['short'][entry['short'].index(':'):])
+            continue
+        marked(note, entry, 'short')
+        marked(note, entry, 'tr', by=lambda t: DAILY.get(t) or M.mark_label(t))
+
+
+# ------------------------------------------------------------------------------------------ articles and names
+
+# Miracles: spellings the source page made up, by the word they stand for.
+MIRACLE_WORDS = {
+    'Kala': 'Qāla', 'Kaalat': 'Qālat', 'Kalat': 'Qālat', 'Fataknaahuma': 'Fataqnāhumā', 'Kuloob': 'Qulūb', 'Thikaal': 'Thiqāl',
+    'Autaad': 'Awtād', 'Yakhasif': 'Yakhsif', 'Tamoor': 'Tamūr', 'TaSaddaa': 'Taṣaddaʿa', 'Sadaa': 'Ṣadʿ', 'SaDaa': 'Ṣadʿ',
+    'NuTfa': 'Nuṭfah', 'Shefa': 'Shifāʾ', 'Alaqa': 'ʿAlaqah', 'MuDgha': 'Muḍghah', 'Kul shaye': 'Kull shayʾ', 'Akeem': 'ʿAqīm',
+    'Dukhaan': 'Dukhān', 'Rabua': 'Rabwah', 'Yarbu': 'Yarbū', 'SaiHa': 'Ṣayḥah',
+}
+MIRACLE = re.compile(r"(?<![\w‘’'])(" + '|'.join(sorted(map(re.escape, MIRACLE_WORDS), key=len, reverse=True)) + r")(?![\w‘’'])")
+
+
+# The four Arabic words the source left bare.
+MIRACLE_ARABIC = [(' (قال) ', ' (قَالَ) '), (' ضامر ', ' ضَامِر '), (' تصدَّعَ"', ' تَصَدَّعَ"'), (' سقفا حافظا"', ' سَقْفًا حَافِظًا"')]
+
+
+def miracles(value, note):
+    for article in value['articles']:
+        marked(note, article, 'title')
+        for at, block in enumerate(article['blocks']):
+            if block.get('kind') == 'quote' or not isinstance(block.get('text'), str):
+                continue
+            text = MIRACLE.sub(lambda m: MIRACLE_WORDS[m.group(1)], block['text'])
+            for old, new in MIRACLE_ARABIC:
+                text = text.replace(old, new)
+            new = M.mark(text)
+            block['text'] = note(block['text'], bible_haman(article, at, new))
+
+
+def bible_haman(article, at, text):
+    """The article on Hāmān opens with the Haman of the Bible, who is another man."""
+    if article['slug'] == 'haman' and 'Bible' in text:
+        text = re.sub(r"Hāmān(?=[^.]*\b(?:Bible|Persia|Esther)\b)", 'Haman', text)
+    return text
+
+
+def names_details(value, note):
+    for number, entry in value['names'].items():
+        marked(note, entry, 'explanation', 'living', by=lambda t: own_name(M.mark(t), int(number)))
+
+
+def own_name(text, number):
+    """The record's own name, spelled as the list spells it (Al-Mājid in its entry, not Al-Majīd)."""
+    name = NAME[number]
+    return M.mark(re.sub(rf"(?<![\wʿʾ]){re.escape(NAMES.plain(name))}(?![\wʿʾ])", name, text)) if NAMES.plain(name) != name else text
+
+
+def names_pack(step, write):
+    path = step.path
+    data = path.read_bytes()
+    (magic, version, eager_codec, block_codec, blocks, _r, _rc, units, offset, length, _raw, fingerprint, reserved) = \
+        struct.unpack_from('<IHBBHHIIIIIQQ', data, 0)
+    assert magic == PACKS.QPK_MAGIC and blocks == 0 and eager_codec == 2
+    eager = lzma.decompress(data[offset:offset + length])
+    cursor = PACKS.Cursor(bytearray(eager))
+    out, records = bytearray(), []
+    count = cursor.u32()
+    out += struct.pack('<I', count)
+    for _ in range(count):
+        number = cursor.u32()
+        fields = [cursor.string() for _ in range(5)]
+        fields = [f.decode('utf-8') if isinstance(f, (bytes, bytearray)) else f for f in fields]
+        others = [cursor.string() for _ in range(cursor.u32())]
+        others = [f.decode('utf-8') if isinstance(f, (bytes, bytearray)) else f for f in others]
+        fields[1] = step.note(fields[1], NAME[number])
+        fields[2:] = [step.note(f, own_name(M.mark(f), number)) for f in fields[2:]]
+        others = [step.note(o, M.mark_label(o)) for o in others]
+        out += struct.pack('<I', number)
+        for field in fields:
+            out += PACKS.string_field(field.encode('utf-8'))
+        out += struct.pack('<I', len(others))
+        for other in others:
+            out += PACKS.string_field(other.encode('utf-8'))
+        records.append((number, *fields, others))
+    assert cursor.remaining == 0
+    if step.changes and write:
+        blob = lzma.compress(bytes(out), format=lzma.FORMAT_XZ, preset=9)
+        path.write_bytes(struct.pack('<IHBBHHIIIIIQQ', magic, version, eager_codec, block_codec, 0, 0, count, units, 48,
+                                     len(blob), len(out), fingerprint, reserved) + blob)
+    return records
+
+
+def names_fallback(records, note, write):
+    """The Watch and widget copy of the same records, in NamesOfAllahFallback.swift."""
+    path = ROOT / 'iPhone/Islam/Names/NamesOfAllahFallback.swift'
+    source = path.read_text()
+    body = re.search(r'#"""\n(.*?)\n"""#', source, re.S)
+    rows = json.loads(body.group(1))
+    by_number = {r[0]: r for r in records}
+    before = json.dumps(rows, ensure_ascii=False)
+    for row in rows:
+        _, _, transliteration, found, meaning, desc, others = by_number[row['number']]
+        row.update(transliteration=transliteration, found=found, meaning=meaning, desc=desc, otherNames=others)
+    after = json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
+    if json.dumps(rows, ensure_ascii=False) != before:
+        note('NamesOfAllahFallback.swift', 'rewritten from the pack')
+        if write:
+            path.write_text(source[:body.start(1)] + after + source[body.end(1):])
+
+
+# ------------------------------------------------------------------------------------------ Quran side tables
+
+def ayah_themes(value, note):
+    for rows in value['themes'].values():
+        for row in rows:
+            marked(note, row, 2)
+
+
+def surah_sections(value, note):
+    for surah in value.values():
+        marked(note, surah, 'overview')
+        for row in surah['sections']:
+            marked(note, row, 2)
+            row[3] = note(row[3], AR.DATA['sections'].get(row[3], row[3]))
+
+
+def quran_topics(value, note):
+    for topic in value['topics']:
+        if topic.get('n'):
+            topic['n'] = note(topic['n'], M.mark(topic['n'].replace('Ⱬ', 'Dh')))
+        marked(note, topic, 'ar', by=AR.title)
+        marked(note, topic, 'd', by=lambda text: AR.titles_in(M.mark(text)))
+
+
+def thematic_topics(value, note):
+    for topic in value['topics']:
+        marked(note, topic, 'name', 'category')
+        marked(note, topic, 'description', by=lambda text: AR.titles_in(M.mark(text)))
+
+
+def vocabulary(value, note):
+    for word in value['words']:
+        marked(note, word, 2)
+
+
+def variants(value, note):
+    for rows in value['ayahs'].values():
+        for row in rows:
+            marked(note, row, 'note')
+            for reading in row['readings']:
+                marked(note, reading, 'en', 'ex')
+    for people in (value['readers'], value['transmitters']):
+        for person in people.values():
+            marked(note, person, 'n')
+
+
+def hadith_topics(value, note):
+    for entry in value['entries']:
+        marked(note, entry, 'title')
+
+
+def lessons(value, note):
+    """The words shown are string-catalog keys and are marked there; the Latin readings are not."""
+    settled = dict(M.DATA['lessons'])
+    settled.update({new: new for new in M.DATA['lessons'].values()})
+    keys = M._catalog_keys()
+
+    def reading(text):
+        return settled.get(text) or M.mark_label(text)
+
+    def walk(node, parent=''):
+        if isinstance(node, dict):
+            for key, inner in node.items():
+                if key == 'translit' and isinstance(inner, str) and inner:
+                    node[key] = note(inner, reading(inner))
+                elif key == 'nameLatin' and isinstance(inner, str) and inner and inner not in keys:
+                    node[key] = note(inner, M.mark_label(inner))
+                elif isinstance(inner, str) and inner not in keys:
+                    node[key] = note(inner, AR.titles_in(inner))
+                else:
+                    walk(inner, key)
+        elif isinstance(node, list):
+            for at, inner in enumerate(node):
+                if isinstance(inner, str) and inner not in keys:
+                    node[at] = note(inner, AR.titles_in(inner))
+                else:
+                    walk(inner, parent)
+    walk(value)
+
+
+def legend(value, note):
+    """The Arabic names of a reading's colours."""
+    for entry in value.get('legend', []):
+        marked(note, entry, 'ar', by=AR.title)
+
+
+# ------------------------------------------------------------------------------------------ the Quran itself
+
+# The surah notes ("Except 13, revealed during the Prophet's Hijrah") in the app's spellings.
+NOTE_WORDS = [('Madinan sura', 'Madinan surah'), ('Hijra', 'Hijrah'), ('Hijrahh', 'Hijrah'), ('Juhfa ', 'al-Juḥfah '), ('at Mina ', 'at Minā '),
+              ('from Mina ', 'from Minā '), ('Hudaybiyya', 'Ḥudaybiyah'), ('at Arafat ', 'at ʿArafāt ')]
+
+# Meanings whose English is the name itself keep the mark; the rest are English words.
+GLOSSES = {
+    'and the seen': 'and the seen', 'and seen': 'and seen', 'and (greedier) than': 'and (greedier) than', 'Ta Seem Meem': 'Ṭā Sīn Mīm',
+    '(of) Ar-Raas': '(of) Ar-Rass', 'and Nasr': 'and Nasr', 'and Meekael': 'and Mīkāl',
+}
+
+
+def gloss(text):
+    out = GLOSSES.get(text.strip())
+    if out is not None:
+        return text.replace(text.strip(), out)
+    return M.mark(text.replace('Dhul-qarnain', 'Dhul-Qarnayn'))
+
+
+def quran_pack(step, write):
+    """Surah names, and the ayah line made from the pack's own Arabic (Scripts/quran_transliteration.py).
+    Returns the word card's Latin for every ayah."""
+    import quran_transliteration as RECITED
+    pack = PACKS.Qpk(step.path.read_bytes(), 'quran')
+    cursor = PACKS.Cursor(pack.eager)
+    count = cursor.u32()
+    out = bytearray(struct.pack('<I', count))
+    first_rows = []
+    for _ in range(count):
+        start = cursor.p
+        number = cursor.u32()
+        cursor.u8()
+        out += pack.eager[start:cursor.p]
+        arabic, name, english, notes = [bytes(cursor.string()).decode('utf-8') for _ in range(4)]
+        arabic = step.note(arabic, SURAH_ARABIC.get(number, arabic))
+        name = step.note(name, SURAHS[number - 1])
+        english = step.note(english, SURAH_ENGLISH.get(number) or ('Hūd' if number == 11 else 'Quraysh' if number == 106 else english))
+        text = notes
+        if not MARKED.search(text):
+            for old, new in NOTE_WORDS:
+                text = text.replace(old, new)
+        notes = step.note(notes, M.mark(text))
+        for field in (arabic, name, english, notes):
+            out += PACKS.string_field(field.encode('utf-8'))
+        start = cursor.p
+        cursor.p += 36 + 1
+        for _ in range(cursor.u32()):
+            cursor.u32()
+        for _ in range(cursor.u32()):
+            cursor.string()
+        first_rows.append((number, cursor.u32()))
+        out += pack.eager[start:cursor.p]
+    out += pack.eager[cursor.p:]
+    records = pack.records()
+    grammar = RECITED.Grammar()
+    cards, rows = {}, []
+    ends = [row for _, row in first_rows[1:]] + [len(records)]
+    for (surah, first), end in zip(first_rows, ends):
+        cards[surah] = []
+        for row in range(first, end):
+            arabic, latin, *english = records[row]
+            card, line = RECITED.words(surah, row - first + 1, bytes(arabic).decode('utf-8'), grammar)
+            cards[surah].append(card)
+            step.note(bytes(latin).decode('utf-8'), line)
+            rows.append((bytes(arabic), line.encode('utf-8'), *map(bytes, english)))
+    if step.changes and write:
+        by_block = collections.defaultdict(list)
+        for row, block in enumerate(pack.entries):
+            by_block[block].append(row)
+        for index, block in enumerate(pack.blocks):
+            assert by_block[index] == list(range(block['first'], block['first'] + len(by_block[index])))
+            block['raw'] = b''.join(PACKS.string_field(field) for row in by_block[index] for field in rows[row])
+        import build_hadith_chains as CHAINS
+        pack.eager = out
+        pack.fingerprint = CHAINS.fnv1a64(b''.join(b['raw'] for b in pack.blocks))
+        data = pack.serialize()
+        again = PACKS.Qpk(data, 'quran')
+        assert [tuple(map(bytes, r)) for r in again.records()] == rows and again.surahs == pack.surahs
+        step.path.write_bytes(data)
+        path = step.path.parent / 'manifest.json'
+        PACKS.update_manifest(step.path, data, len(pack.blocks), json.loads(path.read_text()).get('blockTargetBytes', 0))
+        manifest = json.loads(path.read_text())
+        manifest['transliterationNote'] = ("Ayah transliteration written from the pack's own Arabic by Scripts/quran_transliteration.py "
+                                           '(through Scripts/transliteration_packs.py), with the surah names.')
+        path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n')
+    return cards
+
+
+def word_by_word(cards):
+    def change(value, note):
+        for surah, ayahs in value['en'].items():
+            for ayah in ayahs:
+                for at, text in enumerate(ayah):
+                    if text:
+                        ayah[at] = note(text, gloss(text))
+        for surah, ayahs in value['tr'].items():
+            new = cards[int(surah)]
+            assert [len(a) for a in ayahs] == [len(a) for a in new], surah
+            for at, ayah in enumerate(ayahs):
+                if ayah != new[at]:
+                    note(' '.join(ayah), ' '.join(new[at]))
+                    ayahs[at] = new[at]
+    return change
+
+
+def word_of_day(cards):
+    def change(value, note):
+        for word in value['words']:
+            word['tr'] = note(word['tr'], cards[word['s']][word['a'] - 1][word['p']])
+            marked(note, word, 'en')
+    return change
+
+
+# ------------------------------------------------------------------------------------------ hadith
+
+def hadith_books(write):
+    """The chapters' titles, and the vowels of the hadiths' Arabic (Scripts/hadith_vowels.py)."""
+    steps, moved = [], {}
+    for path in sorted((DATA / 'Hadith').glob('*.hpk')):
+        step = Step(path.relative_to(DATA))
+        pack = PACKS.Hpk(path.read_bytes())
+        yield_book(step, pack)
+        was_texts = [bytes(row[0]) for row in pack.text_rows()]
+        texts = hadith_arabic(step, pack, path.stem)
+        moved.update({(path.stem, row[1]): (old.decode('utf-8'), new.decode('utf-8'))
+                      for row, old, new in zip(pack.rows, was_texts, texts) if old != new})
+        if step.changes and write:
+            pack.eager = rebuilt_eager(pack)
+            data = pack.serialize()
+            was, again = PACKS.Hpk(path.read_bytes()), PACKS.Hpk(data)
+            assert again.titles == pack.titles and again.chapters == pack.chapters and again.search_rows() == was.search_rows()
+            assert [bytes(row[0]) for row in again.text_rows()] == texts
+            assert [[bytes(field) for field in row[1:]] for row in again.text_rows()] == [[bytes(field) for field in row[1:]] for row in was.text_rows()]
+            path.write_bytes(data)
+            PACKS.update_manifest(path, data, len(pack.blocks), json.loads((path.parent / 'manifest.json').read_text()).get('blockTargetBytes', 0))
+        steps.append(step)
+    if moved and write:
+        similar_runs(moved)
+    return steps
+
+
+def similar_runs(moved):
+    """SimilarHadiths.qpk names the words two narrations share by their place in the text, counted in characters, so
+    a vowel moves every run after it. Each run is put back on the same words; no match, score or order changes.
+    `moved`: (slug, idInBook) -> the hadith's Arabic before and after. (Everything else that points into a hadith
+    counts whole words, which vowels do not change.)"""
+    import build_similar_hadiths as SIMILAR
+    data = SIMILAR.OUT.read_bytes()
+    counts = struct.unpack(f'<{len(SIMILAR.SLUGS)}I', eager_counts(data))
+    lists, places = {}, {}
+
+    def place(slug, id_in_book):
+        key = (slug, id_in_book)
+        if key not in places and key in moved:
+            # measured the way the app holds the text: آ in its two parts
+            old, new = (SIMILAR.token_offsets(text.replace('\u0622', '\u0627\u0653')) for text in moved[key])
+            assert len(old) == len(new), key
+            places[key] = ({start: at for at, (start, _) in enumerate(old)}, {end: at for at, (_, end) in enumerate(old)}, new)
+        return places.get(key)
+
+    def shifted(slug, id_in_book, runs):
+        found = place(slug, id_in_book)
+        if not found:
+            return runs
+        starts, ends, new = found
+        return [(new[starts[at]][0], new[ends[at + length]][1] - new[starts[at]][0]) for at, length in runs]
+
+    for index, slug in enumerate(SIMILAR.SLUGS):
+        _, offset, length, raw_length = struct.unpack_from('<IIII', data, 48 + 16 * index)
+        raw = SIMILAR.packs.apple_decode(data[offset:offset + length], raw_length, SIMILAR.packs.COMPRESSION_LZMA)
+        count = counts[index]
+        ids = struct.unpack_from(f'<{count}I', raw, 0)
+        bounds = struct.unpack_from(f'<{count + 1}I', raw, 4 * count)
+        base, entries = 8 * count + 4, []
+        for n, id_in_book in enumerate(ids):
+            at, end, records = base + bounds[n], base + bounds[n + 1], []
+            while at < end:
+                (book, other, tier, score, flags, runs), at = SIMILAR.unpack_record(raw, at)
+                records.append((book, other, tier, score, flags, shifted(SIMILAR.SLUGS[book], other, runs)))
+            entries.append((id_in_book, records))
+        lists[slug] = entries
+    SIMILAR.write_pack(lists)
+    SIMILAR.write_samples(None, lists, {row: row for row in SIMILAR.SAMPLE_ROWS})
+
+
+def eager_counts(data):
+    """How many rows each book of SimilarHadiths.qpk holds, as u32s in the books' order."""
+    import build_similar_hadiths as SIMILAR
+    _, _, _, _, books, _, _, _, offset, length, raw_length, _, _ = struct.unpack_from(SIMILAR.packs.QPK_HEADER, data, 0)
+    eager, at, counts = SIMILAR.packs.apple_decode(data[offset:offset + length], raw_length, SIMILAR.packs.COMPRESSION_LZFSE), 4, b''
+    for _ in range(books):
+        at += 4 + struct.unpack_from('<I', eager, at)[0]
+        counts += eager[at:at + 4]
+        at += 4
+    return counts
+
+
+def hadith_arabic(step, pack, slug):
+    """Puts the vowels into the pack's blocks; returns every row's Arabic. The search text holds no vowels, so it stays."""
+    words, fields, texts = VOWELS.written(slug), [[] for _ in pack.blocks], []
+    for row, (arabic, *others) in zip(pack.rows, pack.text_rows()):
+        text = bytes(arabic).decode('utf-8')
+        texts.append(step.note(text, VOWELS.vowelled(slug, row[1], text, words)).encode('utf-8'))
+        fields[row[5]] += [texts[-1], *map(bytes, others)]
+    for block, own in zip(pack.blocks, fields):
+        block['text'] = b''.join(PACKS.string_field(field) for field in own)
+    return texts
+
+
+# The words of a grading formula. A verdict written as a sentence is a scholar's own text and stays as he wrote it.
+GRADE_WORDS = {
+    'صحيح': 'صَحِيح', 'حسن': 'حَسَن', 'ضعيف': 'ضَعِيف', 'منكر': 'مُنكَر', 'موضوع': 'مَوضُوع', 'شاذ': 'شَاذّ', 'مرسل': 'مُرسَل',
+    'موقوف': 'مَوقُوف', 'مقطوع': 'مَقطُوع', 'باطل': 'بَاطِل', 'متواتر': 'مُتَوَاتِر', 'إسناده': 'إِسنَادُهُ', 'سنده': 'سَنَدُهُ',
+    'الإسناد': 'الإِسنَاد', 'لغيره': 'لِغَيرِه', 'جدا': 'جِدًّا', 'متفق': 'مُتَّفَقٌ', 'عليه': 'عَلَيه', 'حديث': 'حَدِيثٌ',
+    'البخاري': 'البُخَارِيّ', 'مسلم': 'مُسلِم', 'ومسلم': 'وَمُسلِم',
+}
+GRADE_PHRASES = [('صَحِيح البُخَارِيّ', 'صَحِيحُ البُخَارِيّ'), ('صَحِيح مُسلِم', 'صَحِيحُ مُسلِم'), ('البُخَارِيّ وَمُسلِم', 'البُخَارِيُّ وَمُسلِم'),
+                 ('صَحِيح الإِسنَاد', 'صَحِيحُ الإِسنَاد'), ('حَسَن الإِسنَاد', 'حَسَنُ الإِسنَاد'), ('ضَعِيف الإِسنَاد', 'ضَعِيفُ الإِسنَاد')]
+GRADERS = {
+    'الألباني': 'الأَلبَانِيّ', 'دار السلام': 'دَارُ السَّلَام', 'محمد فؤاد عبد الباقي': 'مُحَمَّد فُؤَاد عَبدُ البَاقِي',
+    'شعيب الأرناؤوط': 'شُعَيب الأَرنَاؤُوط', 'زبير علي زئي': 'زُبَير عَلِيّ زَئِي', 'أحمد بن حنبل': 'أَحمَدُ بنُ حَنبَل',
+    'محمد محيي الدين عبد الحميد': 'مُحَمَّد مُحيِي الدِّين عَبدُ الحَمِيد', 'أحمد محمد شاكر': 'أَحمَد مُحَمَّد شَاكِر',
+    'بشار عواد معروف': 'بَشَّار عَوَّاد مَعرُوف', 'أبو غدة': 'أَبُو غُدَّة', 'سليم الهلالي': 'سَلِيم الهِلَالِيّ',
+    'الترمذي': 'التِّرمِذِيّ', 'ابن خزيمة': 'ابنُ خُزَيمَة',
+}
+
+
+def grade(text):
+    words = AR.WORD.findall(text)
+    if not words or any(word not in GRADE_WORDS for word in words):
+        return text
+    text = AR.WORD.sub(lambda match: GRADE_WORDS[match.group(0)], text)
+    for old, new in GRADE_PHRASES:
+        text = text.replace(old, new)
+    return text
+
+
+def arabic_grades(step, write):
+    """HadithArabicGrades.bin: the scholars and the verdicts with their marks; what follows them only moves."""
+    data = step.path.read_bytes()
+    assert data[:4] == b'HAG1'
+    at, head = 6, bytearray(data[:6])
+    for _ in range(struct.unpack_from('<H', data, 4)[0]):
+        name = data[at + 1:at + 1 + data[at]].decode('utf-8')
+        at += 1 + data[at]
+        new = step.note(name, GRADERS.get(name, name)).encode('utf-8')
+        head += bytes([len(new)]) + new
+    count = struct.unpack_from('<H', data, at)[0]
+    head += data[at:at + 2]
+    at += 2
+    for _ in range(count):
+        size = struct.unpack_from('<H', data, at)[0]
+        text = data[at + 2:at + 2 + size].decode('utf-8')
+        at += 2 + size
+        new = step.note(text, grade(text)).encode('utf-8')
+        head += struct.pack('<H', len(new)) + new
+    moved, rest = len(head) - at, bytearray(data[at:])
+    lines = struct.unpack_from('<I', rest, 0)[0]
+    place = 4 + 4 * (lines + 1) + struct.unpack_from('<I', rest, 4 + 4 * lines)[0]
+    books = rest[place]
+    place += 1
+    for _ in range(books):
+        place += 1 + rest[place]
+        rows, start = struct.unpack_from('<II', rest, place)
+        struct.pack_into('<I', rest, place + 4, start + moved)
+        assert start + 2 * rows <= len(data)
+        place += 8
+    if step.changes and write:
+        step.path.write_bytes(bytes(head + rest))
+    return step
+
+
+def chapter_headings(step, write):
+    """HadithChapterHeadings.bin: the Arabic title of every heading with its marks. The English and the opening and
+    closing words are the published books'."""
+    data = SHIPPED.read_shipped(step.path)
+    assert data[:4] == b'HCH1'
+    at, books = 5, []
+    for _ in range(data[4]):
+        name = data[at:at + 1 + data[at]]
+        at += len(name)
+        books.append((name, struct.unpack_from('<5I', data, at)))
+        at += 20
+    table, body = bytearray(data[:5]), bytearray()
+    for name, (rows, count, anchors, footers, start) in books:
+        offsets_at = start + 2 * rows + 8 * (anchors + footers)
+        offsets = struct.unpack_from(f'<{count + 1}I', data, offsets_at)
+        texts_at = offsets_at + 4 * (count + 1)
+        texts, places = bytearray(), []
+        for index in range(count):
+            spot, end = texts_at + offsets[index], texts_at + offsets[index + 1]
+            size = struct.unpack_from('<H', data, spot)[0]
+            text = data[spot + 2:spot + 2 + size].decode('utf-8')
+            new = step.note(text, AR.heading(text)).encode('utf-8')
+            places.append(len(texts))
+            texts += struct.pack('<H', len(new)) + new + data[spot + 2 + size:end]
+        places.append(len(texts))
+        table += name + struct.pack('<5I', rows, count, anchors, footers, at + len(body))
+        body += data[start:offsets_at] + struct.pack(f'<{count + 1}I', *places) + texts
+    assert len(table) == at
+    if step.changes and write:
+        SHIPPED.write_shipped(step.path, bytes(table + body))
+        assert SHIPPED.read_shipped(step.path) == bytes(table + body)
+    return step
+
+
+def rebuilt_eager(pack):
+    """The eager section again from the (new) titles and chapters, the rows after them as they are."""
+    out = b''.join(PACKS.string_field(bytes(t)) for t in pack.titles) + struct.pack('<I', len(pack.chapters))
+    for cid, first_row, row_count, strings in pack.chapters:
+        out += struct.pack('<iII', cid, first_row, row_count) + b''.join(PACKS.string_field(bytes(t)) for t in strings)
+    return bytearray(out + bytes(pack.eager[pack.hadith_records_offset - 4:]))
+
+
+def text_of(raw):
+    return bytes(raw).decode('utf-8') if isinstance(raw, (bytes, bytearray)) else raw
+
+
+# "as-salam" the sale is not "as-salām" the greeting; one chapter keeps a Persian word for the Ḍuḥā prayer.
+BOOK_LINES = [('Delivered Later (As-Salām)', 'Delivered Later (As-Salam)'), ('Salaatut Duha (Chaast Prayers)', 'Ṣalāt aḍ-Ḍuḥā (Chāsht Prayers)')]
+
+
+def arabic_title(raw):
+    """A book's or chapter's Arabic title with its marks, and none of the sukoons a few of them carry."""
+    text = text_of(raw)
+    out = AR.DATA['hadith'].get(text, text).replace(AR.SUKUN, '')
+    return out
+
+
+def searched(title):
+    """A chapter's name as `HadithFold.english` folds it."""
+    plain = unicodedata.normalize('NFD', re.sub('[\u02bb\u02bc\u02be\u02bf]', '', title))
+    return ''.join(c for c in plain if unicodedata.category(c)[0] not in 'PSM').lower()
+
+
+def yield_book(step, pack):
+    def new(raw):
+        old = out = text_of(raw)
+        for a, b in BOOK_LINES[1:]:
+            out = out.replace(a, b)
+        out = step.note(old, M.mark(out).replace(*BOOK_LINES[0]))
+        return out.encode('utf-8') if isinstance(raw, (bytes, bytearray)) else out
+    def arabic(raw):
+        out = step.note(text_of(raw), arabic_title(raw))
+        return out.encode('utf-8') if isinstance(raw, (bytes, bytearray)) else out
+    for at in (0, 1):
+        pack.titles[at] = arabic(pack.titles[at])
+    for at in (2, 3):
+        pack.titles[at] = new(pack.titles[at])
+    for chapter in pack.chapters:
+        chapter[3][0] = arabic(chapter[3][0])
+        chapter[3][1] = new(chapter[3][1])
+        # what the searches read: the name as it is written now, and as the source spelled it ("salat")
+        now, before = searched(text_of(chapter[3][1])), text_of(chapter[3][3])
+        if not before.startswith(now):
+            both = step.note(before, f'{now} {before}')
+            chapter[3][3] = both.encode('utf-8') if isinstance(chapter[3][3], (bytes, bytearray)) else both
+
+
+# ------------------------------------------------------------------------------------------ narrators
+
+MARKED = re.compile('[āīūĀĪŪḥṣḍṭẓḤṢḌṬẒʿʾ]')
+
+
+def loose(name):
+    """Letters only, so the old English of a name (Hurairah, Sa'id) meets the marked one."""
+    text = NAMES.plain(name).lower()
+    text = re.sub(r"[^a-z ]", '', text.replace('-', ' '))
+    return re.sub(r'(?<=a)i(?=[^aiu])', 'y', re.sub(r'(?<=a)u(?=[^aiu])', 'w', text)).replace('yy', 'y')
+
+
+def bare(token):
+    """An Arabic word written with no vowel at all."""
+    parts = ARABIC.units(token)
+    return len(parts) > 1 and not any(ARABIC.vowel_of(marks) for _, marks in parts) and any(ch in ARABIC.CONSONANTS for ch, _ in parts)
+
+
+def arabic_words(name):
+    """The words of the name as marked(name) writes them: ʿAbdullāh is one."""
+    out = []
+    for token in name.split():
+        if out and ARABIC.skeleton(token) == 'الله' and ARABIC.skeleton(out[-1]) in ('عبد', 'عبيد'):
+            out[-1] += ' ' + token
+        else:
+            out.append(token)
+    return out
+
+
+def voweled_name(name, spoken):
+    """marked(name), with a word the source left without vowels (زيد) read as nearly every narrator's is."""
+    tokens, out = arabic_words(name), NAMES.marked(name).split()
+    if len(tokens) != len(out):
+        return ' '.join(out)
+    for at, token in enumerate(tokens):
+        if not bare(token) or ARABIC.skeleton(token) in NAMES.WORDS or ARABIC.skeleton(token) in NAMES.OVERRIDES:
+            continue
+        heard = spoken.get(ARABIC.skeleton(token))
+        if heard:
+            word, times = heard.most_common(1)[0]
+            if times >= 3 and times >= 0.9 * sum(heard.values()):
+                out[at] = word
+    return ' '.join(out)
+
+
+def paused(word):
+    """A vowelled word as it stands when nothing follows: its case ending dropped."""
+    letters = AR.parse(word)
+    letters[-1][1] -= AR.VOWEL | AR.STILL
+    return ''.join(letter + ''.join(sorted(marks, key=lambda mark: (mark != AR.SHADDA, mark))) for letter, marks in letters)
+
+
+def voweled_arabic(rows, note):
+    """The Arabic of the names whose source wrote them bare: by hand, or as the narrators who share word and reading."""
+    def lacking(text):
+        return any(AR.incomplete(word) for word in text.split())
+    shared = collections.defaultdict(collections.Counter)
+    pairs = {row['id']: (arabic_words(row['name']), row['english'].split()) for row in rows}
+    for words, latin in pairs.values():
+        if len(words) == len(latin):
+            for word, sound in zip(words, latin):
+                if not lacking(word):
+                    head, _, last = word.rpartition(' ')
+                    shared[AR.skeleton(word), sound.lower()][(head + ' ' if head else '') + paused(last)] += 1
+    for row in rows:
+        by_hand = AR.DATA['narrators'].get(str(row['id']))
+        if by_hand and row['name'] in by_hand[:2]:
+            new = by_hand[1]
+            if by_hand[2]:
+                row['english'] = note(row['english'], by_hand[2])
+        else:
+            words, latin = pairs[row['id']]
+            new = row['name']
+            if len(words) == len(latin):
+                new = ' '.join(shared[AR.skeleton(word), sound.lower()].most_common(1)[0][0]
+                               if lacking(word) and shared.get((AR.skeleton(word), sound.lower())) else word
+                               for word, sound in zip(words, latin))
+        if new != row['name']:
+            import build_hadith_chains as CHAINS
+            old = CHAINS.packed_string(row['name'])
+            assert row['head'].startswith(old)
+            row['head'] = CHAINS.packed_string(new) + row['head'][len(old):]
+            row['name'] = note(row['name'], new)
+
+
+def narrators(step, write):
+    import build_hadith_chains as CHAINS
+    eager, blocks, fields = CHAINS.read_container(step.path)
+    count = fields[7]
+    rows = [parsed_narrator(row_id, payload) for row_id, payload in CHAINS.rows_of(blocks[0], count)]
+    words, spoken = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    for row in rows:
+        tokens, out = arabic_words(row['name']), NAMES.marked(row['name']).split()
+        if len(tokens) == len(out):
+            for token, word in zip(tokens, out):
+                if not bare(token):
+                    spoken[ARABIC.skeleton(token)][word] += 1
+    names, open_rows = {}, []
+    for row in rows:
+        old = row['english']
+        if not old or MARKED.search(old):
+            names[row['id']] = old          # the pack gives it no English ("his father"), or it is written already
+        else:
+            made = next((m for m in map(NAMES.marked, [row['name']] + [f for f, _ in row['forms']]) if loose(m) == loose(old)), None)
+            if made is None or any(vowelless(w) or w in BY_HAND for w in NAMES.plain(made).split()):
+                open_rows.append(row)
+                continue
+            if made == NAMES.marked(row['name']):
+                made = voweled_name(row['name'], spoken)
+            names[row['id']] = made
+        for one in names[row['id']].split():
+            words[loose(one)][one] += 1
+    for row in open_rows:
+        names[row['id']] = joined_name(row['english'], words, NAMES.marked(row['name']), voweled_name(row['name'], spoken))
+    for row in rows:
+        row['english'] = step.note(row['english'], names[row['id']])
+    voweled_arabic(rows, step.note)
+    if step.changes and write:
+        blocks[0] = CHAINS.row_block([(row['id'], row['head'] + CHAINS.packed_string(row['english']) + row['tail']) for row in rows])
+        CHAINS.write_container(step.path, eager, blocks, fields[6], fields[7])
+        eager2, blocks2, fields2 = CHAINS.read_container(step.path)
+        assert eager2 == eager and blocks2 == blocks and fields2[6:8] == fields[6:8]
+    return words
+
+
+# Words the source wrote without vowels, or that no vowelled narrator shares, read by hand.
+BY_HAND = {
+    'al-Harashi': 'al-Ḥarashī', 'al-Madhhiji': 'al-Madhḥijī', 'al-Usfuri': 'al-ʿUṣfurī', 'az-Zimmani': 'az-Zimmānī', 'Himas': 'Ḥimās',
+    'Dirham': 'Dirham', 'al-Maliki': 'al-Mālikī', 'Ujair': 'ʿUjayr', 'Antarah': 'ʿAntarah', 'adh-Dhuhli': 'adh-Dhuhlī', 'Dumairah': 'Ḍumayrah',
+    'al-Anazai': 'al-ʿAnazī', 'Yzid': 'Yazīd', 'Bs': 'ʿAbs', 'Bsah': 'ʿAbasah', 'Sudy': 'Ṣudayy', 'Sdy': 'Ṣudayy', 'Knaz': 'Kannāz',
+    'Slam': 'Salām', 'Rqyah': 'Ruqayyah', 'Ynar': 'Niyār', 'Ashym': 'Ashyam', 'Bjdd': 'Bujdud', 'Khadl': 'Khālid', 'Mran': 'ʿImrān',
+    'al-Shaby': 'aṣ-Ṣaḥābī', 'al-Jwyryah': 'al-Juwayriyah', 'Hdyr': 'Ḥuḍayr', 'Hdhyfah': 'Ḥudhayfah', 'al-Nmyry': 'an-Numayrī',
+    'Mhmmd': 'Muḥammad', 'Qys': 'Qays', 'Makhrmah': 'Makhramah', 'Rhmh': 'Raḥimahu', 'al-Smah': 'aṣ-Ṣimmah', 'Salh': 'Ṣāliḥ', 'Jundb': 'Jundub',
+    'al-Ahwd': 'al-Aḥwaḍ', 'al-Ahwl': 'al-Aḥwal', 'Bhyd': 'Buḥayd', 'Bsr': 'Busr', 'Lyy': 'ʿAlī', 'Kam': 'ʿUkām', 'al-Hady': 'al-Hādī',
+    'al-Aymary': 'al-Anmārī', 'al-Aimary': 'al-Anmārī', 'Ysr': 'Yusr', 'Mws': 'Mūsā', 'Bkrah': 'Bakrah', 'Kbshah': 'Kabshah', 'Asamah': 'Usāmah',
+    'Amamah': 'Umāmah', 'Llh': 'Allāh', 'Lbabah': 'Lubābah', 'Mr': 'ʿUmar', 'Zyd': 'Zayd', 'Ysar': 'Yasār', 'Khald': 'Khālid', 'Malk': 'Mālik',
+    'Talb': 'Ṭālib', 'al-Harth': 'al-Ḥārith', 'Slmah': 'Salamah', 'Thabt': 'Thābit',
+    'al-Hkm': 'al-Ḥakam', "L'm": 'Lām', 'Jrthwm': 'Jurthūm', 'Nashr': 'Nāshir', 'Jbl': 'Jabal', 'Skhr': 'Ṣakhr', "Mhm'": 'Mujammiʿ', "S'dy": 'Saʿīd',
+    'Mghfl': 'Mughaffal', "M'd": 'Maʿd', "M'dykrb": 'Maʿdīkarib', "al-Tab'y": 'at-Tābiʿī', "M'yt": 'Muʿayṭ', 'al-Asydy': 'al-Usayyidī',
+    'al-Asyda': 'al-Usayyidī', "Khnsa'": 'Khansāʾ', 'Khdham': 'Khidhām', 'Khdyh': 'Khadīj', 'Tym': 'Taym', 'Mrah': 'Murrah', "L'y": 'Luʾayy',
+    "L'a": 'Luʾayy', 'al-Hmdhany': 'al-Hamdānī', 'al-Nkhfy': 'an-Nakhaʿī', "al-Fjy'": 'al-Fujayʿ', "Raf'": 'Rāfiʿ', "M'adh": 'Muʿādh',
+    'al-Huraqah': 'al-Ḥuraqah', 'Ahyb': 'Uhayb', 'Mnaf': 'Manāf', 'Klab': 'Kilāb', 'Rzah': 'Rizāḥ', 'al-Za': 'al-ʿUzzā', "N'amah": 'Naʿāmah',
+    'Hydah': 'Ḥaydah', 'Qbah': 'ʿUqbah', 'Arfjah': 'ʿArfajah', 'Bdallh': 'ʿAbdullāh', "R'ybah": 'Ruwaybah', "Abys'yd": 'Abū Saʿīd', 'Thryah': 'Thurayyah',
+    'al-Atwl': 'al-Aṭwal',
+}
+VOWELLESS = re.compile(r"(?i)^(?:a\w{1,2}-)?(?:[^aeiouāīū]*|.*[^aeiouāīūy]y)$|[bcdfghjklmnpqrstvwxzḥṣḍṭẓ]{4}")
+
+
+# أسيد is two names.
+WHOLE = {"Asyd ibn Abi Asyd al-Tab'y": 'Asīd ibn Abī Asīd at-Tābiʿī', 'Abu Yahya Asyd ibn Hdyr': 'Abū Yaḥyā Usayd ibn Ḥuḍayr',
+         'Hdhyfah ibn Asyd al-Ghifari': 'Ḥudhayfah ibn Asīd al-Ghifārī', "Abu Rfa'ah Tmym ibn Asyd": 'Abū Rifāʿah Tamīm ibn Usayd'}
+
+
+def vowelless(word):
+    return bool(VOWELLESS.search(re.sub('sh|kh|th|dh|gh', 'b', word)))
+
+
+def joined_name(source, words, plain, whole):
+    """The old English word by word: by hand, as the vowelled narrators have it, as the Arabic reads."""
+    if source in WHOLE:
+        return WHOLE[source]
+    parts, read, heard = source.split(), plain.split(), whole.split()
+    out = []
+    for at, one in enumerate(parts):
+        known = words.get(loose(one))
+        arabic = heard[at] if len(heard) == len(parts) else ''
+        if one in BY_HAND:
+            out.append(BY_HAND[one])
+        elif arabic and arabic != read[at]:
+            out.append(arabic)
+        elif known and not vowelless(known.most_common(1)[0][0]):
+            out.append(known.most_common(1)[0][0])
+        elif arabic and not vowelless(arabic):
+            out.append(arabic)
+        else:
+            out.append(M.mark(one))
+    text = ' '.join(out)
+    return text[:1].upper() + text[1:] if text and source[:1].isupper() else text
+
+
+def parsed_narrator(row_id, payload):
+    cursor = PACKS.Cursor(payload)
+    name = cursor.string().decode('utf-8')
+    cursor.p += 16 + 24
+    books = cursor.u8()
+    cursor.p += 4 * books + 1          # the counts, and the generation
+    head = payload[:cursor.p]
+    english = cursor.string().decode('utf-8')
+    tail = payload[cursor.p:]
+    key = cursor.string().decode('utf-8')
+    forms = []
+    for _ in range(cursor.u16()):
+        form = cursor.string().decode('utf-8')
+        forms.append((form, cursor.u32()))
+    assert cursor.remaining == 0
+    return {'id': row_id, 'name': name, 'english': english, 'key': key, 'forms': forms, 'head': head, 'tail': tail}
+
+
+# Names the narrator index has under another form, or not at all.
+PHRASE_WORDS = {
+    "Sha'tha'": 'Shaʿthāʾ', "Na'amah": 'Naʿāmah', 'Tuwalah': 'Ṭuwālah', "Sa'idi": 'Sāʿidī', "Suwa'ah": 'Suwāʾah', "Dhu'aib": 'Dhuʾayb',
+    'Sadus': 'Sadūs', 'Dil': 'Dīl', 'Huraish': 'Ḥuraysh', 'Judham': 'Judhām', 'Juhainah': 'Juhaynah', "Rib'i": 'Ribʿī', 'Hirash': 'Ḥirāsh',
+    'Khadij': 'Khadīj', 'Makith': 'Makīth', 'Ujrah': 'ʿUjrah', 'Khazim': 'Khāzim', 'Hims': 'Ḥimṣ', 'Nufail': 'Nufayl', "A'idh Allah": 'ʿĀʾidh Allāh',
+    'Shufai': 'Shufayy', 'Dukain': 'Dukayn', 'Wahshiyyah': 'Waḥshiyyah', 'Taimiyyin': 'Taymiyyīn', 'Simnani': 'Simnānī', 'Arim': 'ʿĀrim',
+    'Ubai': 'Ubayy', 'Ibna Muhammad': 'ibnā Muḥammad', 'Hajjah': 'Ḥajjāj', "Ala'": 'ʿAlāʾ', "Zakariyya'": 'Zakariyyā',
+}
+
+
+def phrase(english, words, key):
+    """Those first, then the word list, then the narrators' own spellings for a name it does not know."""
+    if MARKED.search(english):
+        return english
+    text = english
+    for old, new in PHRASE_WORDS.items():
+        text = re.sub(rf"(?<![\w'ʿʾ]){re.escape(old)}(?![\w'ʿʾ])", new, text)
+    if 'عامر' in key:
+        text = re.sub(r'(?<!Umm )\bAmir\b', 'ʿĀmir', text)
+    text = M.mark(text)
+
+    def known(match):
+        found = words.get(loose(match.group(0)))
+        return found.most_common(1)[0][0] if found and match.group(0) not in ('Ibn', 'Bint') else match.group(0)
+    return re.sub(r"(?<![\wʿʾ])(?:a[a-zṣḍṭẓ]{1,2}-)?[A-Z][a-z']+(?![\wʿʾ])", known, text)
+
+
+def chain_phrases(step, words, write):
+    """The chains' own English for what they describe ("his father") or write by another name."""
+    import build_hadith_chains as CHAINS
+    eager, blocks, fields = CHAINS.read_container(step.path)
+    at = fields[6]                       # the block after the books
+    lines = blocks[at].decode('utf-8').split('\n')
+    out = []
+    for line in lines:
+        key, english = line.split('\t')
+        out.append(key + '\t' + step.note(english, phrase(english, words, key)))
+    if step.changes and write:
+        blocks[at] = '\n'.join(out).encode('utf-8')
+        CHAINS.write_container(step.path, eager, blocks, fields[6], fields[7])
+        assert CHAINS.read_container(step.path)[:2] == (eager, blocks)
+
+
+# ------------------------------------------------------------------------------------------ all of them
+
+JSON_PACKS = [('Islam/HisnDuas.json.xz', hisn), ('Islam/DailyReminders.json.xz', daily), ('Islam/Miracles.json.xz', miracles),
+              ('Islam/NamesDetails.json.xz', names_details), ('Quran/AyahThemes.json.xz', ayah_themes),
+              ('Quran/SurahSections.json.xz', surah_sections), ('Quran/QuranTopics.json.xz', quran_topics),
+              ('Quran/ThematicTopics.json.xz', thematic_topics), ('Quran/QuranVocabulary.json.xz', vocabulary),
+              ('Quran/QiraatVariants.json.xz', variants), ('Hadith/HadithTopics.json.xz', hadith_topics),
+              ('Quran/TajweedLessons.json.xz', lessons)]
+
+
+def all_steps(write):
+    steps = [Step(path).json(change, write) for path, change in JSON_PACKS]
+    steps += [Step(path.relative_to(DATA)).json(legend, write) for path in sorted((DATA / 'Quran').glob('Tajweed*.json.deflate'))]
+    text = Step('Quran/quran.qpk')
+    cards = quran_pack(text, write)
+    steps += [text, Step('Quran/WordByWord.json.xz').json(word_by_word(cards), write),
+              Step('Quran/WordOfDay.json.xz').json(word_of_day(cards), write)]
+    names = Step('namesofallah.qpk')
+    records = names_pack(names, write)
+    names_fallback(records, names.note, write)
+    steps.append(names)
+    steps += hadith_books(write) + [arabic_grades(Step('Hadith/HadithArabicGrades.bin'), write),
+                                   chapter_headings(Step('Hadith/HadithChapterHeadings.bin'), write)]
+    people = Step('Hadith/HadithNarrators.qpk')
+    words = narrators(people, write)
+    chains = Step('Hadith/HadithChains.qpk')
+    chain_phrases(chains, words, write)
+    return steps + [people, chains]
+
+
+if __name__ == '__main__':
+    raise SystemExit('run Scripts/transliteration_marks.py --packs')

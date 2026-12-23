@@ -1,0 +1,434 @@
+[
+ {
+  "theme": "gentleness",
+  "section": "Gentleness with one who errs",
+  "severity": "minor",
+  "before": "He said they had been sent to make things easy for people, not difficult, and to calm them, not drive them away. ['Sahih al-Bukhari 6128', 'Sahih al-Bukhari 6125']",
+  "after": "He said they had been sent to make things easy for people, not difficult, and said to calm people, not drive them away. ['Sahih al-Bukhari 6128', 'Sahih al-Bukhari 6125']",
+  "why": "6125 is a command to people, not part of what he said they were sent for."
+ },
+ {
+  "theme": "good-character",
+  "section": "Its weight and its reward",
+  "severity": "minor",
+  "before": "SHOWN Jami` at-Tirmidhi 2004: was asked about that for which people are admitted into Paradise the most, so he said: \"Taqwa of Allah, and good character.\"",
+  "after": "SHOWN Jami` at-Tirmidhi 2004: the Messenger of Allah was asked about that for which people are admitted into Paradise the most, so he said: \"Taqwa of Allah, and good character.\"",
+  "why": "The run had lost who was asked."
+ },
+ {
+  "theme": "brotherhood",
+  "section": "Loving one another for Allah's sake",
+  "severity": "should",
+  "before": "SHOWN Sahih al-Bukhari 16: Who loves a person and he loves him only for Allah's sake.",
+  "after": "SHOWN Sahih al-Bukhari 16: will have the sweetness (delight) of faith: 1. The one to whom Allah and His Apostle becomes dearer than anything else. 2. Who loves a person and he loves him only for Allah's sake.",
+  "why": "A fragment that said nothing alone: what such love brings (the sweetness of faith) was cut off."
+ },
+ {
+  "theme": "kindness-to-animals",
+  "section": "Cruelty that was forbidden",
+  "severity": "should",
+  "before": "He cursed whoever mutilates a living animal, and said a woman entered the Fire because of a cat she tied up without food. ['Sahih al-Bukhari 5515', 'Sahih al-Bukhari 3318']",
+  "after": "He cursed whoever mutilates a living animal, and said a woman entered the Fire for tying up a cat without feeding it or letting it find food. ['Sahih al-Bukhari 5515', 'Sahih al-Bukhari 3318']",
+  "why": "Half of her wrong was missing: she also did not set the cat free to find food."
+ },
+ {
+  "theme": "kindness-to-animals",
+  "section": "Cruelty that was forbidden",
+  "severity": "minor",
+  "before": "SHOWN Sahih Muslim 2116a: forbade (the animals to be beaten) on the face or cauterisation on the face.",
+  "after": "SHOWN Sahih Muslim 2116a: Allah's Messenger (ﷺ) forbade (the animals to be beaten) on the face or cauterisation on the face.",
+  "why": "The run had lost who forbade it."
+ },
+ {
+  "theme": "hope-in-allah",
+  "section": "Hope together with fear",
+  "severity": "should",
+  "before": "Allah says that He is the Forgiving, the Merciful, and that His punishment is the painful punishment. ['15:49', '15:50'] | When a dying young man said he hoped in Allah and feared his sins, the Prophet (ﷺ) said Allah grants a worshipper who holds both at such a time what he hopes, and safety from what he fears. ['Jami` at-Tirmidhi 983']",
+  "after": "Allah calls Himself the Forgiving, the Merciful, and His punishment the painful punishment. ['15:49', '15:50'] | Of a dying young man who hoped in Allah and feared his sins, the Prophet (ﷺ) said Allah grants such a heart what it hopes, and safety from what it fears. ['Jami` at-Tirmidhi 983'] | He also said a disbeliever who knew all of Allah's mercy would not lose hope of Paradise. ['Sahih al-Bukhari 6469']",
+  "why": "The shown words of 6469 hold only its frightening half (a believer would not feel safe); the hopeful half is now said. The other two sentences are shortened to make room."
+ },
+ {
+  "theme": "hope-in-allah",
+  "section": "Hope together with fear",
+  "severity": "should",
+  "before": "SHOWN Jami` at-Tirmidhi 983: Allah will grant him what he hopes and make him safe from what he fears.\"",
+  "after": "SHOWN Jami` at-Tirmidhi 983: These two will not be gathered in a worshipper's heart at a time such as this, except that Allah will grant him what he hopes and make him safe from what he fears.",
+  "why": "\"Allah will grant him what he hopes\" had lost its condition (both hope and fear in the heart, at such a time)."
+ },
+ {
+  "theme": "hope-in-allah",
+  "section": "Hope for the one who sinned",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) told of a man who had killed a hundred people: a scholar told him he could repent, he set out for a land of worship, died on the way, and the angels of mercy took him. ['Sahih Muslim 2766a']",
+  "after": "The Prophet (ﷺ) told of a man who had killed a hundred people: a scholar told him he could repent, he set out, died on the way, and the angels of mercy took him. ['Sahih Muslim 2766a'] | Scholars say someone who repents sincerely and slips again can repent again. []",
+  "why": "The shown words of 3:135 say \"do not persist\", which someone who falls into the same sin again reads as a closed door. The story is shortened by one clause to make room."
+ },
+ {
+  "theme": "repentance",
+  "section": "The call to repent",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars say someone who repents sincerely and slips again can repent again. []",
+  "why": "Someone who falls into the same sin again asks this and no sentence answered; \"sincere repentance\" is easily misread as repentance that is never needed twice."
+ },
+ {
+  "theme": "repentance",
+  "section": "Allah accepts repentance",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said He stretches out His Hand at night for those who sinned by day, and by day for those who sinned at night, until the sun rises from the west. ['Sahih Muslim 2759a']",
+  "after": "The Prophet (ﷺ) said He stretches out His Hand by night and by day for those who sinned to repent, until the sun rises from the west. ['Sahih Muslim 2759a'] | Scholars say someone who repents sincerely and slips again can repent again. []",
+  "why": "\"Stays guided\" alone can read as a closed door to someone who slips again. The second sentence is shortened to make room."
+ },
+ {
+  "theme": "repentance",
+  "section": "Allah accepts repentance",
+  "severity": "should",
+  "before": "SHOWN Sahih Muslim 2759a: Stretches out His Hand during the night so that the people may repent for the fault committed from dawn till dusk",
+  "after": "SHOWN Sahih Muslim 2759a: Allah, the Exalted and Glorious, Stretches out His Hand during the night so that the people may repent for the fault committed from dawn till dusk",
+  "why": "The run had lost its subject, Allah."
+ },
+ {
+  "theme": "repentance",
+  "section": "What repentance requires",
+  "severity": "serious",
+  "before": "Allah describes people who seek His forgiveness and do not knowingly persist in what they did, who repent soon after, and who correct themselves. ['3:135', '4:17', '16:119'] | Whoever wronged another person should ask that person's forgiveness before the Day of Resurrection. ['Sahih al-Bukhari 2449']",
+  "after": "Allah accepts it only from those who do wrong in ignorance and repent soon after, and speaks of people who correct themselves and do not knowingly persist. ['4:17', '16:119', '3:135'] | Scholars explain \"in ignorance\" as covering sins done knowingly, and \"soon after\" as any time before death. [] | Whoever wronged someone should ask their forgiveness before the Day of Resurrection. ['Sahih al-Bukhari 2449']",
+  "why": "4:17 says repentance is accepted ONLY from those who do wrong \"in ignorance\" and repent \"soon after\": the sentence left both limits out, yet the shown words have them, and alone they shut the door on anyone who sinned knowingly or waited years. Said plainly, with the well-known explanation of both phrases."
+ },
+ {
+  "theme": "repentance",
+  "section": "Until when it is accepted",
+  "severity": "should",
+  "before": "Repentance is accepted as long as the soul has not reached the throat, the Prophet (ﷺ) said, and until the sun rises from the west. ['Jami` at-Tirmidhi 3537', 'Sahih Muslim 2703'] | Allah says it is not accepted from those who go on doing evil until death comes and only then say, \"Indeed, I have repented now,\" or who die as disbelievers. ['4:18']",
+  "after": "Repentance is accepted until the soul reaches the throat, the Prophet (ﷺ) said, and until the sun rises from the west. ['Jami` at-Tirmidhi 3537', 'Sahih Muslim 2703'] | Allah says it is not accepted from those who go on doing evil until death comes and only then repent, or who die as disbelievers. ['4:18'] | Scholars say someone who repents sincerely and slips again can repent again. []",
+  "why": "\"Those who go on doing evil until death comes\" reads as a verdict on someone who keeps falling and repenting. The quotation is dropped (it stands in the shown words) to make room."
+ },
+ {
+  "theme": "remembrance-of-allah",
+  "section": "Remember Allah often",
+  "severity": "should",
+  "before": "SHOWN Sahih Muslim 2676: They are those males and females who remember Allah much.",
+  "after": "SHOWN Sahih Muslim 2676: Mufarradun have gone ahead. They (the Companions of the Holy Prophet) said: Allah's Messenger, who are Mufarradun? He said: They are those males and females who remember Allah much.",
+  "why": "\"They are those...\" had lost who \"they\" are and why it matters."
+ },
+ {
+  "theme": "remembrance-of-allah",
+  "section": "Gatherings of remembrance",
+  "severity": "minor",
+  "before": "SHOWN Sahih Muslim 2700a: surrounded by angels and covered by Mercy, and there descends upon them tranquillity as they remember Allah, and Allah makes a mention of them to those who are near Him.",
+  "after": "SHOWN Sahih Muslim 2700a: they are surrounded by angels and covered by Mercy, and there descends upon them tranquillity as they remember Allah, and Allah makes a mention of them to those who are near Him.",
+  "why": "The run had lost its subject."
+ },
+ {
+  "theme": "remembrance-of-allah",
+  "section": "Turning away from His remembrance",
+  "severity": "serious",
+  "before": "Whoever turns away from it will have a depressed life and be raised blind, and a devil becomes the companion of whoever is blinded from it. ['20:124', '43:36']",
+  "after": "Whoever turns away from it will have a \"depressed life\" (a narrow, hard one) and be raised blind, and a devil becomes the companion of whoever is blinded from it. ['20:124', '43:36']",
+  "why": "Someone ill with depression reads \"a depressed life\" as a verdict on their illness; the word there means a narrow, hard life, and that is now said beside it."
+ },
+ {
+  "theme": "steadfastness",
+  "section": "The command to remain upright",
+  "severity": "minor",
+  "before": "The Prophet said people will not manage every act of virtue, and that prayer is the best of their deeds. ['Sunan Ibn Majah 277']",
+  "after": "The Prophet said to hold to righteousness though you cannot do every act of virtue, and that prayer is the best of deeds. ['Sunan Ibn Majah 277']",
+  "why": "The command itself (hold to righteousness) was left out, so the sentence read as an excuse."
+ },
+ {
+  "theme": "steadfastness",
+  "section": "Asking Allah to keep the heart firm",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) often asked Allah, the Changer of hearts, to keep his heart strong upon His religion. ['Jami` at-Tirmidhi 2140']",
+  "after": "In a narration some grade weak, the Prophet (ﷺ) often asked Allah, the Changer of hearts, to keep his heart strong upon His religion. ['Jami` at-Tirmidhi 2140']",
+  "why": "Tirmidhi 2140 is graded weak by one of three graders and carries this sentence alone; the rule is that such a narration is named."
+ },
+ {
+  "theme": "steadfastness",
+  "section": "Holding firm under trial",
+  "severity": "serious",
+  "before": "Scholars say someone forced to deny faith in words only is not blamed. []",
+  "after": "Scholars say someone forced to deny the faith, while the heart stays sure of it, is not blamed. []",
+  "why": "\"In words only\" left the condition unsaid: the heart stays sure of the faith."
+ },
+ {
+  "theme": "steadfastness",
+  "section": "Holding firm under trial",
+  "severity": "should",
+  "before": "SHOWN Sahih Muslim 118: a man would be a Muslim in the morning and an unbeliever in the evening or he would be a believer in the evening and an unbeliever in the morning",
+  "after": "SHOWN Sahih Muslim 118: he would be a believer in the evening and an unbeliever in the morning, and would sell his faith for worldly goods.",
+  "why": "Cut before the half that explains it: such a person sells the faith for worldly goods. Alone it frightened anyone who doubts or is forced."
+ },
+ {
+  "theme": "reconciling-people",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said that putting things right between people is higher in degree than fasting, prayer and charity. ['Sunan Abi Dawud 4919']",
+  "after": "He promises a great reward to whoever urges people to reconcile, seeking His approval. ['4:114']",
+  "why": "Abi Dawud 4919 is graded weak by one of three graders, and without the scholars' explanation (given only in its section) an opening that ranks peacemaking above prayer misleads. 4:114 carries the point instead."
+ },
+ {
+  "theme": "reconciling-people",
+  "section": "Its rank among good deeds",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said putting things right between people is higher in degree than fasting, prayer and charity, and that spoiling relations is \"the shaver,\" meaning it destroys. ['Sunan Abi Dawud 4919']",
+  "after": "In a narration some grade weak, the Prophet (ﷺ) said putting things right between people is higher in degree than fasting, prayer and charity, and that spoiling relations is \"the shaver,\" meaning it destroys. ['Sunan Abi Dawud 4919']",
+  "why": "Abi Dawud 4919 is graded weak by one of three graders and carries this sentence alone."
+ },
+ {
+  "theme": "reconciling-people",
+  "section": "Its rank among good deeds",
+  "severity": "should",
+  "before": "SHOWN Sunan Abi Dawud 4919: It is putting things right between people, spoiling them is the shaver (destructive).",
+  "after": "SHOWN Sunan Abi Dawud 4919: something more excellent in degree than fasting, prayer and almsgiving (sadaqah)? The people replied: Yes, Prophet of Allah! He said: It is putting things right between people, spoiling them is the shaver (destructive).",
+  "why": "\"It is putting things right\" had lost what \"it\" is."
+ },
+ {
+  "theme": "reconciling-people",
+  "section": "Good words said to make peace",
+  "severity": "should",
+  "before": "A narrator said he heard of leave for this only in battle, making peace, and what husband and wife say to each other. ['Sahih Muslim 2605a']",
+  "after": "A narrator said he had heard of lying being allowed in only three cases: battle, making peace, and what husband and wife say to each other. ['Sahih Muslim 2605a']",
+  "why": "The passage calls it lying; \"leave for this\" hid the hard word."
+ },
+ {
+  "theme": "reconciling-people",
+  "section": "Peace between husband and wife",
+  "severity": "serious",
+  "before": "If a split between husband and wife is feared, Allah says to send an arbitrator from his family and one from hers; if both want to reconcile, He will bring it about. ['4:35'] | If a wife fears contempt or neglect from her husband, there is no sin in their agreeing on terms, and settlement is best. ['4:128']",
+  "after": "When a split between husband and wife is feared, Allah says to send an arbitrator from each family; if both want to reconcile, He will bring it about. ['4:35'] | If a wife fears contempt or neglect, the two may agree on terms, and settlement is best. ['4:128'] | Scholars say a wife who is being harmed may seek safety and a judge's help. []",
+  "why": "\"Settlement is best\", read by someone being hurt at home, says stay and settle. The two verses are said in fewer words and a safeguard is added."
+ },
+ {
+  "theme": "reconciling-people",
+  "section": "When two are not speaking",
+  "severity": "should",
+  "before": "SHOWN Sahih Muslim 2565a: the person in whose (heart) there is rancour against his brother. And it would be said: Look towards both of them until there is reconciliation",
+  "after": "SHOWN Sahih Muslim 2565a: every servant (of Allah) is granted pardon who does not associate anything with Allah except the person in whose (heart) there is rancour against his brother.",
+  "why": "The run had lost its \"except\": what is held back from such a person."
+ },
+ {
+  "theme": "helping-others",
+  "section": "Everyday help counted as charity",
+  "severity": "should",
+  "before": "SHOWN Sahih al-Bukhari 6022: \"Then he should help the oppressed unhappy person (by word or action or both).\"",
+  "after": "SHOWN Sahih al-Bukhari 6022: \"If he cannot work or does not work?\" He said, \"Then he should help the oppressed unhappy person (by word or action or both).\"",
+  "why": "\"Then he should...\" had lost its \"if he cannot work\"."
+ },
+ {
+  "theme": "visiting-the-sick",
+  "section": "A right one Muslim owes another",
+  "severity": "minor",
+  "before": "SHOWN Sahih al-Bukhari 1240: \"The rights of a Muslim on the Muslims are five: to respond to the salaam, visiting the sick, to follow the funeral processions, to accept an invitation",
+  "after": "SHOWN Sahih al-Bukhari 1240: \"The rights of a Muslim on the Muslims are five: to respond to the salaam, visiting the sick, to follow the funeral processions, to accept an invitation, and to reply to those who sneeze.",
+  "why": "\"Are five\" was followed by four: the fifth was cut."
+ },
+ {
+  "theme": "visiting-the-sick",
+  "section": "The reward of the visit",
+  "severity": "should",
+  "before": "SHOWN Sahih Muslim 2569: were you not aware of this that if you had visited him, you would have found Me by him?",
+  "after": "SHOWN Sahih Muslim 2569: such and such servant of Mine was sick but you did not visit him and were you not aware of this that if you had visited him, you would have found Me by him?",
+  "why": "\"If you had visited him\" had lost who he is."
+ },
+ {
+  "theme": "visiting-the-sick",
+  "section": "The reward of the visit",
+  "severity": "minor",
+  "before": "SHOWN Sunan Ibn Majah 1442: Whoever comes to his Muslim brother and visits him (when he is sick), he is walking among the harvest of Paradise until he sits down",
+  "after": "SHOWN Sunan Ibn Majah 1442: Whoever comes to his Muslim brother and visits him (when he is sick), he is walking among the harvest of Paradise until he sits down, and when he sits down he is covered with mercy.",
+  "why": "Cut at \"until he sits down\", as if the reward stopped there."
+ },
+ {
+  "theme": "purifying-the-heart",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said Allah looks at hearts and deeds, not at faces and wealth, and that when a person leaves a sin, seeks forgiveness and repents, the heart is polished clean. ['Sahih Muslim 2564c', 'Jami` at-Tirmidhi 3334']",
+  "after": "The Prophet (ﷺ) said Allah looks at hearts and deeds, not at faces and wealth. ['Sahih Muslim 2564c'] | In a narration some grade weak, he said that leaving a sin, seeking forgiveness and repenting polish the heart clean. ['Jami` at-Tirmidhi 3334']",
+  "why": "Tirmidhi 3334 is graded weak by one of five graders and carries this claim alone; split so that the sound narration beside it is not called weak."
+ },
+ {
+  "theme": "purifying-the-heart",
+  "section": "The diseases of the heart",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said a sin leaves a black spot on the heart, which spreads if the person returns to the sin; when he leaves it, seeks forgiveness and repents, the heart is polished clean. ['Jami` at-Tirmidhi 3334']",
+  "after": "In a narration some grade weak, the Prophet (ﷺ) said a sin leaves a black spot on the heart, which spreads if the person returns to it; when he leaves it, seeks forgiveness and repents, the heart is polished clean. ['Jami` at-Tirmidhi 3334']",
+  "why": "Tirmidhi 3334 is graded weak by one of five graders and carries this sentence alone."
+ },
+ {
+  "theme": "purifying-the-heart",
+  "section": "Asking Allah for a pure heart",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) used to ask Allah to give his soul righteousness and purify it, calling Him the Best Purifier, and to keep his heart strong upon His religion. ['Sahih Muslim 2722', 'Jami` at-Tirmidhi 2140']",
+  "after": "The Prophet (ﷺ) used to ask Allah to give his soul righteousness and purify it, calling Him the Best Purifier. ['Sahih Muslim 2722'] | In a narration some grade weak, he often asked Him to keep his heart strong upon His religion. ['Jami` at-Tirmidhi 2140']",
+  "why": "Tirmidhi 2140 is graded weak by one of three graders; split so that the sound narration beside it is not called weak."
+ },
+ {
+  "theme": "ihsan-and-watchfulness",
+  "section": "Fearing Allah when alone",
+  "severity": "serious",
+  "before": "He also said to follow an evil deed with a good one, to wipe it out. ['Jami` at-Tirmidhi 1987']",
+  "after": "Scholars explain that this is not about someone who slips and repents. [] | He also said a good deed after an evil one wipes it out. ['Jami` at-Tirmidhi 1987']",
+  "why": "Someone with a private sin they fight reads that their good deeds are dust: a closed door. It is about those who cross His limits, not those who slip and repent, as scholars explain."
+ },
+ {
+  "theme": "ihsan-and-watchfulness",
+  "section": "Taking oneself to account",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) related that Allah records people's deeds and repays them, so whoever finds other than good should blame only himself. ['Sahih Muslim 2577a']",
+  "after": "The Prophet (ﷺ) related that Allah records people's deeds and repays them: whoever finds good should praise Him, and whoever finds other than that should blame only himself. ['Sahih Muslim 2577a']",
+  "why": "Only the harsh half was told; the narration first says whoever finds good should praise Allah."
+ },
+ {
+  "theme": "good-deeds",
+  "section": "Good deeds and faith",
+  "severity": "serious",
+  "before": "SHOWN Sahih Muslim 2808a: when it would be the Hereafter, he would find no virtue for which he should be rewarded.",
+  "after": "SHOWN Sahih Muslim 2808a: Allah does not treat a believer unjustly in regard to his virtues. He would confer upon him (His blessing) in this world and would give him reward in the Hereafter.",
+  "why": "The run had lost its subject (the non-believer), so a believer read that he would find no reward in the Hereafter. The believer's half is shown; the other half is said in the sentence."
+ },
+ {
+  "theme": "deeds-that-erase-sins",
+  "section": "Good deeds do away with bad ones",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars say major sins also need repentance. []",
+  "why": "Cheaper than the passage makes it: 526 itself limits this to small sins. Same safeguard as in the later sections."
+ },
+ {
+  "theme": "deeds-that-erase-sins",
+  "section": "Wuḍūʾ and the prayers",
+  "severity": "should",
+  "before": "SHOWN Sahih Muslim 251a: Performing the ablution thoroughly despite odds, tranverside of more paces towards the mosque, and waiting for the next prayer after observing a prayer",
+  "after": "SHOWN Sahih Muslim 251a: that by which Allah obliterates the sins and elevates the ranks (of a man). They (the hearers) said: Yes, Messenger of Allah. He said: Performing the ablution thoroughly despite odds",
+  "why": "A list with nothing said of it: that it obliterates sins was cut off."
+ },
+ {
+  "theme": "deeds-that-erase-sins",
+  "section": "Words of remembrance",
+  "severity": "should",
+  "before": "SHOWN Sahih Muslim 597a: his sins will be forgiven even If these are as abundant as the foam of the sea.",
+  "after": "SHOWN Sahih Muslim 597a: If anyone extols Allah after every prayer thirty-three times, and praises Allah thirty-three times, and declares His Greatness thirty-three times",
+  "why": "\"His sins will be forgiven\" had lost its \"if\": shown alone it promised it for nothing. The deed is shown; the sentence says the reward."
+ },
+ {
+  "theme": "deeds-that-erase-sins",
+  "section": "Words of remembrance",
+  "severity": "should",
+  "before": "SHOWN Sahih al-Bukhari 6403: one hundred good deeds will be written in his accounts, and one hundred sins will be deducted from his accounts",
+  "after": "SHOWN Sahih al-Bukhari 6403: Whoever says: \"La ilaha illal-lah wahdahu la sharika lahu, lahu-l-mulk wa lahul- hamd wa huwa 'ala kulli shai'in qadir,\" one hundred times will get the same reward as given for manumitting ten slaves",
+  "why": "A reward without the deed that earns it, and no word of whose it is."
+ },
+ {
+  "theme": "judging-others",
+  "section": "Taken by outward deeds",
+  "severity": "should",
+  "before": "When a man was called a hypocrite, the Prophet (ﷺ) replied that he says none may be worshipped but Allah. ['Sahih al-Bukhari 6938']",
+  "after": "When a man was called a hypocrite, the Prophet (ﷺ) replied that he says, only for Allah's sake, that none may be worshipped but Him. ['Sahih al-Bukhari 6938']",
+  "why": "A dropped condition: he says it only for Allah's sake."
+ },
+ {
+  "theme": "judging-others",
+  "section": "Taken by outward deeds",
+  "severity": "minor",
+  "before": "SHOWN Sahih al-Bukhari 2458: \"I am only a human being, and opponents come to me (to settle their problems); maybe someone amongst you can present his case more eloquently than the other",
+  "after": "SHOWN Sahih al-Bukhari 2458: \"I am only a human being, and opponents come to me (to settle their problems); maybe someone amongst you can present his case more eloquently than the other, whereby I may consider him true",
+  "why": "Cut before its point: he judges by what he hears."
+ },
+ {
+  "theme": "judging-others",
+  "section": "Not declaring who is forgiven or doomed",
+  "severity": "minor",
+  "before": "Someone may seem to do the deeds of Paradise's people and be of the Fire, or the reverse. ['Sahih al-Bukhari 2898']",
+  "after": "Someone may seem to people to do the deeds of Paradise's people yet be of the Fire, or the reverse. ['Sahih al-Bukhari 2898']",
+  "why": "\"To the people\" is the point of the narration and was missing."
+ },
+ {
+  "theme": "judging-others",
+  "section": "Not declaring who is forgiven or doomed",
+  "severity": "serious",
+  "before": "SHOWN Sahih Muslim 2621: Who is he who adjures about Me that I would not grant pardon to so and so; I have granted pardon to so and so and blotted out his deeds",
+  "after": "SHOWN Sahih Muslim 2621: I have granted pardon to so and so and blotted out his deeds (who took an oath that I would not grant pardon to him).",
+  "why": "\"Blotted out his deeds\" read as the deeds of the man who was pardoned; the words that say whose they are had been cut."
+ },
+ {
+  "theme": "judging-others",
+  "section": "Calling a Muslim a disbeliever",
+  "severity": "should",
+  "before": "Scholars explain that the sin of such words falls on the accuser, and leave ruling on anyone's faith to qualified judges. []",
+  "after": "Scholars explain that the sin of such words falls on the accuser, without putting him outside Islam, and leave ruling on anyone's faith to qualified judges. []",
+  "why": "The shown words say \"surely one of them is such (i.e., a Kafir)\"; a reader who once said it must know that the sin returns to him, not that he has left Islam."
+ },
+ {
+  "theme": "judging-others",
+  "section": "Calling a Muslim a disbeliever",
+  "severity": "should",
+  "before": "SHOWN Sahih al-Bukhari 6045: accuses him of Kufr, such an accusation will revert to him (i.e. the accuser) if his companion (the accused) is innocent.\"",
+  "after": "SHOWN Sahih al-Bukhari 6045: \"If somebody accuses another of Fusuq (by calling him 'Fasiq' i.e. a wicked person) or accuses him of Kufr, such an accusation will revert to him (i.e. the accuser) if his companion (the accused) is innocent.\"",
+  "why": "The run had lost its \"if somebody accuses another\"."
+ },
+ {
+  "theme": "judging-others",
+  "section": "Calling a Muslim a disbeliever",
+  "severity": "should",
+  "before": "SHOWN Sahih Muslim 60b: it returned to him (to the man who labeled it on his brother Muslim).",
+  "after": "SHOWN Sahih Muslim 60b: If it were so, as he asserted (then the unbelief of man was confirmed but if it was not true), then it returned to him (to the man who labeled it on his brother Muslim).",
+  "why": "The run had lost its \"if it was not true\"."
+ },
+ {
+  "theme": "covering-faults",
+  "section": "Whoever covers a Muslim, Allah covers him",
+  "severity": "serious",
+  "before": "Scholars say this is for private slips, never for hiding harm done to someone. []",
+  "after": "Scholars say this is for private slips, never for hiding harm done to you, a child or anyone else. []",
+  "why": "Someone being hurt, or who knows of a child being hurt, must see themselves in the limit; \"someone\" left it open."
+ },
+ {
+  "theme": "covering-faults",
+  "section": "Not exposing or searching out faults",
+  "severity": "serious",
+  "before": "Scholars say this is for private slips, never for hiding harm done to someone. []",
+  "after": "Scholars say this is for private slips, never for hiding harm done to you, a child or anyone else. []",
+  "why": "Same safeguard, same words."
+ },
+ {
+  "theme": "covering-faults",
+  "section": "Not telling one's own sins",
+  "severity": "serious",
+  "before": "Scholars say this is about making sins public, not asking for help, and that repentance stays open. []",
+  "after": "Scholars say this means making one's own sins public, not seeking help or telling of harm done to you; repentance stays open. []",
+  "why": "\"Allah concealed your fault, conceal it yourself\" can be turned on a person who was abused; the limit now names telling of harm."
+ },
+ {
+  "theme": "covering-faults",
+  "section": "Overlooking people's slips",
+  "severity": "serious",
+  "before": "Allah tells people of virtue and wealth to keep giving to relatives, the needy and emigrants, and to pardon and overlook. ['24:22']",
+  "after": "Allah tells people of virtue and wealth to pardon and overlook. ['24:22'] | Scholars say this is for private slips, never for hiding harm done to you, a child or anyone else. []",
+  "why": "\"Pardon and overlook\" and \"forgive good people their slips\" had no limit for someone being harmed. The first sentence is shortened to make room."
+ },
+ {
+  "theme": "sincere-advice",
+  "section": "The prophets as sincere advisers",
+  "severity": "should",
+  "before": "One says that his advice, though he wished to give it, will not benefit them if Allah should intend to leave them in error. ['11:34']",
+  "after": "One says that his advice, though he wished to give it, will not benefit them if Allah should intend to put them in error. ['11:34']",
+  "why": "\"Leave them in error\" softened the verse: it says put."
+ },
+ {
+  "theme": "sincere-advice",
+  "section": "Advising leaders",
+  "severity": "should",
+  "before": "SHOWN Sunan Ibn Majah 230: Sincerity in doing an action for the sake of Allah; being sincere towards the rulers of the Muslims; and adhering to the Jama'ah (main body of the Muslims.\"",
+  "after": "SHOWN Sunan Ibn Majah 230: things because of which hatred does not enter the heart of a Muslim: Sincerity in doing an action for the sake of Allah; being sincere towards the rulers of the Muslims",
+  "why": "A bare list: what the three things do was cut off."
+ },
+ {
+  "theme": "cheerfulness-and-kind-words",
+  "section": "A cheerful face",
+  "severity": "serious",
+  "before": "Allah says not to turn your cheek toward people in contempt, for He does not like the boastful. ['31:18']",
+  "after": "In the Quran, Luqman says not to turn your cheek toward people in contempt, for Allah does not like the boastful. ['31:18']",
+  "why": "Wrong speaker: in 31:18 these are Luqman's words to his son, quoted by Allah."
+ }
+]

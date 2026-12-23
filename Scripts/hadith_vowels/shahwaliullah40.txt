@@ -1,0 +1,4 @@
+# The vowels of shahwaliullah40. Scripts/hadith_vowels.py says how this file is read and what it may change.
+11	5=أَخَاهُ 8=أَيَّامٍ
+27	2=عَلَى
+30	0=اِذَا

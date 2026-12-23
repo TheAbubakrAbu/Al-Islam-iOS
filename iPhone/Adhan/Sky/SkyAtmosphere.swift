@@ -28,7 +28,7 @@ enum SkyGradient {
         let top = components(colors.first ?? .black), bottom = components(colors.last ?? .black)
         let ground = min(max(ground, 0.2), 1)
         // A night sky has no pale band: lifting it would put fog over the stars.
-        let day = min(max((luminance(bottom) - 0.16) / 0.24, 0), 1)
+        let day = daylight(bottom)
         let haze = mix(blend(top, bottom, 0.46), (0.99, 0.95, 0.89), 0.20 * day)
         var stops: [Gradient.Stop] = [
             .init(color: color(top), location: 0),
@@ -47,23 +47,113 @@ enum SkyGradient {
         LinearGradient(stops: stops(colors, ground: ground), startPoint: .top, endPoint: .bottom)
     }
 
-    /// The sky behind the whole Adhan tab, with the shade its white text needs already in it.
+    /// The sky behind the whole Adhan tab: the period's colours at their full strength, only as light as white
+    /// text can stand on.
     ///
-    /// The page used to be the card's gradient under a black scrim. Black over an orange horizon is
-    /// brown, and most of the page is horizon, so every daytime page was brown from the prayer times
-    /// down. The shade is now a deep tone of the sky's own top colour, and the page stops short of the
-    /// horizon's full orange (the card shows that): blue, then rose, then dusk at the foot, where the
-    /// small captions sit.
+    /// Until 2026-12-22 the shade that text needs was mixed in: first black, then a deep tone of the top colour.
+    /// Either way a mixed shade takes the colour out as well, and from the prayer times down a day was mauve and
+    /// brown (Abu: "it looks fine but can be better ... make it look really damn nice"). Now a colour that is
+    /// too light is turned down with its strength kept, blue goes to gold by way of lilac and rose, and the
+    /// light itself is laid over it (`SkyPageLight`).
     static func page(_ colors: [Color]) -> LinearGradient {
+        LinearGradient(stops: pageTones(colors).map { .init(color: color($0.tone), location: $0.at) },
+                       startPoint: .top, endPoint: .bottom)
+    }
+
+    static func pageTones(_ colors: [Color]) -> [(at: CGFloat, tone: RGB)] {
         let top = components(colors.first ?? .black), bottom = components(colors.last ?? .black)
-        let shade = scaled(top, 0.30)
-        func stop(_ t: Double, _ depth: Double, _ location: CGFloat) -> Gradient.Stop {
-            .init(color: color(mix(blend(top, bottom, t), shade, depth)), location: location)
+        // Blue into paler blue (noon) goes on getting lighter. Blue into gold has its light at the foot instead.
+        let cool = coolness(bottom)
+        func tone(_ t: Double, light: Double, strength: Double) -> RGB {
+            vivid(dusk(road(top, bottom, t), light: light), strength)
         }
-        return LinearGradient(stops: [
-            stop(0, 0.22, 0), stop(0.18, 0.29, 0.24), stop(0.50, 0.40, 0.50),
-            stop(0.68, 0.50, 0.74), stop(0.58, 0.68, 1),
-        ], startPoint: .top, endPoint: .bottom)
+        return [
+            (0, tone(0, light: 0.40, strength: 1.35)),
+            (0.22, tone(0.14, light: 0.38, strength: 1.30)),
+            (0.50, tone(0.38, light: 0.36 + 0.05 * cool, strength: 1.35 + 0.35 * cool)),
+            (0.80, tone(0.70, light: 0.36 + 0.09 * cool, strength: 1.35 + 0.65 * cool)),
+            (1, tone(0.92, light: 0.42 + 0.06 * cool, strength: 1.35 + 0.75 * cool)),
+        ]
+    }
+
+    /// The page's colour `at` a share of its height.
+    static func pageTone(_ colors: [Color], at: CGFloat) -> RGB {
+        let tones = pageTones(colors)
+        guard let next = tones.firstIndex(where: { $0.at >= at }), next > 0 else { return (tones.first ?? (0, (0, 0, 0))).tone }
+        let from = tones[next - 1], to = tones[next]
+        return mix(from.tone, to.tone, Double((at - from.at) / (to.at - from.at)))
+    }
+
+    /// What the tab's cards are made of: the sky's own deep colour, never black, which greyed the day and cut
+    /// holes in the night. By night it is a shade lighter than the sky, as a raised surface is in the dark. As
+    /// thin as the rows' grey captions allow over the lightest of the page.
+    static func pageCard(_ colors: [Color]) -> (tone: RGB, opacity: Double) {
+        let top = components(colors.first ?? .black), bottom = components(colors.last ?? .black)
+        let night = 1 - daylight(bottom)
+        let deep = scaled(vivid(dusk(road(top, bottom, 0.24), light: 0.34), 1.35 + 0.45 * coolness(bottom)), 0.38)
+        let tone = mix(deep, (0.80, 0.86, 1), 0.015 + 0.05 * night)
+        let glow = pageGlow(colors)
+        let behind = pageTones(colors).dropLast().map { $0.at < 0.6 ? $0.tone : mix($0.tone, glow, 0.12) }
+        let opacity = stride(from: 0.44 + 0.20 * night, through: 0.84, by: 0.04).first { opacity in
+            behind.allSatisfy { sky in
+                let card = mix(sky, tone, opacity)
+                return contrast(mix(card, (0.92, 0.92, 0.96), 0.6), card) >= 4.5
+            }
+        }
+        return (tone, opacity ?? 0.84)
+    }
+
+    /// The light a low sun lays along the foot of the page: gold, leaning to the period's own horizon.
+    static func pageGlow(_ colors: [Color]) -> RGB {
+        let bottom = components(colors.last ?? .black)
+        let lit = vivid(scaled(bottom, 0.70 / max(luminance(bottom), 0.05)), 1.1)
+        return mix(lit, (1, 0.70, 0.38), 0.55)
+    }
+
+    /// 1 for a day whose horizon is blue, 0 for one that is gold, and for a night.
+    private static func coolness(_ bottom: RGB) -> Double {
+        min(max((bottom.blue - bottom.red) * 3, 0), 1) * daylight(bottom)
+    }
+
+    /// 0 for a night's horizon, 1 for a day's.
+    private static func daylight(_ bottom: RGB) -> Double { min(max((luminance(bottom) - 0.16) / 0.24, 0), 1) }
+
+    /// `blend` for a page, where the grey stretch between blue and gold is half a screen tall: lilac first, then rose.
+    private static func road(_ top: RGB, _ bottom: RGB, _ t: Double) -> RGB {
+        let straight = mix(top, bottom, t)
+        let lost = strength(top) * (1 - t) + strength(bottom) * t - strength(straight)
+        let between = mix((0.56, 0.46, 0.86), (0.96, 0.52, 0.60), min(max((t - 0.15) / 0.55, 0), 1))
+        return mix(straight, scaled(between, luminance(straight) / luminance(between)), min(max(lost * 2.4, 0), 0.8))
+    }
+
+    /// `a` no lighter than `light`. Orange with its light taken away is brown, and a dark warm sky is coral, so
+    /// the more a warm colour has to be turned down the more it leans to rose.
+    private static func dusk(_ a: RGB, light: Double) -> RGB {
+        let now = luminance(a)
+        guard now > light else { return a }
+        let warm = min(max((a.red - a.blue) * 2.2, 0), 1)
+        let rose: RGB = (0.95, 0.42, 0.46)
+        let leaned = mix(a, scaled(rose, now / luminance(rose)), warm * min((now - light) / 0.30, 1) * 0.62)
+        return scaled(leaned, light / now)
+    }
+
+    /// More colour at the same light.
+    private static func vivid(_ a: RGB, _ amount: Double) -> RGB {
+        let grey = luminance(a)
+        func pushed(_ value: Double) -> Double { min(max(grey + (value - grey) * amount, 0), 1) }
+        return (pushed(a.red), pushed(a.green), pushed(a.blue))
+    }
+
+    private static func strength(_ c: RGB) -> Double { max(c.red, c.green, c.blue) - min(c.red, c.green, c.blue) }
+
+    /// WCAG's contrast ratio.
+    static func contrast(_ a: RGB, _ b: RGB) -> Double {
+        func light(_ c: RGB) -> Double {
+            func linear(_ v: Double) -> Double { v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear(c.red) + 0.7152 * linear(c.green) + 0.0722 * linear(c.blue)
+        }
+        let one = light(a), other = light(b)
+        return (max(one, other) + 0.05) / (min(one, other) + 0.05)
     }
 
     /// `top` into `bottom`, by way of rose where the straight road goes through grey.
@@ -74,7 +164,6 @@ enum SkyGradient {
     /// lose none, are untouched.
     static func blend(_ top: RGB, _ bottom: RGB, _ t: Double) -> RGB {
         let straight = mix(top, bottom, t)
-        func strength(_ c: RGB) -> Double { max(c.red, c.green, c.blue) - min(c.red, c.green, c.blue) }
         let lost = strength(top) * (1 - t) + strength(bottom) * t - strength(straight)
         let rose: RGB = (0.96, 0.56, 0.62)
         let level = luminance(straight) / luminance(rose)

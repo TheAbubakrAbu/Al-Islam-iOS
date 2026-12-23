@@ -123,7 +123,7 @@ struct PropheciesView: View {
                         systemImage: "checkmark.seal.fill",
                         headline: "Nor does he speak from [his own] inclination. It is not but a revelation revealed.",
                         source: "Quran 53:3\u{2013}4",
-                        message: "He foretold things no one could have known, and he said them in front of people who wrote them down and lived to see them happen. This library gathers \(Self.entries.count) of them, each with what the Quran or the narration says and what history did with it, and closes with the signs he said are still to come. Every hadith is quoted from this app's own collections and is Sahih or hasan; where the graders differ, the citation names the grader followed.",
+                        message: "He foretold things no one could have known, and he said them in front of people who wrote them down and lived to see them happen. This library gathers \(Self.entries.count) of them, each with what the Quran or the narration says and what history did with it, and closes with the signs he said are still to come. Every hadith is quoted from this app's own collections and is Ṣaḥīḥ or ḥasan; where the graders differ, the citation names the grader followed.",
                         stats: [
                             ResourceHeroStat("\(Self.entries.count)", "prophecies"),
                             ResourceHeroStat("\(grouped.count)", "groups"),
@@ -159,7 +159,7 @@ struct PropheciesView: View {
                             .article("HadithPillarView"),
                             .provingIslam,
                         ],
-                        footer: "Suggested by islamreligion.com, Yaqeen Institute (Sh. Mohammad Elshinawy, \u{201C}The Prophecies of Prophet Muhammad\u{201D}) and Proving Islam, with their permission. The narrations themselves are quoted from the collections bundled in this app."
+                        footer: "Suggested by islamreligion.com, Yaqeen Institute (Sh. Mohammad Elshinawy, \u{201C}The Prophecies of Prophet Muḥammad\u{201D}) and Proving Islam, with their permission. The narrations themselves are quoted from the collections bundled in this app."
                     )
                 } else {
                     let matches = results

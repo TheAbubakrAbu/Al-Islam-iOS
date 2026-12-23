@@ -1,0 +1,4 @@
+# The vowels of bulugh_almaram. Scripts/hadith_vowels.py says how this file is read and what it may change.
+53	16=فَابدَأُوا
+959	21=لَا
+1392	12=عَنهُمَا

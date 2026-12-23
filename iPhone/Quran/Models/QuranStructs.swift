@@ -519,6 +519,9 @@ extension String {
         trimmingCharacters(in: .whitespacesAndNewlines)
             .removingArabicMarks()
             .arabicDigitsToWestern()
+            // "Al-Māʾidah" and a typed "al-ma'idah" are both "al-maidah".
+            .foldingLatinDiacritics
+            .replacingOccurrences(of: "['\u{2019}\u{2018}`]", with: "", options: .regularExpression)
             .lowercased()
     }
 
@@ -805,16 +808,20 @@ struct Reciter: Identifiable, Comparable, Codable, Hashable {
             .joined(separator: ", ")
     }
 
+    /// The name as the reader sees it, with its Arabic marks in English. `name` stays what settings,
+    /// history and `id` are stored under.
+    var displayName: String { name.markedName }
+
     /// Settings / lists: append English riwayah when this row is a non-Hafs surah feed.
     var displayNameWithEnglishQiraah: String {
-        if let q = qiraah, !q.isEmpty { return "\(name) (\(q))" }
-        return name
+        if let q = qiraah, !q.isEmpty { return "\(displayName) (\(q.markedName))" }
+        return displayName
     }
 
     /// Lock screen and now playing: show the selected reciter name, plus riwayah for qiraat surah feeds.
     var displayNameForNowPlaying: String {
-        let base = name
-        if let q = qiraah, !q.isEmpty { return "\(base) (\(q))" }
+        let base = displayName
+        if let q = qiraah, !q.isEmpty { return "\(base) (\(q.markedName))" }
         return base
     }
 
@@ -840,7 +847,14 @@ struct Reciter: Identifiable, Comparable, Codable, Hashable {
     var lacksOwnStreamedAyahs: Bool { defaultToMinshawi || ayahMurattalStyleNote != nil }
 
     static func < (lhs: Reciter, rhs: Reciter) -> Bool {
-        lhs.name < rhs.name
+        lhs.sortName < rhs.sortName
+    }
+
+    /// The name the lists are ordered by: the stored one, but for the two an English interface shows under
+    /// another letter (ʿUmar, ʿUkāshah).
+    private var sortName: String {
+        guard AppLanguage.isEnglish else { return name }
+        return ["Omar Al-Qazabri": "Umar Al-Qazabri", "Okasha Kameny": "Ukasha Kameny"][name] ?? name
     }
 
     static func == (lhs: Reciter, rhs: Reciter) -> Bool {

@@ -20,15 +20,17 @@ enum AdhanWidgetDateFormatting {
         formatter.calendar = hijriCalendar
         formatter.dateStyle = .medium
         formatter.locale = latinLocale
+        formatter.useMarkedHijriMonths()
         return formatter
     }()
 
-    /// "Rabiʻ I 24, 1448 AH": the full style minus its weekday, which `hijriDate(for:style:)` adds itself.
+    /// "Rabīʿ I 24, 1448 AH": the full style minus its weekday, which `hijriDate(for:style:)` adds itself.
     static let longHijriFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.calendar = hijriCalendar
         formatter.dateStyle = .long
         formatter.locale = latinLocale
+        formatter.useMarkedHijriMonths()
         return formatter
     }()
 
@@ -56,7 +58,7 @@ enum AdhanWidgetDateFormatting {
         return hijriCalendar.date(byAdding: .day, value: entry.hijriOffset, to: date) ?? date
     }
 
-    /// `.medium`: "Rab. I 24, 1448 AH". `.full`: "Sunday, Rabiʻ I 24, 1448 AH", composed rather than
+    /// `.medium`: "Rab. I 24, 1448 AH". `.full`: "Sunday, Rabīʿ I 24, 1448 AH", composed rather than
     /// formatted in one go, so the weekday is the weekday date's and the rest the adjusted date's (a
     /// single formatter printed the adjusted date's weekday, a day off under any adjustment).
     ///
@@ -94,7 +96,7 @@ enum AdhanWidgetDateFormatting {
     /// One Hijri date broken into the pieces the lock-screen date widgets set separately: a circular
     /// shows the day number under the month, a rectangular stacks weekday, day-and-month and year.
     ///
-    /// The English month names are the app's own (`hijriMonths`: "Rabi al-Awwal"), the spelling the Hijri
+    /// The English month names are the app's own (`hijriMonths`: "Rabīʿ al-Awwal"), the spelling the Hijri
     /// Calendar page uses, not CLDR's "Rabiʻ I". The Arabic ones are the formatter's plain unvowelled
     /// names ("ربيع الأول"), as the Adhan tab's Hijri row shows them: the shared table's vowelled forms
     /// blur at lock-screen sizes. Digits are Arabic-Indic in Arabic, and the year carries its era mark
@@ -104,10 +106,9 @@ enum AdhanWidgetDateFormatting {
         let weekday: String
         let day: String
         let month: String
-        /// The month as the circular tile names it: "Jumada II" for "Jumada al-Thani", where the full
+        /// The month as the circular tile names it: "Jumādā II" for "Jumādā al-Ākhirah", where the full
         /// name only fit the circle at about 5pt. English numbers the paired months the way Apple's own
-        /// Hijri calendar does (CLDR's English names: "Rabiʻ I", "Rabiʻ II", "Jumada I", "Jumada II"), in
-        /// the app's spelling otherwise; the rest are short already. Other languages keep `month`.
+        /// Hijri calendar does (`HijriMonth.englishDateNames`), in the app's spelling otherwise; the rest are short already. Other languages keep `month`.
         let shortMonth: String
         let year: String
         /// The year without its era ("1448" / "١٤٤٨"), for a line too tight for "AH".
@@ -154,9 +155,6 @@ enum AdhanWidgetDateFormatting {
     private static let arabicWeekdayFormatter = hijriFormatter(locale: "ar", format: "EEEE")
     private static let arabicMonthFormatter = hijriFormatter(locale: "ar", format: "MMMM")
 
-    /// The paired months, numbered (see `HijriDateParts.shortMonth`).
-    private static let shortEnglishMonths: [Int: String] = [3: "Rabi I", 4: "Rabi II", 5: "Jumada I", 6: "Jumada II"]
-
     static func hijriParts(for entry: PrayersEntry, language: Language) -> HijriDateParts {
         let date = hijriReferenceDate(for: entry)
         let weekdayDate = hijriWeekdayDate(for: entry)
@@ -168,15 +166,16 @@ enum AdhanWidgetDateFormatting {
         switch language {
         case .english:
             let isEnglish = latinLocale.identifier == "en"
-            // English keeps the app's own spellings ("Rabi al-Awwal"); another language its formatter's.
-            let monthName = isEnglish ? hijriMonths.first { $0.number == month }?.english ?? ""
+            // English keeps the app's own spellings ("Rabīʿ al-Awwal"); another language its formatter's.
+            let monthName = isEnglish ? hijriMonths.first { $0.number == month }?.english.englishDisplay ?? ""
                 : latinMonthFormatter.string(from: date)
             return HijriDateParts(
                 language: .english,
                 weekday: latinWeekdayFormatter.string(from: weekdayDate),
                 day: String(day),
                 month: monthName,
-                shortMonth: isEnglish ? shortEnglishMonths[month] ?? monthName : monthName,
+                // The paired months, numbered (see `HijriDateParts.shortMonth`).
+                shortMonth: isEnglish && (3...6).contains(month) ? HijriMonth.englishDateNames[month - 1] : monthName,
                 year: latinLocale.identifier == "en" ? "\(year) AH" : latinYearFormatter.string(from: date),
                 yearNumber: String(year)
             )
@@ -652,8 +651,8 @@ struct PrayersProvider: TimelineProvider {
         }
         let prayers = [
             prayer("الفَجر", "Fajr", "Dawn", NewerSymbol.named("sun.horizon"), 5, 30),
-            prayer("الشُرُوق", "Shurooq", "Sunrise", "sunrise", 6, 45),
-            prayer("الظُهر", "Dhuhr", "Noon", "sun.max", 12, 30),
+            prayer("الشُّرُوق", "Shurooq", "Sunrise", "sunrise", 6, 45),
+            prayer("الظُّهر", "Dhuhr", "Noon", "sun.max", 12, 30),
             prayer("العَصر", "Asr", "Afternoon", "sun.min", 15, 45),
             prayer("المَغرِب", "Maghrib", "Sunset", "sunset", 18, 30),
             prayer("العِشَاء", "Isha", "Night", "moon", 20, 0),

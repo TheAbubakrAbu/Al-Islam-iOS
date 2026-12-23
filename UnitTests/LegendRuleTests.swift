@@ -28,7 +28,11 @@ final class LegendRuleTests: XCTestCase {
         let painter = TajweedStore.legendExamples
         for rule in rules {
             let examples = rule.examples + rule.kinds.flatMap(\.examples)
-            XCTAssertFalse(examples.isEmpty, "\(rule.id) has no example")
+            // More than one, since a rule meets its letters in more than one way (Abu, 2026-12-22).
+            XCTAssertGreaterThan(examples.count, 1, "\(rule.id) has \(examples.count) examples")
+            for list in [rule.examples] + rule.kinds.map(\.examples) {
+                XCTAssertEqual(Set(list.map(\.id)).count, list.count, "\(rule.id) shows one place twice")
+            }
             var shown = Set<TajweedLegendCategory>()
             for example in examples {
                 let label = "\(rule.id) \(example.id)"
@@ -87,8 +91,16 @@ final class LegendRuleTests: XCTestCase {
             let madds = LegendHeldMadd.all(tag: option.tag)
             let warsh = Settings.Riwayah.canonicalTag(option.tag) == Settings.Riwayah.warsh
             XCTAssertEqual(madds.count, warsh ? 7 : 6, option.tag)
+            // A beta riwayah's text may be closed, and its tile then shows the rule's letters.
+            for entry in QiraahTajweedStore.shared.legend(for: option.tag) {
+                XCTAssertNotNil(LegendPrintedWord.letters[entry.key], "\(option.tag) \(entry.key): no letters")
+            }
             for entry in QiraahTajweedStore.shared.legend(for: option.tag) where QiraahTajweedStore.shared.exampleAyah(tag: option.tag, ruleKey: entry.key) != nil {
                 XCTAssertNotNil(TajweedLegendExamples.riwayahWord(entry, tag: option.tag), "\(option.tag) \(entry.key): no painted word")
+                // And more words, unless its print colors no other.
+                let count = QiraahTajweedStore.shared.ruleWordCounts(for: option.tag)[entry.key] ?? 0
+                let more = TajweedLegendExamples.riwayahWords(entry, tag: option.tag)
+                if count > 60 { XCTAssertEqual(more.count, 3, "\(option.tag) \(entry.key)") }
             }
         }
     }
@@ -142,7 +154,7 @@ final class LegendRuleTests: XCTestCase {
         let antum = try await causes(3, 66, 0)
         XCTAssertEqual(antum[.maddSeparated]?.kind, .maddSeparatedInOne(.pointer))
         XCTAssertEqual(antum[.maddSeparated]?.letters.last, "أَنتُمۡ")
-        XCTAssertEqual(antum[.maddSeparated]?.named?.name, "Madd Munfasil Hukmi")
+        XCTAssertEqual(antum[.maddSeparated]?.named?.name, "Madd Munfaṣil Ḥukmī")
         let ayyuha = try await causes(109, 1, 1)
         XCTAssertEqual(ayyuha[.maddSeparated]?.kind, .maddSeparatedInOne(.call))
         let haulaa = try await causes(2, 31, 11)
@@ -176,7 +188,7 @@ final class LegendRuleTests: XCTestCase {
         XCTAssertEqual(aydin[.droppedLetter]?.kind, .silentSecondYaa)
         let ulaaika = try await causes(2, 5, 0)
         XCTAssertEqual(ulaaika[.droppedLetter]?.kind, .silentLetter)
-        XCTAssertTrue(ulaaika[.droppedLetter]?.reason.contains("damma") ?? false)
+        XCTAssertTrue(ulaaika[.droppedLetter]?.reason.contains("ḍammah") ?? false)
         // ءَآللَّهُ (10:59), the asking hamzah; ٱلضَّآلِّينَ (1:7) is an ordinary one.
         for (surah, ayah, token) in [(10, 59, 13), (27, 59, 8), (10, 51, 6), (6, 143, 9)] {
             let asks = try await causes(surah, ayah, token)
@@ -208,18 +220,18 @@ final class LegendRuleTests: XCTestCase {
         // قَدِيرٞ ends 2:20: a yaa before it, so the damma it is written with is not said and it is light.
         let qadeer = try await weight(2, 20, 24)
         XCTAssertEqual(qadeer.kind, .light)
-        XCTAssertTrue(qadeer.reason.contains("a yaa with no vowel"), qadeer.reason)
+        XCTAssertTrue(qadeer.reason.contains("a yāʾ with no vowel"), qadeer.reason)
         // وَٱلۡعَصۡرِ ends 103:1: heavy, though it is written with a kasra.
         let asr = try await weight(103, 1, 0)
         XCTAssertEqual(asr.kind, .heavy)
-        XCTAssertTrue(asr.reason.contains("a letter with a sukoon"), asr.reason)
+        XCTAssertTrue(asr.reason.contains("a letter with a sukūn"), asr.reason)
         // خَيۡرٞ mid-ayah (97:3): heavy reading on, and the stop note says the yaa turns it light.
         let text = try await hafs(97, 3)
         let range = WordTokens.ranges(in: text)[2]
         let khayr = try await weight(97, 3, 2)
         XCTAssertEqual(khayr.kind, .heavy)
         let stop = TajweedStore.shared.readingNotes(surah: 97, ayah: 3, text: text, wordRange: range).first { $0.kind == .stopRaaLight }
-        XCTAssertTrue(stop?.detail.contains("a yaa with no vowel") ?? false, stop?.detail ?? "no note")
+        XCTAssertTrue(stop?.detail.contains("a yāʾ with no vowel") ?? false, stop?.detail ?? "no note")
     }
 
     /// The pause sign over the Name is the mushaf's, not part of the Name (Abu, 2026-12-21, 58:10).

@@ -19,8 +19,8 @@ final class JuzHeaderNameTapTests: XCTestCase {
                                "-launchTabQuran", "-quranSortMode", "juz", "-juzJump", "22"]
         app.launch()
 
-        let juz22 = app.buttons["Waman Yaqnut"].firstMatch
-        let juz23 = app.buttons["Wammaa Anzalnaa"].firstMatch
+        let juz22 = app.buttons["Wa-Man Yaqnut"].firstMatch
+        let juz23 = app.buttons["Wa-Mā Anzalnā"].firstMatch
         XCTAssertTrue(juz22.waitForExistence(timeout: 30), "juz 22's header did not show")
         Thread.sleep(forTimeInterval: 3)
         XCTAssertEqual(juz22.value as? String, "Arabic")

@@ -143,6 +143,7 @@ struct TajweedArt: View {
         .padding(.vertical, 13).padding(.horizontal, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .sharesArticleCard(title)
         .articleCardMargin()
         .task {
             guard counts == nil, needsCounts else { return }
@@ -495,9 +496,9 @@ private struct StartDots: View {
             .aspectRatio(30 / CGFloat(max((all + 29) / 30, 1)), contentMode: .fit)
             .accessibilityHidden(true)
 
-            row(0, "\u{0671}\u{0644}\u{06E1}\u{0643}\u{0650}\u{062A}\u{064E}\u{0670}\u{0628}\u{064F}", "al-kitaabu", String(localized: "Starts with \u{201C}a\u{201D}: the word opens with al-"))
-            row(1, "\u{0671}\u{0647}\u{06E1}\u{062F}\u{0650}\u{0646}\u{064E}\u{0627}", "ihdinaa", String(localized: "Starts with \u{201C}i\u{201D}: the nouns, and most verbs"))
-            row(2, "\u{0671}\u{0630}\u{06E1}\u{0643}\u{064F}\u{0631}\u{064F}\u{0648}\u{0627}\u{0652}", "udhkuroo", String(localized: "Starts with \u{201C}u\u{201D}: a verb whose third letter has a dammah"))
+            row(0, "\u{0671}\u{0644}\u{06E1}\u{0643}\u{0650}\u{062A}\u{064E}\u{0670}\u{0628}\u{064F}", "al-kitābu", String(localized: "Starts with \u{201C}a\u{201D}: the word opens with al-"))
+            row(1, "\u{0671}\u{0647}\u{06E1}\u{062F}\u{0650}\u{0646}\u{064E}\u{0627}", "ihdinā", String(localized: "Starts with \u{201C}i\u{201D}: the nouns, and most verbs"))
+            row(2, "\u{0671}\u{0630}\u{06E1}\u{0643}\u{064F}\u{0631}\u{064F}\u{0648}\u{0627}\u{0652}", "udhkurū", String(localized: "Starts with \u{201C}u\u{201D}: a verb whose third letter has a dammah"))
         }
     }
 
@@ -523,10 +524,10 @@ private struct StartDots: View {
 /// The four stops as two blocks of meaning: apart, joined by a thread, leaning on one another, and broken.
 private struct StopKinds: View {
     private static let kinds: [(String, String, String, Color)] = [
-        ("تَامّ", String(localized: "waqf.kind.complete", defaultValue: "Complete", comment: "A kind of stop in recitation: waqf taamm."), String(localized: "Nothing is left hanging"), DataPalette.categorical(5)),
-        ("كَافٍ", String(localized: "waqf.kind.sufficient", defaultValue: "Sufficient", comment: "A kind of stop in recitation: waqf kaafi."), String(localized: "Said in full, and the subject goes on"), DataPalette.categorical(0)),
-        ("حَسَن", String(localized: "waqf.kind.good", defaultValue: "Good", comment: "A kind of stop in recitation: waqf hasan."), String(localized: "It makes sense, but the next part leans on it"), DataPalette.categorical(3)),
-        ("قَبِيح", String(localized: "waqf.kind.bad", defaultValue: "Bad", comment: "A kind of stop in recitation: waqf qabeeh."), String(localized: "The meaning breaks"), DataPalette.categorical(7)),
+        ("تَامّ", String(localized: "waqf.kind.complete", defaultValue: "Complete", comment: "A kind of stop in recitation: waqf tāmm."), String(localized: "Nothing is left hanging"), DataPalette.categorical(5)),
+        ("كَافٍ", String(localized: "waqf.kind.sufficient", defaultValue: "Sufficient", comment: "A kind of stop in recitation: waqf kāfī."), String(localized: "Said in full, and the subject goes on"), DataPalette.categorical(0)),
+        ("حَسَن", String(localized: "waqf.kind.good", defaultValue: "Good", comment: "A kind of stop in recitation: waqf ḥasan."), String(localized: "It makes sense, but the next part leans on it"), DataPalette.categorical(3)),
+        ("قَبِيح", String(localized: "waqf.kind.bad", defaultValue: "Bad", comment: "A kind of stop in recitation: waqf qabīḥ."), String(localized: "The meaning breaks"), DataPalette.categorical(7)),
     ]
 
     var body: some View {

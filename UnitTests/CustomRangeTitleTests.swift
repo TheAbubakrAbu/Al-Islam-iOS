@@ -24,11 +24,11 @@ final class CustomRangeTitleTests: XCTestCase {
     }
 
     func testRepeatsAppendOnlyWhatRepeats() {
-        XCTAssertEqual(title(repeatWithinAyah: 2, perAyah: 3), "Al-Kahf 18:3 (1\u{2013}6) (Ayah 2/3)")
+        XCTAssertEqual(title(repeatWithinAyah: 2, perAyah: 3), "Al-Kahf 18:3 (1\u{2013}6) (Āyah 2/3)")
         XCTAssertEqual(title(sectionIndex: 2, sectionTotal: 5), "Al-Kahf 18:3 (1\u{2013}6) (Sec 2/5)")
         XCTAssertEqual(title(repeatWithinAyah: 1, perAyah: 2, sectionIndex: 3, sectionTotal: 4),
-                       "Al-Kahf 18:3 (1\u{2013}6) (Ayah 1/2) (Sec 3/4)")
-        XCTAssertEqual(title(startAyah: 3, endAyah: 3, repeatWithinAyah: 4, perAyah: 5), "Al-Kahf 18:3 (Ayah 4/5)")
+                       "Al-Kahf 18:3 (1\u{2013}6) (Āyah 1/2) (Sec 3/4)")
+        XCTAssertEqual(title(startAyah: 3, endAyah: 3, repeatWithinAyah: 4, perAyah: 5), "Al-Kahf 18:3 (Āyah 4/5)")
     }
 
     func testForeverShowsTheInfinitePass() {

@@ -240,7 +240,7 @@ enum AlIslamBadge: String, CaseIterable, Identifiable {
         case .firstHadithBook:      return String(localized: "Start reading a hadith book")
         case .hadithReader:         return String(localized: "Start reading 3 hadith books")
         case .hadithShelf:          return String(localized: "Start reading 10 hadith books")
-        case .wholeShelf:           return String(localized: "Start reading all 17 hadith books")
+        case .wholeShelf:           return String(localized: "Start reading all \(HadithCatalogBook.all.count) hadith books")
         case .firstHadithBookmark:  return String(localized: "Bookmark your first hadith")
         case .hadithScholar:        return String(localized: "25 bookmarked hadiths")
         case .hadithArchivist:      return String(localized: "100 bookmarked hadiths")
@@ -555,7 +555,8 @@ enum AlIslamBadge: String, CaseIterable, Identifiable {
         case .firstHadithBook:      return (stats.hadithBooksStarted, 1)
         case .hadithReader:         return (stats.hadithBooksStarted, 3)
         case .hadithShelf:          return (stats.hadithBooksStarted, 10)
-        case .wholeShelf:           return (stats.hadithBooksStarted, 17)
+        // The whole shelf as it stands (it said 17 while the shelf held 19).
+        case .wholeShelf:           return (stats.hadithBooksStarted, HadithCatalogBook.all.count)
         case .firstHadithBookmark:  return (stats.hadithBookmarks, 1)
         case .hadithScholar:        return (stats.hadithBookmarks, 25)
         case .hadithArchivist:      return (stats.hadithBookmarks, 100)
@@ -1036,20 +1037,7 @@ private struct AchievementBannerCard: View {
                 }
             }
 
-            Circle()
-                .fill(
-                    LinearGradient(
-                        colors: [accent.opacity(0.95), accent.opacity(0.55)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .frame(width: 42, height: 42)
-                .shadow(color: accent.opacity(0.45), radius: 7, y: 2)
-
-            Image(systemName: badge.systemImage)
-                .font(.system(size: 19, weight: .bold))
-                .foregroundColor(.white)
+            BadgeMedal(badge, earned: true, size: 46)
         }
         .scaleEffect(iconIn ? 1 : 0.45)
         .rotationEffect(.degrees(iconIn ? 0 : -28))

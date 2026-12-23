@@ -24,8 +24,8 @@ struct TashkeelLettersView: View {
         tashkeels.filter { $0.english != Self.quranicSukoonName }
     }
 
-    private static let plainSukoonName = "Sukuun 1"
-    private static let quranicSukoonName = "Sukuun 2"
+    private static let plainSukoonName = "Sukūn 1"
+    private static let quranicSukoonName = "Sukūn 2"
 
     /// Baa is the carrier in the chips. A harakah drawn on a bare tatweel (ـَ) is a floating stroke that reads
     /// as nothing; on a real letter it reads as the syllable it is.
@@ -95,7 +95,7 @@ struct TashkeelLettersView: View {
 
     /// The hamza has no consonant sound of its own in the table, so it gets the glottal stop.
     private func baseSound(_ letter: LetterData) -> String {
-        letter.sound.isEmpty ? "'" : letter.sound
+        letter.sound.isEmpty ? "ʾ" : letter.sound
     }
 
     private func glyph(_ letter: LetterData) -> String {
@@ -204,10 +204,10 @@ struct TashkeelLettersView: View {
         (String(localized: "Short vowels"), ["Fatha", "Kasra", "Damma"]),
         (String(localized: "Long vowels"), ["Alif", "Yaa", "Waaw"]),
         (String(localized: "Tanween"), ["Fathatayn", "Kasratayn", "Dammatayn"]),
-        (String(localized: "Small vowel letters"), ["Dagger Alif", "Miniature Yaa", "Miniature Waaw"]),
-        (String(localized: "Madd"), ["Alif Madd", "Yaa Madd", "Waaw Madd"]),
-        (String(localized: "Small madd"), ["Small Alif Madd", "Small Yaa Madd", "Small Waaw Madd"]),
-        (String(localized: "Alif maqSoorah"), ["Alif MaqSuurah", "Alif MaqSuurah 2", "Alif MaqSuurah Madd"]),
+        (String(localized: "Small vowel letters"), ["Dagger Alif", "Miniature Yāʾ", "Miniature Wāw"]),
+        (String(localized: "Madd"), ["Alif Madd", "Yāʾ Madd", "Wāw Madd"]),
+        (String(localized: "Small madd"), ["Small Alif Madd", "Small Yāʾ Madd", "Small Wāw Madd"]),
+        (String(localized: "Alif maqSoorah"), ["Alif Maqṣūrah", "Alif Maqṣūrah 2", "Alif Maqṣūrah Madd"]),
         (String(localized: "Sukoon and shaddah"), [plainSukoonName, "Shaddah"]),
     ]
 
@@ -797,7 +797,7 @@ struct TashkeelLettersView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .navigationTitle(AppLanguage.isArabicScript ? letter.name : letter.transliteration.capitalized)
+        .navigationTitle(AppLanguage.isArabicScript ? letter.name : letter.transliteration)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -957,11 +957,11 @@ struct ArabicLetterPage: View {
     }
 
     private var isTaaMarbuta: Bool {
-        letterData.transliteration == "taa marbuuTah"
+        letterData.letter == "ة"
     }
 
     private var isAlifMaqsurah: Bool {
-        letterData.transliteration == "alif maqSoorah"
+        letterData.letter == "ى"
     }
 
     /// The WITH ALIF, YAA AND WAAW section, top to bottom.
@@ -986,7 +986,7 @@ struct ArabicLetterPage: View {
     /// ever begin or end a word, and the one that joins nothing at all. Nil for a letter that joins
     /// on both sides, where the tiles say it all.
     private var formsFooter: String? {
-        let name = letterData.transliteration.prefix(1).uppercased() + letterData.transliteration.dropFirst()
+        let name = letterData.transliteration
         switch letterData.letter {
         case "\u{0621}":
             return String(localized: "Hamza on its own sits on the line and joins nothing: neither the letter before it nor the one after. On a seat (\u{0623} \u{0625} \u{0626} \u{0624}) it joins the way that seat does.")
@@ -1105,7 +1105,7 @@ struct ArabicLetterPage: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 if showsReadings {
-                    Text(letterData.transliteration.prefix(1).localizedUppercase + letterData.transliteration.dropFirst())
+                    Text(letterData.transliteration)
                         .font(letterData.transliteration.contains(" ") ? .footnote.weight(.bold) : .caption.weight(.bold))
                         .lineLimit(letterData.transliteration.contains(" ") ? 2 : 1)
                         .minimumScaleFactor(0.7)
@@ -1211,7 +1211,7 @@ struct ArabicLetterPage: View {
                 // The transliteration is the ANSWER to the glyph beside it, so it goes with the rest of
                 // the English when the reader is practising from the Arabic alone.
                 if showsReadings {
-                    Text(letterData.transliteration.prefix(1).localizedUppercase + letterData.transliteration.dropFirst())
+                    Text(letterData.transliteration)
                         .font(.title3.weight(.bold))
                 }
 
@@ -1249,7 +1249,7 @@ struct ArabicLetterPage: View {
     /// waaw and yaa already carry. `nil` for `.conditional` / `.followsPrevious`, which are never "always"
     /// anything and always supply their own rule.
     private static func alwaysWeightRule(for weight: LetterWeight, letterData: LetterData) -> String? {
-        let name = letterData.transliteration.capitalized
+        let name = letterData.transliteration
         switch weight {
         case .light:
             return String(localized: "\(name) is always pronounced as a light letter, in every position.")
@@ -1416,14 +1416,14 @@ struct ArabicLetterPage: View {
     #endif
 
     private var nonArabicBaseSound: String {
-        switch letterData.transliteration {
-        case "pe": return "p"
-        case "che": return "ch"
-        case "ve": return "v"
-        case "gaaf (gaa)": return "g"
-        case "ngaf": return "ng"
-        case "zhe": return "zh"
-        default: return letterData.transliteration
+        switch letterData.letter {
+        case "پ": return "p"
+        case "چ": return "ch"
+        case "ڤ": return "v"
+        case "گ": return "g"
+        case "ڭ": return "ng"
+        case "ژ": return "zh"
+        default: return letterData.sound
         }
     }
 
@@ -1442,6 +1442,7 @@ struct ArabicLetterPage: View {
                         : arguments.contains("-scrollToHarakaat") ? "harakaatSection"
                         : arguments.contains("-scrollToWeight") ? "weightSection"
                         : arguments.contains("-scrollToRules") ? "rulesSection"
+                        : arguments.contains("-scrollToSpellings") ? "spellingsSection"
                         : arguments.contains("-scrollToMakhrajCharts") ? "makhrajCharts"
                         : arguments.contains("-scrollToMakhraj") ? "makhrajPictures" : nil
                     let groupTarget = arguments.firstIndex(of: "-scrollToWeightGroup")
@@ -1536,7 +1537,7 @@ struct ArabicLetterPage: View {
             if isQalqalahLetter {
                 Section(header: Text("QALQALAH (BOUNCE LETTER)")) {
                     #if os(watchOS)
-                    Text("\(letterData.transliteration.capitalized) is one of the five qalqalah letters (قُطۡبُ جَدٍّ: ق ط ب ج د). When it carries a sukoon, or you stop on it, it is pronounced with a short, crisp bounce: a quick echo of the letter, never a flat stop. The Quran reader colors it this way when tajweed colors are on.")
+                    Text("\(letterData.transliteration) is one of the five qalqalah letters (قُطۡبُ جَدٍّ: ق ط ب ج د). When it carries a sukoon, or you stop on it, it is pronounced with a short, crisp bounce: a quick echo of the letter, never a flat stop. The Quran reader colors it this way when tajweed colors are on.")
                         .font(.prose)
                         .fixedSize(horizontal: false, vertical: true)
 
@@ -1560,7 +1561,7 @@ struct ArabicLetterPage: View {
                     #else
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .center, spacing: 12) {
-                            Text("\(letterData.transliteration.capitalized) is one of the five qalqalah letters (قُطۡبُ جَدٍّ: ق ط ب ج د). When it carries a sukoon, or you stop on it, it is pronounced with a short, crisp bounce: a quick echo of the letter, never a flat stop. The Quran reader colors it this way when tajweed colors are on.")
+                            Text("\(letterData.transliteration) is one of the five qalqalah letters (قُطۡبُ جَدٍّ: ق ط ب ج د). When it carries a sukoon, or you stop on it, it is pronounced with a short, crisp bounce: a quick echo of the letter, never a flat stop. The Quran reader colors it this way when tajweed colors are on.")
                                 .font(.prose)
                                 .fixedSize(horizontal: false, vertical: true)
 
@@ -1631,6 +1632,12 @@ struct ArabicLetterPage: View {
                 }
             }
 
+            // The letter's Latin spellings, with the rest of the English that answers the glyph.
+            if showsReadings, let spellings = LetterSpellings.of(letterData.letter) {
+                LetterSpellingsSection(spellings: spellings)
+                    .id("spellingsSection")
+            }
+
             #if os(iOS)
             quranWordsSection
             #endif
@@ -1643,11 +1650,11 @@ struct ArabicLetterPage: View {
                 alifMaqsurahPracticeSections
             }
 
-            if ["alif", "waaw", "yaa"].contains(letterData.transliteration) {
+            if ["ا", "و", "ي"].contains(letterData.letter) {
                 // Alif is NOT one of the letters with two roles. Waaw and yaa really do switch between vowel and
                 // consonant; alif is a vowel every single time it appears. The consonant people mistake it for is
                 // the hamzah that sits on it.
-                let isAlif = letterData.transliteration == "alif"
+                let isAlif = letterData.letter == "ا"
 
                 // The opening line is the section's article lead and the "- **Waw**" lines are article
                 // bullets (2026-10-03); the madd paragraphs stay prose.
@@ -1663,11 +1670,11 @@ struct ArabicLetterPage: View {
                         ArticleLead(String(localized: "Two letters (Waw and Yaa) have a dual role, acting as a vowel in some words and a consonant in others:"), eyebrow: String(localized: "IN SHORT"))
                     }
 
-                    if letterData.transliteration == "waaw" {
+                    if letterData.letter == "و" {
                         ArticleBullet(String(localized: "- **Waw (و)**: As a **vowel** it is the long \"uu\" (also written \"oo\", and shortened to \"u\"), used after a letter with a damma, like in رَسُول (rasool, messenger). As a **consonant** it makes the \"w\" sound, like in وَقَفَ (waqafa, stood)."))
                     }
 
-                    if letterData.transliteration == "yaa" {
+                    if letterData.letter == "ي" {
                         ArticleBullet(String(localized: "- **Yaa (ي)**: As a **vowel** it is the long \"ee\" (also written \"ii\", and shortened to \"i\"), used after a letter with a kasra, like in كِتَابِي (kitaabi, my book). As a **consonant** it makes the \"y\" sound, like in يَد (yad, hand)."))
                     }
 
@@ -1829,25 +1836,25 @@ struct ArabicLetterPage: View {
                 }
             }
 
-            if (!letterData.showTashkeel && letterData.transliteration != "alif")
-                || letterData.transliteration == "yaa" {
+            if (!letterData.showTashkeel && letterData.letter != "ا")
+                || letterData.letter == "ي" {
                 Section(header: Text(letterData.isNonArabicScriptLetter ? String(localized: "WHERE IT IS USED") : String(localized: "PURPOSE"))) {
                     purposeSection(for: letterData)
 
                     // Yaa's purpose line is the dotless final yaa, which is exactly where it is
                     // mistaken for alif maqSoorah. Its own List row (one link per row).
-                    if letterData.transliteration == "yaa" {
+                    if letterData.letter == "ي" {
                         MaqsurahOrYaaLink()
                     }
                 }
             }
 
-            if letterData.transliteration == "laam alif" {
+            if letterData.letter == "ل ا - لا" {
                 // Shared with `LaamAlifShapesView`, the ligature's own topic page (2026-09-22).
                 LaamAlifHamzaSections()
             }
 
-            if letterData.transliteration == "alif madd" {
+            if letterData.letter == "آ" {
                 // A note beside the Quran's rule, so a callout card titled with the old header's words
                 // (2026-10-03).
                 Section {
@@ -1953,9 +1960,9 @@ struct ArabicLetterPage: View {
     /// letter made.
     @ViewBuilder
     private var quranWordsSection: some View {
-        let name = letterData.transliteration.prefix(1).uppercased() + letterData.transliteration.dropFirst()
+        let name = letterData.transliteration
         if LetterWordExamples.hasTwoRoles(letterData.letter) {
-            let isYaa = letterData.transliteration == "yaa"
+            let isYaa = letterData.letter == "ي"
             wordExamplesSection(
                 LetterWordExamples.examples(for: letterData.letter, role: .consonant),
                 header: String(localized: "SEE IT IN WORDS: CONSONANT"),
@@ -2040,7 +2047,7 @@ struct ArabicLetterPage: View {
             )
             ArabicExampleRow(
                 arabic: "صَلَاة",
-                transliteration: "salah",
+                transliteration: "ṣalāh",
                 note: String(localized: "Prayer")
             )
             ArabicExampleRow(
@@ -2057,17 +2064,17 @@ struct ArabicLetterPage: View {
         Section {
             ArabicExampleRow(
                 arabic: "رَحۡمَةُ ٱللَّهِ",
-                transliteration: "rahmatu-llahi",
+                transliteration: "raḥmatu llāhi",
                 note: String(localized: "The mercy of Allah")
             )
             ArabicExampleRow(
                 arabic: "سُورَةُ ٱلۡبَقَرَة",
-                transliteration: "suratu-l-baqarah",
+                transliteration: "sūratu l-baqarah",
                 note: String(localized: "Surah al-Baqarah: the first ة is read \"t\", and the last is stopped on as \"h\"")
             )
             ArabicExampleRow(
                 arabic: "مَدِينَةُ ٱلنَّبِيِّ",
-                transliteration: "madinatu-n-nabiyy",
+                transliteration: "madīnatu n-nabiyy",
                 note: String(localized: "The city of the Prophet")
             )
         } header: {
@@ -2079,22 +2086,22 @@ struct ArabicLetterPage: View {
         Section {
             ArabicExampleRow(
                 arabic: "مُسۡلِمَة \u{2190} مُسۡلِمَتَانِ",
-                transliteration: "muslimah \u{2192} muslimataan(i)",
+                transliteration: "muslimah \u{2192} muslimatān(i)",
                 note: String(localized: "One Muslim woman \u{2192} two: the ة opens into ت")
             )
             ArabicExampleRow(
                 arabic: "مُسۡلِمَات",
-                transliteration: "muslimaat",
+                transliteration: "muslimāt",
                 note: String(localized: "Muslim women: ـات replaces the ة")
             )
             ArabicExampleRow(
                 arabic: "شَجَرَة \u{2190} شَجَرَتَانِ",
-                transliteration: "shajarah \u{2192} shajarataan(i)",
+                transliteration: "shajarah \u{2192} shajaratān(i)",
                 note: String(localized: "One tree \u{2192} two trees")
             )
             ArabicExampleRow(
                 arabic: "صَلَاة \u{2190} صَلَوَات",
-                transliteration: "salah \u{2192} salawaat",
+                transliteration: "ṣalāh \u{2192} ṣalawāt",
                 note: String(localized: "Prayer \u{2192} prayers: this plural brings out a waaw")
             )
         } header: {
@@ -2113,24 +2120,24 @@ struct ArabicLetterPage: View {
         Section {
             ArabicExampleRow(
                 arabic: "عَلَىٰ",
-                transliteration: "'alaa",
+                transliteration: "ʿalā",
                 note: String(localized: "Upon: the dagger alif above the ى writes the long \"aa\"")
             )
             ArabicExampleRow(
                 arabic: "إِلَىٰ",
-                transliteration: "ilaa",
+                transliteration: "ilā",
                 note: String(localized: "To / toward")
             )
             ArabicExampleRow(
                 arabic: "مُوسَىٰ",
-                transliteration: "Musaa",
+                transliteration: "mūsā",
                 note: String(localized: "Musa (Moses): names ending in the \"aa\" sound use it too")
             )
             // Right under مُوسَىٰ on purpose: the same name without its dagger alif (Abu, 2026-11-16).
             // Byte-exact from 2:53.
             ArabicExampleRow(
                 arabic: "\u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649} \u{0671}\u{0644}\u{06E1}\u{0643}\u{0650}\u{062A}\u{064E}\u{0670}\u{0628}\u{064E}",
-                transliteration: "Musal-kitaaba",
+                transliteration: "mūsā l-kitāba",
                 note: String(localized: "Musa the Scripture (2:53): no dagger alif, because the next word opens with hamzatul waSl and the \"aa\" is not said when you read on")
             )
             ArabicExampleRow(
@@ -2147,17 +2154,17 @@ struct ArabicLetterPage: View {
         Section {
             ArabicExampleRow(
                 arabic: "ٱهۡتَدَىٰ",
-                transliteration: "ihtadaa",
+                transliteration: "ihtadā",
                 note: String(localized: "FATHA before it \u{2192} alif maqSoorah, read \"aa\"")
             )
             ArabicExampleRow(
                 arabic: "فِي",
-                transliteration: "fee",
+                transliteration: "fī",
                 note: String(localized: "KASRA before it \u{2192} a yaa, read \"ee\", dotless in the mushaf")
             )
             ArabicExampleRow(
                 arabic: "ٱلَّذِي",
-                transliteration: "alladhee",
+                transliteration: "alladhī",
                 note: String(localized: "Kasra before \u{2192} yaa again, even though it looks identical")
             )
 
@@ -2204,7 +2211,7 @@ struct ArabicLetterPage: View {
         if data.isNonArabicScriptLetter {
             Group {
                 // Which languages, by name - "non-Arabic languages" told the reader nothing (user rule).
-                if let origin = nonArabicLetterOrigins[data.transliteration] {
+                if let origin = nonArabicLetterOrigins[data.letter] {
                     ArticleLead(String(localized: "Used in \(origin.languages.localizedDisplay), for \(origin.sound.localizedDisplay)."),
                                 eyebrow: String(localized: "IN SHORT"))
                     Text("It is not one of the 28 Arabic letters: those languages added it to the Arabic script for a sound Arabic lacks, so it never appears in the Quran.")
@@ -2215,11 +2222,11 @@ struct ArabicLetterPage: View {
             }
             .font(.prose)
         } else {
-            switch data.transliteration {
-            case "yaa":
+            switch data.letter {
+            case "ي":
                 Text("In the Uthmaani script of the Quran, when 'yaa' is written at the end of a word (or by itself), it is usually written without the two dots underneath.")
                     .font(.prose)
-            case "taa marbuuTah":
+            case "ة":
                 Group {
                     ArticleLead(String(localized: "\"Taa marbuuTah\" means \"tied/knotted taa.\" It is written as a haa (ه) with the two dots of taa (ت) above it, and it is used to indicate the feminine gender in Arabic."), eyebrow: String(localized: "IN SHORT"))
                     Text("It is typically added to the end of a noun to show that the noun is feminine. For example, the Arabic word for teacher is \"مُعَلِّم\" (mu'allim) for a male and \"مُعَلِّمَة\" (mu'allimah) for a female.")
@@ -2228,7 +2235,7 @@ struct ArabicLetterPage: View {
                     Text("If the feminine word ends in a hamza instead, like \"سَمَآء\" (samaa', sky), the plural is formed by adding a waaw, then an alif and a taa: \"سَمَآء\" becomes \"سَمَاوَات\" (samaawaat).")
                 }
                 .font(.prose)
-            case "hamzatul waSl":
+            case "ٱ":
                 Group {
                     ArticleLead(String(localized: "The term \"hamzatul waSl\" translates to \"connecting hamza\" or \"hamza of connection.\""), eyebrow: String(localized: "IN SHORT"))
                     Text("Hamzatul waSl is always written as an Alif (ا) and is pronounced only if it begins a word at the start of speech. When the word follows another in a sentence, the hamzatul waSl is not pronounced, creating a smooth connection between words.")
@@ -2242,7 +2249,7 @@ struct ArabicLetterPage: View {
                 }
                 .font(.prose)
             default:
-                if data.transliteration.contains("hamza") {
+                if ["ء", "أ", "إ", "ئ", "ؤ"].contains(data.letter) {
                     Group {
                         ArticleLead(String(localized: "The letter Hamza has multiple forms, depending on its position and the surrounding vowels or diacritics (tashkeel):"), eyebrow: String(localized: "IN SHORT"))
                         VStack(alignment: .leading, spacing: 6) {
@@ -2254,7 +2261,7 @@ struct ArabicLetterPage: View {
                         Text("Although Hamza takes different forms, it represents the same sound ('ah'). These forms are based on Arabic orthography (spelling conventions) rather than phonetics.")
                     }
                     .font(.prose)
-                } else if data.transliteration.contains("mad") {
+                } else if ["آ", "يٓ", "وٓ"].contains(data.letter) {
                     Group {
                         ArticleLead(String(localized: "The wavy line above a vowel letter is called \"Madd.\" In Arabic, Madd (مَدّ) means stretching or elongation. In Quranic recitation, it marks a measured elongation, not just a decorative spelling mark."), eyebrow: String(localized: "IN SHORT"))
                         Text("In the Quran, this Madd can fall under 3 main long-Madd cases from Tajweed: Madd Muttassil, Madd Munfasil, and Madd Laazim.")
@@ -2266,14 +2273,14 @@ struct ArabicLetterPage: View {
                         Text("These are special mudood (مُدُود), the plural of Madd. They happen when natural Madd is no longer just 2 counts because hamzah, sukoon, or shaddah changes the rule.")
                     }
                     .font(.prose)
-                } else if data.transliteration == "alif maqSoorah" {
+                } else if data.letter == "ى" {
                     Group {
                         ArticleLead(String(localized: "Alif maqSoorah is an alif written in the SHAPE of a dotless yaa (ى). It only ever appears at the end of a word, and it is pronounced exactly like a regular alif, a 2-count \"aa\"."), eyebrow: String(localized: "IN SHORT"))
                         Text("In the Quran it usually carries a small dagger alif above it (ىٰ), as in عَلَىٰ and مُوسَىٰ. That tiny mark IS the alif sound, written small. The examples below practise it.")
                         Text("Telling it apart from yaa: the mushaf writes the final yaa without dots too, so the shape alone cannot decide. Read the vowel before the letter: a fatha before it means alif maqSoorah (\"aa\", as in ٱهۡتَدَىٰ); a kasra before it means yaa (\"ee\", as in فِي and ٱلَّذِي).")
                     }
                     .font(.prose)
-                } else if data.transliteration == "laam alif" {
+                } else if data.letter == "ل ا - لا" {
                     // The case used to check "laa", which is not this letter's transliteration - so the
                     // PURPOSE section rendered empty for the one ligature letter (user report).
                     Group {
@@ -2676,8 +2683,8 @@ struct TanweenWord: Identifiable {
     /// In the alphabet's one vowel order, an, in, un (Abu, 2026-12-09: "let's be consistent everywhere").
     static let all: [TanweenWord] = [
         TanweenWord(tanweenName: "Fathatayn", word: stem + "\u{064B}\u{0627}", vowel: "\u{064E}", reading: "kitaaban", ending: "-an"),
-        TanweenWord(tanweenName: "Kasratayn", word: stem + "\u{064D}", vowel: "\u{0650}", reading: "kitaabin", ending: "-in"),
-        TanweenWord(tanweenName: "Dammatayn", word: stem + "\u{064C}", vowel: "\u{064F}", reading: "kitaabun", ending: "-un"),
+        TanweenWord(tanweenName: "Kasratayn", word: stem + "\u{064D}", vowel: "\u{0650}", reading: "kitābin", ending: "-in"),
+        TanweenWord(tanweenName: "Dammatayn", word: stem + "\u{064C}", vowel: "\u{064F}", reading: "kitābun", ending: "-un"),
     ]
 }
 
@@ -2854,7 +2861,7 @@ struct TashkeelRow: View {
     }
 
     private func cellID(_ tk: Tashkeel) -> String {
-        "tashkeel:\(letterData.letter):\(tk.english)"
+        "tashkīl:\(letterData.letter):\(tk.english)"
     }
 
     /// True when any cell of this row is selected: the row then reserves the action slot in EVERY
@@ -3254,7 +3261,7 @@ struct TashkeelDetailSheet: View {
     /// The marks whose sheet links to `MaqsurahOrYaaView`: the alif sagheerah (dagger alif) and its
     /// madd form, and the three ways alif maqSoorah is written.
     private static let maqsurahMarks: Set<String> = [
-        "Dagger Alif", "Small Alif Madd", "Alif MaqSuurah", "Alif MaqSuurah 2", "Alif MaqSuurah Madd",
+        "Dagger Alif", "Small Alif Madd", "Alif Maqṣūrah", "Alif Maqṣūrah 2", "Alif Maqṣūrah Madd",
     ]
 
     var body: some View {
@@ -3462,9 +3469,9 @@ struct HamzaPracticeRow: View {
     /// The long ending each shaddah row runs through: the harakah, the madd letter it is written with, and
     /// how the pair reads. Fatha + alif, kasra + yaa, damma + waaw - the order every table here uses.
     private static let longEndings: [(vowel: String, madd: String, latin: String)] = [
-        (fatha, alif, "aa"),
-        (kasra, yaa, "ii"),
-        (damma, waaw, "uu")
+        (fatha, alif, "ā"),
+        (kasra, yaa, "ī"),
+        (damma, waaw, "ū")
     ]
 
     private var hamzaShortSyllables: [Syllable] {
@@ -3481,9 +3488,9 @@ struct HamzaPracticeRow: View {
         let s = letterData.sound
         let l = letterData.letter + sukoon
         return [
-            Syllable(latin: "aa" + s, arabic: Self.bareHamzaFatha + Self.alif + l),
-            Syllable(latin: "ii" + s, arabic: Self.hamzaSeatKasra + Self.yaa + l),
-            Syllable(latin: "uu" + s, arabic: Self.hamzaSeatDamma + Self.waaw + l)
+            Syllable(latin: "ā" + s, arabic: Self.bareHamzaFatha + Self.alif + l),
+            Syllable(latin: "ī" + s, arabic: Self.hamzaSeatKasra + Self.yaa + l),
+            Syllable(latin: "ū" + s, arabic: Self.hamzaSeatDamma + Self.waaw + l)
         ]
     }
 
@@ -3491,9 +3498,9 @@ struct HamzaPracticeRow: View {
         let s = letterData.sound
         let l = letterData.letter
         return [
-            Syllable(latin: "a" + s + "aa", arabic: Self.hamzaSeatFatha + l + Self.fatha + Self.alif),
-            Syllable(latin: "a" + s + "ii", arabic: Self.hamzaSeatFatha + l + Self.kasra + Self.yaa),
-            Syllable(latin: "a" + s + "uu", arabic: Self.hamzaSeatFatha + l + Self.damma + Self.waaw)
+            Syllable(latin: "a" + s + "ā", arabic: Self.hamzaSeatFatha + l + Self.fatha + Self.alif),
+            Syllable(latin: "a" + s + "ī", arabic: Self.hamzaSeatFatha + l + Self.kasra + Self.yaa),
+            Syllable(latin: "a" + s + "ū", arabic: Self.hamzaSeatFatha + l + Self.damma + Self.waaw)
         ]
     }
 
@@ -3936,9 +3943,10 @@ struct ArabicLetterRow: View, Equatable {
         // A letter can also match on its hidden `name` / weight keywords / rule, so only guarantee a
         // highlight on a displayed field (transliteration or the letter glyph) when that field itself
         // contains the query - otherwise leave it un-highlighted rather than force-color an unrelated field.
-        let query = searchQuery.foldingLatinDiacritics.lowercased()
-        let matchedTransliteration = !query.isEmpty && letterData.transliteration.lowercased().contains(query)
-        let matchedLetter = !query.isEmpty && letterData.letter.lowercased().contains(query)
+        let query = searchQuery.foldedForLatinSearch
+        let matchedTransliteration = !query.isEmpty
+            && letterData.transliteration.foldedForLatinSearch.containsAny(of: LatinSpelling.alternatives(of: query))
+        let matchedLetter = !query.isEmpty && letterData.letter.contains(searchQuery.trimmingCharacters(in: .whitespaces))
         return NavigationLink(destination: LazyDestination { ArabicLetterView(letterData: letterData) }) {
             // The row carries what the grid tile carries - the letter, its Arabic name, its transliteration and
             // its three joined forms - instead of a transliteration marooned at one edge and a glyph at the
@@ -4260,6 +4268,10 @@ struct StopSignInfo: Identifiable {
     var also: String? = nil
     /// Where the Hafs mushaf prints it. Every sign has one since 2026-11-18 (Abu: "give examples for each").
     var example: Example? = nil
+    /// More places, so the sign is seen in more than one sentence (Abu, 2026-12-22: "give multiple examples");
+    /// for a sign printed fewer than five times, the rest of them.
+    var more: [Example] = []
+    var examples: [Example] { [example].compactMap { $0 } + more }
 
     struct Place: Hashable {
         let surah: Int
@@ -4268,9 +4280,10 @@ struct StopSignInfo: Identifiable {
 
     /// A place the sign is printed. The WORDS are always cut by token from the app's own Hafs text
     /// (never typed here); only a sign that text does not carry is added to them.
-    struct Example {
+    struct Example: Identifiable {
         let surah: Int
         let ayah: Int
+        var id: String { "\(surah):\(ayah)" }
         /// Token indices in the ayah's Hafs text (`WordTokens`).
         let words: ClosedRange<Int>
         /// Why the sign sits there, when that is the lesson.
@@ -4291,28 +4304,33 @@ struct StopSignInfo: Identifiable {
         StopSignInfo(key: "mandatory", title: String(localized: "Mandatory Stop"), symbol: "مـ",
                      meaning: String(localized: "Stop here. Joining this word to the next would change or confuse the meaning."),
                      gist: String(localized: "Stop here"),
-                     arabicName: "الوَقفُ اللَّازِم", transliteration: "Waqf Laazim", marks: [0x06D8], count: 21,
+                     arabicName: "الوَقفُ اللَّازِم", transliteration: "Waqf Lāzim", marks: [0x06D8], count: 21,
                      example: Example(surah: 36, ayah: 76, words: 0...4,
-                                      note: String(localized: "Read on without stopping, and “Indeed, We know” would sound like part of what they say."))),
+                                      note: String(localized: "Read on without stopping, and “Indeed, We know” would sound like part of what they say.")),
+                     more: [Example(surah: 6, ayah: 36, words: 1...6,
+                                    note: String(localized: "“Only those who hear respond.” Read on without stopping, and the dead would seem to respond with them."))]),
         StopSignInfo(key: "preferred", title: String(localized: "Preferred Stop"), symbol: "قلى",
                      meaning: String(localized: "Stopping is better than continuing, though both are allowed."),
                      gist: String(localized: "Better to stop"),
-                     arabicName: "الوَقفُ أَولَى", transliteration: "Al-Waqf Awlaa", marks: [0x06D7], count: 511,
-                     example: Example(surah: 2, ayah: 255, words: 16...22)),
+                     arabicName: "الوَقفُ أَولَى", transliteration: "Al-Waqf Awlā", marks: [0x06D7], count: 511,
+                     example: Example(surah: 2, ayah: 255, words: 16...22),
+                     more: [Example(surah: 2, ayah: 276, words: 0...5)]),
         StopSignInfo(key: "permissible", title: String(localized: "Permissible Stop"), symbol: "ج",
                      meaning: String(localized: "Stop or continue as you like; both are equally fine."),
                      gist: String(localized: "Stop or read on"),
-                     arabicName: "الوَقفُ الجَائِز", transliteration: "Waqf Jaa’iz", marks: [0x06DA], count: 2_083,
-                     example: Example(surah: 2, ayah: 255, words: 5...9)),
+                     arabicName: "الوَقفُ الجَائِز", transliteration: "Waqf Jāʾiz", marks: [0x06DA], count: 2_083,
+                     example: Example(surah: 2, ayah: 255, words: 5...9),
+                     more: [Example(surah: 2, ayah: 45, words: 0...3)]),
         StopSignInfo(key: "preferContinue", title: String(localized: "Prefer Continue"), symbol: "صلى",
                      meaning: String(localized: "Continuing is better than stopping, though stopping is allowed."),
                      gist: String(localized: "Better to read on"),
-                     arabicName: "الوَصلُ أَولَى", transliteration: "Al-Wasl Awlaa", marks: [0x06D6], count: 1_651,
-                     example: Example(surah: 2, ayah: 255, words: 26...33)),
+                     arabicName: "الوَصلُ أَولَى", transliteration: "Al-Waṣl Awlā", marks: [0x06D6], count: 1_651,
+                     example: Example(surah: 2, ayah: 255, words: 26...33),
+                     more: [Example(surah: 2, ayah: 5, words: 0...5)]),
         StopSignInfo(key: "mustContinue", title: String(localized: "Must Continue"), symbol: "لا",
                      meaning: String(localized: "Do not stop here. If you run out of breath, go back a word or two and join the words again."),
                      gist: String(localized: "Do not stop here"),
-                     arabicName: "الوَقفُ المَمنُوع", transliteration: "Waqf Mamnoo'", marks: [0x06D9],
+                     arabicName: "الوَقفُ المَمنُوع", transliteration: "Waqf Mamnūʿ", marks: [0x06D9],
                      // The place the Madinah mushaf's own guide to its signs gives for لا.
                      example: Example(surah: 16, ayah: 32, words: 0...6,
                                       note: String(localized: "The angels take them while saying “Peace be upon you”, so the reciter reads on. The text in this app does not print this sign; it is shown where the prints that use it set it."),
@@ -4320,10 +4338,11 @@ struct StopSignInfo: Identifiable {
         StopSignInfo(key: "stopAtOne", title: String(localized: "Stop at One"), symbol: "∴ ∴",
                      meaning: String(localized: "Two triplets close together: stop at one of them or the other, never at both. You may also read on through both without stopping."),
                      gist: String(localized: "One or neither"),
-                     arabicName: "تَعَانُقُ الوَقف", transliteration: "Ta'aanuq al-Waqf", marks: [0x06DB],
+                     arabicName: "تَعَانُقُ الوَقف", transliteration: "Taʿānuq al-Waqf", marks: [0x06DB],
                      count: 3, places: [Place(surah: 2, ayah: 2), Place(surah: 5, ayah: 26), Place(surah: 5, ayah: 41)],
                      example: Example(surah: 2, ayah: 2, words: 0...6,
-                                      note: String(localized: "Stop after rayb or after feeh, never at both. Either way the meaning is whole: “no doubt; in it is guidance”, or “no doubt in it; a guidance for those conscious of Allah”."))),
+                                      note: String(localized: "Stop after rayb or after feeh, never at both. Either way the meaning is whole: “no doubt; in it is guidance”, or “no doubt in it; a guidance for those conscious of Allah”.")),
+                     more: [Example(surah: 5, ayah: 26, words: 0...6), Example(surah: 5, ayah: 41, words: 14...20)]),
         StopSignInfo(key: "shortPause", title: String(localized: "Short Pause"), symbol: "س",
                      meaning: String(localized: "Hold the sound for a moment without taking a breath, then continue. Hafs has four: 18:1, 36:52, 75:27 and 83:14."),
                      gist: String(localized: "Pause, no breath"),
@@ -4331,27 +4350,32 @@ struct StopSignInfo: Identifiable {
                      count: 4, places: [Place(surah: 18, ayah: 1), Place(surah: 36, ayah: 52), Place(surah: 75, ayah: 27), Place(surah: 83, ayah: 14)],
                      also: String(localized: "At the end of 69:28 the same small س means pause or merge, either one. Over a ص it is not a pause: in 2:245 and 7:69 the ص is read as a س, and in 52:37 it may be read either way."),
                      example: Example(surah: 75, ayah: 27, words: 0...2,
-                                      note: String(localized: "Without the pause the noon would merge into the raa, and man raaq would run together as one word."))),
+                                      note: String(localized: "Without the pause the noon would merge into the raa, and man raaq would run together as one word.")),
+                     more: [Example(surah: 18, ayah: 1, words: 7...10), Example(surah: 36, ayah: 52, words: 2...6),
+                            Example(surah: 83, ayah: 14, words: 0...4)]),
         StopSignInfo(key: "ayahEnd", title: String(localized: "Ayah End"), symbol: "۝",
                      meaning: String(localized: "The number closes the ayah. Stopping here is always allowed, and the Prophet ﷺ recited ayah by ayah."),
                      gist: String(localized: "Fine to stop"),
                      // The Quran face draws an Arabic-Indic number as the ring, so the digits are its marks too.
-                     arabicName: "رَأسُ الآيَة", transliteration: "Ra’s al-Aayah", marks: Set([UInt32(0x06DD)] + Array(UInt32(0x0660)...UInt32(0x0669))),
+                     arabicName: "رَأسُ الآيَة", transliteration: "Raʾs al-Āyah", marks: Set([UInt32(0x06DD)] + Array(UInt32(0x0660)...UInt32(0x0669))),
                      count: 6_236,
                      example: Example(surah: 112, ayah: 1, words: 0...3,
                                       note: String(localized: "The ring holds the number of the ayah it closes."),
-                                      endsWithNumber: true)),
+                                      endsWithNumber: true),
+                     more: [Example(surah: 112, ayah: 2, words: 0...1, endsWithNumber: true)]),
         StopSignInfo(key: "sujood", title: String(localized: "Make Sujood"), symbol: "۩",
                      meaning: String(localized: "A prostration of recitation is recommended here, for the reciter and anyone listening: stop, prostrate once, then carry on."),
                      gist: String(localized: "Prostrate once"),
-                     arabicName: "سَجدَةُ التِّلَاوَة", transliteration: "Sajdat at-Tilaawah", marks: [0x06E9], count: 15,
-                     example: Example(surah: 96, ayah: 19, words: 0...4)),
+                     arabicName: "سَجدَةُ التِّلَاوَة", transliteration: "Sajdat at-Tilāwah", marks: [0x06E9], count: 15,
+                     example: Example(surah: 96, ayah: 19, words: 0...4),
+                     more: [Example(surah: 53, ayah: 62, words: 0...2)]),
         StopSignInfo(key: "hizb", title: String(localized: "Hizb Marker"), symbol: "۞",
                      meaning: String(localized: "Marks a quarter of a hizb (half a juz). A place marker for memorizing and reviewing, not a stop sign."),
                      gist: String(localized: "Not a stop"),
-                     arabicName: "رُبعُ الحِزب", transliteration: "Rub' al-Hizb", marks: [0x06DE], count: 199,
+                     arabicName: "رُبعُ الحِزب", transliteration: "Rubʿ al-Ḥizb", marks: [0x06DE], count: 199,
                      example: Example(surah: 2, ayah: 142, words: 0...4,
-                                      note: String(localized: "The second juz begins here.")))
+                                      note: String(localized: "The second juz begins here.")),
+                     more: [Example(surah: 15, ayah: 49, words: 0...6)])
     ]
 }
 
@@ -4494,44 +4518,29 @@ func arabicLetterContextItems(_ letterData: LetterData, isFavorite: Bool) -> som
         MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
             LetterSharePresenter.shared.present(letterData)
         }
-        MenuRowButton(String(localized: "View Fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right") {
+        MenuRowButton(String(localized: "Full Screen"), systemImage: "arrow.up.left.and.arrow.down.right") {
             FocusOverlayPresenter.shared.present(.letter(letterData))
         }
     }
 
-    // The four copies as one Copy submenu, not four rows (Abu, 2026-10-21: menus "not too long").
-    Menu {
-        Button {
-            settings.hapticFeedback()
+    // The four copies, two to a row so each keeps its whole name (one Copy submenu until 2026-12-22).
+    MenuRow {
+        MenuRowButton(String(localized: "Copy Letter"), systemImage: "character.ar", columns: 2) {
             AppClipboard.copy(letterData.letter)
-        } label: {
-            Label("Copy Letter", systemImage: "doc.on.doc")
         }
-
-        Button {
-            settings.hapticFeedback()
+        MenuRowButton(String(localized: "Copy Arabic Name"), systemImage: "doc.on.doc", columns: 2) {
             AppClipboard.copy(letterData.name)
-        } label: {
-            Label("Copy Arabic Name", systemImage: "doc.on.doc")
         }
-
-        Button {
-            settings.hapticFeedback()
+    }
+    MenuRow {
+        MenuRowButton(String(localized: "Copy Transliteration"), systemImage: "character.textbox", columns: 2) {
             AppClipboard.copy(letterData.transliteration)
-        } label: {
-            Label("Copy Transliteration", systemImage: "doc.on.doc")
         }
-
-        Button {
-            settings.hapticFeedback()
-            // `forms` is [final, medial, initial]; reversed so the copied text reads initial-first, the way the
-            // row and the detail screen show them.
+        // `forms` is [final, medial, initial]; reversed so the copied text reads initial-first, the way the
+        // row and the detail screen show them.
+        MenuRowButton(String(localized: "Copy Forms"), systemImage: "textformat.size.ar", columns: 2) {
             AppClipboard.copy(letterData.writtenForms.reversed().joined(separator: " "))
-        } label: {
-            Label("Copy Forms", systemImage: "doc.on.doc")
         }
-    } label: {
-        Label("Copy", systemImage: "doc.on.doc")
     }
 }
 
@@ -4547,35 +4556,18 @@ func arabicNumberContextItems(
         MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up", columns: 2) {
             presentSystemShareSheet(items: [FocusItem.number(numberData).shareText])
         }
-        MenuRowButton(String(localized: "View Fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right", columns: 2) {
+        MenuRowButton(String(localized: "Full Screen"), systemImage: "arrow.up.left.and.arrow.down.right", columns: 2) {
             FocusOverlayPresenter.shared.present(.number(numberData))
         }
     }
 
-    // The three copies as one Copy submenu, as the letters' menu has it.
-    Menu {
-        Button {
-            settings.hapticFeedback()
-            AppClipboard.copy(numberData.number)
-        } label: {
-            Label("Copy Numeral", systemImage: "doc.on.doc")
-        }
-
-        Button {
-            settings.hapticFeedback()
-            AppClipboard.copy(numberData.name)
-        } label: {
-            Label("Copy Arabic Name", systemImage: "doc.on.doc")
-        }
-
-        Button {
-            settings.hapticFeedback()
+    // The three copies in one row, as the letters' menu has its four in two.
+    MenuRow {
+        MenuRowButton(String(localized: "Copy Numeral"), systemImage: "number") { AppClipboard.copy(numberData.number) }
+        MenuRowButton(String(localized: "Copy Arabic Name"), systemImage: "doc.on.doc") { AppClipboard.copy(numberData.name) }
+        MenuRowButton(String(localized: "Copy Transliteration"), systemImage: "character.textbox") {
             AppClipboard.copy(numberData.transliteration)
-        } label: {
-            Label("Copy Transliteration", systemImage: "doc.on.doc")
         }
-    } label: {
-        Label("Copy", systemImage: "doc.on.doc")
     }
 }
 
@@ -4818,7 +4810,7 @@ struct LaamAlifHamzaSections: View {
     private static let splits: [Split] = [
         Split(word: "\u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}",
               pieces: ["\u{0671}\u{0644}\u{06E1}", "\u{0623}\u{064E}", "\u{0631}\u{06E1}\u{0636}\u{0650}"],
-              readings: ["al", "\u{02BE}a", "rDi"], lit: 1, isLong: false,
+              readings: ["al", "\u{02BE}a", "rḍi"], lit: 1, isLong: false,
               title: String(localized: "The Alif Is Only a Seat"),
               symbol: "chair",
               citation: String(localized: "al-arDi, the earth (2:11)"),
@@ -4826,7 +4818,7 @@ struct LaamAlifHamzaSections: View {
               surah: 2, ayah: 11),
         Split(word: "\u{0671}\u{0644}\u{06E1}\u{0623}\u{0653}\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}",
               pieces: ["\u{0671}\u{0644}\u{06E1}", "\u{0621}\u{064E}\u{0627}", "\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}"],
-              readings: ["al", "\u{02BE}aa", "khirati"], lit: 1, isLong: true,
+              readings: ["al", "\u{02BE}ā", "khirati"], lit: 1, isLong: true,
               title: String(localized: "A Hamza, Then a Long Alif"),
               symbol: "arrow.left.and.right",
               citation: String(localized: "al-aakhirati, the Hereafter (2:102)"),
@@ -4834,7 +4826,7 @@ struct LaamAlifHamzaSections: View {
               surah: 2, ayah: 102),
         Split(word: "\u{0671}\u{0644}\u{06E1}\u{0625}\u{0650}\u{0646}\u{0633}\u{064E}\u{0670}\u{0646}\u{064E}",
               pieces: ["\u{0671}\u{0644}\u{06E1}", "\u{0625}\u{0650}", "\u{0646}\u{0633}\u{064E}\u{0670}\u{0646}\u{064E}"],
-              readings: ["al", "\u{02BE}i", "nsaana"], lit: 1, isLong: false,
+              readings: ["al", "\u{02BE}i", "nsāna"], lit: 1, isLong: false,
               title: String(localized: "A Seat, With the Hamza Below"),
               symbol: "chair",
               citation: String(localized: "al-insaana, man (10:12)"),
@@ -4936,7 +4928,7 @@ struct LaamAlifHamzaSections: View {
                  note: String(localized: "Over a long vowel: hold it longer, four, five or six counts."),
                  tint: TajweedLegendCategory.maddNecessary.color)
             .task { await paint(Self.dualleen, surah: 1, ayah: 7) }
-        maddTile(Text(verbatim: "\u{0642}\u{0631}\u{0622}\u{0646} = \u{0642}\u{0631}\u{0621}")
+        maddTile(Text(verbatim: "\u{0642}\u{064F}\u{0631}\u{0622}\u{0646} = \u{0642}\u{064F}\u{0631}\u{0621}\u{064E}")
                     + Text(verbatim: "\u{0627}").foregroundColor(maddColor)
                     + Text(verbatim: "\u{0646}"),
                  title: String(localized: "Outside the Quran"),
@@ -5189,24 +5181,24 @@ enum LetterWeightExamples {
         "ر": [
             .init(group: .raaHeavy, text: "رَبِّ", surah: 1, ayah: 2, reading: "rabbi", target: "ر", verdict: .heavy,
                   note: String(localized: "Fathah on the raa")),
-            .init(group: .raaHeavy, text: "رُزِقُواْ", surah: 2, ayah: 25, reading: "ruziqoo", target: "ر", verdict: .heavy,
+            .init(group: .raaHeavy, text: "رُزِقُواْ", surah: 2, ayah: 25, reading: "ruziqū", target: "ر", verdict: .heavy,
                   note: String(localized: "Dammah on the raa")),
-            .init(group: .raaHeavy, text: "ٱلۡقُرۡءَانُ", surah: 2, ayah: 185, reading: "al-qur'aanu", target: "ر", verdict: .heavy,
+            .init(group: .raaHeavy, text: "ٱلۡقُرۡءَانُ", surah: 2, ayah: 185, reading: "al-qur'ānu", target: "ر", verdict: .heavy,
                   note: String(localized: "Sukoon, after a dammah")),
-            .init(group: .raaLight, text: "رِجَالٞ", surah: 24, ayah: 37, reading: "rijaalun", target: "ر", verdict: .light,
+            .init(group: .raaLight, text: "رِجَالٞ", surah: 24, ayah: 37, reading: "rijālun", target: "ر", verdict: .light,
                   note: String(localized: "Kasrah on the raa")),
-            .init(group: .raaLight, text: "فِرۡعَوۡنَ", surah: 2, ayah: 49, reading: "fir'awna", target: "ر", verdict: .light,
+            .init(group: .raaLight, text: "فِرۡعَوۡنَ", surah: 2, ayah: 49, reading: "firʿawna", target: "ر", verdict: .light,
                   note: String(localized: "Sukoon, after a kasrah")),
-            .init(group: .raaHeavyAfterKasrah, text: "ٱرۡجِعِيٓ", surah: 89, ayah: 28, reading: "irji'ee", target: "ر", verdict: .heavy,
+            .init(group: .raaHeavyAfterKasrah, text: "ٱرۡجِعِيٓ", surah: 89, ayah: 28, reading: "irji'ī", target: "ر", verdict: .heavy,
                   note: String(localized: "The kasrah is hamzatul waSl's, there only to start the word")),
             // Reading on, the kasrah IS heard right before the raa, and it still does not count (2026-12-07).
-            .init(group: .raaHeavyAfterKasrah, text: "أَمِ ٱرۡتَابُوٓاْ", surah: 24, ayah: 50, reading: "amir-taaboo", target: "ر", verdict: .heavy,
+            .init(group: .raaHeavyAfterKasrah, text: "أَمِ ٱرۡتَابُوٓاْ", surah: 24, ayah: 50, reading: "amir-tābū", target: "ر", verdict: .heavy,
                   note: String(localized: "Read on: the meem's kasrah is only there to keep two sukoons apart")),
-            .init(group: .raaHeavyAfterKasrah, text: "قِرۡطَاسٖ", surah: 6, ayah: 7, reading: "qirTaasin", target: "ر", verdict: .heavy,
+            .init(group: .raaHeavyAfterKasrah, text: "قِرۡطَاسٖ", surah: 6, ayah: 7, reading: "qirṭāsin", target: "ر", verdict: .heavy,
                   note: String(localized: "The heavy Taa right after it keeps it heavy")),
             .init(group: .raaStop, text: "ٱلۡقَدۡرِ", surah: 97, ayah: 1, reading: "al-qadr", target: "ر", verdict: .heavy,
                   note: String(localized: "Stopped on: the last vowel before it is a fathah")),
-            .init(group: .raaStop, text: "خَبِيرٞ", surah: 2, ayah: 234, reading: "khabeer", target: "ر", verdict: .light,
+            .init(group: .raaStop, text: "خَبِيرٞ", surah: 2, ayah: 234, reading: "khabīr", target: "ر", verdict: .light,
                   note: String(localized: "Stopped on, after a long ee")),
         ],
         "ل": [
@@ -5214,67 +5206,67 @@ enum LetterWeightExamples {
                   note: String(localized: "Light, even with a sukoon after a dammah")),
             .init(group: .laamLight, text: "خَلَقَ", surah: 2, ayah: 29, reading: "khalaqa", target: "ل", verdict: .light,
                   note: String(localized: "Light, between the heavy khaa and qaaf")),
-            .init(group: .allahHeavy, text: "خَتَمَ ٱللَّهُ", surah: 2, ayah: 7, reading: "khatama-llaahu", target: "ل", occurrence: 1, verdict: .heavy,
+            .init(group: .allahHeavy, text: "خَتَمَ ٱللَّهُ", surah: 2, ayah: 7, reading: "khatama-llāhu", target: "ل", occurrence: 1, verdict: .heavy,
                   note: String(localized: "After a fathah")),
-            .init(group: .allahHeavy, text: "رَّسُولُ ٱللَّهِۚ", surah: 48, ayah: 29, reading: "rasoolu-llaahi", target: "ل", occurrence: 2, verdict: .heavy,
+            .init(group: .allahHeavy, text: "رَّسُولُ ٱللَّهِۚ", surah: 48, ayah: 29, reading: "rasūlu-llāhi", target: "ل", occurrence: 2, verdict: .heavy,
                   note: String(localized: "After a dammah")),
-            .init(group: .allahHeavy, text: "ٱللَّهُ", surah: 2, ayah: 255, reading: "Allaahu", target: "ل", occurrence: 1, verdict: .heavy,
+            .init(group: .allahHeavy, text: "ٱللَّهُ", surah: 2, ayah: 255, reading: "Allāhu", target: "ل", occurrence: 1, verdict: .heavy,
                   note: String(localized: "Starting on the Name")),
-            .init(group: .allahLight, text: "بِسۡمِ ٱللَّهِ", surah: 1, ayah: 1, reading: "bismi-llaahi", target: "ل", occurrence: 1, verdict: .light,
+            .init(group: .allahLight, text: "بِسۡمِ ٱللَّهِ", surah: 1, ayah: 1, reading: "bismi-llāhi", target: "ل", occurrence: 1, verdict: .light,
                   note: String(localized: "After a kasrah")),
-            .init(group: .allahLight, text: "ٱلۡحَمۡدُ لِلَّهِ", surah: 1, ayah: 2, reading: "al-Hamdu lillaahi", target: "ل", occurrence: 2, verdict: .light,
+            .init(group: .allahLight, text: "ٱلۡحَمۡدُ لِلَّهِ", surah: 1, ayah: 2, reading: "al-ḥamdu li-llāhi", target: "ل", occurrence: 2, verdict: .light,
                   note: String(localized: "After the kasrah of the laam before it")),
         ],
         "ا": [
-            .init(group: .alifFollows, text: "قَالَ", surah: 2, ayah: 30, reading: "qaala", target: "ا", verdict: .heavy,
+            .init(group: .alifFollows, text: "قَالَ", surah: 2, ayah: 30, reading: "qāla", target: "ا", verdict: .heavy,
                   note: String(localized: "After the heavy qaaf")),
-            .init(group: .alifFollows, text: "ٱلنَّاسِ", surah: 114, ayah: 1, reading: "an-naas", target: "ا", verdict: .light,
+            .init(group: .alifFollows, text: "ٱلنَّاسِ", surah: 114, ayah: 1, reading: "an-nās", target: "ا", verdict: .light,
                   note: String(localized: "After the light noon")),
         ],
         "ق": [
-            .init(group: .heavyRange, text: "قَالَ", surah: 2, ayah: 30, reading: "qaala", target: "ق", verdict: .heavy,
+            .init(group: .heavyRange, text: "قَالَ", surah: 2, ayah: 30, reading: "qāla", target: "ق", verdict: .heavy,
                   note: String(localized: "Fathah and alif: at its fullest")),
-            .init(group: .heavyRange, text: "قِيلَ", surah: 2, ayah: 11, reading: "qeela", target: "ق", verdict: .heavyLightest,
+            .init(group: .heavyRange, text: "قِيلَ", surah: 2, ayah: 11, reading: "qīla", target: "ق", verdict: .heavyLightest,
                   note: String(localized: "Kasrah: at its lightest, still heavy")),
         ],
         "ص": [
-            .init(group: .heavyRange, text: "صَبَرُواْ", surah: 13, ayah: 22, reading: "Sabaroo", target: "ص", verdict: .heavy,
+            .init(group: .heavyRange, text: "صَبَرُواْ", surah: 13, ayah: 22, reading: "ṣabarū", target: "ص", verdict: .heavy,
                   note: String(localized: "Fathah: full")),
-            .init(group: .heavyRange, text: "صِرَٰطَ", surah: 1, ayah: 7, reading: "Siraata", target: "ص", verdict: .heavyLighter,
+            .init(group: .heavyRange, text: "صِرَٰطَ", surah: 1, ayah: 7, reading: "ṣirāṭa", target: "ص", verdict: .heavyLighter,
                   note: String(localized: "Kasrah: a little lighter, still clearly heavy")),
         ],
         "ض": [
             .init(group: .heavyRange, text: "ضَرَبَ", surah: 14, ayah: 24, reading: "Daraba", target: "ض", verdict: .heavy,
                   note: String(localized: "Fathah: full")),
-            .init(group: .heavyRange, text: "ضِيزَىٰٓ", surah: 53, ayah: 22, reading: "Deezaa", target: "ض", verdict: .heavyLighter,
+            .init(group: .heavyRange, text: "ضِيزَىٰٓ", surah: 53, ayah: 22, reading: "ḍīzā", target: "ض", verdict: .heavyLighter,
                   note: String(localized: "Kasrah: a little lighter, still clearly heavy")),
         ],
         "ط": [
-            .init(group: .heavyRange, text: "طَالُوتَ", surah: 2, ayah: 247, reading: "Taaloota", target: "ط", verdict: .heavy,
+            .init(group: .heavyRange, text: "طَالُوتَ", surah: 2, ayah: 247, reading: "ṭālūta", target: "ط", verdict: .heavy,
                   note: String(localized: "Fathah and alif: at its fullest")),
-            .init(group: .heavyRange, text: "طِبۡتُمۡ", surah: 39, ayah: 73, reading: "Tibtum", target: "ط", verdict: .heavyLighter,
+            .init(group: .heavyRange, text: "طِبۡتُمۡ", surah: 39, ayah: 73, reading: "Ṭibtum", target: "ط", verdict: .heavyLighter,
                   note: String(localized: "Kasrah: a little lighter, still clearly heavy")),
         ],
         "ظ": [
-            .init(group: .heavyRange, text: "ظَلَمُوٓاْ", surah: 2, ayah: 165, reading: "Zalamoo", target: "ظ", verdict: .heavy,
+            .init(group: .heavyRange, text: "ظَلَمُوٓاْ", surah: 2, ayah: 165, reading: "ẓalamū", target: "ظ", verdict: .heavy,
                   note: String(localized: "Fathah: full")),
-            .init(group: .heavyRange, text: "ظِلّٗا", surah: 4, ayah: 57, reading: "Zillan", target: "ظ", verdict: .heavyLighter,
+            .init(group: .heavyRange, text: "ظِلّٗا", surah: 4, ayah: 57, reading: "Ẓillan", target: "ظ", verdict: .heavyLighter,
                   note: String(localized: "Kasrah: a little lighter, still clearly heavy")),
         ],
         "غ": [
-            .init(group: .heavyRange, text: "غَفُورٞ", surah: 2, ayah: 173, reading: "ghafoorun", target: "غ", verdict: .heavy,
+            .init(group: .heavyRange, text: "غَفُورٞ", surah: 2, ayah: 173, reading: "ghafūrun", target: "غ", verdict: .heavy,
                   note: String(localized: "Fathah: full")),
-            .init(group: .heavyRange, text: "وَغِيضَ", surah: 11, ayah: 44, reading: "wa gheeDa", target: "غ", verdict: .heavyLightest,
+            .init(group: .heavyRange, text: "وَغِيضَ", surah: 11, ayah: 44, reading: "wa-ghīḍa", target: "غ", verdict: .heavyLightest,
                   note: String(localized: "Kasrah: at its lightest, still heavy")),
         ],
         "خ": [
             .init(group: .heavyRange, text: "خَلَقَ", surah: 2, ayah: 29, reading: "khalaqa", target: "خ", verdict: .heavy,
                   note: String(localized: "Fathah: full")),
-            .init(group: .heavyRange, text: "خِيفَةٗ", surah: 20, ayah: 67, reading: "kheefatan", target: "خ", verdict: .heavyLightest,
+            .init(group: .heavyRange, text: "خِيفَةٗ", surah: 20, ayah: 67, reading: "khīfatan", target: "خ", verdict: .heavyLightest,
                   note: String(localized: "Kasrah: at its lightest, still heavy")),
         ],
         "ء": [
-            .init(group: .lightBeside, text: "أَصۡحَٰبُ", surah: 2, ayah: 39, reading: "aS-Haabu", target: "أ", verdict: .light,
+            .init(group: .lightBeside, text: "أَصۡحَٰبُ", surah: 2, ayah: 39, reading: "aṣ-ḥābu", target: "أ", verdict: .light,
                   note: String(localized: "Light hamzah, before the heavy saad")),
         ],
         "ب": [
@@ -5282,19 +5274,19 @@ enum LetterWeightExamples {
                   note: String(localized: "Light, after the heavy qaaf")),
         ],
         "ت": [
-            .init(group: .lightBeside, text: "ٱلۡمُتَّقِينَ", surah: 2, ayah: 180, reading: "al-muttaqeena", target: "ت", verdict: .light,
+            .init(group: .lightBeside, text: "ٱلۡمُتَّقِينَ", surah: 2, ayah: 180, reading: "al-muttaqīna", target: "ت", verdict: .light,
                   note: String(localized: "Light, before the heavy qaaf")),
         ],
         "ث": [
-            .init(group: .lightBeside, text: "مِثۡقَالَ", surah: 4, ayah: 40, reading: "mithqaala", target: "ث", verdict: .light,
+            .init(group: .lightBeside, text: "مِثۡقَالَ", surah: 4, ayah: 40, reading: "mithqāla", target: "ث", verdict: .light,
                   note: String(localized: "Light, before the heavy qaaf")),
         ],
         "ج": [
-            .init(group: .lightBeside, text: "نَضِجَتۡ", surah: 4, ayah: 56, reading: "naDijat", target: "ج", verdict: .light,
+            .init(group: .lightBeside, text: "نَضِجَتۡ", surah: 4, ayah: 56, reading: "naḍijat", target: "ج", verdict: .light,
                   note: String(localized: "Light, after the heavy daad")),
         ],
         "ح": [
-            .init(group: .lightBeside, text: "ٱلۡحَقُّ", surah: 2, ayah: 26, reading: "al-Haqqu", target: "ح", verdict: .light,
+            .init(group: .lightBeside, text: "ٱلۡحَقُّ", surah: 2, ayah: 26, reading: "al-Ḥaqqu", target: "ح", verdict: .light,
                   note: String(localized: "Light, before the heavy qaaf")),
         ],
         "د": [
@@ -5310,19 +5302,19 @@ enum LetterWeightExamples {
                   note: String(localized: "Light, before the heavy qaaf")),
         ],
         "س": [
-            .init(group: .lightBeside, text: "يَبۡسُطُ", surah: 13, ayah: 26, reading: "yabsuTu", target: "س", verdict: .light,
+            .init(group: .lightBeside, text: "يَبۡسُطُ", surah: 13, ayah: 26, reading: "yabsuṭu", target: "س", verdict: .light,
                   note: String(localized: "Light, before the heavy Taa")),
         ],
         "ش": [
-            .init(group: .lightBeside, text: "يَخۡشَىٰ", surah: 20, ayah: 3, reading: "yakhshaa", target: "ش", verdict: .light,
+            .init(group: .lightBeside, text: "يَخۡشَىٰ", surah: 20, ayah: 3, reading: "yakhshā", target: "ش", verdict: .light,
                   note: String(localized: "Light, after the heavy khaa")),
         ],
         "ع": [
-            .init(group: .lightBeside, text: "عَظِيمٞ", surah: 2, ayah: 7, reading: "'aZeemun", target: "ع", verdict: .light,
+            .init(group: .lightBeside, text: "عَظِيمٞ", surah: 2, ayah: 7, reading: "ʿaẓīmun", target: "ع", verdict: .light,
                   note: String(localized: "Light, before the heavy Zaa")),
         ],
         "ف": [
-            .init(group: .lightBeside, text: "فَقَالَ", surah: 2, ayah: 31, reading: "faqaala", target: "ف", verdict: .light,
+            .init(group: .lightBeside, text: "فَقَالَ", surah: 2, ayah: 31, reading: "faqāla", target: "ف", verdict: .light,
                   note: String(localized: "Light, before the heavy qaaf")),
         ],
         "ك": [
@@ -5330,11 +5322,11 @@ enum LetterWeightExamples {
                   note: String(localized: "Light, after the heavy qaaf")),
         ],
         "م": [
-            .init(group: .lightBeside, text: "ٱلۡمَصِيرُ", surah: 2, ayah: 126, reading: "al-maSeeru", target: "م", verdict: .light,
+            .init(group: .lightBeside, text: "ٱلۡمَصِيرُ", surah: 2, ayah: 126, reading: "al-maṣīru", target: "م", verdict: .light,
                   note: String(localized: "Light, before the heavy saad")),
         ],
         "ن": [
-            .init(group: .lightBeside, text: "ٱلشَّيۡطَٰنُ", surah: 2, ayah: 36, reading: "ash-shayTaanu", target: "ن", verdict: .light,
+            .init(group: .lightBeside, text: "ٱلشَّيۡطَٰنُ", surah: 2, ayah: 36, reading: "ash-shayṭānu", target: "ن", verdict: .light,
                   note: String(localized: "Light, after the heavy Taa")),
         ],
         "ه": [
@@ -5342,7 +5334,7 @@ enum LetterWeightExamples {
                   note: String(localized: "Light, after the heavy qaaf")),
         ],
         "و": [
-            .init(group: .lightBeside, text: "وَقَالَ", surah: 2, ayah: 118, reading: "wa qaala", target: "و", verdict: .light,
+            .init(group: .lightBeside, text: "وَقَالَ", surah: 2, ayah: 118, reading: "wa-qāla", target: "و", verdict: .light,
                   note: String(localized: "Light, before the heavy qaaf")),
         ],
         "ي": [
@@ -5357,13 +5349,13 @@ enum LetterWeightExamples {
     /// THAT okay can u add that somewhere in arabic too"). Started on, the kasrah is the hamza's; read on,
     /// it only keeps two sukoons apart. Cut from the Hafs text like every example here.
     static let afterHamzatulWasl: [LetterWeightExample] = [
-        .init(group: .raaHeavyAfterKasrah, text: "ٱرۡجِعِيٓ", surah: 89, ayah: 28, reading: "irji'ee", target: "ر", verdict: .heavy,
+        .init(group: .raaHeavyAfterKasrah, text: "ٱرۡجِعِيٓ", surah: 89, ayah: 28, reading: "irji'ī", target: "ر", verdict: .heavy,
               note: String(localized: "Return: you start on \u{201C}i\u{201D}, and the raa is still heavy")),
-        .init(group: .raaHeavyAfterKasrah, text: "ٱرۡكَعُواْ", surah: 22, ayah: 77, reading: "irka'oo", target: "ر", verdict: .heavy,
+        .init(group: .raaHeavyAfterKasrah, text: "ٱرۡكَعُواْ", surah: 22, ayah: 77, reading: "irkaʿū", target: "ر", verdict: .heavy,
               note: String(localized: "Bow: you start on \u{201C}i\u{201D}, and the raa is still heavy")),
         .init(group: .raaHeavyAfterKasrah, text: "ٱرۡكَبُواْ", surah: 11, ayah: 41, reading: "irkaboo", target: "ر", verdict: .heavy,
               note: String(localized: "Embark: you start on \u{201C}i\u{201D}, and the raa is still heavy")),
-        .init(group: .raaHeavyAfterKasrah, text: "أَمِ ٱرۡتَابُوٓاْ", surah: 24, ayah: 50, reading: "amir-taaboo", target: "ر", verdict: .heavy,
+        .init(group: .raaHeavyAfterKasrah, text: "أَمِ ٱرۡتَابُوٓاْ", surah: 24, ayah: 50, reading: "amir-tābū", target: "ر", verdict: .heavy,
               note: String(localized: "Read on: the meem's kasrah is only there to keep two sukoons apart")),
     ]
 

@@ -99,6 +99,12 @@ def check(paths, show):
                 failures.append(f"{where}: not a row of this app's shelf")
                 continue
             call = verdict(slug, item.grades)
+            # Abu, 2026-12-22, of Tirmidhi 3432 and 3451 (two graders for, two against): kept, "since Albani says
+            # sahih but warn that others say it's not". So a report al-Albani authenticates stands where the page
+            # says beside it that others graded it weak.
+            albani = [g for g in item.grades if "Albani" in g[0]]
+            if call == "weak" and albani and SOUND.search(albani[0][1]) and not is_weak(albani) and "weak by others" in cite:
+                call = "sound to al-Albani, and the page says others disagree"
             if call in ("weak", "unknown"):
                 failures.append(f"{where}: graded {call} {item.grades}")
             arabic, english = item.arabic.split(), item.text.split()

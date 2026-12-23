@@ -129,10 +129,11 @@ final class SemanticSearchEngine: ObservableObject {
         "say", "said", "says", "indeed", "verily", "surely"
     ]
 
-    /// Lowercased alphanumeric words, 3+ letters, minus stopwords, deduped in order.
+    /// Lowercased alphanumeric words, 3+ letters, minus stopwords, deduped in order. Marks come off first, in
+    /// the text and in the query alike: Apple's embedding knows "ramadan", never "ramaḍān".
     nonisolated static func tokens(of text: String) -> [String] {
         var seen = Set<String>()
-        return text.lowercased()
+        return text.foldingLatinDiacritics.lowercased()
             .components(separatedBy: CharacterSet.alphanumerics.inverted)
             .filter { $0.count > 2 && !stopwords.contains($0) && seen.insert($0).inserted }
     }
@@ -169,6 +170,11 @@ final class SemanticSearchEngine: ObservableObject {
             }
         }
     }
+
+    /// Normalized word vectors for a few words, nil for a word the embedding does not know (or
+    /// when the device has no English word embedding): for a caller outside the corpus search
+    /// (Ask AI's theme pick), through the same serial lane.
+    nonisolated static func vectors(forWords words: [String]) -> [[Float]?] { wordVectors(for: words[...]) }
 
     func isReady(_ corpusID: String) -> Bool { readyCorpora.contains(corpusID) }
     /// True while the corpus is being built OR loaded from disk - either way a `prepare` would be a

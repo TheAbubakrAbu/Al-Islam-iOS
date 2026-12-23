@@ -1282,6 +1282,14 @@ struct SurahInfoSheet: View {
                         Text("Revelation: \(stats.revelationLabel)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
+
+                        // The mushaf's heading, where the essays above it on this page hold the other view.
+                        if [13, 55, 76, 99].contains(surahNumber) {
+                            Text("The mushaf heads it Madinan; many scholars hold that it is Makkan.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
 
                     ayahLengths(surah)

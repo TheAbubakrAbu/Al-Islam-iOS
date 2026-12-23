@@ -1,0 +1,218 @@
+[
+ {
+  "theme": "prayer-rows",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said straight rows are essential to a correct prayer, and told people to stand shoulder to shoulder and close the gaps. ['Sahih al-Bukhari 723', 'Sunan Abi Dawud 666']",
+  "after": "The Prophet (ﷺ) said straightening the rows is essential for a perfect and correct prayer, and told people to stand shoulder to shoulder and close the gaps. ['Sahih al-Bukhari 723', 'Sunan Abi Dawud 666']",
+  "why": "The passage says 'essential for a perfect and correct prayer'. Without 'perfect' it reads as if a crooked row makes the prayer invalid, which the four schools do not hold."
+ },
+ {
+  "theme": "prayer-rows",
+  "section": "Straighten the rows, close the gaps",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said straight rows are essential to a correct prayer, and warned that otherwise Allah would alter people's faces. ['Sahih al-Bukhari 723', 'Sahih al-Bukhari 717']",
+  "after": "The Prophet (ﷺ) said straightening the rows is essential for a perfect and correct prayer, and warned that otherwise Allah would alter people's faces. ['Sahih al-Bukhari 723', 'Sahih al-Bukhari 717']",
+  "why": "Same as in the opening: 'perfect' was dropped, so a crooked row seemed to void the prayer."
+ },
+ {
+  "theme": "prayer-rows",
+  "section": "Where the women stand",
+  "severity": "should",
+  "before": "Scholars explain \"worst\" as lowest in reward, not as blame. []",
+  "after": "Scholars explain \"worst\" as lowest in reward, when men and women pray together. []",
+  "why": "'Not as blame' was the writer's gloss. The well-known explanation is lowest in reward, and that it is about men and women praying together; women praying by themselves would otherwise crowd to the back."
+ },
+ {
+  "theme": "prayer-rows",
+  "section": "Praying alone behind the row",
+  "severity": "minor",
+  "before": "When Abu Bakra bowed before he had reached the row, he prayed for him and told him not to do it again. ['Sahih al-Bukhari 783']",
+  "after": "When Abu Bakra bowed before he had reached the row, the Prophet prayed for him and told him not to do it again. ['Sahih al-Bukhari 783']",
+  "why": "'He prayed for him' could mean Abu Bakra."
+ },
+ {
+  "theme": "sutrah",
+  "section": "What cuts the prayer and what does not",
+  "severity": "serious",
+  "before": "Aishah objected, for he prayed while she lay between him and the qiblah. ['Sahih al-Bukhari 511', 'Sahih al-Bukhari 382'] | Scholars differ on whether the prayer is then broken; many explain \"cut\" as distracting the one who prays. []",
+  "after": "Hearing people say so, Aishah objected that the Prophet prayed while she lay between him and the qiblah. ['Sahih al-Bukhari 511', 'Sahih al-Bukhari 382'] | Scholars differ on whether this breaks the prayer; many explain \"cut\" as distracting from it. []",
+  "why": "Placed straight after 'The Prophet said', 'Aishah objected' read as if she had contradicted the Prophet to his face. In Bukhari 511 she answers people who said it in front of her. The scholars' sentence is only shortened."
+ },
+ {
+  "theme": "prayers-of-need-and-repentance",
+  "section": "Turning to prayer in need",
+  "severity": "should",
+  "before": "He told a blind man who wanted healing to make wudu, pray two rakahs and turn to Allah by His Prophet. ['Sunan Ibn Majah 1385']",
+  "after": "When a blind man asked him to pray for his healing, he had him make wudu, pray two rakahs and turn to Allah by His Prophet. ['Sunan Ibn Majah 1385']",
+  "why": "The man had asked the Prophet to pray for him, and the Prophet offered to. Leaving that out tilted a narration at the center of a disagreement among scholars to one side."
+ },
+ {
+  "theme": "prayers-of-need-and-repentance",
+  "section": "The prayer of glorification (tasbīḥ)",
+  "severity": "minor",
+  "before": "He told him to pray it daily, or else weekly, monthly, yearly or once in his life. ['Sunan Abi Dawud 1297']",
+  "after": "He told him to pray it daily if he could, or else weekly, monthly, yearly or once in his life. ['Sunan Abi Dawud 1297']",
+  "why": "'If you can observe it once daily' is a condition; it had become a plain order."
+ },
+ {
+  "theme": "irregular-bleeding-and-nifas",
+  "section": "OPENING",
+  "severity": "serious",
+  "before": "Bleeding outside the period does not end a woman's prayers: the Prophet (ﷺ) said it is from a blood vessel, and that she washes when her period is over and prays. ['Sahih al-Bukhari 306', 'Sahih al-Bukhari 325'] | After childbirth, women in his time left prayer for forty days. ['Sunan Abi Dawud 312']",
+  "after": "Bleeding outside the period does not stop prayer: the Prophet (ﷺ) said a woman washes when her period ends, and prays. ['Sahih al-Bukhari 306', 'Sahih al-Bukhari 325'] | After childbirth, women in his time left prayer for forty days while bleeding. ['Jami` at-Tirmidhi 139', 'Sunan Abi Dawud 312'] | Scholars say that if bleeding stops sooner, she washes and prays then. []",
+  "why": "Read alone, 'left prayer for forty days' tells a woman whose bleeding has stopped to go on leaving her prayers. The passage limits it to 'the course of bleeding'; the scholars' limit from the section is added word for word. Tirmidhi 139 added: Abi Dawud 312 speaks only of the Prophet's wives, not of women in his time."
+ },
+ {
+  "theme": "irregular-bleeding-and-nifas",
+  "section": "Telling the two apart",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) told one woman to go by the number of days her period used to last, and another by the blood itself, which is dark and recognizable. ['Sunan Abi Dawud 274', \"Sunan an-Nasa'i 215\"] | Scholars differ on which sign comes first. []",
+  "after": "The Prophet (ﷺ) told one woman to go by the days her period used to last, another by the blood itself, which is dark and recognizable. ['Sunan Abi Dawud 274', \"Sunan an-Nasa'i 215\"] | Scholars differ on which sign comes first, when such discharge counts, and how long a period can last. []",
+  "why": "Women will act on this and ask about bleeding past ten days. The schools also differ on brown and yellow discharge soon after a period (some count it within the longest possible period) and on the longest period (ten or fifteen days)."
+ },
+ {
+  "theme": "irregular-bleeding-and-nifas",
+  "section": "Washing, and wuḍūʾ for each prayer",
+  "severity": "should",
+  "before": "Another was told to pair Dhuhr with Asr and Maghrib with Isha, with one bath for each pair and one for Fajr. [\"Sunan an-Nasa'i 213\"] | Scholars explain the repeated baths as extra, not required. []",
+  "after": "One was told to join a late Dhuhr to an early Asr, likewise Maghrib and Isha, bathing once for each pair and once for Fajr. [\"Sunan an-Nasa'i 213\"] | Scholars explain the repeated baths as extra, and differ on whether wudu each time is required. []",
+  "why": "'Pair Dhuhr with Asr' lost how: Dhuhr is delayed and Asr brought forward, so it could be taken as praying Asr early at any time. 'Another' was not in the passage. The Maliki school holds wudu for each prayer as recommended, so the disagreement is named."
+ },
+ {
+  "theme": "irregular-bleeding-and-nifas",
+  "section": "Worship and marriage during it",
+  "severity": "should",
+  "before": "In a narration whose grading is disputed, Ikrimah said the husband of Hamnah had intercourse with her during it. ['Sunan Abi Dawud 310']",
+  "after": "In a narration some grade weak, Hamnah said that her husband had intercourse with her during it. ['Sunan Abi Dawud 310']",
+  "why": "Wrong speaker: Ikrimah reports it as Hamnah's own words. Two graders say weak, so it is said plainly."
+ },
+ {
+  "theme": "irregular-bleeding-and-nifas",
+  "section": "After childbirth",
+  "severity": "serious",
+  "before": "Umm Salamah said women in the Prophet's (ﷺ) time left prayer for forty days after childbirth, and he did not tell them to make it up. ['Jami` at-Tirmidhi 139', 'Sunan Abi Dawud 312'] | He sent word to Asma, who had given birth, to bathe and enter ihram (the pilgrim's state). ['Sahih Muslim 1209'] | Scholars say that if bleeding stops sooner, she washes and prays then. []",
+  "after": "Umm Salamah said women in the Prophet's (ﷺ) time left prayer for forty days while bleeding after childbirth, and he did not tell them to make it up. ['Jami` at-Tirmidhi 139', 'Sunan Abi Dawud 312'] | Scholars say that if bleeding stops sooner, she washes and prays then. [] | Scholars differ on whether it can pass forty days. [] | The Prophet told Asma, who had given birth, to bathe and enter ihram (for pilgrimage). ['Sahih Muslim 1209']",
+  "why": "'Forty days' without 'while bleeding' could keep a woman from prayer after she is clean. What happens after forty days is asked, and the schools differ (forty or sixty), so that is said. The limit now stands right after the number."
+ },
+ {
+  "theme": "isra-and-miraj",
+  "section": "Through the heavens, meeting the prophets",
+  "severity": "should",
+  "before": "Ibrahim sent this nation his greeting of peace. ['Jami` at-Tirmidhi 3462']",
+  "after": "In a narration some grade weak, Ibrahim sent this nation his greeting of peace. ['Jami` at-Tirmidhi 3462']",
+  "why": "Tirmidhi 3462 is graded weak by two of five and carries this claim alone."
+ },
+ {
+  "theme": "wives-of-the-prophet",
+  "section": "Mothers of the Believers",
+  "severity": "minor",
+  "before": "He lists who is lawful to the Prophet, including captives, and lets him alone marry a believing woman who offers herself. ['33:50']",
+  "after": "He lists who is lawful to the Prophet, including captives, and lets him alone marry a believing woman who gives herself to him. ['33:50']",
+  "why": "The verse says 'gives herself'. 'Offers herself' suggested that no other woman may propose marriage."
+ },
+ {
+  "theme": "wives-of-the-prophet",
+  "section": "Mothers of the Believers",
+  "severity": "minor",
+  "before": "shown words 33:32: O wives of the Prophet, you are not like anyone among women. If you fear Allah, then do not be soft in speech [to men], lest he in whose heart is disease should covet",
+  "after": "shown words 33:32: O wives of the Prophet, you are not like anyone among women. If you fear Allah, then do not be soft in speech [to men], lest he in whose heart is disease should covet, but speak with appropriate speech.",
+  "why": "Cut before 'but speak with appropriate speech', the half that says how they are to speak. The verse is now shown whole."
+ },
+ {
+  "theme": "wives-of-the-prophet",
+  "section": "How he came to marry them",
+  "severity": "serious",
+  "before": "Hafsah and Umm Salamah were widows; Juwayriyah, a captive he freed. ['Sahih al-Bukhari 5145', 'Sahih Muslim 918a', 'Sunan Abi Dawud 3931'] | The Prophet (ﷺ) told Zayd to keep his wife Zaynab and, fearing people, hid what Allah would disclose; when that marriage ended, Allah married her to him, so believers could marry adopted sons' former wives. ['33:37', 'Sahih al-Bukhari 7420'] | Scholars explain what he hid as this coming marriage. []",
+  "after": "Hafsah and Umm Salamah were widows; Juwayriyah, a captive, accepted freedom and marriage from him. ['Sahih al-Bukhari 5145', 'Sahih Muslim 918a', 'Sunan Abi Dawud 3931'] | The Prophet (ﷺ) told Zayd to keep his wife Zaynab but, fearing people, hid what Allah would disclose. ['33:37', 'Sahih al-Bukhari 7420'] | Scholars mostly explain this as Allah's telling him she would be his wife. [] | When Zayd parted from her, Allah married her to him, so believers could marry adopted sons' former wives. ['33:37', 'Sahih al-Bukhari 7420']",
+  "why": "'This coming marriage' left open the hostile reading, that he hid a wish for a married woman. What scholars such as al-Qurtubi and Ibn Kathir prefer is that Allah had told him she would be his wife; since some early commentators said otherwise it is 'mostly', and it now stands right after the hard words. Juwayriyah's own consent, which the passage states, was missing."
+ },
+ {
+  "theme": "wives-of-the-prophet",
+  "section": "How he came to marry them",
+  "severity": "should",
+  "before": "shown words Sahih al-Bukhari 7420: The Prophet (ﷺ) kept on saying (to him), \"Be afraid of Allah and keep your wife.\"",
+  "after": "shown words Sahih al-Bukhari 7420: The Prophet (ﷺ) kept on saying (to him), \"Be afraid of Allah and keep your wife.\" Aisha said, \"If Allah's Messenger (ﷺ) were to conceal anything (of the Qur'an he would have concealed this Verse.\"",
+  "why": "The same passage carries Aishah's answer to a hostile reader: a man who hid revelation would have hidden this verse. Leaving it out was unfair to him."
+ },
+ {
+  "theme": "wives-of-the-prophet",
+  "section": "His fairness and patience with them",
+  "severity": "should",
+  "before": "Ibn Abbas said the Prophet (ﷺ) had nine wives, with set nights for eight; Sawdah, old and fearing divorce, gave her turn to Aishah. ['Sahih al-Bukhari 5067', 'Sunan Abi Dawud 2135']",
+  "after": "Ibn Abbas said the Prophet (ﷺ) had nine wives at one time, with set nights for eight; Sawdah, old and fearing divorce, gave her turn to Aishah. ['Sahih al-Bukhari 5067', 'Sunan Abi Dawud 2135']",
+  "why": "Asked how many wives he had, 'nine wives' reads as the number over his whole life. Ibn Abbas speaks of the nine who shared his nights at one time."
+ },
+ {
+  "theme": "wives-of-the-prophet",
+  "section": "Their worth and their giving",
+  "severity": "should",
+  "before": "When Safiyyah wept at being called \"the daughter of a Jew\", the Prophet (ﷺ) told her she was a prophet's daughter, a prophet's niece and a prophet's wife. ['Jami` at-Tirmidhi 3894']",
+  "after": "When another wife called Safiyyah \"the daughter of a Jew\" and she wept, the Prophet (ﷺ) told her she was a prophet's daughter, niece and wife, and told the other to fear Allah. ['Jami` at-Tirmidhi 3894']",
+  "why": "'Being called' hid that another wife said it, which whoever opens the passage sees at once, and that the Prophet corrected her. Said without her name."
+ },
+ {
+  "theme": "aishah",
+  "section": "Her virtue",
+  "severity": "minor",
+  "before": "Over her lost necklace the verse of tayammum (dry purification) was revealed. ['Sahih al-Bukhari 3773']",
+  "after": "Over a necklace she lost, the verse of tayammum (dry purification) was revealed. ['Sahih al-Bukhari 3773']",
+  "why": "The necklace was borrowed from Asma, not her own."
+ },
+ {
+  "theme": "aishah",
+  "section": "Her marriage to the Prophet",
+  "severity": "serious",
+  "before": "Scholars say a marriage may not be consummated where that would harm the bride. []",
+  "after": "Scholars say a marriage may not be consummated where that would harm the bride, whatever age she has reached. []",
+  "why": "True of the four schools as worded, but beside the ages it left room to read nine as an age that settles the matter. In all four, reaching an age does not permit what would harm her, and that is now said. The ages are untouched."
+ },
+ {
+  "theme": "hijrah",
+  "section": "Leaving a land for one's faith",
+  "severity": "serious",
+  "before": "He warns of Hell those who wronged themselves by staying under oppression when they could leave, and gives hope of pardon to those with no way out. ['4:97', '4:98', '4:99']",
+  "after": "He warns of Hell those who wronged themselves by staying in a land that oppressed them when they could leave, and gives hope of pardon to those with no way out. ['4:97', '4:98', '4:99']",
+  "why": "'Staying under oppression' beside Hell could be read by someone being hurt at home as a threat against them. The verse speaks of being oppressed in the land."
+ },
+ {
+  "theme": "ali",
+  "section": "The flag at Khaybar",
+  "severity": "serious",
+  "before": "He told him to call the people to Islam first, and to fight until they testified to faith. ['Sahih al-Bukhari 4210', 'Sahih Muslim 2405']",
+  "after": "He told him to call the people to Islam first, and fight until they testified to faith, which would protect their lives and wealth. ['Sahih al-Bukhari 4210', 'Sahih Muslim 2405']",
+  "why": "The limit in Muslim 2405 was dropped: once they testify, their blood and wealth may not be touched."
+ },
+ {
+  "theme": "ali",
+  "section": "Love of him, and his nearness",
+  "severity": "should",
+  "before": "The Prophet said whoever has him as mawla has Ali as mawla, and at Khumm urged care for his household. ['Jami` at-Tirmidhi 3713', 'Sahih Muslim 2408a']",
+  "after": "The Prophet said whoever has him as mawla has Ali as mawla, and at Khumm urged people to hold to Allah's Book and care for his household. ['Jami` at-Tirmidhi 3713', 'Sahih Muslim 2408a']",
+  "why": "At Khumm he named two things, the Book of Allah first. Only the household was told, and the shown words begin at 'The second'."
+ },
+ {
+  "theme": "ali",
+  "section": "His judgement, and his caliphate",
+  "severity": "should",
+  "before": "Umar called Ali \"our best judge\". ['Sahih al-Bukhari 4481'] | When the Prophet (ﷺ) sent him to Yemen as judge, he told him to hear both sides before deciding. ['Sunan Abi Dawud 3582'] | In the Prophet's last illness Ali refused to ask him for the caliphate. ['Sahih al-Bukhari 4447'] | He told the people of Iraq that he hated division. ['Sahih al-Bukhari 3707']",
+  "after": "Umar called Ali \"our best judge\". ['Sahih al-Bukhari 4481'] | In a narration some grade weak, the Prophet (ﷺ) sent him to Yemen as judge and told him to hear both sides first. ['Sunan Abi Dawud 3582'] | In the Prophet's last illness Ali refused to ask him for the caliphate. ['Sahih al-Bukhari 4447'] | Scholars of Ahl as-Sunnah honor Ali as the fourth rightly guided caliph. [] | He told the people of Iraq that he hated division. ['Sahih al-Bukhari 3707']",
+  "why": "Under the heading 'his caliphate' the only line on it was that he would not ask for it, as if he had never rightly been caliph. The settled view of Ahl as-Sunnah is added as theirs, since no passage says it. Abi Dawud 3582 is graded weak by two of four and carries its claim alone."
+ },
+ {
+  "theme": "uthman",
+  "section": "The angels are shy before him",
+  "severity": "minor",
+  "before": "He also said that Uthman is very modest, and might not have told him what he needed. ['Sahih Muslim 2402a']",
+  "after": "He also said that Uthman is very modest, and might otherwise not have told him what he needed. ['Sahih Muslim 2402a']",
+  "why": "The condition was lost: he would not have spoken if he had been let in with the Prophet as he was."
+ },
+ {
+  "theme": "uthman",
+  "section": "Besieged and killed",
+  "severity": "should",
+  "before": "Besieged and threatened with death, Uthman said the Prophet (ﷺ) allowed killing a Muslim only for leaving Islam, adultery or wrongful killing, and swore he had done none. ['Sunan Abi Dawud 4502'] | He said he would keep a covenant the Prophet had taken from him. ['Jami` at-Tirmidhi 3711'] | Scholars say this is for a court and a ruler, never for private people. []",
+  "after": "Besieged and threatened with death, Uthman said the Prophet (ﷺ) allowed killing a Muslim only for leaving Islam, adultery or wrongful killing, and swore he had done none. ['Sunan Abi Dawud 4502'] | Scholars say this is for a court and a ruler, never for private people. [] | He said he would keep a covenant the Prophet had taken from him. ['Jami` at-Tirmidhi 3711']",
+  "why": "'This is for a court and a ruler' followed the sentence on the covenant and seemed to speak of that. It now follows the sentence on killing, which it limits."
+ }
+]

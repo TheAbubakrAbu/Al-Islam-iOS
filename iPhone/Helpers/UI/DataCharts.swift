@@ -78,18 +78,25 @@ enum DataChartFormat {
     }
 }
 
-/// A chart with its title above and its note below, the shape every chart row takes.
+/// A chart with its title above and its note below, the shape every chart row takes. The button at the end of
+/// the title sends the block as a picture (`ShareChartButton`); `shares: false` for one that is not a chart
+/// (a row of tiles, a door).
 struct DataChartBlock<Chart: View>: View {
     let title: String
     var note: String? = nil
+    var shares = true
     @ViewBuilder let chart: Chart
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // A translation that writes a number out ("the 28") follows the reader's digits like every figure beside it.
-            Text(title.localizedDigits)
-                .font(.subheadline.weight(.semibold))
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                // A translation that writes a number out ("the 28") follows the reader's digits like every figure beside it.
+                Text(title.localizedDigits)
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ShareChartButton()
+            }
             chart
             if let note {
                 Text(note.localizedDigits)
@@ -98,6 +105,7 @@ struct DataChartBlock<Chart: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .sharesChart(title, off: !shares)
         .padding(.vertical, 6)
     }
 }

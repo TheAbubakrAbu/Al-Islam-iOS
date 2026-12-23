@@ -634,7 +634,8 @@ struct ZakahCalculatorView: View {
     private var otherZakahSection: some View {
         Section(header: ResourceSectionHeader(String(localized: "OTHER ZAKAAH, NOT COUNTED ABOVE"), icon: "list.bullet")) {
             otherRow(String(localized: "Crops and fruit"),
-                     detail: String(localized: "A tenth of what rain or a spring watered, a twentieth of what you paid to irrigate (al-Bukhari 1483). Due on harvest day, with no year to wait out: وَءَاتُوا حَقَّهُۥ يَومَ حَصَادِهِۦ, \"and give its due on the day of its harvest\" (6:141). The threshold is five awsuq, about 612kg of the dried crop."))
+                     detail: String(localized: "A tenth of what rain or a spring watered, a twentieth of what you paid to irrigate (al-Bukhari 1483). Due on harvest day, with no year to wait out: وَءَاتُوا حَقَّهُۥ يَومَ حَصَادِهِۦ, \"and give its due on the day of its harvest\" (6:141). The threshold is five awsuq, about 612kg of the dried crop.")
+                         + " " + String(localized: "That is by Ibn ʿUthaymīn's measure, 2.04kg to the saa'. At the 3kg the Zakāt al-Fiṭr page gives, to be safe, it would be 900kg."))
             otherRow(String(localized: "Grazing livestock"),
                      detail: String(localized: "Camels, cattle and sheep left to graze for most of the year and kept for milk or breeding. The first thresholds are five camels, thirty cattle and forty sheep, and the tables above them are long, so take the herd to someone who knows them."))
             otherRow(String(localized: "Buried treasure (rikaaz)"),

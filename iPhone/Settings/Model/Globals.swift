@@ -284,6 +284,9 @@ enum AppIdentifiers {
     
     static let mainColor = AccentColor.green
     static let mainColorString = "green"
+    /// The accent of someone who never chose one: Multicolor where the app has several tabs to tell apart
+    /// (Abu, 2026-12-22), the main color in the companion apps and wherever Multicolor is not offered.
+    static var defaultAccent: AccentColor { AccentColor.offersMulticolor ? .multicolor : mainColor }
     
     /// Shared App Group for `UserDefaults` / data (matches entitlements).
     static let appGroupSuiteName = "group.com.IslamicPillars.AppGroup"
@@ -555,6 +558,63 @@ final class PerformanceProfile: ObservableObject {
     }
 }
 
+// MARK: - The tab a view belongs to
+
+/// Which tab a view sits in, the one thing the Multicolor accent paints by: the same
+/// `settings.accentColor.color` is gold on the Adhan tab and blue on the Hadith tab.
+///
+/// It travels as a UIKit trait bridged to the SwiftUI environment, because ONE dynamic color has to answer
+/// for both: about a thousand sites read the accent, from a `Text` to an attributed string in a
+/// `UITextView`, and every one resolves its color through the traits of where it is drawn. Bridged traits
+/// need iOS 17; before it Multicolor is not offered, and a stored one paints the main color.
+enum AccentPlace: Int {
+    /// Nobody said: a sheet (UIKit presents it outside the tab's own traits), an alert, a picture drawn
+    /// off screen. It wears the tab the reader is on.
+    case here
+    /// Settings, the launch screen, the welcome: the app's own color.
+    case app
+    case adhan, quran, hadith, islam
+
+    static var isSupported: Bool {
+        #if os(iOS)
+        if #available(iOS 17.0, *) { return true }
+        #endif
+        return false
+    }
+
+    /// The tab the reader is on (`MainTabView`), for `here`.
+    nonisolated(unsafe) static var current = AccentPlace.app
+
+    /// This place, with `here` answered.
+    var resolved: AccentPlace { self == .here ? Self.current : self }
+}
+
+private struct AccentPlaceKey: EnvironmentKey {
+    static let defaultValue = AccentPlace.here
+}
+
+extension EnvironmentValues {
+    var accentPlace: AccentPlace {
+        get { self[AccentPlaceKey.self] }
+        set { self[AccentPlaceKey.self] = newValue }
+    }
+}
+
+#if os(iOS)
+@available(iOS 17.0, *)
+struct AccentPlaceTrait: UITraitDefinition {
+    static let defaultValue = AccentPlace.here
+    /// Dynamic colors are resolved again when it changes.
+    static let affectsColorAppearance = true
+}
+
+@available(iOS 17.0, *)
+extension AccentPlaceKey: UITraitBridgedEnvironmentKey {
+    static func read(from traitCollection: UITraitCollection) -> AccentPlace { traitCollection[AccentPlaceTrait.self] }
+    static func write(to mutableTraits: inout UIMutableTraits, value: AccentPlace) { mutableTraits[AccentPlaceTrait.self] = value }
+}
+#endif
+
 /// One color per accent. `accent1` and `accent2` both resolve to it, so a screen can keep saying "this section
 /// is the second accent" while the two currently look the same - the split stays wired up without a two-color
 /// accent existing to drive it.
@@ -562,6 +622,20 @@ enum AccentColor: String, CaseIterable, Identifiable {
     var id: String { self.rawValue }
 
     case red, orange, yellow, green, blue, indigo, cyan, teal, mint, purple, pink, brown, custom
+    /// No one accent: each tab in its own main color (`AccentPlace`).
+    case multicolor
+
+    /// Whether this app has Multicolor to offer: more than one tab, and a system that can paint by tab.
+    static var offersMulticolor: Bool {
+        #if os(iOS) && HAS_ADHAN && HAS_QURAN && HAS_HADITH
+        return AccentPlace.isSupported
+        #else
+        return false
+        #endif
+    }
+
+    /// The app's own look, which the Al-Islam glow belongs to.
+    var isAppsOwn: Bool { self == .multicolor || self == AppIdentifiers.mainColor }
 
     var displayName: String {
         switch self {
@@ -578,6 +652,7 @@ enum AccentColor: String, CaseIterable, Identifiable {
         case .pink: return String(localized: "Pink")
         case .brown: return String(localized: "Brown")
         case .custom: return String(localized: "Custom")
+        case .multicolor: return String(localized: "Multicolor", comment: "Accent color: every tab has its own")
         }
     }
 
@@ -591,6 +666,7 @@ enum AccentColor: String, CaseIterable, Identifiable {
     var color: Color {
         #if os(iOS)
         if self == .custom { return Self.cachedCustomColor(hex: Self.customHexForThisProcess) }
+        if self == .multicolor { return Self.byPlace }
         return Self.legiblePresets[self] ?? systemColor
         #else
         return systemColor
@@ -624,10 +700,40 @@ enum AccentColor: String, CaseIterable, Identifiable {
         // Cached per hex: `.color`/`.accent1`/`.accent2` are read by nearly every row of every list, and
         // re-parsing the hex string on each read made the custom theme measurably slower than the built-ins.
         case .custom: return Self.cachedCustomColor(hex: Self.customHexForThisProcess)
+        case .multicolor: return AppIdentifiers.mainColor.systemColor
         }
     }
 
     #if os(iOS)
+    /// Multicolor's own swatch: the tabs' colors side by side, bright as every swatch is.
+    static let placeSwatches: [Color] = [Color(red: 250 / 255, green: 191 / 255, blue: 46 / 255), .green, hadithBlue]
+    private static let hadithBlue = Color(red: 0.24, green: 0.56, blue: 0.96)
+
+    /// Multicolor: one dynamic color that answers with the tab it is drawn in.
+    private static let byPlace: Color = {
+        let main = AccentContrast.legibleUIColor(AppIdentifiers.mainColor.systemUIColor ?? .systemGreen)
+        guard #available(iOS 17.0, *) else { return Color(main) }
+        let quran = AccentContrast.legibleUIColor(.systemGreen)
+        let hadith = AccentContrast.legibleUIColor(UIColor(hadithBlue))
+        return Color(UIColor { traits in
+            let color: UIColor
+            switch traits[AccentPlaceTrait.self].resolved {
+            case .here, .app: color = main
+            case .adhan: color = AdhanShade.tab
+            // Islam's green stands with gold (its tab's icon, the glow), which is what tells the two apart.
+            case .quran, .islam: color = quran
+            case .hadith: color = hadith
+            }
+            return color.resolvedColor(with: traits)
+        })
+    }()
+
+    /// The color as it is painted on one tab, for a picture drawn outside the app's own screens (CarPlay).
+    func fixedColor(at place: AccentPlace, with traits: UITraitCollection) -> UIColor {
+        guard #available(iOS 17.0, *) else { return UIColor(color).resolvedColor(with: traits) }
+        return UIColor(color).resolvedColor(with: traits.modifyingTraits { $0[AccentPlaceTrait.self] = place })
+    }
+
     /// The UIKit system color behind each preset (the same colors SwiftUI's `.green` and friends are).
     private var systemUIColor: UIColor? {
         switch self {
@@ -643,7 +749,7 @@ enum AccentColor: String, CaseIterable, Identifiable {
         case .purple: return .systemPurple
         case .pink: return .systemPink
         case .brown: return .systemBrown
-        case .custom: return nil
+        case .custom, .multicolor: return nil
         }
     }
 
@@ -720,8 +826,9 @@ enum AccentColor: String, CaseIterable, Identifiable {
     var accent2: Color { secondaryColor }
 }
 
-/// Preset swatches shown in Appearance. `.custom` is excluded - it's driven by the color picker instead.
-let accentColors: [AccentColor] = AccentColor.allCases.filter { $0 != .custom }
+/// Preset swatches shown in Appearance. Not `.custom`, which the color picker drives, nor `.multicolor`,
+/// which has a row of its own above them.
+let accentColors: [AccentColor] = AccentColor.allCases.filter { $0 != .custom && $0 != .multicolor }
 
 #if os(iOS)
 /// WCAG 2 contrast arithmetic for the accent, in sRGB (the way Accessibility Inspector measures it).
@@ -811,7 +918,9 @@ enum AccentContrast {
     /// Increase Contrast shade (a tuned darker hue, not a muddy one), then `legible` for whatever is
     /// still missing. Dark: the system color, lifted only if it falls short (of the presets, indigo).
     /// Increase Contrast holds both to 7:1.
-    static func legibleColor(_ base: UIColor) -> Color {
+    static func legibleColor(_ base: UIColor) -> Color { Color(legibleUIColor(base)) }
+
+    static func legibleUIColor(_ base: UIColor) -> UIColor {
         let lightPlain = resolved(base, dark: false)
         let lightHigh = resolved(base, dark: false, increased: true)
         let lightStart = ratio(lightPlain, lightGround) >= textRatio ? lightPlain : lightHigh
@@ -820,11 +929,144 @@ enum AccentContrast {
         let dark = uiColor(legible(resolved(base, dark: true), against: darkGround, target: textRatio))
         let darkIncreased = uiColor(legible(resolved(base, dark: true, increased: true),
                                             against: darkGround, target: increasedRatio))
-        return Color(UIColor { traits in
+        return UIColor { traits in
             let increased = traits.accessibilityContrast == .high
             if traits.userInterfaceStyle == .dark { return increased ? darkIncreased : dark }
             return increased ? lightIncreased : light
-        })
+        }
+    }
+}
+#endif
+
+// MARK: - Multicolor on the Adhan and Quran tabs
+//
+// The two tabs that wear several colors of their own already (2026-12-22, Docs/Product/Motto Redesign
+// Research.md): under Multicolor each symbol says what it is about, a prayer in the color of its time of
+// day, a calendar in the sunset's, and the words stay neutral. With one accent chosen, every `adhanInk`
+// is that accent.
+
+/// What a color stands for on the Adhan and Quran tabs.
+enum AdhanInk {
+    /// What is on now: the current prayer's well, the countdown's bar.
+    case now
+    /// One prayer, by its time of day (`Prayer.nameTransliteration`).
+    case prayer(String)
+    case calendar, place, stats, tracker, night
+    /// Where the reader left off in the Quran, in that tab's green.
+    case reading
+    /// Help, About, the resources: here, and never the point.
+    case quiet
+    /// Words, and a button's words.
+    case words
+}
+
+extension Settings {
+    /// The app on its Multicolor accent. Not the widgets, which wear the main color under it: a widget
+    /// sits among other apps', where one color is what tells it apart.
+    var wearsMulticolor: Bool {
+        #if os(iOS)
+        return accentColor == .multicolor && AccentPlace.isSupported && Self.isAppProcess
+        #else
+        return false
+        #endif
+    }
+
+    func adhanInk(_ ink: AdhanInk) -> Color {
+        #if os(iOS)
+        if wearsMulticolor { return AdhanShade.ink(ink) }
+        #endif
+        return accentColor.color
+    }
+
+    /// Help, About and the resources, on any tab: quiet beside the doors people come for.
+    var quietInk: Color { adhanInk(.quiet) }
+
+    /// A prayer's symbol where it may differ from the words beside it; nil follows them.
+    func prayerSymbolInk(_ prayer: Prayer, dimmed: Bool = false) -> Color? {
+        guard wearsMulticolor else { return nil }
+        return adhanInk(.prayer(prayer.nameTransliteration)).opacity(dimmed ? 0.6 : 1)
+    }
+
+    /// How strongly a card's ground takes the accent. Not at all under Multicolor: gold over the sky's navy
+    /// cards turns olive, so the symbols carry the color and the grounds stay clear.
+    func adhanWash(_ amount: Double) -> Double? { wearsMulticolor ? nil : amount }
+
+    /// An icon chip's ground and the glyph on it.
+    func adhanChip(_ ink: AdhanInk) -> (fill: Color, glyph: Color) {
+        #if os(iOS)
+        if wearsMulticolor { return AdhanShade.chip(ink) }
+        #endif
+        return (accentColor.color, .white)
+    }
+}
+
+#if os(iOS)
+/// The tab's palette. Each shade is made once (a dynamic color equals only itself, and the tab's
+/// Equatable rows compare theirs). The ink is for marks (symbols, bars, outlines), never for words, so in
+/// light mode it keeps 3:1 instead of the 4.5:1 text needs: gold held to 4.5:1 turns brown. Increase
+/// Contrast takes it to 7:1.
+enum AdhanShade {
+    private typealias Pair = (ink: Color, plain: Color)
+    typealias RGB = (Double, Double, Double)
+
+    private static func uiColor(_ c: RGB) -> UIColor { UIColor(red: c.0 / 255, green: c.1 / 255, blue: c.2 / 255, alpha: 1) }
+
+    private static func shade(_ dark: RGB, light: RGB, strong: RGB) -> Pair {
+        let (base, light, strong) = (uiColor(dark), uiColor(light), uiColor(strong))
+        let ink = UIColor { traits in
+            if traits.userInterfaceStyle == .dark { return base }
+            return traits.accessibilityContrast == .high ? strong : light
+        }
+        return (Color(ink), Color(base))
+    }
+
+    private static let gold: RGB = (250, 191, 46)
+    /// The tab's own color, where words wear it too (`AccentPlace.adhan`).
+    static let tab = AccentContrast.legibleUIColor(uiColor(gold))
+
+    private static let dawnPair = shade((246, 140, 190), light: (231, 81, 160), strong: (170, 6, 109))
+    private static let sunrisePair = shade((255, 180, 124), light: (210, 112, 0), strong: (136, 71, 3))
+    private static let noonPair = shade(gold, light: (175, 131, 1), strong: (113, 83, 2))
+    private static let afternoonPair = shade((255, 163, 58), light: (199, 119, 1), strong: (129, 75, 2))
+    private static let sunsetPair = shade((255, 128, 98), light: (242, 84, 47), strong: (168, 39, 1))
+    private static let nightPair = shade((126, 142, 255), light: (111, 125, 255), strong: (67, 69, 202))
+    private static let greenPair = shade((72, 208, 112), light: (4, 159, 71), strong: (1, 102, 43))
+
+    private static let neutral = Color.primary.opacity(0.82)
+    private static let chipGray = Color(white: 0.42)
+    private static let darkGlyph = Color.black.opacity(0.82)
+
+    /// The hour's own color: rose before the sun, peach as it rises, gold at noon, amber after it, coral
+    /// as it sets and periwinkle once it is dark.
+    private static func hour(_ prayer: String?) -> Pair {
+        switch prayer {
+        case "Fajr": return dawnPair
+        case "Shurooq": return sunrisePair
+        case "Dhuhr", "Jumuah", "Duhaa", "Dhuhr/Asr": return noonPair
+        case "Asr": return afternoonPair
+        case "Maghrib", "Maghrib/Isha": return sunsetPair
+        default: return nightPair
+        }
+    }
+
+    /// Nil for what stays neutral.
+    private static func pair(_ ink: AdhanInk) -> Pair? {
+        switch ink {
+        case .now: return hour(LiveState.shared.currentPrayer?.nameTransliteration)
+        case .prayer(let name): return hour(name)
+        case .calendar: return sunsetPair
+        case .place, .tracker, .reading: return greenPair
+        case .stats: return noonPair
+        case .night: return nightPair
+        case .quiet, .words: return nil
+        }
+    }
+
+    static func ink(_ ink: AdhanInk) -> Color { pair(ink)?.ink ?? neutral }
+
+    /// A chip carries its color as a fill, so it keeps the bright shade in light mode too.
+    static func chip(_ ink: AdhanInk) -> (fill: Color, glyph: Color) {
+        pair(ink).map { ($0.plain, darkGlyph) } ?? (chipGray, .white)
     }
 }
 #endif
@@ -1560,11 +1802,35 @@ struct HijriMonth: Identifiable {
 
     /// 1...12, matching `Calendar(identifier: .islamicUmmAlQura)`'s month component.
     let number: Int
+    /// The catalog's key: shown through `localizedDisplay`, which adds the marks in English ("Shaʿbān").
     let english: String
     let arabic: String
     /// The four sacred months (al-ashhur al-hurum), in which fighting is forbidden: Quran 9:36.
     let isSacred: Bool
     let note: String
+}
+
+extension HijriMonth {
+    /// The months as an English date line writes them ("Jumādā I 13, 1448 AH"): the two pairs numbered, the
+    /// way Apple's own Hijri dates do, and every name with its marks.
+    static let englishDateNames = ["Muḥarram", "Ṣafar", "Rabīʿ I", "Rabīʿ II", "Jumādā I", "Jumādā II", "Rajab",
+                                   "Shaʿbān", "Ramaḍān", "Shawwāl", "Dhul-Qaʿdah", "Dhul-Ḥijjah"]
+
+    /// The same for a line with little room ("Jum. II 13, 1448 AH").
+    static let shortEnglishDateNames = ["Muḥ.", "Ṣafar", "Rab. I", "Rab. II", "Jum. I", "Jum. II", "Rajab",
+                                        "Shaʿb.", "Ram.", "Shaw.", "Dhul-Q.", "Dhul-Ḥ."]
+}
+
+extension DateFormatter {
+    /// Gives an English Hijri formatter the app's month names in place of the system's "Shaʻban" and
+    /// "Dhuʻl-Hijjah". Call it after the calendar and the locale are set; any other language keeps its own.
+    func useMarkedHijriMonths() {
+        guard locale.identifier.hasPrefix("en") else { return }
+        monthSymbols = HijriMonth.englishDateNames
+        standaloneMonthSymbols = HijriMonth.englishDateNames
+        shortMonthSymbols = HijriMonth.shortEnglishDateNames
+        shortStandaloneMonthSymbols = HijriMonth.shortEnglishDateNames
+    }
 }
 
 let hijriMonths: [HijriMonth] = [
@@ -2419,6 +2685,32 @@ enum MushafPageLanguage: String, CaseIterable, Identifiable {
             if let chosen = QuranTranslation.find(Settings.shared.quranTranslationID) { return chosen.displayName }
             #endif
             return String(localized: "Other Languages")
+        }
+    }
+
+    /// The name under its button in the reader's book menu, where "Language" stands over them all.
+    var shortName: String {
+        switch self {
+        case .arabic:          return String(localized: "Arabic")
+        case .pdf:             return displayName
+        case .transliteration: return String(localized: "Transliteration")
+        case .clearQuran:      return String(localized: "Clear Quran", comment: "A translation's name: The Clear Quran")
+        case .saheeh:          return String(localized: "Saheeh", comment: "A translation's short name: Saheeh International")
+        case .translation:
+            #if HAS_QURAN
+            if let chosen = QuranTranslation.find(Settings.shared.quranTranslationID) { return chosen.languageInfo.displayName }
+            #endif
+            return displayName
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .arabic:              return "character.ar"
+        case .pdf:                 return "doc.richtext"
+        case .transliteration:     return "character.textbox"
+        case .clearQuran, .saheeh: return "text.book.closed"
+        case .translation:         return "character.book.closed"
         }
     }
 }

@@ -25,8 +25,8 @@ struct TongueTwister: Identifiable {
     let group: Group
     /// The lines as they are said, right to left, one `Text` each.
     let lines: [String]
-    /// The app's reading convention: capitals for the heavy letters and Haa (S D T Dh H), doubled long
-    /// vowels, ' for 'ayn and ’ for a hamza inside a word.
+    /// The app's reading convention: a dot below for the heavy letters and Haa (ṣ ḍ ṭ ẓ ḥ), a line over the long
+    /// vowels, ʿ for the ʿayn and ʾ for a hamzah inside a word.
     let reading: String
     let meaning: String
     /// The letters it puts side by side, shown as chips.
@@ -43,14 +43,14 @@ enum TongueTwisters {
         TongueTwister(
             id: "qabruHarb", group: .classical,
             lines: ["وَقَبۡرُ حَرۡبٍ بِمَكَانٍ قَفۡرٍ", "وَلَيۡسَ قُرۡبَ قَبۡرِ حَرۡبٍ قَبۡرُ"],
-            reading: "wa qabru Harbin bimakaanin qafrin, wa laysa qurba qabri Harbin qabru",
+            reading: "wa-qabru ḥarbin bi-makānin qafrin, wa-laysa qurba qabri ḥarbin qabru",
             meaning: String(localized: "Harb’s grave is in a barren place, and there is no grave near Harb’s grave."),
             letters: ["ق", "ب", "ر"],
             note: String(localized: "Al-JaaHiDh quotes this line in al-Bayaan wat-Tabyeen as words whose letters clash: hardly anyone can say it three times in a row without stumbling. The books of balagha still use it to teach tanaafur.")),
         TongueTwister(
             id: "amdaHhu", group: .classical,
             lines: ["كَرِيمٌ مَتَىٰٓ أَمۡدَحۡهُ أَمۡدَحۡهُ وَٱلۡوَرَىٰ", "مَعِي، وَإِذَا مَا لُمۡتُهُ لُمۡتُهُ وَحۡدِي"],
-            reading: "kareemun mataa amdaHhu amdaHhu wal-waraa ma'ee, wa idhaa maa lumtuhu lumtuhu waHdee",
+            reading: "karīmun matā amdaḥhu amdaḥhu wa-l-warā maʿī, wa-idhā mā lumtuhu lumtuhu waḥdī",
             meaning: String(localized: "A generous man: whenever I praise him, all people praise him with me, and whenever I blame him, I blame him alone."),
             letters: ["ح", "ه"],
             note: String(localized: "A line of Abu Tammaam’s. The books of balagha cite it because amdaHhu amdaHhu puts Haa against haa twice, two throat letters back to back.")),
@@ -64,14 +64,14 @@ enum TongueTwisters {
                 "وَإِن شَقۡشَقَ ٱلشَّوۡقُ شَوۡقَكَ كَشَوۡقِي",
                 "فَشَوۡقِيٓ أَشَقُّ شَوۡقًا مِن شَوۡقِكۡ!",
             ],
-            reading: "laqad shaqshaqash-shawqu shawqee fashaaqa shawqee lak, fahal shaqshaqash-shawqu shawqak, kashawqi shawqee lishawqik? wa in shaqshaqash-shawqu shawqaka kashawqee, fashawqee ashaqqu shawqan min shawqik!",
+            reading: "la-qad shaqshaqa sh-shawqu shawqī fa-shāqa shawqī lak, fa-hal shaqshaqa sh-shawqu shawqak, ka-shawqi shawqī li-shawqik? wa-in shaqshaqa sh-shawqu shawqaka ka-shawqī, fa-shawqī ashaqqu shawqan min shawqik!",
             meaning: String(localized: "Longing has stirred my longing, so my longing longs for you. Has longing stirred your longing the way my longing longs for yours? And if longing has stirred your longing as it stirred mine, my longing is still the stronger longing!"),
             letters: ["ش", "ق"],
             note: String(localized: "Shaqshaqa is the roar of a camel that has been stirred up; here, longing stirring longing. Sheen and qaaf in almost every word.")),
         TongueTwister(
             id: "khayTHareer", group: .wellKnown,
             lines: ["خَيۡطُ حَرِيرٍ عَلَىٰ حَآئِطِ خَلِيلٍ"],
-            reading: "khayTu Hareerin 'alaa Haa’iTi khaleelin",
+            reading: "khayṭu ḥarīrin ʿalā ḥāʾiṭi khalīlin",
             meaning: String(localized: "A silk thread on Khaleel’s wall."),
             letters: ["خ", "ح", "ط"],
             note: String(localized: "Usually said in its spoken form, with حيط for wall. Khaa and Haa take turns all the way through.")),
@@ -80,70 +80,70 @@ enum TongueTwisters {
         TongueTwister(
             id: "seenSaad", group: .letterPairs,
             lines: ["سَامِرٌ صَادَ سَمَكَةً صَغِيرَةً، وَصَالِحٌ صَادَ سَمَكَتَيۡنِ سَمِينَتَيۡنِ"],
-            reading: "saamirun Saada samakatan Sagheeratan, wa SaaliHun Saada samakatayni sameenatayni",
+            reading: "sāmirun ṣāda samakatan ṣaghīratan, wa-ṣāliḥun ṣāda samakatayni samīnatayni",
             meaning: String(localized: "Saamir caught a small fish, and Salih caught two fat fish."),
             letters: ["س", "ص"],
             note: String(localized: "Seen is light and Saad is heavy: for Saad, raise the back of the tongue toward the roof of the mouth so the sound fills it.")),
         TongueTwister(
             id: "taaTaa", group: .letterPairs,
             lines: ["تُوتُ طَارِقٍ طَرِيٌّ، وَتُوتُ تَامِرٍ طَيِّبٌ"],
-            reading: "tootu Taariqin Tariyyun, wa tootu taamirin Tayyibun",
+            reading: "tūtu ṭāriqin ṭariyyun, wa-tūtu tāmirin ṭayyibun",
             meaning: String(localized: "Taariq’s mulberries are fresh, and Taamir’s mulberries are good."),
             letters: ["ت", "ط"],
             note: String(localized: "The same spot behind the teeth for both: ت is light, ط fills the mouth.")),
         TongueTwister(
             id: "daalDaad", group: .letterPairs,
             lines: ["ضَلَّ ضَبُّ دُرَيۡدٍ، فَدَلَّ ضِيَآءٌ ضَبَّ دُرَيۡدٍ"],
-            reading: "Dalla Dabbu duraydin, fadalla Diyaa’un Dabba duraydin",
+            reading: "ḍalla ḍabbu duraydin, fa-dalla ḍiyāʾun ḍabba duraydin",
             meaning: String(localized: "Durayd’s lizard got lost, so Diyaa showed Durayd’s lizard the way."),
             letters: ["د", "ض"],
             note: String(localized: "ضَلَّ is to get lost and دَلَّ to show the way: one letter apart. د taps the tip of the tongue behind the teeth; ض presses the side of the tongue against the upper molars.")),
         TongueTwister(
             id: "dhaalDhaaZaay", group: .letterPairs,
             lines: ["ظَنَّ زَيۡدٌ أَنَّ ٱلذِّئۡبَ ظَبۡيٌ، فَذَهَبَ زَيۡدٌ يَزُورُ ٱلذِّئۡبَ"],
-            reading: "Dhanna zaydun annadh-dhi’ba Dhabyun, fadhahaba zaydun yazoorudh-dhi’ba",
+            reading: "ẓanna zaydun anna dh-dhiʾba ẓabyun, fa-dhahaba zaydun yazūru dh-dhiʾba",
             meaning: String(localized: "Zayd thought the wolf was a gazelle, so Zayd went to visit the wolf."),
             letters: ["ذ", "ظ", "ز"],
             note: String(localized: "ذ and ظ put the tip of the tongue on the edge of the upper teeth, ظ heavy and ذ light; ز hisses just behind them.")),
         TongueTwister(
             id: "DaadDhaa", group: .letterPairs,
             lines: ["ظَلَّ ضَيۡفُ ظَافِرٍ ضَاحِكًا ظُهۡرًا، وَظَلَّ ظَافِرٌ ضَجِرًا"],
-            reading: "Dhalla Dayfu Dhaafirin DaaHikan Dhuhran, wa Dhalla Dhaafirun Dajiran",
+            reading: "ẓalla ḍayfu ẓāfirin ḍāḥikan ẓuhran, wa-ẓalla ẓāfirun ḍajiran",
             meaning: String(localized: "Dhaafir’s guest kept laughing at noon, and Dhaafir stayed annoyed."),
             letters: ["ض", "ظ"],
             note: String(localized: "Both are heavy, and many people say them as one sound. ض is the side of the tongue on the molars, ظ the tip of the tongue on the edge of the teeth.")),
         TongueTwister(
             id: "qaafKaaf", group: .letterPairs,
             lines: ["قَلۡبُ كَلۡبِ قَاسِمٍ كَقَلۡبِ كَلۡبِ كَامِلٍ"],
-            reading: "qalbu kalbi qaasimin kaqalbi kalbi kaamilin",
+            reading: "qalbu kalbi qāsimin ka-qalbi kalbi kāmilin",
             meaning: String(localized: "The heart of Qaasim’s dog is like the heart of Kaamil’s dog."),
             letters: ["ق", "ك"],
             note: String(localized: "قَلۡب and كَلۡب are the same letters with one swapped. ق is made at the very back of the tongue, ك a little further forward.")),
         TongueTwister(
             id: "thaaSeen", group: .letterPairs,
             lines: ["شَرِبَ ثَامِرٌ ثُلُثَ ٱلشَّايِ، وَشَرِبَ سَامِرٌ ثُلُثَيۡهِ"],
-            reading: "shariba thaamirun thuluthash-shaayi, wa shariba saamirun thuluthayhi",
+            reading: "shariba thāmirun thulutha sh-shāyi, wa-shariba sāmirun thuluthayhi",
             meaning: String(localized: "Thaamir drank a third of the tea, and Saamir drank two thirds of it."),
             letters: ["ث", "س", "ش"],
             note: String(localized: "ث puts the tongue between the teeth; س and ش hiss and hush behind them. A ث said as a س changes the word.")),
         TongueTwister(
             id: "throat", group: .letterPairs,
             lines: ["عَهِدَ أَحۡمَدُ إِلَىٰ حَامِدٍ عَهۡدًا، فَحَفِظَ حَامِدٌ عَهۡدَ أَحۡمَدَ"],
-            reading: "'ahida aHmadu ilaa Haamidin 'ahdan, faHafiDha Haamidun 'ahda aHmada",
+            reading: "ʿahida aḥmadu ilā ḥāmidin ʿahdan, fa-ḥafiẓa ḥāmidun ʿahda aḥmada",
             meaning: String(localized: "Ahmad entrusted Haamid with a pledge, and Haamid kept Ahmad’s pledge."),
             letters: ["ع", "ح", "ه"],
             note: String(localized: "All three come from the throat: ه from its deepest part, ع and ح from the middle. Give each its own sound.")),
         TongueTwister(
             id: "khaaGhayn", group: .letterPairs,
             lines: ["غَرَسَ خَالِدٌ خَوۡخًا، وَغَرَسَ غَانِمٌ خَرُّوبًا"],
-            reading: "gharasa khaalidun khawkhan, wa gharasa ghaanimun kharrooban",
+            reading: "gharasa khālidun khawkhan, wa-gharasa ghānimun kharrūban",
             meaning: String(localized: "Khalid planted peaches, and Ghaanim planted carob."),
             letters: ["خ", "غ"],
             note: String(localized: "Both come from the top of the throat: خ is the breathy scrape, غ the voiced gargle.")),
         TongueTwister(
             id: "hamzaAyn", group: .letterPairs,
             lines: ["أَعۡطَىٰ عَلِيٌّ أَمِينًا عَسَلًا، وَأَعۡطَىٰٓ أَمِينٌ عَلِيًّا أَرُزًّا"],
-            reading: "a'Taa 'aliyyun ameenan 'asalan, wa a'Taa ameenun 'aliyyan aruzzan",
+            reading: "aʿṭā ʿaliyyun amīnan ʿasalan, wa-aʿṭā amīnun ʿaliyyan aruzzan",
             meaning: String(localized: "Ali gave Ameen honey, and Ameen gave Ali rice."),
             letters: ["ء", "ع"],
             note: String(localized: "A hamza is a clean catch in the throat; an ’ayn is a squeeze. Do not let the ’ayn fade into a hamza.")),
@@ -182,22 +182,22 @@ struct QuranTongueTwister: Identifiable {
     static let all: [QuranTongueTwister] = [
         QuranTongueTwister(
             id: "hud48", surah: 11, ayah: 48, words: 7...10,
-            reading: "wa 'alaa umamim mimmam ma'ak",
+            reading: "wa-ʿalā umamin mimman maʿak",
             meaning: String(localized: "and on nations from among those with you"),
             note: String(localized: "Eight meem sounds in a row: the tanween and both noons merge into the meem after them, each with ghunnah.")),
         QuranTongueTwister(
             id: "hijr22", surah: 15, ayah: 22, words: 7...7,
-            reading: "fa-asqaynaakumoohu",
+            reading: "fa-asqaynākumūhu",
             meaning: String(localized: "and We gave it to you to drink"),
             note: String(localized: "A whole sentence in one word: fa (and), asqaynaa (We gave to drink), kum (you), hu (it). Give every syllable its full length.")),
         QuranTongueTwister(
             id: "hud28", surah: 11, ayah: 28, words: 15...15,
-            reading: "anulzimukumoohaa",
+            reading: "anulzimukumūhā",
             meaning: String(localized: "should we force it upon you"),
             note: String(localized: "A question, a verb and two pronouns in one word. Keep the laam’s sukoon clean and do not rush the end.")),
         QuranTongueTwister(
             id: "baqarah137", surah: 2, ayah: 137, words: 14...15,
-            reading: "fasayakfeekahumullaah",
+            reading: "fasayakfīkahumullāh",
             meaning: String(localized: "Allah will be enough for you against them"),
             note: String(localized: "Kaaf after kaaf, then haa: the letters of a long word crowd together before the name of Allah.")),
     ]

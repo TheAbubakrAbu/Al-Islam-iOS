@@ -1,0 +1,3671 @@
+[
+ {
+  "id": "forbidden-foods",
+  "title": "Forbidden foods",
+  "scope": "carrion, blood, pork, what is slaughtered for other than Allah; necessity",
+  "aliases": [
+   "what food is haram",
+   "forbidden food",
+   "unlawful food",
+   "halal food",
+   "pork",
+   "swine",
+   "pig meat",
+   "carrion",
+   "eating blood",
+   "haram to eat",
+   "meat sacrificed to idols",
+   "shellfish",
+   "eating out of necessity",
+   "accidentally ate pork",
+   "bacon",
+   "ham and pepperoni",
+   "pork gelatin in sweets",
+   "food cooked with pork",
+   "fish without scales",
+   "eating haram food when starving",
+   "no halal food available",
+   "eating roadkill",
+   "eating animals with fangs",
+   "food offered at a temple",
+   "khinzir"
+  ],
+  "facets": [
+   {
+    "label": "What the Quran names as forbidden",
+    "key": [
+     "2:173",
+     "5:3",
+     "6:145"
+    ]
+   },
+   {
+    "label": "Beasts of prey and domestic donkeys",
+    "key": [
+     "Sahih Muslim 1934a",
+     "Sahih al-Bukhari 5530",
+     "Sahih Muslim 1936"
+    ]
+   },
+   {
+    "label": "When a person is forced by necessity",
+    "key": [
+     "16:115",
+     "6:119"
+    ]
+   },
+   {
+    "label": "The good things are lawful",
+    "key": [
+     "2:168",
+     "5:88",
+     "7:157",
+     "5:87"
+    ]
+   },
+   {
+    "label": "What comes from the sea, and locusts",
+    "key": [
+     "5:96",
+     "Jami` at-Tirmidhi 69",
+     "Sunan Ibn Majah 3314",
+     "Sahih al-Bukhari 5495"
+    ]
+   }
+  ],
+  "related": [
+   "slaughter-and-hunting",
+   "eating-and-drinking",
+   "alcohol-and-intoxicants",
+   "lawful-earning"
+  ]
+ },
+ {
+  "id": "slaughter-and-hunting",
+  "title": "Slaughter and lawful meat",
+  "scope": "mentioning Allah's name; the food of the People of the Book; hunting",
+  "aliases": [
+   "halal meat",
+   "zabiha",
+   "dhabihah",
+   "how to slaughter an animal",
+   "saying bismillah when slaughtering",
+   "meat without bismillah",
+   "meat of the People of the Book",
+   "meat from Christians",
+   "kosher meat",
+   "is this chicken halal",
+   "hunting",
+   "game caught by a dog",
+   "tasmiyah",
+   "supermarket meat",
+   "doubtful meat",
+   "meat of unknown origin",
+   "eating at a non-halal restaurant",
+   "machine slaughtered chicken",
+   "stunning the animal before slaughter",
+   "halal butcher",
+   "sharpening the knife",
+   "meat slaughtered by a Jew or Christian",
+   "can a woman slaughter",
+   "hunting with a gun",
+   "zabihah",
+   "slaughter"
+  ],
+  "facets": [
+   {
+    "label": "Mentioning Allah's name over the animal",
+    "key": [
+     "6:118",
+     "6:121",
+     "22:36",
+     "Sahih al-Bukhari 5507"
+    ]
+   },
+   {
+    "label": "Slaughtering well, and with what",
+    "key": [
+     "Sahih Muslim 1955a",
+     "Sahih al-Bukhari 5503",
+     "Sahih al-Bukhari 5504"
+    ]
+   },
+   {
+    "label": "Food of the People of the Book",
+    "key": [
+     "5:5"
+    ]
+   },
+   {
+    "label": "Hunting with trained animals and arrows",
+    "key": [
+     "5:4",
+     "Sahih al-Bukhari 5483",
+     "Sahih al-Bukhari 5476",
+     "Sahih al-Bukhari 5478"
+    ]
+   },
+   {
+    "label": "No hunting on land while in iḥrām",
+    "key": [
+     "5:95",
+     "5:96"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 5478": "He said, \"As for what you have mentioned about"
+  },
+  "related": [
+   "forbidden-foods",
+   "sacrifice",
+   "people-of-the-book",
+   "kindness-to-animals",
+   "dogs"
+  ]
+ },
+ {
+  "id": "alcohol-and-intoxicants",
+  "title": "Alcohol and intoxicants",
+  "scope": "khamr; every intoxicant is forbidden",
+  "aliases": [
+   "alcohol",
+   "is alcohol haram",
+   "khamr",
+   "drinking wine",
+   "is wine haram",
+   "intoxicants",
+   "intoxicated",
+   "drunkenness",
+   "drugs",
+   "weed",
+   "marijuana",
+   "beer",
+   "liquor",
+   "struggling to quit drinking",
+   "addicted to alcohol",
+   "got drunk at a party",
+   "drinking at work events",
+   "just a sip of alcohol",
+   "alcohol in food or sauces",
+   "working in a bar",
+   "selling alcohol in my shop",
+   "praying after drinking alcohol",
+   "alcohol as medicine",
+   "hashish",
+   "cannabis",
+   "whisky and vodka",
+   "sharab"
+  ],
+  "facets": [
+   {
+    "label": "How the prohibition came",
+    "key": [
+     "5:90",
+     "5:91",
+     "2:219",
+     "4:43",
+     "Sahih al-Bukhari 5582"
+    ]
+   },
+   {
+    "label": "Every intoxicant is forbidden",
+    "key": [
+     "Sahih Muslim 2003a",
+     "Sunan Abi Dawud 3681",
+     "Sahih al-Bukhari 5581"
+    ]
+   },
+   {
+    "label": "Drinking it, selling it, serving it",
+    "key": [
+     "Jami` at-Tirmidhi 1295",
+     "Sahih al-Bukhari 5578",
+     "Sahih al-Bukhari 5575"
+    ]
+   },
+   {
+    "label": "Wine used as medicine",
+    "key": [
+     "Sahih Muslim 1984"
+    ]
+   }
+  ],
+  "related": [
+   "gambling",
+   "forbidden-foods",
+   "prescribed-punishments",
+   "major-sins",
+   "repentance"
+  ]
+ },
+ {
+  "id": "gambling",
+  "title": "Gambling",
+  "scope": "maysir",
+  "aliases": [
+   "gambling",
+   "is gambling haram",
+   "maysir",
+   "qimar",
+   "betting",
+   "lottery",
+   "casino",
+   "raffle",
+   "poker",
+   "playing cards for money",
+   "games of chance",
+   "backgammon",
+   "playing dice",
+   "betting on matches",
+   "horse racing bets",
+   "lottery ticket",
+   "scratch cards",
+   "slot machines",
+   "prize draw",
+   "competition with an entry fee",
+   "invited to gamble",
+   "addicted to gambling",
+   "gambled away my savings",
+   "trying to stop gambling",
+   "money I won from gambling",
+   "jua"
+  ],
+  "facets": [
+   {
+    "label": "Named beside wine as Satan's work",
+    "key": [
+     "5:90",
+     "5:91",
+     "2:219"
+    ]
+   },
+   {
+    "label": "Dice and backgammon",
+    "key": [
+     "Sahih Muslim 2260",
+     "Sunan Abi Dawud 4938"
+    ]
+   },
+   {
+    "label": "Charity after inviting someone to gamble",
+    "key": [
+     "Sahih al-Bukhari 6107"
+    ]
+   },
+   {
+    "label": "Wealth taken without right",
+    "key": [
+     "4:29",
+     "2:188"
+    ]
+   },
+   {
+    "label": "Where a prize is allowed",
+    "key": [
+     "Sunan Abi Dawud 2574"
+    ]
+   }
+  ],
+  "related": [
+   "alcohol-and-intoxicants",
+   "lawful-earning",
+   "riba"
+  ]
+ },
+ {
+  "id": "riba",
+  "title": "Interest and usury (ribā)",
+  "scope": "taking or paying interest; loans, banks and mortgages; exchanging like for like",
+  "aliases": [
+   "riba",
+   "ribaa",
+   "usury",
+   "is interest haram",
+   "bank interest",
+   "interest on a loan",
+   "paying interest",
+   "earning interest",
+   "mortgage",
+   "credit card",
+   "student loan",
+   "savings account interest",
+   "mortgage with interest",
+   "buying a house with a bank loan",
+   "car loan",
+   "bank loan for a business",
+   "interest money in my account",
+   "what to do with interest I received",
+   "working in a bank",
+   "borrowing from a moneylender",
+   "lending money and asking for extra back",
+   "already have an interest loan",
+   "guilty about my mortgage",
+   "exchanging gold for gold",
+   "currency exchange",
+   "sood",
+   "ruling on interest",
+   "interest"
+  ],
+  "facets": [
+   {
+    "label": "Trade is allowed and ribā forbidden",
+    "key": [
+     "2:275",
+     "2:276",
+     "3:130",
+     "30:39"
+    ]
+   },
+   {
+    "label": "Give up what remains of it",
+    "key": [
+     "2:278",
+     "2:279",
+     "2:280"
+    ]
+   },
+   {
+    "label": "Its gravity, and all who take part in it",
+    "key": [
+     "Sahih Muslim 1598",
+     "Sahih al-Bukhari 2766",
+     "Sahih al-Bukhari 2085"
+    ]
+   },
+   {
+    "label": "Like for like, hand to hand",
+    "key": [
+     "Sahih Muslim 1584a",
+     "Sahih al-Bukhari 2134",
+     "Sahih al-Bukhari 2312"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2312": "Bilal replied, \"I had some inferior type of dates"
+  },
+  "related": [
+   "debt",
+   "trade-ethics",
+   "lawful-earning",
+   "charity",
+   "major-sins"
+  ]
+ },
+ {
+  "id": "trade-ethics",
+  "title": "Trade: honesty and forbidden sales",
+  "scope": "lawful earning; forbidden sales; truthfulness of the merchant",
+  "aliases": [
+   "honest trade",
+   "business ethics",
+   "buying and selling",
+   "rules of trade",
+   "honest merchant",
+   "hiding a defect when selling",
+   "full measure and weight",
+   "weights and measures",
+   "hoarding",
+   "selling what you do not own",
+   "forbidden sales",
+   "gharar",
+   "false oath to sell goods",
+   "muamalat",
+   "running a halal business",
+   "dropshipping",
+   "price gouging",
+   "stockpiling goods to raise prices",
+   "fake bids at an auction",
+   "swearing my product is the best",
+   "false advertising",
+   "refund after a sale",
+   "buyer wants to return an item",
+   "telling the buyer about a fault",
+   "selling fruit before it ripens",
+   "lenient seller",
+   "tijarah"
+  ],
+  "facets": [
+   {
+    "label": "Full measure and honest weight",
+    "key": [
+     "17:35",
+     "83:1",
+     "83:2",
+     "83:3",
+     "55:9"
+    ]
+   },
+   {
+    "label": "Truthfulness between buyer and seller",
+    "key": [
+     "Sahih al-Bukhari 2079",
+     "Sahih al-Bukhari 2087",
+     "Sahih Muslim 106a"
+    ]
+   },
+   {
+    "label": "Showing the defect, not hiding it",
+    "key": [
+     "Sahih Muslim 102",
+     "Sunan Ibn Majah 2246"
+    ]
+   },
+   {
+    "label": "Sales that were forbidden",
+    "key": [
+     "Sahih Muslim 1513",
+     "Sahih al-Bukhari 2140",
+     "Sunan Abi Dawud 3503",
+     "Sahih Muslim 1605a",
+     "Sahih al-Bukhari 2194"
+    ]
+   },
+   {
+    "label": "Mutual consent and an easy manner",
+    "key": [
+     "4:29",
+     "Sahih al-Bukhari 2076"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 106a": "Three are the (persons)",
+   "Sahih Muslim 102": "the Messenger of Allah (ﷺ) happened to pass by"
+  },
+  "related": [
+   "cheating",
+   "riba",
+   "lawful-earning",
+   "truthfulness",
+   "testimony-and-contracts"
+  ]
+ },
+ {
+  "id": "debt",
+  "title": "Debts and loans",
+  "scope": "repaying; giving time to one in hardship; writing the debt down",
+  "aliases": [
+   "debt",
+   "borrowing money",
+   "lending money",
+   "owe money",
+   "paying back what I owe",
+   "qard hasan",
+   "dayn",
+   "debtor",
+   "creditor",
+   "writing down a loan",
+   "more time to repay",
+   "died owing money",
+   "overwhelmed by debt",
+   "can't pay back a loan",
+   "friend will not pay me back",
+   "lent money and never got it back",
+   "dua to clear my debts",
+   "forgiving a loan",
+   "demanding repayment of a loan",
+   "delaying repayment when I have the money",
+   "inherited debts",
+   "borrowed money from family",
+   "stressed about what I owe",
+   "paying back more than I borrowed",
+   "giving someone extra time to pay",
+   "qarz",
+   "loans"
+  ],
+  "facets": [
+   {
+    "label": "Writing the debt and taking witnesses",
+    "key": [
+     "2:282",
+     "2:283"
+    ]
+   },
+   {
+    "label": "Giving time to one in hardship",
+    "key": [
+     "2:280",
+     "Sahih Muslim 1563a",
+     "Sahih al-Bukhari 2078"
+    ]
+   },
+   {
+    "label": "Repaying, and repaying well",
+    "key": [
+     "Sahih al-Bukhari 2387",
+     "Sahih al-Bukhari 2287",
+     "Sahih al-Bukhari 2393"
+    ]
+   },
+   {
+    "label": "The weight of a debt left unpaid",
+    "key": [
+     "Sahih Muslim 1886a",
+     "Jami` at-Tirmidhi 1078",
+     "Sahih al-Bukhari 2289"
+    ]
+   },
+   {
+    "label": "Seeking refuge from debt",
+    "key": [
+     "Sahih al-Bukhari 2397",
+     "Sahih al-Bukhari 6369"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2289": "Then a third dead man was brought and the"
+  },
+  "related": [
+   "riba",
+   "testimony-and-contracts",
+   "keeping-promises-and-trusts",
+   "helping-others",
+   "inheritance"
+  ]
+ },
+ {
+  "id": "lawful-earning",
+  "title": "Earning a lawful living",
+  "scope": "work; begging; eating from one's own hand",
+  "aliases": [
+   "halal income",
+   "haram income",
+   "is my job halal",
+   "haram job",
+   "halal money",
+   "haram money",
+   "earning a living",
+   "earning a livelihood",
+   "begging",
+   "asking people for money",
+   "working with your own hands",
+   "kasb",
+   "halal earnings",
+   "job that involves something haram",
+   "quitting a haram job",
+   "doubtful about my income",
+   "is my income clean",
+   "money from a haram source",
+   "choosing a halal career",
+   "manual labour",
+   "ashamed of my job",
+   "working hard to support my family",
+   "dignity of work",
+   "asking strangers for money",
+   "supporting myself without relying on others",
+   "prophets who had jobs",
+   "halal rozi",
+   "income"
+  ],
+  "facets": [
+   {
+    "label": "Go out and seek Allah's bounty",
+    "key": [
+     "62:10",
+     "67:15",
+     "2:198"
+    ]
+   },
+   {
+    "label": "Eating from the work of one's hand",
+    "key": [
+     "Sahih al-Bukhari 2072",
+     "Sahih al-Bukhari 2262",
+     "Sahih Muslim 2379"
+    ]
+   },
+   {
+    "label": "Working instead of begging",
+    "key": [
+     "Sahih al-Bukhari 1471",
+     "Sahih Muslim 1041",
+     "Sahih al-Bukhari 1429",
+     "Sahih Muslim 1044"
+    ]
+   },
+   {
+    "label": "Taking only what is lawful",
+    "key": [
+     "2:168",
+     "2:188",
+     "Sahih Muslim 1015",
+     "Sahih al-Bukhari 2059"
+    ]
+   }
+  ],
+  "related": [
+   "provision",
+   "trade-ethics",
+   "riba",
+   "servants-and-workers",
+   "laziness"
+  ]
+ },
+ {
+  "id": "music-and-singing",
+  "title": "Music and singing",
+  "scope": "musical instruments; what was allowed at weddings and Eid",
+  "aliases": [
+   "music",
+   "is music haram",
+   "can I listen to music",
+   "songs",
+   "singing",
+   "musical instruments",
+   "guitar",
+   "piano",
+   "drums",
+   "duff",
+   "daff",
+   "nasheed",
+   "anasheed",
+   "ghina",
+   "maazif",
+   "is music allowed",
+   "addicted to music",
+   "giving up music",
+   "music at a wedding",
+   "songs at a wedding",
+   "singing on Eid",
+   "learning a musical instrument",
+   "going to a concert",
+   "rap and pop songs",
+   "music with no bad lyrics",
+   "nasheeds with drums",
+   "poetry and chanting",
+   "mosiqi"
+  ],
+  "facets": [
+   {
+    "label": "Verses cited, and how they were read",
+    "key": [
+     "31:6",
+     "Al-Adab Al-Mufrad 786"
+    ]
+   },
+   {
+    "label": "Narrations that mention musical instruments",
+    "key": [
+     "Sahih al-Bukhari 5590",
+     "Sunan Ibn Majah 4020",
+     "Sahih Muslim 2114",
+     "Sunan Abi Dawud 3685"
+    ]
+   },
+   {
+    "label": "Singing and the duff on joyful occasions",
+    "key": [
+     "Sahih al-Bukhari 952",
+     "Sahih al-Bukhari 5147",
+     "Sunan an-Nasa'i 3369",
+     "Sunan an-Nasa'i 3383",
+     "Sahih al-Bukhari 5162",
+     "Jami` at-Tirmidhi 3690"
+    ]
+   },
+   {
+    "label": "Poetry chanted at work and on journeys",
+    "key": [
+     "Sahih al-Bukhari 4106",
+     "Sahih al-Bukhari 6211"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 5147": "(the daughter of Muawwidh"
+  },
+  "related": [
+   "eid-prayer",
+   "marriage",
+   "reciting-quran",
+   "desires-and-the-self"
+  ]
+ },
+ {
+  "id": "images-and-statues",
+  "title": "Images and statues",
+  "scope": "picture-makers; angels do not enter a house with images",
+  "aliases": [
+   "pictures",
+   "is drawing haram",
+   "drawing people or animals",
+   "photography",
+   "taking photos",
+   "portraits",
+   "statues",
+   "sculptures",
+   "paintings",
+   "tasweer",
+   "taswir",
+   "image makers",
+   "dolls and toys",
+   "hanging family photos on the wall",
+   "framed photos of relatives",
+   "posters on my bedroom wall",
+   "pictures where I pray",
+   "angels and pictures",
+   "selfies",
+   "drawing faces",
+   "drawing cartoons",
+   "drawing trees and landscapes",
+   "children's drawings",
+   "becoming an artist",
+   "stuffed animals for kids",
+   "clothes with pictures of animals",
+   "tasveer",
+   "drawing"
+  ],
+  "facets": [
+   {
+    "label": "What was said about image-makers",
+    "key": [
+     "Sahih al-Bukhari 5950",
+     "Sahih al-Bukhari 5951",
+     "Sahih al-Bukhari 5963"
+    ]
+   },
+   {
+    "label": "Angels and a house with images",
+    "key": [
+     "Sahih al-Bukhari 3225",
+     "Sahih al-Bukhari 2105",
+     "Sunan Abi Dawud 4158"
+    ]
+   },
+   {
+    "label": "Trees, lifeless things and designs on cloth",
+    "key": [
+     "Sahih al-Bukhari 2225",
+     "Sahih al-Bukhari 5958",
+     "Sahih al-Bukhari 5954"
+    ]
+   },
+   {
+    "label": "Children's dolls",
+    "key": [
+     "Sahih Muslim 2440a",
+     "Sunan Abi Dawud 4932"
+    ]
+   },
+   {
+    "label": "Statues, idols and images at graves",
+    "key": [
+     "21:52",
+     "Sahih al-Bukhari 427",
+     "Sahih Muslim 969a"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2105": "Allah's Messenger (ﷺ) said, \"What about this cushion?\"",
+   "Sahih al-Bukhari 2225": "Ibn `Abbas said, \"I will tell you only what",
+   "Sunan Abi Dawud 4932": "He asked: What is this? She replied: My dolls."
+  },
+  "related": [
+   "shirk",
+   "angels",
+   "dogs",
+   "visiting-graves"
+  ]
+ },
+ {
+  "id": "dogs",
+  "title": "Dogs",
+  "scope": "keeping them; hunting and guard dogs; the vessel a dog licks",
+  "aliases": [
+   "dog",
+   "can I keep a dog",
+   "is having a dog haram",
+   "pet dog",
+   "guard dog",
+   "hunting dog",
+   "dog saliva",
+   "are dogs najis",
+   "touching a dog",
+   "puppy",
+   "a dog licked my clothes",
+   "dog indoors",
+   "dog in the garden",
+   "getting a dog for the kids",
+   "adopting a dog",
+   "walking my dog",
+   "farm dog",
+   "dog licked my hand",
+   "washing after a dog licks",
+   "praying after touching a dog",
+   "dog hair on my clothes",
+   "angels and dogs",
+   "dog of the people of the cave",
+   "kutta"
+  ],
+  "facets": [
+   {
+    "label": "Keeping a dog, and for what",
+    "key": [
+     "Sahih al-Bukhari 5481",
+     "Sahih al-Bukhari 2322",
+     "Sahih Muslim 1575a"
+    ]
+   },
+   {
+    "label": "The vessel a dog has licked",
+    "key": [
+     "Sahih Muslim 279a",
+     "Sahih al-Bukhari 172",
+     "Sahih Muslim 279d"
+    ]
+   },
+   {
+    "label": "Angels and a house with a dog",
+    "key": [
+     "Sahih Muslim 2104",
+     "Sahih al-Bukhari 3322"
+    ]
+   },
+   {
+    "label": "Game caught by a trained dog",
+    "key": [
+     "5:4",
+     "Sahih al-Bukhari 5483"
+    ]
+   },
+   {
+    "label": "Mercy shown to a thirsty dog",
+    "key": [
+     "Sahih al-Bukhari 2363",
+     "Sahih al-Bukhari 3467"
+    ]
+   },
+   {
+    "label": "The dog in Sūrat al-Kahf",
+    "key": [
+     "18:18"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2104": "Then he cast a glance (and by chance) found"
+  },
+  "related": [
+   "cats",
+   "kindness-to-animals",
+   "purity-and-impurity",
+   "slaughter-and-hunting",
+   "images-and-statues"
+  ]
+ },
+ {
+  "id": "cats",
+  "title": "Cats",
+  "scope": "not impure; the woman punished over a cat",
+  "aliases": [
+   "cat",
+   "can I keep a cat",
+   "pet cat",
+   "are cats clean",
+   "is a cat najis",
+   "kitten",
+   "feeding stray cats",
+   "woman who starved a cat",
+   "buying a cat",
+   "water a cat drank from",
+   "cat jumped on me in prayer",
+   "cat ate from my plate",
+   "cat licked my food",
+   "cat hair on my clothes",
+   "keeping a cat indoors",
+   "locking a cat up",
+   "forgot to feed my cat",
+   "adopting a stray cat",
+   "selling kittens",
+   "paying for a pedigree cat",
+   "love for cats",
+   "billi"
+  ],
+  "facets": [
+   {
+    "label": "Cats are not impure",
+    "key": [
+     "Sunan Abi Dawud 75",
+     "Sunan Abi Dawud 76"
+    ]
+   },
+   {
+    "label": "The woman punished over a cat",
+    "key": [
+     "Sahih al-Bukhari 3318",
+     "Sahih al-Bukhari 2365",
+     "Sahih Muslim 2242a"
+    ]
+   },
+   {
+    "label": "Selling a cat",
+    "key": [
+     "Sahih Muslim 1569"
+    ]
+   },
+   {
+    "label": "Reward for kindness to any living creature",
+    "key": [
+     "Sahih al-Bukhari 2363"
+    ]
+   },
+   {
+    "label": "Abū Hurayrah and his kitten",
+    "key": [
+     "Jami` at-Tirmidhi 3840"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2363": "The man said, 'This (dog) is suffering"
+  },
+  "related": [
+   "dogs",
+   "kindness-to-animals",
+   "purity-and-impurity",
+   "mercy"
+  ]
+ },
+ {
+  "id": "gold-and-silk",
+  "title": "Gold and silk for men",
+  "scope": "and vessels of gold and silver",
+  "aliases": [
+   "can men wear gold",
+   "gold for men",
+   "silk for men",
+   "gold ring",
+   "gold chain",
+   "gold watch",
+   "wearing silk",
+   "silk clothes",
+   "silk tie",
+   "silver ring",
+   "gold and silver utensils",
+   "eating from gold plates",
+   "gold jewelry for women",
+   "gold wedding band for a man",
+   "my husband's gold ring",
+   "white gold ring",
+   "gold plated watch",
+   "gold bracelet for a man",
+   "man wearing a necklace",
+   "men's jewellery",
+   "boys wearing gold",
+   "wearing gold at a wedding",
+   "silk pyjamas",
+   "silk bedsheets",
+   "silk for a skin condition",
+   "silver cutlery",
+   "drinking from a silver cup",
+   "gold"
+  ],
+  "facets": [
+   {
+    "label": "Forbidden to men, lawful for women",
+    "key": [
+     "Jami` at-Tirmidhi 1720",
+     "Sunan Abi Dawud 4057",
+     "Sahih al-Bukhari 5832"
+    ]
+   },
+   {
+    "label": "A man's ring: gold and silver",
+    "key": [
+     "Sahih Muslim 2090",
+     "Sahih al-Bukhari 5865",
+     "Sahih al-Bukhari 5870"
+    ]
+   },
+   {
+    "label": "A little silk, and silk for illness",
+    "key": [
+     "Sahih al-Bukhari 5828",
+     "Sahih al-Bukhari 5839"
+    ]
+   },
+   {
+    "label": "Vessels of gold and silver",
+    "key": [
+     "Sahih al-Bukhari 5633",
+     "Sahih Muslim 2065a",
+     "Sahih al-Bukhari 5837"
+    ]
+   },
+   {
+    "label": "Gold and silk in Paradise",
+    "key": [
+     "22:23"
+    ]
+   }
+  ],
+  "related": [
+   "clothing",
+   "paradise",
+   "nisab-and-rates",
+   "wastefulness"
+  ]
+ },
+ {
+  "id": "clothing",
+  "title": "Clothing and adornment",
+  "scope": "garments below the ankle out of pride; white clothes; imitating",
+  "aliases": [
+   "clothing",
+   "dress code",
+   "how should a man dress",
+   "isbal",
+   "pants below the ankles",
+   "garment below the ankle",
+   "dragging the garment",
+   "white clothes",
+   "expensive clothes",
+   "imitating the disbelievers",
+   "men dressing like women",
+   "tashabbuh",
+   "libas",
+   "new clothes dua",
+   "trousers too long",
+   "rolling up my trousers to pray",
+   "shalwar above the ankles",
+   "designer brands",
+   "dressing to impress",
+   "wearing clothes to get noticed",
+   "liking nice clothes and shoes",
+   "following fashion trends",
+   "western clothes",
+   "what to wear to the mosque",
+   "wearing new clothes",
+   "copying non-Muslim dress"
+  ],
+  "facets": [
+   {
+    "label": "Clothing as cover and adornment",
+    "key": [
+     "7:26",
+     "7:31",
+     "7:32"
+    ]
+   },
+   {
+    "label": "Beauty without extravagance or pride",
+    "key": [
+     "Sahih Muslim 91a",
+     "Sunan Ibn Majah 3605",
+     "Jami` at-Tirmidhi 2819"
+    ]
+   },
+   {
+    "label": "Garments below the ankle",
+    "key": [
+     "Sahih al-Bukhari 5787",
+     "Sahih al-Bukhari 5784",
+     "Sahih Muslim 2085a"
+    ]
+   },
+   {
+    "label": "White clothes and a new garment",
+    "key": [
+     "Sunan Abi Dawud 3878",
+     "Sunan Abi Dawud 4020"
+    ]
+   },
+   {
+    "label": "Imitation, and clothes worn for fame",
+    "key": [
+     "Sahih al-Bukhari 5885",
+     "Sunan Abi Dawud 4031",
+     "Sunan Abi Dawud 4029"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 4020": "When the Messenger of Allah"
+  },
+  "related": [
+   "gold-and-silk",
+   "hijab",
+   "arrogance",
+   "modesty",
+   "wastefulness"
+  ]
+ },
+ {
+  "id": "hijab",
+  "title": "Women's covering (ḥijāb)",
+  "scope": "the khimar and the jilbab; lowering the gaze",
+  "aliases": [
+   "hijab",
+   "do I have to wear hijab",
+   "is hijab obligatory",
+   "headscarf",
+   "covering the hair",
+   "niqab",
+   "covering the face",
+   "khimar",
+   "jilbab",
+   "veil",
+   "abaya",
+   "burqa",
+   "how should a woman dress",
+   "awrah of a woman",
+   "struggling to wear hijab",
+   "removing my hijab",
+   "started wearing hijab",
+   "judged for wearing hijab",
+   "hijab at work",
+   "hijab in front of cousins",
+   "who can see me without hijab",
+   "hair showing from my scarf",
+   "hijab and makeup",
+   "hijab for my daughter",
+   "hijab when praying at home",
+   "purdah",
+   "dupatta"
+  ],
+  "facets": [
+   {
+    "label": "The khimār and the outer garment",
+    "key": [
+     "24:31",
+     "33:59",
+     "24:60"
+    ]
+   },
+   {
+    "label": "How the first Muslim women responded",
+    "key": [
+     "Sunan Abi Dawud 4101",
+     "Sahih al-Bukhari 351",
+     "Sunan Abi Dawud 4102"
+    ]
+   },
+   {
+    "label": "The face and the hands",
+    "key": [
+     "Sunan Abi Dawud 4104",
+     "Sahih al-Bukhari 1838",
+     "Sahih al-Bukhari 6228"
+    ]
+   },
+   {
+    "label": "The Prophet's wives and the screen",
+    "key": [
+     "33:53",
+     "33:33"
+    ]
+   },
+   {
+    "label": "Lowering the gaze",
+    "key": [
+     "24:30",
+     "Sahih Muslim 2159"
+    ]
+   },
+   {
+    "label": "A woman's covering in prayer",
+    "key": [
+     "Sunan Abi Dawud 641"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 4104": "Asma, daughter of AbuBakr,",
+   "Sahih al-Bukhari 6228": "The Prophet (ﷺ) stopped to give the people verdicts."
+  },
+  "related": [
+   "lowering-the-gaze",
+   "modesty",
+   "clothing",
+   "women-in-islam",
+   "ihram-restrictions"
+  ]
+ },
+ {
+  "id": "lowering-the-gaze",
+  "title": "Lowering the gaze and guarding chastity",
+  "scope": "not being alone with a non-mahram",
+  "aliases": [
+   "lowering the gaze",
+   "ghadd al-basar",
+   "looking at women",
+   "looking at what is haram",
+   "staring at girls",
+   "pornography",
+   "porn",
+   "chastity",
+   "guarding the private parts",
+   "being alone with a woman",
+   "alone with a non-mahram",
+   "khalwa",
+   "masturbation",
+   "second glance",
+   "addicted to porn",
+   "trying to quit porn",
+   "watching inappropriate videos",
+   "immodest pictures online",
+   "staring at women at the gym",
+   "keeping my eyes off women",
+   "zina of the eyes",
+   "struggling with lustful looks",
+   "self pleasure",
+   "alone at work with a female colleague",
+   "giving a woman a lift alone",
+   "being alone with my brother in law",
+   "staying chaste until I can marry"
+  ],
+  "facets": [
+   {
+    "label": "The command to lower the gaze",
+    "key": [
+     "24:30",
+     "24:31",
+     "Sahih Muslim 2159",
+     "Sunan Abi Dawud 2149",
+     "Sahih al-Bukhari 2465",
+     "Sahih al-Bukhari 6243"
+    ]
+   },
+   {
+    "label": "Guarding one's chastity",
+    "key": [
+     "23:5",
+     "23:6",
+     "23:7",
+     "33:35",
+     "Sahih al-Bukhari 6474"
+    ]
+   },
+   {
+    "label": "Not being alone with a non-maḥram",
+    "key": [
+     "Sahih al-Bukhari 5233",
+     "Sahih al-Bukhari 5232"
+    ]
+   },
+   {
+    "label": "Marriage and fasting as a shield",
+    "key": [
+     "Sahih al-Bukhari 5066"
+    ]
+   }
+  ],
+  "related": [
+   "zina",
+   "hijab",
+   "modesty",
+   "desires-and-the-self",
+   "marriage"
+  ]
+ },
+ {
+  "id": "zina",
+  "title": "Adultery and fornication (zinā)",
+  "scope": "do not approach it; its punishment",
+  "aliases": [
+   "zina",
+   "adultery",
+   "fornication",
+   "sex before marriage",
+   "premarital sex",
+   "sex outside marriage",
+   "extramarital affair",
+   "cheating on my wife",
+   "cheating on my husband",
+   "unlawful sexual intercourse",
+   "slept with my girlfriend",
+   "slept with my boyfriend",
+   "sleeping with someone before marriage",
+   "boyfriend and girlfriend",
+   "living together before marriage",
+   "haram relationship",
+   "lost my virginity",
+   "having an affair",
+   "should I confess my affair",
+   "unfaithful husband",
+   "caught my wife cheating",
+   "kissed someone I am not married to",
+   "repenting from zina",
+   "will Allah forgive zina",
+   "punishment for zina",
+   "punishment for adultery"
+  ],
+  "facets": [
+   {
+    "label": "Do not come near it",
+    "key": [
+     "17:32",
+     "25:68",
+     "Sahih al-Bukhari 4477",
+     "Sahih al-Bukhari 5578"
+    ]
+   },
+   {
+    "label": "Its punishment",
+    "key": [
+     "24:2",
+     "Sahih Muslim 1690a"
+    ]
+   },
+   {
+    "label": "Four witnesses, and the confession turned away",
+    "key": [
+     "24:4",
+     "24:13",
+     "Sahih al-Bukhari 6824",
+     "Sahih al-Bukhari 6815"
+    ]
+   },
+   {
+    "label": "The door of repentance",
+    "key": [
+     "25:70",
+     "Sahih Muslim 1696a",
+     "Sahih al-Bukhari 6823",
+     "Sahih al-Bukhari 526"
+    ]
+   },
+   {
+    "label": "What guards against it",
+    "key": [
+     "24:30",
+     "Sahih al-Bukhari 5066",
+     "Sahih al-Bukhari 6806",
+     "Sahih al-Bukhari 6243"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 1696a": "Then Allah's Apostle (ﷺ) pronounced judgment about her and",
+   "Sahih al-Bukhari 6823": "Then the time for the prayer became due"
+  },
+  "related": [
+   "lowering-the-gaze",
+   "prescribed-punishments",
+   "repentance",
+   "marriage",
+   "major-sins"
+  ]
+ },
+ {
+  "id": "hair-and-beard",
+  "title": "Hair, beard and the practices of fiṭrah",
+  "scope": "dyeing grey hair but not black; trimming the moustache; nails",
+  "aliases": [
+   "beard",
+   "is shaving the beard haram",
+   "moustache",
+   "mustache",
+   "hair dye",
+   "dyeing my hair black",
+   "grey hair",
+   "gray hair",
+   "henna",
+   "cutting nails",
+   "pubic hair",
+   "armpit hair",
+   "sunan al-fitrah",
+   "fitrah practices",
+   "haircut",
+   "trimming my beard",
+   "growing a beard",
+   "can't grow a full beard",
+   "work wants me clean shaven",
+   "fade haircut",
+   "shaving the sides of my head",
+   "colouring my hair",
+   "covering grey hair",
+   "plucking white hairs",
+   "how often to cut nails",
+   "shaving private hair",
+   "body hair removal",
+   "hair"
+  ],
+  "facets": [
+   {
+    "label": "The practices of fiṭrah",
+    "key": [
+     "Sahih al-Bukhari 5891",
+     "Sahih Muslim 261a",
+     "Sahih Muslim 258"
+    ]
+   },
+   {
+    "label": "The beard and the moustache",
+    "key": [
+     "Sahih al-Bukhari 5892",
+     "Sahih Muslim 259a",
+     "Sahih Muslim 260"
+    ]
+   },
+   {
+    "label": "Dyeing grey hair, and black dye",
+    "key": [
+     "Sahih al-Bukhari 5899",
+     "Sahih Muslim 2102b",
+     "Sunan Abi Dawud 4205",
+     "Sunan Abi Dawud 4212"
+    ]
+   },
+   {
+    "label": "Caring for the hair of the head",
+    "key": [
+     "Sunan Abi Dawud 4163",
+     "Sunan Abi Dawud 4195",
+     "Sunan Abi Dawud 4202"
+    ]
+   }
+  ],
+  "related": [
+   "altering-creation",
+   "siwak",
+   "purity-and-impurity",
+   "clothing",
+   "following-the-sunnah"
+  ]
+ },
+ {
+  "id": "altering-creation",
+  "title": "Tattoos and altering Allah's creation",
+  "scope": "tattoos; plucking eyebrows; hair extensions and wigs; cosmetic changes; treating an injury or defect",
+  "aliases": [
+   "tattoo",
+   "are tattoos haram",
+   "eyebrows",
+   "plucking eyebrows",
+   "plastic surgery",
+   "cosmetic surgery",
+   "nose job",
+   "hair extensions",
+   "wig",
+   "eyelash extensions",
+   "botox",
+   "braces",
+   "microblading",
+   "changing the creation of Allah",
+   "threading my eyebrows",
+   "shaping my brows",
+   "removing facial hair",
+   "got a tattoo before I was Muslim",
+   "tattoo removal",
+   "regret my tattoo",
+   "praying with a tattoo",
+   "lip fillers",
+   "fake eyelashes",
+   "hair transplant",
+   "wig after chemotherapy",
+   "gap in my teeth",
+   "fixing a birth defect",
+   "unhappy with my nose"
+  ],
+  "facets": [
+   {
+    "label": "Changing Allah's creation in the Quran",
+    "key": [
+     "4:119",
+     "30:30"
+    ]
+   },
+   {
+    "label": "Tattooing, plucking and filing the teeth",
+    "key": [
+     "Sahih al-Bukhari 5931",
+     "Sahih al-Bukhari 5937"
+    ]
+   },
+   {
+    "label": "Hair extensions",
+    "key": [
+     "Sahih al-Bukhari 5934",
+     "Sahih al-Bukhari 5938"
+    ]
+   },
+   {
+    "label": "Where there is illness or injury",
+    "key": [
+     "Sunan Abi Dawud 4170",
+     "Sunan Abi Dawud 4232"
+    ]
+   }
+  ],
+  "related": [
+   "hair-and-beard",
+   "clothing",
+   "jinn-and-satan",
+   "medicine"
+  ]
+ },
+ {
+  "id": "eating-and-drinking",
+  "title": "The etiquette of eating and drinking",
+  "scope": "saying Allah's name; the right hand; not overeating; three breaths",
+  "aliases": [
+   "manners of eating",
+   "sunnah of eating",
+   "adab of eating",
+   "table manners",
+   "dua before eating",
+   "dua after eating",
+   "bismillah before eating",
+   "eating with the left hand",
+   "eating with the right hand",
+   "drinking while standing",
+   "eating while standing",
+   "overeating",
+   "eating too much",
+   "drinking water in three breaths",
+   "licking the fingers",
+   "forgot to say bismillah before food",
+   "left-handed person",
+   "criticising the food I am served",
+   "picky eater",
+   "dropped food on the floor",
+   "leaving food on my plate",
+   "blowing on hot food",
+   "one third food one third water",
+   "eating until I am stuffed",
+   "binge eating",
+   "eating from my side of the plate",
+   "eating while leaning back",
+   "drinking in one gulp",
+   "eating",
+   "food"
+  ],
+  "facets": [
+   {
+    "label": "Allah's name, right hand, what is near",
+    "key": [
+     "Sahih al-Bukhari 5376",
+     "Sahih Muslim 2020a",
+     "Jami` at-Tirmidhi 1858"
+    ]
+   },
+   {
+    "label": "Not eating to the full",
+    "key": [
+     "7:31",
+     "Jami` at-Tirmidhi 2380"
+    ]
+   },
+   {
+    "label": "Drinking: three breaths, sitting and standing",
+    "key": [
+     "Sahih Muslim 2028a",
+     "Sahih al-Bukhari 5630",
+     "Sahih Muslim 2024a",
+     "Sahih al-Bukhari 5615"
+    ]
+   },
+   {
+    "label": "Finishing the food and praising Allah",
+    "key": [
+     "Sahih Muslim 2034",
+     "Sahih Muslim 2734a",
+     "Sahih al-Bukhari 5458"
+    ]
+   },
+   {
+    "label": "The Prophet's manner at a meal",
+    "key": [
+     "Sahih al-Bukhari 5409",
+     "Sahih al-Bukhari 5398"
+    ]
+   }
+  ],
+  "related": [
+   "forbidden-foods",
+   "wastefulness",
+   "hospitality",
+   "gratitude",
+   "following-the-sunnah"
+  ]
+ },
+ {
+  "id": "sleep-etiquette",
+  "title": "The etiquette of sleep",
+  "scope": "sleeping on the right side; supplications; wudu before sleep",
+  "aliases": [
+   "sunnah of sleeping",
+   "adab of sleeping",
+   "dua before sleeping",
+   "before bed",
+   "bedtime",
+   "sleeping on the right side",
+   "sleeping on the stomach",
+   "sleeping positions",
+   "wudu before sleep",
+   "what to recite before sleeping",
+   "ayat al-kursi before sleeping",
+   "waking up dua",
+   "insomnia",
+   "can't fall asleep",
+   "awake all night unable to sleep",
+   "going to bed late",
+   "staying up chatting after isha",
+   "what the Prophet did before sleeping",
+   "night routine before bed",
+   "dusting the bed",
+   "sleeping on my left side",
+   "sleeping on my back",
+   "sleeping without wudu",
+   "three quls before bed",
+   "locking doors and lights off at night",
+   "protection while asleep",
+   "sleep"
+  ],
+  "facets": [
+   {
+    "label": "Wuḍūʾ and lying on the right side",
+    "key": [
+     "Sahih al-Bukhari 247",
+     "Sahih al-Bukhari 6320"
+    ]
+   },
+   {
+    "label": "Words said before sleeping and on waking",
+    "key": [
+     "Sahih al-Bukhari 6312",
+     "Sahih al-Bukhari 5017",
+     "Sahih al-Bukhari 5010",
+     "Sahih al-Bukhari 5009",
+     "Sahih al-Bukhari 6318"
+    ]
+   },
+   {
+    "label": "Sleep as a sign and a rest",
+    "key": [
+     "39:42",
+     "25:47",
+     "30:23"
+    ]
+   },
+   {
+    "label": "Before going to bed at night",
+    "key": [
+     "Sahih al-Bukhari 568",
+     "Sahih al-Bukhari 6294",
+     "Sahih Muslim 2012a"
+    ]
+   },
+   {
+    "label": "Lying on the stomach",
+    "key": [
+     "Jami` at-Tirmidhi 2768"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 5010": "That person said (to me),",
+   "Sahih al-Bukhari 6318": "When I was going to get up, he said,"
+  },
+  "related": [
+   "morning-evening-dhikr",
+   "dreams",
+   "night-prayer",
+   "virtues-of-surahs",
+   "supplication"
+  ]
+ },
+ {
+  "id": "sneezing-and-yawning",
+  "title": "Sneezing and yawning",
+  "scope": "what to say after sneezing and how to answer it; holding back a yawn",
+  "aliases": [
+   "sneezing",
+   "yawning",
+   "what to say after sneezing",
+   "replying to someone who sneezes",
+   "yarhamukallah",
+   "yarhamuk Allah",
+   "tashmit",
+   "yahdikumullah",
+   "yawning in prayer",
+   "covering the mouth when yawning",
+   "saying bless you after a sneeze",
+   "alhamdulillah after a sneeze",
+   "sneezed but did not praise Allah",
+   "sneezing three times in a row",
+   "covering my mouth when I sneeze",
+   "sneeze etiquette",
+   "having a cold and sneezing a lot",
+   "non-Muslim sneezes",
+   "is yawning from Satan",
+   "stifling a yawn",
+   "yarhamukumullah"
+  ],
+  "facets": [
+   {
+    "label": "What is said when someone sneezes",
+    "key": [
+     "Sahih al-Bukhari 6224",
+     "Sahih al-Bukhari 6225",
+     "Sahih Muslim 2992"
+    ]
+   },
+   {
+    "label": "Sneezing is liked, yawning is held back",
+    "key": [
+     "Sahih al-Bukhari 6226",
+     "Sahih Muslim 2995a"
+    ]
+   },
+   {
+    "label": "When the sneezing is repeated",
+    "key": [
+     "Sahih Muslim 2993",
+     "Sunan Abi Dawud 5034"
+    ]
+   },
+   {
+    "label": "Covering the mouth and lowering the sound",
+    "key": [
+     "Sunan Abi Dawud 5029"
+    ]
+   },
+   {
+    "label": "A right one Muslim owes another",
+    "key": [
+     "Sahih Muslim 2162a"
+    ]
+   },
+   {
+    "label": "When someone of another faith sneezes",
+    "key": [
+     "Sunan Abi Dawud 5038"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2992": "Thereupon he said: Your son sneezed but he did"
+  },
+  "related": [
+   "rights-of-a-muslim",
+   "greeting-of-salam",
+   "jinn-and-satan",
+   "gratitude"
+  ]
+ },
+ {
+  "id": "toilet-etiquette",
+  "title": "The etiquette of relieving oneself",
+  "scope": "entering and leaving the toilet; facing the qiblah; cleaning oneself after; staying clear of urine",
+  "aliases": [
+   "toilet",
+   "bathroom etiquette",
+   "bathroom dua",
+   "washroom",
+   "restroom",
+   "istinja",
+   "istinjaa",
+   "istijmar",
+   "cleaning after urinating",
+   "cleaning the private parts",
+   "urinating while standing",
+   "peeing standing up",
+   "answering the call of nature",
+   "using toilet paper only",
+   "water or tissue after the toilet",
+   "which hand to clean with",
+   "phone calls in the toilet",
+   "urine drops after peeing",
+   "being careless about urine",
+   "using a urinal",
+   "toilets without water",
+   "going to the loo",
+   "relieving myself outdoors",
+   "bidet",
+   "ghufranak",
+   "istinjah"
+  ],
+  "facets": [
+   {
+    "label": "Words on entering and on leaving",
+    "key": [
+     "Sahih al-Bukhari 142",
+     "Sunan Abi Dawud 30"
+    ]
+   },
+   {
+    "label": "Facing the qiblah, outdoors and indoors",
+    "key": [
+     "Sahih al-Bukhari 144",
+     "Sahih al-Bukhari 148"
+    ]
+   },
+   {
+    "label": "Cleaning oneself",
+    "key": [
+     "Sahih Muslim 262a",
+     "Sahih al-Bukhari 150",
+     "Sahih al-Bukhari 153",
+     "Sahih al-Bukhari 156"
+    ]
+   },
+   {
+    "label": "Places to avoid",
+    "key": [
+     "Sahih Muslim 269",
+     "Sahih Muslim 281"
+    ]
+   },
+   {
+    "label": "Keeping clear of urine",
+    "key": [
+     "Sahih al-Bukhari 218"
+    ]
+   },
+   {
+    "label": "Sitting, standing and staying silent",
+    "key": [
+     "Sunan an-Nasa'i 29",
+     "Sahih al-Bukhari 224",
+     "Sahih Muslim 370"
+    ]
+   }
+  ],
+  "related": [
+   "purity-and-impurity",
+   "wudu",
+   "what-breaks-wudu",
+   "ghusl"
+  ]
+ },
+ {
+  "id": "travel",
+  "title": "The etiquette of travel",
+  "scope": "the traveler's supplication; women traveling; returning home",
+  "aliases": [
+   "dua for traveling",
+   "dua for travelling",
+   "dua of safar",
+   "sunnah of travel",
+   "etiquette of travelling",
+   "manners of travel",
+   "before a journey",
+   "traveling alone",
+   "travel without a mahram",
+   "woman traveling alone",
+   "woman travelling alone",
+   "hajj without a mahram",
+   "returning from a journey",
+   "farewell to a traveler",
+   "going on vacation",
+   "road trip",
+   "boarding a plane",
+   "dua when getting in the car",
+   "fear of flying",
+   "solo trip as a woman",
+   "studying abroad without a mahram",
+   "umrah without a mahram",
+   "airport goodbyes",
+   "staying in a hotel",
+   "travelling by myself",
+   "coming home after a long trip",
+   "travelling"
+  ],
+  "facets": [
+   {
+    "label": "The supplication of the journey",
+    "key": [
+     "43:13",
+     "43:14",
+     "Sahih Muslim 1342"
+    ]
+   },
+   {
+    "label": "Setting out: company, a leader, a farewell",
+    "key": [
+     "Sahih al-Bukhari 2998",
+     "Sunan Abi Dawud 2608",
+     "Jami` at-Tirmidhi 3443",
+     "Sunan Abi Dawud 2606"
+    ]
+   },
+   {
+    "label": "A woman's journey and her maḥram",
+    "key": [
+     "Sahih al-Bukhari 1862",
+     "Sahih al-Bukhari 1088",
+     "Sahih Muslim 1338a",
+     "Sahih al-Bukhari 3595",
+     "Sahih al-Bukhari 1860"
+    ]
+   },
+   {
+    "label": "On the road",
+    "key": [
+     "Sahih Muslim 2708a",
+     "Jami` at-Tirmidhi 3448"
+    ]
+   },
+   {
+    "label": "Returning home",
+    "key": [
+     "Sahih al-Bukhari 1804",
+     "Sahih al-Bukhari 3088",
+     "Sahih al-Bukhari 1801"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 3595": "Then another man came and complained of robbery"
+  },
+  "related": [
+   "shortening-prayer",
+   "combining-prayers",
+   "who-may-not-fast",
+   "supplication",
+   "hajj"
+  ]
+ },
+ {
+  "id": "oaths-and-vows",
+  "title": "Oaths and vows",
+  "scope": "swearing by Allah only; the expiation of a broken oath",
+  "aliases": [
+   "oath",
+   "vow",
+   "swearing by Allah",
+   "I swore by Allah",
+   "wallahi",
+   "breaking an oath",
+   "kaffarah for an oath",
+   "kaffarat al-yamin",
+   "yameen",
+   "nadhr",
+   "nazr",
+   "promise to Allah",
+   "swearing by your father",
+   "said wallahi and broke it",
+   "swore on the Quran",
+   "swearing on my life",
+   "I swear to God",
+   "swore in anger",
+   "regret an oath I made",
+   "made a vow I can't keep",
+   "vowed to fast if I get well",
+   "fasting three days for a broken oath",
+   "feeding ten people for an oath",
+   "saying wallah out of habit",
+   "qasam",
+   "mannat",
+   "expiation for breaking an oath",
+   "expiation of oaths"
+  ],
+  "facets": [
+   {
+    "label": "Swearing by Allah alone",
+    "key": [
+     "Sahih al-Bukhari 6646",
+     "Jami` at-Tirmidhi 1535"
+    ]
+   },
+   {
+    "label": "Oaths that are meant and unmeant",
+    "key": [
+     "2:225",
+     "16:91",
+     "2:224"
+    ]
+   },
+   {
+    "label": "The expiation of a broken oath",
+    "key": [
+     "5:89",
+     "66:2",
+     "Sahih al-Bukhari 6622",
+     "Sahih Muslim 1650a"
+    ]
+   },
+   {
+    "label": "The false oath",
+    "key": [
+     "3:77",
+     "Sahih al-Bukhari 6675",
+     "Sahih Muslim 137a"
+    ]
+   },
+   {
+    "label": "Making and keeping vows",
+    "key": [
+     "76:7",
+     "Sahih al-Bukhari 6696",
+     "Sahih al-Bukhari 6608",
+     "Sahih Muslim 1645",
+     "Sahih al-Bukhari 6704"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 1650a": "His wife brought food for him, but he took"
+  },
+  "related": [
+   "false-testimony",
+   "keeping-promises-and-trusts",
+   "shirk",
+   "guarding-the-tongue"
+  ]
+ },
+ {
+  "id": "medicine",
+  "title": "Illness and seeking treatment",
+  "scope": "for every disease a cure; honey; the black seed; cupping",
+  "aliases": [
+   "medicine",
+   "medical treatment",
+   "doctor",
+   "cure for every disease",
+   "black seed",
+   "cupping",
+   "hijama",
+   "hijamah",
+   "prophetic medicine",
+   "sunnah remedies",
+   "honey as a cure",
+   "contagious disease",
+   "prescription medicine",
+   "seeing a doctor",
+   "going in for an operation",
+   "dua for a headache or body ache",
+   "dua for my illness",
+   "herbal remedies",
+   "kalonji",
+   "black cumin",
+   "epilepsy and seizures",
+   "ilaj"
+  ],
+  "facets": [
+   {
+    "label": "For every disease a cure",
+    "key": [
+     "26:80",
+     "Sahih al-Bukhari 5678",
+     "Sahih Muslim 2204",
+     "Jami` at-Tirmidhi 2038"
+    ]
+   },
+   {
+    "label": "Honey, black seed and cupping",
+    "key": [
+     "16:69",
+     "Sahih al-Bukhari 5680",
+     "Sahih al-Bukhari 5688",
+     "Sahih al-Bukhari 5684"
+    ]
+   },
+   {
+    "label": "Words said over the pain",
+    "key": [
+     "17:82",
+     "Sahih al-Bukhari 5743",
+     "Sahih Muslim 2202"
+    ]
+   },
+   {
+    "label": "Plague and contagion",
+    "key": [
+     "Sahih al-Bukhari 5728",
+     "Sahih al-Bukhari 5771"
+    ]
+   },
+   {
+    "label": "Choosing patience with an illness",
+    "key": [
+     "Sahih al-Bukhari 5652"
+    ]
+   },
+   {
+    "label": "Wine used as medicine",
+    "key": [
+     "Sahih Muslim 1984"
+    ]
+   }
+  ],
+  "related": [
+   "illness-as-expiation",
+   "visiting-the-sick",
+   "magic-and-evil-eye",
+   "trust-in-allah",
+   "supplication"
+  ]
+ },
+ {
+  "id": "dreams",
+  "title": "Dreams",
+  "scope": "good dreams and bad ones; what to do after a bad dream",
+  "aliases": [
+   "dreams",
+   "bad dream",
+   "scary dream",
+   "nightmare",
+   "good dream",
+   "true dreams",
+   "dream interpretation",
+   "ruya",
+   "mubashshirat",
+   "seeing the Prophet in a dream",
+   "what to do after a nightmare",
+   "keep having the same dream",
+   "recurring nightmares",
+   "woke up frightened from a dream",
+   "interpreting my own dream",
+   "do dreams mean anything",
+   "dreamt of someone who died",
+   "sharing a bad dream",
+   "dream from Satan",
+   "dreams coming true",
+   "lying about a dream",
+   "spitting left after a bad dream",
+   "khwab"
+  ],
+  "facets": [
+   {
+    "label": "Good dreams as glad tidings",
+    "key": [
+     "Sahih al-Bukhari 6990",
+     "Sahih al-Bukhari 6989",
+     "Jami` at-Tirmidhi 2275"
+    ]
+   },
+   {
+    "label": "Three kinds of dreams",
+    "key": [
+     "Sahih Muslim 2263a"
+    ]
+   },
+   {
+    "label": "What to do after a bad dream",
+    "key": [
+     "Sahih al-Bukhari 3292",
+     "Sahih Muslim 2262",
+     "Sahih al-Bukhari 6985"
+    ]
+   },
+   {
+    "label": "Seeing the Prophet in a dream",
+    "key": [
+     "Sahih al-Bukhari 6994"
+    ]
+   },
+   {
+    "label": "Dreams of the prophets",
+    "key": [
+     "12:4",
+     "37:102",
+     "48:27"
+    ]
+   },
+   {
+    "label": "Telling a dream, and inventing one",
+    "key": [
+     "12:5",
+     "Sahih al-Bukhari 7042"
+    ]
+   }
+  ],
+  "related": [
+   "sleep-etiquette",
+   "prophets",
+   "jinn-and-satan",
+   "whispers-of-satan",
+   "fortune-tellers-and-omens"
+  ]
+ },
+ {
+  "id": "naming-and-newborns",
+  "title": "Newborns and names",
+  "scope": "the aqiqah; tahnik; good names; names that were changed",
+  "aliases": [
+   "newborn",
+   "new baby",
+   "birth of a baby",
+   "when a child is born",
+   "aqiqah",
+   "aqeeqah",
+   "baby names",
+   "naming a child",
+   "good Muslim names",
+   "changing my name",
+   "tahnik",
+   "tahneek",
+   "shaving the baby's head",
+   "pregnant with our first child",
+   "things to do when a baby arrives",
+   "sacrifice for a newborn",
+   "two sheep for a boy",
+   "aqiqah for a daughter",
+   "seventh day of the baby",
+   "late aqiqah",
+   "rubbing a date in the baby's mouth",
+   "upset about having a daughter",
+   "choosing a name for my son",
+   "meaning of my child's name",
+   "naming a child Muhammad",
+   "akika"
+  ],
+  "facets": [
+   {
+    "label": "The ʿaqīqah",
+    "key": [
+     "Sahih al-Bukhari 5472",
+     "Sunan Abi Dawud 2838",
+     "Sunan Abi Dawud 2834",
+     "Jami` at-Tirmidhi 1519"
+    ]
+   },
+   {
+    "label": "Taḥnīk and a prayer for blessing",
+    "key": [
+     "Sahih al-Bukhari 5467",
+     "Sahih Muslim 2144a"
+    ]
+   },
+   {
+    "label": "Choosing a good name",
+    "key": [
+     "Sahih Muslim 2132",
+     "Sahih al-Bukhari 6188"
+    ]
+   },
+   {
+    "label": "Names that were changed or disliked",
+    "key": [
+     "Sahih Muslim 2139a",
+     "Sahih al-Bukhari 6190",
+     "Sahih al-Bukhari 6205"
+    ]
+   },
+   {
+    "label": "Sons and daughters are Allah's gift",
+    "key": [
+     "42:49",
+     "3:36",
+     "16:58",
+     "16:59"
+    ]
+   }
+  ],
+  "related": [
+   "raising-children",
+   "sacrifice",
+   "adhan",
+   "marriage"
+  ]
+ },
+ {
+  "id": "awrah",
+  "title": "The ʿawrah and covering it",
+  "scope": "what a man and a woman cover in prayer and before others; the thigh; one garment; nakedness alone and in bathhouses",
+  "aliases": [
+   "awrah of a man",
+   "awrah in prayer",
+   "aurat",
+   "awra",
+   "satr",
+   "covering the private parts",
+   "navel to the knee",
+   "uncovering the thigh",
+   "praying in shorts",
+   "praying in one garment",
+   "nakedness",
+   "bathing naked",
+   "public bathhouse",
+   "hammam",
+   "what a woman covers in prayer",
+   "which body parts must be covered",
+   "men wearing shorts",
+   "changing clothes in the locker room",
+   "praying without a shirt",
+   "woman praying without hijab",
+   "hair showing while praying",
+   "being naked alone at home",
+   "showering naked",
+   "sauna",
+   "awrat"
+  ],
+  "facets": [
+   {
+    "label": "Clothing given to cover nakedness",
+    "key": [
+     "7:26",
+     "7:27"
+    ]
+   },
+   {
+    "label": "Whom to cover from, and when alone",
+    "key": [
+     "Sunan Abi Dawud 4017",
+     "Sahih Muslim 338a",
+     "Sunan Abi Dawud 4012",
+     "Sahih al-Bukhari 279",
+     "24:31"
+    ]
+   },
+   {
+    "label": "The thigh, and from navel to knee",
+    "key": [
+     "Jami` at-Tirmidhi 2795",
+     "Sahih al-Bukhari 371",
+     "Sahih Muslim 2401",
+     "Sunan Abi Dawud 4114"
+    ]
+   },
+   {
+    "label": "Covering in prayer, and one garment",
+    "key": [
+     "7:31",
+     "Sahih al-Bukhari 359",
+     "Sahih al-Bukhari 358",
+     "Sahih al-Bukhari 361"
+    ]
+   },
+   {
+    "label": "A woman's covering in prayer",
+    "key": [
+     "Sunan Abi Dawud 641",
+     "Sahih al-Bukhari 372"
+    ]
+   },
+   {
+    "label": "Bathhouses and undressing outside the home",
+    "key": [
+     "Jami` at-Tirmidhi 2801",
+     "Sunan Abi Dawud 4010"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 4017": "conceal your private parts except from your wife",
+   "Sahih al-Bukhari 361": "What is this garment which I have seen"
+  },
+  "related": [
+   "hijab",
+   "clothing",
+   "lowering-the-gaze",
+   "modesty",
+   "how-to-pray"
+  ]
+ },
+ {
+  "id": "mixing-of-men-and-women",
+  "title": "Mixing of men and women",
+  "scope": "how unrelated men and women deal: speaking, greeting, shaking hands, work and study, friendship before marriage",
+  "aliases": [
+   "free mixing",
+   "ikhtilat",
+   "gender mixing",
+   "mixed gatherings",
+   "shaking hands with the opposite gender",
+   "shaking a woman's hand",
+   "talking to the opposite gender",
+   "boyfriend",
+   "girlfriend",
+   "opposite gender friends",
+   "co-education",
+   "secret lovers",
+   "chatting with girls",
+   "dating before marriage",
+   "halal dating",
+   "alone in a room with my cousin",
+   "texting a guy I like",
+   "texting a girl",
+   "in a relationship without nikah",
+   "shaking hands with my female boss",
+   "alone in a room with a man",
+   "mixed university classes",
+   "men and women working together",
+   "flirting",
+   "being friends with a boy",
+   "is dating allowed"
+  ],
+  "facets": [
+   {
+    "label": "Speaking with modesty and for a need",
+    "key": [
+     "33:32",
+     "33:53",
+     "28:23",
+     "28:25"
+    ]
+   },
+   {
+    "label": "Secret companions, and being alone together",
+    "key": [
+     "4:25",
+     "5:5",
+     "Sahih al-Bukhari 5233"
+    ]
+   },
+   {
+    "label": "Greeting between men and women",
+    "key": [
+     "Sahih al-Bukhari 6248",
+     "Sunan Abi Dawud 5204"
+    ]
+   },
+   {
+    "label": "The women's pledge was taken by word",
+    "key": [
+     "Sahih al-Bukhari 7214",
+     "Sunan an-Nasa'i 4181",
+     "Sahih al-Bukhari 4891"
+    ]
+   },
+   {
+    "label": "Keeping apart at mosque and in street",
+    "key": [
+     "Sahih al-Bukhari 870",
+     "Sahih Muslim 440a",
+     "Sunan Abi Dawud 5272"
+    ]
+   },
+   {
+    "label": "Women in study, work and ṭawāf",
+    "key": [
+     "Sahih al-Bukhari 101",
+     "Sahih al-Bukhari 5679",
+     "Sahih al-Bukhari 1618"
+    ]
+   }
+  ],
+  "at": {
+   "33:53": "And when you ask [his wives] for something",
+   "4:25": "So marry them with the permission of their people",
+   "5:5": "And [lawful in marriage are] chaste women",
+   "Sunan an-Nasa'i 4181": "Allah and His Messenger are more merciful toward us",
+   "Sahih al-Bukhari 4891": "And if any of the believing women accepted",
+   "Sahih al-Bukhari 6248": "After finishing the Jumua"
+  },
+  "related": [
+   "lowering-the-gaze",
+   "hijab",
+   "zina",
+   "marriage-proposal",
+   "modesty"
+  ]
+ },
+ {
+  "id": "imitating-others-and-festivals",
+  "title": "Imitating others and their festivals",
+  "scope": "whoever imitates a people is one of them; being distinct in dress and worship; the two Eids; other faiths' holidays",
+  "aliases": [
+   "imitating the kuffar",
+   "whoever imitates a people",
+   "copying non-Muslims",
+   "resembling the disbelievers",
+   "celebrating Christmas",
+   "Christmas",
+   "wishing merry Christmas",
+   "Halloween",
+   "Valentine's Day",
+   "New Year celebration",
+   "non-Muslim holidays",
+   "festivals of other religions",
+   "Thanksgiving",
+   "Diwali",
+   "Easter",
+   "Christmas party at work",
+   "trick or treating",
+   "New Year's Eve party",
+   "invited to a friend's religious holiday",
+   "joining in the holidays of other religions",
+   "copying western culture",
+   "trying to fit in with non-Muslims",
+   "only two Eids in Islam",
+   "Hanukkah"
+  ],
+  "facets": [
+   {
+    "label": "Keeping to your own way",
+    "key": [
+     "45:18",
+     "57:16",
+     "Sunan Abi Dawud 4031",
+     "Sahih al-Bukhari 7320"
+    ]
+   },
+   {
+    "label": "Being distinct in appearance and worship",
+    "key": [
+     "Sahih al-Bukhari 5892",
+     "Sahih al-Bukhari 5899",
+     "Sunan Abi Dawud 652",
+     "Sahih Muslim 1134a",
+     "Sahih al-Bukhari 604"
+    ]
+   },
+   {
+    "label": "Two ʿĪds in place of older feasts",
+    "key": [
+     "Sunan Abi Dawud 1134",
+     "Sahih al-Bukhari 952"
+    ]
+   },
+   {
+    "label": "The rites and festivals of other faiths",
+    "key": [
+     "22:67",
+     "109:6",
+     "Sunan Abi Dawud 3313"
+    ]
+   },
+   {
+    "label": "Shared customs, kindness and justice",
+    "key": [
+     "60:8",
+     "Sahih al-Bukhari 5917"
+    ]
+   }
+  ],
+  "related": [
+   "non-muslims",
+   "innovation",
+   "eid-prayer",
+   "clothing",
+   "allegiance-and-disavowal"
+  ],
+  "at": {
+   "Sunan Abi Dawud 3313": "I have taken a vow to sacrifice"
+  }
+ },
+ {
+  "id": "lawful-and-unlawful-animals",
+  "title": "Which animals may be eaten",
+  "scope": "beasts with fangs, birds with talons, donkey, horse, lizard, rabbit, locusts, sea catch, animals fed on filth",
+  "aliases": [
+   "which animals are halal",
+   "halal and haram animals",
+   "animals that cannot be eaten",
+   "fanged animals",
+   "birds with talons",
+   "birds of prey",
+   "horse meat",
+   "rabbit meat",
+   "eating lizard",
+   "dabb",
+   "eating locusts",
+   "eating hyena",
+   "jallalah",
+   "dead fish",
+   "whale meat",
+   "seafood",
+   "eating prawns and crab",
+   "donkey meat",
+   "which meat can Muslims eat",
+   "eating shrimp",
+   "eating camel",
+   "eating insects",
+   "eating chicken and duck",
+   "eating lion or bear",
+   "eating octopus",
+   "animal fed on filth",
+   "eating rabbit"
+  ],
+  "facets": [
+   {
+    "label": "Livestock and good things made lawful",
+    "key": [
+     "5:1",
+     "7:157",
+     "6:145"
+    ]
+   },
+   {
+    "label": "Fanged beasts, taloned birds and the hyena",
+    "key": [
+     "Sahih Muslim 1934a",
+     "Sahih al-Bukhari 5530",
+     "Jami` at-Tirmidhi 851"
+    ]
+   },
+   {
+    "label": "Donkeys, mules and horses",
+    "key": [
+     "Sahih al-Bukhari 5520",
+     "Sahih al-Bukhari 5528",
+     "Sahih al-Bukhari 5519",
+     "16:8"
+    ]
+   },
+   {
+    "label": "The lizard, the rabbit and fowl",
+    "key": [
+     "Sahih al-Bukhari 5537",
+     "Sahih al-Bukhari 5536",
+     "Sahih al-Bukhari 5535",
+     "Sahih al-Bukhari 5517",
+     "Sunan Abi Dawud 3796"
+    ]
+   },
+   {
+    "label": "The catch of the sea and locusts",
+    "key": [
+     "5:96",
+     "Sunan Abi Dawud 83",
+     "Sahih al-Bukhari 4362",
+     "Sahih al-Bukhari 5495",
+     "Sunan Ibn Majah 3314"
+    ]
+   },
+   {
+    "label": "Animals that feed on filth",
+    "key": [
+     "Sunan Abi Dawud 3785"
+    ]
+   }
+  ],
+  "related": [
+   "forbidden-foods",
+   "slaughter-and-hunting",
+   "eating-and-drinking",
+   "ihram-restrictions",
+   "doubtful-matters"
+  ]
+ },
+ {
+  "id": "doubtful-matters",
+  "title": "Doubtful matters and scrupulousness",
+  "scope": "the doubtful between clear lawful and unlawful; leaving what makes you doubt; not forbidding what Allah allowed",
+  "aliases": [
+   "doubtful matters",
+   "doubtful things",
+   "shubuhat",
+   "mushtabihat",
+   "wara",
+   "scrupulousness",
+   "grey areas",
+   "leave what makes you doubt",
+   "not sure if it is halal",
+   "halal is clear and haram is clear",
+   "consult your heart",
+   "what Allah was silent about",
+   "declaring permissible things forbidden",
+   "prohibiting lawful things",
+   "when in doubt leave it",
+   "unsure if something is allowed",
+   "better safe than sorry",
+   "feel uneasy about something I did",
+   "my gut says it is wrong",
+   "suspicious source of money",
+   "unsure about the ingredients",
+   "overthinking what is halal",
+   "conscience bothers me"
+  ],
+  "facets": [
+   {
+    "label": "Between the clear lawful and unlawful",
+    "key": [
+     "Sahih al-Bukhari 52",
+     "Sahih al-Bukhari 2051"
+    ]
+   },
+   {
+    "label": "Leave what makes you doubt",
+    "key": [
+     "Jami` at-Tirmidhi 2518",
+     "Sahih Muslim 2553a",
+     "The Forty Hadith of Imam Nawawi 27"
+    ]
+   },
+   {
+    "label": "How the Prophet and Companions kept clear",
+    "key": [
+     "Sahih al-Bukhari 2431",
+     "Sahih al-Bukhari 2052",
+     "Sahih al-Bukhari 3842"
+    ]
+   },
+   {
+    "label": "What Allah allowed or left unmentioned",
+    "key": [
+     "5:87",
+     "7:32",
+     "16:116",
+     "Sahih al-Bukhari 7289",
+     "Sunan Abi Dawud 3800",
+     "Sahih al-Bukhari 2057"
+    ]
+   }
+  ],
+  "at": {
+   "The Forty Hadith of Imam Nawawi 27": "Consult your heart. Righteousness is that",
+   "Sahih al-Bukhari 3842": "The slave said, \"Once"
+  },
+  "related": [
+   "lawful-earning",
+   "whispers-of-satan",
+   "taqwa",
+   "moderation",
+   "forbidden-foods"
+  ]
+ },
+ {
+  "id": "joking-and-laughter",
+  "title": "Joking and laughter",
+  "scope": "the Prophet joked and spoke only truth; play with family; too much laughter; jokes that frighten or shame",
+  "aliases": [
+   "is joking allowed",
+   "telling jokes",
+   "joking with friends",
+   "did the Prophet joke",
+   "sense of humor",
+   "humour",
+   "laughing too much",
+   "laughing a lot",
+   "pranks",
+   "pranking someone",
+   "scaring someone as a joke",
+   "mizah",
+   "being funny",
+   "April Fools",
+   "comedy",
+   "laughter",
+   "funny jokes",
+   "funny memes",
+   "did the Prophet laugh",
+   "hiding a friend's things as a prank",
+   "only joking but someone got hurt",
+   "joking about divorce",
+   "stand up comedy",
+   "jump scare",
+   "making fun of friends for laughs",
+   "joking"
+  ],
+  "facets": [
+   {
+    "label": "The Prophet joked and said only truth",
+    "key": [
+     "Jami` at-Tirmidhi 1990",
+     "Jami` at-Tirmidhi 1991",
+     "Jami` at-Tirmidhi 1992"
+    ]
+   },
+   {
+    "label": "Play with one's wife and with children",
+    "key": [
+     "Sahih al-Bukhari 6129",
+     "Sunan Abi Dawud 2578",
+     "Sahih al-Bukhari 5367"
+    ]
+   },
+   {
+    "label": "Smiling, and too much laughter",
+    "key": [
+     "53:43",
+     "Sahih al-Bukhari 6092",
+     "Sunan Ibn Majah 4193",
+     "Sahih al-Bukhari 6485",
+     "Sahih al-Bukhari 6089"
+    ]
+   },
+   {
+    "label": "Lying or mocking to raise a laugh",
+    "key": [
+     "49:11",
+     "Sunan Abi Dawud 4990"
+    ]
+   },
+   {
+    "label": "Jokes that frighten or take",
+    "key": [
+     "Sunan Abi Dawud 5004",
+     "Sunan Abi Dawud 5003",
+     "Sahih al-Bukhari 7072"
+    ]
+   },
+   {
+    "label": "Marriage and divorce said in jest",
+    "key": [
+     "Sunan Abi Dawud 2194"
+    ]
+   }
+  ],
+  "related": [
+   "lying",
+   "mockery-and-insults",
+   "cheerfulness-and-kind-words",
+   "guarding-the-tongue",
+   "games-and-sports"
+  ]
+ },
+ {
+  "id": "games-and-sports",
+  "title": "Games, sport and play",
+  "scope": "archery, riding, racing and play with family; dice, backgammon and pigeons; dolls; play that keeps from prayer",
+  "aliases": [
+   "sports",
+   "playing sports",
+   "football",
+   "soccer",
+   "video games",
+   "board games",
+   "archery",
+   "horse riding",
+   "horse racing",
+   "playing with dolls",
+   "hobbies",
+   "computer games",
+   "playing with toys",
+   "playing games with friends",
+   "ludo and dice",
+   "playstation and xbox",
+   "addicted to video games",
+   "racing with my wife",
+   "martial arts",
+   "basketball",
+   "keeping pigeons",
+   "entertainment and fun",
+   "toys for my children",
+   "games"
+  ],
+  "facets": [
+   {
+    "label": "Archery, riding and racing",
+    "key": [
+     "Sahih al-Bukhari 2899",
+     "Sahih Muslim 1917",
+     "Sahih al-Bukhari 2868",
+     "Sahih al-Bukhari 2872",
+     "Sunan Abi Dawud 2574"
+    ]
+   },
+   {
+    "label": "Play with one's family",
+    "key": [
+     "Sunan Abi Dawud 2578"
+    ]
+   },
+   {
+    "label": "Spear play in the mosque, and dolls",
+    "key": [
+     "Sahih al-Bukhari 454",
+     "Sahih Muslim 2440a",
+     "Sunan Abi Dawud 4932"
+    ]
+   },
+   {
+    "label": "Dice, backgammon and pigeons",
+    "key": [
+     "Sahih Muslim 2260",
+     "Sunan Abi Dawud 4938",
+     "Sunan Abi Dawud 4940"
+    ]
+   },
+   {
+    "label": "When amusement pulls from prayer",
+    "key": [
+     "62:11",
+     "5:91"
+    ]
+   }
+  ],
+  "related": [
+   "gambling",
+   "music-and-singing",
+   "joking-and-laughter",
+   "time-and-youth",
+   "raising-children"
+  ]
+ },
+ {
+  "id": "plague-and-epidemics",
+  "title": "Plague and contagious disease",
+  "scope": "do not enter or flee a land of plague; martyrdom for the believer; no contagion by itself, yet keep the sick apart",
+  "aliases": [
+   "plague outbreak",
+   "land struck by plague",
+   "taun",
+   "ta'un",
+   "pandemic",
+   "coronavirus",
+   "covid",
+   "contagion",
+   "la adwa",
+   "infectious disease",
+   "is illness catching",
+   "leprosy",
+   "lockdown",
+   "fleeing from an outbreak",
+   "quarantine",
+   "epidemic",
+   "virus outbreak",
+   "contagious illness",
+   "virus spreading in my city",
+   "afraid of catching a disease",
+   "is covid a punishment from Allah",
+   "died from covid",
+   "travelling during an outbreak",
+   "social distancing",
+   "staying home when sick with covid",
+   "corona",
+   "plague in the Prophet's time"
+  ],
+  "facets": [
+   {
+    "label": "Neither entering it nor fleeing it",
+    "key": [
+     "Sahih al-Bukhari 5728",
+     "Sahih al-Bukhari 5730",
+     "Sahih al-Bukhari 5729"
+    ]
+   },
+   {
+    "label": "A mercy and martyrdom for the believer",
+    "key": [
+     "Sahih al-Bukhari 5734",
+     "Sahih al-Bukhari 2830",
+     "Sahih al-Bukhari 2829"
+    ]
+   },
+   {
+    "label": "No contagion by itself",
+    "key": [
+     "Sahih al-Bukhari 5707",
+     "Sahih al-Bukhari 5717"
+    ]
+   },
+   {
+    "label": "Keeping the sick apart and taking care",
+    "key": [
+     "Sahih al-Bukhari 5771",
+     "Sahih Muslim 2231",
+     "Sahih Muslim 2014a"
+    ]
+   },
+   {
+    "label": "Nothing strikes but by Allah's leave",
+    "key": [
+     "9:51",
+     "64:11",
+     "2:243"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 5729": "Abu 'Ubaida bin Al-Jarrah said (to `Umar), \"Are you running away"
+  },
+  "related": [
+   "medicine",
+   "illness-as-expiation",
+   "fortune-tellers-and-omens",
+   "martyrdom",
+   "divine-decree"
+  ]
+ },
+ {
+  "id": "killing-harmful-creatures",
+  "title": "Killing snakes, pests and insects",
+  "scope": "snakes, scorpions, geckos and mice may be killed; house snakes are warned; ants, bees and frogs spared; no burning",
+  "aliases": [
+   "killing snakes",
+   "snake in the house",
+   "killing insects",
+   "killing ants",
+   "killing spiders",
+   "killing mosquitoes",
+   "killing cockroaches",
+   "killing a gecko",
+   "house lizard",
+   "wazagh",
+   "killing mice",
+   "pest control",
+   "scorpions",
+   "killing frogs",
+   "burning insects",
+   "mice and rats",
+   "insects",
+   "snake in the garden",
+   "cockroaches in my house",
+   "ants in my kitchen",
+   "mouse trap",
+   "rat poison",
+   "electric bug zapper",
+   "bee or wasp nest",
+   "spider in my room",
+   "bed bugs"
+  ],
+  "facets": [
+   {
+    "label": "Harmful creatures that may be killed",
+    "key": [
+     "Sahih al-Bukhari 3314",
+     "Sahih Muslim 1198a",
+     "Sunan Abi Dawud 921"
+    ]
+   },
+   {
+    "label": "Snakes, and warning those in houses",
+    "key": [
+     "Sahih al-Bukhari 3297",
+     "Sahih Muslim 2236c",
+     "Sunan Abi Dawud 5250"
+    ]
+   },
+   {
+    "label": "Killing geckos",
+    "key": [
+     "Sahih Muslim 2238",
+     "Sahih al-Bukhari 3359",
+     "Sahih Muslim 2240a"
+    ]
+   },
+   {
+    "label": "Ants, bees and frogs are not killed",
+    "key": [
+     "Sunan Abi Dawud 5267",
+     "Sahih al-Bukhari 3019",
+     "Sunan Abi Dawud 5269"
+    ]
+   },
+   {
+    "label": "No burning with fire, and killing well",
+    "key": [
+     "Sunan Abi Dawud 2675",
+     "Sahih Muslim 1955a"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 2675": "He also saw an ant village that we had burnt",
+   "Sahih al-Bukhari 3297": "Kill snakes and kill Dhu-at- Tufyatain"
+  },
+  "related": [
+   "kindness-to-animals",
+   "dogs",
+   "ihram-restrictions",
+   "jinn-and-satan",
+   "lawful-and-unlawful-animals"
+  ]
+ },
+ {
+  "id": "lost-property",
+  "title": "Lost and found property",
+  "scope": "announcing a find for a year; its marks; stray camels and sheep; what is found in Makkah; a small thing picked up",
+  "aliases": [
+   "lost and found",
+   "luqatah",
+   "luqata",
+   "luqtah",
+   "found money on the street",
+   "found money on the ground",
+   "found a wallet",
+   "found a phone",
+   "keeping something I found",
+   "finders keepers",
+   "stray sheep",
+   "stray camel",
+   "announcing a lost item",
+   "picking up lost things",
+   "found cash on the floor",
+   "found someone's ring",
+   "cannot find the owner of something",
+   "someone left their bag behind",
+   "how long to keep a lost item",
+   "lost item in Makkah during hajj",
+   "announcing a lost item in the mosque",
+   "found something small and cheap",
+   "found a lost animal",
+   "lost property",
+   "lost things"
+  ],
+  "facets": [
+   {
+    "label": "Announcing it for a year",
+    "key": [
+     "Sahih al-Bukhari 2436",
+     "Sahih al-Bukhari 2426",
+     "Sunan Ibn Majah 2507"
+    ]
+   },
+   {
+    "label": "Not hiding what was found",
+    "key": [
+     "Sahih Muslim 1725",
+     "Sunan Abi Dawud 1709"
+    ]
+   },
+   {
+    "label": "Stray sheep and camels",
+    "key": [
+     "Sahih al-Bukhari 2427",
+     "Sahih al-Bukhari 91"
+    ]
+   },
+   {
+    "label": "Lost things in Makkah and of pilgrims",
+    "key": [
+     "Sahih al-Bukhari 2433",
+     "Sahih Muslim 1724"
+    ]
+   },
+   {
+    "label": "A date, a whip, a small thing",
+    "key": [
+     "Sahih al-Bukhari 2431",
+     "Sahih al-Bukhari 2437"
+    ]
+   },
+   {
+    "label": "Calling out for it in the mosque",
+    "key": [
+     "Sahih Muslim 568a",
+     "Sahih Muslim 569a"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 91": "Then the person asked about the lost camel",
+   "Sahih al-Bukhari 2427": "What about a lost sheep?"
+  },
+  "related": [
+   "keeping-promises-and-trusts",
+   "stealing-and-usurping",
+   "lawful-earning",
+   "mosques",
+   "doubtful-matters"
+  ]
+ },
+ {
+  "id": "adornment-and-perfume",
+  "title": "Adornment, jewellery and perfume",
+  "scope": "perfume for men and women; kohl, henna and hair care; women's jewellery; rings; displaying beauty (tabarruj)",
+  "aliases": [
+   "fragrance",
+   "cologne",
+   "attar",
+   "ittar",
+   "wearing perfume",
+   "perfume for women",
+   "perfume for men",
+   "makeup",
+   "kohl",
+   "surma",
+   "mehndi",
+   "henna on the hands",
+   "jewellery",
+   "necklaces and rings",
+   "earrings",
+   "tabarruj",
+   "wearing jewelry",
+   "lipstick and eyeliner",
+   "smelling nice",
+   "woman wearing perfume outside",
+   "wearing makeup outside",
+   "silver ring for men",
+   "looking beautiful for my husband",
+   "beauty and grooming",
+   "showing off my beauty in public",
+   "gold earrings for women",
+   "perfume"
+  ],
+  "facets": [
+   {
+    "label": "Allah loves beauty",
+    "key": [
+     "7:32",
+     "Sahih Muslim 91a",
+     "Sunan Abi Dawud 4062"
+    ]
+   },
+   {
+    "label": "The Prophet and perfume",
+    "key": [
+     "Sunan an-Nasa'i 3939",
+     "Sahih al-Bukhari 5929",
+     "Sahih al-Bukhari 5923",
+     "Sahih al-Bukhari 880"
+    ]
+   },
+   {
+    "label": "A woman's perfume when going out",
+    "key": [
+     "Sahih Muslim 443b",
+     "Jami` at-Tirmidhi 2787",
+     "Sunan Abi Dawud 4173"
+    ]
+   },
+   {
+    "label": "Kohl, henna and care of the hair",
+    "key": [
+     "Sunan an-Nasa'i 5113",
+     "Sunan Abi Dawud 4163",
+     "Sunan Abi Dawud 4166",
+     "Sahih al-Bukhari 2028"
+    ]
+   },
+   {
+    "label": "Jewellery and rings",
+    "key": [
+     "Sunan an-Nasa'i 5148",
+     "Sahih al-Bukhari 5880",
+     "Sahih al-Bukhari 5881",
+     "Sahih Muslim 2094a"
+    ]
+   },
+   {
+    "label": "Showing adornment, and to whom",
+    "key": [
+     "24:31",
+     "33:33",
+     "24:60",
+     "Sahih Muslim 2128"
+    ]
+   }
+  ],
+  "related": [
+   "hijab",
+   "clothing",
+   "gold-and-silk",
+   "altering-creation",
+   "hair-and-beard"
+  ]
+ },
+ {
+  "id": "circumcision",
+  "title": "Circumcision",
+  "scope": "circumcising boys and men, one of the practices of fitrah; Ibrahim's circumcision; its age; the adult new to Islam",
+  "aliases": [
+   "khitan",
+   "khitaan",
+   "khatna",
+   "khatnah",
+   "circumcising my son",
+   "circumcising a baby boy",
+   "age for circumcision",
+   "adult circumcision",
+   "circumcision after converting",
+   "circumcision for reverts",
+   "uncircumcised",
+   "foreskin",
+   "circumcised",
+   "is circumcision required",
+   "circumsision",
+   "newborn boy circumcision",
+   "why are Muslim men circumcised",
+   "converted and not circumcised",
+   "too old to be circumcised",
+   "scared of circumcision as an adult",
+   "Ibrahim circumcised himself",
+   "sunnat ceremony for boys"
+  ],
+  "facets": [
+   {
+    "label": "One of the practices of fiṭrah",
+    "key": [
+     "Sahih al-Bukhari 5891"
+    ]
+   },
+   {
+    "label": "Ibrāhīm's circumcision, and following his way",
+    "key": [
+     "Sahih al-Bukhari 3356",
+     "16:123"
+    ]
+   },
+   {
+    "label": "The age at which it was done",
+    "key": [
+     "Sahih al-Bukhari 6299"
+    ]
+   },
+   {
+    "label": "One who enters Islam as an adult",
+    "key": [
+     "Sunan Abi Dawud 356",
+     "Al-Adab Al-Mufrad 1252",
+     "Al-Adab Al-Mufrad 1251"
+    ]
+   }
+  ],
+  "related": [
+   "hair-and-beard",
+   "fitrah",
+   "naming-and-newborns",
+   "embracing-islam",
+   "ibrahim"
+  ],
+  "at": {
+   "Sunan Abi Dawud 356": "He further says that another person"
+  }
+ },
+ {
+  "id": "etiquette-of-gatherings",
+  "title": "The manners of sitting together",
+  "scope": "making room; not taking another's seat; two whispering apart from a third; what is said is a trust; the words on rising",
+  "aliases": [
+   "etiquette of gatherings",
+   "manners of a gathering",
+   "adab of the majlis",
+   "majlis",
+   "kaffaratul majlis",
+   "dua at the end of a gathering",
+   "dua after a meeting",
+   "whispering in front of others",
+   "two people whispering",
+   "excluding a third person",
+   "taking someone's seat",
+   "making room for others",
+   "sitting between two people",
+   "sitting on the roadside",
+   "friends whispering without me",
+   "left out of a private conversation",
+   "someone took my chair",
+   "sitting in someone's place",
+   "what to say when leaving a gathering",
+   "sitting around on the street",
+   "where to sit when I arrive",
+   "gathering without remembering Allah",
+   "squeezing between two people sitting",
+   "secret conversation between two people"
+  ],
+  "facets": [
+   {
+    "label": "Making room, sitting where there is space",
+    "key": [
+     "58:11",
+     "Sunan Abi Dawud 4820",
+     "Sunan Abi Dawud 4825",
+     "Sahih al-Bukhari 66"
+    ]
+   },
+   {
+    "label": "Another's seat, and sitting between two",
+    "key": [
+     "Sahih al-Bukhari 6270",
+     "Sunan Abi Dawud 4844",
+     "Sunan Abi Dawud 4853"
+    ]
+   },
+   {
+    "label": "Two whispering apart from a third",
+    "key": [
+     "58:10",
+     "58:9",
+     "Sahih al-Bukhari 6290"
+    ]
+   },
+   {
+    "label": "Words told in confidence are a trust",
+    "key": [
+     "Jami` at-Tirmidhi 1959"
+    ]
+   },
+   {
+    "label": "Salām on arriving, and words on rising",
+    "key": [
+     "Jami` at-Tirmidhi 2706",
+     "Jami` at-Tirmidhi 3433",
+     "Sunan Abi Dawud 4859"
+    ]
+   },
+   {
+    "label": "What to avoid, and sitting by roads",
+    "key": [
+     "6:68",
+     "Sahih al-Bukhari 6229",
+     "Sunan Abi Dawud 4855"
+    ]
+   }
+  ],
+  "related": [
+   "friends-and-company",
+   "greeting-of-salam",
+   "guarding-the-tongue",
+   "remembrance-of-allah",
+   "asking-permission"
+  ]
+ },
+ {
+  "id": "imitating-the-opposite-sex",
+  "title": "Men and women imitating each other",
+  "scope": "men who take the dress and manner of women, and women who take those of men; the effeminate men of Madinah",
+  "aliases": [
+   "cross dressing",
+   "crossdressing",
+   "transgender",
+   "man wearing women's clothes",
+   "men acting like women",
+   "imitating the other gender",
+   "effeminate",
+   "effeminate men",
+   "mukhannath",
+   "mukhannathun",
+   "trans",
+   "gender identity",
+   "gender dysphoria",
+   "born in the wrong body",
+   "born the wrong gender",
+   "girl dressing like a boy",
+   "tomboy",
+   "boy acting like a girl",
+   "drag queen",
+   "making fun of effeminate men"
+  ],
+  "facets": [
+   {
+    "label": "Men and women who imitate each other",
+    "key": [
+     "Sahih al-Bukhari 5885"
+    ]
+   },
+   {
+    "label": "Imitating in dress",
+    "key": [
+     "Sunan Abi Dawud 4098"
+    ]
+   },
+   {
+    "label": "What is felt and not acted on",
+    "key": [
+     "Sahih al-Bukhari 2528",
+     "2:286",
+     "39:53"
+    ]
+   },
+   {
+    "label": "The effeminate men of Madinah",
+    "key": [
+     "Sunan Abi Dawud 4107",
+     "Sahih al-Bukhari 5886"
+    ]
+   },
+   {
+    "label": "No killing, and no name-calling",
+    "key": [
+     "Sunan Abi Dawud 4928",
+     "49:11"
+    ]
+   },
+   {
+    "label": "Male and female, each as created",
+    "key": [
+     "4:32",
+     "3:36",
+     "53:45"
+    ]
+   }
+  ],
+  "related": [
+   "clothing",
+   "altering-creation",
+   "people-of-lut",
+   "modesty",
+   "equality-and-racism"
+  ]
+ },
+ {
+  "id": "partnership-and-agency",
+  "title": "Partnership and acting for another",
+  "scope": "good and unjust partners; sharing work and yield; a partner's first right; buying, paying and collecting for another",
+  "aliases": [
+   "business partner",
+   "business partnership",
+   "going into business together",
+   "musharakah",
+   "musharaka",
+   "sharikah",
+   "joint venture",
+   "profit sharing",
+   "sharecropping",
+   "wakalah",
+   "wakala",
+   "power of attorney",
+   "acting on someone's behalf",
+   "starting a business with a friend",
+   "my business partner cheated me",
+   "investing in a friend's business",
+   "selling my share to my partner",
+   "co-owner wants to sell the house",
+   "buying something on behalf of someone",
+   "renting out farmland",
+   "shared ownership of property",
+   "mudarabah",
+   "honest treasurer"
+  ],
+  "facets": [
+   {
+    "label": "Good partners and partners who wrong",
+    "key": [
+     "38:24",
+     "Sunan Ibn Majah 2287"
+    ]
+   },
+   {
+    "label": "Partners in trade and in food",
+    "key": [
+     "Sahih al-Bukhari 2497",
+     "Sahih al-Bukhari 2501",
+     "Sahih al-Bukhari 2486"
+    ]
+   },
+   {
+    "label": "A partner's first right to buy",
+    "key": [
+     "Sahih Muslim 1608a",
+     "Sahih al-Bukhari 2214"
+    ]
+   },
+   {
+    "label": "Sharing the work and the yield",
+    "key": [
+     "Sahih al-Bukhari 2325",
+     "Sahih al-Bukhari 2499",
+     "Sahih Muslim 1547l"
+    ]
+   },
+   {
+    "label": "Buying, paying and giving for another",
+    "key": [
+     "18:19",
+     "Sahih al-Bukhari 3642",
+     "Sahih al-Bukhari 2305",
+     "Sahih al-Bukhari 2300"
+    ]
+   },
+   {
+    "label": "The trustworthy agent and his accounts",
+    "key": [
+     "28:26",
+     "Sahih al-Bukhari 2319",
+     "Sahih al-Bukhari 1500"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 1547l": "let out land situated near canals",
+   "Sahih al-Bukhari 2501": "Zuhra bin Ma"
+  },
+  "related": [
+   "trade-ethics",
+   "keeping-promises-and-trusts",
+   "riba",
+   "lawful-earning",
+   "pawning-and-guarantees"
+  ]
+ },
+ {
+  "id": "pawning-and-guarantees",
+  "title": "Pledges and guarantees for a debt",
+  "scope": "giving a pledge for a loan; using what is pledged; standing surety for another's debt; passing a debt to one able to pay",
+  "aliases": [
+   "pawn",
+   "pawning gold",
+   "pawn shop",
+   "rahn",
+   "collateral",
+   "security for a loan",
+   "guarantor",
+   "guarantor for a loan",
+   "cosigning a loan",
+   "standing surety",
+   "kafalah for a debt",
+   "hawalah",
+   "transferring a debt",
+   "paying someone else's debt",
+   "borrowing money against gold",
+   "leaving a deposit as security",
+   "friend asks me to cosign",
+   "vouching for someone's loan",
+   "borrower defaulted on the loan I guaranteed",
+   "using an item left as security",
+   "passing my debt to another person",
+   "taking on a dead person's debt",
+   "kafeel",
+   "hawala"
+  ],
+  "facets": [
+   {
+    "label": "Giving something in pledge",
+    "key": [
+     "2:283",
+     "Sahih al-Bukhari 2068",
+     "Sahih al-Bukhari 2916",
+     "Sahih al-Bukhari 2508"
+    ]
+   },
+   {
+    "label": "Using what is held in pledge",
+    "key": [
+     "Sahih al-Bukhari 2512",
+     "Sahih al-Bukhari 2511"
+    ]
+   },
+   {
+    "label": "Standing surety for another's debt",
+    "key": [
+     "12:72",
+     "Jami` at-Tirmidhi 1265",
+     "Sunan Abi Dawud 3328",
+     "Sahih al-Bukhari 2291"
+    ]
+   },
+   {
+    "label": "Taking on the debt of the dead",
+    "key": [
+     "Sahih al-Bukhari 2295",
+     "Sahih al-Bukhari 2298"
+    ]
+   },
+   {
+    "label": "Passing a debt to another payer",
+    "key": [
+     "Sahih al-Bukhari 2287"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2298": "When Allah made the Prophet (ﷺ) wealthy"
+  },
+  "related": [
+   "debt",
+   "riba",
+   "testimony-and-contracts",
+   "keeping-promises-and-trusts",
+   "partnership-and-agency"
+  ]
+ }
+]

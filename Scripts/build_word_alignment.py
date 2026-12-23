@@ -182,6 +182,12 @@ def fold(text: str) -> str:
     return "".join(out)
 
 
+def unmarked(gloss: str) -> str:
+    """A gloss with its Arabic words' marks off ("the zakāh" as "the zakah"): the translations are read that way too."""
+    letters = unicodedata.normalize("NFD", gloss.replace("\u02bf", "").replace("\u02be", ""))
+    return "".join(ch for ch in letters if unicodedata.category(ch) != "Mn")
+
+
 def english_stem(word: str) -> str:
     """CrossLanguageWordHighlight.englishStem, with two repairs it needs here, where a stem is
     compared for equality: a final "e" goes ("tire" must meet "tires", "believe" "believed",
@@ -312,7 +318,7 @@ def load_rows() -> list[dict]:
             words = tokens(ayah["textArabic"])
             if len(words) >= NONE:
                 sys.exit(f"{surah['id']}:{ayah['id']} has {len(words)} words; an index is one byte")
-            gloss = glosses[key][ayah["id"] - 1]
+            gloss = [unmarked(g) for g in glosses[key][ayah["id"] - 1]]
             lemmas = list(morphology["l"][key][ayah["id"] - 1])
             roots = morphology["r"][key][ayah["id"] - 1]
             if not (len(words) == len(gloss) == len(lemmas) == len(roots)):

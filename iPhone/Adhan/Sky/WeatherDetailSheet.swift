@@ -34,6 +34,12 @@ struct WeatherDetailSheet: View {
                             attribution
                         }
 
+                        if hours.count > 6 {
+                            Section(header: Text("THE DAY AHEAD")) {
+                                WeatherDayChart(hours: hours, prayers: prayersAhead)
+                            }
+                        }
+
                         Section {
                             conditionPicker(weather)
                                 .listRowInsets(EdgeInsets())
@@ -292,6 +298,16 @@ struct WeatherDetailSheet: View {
     private func precipitationDetail(_ weather: SkyWeather) -> String? {
         guard weather.precipitationChanceText != nil else { return nil }
         return weather.precipitationMm > 0.05 ? String(localized: "\(weather.precipitationText) this hour") : String(localized: "None expected this hour")
+    }
+
+    /// The forecast's hours still to come: a reading kept from this morning has already spent some.
+    private var hours: [SkyWeatherHour] { store.hours.filter { $0.date > Date().addingTimeInterval(-3600) } }
+
+    /// The five prayers of today and tomorrow, for the chart to mark the ones inside its hours.
+    private var prayersAhead: [Prayer] {
+        let today = Date(), tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
+        return [today, tomorrow].flatMap { settings.getPrayerTimes(for: $0, fullPrayers: true) ?? [] }
+            .filter { $0.nameTransliteration != "Shurooq" }
     }
 
     private func prayerTime(_ name: String) -> Date? {

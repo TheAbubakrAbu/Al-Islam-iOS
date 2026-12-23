@@ -212,8 +212,8 @@ struct PictureSource: View {
             return cite.hasPrefix("Quran ") ? String(localized: "Quran") + cite.dropFirst(5) : cite
         }
         let names: [(String, String, String)] = [
-            ("Musnad Ahmad", "مسند أحمد", "مسند احمد"), ("Abu Dawud", "أبو داود", "ابو داؤد"), ("Tirmidhi", "الترمذي", "ترمذی"),
-            ("Ibn Majah", "ابن ماجه", "ابن ماجہ"), ("Nasai", "النسائي", "نسائی"), ("Bukhari", "البخاري", "بخاری"), ("Muslim", "مسلم", "مسلم"),
+            ("Musnad Ahmad", "مسند أحمد", "مسند احمد"), ("Abū Dāwūd", "أبو داود", "ابو داؤد"), ("Tirmidhī", "الترمذي", "ترمذی"),
+            ("Ibn Mājah", "ابن ماجه", "ابن ماجہ"), ("Nasāʾī", "النسائي", "نسائی"), ("Bukhārī", "البخاري", "بخاری"), ("Muslim", "مسلم", "مسلم"),
             ("Quran", "القرآن", "قرآن"), ("Sahih", "صحيح", "صحیح"), ("Hasan", "حسن", "حسن"), (", ", "، ", "، "), ("; ", "؛ ", "؛ "),
         ]
         return names.reduce(cite) { $0.replacingOccurrences(of: $1.0, with: AppLanguage.isUrdu ? $1.2 : $1.1) }.localizedDigits.interfaceParagraph

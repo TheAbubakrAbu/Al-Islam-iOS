@@ -17,14 +17,13 @@ import SwiftUI
 
 // MARK: - One narrator
 
-/// A narrator's narrations by the grader the reader goes by (`HadithGrader`). The pack counted their
-/// grades over every grader at once, which is what All Graders shows.
+/// A narrator's narrations by the grader the reader goes by (`HadithGrader`), All Graders among them: his
+/// grades are the ones his books' own pages count (`HadithGraderTable`).
 @MainActor
 enum HadithNarratorGrading {
     /// Every narration naming him, each with its grade.
     static func refs(id: Int) -> [HadithNarratorRef] {
         let refs = HadithNarratorStore.shared.refs(id: id)
-        guard HadithGrader.current != .all else { return refs }
         var books: [String: Book] = [:]
         return refs.map { ref in
             let book = books[ref.slug] ?? Book(slug: ref.slug)
@@ -58,7 +57,6 @@ enum HadithNarratorGrading {
     }
 
     static func profile(_ profile: HadithNarratorProfile, refs: [HadithNarratorRef]) -> HadithNarratorProfile {
-        guard HadithGrader.current != .all else { return profile }
         var counts = [Int](repeating: 0, count: HadithGradeCategory.allCases.count)
         for ref in refs { counts[ref.grade.rawValue] += 1 }
         return profile.graded(counts)
@@ -71,7 +69,7 @@ enum HadithNarratorGrading {
         let grader = HadithGrader.current
         if let last, last.grader == grader, last.profile.id == id { return last.profile }
         guard let pack = HadithNarratorStore.shared.profile(id: id) else { return nil }
-        let graded = profile(pack, refs: grader == .all ? [] : refs(id: id))
+        let graded = profile(pack, refs: refs(id: id))
         last = (grader, graded)
         return graded
     }
@@ -174,7 +172,7 @@ private struct HadithNarratorContent: View {
         HadithResolvedList(
             model: list,
             emptyText: String(localized: "No narration naming this narrator could be read."),
-            footnote: String(localized: "Counted ahead of time from the chains the app can read, about two thirds of the narrations in the eleven books that carry them. A narrator is matched by his name as each narration writes it; the written forms of one man are joined only where a title, a case ending, a shorter form of his name under his own student, or a nisba tells them apart and nothing else does, and each joined form is listed above with its count. A name that could be two men is left apart.") + " " + HadithGrader.current.countingRule + " " + String(localized: "Sahih al-Bukhari and Sahih Muslim carry no grade line and count as sahih, as the collections are.")
+            footnote: String(localized: "Counted ahead of time from the chains the app can read, nearly every narration in the books that carry them. A narrator is matched by his name as each narration writes it; the written forms of one man are joined only where a title, a case ending, a shorter form of his name under his own student, or a nisba tells them apart and nothing else does, and each joined form is listed above with its count. A name that could be two men is left apart.") + " " + HadithGrader.current.countingRule + " " + String(localized: "Sahih al-Bukhari and Sahih Muslim carry no grade line and count as sahih, as the collections are.")
         ) {
             hero
             NarratorRiverSection(profile: profile, from: streams.from, onto: streams.onto, door: $door)
@@ -250,6 +248,13 @@ private struct HadithNarratorContent: View {
                             .accessibilityAddTraits(list.grade == category ? .isSelected : [])
                         }
                     }
+                }
+
+                if let beside = profile.countBesideBaqi {
+                    Text(beside)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Text("Tap a count to see only those narrations. A chain that stops at this narrator, with no one named above, counts under Top of the Chain.")
@@ -621,7 +626,7 @@ final class HadithNarratorsIndexModel: ObservableObject {
 
     /// Lower-case, the apostrophes of the hamza and 'ayn out, so "aishah" finds "A'ishah".
     static func latinFold(_ text: String) -> String {
-        text.lowercased().filter { $0 != "'" && $0 != "\u{2019}" && $0 != "\u{2018}" && $0 != "-" }
+        text.foldedForLatinSearch.filter { $0 != "-" }
     }
 
     private func rebuild() {
@@ -634,10 +639,12 @@ final class HadithNarratorsIndexModel: ObservableObject {
             // Latin without apostrophes for English), matched against the name, its English and
             // every other written form.
             let arabic = trimmed.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) }
-            let needle = arabic ? HadithIsnadEnglish.fold(trimmed) : Self.latinFold(trimmed)
+            let needle = arabic ? HadithIsnadEnglish.fold(trimmed) : ""
+            let spellings = arabic ? [] : LatinSpelling.alternatives(of: Self.latinFold(trimmed))
             let haystacks = haystacks
             rows = profiles.indices.compactMap { index in
-                (arabic ? haystacks[index].arabic : haystacks[index].latin).contains(needle) ? profiles[index] : nil
+                (arabic ? haystacks[index].arabic.contains(needle) : haystacks[index].latin.containsAny(of: spellings))
+                    ? profiles[index] : nil
             }
         }
         let place = place
@@ -1144,7 +1151,9 @@ struct HadithNarratorCard: View {
             FittingColumnsGrid(columns: Self.mainPlace(profile) == nil ? 2 : 3, spacing: 6) { tiles }
             grades
             books
-            Text("Counted from the chains in this app's books, so a scholar's count from every book may be higher.")
+            // It said a scholar's count "may be higher". For the seven who narrated most the one usually
+            // quoted is lower, being of one book, and the card gives both.
+            Text(profile.countBesideBaqi ?? String(localized: "Counted from the chains in this app's books, once for every book that carries a narration, so it is not a scholar's count of his separate hadiths."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button {

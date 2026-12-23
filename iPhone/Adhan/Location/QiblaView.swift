@@ -3,6 +3,7 @@ import CoreLocation
 import Combine
 import Adhan
 #if os(iOS)
+import CoreMotion
 import UIKit
 #endif
 
@@ -140,7 +141,10 @@ struct QiblaView: View {
     /// moving in that state (it is still the best information available, and freezing it reads as a
     /// broken app) but "You are facing the Kaaba" is withheld: a confident wrong claim about the
     /// direction of prayer is the one failure this view must not produce.
-    private var isTrustworthy: Bool { Self.isTrustworthy(accuracy: compass.accuracyDegrees) }
+    private var isTrustworthy: Bool { !compass.isLost && Self.isTrustworthy(accuracy: compass.accuracyDegrees) }
+
+    /// A reading has landed and the compass follows the phone (`CompassFollow`).
+    private var isLive: Bool { compass.hasHeading && !compass.isLost }
 
     /// Core Location marks an invalid heading with a NEGATIVE accuracy; zero is a (perfect) reading
     /// and is accepted by the delegate, so it is trusted here too (`> 0` withheld the claim and showed
@@ -158,7 +162,7 @@ struct QiblaView: View {
     private var isNearlyAligned: Bool {
         compass.hasHeading && isTrustworthy && !isAtKaaba && distanceToQibla <= max(5, alignmentTolerance)
     }
-    private var isWithinArc: Bool { compass.hasHeading && !isAtKaaba && distanceToQibla <= 20 }
+    private var isWithinArc: Bool { isLive && !isAtKaaba && distanceToQibla <= 20 }
 
     private var qiblaTurnText: String? {
         // Checked before the heading: inside the Haram no heading can improve the answer, and
@@ -166,11 +170,16 @@ struct QiblaView: View {
         if isAtKaaba { return String(localized: "You are at the Kaaba") }
         guard compass.hasHeading else {
             guard CLLocationManager.headingAvailable() else { return String(localized: "No compass on this device") }
+            // Beside enough metal no valid reading ever comes, and "Waiting" would wait for good.
+            if compass.isLost, hasUsableLocation { return Self.lostText }
             // Heading samples are DROPPED while there is no usable fix (there is no bearing to
             // subtract them from), so "Waiting for the compass" named the wrong thing whenever the
             // real hold-up was location - which is the common case indoors and on a fresh install.
             return hasUsableLocation ? String(localized: "Waiting for the compass\u{2026}") : String(localized: "Waiting for your location\u{2026}")
         }
+        // A compass that doesn't turn with the phone has no direction to give (Abu, 2026-12-22: "if it
+        // ever doesn't work like it freezes or something shouldn't we mention that?", "like in a car").
+        if compass.isLost { return Self.lostText }
         guard !isAligned else { return String(localized: "You are facing the Kaaba") }
 
         let delta = shortestDelta(from: 0, to: compass.direction)
@@ -184,13 +193,21 @@ struct QiblaView: View {
     private var calibrationHint: String? {
         // No calibration helps at the Kaaba, and the needle is not the instruction there.
         if isAtKaaba { return String(localized: "Face the Kaaba in front of you") }
+        if compass.isLost, hasUsableLocation { return Self.lostHint }
         guard compass.hasHeading, !isTrustworthy else { return nil }
         return String(localized: "Move away from metal or magnets, or wave your phone in a figure 8").namingThisDevice
     }
 
+    private static var lostText: String { String(localized: "The compass is unreliable") }
+    private static var lostHint: String {
+        String(localized: "This happens in a moving car or near metal. Stop or step away, then wave your phone in a figure 8.").namingThisDevice
+    }
+    private static var shortLostHint: String { String(localized: "Moving cars and metal do this") }
+
     /// The same beside the city, where two lines of small type are all there is room for.
     private var shortCalibrationHint: String? {
-        calibrationHint == nil || isAtKaaba ? calibrationHint : String(localized: "Move away from metal or magnets")
+        guard calibrationHint != nil, !isAtKaaba else { return calibrationHint }
+        return compass.isLost ? Self.shortLostHint : String(localized: "Move away from metal or magnets")
     }
 
     /// The reported error, always visible on the expanded compass once a sample has landed, so the
@@ -198,7 +215,7 @@ struct QiblaView: View {
     private var accuracyText: String? {
         // The reading's error is beside the point when there is no direction to be in error about.
         guard !isAtKaaba else { return nil }
-        guard compass.hasHeading, let accuracy = compass.accuracyDegrees, accuracy > 0 else { return nil }
+        guard isLive, let accuracy = compass.accuracyDegrees, accuracy > 0 else { return nil }
         guard AppLanguage.isRightToLeft else { return "±\(Int(accuracy))°" }
         // The sign, number and degree as one left-to-right run, or the degree sign lands on the far side.
         return SymbolNumber.isolated("±\(Int(accuracy).formatted())°")
@@ -232,7 +249,7 @@ struct QiblaView: View {
     }
 
     private var alignmentScore: Double {
-        guard compass.hasHeading else { return 0 }
+        guard isLive else { return 0 }
         // Quantized to 1/24 steps, so the face (`QiblaFace`) is diffed out between visually identical
         // frames and only the needle, the Kaaba and the scale move per heading sample.
         let raw = 1.0 - (min(20.0, distanceToQibla) / 20.0)
@@ -245,7 +262,7 @@ struct QiblaView: View {
     private var accessibilityDescription: String {
         var parts = [String(localized: "Qiblah compass")]
         if let qiblaTurnText { parts.append(qiblaTurnText) }
-        if let accuracy = compass.accuracyDegrees, compass.hasHeading, accuracy > 0 {
+        if let accuracy = compass.accuracyDegrees, isLive, accuracy > 0 {
             parts.append(String(localized: "accurate to within \(Int(accuracy)) degrees"))
         }
         if let calibrationHint { parts.append(calibrationHint) }
@@ -362,7 +379,7 @@ struct QiblaView: View {
                 QiblaNeedle(size: size, isSmall: isSmall, tint: needleColor)
                     .animation(.easeInOut(duration: 0.2), value: needleColor)
                     .rotationEffect(.degrees(compass.direction))
-                    .opacity(compass.hasHeading ? 1 : 0.35)
+                    .opacity(isLive ? 1 : 0.35)
 
                 KaabaMark(size: size * (isSmall ? 0.42 : 0.245))
                     .equatable()
@@ -370,7 +387,7 @@ struct QiblaView: View {
                     .offset(x: sin(radians) * reach, y: -cos(radians) * reach)
                     // Straight up is what "found" looks like, and it is where everything stands before the
                     // first reading: faded until there is one, so it never passes for an answer.
-                    .opacity(compass.hasHeading ? 1 : 0.45)
+                    .opacity(isLive ? 1 : 0.45)
             }
 
             topMark
@@ -408,7 +425,7 @@ struct QiblaView: View {
     /// shortens as the phone comes round and is gone once it is there.
     private func turnArc(_ accent: Color) -> some View {
         let off = shortestDelta(from: 0, to: compass.direction)
-        let shows = compass.hasHeading && !isAtKaaba && !isNearlyAligned
+        let shows = isLive && !isAtKaaba && !isNearlyAligned
         return Circle()
             .trim(from: 0, to: abs(off) / 360)
             .stroke(accent, style: StrokeStyle(lineWidth: QiblaFace.rim(size), lineCap: .round))
@@ -480,9 +497,11 @@ struct QiblaView: View {
         if isFullScreen {
             return [QiblaWords(turn: turn, detail: accuracy,
                                hint: String(localized: "Move away from metal or magnets, or wave your phone in a figure 8").namingThisDevice,
-                               isLarge: true)]
+                               isLarge: true),
+                    QiblaWords(turn: Self.lostText, detail: nil, hint: Self.lostHint, isLarge: true)]
         }
         return [QiblaWords(turn: turn, detail: distanceAndAccuracy(accuracy), hint: nil, isLarge: false),
+                QiblaWords(turn: Self.lostText, detail: nil, hint: Self.shortLostHint, isLarge: false),
                 QiblaWords(turn: turn, detail: nil, hint: String(localized: "Move away from metal or magnets"), isLarge: false)]
     }
 
@@ -874,6 +893,144 @@ struct KaabaMark: View, Equatable {
     }
 }
 
+/// Holds the compass against the phone's own turning, which its gyroscope feels without a magnet. While the two
+/// agree the compass is followed. When it stops answering, the turning carries the direction on from the last
+/// heading that did agree, so the needle keeps moving, and nothing is claimed from it.
+///
+/// Abu, 2026-12-22: "in a car sometimes it freezes". From iOS 26 a phone in a moving car is told the CAR's
+/// direction as its heading, whichever way the phone is turned, until the car stops (developer.apple.com/forums/
+/// thread/805212). Those headings still arrive, still call themselves accurate and still move when the road
+/// bends, so a heading that moves proves nothing: it has to move as the phone does. A car's metal can also
+/// leave no valid heading at all.
+///
+/// It never touches a compass that works: every heading is still drawn as it comes (see `LocalQiblaCompass`).
+struct CompassFollow {
+    /// How far the phone turns before an answer is owed, and how far off the answer has to be.
+    private static let turn: Double = 40
+    /// A heading this near to where the phone's turning puts it is following.
+    private static let close: Double = 20
+    /// Seconds a mismatch has to last.
+    private static let patience: TimeInterval = 1
+    /// Degrees a second. A heading trails a turn quicker than `quick`, so nothing is judged in one; a hand
+    /// under `slow` has stopped turning, and under `still` is holding still.
+    private static let (quick, slow, still): (Double, Double, Double) = (60, 20, 5)
+    /// Seconds without one valid reading, once there has been one and before.
+    private static let silence: (after: TimeInterval, before: TimeInterval) = (1.5, 4)
+
+    /// The compass is not following the phone, or has nothing valid to say.
+    private(set) var isLost = false
+
+    /// The last valid heading, and whether the latest reading was one.
+    private var heading: Double?
+    private var isValid = false
+    /// The last heading the phone's turning agreed with, and how far it has turned since, clockwise.
+    private var anchor: Double?
+    private var turned: Double = 0
+
+    private var stillFor: TimeInterval = 0
+    private var slowFor: TimeInterval = 0
+    /// Just found, in the middle of a turn: the turning is counted afresh once the hand slows.
+    private var isFresh = false
+    private var offFor: TimeInterval = 0
+    private var silentFor: TimeInterval = 0
+
+    /// While lost: the stretch of turning the heading has stayed close through, and the last second of
+    /// turning, each with what the heading was ahead of it.
+    private var lostToSilence = false
+    private var followed: ClosedRange<Double>?
+    private var lastSecond: [(age: TimeInterval, turned: Double, lead: Double)] = []
+
+    /// Where the phone points by its own turning. Nil before the first heading.
+    var carried: Double? { anchor.map { Self.wrapped($0 + turned) } }
+
+    /// A reading landed; nil is one Core Location calls invalid.
+    mutating func read(_ degrees: Double?) {
+        guard let degrees else { isValid = false; return }
+        heading = degrees
+        isValid = true
+        silentFor = 0
+        if anchor == nil || (isLost && lostToSilence) { settle() }
+    }
+
+    /// The phone turned about the vertical, clockwise from above, over `seconds`.
+    mutating func turn(by degrees: Double, in seconds: TimeInterval) {
+        turned += degrees
+        guard isValid, let heading, let carried else {
+            silentFor += seconds
+            if silentFor >= (anchor == nil ? Self.silence.before : Self.silence.after), !isLost { lose(toSilence: true) }
+            return
+        }
+        // How far the heading is ahead of the phone's own turning.
+        let lead = Self.signed(heading - carried), off = abs(lead), far = abs(turned)
+        guard !isLost else {
+            if follows(lead: lead, seconds: seconds) { settle(); isFresh = true }
+            return
+        }
+        let rate = abs(degrees) / seconds
+        stillFor = rate < Self.still ? stillFor + seconds : 0
+        slowFor = rate < Self.slow ? slowFor + seconds : 0
+        if isFresh {
+            if slowFor >= Self.patience / 2 { settle() }
+            return
+        }
+        // Half the turn as well, so a compass bent a little by the furniture is not called lost.
+        let share = min(far, 180) / 2
+        if far >= Self.turn, off >= max(Self.turn, share) {
+            if rate < Self.quick { offFor += seconds }
+            if offFor >= Self.patience { lose(toSilence: false) }
+            return
+        }
+        offFor = 0
+        // At rest a heading that moved by itself was correcting itself: it is right and the turning starts
+        // over. So does one that has followed a whole turn. A smaller turn it did not answer is kept, or many
+        // small ones would never add up.
+        let isAtRest = stillFor >= Self.patience && (far < Self.close || off < max(Self.close, share))
+        if isAtRest || (far >= Self.turn && off <= Self.close / 2) { settle() }
+    }
+
+    /// Whether a lost compass has shown that it follows the phone again: it stays close through a turn, or
+    /// answers one quicker than a car can make, wherever it says that turn was (its last heading may itself
+    /// have been the car's).
+    private mutating func follows(lead: Double, seconds: TimeInterval) -> Bool {
+        let turn = Self.turn + 5
+        if abs(lead) <= Self.close {
+            let range = followed ?? turned...turned
+            followed = min(range.lowerBound, turned)...max(range.upperBound, turned)
+        } else {
+            followed = nil
+        }
+        lastSecond = lastSecond.map { ($0.age + seconds, $0.turned, $0.lead) }.filter { $0.age <= 1 }
+        defer { lastSecond.append((0, turned, lead)) }
+        if let followed, followed.upperBound - followed.lowerBound >= turn { return true }
+        return lastSecond.contains {
+            abs(turned - $0.turned) >= turn && abs(Self.signed(lead - $0.lead)) <= Self.close * 0.75
+        }
+    }
+
+    private mutating func lose(toSilence: Bool) {
+        isLost = true
+        lostToSilence = toSilence
+        followed = nil
+        lastSecond = []
+    }
+
+    /// The heading is right: the turning is counted from it.
+    private mutating func settle() {
+        isLost = false
+        anchor = heading
+        isFresh = false
+        (turned, stillFor, slowFor, offFor, silentFor) = (0, 0, 0, 0, 0)
+    }
+
+    static func wrapped(_ degrees: Double) -> Double {
+        let rest = degrees.truncatingRemainder(dividingBy: 360)
+        return rest < 0 ? rest + 360 : rest
+    }
+
+    /// The short way round, -180 to 180.
+    static func signed(_ degrees: Double) -> Double { wrapped(degrees + 180) - 180 }
+}
+
 /// Turns heading samples into the needle angle.
 ///
 /// Every sample is smoothed and published, as the compass did before the 2026-09-04 performance pass.
@@ -906,6 +1063,17 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
     /// Quantized to whole degrees: it feeds text and a tolerance, and the raw value jitters on every
     /// sample, which would republish this object 10+ times a second for a string that never changes.
     @Published private(set) var accuracyDegrees: Double?
+
+    /// The heading does not follow the phone (`CompassFollow`): the needle goes by the phone's own turning until
+    /// it does again, and nothing may be claimed from it.
+    @Published private(set) var isLost = false
+    private var follow = CompassFollow()
+    #if os(iOS)
+    private let motion = CMMotionManager()
+    /// The rate of turn in the last motion sample, in degrees a second.
+    private var lastTurn: (time: TimeInterval, rate: Double)?
+    private var lastHeadingAt: TimeInterval = 0
+    #endif
 
     private let locationManager = CLLocationManager()
     private let locationProvider: () -> Location?
@@ -966,7 +1134,7 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
         #if DEBUG
         // The simulator has no magnetometer, so nothing on the dial that waits for a heading ever draws
         // there. `-fakeHeading 30` (degrees true) pins one for screenshots, and `-fakeHeadingAccuracy 40`
-        // how far off it says it may be (past 15 the calibration hint shows).
+        // how far off it says it may be (past 15 the calibration hint shows). `-fakeCompassLost 1` loses it.
         if let fake = UserDefaults.standard.string(forKey: "fakeHeading").flatMap(Double.init),
            let location = usableLocation() {
             var target = qiblaBearing(latitude: location.latitude, longitude: location.longitude) - fake
@@ -974,6 +1142,7 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
             if target < 0 { target += 360 }
             direction = target
             accuracyDegrees = UserDefaults.standard.string(forKey: "fakeHeadingAccuracy").flatMap(Double.init) ?? 5
+            isLost = UserDefaults.standard.bool(forKey: "fakeCompassLost")
             hasHeading = true
             return
         }
@@ -986,6 +1155,9 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
         applyHeadingOrientation()
         #endif
         locationManager.startUpdatingHeading()
+        #if os(iOS)
+        followTurning()
+        #endif
     }
 
     func stop() {
@@ -994,6 +1166,60 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
         endDeclinationLookup()
         declinationLookupGaveUp = false
         locationManager.stopUpdatingHeading()
+        #if os(iOS)
+        motion.stopDeviceMotionUpdates()
+        #endif
+        follow = CompassFollow()
+        if isLost { isLost = false }
+    }
+
+    #if os(iOS)
+    /// Follows the phone's own turning beside the compass, at every size: ten times a second while the compass
+    /// answers, thirty while the needle goes by it.
+    private func followTurning() {
+        guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive else { return }
+        lastTurn = nil
+        motion.deviceMotionUpdateInterval = 0.1
+        motion.startDeviceMotionUpdates(to: .main) { [weak self] sample, _ in
+            guard let self, self.started, let sample else { return }
+            // About the vertical, whichever way the phone is held. Gravity points down and a turn is counted
+            // by the right hand, so clockwise from above, the way a heading grows, is positive.
+            let spin = sample.rotationRate, down = sample.gravity
+            let rate = (spin.x * down.x + spin.y * down.y + spin.z * down.z) * 180 / .pi
+            self.phoneTurned(rate: rate, at: sample.timestamp)
+        }
+    }
+
+    private func phoneTurned(rate: Double, at time: TimeInterval) {
+        defer { lastTurn = (time, rate) }
+        guard let last = lastTurn, time > last.time else { return }
+        let seconds = time - last.time
+        guard seconds < 1 else {
+            // The app was away, and the phone may have turned unseen.
+            follow = CompassFollow()
+            publishLost()
+            return
+        }
+        follow.turn(by: (last.rate + rate) / 2 * seconds, in: seconds)
+        publishLost()
+        guard isLost, let magnetic = follow.carried, let location = usableLocation() else { return }
+        let declination = Self.learnedDeclination.flatMap {
+            $0.covers(latitude: location.latitude, longitude: location.longitude) ? $0.degrees : nil
+        } ?? 0
+        point(at: qiblaBearing(latitude: location.latitude, longitude: location.longitude) - magnetic - declination)
+    }
+    #endif
+
+    private func publishLost() {
+        guard isLost != follow.isLost else { return }
+        isLost = follow.isLost
+        #if os(iOS)
+        motion.deviceMotionUpdateInterval = isLost ? 1.0 / 30 : 0.1
+        // Not one reading while the phone turned: the updates themselves have stopped.
+        guard isLost, ProcessInfo.processInfo.systemUptime - lastHeadingAt > 1 else { return }
+        locationManager.stopUpdatingHeading()
+        locationManager.startUpdatingHeading()
+        #endif
     }
 
     #if os(iOS)
@@ -1035,8 +1261,10 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
         locationManager.headingOrientation = wanted
         // The low-pass accumulator holds a delta measured in the OLD frame. Kept, it would walk the
         // needle across the 90 degrees instead of the frame simply changing under it; dropped, the
-        // next sample re-seeds it (see the `smoothedDelta == nil` branch below).
+        // next sample re-seeds it (see `point(at:)`). The heading jumps with the frame as well, and the
+        // phone did not turn.
         smoothedDelta = nil
+        follow = CompassFollow()
         return true
     }
 
@@ -1142,21 +1370,24 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
         // but the LAST estimate has to be retired with it. Left standing it would keep vouching for
         // a frozen needle: `hasHeading` stays true by design across a stop, so the view would read a
         // stale "+-3 degrees" and go on claiming the Kaaba from a sample that no longer exists.
+        #if os(iOS)
+        lastHeadingAt = ProcessInfo.processInfo.systemUptime
+        #endif
         guard newHeading.headingAccuracy >= 0 else {
+            follow.read(nil)
             if accuracyDegrees != nil { accuracyDegrees = nil }
             return
         }
-        guard let location = usableLocation() else { return }
         #if os(iOS)
         // A new frame makes this sample meaningless (it was measured against the old top edge); the
         // next one re-seeds the low-pass.
-        if refreshHeadingOrientationIfDue() { return }
+        if refreshHeadingOrientationIfDue() { publishLost(); return }
         #endif
+        follow.read(newHeading.magneticHeading)
+        publishLost()
+        guard let location = usableLocation() else { return }
 
         let heading = geographicHeading(newHeading, latitude: location.latitude, longitude: location.longitude)
-        var target = qiblaBearing(latitude: location.latitude, longitude: location.longitude) - heading
-        target.formTruncatingRemainder(dividingBy: 360)
-        if target < 0 { target += 360 }
 
         if !hasHeading { hasHeading = true }
 
@@ -1166,6 +1397,14 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
         let quantizedAccuracy = newHeading.headingAccuracy.rounded(.up)
         if accuracyDegrees != quantizedAccuracy { accuracyDegrees = quantizedAccuracy }
 
+        // Lost, the needle goes by the phone's own turning (`phoneTurned`).
+        guard !isLost else { return }
+        point(at: qiblaBearing(latitude: location.latitude, longitude: location.longitude) - heading)
+    }
+
+    /// Moves the needle towards the Qiblah at `angle` from straight ahead.
+    private func point(at angle: Double) {
+        let target = Self.normalizedDegrees(angle)
         guard let current = smoothedDelta else {
             smoothedDelta = target
             direction = target

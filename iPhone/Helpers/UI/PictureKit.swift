@@ -100,6 +100,8 @@ struct SurahColumns: View {
     let color: Color
     var height: CGFloat = 120
     let label: String
+    /// A tap on a column, by its index, where a surah leads somewhere.
+    var tap: ((Int) -> Void)? = nil
     let callout: (Int) -> DataCallout?
 
     var body: some View {
@@ -121,7 +123,7 @@ struct SurahColumns: View {
                             guard values.indices.contains(index) else { return nil }
                             let tall = max(size.height * CGFloat(values[index] / top), 2)
                             return PictureSpot(id: index, frame: CGRect(x: size.width - step * CGFloat(index + 1), y: size.height - tall, width: step, height: tall), corner: 1)
-                        }, callout: callout)
+                        }, callout: callout, tap: tap)
                     }
                 }
             }

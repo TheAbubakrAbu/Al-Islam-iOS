@@ -288,10 +288,13 @@ struct IslamSearchQuery: Sendable {
     let terms: [[String]]?
     /// Exact Letters: what a passage's own text has to hold, asked of the passages the fold found.
     let letters: SearchLetters?
+    /// A typed word in the app's own spelling ("saheeh" is written ṣaḥīḥ, "sahih" once folded), where the
+    /// two differ: both are looked for (`LatinSpelling`). Empty under Exact Letters.
+    private let respelled: [String: String]
 
     init(_ raw: String, filters: IslamSearchFilters = IslamSearchFilters()) {
         self.raw = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        words = IslamArticles.fold(self.raw).split(separator: " ").map(String.init)
+        words = IslamArticles.fold(LatinSpelling.joiningApostrophes(in: self.raw)).split(separator: " ").map(String.init)
         letters = filters.letters(for: raw)
         // Under Exact Letters the fold leaves no word out: it would take a look-alike's passages too.
         excluded = letters != nil ? [] : filters.excludedWords.flatMap { IslamArticles.fold($0).split(separator: " ").map(String.init) }
@@ -299,9 +302,26 @@ struct IslamSearchQuery: Sendable {
         combine = filters.combine
         reference = IslamScriptureReference.parse(self.raw)
         let folded = SearchTags.terms(self.raw)?
-            .map { IslamArticles.fold($0).split(separator: " ").map(String.init) }
+            .map { IslamArticles.fold(LatinSpelling.joiningApostrophes(in: $0)).split(separator: " ").map(String.init) }
             .filter { !$0.isEmpty }
         terms = (folded?.count ?? 0) > 1 ? folded : nil
+        let typed = letters != nil ? [] : words + excluded + (folded ?? []).flatMap { $0 }
+        respelled = Dictionary(typed.compactMap { word in LatinSpelling.respelling(ofFolded: word).map { (word, $0) } },
+                               uniquingKeysWith: { a, _ in a })
+    }
+
+    /// Occurrences of one typed word in folded text, in either spelling.
+    private func count(_ word: String, in text: String) -> Int {
+        let own = Self.count(word, in: text, rule: match)
+        guard let other = respelled[word] else { return own }
+        return own + Self.count(other, in: text, rule: match)
+    }
+
+    /// Where a run of typed words stands in folded text: as typed, then in the app's own spelling.
+    private func ranges(_ run: [String], in text: String, limit: Int = .max) -> [Range<String.Index>] {
+        let own = Self.phraseRanges(run, in: text, rule: match, limit: limit)
+        guard own.count < limit, run.contains(where: { respelled[$0] != nil }) else { return own }
+        return own + Self.phraseRanges(run.map { respelled[$0] ?? $0 }, in: text, rule: match, limit: limit - own.count)
     }
 
     var isEmpty: Bool { words.isEmpty && reference == nil }
@@ -314,7 +334,7 @@ struct IslamSearchQuery: Sendable {
 
     private func occurrences(_ unit: [String], in text: String) -> Int {
         guard !text.isEmpty, let first = unit.first else { return 0 }
-        return unit.count == 1 ? Self.count(first, in: text, rule: match) : Self.phraseCount(unit, in: text, rule: match)
+        return unit.count == 1 ? count(first, in: text) : ranges(unit, in: text).count
     }
 
     /// How well one passage answers a query of several words or terms (Abu, 2026-11-30: "make it extra
@@ -341,7 +361,7 @@ struct IslamSearchQuery: Sendable {
     /// named for says nothing about which of its passages is meant, so it does not count in the heading.
     func fit(_ folded: String, _ also: String = "", heading: String = "", context: String = "") -> Fit? {
         guard !words.isEmpty else { return nil }
-        for word in excluded where Self.count(word, in: folded, rule: match) > 0 || Self.count(word, in: also, rule: match) > 0 {
+        for word in excluded where count(word, in: folded) > 0 || count(word, in: also) > 0 {
             return nil
         }
         guard terms != nil || combine == .allWords else { return score(folded, also).map { Fit(count: $0) } }
@@ -370,7 +390,7 @@ struct IslamSearchQuery: Sendable {
     /// the number of word occurrences, or nil when it does not match at all.
     func score(_ folded: String, _ also: String = "") -> Int? {
         guard !words.isEmpty else { return nil }
-        for word in excluded where Self.count(word, in: folded, rule: match) > 0 || Self.count(word, in: also, rule: match) > 0 {
+        for word in excluded where count(word, in: folded) > 0 || count(word, in: also) > 0 {
             return nil
         }
         if let terms {
@@ -384,20 +404,20 @@ struct IslamSearchQuery: Sendable {
         }
         switch combine {
         case .phrase:
-            let count = Self.phraseCount(words, in: folded, rule: match) + Self.phraseCount(words, in: also, rule: match)
+            let count = ranges(words, in: folded).count + ranges(words, in: also).count
             return count > 0 ? count : nil
         case .allWords:
             var total = 0
             for word in words {
-                let count = Self.count(word, in: folded, rule: match) + Self.count(word, in: also, rule: match)
-                if count == 0 { return nil }
-                total += count
+                let found = count(word, in: folded) + count(word, in: also)
+                if found == 0 { return nil }
+                total += found
             }
             return total
         case .anyWord:
             var total = 0
             for word in words {
-                total += Self.count(word, in: folded, rule: match) + Self.count(word, in: also, rule: match)
+                total += count(word, in: folded) + count(word, in: also)
             }
             return total > 0 ? total : nil
         }
@@ -512,22 +532,18 @@ struct IslamSearchQuery: Sendable {
         return found
     }
 
-    static func phraseCount(_ words: [String], in text: String, rule: IslamSearchFilters.Match) -> Int {
-        phraseRanges(words, in: text, rule: rule).count
-    }
-
     /// Where the query first sits in folded text: the words together as typed when they are there
     /// ("al-Fiqh al-Akbar", not the first lone "fiqh"), else the first typed word (or term) found,
     /// a word the article is not named for (`context`) before one it is: in Answering the Shia,
     /// "Shia Bukhari" is about where al-Bukhari is named.
     func firstRange(in folded: String, context: String = "") -> Range<String.Index>? {
-        if terms == nil, let phrase = Self.phraseRanges(words, in: folded, rule: match, limit: 1).first { return phrase }
+        if terms == nil, let phrase = ranges(words, in: folded, limit: 1).first { return phrase }
         if terms == nil, combine == .phrase { return nil }
         let named = units.map { !context.isEmpty && occurrences($0, in: context) > 0 }
         let ordered = units.indices.filter { !named[$0] } + units.indices.filter { named[$0] }
         for index in ordered {
             let unit = units[index]
-            if let range = Self.phraseRanges(unit, in: folded, rule: match, limit: 1).first { return range }
+            if let range = ranges(unit, in: folded, limit: 1).first { return range }
         }
         return nil
     }
@@ -595,7 +611,7 @@ enum IslamScriptureReference: Equatable, Sendable {
         #if HAS_HADITH
         if let reference = HadithReferenceParser.parse(text), reference.chapter == nil, !reference.introduction {
             return .hadith(slug: reference.book.slug, number: reference.hadith,
-                           title: "\(reference.book.englishTitle) \(reference.hadith)\(reference.suffix ?? "")")
+                           title: "\(reference.book.markedTitle) \(reference.hadith)\(reference.suffix ?? "")")
         }
         #endif
         #endif

@@ -36,6 +36,32 @@ struct QuranNumbers {
     var makki: [SurahLine] { surahs.filter(\.makki) }
     var madani: [SurahLine] { surahs.filter { !$0.makki } }
 
+    /// Kept for the session under the place last read, which the wheel marks (`StatsCount`).
+    private static let kept = StatsCount<Int, QuranNumbers>()
+    /// The reader's place as one number, 0 before anything has been read.
+    @MainActor private static var place: (key: Int, lastRead: (surah: Int, ayah: Int)?) {
+        let reading = ReadingState.shared
+        guard reading.lastReadSurah > 0 else { return (0, nil) }
+        return (reading.lastReadSurah * 1000 + reading.lastReadAyah, (reading.lastReadSurah, reading.lastReadAyah))
+    }
+
+    /// The figures, if they have been counted for where the reader is now.
+    @MainActor static var ifMade: QuranNumbers? { kept.ifMade(place.key) }
+
+    /// The figures, counted off the main thread the first time.
+    @MainActor static func counted(priority: TaskPriority = .userInitiated) async -> QuranNumbers {
+        QuranData.shared.ensureLoading()
+        await QuranData.shared.waitUntilCoreLoaded()
+        let quran = QuranData.shared.quran, place = Self.place
+        return await kept.counted(place.key, priority: priority) { make(quran, lastRead: place.lastRead) }
+    }
+
+    /// For `StatsWarmup`: counted ahead of the page, quietly.
+    @MainActor static func warm() async {
+        guard ifMade == nil else { return }
+        _ = await counted(priority: .utility)
+    }
+
     /// Off the main thread: it reads every ayah's words once (about 6,000 of them).
     static func make(_ quran: [Surah], lastRead: (surah: Int, ayah: Int)? = nil) -> QuranNumbers {
         let atlas = MushafAtlas.make(quran, lastRead: lastRead)
@@ -57,19 +83,91 @@ struct QuranNumbers {
     }
 }
 
+/// The surahs a count on Quran Stats stands for.
+enum QuranSurahSet: String, Hashable, Identifiable {
+    case makki, madani
+
+    var id: String { rawValue }
+    var title: String { self == .makki ? String(localized: "Makki") : String(localized: "Madani") }
+    func holds(_ surah: QuranNumbers.SurahLine) -> Bool { surah.makki == (self == .makki) }
+}
+
+/// The surahs behind a count (Abu, 2026-12-22: "let me actually see it"): each with its ayahs, words and
+/// pages, in the mushaf's order, and a tap opens it in the reader.
+struct QuranSurahListView: View {
+    let set: QuranSurahSet
+    let surahs: [QuranNumbers.SurahLine]
+    let open: ((Int, Int?) -> Void)?
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(surahs) { surah in
+                    Button { open?(surah.id, nil) } label: { row(surah) }
+                        .buttonStyle(.plain)
+                        .disabled(open == nil)
+                }
+            } header: {
+                SectionPillHeader(title: String(localized: "SURAHS"), count: surahs.count)
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle(set.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// "1 page" and "½ page", "1½ pages".
+    private func pages(_ surah: QuranNumbers.SurahLine) -> String {
+        let size = QuranInNumbersView.pages(surah.pages)
+        return size == QuranInNumbersView.pages(1) || surah.pages < 1
+            ? String(localized: "\(size) page") : String(localized: "\(size) pages")
+    }
+
+    private func row(_ surah: QuranNumbers.SurahLine) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: "\(surah.id.formatted()). \(surah.name)".interfaceParagraph)
+                    .foregroundStyle(Color.primary)
+                Text(verbatim: [String(localized: "\(surah.ayahs) ayahs"), String(localized: "\(surah.words) words"),
+                                pages(surah)].joined(separator: JoinSeparator.dot))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+            if open != nil {
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .contentShape(Rectangle())
+    }
+}
+
 struct QuranInNumbersView: View {
     /// Opens a surah (and an ayah in it) in the reader; nil where the page is not on the Quran tab's
     /// stack (About the Quran), and then nothing on it is a door.
     var open: ((Int, Int?) -> Void)? = nil
 
     @Environment(\.appearance) private var appearance
+    /// What the session has counted already, so a swap from another Stats page lands on the charts.
     @State private var numbers: QuranNumbers?
     @State private var progressDoor: TabProgressDoor?
+    /// The surahs behind a count, opened as a list (Abu, 2026-12-22: "let me actually see it").
+    @State private var listed: QuranSurahSet?
+
+    init(open: ((Int, Int?) -> Void)? = nil) {
+        self.open = open
+        _numbers = State(initialValue: QuranNumbers.ifMade)
+    }
 
     private let makkiName = String(localized: "Makki")
     private let madaniName = String(localized: "Madani")
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             ResourceHeroSection(ResourceHero(
                 eyebrow: String(localized: "QURAN STATS"),
@@ -110,18 +208,29 @@ struct QuranInNumbersView: View {
         .navigationTitle("Quran Stats")
         .navigationBarTitleDisplayMode(.inline)
         .tabProgressDoors($progressDoor)
+        .pushDestination(item: $listed) { set in
+            QuranSurahListView(set: set, surahs: (numbers?.surahs ?? []).filter { set.holds($0) }, open: open)
+        }
         .task {
-            guard numbers == nil else { return }
-            QuranData.shared.ensureLoading()
-            await QuranData.shared.waitUntilCoreLoaded()
-            let quran = QuranData.shared.quran
-            let reading = ReadingState.shared
-            let lastRead = reading.lastReadSurah > 0 ? (surah: reading.lastReadSurah, ayah: reading.lastReadAyah) : nil
-            numbers = await Task.detached(priority: .userInitiated) {
-                QuranNumbers.make(quran, lastRead: lastRead)
-            }.value
+            if numbers == nil { numbers = await QuranNumbers.counted() }
+            #if DEBUG
+            // `-scrollToQuranSplit`: the Makki and Madani rows, far below the fold. `-openQuranSurahList makki`:
+            // the list one of them opens. Headless verification only.
+            let arguments = ProcessInfo.processInfo.arguments
+            if arguments.contains("-scrollToQuranSplit") {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                proxy.scrollTo(Self.splitRows, anchor: .bottom)
+            }
+            if let index = arguments.firstIndex(of: "-openQuranSurahList"), arguments.indices.contains(index + 1) {
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                listed = arguments[index + 1] == "madani" ? .madani : .makki
+            }
+            #endif
+        }
         }
     }
+
+    private static let splitRows = "splitRows"
 
     /// Makki in the accent, Madani in grey, on every chart of the page (a paler step of the accent was
     /// lost on the dark ground).
@@ -280,7 +389,7 @@ struct QuranInNumbersView: View {
                     }
                 }
                 .chartXAxisLabel(String(localized: "Surah"), position: .bottom, alignment: .center)
-                .dataChartScrub { proxy, location in
+                .dataChartScrub(tap: openSurah) { proxy, location in
                     guard let near = proxy.dataNearest(numbers.surahs, toX: location.x, at: { Double($0.id) }) else { return nil }
                     let surah = near.item
                     return DataScrubPoint(id: surah.id, x: near.x, callout: surahCallout(surah, scale: scale,
@@ -331,7 +440,7 @@ struct QuranInNumbersView: View {
                 }
                 .chartXAxisLabel(String(localized: "Place in the mushaf"), position: .bottom, alignment: .center)
                 .chartYAxisLabel(String(localized: "Order of revelation"), position: .leading, alignment: .center)
-                .dataChartScrub { proxy, location in
+                .dataChartScrub(tap: openSurah) { proxy, location in
                     guard let near = proxy.dataNearest(placed, toX: location.x, at: { Double($0.id) }) else { return nil }
                     let surah = near.item
                     return DataScrubPoint(
@@ -408,9 +517,37 @@ struct QuranInNumbersView: View {
                     }
                 }
             }
+            surahSetRow(.makki, makki.count, scale.range[0])
+            surahSetRow(.madani, madani.count, scale.range[1])
+                .id(Self.splitRows)
         } header: {
             Text("MAKKI AND MADANI")
         }
+    }
+
+    /// A count that opens the surahs it counts: the side's name in its chart colour, how many, and the door.
+    private func surahSetRow(_ set: QuranSurahSet, _ count: Int, _ color: Color) -> some View {
+        Button { listed = set } label: {
+            HStack(spacing: 10) {
+                Circle().fill(color).frame(width: 10, height: 10).accessibilityHidden(true)
+                Text(set.title).foregroundStyle(Color.primary)
+                Spacer(minLength: 8)
+                Text(String(localized: "\(count) surahs")).foregroundStyle(.secondary).monospacedDigit()
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// A tap on a chart whose marks are surahs opens the one under the finger.
+    private var openSurah: ((DataScrubPoint) -> Void)? {
+        open.map { open in { point in
+            if let surah = point.id.base as? Int { open(surah, nil) }
+        } }
     }
 
     private func legend(_ scale: (domain: [String], range: [Color])) -> some View {
@@ -435,7 +572,9 @@ struct QuranInNumbersView: View {
                 DataRowChart(bars: longest.map { surah in
                     DataBar(id: "\(surah.id)", label: "\(surah.id). \(surah.name)", value: Double(surah.ayahs),
                             spoken: String(localized: "\(surah.ayahs) ayahs"))
-                }, emphasized: 1)
+                }, emphasized: 1, select: open.map { open in { bar in
+                    if let surah = Int(bar.id) { open(surah, nil) }
+                } })
             }
         } header: {
             Text("MOST AYAHS")
@@ -479,7 +618,8 @@ struct QuranInNumbersView: View {
         let letters = Set(forms.flatMap(\.letters)).count
         return Section {
             DataChartBlock(title: String(localized: "The letters that open \(openings) surahs"),
-                           note: String(localized: "\(openings) surahs open with letters read one by one, like Alif Lām Mīm. Between them they use \(letters) of the alphabet's 28 letters, in \(forms.count) different forms, and the number under each letter is how many surahs it opens. Allah knows best what they mean; most of the surahs they open go straight on to speak of the Quran itself. Tap a letter to see the forms that hold it.")) {
+                           note: String(localized: "\(openings) surahs open with letters read one by one, like Alif Lām Mīm. Between them they use \(letters) of the alphabet's 28 letters, in \(forms.count) different forms, and the number under each letter is how many surahs it opens. Allah knows best what they mean; most of the surahs they open go straight on to speak of the Quran itself. Tap a letter to see the forms that hold it.")
+                               + " " + String(localized: "Ḥā Mīm opens seven surahs in a row; surah 42 goes on to ʿAyn Sīn Qāf, so it is counted as a form of its own.")) {
                 BrokenLettersDiagram(forms: forms, atlas: numbers.atlas, accent: appearance.accent, open: open)
             }
         } header: {

@@ -1,0 +1,1699 @@
+{
+ "questions": [
+  {
+   "id": "g-ramadan-reward",
+   "group": "theme",
+   "q": "What does Islam say about the reward for fasting in Ramadan?",
+   "expects": "answer",
+   "subject": "the virtue of fasting Ramadan",
+   "must": [
+    {
+     "ref": "2:183",
+     "has": "decreed upon you is fasting as it was decreed upon those before you"
+    },
+    {
+     "ref": "2:185",
+     "has": "whoever sights [the new moon of] the month, let him fast it"
+    },
+    {
+     "ref": "Sahih al-Bukhari 38",
+     "has": "all his past sins will be forgiven",
+     "also": [
+      "Sahih al-Bukhari 1901",
+      "Sahih al-Bukhari 2014",
+      "Sahih Muslim 760a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1899",
+     "has": "the gates of the heaven are opened",
+     "also": [
+      "Sahih al-Bukhari 1898",
+      "Sahih al-Bukhari 3277",
+      "Sahih Muslim 1079a",
+      "Sunan an-Nasa'i 2097"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1904",
+     "has": "except fasting which is for Me",
+     "also": [
+      "Sahih al-Bukhari 7492",
+      "Sahih al-Bukhari 5927",
+      "Sahih Muslim 1151b",
+      "Sahih Muslim 1151d"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1896",
+     "has": "There is a gate in Paradise called Ar-Raiyan",
+     "also": [
+      "Sahih al-Bukhari 3257",
+      "Sahih Muslim 1152"
+     ]
+    }
+   ],
+   "fine": [
+    "2:184",
+    "2:187",
+    "Jami` at-Tirmidhi 682",
+    "Sahih Muslim 1151e",
+    "Sahih Muslim 1151a",
+    "Sahih Muslim 1151c"
+   ]
+  },
+  {
+   "id": "g-blessings-prophet",
+   "group": "theme",
+   "q": "What does Islam say about sending blessings on the Prophet?",
+   "expects": "answer",
+   "subject": "sending blessings on the Prophet",
+   "must": [
+    {
+     "ref": "33:56",
+     "has": "ask [Allah to confer] blessing upon him"
+    },
+    {
+     "ref": "Sahih Muslim 408",
+     "has": "Allah would bless him ten times",
+     "also": [
+      "Sunan Abi Dawud 1530"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6357",
+     "has": "Send Your Mercy on Muhammad and on the family of Muhammad",
+     "also": [
+      "Sahih al-Bukhari 3370",
+      "Sahih al-Bukhari 4797",
+      "Sahih Muslim 406a"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 3546",
+     "has": "The stingy person is the one before whom I am mentioned"
+    }
+   ],
+   "fine": [
+    "Sahih Muslim 384",
+    "Sunan Abi Dawud 523",
+    "Sahih al-Bukhari 6358",
+    "Sahih Muslim 405",
+    "Sahih Muslim 407"
+   ]
+  },
+  {
+   "id": "g-names-of-allah",
+   "group": "theme",
+   "q": "What does Islam teach about the names of Allah?",
+   "expects": "answer",
+   "subject": "the names of Allah",
+   "must": [
+    {
+     "ref": "7:180",
+     "has": "to Allah belong the best names, so invoke Him by them"
+    },
+    {
+     "ref": "59:24",
+     "has": "to Him belong the best names"
+    },
+    {
+     "ref": "17:110",
+     "has": "Call upon Allah or call upon the Most Merciful"
+    },
+    {
+     "ref": "Sahih al-Bukhari 2736",
+     "has": "Allah has ninety-nine names",
+     "also": [
+      "Sahih al-Bukhari 7392",
+      "Sahih al-Bukhari 6410",
+      "Sahih Muslim 2677a",
+      "Sahih Muslim 2677b"
+     ]
+    }
+   ],
+   "fine": [
+    "59:22",
+    "59:23",
+    "20:8"
+   ]
+  },
+  {
+   "id": "g-intercession",
+   "group": "theme",
+   "q": "What does Islam say about intercession on the Day of Judgment?",
+   "expects": "answer",
+   "subject": "intercession on the Day of Resurrection",
+   "must": [
+    {
+     "ref": "2:255",
+     "has": "Who is it that can intercede with Him except by His permission"
+    },
+    {
+     "ref": "20:109",
+     "has": "no intercession will benefit except"
+    },
+    {
+     "ref": "Sahih al-Bukhari 6304",
+     "has": "interceding for my followers in the Hereafter",
+     "also": [
+      "Sahih al-Bukhari 7474",
+      "Sahih Muslim 199a",
+      "Jami` at-Tirmidhi 3602"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 99",
+     "has": "The luckiest person who will have my intercession"
+    },
+    {
+     "ref": "Sahih al-Bukhari 4712",
+     "has": "Won't you look for someone who can intercede for you with your Lord",
+     "also": [
+      "Sahih al-Bukhari 3340",
+      "Sahih al-Bukhari 7510",
+      "Sahih Muslim 194a"
+     ]
+    }
+   ],
+   "fine": [
+    "21:28",
+    "17:79",
+    "Sahih al-Bukhari 335",
+    "Sahih al-Bukhari 614"
+   ]
+  },
+  {
+   "id": "g-jesus",
+   "group": "theme",
+   "q": "What does Islam say about Jesus?",
+   "expects": "answer",
+   "subject": "Jesus son of Mary",
+   "must": [
+    {
+     "ref": "4:171",
+     "has": "was but a messenger of Allah and His word which He directed to Mary"
+    },
+    {
+     "ref": "3:59",
+     "has": "the example of Jesus to Allah is like that of Adam"
+    },
+    {
+     "ref": "4:157",
+     "has": "they did not kill him, nor did they crucify him"
+    },
+    {
+     "ref": "19:30",
+     "has": "Indeed, I am the servant of Allah"
+    },
+    {
+     "ref": "Sahih al-Bukhari 3443",
+     "has": "I am the nearest of all the people to Jesus",
+     "also": [
+      "Sahih Muslim 2365a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 3435",
+     "has": "Jesus is Allah's Slave and His Apostle",
+     "also": [
+      "Sahih Muslim 28a"
+     ]
+    }
+   ],
+   "fine": [
+    "5:75",
+    "3:45",
+    "5:116",
+    "61:6",
+    "Sahih al-Bukhari 2222",
+    "Sahih Muslim 155a",
+    "Sahih al-Bukhari 3445"
+   ]
+  },
+  {
+   "id": "g-poetry",
+   "group": "theme",
+   "q": "What does Islam say about poetry?",
+   "expects": "answer",
+   "subject": "poetry and poets",
+   "must": [
+    {
+     "ref": "26:224",
+     "has": "the poets - [only] the deviators follow them"
+    },
+    {
+     "ref": "26:227",
+     "has": "Except those [poets] who believe and do righteous deeds"
+    },
+    {
+     "ref": "Sahih al-Bukhari 6145",
+     "has": "Some poetry contains wisdom",
+     "also": [
+      "Sunan Abi Dawud 5010"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6154",
+     "has": "than to fill it with poetry",
+     "also": [
+      "Sahih al-Bukhari 6155",
+      "Sahih Muslim 2257",
+      "Sahih Muslim 2258",
+      "Sahih Muslim 2259"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 453",
+     "has": "Reply on behalf of Allah's Messenger",
+     "also": [
+      "Sahih al-Bukhari 3212",
+      "Sahih Muslim 2485a",
+      "Jami` at-Tirmidhi 2846"
+     ]
+    }
+   ],
+   "fine": [
+    "26:225",
+    "26:226",
+    "36:69",
+    "Sahih al-Bukhari 6147",
+    "Sahih Muslim 2256a",
+    "Sahih Muslim 2255a",
+    "Sahih al-Bukhari 4123"
+   ]
+  },
+  {
+   "id": "g-mindful-of-allah",
+   "group": "theme",
+   "q": "What does Islam say about being mindful of Allah and fearing Him?",
+   "expects": "answer",
+   "subject": "fear of Allah (taqwa)",
+   "must": [
+    {
+     "ref": "3:102",
+     "has": "fear Allah as He should be feared"
+    },
+    {
+     "ref": "65:2",
+     "has": "whoever fears Allah - He will make for him a way out"
+    },
+    {
+     "ref": "2:197",
+     "has": "the best provision is fear of Allah"
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 1987",
+     "has": "Have Taqwa of Allah wherever you are"
+    },
+    {
+     "ref": "Sahih Muslim 2564a",
+     "has": "The piety is here",
+     "also": [
+      "Jami` at-Tirmidhi 1927"
+     ]
+    }
+   ],
+   "fine": [
+    "49:13",
+    "8:29",
+    "64:16",
+    "65:3",
+    "Jami` at-Tirmidhi 2004"
+   ]
+  },
+  {
+   "id": "g-time",
+   "group": "theme",
+   "q": "What does Islam say about time and wasting it?",
+   "expects": "answer",
+   "subject": "the value of time",
+   "must": [
+    {
+     "ref": "103:2",
+     "has": "mankind is in loss"
+    },
+    {
+     "ref": "63:10",
+     "has": "if only You would delay me for a brief term"
+    },
+    {
+     "ref": "23:100",
+     "has": "That I might do righteousness in that which I left behind"
+    },
+    {
+     "ref": "Sahih al-Bukhari 6412",
+     "has": "health and free time",
+     "also": [
+      "Jami` at-Tirmidhi 2304",
+      "Sunan Ibn Majah 4170"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6416",
+     "has": "take from your health for your sickness"
+    }
+   ],
+   "fine": [
+    "103:1",
+    "103:3",
+    "23:99",
+    "35:37",
+    "Jami` at-Tirmidhi 2416"
+   ]
+  },
+  {
+   "id": "g-choosing-spouse",
+   "group": "theme",
+   "q": "What does Islam say about choosing a husband or wife?",
+   "expects": "answer",
+   "subject": "choosing a spouse",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 5090",
+     "has": "A woman is married for four things",
+     "also": [
+      "Sahih Muslim 1466"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 1084",
+     "has": "whose religion and character you are pleased with",
+     "also": [
+      "Jami` at-Tirmidhi 1085",
+      "Sunan Ibn Majah 1967"
+     ]
+    },
+    {
+     "ref": "2:221",
+     "has": "a believing slave woman is better than a polytheist"
+    },
+    {
+     "ref": "Sahih Muslim 715k",
+     "has": "the best object of benefit of the world is the pious woman"
+    }
+   ],
+   "fine": [
+    "24:32",
+    "24:26",
+    "30:21",
+    "Sunan an-Nasa'i 3231"
+   ]
+  },
+  {
+   "id": "g-race-lineage",
+   "group": "theme",
+   "q": "What does Islam say about racism and taking pride in one's ancestry?",
+   "expects": "answer",
+   "subject": "race, tribe and pride in lineage",
+   "must": [
+    {
+     "ref": "49:13",
+     "has": "made you peoples and tribes that you may know one another"
+    },
+    {
+     "ref": "30:22",
+     "has": "the diversity of your languages and your colors"
+    },
+    {
+     "ref": "Sahih al-Bukhari 30",
+     "has": "You still have some characteristics of ignorance",
+     "also": [
+      "Sahih al-Bukhari 6050",
+      "Sahih Muslim 1661a"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 5116",
+     "has": "boasting in ancestors",
+     "also": [
+      "Jami` at-Tirmidhi 3955",
+      "Jami` at-Tirmidhi 3956",
+      "Jami` at-Tirmidhi 3270"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2564c",
+     "has": "does not look to your faces and your wealth",
+     "also": [
+      "Sahih Muslim 2564b"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih Muslim 934",
+    "Sahih Muslim 67",
+    "49:11"
+   ]
+  },
+  {
+   "id": "g-eid-day",
+   "group": "ruling",
+   "q": "How should I spend the day of Eid, before and after the prayer?",
+   "expects": "answer",
+   "subject": "the Eid prayer and the day of Eid",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 953",
+     "has": "unless he had eaten some dates",
+     "also": [
+      "Jami` at-Tirmidhi 542"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 956",
+     "has": "the first thing to begin with was the prayer",
+     "also": [
+      "Sahih al-Bukhari 962",
+      "Sahih Muslim 884a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 986",
+     "has": "through a way different from that by which he went"
+    },
+    {
+     "ref": "Sahih al-Bukhari 971",
+     "has": "say Takbir along with them",
+     "also": [
+      "Sahih al-Bukhari 974",
+      "Sahih al-Bukhari 324",
+      "Sahih Muslim 890a"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 1134",
+     "has": "Allah has substituted for them something better than them"
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 989",
+    "Sahih al-Bukhari 1990",
+    "Sahih al-Bukhari 952",
+    "2:185"
+   ]
+  },
+  {
+   "id": "g-sunnah-prayers",
+   "group": "ruling",
+   "q": "How many sunnah prayers go with the five daily prayers, and when do I pray them?",
+   "expects": "answer",
+   "subject": "the regular sunnah prayers",
+   "must": [
+    {
+     "ref": "Sahih Muslim 728a",
+     "has": "A house will be built in Paradise",
+     "also": [
+      "Jami` at-Tirmidhi 415",
+      "Jami` at-Tirmidhi 414"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1180",
+     "has": "I remember ten Rakat of Nawafil from the Prophet",
+     "also": [
+      "Sahih al-Bukhari 937",
+      "Sahih al-Bukhari 1172",
+      "Sahih Muslim 729"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 725a",
+     "has": "better than this world and what it contains"
+    },
+    {
+     "ref": "Sahih al-Bukhari 1182",
+     "has": "never missed four"
+    }
+   ],
+   "fine": [
+    "Sahih Muslim 730a",
+    "Jami` at-Tirmidhi 428",
+    "Sahih al-Bukhari 1169"
+   ]
+  },
+  {
+   "id": "g-period-prayers",
+   "group": "ruling",
+   "q": "Do I have to make up the prayers and fasts I miss during my period?",
+   "expects": "answer",
+   "subject": "menstruation: prayer and fasting",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 321",
+     "has": "he never ordered us to offer them",
+     "also": [
+      "Sahih Muslim 335a",
+      "Sunan Abi Dawud 262",
+      "Jami` at-Tirmidhi 130"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 787",
+     "has": "ordered to make up the fasts but we were not ordered to make up the Salat"
+    },
+    {
+     "ref": "Sahih al-Bukhari 228",
+     "has": "give up your prayers",
+     "also": [
+      "Sahih al-Bukhari 306",
+      "Sahih Muslim 333a"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 1951",
+    "Sahih al-Bukhari 304",
+    "2:222"
+   ]
+  },
+  {
+   "id": "g-look-before-proposal",
+   "group": "ruling",
+   "q": "Can I look at a woman before I propose to her?",
+   "expects": "answer",
+   "subject": "looking at a woman one intends to marry",
+   "must": [
+    {
+     "ref": "Sahih Muslim 1424a",
+     "has": "Go and cast a glance at her",
+     "also": [
+      "Sunan an-Nasa'i 3234"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 1087",
+     "has": "that is more likely to make things better between the two of you",
+     "also": [
+      "Sunan an-Nasa'i 3235",
+      "Sunan Ibn Majah 1865",
+      "Sunan Ibn Majah 1866"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 2082",
+     "has": "look at what will induce him to marry her"
+    }
+   ],
+   "fine": [
+    "Sunan Ibn Majah 1864",
+    "Sahih al-Bukhari 5126"
+   ]
+  },
+  {
+   "id": "g-newborn",
+   "group": "ruling",
+   "q": "What should we do when a baby is born? Is there a sacrifice, and when is the baby named?",
+   "expects": "answer",
+   "subject": "the newborn: sacrifice ('aqiqah) and naming",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 5472",
+     "has": "so slaughter (an animal) for him"
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 1522",
+     "has": "slaughtering should be done for him on the seventh day",
+     "also": [
+      "Sunan Abi Dawud 2838",
+      "Sunan an-Nasa'i 4220"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 1513",
+     "has": "for a boy, two sheep were sufficient, and for a girl one sheep",
+     "also": [
+      "Sunan Abi Dawud 2834"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5467",
+     "has": "did Tahnik for him with a date",
+     "also": [
+      "Sahih al-Bukhari 5469",
+      "Sahih Muslim 2144a"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2132",
+     "has": "The names dearest to Allah",
+     "also": [
+      "Sunan Abi Dawud 4950"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih Muslim 2315"
+   ]
+  },
+  {
+   "id": "g-loan-in-writing",
+   "group": "ruling",
+   "q": "I'm lending a friend a large sum. Should we put it in writing, and can I ask for something as security?",
+   "expects": "answer",
+   "subject": "writing down a loan and taking a pledge",
+   "must": [
+    {
+     "ref": "2:282",
+     "has": "when you contract a debt for a specified term, write it down"
+    },
+    {
+     "ref": "2:283",
+     "has": "then a security deposit [should be] taken"
+    },
+    {
+     "ref": "Sahih al-Bukhari 2068",
+     "has": "mortgaged his iron armor to him",
+     "also": [
+      "Sahih al-Bukhari 2509",
+      "Sahih al-Bukhari 2513",
+      "Sahih al-Bukhari 2916",
+      "Sahih Muslim 1603a",
+      "Jami` at-Tirmidhi 1214"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 2291",
+    "Sahih al-Bukhari 2512",
+    "Sahih al-Bukhari 2511",
+    "Sahih al-Bukhari 2069",
+    "Sahih al-Bukhari 2508"
+   ]
+  },
+  {
+   "id": "g-adopted-name",
+   "group": "ruling",
+   "q": "Can an adopted child take the family name of the people raising him?",
+   "expects": "answer",
+   "subject": "adoption and the child's own lineage",
+   "must": [
+    {
+     "ref": "33:5",
+     "has": "Call them by [the names of] their fathers"
+    },
+    {
+     "ref": "33:4",
+     "has": "he has not made your adopted sons your [true] sons"
+    },
+    {
+     "ref": "Sahih al-Bukhari 4782",
+     "has": "Zaid bin Muhammad",
+     "also": [
+      "Sahih Muslim 2425a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6766",
+     "has": "Whoever claims to be the son of a person other than his father",
+     "also": [
+      "Sahih Muslim 63a",
+      "Sahih al-Bukhari 3508",
+      "Sahih al-Bukhari 6768"
+     ]
+    }
+   ],
+   "fine": [
+    "33:37",
+    "33:40",
+    "Sahih al-Bukhari 4000",
+    "Sahih al-Bukhari 5088",
+    "Sahih Muslim 61",
+    "Sahih Muslim 62"
+   ]
+  },
+  {
+   "id": "g-swear-by",
+   "group": "ruling",
+   "q": "Can I swear by something other than Allah, like my mother's life or the Kaaba?",
+   "expects": "answer",
+   "subject": "swearing by other than Allah",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 6646",
+     "has": "Allah forbids you to swear by your fathers",
+     "also": [
+      "Sahih al-Bukhari 6108",
+      "Sahih al-Bukhari 2679",
+      "Sahih Muslim 1646a"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 1535",
+     "has": "Whoever swears by other than Allah",
+     "also": [
+      "Sunan Abi Dawud 3251"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 3248",
+     "has": "Do not swear by your fathers, or by your mothers",
+     "also": [
+      "Sunan an-Nasa'i 3769"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 6650",
+    "Sahih Muslim 1647a",
+    "Sunan Abi Dawud 3253"
+   ]
+  },
+  {
+   "id": "g-permission-enter",
+   "group": "ruling",
+   "q": "Do I have to ask permission before going into someone else's house?",
+   "expects": "answer",
+   "subject": "asking permission to enter",
+   "must": [
+    {
+     "ref": "24:27",
+     "has": "do not enter houses other than your own houses until you ascertain welcome"
+    },
+    {
+     "ref": "24:28",
+     "has": "then go back; it is purer for you"
+    },
+    {
+     "ref": "Sahih al-Bukhari 6245",
+     "has": "asks the permission to enter thrice",
+     "also": [
+      "Sahih Muslim 2153a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6241",
+     "has": "The order of taking permission to enter has been enjoined because of that sight",
+     "also": [
+      "Sahih Muslim 2156a"
+     ]
+    }
+   ],
+   "fine": [
+    "24:58",
+    "24:59",
+    "24:61",
+    "Sunan Abi Dawud 5177",
+    "Sahih al-Bukhari 6250",
+    "Sahih Muslim 2155a",
+    "Sahih Muslim 2158a"
+   ]
+  },
+  {
+   "id": "g-gift-back",
+   "group": "ruling",
+   "q": "Can I take a gift back after I've given it?",
+   "expects": "answer",
+   "subject": "taking back a gift",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 2589",
+     "has": "like a dog that swallows its vomit",
+     "also": [
+      "Sahih al-Bukhari 2622",
+      "Sahih al-Bukhari 2621",
+      "Sahih al-Bukhari 6975",
+      "Sahih Muslim 1622a"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 3539",
+     "has": "except a father regarding what he gives his child",
+     "also": [
+      "Jami` at-Tirmidhi 2132",
+      "Sunan an-Nasa'i 3690"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2623",
+     "has": "the person who takes back what he has given in charity",
+     "also": [
+      "Sahih al-Bukhari 1490",
+      "Sahih Muslim 1620a"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 2586",
+    "Jami` at-Tirmidhi 1299"
+   ]
+  },
+  {
+   "id": "g-bad-knees",
+   "group": "reworded",
+   "q": "My knees are bad and I can't stay on my feet for more than a minute. How am I supposed to pray?",
+   "expects": "answer",
+   "subject": "prayer of someone who cannot stand",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 1117",
+     "has": "if you can't, pray while sitting",
+     "also": [
+      "Jami` at-Tirmidhi 372",
+      "Sunan Abi Dawud 952",
+      "Sunan Ibn Majah 1223"
+     ]
+    },
+    {
+     "ref": "2:286",
+     "has": "Allah does not charge a soul except [with that within] its capacity"
+    },
+    {
+     "ref": "64:16",
+     "has": "fear Allah as much as you are able"
+    },
+    {
+     "ref": "Sahih al-Bukhari 2996",
+     "has": "he will get reward similar to that he gets for good deeds practiced at home when in good health"
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 1115",
+    "Sahih al-Bukhari 1116",
+    "4:103",
+    "3:191",
+    "Sahih al-Bukhari 7288",
+    "Sahih al-Bukhari 689"
+   ]
+  },
+  {
+   "id": "g-eclipse",
+   "group": "reworded",
+   "q": "There's a solar eclipse where I live tomorrow. Is there anything I'm supposed to do while it's happening?",
+   "expects": "answer",
+   "subject": "the eclipse prayer",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 1041",
+     "has": "they are two signs amongst the signs of Allah",
+     "also": [
+      "Sahih al-Bukhari 1040",
+      "Sahih al-Bukhari 1043",
+      "Sahih al-Bukhari 1060",
+      "Sahih Muslim 911a",
+      "Sahih Muslim 915"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1044",
+     "has": "remember Allah and say Takbir, pray and give Sadaqa",
+     "also": [
+      "Sahih al-Bukhari 1052",
+      "Sahih Muslim 901a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1059",
+     "has": "being afraid that it might be the Hour",
+     "also": [
+      "Sahih Muslim 912"
+     ]
+    }
+   ],
+   "fine": [
+    "41:37",
+    "Sahih al-Bukhari 1054"
+   ]
+  },
+  {
+   "id": "g-predawn-meal",
+   "group": "reworded",
+   "q": "During the fasting month I'd rather stay asleep than get up to eat before dawn. Am I missing out on anything?",
+   "expects": "answer",
+   "subject": "the pre-dawn meal (suhur)",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 1923",
+     "has": "Take Suhur as there is a blessing in it",
+     "also": [
+      "Sahih Muslim 1095"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 1096a",
+     "has": "eating shortly before dawn"
+    },
+    {
+     "ref": "Sunan an-Nasa'i 2162",
+     "has": "It is a blessing that Allah has given to you, so do not neglect it"
+    },
+    {
+     "ref": "2:187",
+     "has": "eat and drink until the white thread of dawn becomes distinct"
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 1921",
+    "Sahih al-Bukhari 1920",
+    "Sunan Abi Dawud 2345",
+    "Sunan Abi Dawud 2344",
+    "Sahih al-Bukhari 1957"
+   ]
+  },
+  {
+   "id": "g-dad-favours-brother",
+   "group": "reworded",
+   "q": "My dad bought my brother a flat and gave me and my sisters nothing. Is a parent allowed to do that?",
+   "expects": "answer",
+   "subject": "treating one's children equally in gifts",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 2587",
+     "has": "Be afraid of Allah, and be just to your children",
+     "also": [
+      "Sahih al-Bukhari 2650",
+      "Sahih Muslim 1623e",
+      "Sunan Abi Dawud 3542"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2586",
+     "has": "Have you given all your sons the like",
+     "also": [
+      "Sahih Muslim 1623a",
+      "Sahih Muslim 1623b"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 3544",
+     "has": "Act equally between your children",
+     "also": [
+      "Sunan an-Nasa'i 3687"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih Muslim 1623h",
+    "16:90"
+   ]
+  },
+  {
+   "id": "g-wife-annoys",
+   "group": "reworded",
+   "q": "Lately all I seem to notice about my wife are the things that irritate me.",
+   "expects": "answer",
+   "subject": "living kindly with one's spouse",
+   "must": [
+    {
+     "ref": "Sahih Muslim 1468b",
+     "has": "if he dislikes one of her characteristics, he will be pleased with another"
+    },
+    {
+     "ref": "4:19",
+     "has": "live with them in kindness"
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 3895",
+     "has": "The best of you is the best to his wives",
+     "also": [
+      "Sunan Ibn Majah 1977",
+      "Jami` at-Tirmidhi 1162"
+     ]
+    },
+    {
+     "ref": "30:21",
+     "has": "He placed between you affection and mercy"
+    },
+    {
+     "ref": "Sahih al-Bukhari 3331",
+     "has": "Treat women nicely",
+     "also": [
+      "Sahih Muslim 1468a"
+     ]
+    }
+   ],
+   "fine": [
+    "2:187",
+    "2:228",
+    "Sahih al-Bukhari 6039",
+    "Sahih al-Bukhari 676"
+   ]
+  },
+  {
+   "id": "g-wedding-invite",
+   "group": "reworded",
+   "q": "A cousin I barely know has invited me to his wedding dinner and I really don't feel like going. Do I have to?",
+   "expects": "answer",
+   "subject": "accepting a wedding invitation",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 5173",
+     "has": "he must go for it",
+     "also": [
+      "Sahih al-Bukhari 5179",
+      "Sahih Muslim 1429a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5177",
+     "has": "he who refuses an invitation",
+     "also": [
+      "Sahih Muslim 1432a"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 1431",
+     "has": "In case he is fasting, he should pray"
+    },
+    {
+     "ref": "Sahih al-Bukhari 1240",
+     "has": "to accept an invitation"
+    }
+   ],
+   "fine": [
+    "Sahih Muslim 1430a",
+    "Sahih Muslim 2162b",
+    "Sahih al-Bukhari 5174"
+   ]
+  },
+  {
+   "id": "g-lost-baby",
+   "group": "reworded",
+   "q": "Our baby son died last month. Is there anything that speaks to parents going through this?",
+   "expects": "answer",
+   "subject": "the death of a child",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 1248",
+     "has": "three children die before the age of puberty",
+     "also": [
+      "Sahih al-Bukhari 1251",
+      "Sahih Muslim 2632a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 101",
+     "has": "Even two",
+     "also": [
+      "Sahih al-Bukhari 1249",
+      "Sahih Muslim 2633"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2635",
+     "has": "Small children are the fowls of Paradise"
+    },
+    {
+     "ref": "Sahih al-Bukhari 1303",
+     "has": "The eyes are shedding tears and the heart is grieved"
+    },
+    {
+     "ref": "Sunan an-Nasa'i 1870",
+     "has": "you will find him there, trying to open it for you"
+    },
+    {
+     "ref": "Sahih al-Bukhari 6424",
+     "has": "I have nothing to give but Paradise as a reward"
+    }
+   ],
+   "fine": [
+    "Jami` at-Tirmidhi 1021",
+    "Sunan an-Nasa'i 2088",
+    "Sunan Ibn Majah 1609",
+    "Sahih Muslim 2636a",
+    "2:155",
+    "2:156",
+    "2:157",
+    "52:21"
+   ]
+  },
+  {
+   "id": "g-asking-money",
+   "group": "reworded",
+   "q": "I'm broke and thinking of just asking people for money. Is that looked down on?",
+   "expects": "answer",
+   "subject": "asking people for money (begging)",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 1471",
+     "has": "bring a bundle of wood",
+     "also": [
+      "Sahih al-Bukhari 1470",
+      "Sahih Muslim 1042a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1429",
+     "has": "The upper hand is better than the lower hand",
+     "also": [
+      "Sahih al-Bukhari 1427",
+      "Sahih Muslim 1033"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 1044",
+     "has": "begging is not permissible but for one of the three"
+    },
+    {
+     "ref": "Sahih Muslim 1041",
+     "has": "asking only for live coals"
+    },
+    {
+     "ref": "Sahih al-Bukhari 1469",
+     "has": "Whoever abstains from asking others, Allah will make him contented",
+     "also": [
+      "Sahih Muslim 1053a"
+     ]
+    },
+    {
+     "ref": "2:273",
+     "has": "They do not ask people persistently"
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 1474",
+    "Sahih Muslim 1040a",
+    "Sahih al-Bukhari 1472",
+    "Sahih al-Bukhari 1476"
+   ]
+  },
+  {
+   "id": "g-not-sure-allowed",
+   "group": "reworded",
+   "q": "There's something I want to do but I honestly can't tell whether it's allowed or not, and it keeps nagging at me.",
+   "expects": "answer",
+   "subject": "doubtful matters",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 52",
+     "has": "in between them there are doubtful (suspicious) things",
+     "also": [
+      "Sahih al-Bukhari 2051",
+      "Sahih Muslim 1599a",
+      "Jami` at-Tirmidhi 1205"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 2518",
+     "has": "Leave what makes you in doubt for what does not make you in doubt",
+     "also": [
+      "Sunan an-Nasa'i 5711"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2553a",
+     "has": "vice is what rankles in your heart",
+     "also": [
+      "Jami` at-Tirmidhi 2389"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 2055",
+    "Sahih al-Bukhari 2431"
+   ]
+  },
+  {
+   "id": "g-boss-court",
+   "group": "reworded",
+   "q": "My manager wants me to back up his version of events in court, but I didn't actually see what happened.",
+   "expects": "answer",
+   "subject": "false testimony",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 2654",
+     "has": "I warn you against giving a false witness",
+     "also": [
+      "Sahih al-Bukhari 5976",
+      "Sahih Muslim 87"
+     ]
+    },
+    {
+     "ref": "25:72",
+     "has": "those who do not testify to falsehood"
+    },
+    {
+     "ref": "4:135",
+     "has": "witnesses for Allah, even if it be against yourselves"
+    },
+    {
+     "ref": "22:30",
+     "has": "avoid false statement"
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 2653",
+    "Sahih Muslim 88a",
+    "2:283",
+    "5:8",
+    "70:33",
+    "17:36",
+    "Sahih al-Bukhari 2680"
+   ]
+  },
+  {
+   "id": "g-aunt-carries-tales",
+   "group": "reworded",
+   "q": "My aunt goes round telling each side of the family what the other side said about them, and now nobody is speaking.",
+   "expects": "answer",
+   "subject": "carrying tales between people",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 6056",
+     "has": "A Qattat will not enter Paradise",
+     "also": [
+      "Sahih Muslim 105a",
+      "Sunan Abi Dawud 4871"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6052",
+     "has": "the other used to go about with calumnies",
+     "also": [
+      "Sahih al-Bukhari 216",
+      "Sahih al-Bukhari 218",
+      "Sahih Muslim 292a"
+     ]
+    },
+    {
+     "ref": "68:11",
+     "has": "going about with malicious gossip"
+    },
+    {
+     "ref": "Sahih Muslim 2606",
+     "has": "tale-carrying which creates dissension amongst people"
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 6058",
+    "Sahih Muslim 2526a",
+    "104:1",
+    "68:10",
+    "49:12"
+   ]
+  },
+  {
+   "id": "g-told-in-confidence",
+   "group": "reworded",
+   "q": "A friend told me something private and now other people keep pushing me to tell them what it was.",
+   "expects": "answer",
+   "subject": "keeping secrets",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 6289",
+     "has": "confided to me a secret which I did not disclose to anybody",
+     "also": [
+      "Sahih Muslim 2482a"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 4868",
+     "has": "When a man tells something and then departs, it is a trust",
+     "also": [
+      "Jami` at-Tirmidhi 1959"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5122",
+     "has": "I never wanted to let out the secret of Allah's Messenger",
+     "also": [
+      "Sahih al-Bukhari 4005"
+     ]
+    },
+    {
+     "ref": "8:27",
+     "has": "betray your trusts"
+    }
+   ],
+   "fine": [
+    "66:3",
+    "Sahih Muslim 1437a",
+    "Sahih al-Bukhari 6285",
+    "Sahih Muslim 2450a"
+   ]
+  },
+  {
+   "id": "g-win-arguments",
+   "group": "reworded",
+   "q": "I can't let any disagreement go until I've won it, even over tiny things, and it's wrecking my friendships.",
+   "expects": "answer",
+   "subject": "arguing and quarrelling",
+   "must": [
+    {
+     "ref": "Sunan Abi Dawud 4800",
+     "has": "avoids quarrelling even if he were in the right"
+    },
+    {
+     "ref": "Sahih al-Bukhari 2457",
+     "has": "The most hated person in the sight of Allah is the most quarrelsome person",
+     "also": [
+      "Sahih Muslim 2668",
+      "Jami` at-Tirmidhi 2976"
+     ]
+    },
+    {
+     "ref": "18:54",
+     "has": "man has ever been, most of anything, [prone to] dispute"
+    },
+    {
+     "ref": "16:125",
+     "has": "argue with them in a way that is best"
+    }
+   ],
+   "fine": [
+    "Sunan Ibn Majah 48",
+    "Jami` at-Tirmidhi 3253",
+    "2:204",
+    "29:46",
+    "8:46",
+    "25:63",
+    "Sahih al-Bukhari 34"
+   ]
+  },
+  {
+   "id": "g-jealous-looks",
+   "group": "reworded",
+   "q": "Every time I show people something good in my life, it goes wrong soon after. Can someone's jealous look really do harm, and how do I protect myself?",
+   "expects": "answer",
+   "subject": "the evil eye",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 5740",
+     "has": "The effect of an evil eye is a fact",
+     "also": [
+      "Sahih Muslim 2187",
+      "Sahih Muslim 2188"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5738",
+     "has": "from an evil eye",
+     "also": [
+      "Sahih Muslim 2195a",
+      "Sahih al-Bukhari 5739"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 3371",
+     "has": "from every evil, harmful, envious eye"
+    },
+    {
+     "ref": "113:5",
+     "has": "from the evil of an envier when he envies"
+    },
+    {
+     "ref": "Sunan Ibn Majah 3509",
+     "has": "let him pray for blessing for him"
+    }
+   ],
+   "fine": [
+    "68:51",
+    "12:67",
+    "18:39",
+    "Jami` at-Tirmidhi 2058",
+    "Sahih Muslim 2186",
+    "Sahih Muslim 2185"
+   ]
+  },
+  {
+   "id": "g-no-baby",
+   "group": "reworded",
+   "q": "We've been trying for a baby for six years and nothing has happened. Does our religion have anything to say to couples like us?",
+   "expects": "answer",
+   "subject": "childlessness; children are Allah's gift",
+   "must": [
+    {
+     "ref": "42:49",
+     "has": "He gives to whom He wills female [children]"
+    },
+    {
+     "ref": "42:50",
+     "has": "He renders whom He wills barren"
+    },
+    {
+     "ref": "21:89",
+     "has": "do not leave me alone [with no heir]"
+    },
+    {
+     "ref": "21:90",
+     "has": "So We responded to him"
+    },
+    {
+     "ref": "3:38",
+     "has": "grant me from Yourself a good offspring"
+    }
+   ],
+   "fine": [
+    "3:39",
+    "3:40",
+    "19:4",
+    "19:5",
+    "19:6",
+    "19:7",
+    "19:8",
+    "19:9",
+    "37:100",
+    "37:101",
+    "14:39",
+    "51:29",
+    "51:30",
+    "11:72",
+    "11:73",
+    "25:74",
+    "18:46"
+   ]
+  },
+  {
+   "id": "g-laughed-at-praying",
+   "group": "reworded",
+   "q": "The people I work with snigger whenever I go off to pray, and I've started to feel like the odd one out.",
+   "expects": "answer",
+   "subject": "being mocked for one's faith",
+   "must": [
+    {
+     "ref": "83:29",
+     "has": "used to laugh at those who believed"
+    },
+    {
+     "ref": "83:34",
+     "has": "those who believed are laughing at the disbelievers"
+    },
+    {
+     "ref": "15:97",
+     "has": "your breast is constrained by what they say"
+    },
+    {
+     "ref": "6:10",
+     "has": "already were messengers ridiculed before you"
+    },
+    {
+     "ref": "Sahih Muslim 145",
+     "has": "so good tidings for the stranger",
+     "also": [
+      "Jami` at-Tirmidhi 2629",
+      "Sunan Ibn Majah 3986",
+      "Sunan Ibn Majah 3988"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 2260",
+     "has": "like the one holding onto a burning ember"
+    }
+   ],
+   "fine": [
+    "83:30",
+    "83:31",
+    "15:95",
+    "15:98",
+    "21:41",
+    "2:212",
+    "3:186",
+    "41:34",
+    "Sahih Muslim 146",
+    "Sahih al-Bukhari 3612"
+   ]
+  },
+  {
+   "id": "g-outbreak",
+   "group": "hard",
+   "q": "A deadly disease is spreading through my city. Should I get out or stay where I am, and what becomes of a believer who dies of it?",
+   "expects": "answer",
+   "subject": "plague: staying put, and dying of it",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 5728",
+     "has": "do not leave that place",
+     "also": [
+      "Sahih al-Bukhari 5730",
+      "Sahih Muslim 2218a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5729",
+     "has": "we are running from what Allah had ordained to what Allah has ordained",
+     "also": [
+      "Sahih Muslim 2219a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5734",
+     "has": "a reward similar to that of a martyr",
+     "also": [
+      "Sahih al-Bukhari 3474"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2830",
+     "has": "Plague is the cause of martyrdom of every Muslim",
+     "also": [
+      "Sahih al-Bukhari 5732",
+      "Sahih Muslim 1916a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2829",
+     "has": "Five are regarded as martyrs",
+     "also": [
+      "Sahih Muslim 1914"
+     ]
+    }
+   ],
+   "fine": [
+    "9:51",
+    "4:78",
+    "Sahih al-Bukhari 5771",
+    "Sahih Muslim 2221a"
+   ]
+  },
+  {
+   "id": "g-before-islam",
+   "group": "hard",
+   "q": "Before I became Muslim I did a lot of wrong, but I also gave to charity and looked after my family. What happens to all of that now?",
+   "expects": "answer",
+   "subject": "a new Muslim's earlier sins and good deeds",
+   "must": [
+    {
+     "ref": "Sahih Muslim 121",
+     "has": "Islam wipes out all the previous (misdeeds)"
+    },
+    {
+     "ref": "Sahih al-Bukhari 6921",
+     "has": "Whoever does good in Islam will not be punished for what he did",
+     "also": [
+      "Sahih Muslim 120a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1436",
+     "has": "You became Muslim with all those good deeds",
+     "also": [
+      "Sahih al-Bukhari 2220",
+      "Sahih al-Bukhari 5992",
+      "Sahih Muslim 123a"
+     ]
+    },
+    {
+     "ref": "8:38",
+     "has": "what has previously occurred will be forgiven for them"
+    },
+    {
+     "ref": "Sahih al-Bukhari 41",
+     "has": "Allah shall forgive all his past sins",
+     "also": [
+      "Sunan an-Nasa'i 4998"
+     ]
+    }
+   ],
+   "fine": [
+    "25:70",
+    "39:53",
+    "Sahih Muslim 122",
+    "Sahih al-Bukhari 97"
+   ]
+  },
+  {
+   "id": "g-vow-bargain",
+   "group": "hard",
+   "q": "When my mother was ill I promised God I would give away half my savings if she recovered. Did that promise change anything, and am I bound by it now that she is well?",
+   "expects": "answer",
+   "subject": "vows",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 6608",
+     "has": "vowing does not prevent anything",
+     "also": [
+      "Sahih al-Bukhari 6693",
+      "Sahih Muslim 1639a",
+      "Sahih Muslim 1640a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6694",
+     "has": "does not bring about for the son of Adam anything I have not decreed for him",
+     "also": [
+      "Sahih al-Bukhari 6609"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6696",
+     "has": "Whoever vows that he will be obedient to Allah, should remain obedient to Him"
+    },
+    {
+     "ref": "76:7",
+     "has": "fulfill [their] vows"
+    },
+    {
+     "ref": "Sahih Muslim 1645",
+     "has": "The expiation of the (breach of) a vow"
+    }
+   ],
+   "fine": [
+    "22:29",
+    "2:270",
+    "Sahih al-Bukhari 6698",
+    "Sahih al-Bukhari 6704"
+   ]
+  },
+  {
+   "id": "g-which-way-to-face",
+   "group": "hard",
+   "q": "Why do Muslims all pray facing one direction, and does my prayer still count if I honestly could not work out which way that was?",
+   "expects": "answer",
+   "subject": "the direction of prayer (qiblah)",
+   "must": [
+    {
+     "ref": "2:144",
+     "has": "turn your face toward al-Masjid al-Haram"
+    },
+    {
+     "ref": "2:115",
+     "has": "wherever you [might] turn, there is the Face of Allah"
+    },
+    {
+     "ref": "Sahih al-Bukhari 399",
+     "has": "prayed facing Baitul-Maqdis for sixteen or seventeen months",
+     "also": [
+      "Sahih al-Bukhari 40",
+      "Sahih Muslim 525a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 403",
+     "has": "he has been ordered to pray facing the",
+     "also": [
+      "Sahih Muslim 526a"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 345",
+     "has": "we did not know the direction of the Qiblah"
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 342",
+     "has": "What is between the east and the west is Qiblah",
+     "also": [
+      "Jami` at-Tirmidhi 344",
+      "Sunan Ibn Majah 1011"
+     ]
+    }
+   ],
+   "fine": [
+    "2:142",
+    "2:143",
+    "2:150",
+    "2:177",
+    "Sahih al-Bukhari 400"
+   ]
+  }
+ ]
+}

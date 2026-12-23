@@ -1,0 +1,194 @@
+[
+ {
+  "theme": "nisab-and-rates",
+  "section": "Camels, cattle and sheep",
+  "severity": "should",
+  "before": "Each kind of animal has its own scale, which Abu Bakr wrote down as the Prophet's (ﷺ) orders.",
+  "after": "Camels and sheep each have their own scale, which Abu Bakr wrote down as the Prophet's (ﷺ) orders.",
+  "why": "Abu Bakr's letter as given in Bukhari 1454 covers camels, sheep and silver, not cattle, so 'each kind of animal' was not carried."
+ },
+ {
+  "theme": "who-receives-zakat",
+  "section": "Not for the wealthy or able-bodied",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said there is no share in it for a rich person or one who is strong and able to earn, with exceptions among the rich, such as its collector and a debtor.",
+  "after": "The Prophet (ﷺ) said there is no share in it for a rich person or one strong and able to earn, with exceptions among the rich, such as its collector and a debtor.",
+  "why": "Two words shorter, only to make room for the limit restored in the next sentence."
+ },
+ {
+  "theme": "who-receives-zakat",
+  "section": "Not for the wealthy or able-bodied",
+  "severity": "should",
+  "before": "Someone in debt, ruined by disaster or truly poor may ask until the need is met.",
+  "after": "Only someone in debt, ruined by disaster or truly poor may ask, until the need is met.",
+  "why": "Muslim 1044 says every other reason for begging is forbidden; without 'only' that limit was dropped."
+ },
+ {
+  "theme": "hajj",
+  "section": "The reward of an accepted ḥajj",
+  "severity": "should",
+  "before": "",
+  "after": "Scholars say fighting is for a ruler to decide, never for private people.",
+  "why": "The section ranks jihad in Allah's cause among the best deeds; BRIEF requires the ruler sentence wherever fighting is spoken of (batch 8 has it beside this same narration)."
+ },
+ {
+  "theme": "ihram-restrictions",
+  "section": "Hunting and killing game",
+  "severity": "minor",
+  "before": "Allah says whoever kills land game intentionally owes an equivalent animal as an offering, or feeding the needy, or the like of that in fasting.",
+  "after": "Allah says whoever kills game in ihram intentionally owes an equivalent animal as an offering, or feeding the needy, or the like of that in fasting.",
+  "why": "5:95 does not say 'land' (that is 5:96); it does say 'in the state of ihram', and that condition was missing."
+ },
+ {
+  "theme": "dhul-hijjah",
+  "section": "No days are better for good deeds",
+  "severity": "should",
+  "before": "",
+  "after": "Scholars say fighting is for a ruler to decide, never for private people.",
+  "why": "The narration praises a man who goes out to jihad and returns with neither life nor wealth; BRIEF requires the ruler sentence."
+ },
+ {
+  "theme": "dhul-hijjah",
+  "section": "The ten nights and the known days",
+  "severity": "minor",
+  "before": "Allah swears by ten nights, and speaks of “known days” when pilgrims mention His name over the animals He provided, eat from them and feed the poor.",
+  "after": "Allah swears by ten nights, and speaks of “known days” when people mention His name over the animals He provided, eat from them and feed the poor.",
+  "why": "22:28 does not say 'pilgrims'; that comes from the verse before it, which is not listed here."
+ },
+ {
+  "theme": "dhul-hijjah",
+  "section": "The day of sacrifice and after",
+  "severity": "should",
+  "before": "",
+  "after": "Scholars explain this, for the Day of Arafah, as about the pilgrims there.",
+  "why": "Abi Dawud 2419 calls the Day of Arafah a day of eating and drinking, while this theme also tells people to fast it; the well-known explanation is that the festival of Arafah is for those standing there."
+ },
+ {
+  "theme": "supplication",
+  "section": "When it is most likely answered",
+  "severity": "should",
+  "before": "He also named prostration and a short hour on Friday.",
+  "after": "He also named prostration and, for a Muslim in prayer, a short hour on Friday.",
+  "why": "Bukhari 935 makes it a condition that the Muslim meets that hour 'while praying'."
+ },
+ {
+  "theme": "morning-evening-dhikr",
+  "section": "The words Allah loves most",
+  "severity": "should",
+  "before": "Sahih al-Bukhari 6406: There are two expressions which are very easy for the tongue to say, but they are very heavy in the balance and are very dear to The Beneficent (Allah)",
+  "after": "Sahih al-Bukhari 6406: they are very heavy in the balance and are very dear to The Beneficent (Allah), and they are, 'Subhan Allah Al- `Azim and 'Subhan Allah wa bihamdihi.'",
+  "why": "The run stopped just before naming the two expressions, which are the point."
+ },
+ {
+  "theme": "morning-evening-dhikr",
+  "section": "The words Allah loves most",
+  "severity": "minor",
+  "before": "Sahih al-Bukhari 6403: it (his saying) will be a shield for him from Satan on that day till night",
+  "after": "Sahih al-Bukhari 6403: Whoever says: \"La ilaha illal-lah wahdahu la sharika lahu, lahu-l-mulk wa lahul- hamd wa huwa 'ala kulli shai'in qadir,\" one hundred times will get the same reward as given for manumitting ten slaves",
+  "why": "'it (his saying) will be a shield' did not tell the reader which words are meant."
+ },
+ {
+  "theme": "morning-evening-dhikr",
+  "section": "The words Allah loves most",
+  "severity": "should",
+  "before": "Sahih al-Bukhari 6384: Be kind to yourselves, for you are not calling upon a deaf or an absent one, but You are calling an All-Hearer, and an All-Seer.",
+  "after": "Sahih al-Bukhari 6384: Shall I tell you a word which is one of the treasures of Paradise? It is: La haul a wala quwwata illa bil-lah.",
+  "why": "The run was about not raising the voice; the sentence cites this passage for the treasure of Paradise."
+ },
+ {
+  "theme": "morning-evening-dhikr",
+  "section": "Morning and evening",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said that nothing will harm whoever says three times, morning and evening, “In the Name of Allah, who with His Name, nothing in the earth or the heavens can cause harm”.",
+  "after": "The Prophet (ﷺ) said that nothing will harm whoever says three times, morning and evening, words that begin “In the Name of Allah, who with His Name, nothing in the earth or the heavens can cause harm”.",
+  "why": "The supplication goes on ('and He is the Hearing, the Knowing'); quoted as if whole, a reader would say only part of it."
+ },
+ {
+  "theme": "umrah",
+  "section": "ʿUmrah before ḥajj, and repeating it",
+  "severity": "minor",
+  "before": "Sahih al-Bukhari 1774: Ibn `Umar replied, \"There is no harm in it.\"",
+  "after": "Sahih al-Bukhari 1774: `Ikrima bin Khalid asked Ibn `Umar about performing `Umra before Hajj. Ibn `Umar replied, \"There is no harm in it.\"",
+  "why": "'There is no harm in it' did not say in what."
+ },
+ {
+  "theme": "seeking-refuge",
+  "section": "Worry, laziness, cowardice, debt, poverty",
+  "severity": "minor",
+  "before": "Sunan Abi Dawud 1544: I seek refuge in Thee lest I cause or suffer wrong.",
+  "after": "Sunan Abi Dawud 1544: I seek refuge in Thee from poverty\", lack and abasement, and I seek refuge in Thee lest I cause or suffer wrong.",
+  "why": "The section is also about poverty, and the run left out the only words that name it."
+ },
+ {
+  "theme": "ongoing-charity-and-waqf",
+  "section": "Deeds that go on after death",
+  "severity": "should",
+  "before": "Another narration adds a copy of the Quran left behind, a mosque, a house for travelers and a canal.",
+  "after": "Another narration, graded good by some and weak by others, adds a copy of the Quran left behind, a mosque, a house for travelers and a canal.",
+  "why": "Ibn Majah 242 is graded hasan by two and weak by two; the middle night of Shaban, with a like split, says so, and this must too."
+ },
+ {
+  "theme": "sacred-months-and-shaban",
+  "section": "Muḥarram, and what is said of Rajab",
+  "severity": "should",
+  "before": "Sahih Muslim 1157c: The Messenger of Allah (ﷺ) used to observe fast (so continuously) that we (were inclined) to say that he would not break (them)",
+  "after": "Sahih Muslim 1157c: observe fast (so continuously) that we (were inclined) to say that he would not break (them) and did not observe them so continuously) that we (were inclined to say) that he would not observe fast.",
+  "why": "Cut before its second half, under a heading on Rajab, it read as if he fasted Rajab without a break."
+ },
+ {
+  "theme": "sacred-months-and-shaban",
+  "section": "Muḥarram, and what is said of Rajab",
+  "severity": "should",
+  "before": "Sahih al-Bukhari 5474: 'Atira was (a sheep which used to be slaughtered) during the month of Rajab.",
+  "after": "Sahih al-Bukhari 5474: Neither Fara' nor 'Atira) is permissible).",
+  "why": "The run described the slaughter in Rajab and left out that the Prophet did not permit it, so it could be read as a practice of Rajab."
+ },
+ {
+  "theme": "sacred-months-and-shaban",
+  "section": "What is reported of the middle night",
+  "severity": "minor",
+  "before": "A narration that some grade as good and others as weak says that Allah looks down on this night and forgives all His creation, apart from the idolater and the one who holds on to hatred (mushahin).",
+  "after": "A narration that some grade as good and others as weak says that on the middle night of Shaban Allah looks down and forgives all His creation, apart from the idolater and the one who keeps up enmity with others (mushahin).",
+  "why": "'Looks down on this night' can be read as despising it, and the night was not named. Mushahin means someone in enmity with others; 'hatred' is wider and could trouble someone who has been wronged."
+ },
+ {
+  "theme": "sacred-months-and-shaban",
+  "section": "Fasting after the middle of Shaʿbān",
+  "severity": "should",
+  "before": "Sunan Abi Dawud 2328: If you did not observe a fast, you must fast for a day.",
+  "after": "Sunan Abi Dawud 2328: Did you fast the last day of Sha'ban? He replied: No. He said: If you did not observe a fast, you must fast for a day.",
+  "why": "Without the question, 'you must fast for a day' read as a general order."
+ },
+ {
+  "theme": "madinah",
+  "section": "Madinah made a sanctuary",
+  "severity": "serious",
+  "before": "He warned against bringing false teachings or evil deeds into it, saying that whoever does so incurs a curse.",
+  "after": "He said that whoever starts a heresy or commits sins there incurs the curse of Allah, the angels and all people.",
+  "why": "The passage speaks of committing sins in the city, not of bringing evil deeds into it, and names whose curse it is; both were softened, and a reader who opens it would see that."
+ },
+ {
+  "theme": "madinah",
+  "section": "Madinah made a sanctuary",
+  "severity": "should",
+  "before": "",
+  "after": "Scholars explain this as a warning about grave sins, not as closing the door to repentance.",
+  "why": "Told plainly, the curse could read as a closed door to anyone who has sinned in Madinah; the commentators take it as about major sins, and not as the curse that falls on disbelief."
+ },
+ {
+  "theme": "madinah",
+  "section": "Madinah made a sanctuary",
+  "severity": "should",
+  "before": "Sahih al-Bukhari 1867: Its trees should not be cut and no heresy should be innovated nor any sin should be committed in it",
+  "after": "Sahih al-Bukhari 1867: whoever innovates in it an heresy or commits sins (bad deeds), then he will incur the curse of Allah, the angels, and all the people.",
+  "why": "The run stopped just before the curse, the half that hurts; the rule on trees is already in the words of Muslim 1362."
+ },
+ {
+  "theme": "moon-sighting",
+  "section": "What to say on seeing it",
+  "severity": "minor",
+  "before": "When the Prophet (ﷺ) saw a crescent moon, he would say, “O Allah, bring it over us with blessing and faith, and security and Islam. My Lord and your Lord is Allah.”",
+  "after": "A narration that some grade as sound and others as weak says that when the Prophet (ﷺ) saw a crescent moon, he would say, “O Allah, bring it over us with blessing and faith, and security and Islam. My Lord and your Lord is Allah.”",
+  "why": "Tirmidhi 3451 is the only passage here and is graded sahih by two and weak by two; the rule is that a narration graded weak is named as such."
+ }
+]

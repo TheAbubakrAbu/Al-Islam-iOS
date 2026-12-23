@@ -1,0 +1,565 @@
+[
+ {
+  "id": "apostasy",
+  "opening": [
+   {
+    "t": "Allah warns that whoever leaves Islam and dies in disbelief loses all good deeds, yet He forgives those who repent.",
+    "refs": [
+     "2:217",
+     "3:89"
+    ]
+   },
+   {
+    "t": "One forced to deny the faith while the heart believes is excepted.",
+    "refs": [
+     "16:106"
+    ]
+   },
+   {
+    "t": "Narrations name a death penalty, which scholars say is only for a court and ruler.",
+    "refs": [
+     "Sahih al-Bukhari 6922",
+     "Sahih al-Bukhari 6878"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "What the Quran says of turning back",
+    "say": [
+     {
+      "t": "Allah says that whoever leaves the faith and dies a disbeliever loses all good deeds and stays in the Fire.",
+      "refs": [
+       "2:217"
+      ]
+     },
+     {
+      "t": "Those He says He will never forgive are people who turned back again and again and then grew in disbelief.",
+      "refs": [
+       "4:137"
+      ]
+     },
+     {
+      "t": "The loss He names is for those who die in disbelief.",
+      "refs": [
+       "2:217"
+      ]
+     }
+    ],
+    "words": {
+     "5:54": "whoever of you should revert from his religion - Allah will bring forth [in place of them] a people He will love and who will love Him",
+     "2:217": "whoever of you reverts from his religion [to disbelief] and dies while he is a disbeliever - for those, their deeds have become worthless in this world and the Hereafter",
+     "4:137": "Indeed, those who have believed then disbelieved, then believed, then disbelieved, and then increased in disbelief - never will Allah forgive them, nor will He guide them to a way.",
+     "47:25": "those who reverted back [to disbelief] after guidance had become clear to them - Satan enticed them and prolonged hope for them.",
+     "3:86": "How shall Allah guide a people who disbelieved after their belief and had witnessed that the Messenger is true and clear signs had come to them?"
+    }
+   },
+   {
+    "label": "Forced, while the heart believes",
+    "say": [
+     {
+      "t": "Someone who is forced to renounce the faith, while the heart stays sure of it, is excepted from Allah's warning.",
+      "refs": [
+       "16:106"
+      ]
+     },
+     {
+      "t": "The wrath and the great punishment are for those who willingly open their hearts to disbelief.",
+      "refs": [
+       "16:106"
+      ]
+     }
+    ],
+    "words": {
+     "16:106": "Whoever disbelieves in Allah after his belief... except for one who is forced [to renounce his religion] while his heart is secure in faith."
+    }
+   },
+   {
+    "label": "The narrations on its penalty",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) named leaving Islam among three cases where a Muslim's life may be taken; one wording adds leaving the Muslims, another waging war.",
+      "refs": [
+       "Sahih al-Bukhari 6878",
+       "Sunan an-Nasa'i 4048"
+      ]
+     },
+     {
+      "t": "Ibn Abbas, objecting to a burning, reported his words: whoever changes his religion, kill him.",
+      "refs": [
+       "Sahih al-Bukhari 6922"
+      ]
+     },
+     {
+      "t": "Scholars differ on the conditions.",
+      "refs": [
+       "Sahih al-Bukhari 6878",
+       "Sunan an-Nasa'i 4048"
+      ]
+     },
+     {
+      "t": "They say it is for a court and ruler, never private people.",
+      "refs": [
+       "Sahih al-Bukhari 6922"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6878": "The blood of a Muslim who confesses that none has the right to be worshipped but Allah and that I am His Apostle, cannot be shed except in three cases",
+     "Sahih al-Bukhari 6922": "I would have killed them according to the statement of Allah's Messenger (ﷺ), 'Whoever changed his Islamic religion, then kill him.'",
+     "Sunan an-Nasa'i 4048": "a man who left Islam and waged war against Allah, the Might and Sublime, and His Messenger, who should be killed, or crucified, or banished from the land."
+    }
+   },
+   {
+    "label": "Cases from the Prophet's time",
+    "say": [
+     {
+      "t": "The cases differed.",
+      "refs": [
+       "Sunan an-Nasa'i 4068",
+       "Sunan Abi Dawud 4358",
+       "Sahih al-Bukhari 7211",
+       "Sahih al-Bukhari 7157"
+      ]
+     },
+     {
+      "t": "A man who regretted leaving Islam was sent word of forgiveness and returned.",
+      "refs": [
+       "Sunan an-Nasa'i 4068"
+      ]
+     },
+     {
+      "t": "Ibn Abi Sarh was ordered killed, then given protection.",
+      "refs": [
+       "Sunan Abi Dawud 4358"
+      ]
+     },
+     {
+      "t": "A Bedouin who wanted his pledge cancelled left Madinah.",
+      "refs": [
+       "Sahih al-Bukhari 7211"
+      ]
+     },
+     {
+      "t": "Muadh, a Companion, called for one man's death as Allah's and His Messenger's verdict.",
+      "refs": [
+       "Sahih al-Bukhari 7157"
+      ]
+     },
+     {
+      "t": "Scholars say that is for rulers, never private people.",
+      "refs": [
+       "Sahih al-Bukhari 7157"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan an-Nasa'i 4068": "Verily, Allah is Oft-Forgiving, Most Merciful' was revealed. So he sent word to him, and he accepted Islam",
+     "Sahih al-Bukhari 7211": "\"O Allah's Messenger (ﷺ)! Cancel my Pledge.\" But the Prophet (ﷺ) refused. The bedouin finally went out (of Medina)",
+     "Sunan Abi Dawud 4358": "The Messenger of Allah (ﷺ) commanded to kill him on the day of Conquest (of Mecca). Uthman ibn Affan sought protection for him. The Messenger of Allah (ﷺ) gave him protection.",
+     "Sahih al-Bukhari 7157": "\"He embraced Islam and then reverted back to Judaism.\" Mu`adh said, \"I will not sit down unless you kill him (as it is) the verdict of Allah and His Apostle."
+    }
+   },
+   {
+    "label": "The door of repentance",
+    "say": [
+     {
+      "t": "The way back is open.",
+      "refs": [
+       "3:89",
+       "8:38"
+      ]
+     },
+     {
+      "t": "Allah makes an exception for those who repent and put themselves right, for He is Forgiving and Merciful.",
+      "refs": [
+       "3:89"
+      ]
+     },
+     {
+      "t": "If disbelievers stop, He says, what is past will be forgiven; the warning is for those who go back to hostility.",
+      "refs": [
+       "8:38"
+      ]
+     }
+    ],
+    "words": {
+     "3:89": "Except for those who repent after that and correct themselves. For indeed, Allah is Forgiving and Merciful.",
+     "8:38": "Say to those who have disbelieved [that] if they cease, what has previously occurred will be forgiven for them."
+    }
+   },
+   {
+    "label": "Belief is not compelled",
+    "say": [
+     {
+      "t": "Allah says there is to be no compulsion in accepting the religion, for the right way has become clear from the wrong.",
+      "refs": [
+       "2:256"
+      ]
+     },
+     {
+      "t": "The truth is from your Lord: whoever wills, let him believe, and whoever wills, let him disbelieve.",
+      "refs": [
+       "18:29"
+      ]
+     },
+     {
+      "t": "He also warns of a fire prepared for the wrongdoers.",
+      "refs": [
+       "18:29"
+      ]
+     }
+    ],
+    "words": {
+     "2:256": "There shall be no compulsion in [acceptance of] the religion. The right course has become clear from the wrong.",
+     "18:29": "The truth is from your Lord, so whoever wills - let him believe; and whoever wills - let him disbelieve.\" Indeed, We have prepared for the wrongdoers a fire"
+    }
+   }
+  ]
+ },
+ {
+  "id": "rules-of-war",
+  "opening": [
+   {
+    "t": "Allah says to fight those who fight you and not to transgress.",
+    "refs": [
+     "2:190"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) forbade killing women and children.",
+    "refs": [
+     "Sahih al-Bukhari 3015"
+    ]
+   },
+   {
+    "t": "Treaties are kept with those who honor them, and if the other side inclines to peace, Allah says to incline to it too.",
+    "refs": [
+     "9:4",
+     "8:61"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Fight those who fight you, without transgressing",
+    "say": [
+     {
+      "t": "Allah says to fight those who fight you, and not to transgress.",
+      "refs": [
+       "2:190"
+      ]
+     },
+     {
+      "t": "The words about killing them wherever they are met speak of those same people, who had driven the Muslims out.",
+      "refs": [
+       "2:191",
+       "2:190"
+      ]
+     },
+     {
+      "t": "The fighting is until there is no more fitnah and worship is for Allah; if they stop, only oppressors are fought.",
+      "refs": [
+       "2:193"
+      ]
+     }
+    ],
+    "words": {
+     "2:190": "Fight in the way of Allah those who fight you but do not transgress.",
+     "2:191": "do not fight them at al-Masjid al- Haram until they fight you there. But if they fight you, then kill them.",
+     "2:192": "if they cease, then indeed, Allah is Forgiving and Merciful.",
+     "2:193": "Fight them until there is no [more] fitnah and [until] worship is [acknowledged to be] for Allah. But if they cease, then there is to be no aggression except against the oppressors.",
+     "22:39": "Permission [to fight] has been given to those who are being fought, because they were wronged."
+    }
+   },
+   {
+    "label": "Those spared, and what is forbidden",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) forbade killing women, children and hired servants, breaking a pledge and mutilating the dead.",
+      "refs": [
+       "Sahih al-Bukhari 3015",
+       "Sunan Abi Dawud 2669",
+       "Sahih Muslim 1731a"
+      ]
+     },
+     {
+      "t": "Commanders were to offer Islam, then the jizya (a tax), and fight those who refused both.",
+      "refs": [
+       "Sahih Muslim 1731a"
+      ]
+     },
+     {
+      "t": "He took back an order to burn two people, though they were still to be killed: none but Allah punishes with fire.",
+      "refs": [
+       "Sahih al-Bukhari 3016"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 3015": "Allah's Messenger (ﷺ) forbade the killing of women and children.",
+     "Sahih Muslim 1731a": "do not embezzle the spoils; do not break your pledge; and do not mutilate (the dead) bodies; do not kill the children.",
+     "Sunan Abi Dawud 2669": "Tell Khalid not to kill a woman or a hired servant.",
+     "Sahih al-Bukhari 3016": "it is none but Allah Who punishes with fire"
+    }
+   },
+   {
+    "label": "Treaties kept, and those who broke them",
+    "say": [
+     {
+      "t": "Allah says to keep a treaty to its end with those who honor it.",
+      "refs": [
+       "9:4"
+      ]
+     },
+     {
+      "t": "The order to kill the idolaters stands among verses about people who broke their oaths and attacked first; any who ask for protection are taken to safety.",
+      "refs": [
+       "9:5",
+       "9:13",
+       "9:6"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said whoever kills someone under treaty will not smell Paradise.",
+      "refs": [
+       "Sahih al-Bukhari 3166"
+      ]
+     }
+    ],
+    "words": {
+     "9:4": "they have not been deficient toward you in anything or supported anyone against you; so complete for them their treaty until their term [has ended].",
+     "9:5": "But if they should repent, establish prayer, and give zakah, let them [go] on their way. Indeed, Allah is Forgiving and Merciful.",
+     "9:13": "Would you not fight a people who broke their oaths and determined to expel the Messenger, and they had begun [the attack upon] you the first time?",
+     "9:6": "if any one of the polytheists seeks your protection, then grant him protection so that he may hear the words of Allah. Then deliver him to his place of safety.",
+     "8:58": "If you [have reason to] fear from a people betrayal, throw [their treaty] back to them, [putting you] on equal terms.",
+     "Sahih al-Bukhari 3166": "Whoever killed a person having a treaty with the Muslims, shall not smell the smell of Paradise though its smell is perceived from a distance of forty years."
+    }
+   },
+   {
+    "label": "Peace, and those who hold back",
+    "say": [
+     {
+      "t": "If they incline to peace, Allah says, then incline to it too and rely on Him.",
+      "refs": [
+       "8:61"
+      ]
+     },
+     {
+      "t": "When people hold back, do not fight and offer peace, He gives no cause to fight them.",
+      "refs": [
+       "4:90"
+      ]
+     },
+     {
+      "t": "He does not forbid kindness and justice to those who do not fight you over religion or drive you from your homes.",
+      "refs": [
+       "60:8"
+      ]
+     }
+    ],
+    "words": {
+     "8:61": "if they incline to peace, then incline to it [also] and rely upon Allah.",
+     "60:8": "Allah does not forbid you from those who do not fight you because of religion and do not expel you from your homes - from being righteous toward them and acting justly",
+     "4:90": "if they remove themselves from you and do not fight you and offer you peace, then Allah has not made for you a cause [for fighting] against them.",
+     "4:94": "do not say to one who gives you [a greeting of] peace \"You are not a believer,\" aspiring for the goods of worldly life"
+    }
+   },
+   {
+    "label": "The treatment of captives",
+    "say": [
+     {
+      "t": "In battle, Allah says, strike the enemy's necks until they are overcome, then bind captives, and afterwards free them as a favor or for ransom.",
+      "refs": [
+       "47:4"
+      ]
+     },
+     {
+      "t": "Scholars differ on a ruler's other choices, among them execution and enslavement.",
+      "refs": [
+       "47:4"
+      ]
+     },
+     {
+      "t": "The Quran also tells of people who give food they love to the captive.",
+      "refs": [
+       "76:8"
+      ]
+     }
+    ],
+    "words": {
+     "47:4": "secure their bonds, and either [confer] favor afterwards or ransom [them] until the war lays down its burdens.",
+     "76:8": "they give food in spite of love for it to the needy, the orphan, and the captive"
+    }
+   },
+   {
+    "label": "Killing oneself is forbidden",
+    "say": [
+     {
+      "t": "Taking one's own life is forbidden.",
+      "refs": [
+       "4:29",
+       "Sahih Muslim 110c"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) warned that whoever kills himself with something will be punished with it in the Fire.",
+      "refs": [
+       "Sahih Muslim 110c"
+      ]
+     },
+     {
+      "t": "Allah says: do not kill yourselves, and in the same verse He says that He is ever Merciful to you.",
+      "refs": [
+       "4:29"
+      ]
+     }
+    ],
+    "words": {
+     "4:29": "do not kill yourselves [or one another]. Indeed, Allah is to you ever Merciful.",
+     "Sahih Muslim 110c": "he who killed himself with anything Allah would torment him with that in the Fire of Hell."
+    }
+   }
+  ]
+ },
+ {
+  "id": "striking-and-discord",
+  "opening": [
+   {
+    "t": "Allah tells husbands to live with their wives in kindness.",
+    "refs": [
+     "4:19"
+    ]
+   },
+   {
+    "t": "Verse 4:34 names striking only after advice and separate beds; the Prophet (ﷺ) never struck a woman, ruled out any harm, and said husbands who beat their wives are not the best of people.",
+    "refs": [
+     "4:34",
+     "Sahih Muslim 2328a",
+     "Jami` at-Tirmidhi 1163",
+     "Sunan Abi Dawud 2146"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The verse and its steps",
+    "say": [
+     {
+      "t": "For a wife's defiance, the verse names advice first, then separate beds, and striking last, and nothing against her once it ends.",
+      "refs": [
+       "4:34"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) ordered men to be good to women, spoke of these steps only for openly shameful conduct, and ruled out any harm.",
+      "refs": [
+       "Jami` at-Tirmidhi 1163"
+      ]
+     },
+     {
+      "t": "No husband may injure his wife.",
+      "refs": [
+       "Jami` at-Tirmidhi 1163"
+      ]
+     }
+    ],
+    "words": {
+     "4:34": "[wives] from whom you fear arrogance - [first] advise them; [then if they persist], forsake them in bed; and [finally], strike them. But if they obey you [once more], seek no means against them.",
+     "Jami` at-Tirmidhi 1163": "And indeed I order you to be good to the women"
+    }
+   },
+   {
+    "label": "The Prophet's own example and words",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) never struck a woman or a servant, Aishah told.",
+      "refs": [
+       "Sahih Muslim 2328a"
+      ]
+     },
+     {
+      "t": "He said not to beat Allah's handmaidens.",
+      "refs": [
+       "Sunan Abi Dawud 2146"
+      ]
+     },
+     {
+      "t": "Umar complained and he allowed it, but when many wives came complaining, he said such husbands are not the best of people.",
+      "refs": [
+       "Sunan Abi Dawud 2146"
+      ]
+     },
+     {
+      "t": "He told husbands to feed and clothe their wives and not to revile them.",
+      "refs": [
+       "Sunan Abi Dawud 2142"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2328a": "never beat anyone with his hand, neither a woman nor a servant, but only, in the case when he had been fighting in the cause of Allah",
+     "Sahih al-Bukhari 5204": "None of you should flog his wife as he flogs a slave and then have sexual intercourse with her in the last part of the day.",
+     "Sunan Abi Dawud 2146": "They (those husbands who take to beating their wives) are not the best among you.",
+     "Sunan Abi Dawud 2142": "you should give her food when you eat, clothe her when you clothe yourself, do not strike her on the face, do not revile her"
+    }
+   },
+   {
+    "label": "Arbitration and settlement",
+    "say": [
+     {
+      "t": "If a split is feared, Allah says to send an arbiter from each family.",
+      "refs": [
+       "4:35"
+      ]
+     },
+     {
+      "t": "A couple may also settle between themselves, and if they part, He will provide for each.",
+      "refs": [
+       "4:128",
+       "4:130"
+      ]
+     },
+     {
+      "t": "When Habibah complained that her husband had beaten and injured her, the Prophet (ﷺ) told him to take back her dower and separate from her.",
+      "refs": [
+       "Sunan Abi Dawud 2228"
+      ]
+     }
+    ],
+    "words": {
+     "4:35": "send an arbitrator from his people and an arbitrator from her people. If they both desire reconciliation, Allah will cause it between them.",
+     "4:128": "there is no sin upon them if they make terms of settlement between them - and settlement is best.",
+     "4:130": "if they separate [by divorce], Allah will enrich each [of them] from His abundance.",
+     "Sunan Abi Dawud 2228": "I have given her two gardens of mine as a dower, and they are already in her possession. The Prophet (ﷺ) said: Take them and separate yourself from her."
+    }
+   },
+   {
+    "label": "Living together in kindness",
+    "say": [
+     {
+      "t": "Allah tells husbands to live with their wives in kindness, and says that He placed affection and mercy between spouses.",
+      "refs": [
+       "4:19",
+       "30:21"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said to treat women well, and that the best of you is the one who is best to his wives.",
+      "refs": [
+       "Sahih al-Bukhari 3331",
+       "Jami` at-Tirmidhi 3895"
+      ]
+     }
+    ],
+    "words": {
+     "4:19": "live with them in kindness. For if you dislike them - perhaps you dislike a thing and Allah makes therein much good.",
+     "30:21": "that you may find tranquillity in them; and He placed between you affection and mercy.",
+     "Sahih Muslim 1468b": "if he dislikes one of her characteristics, he will be pleased with another.",
+     "Sahih al-Bukhari 3331": "So treat women nicely.",
+     "Jami` at-Tirmidhi 3895": "The best of you is the best to his wives, and I am the best of you to my wives"
+    }
+   }
+  ]
+ }
+]

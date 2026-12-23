@@ -98,6 +98,77 @@ func ayahHighlightMenuItems(surah: Int, ayah: Int, settings: Settings) -> some V
     )
 }
 
+#if os(iOS)
+/// The highlighter inside an ayah's or a hadith's own menu: six dots on one line under the name of the color
+/// it wears, one tap where a submenu took two (2026-12-22), as the actions sheet has them. A tile or a bar
+/// button whose whole menu is the highlighter opens the colors with their names (`highlightPaletteMenuItems`).
+struct HighlightMenuRow: View {
+    let current: AyahHighlightColor?
+    let settings: Settings
+    let toggle: (AyahHighlightColor) -> Void
+    let remove: () -> Void
+
+    private var title: String {
+        current.map { String(localized: "Highlight: \($0.title)") } ?? String(localized: "Highlight")
+    }
+
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            ControlGroup {
+                ForEach(AyahHighlightColor.allCases) { color in
+                    Button {
+                        settings.hapticFeedback()
+                        withAnimation(.easeInOut) { toggle(color) }
+                    } label: {
+                        Label { Text(color.title) } icon: { color.swatchImage(selected: current == color) }
+                    }
+                }
+            } label: {
+                Text(verbatim: title)
+            }
+            .controlGroupStyle(.palette)
+            // A palette stays open under a tap, still showing the color from before it (seen on iOS 27).
+            .menuActionDismissBehavior(.enabled)
+
+            // Tapping the color it wears lifts it too; the words are for whoever does not know that. The
+            // bookmark stays.
+            if current != nil {
+                Button(role: .destructive) {
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut) { remove() }
+                } label: {
+                    Label("Remove Highlight", systemImage: "highlighter")
+                }
+            }
+        } else {
+            Menu {
+                highlightPaletteMenuItems(current: current, settings: settings, toggle: toggle, remove: remove)
+            } label: {
+                Label(title, systemImage: "highlighter")
+            }
+        }
+    }
+}
+
+/// `HighlightMenuRow` for an ayah. `current` comes from the row or sheet the menu is on: read in here it was
+/// the color from before the last tap, since nothing this view was given had changed.
+struct AyahHighlightMenuRow: View {
+    let surah: Int
+    let ayah: Int
+    let current: AyahHighlightColor?
+    let settings: Settings
+
+    var body: some View {
+        HighlightMenuRow(
+            current: current,
+            settings: settings,
+            toggle: { settings.toggleBookmarkHighlight(surah: surah, ayah: ayah, color: $0) },
+            remove: { settings.setBookmarkHighlight(surah: surah, ayah: ayah, color: nil) }
+        )
+    }
+}
+#endif
+
 /// The palette itself, for anything that wears a highlight: an ayah (`ayahHighlightMenuItems`) or a
 /// hadith (`HadithRow`, the bookmark rows; Abu, 2026-12-13: "Hadith gets Quran-only features").
 /// One builder, so the six colors, their swatches and checkmark, and Remove Highlight read the same
@@ -233,16 +304,22 @@ func ayahPlayFromMenuItems(
 }
 
 #if os(iOS)
-/// Play This Ayah and Play Word by Word side by side: every ayah menu that plays an ayah has this row.
+/// Play This, Custom Range and Word by Word side by side: every ayah menu that plays an ayah has this row, under
+/// the names the ayah's sheet gives them (Abu, 2026-12-23: "for context menu/menu we need play this and custom
+/// range at least").
 struct AyahPlayMenuRow: View {
     let surah: Int
     let ayah: Int
+    /// Raises Play Custom Range on this ayah.
+    let onCustomRange: () -> Void
 
     var body: some View {
         MenuRow {
-            MenuRowButton(String(localized: "Play This Ayah"), systemImage: "play.circle", columns: 2) {
+            MenuRowButton(String(localized: "Play This"), systemImage: "play.circle") {
                 QuranPlayer.shared.playAyah(surahNumber: surah, ayahNumber: ayah)
             }
+
+            MenuRowButton(String(localized: "Custom Range"), systemImage: "slider.horizontal.3", action: onCustomRange)
 
             // Each word's own clip in turn, lit as it sounds (WordClipPlayer); the same button stops it.
             Button {
@@ -266,7 +343,7 @@ struct AyahPlayMenuRow: View {
 /// at the bottom (the user-picked order; hosts keep declared order with `fixedMenuOrder`). With more
 /// than one surah on screen (`onScreen`: page 604 carries 112, 113 and 114), Play Surah and Play Ayah
 /// by Ayah ask which. Test Mode is not here: it is a way of READING, so it sits with the other reading
-/// modes in the reading menu (Abu, 2026-11-30: "Should test mode be at the top instead of the bottom
+/// choices in the menu under the surah's name (Abu, 2026-11-30: "Should test mode be at the top instead of the bottom
 /// player icon?").
 struct SurahPlaybackMenuItems: View {
     private let settings = Settings.shared
@@ -556,7 +633,7 @@ struct SurahContextMenu: View {
                 MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
                     presentSystemShareSheet(items: [FocusItem.surah(surah).shareText])
                 }
-                MenuRowButton(String(localized: "View Fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right") {
+                MenuRowButton(String(localized: "Full Screen"), systemImage: "arrow.up.left.and.arrow.down.right") {
                     FocusOverlayPresenter.shared.present(.surah(surah))
                 }
             }
@@ -933,10 +1010,6 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
         settings.bookmarkNoteText(surah: surah, ayah: ayah)
     }
 
-    private var currentHighlight: AyahHighlightColor? {
-        settings.bookmarkHighlight(surah: surah, ayah: ayah)
-    }
-
     private var canCompareEnglishText: Bool {
         settings.isHafsDisplay
     }
@@ -1027,7 +1100,7 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
         }
     }
 
-    /// Add Note on its own; once a note is saved, one Note submenu holds Edit and Remove instead of
+    /// Add Note on its own; once a note is saved, one row holds Edit and Remove (`NoteMenuRow`) instead of
     /// two rows (the reader rows' `noteMenuItems`).
     @ViewBuilder
     private var noteMenuItems: some View {
@@ -1043,25 +1116,11 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
                 Label("Add Note", systemImage: "note.text")
             }
         } else {
-            Menu {
-                Button {
-                    settings.hapticFeedback()
-                    draftNote = currentNote
-                    showingNoteSheet = true
-                } label: {
-                    Label("Edit Note", systemImage: "note.text")
-                }
-
-                Button(role: .destructive) {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        removeNote()
-                    }
-                } label: {
-                    Label("Remove Note", systemImage: "minus.circle")
-                }
-            } label: {
-                Label("Note", systemImage: "note.text")
+            NoteMenuRow {
+                draftNote = currentNote
+                showingNoteSheet = true
+            } remove: {
+                removeNote()
             }
         }
     }
@@ -1146,14 +1205,8 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
 
         // Directly under the bookmark, because it IS a bookmark action: picking a color saves
         // the ayah and paints its bookmark in that color.
-        Menu {
-            ayahHighlightMenuItems(surah: surah, ayah: ayah, settings: settings)
-        } label: {
-            Label(
-                currentHighlight == nil ? "Highlight" : "Highlight: \(currentHighlight!.title)",
-                systemImage: "highlighter"
-            )
-        }
+        AyahHighlightMenuRow(surah: surah, ayah: ayah, current: settings.bookmarkHighlight(surah: surah, ayah: ayah),
+                             settings: settings)
 
         noteMenuItems
 
@@ -1186,7 +1239,7 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
             // long hold ayah replace play ayah with play this ayah"); it was the last row of a Play Ayah
             // submenu. The rest of the reader rows' playback list stays one submenu below it, who is
             // reciting first, since no ▶ sits beside a Quran tab row to hold it.
-            AyahPlayMenuRow(surah: surah, ayah: ayah)
+            AyahPlayMenuRow(surah: surah, ayah: ayah) { showCustomRangeSheet = true }
 
             Menu {
                 chooseReciterButton
@@ -1199,13 +1252,6 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
                     }
                 } label: {
                     Label("Repeat Ayah", systemImage: "repeat")
-                }
-
-                Button {
-                    settings.hapticFeedback()
-                    showCustomRangeSheet = true
-                } label: {
-                    Label("Play Custom Range", systemImage: "slider.horizontal.3")
                 }
 
                 Menu {
@@ -2119,20 +2165,17 @@ struct SelectAyahTextSheet: View {
     /// Shapes only the text in this sheet; the reading view keeps its own settings.
     private var optionsMenu: some View {
         Menu {
-            Picker("Arabic Font", selection: $selectedFontName) {
-                Text("Uthmani").tag(Settings.hafsUthmaniFontName)
-                Text("Maghribi").tag(Settings.warshUthmaniFontName)
-                Text("Indopak").tag(Settings.indopakFontName)
-                // The Hijazi face's three mark styles get an entry each (a menu has the room).
-                ForEach(Settings.HijaziMarkStyle.allCases) { style in
-                    Text("Hijazi (\(style.label))").tag(style.fontName)
-                }
-                Text("Kufi").tag(Settings.kufiFontName)
-                Text("Basic").tag(Settings.systemArabicFontName)
-            }
-            .pickerStyle(.menu)
-            .onChange(of: selectedFontName) { _ in settings.hapticFeedback() }
-            Divider()
+            ArabicFaceMenuRows(faces: [
+                (Settings.hafsUthmaniFontName, String(localized: "Uthmani"), Settings.hafsUthmaniFontName),
+                (Settings.warshUthmaniFontName, String(localized: "Maghribi"), Settings.warshUthmaniFontName),
+                (Settings.indopakFontName, String(localized: "Indopak"), Settings.indopakFontName),
+            ] + Settings.HijaziMarkStyle.allCases.map {
+                // The Hijazi face's three mark styles, one row of their own.
+                ($0.fontName, String(localized: "Hijazi (\($0.label))"), $0.fontName)
+            } + [
+                (Settings.kufiFontName, String(localized: "Kufi"), Settings.kufiFontName),
+                (Settings.systemArabicFontName, String(localized: "Basic"), Settings.systemArabicFontName),
+            ], selection: selectedFontName) { selectedFontName = $0 }
             // `.automatic`, not the app's padded switch: inside a menu that style draws double-height
             // rows with stray checkmarks (see the memory note on menu toggles).
             Toggle(isOn: $hideTashkeel) {

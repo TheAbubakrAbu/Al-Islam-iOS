@@ -17,14 +17,14 @@ enum WordKind: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .ism: return String(localized: "grammar.picture.ism", defaultValue: "Ism, a noun")
-        case .fil: return String(localized: "grammar.picture.fil", defaultValue: "Fi\u{2018}l, a verb")
-        case .harf: return String(localized: "grammar.picture.harf", defaultValue: "Harf, a particle")
+        case .fil: return String(localized: "grammar.picture.fil", defaultValue: "Fiʿl, a verb")
+        case .harf: return String(localized: "grammar.picture.harf", defaultValue: "Ḥarf, a particle")
         }
     }
 
     var arabic: String {
         switch self {
-        case .ism: return "اسم"
+        case .ism: return "اِسم"
         case .fil: return "فِعل"
         case .harf: return "حَرف"
         }
@@ -637,7 +637,8 @@ struct GrammarPicturesView: View {
     private func pictures(_ book: GrammarBook) -> some View {
         Section {
             DataChartBlock(title: String(localized: "Every word is one of three kinds"),
-                           note: String(localized: "Each word is counted by its core. The small harfs and pronouns joined to it are not counted here.")) {
+                           note: String(localized: "Each word is counted by its core. The small harfs and pronouns joined to it are not counted here.")
+                               + " " + String(localized: "Two words written as one, like \u{0645}\u{0650}\u{0645}\u{0651}\u{064E}\u{0627}, count as two, so this passes the muṣḥaf's \(QuranGrammarCounts.mushafWords.formatted()).")) {
                 ThreeKindsRing(book: book)
             }
         } header: {
@@ -685,7 +686,8 @@ struct GrammarPicturesView: View {
 
         Section {
             DataChartBlock(title: String(localized: "The little words that hold it together"),
-                           note: String(localized: "The brighter stones are written joined to the next word.")) {
+                           note: String(localized: "The brighter stones are written joined to the next word.")
+                               + " " + String(localized: "Scholars part a few of them differently, so another page's count can differ by a few.")) {
                 LittleWordsWall(littles: book.littles)
             }
         } header: {

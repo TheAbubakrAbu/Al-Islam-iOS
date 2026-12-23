@@ -540,8 +540,8 @@ enum AskAIDepth {
         if !similar.isEmpty { sentences.append("It is narrated in similar words in \(list(Array(similar))).") }
         if sentences.isEmpty, sameBookCount > 0, let book = HadithCatalogBook.bySlug[ownSlug] {
             sentences.append(sameBookCount == 1
-                             ? "\(book.englishTitle) records it in one other narration."
-                             : "\(book.englishTitle) records it in \(sameBookCount) other narrations.")
+                             ? "\(book.markedTitle) records it in one other narration."
+                             : "\(book.markedTitle) records it in \(sameBookCount) other narrations.")
         }
         return sentences.isEmpty ? nil : sentences.joined(separator: " ")
     }

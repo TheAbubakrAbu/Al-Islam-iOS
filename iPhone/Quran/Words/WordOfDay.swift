@@ -548,7 +548,8 @@ struct WordOfDayIndexView: View {
     private var shown: [Row] {
         let folded = settings.cleanSearch(query, whitespace: true)
         guard !folded.isEmpty else { return rows }
-        return rows.filter { $0.key.contains(folded) }
+        let spellings = LatinSpelling.alternatives(of: folded)
+        return rows.filter { $0.key.containsAny(of: spellings) }
     }
 
     private var todayID: String? { WordOfDayStore.shared.entryIfLoaded()?.id }

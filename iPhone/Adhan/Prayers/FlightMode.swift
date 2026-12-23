@@ -318,6 +318,13 @@ extension FlightTimeline {
     /// How long a fix's own speed and height are taken as the aircraft's: a cruise holds both.
     static let fixHolds: TimeInterval = 20 * 60
 
+    /// `now`, held inside the flight: just off the ground before the takeoff, just above it after the
+    /// landing. Past its landing time and not yet known to be down, a plane has no `reading` of its own,
+    /// and what fell back on the phone's last city was back where the flight began.
+    func lastMomentAloft(at now: Date) -> Date {
+        max(min(now, landing.addingTimeInterval(-1)), takeoff.addingTimeInterval(1))
+    }
+
     /// Where the aircraft is at `now`: on the route, which passes through the newest fix and
     /// carries on from it. Nil on the ground at either end.
     func reading(at now: Date) -> FlightReading? {
@@ -483,6 +490,17 @@ final class FlightMode: ObservableObject {
     /// A position with no speed that would mean the flight is over, waiting for a second one from
     /// the same place (`saysLanded`).
     private var landingHint: (point: FlightCoordinate, time: Date)?
+    /// When the phone turned up on the ground somewhere only a plane could have taken it, with
+    /// nothing heard on the way (`crossedByAir`).
+    private var crossedAt: Date?
+
+    /// A flight taken for over, kept a while in case its plane is still in the air: late, with the
+    /// landing gone by on the clock alone, or put down by a reading that was wrong.
+    private struct Finished: Codable {
+        var plan: FlightPlan
+        var at: Date
+        var byClock: Bool
+    }
 
     private init() {
         plan = Self.storedPlan()
@@ -629,11 +647,23 @@ final class FlightMode: ObservableObject {
     /// Whether the flight says what Traveling Mode is, and the distance from home does not
     /// (`Settings.checkIfTraveling`): from the takeoff until the landing. Paused on the way too: the
     /// last place on record is then still the city left behind, and "you are back home" would be said
-    /// over the ocean.
+    /// over the ocean. And just landed, until that place has caught up (`touchdown`).
     var holdsTravelingMode: Bool {
-        guard let plan else { return false }
+        guard let plan else { return awaitsLandedPlace }
         if plan.isPaused { return plan.turnedTravelOn != nil }
         return status(at: Date()) == .inFlight || (plan.isWaiting && plan.turnedTravelOn != nil)
+    }
+
+    /// Where the flight that just ended came down. The app's own place follows seconds later, once the
+    /// new city has a name, and until then the distance from home is the old city's: "You are back in
+    /// Irvine" was said in New York (seen 2026-12-22).
+    private var touchdown: (point: FlightCoordinate, at: Date)?
+
+    private var awaitsLandedPlace: Bool {
+        guard let touchdown, abs(Date().timeIntervalSince(touchdown.at)) < 10 * 60,
+              let here = settings.currentLocation, here.latitude != 1000, here.longitude != 1000 else { return false }
+        return FlightGeometry.distance(from: FlightCoordinate(latitude: here.latitude, longitude: here.longitude),
+                                       to: touchdown.point) > 50_000
     }
 
     /// How far from its city an airport can be and still be the one the phone would fly from.
@@ -745,6 +775,7 @@ final class FlightMode: ObservableObject {
         }
         guard !starting, Settings.isAppProcess, settings.flightAutomatic,
               now.timeIntervalSince1970 > UserDefaults.standard.double(forKey: Self.lostDeclinedKey),
+              !hasJustLanded(at: now),
               let ground = lostContact(at: now) else { return nil }
         return .lost(ground.place)
     }
@@ -752,6 +783,13 @@ final class FlightMode: ObservableObject {
     /// Notes a place the phone was seen at on the ground, and puts away whatever said it was flying.
     private func noteGround(at point: FlightCoordinate, accuracy: Double, time: Date) {
         if let last = sightings.last, time < last.time { return }
+        if let last = sightings.last, Self.crossedByAir(from: last, to: point, at: time) { crossedAt = time }
+        if crossedAt == time || lastAloft != nil { noteLanding(at: time) }
+        if let landed = arrival, landed.adopted {
+            // Where it landed was taken on trust, and this is the phone's own word.
+            let isThere = landed.place.map { FlightGeometry.distance(from: point, to: $0.coordinate) < 150_000 } ?? false
+            arrival = Arrival(place: isThere ? landed.place : nil, at: landed.at)
+        }
         let here = settings.currentLocation.flatMap { place -> Location? in
             let known = FlightCoordinate(latitude: place.latitude, longitude: place.longitude)
             return FlightGeometry.distance(from: known, to: point) < 30_000 && !place.city.contains("(") ? place : nil
@@ -776,15 +814,40 @@ final class FlightMode: ObservableObject {
             sightingsSavedAt = time
             Self.save(sightings, Self.sightingsKey)
         }
-        if lastAloft != nil || Self.stored(FlightPlan.self, Self.endedPlanKey) != nil {
+        let defaults = UserDefaults.standard
+        if defaults.object(forKey: Self.finishedKey) != nil { defaults.removeObject(forKey: Self.finishedKey) }
+        if lastAloft != nil || defaults.object(forKey: Self.endedPlanKey) != nil || defaults.object(forKey: Self.startDeclinedKey) != nil {
             // Down again: a flight ended by hand is over, and the next one may turn itself on.
             lastAloft = nil
             aloftSince = nil
-            let defaults = UserDefaults.standard
-            defaults.removeObject(forKey: Self.lastAloftKey)
-            defaults.removeObject(forKey: Self.endedPlanKey)
+            for key in [Self.lastAloftKey, Self.endedPlanKey, Self.startDeclinedKey] { defaults.removeObject(forKey: key) }
             if settings.flightAskSnoozedUntil != 0 { settings.flightAskSnoozedUntil = 0 }
         }
+    }
+
+    /// Whether only a plane covers the way from one place on the ground to another in the time: faster
+    /// than any train from door to door, or a very long way at a motorway's pace. From an airport's own
+    /// terminals less is enough; from anywhere else it may be the fast train to the airport.
+    private static func crossedByAir(from last: Sighting, to point: FlightCoordinate, at time: Date) -> Bool {
+        let distance = FlightGeometry.distance(from: last.coordinate, to: point)
+        let elapsed = time.timeIntervalSince(last.time)
+        guard distance > 150_000, elapsed > 0 else { return false }
+        let pace = distance / elapsed
+        if pace > 90 || (distance > 700_000 && pace > 25) { return true }
+        guard pace > 15, last.accuracy <= 3_000, let airport = Airports.nearest(to: last.coordinate, within: 4_000) else { return false }
+        return airport.size != "S"
+    }
+
+    private func noteLanding(at time: Date) {
+        UserDefaults.standard.set(time.timeIntervalSince1970, forKey: Self.landedKey)
+    }
+
+    /// Off a plane within the last hour and a half. At an airport then, the phone is on its way out
+    /// or to another gate, and "Flying Today?" is a question about the flight that just ended. Still
+    /// there after that, it is a connection.
+    private func hasJustLanded(at time: Date) -> Bool {
+        let since = time.timeIntervalSince1970 - UserDefaults.standard.double(forKey: Self.landedKey)
+        return since >= 0 && since < 90 * 60
     }
 
     private func noteAloft(_ fix: FlightFix) {
@@ -812,12 +875,38 @@ final class FlightMode: ObservableObject {
     private static let lastAloftKey = "flightLastAloft"
     private static let endedPlanKey = "flightEndedPlan"
     private static let lostDeclinedKey = "flightLostDeclinedUntil"
+    private static let finishedKey = "flightFinished"
+    /// Ended by hand in the air: nothing turns itself on until then, or until the phone is down.
+    private static let startDeclinedKey = "flightStartDeclinedUntil"
+    private static let landedKey = "flightLandedAt"
 
     /// A flight ended by hand in the air, until it is due to land: what Turn On brings back.
     private static func endedPlan(at now: Date) -> FlightPlan? {
         guard let plan = stored(FlightPlan.self, endedPlanKey) else { return nil }
         // The last twenty minutes are when somebody already on the ground ends a flight by hand.
         return now < plan.landing.addingTimeInterval(-20 * 60) ? plan : nil
+    }
+
+    /// The flight the clock has just ended, with nothing heard from the ground since, for somebody who
+    /// turns Flight Mode on again: the plane is late, and its landing is still ahead.
+    private static func latePlan(at now: Date) -> FlightPlan? {
+        guard let last = stored(Finished.self, finishedKey), last.byClock, now.timeIntervalSince(last.at) < 90 * 60 else { return nil }
+        var plan = last.plan
+        plan.setLandingAhead(of: now)
+        return plan
+    }
+
+    /// The flight taken for over, if this fix in the air is still that flight: on its way, or circling
+    /// where it lands. Heading away from there it is the next one.
+    private static func unfinishedPlan(seenIn fix: FlightFix) -> FlightPlan? {
+        guard let last = stored(Finished.self, finishedKey) else { return nil }
+        let since = fix.time.timeIntervalSince(last.at)
+        guard since > -60, since < (last.byClock ? 90 : 30) * 60 else { return nil }
+        guard let destination = last.plan.destination else { return last.plan }
+        let left = FlightGeometry.distance(from: fix.coordinate, to: destination.coordinate)
+        let toward = FlightGeometry.bearing(from: fix.coordinate, to: destination.coordinate)
+        let off = fix.course.map { abs(($0 - toward + 540).truncatingRemainder(dividingBy: 360) - 180) } ?? 0
+        return left < 100_000 || (left < 300_000 && off < 100) || isOnTheWay(fix, of: last.plan) ? last.plan : nil
     }
 
     // MARK: - Starting, changing, ending
@@ -837,7 +926,7 @@ final class FlightMode: ObservableObject {
     /// the ground (or from `origin`, when the traveler chose one) and waits for the first fix in
     /// the air. A flight ended by hand on the way is picked up where it was, details and all.
     func turnOn(from origin: FlightPlace? = nil, now: Date = Date()) {
-        let ended = Self.endedPlan(at: now)
+        let ended = Self.endedPlan(at: now) ?? Self.latePlan(at: now)
         let question = airportQuestion
         if let code = question?.airport.code {
             // Said yes here: its banner is wanted, however often it went unanswered before.
@@ -930,8 +1019,9 @@ final class FlightMode: ObservableObject {
     }
 
     private func forgetEndedPlan() {
-        UserDefaults.standard.removeObject(forKey: Self.endedPlanKey)
-        UserDefaults.standard.removeObject(forKey: Self.lostDeclinedKey)
+        for key in [Self.endedPlanKey, Self.lostDeclinedKey, Self.finishedKey, Self.startDeclinedKey] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
     }
 
     /// When a plane now at `fix` left `origin`, worked back from the distance: a climb covers
@@ -1042,7 +1132,7 @@ final class FlightMode: ObservableObject {
     func aircraftLocation(at now: Date = Date()) -> Location? {
         guard status == .inFlight, let timeline else { return nil }
         if let held = heldAircraft, held.plan == timeline.plan, abs(now.timeIntervalSince(held.at)) < 10 { return held.location }
-        guard let place = timeline.reading(at: now)?.coordinate else { return nil }
+        guard let place = timeline.reading(at: timeline.lastMomentAloft(at: now))?.coordinate else { return nil }
         let location = Location(city: String(localized: "In the air"), latitude: place.latitude, longitude: place.longitude)
         heldAircraft = (now, timeline.plan, location)
         return location
@@ -1100,18 +1190,28 @@ final class FlightMode: ObservableObject {
             // On for a day with no fix in the air: nothing to say, and nothing was changed.
             break
         case .byHand:
-            // Ended by hand in the air, the next fix would turn it straight back on.
-            settings.flightAskSnoozedUntil = now.addingTimeInterval(12 * 60 * 60).timeIntervalSince1970
-            if hadFlown || flyingByTheClock || seemsAirborne(at: now), !finished.isWaiting { Self.save(finished, Self.endedPlanKey) }
+            // No airport asks for the rest of the day. Ended in the air, the next fix would also turn it
+            // straight back on. (Ended at the gate it may: that was no answer about being in the air.)
+            let until = now.addingTimeInterval(12 * 60 * 60).timeIntervalSince1970
+            settings.flightAskSnoozedUntil = until
+            if hadFlown || flyingByTheClock || seemsAirborne(at: now) {
+                UserDefaults.standard.set(until, forKey: Self.startDeclinedKey)
+                if !finished.isWaiting { Self.save(finished, Self.endedPlanKey) }
+            }
         case let .fix(fix):
             // The phone knows where it is, and the location pipeline commits that fix next.
-            var place = isNear(fix, finished.destination) ? finished.destination : nil
+            touchdown = (fix.coordinate, now)
+            var place = Self.isWhereItLands(fix.coordinate, of: finished) ? finished.destination : nil
             if place == nil, hadFlown {
                 place = Airports.nearest(to: fix.coordinate, within: Self.airportReach)?.place
             }
             let landed = Arrival(place: place, at: fix.time)
             arrival = landed
-            if hadFlown || place != nil { settings.notifyLanded(landed) }
+            if hadFlown || place != nil {
+                noteLanding(at: fix.time)
+                settings.notifyLanded(landed)
+            }
+            if hadFlown { Self.save(Finished(plan: finished, at: fix.time, byClock: false), Self.finishedKey) }
         case .clock:
             settleByClock(finished)
         }
@@ -1125,9 +1225,13 @@ final class FlightMode: ObservableObject {
         settings.fetchPrayerTimes(force: true, notification: true)
     }
 
-    private func isNear(_ fix: FlightFix, _ place: FlightPlace?) -> Bool {
-        guard let place else { return false }
-        return FlightGeometry.distance(from: fix.coordinate, to: place.coordinate) < 150_000
+    /// Whether a point is where a flight lands: in reach of the destination, and not nearer to where it
+    /// left from (Los Angeles to San Diego is 175 km, and a home between them is neither).
+    private static func isWhereItLands(_ point: FlightCoordinate, of plan: FlightPlan) -> Bool {
+        guard let destination = plan.destination else { return false }
+        let left = FlightGeometry.distance(from: point, to: destination.coordinate)
+        guard left < 150_000 else { return false }
+        return plan.origin.map { left < FlightGeometry.distance(from: point, to: $0.coordinate) } ?? true
     }
 
     /// The landing time has passed and no fix on the ground has said so. Where is the phone?
@@ -1141,20 +1245,35 @@ final class FlightMode: ObservableObject {
     private func settleByClock(_ finished: FlightPlan) {
         guard let destination = finished.destination else { return }
         let landing = finished.landing
+        // With a speed or without: at home the phone is on Wi-Fi, and that is its own word too. Only a
+        // flight that was seen in the air doubts one that comes with no mobile signal from somewhere
+        // else, which is what a cabin's Wi-Fi gives.
+        let word = { [weak self] () -> FlightCoordinate? in
+            guard let last = self?.lastPosition, last.time > landing.addingTimeInterval(-10 * 60),
+                  last.isSure || finished.everAloft != true || Self.isWhereItLands(last.point, of: finished) else { return nil }
+            return last.point
+        }
         let decide = { [weak self] in
             guard let self, self.plan == nil else { return }
-            if let fix = self.lastFix, fix.time > landing.addingTimeInterval(-10 * 60) {
-                self.arrival = Arrival(place: self.isNear(fix, destination) ? destination : nil, at: Date())
+            if let point = word() {
+                self.touchdown = (point, Date())
+                let isThere = Self.isWhereItLands(point, of: finished)
+                if isThere { self.noteLanding(at: Date()) }
+                self.arrival = Arrival(place: isThere ? destination : nil, at: Date())
                 return
             }
+            self.noteLanding(at: Date())
             self.settings.adoptFlightDestination(destination)
             self.arrival = Arrival(place: destination, adopted: true, at: Date())
             self.settings.fetchPrayerTimes(force: true, notification: true)
         }
-        if let fix = lastFix, fix.time > landing.addingTimeInterval(-10 * 60) {
+        if word() != nil {
             decide()
             return
         }
+        // Not known yet, and nothing is decided from the city left behind meanwhile.
+        touchdown = (destination.coordinate, Date())
+        Self.save(Finished(plan: finished, at: Date(), byClock: true), Self.finishedKey)
         settings.refreshLocationIfStale(olderThan: 0)
         DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: decide)
     }
@@ -1338,9 +1457,10 @@ final class FlightMode: ObservableObject {
                 askForFix(now: now)
                 return
             }
-        } else if now > plan.landing.addingTimeInterval(plan.departureIsGuess == true && plan.anchor == nil ? 60 * 60 : 20 * 60) {
+        } else if now > plan.landing.addingTimeInterval(plan.departureIsGuess == true && plan.anchor == nil ? 60 * 60 : 20 * 60),
+                  recentAloft(at: now, within: 10 * 60) == nil {
             // Twenty minutes past wheels-down the traveler is at the gate. An hour, when even the
-            // takeoff was a guess.
+            // takeoff was a guess. Never while the GPS says otherwise.
             end(arrived: true)
             return
         }
@@ -1365,8 +1485,11 @@ final class FlightMode: ObservableObject {
         }
         let anchor = plan.anchor.map { now.timeIntervalSince($0.time) } ?? .infinity
         // Coming down, and until something says it is down: closer together, so the landing is
-        // noticed on the runway and not at the hotel.
-        if plan.hasDestination, plan.landing.timeIntervalSince(now) < 40 * 60 { return min(anchor, fix) >= 3 * 60 }
+        // noticed on the runway and not at the hotel. Every minute while the plane is low or slow, and
+        // always with nowhere to land chosen: a flight that turned itself on starts like that, and
+        // nothing else would say its landing is near.
+        if let last = plan.anchor, last.speed < 150 || (last.altitude ?? .infinity) < 5_000 { return min(anchor, fix) >= 50 }
+        if !plan.hasDestination || plan.landing.timeIntervalSince(now) < 40 * 60 { return min(anchor, fix) >= 3 * 60 }
         return anchor > 10 * 60 && fix >= 120
     }
 
@@ -1386,9 +1509,9 @@ final class FlightMode: ObservableObject {
     /// own (`Settings.searchForFlightFix`): kept on until a fix arrives, whatever the network says.
     /// (It used to go through `refreshLocationIfStale`, whose bursts stop after 90 seconds and
     /// which asks only once, at coarse accuracy, when a plane's Wi-Fi makes the phone look online.)
-    private func askForFix(now: Date = Date()) {
+    private func askForFix(now: Date = Date(), atOnce: Bool = false) {
         guard Settings.isAppProcess else { return }
-        guard wantsFix(at: now) else {
+        guard atOnce || wantsFix(at: now) else {
             if searchingSince != nil { searchingSince = nil }
             return
         }
@@ -1400,6 +1523,14 @@ final class FlightMode: ObservableObject {
         } else if searchingSince != nil {
             searchingSince = nil
         }
+    }
+
+    /// The phone has a network again (`Settings.ensureNetworkMonitorStarted`). On a flight that is
+    /// mostly airplane mode coming off with the wheels down, so where it is gets looked at now, and not
+    /// when the next position is due.
+    func signalReturned(now: Date = Date()) {
+        guard status(at: now) == .inFlight || plan?.isWaiting == true, plan?.isPaused != true else { return }
+        askForFix(now: now, atOnce: true)
     }
 
     /// When the search now running, or the last one, began.
@@ -1414,8 +1545,15 @@ final class FlightMode: ObservableObject {
         askForFix()
     }
 
-    /// When the phone last had a position of any kind, with a speed or without.
-    private var lastPositionAt: Date?
+    /// The phone's last position of any kind, with a speed or without. Sure when it came with a speed,
+    /// or with a mobile signal: a cabin's Wi-Fi can answer with somewhere else.
+    private var lastPosition: (point: FlightCoordinate, time: Date, isSure: Bool)?
+    private var lastPositionAt: Date? { lastPosition?.time }
+
+    private func notePosition(_ point: FlightCoordinate, time: Date, isSure: Bool) {
+        if let last = lastPosition, time < last.time { return }
+        lastPosition = (point, time, isSure)
+    }
 
     /// How long the GPS has been looking with nothing to show for it, for the screens that say
     /// so. Before the flight has been in the air, a phone that still knows where it is (Wi-Fi,
@@ -1485,7 +1623,6 @@ final class FlightMode: ObservableObject {
         guard Settings.isAppProcess,
               location.horizontalAccuracy > 0, location.horizontalAccuracy <= 5_000,
               abs(location.timestamp.timeIntervalSinceNow) <= 120 else { return }
-        lastPositionAt = location.timestamp
         let point = FlightCoordinate(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude)
         guard location.speed >= 0 else {
             // No speed: a position from Wi-Fi or cell towers (most fixes indoors, and every one a
@@ -1506,15 +1643,34 @@ final class FlightMode: ObservableObject {
         if searchingSince != nil { searchingSince = nil }
         defer { updateOffer(now: max(fix.time, Date())) }
         lastFix = fix
+        notePosition(fix.coordinate, time: fix.time, isSure: true)
         if Self.isAirborne(speed: fix.speed, altitude: fix.altitude) {
             noteInTheAir(fix)
         } else if fix.speed < 45 {
             // A drive counts as leaving the airport; a takeoff roll and the climb after it do not.
             noteAway(at: fix.coordinate, accuracy: accuracy, time: fix.time)
             guard fix.speed < 30 else { return }
+            guard isOnTheGround(fix, accuracy: accuracy) else {
+                // Rough, it is worth what a position from a tower is: a second one has to agree.
+                if (fix.altitude ?? 0) < Self.highestGround {
+                    note(position: fix.coordinate, accuracy: accuracy, time: fix.time, hasSignal: Settings.hasCellular)
+                }
+                return
+            }
             noteGround(at: fix.coordinate, accuracy: accuracy, time: fix.time)
             noteOnTheGround(fix)
         }
+    }
+
+    /// No airport, and no town, stands higher than this.
+    private static let highestGround = 5_500.0
+
+    /// Whether a slow fix can be believed that the phone is on the ground. On a flight one bad reading
+    /// would end it and throw away what was typed, so there it has to be sharp, and not at a height
+    /// where nothing stands still.
+    private func isOnTheGround(_ fix: FlightFix, accuracy: Double) -> Bool {
+        let isFlying = lastAloft != nil || plan.map { !$0.isWaiting && !$0.isPaused && fix.time > $0.takeoff } ?? false
+        return !isFlying || (accuracy <= 200 && (fix.altitude ?? 0) < Self.highestGround)
     }
 
     // MARK: In the air
@@ -1528,13 +1684,25 @@ final class FlightMode: ObservableObject {
             aloftSince = nil
         }
         let earlier = aloftSince
+        // Read first: a first word from the air notes the ground it left, which puts this away.
+        let unfinished = plan == nil ? Self.unfinishedPlan(seenIn: fix) : nil
         noteAloft(fix)
         // Moved up from a climb too slow to prove anything, and every few minutes of a long run.
         if earlier.map({ $0.speed < 130 || fix.time.timeIntervalSince($0.time) > 5 * 60 }) ?? true { aloftSince = fix }
         landingHint = nil
 
         guard var plan else {
-            guard settings.flightAutomatic, fix.time.timeIntervalSince1970 > settings.flightAskSnoozedUntil else { return }
+            if var plan = unfinished {
+                // Taken for landed, and here it is: the same flight goes on, whoever turned it on.
+                arrival = nil
+                forgetEndedPlan()
+                if plan.turnedTravelOn == true { plan.turnedTravelOn = nil }
+                Self.reanchor(&plan, on: fix)
+                store(plan)
+                return
+            }
+            guard settings.flightAutomatic,
+                  fix.time.timeIntervalSince1970 > UserDefaults.standard.double(forKey: Self.startDeclinedKey) else { return }
             if Self.isSurelyFlying(fix, after: earlier) {
                 startItself(from: fix)
             } else if earlier == nil {
@@ -1619,6 +1787,7 @@ final class FlightMode: ObservableObject {
     /// whether the phone has a mobile network, which it does not at cruise.
     func note(position point: FlightCoordinate, accuracy: Double, time: Date, hasSignal: Bool, settled: Bool = false) {
         defer { updateOffer(now: max(time, Date())) }
+        notePosition(point, time: time, isSure: hasSignal || settled)
         noteAway(at: point, accuracy: accuracy, time: time)
         guard accuracy > 0, accuracy <= 3_000 else { return }
 
@@ -1635,7 +1804,12 @@ final class FlightMode: ObservableObject {
         } else if let last = sightings.last {
             // A jump no plane covers is an address and not a place.
             let moved = FlightGeometry.distance(from: last.coordinate, to: point)
-            if moved > 100_000, moved > 300 * max(0, time.timeIntervalSince(last.time)) { believed = false }
+            if moved > 100_000, moved > 300 * max(0, time.timeIntervalSince(last.time)) {
+                believed = false
+            } else if !hasSignal, !settled, plan?.isWaiting == true, Self.crossedByAir(from: last, to: point, at: time) {
+                // The other end of the flight, or a cabin's Wi-Fi: a second one from there says which.
+                believed = isSecondWord(at: point, time: time)
+            }
         }
         guard believed else { return }
         landingHint = nil
@@ -1653,6 +1827,11 @@ final class FlightMode: ObservableObject {
                 && time > plan.landing.addingTimeInterval(-45 * 60)
         } ?? false
         guard hasSignal || expected else { return false }
+        return isSecondWord(at: point, time: time)
+    }
+
+    /// Whether the phone has said it is here before, a minute or more ago.
+    private func isSecondWord(at point: FlightCoordinate, time: Date) -> Bool {
         if let hint = landingHint, FlightGeometry.distance(from: hint.point, to: point) < 3_000 {
             let gap = time.timeIntervalSince(hint.time)
             if gap >= 60, gap <= 45 * 60 { return true }
@@ -1666,10 +1845,20 @@ final class FlightMode: ObservableObject {
     private func noteOnTheGround(_ fix: FlightFix) {
         guard var plan else { return }
         let here = fix.coordinate
+        let crossed = crossedAt == fix.time
 
         if plan.isPaused {
             let away = plan.origin.map { FlightGeometry.distance(from: here, to: $0.coordinate) > 40_000 } ?? true
-            if plan.everAloft == true, away { finish(.expired) }
+            if plan.everAloft == true || crossed, away { finish(.expired) }
+            return
+        }
+
+        // Flown with nothing heard on the way: the flight that was waiting to be found, or one typed for
+        // a later date than it left on.
+        if crossed, plan.isWaiting || (fix.time < plan.takeoff && Self.isWhereItLands(here, of: plan)) {
+            plan.everAloft = true
+            self.plan = plan
+            finish(.fix(fix))
             return
         }
 
@@ -1688,6 +1877,8 @@ final class FlightMode: ObservableObject {
                 // it the phone still is.
                 if plan.originIsTheirs == true, moved > 40_000 { return }
                 if moved > 700_000, elapsed > 0, moved / elapsed > 25 {
+                    plan.everAloft = true
+                    self.plan = plan
                     finish(.fix(fix))
                     return
                 }
@@ -1702,7 +1893,9 @@ final class FlightMode: ObservableObject {
             return
         }
 
-        let atOrigin = plan.origin.map { FlightGeometry.distance(from: here, to: $0.coordinate) < 40_000 } ?? false
+        let fromOrigin = plan.origin.map { FlightGeometry.distance(from: here, to: $0.coordinate) } ?? .infinity
+        let atOrigin = fromOrigin < 40_000
+        let isThere = Self.isWhereItLands(here, of: plan)
         let printedTakeoff = plan.departure.addingTimeInterval(plan.detected ? 0 : FlightPlan.taxiOut)
         if atOrigin, plan.anchor == nil {
             if fix.time > printedTakeoff.addingTimeInterval(6 * 60 * 60) {
@@ -1719,14 +1912,23 @@ final class FlightMode: ObservableObject {
         }
         // An origin nobody chose, and the phone on the ground a drive away from it: the guess was
         // the wrong airport, not a landing.
-        if plan.anchor == nil, plan.originIsTheirs != true, plan.departureIsGuess == true,
-           fix.time < printedTakeoff.addingTimeInterval(6 * 60 * 60), !isNear(fix, plan.destination),
-           let origin = plan.origin, FlightGeometry.distance(from: here, to: origin.coordinate) < 300_000,
+        if plan.anchor == nil, !crossed, plan.originIsTheirs != true, plan.departureIsGuess == true,
+           fix.time < printedTakeoff.addingTimeInterval(6 * 60 * 60), !isThere, fromOrigin < 300_000,
            let place = Self.groundPlace(at: fix, named: settings.currentLocation?.displayCity, country: settings.currentCountryCode) {
             plan.origin = place
             plan.originSeenAt = fix.time
             plan.holdUntil = max(plan.takeoff, fix.time.addingTimeInterval(5 * 60))
             store(plan.withFreshEstimate())
+            return
+        }
+        // Never seen in the air, and the phone a drive from where it leaves: the flight is late and the
+        // traveler not at the airport yet. It slides, as it does at the gate.
+        if plan.anchor == nil, plan.everAloft != true, !crossed, !isThere, fromOrigin < 300_000,
+           fix.time < printedTakeoff.addingTimeInterval(6 * 60 * 60) {
+            if fix.time > plan.takeoff.addingTimeInterval(-60) {
+                plan.holdUntil = fix.time.addingTimeInterval(5 * 60)
+                store(plan)
+            }
             return
         }
         // On the ground and not at the origin, once the flight has been in the air: it has landed
@@ -1833,8 +2035,12 @@ final class FlightMode: ObservableObject {
         guard Settings.isAppProcess, plan == nil, airportQuestion == nil, settings.flightAutomatic,
               abs(time.timeIntervalSinceNow) < 60 * 60,
               time.timeIntervalSince1970 > settings.flightAskSnoozedUntil else { return false }
-        // Once a visit: a second settling inside the same wait at the gate asks nothing.
-        return time.timeIntervalSince1970 - UserDefaults.standard.double(forKey: Self.lastAirportQuestionKey) > 12 * 60 * 60
+        guard !hasJustLanded(at: time) else { return false }
+        // Once a visit: a second settling inside the same wait at the gate asks nothing. A landing since
+        // then makes it another airport, and another flight.
+        let defaults = UserDefaults.standard
+        let asked = defaults.double(forKey: Self.lastAirportQuestionKey)
+        return time.timeIntervalSince1970 - asked > 12 * 60 * 60 || defaults.double(forKey: Self.landedKey) > asked
     }
 
     /// Raises the card about `airport`. False when it may not be asked about (answered lately,
@@ -1848,6 +2054,8 @@ final class FlightMode: ObservableObject {
             defaults.removeObject(forKey: key)
         }
         airportQuestion = AirportQuestion(airport: airport.place, seenAt: time)
+        // The last flight's news gives way to the next one's question.
+        if arrival != nil { arrival = nil }
         updateOffer(now: max(time, Date()))
         return true
     }
@@ -1938,10 +2146,13 @@ final class FlightMode: ObservableObject {
         lastSearchForAPlane = nil
         searchingSince = nil
         searchBeganAt = nil
-        lastPositionAt = nil
+        lastPosition = nil
+        crossedAt = nil
+        touchdown = nil
         for key in [Self.pendingAirportKey, Self.lastAirportQuestionKey, Self.declinedAirportsKey,
                     Self.airportBannerDueKey, Self.ignoredAirportsKey, Self.airportVisitKey, Self.airportSureKey,
-                    Self.sightingsKey, Self.lastAloftKey, Self.endedPlanKey, Self.lostDeclinedKey] {
+                    Self.sightingsKey, Self.lastAloftKey, Self.endedPlanKey, Self.lostDeclinedKey,
+                    Self.finishedKey, Self.startDeclinedKey, Self.landedKey] {
             UserDefaults.standard.removeObject(forKey: key)
         }
         updateStatus()

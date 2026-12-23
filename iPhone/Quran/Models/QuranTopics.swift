@@ -184,12 +184,15 @@ final class QuranTopicsStore: @unchecked Sendable {
         case .index:
             var byLetter: [String: [Topic]] = [:]
             for root in roots where !root.ayahs.isEmpty || !(table.children[root.id] ?? []).isEmpty {
-                let first = root.name.uppercased().first.map(String.init) ?? "#"
+                // By its first letter without marks: "ʿĀd" files under A, "Ṣāliḥ" under S.
+                let first = root.name.foldingLatinDiacritics.uppercased().first.map(String.init) ?? "#"
                 let letter = first.rangeOfCharacter(from: .letters) != nil ? first : "#"
                 byLetter[letter, default: []].append(root)
             }
             for letter in byLetter.keys.sorted() {
-                let members = (byLetter[letter] ?? []).sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+                let members = (byLetter[letter] ?? []).sorted {
+                    $0.name.foldingLatinDiacritics.localizedCaseInsensitiveCompare($1.name.foldingLatinDiacritics) == .orderedAscending
+                }
                 built.append(Section(title: letter, topics: members))
             }
         }
@@ -232,20 +235,21 @@ final class QuranTopicsStore: @unchecked Sendable {
         }
         let folds = foldedTopics ?? []
         lock.unlock()
+        let spellings = LatinSpelling.alternatives(of: folded)
         var hits: [(topic: Topic, name: String)] = []
         for (index, topic) in table.topics.enumerated() where !topic.ayahs.isEmpty && folds.indices.contains(index) {
             let fold = folds[index]
-            if fold.name.contains(folded) || (!fold.arabic.isEmpty && fold.arabic.contains(folded))
-                || (!fold.description.isEmpty && fold.description.contains(folded)) {
+            if fold.name.containsAny(of: spellings) || (!fold.arabic.isEmpty && fold.arabic.contains(folded))
+                || (!fold.description.isEmpty && fold.description.containsAny(of: spellings)) {
                 hits.append((topic, fold.name))
             }
         }
         // Exact-name matches first, then the ones that start with the query, then by coverage.
         hits.sort { a, b in
             let an = a.name, bn = b.name
-            let aExact = an == folded, bExact = bn == folded
+            let aExact = spellings.contains(an), bExact = spellings.contains(bn)
             if aExact != bExact { return aExact }
-            let aPrefix = an.hasPrefix(folded), bPrefix = bn.hasPrefix(folded)
+            let aPrefix = spellings.contains(where: an.hasPrefix), bPrefix = spellings.contains(where: bn.hasPrefix)
             if aPrefix != bPrefix { return aPrefix }
             return a.topic.ayahs.count > b.topic.ayahs.count
         }
@@ -369,11 +373,12 @@ final class AyahThemesStore: @unchecked Sendable {
         }
         let folds = foldedTitles ?? [:]
         lock.unlock()
+        let spellings = LatinSpelling.alternatives(of: folded)
         var hits: [Theme] = []
         search: for surah in table.keys.sorted() {
             let themes = table[surah] ?? []
             let titles = folds[surah] ?? []
-            for (index, theme) in themes.enumerated() where titles.indices.contains(index) && titles[index].contains(folded) {
+            for (index, theme) in themes.enumerated() where titles.indices.contains(index) && titles[index].containsAny(of: spellings) {
                 hits.append(theme)
                 if hits.count >= limit { break search }
             }

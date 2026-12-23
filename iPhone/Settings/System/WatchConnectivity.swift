@@ -613,6 +613,12 @@ extension Settings {
         // Tilawa Guide). Absent while the watch has nothing to report: "no opinion", never a delete.
         let activity = ActivityLog.shared.mirrorPayload()
         if !activity.isEmpty { dict[Self.watchActivityKey] = activity }
+        #if HAS_ADHAN
+        // A yes to the Rakah Counter's "Did you pray Dhuhr?", for the phone's tracker
+        // (RakahTrackerLink.swift). The same rule: absent until there is one.
+        let rakahAnswers = RakahWatchAnswers.payload
+        if !rakahAnswers.isEmpty { dict[Self.watchRakahAnswersKey] = rakahAnswers }
+        #endif
         #endif
 
         // @AppStorage settings - likewise only keys that have been explicitly written.
@@ -671,6 +677,13 @@ extension Settings {
         if let activity = dict[Self.watchActivityKey] as? [String: [String: Int]] {
             ActivityLog.shared.mergeWatchDays(activity)
         }
+        #if HAS_ADHAN
+        // The watch's answers to the Rakah Counter's question: marks in the tracker, each taken once
+        // (`applyWatchRakahAnswers`). The tracker's own write refreshes what shows it.
+        if let answers = dict[Self.watchRakahAnswersKey] {
+            applyWatchRakahAnswers(answers)
+        }
+        #endif
         #endif
 
         let store = UserDefaults.standard

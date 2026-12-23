@@ -204,7 +204,7 @@ struct NameOfAllahProvider: TimelineProvider {
     }
 
     private func sample() -> NameOfAllahEntry {
-        NameOfAllahEntry(date: Date(), number: 1, arabic: "الرَّحمَٰن", transliteration: "Ar-Rahman",
+        NameOfAllahEntry(date: Date(), number: 1, arabic: "الرَّحمَٰن", transliteration: "Ar-Raḥmān",
                          meaning: "The Entirely Merciful",
                          living: "Meet people with more mercy than they have earned from you, because that is exactly how you are being dealt with.",
                          fontName: nil, accentColor: DailyWidgetShared.accent)

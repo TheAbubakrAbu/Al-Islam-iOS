@@ -581,8 +581,10 @@ struct SkyCard: View {
             // One look fades into the other under the card's button.
             if let dialDay {
                 ZStack {
-                    Color.black.opacity(pageSky ? 0.30 : 0.22)
-                        .allowsHitTesting(false)
+                    Group {
+                        if pageSky { SkyPageCard() } else { Color.black.opacity(0.22) }
+                    }
+                    .allowsHitTesting(false)
 
                     dial(dialDay, isNight: SkyStars.opacity(forPeriod: skyPeriod) > 0.4, weather: weather)
                 }
@@ -597,8 +599,10 @@ struct SkyCard: View {
                     // two colors the user picked - a pale midday cyan included. The top band now fades out at 40%
                     // rather than 26%: the columns' "Started at" lines sit at about 30%, just past where it used
                     // to end (2.4:1 on a midday blue). The sun's peak, at 34%, is dimmed by about 7%.
-                    Self.scrim
-                        .allowsHitTesting(false)
+                    Group {
+                        if pageSky { SkyPageScrim() } else { Self.scrim }
+                    }
+                    .allowsHitTesting(false)
 
                     content
                 }
@@ -621,8 +625,9 @@ struct SkyCard: View {
                 if scrubber.isScrubbing {
                     scrubReadout
                 } else if let weather {
-                    weatherChip(weather)
-                        .padding(.top, 6)
+                    // On the line of the two eyebrows: 12 above it, and half its own height.
+                    weatherPills(weather)
+                        .frame(height: 37)
                 }
             }
         }
@@ -637,10 +642,10 @@ struct SkyCard: View {
         .frame(height: height)
         // Everything inside draws light-on-dark, whatever the phone's appearance.
         .environment(\.colorScheme, .dark)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
         .moonZoomSource("sky", in: zoom)
         .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
                 // On the page sky the card has no edge of its own: its scrim is the only thing that
                 // sets it off, and a hairline around a panel of the same sky looked like a window frame.
                 .strokeBorder(Color.primary.opacity(pageSky ? 0 : 0.10), lineWidth: 1)
@@ -701,6 +706,11 @@ struct SkyCard: View {
         guard !isCovered else { return }
         settings.hapticFeedback()
         onOpenMoon(MoonViewerRequest(date: selectedDay.date ?? now, isLive: selectedDay.date == nil, source: source))
+    }
+
+    /// The List's own cards, which stand over it and under it.
+    private static var cornerRadius: CGFloat {
+        if #available(iOS 26.0, *) { return 26 } else { return 18 }
     }
 
     private static let scrim = LinearGradient(
@@ -795,13 +805,28 @@ struct SkyCard: View {
         let upcoming: SkyPrayerColumn
 
         var body: some View {
-            HStack(alignment: .top, spacing: 8) {
-                current
-                Spacer(minLength: 0)
-                upcoming
+            Group {
+                if #available(iOS 16.0, *) {
+                    ViewThatFits(in: .horizontal) {
+                        columns(natural: true)
+                        columns(natural: false)
+                    }
+                } else {
+                    columns(natural: false)
+                }
             }
             .skyLegibility()
             .flattened()
+        }
+
+        /// `natural` is every line at its own size, whenever the card is wide enough for that. A text that may
+        /// shrink does so with room to spare: "Dhuhr" stood at 17 pt beside "Asr" at 20, its lines out of step.
+        private func columns(natural: Bool) -> some View {
+            HStack(alignment: .top, spacing: 8) {
+                current.fixedSize(horizontal: natural, vertical: true)
+                Spacer(minLength: 0)
+                upcoming.fixedSize(horizontal: natural, vertical: true)
+            }
         }
     }
 
@@ -988,33 +1013,91 @@ struct SkyCard: View {
         #endif
     }
 
-    /// The weather at the top of the card, between the two prayer columns' eyebrows: the condition's
-    /// symbol and the temperature. A tap opens the reading in full (`WeatherDetailSheet`). It takes the
-    /// scrub readout's place, and yields it while the sun is dragged.
-    private func weatherChip(_ weather: SkyWeather) -> some View {
+    /// The weather on Horizon's top line, a pill for each reading and the temperature's in the middle (Abu,
+    /// 2026-12-22, of the one long pill they shared: "looks too chopped maybe just a bunch of pills with the temp
+    /// in the middle?"). They come in pairs, one to each side, as many as fit between the two eyebrows. It takes
+    /// the scrub readout's place, and yields it while the sun is dragged.
+    private func weatherPills(_ weather: SkyWeather) -> some View {
+        weatherButton(weather) {
+            if #available(iOS 16.0, *) {
+                ViewThatFits(in: .horizontal) {
+                    ForEach(Array(SkyWeather.rows(of: weather.extras).enumerated()), id: \.offset) { _, row in
+                        SkyPillsLayout(leadingClear: Self.clear(of: String(localized: "CURRENT")),
+                                       trailingClear: Self.clear(of: String(localized: "UPCOMING"))) {
+                            ForEach(row.prefix(row.count / 2)) { extra in weatherPill { weatherExtra(extra) } }
+                            weatherPill { temperature(weather) }
+                            ForEach(row.suffix(row.count / 2)) { extra in weatherPill { weatherExtra(extra) } }
+                        }
+                        // As wide as the room, whichever it is: a choice as wide as its own words is made
+                        // again in exactly that width, and a third of a point of rounding made it a smaller one.
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+            } else {
+                weatherPill { temperature(weather) }
+            }
+        }
+    }
+
+    /// A tap opens the reading in full (`WeatherDetailSheet`).
+    private func weatherButton<Label: View>(_ weather: SkyWeather, @ViewBuilder label: () -> Label) -> some View {
         Button {
             settings.hapticFeedback()
             weatherSheet = true
         } label: {
-            HStack(spacing: 5) {
-                Image(systemName: weather.symbolName)
-                    .symbolRenderingMode(.hierarchical)
-                    .font(.caption.weight(.semibold))
-                Text(weather.temperatureText)
-                    .font(.caption.weight(.semibold).monospacedDigit())
-            }
-            .foregroundStyle(.white)
-            .lineLimit(1)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(Color.black.opacity(0.28)))
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
-            .contentShape(Capsule())
+            label()
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Weather, \(weather.conditionText), \(weather.temperatureText)")
+        .accessibilityLabel(spokenWeather(weather))
         .accessibilityHint("Shows the full weather")
         .transition(.opacity)
+    }
+
+    /// The condition's symbol and the temperature: all of the weather in Dial's corner.
+    private func temperature(_ weather: SkyWeather) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: weather.symbolName)
+                .symbolRenderingMode(.hierarchical)
+            Text(weather.temperatureText)
+                .monospacedDigit()
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(.white)
+    }
+
+    private func weatherPill<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 8)
+            // One height, whatever the symbol in it.
+            .frame(height: 23)
+            .background(Capsule().fill(Color.black.opacity(0.28)))
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
+            // A finger's room round it, and no gap between two of them.
+            .contentShape(Rectangle().inset(by: -6))
+    }
+
+    private func weatherExtra(_ extra: SkyWeather.Extra) -> some View {
+        HStack(spacing: 3) {
+            if let symbol = extra.symbol {
+                Image(systemName: symbol)
+                    .font(.caption2.weight(.semibold))
+            }
+            Text(extra.text)
+                .font(.caption.weight(.medium).monospacedDigit())
+        }
+        .foregroundStyle(.white.opacity(0.9))
+    }
+
+    private func spokenWeather(_ weather: SkyWeather) -> String {
+        ([String(localized: "Weather, \(weather.conditionText), \(weather.temperatureText)")] + weather.extras.map(\.spoken))
+            .joined(separator: ", ")
+    }
+
+    /// How far in from the card's side its top line is free, past that side's eyebrow.
+    private static func clear(of eyebrow: String) -> CGFloat {
+        16 + (eyebrow as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 11, weight: .semibold)]).width + 8
     }
 
     /// The moment (and prayer) being previewed while the sun is dragged. It rides at the TOP of the card, over
@@ -1115,9 +1198,11 @@ struct SkyCard: View {
                                       sunset: curve.sunsetFraction, clarity: clarity),
                     lightSource: CGPoint(x: xPosition(forFraction: settled, in: rect),
                                          y: shape.yPosition(of: curve.height(at: settled), in: rect)),
-                    moment: displayedDate, skyColors: skyColors,
-                    // On the whole-tab sky the card's ground is the page, not the horizon's colour.
-                    horizonColor: pageSky ? SkyScene.skyComponents(of: skyColors, at: groundLineY / max(rect.height, 1)) : ground,
+                    moment: displayedDate,
+                    // On the whole-tab sky the card's sky is the page behind it, and its ground is the page too,
+                    // not the horizon's colour.
+                    skyColors: pageSky ? [0.36, 0.56].map { SkyGradient.color(SkyGradient.pageTone(skyColors, at: $0)) } : skyColors,
+                    horizonColor: pageSky ? SkyGradient.pageTone(skyColors, at: 0.52) : ground,
                     skyline: showsScene ? SkylinePlan(style: sceneStyle, spans: spans) : nil,
                     clouds: showsScene ? openSky.clouds : nil, planes: showsScene ? openSky.planes : nil,
                     fadesAtSides: pageSky, showsWeather: showsWeather,
@@ -1245,7 +1330,7 @@ struct SkyCard: View {
 
             ZStack {
                 SkyDial(day: day, now: now, current: live.currentPrayer?.time, next: live.nextPrayer?.time,
-                        accent: settings.accentColor.color, moonDate: moonDate, clarity: weather?.look.starFactor ?? 1,
+                        accent: settings.adhanInk(.now), moonDate: moonDate, clarity: weather?.look.starFactor ?? 1,
                         turnedTo: scrub(to:), released: { scrubber.end() },
                         tapped: { onKnob in
                             // At night the knob is the moon, as the marker on the arc is.
@@ -1290,11 +1375,24 @@ struct SkyCard: View {
 
                 Spacer(minLength: 8)
 
-                HStack(spacing: 8) {
-                    if let weather { weatherChip(weather) }
-                    SkyCountdownSwitch(style: .dial)
+                VStack(alignment: .trailing, spacing: 9) {
+                    // Over the button, as the moon has two lines in the other corner. The ring leaves a corner a
+                    // word wide, so they stand one above the other.
+                    if let weather {
+                        VStack(alignment: .trailing, spacing: 3) {
+                            ForEach(weather.extras.prefix(2)) { weatherExtra($0) }
+                        }
+                        .fixedSize()
+                        .skyLegibility()
+                        .accessibilityHidden(true)
+                    }
+
+                    HStack(spacing: 8) {
+                        if let weather { weatherButton(weather) { weatherPill { temperature(weather) } } }
+                        SkyCountdownSwitch(style: .dial)
+                    }
+                    .frame(height: 18)
                 }
-                .frame(height: 18)
             }
             .lineLimit(1)
             .transition(.opacity.combined(with: .move(edge: .top)))
@@ -1726,6 +1824,53 @@ private final class SkyScrubRecognizer: UIGestureRecognizer {
         start = nil
         isHolding = false
         hasMoved = false
+    }
+}
+
+/// The weather's pills: the middle one on the card's own middle, over the noon sun, and as many to one side of it
+/// as to the other. It asks for the width in which both sides clear their eyebrow, so `ViewThatFits` turns down a
+/// row that would run into one. Laid out for the card's whole width.
+@available(iOS 16.0, *)
+private struct SkyPillsLayout: Layout {
+    let leadingClear: CGFloat
+    let trailingClear: CGFloat
+    private let spacing: CGFloat = 5
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        guard !sizes.isEmpty else { return .zero }
+        let middle = sizes.count / 2
+        func side(_ pills: ArraySlice<CGSize>) -> CGFloat { pills.reduce(0) { $0 + $1.width + spacing } }
+        let reach = max(side(sizes[..<middle]) + leadingClear, side(sizes[(middle + 1)...]) + trailingClear)
+        return CGSize(width: sizes[middle].width + 2 * reach, height: sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let widths = subviews.map { $0.sizeThatFits(.unspecified).width }
+        guard !widths.isEmpty else { return }
+        let middle = widths.count / 2
+        var x = bounds.midX - widths[middle] / 2 - widths[..<middle].reduce(0) { $0 + $1 + spacing }
+        for (pill, width) in zip(subviews, widths) {
+            pill.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: .unspecified)
+            x += width + spacing
+        }
+    }
+}
+
+/// The countdown card's shade on the whole-tab sky: gone in the middle, where its own piece of sky is, and
+/// gathering to the other cards' colour behind the words at the top and the foot.
+private struct SkyPageScrim: View {
+    @ObservedObject private var tone = SkyPageTone.shared
+
+    var body: some View {
+        LinearGradient(stops: [
+            .init(color: tone.deep.opacity(0.58), location: 0),
+            .init(color: tone.deep.opacity(0.36), location: 0.26),
+            .init(color: tone.deep.opacity(0), location: 0.42),
+            .init(color: tone.deep.opacity(0), location: 0.48),
+            .init(color: tone.deep.opacity(0.86), location: 1),
+        ], startPoint: .top, endPoint: .bottom)
+        .animation(.easeInOut(duration: 1), value: tone.deep)
     }
 }
 

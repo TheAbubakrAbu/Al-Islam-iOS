@@ -367,6 +367,7 @@ struct HadithTopicView: View {
 
     var body: some View {
         let _ = RenderCounter.hit("HadithTopicView")
+        ScrollViewReader { proxy in
         List {
             Group {
                 // The subject's own hero, its lane over it the way the index groups it (2026-10-03).
@@ -382,6 +383,22 @@ struct HadithTopicView: View {
                         LoadingStateView(message: nil, symbol: "book.closed", size: .page)
                     }
                 } else {
+                    // Which books it comes from, a tap on one going to it: a subject may run to a hundred
+                    // narrations before the second book begins.
+                    if groups.count > 1 {
+                        Section {
+                            DataChartBlock(title: String(localized: "By Book"), note: String(localized: "Tap a book to go to its hadiths.")) {
+                                DataRowChart(bars: groups.map { group in
+                                    DataBar(id: group.book.slug, label: group.book.displayTitle, value: Double(group.rows.count),
+                                            spoken: group.rows.count == 1 ? String(localized: "\(group.rows.count) hadith") : String(localized: "\(group.rows.count) hadiths"))
+                                }, select: { bar in
+                                    guard let first = groups.first(where: { $0.book.slug == bar.id })?.rows.first else { return }
+                                    withAnimation(.easeInOut) { proxy.scrollTo(first.id, anchor: .top) }
+                                })
+                            }
+                        }
+                    }
+
                     ForEach(groups, id: \.book.slug) { group in
                         Section(header: SectionPillHeader(title: group.book.displayTitle.localizedUppercase, count: group.rows.count)) {
                             ForEach(group.rows) { row in
@@ -403,6 +420,7 @@ struct HadithTopicView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        }
         .navigationTitle(topic.label.localizedDisplay)
         .navigationBarTitleDisplayMode(.inline)
         .task {

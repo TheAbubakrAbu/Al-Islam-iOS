@@ -24,14 +24,14 @@ final class AskAINamesTests: XCTestCase {
 
     @MainActor func testArticledOrCuedNamesMatch() async throws {
         try await loadNames()
-        XCTAssertEqual(names("What does Al-Wadud mean?"), ["Al-Wadood"])
-        XCTAssertEqual(names("explain ar rahman"), ["Ar-RaHmaan"])
-        XCTAssertEqual(names("what does al wadood mean"), ["Al-Wadood"])
-        XCTAssertEqual(names("Is Aziz a good name for a boy?"), ["Al-Azeez"])
+        XCTAssertEqual(names("What does Al-Wadud mean?"), ["Al-Wadūd"])
+        XCTAssertEqual(names("explain ar rahman"), ["Ar-Raḥmān"])
+        XCTAssertEqual(names("what does al wadood mean"), ["Al-Wadūd"])
+        XCTAssertEqual(names("Is Aziz a good name for a boy?"), ["Al-ʿAzīz"])
         XCTAssertEqual(names("what does the name malik mean"), ["Al-Malik"])
         // ظ is written Dh (Al-ADheem): a question that spells it z still finds the Name
-        XCTAssertEqual(names("what does the name azeem mean"), ["Al-ADheem"])
-        XCTAssertEqual(names("what does the name adheem mean"), ["Al-ADheem"])
+        XCTAssertEqual(names("what does the name azeem mean"), ["Al-ʿAẓīm"])
+        XCTAssertEqual(names("what does the name adheem mean"), ["Al-ʿAẓīm"])
     }
 
     func testAsmaAloneIsNotTheNamesOfAllah() {

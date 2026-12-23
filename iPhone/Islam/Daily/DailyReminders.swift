@@ -495,7 +495,8 @@ final class DailyReminderStore: ObservableObject {
                         id: entry.id, kind: entry.kind.rawValue, kindLabel: entry.kind.label,
                         arabic: texts.arabic, english: texts.english,
                         short: DailyReminderStore.headline(for: entry, english: texts.english),
-                        source: entry.source, fontName: entry.kind == .ayah ? quranFace : nil)
+                        source: AppLanguage.isEnglish ? entry.displaySource : entry.source,
+                        fontName: entry.kind == .ayah ? quranFace : nil)
                 }
                 // The names' depth (a 16 KB pack) parses here, off-main, if nothing has parsed it yet.
                 let details = NamesDetailsStore.shared
@@ -919,7 +920,7 @@ final class DailyReminderResolver: ObservableObject {
             arabic: "", transliteration: nil,
             short: Settings.shared.otherMeaning(surah: ref.surahID, ayah: ref.ayahID)?.text ?? ayah.textEnglishSaheeh, english: "",
             source: "Quran \(ref.surahID):\(ref.ayahID) · \(surah.nameTransliteration)",
-            target: "ayah:\(ref.surahID):\(ref.ayahID)", surah: ref.surahID, ayah: ref.ayahID,
+            target: "āyah:\(ref.surahID):\(ref.ayahID)", surah: ref.surahID, ayah: ref.ayahID,
             repeatCount: nil, hadith: nil))
     }
     #endif
@@ -1536,16 +1537,16 @@ struct SavedReflectionsView: View {
 
     /// Every term has to hit the kept card's Latin text (translation, transliteration, source, kind;
     /// folded, so "dua" finds "du'a"), or the raw query its Arabic: `localizedStandardContains`
-    /// ignores the marks, which `IslamArticles.fold` would turn into word breaks. The list is
+    /// ignores the marks. The list is
     /// user-grown and short, so the keys are folded per search rather than indexed.
     private var results: [SavedReflection] {
-        let terms = IslamArticles.fold(query).split(separator: " ").map(String.init)
+        let terms = LatinSpelling.terms(of: query)
         guard !terms.isEmpty else { return [] }
         let matched = reflections.items.filter { item in
             if !item.arabic.isEmpty, item.arabic.localizedStandardContains(query) { return true }
-            let key = IslamArticles.fold([item.english, item.transliteration ?? "", item.source, item.kindLabel]
-                .joined(separator: " "))
-            return terms.allSatisfy { key.contains($0) }
+            let key = [item.english, item.transliteration ?? "", item.source, item.kindLabel]
+                .joined(separator: " ").foldedForLatinSearch
+            return terms.allSatisfy { key.containsAny(of: $0) }
         }
         return SearchRank.sorted(matched, by: query) { [$0.english, $0.transliteration ?? "", $0.source] }
     }

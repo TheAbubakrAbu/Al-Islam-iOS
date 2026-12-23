@@ -1,0 +1,14 @@
+# The nine groups the hand-written themes are filed in (one file each), by the name a reader
+# would give the area. Ask AI offers these to the on-device model first, then the themes of the
+# group it picks, when the app cannot tell a question's theme from its words.
+virtues = Good character and virtues
+vices = Sins and bad traits
+family = Family, marriage and other people
+purification-prayer = Purification and the prayer
+fasting-zakat-hajj = Fasting, zakat, Hajj, the Quran and supplication
+beliefs = Beliefs, the unseen and the Hereafter
+halal-haram = Halal and haram in daily life
+hardship = Hardship, feelings and the heart
+knowledge-law = Knowledge, justice and Islamic law
+prophets-stories = Prophets and the stories of the Quran
+seerah-companions = The Prophet's life, his family and his Companions

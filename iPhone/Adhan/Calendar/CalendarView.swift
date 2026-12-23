@@ -1,6 +1,29 @@
 #if os(iOS)
 import SwiftUI
 
+/// Where the Hijri Calendar page's pictures start, in both of its modes.
+enum HijriPicturesAnchor {
+    static let id = "hijriPictures"
+}
+
+/// Today as this tab counts it: the day turns at Maghrib where that is chosen, and moves by the reader's
+/// own adjustment. The calendar's pictures take all four numbers, so every date they print is the tab's.
+struct AdhanHijriToday: Equatable {
+    let year: Int, month: Int, day: Int
+    /// The reader's adjustment, in days.
+    let shift: Int
+
+    /// One number for the day, to hang a picture's identity on.
+    var stamp: Int { year * 10_000 + month * 100 + day }
+
+    static func now(_ settings: Settings = .shared) -> AdhanHijriToday {
+        let calendar = settings.hijriCalendar, effective = settings.effectiveHijriReferenceDate()
+        let adjusted = calendar.date(byAdding: .day, value: settings.hijriOffset, to: effective) ?? effective
+        let parts = calendar.dateComponents([.year, .month, .day], from: adjusted)
+        return AdhanHijriToday(year: parts.year ?? 1448, month: parts.month ?? 1, day: parts.day ?? 1, shift: settings.hijriOffset)
+    }
+}
+
 struct CalendarView: View {
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
@@ -140,6 +163,7 @@ struct CalendarView: View {
         // each of the 12 month rows, and `nextEventID` re-filtered every event row from within every event
         // row (O(n²)). Same values either way - just computed once.
         let currentMonthNumber = currentHijriMonthNumber
+        let today = AdhanHijriToday.now(settings)
         let todayStart = Calendar.current.startOfDay(for: Date())
         let nextID = eventRows
             .filter { $0.date >= todayStart }
@@ -205,6 +229,26 @@ struct CalendarView: View {
                         }
                     }
 
+                    // The year being listed, as a wheel over the dates it marks (Abu, 2026-12-22: "include
+                    // Hijri calendar diagrams and charts in Hijri calendar in adhan"). It follows the
+                    // year stepper below, and carries the hand only on the year being lived.
+                    Section(header: Text("IN PICTURES")) {
+                        DataChartBlock(title: String(localized: "Twelve months, four of them sacred"), note: nil) {
+                            YearWheel(year: displayedYear, month: displayedYear == today.year ? today.month : 1,
+                                      today: displayedYear == today.year ? (today.month, today.day) : nil, shift: today.shift)
+                                .id(displayedYear * 10_000 + today.stamp % 10_000)
+                        }
+                        .id(HijriPicturesAnchor.id)
+                        NavigationLink(destination: LazyDestination {
+                            HijriPicturesView(year: today.year, month: today.month, day: today.day, shift: today.shift)
+                        }) {
+                            PictureDoorLabel(title: String(localized: "The Calendar in Pictures"),
+                                             caption: String(localized: "This month's moons, the year as a wheel, Ramadan through the seasons, and your age by the moon")) {
+                                MoonRingPlate()
+                            }
+                        }
+                    }
+
                     Section(header: Text("IMPORTANT ISLAMIC DATES")) {
                         yearStepperRow
                             .listRowSeparator(.hidden)
@@ -230,6 +274,13 @@ struct CalendarView: View {
                 guard !didAutoScrollToNearest else { return }
                 nearestEventId = nearestEventRow?.id ?? ""
                 didAutoScrollToNearest = true
+                #if DEBUG
+                // `-scrollToHijriPictures`: the wheel instead of the next date. Headless verification only.
+                if ProcessInfo.processInfo.arguments.contains("-scrollToHijriPictures") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { proxy.scrollTo(HijriPicturesAnchor.id, anchor: .top) }
+                    return
+                }
+                #endif
 
                 if !nearestEventId.isEmpty {
                     DispatchQueue.main.async {
@@ -641,16 +692,27 @@ struct HijriMonthCalendarView: View {
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 14) {
                 monthHeader
                 calendarCard
                 selectedDayCard
                 monthEvents
+                pictures
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 24)
+        }
+        #if DEBUG
+        // `-scrollToHijriPictures`: the pictures sit under the grid, out of a headless shot's reach.
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-scrollToHijriPictures") else { return }
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            proxy.scrollTo(HijriPicturesAnchor.id, anchor: .top)
+        }
+        #endif
         }
         .onAppear {
             settings.updateDates()
@@ -1026,6 +1088,67 @@ struct HijriMonthCalendarView: View {
                 }
                 .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(cardFill))
             }
+        }
+    }
+
+    // MARK: The month and the year in pictures
+
+    /// The converter's pictures, on this page too (Abu, 2026-12-22: "include Hijri calendar diagrams and
+    /// charts in Hijri calendar in adhan"): the shown month as its moons, on the day picked on the grid;
+    /// the shown year as a wheel; and the door to the rest. All of it counts by this page's own day and
+    /// adjustment, so a date printed here is the one the grid shows.
+    @ViewBuilder
+    private var pictures: some View {
+        let today = AdhanHijriToday.now(settings)
+        let day = selectedDay ?? todayDayIfVisible ?? 1
+        pictureCard(String(localized: "THE MONTH")) {
+            DataChartBlock(title: String(localized: "Slide round the month and watch its moon"), note: nil) {
+                MonthOfMoons(year: displayedYear, month: displayedMonth, day: day, shift: today.shift)
+                    .id(displayedYear * 10_000 + displayedMonth * 100 + day)
+            }
+        }
+        .id(HijriPicturesAnchor.id)
+        pictureCard(String(localized: "hijri.year", defaultValue: "THE YEAR")) {
+            DataChartBlock(title: String(localized: "Twelve months, four of them sacred"), note: nil) {
+                YearWheel(year: displayedYear, month: displayedMonth,
+                          today: displayedYear == today.year ? (today.month, today.day) : nil, shift: today.shift)
+                    .id(displayedYear * 10_000 + displayedMonth * 100 + (displayedYear == today.year ? today.day : 0))
+            }
+        }
+        pictureCard(String(localized: "IN PICTURES")) {
+            NavigationLink(destination: LazyDestination {
+                HijriPicturesView(year: displayedYear, month: displayedMonth, day: day, shift: today.shift)
+            }) {
+                HStack(spacing: 8) {
+                    PictureDoorLabel(title: String(localized: "The Calendar in Pictures"),
+                                     caption: String(localized: "This month's moons, the year as a wheel, Ramadan through the seasons, and your age by the moon")) {
+                        MoonRingPlate()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.forward")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.vertical, 4)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    /// A picture as one more card of the page, under a heading set as the month's events are.
+    private func pictureCard<Content: View>(_ heading: String, @ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(heading)
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(.secondary)
+                .padding(.horizontal, 6)
+            content()
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(cardFill))
         }
     }
 

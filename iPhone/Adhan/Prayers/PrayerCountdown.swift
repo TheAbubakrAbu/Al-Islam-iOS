@@ -204,14 +204,14 @@ struct PrayerCountdown: View {
 
     private var summaryDivider: some View {
         Divider()
-            .background(settings.accentColor.color)
+            .background(settings.adhanInk(.now))
             .padding(.horizontal, 2)
     }
 
     private func prayerInfoRow(current: Prayer, next: Prayer) -> some View {
         VStack {
             Divider()
-                .background(settings.accentColor.color)
+                .background(settings.adhanInk(.now))
 
             HStack(alignment: .top) {
                 CurrentPrayerInfoView(prayer: current)
@@ -229,7 +229,7 @@ struct PrayerCountdown: View {
                 AccentGradientBar(progress: progress)
             } else {
                 ProgressView(value: progress)
-                    .tint(settings.accentColor.color)
+                    .tint(settings.adhanInk(.now))
             }
         }
         .contentSurface()
@@ -478,6 +478,7 @@ private struct CurrentPrayerCell: View {
             Image(systemName: prayer.image)
                 .lineLimit(1)
                 .minimumScaleFactor(1)
+                .modifier(CountdownSymbolInk(prayer: prayer))
             #else
             if !prayer.nameTransliteration.contains("/") {
                 Image(systemName: prayer.image)
@@ -521,6 +522,7 @@ private struct UpcomingPrayerCell: View {
             Image(systemName: prayer.image)
                 .lineLimit(1)
                 .minimumScaleFactor(1)
+                .modifier(CountdownSymbolInk(prayer: prayer))
             #else
             if !prayer.nameTransliteration.contains("/") {
                 Image(systemName: prayer.image)
@@ -536,7 +538,22 @@ private struct UpcomingPrayerCell: View {
 }
 
 private func countdownDisplayName(for prayer: Prayer) -> String {
-    prayer.nameTransliteration == "Islamic Midnight" ? String(localized: "Midnight") : prayer.displayName
+    prayer.shortDisplayName
+}
+
+/// The symbol in its prayer's own color under Multicolor. Left alone otherwise: `foregroundColor(nil)` is not
+/// "inherit", it draws the symbol black beside a green name.
+private struct CountdownSymbolInk: ViewModifier {
+    let prayer: Prayer
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let ink = Settings.shared.prayerSymbolInk(prayer) {
+            content.foregroundColor(ink)
+        } else {
+            content
+        }
+    }
 }
 
 /// Leaf styling reads the accent off the appearance environment, not `Settings`: each of these
@@ -553,7 +570,7 @@ private struct PrayerTitleStyle: ViewModifier {
             #else
             .font(.subheadline)
             #endif
-            .foregroundColor(prayer.nameTransliteration == "Shurooq" ? .primary : appearance.accent)
+            .foregroundColor(prayer.nameTransliteration == "Shurooq" || Settings.shared.adhanWash(1) == nil ? .primary : appearance.accent)
     }
 }
 
@@ -581,7 +598,7 @@ private struct PrayerSubtitleView: View {
     }
 
     private var subtitleColor: Color {
-        prayer.nameTransliteration == "Shurooq" ? .primary.opacity(0.7) : appearance.accent.opacity(0.7)
+        prayer.nameTransliteration == "Shurooq" || Settings.shared.adhanWash(1) == nil ? .primary.opacity(0.7) : appearance.accent.opacity(0.7)
     }
 
     var body: some View {

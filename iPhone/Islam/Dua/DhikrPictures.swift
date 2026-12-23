@@ -18,7 +18,7 @@ struct HundredRing: View {
         var steps: [(item: Int, count: Int, color: Int)] {
             self == .prayer ? [(0, 33, 0), (1, 33, 2), (2, 33, 3), (8, 1, 4)] : [(0, 33, 0), (1, 33, 2), (2, 34, 3)]
         }
-        var source: (link: String, cite: String) { self == .prayer ? ("muslim:597", "Muslim 597") : ("bukhari:3113", "Bukhari 3113; Muslim 2727") }
+        var source: (link: String, cite: String) { self == .prayer ? ("muslim:597", "Muslim 597") : ("bukhari:3113", "Bukhārī 3113; Muslim 2727") }
         var promise: String {
             self == .prayer ? String(localized: "Sins are forgiven for it, even if they are like the foam of the sea.")
                             : String(localized: "Better than a servant, he told Fatimah and Ali.")
@@ -150,7 +150,7 @@ struct SaidAndGiven: View {
         Gift(id: "day", name: String(localized: "After prayers and at bedtime"), said: 250, saidLabel: String(localized: "on the tongue"),
              given: [(2500, String(localized: "on the scale"), 3)],
              note: String(localized: "SubHaanAllah, AlHamdulillah and Allahu Akbar ten times each after the five prayers are 150, and a hundred at bedtime make 250."),
-             source: ("abudawud:5065", "Abu Dawud 5065, Sahih")),
+             source: ("abudawud:5065", "Abū Dāwūd 5065, Ṣaḥīḥ")),
         Gift(id: "tasbih", name: String(localized: "SubHaanAllah a hundred times"), said: 100, saidLabel: String(localized: "said"),
              given: [(1000, String(localized: "good deeds written, or sins wiped away"), 5)],
              note: String(localized: "His answer when they asked how anyone could earn a thousand good deeds in a day."),
@@ -158,7 +158,7 @@ struct SaidAndGiven: View {
         Gift(id: "tahlil", name: String(localized: "La ilaaha illallah waHdah a hundred times"), said: 100, saidLabel: String(localized: "said in a day"),
              given: [(10, String(localized: "slaves freed, the like of it"), 4), (100, String(localized: "good deeds written"), 5), (100, String(localized: "sins wiped away"), 0)],
              note: String(localized: "And a shield from Shaytaan that day until evening."),
-             source: ("bukhari:3293", "Bukhari 3293; Muslim 2691")),
+             source: ("bukhari:3293", "Bukhārī 3293; Muslim 2691")),
         Gift(id: "salah", name: String(localized: "One prayer upon the Prophet"), said: 1, saidLabel: String(localized: "from you"),
              given: [(10, String(localized: "from Allah upon you"), 6)],
              note: String(localized: "Whoever sends one prayer upon him, Allah sends ten upon them."),
@@ -248,12 +248,12 @@ struct DhikrDay: View {
 
     private static let lines: [String: [Line]] = [
         "morning": [
-            Line(id: "d1", text: AppLanguage.isArabicScript ? "سبحان الله وبحمده" : "SubHaanAllahi wa biHamdihi", count: 100, source: ("muslim:2692", "Muslim 2692")),
-            Line(id: "d2", text: String(localized: "Al-Ikhlas, al-Falaq and an-Nas"), count: 3, source: ("abudawud:5082", "Abu Dawud 5082, Hasan")),
-            Line(id: "d3", text: AppLanguage.isArabicScript ? "بسم الله الذي لا يضر مع اسمه شيء" : "Bismillahil-ladhi la yaDurru ma\u{2018}asmihi shay\u{2019}", count: 3, source: ("abudawud:5088", "Abu Dawud 5088, Sahih")),
+            Line(id: "d1", text: AppLanguage.isArabicScript ? "سُبحَانَ اللَّهِ وَبِحَمدِه" : "Subḥāna llāhi wa-bi-ḥamdih", count: 100, source: ("muslim:2692", "Muslim 2692")),
+            Line(id: "d2", text: String(localized: "Al-Ikhlas, al-Falaq and an-Nas"), count: 3, source: ("abudawud:5082", "Abū Dāwūd 5082, Ḥasan")),
+            Line(id: "d3", text: AppLanguage.isArabicScript ? "بِسمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسمِهِ شَيء" : "Bismi llāhi lladhī lā yaḍurru maʿa smihi shay\u{2019}", count: 3, source: ("abudawud:5088", "Abū Dāwūd 5088, Ṣaḥīḥ")),
         ],
         "prayers": [
-            Line(id: "p1", text: AppLanguage.isArabicScript ? "أستغفر الله" : "Astaghfirullah", count: 3, source: ("muslim:591", "Muslim 591")),
+            Line(id: "p1", text: AppLanguage.isArabicScript ? "أَستَغفِرُ اللَّه" : "Astaghfiru llāh", count: 3, source: ("muslim:591", "Muslim 591")),
             Line(id: "p2", text: String(localized: "The hundred above"), count: 100, source: ("muslim:597", "Muslim 597")),
         ],
         "night": [Line(id: "n1", text: String(localized: "Asking forgiveness, as the Quran praises"), count: 0, source: ("quran:51:18", "Quran 51:18"))],

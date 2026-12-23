@@ -75,7 +75,12 @@ final class HadithPictureDataTests: XCTestCase {
             XCTAssertNil(data.book(book.slug, rows: rows + 1), "a file of other rows must not be drawn")
             let grades = try XCTUnwrap(HadithBookGrades.make(book, hadiths: rows))
             XCTAssertEqual(grades.counts.reduce(0) { $0 + $1.count }, rows)
-            if ["bukhari", "muslim"].contains(book.slug) { XCTAssertEqual(grades.counts.map(\.category), [.sahih]) }
+            if book.slug == "bukhari" { XCTAssertEqual(grades.counts.map(\.category), [.sahih]) }
+            // Muslim's Introduction wears no badge and counts under no grade.
+            if book.slug == "muslim" {
+                XCTAssertEqual(grades.counts.map(\.category), [.sahih, .none])
+                XCTAssertEqual(grades.counts.last?.count, 91)
+            }
         }
     }
 

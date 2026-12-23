@@ -24,7 +24,7 @@ struct TravelingModeBanner: View {
     let openTravelSettings: () -> Void
 
     var body: some View {
-        let fill = Self.fill(for: settings.accentColor.color, dark: colorScheme == .dark)
+        let fill = Self.fill(for: settings.adhanInk(.now), dark: colorScheme == .dark)
         let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
 
         Button {

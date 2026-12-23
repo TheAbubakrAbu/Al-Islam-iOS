@@ -1101,7 +1101,7 @@ struct IslamArabicSizePreview: View {
     /// The slider's scale (`Settings.islamArabicScales`), 1 at the size the dua rows were designed at.
     let scale: CGFloat
 
-    /// أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ: the morning remembrance, long enough to wrap at the larger sizes.
+    /// أَصبَحنَا وَأَصبَحَ المُلكُ لِلَّهِ: the morning remembrance, long enough to wrap at the larger sizes.
     private static let arabic = "\u{0623}\u{064E}\u{0635}\u{0652}\u{0628}\u{064E}\u{062D}\u{0652}\u{0646}\u{064E}\u{0627} \u{0648}\u{064E}\u{0623}\u{064E}\u{0635}\u{0652}\u{0628}\u{064E}\u{062D}\u{064E} \u{0627}\u{0644}\u{0652}\u{0645}\u{064F}\u{0644}\u{0652}\u{0643}\u{064F} \u{0644}\u{0650}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"
 
     var body: some View {

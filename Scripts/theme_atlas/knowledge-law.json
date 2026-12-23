@@ -1,0 +1,2554 @@
+[
+ {
+  "id": "seeking-knowledge",
+  "title": "Seeking knowledge",
+  "scope": "its virtue; the path to Paradise; asking those who know",
+  "aliases": [
+   "virtue of knowledge",
+   "learning the religion",
+   "learning about Islam",
+   "talab al-ilm",
+   "ilm",
+   "student of knowledge",
+   "gaining knowledge",
+   "acquiring knowledge",
+   "importance of education",
+   "learning my deen",
+   "asking people of knowledge",
+   "knowledge and the path to paradise",
+   "increase me in knowledge",
+   "studying the religion",
+   "religious knowledge",
+   "beneficial knowledge",
+   "does studying count as worship",
+   "want to understand my religion better",
+   "taking an Islamic studies course",
+   "reading Islamic books",
+   "learning Islam from YouTube",
+   "attending Islamic lectures",
+   "study circle",
+   "halaqah",
+   "going to madrasah",
+   "education for girls",
+   "asking a sheikh a question",
+   "keep forgetting what I learn",
+   "ignorant about my religion"
+  ],
+  "facets": [
+   {
+    "label": "The rank of those who know",
+    "key": [
+     "58:11",
+     "39:9",
+     "35:28",
+     "3:18"
+    ]
+   },
+   {
+    "label": "A path made easy to Paradise",
+    "key": [
+     "Sunan Abi Dawud 3641",
+     "Sahih al-Bukhari 71",
+     "Jami` at-Tirmidhi 2646"
+    ]
+   },
+   {
+    "label": "Asking, and going out to learn",
+    "key": [
+     "16:43",
+     "20:114",
+     "9:122"
+    ]
+   },
+   {
+    "label": "Seeking it for Allah's sake",
+    "key": [
+     "Sunan Abi Dawud 3664",
+     "Jami` at-Tirmidhi 2654"
+    ]
+   },
+   {
+    "label": "Knowledge that keeps benefiting",
+    "key": [
+     "Sahih Muslim 1631",
+     "Sahih al-Bukhari 79"
+    ]
+   }
+  ],
+  "related": [
+   "scholars-and-teaching",
+   "reciting-quran",
+   "sincerity-and-intention",
+   "calling-to-islam",
+   "following-the-sunnah"
+  ]
+ },
+ {
+  "id": "scholars-and-teaching",
+  "title": "Scholars and teaching",
+  "scope": "the heirs of the prophets; concealing knowledge; teaching gently",
+  "aliases": [
+   "ulama",
+   "ulema",
+   "heirs of the prophets",
+   "virtue of the scholar",
+   "teachers",
+   "teacher and student",
+   "hiding knowledge",
+   "concealing knowledge",
+   "withholding knowledge",
+   "fatwa without knowledge",
+   "respecting scholars",
+   "scholar and the worshipper",
+   "practise what you preach",
+   "gentle teacher",
+   "mufti",
+   "who can give a fatwa",
+   "getting fatwas from the internet",
+   "teaching Sunday school",
+   "sharing knowledge with others",
+   "being patient with my students",
+   "harsh teacher",
+   "not practising what I learned",
+   "answering questions about Islam without knowledge",
+   "giving religious advice online",
+   "corrupt scholars",
+   "calling things haram without knowledge",
+   "ignorant people giving fatwas",
+   "passing knowledge on to others"
+  ],
+  "facets": [
+   {
+    "label": "The standing of the scholars",
+    "key": [
+     "35:28",
+     "3:18",
+     "Sunan Abi Dawud 3641",
+     "Jami` at-Tirmidhi 2685"
+    ]
+   },
+   {
+    "label": "Teaching and passing knowledge on",
+    "key": [
+     "3:79",
+     "Sahih al-Bukhari 5027",
+     "Sunan Abi Dawud 3660",
+     "Sahih Muslim 1631"
+    ]
+   },
+   {
+    "label": "Concealing knowledge",
+    "key": [
+     "2:159",
+     "2:160",
+     "3:187",
+     "Sunan Abi Dawud 3658"
+    ]
+   },
+   {
+    "label": "Teaching gently and with ease",
+    "key": [
+     "Sahih al-Bukhari 69",
+     "Sahih al-Bukhari 220",
+     "Sahih al-Bukhari 68"
+    ]
+   },
+   {
+    "label": "Practising what one teaches",
+    "key": [
+     "2:44",
+     "62:5",
+     "Sahih al-Bukhari 3267"
+    ]
+   },
+   {
+    "label": "Speaking without knowledge",
+    "key": [
+     "17:36",
+     "16:116",
+     "Sahih al-Bukhari 100"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 3641": "The superiority of the learned man over the devout",
+   "Sahih al-Bukhari 3267": "The people of (Hell) Fire will gather around him"
+  },
+  "related": [
+   "seeking-knowledge",
+   "calling-to-islam",
+   "enjoining-good",
+   "gentleness",
+   "following-the-sunnah"
+  ]
+ },
+ {
+  "id": "calling-to-islam",
+  "title": "Calling to Allah (daʿwah)",
+  "scope": "with wisdom and good preaching; convey from me even a verse",
+  "aliases": [
+   "dawah",
+   "dawa",
+   "daawah",
+   "giving dawah",
+   "inviting people to Islam",
+   "calling people to Allah",
+   "inviting to Allah",
+   "conveying the message",
+   "convey even one verse",
+   "tabligh",
+   "preaching",
+   "inviting non-Muslims",
+   "wisdom and good preaching",
+   "calling non-Muslims",
+   "spreading the religion",
+   "inviting a friend to Islam",
+   "telling my coworker about Islam",
+   "explain my religion to classmates",
+   "my friend is curious about Islam",
+   "guiding my family to Islam",
+   "posting about Islam online",
+   "debating about religion",
+   "arguing with an atheist",
+   "missionary work",
+   "can't guide the people I love",
+   "friend refuses to accept Islam",
+   "embarrassed to speak about Islam",
+   "what to teach a new Muslim first"
+  ],
+  "facets": [
+   {
+    "label": "With wisdom and good words",
+    "key": [
+     "16:125",
+     "41:33",
+     "12:108",
+     "20:44",
+     "29:46"
+    ]
+   },
+   {
+    "label": "Conveying what you know",
+    "key": [
+     "3:104",
+     "Sahih al-Bukhari 3461",
+     "Sunan Abi Dawud 3660"
+    ]
+   },
+   {
+    "label": "The reward of guiding someone",
+    "key": [
+     "Sahih Muslim 2674",
+     "Sahih Muslim 1893a",
+     "Riyad as-Salihin 1379"
+    ]
+   },
+   {
+    "label": "Beginning with what matters most",
+    "key": [
+     "Sahih al-Bukhari 1496",
+     "Sahih al-Bukhari 69"
+    ]
+   },
+   {
+    "label": "Guidance is in Allah's hands",
+    "key": [
+     "28:56",
+     "88:21",
+     "88:22",
+     "2:272"
+    ]
+   }
+  ],
+  "related": [
+   "enjoining-good",
+   "no-compulsion",
+   "scholars-and-teaching",
+   "gentleness",
+   "non-muslims"
+  ]
+ },
+ {
+  "id": "enjoining-good",
+  "title": "Enjoining good and forbidding evil",
+  "scope": "whoever sees a wrong; the best nation",
+  "aliases": [
+   "enjoin the good",
+   "commanding good",
+   "commanding right and forbidding wrong",
+   "amr bil maruf",
+   "nahi anil munkar",
+   "whoever sees an evil",
+   "change it with his hand",
+   "preventing wrongdoing",
+   "correcting someone's mistake",
+   "advising a sinner",
+   "speaking out against wrong",
+   "best nation",
+   "staying silent about evil",
+   "hisbah",
+   "stopping a friend from sinning",
+   "my friend is doing something haram",
+   "correcting a friend's behaviour",
+   "should I mind my own business",
+   "advising a relative who skips prayers",
+   "giving naseehah to a friend",
+   "advising without being judgmental",
+   "saw a wrong and stayed quiet",
+   "reporting wrongdoing",
+   "whistleblowing",
+   "afraid to speak up about wrong",
+   "hating evil in my heart",
+   "hypocrite for advising others",
+   "being a silent bystander"
+  ],
+  "facets": [
+   {
+    "label": "A mark of the believers",
+    "key": [
+     "3:110",
+     "3:104",
+     "9:71",
+     "22:41",
+     "31:17"
+    ]
+   },
+   {
+    "label": "Whoever sees a wrong",
+    "key": [
+     "Sunan an-Nasa'i 5008"
+    ]
+   },
+   {
+    "label": "When a people stop forbidding wrong",
+    "key": [
+     "5:79",
+     "5:78",
+     "7:165",
+     "Sahih al-Bukhari 2493",
+     "Jami` at-Tirmidhi 2169",
+     "Jami` at-Tirmidhi 2168"
+    ]
+   },
+   {
+    "label": "Doing what you enjoin",
+    "key": [
+     "2:44",
+     "61:2",
+     "61:3",
+     "Sahih al-Bukhari 3267"
+    ]
+   },
+   {
+    "label": "With gentleness and wisdom",
+    "key": [
+     "16:125",
+     "20:44",
+     "Sahih Muslim 2594a",
+     "Sahih al-Bukhari 220"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2493": "Some of them got seats in the upper part",
+   "Sahih al-Bukhari 3267": "The people of (Hell) Fire will gather around him"
+  },
+  "related": [
+   "calling-to-islam",
+   "gentleness",
+   "oppression",
+   "rights-of-a-muslim",
+   "leadership"
+  ]
+ },
+ {
+  "id": "jihad",
+  "title": "Striving and fighting in Allah's cause",
+  "scope": "jihad; its virtue; the jihad of the self",
+  "aliases": [
+   "jihad",
+   "jihaad",
+   "holy war",
+   "fighting in Allah's cause",
+   "striving in the path of Allah",
+   "mujahid",
+   "mujahideen",
+   "jihad of the self",
+   "jihad al-nafs",
+   "greater jihad",
+   "virtue of jihad",
+   "fighting for the sake of Allah",
+   "jihad with wealth",
+   "best jihad",
+   "armed struggle",
+   "jihad and fighting",
+   "is Islam a violent religion",
+   "does Islam promote violence",
+   "when is war allowed",
+   "why did the Prophet fight battles",
+   "fighting in self defense",
+   "jihad without fighting",
+   "jihad of the tongue",
+   "jihad for women",
+   "who can declare jihad",
+   "is jihad only defensive",
+   "permission to fight back",
+   "fighting to defend the oppressed",
+   "being a soldier"
+  ],
+  "facets": [
+   {
+    "label": "Striving with wealth and life",
+    "key": [
+     "49:15",
+     "61:10",
+     "61:11",
+     "9:111",
+     "4:95"
+    ]
+   },
+   {
+    "label": "Why fighting was permitted",
+    "key": [
+     "22:39",
+     "22:40",
+     "2:190",
+     "4:75",
+     "2:216"
+    ]
+   },
+   {
+    "label": "Its rank among deeds",
+    "key": [
+     "Sahih al-Bukhari 26",
+     "Sahih al-Bukhari 2787",
+     "Sahih al-Bukhari 2792",
+     "Sahih al-Bukhari 2785"
+    ]
+   },
+   {
+    "label": "Sincerity, restraint and the leader's command",
+    "key": [
+     "Sahih al-Bukhari 2810",
+     "Sahih al-Bukhari 3026",
+     "Sunan an-Nasa'i 4196"
+    ]
+   },
+   {
+    "label": "Striving against the self",
+    "key": [
+     "29:69",
+     "Jami` at-Tirmidhi 1621"
+    ]
+   },
+   {
+    "label": "Other kinds of striving",
+    "key": [
+     "25:52",
+     "Sahih al-Bukhari 3004",
+     "Sahih al-Bukhari 1520",
+     "Sunan Abi Dawud 4344"
+    ]
+   }
+  ],
+  "related": [
+   "rules-of-war",
+   "martyrdom",
+   "desires-and-the-self",
+   "no-compulsion",
+   "sincerity-and-intention"
+  ]
+ },
+ {
+  "id": "rules-of-war",
+  "title": "The limits of fighting",
+  "scope": "fight those who fight you and do not transgress; not killing women and children; treaties; inclining to peace",
+  "aliases": [
+   "rules of war",
+   "ethics of war",
+   "laws of war",
+   "killing civilians",
+   "killing women and children in war",
+   "non-combatants",
+   "do not transgress in fighting",
+   "treaties with non-Muslims",
+   "peace treaty",
+   "breaking a treaty",
+   "prisoners of war",
+   "inclining to peace",
+   "kill them wherever you find them",
+   "verse of the sword",
+   "terrorism",
+   "suicide bombing",
+   "is Islam a religion of peace",
+   "war crimes",
+   "torturing prisoners",
+   "ceasefire",
+   "truce with the enemy",
+   "making peace with the enemy",
+   "enemy who surrenders",
+   "mutilating the dead",
+   "extremists who kill for Islam",
+   "burning someone alive",
+   "killing the disbelievers"
+  ],
+  "facets": [
+   {
+    "label": "Fight those who fight you, without transgressing",
+    "key": [
+     "2:190",
+     "2:191",
+     "2:192",
+     "2:193",
+     "22:39"
+    ]
+   },
+   {
+    "label": "Those spared, and what is forbidden",
+    "key": [
+     "Sahih al-Bukhari 3015",
+     "Sahih Muslim 1731a",
+     "Sunan Abi Dawud 2669",
+     "Sahih al-Bukhari 3016"
+    ]
+   },
+   {
+    "label": "Treaties kept, and those who broke them",
+    "key": [
+     "9:4",
+     "9:5",
+     "9:13",
+     "9:6",
+     "8:58",
+     "Sahih al-Bukhari 3166"
+    ]
+   },
+   {
+    "label": "Peace, and those who hold back",
+    "key": [
+     "8:61",
+     "60:8",
+     "4:90",
+     "4:94"
+    ]
+   },
+   {
+    "label": "The treatment of captives",
+    "key": [
+     "47:4",
+     "76:8"
+    ]
+   },
+   {
+    "label": "Killing oneself is forbidden",
+    "key": [
+     "4:29",
+     "Sahih Muslim 110c"
+    ]
+   }
+  ],
+  "related": [
+   "jihad",
+   "sanctity-of-life",
+   "justice-with-enemies",
+   "keeping-promises-and-trusts",
+   "non-muslims"
+  ]
+ },
+ {
+  "id": "martyrdom",
+  "title": "Martyrdom",
+  "scope": "the martyrs are alive with their Lord; who counts as a martyr",
+  "aliases": [
+   "martyr",
+   "shaheed",
+   "shahid",
+   "shuhada",
+   "martyrdom in battle",
+   "killed in Allah's cause",
+   "types of martyrs",
+   "reward of the martyr",
+   "died of plague",
+   "died by drowning",
+   "died in childbirth",
+   "martyrs are alive",
+   "killed defending his property",
+   "asking Allah for martyrdom",
+   "death of a martyr",
+   "is dying in an accident martyrdom",
+   "died of a stomach disease",
+   "died under a collapsed building",
+   "died in a pandemic",
+   "died while pregnant",
+   "killed defending his family",
+   "do martyrs go straight to Jannah",
+   "are martyrs really dead",
+   "virgins in Paradise for martyrs",
+   "is a martyr's debt forgiven"
+  ],
+  "facets": [
+   {
+    "label": "Alive with their Lord",
+    "key": [
+     "3:169",
+     "3:170",
+     "2:154",
+     "Sahih Muslim 1887"
+    ]
+   },
+   {
+    "label": "The martyr's reward",
+    "key": [
+     "4:69",
+     "Sahih al-Bukhari 2817",
+     "Sahih Muslim 1886a",
+     "Jami` at-Tirmidhi 1663"
+    ]
+   },
+   {
+    "label": "Who counts as a martyr",
+    "key": [
+     "Sahih al-Bukhari 2829",
+     "Sahih Muslim 1915a",
+     "Sahih al-Bukhari 2480",
+     "Jami` at-Tirmidhi 1421",
+     "Sunan Abi Dawud 3111"
+    ]
+   },
+   {
+    "label": "Sincerity, and asking for it",
+    "key": [
+     "Sahih Muslim 1909",
+     "Sahih al-Bukhari 2810"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 1915a": "Whom do you consider to be a martyr among you?",
+   "Sunan Abi Dawud 3111": "The Messenger of Allah (ﷺ) said: There are seven"
+  },
+  "related": [
+   "jihad",
+   "death",
+   "paradise",
+   "sincerity-and-intention",
+   "illness-as-expiation"
+  ]
+ },
+ {
+  "id": "no-compulsion",
+  "title": "No compulsion in religion",
+  "scope": "to you your religion and to me mine",
+  "aliases": [
+   "forcing someone to become Muslim",
+   "forced conversion",
+   "converting by force",
+   "freedom of religion",
+   "freedom of belief",
+   "religious freedom",
+   "la ikraha",
+   "for you your religion, for me mine",
+   "lakum dinukum",
+   "forcing religion on others",
+   "forcing people to believe",
+   "spread by the sword",
+   "forced to accept Islam",
+   "tolerance of other religions",
+   "can faith be forced",
+   "forcing my wife to convert",
+   "pressuring someone to convert",
+   "do non-Muslims have to convert",
+   "free to choose my religion",
+   "tolerating different beliefs",
+   "was Islam spread by force",
+   "convert or be killed",
+   "everyone has their own religion",
+   "can't force my family to believe",
+   "forcing Islam on my family",
+   "imposing my beliefs on others",
+   "why does Allah not guide everyone"
+  ],
+  "facets": [
+   {
+    "label": "No compulsion in religion",
+    "key": [
+     "2:256",
+     "10:99",
+     "11:28",
+     "Sunan Abi Dawud 2682"
+    ]
+   },
+   {
+    "label": "To you your religion",
+    "key": [
+     "109:6",
+     "18:29",
+     "10:108"
+    ]
+   },
+   {
+    "label": "The Messenger's task is to convey",
+    "key": [
+     "88:21",
+     "88:22",
+     "50:45",
+     "42:48",
+     "16:82"
+    ]
+   },
+   {
+    "label": "Guidance belongs to Allah",
+    "key": [
+     "28:56",
+     "2:272"
+    ]
+   },
+   {
+    "label": "Safety and fairness for those not fighting you",
+    "key": [
+     "9:6",
+     "60:8"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 2682": "When the children of a woman"
+  },
+  "related": [
+   "calling-to-islam",
+   "apostasy",
+   "non-muslims",
+   "people-of-the-book",
+   "divine-decree"
+  ]
+ },
+ {
+  "id": "apostasy",
+  "title": "Leaving Islam (apostasy)",
+  "scope": "a Muslim who leaves the faith; what the Quran and the narrations say; one forced to say disbelief; repentance",
+  "aliases": [
+   "apostasy",
+   "apostate",
+   "abandoning the religion",
+   "murtad",
+   "riddah",
+   "ridda",
+   "ex-Muslim",
+   "renouncing Islam",
+   "changing religion",
+   "leaving the religion",
+   "punishment for apostasy",
+   "converting to another religion",
+   "leaving the deen",
+   "disbelief after belief",
+   "someone who leaves the faith",
+   "killing apostates",
+   "thinking about leaving Islam",
+   "family member left Islam",
+   "my son became an atheist",
+   "left Islam for another religion",
+   "returning to Islam after leaving",
+   "forced to renounce my faith",
+   "hiding my faith under threat",
+   "death penalty for leaving Islam",
+   "my son left Islam"
+  ],
+  "facets": [
+   {
+    "label": "What the Quran says of turning back",
+    "key": [
+     "5:54",
+     "2:217",
+     "4:137",
+     "47:25",
+     "3:86"
+    ]
+   },
+   {
+    "label": "Forced, while the heart believes",
+    "key": [
+     "16:106"
+    ]
+   },
+   {
+    "label": "The narrations on its penalty",
+    "key": [
+     "Sahih al-Bukhari 6878",
+     "Sahih al-Bukhari 6922",
+     "Sunan an-Nasa'i 4048"
+    ]
+   },
+   {
+    "label": "Cases from the Prophet's time",
+    "key": [
+     "Sunan an-Nasa'i 4068",
+     "Sahih al-Bukhari 7211",
+     "Sunan Abi Dawud 4358",
+     "Sahih al-Bukhari 7157"
+    ]
+   },
+   {
+    "label": "The door of repentance",
+    "key": [
+     "3:89",
+     "8:38"
+    ]
+   },
+   {
+    "label": "Belief is not compelled",
+    "key": [
+     "2:256",
+     "18:29"
+    ]
+   }
+  ],
+  "at": {
+   "2:217": "And whoever of you reverts from his religion",
+   "Sunan an-Nasa'i 4068": "then he apostatized and went back to Shirk",
+   "Sahih al-Bukhari 7211": "O Allah's Messenger (ﷺ)! Cancel my Pledge,"
+  },
+  "related": [
+   "no-compulsion",
+   "repentance",
+   "faith",
+   "prescribed-punishments",
+   "whispers-of-satan"
+  ]
+ },
+ {
+  "id": "prescribed-punishments",
+  "title": "The prescribed punishments",
+  "scope": "theft, false accusation, zina; averting them by doubt; not interceding in them",
+  "aliases": [
+   "hudud",
+   "hudood",
+   "hadd punishment",
+   "Islamic criminal law",
+   "sharia punishments",
+   "cutting the hand of the thief",
+   "punishment for theft",
+   "punishment for stealing",
+   "stoning to death",
+   "rajm",
+   "flogging",
+   "hundred lashes",
+   "four witnesses",
+   "interceding in a punishment",
+   "caught stealing",
+   "chopping off hands for stealing",
+   "public whipping",
+   "falsely accusing someone of adultery",
+   "why are Islamic punishments so harsh",
+   "crime and punishment",
+   "should I confess my crime",
+   "punishment for armed robbery",
+   "the rich get away with crimes",
+   "punishments in Islam",
+   "punishing someone without clear proof",
+   "does legal punishment erase the sin"
+  ],
+  "facets": [
+   {
+    "label": "The penalties the Quran names",
+    "key": [
+     "5:38",
+     "24:2",
+     "24:4",
+     "5:33"
+    ]
+   },
+   {
+    "label": "Proof and conditions",
+    "key": [
+     "24:13",
+     "Sahih al-Bukhari 6820",
+     "Sahih al-Bukhari 6789",
+     "Sunan Abi Dawud 4403"
+    ]
+   },
+   {
+    "label": "Turning away, concealing and pardoning",
+    "key": [
+     "Sahih al-Bukhari 6824",
+     "Sahih al-Bukhari 6823",
+     "Sunan Abi Dawud 4376",
+     "Jami` at-Tirmidhi 1428",
+     "Sahih Muslim 1695a",
+     "Sunan Ibn Majah 2595"
+    ]
+   },
+   {
+    "label": "One law for noble and weak",
+    "key": [
+     "Sahih al-Bukhari 6787"
+    ]
+   },
+   {
+    "label": "Repentance and expiation",
+    "key": [
+     "5:39",
+     "5:34",
+     "24:5",
+     "Sahih al-Bukhari 6784",
+     "Sahih Muslim 1696a",
+     "Sahih al-Bukhari 6780"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 6823": "The Prophet (ﷺ) did not ask him what",
+   "Sahih al-Bukhari 6784": "Will not steal, and will not commit illegal sexual",
+   "Sahih Muslim 1696a": "He then prayed over her (dead body)",
+   "Sahih al-Bukhari 6780": "there was a man called `Abdullah whose nickname was"
+  },
+  "related": [
+   "zina",
+   "retaliation-and-pardon",
+   "repentance",
+   "alcohol-and-intoxicants",
+   "justice"
+  ]
+ },
+ {
+  "id": "retaliation-and-pardon",
+  "title": "Retaliation and pardon",
+  "scope": "qisas; blood money; whoever pardons, his reward is with Allah",
+  "aliases": [
+   "qisas",
+   "qisaas",
+   "retaliation",
+   "blood money",
+   "diyah",
+   "diyya",
+   "an eye for an eye",
+   "pardoning a killer",
+   "forgiving the killer",
+   "family of the victim",
+   "accidental killing",
+   "killing by mistake",
+   "revenge for a killing",
+   "legal retribution",
+   "compensation for killing",
+   "someone killed my family member",
+   "forgiving a murderer",
+   "killed someone in a car accident",
+   "manslaughter",
+   "death penalty for murder",
+   "executing a murderer",
+   "compensation for an injury",
+   "equal harm in return",
+   "compensating the victim's family",
+   "who decides the killer's punishment",
+   "injured someone on purpose",
+   "expiation for killing someone by accident"
+  ],
+  "facets": [
+   {
+    "label": "Retribution prescribed, and life in it",
+    "key": [
+     "2:178",
+     "2:179",
+     "5:45"
+    ]
+   },
+   {
+    "label": "Pardon, and its reward with Allah",
+    "key": [
+     "42:40",
+     "42:43",
+     "Sunan Abi Dawud 4497",
+     "Sahih Muslim 2588"
+    ]
+   },
+   {
+    "label": "The family's choice, and blood money",
+    "key": [
+     "4:92",
+     "Sahih al-Bukhari 2703",
+     "Sunan Ibn Majah 2624"
+    ]
+   },
+   {
+    "label": "No more than the like of it",
+    "key": [
+     "17:33",
+     "16:126"
+    ]
+   }
+  ],
+  "related": [
+   "sanctity-of-life",
+   "forgiving-others",
+   "prescribed-punishments",
+   "justice",
+   "reconciling-people"
+  ]
+ },
+ {
+  "id": "sanctity-of-life",
+  "title": "The sanctity of life",
+  "scope": "whoever kills a soul; the first matter judged is blood",
+  "aliases": [
+   "murder",
+   "killing someone",
+   "killing an innocent person",
+   "unlawful killing",
+   "shedding blood",
+   "bloodshed",
+   "whoever kills a soul",
+   "value of human life",
+   "sanctity of human life",
+   "killing a Muslim",
+   "killing a believer intentionally",
+   "homicide",
+   "saving a life",
+   "honor killing",
+   "honour killing",
+   "first thing judged is blood",
+   "killing baby girls",
+   "when is killing justified",
+   "can a killer repent",
+   "killing a peaceful non-Muslim",
+   "gang violence",
+   "mass shooting",
+   "human life is sacred",
+   "blood feud",
+   "killing someone on suspicion",
+   "crime of passion",
+   "pointing a weapon at someone",
+   "killing"
+  ],
+  "facets": [
+   {
+    "label": "One life as all mankind",
+    "key": [
+     "5:32",
+     "17:33",
+     "25:68"
+    ]
+   },
+   {
+    "label": "The weight of unlawful killing",
+    "key": [
+     "4:93",
+     "Sahih al-Bukhari 6864",
+     "Sahih al-Bukhari 6862",
+     "Sahih al-Bukhari 2766",
+     "Sunan an-Nasa'i 3987"
+    ]
+   },
+   {
+    "label": "Blood, wealth and honour are sacred",
+    "key": [
+     "Sunan Ibn Majah 3933",
+     "Sahih al-Bukhari 1739",
+     "Sahih al-Bukhari 6878",
+     "Sahih al-Bukhari 7072"
+    ]
+   },
+   {
+    "label": "The life of one under covenant",
+    "key": [
+     "Sahih al-Bukhari 3166"
+    ]
+   },
+   {
+    "label": "Your own life and your children's",
+    "key": [
+     "4:29",
+     "17:31",
+     "6:151"
+    ]
+   },
+   {
+    "label": "No killing on suspicion",
+    "key": [
+     "Sahih Muslim 1498a",
+     "24:4",
+     "Sunan Abi Dawud 4533"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 1739": "O people! (Tell me) what is the day today?"
+  },
+  "related": [
+   "retaliation-and-pardon",
+   "major-sins",
+   "rules-of-war",
+   "self-harm-and-despair",
+   "oppression"
+  ]
+ },
+ {
+  "id": "people-of-lut",
+  "title": "The people of Lūṭ",
+  "scope": "the story of Lut and his people; men going to men in desire; their end; repentance",
+  "aliases": [
+   "lut",
+   "prophet lut",
+   "qawm lut",
+   "people of sodom",
+   "sodom and gomorrah",
+   "sodom",
+   "homosexuality",
+   "homosexual",
+   "gay",
+   "same-sex relations",
+   "lgbt",
+   "lgbtq",
+   "liwat",
+   "sodomy",
+   "lesbian",
+   "same-sex attraction",
+   "attracted to the same gender",
+   "gay marriage",
+   "bisexual",
+   "queer",
+   "the wife of Lut",
+   "the city turned upside down",
+   "struggling with same-sex desires",
+   "approaching men instead of women"
+  ],
+  "facets": [
+   {
+    "label": "Lūṭ's call and what he condemned",
+    "key": [
+     "7:80",
+     "7:81",
+     "29:29",
+     "26:165",
+     "26:166"
+    ]
+   },
+   {
+    "label": "The guests and the people's answer",
+    "key": [
+     "11:77",
+     "11:78",
+     "7:82",
+     "54:37"
+    ]
+   },
+   {
+    "label": "Their end, and who was saved",
+    "key": [
+     "7:84",
+     "7:83",
+     "11:81",
+     "15:74",
+     "66:10"
+    ]
+   },
+   {
+    "label": "The narrations about their deed",
+    "key": [
+     "Sahih Muslim 338a",
+     "Jami` at-Tirmidhi 1457"
+    ]
+   },
+   {
+    "label": "The door of repentance",
+    "key": [
+     "39:53"
+    ]
+   }
+  ],
+  "related": [
+   "prophets",
+   "zina",
+   "lowering-the-gaze",
+   "repentance",
+   "desires-and-the-self"
+  ]
+ },
+ {
+  "id": "leadership",
+  "title": "Leadership and obedience to rulers",
+  "scope": "consultation; the just ruler; no obedience in sin",
+  "aliases": [
+   "leadership",
+   "obeying the ruler",
+   "those in authority",
+   "ulil amr",
+   "just leader",
+   "advising the leader",
+   "ruler orders a sin",
+   "rebelling against the ruler",
+   "disobeying the government",
+   "leader of the Muslims",
+   "khilafah",
+   "shura",
+   "consultation",
+   "obeying the government",
+   "word of truth to a tyrant",
+   "obeying the laws of my country",
+   "my boss orders me to sin",
+   "how to be a good leader",
+   "leading a team at work",
+   "running for election",
+   "seeking a position of power",
+   "corrupt leaders",
+   "living under an unjust ruler",
+   "is protesting allowed",
+   "consulting others before a decision",
+   "bayah",
+   "obeying the ameer",
+   "pledge of allegiance"
+  ],
+  "facets": [
+   {
+    "label": "Obeying those in authority",
+    "key": [
+     "4:59",
+     "Sahih al-Bukhari 7137",
+     "Sahih al-Bukhari 7142",
+     "Sahih al-Bukhari 7053"
+    ]
+   },
+   {
+    "label": "No obedience in disobeying Allah",
+    "key": [
+     "Sahih al-Bukhari 7144",
+     "Sahih al-Bukhari 7257"
+    ]
+   },
+   {
+    "label": "Deciding by consultation",
+    "key": [
+     "3:159",
+     "42:38"
+    ]
+   },
+   {
+    "label": "The just ruler and his trust",
+    "key": [
+     "4:58",
+     "38:26",
+     "Sahih al-Bukhari 7138",
+     "Sahih Muslim 1827",
+     "Sahih al-Bukhari 7150"
+    ]
+   },
+   {
+    "label": "Seeking office",
+    "key": [
+     "Sahih al-Bukhari 7146",
+     "Sahih Muslim 1825",
+     "12:55"
+    ]
+   },
+   {
+    "label": "When rulers do wrong",
+    "key": [
+     "Sahih Muslim 1855a",
+     "Sahih Muslim 55a",
+     "Sunan Abi Dawud 4344",
+     "Riyad as-Salihin 186"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 7257": "The man made a fire and then said",
+   "Riyad as-Salihin 186": "We swore allegiance to Messenger"
+  },
+  "related": [
+   "justice",
+   "unity",
+   "enjoining-good",
+   "oppression",
+   "keeping-promises-and-trusts"
+  ]
+ },
+ {
+  "id": "unity",
+  "title": "Unity and avoiding division",
+  "scope": "hold fast to the rope of Allah; the believers are one body",
+  "aliases": [
+   "unity",
+   "Muslim unity",
+   "unity of the ummah",
+   "division among Muslims",
+   "disunity",
+   "sects",
+   "sectarianism",
+   "seventy-three sects",
+   "rope of Allah",
+   "ummah divided",
+   "disputes between Muslim groups",
+   "splitting into groups",
+   "differences among Muslims",
+   "sticking to the jamaah",
+   "sunni and shia",
+   "divided into sects",
+   "which sect is the saved one",
+   "Muslims divided into groups",
+   "Muslim countries fighting each other",
+   "our mosque community is divided",
+   "arguing over differences of opinion",
+   "breaking away from the community",
+   "seventy-two sects",
+   "joining an Islamic group"
+  ],
+  "facets": [
+   {
+    "label": "Hold fast to the rope of Allah",
+    "key": [
+     "3:103",
+     "3:105",
+     "8:46",
+     "42:13"
+    ]
+   },
+   {
+    "label": "One body, one building",
+    "key": [
+     "49:10",
+     "Sahih al-Bukhari 6011",
+     "Sahih al-Bukhari 2446"
+    ]
+   },
+   {
+    "label": "Staying with the community",
+    "key": [
+     "Sahih Muslim 1715a",
+     "Sahih al-Bukhari 7054",
+     "Jami` at-Tirmidhi 2166"
+    ]
+   },
+   {
+    "label": "What sets hearts apart",
+    "key": [
+     "Sahih al-Bukhari 6065",
+     "Sahih al-Bukhari 3476",
+     "Sahih Muslim 2812"
+    ]
+   },
+   {
+    "label": "Splitting into sects",
+    "key": [
+     "6:159",
+     "30:31",
+     "30:32",
+     "Sunan Abi Dawud 4596",
+     "Sunan Abi Dawud 4597"
+    ]
+   }
+  ],
+  "related": [
+   "brotherhood",
+   "leadership",
+   "reconciling-people",
+   "innovation",
+   "rights-of-a-muslim"
+  ]
+ },
+ {
+  "id": "striking-and-discord",
+  "title": "Discord between spouses (4:34)",
+  "scope": "admonition, arbitration; the Prophet never struck a woman",
+  "aliases": [
+   "wife beating",
+   "hitting your wife",
+   "can a husband hit his wife",
+   "beating women",
+   "striking wives",
+   "nushuz",
+   "disobedient wife",
+   "marital discord",
+   "conflict between husband and wife",
+   "arguing with my spouse",
+   "arbitration between spouses",
+   "disciplining a wife",
+   "wadribuhunna",
+   "meaning of daraba",
+   "always arguing with my husband",
+   "my wife and I keep arguing",
+   "problems in my marriage",
+   "marriage counselling",
+   "involving our families in a dispute",
+   "tension between me and my husband",
+   "my husband has grown distant",
+   "sleeping separately from my wife",
+   "silent treatment in marriage",
+   "resolving an argument with my wife",
+   "reconciling with my spouse",
+   "I dislike my wife's habits"
+  ],
+  "facets": [
+   {
+    "label": "The verse and its steps",
+    "key": [
+     "4:34",
+     "Jami` at-Tirmidhi 1163"
+    ]
+   },
+   {
+    "label": "The Prophet's own example and words",
+    "key": [
+     "Sahih Muslim 2328a",
+     "Sahih al-Bukhari 5204",
+     "Sunan Abi Dawud 2146",
+     "Sunan Abi Dawud 2142"
+    ]
+   },
+   {
+    "label": "Arbitration and settlement",
+    "key": [
+     "4:35",
+     "4:128",
+     "4:130",
+     "Sunan Abi Dawud 2228"
+    ]
+   },
+   {
+    "label": "Living together in kindness",
+    "key": [
+     "4:19",
+     "30:21",
+     "Sahih Muslim 1468b",
+     "Sahih al-Bukhari 3331",
+     "Jami` at-Tirmidhi 3895"
+    ]
+   }
+  ],
+  "at": {
+   "Jami` at-Tirmidhi 1163": "He mentioned a story in his narration and he",
+   "Sunan Abi Dawud 2146": "Do not beat Allah's handmaidens, but when Umar came"
+  },
+  "related": [
+   "rights-of-spouses",
+   "marriage",
+   "divorce",
+   "women-in-islam",
+   "reconciling-people",
+   "cruelty-in-marriage"
+  ]
+ },
+ {
+  "id": "testimony-and-contracts",
+  "title": "Witnesses and contracts",
+  "scope": "writing debts; the testimony of two",
+  "aliases": [
+   "witnesses",
+   "bearing witness",
+   "two witnesses",
+   "written contract",
+   "writing a contract",
+   "contracts",
+   "recording a transaction",
+   "longest verse",
+   "ayat al-dayn",
+   "woman's testimony half a man's",
+   "testimony of two women",
+   "refusing to testify",
+   "fulfilling contracts",
+   "burden of proof",
+   "witnesses for a loan",
+   "signing a contract",
+   "breaking a contract",
+   "is a verbal contract binding",
+   "testifying in court",
+   "I was an eyewitness",
+   "no proof for my claim",
+   "accused without any evidence",
+   "collateral for a loan",
+   "prenuptial agreement",
+   "is a woman's testimony worth less",
+   "testifying against my own family"
+  ],
+  "facets": [
+   {
+    "label": "Writing debts and taking witnesses",
+    "key": [
+     "2:282",
+     "2:283"
+    ]
+   },
+   {
+    "label": "Witnesses who stand for Allah",
+    "key": [
+     "4:135",
+     "5:8",
+     "65:2",
+     "Sahih Muslim 1719"
+    ]
+   },
+   {
+    "label": "The claimant's proof, the denier's oath",
+    "key": [
+     "Sahih Muslim 1711a",
+     "Sahih al-Bukhari 2416",
+     "Jami` at-Tirmidhi 1341"
+    ]
+   },
+   {
+    "label": "Keeping contracts and conditions",
+    "key": [
+     "5:1",
+     "17:34",
+     "16:91",
+     "Sahih al-Bukhari 2721",
+     "Sunan Abi Dawud 3594"
+    ]
+   },
+   {
+    "label": "False witness",
+    "key": [
+     "25:72",
+     "22:30",
+     "Sahih al-Bukhari 2654"
+    ]
+   },
+   {
+    "label": "A woman's testimony in other matters",
+    "key": [
+     "24:6",
+     "24:8",
+     "Sahih al-Bukhari 2640"
+    ]
+   }
+  ],
+  "at": {
+   "2:282": "And bring to witness two witnesses",
+   "Sahih al-Bukhari 2640": "a woman came and said,"
+  },
+  "related": [
+   "false-testimony",
+   "debt",
+   "keeping-promises-and-trusts",
+   "trade-ethics",
+   "justice"
+  ]
+ },
+ {
+  "id": "justice-with-enemies",
+  "title": "Justice even with those you hate",
+  "scope": "being fair to people you dislike, to enemies and to non-Muslims; not wronging one under covenant",
+  "aliases": [
+   "justice with enemies",
+   "fairness to enemies",
+   "being fair to people I hate",
+   "justice to non-Muslims",
+   "hatred and justice",
+   "treating enemies justly",
+   "justice toward disbelievers",
+   "being fair to someone I dislike",
+   "unjust to an enemy",
+   "oppressing a non-Muslim",
+   "fair treatment of opponents",
+   "do not let hatred make you unjust",
+   "rights of enemies",
+   "being fair to someone I can't stand",
+   "being fair to a rival",
+   "being fair to my ex",
+   "fair to someone who hurt me",
+   "discrimination against non-Muslims",
+   "cheating a non-Muslim",
+   "stealing from non-Muslims",
+   "biased against someone I dislike",
+   "siding with a Muslim against the truth",
+   "turning an enemy into a friend",
+   "answering hate with kindness",
+   "being fair to people who hate Muslims",
+   "how to treat my enemies",
+   "enemies"
+  ],
+  "facets": [
+   {
+    "label": "Hatred must not bend justice",
+    "key": [
+     "5:8",
+     "5:2",
+     "4:135"
+    ]
+   },
+   {
+    "label": "Fairness to those not fighting you",
+    "key": [
+     "60:8",
+     "9:7"
+    ]
+   },
+   {
+    "label": "Judging fairly between all people",
+    "key": [
+     "4:58",
+     "4:105",
+     "Sahih al-Bukhari 2416"
+    ]
+   },
+   {
+    "label": "Wronging one under covenant",
+    "key": [
+     "Sunan Abi Dawud 3052",
+     "Sahih al-Bukhari 3166"
+    ]
+   },
+   {
+    "label": "Answering harm with what is better",
+    "key": [
+     "41:34",
+     "16:126",
+     "Sahih al-Bukhari 6927"
+    ]
+   }
+  ],
+  "related": [
+   "justice",
+   "non-muslims",
+   "people-of-the-book",
+   "oppression",
+   "forgiving-others"
+  ]
+ },
+ {
+  "id": "environment",
+  "title": "The earth and its care",
+  "scope": "no waste even at a river; planting a tree; corruption in the land",
+  "aliases": [
+   "environment",
+   "protecting nature",
+   "taking care of the environment",
+   "taking care of the earth",
+   "climate change",
+   "pollution",
+   "planting trees",
+   "saving water",
+   "protecting the environment",
+   "stewardship of the earth",
+   "khalifah on earth",
+   "protecting the planet",
+   "cutting down trees",
+   "littering",
+   "global warming",
+   "recycling",
+   "plastic waste",
+   "throwing trash on the street",
+   "planting a garden",
+   "farming and agriculture",
+   "too much water in wudu",
+   "deforestation",
+   "endangered species",
+   "sustainable living",
+   "spreading corruption in the land",
+   "carbon footprint",
+   "polluting the water supply",
+   "wasting natural resources",
+   "harming the planet"
+  ],
+  "facets": [
+   {
+    "label": "Successors on the earth, and tested",
+    "key": [
+     "6:165",
+     "10:14",
+     "2:30",
+     "7:10"
+    ]
+   },
+   {
+    "label": "Do not spread corruption in the land",
+    "key": [
+     "7:56",
+     "2:205",
+     "30:41",
+     "28:77"
+    ]
+   },
+   {
+    "label": "No excess, even in water",
+    "key": [
+     "7:31",
+     "6:141",
+     "17:27",
+     "Sahih al-Bukhari 201",
+     "Sunan Ibn Majah 422"
+    ]
+   },
+   {
+    "label": "Planting and reviving the land",
+    "key": [
+     "Sahih al-Bukhari 2320",
+     "Al-Adab Al-Mufrad 479",
+     "Sahih al-Bukhari 2335"
+    ]
+   },
+   {
+    "label": "Keeping water, roads and shade clean",
+    "key": [
+     "Sahih Muslim 269",
+     "Sahih Muslim 281",
+     "Sahih Muslim 2618a"
+    ]
+   },
+   {
+    "label": "Creatures are communities like you",
+    "key": [
+     "6:38",
+     "Sahih al-Bukhari 3019",
+     "Sahih al-Bukhari 2363"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2363": "he saw a dog panting and eating mud"
+  },
+  "related": [
+   "wastefulness",
+   "kindness-to-animals",
+   "charity",
+   "gratitude",
+   "purity-and-impurity"
+  ]
+ },
+ {
+  "id": "moderation",
+  "title": "Moderation in religion",
+  "scope": "the religion is ease; do not go to extremes; a middle nation",
+  "aliases": [
+   "moderation",
+   "middle way",
+   "middle path",
+   "middle nation",
+   "wasatiyyah",
+   "wasat",
+   "extremism",
+   "going to extremes",
+   "too extreme in worship",
+   "ghuluw",
+   "religion is easy",
+   "religion is ease",
+   "being too strict",
+   "overburdening myself in worship",
+   "balance in worship",
+   "balance between deen and dunya",
+   "Islam feels too hard",
+   "practising Islam feels exhausting",
+   "Islam feels too restrictive",
+   "overwhelmed by religious duties",
+   "too hard on myself in religion",
+   "make things easy, not difficult",
+   "religious fanaticism",
+   "balancing work, family and worship",
+   "my body needs rest from worship",
+   "living like a monk",
+   "leisure and entertainment",
+   "choosing the easier of two options",
+   "nitpicking in religion"
+  ],
+  "facets": [
+   {
+    "label": "A middle nation, a middle course",
+    "key": [
+     "2:143",
+     "25:67",
+     "17:29",
+     "17:110"
+    ]
+   },
+   {
+    "label": "The religion is ease",
+    "key": [
+     "2:185",
+     "22:78",
+     "4:28",
+     "Sahih al-Bukhari 39",
+     "Sahih al-Bukhari 6126"
+    ]
+   },
+   {
+    "label": "Do not go to extremes",
+    "key": [
+     "5:77",
+     "5:87",
+     "Sunan an-Nasa'i 3057",
+     "Sahih Muslim 2670"
+    ]
+   },
+   {
+    "label": "Giving each its due",
+    "key": [
+     "Sahih al-Bukhari 1968",
+     "Sahih al-Bukhari 1150",
+     "Sahih al-Bukhari 5199"
+    ]
+   },
+   {
+    "label": "Steady, within what you can bear",
+    "key": [
+     "2:286",
+     "Sahih al-Bukhari 6464",
+     "Sahih al-Bukhari 43"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 1968": "After sometime Abu Ad-Darda' again got up but Salman"
+  },
+  "related": [
+   "small-consistent-deeds",
+   "innovation",
+   "following-the-sunnah",
+   "wastefulness",
+   "gentleness"
+  ]
+ },
+ {
+  "id": "equality-and-racism",
+  "title": "Equality, race and tribal pride",
+  "scope": "all people come from Adam and differ only in piety; race, colour and lineage; boasting of ancestors; tribal partisanship",
+  "aliases": [
+   "racism",
+   "racist",
+   "racial equality",
+   "skin color",
+   "black people and white people",
+   "an Arab over a non-Arab",
+   "all races are equal",
+   "human equality",
+   "tribalism",
+   "asabiyyah",
+   "asabiya",
+   "nationalism",
+   "nations and tribes",
+   "boasting about ancestors",
+   "pride in lineage",
+   "discrimination because of race",
+   "my parents are racist",
+   "rejected because he is Black",
+   "treated badly for my skin colour",
+   "dark skin",
+   "interracial marriage",
+   "caste system",
+   "looking down on other nationalities",
+   "proud of my tribe",
+   "Arabs think they are better",
+   "called a racist name"
+  ],
+  "facets": [
+   {
+    "label": "One family, made to know one another",
+    "key": [
+     "49:13",
+     "4:1",
+     "30:22"
+    ]
+   },
+   {
+    "label": "The noblest is the most mindful of Allah",
+    "key": [
+     "Sahih al-Bukhari 3490",
+     "Sahih Muslim 2564c",
+     "Jami` at-Tirmidhi 3270"
+    ]
+   },
+   {
+    "label": "Boasting of ancestors and lineage",
+    "key": [
+     "Sunan Abi Dawud 5116",
+     "Sahih Muslim 934",
+     "Sahih Muslim 2699a"
+    ]
+   },
+   {
+    "label": "Insulting someone's mother or origin",
+    "key": [
+     "49:11",
+     "Sahih Muslim 1661a",
+     "Sahih Muslim 67"
+    ]
+   },
+   {
+    "label": "The tribal call of the time of ignorance",
+    "key": [
+     "48:26",
+     "Sahih al-Bukhari 4905",
+     "Sahih Muslim 1850",
+     "Sunan Abi Dawud 5117"
+    ]
+   },
+   {
+    "label": "Honoured whatever their birth or wealth",
+    "key": [
+     "Sahih al-Bukhari 3754",
+     "Sahih al-Bukhari 3730",
+     "Sahih al-Bukhari 1149",
+     "Sahih al-Bukhari 5091"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2699a": "he who is slow-paced in doing good deeds",
+   "Sahih Muslim 1661a": "There was an altercation between me and one of the persons",
+   "Sahih al-Bukhari 4905": "What is this call for, which is characteristic",
+   "Sahih al-Bukhari 5091": "then a man from among the poor Muslims passed by",
+   "Jami` at-Tirmidhi 3270": "People are children of Adam and Allah created Adam from the dust"
+  },
+  "related": [
+   "arrogance",
+   "brotherhood",
+   "unity",
+   "women-in-islam",
+   "boasting-and-self-praise"
+  ]
+ },
+ {
+  "id": "sharia",
+  "title": "Allah's law (Sharīʿah)",
+  "scope": "judging by what Allah revealed; hearing and obeying; what the law protects; its justice, ease and limits",
+  "aliases": [
+   "sharia law",
+   "shariah",
+   "shari'ah",
+   "syariah",
+   "following Islamic law",
+   "God's law",
+   "law of Allah",
+   "judging by what Allah revealed",
+   "ruling by other than what Allah revealed",
+   "man-made laws",
+   "secular law",
+   "legislation belongs to Allah",
+   "maqasid",
+   "maqasid al-shariah",
+   "objectives of Islamic law",
+   "we hear and we obey",
+   "following sharia",
+   "is Islamic law fair",
+   "purpose of Islamic law",
+   "inventing your own halal and haram",
+   "calling something haram without proof",
+   "questioning Allah's commands",
+   "struggling to accept an Islamic law",
+   "country with non-Islamic laws",
+   "why obey religious laws",
+   "is sharia harsh"
+  ],
+  "facets": [
+   {
+    "label": "Judgement belongs to Allah",
+    "key": [
+     "12:40",
+     "42:10",
+     "5:50"
+    ]
+   },
+   {
+    "label": "Judging by what Allah revealed",
+    "key": [
+     "5:48",
+     "45:18",
+     "5:44",
+     "5:47",
+     "Sunan Abi Dawud 3576"
+    ]
+   },
+   {
+    "label": "The believer hears and obeys",
+    "key": [
+     "24:51",
+     "4:59",
+     "4:65",
+     "33:36"
+    ]
+   },
+   {
+    "label": "What the law protects",
+    "key": [
+     "6:151",
+     "2:179",
+     "5:91",
+     "Sahih al-Bukhari 67"
+    ]
+   },
+   {
+    "label": "Its justice and ease",
+    "key": [
+     "57:25",
+     "16:90",
+     "2:185",
+     "Sahih al-Bukhari 39"
+    ]
+   },
+   {
+    "label": "What people may not claim or force",
+    "key": [
+     "16:116",
+     "2:256",
+     "Sahih al-Bukhari 6103"
+    ]
+   }
+  ],
+  "at": {
+   "5:44": "And whoever does not judge by what Allah has revealed",
+   "Sahih al-Bukhari 67": "\"Verily! Your blood, property and honor are sacred"
+  },
+  "related": [
+   "following-the-sunnah",
+   "moderation",
+   "justice",
+   "prescribed-punishments",
+   "judges-and-judgment"
+  ]
+ },
+ {
+  "id": "compilation-of-the-quran",
+  "title": "How the Quran was gathered",
+  "scope": "written and memorised in the Prophet's life; gathered under Abu Bakr; copied under Uthman; the seven modes",
+  "aliases": [
+   "compilation of the Quran",
+   "who compiled the Quran",
+   "Quran collected into one book",
+   "Quran written on bones and palm stalks",
+   "Quran compiled under Abu Bakr",
+   "seven ahruf",
+   "ahruf",
+   "seven modes",
+   "different readings of the Quran",
+   "Zayd ibn Thabit",
+   "qiraat",
+   "Quran pages gathered into a book",
+   "official copies sent by Uthman",
+   "first written copy of the Quran",
+   "memorizers killed at Yamamah",
+   "who arranged the order of surahs",
+   "Uthmani mushaf",
+   "scribes of revelation",
+   "last verse found with Khuzaymah",
+   "original Quran manuscript"
+  ],
+  "facets": [
+   {
+    "label": "Written and memorised in the Prophet's life",
+    "key": [
+     "Sahih al-Bukhari 4990",
+     "Sahih al-Bukhari 5003",
+     "Sahih al-Bukhari 4998",
+     "Sahih al-Bukhari 4999",
+     "29:49"
+    ]
+   },
+   {
+    "label": "Gathered under Abū Bakr",
+    "key": [
+     "Sahih al-Bukhari 4986",
+     "Sahih al-Bukhari 7191"
+    ]
+   },
+   {
+    "label": "Copied and sent out under ʿUthmān",
+    "key": [
+     "Sahih al-Bukhari 4987",
+     "Sahih al-Bukhari 4984",
+     "Sahih al-Bukhari 4536",
+     "Sahih al-Bukhari 2807"
+    ]
+   },
+   {
+    "label": "Revealed in seven modes",
+    "key": [
+     "Sahih al-Bukhari 4992",
+     "Sahih al-Bukhari 4991",
+     "Sahih Muslim 819a",
+     "Sahih Muslim 821a",
+     "Jami` at-Tirmidhi 2944"
+    ]
+   },
+   {
+    "label": "Its gathering and keeping promised",
+    "key": [
+     "75:17",
+     "15:9",
+     "87:6"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 4986": "Casualties were heavy among the Qurra'",
+   "Sahih al-Bukhari 4992": "Then Allah's Messenger (ﷺ) said, \"It was revealed in this way,\" and added",
+   "Sahih al-Bukhari 7191": "So I started compiling the Qur'an by collecting it",
+   "Sahih al-Bukhari 4987": "O chief of the Believers! Save this nation before they differ",
+   "Sahih Muslim 821a": "He (Gabriel) came for the third time and said"
+  },
+  "related": [
+   "quran-word-of-allah",
+   "reciting-quran",
+   "abu-bakr",
+   "uthman",
+   "handling-the-quran"
+  ]
+ },
+ {
+  "id": "parables-of-the-quran",
+  "title": "Parables in the Quran and hadith",
+  "scope": "the likenesses Allah strikes: the good tree, the spider's house, the lamp, the two gardens; the Prophet's parables",
+  "aliases": [
+   "parables",
+   "similitudes",
+   "amthal",
+   "mathal",
+   "good word like a good tree",
+   "spider's house",
+   "example of the mosquito",
+   "light upon light",
+   "parable of the light",
+   "ayat an-nur",
+   "man with two gardens",
+   "rain and the foam",
+   "seed that grows seven ears",
+   "parables of the Prophet",
+   "spider web",
+   "example of the spider",
+   "metaphors in the Quran",
+   "life compared to rain",
+   "moths and the fire",
+   "people on a ship with two decks",
+   "believer like a palm tree",
+   "the missing brick",
+   "lamp in a niche",
+   "cannot create a fly"
+  ],
+  "facets": [
+   {
+    "label": "Why Allah gives examples",
+    "key": [
+     "2:26",
+     "39:27",
+     "29:43",
+     "59:21"
+    ]
+   },
+   {
+    "label": "The good word, truth and light",
+    "key": [
+     "14:24",
+     "14:26",
+     "24:35",
+     "24:40",
+     "13:17"
+    ]
+   },
+   {
+    "label": "Setting others beside Allah",
+    "key": [
+     "29:41",
+     "22:73",
+     "39:29"
+    ]
+   },
+   {
+    "label": "Worldly life and what is spent",
+    "key": [
+     "18:32",
+     "18:45",
+     "10:24",
+     "2:261",
+     "18:42"
+    ]
+   },
+   {
+    "label": "The Prophet's own parables",
+    "key": [
+     "Sahih al-Bukhari 79",
+     "Sahih al-Bukhari 6483",
+     "Sahih al-Bukhari 3535",
+     "Sahih al-Bukhari 2493",
+     "Sahih al-Bukhari 5020",
+     "Sahih al-Bukhari 61"
+    ]
+   }
+  ],
+  "related": [
+   "reflecting-on-creation",
+   "charity",
+   "love-of-this-world",
+   "stories-the-prophet-told",
+   "pondering-the-quran"
+  ],
+  "at": {
+   "Sahih al-Bukhari 2493": "Some of them got seats in the upper part",
+   "Sahih al-Bukhari 79": "(And) a portion of it was barren which could neither hold the water",
+   "Sahih al-Bukhari 6483": "My example and the example of the people",
+   "Sahih al-Bukhari 5020": "The example of him (a believer) who recites the Qur'an"
+  }
+ },
+ {
+  "id": "judges-and-judgment",
+  "title": "Judges and their rulings",
+  "scope": "the three kinds of judge; judging justly and never in anger; hearing both sides; proof and the oath",
+  "aliases": [
+   "judge in court",
+   "qadi",
+   "kadi",
+   "Muslim judge",
+   "court case",
+   "going to court",
+   "proof on the claimant",
+   "oath of the defendant",
+   "hearing both sides",
+   "judging while angry",
+   "three types of judges",
+   "wrong verdict",
+   "unfair judge",
+   "won the case by lying",
+   "my word against his without evidence",
+   "who has to prove a claim",
+   "favouring the rich in court",
+   "judge made an honest mistake",
+   "lawsuit over land",
+   "appointed as a judge",
+   "jury duty",
+   "court"
+  ],
+  "facets": [
+   {
+    "label": "Judging with truth and justice",
+    "key": [
+     "38:26",
+     "4:58",
+     "5:42",
+     "4:135",
+     "Sunan Ibn Majah 2312",
+     "Sahih Muslim 1827"
+    ]
+   },
+   {
+    "label": "Three kinds of judge, and an honest error",
+    "key": [
+     "Sunan Abi Dawud 3573",
+     "Sahih Muslim 1716a"
+    ]
+   },
+   {
+    "label": "The weight of the office",
+    "key": [
+     "Sunan Abi Dawud 3571",
+     "Sahih Muslim 1825"
+    ]
+   },
+   {
+    "label": "Hearing both sides, never in anger",
+    "key": [
+     "Jami` at-Tirmidhi 1331",
+     "Sahih al-Bukhari 7158"
+    ]
+   },
+   {
+    "label": "Proof and the oath",
+    "key": [
+     "Jami` at-Tirmidhi 1341",
+     "Sahih Muslim 1711a",
+     "Sahih Muslim 139b"
+    ]
+   },
+   {
+    "label": "No bribe, favour or false claim",
+    "key": [
+     "2:188",
+     "Sahih al-Bukhari 7169",
+     "Sahih al-Bukhari 6788",
+     "Jami` at-Tirmidhi 1336"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 139b": "Have you evidence",
+   "Sahih al-Bukhari 6788": "The nations before you went astray",
+   "5:42": "And if you judge, judge between them with justice"
+  },
+  "related": [
+   "justice",
+   "testimony-and-contracts",
+   "bribery",
+   "leadership",
+   "sharia"
+  ]
+ },
+ {
+  "id": "jizyah-and-protected-peoples",
+  "title": "Non-Muslims under Muslim rule",
+  "scope": "the covenant and the jizyah; the safety of their lives, property and worship; the warning against wronging them",
+  "aliases": [
+   "jizyah",
+   "jizya",
+   "dhimmi",
+   "dhimmah",
+   "ahl al-dhimmah",
+   "killing a mu'ahad",
+   "protected people",
+   "tax on non-Muslims",
+   "non-Muslims living in a Muslim state",
+   "non-Muslims under Islamic rule",
+   "killing someone under covenant",
+   "killing a non-Muslim under treaty",
+   "churches in Muslim lands",
+   "rights of non-Muslim citizens",
+   "non-Muslim minorities",
+   "can Christians practise in Muslim countries",
+   "Jews of Khaybar",
+   "why did non-Muslims pay jizyah",
+   "is jizyah unfair",
+   "amount of jizyah",
+   "protecting churches and synagogues",
+   "harming a non-Muslim citizen",
+   "non-Muslims under the caliphate"
+  ],
+  "facets": [
+   {
+    "label": "Safety of those under covenant",
+    "key": [
+     "Sahih al-Bukhari 3166",
+     "Sunan an-Nasa'i 4747",
+     "9:6",
+     "Sahih al-Bukhari 3171"
+    ]
+   },
+   {
+    "label": "Not to be wronged or overburdened",
+    "key": [
+     "Sunan Abi Dawud 3052",
+     "Sahih al-Bukhari 3052",
+     "Sahih Muslim 2613b"
+    ]
+   },
+   {
+    "label": "The jizyah and who pays it",
+    "key": [
+     "9:29",
+     "Sahih Muslim 1731a",
+     "Sunan Abi Dawud 3038",
+     "Jami` at-Tirmidhi 1587"
+    ]
+   },
+   {
+    "label": "Their belief and places of worship",
+    "key": [
+     "2:256",
+     "22:40",
+     "10:99"
+    ]
+   },
+   {
+    "label": "Kindness and justice towards them",
+    "key": [
+     "60:8",
+     "60:9",
+     "5:8"
+    ]
+   },
+   {
+    "label": "How the Prophet dealt with them",
+    "key": [
+     "Sahih al-Bukhari 1312",
+     "Sahih al-Bukhari 2499",
+     "Sahih al-Bukhari 2069"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 1731a": "If they refuse to accept Islam, demand from them the Jizya",
+   "Sahih al-Bukhari 3171": "My brother `Ali has declared",
+   "22:40": "And were it not that Allah checks the people"
+  },
+  "related": [
+   "non-muslims",
+   "justice-with-enemies",
+   "rules-of-war",
+   "no-compulsion",
+   "people-of-the-book"
+  ]
+ },
+ {
+  "id": "self-defence",
+  "title": "Defending yourself and your property",
+  "scope": "repelling an attacker; dying in defence of property, family, life or faith; equal measure and not beyond",
+  "aliases": [
+   "self-defence",
+   "self-defense",
+   "defending myself",
+   "defending my family",
+   "defending my home",
+   "defending my property from a thief",
+   "fighting back",
+   "someone attacks me",
+   "robber",
+   "burglar",
+   "intruder in my house",
+   "killing in self-defence",
+   "protecting my family from attack",
+   "someone broke into my house",
+   "mugged on the street",
+   "thief with a knife",
+   "trying to snatch my wallet",
+   "killed a burglar",
+   "hurt someone while defending myself",
+   "dying to protect my family",
+   "stand up to a bully",
+   "bully starts a fight",
+   "stranger attacks my family"
+  ],
+  "facets": [
+   {
+    "label": "Killed defending property, family or faith",
+    "key": [
+     "Sunan Abi Dawud 4772",
+     "Sahih al-Bukhari 2480",
+     "Sahih Muslim 140"
+    ]
+   },
+   {
+    "label": "Permission given to the wronged",
+    "key": [
+     "22:39",
+     "22:40",
+     "42:39",
+     "42:41"
+    ]
+   },
+   {
+    "label": "Equal measure and not beyond",
+    "key": [
+     "2:190",
+     "2:194",
+     "16:126",
+     "42:40"
+    ]
+   },
+   {
+    "label": "Seeking help before fighting",
+    "key": [
+     "Sunan an-Nasa'i 4081",
+     "Sunan an-Nasa'i 4082"
+    ]
+   },
+   {
+    "label": "Harm repelled without blame",
+    "key": [
+     "Sahih al-Bukhari 6892",
+     "Sahih al-Bukhari 6902"
+    ]
+   },
+   {
+    "label": "Restraint, and strife between Muslims",
+    "key": [
+     "42:43",
+     "41:34",
+     "5:32",
+     "5:28",
+     "Sunan Abi Dawud 4259",
+     "Sunan an-Nasa'i 4120"
+    ]
+   }
+  ],
+  "at": {
+   "5:32": "whoever kills a soul unless for a soul",
+   "Sunan Abi Dawud 4259": "Before the Last Hour there will be commotions",
+   "Sahih Muslim 140": "Don't surrender your possession to him",
+   "Sunan an-Nasa'i 4081": "What if a man comes to me and wants to take my wealth"
+  },
+  "related": [
+   "martyrdom",
+   "rules-of-war",
+   "retaliation-and-pardon",
+   "sanctity-of-life",
+   "forgiving-others"
+  ]
+ },
+ {
+  "id": "mistakes-forgetting-and-coercion",
+  "title": "Mistakes, forgetting and being forced",
+  "scope": "the sleeper, the child and the insane; what is done by mistake, in forgetfulness or under force",
+  "aliases": [
+   "honest mistake",
+   "mistakes and forgetfulness",
+   "sinning by accident",
+   "sinning without knowing",
+   "unintentional sin",
+   "accidental sin",
+   "coercion",
+   "ikrah",
+   "under duress",
+   "forced against my will",
+   "forced to disbelieve",
+   "pen is lifted",
+   "pen lifted from three",
+   "insane person",
+   "broke a rule out of ignorance",
+   "unaware it was a sin",
+   "held accountable for my thoughts",
+   "mental illness and responsibility",
+   "special needs child accountable",
+   "age of accountability",
+   "when do children become accountable",
+   "forced at gunpoint",
+   "made a genuine mistake"
+  ],
+  "facets": [
+   {
+    "label": "Mistakes and forgetfulness pardoned",
+    "key": [
+     "2:286",
+     "33:5",
+     "Sunan Ibn Majah 2043",
+     "Sahih Muslim 126",
+     "Sahih al-Bukhari 1933",
+     "9:115"
+    ]
+   },
+   {
+    "label": "Under force or dire need",
+    "key": [
+     "16:106",
+     "24:33",
+     "2:173",
+     "Sunan Ibn Majah 2046"
+    ]
+   },
+   {
+    "label": "The pen is lifted from three",
+    "key": [
+     "Jami` at-Tirmidhi 1423",
+     "Sunan an-Nasa'i 3432"
+    ]
+   },
+   {
+    "label": "No soul beyond its capacity",
+    "key": [
+     "23:62",
+     "65:7",
+     "4:98",
+     "4:99"
+    ]
+   },
+   {
+    "label": "Thoughts and slips of the tongue",
+    "key": [
+     "Sahih al-Bukhari 2528",
+     "2:225",
+     "Sahih Muslim 2747a"
+    ]
+   },
+   {
+    "label": "What a mistake still requires",
+    "key": [
+     "4:92",
+     "Sahih Muslim 684a"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 126": "Our Lord, call us not to account if we forget",
+   "24:33": "And do not compel your slave girls",
+   "Sahih Muslim 2747a": "he having lost all hope",
+   "65:7": "Allah does not charge a soul except"
+  },
+  "related": [
+   "apostasy",
+   "relief-after-hardship",
+   "forgetting-in-prayer",
+   "retaliation-and-pardon",
+   "whispers-of-satan"
+  ]
+ }
+]

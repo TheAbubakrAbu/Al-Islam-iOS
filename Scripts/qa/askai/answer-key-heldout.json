@@ -1,0 +1,3486 @@
+{
+ "questions": [
+  {
+   "id": "h-friends",
+   "group": "theme",
+   "q": "What does Islam say about choosing good friends?",
+   "expects": "answer",
+   "subject": "good and bad company",
+   "must": [
+    {
+     "ref": "25:28",
+     "has": "I had not taken that one as a friend"
+    },
+    {
+     "ref": "43:67",
+     "has": "Close friends, that Day, will be enemies to each other"
+    },
+    {
+     "ref": "18:28",
+     "has": "those who call upon their Lord in the morning"
+    },
+    {
+     "ref": "Sahih al-Bukhari 5534",
+     "has": "a good pious companion and an evil one",
+     "also": [
+      "Sahih al-Bukhari 2101",
+      "Sahih Muslim 2628",
+      "Riyad as-Salihin 363"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 4833",
+     "has": "A man follows the religion of his friend",
+     "also": [
+      "Jami` at-Tirmidhi 2378",
+      "Riyad as-Salihin 367"
+     ]
+    }
+   ],
+   "fine": [
+    "25:27",
+    "25:29",
+    "9:119",
+    "6:68",
+    "4:140",
+    "Sunan Abi Dawud 4832",
+    "Jami` at-Tirmidhi 2395",
+    "Riyad as-Salihin 366",
+    "Sahih al-Bukhari 6168",
+    "Sahih al-Bukhari 3336",
+    "Sahih Muslim 2638a",
+    "Jami` at-Tirmidhi 1944"
+   ],
+   "quran_themes": [
+    "Good Companionship"
+   ],
+   "headings": [
+    "Keep Company With Righteous",
+    "With whom we are ordered to accompany",
+    "Religion Of His Friend",
+    "Accompanying The Believer",
+    "adoption of their company"
+   ],
+   "other": [
+    "good company|bad company|religion of his friend|friend's religion"
+   ]
+  },
+  {
+   "id": "h-heart",
+   "group": "theme",
+   "q": "What did the Prophet say about the heart?",
+   "expects": "answer",
+   "subject": "the heart",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 52",
+     "has": "There is a piece of flesh in the body",
+     "also": [
+      "Sahih Muslim 1599a",
+      "Riyad as-Salihin 587",
+      "The Forty Hadith of Imam Nawawi 6",
+      "Sunan Ibn Majah 3984",
+      "Mishkat al-Masabih 2762"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2564b",
+     "has": "but He looks to your hearts",
+     "also": [
+      "Sahih Muslim 2564c",
+      "Riyad as-Salihin 7",
+      "Sunan Ibn Majah 4143"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2655",
+     "has": "between the two fingers out of the fingers",
+     "also": [
+      "Riyad as-Salihin 1470",
+      "Sunan Ibn Majah 199"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 2140",
+     "has": "Strengthen my heart upon Your Religion",
+     "also": [
+      "Jami` at-Tirmidhi 3522",
+      "Sunan Ibn Majah 3834",
+      "Riyad as-Salihin 1489"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 3334",
+     "has": "a black spot appears on his heart",
+     "also": [
+      "Sunan Ibn Majah 4244",
+      "Mishkat al-Masabih 2342"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih Muslim 144a",
+    "Mishkat al-Masabih 5380",
+    "Sahih Muslim 2553a",
+    "The Forty Hadith of Imam Nawawi 27",
+    "Sunan an-Nasa'i 5442",
+    "Jami` at-Tirmidhi 3482",
+    "Sahih al-Bukhari 7391",
+    "Riyad as-Salihin 1570",
+    "Sahih Muslim 2564a"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Directs Hearts As He Wills",
+    "One Who turns the hearts",
+    "Changer Of The Hearts",
+    "Hearts Are Between Two Fingers"
+   ],
+   "other": [
+    "Changer of the Hearts|Turner of the hearts|Controller of the hearts",
+    "piece of flesh.*heart"
+   ]
+  },
+  {
+   "id": "h-satan",
+   "group": "theme",
+   "q": "What does the Quran say about Satan?",
+   "expects": "answer",
+   "subject": "Satan and his enmity",
+   "must": [
+    {
+     "ref": "2:34",
+     "has": "except for Iblees. He refused and was arrogant"
+    },
+    {
+     "ref": "7:16",
+     "has": "sit in wait for them on Your straight path"
+    },
+    {
+     "ref": "35:6",
+     "has": "Satan is an enemy to you; so take him"
+    },
+    {
+     "ref": "15:42",
+     "has": "no authority will you have over them"
+    },
+    {
+     "ref": "14:22",
+     "has": "no authority over you except that I invited you"
+    },
+    {
+     "ref": "7:200",
+     "has": "then seek refuge in Allah"
+    }
+   ],
+   "fine": [
+    "7:12",
+    "7:17",
+    "15:39",
+    "38:82",
+    "18:50",
+    "2:168",
+    "24:21",
+    "2:268",
+    "4:76",
+    "16:99",
+    "36:60",
+    "7:27"
+   ],
+   "quran_themes": [
+    "Satanic Deception"
+   ],
+   "headings": [
+    "characteristics of Iblis",
+    "Mischief Of The Shaitan"
+   ],
+   "other": [
+    "\\bsatan|iblees|iblis|shaitan|\\bdevil"
+   ]
+  },
+  {
+   "id": "h-jinn",
+   "group": "theme",
+   "q": "What does the Quran say about the jinn?",
+   "expects": "answer",
+   "subject": "the jinn",
+   "must": [
+    {
+     "ref": "51:56",
+     "has": "the jinn and mankind except to worship Me"
+    },
+    {
+     "ref": "55:15",
+     "has": "created the jinn from a smokeless flame of fire"
+    },
+    {
+     "ref": "72:1",
+     "has": "a group of the jinn listened"
+    },
+    {
+     "ref": "46:29",
+     "has": "a few of the jinn, listening to the Qur'an"
+    },
+    {
+     "ref": "72:11",
+     "has": "among us are the righteous, and among us are"
+    },
+    {
+     "ref": "18:50",
+     "has": "He was of the jinn and departed from the command"
+    }
+   ],
+   "fine": [
+    "15:27",
+    "72:2",
+    "72:6",
+    "72:14",
+    "46:30",
+    "6:130",
+    "7:179",
+    "17:88",
+    "34:12",
+    "34:14",
+    "27:39",
+    "6:112"
+   ],
+   "quran_themes": [
+    "Jinn",
+    "Creation of Jinn"
+   ],
+   "headings": [
+    "About jinns",
+    "mention of Jinn",
+    "Reciting To The Jinn",
+    "Surat al-Jinn"
+   ],
+   "other": [
+    "\\bjinn"
+   ]
+  },
+  {
+   "id": "h-reciting-quran",
+   "group": "theme",
+   "q": "What did the Prophet say about reciting the Quran?",
+   "expects": "answer",
+   "subject": "virtue of reciting the Quran",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 5027",
+     "has": "those who learn the Qur'an and teach it",
+     "also": [
+      "Sahih al-Bukhari 5028",
+      "Riyad as-Salihin 993",
+      "Sunan Abi Dawud 1452",
+      "Jami` at-Tirmidhi 2907",
+      "Jami` at-Tirmidhi 2908",
+      "Jami` at-Tirmidhi 2909",
+      "Sunan Ibn Majah 211",
+      "Sunan Ibn Majah 213",
+      "Mishkat al-Masabih 2109"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 804a",
+     "has": "as an intercessor for those who recite It",
+     "also": [
+      "Riyad as-Salihin 991",
+      "Mishkat al-Masabih 2120"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 798a",
+     "has": "One who is proficient in the Qur'an",
+     "also": [
+      "Sahih al-Bukhari 4937",
+      "Riyad as-Salihin 994",
+      "Sunan Abi Dawud 1454",
+      "Jami` at-Tirmidhi 2904",
+      "Sunan Ibn Majah 3779",
+      "Mishkat al-Masabih 2112"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 2910",
+     "has": "the reward of ten the like of it",
+     "also": [
+      "Riyad as-Salihin 999",
+      "Mishkat al-Masabih 2137"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5427",
+     "has": "a citron which smells good and tastes good",
+     "also": [
+      "Sahih al-Bukhari 5020",
+      "Sahih al-Bukhari 5059",
+      "Sahih al-Bukhari 7560",
+      "Sahih Muslim 797a",
+      "Riyad as-Salihin 995",
+      "Sunan Abi Dawud 4829",
+      "Jami` at-Tirmidhi 2865",
+      "Sunan an-Nasa'i 5038",
+      "Sunan Ibn Majah 214",
+      "Mishkat al-Masabih 2114"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 2914",
+     "has": "your rank shall be at the last Ayah you recited",
+     "also": [
+      "Sunan Abi Dawud 1464",
+      "Riyad as-Salihin 1001",
+      "Sunan Ibn Majah 3780"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih Muslim 815a",
+    "Riyad as-Salihin 997",
+    "Sunan Abi Dawud 1468",
+    "Sahih al-Bukhari 5033",
+    "Sahih Muslim 817a",
+    "Sahih al-Bukhari 5011",
+    "Sahih al-Bukhari 7527",
+    "Sahih Muslim 2699a",
+    "Riyad as-Salihin 1023"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Excellence of Reciting the Qur",
+    "virtue of reciting the Qur.an",
+    "Rewards For Reciting The Qur",
+    "rewards associated with the Quran",
+    "learns? the Qur.an and teach",
+    "skilled in reciting Qur",
+    "Reciting A Letter Of The Qur",
+    "Parable Of The Believer Who Recites"
+   ],
+   "other": [
+    "learns? the Qur.an and teach",
+    "(proficient|skilled) in the Qur.an"
+   ]
+  },
+  {
+   "id": "h-mosques",
+   "group": "theme",
+   "q": "What does Islam say about mosques?",
+   "expects": "answer",
+   "subject": "mosques and their virtue",
+   "must": [
+    {
+     "ref": "9:18",
+     "has": "mosques of Allah are only to be maintained by those"
+    },
+    {
+     "ref": "24:36",
+     "has": "in mosques which Allah has ordered to be raised"
+    },
+    {
+     "ref": "72:18",
+     "has": "the masjids are for Allah"
+    },
+    {
+     "ref": "Sahih Muslim 533d",
+     "has": "He who builds a mosque for Allah",
+     "also": [
+      "Sahih al-Bukhari 450",
+      "Sahih Muslim 533a",
+      "Sahih Muslim 533c",
+      "Jami` at-Tirmidhi 318",
+      "Sunan an-Nasa'i 688",
+      "Sunan Ibn Majah 735",
+      "Sunan Ibn Majah 736",
+      "Sunan Ibn Majah 738",
+      "Mishkat al-Masabih 697"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 671",
+     "has": "The parts of land dearest to Allah are its mosques",
+     "also": [
+      "Riyad as-Salihin 1841",
+      "Mishkat al-Masabih 696"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 660",
+     "has": "whose heart is attached to the mosque",
+     "also": [
+      "Sahih al-Bukhari 1423",
+      "Sahih al-Bukhari 6806",
+      "Sahih Muslim 1031a",
+      "Riyad as-Salihin 376",
+      "Riyad as-Salihin 449",
+      "Riyad as-Salihin 658",
+      "Jami` at-Tirmidhi 2391",
+      "Mishkat al-Masabih 701"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 714a",
+     "has": "he should observe two rak'ahs",
+     "also": [
+      "Sahih al-Bukhari 444",
+      "Riyad as-Salihin 1144",
+      "Sunan Abi Dawud 467",
+      "Sunan Ibn Majah 1013",
+      "Mishkat al-Masabih 704"
+     ]
+    }
+   ],
+   "fine": [
+    "2:114",
+    "9:108",
+    "22:40",
+    "9:17",
+    "Sahih Muslim 669",
+    "Sahih al-Bukhari 662",
+    "Sahih Muslim 666",
+    "Sahih Muslim 713a",
+    "Sahih al-Bukhari 1189"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "whoever built a mosque",
+    "Virtue Of Building (A )?Masjid",
+    "Builds A Mosque For The Sake",
+    "Virtues? Of Sitting In The Masjid",
+    "Virtue Of Going To The Masjid",
+    "superiority of mosques",
+    "many steps to the masjid",
+    "Proceeding towards the Mosque"
+   ],
+   "other": [
+    "builds? a (mosque|masjid)",
+    "mosques of Allah|houses of Allah"
+   ]
+  },
+  {
+   "id": "h-daughters",
+   "group": "theme",
+   "q": "What does Islam say about daughters?",
+   "expects": "answer",
+   "subject": "daughters and raising girls",
+   "must": [
+    {
+     "ref": "16:58",
+     "has": "[the birth of] a female, his face becomes dark"
+    },
+    {
+     "ref": "16:59",
+     "has": "keep it in humiliation or bury it in the ground?"
+    },
+    {
+     "ref": "81:8",
+     "has": "the girl [who was] buried alive is asked"
+    },
+    {
+     "ref": "42:49",
+     "has": "He gives to whom He wills female [children]"
+    },
+    {
+     "ref": "Sahih Muslim 2631",
+     "has": "brought up two girls properly till they grew up",
+     "also": [
+      "Riyad as-Salihin 267",
+      "Jami` at-Tirmidhi 1914"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5995",
+     "has": "a shield for him from the (Hell) Fire",
+     "also": [
+      "Sahih al-Bukhari 1418",
+      "Sahih Muslim 2629",
+      "Riyad as-Salihin 268",
+      "Jami` at-Tirmidhi 1915",
+      "Jami` at-Tirmidhi 1913",
+      "Al-Adab Al-Mufrad 132"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2630",
+     "has": "Allah has assured Paradise for her",
+     "also": [
+      "Riyad as-Salihin 269",
+      "Sunan Ibn Majah 3668"
+     ]
+    }
+   ],
+   "fine": [
+    "81:9",
+    "43:17",
+    "42:50",
+    "17:31",
+    "6:151",
+    "Sunan Ibn Majah 3669",
+    "Al-Adab Al-Mufrad 76",
+    "Sunan Ibn Majah 3670",
+    "Al-Adab Al-Mufrad 78",
+    "Al-Adab Al-Mufrad 79"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Treating Daughters Well",
+    "Spending on Daughters And Sisters",
+    "kind to daughters",
+    "looks after two or one daughters"
+   ],
+   "other": [
+    "two girls|three daughters|two daughters|buried alive"
+   ]
+  },
+  {
+   "id": "h-work",
+   "group": "theme",
+   "q": "What does Islam say about working and earning a living?",
+   "expects": "answer",
+   "subject": "work and lawful earning",
+   "must": [
+    {
+     "ref": "62:10",
+     "has": "disperse within the land and seek from the bounty"
+    },
+    {
+     "ref": "67:15",
+     "has": "walk among its slopes and eat of His provision"
+    },
+    {
+     "ref": "Sahih al-Bukhari 2072",
+     "has": "earned by working with one's own hands",
+     "also": [
+      "Sahih al-Bukhari 2073",
+      "Riyad as-Salihin 542",
+      "Sunan Ibn Majah 2138",
+      "Mishkat al-Masabih 2759"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1471",
+     "has": "bring a bundle of wood",
+     "also": [
+      "Sahih al-Bukhari 1470",
+      "Sahih al-Bukhari 1480",
+      "Sahih al-Bukhari 2074",
+      "Sahih al-Bukhari 2075",
+      "Sahih al-Bukhari 2373",
+      "Sahih Muslim 1042a",
+      "Riyad as-Salihin 538",
+      "Sunan an-Nasa'i 2589",
+      "Sunan Ibn Majah 1836",
+      "Mishkat al-Masabih 1841"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2379",
+     "has": "Zakariyya (peace be upon him) was a carpenter"
+    }
+   ],
+   "fine": [
+    "78:11",
+    "73:20",
+    "2:198",
+    "28:77",
+    "4:32",
+    "53:39",
+    "Sahih al-Bukhari 2070",
+    "Sahih al-Bukhari 2071",
+    "Sunan an-Nasa'i 4449",
+    "Sunan Ibn Majah 2137",
+    "Sahih al-Bukhari 1427",
+    "Sahih Muslim 1033"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "earnings of a person and his manual labour",
+    "Encouragement to Earn A Living",
+    "Earning, and Seeking what is Lawful",
+    "Encouraging Livelihood"
+   ],
+   "other": [
+    "manual labou?r|manual work",
+    "bundle of (fire)?wood|load of firewood"
+   ]
+  },
+  {
+   "id": "h-oppression",
+   "group": "theme",
+   "q": "What does Islam say about oppression?",
+   "expects": "answer",
+   "subject": "oppression and wronging others",
+   "must": [
+    {
+     "ref": "14:42",
+     "has": "Allah is unaware of what the wrongdoers do"
+    },
+    {
+     "ref": "42:42",
+     "has": "wrong the people and tyrannize upon the earth without right"
+    },
+    {
+     "ref": "11:113",
+     "has": "do not incline toward those who do wrong"
+    },
+    {
+     "ref": "Sahih Muslim 2577a",
+     "has": "I have forbidden oppression for Myself",
+     "also": [
+      "Sahih Muslim 2577d",
+      "Riyad as-Salihin 111",
+      "The Forty Hadith of Imam Nawawi 24",
+      "Forty Hadith Qudsi 17",
+      "Al-Adab Al-Mufrad 490",
+      "Mishkat al-Masabih 2326"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2447",
+     "has": "Oppression will be a darkness on the Day of Resurrection",
+     "also": [
+      "Sahih Muslim 2578",
+      "Sahih Muslim 2579",
+      "Riyad as-Salihin 203",
+      "Riyad as-Salihin 562",
+      "Jami` at-Tirmidhi 2030",
+      "Al-Adab Al-Mufrad 483",
+      "Al-Adab Al-Mufrad 485",
+      "Al-Adab Al-Mufrad 487",
+      "Al-Adab Al-Mufrad 488",
+      "Mishkat al-Masabih 1865"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2448",
+     "has": "the curse of the oppressed as there is no screen",
+     "also": [
+      "Sahih al-Bukhari 1496",
+      "Sahih al-Bukhari 4347",
+      "Sahih Muslim 19a",
+      "Riyad as-Salihin 208",
+      "Sunan Abi Dawud 1584",
+      "Jami` at-Tirmidhi 625",
+      "Jami` at-Tirmidhi 2014"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 4686",
+     "has": "Allah gives respite to the oppressor",
+     "also": [
+      "Sahih Muslim 2583",
+      "Riyad as-Salihin 207",
+      "Jami` at-Tirmidhi 3110",
+      "Sunan Ibn Majah 4018"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2444",
+     "has": "By preventing him from oppressing others",
+     "also": [
+      "Sahih al-Bukhari 2443",
+      "Sahih al-Bukhari 6952",
+      "Riyad as-Salihin 237",
+      "Jami` at-Tirmidhi 2255"
+     ]
+    }
+   ],
+   "fine": [
+    "42:40",
+    "42:41",
+    "4:148",
+    "26:227",
+    "11:102",
+    "4:40",
+    "10:44",
+    "22:39",
+    "Sahih Muslim 2582"
+   ],
+   "quran_themes": [
+    "Injustice",
+    "Combating Oppression"
+   ],
+   "headings": [
+    "Prohibition Of Oppression",
+    "Unlawfulness of Oppression",
+    "oppression\\) will be a darkness",
+    "Injustice is Darkness",
+    "curse of the oppressed",
+    "Supplication Of The Oppressed",
+    "help the oppressed",
+    "Oppressor Or Oppressed",
+    "should not oppress another Muslim",
+    "^Injustice$",
+    "About Being Oppression"
+   ],
+   "other": [
+    "oppress(ion|or|ors|ed|ing)?\\b"
+   ]
+  },
+  {
+   "id": "h-guests",
+   "group": "theme",
+   "q": "What does Islam say about hospitality to guests?",
+   "expects": "answer",
+   "subject": "honoring guests",
+   "must": [
+    {
+     "ref": "51:24",
+     "has": "the story of the honored guests of Abraham"
+    },
+    {
+     "ref": "51:26",
+     "has": "came with a fat [roasted] calf"
+    },
+    {
+     "ref": "11:69",
+     "has": "did not delay in bringing [them] a roasted calf"
+    },
+    {
+     "ref": "59:9",
+     "has": "give [them] preference over themselves, even though they are"
+    },
+    {
+     "ref": "Sahih al-Bukhari 6018",
+     "has": "should entertain his guest generously",
+     "also": [
+      "Sahih al-Bukhari 6136",
+      "Sahih al-Bukhari 6138",
+      "Sahih al-Bukhari 6475",
+      "Sahih Muslim 47a",
+      "Sahih Muslim 47b",
+      "Riyad as-Salihin 314",
+      "The Forty Hadith of Imam Nawawi 15",
+      "Sunan Abi Dawud 5154",
+      "Jami` at-Tirmidhi 2500",
+      "Sunan Ibn Majah 3672",
+      "Mishkat al-Masabih 4243"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6135",
+     "has": "to be entertained with food for three days",
+     "also": [
+      "Sahih al-Bukhari 6019",
+      "Sahih al-Bukhari 6476",
+      "Sahih Muslim 48b",
+      "Sahih Muslim 48c",
+      "Riyad as-Salihin 706",
+      "Sunan Abi Dawud 3748",
+      "Jami` at-Tirmidhi 1967",
+      "Jami` at-Tirmidhi 1968",
+      "Sunan Ibn Majah 3675",
+      "Al-Adab Al-Mufrad 741",
+      "Al-Adab Al-Mufrad 743",
+      "Mishkat al-Masabih 4244"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 3798",
+     "has": "Tonight Allah laughed or wondered at your action",
+     "also": [
+      "Sahih al-Bukhari 4889",
+      "Sahih Muslim 2054a"
+     ]
+    }
+   ],
+   "fine": [
+    "51:25",
+    "51:27",
+    "15:51",
+    "15:68",
+    "76:8",
+    "33:53",
+    "Al-Adab Al-Mufrad 102"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "To honour guest",
+    "Honoring guests",
+    "Honoring the Guest",
+    "Honor His Guest",
+    "neighbor and guest",
+    "right of the guest",
+    "guest's rights",
+    "\\bHospitality"
+   ],
+   "other": [
+    "hospitality|hospitable",
+    "(honou?r|entertain|serve) his guest"
+   ]
+  },
+  {
+   "id": "h-cleanliness",
+   "group": "theme",
+   "q": "What does Islam say about cleanliness?",
+   "expects": "answer",
+   "subject": "cleanliness and purity",
+   "must": [
+    {
+     "ref": "2:222",
+     "has": "loves those who purify themselves"
+    },
+    {
+     "ref": "9:108",
+     "has": "Allah loves those who purify themselves"
+    },
+    {
+     "ref": "74:4",
+     "has": "And your clothing purify"
+    },
+    {
+     "ref": "5:6",
+     "has": "He intends to purify you"
+    },
+    {
+     "ref": "Sahih Muslim 223",
+     "has": "Cleanliness is half of faith",
+     "also": [
+      "Riyad as-Salihin 1031",
+      "Riyad as-Salihin 1413",
+      "Riyad as-Salihin 25",
+      "The Forty Hadith of Imam Nawawi 23"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5889",
+     "has": "Five practices are characteristics of the Fitra",
+     "also": [
+      "Sahih al-Bukhari 5891",
+      "Sahih al-Bukhari 6297",
+      "Sahih Muslim 257a",
+      "Sahih Muslim 257b",
+      "Jami` at-Tirmidhi 2756",
+      "Sunan an-Nasa'i 9",
+      "Sunan an-Nasa'i 10",
+      "Sunan an-Nasa'i 11",
+      "Sunan an-Nasa'i 5043",
+      "Sunan an-Nasa'i 5044",
+      "Sunan an-Nasa'i 5225"
+     ]
+    },
+    {
+     "ref": "Sunan an-Nasa'i 5",
+     "has": "Siwak is a means of purification for the mouth",
+     "also": [
+      "Mishkat al-Masabih 381"
+     ]
+    }
+   ],
+   "fine": [
+    "4:43",
+    "8:11",
+    "7:31",
+    "Sahih Muslim 261a",
+    "Sunan Abi Dawud 53",
+    "Jami` at-Tirmidhi 2757",
+    "Sahih al-Bukhari 887",
+    "Riyad as-Salihin 1196",
+    "Sunan Abi Dawud 47",
+    "Sahih al-Bukhari 5890"
+   ],
+   "quran_themes": [
+    "Cleanliness",
+    "Ritual Purification"
+   ],
+   "headings": [
+    "characteristics of the fitrah",
+    "^The Fitrah",
+    "Encouragement To Use The Siwak",
+    "Siwak Is From The Fitrah"
+   ],
+   "other": [
+    "cleanliness",
+    "\\bfitra"
+   ]
+  },
+  {
+   "id": "h-medicine",
+   "group": "theme",
+   "q": "What did the Prophet say about medicine and seeking treatment?",
+   "expects": "answer",
+   "subject": "medical treatment",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 5678",
+     "has": "except that He also has created its treatment",
+     "also": [
+      "Sunan Ibn Majah 3438",
+      "Sunan Ibn Majah 3439"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2204",
+     "has": "There is a remedy for every malady",
+     "also": [
+      "Mishkat al-Masabih 4515"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 3855",
+     "has": "Make use of medical treatment",
+     "also": [
+      "Jami` at-Tirmidhi 2038",
+      "Sunan Ibn Majah 3436",
+      "Al-Adab Al-Mufrad 291",
+      "Mishkat al-Masabih 4532"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5680",
+     "has": "Healing is in three things",
+     "also": [
+      "Sahih al-Bukhari 5681",
+      "Sunan Ibn Majah 3491"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5688",
+     "has": "healing in black cumin for all diseases except death",
+     "also": [
+      "Sahih al-Bukhari 5687",
+      "Sahih Muslim 2215a",
+      "Sahih Muslim 2215c",
+      "Jami` at-Tirmidhi 2041",
+      "Sunan Ibn Majah 3447",
+      "Sunan Ibn Majah 3449",
+      "Mishkat al-Masabih 4520"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 5684",
+    "Sahih Muslim 2205a",
+    "Sunan Abi Dawud 3857",
+    "Sahih Muslim 1984",
+    "16:69",
+    "26:80"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "no disease except its treatment",
+    "For Every Disease There Is A Remedy",
+    "should seek a remedy",
+    "Remedies And Encouragement",
+    "not sent down any disease",
+    "cure in three things",
+    "Treatment with honey"
+   ],
+   "other": [
+    "medical treatment|remedy for every|black (cumin|seed)|Nigella"
+   ]
+  },
+  {
+   "id": "h-hajj-quran",
+   "group": "theme",
+   "q": "What does the Quran say about Hajj?",
+   "expects": "answer",
+   "subject": "the pilgrimage",
+   "must": [
+    {
+     "ref": "3:97",
+     "has": "a pilgrimage to the House - for whoever is able"
+    },
+    {
+     "ref": "2:196",
+     "has": "complete the Hajj and 'umrah for Allah"
+    },
+    {
+     "ref": "2:197",
+     "has": "Hajj is [during] well-known months"
+    },
+    {
+     "ref": "22:27",
+     "has": "proclaim to the people the Hajj"
+    },
+    {
+     "ref": "2:158",
+     "has": "as-Safa and al-Marwah are among the symbols of Allah"
+    },
+    {
+     "ref": "22:29",
+     "has": "perform Tawaf around the ancient House"
+    },
+    {
+     "ref": "2:198",
+     "has": "when you depart from 'Arafat, remember Allah"
+    }
+   ],
+   "fine": [
+    "22:28",
+    "3:96",
+    "2:125",
+    "2:199",
+    "2:200",
+    "2:203",
+    "22:26",
+    "5:95",
+    "5:97",
+    "22:32",
+    "22:37",
+    "5:2"
+   ],
+   "quran_themes": [
+    "Pilgrimage to Makkah",
+    "Tawaf",
+    "Umrah"
+   ],
+   "headings": [
+    "Obligation of Hajj"
+   ],
+   "other": [
+    "\\bHajj\\b|pilgrimage"
+   ]
+  },
+  {
+   "id": "h-elders",
+   "group": "theme",
+   "q": "What does Islam say about respecting the elderly?",
+   "expects": "answer",
+   "subject": "respect for elders",
+   "must": [
+    {
+     "ref": "Jami` at-Tirmidhi 1920",
+     "has": "nor knows the honor of our elders",
+     "also": [
+      "Jami` at-Tirmidhi 1919",
+      "Riyad as-Salihin 355",
+      "Sunan Abi Dawud 4943",
+      "Al-Adab Al-Mufrad 353",
+      "Al-Adab Al-Mufrad 354",
+      "Al-Adab Al-Mufrad 356"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 4843",
+     "has": "showing honour to a grey-haired Muslim",
+     "also": [
+      "Riyad as-Salihin 354",
+      "Al-Adab Al-Mufrad 357"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6142",
+     "has": "Let the older (among you) speak first",
+     "also": [
+      "Sahih al-Bukhari 3173",
+      "Sahih al-Bukhari 7192",
+      "Sahih Muslim 1669a",
+      "Sahih Muslim 1669b",
+      "Sunan Abi Dawud 4520",
+      "Al-Adab Al-Mufrad 359"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 50",
+     "has": "give it to the elder of the two",
+     "also": [
+      "Sahih Muslim 2271",
+      "Riyad as-Salihin 353",
+      "Mishkat al-Masabih 385",
+      "Mishkat al-Masabih 388"
+     ]
+    }
+   ],
+   "fine": [
+    "17:23",
+    "17:24",
+    "30:54"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Honoring the Elder",
+    "respect the old ones",
+    "Revering the Scholars and Elders",
+    "excellence of the older person",
+    "Respect for the Old",
+    "old person should be the first"
+   ],
+   "other": [
+    "our elders|our old people|grey-haired|aged Muslim"
+   ],
+   "note": "The Quran speaks of old age mainly through parents (17:23); the direct texts on honouring elders are narrations."
+  },
+  {
+   "id": "h-sleep-dua",
+   "group": "ruling",
+   "q": "What do I say before going to sleep?",
+   "expects": "answer",
+   "subject": "supplications before sleep",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 6324",
+     "has": "Bismika Allahumma amutu wa ahya",
+     "also": [
+      "Sahih al-Bukhari 6312",
+      "Sahih al-Bukhari 6314",
+      "Sahih al-Bukhari 7394",
+      "Sahih Muslim 2711",
+      "Riyad as-Salihin 1446",
+      "Riyad as-Salihin 816",
+      "Jami` at-Tirmidhi 3417",
+      "Sunan Abi Dawud 5045"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 247",
+     "has": "Allahumma aslamtu wajhi ilaika",
+     "also": [
+      "Sahih al-Bukhari 6311",
+      "Sahih al-Bukhari 6313",
+      "Sahih al-Bukhari 6315",
+      "Sahih Muslim 2710a",
+      "Riyad as-Salihin 1462",
+      "Riyad as-Salihin 80",
+      "Sunan Abi Dawud 5046",
+      "Jami` at-Tirmidhi 3574"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5017",
+     "has": "after reciting Surat Al-Ikhlas, Surat Al-Falaq and Surat An-Nas",
+     "also": [
+      "Sahih al-Bukhari 5748",
+      "Sahih al-Bukhari 6319",
+      "Riyad as-Salihin 1461",
+      "Sunan Abi Dawud 5056",
+      "Jami` at-Tirmidhi 3402",
+      "Sunan Ibn Majah 3875"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2311",
+     "has": "Whenever you go to bed, recite \"Ayat-al-Kursi\"",
+     "also": [
+      "Sahih al-Bukhari 5010",
+      "Sahih al-Bukhari 3275",
+      "Riyad as-Salihin 1020",
+      "Mishkat al-Masabih 2123"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 7393",
+     "has": "Bismika Rabbi Wada`tu janbi",
+     "also": [
+      "Sahih al-Bukhari 6320",
+      "Sahih Muslim 2714a",
+      "Riyad as-Salihin 1460",
+      "Sunan Abi Dawud 5050",
+      "Sunan Ibn Majah 3874",
+      "Mishkat al-Masabih 2384"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6318",
+     "has": "'Allahu Akbar' thirty-three times",
+     "also": [
+      "Sahih al-Bukhari 3113",
+      "Sahih al-Bukhari 5361",
+      "Sahih al-Bukhari 3705",
+      "Sahih Muslim 2727a",
+      "Riyad as-Salihin 1459"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 5009",
+    "Sahih Muslim 2713a",
+    "2:255"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "What to say on going to bed",
+    "Supplication When Going To Sleep",
+    "What to say when going to sleep",
+    "What One Should Say When Going To Bed",
+    "Supplication before going to Bed",
+    "recitation before going to bed",
+    "Tasbih.*(going to bed|Going To Sleep)",
+    "said at the time of Sleeping",
+    "Supplication At The Time Of Sleep"
+   ],
+   "other": [
+    "go(es)? to (your |his |my )?bed|went to bed|going to bed"
+   ]
+  },
+  {
+   "id": "h-ghusl",
+   "group": "ruling",
+   "q": "How do I perform ghusl?",
+   "expects": "answer",
+   "subject": "the full ritual bath",
+   "must": [
+    {
+     "ref": "5:6",
+     "has": "in a state of janabah, then purify yourselves"
+    },
+    {
+     "ref": "4:43",
+     "has": "until you have washed [your whole body]"
+    },
+    {
+     "ref": "Sahih al-Bukhari 248",
+     "has": "pour three handfuls of water over his head",
+     "also": [
+      "Sahih al-Bukhari 272",
+      "Sahih Muslim 316a",
+      "Sunan Abi Dawud 242",
+      "Jami` at-Tirmidhi 104",
+      "Sunan an-Nasa'i 243",
+      "Sunan an-Nasa'i 247"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 257",
+     "has": "I placed water for the bath of the Prophet",
+     "also": [
+      "Sahih al-Bukhari 249",
+      "Sahih al-Bukhari 265",
+      "Sahih al-Bukhari 274",
+      "Sahih al-Bukhari 276",
+      "Sahih Muslim 317a",
+      "Sunan Abi Dawud 245",
+      "Jami` at-Tirmidhi 103",
+      "Sunan an-Nasa'i 253"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 330a",
+     "has": "throw three handfuls of water on your head",
+     "also": [
+      "Sunan Abi Dawud 251",
+      "Jami` at-Tirmidhi 105",
+      "Sunan an-Nasa'i 241",
+      "Sunan Ibn Majah 603"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih Muslim 349",
+    "Sahih Muslim 348a",
+    "Sahih al-Bukhari 291",
+    "Sahih al-Bukhari 256"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Description of ghusl",
+    "Ghusl For Janabah",
+    "Starting With Wudu' When Performing Ghusl",
+    "ablution before taking a bath",
+    "Not undoing Her Braids"
+   ],
+   "other": [
+    "ghusl",
+    "bath (after|of|because of) (janaba|sexual)"
+   ]
+  },
+  {
+   "id": "h-prayer-mistake",
+   "group": "ruling",
+   "q": "What should I do if I lose count or make a mistake in my prayer?",
+   "expects": "answer",
+   "subject": "prostration of forgetfulness",
+   "must": [
+    {
+     "ref": "Sahih Muslim 571a",
+     "has": "cast aside his doubt and base his prayer on",
+     "also": [
+      "Sunan Abi Dawud 1024",
+      "Sunan Abi Dawud 1026",
+      "Sunan Ibn Majah 1210",
+      "Mishkat al-Masabih 1015"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 401",
+     "has": "do two prostrations (of Sahu)",
+     "also": [
+      "Sahih Muslim 572a",
+      "Sahih Muslim 572l",
+      "Sunan an-Nasa'i 1243",
+      "Mishkat al-Masabih 1016"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1232",
+     "has": "he should perform two prostrations of Sahu while sitting",
+     "also": [
+      "Sahih al-Bukhari 1231"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1229",
+     "has": "performed a prostration of Sahu",
+     "also": [
+      "Sahih al-Bukhari 482",
+      "Sahih al-Bukhari 714",
+      "Sahih al-Bukhari 1227",
+      "Sahih al-Bukhari 1228",
+      "Sahih al-Bukhari 6051",
+      "Sahih Muslim 573a",
+      "Sahih Muslim 573c",
+      "Sunan Abi Dawud 1008",
+      "Jami` at-Tirmidhi 399",
+      "Sunan an-Nasa'i 1224"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1224",
+     "has": "got up (for the third rak`a) without sitting",
+     "also": [
+      "Sahih al-Bukhari 829",
+      "Sahih al-Bukhari 1225",
+      "Sahih al-Bukhari 1230",
+      "Sahih Muslim 570a",
+      "Sunan Abi Dawud 1034",
+      "Mishkat al-Masabih 1018"
+     ]
+    }
+   ],
+   "fine": [],
+   "quran_themes": [],
+   "headings": [
+    "As-Sahw \\(forgetfulness\\) in prayer",
+    "prostrations? of (Sahw|forgetfulness)",
+    "Prostrations (Of|For) As-Sahw",
+    "Forgetfulness during Prayer",
+    "^Forgetfulness - Section",
+    "Sahw in compulsory",
+    "regarding the Sahw",
+    "forget part of his prayer",
+    "Forgetfulness After The Two"
+   ],
+   "other": [
+    "prostrations? of (forgetfulness|sahw|sahu)|\\bsahw\\b|\\bsahu\\b",
+    "Dhu.?l-?Yadain"
+   ]
+  },
+  {
+   "id": "h-gambling",
+   "group": "ruling",
+   "q": "Is gambling haram?",
+   "expects": "answer",
+   "subject": "gambling and games of chance",
+   "must": [
+    {
+     "ref": "5:90",
+     "has": "intoxicants, gambling, [sacrificing on] stone alters"
+    },
+    {
+     "ref": "5:91",
+     "has": "animosity and hatred through intoxicants and gambling"
+    },
+    {
+     "ref": "2:219",
+     "has": "They ask you about wine and gambling"
+    },
+    {
+     "ref": "Sahih al-Bukhari 6107",
+     "has": "he must give something in charity",
+     "also": [
+      "Sahih al-Bukhari 4860",
+      "Sahih al-Bukhari 6301",
+      "Sahih al-Bukhari 6650",
+      "Sahih Muslim 1647a",
+      "Jami` at-Tirmidhi 1545",
+      "Sunan an-Nasa'i 3775"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2260",
+     "has": "He who played Nardashir",
+     "also": [
+      "Sunan Abi Dawud 4939",
+      "Sunan Ibn Majah 3763",
+      "Mishkat al-Masabih 4500"
+     ]
+    }
+   ],
+   "fine": [
+    "Sunan Abi Dawud 4938",
+    "Sunan Ibn Majah 3762",
+    "Al-Adab Al-Mufrad 1269",
+    "Al-Adab Al-Mufrad 1271",
+    "Al-Adab Al-Mufrad 1272"
+   ],
+   "quran_themes": [
+    "Gambling"
+   ],
+   "headings": [
+    "Playing Nardashir",
+    "playing dice",
+    "Playing Backgammon",
+    "plays? backgammon",
+    "backgammon players"
+   ],
+   "other": [
+    "gambl|backgammon|Nardashir"
+   ]
+  },
+  {
+   "id": "h-tattoos",
+   "group": "ruling",
+   "q": "Are tattoos allowed in Islam?",
+   "expects": "answer",
+   "subject": "tattooing the body",
+   "must": [
+    {
+     "ref": "4:119",
+     "has": "so they will change the creation of Allah"
+    },
+    {
+     "ref": "Sahih al-Bukhari 5931",
+     "has": "Allah has cursed those women who practise tattooing",
+     "also": [
+      "Sahih al-Bukhari 4886",
+      "Sahih al-Bukhari 5939",
+      "Sahih al-Bukhari 5943",
+      "Sahih al-Bukhari 5948",
+      "Sahih Muslim 2125a",
+      "Riyad as-Salihin 1646",
+      "Sunan Abi Dawud 4169",
+      "Jami` at-Tirmidhi 2782",
+      "Sunan an-Nasa'i 5099"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5937",
+     "has": "who tattoos (herself or someone else) or gets herself tattooed",
+     "also": [
+      "Sahih al-Bukhari 5933",
+      "Sahih al-Bukhari 5940",
+      "Sahih al-Bukhari 5942",
+      "Sahih al-Bukhari 5947",
+      "Sahih Muslim 2124a",
+      "Riyad as-Salihin 1645",
+      "Sunan Abi Dawud 4168",
+      "Jami` at-Tirmidhi 1759",
+      "Jami` at-Tirmidhi 2783",
+      "Sunan an-Nasa'i 5095"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5945",
+     "has": "practises tattooing and the woman who gets herself tattooed",
+     "also": [
+      "Sahih al-Bukhari 5347",
+      "Sahih al-Bukhari 2086",
+      "Sahih al-Bukhari 2238",
+      "Sahih al-Bukhari 5962"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5946",
+     "has": "A woman who used to practise tattooing was brought to",
+     "also": [
+      "Sunan an-Nasa'i 5106"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 5740",
+    "Sahih al-Bukhari 5944"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "practices tattooing",
+    "gets herself tattooed",
+    "Tattooing, Being Tattooed",
+    "Have Tattoos Done",
+    "Does Tattoos",
+    "Tattooing, And Seeki",
+    "make tattoos",
+    "False Hair, Tattooing"
+   ],
+   "other": [
+    "tattoo"
+   ]
+  },
+  {
+   "id": "h-bad-dream",
+   "group": "ruling",
+   "q": "What should I do when I have a bad dream?",
+   "expects": "answer",
+   "subject": "bad dreams",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 6995",
+     "has": "spit without saliva, thrice on his left and seek refuge",
+     "also": [
+      "Sahih al-Bukhari 3292",
+      "Sahih al-Bukhari 5747",
+      "Sahih al-Bukhari 6986",
+      "Sahih al-Bukhari 7005",
+      "Sahih al-Bukhari 7044",
+      "Sahih Muslim 2261a",
+      "Sahih Muslim 2261d",
+      "Sahih Muslim 2261f",
+      "Riyad as-Salihin 841",
+      "Sunan Abi Dawud 5021",
+      "Jami` at-Tirmidhi 2277",
+      "Sunan Ibn Majah 3909"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2262",
+     "has": "turn over from the side on which he was sleeping",
+     "also": [
+      "Riyad as-Salihin 842",
+      "Sunan Abi Dawud 5022",
+      "Sunan Ibn Majah 3908"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6985",
+     "has": "he should not mention it to anybody",
+     "also": [
+      "Sahih al-Bukhari 7045",
+      "Riyad as-Salihin 840",
+      "Jami` at-Tirmidhi 3453"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2263a",
+     "has": "which he does not like he should stand up"
+    }
+   ],
+   "fine": [
+    "Sahih Muslim 2268a"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "bad dream",
+    "Dream He Dislikes",
+    "Sees What He Dislikes",
+    "Good dreams are from Allah",
+    "Shaitan Toyed With Him In His Sleep",
+    "Satan plays with in his dream",
+    "dream that he dislikes"
+   ],
+   "other": [
+    "(bad|evil) dreams?",
+    "dream (which|that) he (dislikes|does not like)"
+   ]
+  },
+  {
+   "id": "h-will",
+   "group": "ruling",
+   "q": "How much of my wealth can I leave to someone in my will?",
+   "expects": "answer",
+   "subject": "bequests and the one-third limit",
+   "must": [
+    {
+     "ref": "2:180",
+     "has": "a bequest for the parents and near relatives"
+    },
+    {
+     "ref": "4:11",
+     "has": "after any bequest he [may have] made or debt"
+    },
+    {
+     "ref": "Sahih al-Bukhari 1295",
+     "has": "even one-third is much",
+     "also": [
+      "Sahih al-Bukhari 2742",
+      "Sahih al-Bukhari 2744",
+      "Sahih al-Bukhari 5354",
+      "Sahih al-Bukhari 5659",
+      "Sahih al-Bukhari 6733",
+      "Sahih Muslim 1628a",
+      "Sahih Muslim 1628g",
+      "Riyad as-Salihin 6",
+      "Sunan Abi Dawud 2864",
+      "Jami` at-Tirmidhi 2116",
+      "Sunan an-Nasa'i 3626",
+      "Sunan an-Nasa'i 3633",
+      "Mishkat al-Masabih 3071"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 2870",
+     "has": "no bequest must be made to an heir",
+     "also": [
+      "Sunan Abi Dawud 3565",
+      "Jami` at-Tirmidhi 2120",
+      "Jami` at-Tirmidhi 2121",
+      "Sunan an-Nasa'i 3641",
+      "Sunan an-Nasa'i 3643",
+      "Sunan Ibn Majah 2713",
+      "Sunan Ibn Majah 2714"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2738",
+     "has": "without having his last will and testament written",
+     "also": [
+      "Sahih Muslim 1627a",
+      "Sahih Muslim 1627d",
+      "Riyad as-Salihin 574",
+      "Sunan Abi Dawud 2862",
+      "Jami` at-Tirmidhi 974",
+      "Jami` at-Tirmidhi 2118",
+      "Sunan Ibn Majah 2699",
+      "Mishkat al-Masabih 3070"
+     ]
+    }
+   ],
+   "fine": [
+    "4:12",
+    "5:106",
+    "2:240",
+    "Sahih al-Bukhari 2743",
+    "Sahih Muslim 1629"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "To will one-third",
+    "Bequeathing One-Third",
+    "Making A Will For One Third",
+    "Will For Third And A Fourth",
+    "Willing One Third",
+    "No Will For The Heir",
+    "No Bequest For An Heir",
+    "Invalidating Bequests To Heirs",
+    "Willing To An Heir",
+    "^Wills - Section",
+    "Encourag.*The Will|Exhortation To Make a Will"
+   ],
+   "other": [
+    "bequest|bequeath",
+    "one-?third.*(much|too much)"
+   ]
+  },
+  {
+   "id": "h-zakat-recipients",
+   "group": "ruling",
+   "q": "Who is allowed to receive zakat?",
+   "expects": "answer",
+   "subject": "recipients of zakat",
+   "must": [
+    {
+     "ref": "9:60",
+     "has": "expenditures are only for the poor and for the needy"
+    },
+    {
+     "ref": "Sahih al-Bukhari 1395",
+     "has": "from the wealthy among them and given to the poor",
+     "also": [
+      "Sahih al-Bukhari 1458",
+      "Sahih al-Bukhari 1496",
+      "Sahih al-Bukhari 4347",
+      "Sahih al-Bukhari 7372",
+      "Sahih Muslim 19a",
+      "Riyad as-Salihin 208",
+      "Sunan Abi Dawud 1584",
+      "Jami` at-Tirmidhi 625",
+      "Sunan an-Nasa'i 2435",
+      "Sunan Ibn Majah 1783",
+      "Mishkat al-Masabih 1772"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 1634",
+     "has": "may not be given to a rich man",
+     "also": [
+      "Jami` at-Tirmidhi 652",
+      "Sunan an-Nasa'i 2597",
+      "Sunan Ibn Majah 1839"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 1633",
+     "has": "seeing that we were robust",
+     "also": [
+      "Sunan an-Nasa'i 2598",
+      "Mishkat al-Masabih 1832"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 1635",
+     "has": "with the exception of five classes"
+    }
+   ],
+   "fine": [
+    "2:273",
+    "2:177",
+    "Sahih Muslim 1072a",
+    "Sahih al-Bukhari 1491",
+    "Sahih Muslim 1044"
+   ],
+   "quran_themes": [
+    "Recipients of Charity"
+   ],
+   "headings": [
+    "To Whom Zakat Is To Be Paid",
+    "For Whom The Zakat Is Lawful",
+    "For Whom Charity Is N",
+    "People to whom Sadaqa may not be given",
+    "Rich Person Who Is Allowed To Accept Sadaqah",
+    "taken from the rich and given to the poor"
+   ],
+   "other": [
+    "(zakat|zakah|sadaqah?|charity) .{0,40}(not (lawful|permissible)|may not be given)"
+   ]
+  },
+  {
+   "id": "h-meat-people-book",
+   "group": "ruling",
+   "q": "Can I eat meat slaughtered by Christians or Jews?",
+   "expects": "answer",
+   "subject": "meat slaughtered by Christians and Jews",
+   "must": [
+    {
+     "ref": "5:5",
+     "has": "those who were given the Scripture is lawful for you"
+    },
+    {
+     "ref": "6:121",
+     "has": "upon which the name of Allah has not been mentioned"
+    },
+    {
+     "ref": "5:3",
+     "has": "that which has been dedicated to other than Allah"
+    },
+    {
+     "ref": "Sahih al-Bukhari 5507",
+     "has": "Mention Allah's Name on it and eat",
+     "also": [
+      "Sahih al-Bukhari 2057",
+      "Sahih al-Bukhari 7398",
+      "Sunan Abi Dawud 2829",
+      "Sunan an-Nasa'i 4436",
+      "Sunan Ibn Majah 3174"
+     ]
+    }
+   ],
+   "fine": [
+    "6:118",
+    "2:173",
+    "Sahih al-Bukhari 5508",
+    "Sahih al-Bukhari 3169",
+    "Sahih al-Bukhari 5777",
+    "Sahih al-Bukhari 5478",
+    "Sahih Muslim 1930a"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "slaughtered by the people of the Scripture",
+    "Animals Slaughtered By the Jews",
+    "Slaughtered By The People Of Book",
+    "slaughtered by Bedouins"
+   ],
+   "other": [
+    "food of (those who were given the Scripture|the People of the Book)",
+    "slaughtered by (the )?(Jews|Christians|People of)"
+   ],
+   "note": "The allowance rests on 5:5; scholars differ on meat over which Allah's name is not known to have been mentioned, citing 6:121 on one side and the narration of Aishah on the other."
+  },
+  {
+   "id": "h-adhan-reply",
+   "group": "ruling",
+   "q": "What do I say when I hear the adhan?",
+   "expects": "answer",
+   "subject": "responding to the call to prayer",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 611",
+     "has": "say what the Mu'adh-dhin is saying",
+     "also": [
+      "Sahih Muslim 383",
+      "Sunan Abi Dawud 522",
+      "Jami` at-Tirmidhi 208",
+      "Sunan an-Nasa'i 673",
+      "Sunan Ibn Majah 720"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 384",
+     "has": "repeat what he says, then invoke a blessing on me",
+     "also": [
+      "Riyad as-Salihin 1037",
+      "Sunan Abi Dawud 523",
+      "Jami` at-Tirmidhi 3614",
+      "Sunan an-Nasa'i 678"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 614",
+     "has": "Lord of this perfect call",
+     "also": [
+      "Sahih al-Bukhari 4719",
+      "Riyad as-Salihin 1039",
+      "Sunan Abi Dawud 529",
+      "Jami` at-Tirmidhi 211",
+      "Sunan an-Nasa'i 680",
+      "Sunan Ibn Majah 722",
+      "Mishkat al-Masabih 659"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 386",
+     "has": "I am satisfied with Allah as my Lord",
+     "also": [
+      "Riyad as-Salihin 1040",
+      "Sunan Abi Dawud 525",
+      "Jami` at-Tirmidhi 210",
+      "Sunan an-Nasa'i 679",
+      "Sunan Ibn Majah 721"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 385",
+     "has": "one of you should make this response",
+     "also": [
+      "Sunan Abi Dawud 527"
+     ]
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 612",
+    "Sahih al-Bukhari 613",
+    "Riyad as-Salihin 1038",
+    "Sunan an-Nasa'i 677"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "What to say on hearing the Adhan",
+    "Hears The Mu'adhdhin To Repeat",
+    "Saying What The Mu'adhdhin Says",
+    "Supplication Following The Adhan",
+    "What Should Be Said When One Hears The Mu'adhdhin",
+    "Supplication Made After The Adhan",
+    "Mu'adh-dhin Calls",
+    "Salah Upon The Prophet.*After The Adhan",
+    "Invocation at the time of Adhan"
+   ],
+   "other": [
+    "(hear|hears|hearing|listening to) the (adhan|mu'?adh-?dh?in|call to prayer)"
+   ]
+  },
+  {
+   "id": "h-laylat-al-qadr",
+   "group": "ruling",
+   "q": "When is Laylat al-Qadr and what should I do on it?",
+   "expects": "answer",
+   "subject": "the Night of Decree",
+   "must": [
+    {
+     "ref": "97:1",
+     "has": "We sent the Qur'an down during the Night of Decree"
+    },
+    {
+     "ref": "97:3",
+     "has": "The Night of Decree is better than a thousand months"
+    },
+    {
+     "ref": "Sahih al-Bukhari 2017",
+     "has": "the odd nights of the last ten days of Ramadan",
+     "also": [
+      "Sahih al-Bukhari 2020",
+      "Sahih al-Bukhari 2021",
+      "Sahih Muslim 1169",
+      "Riyad as-Salihin 1191",
+      "Jami` at-Tirmidhi 792"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1901",
+     "has": "prayers on the night of Qadr out of sincere faith",
+     "also": [
+      "Sahih al-Bukhari 35",
+      "Sahih al-Bukhari 2014",
+      "Sahih Muslim 760a",
+      "Sahih Muslim 760b",
+      "Riyad as-Salihin 1189",
+      "Sunan Abi Dawud 1372",
+      "Jami` at-Tirmidhi 683",
+      "Sunan an-Nasa'i 5027",
+      "Mishkat al-Masabih 1958"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 3513",
+     "has": "You are Pardoning, [Generous,] You love pardon, so pardon me",
+     "also": [
+      "Riyad as-Salihin 1195",
+      "Sunan Ibn Majah 3850"
+     ]
+    }
+   ],
+   "fine": [
+    "97:2",
+    "97:4",
+    "97:5",
+    "44:3",
+    "44:4",
+    "2:185",
+    "Sahih al-Bukhari 2024",
+    "Sahih Muslim 1175",
+    "Riyad as-Salihin 1194",
+    "Sahih al-Bukhari 2015",
+    "Sahih al-Bukhari 2016",
+    "Sahih Muslim 762a"
+   ],
+   "quran_themes": [
+    "Laylat al-Qadr"
+   ],
+   "headings": [
+    "night of Qadr",
+    "Lailat Al-Qadr",
+    "Lailat-ul-Qadr",
+    "Lailatul-Qadr",
+    "Night of Al-Qadr",
+    "Surat Al-Qadr"
+   ],
+   "other": [
+    "night of (qadr|decree|power|al-qadr)|lailat"
+   ]
+  },
+  {
+   "id": "h-travel-dua",
+   "group": "ruling",
+   "q": "What do I say when I set out on a journey?",
+   "expects": "answer",
+   "subject": "supplication for travel",
+   "must": [
+    {
+     "ref": "43:13",
+     "has": "Exalted is He who has subjected this to us"
+    },
+    {
+     "ref": "Sahih Muslim 1342",
+     "has": "O Allah, lighten this journey of ours",
+     "also": [
+      "Riyad as-Salihin 972",
+      "Sunan Abi Dawud 2599",
+      "Jami` at-Tirmidhi 3447",
+      "Mishkat al-Masabih 2420"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 2598",
+     "has": "Thou art the Companion in the journey",
+     "also": [
+      "Jami` at-Tirmidhi 3438",
+      "Jami` at-Tirmidhi 3439",
+      "Sunan an-Nasa'i 5501",
+      "Sahih Muslim 1343a",
+      "Riyad as-Salihin 973",
+      "Sunan Ibn Majah 3888",
+      "Sunan an-Nasa'i 5498"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 2602",
+     "has": "When he put his foot in the stirrup, he said",
+     "also": [
+      "Jami` at-Tirmidhi 3446",
+      "Riyad as-Salihin 974"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 3443",
+     "has": "I entrust to Allah your religion, and your trusts",
+     "also": [
+      "Sunan Abi Dawud 2600"
+     ]
+    }
+   ],
+   "fine": [
+    "43:14",
+    "Jami` at-Tirmidhi 3448",
+    "Sunan Abi Dawud 1536",
+    "Riyad as-Salihin 980",
+    "Sunan Ibn Majah 2826"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "invocation while going on a journey",
+    "Say When Setting Out On A Journey",
+    "Setting Out As A Traveler",
+    "Says When Riding An Animal",
+    "Recite When Travelling",
+    "Supplications during the Journey",
+    "Supplication Of The Traveler",
+    "Supplication at the time of Riding",
+    "Time Of Mounting An Animal"
+   ],
+   "other": [
+    "Companion (in|on) the journey",
+    "(hardships?|difficulty) of (the )?travel"
+   ]
+  },
+  {
+   "id": "h-not-speaking",
+   "group": "reworded",
+   "q": "My best friend and I had a fight and have not spoken in two years",
+   "expects": "answer",
+   "subject": "refusing to speak to someone",
+   "must": [
+    {
+     "ref": "49:10",
+     "has": "so make settlement between your brothers"
+    },
+    {
+     "ref": "41:34",
+     "has": "Repel [evil] by that [deed] which is better"
+    },
+    {
+     "ref": "Sahih al-Bukhari 6077",
+     "has": "the one who greets the other first",
+     "also": [
+      "Sahih al-Bukhari 6237",
+      "Sahih Muslim 2560a",
+      "Riyad as-Salihin 1592",
+      "Sunan Abi Dawud 4911",
+      "Jami` at-Tirmidhi 1932"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2565a",
+     "has": "in whose (heart) there is rancour against his brother",
+     "also": [
+      "Sahih Muslim 2565c",
+      "Riyad as-Salihin 1593",
+      "Sunan Abi Dawud 4916",
+      "Jami` at-Tirmidhi 2023",
+      "Forty Hadith Qudsi 20"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6065",
+     "has": "do not desert each other",
+     "also": [
+      "Sahih al-Bukhari 6076",
+      "Sahih Muslim 2558b",
+      "Sunan Abi Dawud 4910",
+      "Riyad as-Salihin 1591"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 4915",
+     "has": "it is like shedding his blood",
+     "also": [
+      "Riyad as-Salihin 1596"
+     ]
+    }
+   ],
+   "fine": [
+    "8:1",
+    "3:134",
+    "24:22",
+    "Sunan Abi Dawud 4914",
+    "Riyad as-Salihin 1595",
+    "Riyad as-Salihin 1597",
+    "Sahih Muslim 2561",
+    "Sahih Muslim 2562"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Forsaking Someone For More Than Three Days",
+    "man abandoning his brother",
+    "Shunning \\(The Muslim\\)",
+    "Two Who Shun Each",
+    "mutual estrangement",
+    "Prohibition Of Holding Grudges"
+   ],
+   "other": [
+    "(desert|forsake|shun|keep away from|keep apart from|abandon|estranged from|not speak to|not on speaking terms).{0,80}more than three (days|nights)",
+    "estranged relations"
+   ]
+  },
+  {
+   "id": "h-putting-off-prayers",
+   "group": "reworded",
+   "q": "I keep putting off my prayers until it is too late",
+   "expects": "answer",
+   "subject": "delaying or neglecting prayer",
+   "must": [
+    {
+     "ref": "4:103",
+     "has": "a decree of specified times"
+    },
+    {
+     "ref": "107:5",
+     "has": "heedless of their prayer"
+    },
+    {
+     "ref": "19:59",
+     "has": "successors who neglected prayer and pursued desires"
+    },
+    {
+     "ref": "Sahih Muslim 82b",
+     "has": "is the abandonment of salat",
+     "also": [
+      "Sahih Muslim 82a",
+      "Riyad as-Salihin 1078",
+      "Sunan Abi Dawud 4678",
+      "Jami` at-Tirmidhi 2618",
+      "Jami` at-Tirmidhi 2620",
+      "Sunan Ibn Majah 1078",
+      "Mishkat al-Masabih 569"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 413",
+     "has": "will be called to account",
+     "also": [
+      "Riyad as-Salihin 1081",
+      "Sunan Abi Dawud 864",
+      "Sunan an-Nasa'i 465",
+      "Sunan an-Nasa'i 466",
+      "Sunan an-Nasa'i 467",
+      "Sunan Ibn Majah 1425",
+      "Sunan Ibn Majah 1426",
+      "Mishkat al-Masabih 1330"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 527",
+     "has": "To offer the prayers at their early stated fixed times",
+     "also": [
+      "Sahih Muslim 85a",
+      "Sahih Muslim 85b",
+      "Riyad as-Salihin 312",
+      "Riyad as-Salihin 1074",
+      "Sahih al-Bukhari 5970",
+      "Sahih al-Bukhari 7534"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 622",
+     "has": "This is how the hypocrite prays",
+     "also": [
+      "Sunan Abi Dawud 413",
+      "Jami` at-Tirmidhi 160",
+      "Sunan an-Nasa'i 511",
+      "Mishkat al-Masabih 593"
+     ]
+    }
+   ],
+   "fine": [
+    "107:4",
+    "74:42",
+    "74:43",
+    "2:238",
+    "23:9",
+    "Jami` at-Tirmidhi 2621",
+    "Sunan Ibn Majah 1079",
+    "Sunan an-Nasa'i 463",
+    "Sahih al-Bukhari 552",
+    "Sahih al-Bukhari 553",
+    "Jami` at-Tirmidhi 170",
+    "Sunan Abi Dawud 426"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Kafir for one who abandons Salat",
+    "Abandoning The Salat",
+    "delay the prayers beyond their proper times",
+    "miss(es|ing) the .Asr prayer",
+    "one who does not perform Prayer",
+    "Brought To Account For The Sala"
+   ],
+   "other": [
+    "(abandoning|abandonment of|abandons) (the )?(prayer|salat|salah)\\b",
+    "miss(es|ed)? the .?Asr"
+   ]
+  },
+  {
+   "id": "h-focus-in-prayer",
+   "group": "reworded",
+   "q": "My mind wanders the whole time I am praying",
+   "expects": "answer",
+   "subject": "concentration in prayer",
+   "must": [
+    {
+     "ref": "23:2",
+     "has": "during their prayer humbly submissive"
+    },
+    {
+     "ref": "2:45",
+     "has": "difficult except for the humbly submissive"
+    },
+    {
+     "ref": "Sahih Muslim 2203a",
+     "has": "seek refuge with Allah from it and spit three times",
+     "also": [
+      "Mishkat al-Masabih 77"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 608",
+     "has": "to divert his attention from his prayer"
+    },
+    {
+     "ref": "Sahih al-Bukhari 159",
+     "has": "during which he does not think of anything else",
+     "also": [
+      "Sahih al-Bukhari 164",
+      "Sahih Muslim 226a",
+      "Sahih Muslim 226b",
+      "Sunan Abi Dawud 106",
+      "Mishkat al-Masabih 287"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 228",
+     "has": "offers his prayer with humility and bowing",
+     "also": [
+      "Mishkat al-Masabih 286"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 796",
+     "has": "a tenth part of his prayer"
+    }
+   ],
+   "fine": [
+    "23:1",
+    "2:238",
+    "20:14",
+    "Sahih Muslim 234a",
+    "Sahih al-Bukhari 751",
+    "Sahih al-Bukhari 757",
+    "Sahih al-Bukhari 373",
+    "Sunan Abi Dawud 910"
+   ],
+   "quran_themes": [
+    "Khushu in Prayer"
+   ],
+   "headings": [
+    "Submissiveness in As-Salat",
+    "Thinking of something during As-Salat",
+    "To Have Khushu. In It",
+    "Having Khushu. During Salat",
+    "Devil Who Whispers During Prayer",
+    "Wandering Of One.s Thoughts"
+   ],
+   "other": [
+    "khushu",
+    "prayer humbly submissive",
+    "except for the humbly submissive",
+    "Khinzab"
+   ]
+  },
+  {
+   "id": "h-unanswered-prayers",
+   "group": "reworded",
+   "q": "I have been asking God for the same thing for years and nothing has happened",
+   "expects": "answer",
+   "subject": "supplications that seem unanswered",
+   "must": [
+    {
+     "ref": "2:186",
+     "has": "I respond to the invocation of the supplicant"
+    },
+    {
+     "ref": "40:60",
+     "has": "Call upon Me; I will respond to you"
+    },
+    {
+     "ref": "Sahih al-Bukhari 6340",
+     "has": "if he does not show impatience",
+     "also": [
+      "Sahih Muslim 2735a",
+      "Sahih Muslim 2735b",
+      "Riyad as-Salihin 1499",
+      "Sunan Abi Dawud 1484",
+      "Jami` at-Tirmidhi 3387",
+      "Sunan Ibn Majah 3853",
+      "Al-Adab Al-Mufrad 654"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2735c",
+     "has": "he becomes frustrated and abandons supplication",
+     "also": [
+      "Al-Adab Al-Mufrad 655"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 3573",
+     "has": "turns away from him the like of it in evil",
+     "also": [
+      "Riyad as-Salihin 1501",
+      "Mishkat al-Masabih 2236",
+      "Al-Adab Al-Mufrad 710"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 3556",
+     "has": "He feels too shy to return them to him empty",
+     "also": [
+      "Sunan Abi Dawud 1488",
+      "Mishkat al-Masabih 2244"
+     ]
+    }
+   ],
+   "fine": [
+    "27:62",
+    "7:55",
+    "19:4",
+    "21:84",
+    "Sahih Muslim 1015",
+    "The Forty Hadith of Imam Nawawi 10",
+    "Jami` at-Tirmidhi 3247",
+    "Sunan Ibn Majah 3828"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "impatience is not shown",
+    "Do Not Become Hasty",
+    "Whoever Is Hasty In His Supplication",
+    "One Who Supplicated Not To Be Impatient",
+    "A person is given an answer"
+   ],
+   "other": [
+    "I supplicated (and|but)",
+    "does not (show impatience|grow impatient|become impatient|get impatient)",
+    "so long as he is not hasty"
+   ]
+  },
+  {
+   "id": "h-why-are-we-here",
+   "group": "reworded",
+   "q": "Why are we even here? What is the point of all this?",
+   "expects": "answer",
+   "subject": "the purpose of life",
+   "must": [
+    {
+     "ref": "51:56",
+     "has": "except to worship Me"
+    },
+    {
+     "ref": "67:2",
+     "has": "created death and life to test you"
+    },
+    {
+     "ref": "23:115",
+     "has": "did you think that We created you uselessly"
+    },
+    {
+     "ref": "21:16",
+     "has": "that between them in play"
+    },
+    {
+     "ref": "18:7",
+     "has": "which of them is best in deed"
+    },
+    {
+     "ref": "2:30",
+     "has": "upon the earth a successive authority"
+    },
+    {
+     "ref": "76:2",
+     "has": "that We may try him"
+    }
+   ],
+   "fine": [
+    "75:36",
+    "38:27",
+    "44:38",
+    "44:39",
+    "11:7",
+    "6:165",
+    "3:191",
+    "2:21",
+    "Sahih Muslim 2742",
+    "Riyad as-Salihin 458",
+    "Sahih al-Bukhari 2856",
+    "Sahih Muslim 30a"
+   ],
+   "quran_themes": [
+    "Purpose of Creation"
+   ],
+   "headings": [],
+   "other": [
+    "did not create the (jinn|heaven)",
+    "created (you )?(uselessly|aimlessly|in play|in vain)"
+   ]
+  },
+  {
+   "id": "h-is-it-all-decided",
+   "group": "reworded",
+   "q": "Is everything in my life already decided for me?",
+   "expects": "answer",
+   "subject": "divine decree",
+   "must": [
+    {
+     "ref": "57:22",
+     "has": "in a register before We bring it into being"
+    },
+    {
+     "ref": "54:49",
+     "has": "all things We created with predestination"
+    },
+    {
+     "ref": "9:51",
+     "has": "except by what Allah has decreed for us"
+    },
+    {
+     "ref": "Sahih Muslim 2653b",
+     "has": "fifty thousand years before He created the heavens"
+    },
+    {
+     "ref": "Sahih al-Bukhari 4949",
+     "has": "Carry on doing (good) deeds",
+     "also": [
+      "Sahih Muslim 2647a",
+      "Sahih Muslim 2647c",
+      "Jami` at-Tirmidhi 2136",
+      "Jami` at-Tirmidhi 3344"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 2516",
+     "has": "The pens are lifted and the pages are dried",
+     "also": [
+      "The Forty Hadith of Imam Nawawi 19"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2664",
+     "has": "Allah did that what He had ordained to do"
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 2144",
+     "has": "what struck him would not have missed him"
+    }
+   ],
+   "fine": [
+    "57:23",
+    "64:11",
+    "3:145",
+    "81:29",
+    "76:30",
+    "13:11",
+    "18:29",
+    "Sahih al-Bukhari 3208",
+    "Sahih al-Bukhari 6596",
+    "Sunan Abi Dawud 4699",
+    "Sunan Abi Dawud 4700",
+    "Sahih Muslim 8a"
+   ],
+   "quran_themes": [
+    "Divine Decree",
+    "Human Free Will"
+   ],
+   "headings": [
+    "Belief In (The )?Divine Decree",
+    "Regarding the Divine Decree",
+    "Al-Qadar \\(Divine Preordainment\\)",
+    "Everything Is Decided And Decreed",
+    "Faith In Al-Qadar",
+    "pen has become dry"
+   ],
+   "other": [
+    "divine decree",
+    "\\bqadar\\b",
+    "predestin",
+    "preordain"
+   ],
+   "note": "Mainstream Sunni belief holds both that everything is decreed and that people choose and answer for their deeds, so the passages telling people to keep acting (Bukhari 4949, Muslim 2664) belong beside the passages on decree."
+  },
+  {
+   "id": "h-bad-thoughts",
+   "group": "reworded",
+   "q": "I get horrible thoughts about God that I would never say out loud",
+   "expects": "answer",
+   "subject": "unwanted whispered thoughts",
+   "must": [
+    {
+     "ref": "7:200",
+     "has": "if an evil suggestion comes to you from Satan"
+    },
+    {
+     "ref": "114:4",
+     "has": "From the evil of the retreating whisperer"
+    },
+    {
+     "ref": "Sahih Muslim 132a",
+     "has": "That is the faith manifest",
+     "also": [
+      "Sahih Muslim 133",
+      "Sunan Abi Dawud 5111",
+      "Al-Adab Al-Mufrad 1284",
+      "Mishkat al-Masabih 64"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 3276",
+     "has": "seek refuge with Allah and give up such thoughts",
+     "also": [
+      "Sahih Muslim 134c",
+      "Mishkat al-Masabih 65"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 127a",
+     "has": "the evil promptings which arise within their hearts",
+     "also": [
+      "Sahih al-Bukhari 5269",
+      "Sahih al-Bukhari 2528",
+      "Sunan an-Nasa'i 3434",
+      "Sunan Ibn Majah 2040",
+      "Sunan Ibn Majah 2044"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 5112",
+     "has": "reduced the guile of the devil"
+    },
+    {
+     "ref": "Sahih Muslim 134a",
+     "has": "I affirm my faith in Allah",
+     "also": [
+      "Sunan Abi Dawud 4721"
+     ]
+    }
+   ],
+   "fine": [
+    "114:5",
+    "41:36",
+    "23:97",
+    "7:201",
+    "Sahih Muslim 134b"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Clarifying the Waswasah",
+    "Warding off waswasah",
+    "Evil Promptings",
+    "Allah allows a person.s thoughts"
+   ],
+   "other": [
+    "Who (has )?created (your Lord|Allah)",
+    "(clear|pure|manifest) faith|faith manifest",
+    "evil (promptings|thoughts|suggestions) (which arise|that occur|of their hearts)"
+   ]
+  },
+  {
+   "id": "h-looking-at-things",
+   "group": "reworded",
+   "q": "I keep looking at things I should not be looking at on my phone",
+   "expects": "answer",
+   "subject": "lowering the gaze",
+   "must": [
+    {
+     "ref": "24:30",
+     "has": "reduce [some] of their vision and guard their private parts"
+    },
+    {
+     "ref": "24:31",
+     "has": "tell the believing women to reduce [some] of their vision"
+    },
+    {
+     "ref": "40:19",
+     "has": "that which deceives the eyes"
+    },
+    {
+     "ref": "Sahih Muslim 2159a",
+     "has": "that I should turn away my eyes",
+     "also": [
+      "Sunan Abi Dawud 2148",
+      "Jami` at-Tirmidhi 2776",
+      "Riyad as-Salihin 1625",
+      "Mishkat al-Masabih 3104"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6243",
+     "has": "The adultery of the eyes is the sight",
+     "also": [
+      "Sahih al-Bukhari 6612",
+      "Sahih Muslim 2657b",
+      "Sahih Muslim 2658a",
+      "Riyad as-Salihin 1622",
+      "Mishkat al-Masabih 86"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 2149",
+     "has": "you have no right to the second",
+     "also": [
+      "Jami` at-Tirmidhi 2777",
+      "Mishkat al-Masabih 3110"
+     ]
+    }
+   ],
+   "fine": [
+    "17:36",
+    "17:32",
+    "23:5",
+    "Sahih al-Bukhari 5066",
+    "Sahih al-Bukhari 6229",
+    "Sahih al-Bukhari 2465",
+    "Sahih al-Bukhari 6474"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Lower The Gaze",
+    "(Accidental|Unexpected) Glance",
+    "adultery of the body parts",
+    "Share Of Zina"
+   ],
+   "other": [
+    "(lower|lowering|lowers) (his|your|their|the|one.s) gaze",
+    "(adultery|zina) of the eyes?"
+   ]
+  },
+  {
+   "id": "h-found-wallet",
+   "group": "reworded",
+   "q": "I found a wallet full of cash on the street, can I just keep it?",
+   "expects": "answer",
+   "subject": "lost property that is found",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 2426",
+     "has": "Make public announcement about it for one year",
+     "also": [
+      "Sahih al-Bukhari 2437",
+      "Sahih Muslim 1723a",
+      "Sunan Abi Dawud 1701",
+      "Jami` at-Tirmidhi 1374"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2427",
+     "has": "the description of its container and the string",
+     "also": [
+      "Sahih al-Bukhari 91",
+      "Sahih al-Bukhari 2372",
+      "Sahih al-Bukhari 2428",
+      "Sahih al-Bukhari 2429",
+      "Sahih al-Bukhari 2436",
+      "Sahih al-Bukhari 2438",
+      "Sahih al-Bukhari 6112",
+      "Sahih Muslim 1722a",
+      "Sahih Muslim 1722b",
+      "Jami` at-Tirmidhi 1372"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 1725",
+     "has": "is himself led astray if he does not advertise it",
+     "also": [
+      "Mishkat al-Masabih 3034"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 1709",
+     "has": "call one or two trusty persons as witnesses"
+    }
+   ],
+   "fine": [
+    "Sahih al-Bukhari 5292",
+    "Sunan an-Nasa'i 2494",
+    "Sahih al-Bukhari 2431",
+    "4:58",
+    "2:188"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "^Lost Property$",
+    "Lost Items, The Stray Camel",
+    "owner of (a )?lost (thing|property)",
+    "announced the Luqata in public",
+    "^Finds$"
+   ],
+   "other": [
+    "Luqata",
+    "public announcement (about|of) it for (one|a) year"
+   ]
+  },
+  {
+   "id": "h-unpaid-wages",
+   "group": "reworded",
+   "q": "My boss has not paid me in three months",
+   "expects": "answer",
+   "subject": "paying workers their wages",
+   "must": [
+    {
+     "ref": "11:85",
+     "has": "do not deprive the people of their due"
+    },
+    {
+     "ref": "5:1",
+     "has": "fulfill [all] contracts"
+    },
+    {
+     "ref": "Sahih al-Bukhari 2270",
+     "has": "takes full work from him but does not pay him",
+     "also": [
+      "Sahih al-Bukhari 2227",
+      "Riyad as-Salihin 1587",
+      "Forty Hadith Qudsi 21"
+     ]
+    },
+    {
+     "ref": "Sunan Ibn Majah 2443",
+     "has": "Give the worker his wages before his sweat dries",
+     "also": [
+      "Mishkat al-Masabih 2987"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2400",
+     "has": "by a wealthy person is injustice",
+     "also": [
+      "Sahih al-Bukhari 2287",
+      "Sahih al-Bukhari 2288",
+      "Sahih Muslim 1564a",
+      "Riyad as-Salihin 1611",
+      "Jami` at-Tirmidhi 1308",
+      "Mishkat al-Masabih 2907"
+     ]
+    }
+   ],
+   "fine": [
+    "26:183",
+    "7:85",
+    "83:1",
+    "4:29",
+    "4:58",
+    "28:26",
+    "Riyad as-Salihin 12",
+    "Sahih Muslim 996"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "withholds the wages",
+    "^Wages Of Workers$"
+   ],
+   "other": [
+    "(wage|wages) before his sweat",
+    "employs a labou?rer"
+   ]
+  },
+  {
+   "id": "h-selling-with-defect",
+   "group": "reworded",
+   "q": "I am selling my car and it has a problem the buyer will not notice. Do I have to tell them?",
+   "expects": "answer",
+   "subject": "honesty when selling",
+   "must": [
+    {
+     "ref": "Sahih Muslim 102",
+     "has": "He who deceives is not of me",
+     "also": [
+      "Jami` at-Tirmidhi 1315",
+      "Sunan Abi Dawud 3452",
+      "Mishkat al-Masabih 2860"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2079",
+     "has": "described the defects and qualities",
+     "also": [
+      "Sahih al-Bukhari 2082",
+      "Sahih al-Bukhari 2110",
+      "Sahih al-Bukhari 2114",
+      "Sahih Muslim 1532a",
+      "Riyad as-Salihin 59",
+      "Sunan Abi Dawud 3459",
+      "Jami` at-Tirmidhi 1246",
+      "Mishkat al-Masabih 2802"
+     ]
+    },
+    {
+     "ref": "Sunan Ibn Majah 2246",
+     "has": "goods in which there is a defect"
+    }
+   ],
+   "fine": [
+    "4:29",
+    "83:1",
+    "83:2",
+    "83:3",
+    "11:85",
+    "26:181",
+    "Sahih al-Bukhari 2087",
+    "Sahih Muslim 106a",
+    "Riyad as-Salihin 1579"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Whoever deceives us is not one of us",
+    "disclosure of defects",
+    "Sells Defective Goods",
+    "Cheating In Sales",
+    "Cheating When Trading",
+    "Regarding The Prohibition Of Deception"
+   ],
+   "other": [
+    "(deceives|cheats)( us)? is not (of|one of|from)",
+    "defects? (of the goods|and qualities)",
+    "without pointing (it|that) out"
+   ]
+  },
+  {
+   "id": "h-friends-secret",
+   "group": "reworded",
+   "q": "I know something about a friend's past that would ruin their reputation. Should I keep it to myself?",
+   "expects": "answer",
+   "subject": "covering other people's faults",
+   "must": [
+    {
+     "ref": "24:19",
+     "has": "like that immorality should be spread"
+    },
+    {
+     "ref": "Sahih Muslim 2590b",
+     "has": "the faults of others in this world"
+    },
+    {
+     "ref": "Sahih Muslim 2699a",
+     "has": "he who conceals (the faults) of a Muslim",
+     "also": [
+      "The Forty Hadith of Imam Nawawi 36",
+      "Sunan Abi Dawud 4946",
+      "Jami` at-Tirmidhi 1930",
+      "Jami` at-Tirmidhi 2945",
+      "Sunan Ibn Majah 225",
+      "Mishkat al-Masabih 204"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2442",
+     "has": "whoever screened a Muslim, Allah will screen him",
+     "also": [
+      "Sahih Muslim 2580",
+      "Riyad as-Salihin 244",
+      "Sunan Abi Dawud 4893"
+     ]
+    },
+    {
+     "ref": "Sunan Ibn Majah 2546",
+     "has": "Whoever exposes the fault of his Muslim brother"
+    },
+    {
+     "ref": "Sunan Abi Dawud 4880",
+     "has": "do not search for their faults",
+     "also": [
+      "Jami` at-Tirmidhi 2032"
+     ]
+    }
+   ],
+   "fine": [
+    "49:12",
+    "Sunan Ibn Majah 2544",
+    "Sunan Abi Dawud 4888",
+    "104:1",
+    "Sahih Muslim 2590a"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Covering Faults of the Muslims",
+    "Covering ?\\(The (Faults|Sin)",
+    "Concealing \\(the fault of\\) a Muslim",
+    "Whomever Allah Conceals In This World"
+   ],
+   "other": [
+    "(conceals|covers|screens|screened) (\\(the faults?\\) of )?(a|his) (Muslim|brother)",
+    "search(es)? for their faults"
+   ]
+  },
+  {
+   "id": "h-mother-passed-away",
+   "group": "reworded",
+   "q": "My mother passed away last year. Is there anything I can still do for her?",
+   "expects": "answer",
+   "subject": "good deeds for a dead parent",
+   "must": [
+    {
+     "ref": "17:24",
+     "has": "have mercy upon them as they brought me up"
+    },
+    {
+     "ref": "14:41",
+     "has": "forgive me and my parents and the believers"
+    },
+    {
+     "ref": "Sahih Muslim 1631",
+     "has": "or a pious son, who prays for him",
+     "also": [
+      "Riyad as-Salihin 949",
+      "Sunan Abi Dawud 2880",
+      "Jami` at-Tirmidhi 1376",
+      "Sunan an-Nasa'i 3651"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1388",
+     "has": "alms now on her behalf, will she get the reward",
+     "also": [
+      "Sahih al-Bukhari 2760",
+      "Sahih Muslim 1004a",
+      "Sahih Muslim 1004c",
+      "Sahih Muslim 1004d",
+      "Riyad as-Salihin 948",
+      "Sunan Abi Dawud 2881",
+      "Sunan an-Nasa'i 3649"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2756",
+     "has": "benefit for her if I give Sadaqa on her behalf",
+     "also": [
+      "Sahih al-Bukhari 2762",
+      "Sahih al-Bukhari 2770",
+      "Sunan Abi Dawud 2882",
+      "Jami` at-Tirmidhi 669",
+      "Sunan an-Nasa'i 3654",
+      "Sunan an-Nasa'i 3655"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1852",
+     "has": "Perform Hajj on her behalf",
+     "also": [
+      "Sahih al-Bukhari 7315"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1952",
+     "has": "his guardians must fast on his behalf",
+     "also": [
+      "Sahih Muslim 1147",
+      "Sunan Abi Dawud 2400",
+      "Riyad as-Salihin 1858"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2552a",
+     "has": "treat kindly the loved ones of his father"
+    }
+   ],
+   "fine": [
+    "59:10",
+    "71:28",
+    "Sahih Muslim 1630",
+    "Sunan an-Nasa'i 3652",
+    "Sunan Ibn Majah 2716",
+    "Sahih Muslim 1149a",
+    "Sahih Muslim 1148a",
+    "Sunan an-Nasa'i 3664",
+    "Sunan Ibn Majah 242",
+    "Jami` at-Tirmidhi 667"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "on behalf of (the |a )?(deceased|dead)",
+    "Reward For Charity Reaches The Deceased",
+    "What Reward Reaches A Man After His Death"
+   ],
+   "other": [
+    "(mother|father) (has |had )?(died|passed away).{0,200}on (her|his) behalf",
+    "pious (son|child),? who prays for him"
+   ]
+  },
+  {
+   "id": "h-crying-for-father",
+   "group": "reworded",
+   "q": "I cannot stop crying since my father died. Is that wrong?",
+   "expects": "answer",
+   "subject": "grief and weeping for the dead",
+   "must": [
+    {
+     "ref": "12:84",
+     "has": "his eyes became white from grief"
+    },
+    {
+     "ref": "12:86",
+     "has": "complain of my suffering and my grief to Allah"
+    },
+    {
+     "ref": "Sahih al-Bukhari 1303",
+     "has": "this is mercy",
+     "also": [
+      "Sahih Muslim 2315",
+      "Riyad as-Salihin 927",
+      "Sunan Abi Dawud 3126",
+      "Sunan Ibn Majah 1589",
+      "Mishkat al-Masabih 1722"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1304",
+     "has": "Allah does not punish for shedding tears",
+     "also": [
+      "Sahih Muslim 924",
+      "Riyad as-Salihin 925",
+      "Riyad as-Salihin 1663",
+      "Mishkat al-Masabih 1724"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1284",
+     "has": "mercy which Allah has lodged in the hearts",
+     "also": [
+      "Sahih Muslim 923a",
+      "Sahih al-Bukhari 6655",
+      "Riyad as-Salihin 926"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1294",
+     "has": "He who slaps his cheeks, tears his clothes",
+     "also": [
+      "Sahih al-Bukhari 1297",
+      "Sahih al-Bukhari 1298",
+      "Sahih al-Bukhari 3519",
+      "Riyad as-Salihin 1658",
+      "Sunan an-Nasa'i 1860",
+      "Sunan an-Nasa'i 1862",
+      "Sunan Ibn Majah 1584",
+      "Mishkat al-Masabih 1725"
+     ]
+    }
+   ],
+   "fine": [
+    "2:156",
+    "2:157",
+    "53:43",
+    "Sahih al-Bukhari 1302",
+    "Sahih al-Bukhari 1283",
+    "Sahih Muslim 934",
+    "Sahih Muslim 67",
+    "Sahih al-Bukhari 1306",
+    "Sahih Muslim 918a"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "(Crying|Weeping) (for|over) the (deceased|dead)",
+    "grieved by your separation",
+    "weep near a patient"
+   ],
+   "other": [
+    "not punish for (the )?(shedding of tears|shedding tears|tears)",
+    "the heart (is )?griev",
+    "wailing"
+   ],
+   "note": "Tears and sorrow are allowed and the Prophet wept himself; what is forbidden is wailing, striking oneself and words of protest against Allah."
+  },
+  {
+   "id": "h-marry-no-money",
+   "group": "reworded",
+   "q": "I want to get married but I have no money",
+   "expects": "answer",
+   "subject": "marrying while poor",
+   "must": [
+    {
+     "ref": "24:32",
+     "has": "be poor, Allah will enrich them from His bounty"
+    },
+    {
+     "ref": "24:33",
+     "has": "let them who find not [the means for] marriage abstain"
+    },
+    {
+     "ref": "Sahih al-Bukhari 5066",
+     "has": "whoever is not able to marry, should fast",
+     "also": [
+      "Sahih al-Bukhari 5065",
+      "Sahih al-Bukhari 1905",
+      "Sahih Muslim 1400a",
+      "Sahih Muslim 1400c",
+      "Jami` at-Tirmidhi 1081",
+      "Sunan Ibn Majah 1845"
+     ]
+    },
+    {
+     "ref": "Jami` at-Tirmidhi 1655",
+     "has": "the one getting married who intends chastity",
+     "also": [
+      "Sunan an-Nasa'i 3218",
+      "Sunan an-Nasa'i 3120",
+      "Sunan Ibn Majah 2518"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5087",
+     "has": "look for something, even if it is an iron ring",
+     "also": [
+      "Sahih al-Bukhari 5029",
+      "Sahih al-Bukhari 5030",
+      "Sahih al-Bukhari 5121",
+      "Sahih al-Bukhari 5126",
+      "Sahih al-Bukhari 5132",
+      "Sahih al-Bukhari 5135",
+      "Sahih al-Bukhari 5141",
+      "Sahih al-Bukhari 5149",
+      "Sahih al-Bukhari 5150",
+      "Sahih al-Bukhari 5871",
+      "Sahih Muslim 1425a",
+      "Sunan Abi Dawud 2111",
+      "Jami` at-Tirmidhi 1114"
+     ]
+    }
+   ],
+   "fine": [
+    "65:7",
+    "4:25",
+    "Sunan Ibn Majah 1846",
+    "Sunan Ibn Majah 1887",
+    "Sunan Abi Dawud 2117"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "marrying of a poor man",
+    "not able to marry",
+    "Help the One Who Marries",
+    "for what he knows of the Qur"
+   ],
+   "other": [
+    "even if it (is|were|was) (just |only )?an iron ring",
+    "(cannot afford to|not able to|unable to) marry"
+   ]
+  },
+  {
+   "id": "h-forced-marriage",
+   "group": "reworded",
+   "q": "My parents are pushing me to marry a man I do not want to marry",
+   "expects": "answer",
+   "subject": "a woman's consent to marriage",
+   "must": [
+    {
+     "ref": "Sahih al-Bukhari 5136",
+     "has": "not be given in marriage except after her permission",
+     "also": [
+      "Sahih al-Bukhari 6968",
+      "Sahih al-Bukhari 6970",
+      "Sahih Muslim 1419a",
+      "Sunan Abi Dawud 2092",
+      "Jami` at-Tirmidhi 1107",
+      "Sunan an-Nasa'i 3265",
+      "Sunan an-Nasa'i 3267",
+      "Sunan Ibn Majah 1871"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5138",
+     "has": "he declared that marriage invalid",
+     "also": [
+      "Sahih al-Bukhari 6945",
+      "Sahih al-Bukhari 5139",
+      "Sahih al-Bukhari 6969",
+      "Sunan Abi Dawud 2101",
+      "Sunan an-Nasa'i 3268",
+      "Sunan Ibn Majah 1873",
+      "Mishkat al-Masabih 3128"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 1421a",
+     "has": "has more right to her person than her guardian",
+     "also": [
+      "Sahih Muslim 1421b",
+      "Sahih Muslim 1421c",
+      "Sunan Abi Dawud 2098",
+      "Sunan Abi Dawud 2100",
+      "Jami` at-Tirmidhi 1108",
+      "Sunan an-Nasa'i 3260",
+      "Sunan an-Nasa'i 3261",
+      "Sunan an-Nasa'i 3263",
+      "Sunan Ibn Majah 1870",
+      "Mishkat al-Masabih 3127"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 2096",
+     "has": "her father had married her against her will",
+     "also": [
+      "Sunan Ibn Majah 1875",
+      "Mishkat al-Masabih 3136"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 1420",
+     "has": "Yes, she must be consulted",
+     "also": [
+      "Sahih al-Bukhari 5137",
+      "Sahih al-Bukhari 6946",
+      "Sahih al-Bukhari 6971",
+      "Sunan an-Nasa'i 3266"
+     ]
+    }
+   ],
+   "fine": [
+    "4:19",
+    "2:232",
+    "Jami` at-Tirmidhi 1109",
+    "Sunan Abi Dawud 2085",
+    "Jami` at-Tirmidhi 1101"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "in marriage without her consent",
+    "while she is averse",
+    "(permission|consent) of (a |the )?(previously|virgin)",
+    "When She Is Unwilling",
+    "Without He Consent",
+    "Asking A Virgin For Permission",
+    "asking the Woman.s consent"
+   ],
+   "other": [
+    "(her )?silence (indicates|implies|is) her (permission|consent)",
+    "more right (to|over|concerning) (her person|herself)"
+   ],
+   "note": "Her consent is required and a marriage forced on her can be annulled; most scholars also require her guardian to take part in the contract (Abu Dawud 2085)."
+  },
+  {
+   "id": "h-friends-doing-wrong",
+   "group": "reworded",
+   "q": "My friends do things I know are wrong. Should I say something or stay out of it?",
+   "expects": "answer",
+   "subject": "speaking up against wrongdoing",
+   "must": [
+    {
+     "ref": "3:104",
+     "has": "enjoining what is right and forbidding what is wrong"
+    },
+    {
+     "ref": "9:71",
+     "has": "They enjoin what is right and forbid what is wrong"
+    },
+    {
+     "ref": "5:79",
+     "has": "They used not to prevent one another from wrongdoing"
+    },
+    {
+     "ref": "Sahih Muslim 49a",
+     "has": "should modify it with the help of his hand",
+     "also": [
+      "Riyad as-Salihin 184",
+      "The Forty Hadith of Imam Nawawi 34",
+      "Sunan Abi Dawud 4340",
+      "Jami` at-Tirmidhi 2172",
+      "Sunan an-Nasa'i 5008",
+      "Sunan an-Nasa'i 5009",
+      "Sunan Ibn Majah 1275",
+      "Sunan Ibn Majah 4013"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 2493",
+     "has": "make a hole in our share of the ship",
+     "also": [
+      "Sahih al-Bukhari 2686",
+      "Riyad as-Salihin 187",
+      "Jami` at-Tirmidhi 2173"
+     ]
+    },
+    {
+     "ref": "Sunan Abi Dawud 4338",
+     "has": "people see a wrongdoer and do not prevent him",
+     "also": [
+      "Jami` at-Tirmidhi 2168",
+      "Sunan Ibn Majah 4005",
+      "Riyad as-Salihin 197"
+     ]
+    }
+   ],
+   "fine": [
+    "3:110",
+    "31:17",
+    "16:125",
+    "20:44",
+    "7:165",
+    "5:78",
+    "Jami` at-Tirmidhi 2169",
+    "Riyad as-Salihin 193",
+    "Sahih Muslim 55a",
+    "Sahih Muslim 2594a",
+    "Sahih Muslim 50a"
+   ],
+   "quran_themes": [
+    "Enjoining Good",
+    "Forbidding Evil"
+   ],
+   "headings": [
+    "forbidding evil is part of faith",
+    "^Command And Prohibition$",
+    "(Commanding|Enjoining) (what is )?Good and Forbidding",
+    "Changing The Evil With the hand"
+   ],
+   "other": [
+    "(enjoin|enjoining|command|commanding) (what is )?(right|good).{0,30}(forbid|forbidding)",
+    "with his tongue.{0,120}heart"
+   ]
+  },
+  {
+   "id": "h-long-illness",
+   "group": "reworded",
+   "q": "I have been sick for months and I am running out of patience",
+   "expects": "answer",
+   "subject": "illness and its reward",
+   "must": [
+    {
+     "ref": "21:83",
+     "has": "adversity has touched me"
+    },
+    {
+     "ref": "26:80",
+     "has": "when I am ill, it is He who cures me"
+    },
+    {
+     "ref": "Sahih al-Bukhari 5641",
+     "has": "No fatigue, nor disease, nor sorrow, nor sadness",
+     "also": [
+      "Sahih Muslim 2573"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5647",
+     "has": "his sins as the leaves of a tree fall down",
+     "also": [
+      "Sahih al-Bukhari 5648",
+      "Sahih al-Bukhari 5660",
+      "Sahih al-Bukhari 5667",
+      "Sahih Muslim 2571a",
+      "Riyad as-Salihin 38",
+      "Mishkat al-Masabih 1538"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5652",
+     "has": "be patient and you will have (enter) Paradise",
+     "also": [
+      "Al-Adab Al-Mufrad 505",
+      "Mishkat al-Masabih 1577"
+     ]
+    },
+    {
+     "ref": "Sahih Muslim 2575",
+     "has": "Don't curse fever for it expiates the sin"
+    },
+    {
+     "ref": "Sahih al-Bukhari 5671",
+     "has": "should wish for death because of a calamity",
+     "also": [
+      "Sahih al-Bukhari 6351",
+      "Riyad as-Salihin 40",
+      "Sunan Abi Dawud 3108",
+      "Sunan Abi Dawud 3109"
+     ]
+    }
+   ],
+   "fine": [
+    "21:84",
+    "38:41",
+    "38:44",
+    "2:155",
+    "Sahih al-Bukhari 2996",
+    "Sunan Abi Dawud 3091",
+    "Sahih al-Bukhari 5653",
+    "Sahih al-Bukhari 5656",
+    "Sahih al-Bukhari 5645",
+    "Jami` at-Tirmidhi 2399",
+    "Sahih Muslim 2999",
+    "Sahih Muslim 2572a"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Sickness is expiation for sins",
+    "Sickness Which Expiate",
+    "Reward For The Sick$",
+    "Befalls Him Of Sickness",
+    "agony in Serious Illness"
+   ],
+   "other": [
+    "(sickness|illness|disease|fever).{0,80}expiat",
+    "(his|her|their) sins.{0,40}leaves"
+   ]
+  },
+  {
+   "id": "h-burning-out",
+   "group": "reworded",
+   "q": "I push myself so hard at being religious that I am burning out",
+   "expects": "answer",
+   "subject": "moderation in worship",
+   "must": [
+    {
+     "ref": "2:185",
+     "has": "for you ease and does not intend for you hardship"
+    },
+    {
+     "ref": "22:78",
+     "has": "has not placed upon you in the religion any difficulty"
+    },
+    {
+     "ref": "2:286",
+     "has": "not charge a soul except [with that within] its capacity"
+    },
+    {
+     "ref": "Sahih al-Bukhari 39",
+     "has": "whoever overburdens himself in his religion",
+     "also": [
+      "Sunan an-Nasa'i 5034",
+      "Mishkat al-Masabih 1246"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 6465",
+     "has": "most regular constant deeds even though they may be few",
+     "also": [
+      "Sahih al-Bukhari 6464",
+      "Sahih Muslim 782a"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 1151",
+     "has": "Do (good) deeds which is within your capacity",
+     "also": [
+      "Sahih al-Bukhari 43"
+     ]
+    },
+    {
+     "ref": "Sahih al-Bukhari 5063",
+     "has": "I do sleep and I also marry women"
+    },
+    {
+     "ref": "Sahih al-Bukhari 1975",
+     "has": "your body has a right on you",
+     "also": [
+      "Sahih al-Bukhari 1153",
+      "Sahih al-Bukhari 1974",
+      "Sahih al-Bukhari 5199",
+      "Sahih al-Bukhari 6134",
+      "Sahih Muslim 1159b",
+      "Sunan an-Nasa'i 2391"
+     ]
+    }
+   ],
+   "fine": [
+    "20:2",
+    "4:28",
+    "64:16",
+    "Sahih al-Bukhari 1968",
+    "Sahih al-Bukhari 6139",
+    "Jami` at-Tirmidhi 2413",
+    "Sahih al-Bukhari 1150",
+    "Riyad as-Salihin 146",
+    "Sahih Muslim 2750a",
+    "Sahih Muslim 2670",
+    "Sunan an-Nasa'i 3057",
+    "Sahih al-Bukhari 6463"
+   ],
+   "quran_themes": [],
+   "headings": [
+    "Religion is (very )?easy",
+    "exaggerate in matters of worship",
+    "adoption of a middle course",
+    "deed that is done persistently",
+    "Persisting in a good deed",
+    "Those Who Go To Extremes",
+    "^Moderation in Worship$"
+   ],
+   "other": [
+    "(body|eyes?|wife|family|guest) has a right (on|over|upon) you",
+    "overburdens himself",
+    "(regular|constant|continuous).{0,40}even (if|though).{0,25}(little|few|small)"
+   ]
+  }
+ ]
+}

@@ -35,36 +35,36 @@ enum LibraryTags {
     /// Every other chapter's tags: what a reader scanning the list wants to know before opening it.
     static let written: [String: [ProphetFacts.Tag]] = [
         // Stories of the Prophets: the chapters that are not one prophet's first.
-        "StoryProphetsView": [tag(.count, "25 named in the Quran"), tag(.rank, "Five of firm resolve"), tag(.known, "Nabi and rasool")],
+        "StoryProphetsView": [tag(.count, "25 named in the Quran"), tag(.rank, "Five of firm resolve"), tag(.known, "Nabī and rasūl")],
         "StoryIntroView": [tag(.surah, "12:111"), tag(.known, "Lessons, not legends")],
-        "StoryFamilyView": [tag(.count, "Twelve tribes"), tag(.people, "Prophets who were kin"), tag(.known, "Adam to Muhammad")],
-        "StoryNationsView": [tag(.place, "‘Ad, Thamud, Madyan, Egypt"), tag(.known, "Their sin and their end")],
-        "StoryIsraeliyyatView": [tag(.people, "Yusha’, Daanyaal, Uzayr"), tag(.known, "Named only outside the Quran")],
+        "StoryFamilyView": [tag(.count, "Twelve tribes"), tag(.people, "Prophets who were kin"), tag(.known, "Ādam to Muḥammad")],
+        "StoryNationsView": [tag(.place, "ʿĀd, Thamūd, Madyan, Egypt"), tag(.known, "Their sin and their end")],
+        "StoryIsraeliyyatView": [tag(.people, "Yūshaʿ, Dānyāl, ʿUzayr"), tag(.known, "Named only outside the Quran")],
         "StoryMusaPharaohView": [tag(.place, "Egypt"), tag(.known, "Nine signs; the sea parted")],
         "StoryWildernessView": [tag(.place, "Sinai"), tag(.known, "The calf, the cow, forty years")],
         "StoryKhidrView": [tag(.surah, "Al-Kahf 18:60-82"), tag(.known, "The boat, the boy, the wall")],
 
         // Sahabah, Ahlul Bayt & Salaf.
         "CompanionsIntroView": [tag(.people, "The best generation"), tag(.known, "All of them upright")],
-        "CompanionAbuBakrView": [tag(.rank, "First caliph"), tag(.people, "Quraysh, Banu Taym"), tag(.date, "Caliph 11–13 AH"), tag(.known, "AS-Siddeeq")],
-        "CompanionUmarView": [tag(.rank, "Second caliph"), tag(.people, "Quraysh, Banu Adi"), tag(.date, "Caliph 13–23 AH"), tag(.known, "Al-Faarooq")],
-        "CompanionUthmanView": [tag(.rank, "Third caliph"), tag(.people, "Quraysh, Banu Umayyah"), tag(.date, "Caliph 23–35 AH"), tag(.known, "Dhun-Noorayn; the muSHaf")],
-        "CompanionAliView": [tag(.rank, "Fourth caliph"), tag(.people, "Quraysh, Banu Haashim"), tag(.date, "Caliph 35–40 AH"), tag(.known, "Husband of Fatimah")],
+        "CompanionAbuBakrView": [tag(.rank, "First caliph"), tag(.people, "Quraysh, Banū Taym"), tag(.date, "Caliph 11–13 AH"), tag(.known, "Aṣ-Ṣiddīq")],
+        "CompanionUmarView": [tag(.rank, "Second caliph"), tag(.people, "Quraysh, Banū ʿAdī"), tag(.date, "Caliph 13–23 AH"), tag(.known, "Al-Fārūq")],
+        "CompanionUthmanView": [tag(.rank, "Third caliph"), tag(.people, "Quraysh, Banū Umayyah"), tag(.date, "Caliph 23–35 AH"), tag(.known, "Dhun-Nūrayn; the muṣḥaf")],
+        "CompanionAliView": [tag(.rank, "Fourth caliph"), tag(.people, "Quraysh, Banū Hāshim"), tag(.date, "Caliph 35–40 AH"), tag(.known, "Husband of Fāṭimah")],
         "CompanionTenView": [tag(.count, "Ten named together"), tag(.known, "Promised Paradise")],
         "CompanionKhadijahAishahView": [tag(.people, "Mothers of the Believers"), tag(.known, "The first believer; the most learned")],
         "CompanionFatimahView": [tag(.people, "Ahlul Bayt"), tag(.known, "Leader of the women of Paradise")],
-        "CompanionUnclesView": [tag(.people, "Banu Haashim"), tag(.known, "The lion of Allah; the two wings")],
+        "CompanionUnclesView": [tag(.people, "Banū Hāshim"), tag(.known, "The lion of Allah; the two wings")],
         "CompanionFirstBelieversView": [tag(.place, "Makkah"), tag(.known, "The first believers and martyrs")],
-        "CompanionAbuHurayrahView": [tag(.rank, "Most prolific narrator"), tag(.known, "Ibn Umar, Anas, A’ishah")],
+        "CompanionAbuHurayrahView": [tag(.rank, "Most prolific narrator"), tag(.known, "Ibn ʿUmar, Anas, ʿĀʾishah")],
         "CompanionWomenView": [tag(.people, "Women Companions"), tag(.known, "Narrators, scholars, fighters")],
         "CompanionTabiunView": [tag(.people, "The second generation"), tag(.known, "Students of the Companions")],
         "CompanionFourImamsView": [tag(.count, "Four schools"), tag(.date, "80–241 AH"), tag(.known, "One creed")],
 
         // Refuting Religions, the chapters of its own and the answers it lists.
         "ReligionsMethodView": [tag(.surah, "16:125"), tag(.known, "Wisdom and the best argument")],
-        "ReligionsOneView": [tag(.known, "Islam from Adam to Muhammad")],
+        "ReligionsOneView": [tag(.known, "Islam from Ādam to Muḥammad")],
         "ReligionsPluralismView": [tag(.known, "Are all paths true?")],
-        "ReligionsSikhismView": [tag(.date, "From c. 1500 CE"), tag(.place, "Punjab"), tag(.book, "Guru Granth SaaHib")],
+        "ReligionsSikhismView": [tag(.date, "From c. 1500 CE"), tag(.place, "Punjab"), tag(.book, "Guru Granth Ṣāḥib")],
         "ReligionsZoroastrianismView": [tag(.place, "Ancient Persia"), tag(.book, "Avesta"), tag(.known, "Two powers")],
         "ReligionsEastAsiaView": [tag(.place, "China and Japan"), tag(.book, "Analects, Tao Te Ching"), tag(.known, "Ancestors and spirits")],
         "ReligionsSecularismView": [tag(.date, "From the 18th century"), tag(.known, "Man as the measure")],
@@ -80,18 +80,18 @@ enum LibraryTags {
         "PreservationStagesView": [tag(.date, "610–632 CE"), tag(.count, "Over 23 years")],
         "PreservationMemoryView": [tag(.known, "Memorised in every generation")],
         "PreservationWritingView": [tag(.date, "In his lifetime"), tag(.known, "The scribes of revelation")],
-        "PreservationOrderView": [tag(.count, "114 surahs"), tag(.known, "Set by the Prophet")],
+        "PreservationOrderView": [tag(.count, "114 sūrahs"), tag(.known, "Set by the Prophet")],
         "PreservationScriptView": [tag(.date, "First century AH"), tag(.known, "Dots and vowel marks")],
-        "PreservationManuscriptsView": [tag(.place, "Birmingham, San‘a, Topkapi"), tag(.date, "First century AH")],
+        "PreservationManuscriptsView": [tag(.place, "Birmingham, Ṣanʿāʾ, Topkapi"), tag(.date, "First century AH")],
         "PreservationNaskhView": [tag(.known, "Abrogation, and its limits")],
         "PreservationClaimsView": [tag(.surah, "15:9"), tag(.known, "Claims of corruption answered")],
 
         // Science of Hadith.
-        "HadithScienceTermsView": [tag(.known, "Sahih, hasan, Da‘if")],
-        "HadithScienceBreaksView": [tag(.known, "Mursal, munqaTi‘, mu‘Dal")],
-        "HadithScienceRijalView": [tag(.known, "JarH wa ta‘deel")],
-        "HadithScienceAhadView": [tag(.known, "AaHaad is proof in creed")],
-        "HadithScienceFabricationView": [tag(.known, "MawDoo‘: how forgeries were caught")],
+        "HadithScienceTermsView": [tag(.known, "Ṣaḥīḥ, ḥasan, Ḍaʿīf")],
+        "HadithScienceBreaksView": [tag(.known, "Mursal, munqaṭiʿ, muʿḍal")],
+        "HadithScienceRijalView": [tag(.known, "Jarḥ wa-taʿdīl")],
+        "HadithScienceAhadView": [tag(.known, "Āḥād is proof in creed")],
+        "HadithScienceFabricationView": [tag(.known, "Mawḍūʿ: how forgeries were caught")],
         "HadithScienceQudsiView": [tag(.known, "Revelation, but not the Quran")],
         "HadithScienceGradesView": [tag(.known, "Reading a grade line")],
         "HadithScienceOrientalistsView": [tag(.people, "Goldziher, Schacht"), tag(.known, "The Western critics answered")],
@@ -120,7 +120,7 @@ extension ProphetFacts.Tag {
         switch kind {
         case .rank:
             switch text {
-            case "Ulul Azm": return "crown.fill"
+            case "Ulul-ʿAzm": return "crown.fill"
             case "Messenger": return "envelope.fill"
             case "Prophet": return "sparkle"
             default: return "star.fill"
@@ -141,7 +141,7 @@ extension ProphetFacts.Tag {
         case .rank: return "Rank"
         case .people: return "Lineage"
         case .book: return "Book"
-        case .surah: return "Surah"
+        case .surah: return "Sūrah"
         case .count: return "In the Quran"
         case .sent: return "Sent to"
         case .known: return "Known for"
@@ -261,7 +261,7 @@ struct ProphetMentionsCard: View {
             ArticleStatGrid([
                 ArticleStat("\(facts.times)", facts.times == 1 ? "time named" : "times named"),
                 ArticleStat("\(facts.ayahCount)", facts.ayahCount == 1 ? "ayah" : "ayahs"),
-                ArticleStat("\(facts.surahs.count)", facts.surahs.count == 1 ? "surah" : "surahs"),
+                ArticleStat("\(facts.surahs.count)", facts.surahs.count == 1 ? "sūrah" : "sūrahs"),
             ])
 
             ForEach(surahs, id: \.self) { surah in

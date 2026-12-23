@@ -94,10 +94,11 @@ struct HadithListEntry: Identifiable {
     /// "Sahih" for the two Sahihs. They carry no grade line by design, because the collections are
     /// sahih, so their narrations never stand under "No Grade Recorded" (Abu, 2026-11-22: "when it
     /// says no grade reported if it's sahih Bukhari or Muslim that means sahih"). The search filters
-    /// (`HadithSearchFilters.classes`) and the narrators' counts already read them so.
+    /// (`HadithSearchFilters.classes`) and the narrators' counts already read them so. Muslim's Introduction
+    /// is not of those hadiths: it wears no badge, and so stands under none.
     var gradeGroup: String {
         let line = gradeLine
-        return line.isEmpty && HadithSearchFilters.sahihayn.contains(book.slug) ? String(localized: "Sahih") : line
+        return line.isEmpty && HadithSearchFilters.sahihayn.contains(book.slug) && !hadith.isIntroduction ? String(localized: "Sahih") : line
     }
 
     /// Where the Grade sort and the Grade grouping put the row, and the title it stands under. By one

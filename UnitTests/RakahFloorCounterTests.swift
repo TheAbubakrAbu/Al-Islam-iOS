@@ -66,6 +66,9 @@ final class RakahFloorCounterTests: XCTestCase {
         XCTAssertEqual(counter.phase, .settling)
         feed(roomClear, for: 1.5)
         XCTAssertEqual(counter.phase, .counting)
+        // The ceiling is believed once it has held (FloorCover.steadyFor).
+        XCTAssertEqual(counter.basis, .near)
+        feed(roomClear, for: 7)
         XCTAssertEqual(counter.basis, .view)
     }
 
@@ -131,7 +134,7 @@ final class RakahFloorCounterTests: XCTestCase {
     }
 
     func testWhenDepthStopsWhileClearTheLightTakesOver() {
-        feed(roomClear, light: -3, for: 7)
+        feed(roomClear, light: -3, for: 9)
         XCTAssertEqual(counter.basis, .view)
         feed(nil, light: -3, for: 3)
         XCTAssertEqual(counter.basis, .light)
@@ -421,5 +424,133 @@ final class RakahFloorCounterTests: XCTestCase {
         feed(nil, for: 3)
         XCTAssertEqual(counter.basis, .none)
         XCTAssertEqual(counter.rakahsDone, 0)
+    }
+
+    // MARK: What the clear view is learned from (the review of 2026-12-22)
+
+    /// Bowing over the phone where no ceiling can be measured: the back is a metre up, measured as
+    /// far, and fills the view. It is the one thing in a prayer that looks like a ceiling.
+    private let airBow = Depth(near: 0, far: 0.7, nearMetres: 0)
+
+    func testTheClearViewIsLearnedFromAViewThatHolds() {
+        settle()
+        XCTAssertEqual(counter.basis, .near)
+        feed(roomClear, for: 8)
+        XCTAssertEqual(counter.basis, .view)
+    }
+
+    func testOutdoorsABowOverThePhoneIsNotTheClearView() {
+        settle(airClear)
+        feed(airClear, for: 15)
+        feed(airBow, for: 4)
+        // Standing up from it: the view is as empty as it was before, and that is no cover.
+        feed(airClear, for: 2)
+        XCTAssertFalse(counter.isCovered)
+        XCTAssertEqual(counter.basis, .near)
+        feed(airSujood, for: 3)
+        feed(airClear, for: 2)
+        feed(airSujood, for: 3)
+        feed(airClear, for: 1)
+        XCTAssertEqual(counter.rakahsDone, 1)
+    }
+
+    func testOutdoorsALongBowIsSeenThroughByTheLight() {
+        feed(airClear, light: -1, for: 22)
+        // Bowed for twelve seconds: long enough to be taken for the clear view.
+        feed(airBow, light: -2.5, for: 12)
+        XCTAssertEqual(counter.basis, .view)
+        // Standing again: the far view is gone, nothing is near, and it is as bright as before.
+        feed(airClear, light: -1, for: 2)
+        XCTAssertFalse(counter.isCovered)
+        feed(airSujood, light: -6, for: 3)
+        XCTAssertTrue(counter.isCovered)
+        feed(airClear, light: -1, for: 2)
+        XCTAssertFalse(counter.isCovered)
+        XCTAssertEqual(counter.sujoodInRakah, 1)
+        feed(airSujood, light: -6, for: 3)
+        feed(airClear, light: -1, for: 1)
+        XCTAssertEqual(counter.rakahsDone, 1)
+        // The mistaken view is dropped once the real one has held.
+        feed(airClear, light: -1, for: 9)
+        XCTAssertEqual(counter.basis, .near)
+    }
+
+    func testOutdoorsInTheDarkALongBowCostsADelayNotThePrayer() {
+        settle(airClear)
+        // No light to ask: the first long bow is believed, and its rakah is counted late.
+        feed(airClear, for: 40)
+        feed(airBow, for: 10)
+        feed(airClear, for: 2)
+        feed(airSujood, for: 3)
+        feed(airClear, for: 2)
+        feed(airSujood, for: 3)
+        feed(airClear, for: 40)
+        XCTAssertEqual(counter.rakahsDone, 1)
+        // It has learned to ask for more: the second bow is not taken for the clear view.
+        feed(airBow, for: 10)
+        feed(airClear, for: 2)
+        XCTAssertFalse(counter.isCovered)
+        feed(airSujood, for: 3)
+        feed(airClear, for: 2)
+        feed(airSujood, for: 3)
+        feed(airClear, for: 1)
+        XCTAssertEqual(counter.rakahsDone, 2)
+    }
+
+    func testInARoomASittingThatHidesHalfTheCeilingIsNoSujood() {
+        feed(roomClear, light: -3, for: 17)
+        XCTAssertEqual(counter.basis, .view)
+        feed(roomSujood, light: -7, for: 3)
+        // Sitting back with a knee and a sleeve in the view: half the ceiling gone, nothing close,
+        // and as bright as standing.
+        feed(Depth(near: 0.1, far: 0.4, nearMetres: 0.45), light: -3.2, for: 2)
+        XCTAssertFalse(counter.isCovered)
+        XCTAssertEqual(counter.sujoodInRakah, 1)
+        feed(roomSujood, light: -7, for: 3)
+        feed(roomClear, light: -3, for: 1)
+        XCTAssertEqual(counter.rakahsDone, 1)
+    }
+
+    func testInARoomALongSujoodOnTheLensIsBelievedByItsShadow() {
+        feed(roomClear, light: -3, for: 17)
+        feed(roomSujood, light: -6, for: 0.3)
+        feed(roomTooClose, light: -9, for: 25)
+        XCTAssertTrue(counter.isCovered)
+        feed(roomSitting, light: -3, for: 2)
+        XCTAssertEqual(counter.sujoodInRakah, 1)
+    }
+
+    func testInARoomWithNoLightAHiddenViewIsBelievedForTwentySeconds() {
+        settle()
+        feed(roomClear, for: 15)
+        feed(roomSujood, for: 0.3)
+        feed(roomTooClose, for: 15)
+        XCTAssertTrue(counter.isCovered)
+        feed(roomTooClose, for: 7)
+        XCTAssertFalse(counter.isCovered)
+        XCTAssertEqual(counter.sujoodInRakah, 1)
+        // Standing again shows the ceiling, and it is learned again.
+        feed(roomClear, for: 17)
+        XCTAssertEqual(counter.basis, .view)
+        XCTAssertFalse(counter.isCovered)
+    }
+
+    // MARK: Nothing to judge by
+
+    func testWithNothingToJudgeByTheCountDoesNotStart() {
+        feed(nil, for: 3)
+        XCTAssertEqual(counter.phase, .settling)
+        // The camera wakes with the worshipper still bent over the phone.
+        feed(roomSujood, for: 1.4)
+        XCTAssertEqual(counter.phase, .blocked)
+        feed(roomClear, for: 12)
+        XCTAssertEqual(counter.phase, .counting)
+        XCTAssertEqual(counter.rakahsDone, 0)
+        XCTAssertEqual(counter.sujoodInRakah, 0)
+    }
+
+    func testInTheDarkWithNoDepthTheCountDoesNotStart() {
+        feed(nil, light: -11, atLimit: true, for: 3)
+        XCTAssertEqual(counter.phase, .settling)
     }
 }

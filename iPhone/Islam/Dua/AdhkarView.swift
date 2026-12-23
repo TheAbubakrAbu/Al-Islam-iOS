@@ -29,7 +29,7 @@ struct CommonDhikr: Identifiable {
     private static func searchBlob(arabicText: String, transliteration: String, translation: String, source: String?) -> String {
         [arabicText, transliteration, translation, source ?? ""]
             .joined(separator: " ")
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            .foldedForLatinSearch
     }
 }
 
@@ -38,58 +38,58 @@ struct CommonDhikr: Identifiable {
 /// The second group (Abu, 2026-11-24: "More dhikr") is the Sunnah's best-known remembrances, each
 /// from a sahih or hasan narration, spelled in the same style as the first nine.
 let commonDhikrItems: [CommonDhikr] = [
-    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ", transliteration: "SubHaanAllah", translation: "Glory be to Allah",
+    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ", transliteration: "Subḥāna llāh", translation: "Glory be to Allah",
                 source: "Muslim 2698"),
-    CommonDhikr(arabicText: "ٱلحَمدُ لِلَّهِ", transliteration: "AlHamdulillah", translation: "Praise be to Allah",
+    CommonDhikr(arabicText: "ٱلحَمدُ لِلَّهِ", transliteration: "Al-ḥamdu li-llāh", translation: "Praise be to Allah",
                 source: "Muslim 223"),
     CommonDhikr(arabicText: "اللَّهُ أَكبَرُ", transliteration: "Allahu Akbar", translation: "Allah is the Greatest",
                 source: "Muslim 597"),
-    CommonDhikr(arabicText: "لَا إِلَٰهَ إِلَّا اللَّهُ", transliteration: "La ilaaha illallah", translation: "There is no deity worthy of worship except Allah",
-                source: "Tirmidhi 3383, hasan"),
-    CommonDhikr(arabicText: "أَستَغفِرُ اللَّهَ", transliteration: "Astaghfirullah", translation: "I seek forgiveness from Allah",
+    CommonDhikr(arabicText: "لَا إِلَٰهَ إِلَّا اللَّهُ", transliteration: "Lā ilāha illā llāh", translation: "There is no deity worthy of worship except Allah",
+                source: "Tirmidhī 3383, ḥasan"),
+    CommonDhikr(arabicText: "أَستَغفِرُ اللَّهَ", transliteration: "Astaghfiru llāh", translation: "I seek forgiveness from Allah",
                 source: "Muslim 591"),
-    CommonDhikr(arabicText: "لَا حَولَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", transliteration: "La Hawla wala quwwata illa billah", translation: "There is no power or might except with Allah",
-                source: "Bukhari 6384; Muslim 2704"),
-    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ وَبِحَمدِهِ سُبحَانَ اللَّهِ العَظِيمِ", transliteration: "SubHaanAllahi wa biHamdihi, SubHaanAllahil-‘ADheem", translation: "Glory be to Allah and praise be to Him; Glory be to Allah, the Most Great",
-                source: "Bukhari 6682; Muslim 2694"),
-    CommonDhikr(arabicText: "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ", transliteration: "Allahumma Salli ‘ala Muhammad wa ‘ala aali Muhammad", translation: "O Allah, send blessings upon Muhammad and his family",
-                source: "Bukhari 3370"),
-    CommonDhikr(arabicText: "لَا إِلَٰهَ إِلَّا اللَّهُ وَحدَهُ لَا شَرِيكَ لَهُ لَهُ ٱلمُلكُ وَلَهُ ٱلحَمدُ وَهُوَ عَلَىٰ كُلِّ شَيءٍ قَدِيرٌ", transliteration: "La ilaaha illallah waHdahu la shareeka lah, lahul-mulk wa lahul-Hamd, wa huwa ‘ala kulli shay’in qadeer", translation: "There is no deity worthy of worship except Allah, alone, without any partner. His is the sovereignty and His is the praise, and He is capable of all things",
-                source: "Bukhari 6403; Muslim 2691"),
+    CommonDhikr(arabicText: "لَا حَولَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", transliteration: "Lā ḥawla wa-lā quwwata illā bi-llāh", translation: "There is no power or might except with Allah",
+                source: "Bukhārī 6384; Muslim 2704"),
+    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ وَبِحَمدِهِ سُبحَانَ اللَّهِ العَظِيمِ", transliteration: "Subḥāna llāhi wa-bi-ḥamdihi, subḥāna llāhi l-ʿaẓīm", translation: "Glory be to Allah and praise be to Him; Glory be to Allah, the Most Great",
+                source: "Bukhārī 6682; Muslim 2694"),
+    CommonDhikr(arabicText: "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ", transliteration: "Allāhumma ṣalli ʿalā muḥammadin wa-ʿalā āli muḥammad", translation: "O Allah, send blessings upon Muḥammad and his family",
+                source: "Bukhārī 3370"),
+    CommonDhikr(arabicText: "لَا إِلَٰهَ إِلَّا اللَّهُ وَحدَهُ لَا شَرِيكَ لَهُ لَهُ ٱلمُلكُ وَلَهُ ٱلحَمدُ وَهُوَ عَلَىٰ كُلِّ شَيءٍ قَدِيرٌ", transliteration: "Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd, wa-huwa ʿalā kulli shayʾin qadīr", translation: "There is no deity worthy of worship except Allah, alone, without any partner. His is the sovereignty and His is the praise, and He is capable of all things",
+                source: "Bukhārī 6403; Muslim 2691"),
     // 2026-11-24: appended (the order above is the Tasbih Counter's key).
-    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ وَبِحَمدِهِ", transliteration: "SubHaanAllahi wa biHamdihi", translation: "Glory be to Allah and praise be to Him",
-                source: "Bukhari 6405; Muslim 2691"),
-    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ، وَالحَمدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكبَرُ", transliteration: "SubHaanAllah, walHamdulillah, wa la ilaaha illallah, wallahu akbar", translation: "Glory be to Allah, praise be to Allah, there is no deity worthy of worship except Allah, and Allah is the Greatest",
+    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ وَبِحَمدِهِ", transliteration: "Subḥāna llāhi wa-bi-ḥamdih", translation: "Glory be to Allah and praise be to Him",
+                source: "Bukhārī 6405; Muslim 2691"),
+    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ، وَالحَمدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكبَرُ", transliteration: "Subḥāna llāh, wa-l-ḥamdu li-llāh, wa-lā ilāha illā llāh, wa-llāhu akbar", translation: "Glory be to Allah, praise be to Allah, there is no deity worthy of worship except Allah, and Allah is the Greatest",
                 source: "Muslim 2137"),
-    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ وَبِحَمدِهِ، عَدَدَ خَلقِهِ، وَرِضَا نَفسِهِ، وَزِنَةَ عَرشِهِ، وَمِدَادَ كَلِمَاتِهِ", transliteration: "SubHaanAllahi wa biHamdihi, ‘adada khalqihi, wa riDa nafsihi, wa zinata ‘arshihi, wa midaada kalimaatihi", translation: "Glory be to Allah and praise be to Him, as many times as the number of His creation, as much as pleases Him, as much as the weight of His Throne, and as much as the ink of His words",
+    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ وَبِحَمدِهِ، عَدَدَ خَلقِهِ، وَرِضَا نَفسِهِ، وَزِنَةَ عَرشِهِ، وَمِدَادَ كَلِمَاتِهِ", transliteration: "Subḥāna llāhi wa-bi-ḥamdihi, ʿadada khalqihi, wa-riḍā nafsihi, wa-zinata ʿarshihi, wa-midāda kalimātih", translation: "Glory be to Allah and praise be to Him, as many times as the number of His creation, as much as pleases Him, as much as the weight of His Throne, and as much as the ink of His words",
                 source: "Muslim 2726"),
-    CommonDhikr(arabicText: "أَستَغفِرُ اللَّهَ وَأَتُوبُ إِلَيهِ", transliteration: "Astaghfirullaha wa atoobu ilayh", translation: "I seek the forgiveness of Allah and turn to Him in repentance",
-                source: "Bukhari 6307"),
-    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ وَبِحَمدِهِ، أَستَغفِرُ اللَّهَ وَأَتُوبُ إِلَيهِ", transliteration: "SubHaanAllahi wa biHamdihi, astaghfirullaha wa atoobu ilayh", translation: "Glory be to Allah and praise be to Him; I seek the forgiveness of Allah and turn to Him in repentance",
+    CommonDhikr(arabicText: "أَستَغفِرُ اللَّهَ وَأَتُوبُ إِلَيهِ", transliteration: "Astaghfiru llāha wa-atūbu ilayh", translation: "I seek the forgiveness of Allah and turn to Him in repentance",
+                source: "Bukhārī 6307"),
+    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ وَبِحَمدِهِ، أَستَغفِرُ اللَّهَ وَأَتُوبُ إِلَيهِ", transliteration: "Subḥāna llāhi wa-bi-ḥamdihi, astaghfiru llāha wa-atūbu ilayh", translation: "Glory be to Allah and praise be to Him; I seek the forgiveness of Allah and turn to Him in repentance",
                 source: "Muslim 484"),
-    CommonDhikr(arabicText: "رَبِّ اغفِر لِي وَتُب عَلَيَّ، إِنَّكَ أَنتَ التَّوَّابُ الرَّحِيمُ", transliteration: "Rabbighfir li wa tub ‘alayya, innaka antat-Tawwaabur-RaHeem", translation: "My Lord, forgive me and accept my repentance; indeed, You are the Accepter of repentance, the Most Merciful",
-                source: "Abu Dawud 1516, Sahih"),
-    CommonDhikr(arabicText: "لَا إِلَٰهَ إِلَّا أَنتَ سُبحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ", transliteration: "La ilaaha illa anta subHaanaka inni kuntu minaDh-Dhaalimeen", translation: "There is no deity except You; glory be to You. Indeed, I have been of the wrongdoers",
-                source: "Quran 21:87; Tirmidhi 3505, Sahih"),
-    CommonDhikr(arabicText: "حَسبُنَا اللَّهُ وَنِعمَ الوَكِيلُ", transliteration: "Hasbunallahu wa ni‘mal-wakeel", translation: "Allah is sufficient for us, and He is the best Disposer of affairs",
-                source: "Quran 3:173; Bukhari 4563"),
-    CommonDhikr(arabicText: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالإِسلَامِ دِينًا، وَبِمُحَمَّدٍ رَسُولًا", transliteration: "RaDeetu billahi rabban, wa bil-Islaami deenan, wa bi-Muhammadin rasoola", translation: "I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad as Messenger",
-                source: "Abu Dawud 1529, Sahih; Muslim 1884"),
-    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ العَظِيمِ وَبِحَمدِهِ", transliteration: "SubHaanAllahil-‘ADheemi wa biHamdihi", translation: "Glory be to Allah, the Most Great, and praise be to Him",
-                source: "Tirmidhi 3464, Sahih"),
-    CommonDhikr(arabicText: "الحَمدُ لِلَّهِ حَمدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ", transliteration: "AlHamdulillahi Hamdan katheeran Tayyiban mubaarakan feeh", translation: "Praise be to Allah, abundant, good and blessed praise",
-                source: "Bukhari 799"),
-    CommonDhikr(arabicText: "اللَّهُ أَكبَرُ كَبِيرًا، وَالحَمدُ لِلَّهِ كَثِيرًا، وَسُبحَانَ اللَّهِ بُكرَةً وَأَصِيلًا", transliteration: "Allahu akbaru kabeera, walHamdulillahi katheera, wa subHaanallahi bukratan wa aSeela", translation: "Allah is the Greatest, truly great; abundant praise be to Allah; and glory be to Allah, morning and evening",
+    CommonDhikr(arabicText: "رَبِّ اغفِر لِي وَتُب عَلَيَّ، إِنَّكَ أَنتَ التَّوَّابُ الرَّحِيمُ", transliteration: "Rabbi ghfir lī wa-tub ʿalayya, innaka anta t-tawwābu r-raḥīm", translation: "My Lord, forgive me and accept my repentance; indeed, You are the Accepter of repentance, the Most Merciful",
+                source: "Abū Dāwūd 1516, Ṣaḥīḥ"),
+    CommonDhikr(arabicText: "لَا إِلَٰهَ إِلَّا أَنتَ سُبحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ", transliteration: "Lā ilāha illā anta subḥānaka innī kuntu mina ẓ-ẓālimīn", translation: "There is no deity except You; glory be to You. Indeed, I have been of the wrongdoers",
+                source: "Quran 21:87; Tirmidhī 3505, Ṣaḥīḥ"),
+    CommonDhikr(arabicText: "حَسبُنَا اللَّهُ وَنِعمَ الوَكِيلُ", transliteration: "Ḥasbunā llāhu wa-niʿma l-wakīl", translation: "Allah is sufficient for us, and He is the best Disposer of affairs",
+                source: "Quran 3:173; Bukhārī 4563"),
+    CommonDhikr(arabicText: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالإِسلَامِ دِينًا، وَبِمُحَمَّدٍ رَسُولًا", transliteration: "Raḍītu bi-llāhi rabban, wa-bi-l-islāmi dīnan, wa-bi-muḥammadin rasūlā", translation: "I am pleased with Allah as my Lord, with Islam as my religion, and with Muḥammad as Messenger",
+                source: "Abū Dāwūd 1529, Ṣaḥīḥ; Muslim 1884"),
+    CommonDhikr(arabicText: "سُبحَانَ اللَّهِ العَظِيمِ وَبِحَمدِهِ", transliteration: "Subḥāna llāhi l-ʿaẓīmi wa-bi-ḥamdih", translation: "Glory be to Allah, the Most Great, and praise be to Him",
+                source: "Tirmidhī 3464, Ṣaḥīḥ"),
+    CommonDhikr(arabicText: "الحَمدُ لِلَّهِ حَمدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ", transliteration: "Al-ḥamdu li-llāhi ḥamdan kathīran ṭayyiban mubārakan fīh", translation: "Praise be to Allah, abundant, good and blessed praise",
+                source: "Bukhārī 799"),
+    CommonDhikr(arabicText: "اللَّهُ أَكبَرُ كَبِيرًا، وَالحَمدُ لِلَّهِ كَثِيرًا، وَسُبحَانَ اللَّهِ بُكرَةً وَأَصِيلًا", transliteration: "Allāhu akbaru kabīrā, wa-l-ḥamdu li-llāhi kathīrā, wa-subḥāna llāhi bukratan wa-aṣīlā", translation: "Allah is the Greatest, truly great; abundant praise be to Allah; and glory be to Allah, morning and evening",
                 source: "Muslim 601"),
-    CommonDhikr(arabicText: "سُبحَانَ المَلِكِ القُدُّوسِ", transliteration: "SubHaanal-Malikil-Quddoos", translation: "Glory be to the King, the Most Holy",
-                source: "Abu Dawud 1430, Sahih"),
-    CommonDhikr(arabicText: "سُبحَانَكَ اللَّهُمَّ وَبِحَمدِكَ، أَشهَدُ أَن لَا إِلَٰهَ إِلَّا أَنتَ، أَستَغفِرُكَ وَأَتُوبُ إِلَيكَ", transliteration: "SubHaanakallahumma wa biHamdika, ashhadu allaa ilaaha illa anta, astaghfiruka wa atoobu ilayk", translation: "Glory be to You, O Allah, and praise be to You. I bear witness that there is no deity worthy of worship except You. I seek Your forgiveness and turn to You in repentance",
-                source: "Tirmidhi 3433, Sahih"),
-    CommonDhikr(arabicText: "اللَّهُمَّ أَعِنِّي عَلَىٰ ذِكرِكَ وَشُكرِكَ وَحُسنِ عِبَادَتِكَ", transliteration: "Allahumma a‘inni ‘ala dhikrika wa shukrika wa Husni ‘ibaadatik", translation: "O Allah, help me to remember You, to thank You, and to worship You well",
-                source: "Abu Dawud 1522, Sahih"),
-    CommonDhikr(arabicText: "بِسمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسمِهِ شَيءٌ فِي الأَرضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ", transliteration: "Bismillahil-ladhi la yaDurru ma‘asmihi shay’un fil-arDi wa la fis-samaa’i, wa huwas-Samee‘ul-‘Aleem", translation: "In the name of Allah, with whose name nothing on earth or in the heavens can cause harm, and He is the All-Hearing, the All-Knowing",
-                source: "Abu Dawud 5088; Tirmidhi 3388, hasan Sahih"),
-    CommonDhikr(arabicText: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِن شَرِّ مَا خَلَقَ", transliteration: "A‘oodhu bikalimaatillahit-taammaati min sharri ma khalaq", translation: "I seek refuge in the perfect words of Allah from the evil of what He has created",
+    CommonDhikr(arabicText: "سُبحَانَ المَلِكِ القُدُّوسِ", transliteration: "Subḥāna l-maliki l-quddūs", translation: "Glory be to the King, the Most Holy",
+                source: "Abū Dāwūd 1430, Ṣaḥīḥ"),
+    CommonDhikr(arabicText: "سُبحَانَكَ اللَّهُمَّ وَبِحَمدِكَ، أَشهَدُ أَن لَا إِلَٰهَ إِلَّا أَنتَ، أَستَغفِرُكَ وَأَتُوبُ إِلَيكَ", transliteration: "Subḥānaka llāhumma wa-bi-ḥamdika, ashhadu an lā ilāha illā anta, astaghfiruka wa-atūbu ilayk", translation: "Glory be to You, O Allah, and praise be to You. I bear witness that there is no deity worthy of worship except You. I seek Your forgiveness and turn to You in repentance",
+                source: "Tirmidhī 3433, Ṣaḥīḥ"),
+    CommonDhikr(arabicText: "اللَّهُمَّ أَعِنِّي عَلَىٰ ذِكرِكَ وَشُكرِكَ وَحُسنِ عِبَادَتِكَ", transliteration: "Allāhumma aʿinnī ʿalā dhikrika wa-shukrika wa-ḥusni ʿibādatik", translation: "O Allah, help me to remember You, to thank You, and to worship You well",
+                source: "Abū Dāwūd 1522, Ṣaḥīḥ"),
+    CommonDhikr(arabicText: "بِسمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسمِهِ شَيءٌ فِي الأَرضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ العَلِيمُ", transliteration: "Bismi llāhi lladhī lā yaḍurru maʿa smihi shayʾun fī l-arḍi wa-lā fī s-samāʾi, wa-huwa s-samīʿu l-ʿalīm", translation: "In the name of Allah, with whose name nothing on earth or in the heavens can cause harm, and He is the All-Hearing, the All-Knowing",
+                source: "Abū Dāwūd 5088; Tirmidhī 3388, ḥasan Ṣaḥīḥ"),
+    CommonDhikr(arabicText: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِن شَرِّ مَا خَلَقَ", transliteration: "Aʿūdhu bi-kalimāti llāhi t-tāmmāti min sharri mā khalaq", translation: "I seek refuge in the perfect words of Allah from the evil of what He has created",
                 source: "Muslim 2708"),
 ]
 
@@ -532,7 +532,7 @@ struct AdhkarRow: View, Equatable {
 
     private static func folded(_ field: String) -> String {
         if let cached = foldedFieldCache.object(forKey: field as NSString) { return cached as String }
-        let folded = field.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+        let folded = field.foldedForLatinSearch
         foldedFieldCache.setObject(folded as NSString, forKey: field as NSString)
         return folded
     }
@@ -542,7 +542,7 @@ struct AdhkarRow: View, Equatable {
     private func matches(_ field: String) -> Bool {
         let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return false }
-        return Self.folded(field).contains(query.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current))
+        return Self.folded(field).containsAny(of: LatinSpelling.alternatives(of: query))
     }
 
     private var rowContent: some View {
@@ -739,9 +739,9 @@ struct AdhkarView: View {
         let texts = commonDhikrItems.map { "\($0.transliteration) \($0.translation)" }
         // Keyed by the dhikr's own id, so index -> dhikr resolution survives any reorder of the source.
         let keys = commonDhikrItems.map(\.id)
-        // v4 (2026-11-27): respelled again (prophets and common names plain, ظ as Dh, hadith books as the
-        // Hadith tab writes them; Scripts/transliteration.py), so an earlier build in Caches holds stale texts.
-        semanticEngine.prepare(corpusID: Self.semanticCorpusID, version: "v4-\(texts.count)", texts: texts, keys: keys)
+        // v5 (2026-12-22): respelled with marks (Scripts/transliteration_marks.py), which the engine folds away
+        // before it embeds a word, so an earlier build in Caches holds stale texts.
+        semanticEngine.prepare(corpusID: Self.semanticCorpusID, version: "v5-\(texts.count)", texts: texts, keys: keys)
     }
 
     private func runAISearch(query: String) {
@@ -1009,8 +1009,7 @@ struct AdhkarView: View {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return true }
 
-        let normalizedQuery = query.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
-        return dhikr.searchBlob.contains(normalizedQuery)
+        return dhikr.searchBlob.containsAny(of: LatinSpelling.alternatives(of: query))
     }
 
     /// One remembrance's row. The search filters the DATA (`adhkarRows`), not the row: a row that is
@@ -1055,7 +1054,7 @@ struct AdhkarView: View {
     /// The article kit's etymology card (Abu, 2026-10-03: "make it pretty like pillars and beliefs").
     private var etymologySection: some View {
         Section(header: Text("ETYMOLOGY")) {
-            ArticleEtymologyCard("Dhikr", arabic: "ذِكْر", root: "ذ ك ر", rootLatin: "dh-k-r",
+            ArticleEtymologyCard("Dhikr", arabic: "ذِكر", root: "ذ ك ر", rootLatin: "dh-k-r",
                                  coreMeaning: String(localized: "to remember, to mention, to be mindful"),
                                  text: String(localized: "Dhikr literally means remembrance or mentioning. It includes saying SubHaanAllah, AlHamdulillah, Allahu Akbar, reciting the Quran, and keeping Allah always present in the heart and tongue."))
         }

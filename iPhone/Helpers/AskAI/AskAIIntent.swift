@@ -201,6 +201,14 @@ struct AskAIQuestion {
         var expanded = AskAILexicon.expand(terms)
         let hints = AskAILexicon.phraseHints(in: lowered)
         for hint in hints where !expanded.contains(hint) { expanded.append(hint) }
+        // Then each word the way the app writes it: "taraweeh" is looked up as "tarawih" too.
+        if !isArabic {
+            for term in terms {
+                for spelling in LatinSpelling.alternatives(of: term).dropFirst() where !expanded.contains(spelling) {
+                    expanded.append(spelling)
+                }
+            }
+        }
 
         return AskAIQuestion(raw: trimmed, intent: intent, isFollowUp: followUp, contentWords: content,
                              searchText: searchText, searchTerms: expanded, hintTerms: hints, isArabic: isArabic,
@@ -264,7 +272,10 @@ struct AskAIQuestion {
         if AskAILexicon.expletiveRegex.firstMatch(in: lowered, range: whole) != nil { return false }
         // "What did the Prophet say about his neighbours?" carries its own subject; "what about
         // fasting" (one substantive word) continues the conversation.
-        if substantiveCount <= 1, AskAILexicon.followUpStarters.contains(where: { lowered.hasPrefix($0) }) { return true }
+        // "Why do bad things happen to good people?" opens like "why?" and holds only everyday words,
+        // and is a whole question all the same: it was answered with the last question's sources.
+        let isWhole = standaloneShape && words.count >= 6
+        if substantiveCount <= 1, !isWhole, AskAILexicon.followUpStarters.contains(where: { lowered.hasPrefix($0) }) { return true }
         var sawSubstantive = false
         for (index, word) in words.enumerated() {
             let substantive = !AskAILexicon.stopWords.contains(word)
@@ -300,8 +311,8 @@ struct AskAIQuestion {
             if AskAILexicon.matchesWhole(lowered, any: AskAILexicon.farewells) { return .farewell }
         }
         if wordCount <= 12 {
-            if AskAILexicon.capabilities.contains(where: { lowered.contains($0) }) { return .capabilities }
-            if AskAILexicon.smallTalk.contains(where: { lowered.contains($0) }) { return .smallTalk }
+            if AskAILexicon.saysOnly(lowered, any: AskAILexicon.capabilities) { return .capabilities }
+            if AskAILexicon.saysOnly(lowered, any: AskAILexicon.smallTalk) { return .smallTalk }
         }
         if hasHistory, AskAILexicon.sourceQuestionRegex.firstMatch(in: lowered, range: whole) != nil {
             return .sourceQuestion
@@ -363,12 +374,13 @@ struct AskAIQuestion {
 // MARK: - Word lists
 
 enum AskAILexicon {
-    /// Lowercased, accents stripped, apostrophes dropped, everything else non-alphanumeric a space.
+    /// Lowercased, accents stripped, apostrophes and the ʿ and ʾ of the app's own spelling dropped,
+    /// everything else non-alphanumeric a space.
     /// Arabic harakat, Quranic annotation marks and the tatweel go too: diacritic folding leaves
     /// them (they count as alphanumerics), so "الصَّبْر" never matched "الصبر".
     static func fold(_ text: String) -> String {
         var plain = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).lowercased()
-        for apostrophe in ["'", "\u{2019}", "\u{02BC}", "`"] {
+        for apostrophe in ["'", "\u{2019}", "\u{2018}", "\u{02BC}", "\u{02BE}", "\u{02BF}", "`"] {
             plain = plain.replacingOccurrences(of: apostrophe, with: "")
         }
         var scalars = String.UnicodeScalarView()
@@ -414,6 +426,26 @@ enum AskAILexicon {
         return false
     }
 
+    /// Whether one of `phrases` is what the message says: it is there as whole words, and no word
+    /// with a subject is left beside it. "How do you pray Witr?" holds "do you pray" and is a
+    /// question about Witr; "How are you today?" is a pleasantry.
+    static func saysOnly(_ lowered: String, any phrases: [String]) -> Bool {
+        let padded = " " + lowered + " "
+        return phrases.contains { phrase in
+            guard let range = padded.range(of: " " + phrase + " ") else { return false }
+            let rest = padded[..<range.lowerBound] + " " + padded[range.upperBound...]
+            return rest.split(separator: " ").map(String.init).allSatisfy { word in
+                stopWords.contains(word) || pleasantryTails.contains(word) || besideAPleasantry.contains(word)
+            }
+        }
+    }
+
+    /// Words that add no subject to a pleasantry or to "what can you do" ("... today", "this app").
+    private static let besideAPleasantry: Set<String> = [
+        "app", "bot", "chatbot", "today", "now", "tonight", "here", "ask", "asking", "question", "questions", "exactly",
+        "hey", "salam", "salaam", "thanks", "sorry", "islam", "islamic", "quran", "feeling",
+    ]
+
     private static let pleasantryTails: Set<String> = [
         "there", "brother", "sister", "friend", "again", "ai", "assistant", "everyone", "all", "you", "so", "much",
         "a", "lot", "very", "really", "bro", "sis", "akhi", "ukhti", "dear", "and", "hi", "hello",
@@ -450,7 +482,7 @@ enum AskAILexicon {
         "how are you", "how are u", "hows it going", "how is it going", "how do you do", "hows your day", "are you ok",
         "are you okay", "are you a muslim", "are you muslim", "do you pray", "do you sleep", "are you real", "i love you",
         "you are great", "you are awesome", "youre great", "youre awesome", "good job", "well done", "lol", "haha",
-        "i am bored", "im bored", "tell me a joke", "im sad", "i am sad", "i feel sad", "im tired",
+        "i am bored", "im bored", "tell me a joke", "im tired",
     ]
 
     /// The words that carry no subject: never searched, never a topic.
@@ -586,7 +618,7 @@ enum AskAILexicon {
         "istikhara", "istikharah dua", "dua for", "prayer for ", "invocation",
     ]
     static let rulingRegex = try! NSRegularExpression(
-        pattern: #"(?i)\b(?:haram|halal|haraam|halaal|permissible|permitted|allowed|forbidden|prohibited|makruh|makrooh|obligatory|wajib|fard|sinful|a sin|is it ok|is it okay|is (?:that|this) (?:ok|okay|fine|allowed|permissible)|can i|am i allowed|may i|are we allowed|is it allowed|is it wrong|is it a sin|is it bad|is it fine|allowed to|ok to|okay to)\b|حرام|حلال|يجوز|جائز"#)
+        pattern: #"(?i)\b(?:haram|halal|haraam|halaal|permissible|permitted|allowed|forbidden|prohibited|makruh|makrooh|obligatory|wajib|fard|sinful|a sin|is it ok|is it okay|is (?:that|this) (?:ok|okay|fine|allowed|permissible)|can i|am i allowed|may i|are we allowed|is it allowed|is it wrong|is it a sin|is it bad|is it fine|allowed to|ok to|okay to|(?:the )?(?:ruling|rulings|hukm) (?:on|of|for|about|regarding))\b|حرام|حلال|يجوز|جائز"#)
     static let howToRegex = try! NSRegularExpression(
         pattern: #"(?i)\b(how (do|to|should|can|does) (i|we|you|one|a muslim|someone|people)? ?(pray|perform|make|do|fast|give|calculate|wash|clean|say|recite|read|memorize|memorise|learn|start|prepare|repent|convert|become|sit|stand|prostrate|bury|wrap|slaughter|pay|combine|shorten|catch up|make up)|steps (of|to|for)|the (right|correct|proper) way|how is .* (done|performed|prayed)|what are the steps|how many rakah|how many rakat|what is the procedure|guide to|walk me through)\b"#)
     static let storyRegex = try! NSRegularExpression(

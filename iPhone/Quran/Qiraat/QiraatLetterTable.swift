@@ -304,7 +304,7 @@ enum QiraatLetters {
     static func name(of key: Key) -> String {
         let letter = String(key.base)
         let name = (standardArabicLetters + otherArabicLetters).first { $0.letter == letter }?.displayName ?? letter
-        return name.prefix(1).uppercased() + name.dropFirst()
+        return name.capitalizingFirstLetter
     }
 
     /// The marks in words, a shaddah before its vowel.

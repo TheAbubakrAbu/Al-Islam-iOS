@@ -2227,13 +2227,13 @@ struct HadithBookView: View {
             }
             // Shared as its link (AppLink.swift, "hadith=bukhari&chapter=11"), which opens the chapter in
             // the app: the whole chapter as text was pages of it in a message. The text and the link are
-            // both one level down, under Copy, as the letters' menu keeps its copies.
+            // both in the row under this one, to copy.
             Button {
                 AppLinkShare.share(chapterLink(chapter), title: chapterLinkTitle(chapter))
             } label: {
                 Label("Share", systemImage: "square.and.arrow.up")
             }
-            MenuRowButton(String(localized: "View Fullscreen"), systemImage: "arrow.up.left.and.arrow.down.right") {
+            MenuRowButton(String(localized: "Full Screen"), systemImage: "arrow.up.left.and.arrow.down.right") {
                 FocusOverlayPresenter.shared.present(.hadithChapter(
                     book: book,
                     chapter: chapter,
@@ -2243,25 +2243,19 @@ struct HadithBookView: View {
             }
         }
 
-        Menu {
+        MenuRow {
             Button {
-                settings.hapticFeedback()
                 AppLinkShare.copy(chapterLink(chapter))
             } label: {
                 Label("Copy Link", systemImage: "link")
             }
 
-            Button {
-                settings.hapticFeedback()
+            MenuRowButton(String(localized: "Copy Text"), systemImage: "doc.on.doc", columns: 2) {
                 let hadiths = data.hadiths(in: chapter)
                 var parts = ["\(book.displayTitle) - \(chapter.displayTitle)"]
                 parts.append(contentsOf: hadiths.map { HadithShareSheet.composedText(book: book, hadith: $0, shelf: false) })
                 AppClipboard.copy(parts.joined(separator: "\n\n"))
-            } label: {
-                Label("Copy Text", systemImage: "doc.on.doc")
             }
-        } label: {
-            Label("Copy", systemImage: "doc.on.doc")
         }
 
         Button {
@@ -3935,7 +3929,7 @@ struct HadithChapterView: View {
                 // as a mistake); it truncates instead. The Arabic interface names the book once, by
                 // the Arabic title beside it.
                 if !AppLanguage.isArabicScript {
-                    Text(book.englishTitle)
+                    Text(book.markedTitle)
                         .font(.subheadline.bold())
                         .lineLimit(1)
                 }
@@ -4811,7 +4805,7 @@ struct HadithChapterView: View {
             if AppLanguage.isArabicScript {
                 return "\(ordinal.formatted(.number.grouping(.never))). \(chapter.displayTitle(in: book))"
             }
-            return "\(ordinal). \(chapter.english.isEmpty ? book.englishTitle : chapter.english)"
+            return "\(ordinal). \(chapter.english.isEmpty ? book.markedTitle : chapter.english)"
         } ?? endNote
         return navButton(title: title, subtitle: subtitle, enabled: target != nil, systemImage: systemImage, trailing: trailing) {
             if let target { navigateToChapter(target) }
@@ -4986,9 +4980,9 @@ struct HadithChapterPickerSheet: View {
             let folded = HadithFold.query(query)
             return all.filter { bookData.matches($0.element, folded) }
         }
-        let plain = query.foldingLatinDiacritics
+        let spellings = LatinSpelling.alternatives(of: query)
         return all.filter {
-            $0.element.english.foldingLatinDiacritics.localizedCaseInsensitiveContains(plain)
+            $0.element.english.foldedForLatinSearch.containsAny(of: spellings)
                 || String(bookData.position(of: $0.element)) == query
         }
     }

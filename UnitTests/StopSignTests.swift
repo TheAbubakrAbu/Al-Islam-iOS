@@ -16,6 +16,16 @@ final class StopSignTests: XCTestCase {
             let phrase = try XCTUnwrap(sign.examplePhrase, "\(sign.key) found no text")
             let scalars = Set(phrase.unicodeScalars.map(\.value))
             XCTAssertFalse(sign.marks.isDisjoint(with: scalars), "\(sign.key): the example has no \(sign.symbol)")
+            for place in sign.more {
+                let more = try XCTUnwrap(sign.phrase(place), "\(sign.key) \(place.id) found no text")
+                XCTAssertFalse(sign.marks.isDisjoint(with: Set(more.unicodeScalars.map(\.value))), "\(sign.key) \(place.id): no \(sign.symbol)")
+            }
+            XCTAssertEqual(Set(sign.examples.map(\.id)).count, sign.examples.count, sign.key)
+            // Only the sign the app's text does not print has a single place to show.
+            if sign.count > 0 { XCTAssertGreaterThan(sign.examples.count, 1, sign.key) }
+            if !sign.places.isEmpty {
+                XCTAssertEqual(Set(sign.examples.map(\.id)), Set(sign.places.map { "\($0.surah):\($0.ayah)" }), sign.key)
+            }
         }
     }
 

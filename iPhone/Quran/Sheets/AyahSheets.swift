@@ -586,6 +586,9 @@ struct AyahPreviewCard: View {
     private struct TranslationBlock: Identifiable {
         let name: String
         let text: String
+        /// Its line of an ayah and that line's part of what renders a word; nil for another language, which has none.
+        var line: ((Ayah) -> String)? = nil
+        var lit: ((CrossLanguageWordHighlight.QuranSpans) -> [NSRange])? = nil
         var id: String { name }
     }
 
@@ -594,8 +597,10 @@ struct AyahPreviewCard: View {
     /// (`Settings.oneMeaning`). Empty on a non-Hafs display, whose numbering they do not follow.
     private var translationBlocks: [TranslationBlock] {
         guard showsHafs else { return [] }
-        let saheeh = TranslationBlock(name: "Saheeh International", text: joinedTranslation(\.textEnglishSaheeh))
-        let mustafa = TranslationBlock(name: "Clear Quran (Mustafa Khattab)", text: joinedTranslation(\.textEnglishMustafa))
+        let saheeh = TranslationBlock(name: "Saheeh International", text: joinedTranslation(\.textEnglishSaheeh),
+                                      line: { $0.textEnglishSaheeh }, lit: { $0.saheeh })
+        let mustafa = TranslationBlock(name: "Clear Quran (Mustafa Khattab)", text: joinedTranslation(\.textEnglishMustafa),
+                                       line: { $0.textEnglishMustafa }, lit: { $0.mustafa })
         let currentIsSaheeh = settings.showEnglishSaheeh || !settings.showEnglishMustafa
         return ([otherBlock].compactMap { $0 } + (currentIsSaheeh ? [saheeh, mustafa] : [mustafa, saheeh])).filter { !$0.text.isEmpty }
     }
@@ -606,6 +611,39 @@ struct AyahPreviewCard: View {
         return TranslationBlock(name: name, text: meanings.map { number, meaning in
             meanings.count > 1 && !meaning.carriesNumber ? "\(meaning.text) (\(number))" : meaning.text
         }.joined(separator: " "))
+    }
+
+    /// A block's text with the words that render the recited word, or the one whose card is open, washed as that word
+    /// is above it.
+    private func litText(_ block: TranslationBlock, playing: WordHighlightState.PlayingWord?) -> AttributedString {
+        var out = AttributedString(block.text)
+        guard let line = block.line, let lit = block.lit else { return out }
+        let target: (ayah: Ayah, spans: CrossLanguageWordHighlight.QuranSpans)?
+        if let playing, let ayah = ayahs.first(where: { $0.id == playing.ayah }) {
+            target = CrossLanguageWordHighlight.rendering(word: playing.index, of: playing.count, surah: surah.id, ayah: ayah, transliteration: false)
+                .map { (ayah, $0) }
+        } else if let tappedWord {
+            target = CrossLanguageWordHighlight.rendering(token: tappedWord.index, of: piece(for: tappedWord.ayah, plain: showPlainText).words,
+                                                          surah: surah.id, ayah: tappedWord.ayah, transliteration: false)
+                .map { (tappedWord.ayah, $0) }
+        } else {
+            target = nil
+        }
+        guard let target else { return out }
+        let own = line(target.ayah), trimmed = own.trimmingCharacters(in: .whitespacesAndNewlines)
+        let whole = block.text as NSString
+        // The ayah's own text inside the joined paragraph; its spans count from its untrimmed start.
+        let run = whole.range(of: trimmed)
+        let lead = (own as NSString).range(of: trimmed).location
+        guard run.location != NSNotFound, lead != NSNotFound else { return out }
+        for span in lit(target.spans) {
+            let shifted = NSRange(location: run.location + span.location - lead, length: span.length)
+            guard shifted.location >= 0, NSMaxRange(shifted) <= whole.length, let range = Range(shifted, in: block.text),
+                  let start = AttributedString.Index(range.lowerBound, within: out),
+                  let end = AttributedString.Index(range.upperBound, within: out) else { continue }
+            out[start..<end].backgroundColor = settings.accentColor.color.opacity(0.3)
+        }
+        return out
     }
 
     private func joinedTranslation(_ keyPath: KeyPath<Ayah, String>) -> String {
@@ -651,11 +689,14 @@ struct AyahPreviewCard: View {
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(settings.accentColor.accent1)
 
-                    Text(block.text)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // The word lit in the Arabic, recited or tapped, is lit in what renders it too.
+                    PlayingWordHost(surah: surah.id, ayahs: ayahs.map(\.id)) { playing in
+                        Text(litText(block, playing: playing))
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 // Each translation in its own direction, whatever the interface's.
@@ -1190,7 +1231,7 @@ struct AyahActionsSheet: View {
         ]
 
         // Add Note on its own; once a note is saved, one Note tile opens Edit Note and Remove Note, the
-        // menus' Note submenu (it was two tiles here).
+        // menus' row of the two (it was two tiles here).
         if currentNote.isEmpty {
             list.append(AyahAction(
                 id: "note",
@@ -1455,23 +1496,9 @@ struct AyahActionsSheet: View {
             }
 
         case .noteMenu:
-            // The menus' Note submenu: shown once the ayah has a note.
+            // The menus' Edit and Remove Note row: shown once the ayah has a note.
             Menu {
-                Button {
-                    settings.hapticFeedback()
-                    onRequestSheet?(.note)
-                } label: {
-                    Label("Edit Note", systemImage: "note.text")
-                }
-
-                Button(role: .destructive) {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        settings.removeBookmarkNoteWithUndo(surah: surah.id, ayah: ayah.id)
-                    }
-                } label: {
-                    Label("Remove Note", systemImage: "minus.circle")
-                }
+                noteMenuRow
             } label: {
                 label()
             }
@@ -1769,6 +1796,14 @@ struct AyahActionsSheet: View {
     // play button"): every row it held (Play This, By Word, Choose Reciter, Repeat, Range, Play From) is
     // the Listen panel's now, right under the ayah.
 
+    private var noteMenuRow: some View {
+        NoteMenuRow {
+            onRequestSheet?(.note)
+        } remove: {
+            settings.removeBookmarkNoteWithUndo(surah: surah.id, ayah: ayah.id)
+        }
+    }
+
     /// The toolbar's ⋯: mark, study, the text, Share; then this sheet's two switches.
     private var moreMenu: some View {
         let mark = markActions
@@ -1793,8 +1828,12 @@ struct AyahActionsSheet: View {
                 }
                 Button(action: shareAction.action) { Label("Share", systemImage: shareAction.systemImage) }
             }
-            menuRow(item("highlight", in: mark))
-            menuRow(item("note", in: mark))
+            AyahHighlightMenuRow(surah: surah.id, ayah: ayah.id, current: currentHighlight, settings: settings)
+            if currentNote.isEmpty {
+                menuRow(item("note", in: mark))
+            } else {
+                noteMenuRow
+            }
             Divider()
             menuRow(item("tafsir", in: study))
             menuRow(item("surahInfo", in: study))

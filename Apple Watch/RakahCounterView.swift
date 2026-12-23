@@ -41,6 +41,9 @@ final class RakahCounterSession: NSObject, ObservableObject {
     @Published private(set) var trouble: Trouble?
     /// The count when the last prayer ended, shown on the start screen.
     @Published private(set) var lastCount: Int?
+    /// When that prayer's first rakah was counted: the time the Prayer Tracker's question goes by
+    /// (RakahTrackerLink.swift), nearer the takbir than Done is.
+    private(set) var lastCountedAt: Date?
 
     /// Simulators and some older watches have no device motion: the counter is then the minus and plus.
     let motionAvailable: Bool
@@ -53,6 +56,7 @@ final class RakahCounterSession: NSObject, ObservableObject {
     private var silenceCheck: DispatchWorkItem?
     private var target = 4
     private var tapsEachRakah = true
+    private var firstCountedAt: Date?
 
     private override init() {
         motionAvailable = motion.isDeviceMotionAvailable
@@ -72,6 +76,7 @@ final class RakahCounterSession: NSObject, ObservableObject {
         trouble = nil
         sawSample = false
         runtimeRestarts = 0
+        firstCountedAt = nil
         isRunning = true
 
         startRuntime()
@@ -104,6 +109,7 @@ final class RakahCounterSession: NSObject, ObservableObject {
         runtime = nil
         session?.invalidate()
         lastCount = rakahs
+        lastCountedAt = firstCountedAt ?? Date()
         isRunning = false
     }
 
@@ -111,6 +117,16 @@ final class RakahCounterSession: NSObject, ObservableObject {
         detector.adjust(by: delta)
         rakahs = detector.rakahs
         current = detector.current
+        noteCount()
+    }
+
+    /// Keeps the time of the first rakah counted; taken back to none, it is forgotten.
+    private func noteCount() {
+        if rakahs == 0 {
+            firstCountedAt = nil
+        } else if firstCountedAt == nil {
+            firstCountedAt = Date()
+        }
     }
 
     private func startRuntime() {
@@ -140,6 +156,7 @@ final class RakahCounterSession: NSObject, ObservableObject {
         if unseen >= 5, trouble != .paused(seconds: unseen) { trouble = .paused(seconds: unseen) }
         guard counted else { return }
         rakahs = detector.rakahs
+        noteCount()
         if tapsEachRakah {
             // The last rakah of the prayer taps differently, so the final sitting is known without a look.
             WKInterfaceDevice.current().play(rakahs == target ? .success : .click)
@@ -156,6 +173,16 @@ final class RakahCounterSession: NSObject, ObservableObject {
             return
         }
         runtimeRestarts += 1
+        startRuntime()
+    }
+
+    /// The app is in front again (the wrist came up). A count that lost its keep-awake session while
+    /// the wrist was down gets a new one here: the system only starts one for an app in front, so
+    /// the callback that saw the old one end could not, and nothing else ever tried again.
+    func becameActive() {
+        guard isRunning, runtime == nil else { return }
+        runtimeRestarts = 0
+        if trouble == .notKeptAwake { trouble = nil }
         startRuntime()
     }
 
@@ -207,6 +234,13 @@ struct RakahCounterView: View {
 
     @AppStorage("rakahCounterTarget") private var target = 4
     @AppStorage("rakahCounterTaps") private var tapsEachRakah = true
+    #if HAS_ADHAN
+    /// "Did you pray Dhuhr?" after a counted prayer, when the count and the time name one
+    /// (RakahTrackerLink.swift). The watch holds no tracker: a yes travels to the phone's.
+    @State private var asking: RakahTrackerQuestion?
+    /// The prayer a yes was sent for, named under LAST PRAYER.
+    @State private var answered: String?
+    #endif
 
     private static let targets = [2, 3, 4]
 
@@ -220,9 +254,45 @@ struct RakahCounterView: View {
         }
         .navigationTitle("Rakah Counter")
         .navigationBarBackButtonHidden(session.isRunning)
+        #if HAS_ADHAN
+        .onChange(of: session.isRunning) { running in
+            if running {
+                answered = nil
+            } else if let count = session.lastCount {
+                ask(counted: count, at: session.lastCountedAt ?? Date())
+            }
+        }
+        .confirmationDialog(
+            asking.map { String(localized: "Did you pray \($0.displayName)?") } ?? "",
+            isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
+            titleVisibility: .visible,
+            presenting: asking
+        ) { question in
+            // The words a prayer notification's question uses on the phone. Yes is "on time" while
+            // the prayer's time runs; past it (Isha after the middle of the night) the reader says which.
+            if question.offersLate {
+                Button("Yes, on time") { send(.onTime, for: question) }
+                Button("Yes, but late") { send(.late, for: question) }
+            } else {
+                Button("Yes, I prayed it") { send(.onTime, for: question) }
+            }
+            Button("Dismiss", role: .cancel) {}
+        } message: { _ in
+            Text("Answering yes marks it in the prayer tracker.")
+        }
+        #endif
         #if DEBUG
         .onAppear {
             let arguments = ProcessInfo.processInfo.arguments
+            #if HAS_ADHAN
+            // `-rakahCounterFinished N`: a prayer of N rakahs has just ended, so the tracker's question
+            // shows as it does after Done. The match is the real one, against now.
+            if let index = arguments.firstIndex(of: "-rakahCounterFinished"), arguments.indices.contains(index + 1),
+               let count = Int(arguments[index + 1]), asking == nil, answered == nil {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { ask(counted: count, at: Date()) }
+                return
+            }
+            #endif
             guard let index = arguments.firstIndex(of: "-rakahCounterPreview"), arguments.indices.contains(index + 1),
                   let rakah = Int(arguments[index + 1]) else { return }
             target = 4
@@ -230,6 +300,21 @@ struct RakahCounterView: View {
         }
         #endif
     }
+
+    #if HAS_ADHAN
+    /// A prayer just ended: ask about the tracker's prayer it was, if the count and the time name one
+    /// and this watch has not already sent a yes for it.
+    private func ask(counted: Int, at moment: Date) {
+        guard let question = settings.rakahTrackerQuestion(counted: counted, at: moment), question.asks else { return }
+        asking = question
+    }
+
+    private func send(_ mark: PrayerMark, for question: RakahTrackerQuestion) {
+        settings.hapticFeedback()
+        RakahWatchAnswers.send(mark, for: question)
+        answered = question.displayName
+    }
+    #endif
 
     /// The setup is one screen: how many, then Start. The option and what is good to know are under it.
     private var setupList: some View {
@@ -262,6 +347,21 @@ struct RakahCounterView: View {
                         (last == 1 ? Text("1 rakah") : Text("\(last) rakahs"))
                             .font(.caption2)
                     }
+                    #if HAS_ADHAN
+                    // A yes to the question: the prayer it marked, in the tracker's "on time" green.
+                    if let answered {
+                        Label {
+                            Text(answered)
+                        } icon: {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundColor(.green)
+                        }
+                        .font(.caption2)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel(Text("Prayer Tracker"))
+                        .accessibilityValue(Text(answered))
+                    }
+                    #endif
                 }
             }
 
@@ -343,13 +443,17 @@ private struct RakahCounterLiveView: View {
     let target: Int
 
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    @Environment(\.scenePhase) private var scenePhase
 
     /// The rakah being prayed: the one after the last counted once you have stood again. It no longer
     /// follows the posture of the moment, which made the number drop by one whenever the watch was
-    /// looked at while standing (a look turns the screen up, like a sujood).
-    private var current: Int { session.current }
+    /// looked at while standing (a look turns the screen up, like a sujood). It stops at the prayer's
+    /// last rakah: getting up after the salam is not a fifth.
+    private var current: Int { min(session.current, max(target, session.rakahs)) }
 
-    private var isPastTarget: Bool { session.hasBegun && current > target }
+    /// More rakahs counted than the prayer has. Standing up after the last one is not that: it read
+    /// "5 of 4, Past 4 rakahs" after a correct prayer.
+    private var isPastTarget: Bool { session.hasBegun && session.rakahs > target }
 
     /// The line under the number: what is wrong, when the counter cannot be trusted; otherwise what
     /// the wrist says you are doing.
@@ -430,6 +534,9 @@ private struct RakahCounterLiveView: View {
         }
         .padding(.horizontal, 4)
         .accessibilityElement(children: .contain)
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { session.becameActive() }
+        }
     }
 
     private func correction(_ systemImage: String, by delta: Int) -> some View {

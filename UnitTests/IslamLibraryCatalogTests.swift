@@ -82,16 +82,16 @@ final class IslamLibraryCatalogTests: XCTestCase {
     /// there.
     func testTheQiraatPagesArePreservations() {
         let qiraat = ["AhrufView", "QiraatView", "QiraatContradictView", "RiwayatDifferencesView"]
-        let part = IslamArticleCatalog.preservationGroups.first { $0.title == "THE AHRUF AND THE QIRAAT" }
+        let part = IslamArticleCatalog.preservationGroups.first { $0.title == "THE AḤRUF AND THE QIRĀʾĀT" }
         XCTAssertEqual(part?.entries.map(\.id), qiraat)
         for id in qiraat {
             XCTAssertEqual(IslamArticleCatalog.byID[id]?.home, .preservation, id)
-            XCTAssertEqual(IslamArticleCatalog.byID[id]?.group, "THE AHRUF AND THE QIRAAT", id)
+            XCTAssertEqual(IslamArticleCatalog.byID[id]?.group, "THE AḤRUF AND THE QIRĀʾĀT", id)
         }
-        let quran = IslamArticleCatalog.pillarsGroups.first { $0.title == "QURAN & TAFSIR" }
+        let quran = IslamArticleCatalog.pillarsGroups.first { $0.title == "QURAN & TAFSĪR" }
         XCTAssertEqual(quran?.entries.map(\.id), ["TafsirView", "TajweedView", "MuqattaatPillarView", "QuranWordsPillarView", "JuzView"])
         XCTAssertFalse(IslamArticleCatalog.preservationGroups.contains { group in
-            group.title != "THE AHRUF AND THE QIRAAT" && group.entries.contains { qiraat.contains($0.id) }
+            group.title != "THE AḤRUF AND THE QIRĀʾĀT" && group.entries.contains { qiraat.contains($0.id) }
         }, "a qiraat page is listed twice in Preservation of the Quran")
         XCTAssertEqual(IslamArticleCatalog.searchEntry(for: "QiraatTextAnalysisView")?.home, .preservation)
         XCTAssertEqual(IslamArticleCatalog.searchEntry(for: "RiwayahNarratorHafsView")?.home, .preservation)
@@ -235,8 +235,8 @@ final class IslamLibraryCatalogTests: XCTestCase {
     func testEachCountedSetOpensOnItsOverview() {
         let heads = Dictionary(uniqueKeysWithValues: IslamArticleCatalog.pillarsGroups.map { ($0.title, $0.entries.first?.id) })
         XCTAssertEqual(heads["THE 5 PILLARS OF ISLAM"], "FivePillarsOverviewView")
-        XCTAssertEqual(heads["THE 6 PILLARS OF IMAN (FAITH)"], "SixPillarsOverviewView")
-        XCTAssertEqual(heads["THE 3 PILLARS OF TAWHEED"], "ThreePillarsOverviewView")
+        XCTAssertEqual(heads["THE 6 PILLARS OF ĪMĀN (FAITH)"], "SixPillarsOverviewView")
+        XCTAssertEqual(heads["THE 3 PILLARS OF TAWḤĪD"], "ThreePillarsOverviewView")
         XCTAssertEqual(heads["THE THREE HOLY MOSQUES"], "HolyMosquesOverviewView")
         let overviews = IslamArticleCatalog.all.filter { $0.id.hasSuffix("OverviewView") }
         XCTAssertEqual(overviews.count, 4)

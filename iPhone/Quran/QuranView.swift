@@ -74,8 +74,21 @@ private struct QuranTrailingToolbar: ViewModifier {
             }
             // VoiceOver names the page, as the Hadith tab's gear says "Hadith settings" (2026-12-13).
             .accessibilityLabel("Quran settings")
-            .tint(settings.accentColor.accent2)
+            .tint(settings.adhanInk(.words))
         }
+    }
+}
+
+extension Settings.QuranSortMode {
+    /// The sort menu's groups: how the Quran is divided, the other ways through its surahs, how long they are,
+    /// and the ayahs people look for. "Broken Letters" is in a group of two, where its name fits on one line.
+    static var menuGroups: [(title: String, modes: [Settings.QuranSortMode])] {
+        [
+            (String(localized: "Browse By", comment: "Caption in the Quran sort menu, over Surah, Juz and Pages"), [.surah, .juz, .pages]),
+            (String(localized: "Other Orders", comment: "Caption in the Quran sort menu, over Revelation, Simple Juz and Khatm"), [.revelation, .simpleJuz, .khatm]),
+            (String(localized: "Surah Length", comment: "Caption in the Quran sort menu, over Page Count, Ayah Count, Words and Letters"), [.page, .ayahs, .words, .letters]),
+            (String(localized: "Special Ayahs", comment: "Caption in the Quran sort menu, over Sajdahs and Broken Letters"), [.sajdah, .muqattaat]),
+        ]
     }
 }
 
@@ -114,7 +127,8 @@ private struct QuranLeadingToolbar: ViewModifier {
         } else {
             content.toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    TabMoreMenu(isBusy: isPreparingPageMode, hold: gridShortcut) { moreMenuItems }
+                    TabMoreMenu(isBusy: isPreparingPageMode, tint: settings.adhanInk(.words),
+                                hold: gridShortcut) { moreMenuItems }
                         // The planner without its button: its settle hooks keep stamping a finished
                         // plan, and its sheet opens from the summary's capsule (`plannerRequest`).
                         .background {
@@ -367,9 +381,8 @@ struct QuranView: View {
     let quranPlayer = QuranPlayer.shared
     @ObservedObject private var playbackPhase = QuranPlayer.shared.phase
     @ObservedObject private var playbackAlerts = QuranPlayer.shared.alerts
-    /// The history lists: read here, observed through `historyGate`.
-    private var playbackHistory: PlaybackHistory { QuranPlayer.shared.history }
-    /// What re-runs this body for `reading` and `playbackHistory` (see `QuranRootHistoryGate`).
+    /// What re-runs this body for `reading` and for a new last listened surah or ayah (see
+    /// `QuranRootHistoryGate`).
     @StateObject private var historyGate = QuranRootHistoryGate()
     @ObservedObject private var searchHandoff = QuranSearchHandoff.shared
     /// The sheet's `dismiss`, for Choose Surah's one use of it, held without reading the environment
@@ -508,35 +521,15 @@ struct QuranView: View {
     }
 
     #if os(iOS)
-    /// Which summary line's recents are unfolded BELOW the lines, as ordinary list rows under the
-    /// summary. One value rather than four booleans, so opening one item's recents closes whichever
-    /// was open before.
-    @State private var summaryHistoryExpansion: SummaryHistoryKind?
     /// Delete Forever on the Ayah of the Day's hold menu asks first (the Hadith of the Day's twin).
     @State private var confirmDeleteAyahOfTheDayForever = false
     /// The tab's grids go to one column, and the summary's header stacks, at the accessibility text sizes.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
 
-    enum SummaryHistoryKind: String, Identifiable {
-        case ayahOfTheDay, reading, listenedAyah, listenedSurah
-        var id: String { rawValue }
-
-        var title: String {
-            switch self {
-            case .ayahOfTheDay: return String(localized: "Recent Ayahs of the Day")
-            case .reading: return String(localized: "Recent Read Ayahs")
-            case .listenedAyah: return String(localized: "Recent Listened Ayahs")
-            case .listenedSurah: return String(localized: "Recent Listened Surahs")
-            }
-        }
-    }
-
-    /// Toggle a tile's recents: same tile collapses, a different tile takes over the one expansion slot.
-    private func toggleSummaryExpansion(_ kind: SummaryHistoryKind) {
-        withAnimation(.easeInOut) {
-            summaryHistoryExpansion = summaryHistoryExpansion == kind ? nil : kind
-        }
+    /// The lines YOUR SUMMARY can hold (`summaryEntries`).
+    enum SummaryLineKind: String {
+        case reading, listenedSurah, listenedAyah, ayahOfTheDay
     }
     #endif
     @State private var searchTextAtFocusStart = ""
@@ -1759,7 +1752,7 @@ struct QuranView: View {
             titleVisibility: .visible
         ) {
             if let offer = playbackAlerts.offlineReciterSwitch {
-                Button("Play \(offer.suggested.name)") { quranPlayer.acceptOfflineReciterSwitch() }
+                Button("Play \(offer.suggested.displayName)") { quranPlayer.acceptOfflineReciterSwitch() }
             }
             Button("OK") { playbackAlerts.offlineReciterSwitch = nil }
         } message: {
@@ -2798,11 +2791,11 @@ struct QuranView: View {
         // It also stands down while a query is on the page: it orders BROWSING, a search leads with
         // the surah named for the query, and over results it is one more row to read past. With
         // "Every Filter as a Button" on it stays, as it did.
-        // The sort row shows in Simple Mode too: it is the sort's one home (the ⋯ menu's copy went on
-        // 2026-12-13, Abu: "keep it at the bottom and have simple mode always have it").
+        // While browsing, the tab's sort is the pill beside SURAHS (`sortsInHeader`), so this row is only
+        // Choose Surah's.
 
         let secondaryVisible = !isQuranSearchFocused
-            && (searchText.isEmpty || showsEveryFilterButton)
+            && (searchText.isEmpty ? !sortsInHeader : showsEveryFilterButton)
 
         // Landscape lays the two rows SIDE BY SIDE instead of stacking them. Stacked, this inset took
         // 162pt of a 402pt band and the browse list was left 162pt - less than one juz card, so JUMP TO
@@ -2813,7 +2806,7 @@ struct QuranView: View {
         Group {
             if #available(iOS 16.0, *) {
                 let layout = isCompactHeight
-                    ? AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+                    ? AnyLayout(HStackLayout(alignment: .center, spacing: secondaryVisible ? 10 : 0))
                     : AnyLayout(VStackLayout(spacing: SafeAreaInsetVStackSpacing.standard))
                 layout { bottomControlRows(secondaryVisible: secondaryVisible) }
             } else {
@@ -2846,25 +2839,30 @@ struct QuranView: View {
         #if os(iOS)
         // (Recent-search chips used to stack above the sort row while the field was focused;
         // they live in the search-help card over the list now - see `searchHelpOverlayCard`.)
-        sortControls
-            // Side by side the sort row takes a share of the WIDTH rather than a row of height, so the
-            // height clamp would squash it to nothing; only the stacked layout collapses it vertically.
-            .frame(height: (secondaryVisible || isCompactHeight) ? nil : 0)
-            // Side by side, the sort row is capped so the search field keeps the larger share. 440pt
-            // holds the Asc/Desc segments and the sort menu at their natural widths; below about 400
-            // the segmented control starts clipping its own labels.
-            // Leading, not centred: inside the capped frame a centred row floated inward and left a
-            // gap against the gutter while crowding the search field beside it.
-            // Side by side, a hidden row gives its WIDTH back as well: transparent but still 440pt wide,
-            // it pushed the search field into the right half beside a blank gap whenever the sort was
-            // put away (a query typed, the field focused, Simple Mode's default sort).
-            .frame(maxWidth: isCompactHeight ? (secondaryVisible ? 440 : 0) : nil, alignment: .leading)
-            // The clip exists ONLY to hide the row while it collapses (its height stacked, its width side
-            // by side). Open side by side, clipping shaved the segmented control's leading edge.
-            .modifier(ClipWhenStacked(stacked: !isCompactHeight || !secondaryVisible))
-            .opacity(secondaryVisible ? 1 : 0)
-            .allowsHitTesting(secondaryVisible)
-            .animation(.spring(response: 0.35, dampingFraction: 0.85), value: secondaryVisible)
+        // Not in the tab at all while its sort is the pill beside SURAHS: hidden, it was still there for
+        // VoiceOver to land on. "Every Filter as a Button" alone brings it back, over a search.
+        if !sortsInHeader || showsEveryFilterButton {
+            sortControls
+                // Side by side the sort row takes a share of the WIDTH rather than a row of height, so the
+                // height clamp would squash it to nothing; only the stacked layout collapses it vertically.
+                .frame(height: (secondaryVisible || isCompactHeight) ? nil : 0)
+                // Side by side, the sort row is capped so the search field keeps the larger share. 440pt
+                // holds the Asc/Desc segments and the sort menu at their natural widths; below about 400
+                // the segmented control starts clipping its own labels.
+                // Leading, not centred: inside the capped frame a centred row floated inward and left a
+                // gap against the gutter while crowding the search field beside it.
+                // Side by side, a hidden row gives its WIDTH back as well: transparent but still 440pt wide,
+                // it pushed the search field into the right half beside a blank gap whenever the sort was
+                // put away (a query typed, the field focused, Simple Mode's default sort).
+                .frame(maxWidth: isCompactHeight ? (secondaryVisible ? 440 : 0) : nil, alignment: .leading)
+                // The clip exists ONLY to hide the row while it collapses (its height stacked, its width side
+                // by side). Open side by side, clipping shaved the segmented control's leading edge.
+                .modifier(ClipWhenStacked(stacked: !isCompactHeight || !secondaryVisible))
+                .opacity(secondaryVisible ? 1 : 0)
+                .allowsHitTesting(secondaryVisible)
+                .animation(.spring(response: 0.35, dampingFraction: 0.85), value: secondaryVisible)
+                .accessibilityHidden(!secondaryVisible)
+        }
         searchAndPlaybackRow
             .minimizedBarStyle(barsCollapsed && !isQuranSearchFocused)
         #endif
@@ -2972,16 +2970,12 @@ struct QuranView: View {
     private var sortModeMenu: some View {
         #if os(iOS)
         Menu {
-            // Twelve ways, all on screen at once as four rows of three (2026-12-21; a list of twelve lines
-            // until then): the parts of the Quran, the order of the surahs, how long they are, and the
-            // lists that are not of surahs.
-            MenuChoiceRows(
-                String(localized: "Quran Sort"),
-                choices: [Settings.QuranSortMode.surah, .juz, .simpleJuz,
-                          .khatm, .revelation, .page,
-                          .ayahs, .words, .letters,
-                          .muqattaat, .pages, .sajdah].map { MenuChoice($0, $0.title, systemImage: $0.systemImage) },
-                selection: settings.quranSortMode, choose: chooseSortMode)
+            // Twelve ways, all on screen at once, in four named groups (Abu, 2026-12-22, on four rows with a
+            // line under each: "organize it better make the lines better if not maybe we should revert").
+            ForEach(Settings.QuranSortMode.menuGroups, id: \.title) { group in
+                MenuChoiceRows(group.title, choices: group.modes.map { MenuChoice($0, $0.title, systemImage: $0.systemImage) },
+                               selection: settings.quranSortMode, choose: chooseSortMode)
+            }
         } label: {
             HStack(spacing: 8) {
                 // No icon in the iPad sidebar: its 150 pt menu beside the Asc / Desc picker has room
@@ -3011,6 +3005,78 @@ struct QuranView: View {
         #else
         EmptyView()
         #endif
+    }
+
+    /// The sort stands beside the title of the list it orders since 2026-12-22, so the bottom of the tab is
+    /// search and play alone. Choose Surah keeps its row at the bottom: its page is that list and no more.
+    private var sortsInHeader: Bool { !isPicker }
+
+    /// The sort as a pill beside the list's title: its order and the twelve ways in one menu. The arrow lit
+    /// on it is the order the list is in now (Abu, 2026-12-22: "is there still asc and desc?").
+    private var sortHeaderControl: AnyView? {
+        #if os(iOS)
+        guard sortsInHeader else { return nil }
+        return AnyView(Menu {
+            if settings.quranSortMode == .khatm {
+                MenuChoiceRows(String(localized: "Group By"),
+                               choices: [MenuChoice(false, String(localized: "Surah"), systemImage: "book"),
+                                         MenuChoice(true, String(localized: "Juz"), systemImage: "square.stack.3d.up")],
+                               selection: settings.khatmGroupByJuz) { byJuz in
+                    withAnimation(.easeInOut(duration: 0.22)) { settings.khatmGroupByJuz = byJuz }
+                }
+            } else {
+                MenuChoiceRows(String(localized: "Order"),
+                               choices: sortDirectionOptions.map { MenuChoice($0, $0.accessibilityTitle, systemImage: Self.orderSymbol($0)) },
+                               selection: settings.quranSortDirection) { direction in
+                    withAnimation(.easeInOut(duration: 0.22)) { settings.quranSortDirection = direction }
+                }
+            }
+            ForEach(Settings.QuranSortMode.menuGroups, id: \.title) { group in
+                MenuChoiceRows(group.title, choices: group.modes.map { MenuChoice($0, $0.title, systemImage: $0.systemImage) },
+                               selection: settings.quranSortMode, choose: chooseSortMode)
+            }
+        } label: {
+            SectionHeaderPillLabel(settings.quranSortMode.title) { sortPillSymbol }
+        }
+        .fixedMenuOrder()
+        .accessibilityLabel(Text("Sort"))
+        .accessibilityValue(Text(sortPillValue)))
+        #else
+        return nil
+        #endif
+    }
+
+    /// Khatm has a grouping where the others have an order.
+    @ViewBuilder
+    private var sortPillSymbol: some View {
+        if settings.quranSortMode == .khatm {
+            Image(systemName: "arrow.up.arrow.down")
+        } else if settings.quranSortDirection == .surahOrder {
+            Image(systemName: Self.orderSymbol(.surahOrder))
+        } else {
+            SortOrderSymbol(descending: settings.quranSortDirection == .descending)
+        }
+    }
+
+    private var sortPillValue: String {
+        let mode = settings.quranSortMode
+        return mode == .khatm ? mode.title : "\(mode.title), \(settings.quranSortDirection.accessibilityTitle)"
+    }
+
+    private static func orderSymbol(_ direction: Settings.QuranSortDirection) -> String {
+        switch direction {
+        case .surahOrder: return "list.number"
+        case .ascending: return "arrow.up"
+        case .descending: return "arrow.down"
+        }
+    }
+
+    /// The sorts whose list opens with its own SURAHS title; the others get one for the sort to stand by.
+    private var sortHasNoHeader: Bool {
+        switch settings.quranSortMode {
+        case .surah, .revelation, .page, .ayahs, .words, .letters: return false
+        case .juz, .simpleJuz, .khatm, .pages, .sajdah, .muqattaat: return true
+        }
     }
 
     private func chooseSortMode(_ mode: Settings.QuranSortMode) {
@@ -3244,116 +3310,6 @@ struct QuranView: View {
     }
 
     #if os(iOS)
-    /// The last ten Ayahs of the Day: today first, then back through the previous days. The picker is a pure
-    /// function of the date, so "history" needs no storage - earlier days are simply recomputed.
-    /// One formatter for the history's day labels (it was built per access, Quality Guide F10).
-    /// Auto-updating, so a locale or zone change reaches the labels.
-    private static let ayahOfTheDayLabelFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = .autoupdatingCurrent
-        formatter.timeZone = .autoupdatingCurrent
-        formatter.dateStyle = .medium
-        formatter.doesRelativeDateFormatting = true
-        return formatter
-    }()
-
-    private var recentAyahsOfTheDay: [(dayLabel: String, surah: Surah, ayah: Ayah)] {
-        let formatter = Self.ayahOfTheDayLabelFormatter
-
-        return (0..<10).compactMap { daysBack in
-            guard let date = Calendar.current.date(byAdding: .day, value: -daysBack, to: Date()),
-                  let ref = settings.ayahOfTheDayReference(for: date),
-                  let surah = quranData.surah(ref.surahID),
-                  let ayah = surah.ayahs.first(where: { $0.id == ref.ayahID })
-            else { return nil }
-            return (formatter.string(from: date), surah, ayah)
-        }
-    }
-
-    /// The rows a summary line's plus unfolds, rendered as ordinary list rows directly below the lines -
-    /// the summary-mode analogue of the inline expansion the full-size rows have.
-    @ViewBuilder
-    private func summaryHistoryRows(kind: SummaryHistoryKind) -> some View {
-        switch kind {
-        case .ayahOfTheDay:
-            // Keyed by the day, not the ayah: the hash can land two days on the same ayah, and
-            // duplicate ForEach ids are undefined behavior. "Today" keeps full brightness - it IS the
-            // current ayah, not history.
-            ForEach(Array(recentAyahsOfTheDay.enumerated()), id: \.element.dayLabel) { index, entry in
-                // One view by its type, as a List row must be (see `OneRow`).
-                OneRow {
-                    if index == 0 {
-                        // The "Today" row IS the current ayah - full brightness, and it carries the shuffle
-                        // that replaces today's pick with a fresh random one.
-                        HStack(spacing: 8) {
-                            summaryHistoryRow(surah: entry.surah, ayah: entry.ayah, caption: entry.dayLabel, dimmed: false)
-
-                            Image(systemName: "shuffle")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundColor(settings.accentColor.color)
-                                .frame(width: SectionPillHeader.pillHeight, height: SectionPillHeader.pillHeight)
-                                .contentSurface(circle: true)
-                                .onTapGesture {
-                                    settings.hapticFeedback()
-                                    withAnimation(.easeInOut) { settings.shuffleAyahOfTheDay() }
-                                }
-                                .accessibilityLabel("Shuffle the Ayah of the Day")
-                        }
-                        // Today's row carries the line's menu, as the Hadith of the Day's does.
-                        .contextMenu {
-                            ayahOfTheDayMenuItems(surah: entry.surah, ayah: entry.ayah)
-                        }
-                    } else {
-                        summaryHistoryRow(surah: entry.surah, ayah: entry.ayah, caption: entry.dayLabel)
-                    }
-                }
-            }
-        // The three histories find each entry's surah and ayah BEFORE the ForEach (`paired`), so a
-        // row is never an `if let` (see `OneRow`).
-        case .reading:
-            ForEach(playbackHistory.readingHistory.paired { surahAndAyah($0.surahNumber, max(1, $0.ayahNumber)) }, id: \.item.id) { pair in
-                summaryHistoryRow(surah: pair.found.surah, ayah: pair.found.ayah, caption: nil, timestamp: pair.item.timestamp)
-            }
-        case .listenedAyah:
-            ForEach(playbackHistory.ayahListeningHistory.paired { surahAndAyah($0.surahNumber, $0.ayahNumber) }, id: \.item.id) { pair in
-                summaryHistoryRow(
-                    surah: pair.found.surah,
-                    ayah: pair.found.ayah,
-                    caption: pair.item.reciter.displayNameWithEnglishQiraah,
-                    timestamp: pair.item.timestamp
-                )
-            }
-        case .listenedSurah:
-            ForEach(playbackHistory.listeningHistory.paired { quranData.surah($0.surahNumber) }, id: \.item.id) { pair in
-                let item = pair.item
-                let surah = pair.found
-                Button {
-                    settings.hapticFeedback()
-                    push(surahID: surah.id, ayahID: nil)
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        // Top-left "when", matching the ayah history rows (there is no number
-                        // pill on a surah row, so it simply leads the card).
-                        historyTimestampLabel(item.timestamp)
-
-                        Text("\(surah.id) - \(surah.displayName)")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(settings.accentColor.color)
-
-                        Text(item.reciter.displayNameWithEnglishQiraah)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .opacity(0.75)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
     /// The Ayah of the Day's own items, the Hadith of the Day's `dailyMenuItems` twin (2026-12-13):
     /// Bookmark and Copy in the row every ayah menu opens on, then Hide for Today and Delete Forever, then
     /// the shuffle. On the summary line's hold and on today's row of its history.
@@ -3389,61 +3345,23 @@ struct QuranView: View {
         } label: { Label("Shuffle the Ayah of the Day", systemImage: "shuffle") }
     }
 
-    private func summaryHistoryRow(surah: Surah, ayah: Ayah, caption: String?, timestamp: Date? = nil, dimmed: Bool = true) -> some View {
-        Button {
-            settings.hapticFeedback()
-            push(surahID: surah.id, ayahID: ayah.id)
-        } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                if let caption {
-                    Text(caption)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
-                }
-
-                // The "when" sits at the row's top-left, centered over SurahAyahRow's 65pt
-                // number-pill column so it reads as a caption directly above the pill.
-                if let timestamp {
-                    Text(formatCompactHistoryTimestamp(timestamp))
-                        .font(.caption2)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .frame(width: 65)
-                }
-
-                SurahAyahRow(surah: surah, ayah: ayah)
-                    .equatable()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            // Same dimming the full-size rows give their unfolded history, so "current" reads brighter.
-            // (The Ayah of the Day's "Today" row passes dimmed: false - it IS the current ayah.)
-            .opacity(dimmed ? 0.75 : 1)
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// YOUR SUMMARY: today's ayah first, whole and at reading size, then the places to pick up from
-    /// (the last ayah read, the last ayah and the last surah listened to) on one line each, and the
-    /// tab's doors under them. Full-width lines since 2026-11-25, where a 2x2 grid of half-width
+    /// YOUR SUMMARY: the places to pick up from on one line each (Continue Reading, then the last surah and
+    /// the last ayah listened to), then today's ayah with its verse, and the tab's doors under them.
+    /// Where the reader left off leads since 2026-12-22: it is what the tab is opened for most. Full-width lines since 2026-11-25, where a 2x2 grid of half-width
     /// tiles stood (`SummaryLineLabel` has the why).
     @ViewBuilder
     private func summarySection(context: SearchDisplayContext) -> some View {
         let showAyah = settings.showAyahOfTheDay && settings.isAyahOfTheDayHiddenToday == false
-        // Simple Mode keeps the two lines a reader comes back for, the Ayah of the Day and Last Read;
-        // the listening lines and the history expanders step aside (the play menu resumes
-        // listening). Docs/Product/Simple Mode Guide.md.
+        // Simple Mode keeps the two lines a reader comes back for, Continue Reading and the Ayah of the
+        // Day; the listening lines step aside (the play menu resumes listening). Docs/Product/Simple
+        // Mode Guide.md.
         let listenedHidden = settings.hides(.lastListenedTiles)
-        let expandersHidden = settings.hides(.historyExpanders)
         let lastListened = settings.saveLastListenedSurah && !listenedHidden ? settings.lastListenedSurah : nil
         let entries = summaryEntries(
             lastRead: settings.saveLastReadAyah ? lastReadSurah.flatMap { surah in lastReadAyah.map { (surah: surah, ayah: $0) } } : nil,
             ayahOfTheDay: showAyah ? ayahOfTheDayPair : nil,
             lastListenedAyah: settings.saveLastListenedAyah && !listenedHidden ? lastListenedAyahPair : nil,
-            lastListenedSurah: lastListened.flatMap { last in quranData.surah(last.surahNumber).map { (surah: $0, last: last) } },
-            expandersHidden: expandersHidden
+            lastListenedSurah: lastListened.flatMap { last in quranData.surah(last.surahNumber).map { (surah: $0, last: last) } }
         )
         // The tab's doors, as capsules at the foot of the section (`summaryDoorCapsules`), after its
         // Tutorial and About (`TabCapsuleRow`).
@@ -3465,7 +3383,7 @@ struct QuranView: View {
                             if index > 0 {
                                 SummaryLineDivider()
                             }
-                            summaryLine(entry, expandersHidden: expandersHidden)
+                            summaryLine(entry)
                         }
                     }
                     // A whole number of points tall, hairlines and all, so the row is exactly as
@@ -3475,12 +3393,6 @@ struct QuranView: View {
                     // The line that closes the block, over the doors, runs the row's whole width:
                     // left to itself the List starts it at the row's first text.
                     .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-                }
-
-                // The one open expansion, unfolded as plain rows right under the lines.
-                if expanded, !expandersHidden, let kind = summaryHistoryExpansion {
-                    summaryHistoryRows(kind: kind)
-                        .transition(.opacity)
                 }
 
                 // The doors under everything else in the section, in both modes (Abu, 2026-11-24: "put
@@ -3506,8 +3418,7 @@ struct QuranView: View {
 
     /// One summary line: the item's name and reference, the play button before the last listened
     /// surah's name, and under the Ayah of the Day its verse. A tap opens the ayah (or the surah).
-    private func summaryLine(_ entry: SummaryEntry, expandersHidden: Bool) -> some View {
-        let showsVerse = entry.kind == .ayahOfTheDay && entry.ayah != nil
+    private func summaryLine(_ entry: SummaryEntry) -> some View {
         let reference = entry.ayah.map { "\(entry.surah.displayName) \(entry.surah.id):\($0.id)" } ?? entry.surah.displayName
         return Group {
             if entry.kind == .ayahOfTheDay, let ayah = entry.ayah {
@@ -3526,10 +3437,9 @@ struct QuranView: View {
                         title: entry.title,
                         icon: entry.icon,
                         reference: reference,
-                        hasDetail: showsVerse,
-                        keepsExpanderSlot: !expandersHidden,
-                        isExpanded: summaryHistoryExpansion == entry.kind,
-                        onExpand: entry.onExpand,
+                        hasDetail: true,
+                        keepsExpanderSlot: false,
+                        chip: settings.adhanChip(entry.ink),
                         accessory: { EmptyView() },
                         detail: { SummaryVerseLines(surah: entry.surah, ayah: ayah) }
                     )
@@ -3548,10 +3458,8 @@ struct QuranView: View {
                     title: entry.title,
                     icon: entry.icon,
                     reference: reference,
-                    hasDetail: showsVerse,
-                    keepsExpanderSlot: !expandersHidden,
-                    isExpanded: summaryHistoryExpansion == entry.kind,
-                    onExpand: entry.onExpand,
+                    keepsExpanderSlot: false,
+                    chip: settings.adhanChip(entry.ink),
                     onTap: { push(surahID: entry.surah.id, ayahID: entry.ayah?.id) },
                     accessory: {
                         if let last = entry.lastListened {
@@ -3570,53 +3478,49 @@ struct QuranView: View {
 
     /// One item of YOUR SUMMARY, resolved for its line (`summaryLine`).
     private struct SummaryEntry: Identifiable {
-        let kind: SummaryHistoryKind
+        let kind: SummaryLineKind
         let title: String
         let icon: String
         let surah: Surah
         var ayah: Ayah? = nil
         var lastListened: LastListenedSurah? = nil
-        let onExpand: (() -> Void)?
         var id: String { kind.rawValue }
+
+        /// Under Multicolor: reading in the tab's own green, listening in the periwinkle of the History
+        /// door that keeps the rest of it, the day's ayah in gold.
+        var ink: AdhanInk {
+            switch kind {
+            case .reading: return .reading
+            case .listenedSurah, .listenedAyah: return .night
+            case .ayahOfTheDay: return .stats
+            }
+        }
     }
 
-    /// The summary's items in their order: today's ayah first, then the three places to pick up
-    /// from. An item with no history to unfold has no expander.
+    /// The summary's items in their order. No plus at the end of a line since 2026-12-22: what it unfolded
+    /// (the ayahs read, what was listened to, the earlier Ayahs of the Day) is the History door's page.
     private func summaryEntries(
         lastRead: (surah: Surah, ayah: Ayah)?,
         ayahOfTheDay: (surah: Surah, ayah: Ayah)?,
         lastListenedAyah: (surah: Surah, ayah: Ayah)?,
-        lastListenedSurah: (surah: Surah, last: LastListenedSurah)?,
-        expandersHidden: Bool
+        lastListenedSurah: (surah: Surah, last: LastListenedSurah)?
     ) -> [SummaryEntry] {
         var entries: [SummaryEntry] = []
-        if let pair = ayahOfTheDay {
-            entries.append(SummaryEntry(
-                kind: .ayahOfTheDay, title: String(localized: "Ayah of the Day"), icon: "sparkles",
-                surah: pair.surah, ayah: pair.ayah,
-                onExpand: expandersHidden ? nil : { toggleSummaryExpansion(.ayahOfTheDay) }
-            ))
-        }
         if let pair = lastRead {
-            entries.append(SummaryEntry(
-                kind: .reading, title: String(localized: "Last Read Ayah"), icon: "book",
-                surah: pair.surah, ayah: pair.ayah,
-                onExpand: expandersHidden || playbackHistory.readingHistory.isEmpty ? nil : { toggleSummaryExpansion(.reading) }
-            ))
-        }
-        if let pair = lastListenedAyah {
-            entries.append(SummaryEntry(
-                kind: .listenedAyah, title: String(localized: "Last Listened Ayah"), icon: "headphones.circle",
-                surah: pair.surah, ayah: pair.ayah,
-                onExpand: playbackHistory.ayahListeningHistory.isEmpty ? nil : { toggleSummaryExpansion(.listenedAyah) }
-            ))
+            entries.append(SummaryEntry(kind: .reading, title: String(localized: "Continue Reading"), icon: "book.fill",
+                                        surah: pair.surah, ayah: pair.ayah))
         }
         if let pair = lastListenedSurah {
-            entries.append(SummaryEntry(
-                kind: .listenedSurah, title: String(localized: "Last Listened Surah"), icon: "headphones",
-                surah: pair.surah, lastListened: pair.last,
-                onExpand: playbackHistory.listeningHistory.isEmpty ? nil : { toggleSummaryExpansion(.listenedSurah) }
-            ))
+            entries.append(SummaryEntry(kind: .listenedSurah, title: String(localized: "Last Listened Surah"), icon: "headphones",
+                                        surah: pair.surah, lastListened: pair.last))
+        }
+        if let pair = lastListenedAyah {
+            entries.append(SummaryEntry(kind: .listenedAyah, title: String(localized: "Last Listened Ayah"), icon: "headphones.circle",
+                                        surah: pair.surah, ayah: pair.ayah))
+        }
+        if let pair = ayahOfTheDay {
+            entries.append(SummaryEntry(kind: .ayahOfTheDay, title: String(localized: "Ayah of the Day"), icon: "sparkles",
+                                        surah: pair.surah, ayah: pair.ayah))
         }
         return entries
     }
@@ -3640,18 +3544,20 @@ struct QuranView: View {
     /// and Night): Quran Stats, which until then sat at the foot of About the Quran.
     private func summaryDoorCapsules() -> [TabDoorCapsule] {
         var doors: [TabDoorCapsule] = []
+        // Under Multicolor a color for each kind of door, the ones the Adhan tab's doors wear.
+        func ink(_ ink: AdhanInk) -> Color { settings.adhanInk(ink) }
         #if os(iOS)
-        doors.append(TabDoorCapsule(String(localized: "Stats"), systemImage: "chart.bar.xaxis") { raiseSummaryDoor(.numbers) })
+        doors.append(TabDoorCapsule(String(localized: "Stats"), systemImage: "chart.bar.xaxis", tint: ink(.stats)) { raiseSummaryDoor(.numbers) })
         #endif
-        doors.append(TabDoorCapsule(String(localized: "History"), systemImage: "clock.arrow.circlepath") { raiseSummaryDoor(.history) })
+        doors.append(TabDoorCapsule(String(localized: "History"), systemImage: "clock.arrow.circlepath", tint: ink(.night)) { raiseSummaryDoor(.history) })
         if ThematicTopicsStore.isBundled {
             // "Topics", the Hadith tab's word for its own door (Abu, 2026-11-24: "browse by theme can be
             // topics like for Hadith for consistency"); the screen it opens keeps its title.
-            doors.append(TabDoorCapsule(String(localized: "Topics"), systemImage: "tag.fill") { raiseSummaryDoor(.themes) })
+            doors.append(TabDoorCapsule(String(localized: "Topics"), systemImage: "tag.fill", tint: ink(.place)) { raiseSummaryDoor(.themes) })
         }
         if settings.isHafsDisplay {
             // "Planner" on the capsule (Abu: "call Quran planner just planner"); the sheet keeps its title.
-            doors.append(TabDoorCapsule(String(localized: "Planner"), systemImage: "calendar.badge.clock") {
+            doors.append(TabDoorCapsule(String(localized: "Planner"), systemImage: "calendar.badge.clock", tint: ink(.calendar)) {
                 plannerRequest = true
             })
         }
@@ -3665,40 +3571,27 @@ struct QuranView: View {
         return doors
     }
 
-    /// "YOUR SUMMARY" and the Today pill, then the fold arrow and, folded, the trash
-    /// (`TabSectionHeader`, the Hadith tab's header since 2026-12-13). One heading for VoiceOver: the
-    /// sparkle used to be announced as its own heading, "Sparkle". Wherever the two do not fit on one
-    /// line (the accessibility text sizes, an iPad sidebar), the pill drops under the title, which
-    /// beside it had room only for "YOUR / SUM- / MARY".
+    /// "YOUR SUMMARY", then the fold arrow and, folded, the trash (`TabSectionHeader`, the Hadith tab's
+    /// header since 2026-12-13). One heading for VoiceOver: the sparkle used to be announced as its own
+    /// heading, "Sparkle". The Today pill beside the title went on 2026-12-22 for the More menu's Today.
     private var summaryHeader: some View {
-        TabSectionHeader(.quranSummary, forceStacked: dynamicTypeSize.isAccessibilitySize) {
-            // Everything of the day on one screen (2026-09-16): the door every daily card carries.
-            // Simple Mode moves it into the More menu (Today).
-            if !settings.hides(.quranTodayPill) {
-                ColumnLink(fillsRow: false) {
-                    dailyHubDestination
-                } label: {
-                    DailyHubDoorLabel()
-                }
-                .buttonStyle(.plain)
-            }
-        }
+        TabSectionHeader(.quranSummary)
     }
 
     /// The tab's ⋯ More menu (Docs/Product/Simple Mode Guide.md): how the tab is shown (the reading
     /// mode, the grid) and the tutorial. The sort is the row at the bottom alone, in both modes (Abu,
     /// 2026-12-13: "get rid of sort top left of Quran just keep it at the bottom and have simple mode
-    /// always have it"). The doors left it on 2026-11-24 for the capsules under
+    /// always have it"), and since 2026-12-22 the pill beside SURAHS. The doors left it on 2026-11-24 for the capsules under
     /// the summary (`summaryDoorCapsules`; Abu: "so the top left ellipses has as little options as
-    /// possible"). Today stays only while no Today pill is on the tab (Simple Mode, or the summary put away), so the day's screen
-    /// is never more than a tap away and never offered twice. Items, not NavigationLinks: a link
+    /// possible"). Today and Random Surah are here and nowhere else on the page. Items, not NavigationLinks: a link
     /// activates with every OTHER link in the same List row (Abu, 2026-09-19), so one `@State` + one
     /// destination on the List pushes the door; see `summaryDoorDestination`.
     @ViewBuilder
     var moreMenuItems: some View {
-        // Also while the summary, and so its pill, is put away (the Hadith tab's rule).
-        if settings.hides(.quranTodayPill) || !settings.showsTabSection(.quranSummary) {
-            TabMoreMenuItem(String(localized: "Today"), systemImage: NewerSymbol.named("sun.horizon.fill")) { openMenuDoor(.daily) }
+        TabMoreMenuItem(String(localized: "Today"), systemImage: NewerSymbol.named("sun.horizon.fill")) { openMenuDoor(.daily) }
+        TabMoreMenuItem(String(localized: "Random Surah"), systemImage: "shuffle") {
+            settings.hapticFeedback()
+            if let surah = quranData.quran.randomElement() { push(surahID: surah.id, ayahID: nil) }
         }
         TutorialMenuItem(tab: .quran)
 
@@ -3863,9 +3756,7 @@ struct QuranView: View {
             if let note = bookmark.note, note.localizedStandardContains(query) { return true }
             if "\(bookmark.surah):\(bookmark.ayah)" == query { return true }
             guard let surah = quranData.surah(bookmark.surah) else { return false }
-            return surah.nameTransliteration.localizedStandardContains(query)
-                || surah.nameEnglish.localizedStandardContains(query)
-                || surah.nameArabic.contains(query)
+            return surah.isNamed(query)
         }
     }
 
@@ -4037,7 +3928,8 @@ struct QuranView: View {
             .gridFavoriteStar(
                 isFavorite: context.favoriteSurahs.contains(surah.id),
                 accent: settings.accentColor.color,
-                accessibilityName: surah.displayName
+                accessibilityName: surah.displayName,
+                showsOutline: false
             ) {
                 settings.toggleSurahFavoriteOrConfirm(surah: surah.id)
             }
@@ -4198,6 +4090,10 @@ struct QuranView: View {
                 boxed(surahSearchSection(context: context))
             }
         } else {
+            if sortsInHeader, sortHasNoHeader {
+                Section(header: SurahsHeader(sortControl: sortHeaderControl)) { }
+                    .padding(.bottom, -12)
+            }
             // Every branch boxed for the same stack-size reason as `content` - see `boxed`.
             switch settings.quranSortMode {
             case .surah:
@@ -4394,7 +4290,8 @@ struct QuranView: View {
             #else
             HStack(spacing: 4) {
                 Text(verbatim: "\(count)".localizedDigits)
-                Text(verbatim: "حروف").arabicName(.caption, face: .quran)
+                // The rows are ayahs (30: ash-Shura gives two); it read "30 letters", and the letters are 14.
+                Text(verbatim: "آيَة").arabicName(.caption, face: .quran)
             }
                 .lineLimit(1)
                 .fixedSize()
@@ -4743,7 +4640,8 @@ struct QuranView: View {
         .gridFavoriteStar(
             isFavorite: context.favoriteSurahs.contains(surah.id),
             accent: settings.accentColor.color,
-            accessibilityName: surah.displayName
+            accessibilityName: surah.displayName,
+            showsOutline: false
         ) {
             settings.toggleSurahFavoriteOrConfirm(surah: surah.id)
         }
@@ -4759,9 +4657,9 @@ struct QuranView: View {
     @ViewBuilder
     private func surahBrowseHeader(showsRevelationOrder: Bool) -> some View {
         if showsRevelationOrder {
-            SurahsHeader(text: String(localized: "REVELATION ORDER"), icon: "list.number")
+            SurahsHeader(text: String(localized: "REVELATION ORDER"), icon: "list.number", sortControl: sortHeaderControl)
         } else {
-            SurahsHeader()
+            SurahsHeader(sortControl: settings.quranSortMode == .khatm ? nil : sortHeaderControl)
         }
     }
 
@@ -5021,7 +4919,7 @@ struct QuranView: View {
     private func juzRail(_ items: [JumpIndexItem], proxy: ScrollViewProxy) -> some View {
         JumpIndexRail(
             items: items,
-            accent: settings.accentColor.color,
+            accent: settings.wearsMulticolor ? .secondary : settings.accentColor.color,
             accessibilityName: String(localized: "Juz index"),
             onSelect: { item in
                 settings.hapticSelection()
@@ -5237,7 +5135,8 @@ struct QuranView: View {
             .gridFavoriteStar(
                 isFavorite: context.favoriteSurahs.contains(surah.id),
                 accent: settings.accentColor.color,
-                accessibilityName: surah.displayName
+                accessibilityName: surah.displayName,
+                showsOutline: false
             ) {
                 settings.toggleSurahFavoriteOrConfirm(surah: surah.id)
             }
@@ -5636,7 +5535,7 @@ struct QuranView: View {
                                     // domain alone, on the English title's edge, not "الموضوعات › Allah".
                                     Text(AppLanguage.isArabicScript
                                          ? topic.domain.localizedDisplay
-                                         : [topic.domain, topic.category].filter { !$0.isEmpty }.joined(separator: " › "))
+                                         : [topic.domain, topic.category].filter { !$0.isEmpty }.map(\.localizedDisplay).joined(separator: " › "))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)

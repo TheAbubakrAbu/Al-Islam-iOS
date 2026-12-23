@@ -1,0 +1,170 @@
+[
+ {
+  "theme": "hell",
+  "section": "Who its people are",
+  "severity": "minor",
+  "before": "Hell is for those who disbelieved though messengers had warned them, and the hypocrites are in its lowest depths, except those who repent. ['39:71', '4:145', '4:146']",
+  "after": "Hell is for those who disbelieved though warned by messengers, with hypocrites in its lowest depths, except those who sincerely repent. ['39:71', '4:145', '4:146']",
+  "why": "4:146 excepts those who repent, correct themselves, hold fast to Allah and are sincere: more than the bare word repent. Shortened to make room below."
+ },
+ {
+  "theme": "hell",
+  "section": "Who its people are",
+  "severity": "should",
+  "before": "Allah says many jinn and people were created for it, who have hearts, eyes and ears but do not understand, see or hear with them. ['7:179']",
+  "after": "Allah says He created for it many jinn and people who have hearts and eyes but do not understand or see with them. ['7:179']",
+  "why": "\"Were created for it\" left out who created them, which the verse says plainly."
+ },
+ {
+  "theme": "hell",
+  "section": "Who its people are",
+  "severity": "should",
+  "before": "",
+  "after": "Scholars explain this as Allah knowing beforehand what they would choose. [no number: scholars]",
+  "why": "Without it, 'created for Hell' reads to a frightened person as a fate already sealed. Same words as in the theme heedlessness on the same verse."
+ },
+ {
+  "theme": "hell",
+  "section": "Who its people are",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) described its people as violent, arrogant and stubborn. ['Sahih al-Bukhari 4918']",
+  "after": "The Prophet (ﷺ) called them violent, arrogant and stubborn. ['Sahih al-Bukhari 4918']",
+  "why": "Only shortened, to keep the section inside its length."
+ },
+ {
+  "theme": "paradise",
+  "section": "With their families",
+  "severity": "minor",
+  "before": "Allah says believers will enter gardens of lasting residence with whoever was righteous among their fathers, spouses and descendants, and the angels will enter upon them from every gate. ['13:23']",
+  "after": "Allah says the people of Paradise will enter gardens of lasting residence with whoever was righteous among their fathers, spouses and descendants, and the angels will enter upon them from every gate. ['13:23']",
+  "why": "13:23 says only 'they'; the verses before it describe people of particular deeds, not every believer."
+ },
+ {
+  "theme": "paradise",
+  "section": "With their families",
+  "severity": "minor",
+  "before": "When descendants followed them in faith, He will join them together, without taking anything from the believers' deeds. ['52:21']",
+  "after": "When the descendants of believers followed them in faith, He will join them together, without taking anything from the believers' deeds. ['52:21']",
+  "why": "Says whose descendants, now that the sentence before no longer names believers."
+ },
+ {
+  "theme": "paradise",
+  "section": "With their families",
+  "severity": "minor",
+  "before": "words 13:23: they will enter them with whoever were righteous among their fathers, their spouses and their descendants.",
+  "after": "words 13:23: Gardens of perpetual residence; they will enter them with whoever were righteous among their fathers, their spouses and their descendants.",
+  "why": "'Enter them' had lost what is entered."
+ },
+ {
+  "theme": "embracing-islam",
+  "section": "When family is against it",
+  "severity": "minor",
+  "before": "The Quran tells of a believing man in Pharaoh's family who concealed his faith, and it excepts from Allah's wrath someone forced to deny Islam while his heart is secure in faith. ['40:28', '16:106']",
+  "after": "The Quran tells of a believing man in Pharaoh's family who concealed his faith. ['40:28']",
+  "why": "Two separate facts in one long sentence, split so that each carries its own number."
+ },
+ {
+  "theme": "embracing-islam",
+  "section": "When family is against it",
+  "severity": "should",
+  "before": "",
+  "after": "It says Allah's wrath is not on someone forced to deny Islam while the heart is secure in faith. ['16:106']",
+  "why": "'It excepts from Allah's wrath' was hard to follow for a frightened new Muslim, who could catch only 'wrath'. The same claim in plain words, with both limits kept."
+ },
+ {
+  "theme": "embracing-islam",
+  "section": "When family is against it",
+  "severity": "serious",
+  "before": "words 31:15: do not obey them but accompany them in [this] world with appropriate kindness",
+  "after": "words 31:15: if they endeavor to make you associate with Me that of which you have no knowledge, do not obey them but accompany them in [this] world with appropriate kindness",
+  "why": "The run began at 'do not obey them': the condition was cut off, so alone it read as an open order to disobey parents."
+ },
+ {
+  "theme": "embracing-islam",
+  "section": "When family is against it",
+  "severity": "minor",
+  "before": "words 40:28: And a believing man from the family of Pharaoh who concealed his faith said",
+  "after": "words 40:28: And a believing man from the family of Pharaoh who concealed his faith",
+  "why": "It ended on 'said', with nothing said."
+ },
+ {
+  "theme": "embracing-islam",
+  "section": "When family is against it",
+  "severity": "minor",
+  "before": "words 16:106: except for one who is forced [to renounce his religion] while his heart is secure in faith.",
+  "after": "words 16:106: Whoever disbelieves in Allah after his belief... except for one who is forced [to renounce his religion] while his heart is secure in faith.",
+  "why": "It began at 'except', without what the exception is from."
+ },
+ {
+  "theme": "the-companions",
+  "section": "The foremost among them",
+  "severity": "should",
+  "before": "The Prophet told Ali that he would be to him as Harun was to Musa, except that there will be no prophet after him. ['Sahih al-Bukhari 4416']",
+  "after": "Leaving Ali in charge of Madinah, the Prophet said Ali would be to him as Harun was to Musa, but with no prophet after him. ['Sahih al-Bukhari 4416']",
+  "why": "The passage ties these words to leaving Ali as his deputy for Tabuk. Without the occasion they read as naming a successor, a known dispute."
+ },
+ {
+  "theme": "marriage",
+  "section": "Souls that are drawn together",
+  "severity": "serious",
+  "before": "The Prophet (ﷺ) said souls are like gathered troops: those that knew each other are drawn together, and those that opposed each other part. ['Sahih Muslim 2638a']",
+  "after": "Souls that knew each other are drawn together and those that opposed each other differ, the Prophet (ﷺ) said of souls in general, not only spouses. ['Sahih Muslim 2638a']",
+  "why": "Under Marriage, and to someone asking about soulmates, it read as a promise of a destined partner. The narration speaks of souls and never mentions marriage. 'Part' also read as couples separating; the passage says they differ."
+ },
+ {
+  "theme": "marriage",
+  "section": "Souls that are drawn together",
+  "severity": "minor",
+  "before": "He also said Allah set the measures of creation fifty thousand years before He created the heavens and the earth. ['Sahih Muslim 2653b']",
+  "after": "He also said Allah decreed the measures of creation fifty thousand years before He created the heavens and the earth. ['Sahih Muslim 2653b']",
+  "why": "The next sentence says 'that decree', which nothing had named; the passage says 'ordained'."
+ },
+ {
+  "theme": "marriage",
+  "section": "Souls that are drawn together",
+  "severity": "should",
+  "before": "Scholars say whom you marry is part of that decree, and that you still choose and ask. [no number: scholars]",
+  "after": "Scholars say this includes whom you marry, and that you still make your own choice. [no number: scholars]",
+  "why": "'Still choose and ask' did not say ask whom or for what. What is left is true and well known: the decree covers everything, and people still choose."
+ },
+ {
+  "theme": "debt",
+  "section": "The weight of a debt left unpaid",
+  "severity": "serious",
+  "before": "A believer's soul is suspended by his debt until it is settled for him, the Prophet (ﷺ) said, and a martyr is forgiven every sin except debt. | He held back from one debtor's funeral prayer until Abu Qatada promised to pay; later he paid such debts himself. | Scholars explain this as about one who could repay, not one who meant to and was unable.",
+  "after": "A believer's soul is suspended by his debt until it is settled for him, the Prophet (ﷺ) said, and a martyr is forgiven every sin except debt. | Scholars explain this as about one who could repay, not one who meant to and was unable. | He held back from one debtor's funeral prayer until Abu Qatada promised to pay; later he paid such debts himself.",
+  "why": "The scholars' sentence stood after the withheld funeral prayer, so 'this' took that in too. In Bukhari 2289 that man had left nothing to pay with, so 'one who could repay' was false of him. It explains the suspended soul and the martyr's debt, and now follows them."
+ },
+ {
+  "theme": "debt",
+  "section": "The weight of a debt left unpaid",
+  "severity": "minor",
+  "before": "He held back from one debtor's funeral prayer until Abu Qatada promised to pay; later he paid such debts himself. ['Sahih al-Bukhari 2289', 'Sahih al-Bukhari 2298']",
+  "after": "He held back from one debtor's funeral prayer until Abu Qatada promised to pay; later he took on such debts. ['Sahih al-Bukhari 2289', 'Sahih al-Bukhari 2298']",
+  "why": "2298 says that he is responsible for repaying them, not that he paid them. 'Himself' went to keep the length."
+ },
+ {
+  "theme": "alcohol-and-intoxicants",
+  "section": "Someone who keeps going back to it",
+  "severity": "should",
+  "before": "A man was brought to the Prophet (ﷺ) many times for drinking and was lashed. When someone cursed him, the Prophet said: do not curse him, for he loves Allah and His Messenger. ['Sahih al-Bukhari 6780']",
+  "after": "The Prophet (ﷺ) forbade cursing a man who was brought to him many times for drinking, and lashed, because the man loved Allah and His Messenger. ['Sahih al-Bukhari 6780']",
+  "why": "It opened with the lashing. Someone fighting an addiction now reads the section's answer first; the lashing is still said plainly."
+ },
+ {
+  "theme": "alcohol-and-intoxicants",
+  "section": "Someone who keeps going back to it",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) forbade cursing a man who was brought to him many times for drinking, and lashed, because the man loved Allah and His Messenger. | Allah tells those who have wronged themselves not to despair of His mercy. | Scholars say this punishment is for a court and a ruler, never for private people.",
+  "after": "The Prophet (ﷺ) forbade cursing a man who was brought to him many times for drinking, and lashed, because the man loved Allah and His Messenger. | Scholars say this punishment is for a court and a ruler, never for private people. | Allah tells those who have wronged themselves not to despair of His mercy.",
+  "why": "'This punishment' stood after the verse on mercy, far from the lashing it speaks of. The section now ends on not despairing."
+ },
+ {
+  "theme": "alcohol-and-intoxicants",
+  "section": "Drinking it, selling it, serving it",
+  "severity": "should",
+  "before": "Scholars explain the first of these as incomplete faith, not as leaving Islam. [no number: scholars]",
+  "after": "Scholars explain the curse as general, not on each person, and \"not a believer\" as incomplete faith, not as leaving Islam. [no number: scholars]",
+  "why": "Beside the new section (do not curse him) the curse on 'its drinker' read as a contradiction. The explanation is well known (al-Nawawi, Ibn Taymiyyah, Ibn Hajar). 'The first of these' was also unclear after two sentences."
+ }
+]

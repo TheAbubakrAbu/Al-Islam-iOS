@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Replace the ayah transliteration in quran.qpk (and the deprecated Quran.json it was built
+"""RETIRED 2026-12-22: the ayah line is the app's own now, written from the Hafs text with full marks by
+Scripts/quran_transliteration.py (Docs/Product/Transliteration Design.md). Running this puts the old spelling back.
+
+Replace the ayah transliteration in quran.qpk (and the deprecated Quran.json it was built
 from) with QUL's natural-reading scheme.
 
 The pack shipped the Tanzil-style transliteration ("Bismi Allahi alrrahmani alrraheemi"),
@@ -23,6 +26,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import pathlib
+import sys
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -102,4 +106,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    if "--really" not in sys.argv:
+        raise SystemExit("Retired: the ayah line comes from Scripts/quran_transliteration.py now (--really runs this anyway)")
     main()

@@ -1,0 +1,242 @@
+[
+ {
+  "theme": "nuh-and-the-flood",
+  "section": "The ark and the flood",
+  "severity": "minor",
+  "before": "Allah told Nuh to build the ship under His observation, and to load two mates of each creature, the believers, and his family except those already spoken against. ['11:37', '11:40']",
+  "after": "Allah told Nuh to build the ship under His observation, and to load two mates of each creature, the believers, and his family except those on whom His word had already passed. ['11:37', '11:40']",
+  "why": "'Already spoken against' reads as gossip about them; the verse means Allah's decision, 'about whom the word has preceded'."
+ },
+ {
+  "theme": "nuh-and-the-flood",
+  "section": "A grateful servant, and who witnesses for him",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said that on the Day of Resurrection Nuh's people will deny that any prophet came to them, and that he and his followers will be witnesses that Nuh conveyed Allah's message. ['Sahih al-Bukhari 3339']",
+  "after": "The Prophet (ﷺ) said that on the Day of Resurrection Nuh's people will deny that any prophet came to them, and that Muhammad and his followers will be witnesses that Nuh conveyed Allah's message. ['Sahih al-Bukhari 3339']",
+  "why": "'He and his followers' could be read as Nuh and his followers; the hadith names Muhammad."
+ },
+ {
+  "theme": "maryam",
+  "section": "The birth and her people's words",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) explained \"sister of Aaron\": people were named after earlier prophets and pious people. ['Sahih Muslim 2135']",
+  "after": "They called her \"sister of Aaron\" (Harun): people were named after earlier prophets and the pious, the Prophet (ﷺ) explained. ['19:28', 'Sahih Muslim 2135']",
+  "why": "The phrase came from nowhere: it is her people's, in 19:28, which was not named; a critic asks exactly this."
+ },
+ {
+  "theme": "ayyub",
+  "section": "How Allah praised him",
+  "severity": "serious",
+  "before": "Scholars explain that in his illness he had sworn to strike his wife, and this let him keep his word without hurting her. []",
+  "after": "Scholars explain that when ill he had sworn to strike his wife, who cared for him, and Allah spared her: the grass kept his word without hurting her. []",
+  "why": "'This let him keep his word' made the oath the point, and could be read as a way for a man to go through with striking his wife. The known explanation is that Allah spared her, for she had served him in his illness."
+ },
+ {
+  "theme": "sulayman",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "He thanked Allah for His favor, and the Queen of Sheba submitted with him to Allah. ['27:19', '27:44']",
+  "after": "He asked Allah to make him grateful for His favor, and the Queen of Sheba submitted with him to Allah. ['27:19', '27:44']",
+  "why": "27:19 is a prayer to be made grateful, not thanks given."
+ },
+ {
+  "theme": "sulayman",
+  "section": "A kingdom of wind, jinn and birds",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) once caught a jinn who disturbed his prayer, but let him go, remembering Sulayman's request. ['Sahih al-Bukhari 3423']",
+  "after": "The Prophet (ﷺ) said he once caught a jinn who came to spoil his prayer, but let him go, remembering Sulayman's request. ['Sahih al-Bukhari 3423']",
+  "why": "The hadith says the jinn came to spoil his prayer and was overpowered, not that it was disturbed; and it is his own account."
+ },
+ {
+  "theme": "musa-and-khidr",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "Al-Khidr damaged a boat, killed a boy and repaired a wall, then gave Musa the reason for each and said that he had not acted of his own accord. ['18:79', '18:74', '18:80', '18:82']",
+  "after": "Al-Khidr damaged a boat, killed a boy and repaired a wall, then gave Musa the reason for each and said that he had not acted of his own accord. ['18:79', '18:74', '18:80', '18:77', '18:82']",
+  "why": "That he repaired the wall is only in 18:77, which was not named."
+ },
+ {
+  "theme": "musa-and-khidr",
+  "section": "The boy",
+  "severity": "should",
+  "before": "Scholars say he acted on Allah's command, and no one may harm anyone on such a claim. []",
+  "after": "Scholars say he acted on Allah's command, and no one today may harm another by claiming such a command. []",
+  "why": "'On such a claim' did not say what claim; the safeguard has to be plain to someone who thinks he has been told to hurt a person."
+ },
+ {
+  "theme": "musa-and-khidr",
+  "section": "The wall",
+  "severity": "minor",
+  "before": "Beneath it lay a treasure of two orphan boys with a righteous father, and Allah intended, as a mercy, that they grow up and take it out. ['18:82']",
+  "after": "Beneath it lay a treasure of two orphan boys whose father had been righteous, and Allah intended, as a mercy, that they grow up and take it out. ['18:82']",
+  "why": "'Orphan boys with a righteous father' contradicts itself."
+ },
+ {
+  "theme": "children-of-israel",
+  "section": "The calf, and the pardon after it",
+  "severity": "should",
+  "before": "When they regretted it they hoped for their Lord's mercy, and Allah says that He forgave them. ['7:149', '2:52']",
+  "after": "When they regretted it they said they would be lost without their Lord's mercy and forgiveness, and Allah says He forgave them. ['7:149', '2:52']",
+  "why": "7:149 does not say that they hoped; it gives their words, 'If our Lord does not have mercy upon us and forgive us, we will surely be among the losers'."
+ },
+ {
+  "theme": "ismail-and-hajar",
+  "section": "The dream of sacrifice and the ransom",
+  "severity": "minor",
+  "before": "Ibrahim saw in a dream that he must sacrifice his son, and the son told him to do as he was commanded. ['37:102'] When both had submitted, Allah ransomed the son with a great sacrifice, and called it a clear trial. ['37:103', '37:106', '37:107']",
+  "after": "Ibrahim saw in a dream that he must sacrifice his son, and both submitted to this trial; Allah ransomed the son with a great sacrifice. ['37:102', '37:103', '37:106', '37:107']",
+  "why": "Two sentences joined, only to make room for the safeguard below. The son's own answer stays in the shown words."
+ },
+ {
+  "theme": "ismail-and-hajar",
+  "section": "The dream of sacrifice and the ransom",
+  "severity": "serious",
+  "before": "Scholars have differed on which son it was; the better known view is Ismail. []",
+  "after": "Scholars have differed on which son it was; the better known view is Ismail. [] Scholars explain that the dreams of prophets were revelation, so no one else may act on a dream in this way. []",
+  "why": "Nothing kept a disturbed reader from taking his own dream as an order to kill, and a critic would say so. The same sentence already stands in the theme on dreams."
+ },
+ {
+  "theme": "zakariyya-and-yahya",
+  "section": "The good news and the sign of silence",
+  "severity": "minor",
+  "before": "His sign was that, though sound, he would not speak to people for three days and nights except by gesture, while he remembered his Lord much. ['19:10', '3:41']",
+  "after": "His sign was that, though sound, he would not speak to people for three days and nights except by gesture; he was told to remember his Lord much. ['19:10', '3:41']",
+  "why": "Remembering his Lord is a command in 3:41, not a part of the sign."
+ },
+ {
+  "theme": "wudu",
+  "section": "The reward of wuḍūʾ",
+  "severity": "minor",
+  "before": "On the Day of Resurrection his followers will be named for the radiance wudu leaves on them. ['Sahih al-Bukhari 136']",
+  "after": "On the Day of Resurrection the Prophet's followers will be named for the radiance wudu leaves on them. ['Sahih al-Bukhari 136']",
+  "why": "After a sentence about scholars, 'his followers' had no one to belong to, and the words are the Prophet's."
+ },
+ {
+  "theme": "wudu",
+  "section": "The reward of wuḍūʾ",
+  "severity": "minor",
+  "before": "shown words of Sahih Muslim 251a: Performing the ablution thoroughly despite odds, tranverside of more paces towards the mosque, and waiting for the next prayer after observing a prayer",
+  "after": "shown words of Sahih Muslim 251a: that by which Allah obliterates the sins and elevates the ranks (of a man). They (the hearers) said: Yes, Messenger of Allah. He said: Performing the ablution thoroughly despite odds",
+  "why": "The old run listed three deeds without saying what they bring; under this heading the reward is the point."
+ },
+ {
+  "theme": "wudu",
+  "section": "What to say after wuḍūʾ",
+  "severity": "should",
+  "before": "shown words of Sahih Muslim 234a: I testify that there is no god but Allah and that Muhammad is the servant of Allah and His Messenger, the eight gates of Paradise would be opened for him",
+  "after": "shown words of Sahih Muslim 234a: completes the ablution well and then says: I testify that there is no god but Allah and that Muhammad is the servant of Allah and His Messenger, the eight gates of Paradise would be opened",
+  "why": "The old run began at 'I testify' and had lost its condition, completing wudu well."
+ },
+ {
+  "theme": "what-breaks-wudu",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "Passing urine, stool or wind breaks wudu, but a doubt about passing wind does not. ['Sahih al-Bukhari 135', 'Sahih al-Bukhari 137']",
+  "after": "Passing urine, stool or wind breaks wudu, but someone praying who only imagines that wind passed should not leave the prayer. ['Sahih al-Bukhari 135', 'Sahih al-Bukhari 137']",
+  "why": "The hadith speaks of a doubt during prayer. The Maliki school asks for new wudu when the doubt comes outside prayer, so the wider ruling is not settled."
+ },
+ {
+  "theme": "what-breaks-wudu",
+  "section": "When unsure whether wind passed",
+  "severity": "should",
+  "before": "Doubt alone does not break wudu: the Prophet (ﷺ) said that whoever imagines they passed wind in prayer should not leave it unless they hear a sound or smell something. ['Sahih al-Bukhari 137']",
+  "after": "Doubt is no reason to stop praying: whoever imagines they passed wind in prayer, the Prophet (ﷺ) said, should not leave it unless they hear a sound or smell something. ['Sahih al-Bukhari 137']",
+  "why": "The same: 'Doubt alone does not break wudu' is wider than the hadith and than what the four schools agree on."
+ },
+ {
+  "theme": "what-breaks-wudu",
+  "section": "When unsure whether wind passed",
+  "severity": "should",
+  "before": "He said the same of someone with stomach pain who is unsure whether anything came out. ['Sahih Muslim 362']",
+  "after": "He said the same of someone with stomach pain who is unsure whether anything came out. ['Sahih Muslim 362'] Scholars explain the sound or smell as certainty. []",
+  "why": "Read by itself, someone who knows that wind passed, without sound or smell, would pray on without wudu. The explanation is well known (an-Nawawi)."
+ },
+ {
+  "theme": "what-breaks-wudu",
+  "section": "When unsure whether wind passed",
+  "severity": "minor",
+  "before": "shown words of Sahih Muslim 362: is doubtful whether or not anything has issued from him, be should not leave the mosque unless he hears a sound or perceives a smell.",
+  "after": "shown words of Sahih Muslim 362: If any one of you has pain in his abdomen, but is doubtful whether or not anything has issued from him, be should not leave the mosque unless he hears a sound or perceives a smell.",
+  "why": "The old run began at 'is doubtful', without its subject and its 'if'."
+ },
+ {
+  "theme": "what-breaks-wudu",
+  "section": "Discharge and touching the private part",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said that a man whose prostatic fluid (madhy) flows should wash his private part and make wudu. ['Sahih Muslim 303a']",
+  "after": "The Prophet (ﷺ) said that a man whose prostatic fluid (madhy, which is not semen) flows should wash his private part and make wudu. ['Sahih Muslim 303a']",
+  "why": "Semen calls for the full bath; the bare term could be taken for it, and the bath left out."
+ },
+ {
+  "theme": "ghusl",
+  "section": "OPENING",
+  "severity": "minor",
+  "before": "A woman also makes it when her period ends, and the Prophet (ﷺ) told those attending the Friday prayer to bathe. ['Sahih al-Bukhari 320', 'Sahih al-Bukhari 877']",
+  "after": "A woman also makes it when her period ends, and the Prophet (ﷺ) said that whoever attends the Friday prayer should bathe. ['Sahih al-Bukhari 320', 'Sahih al-Bukhari 877']",
+  "why": "'Told them to bathe', beside two required baths, sounded like a third; the section says that the four schools take it as recommended."
+ },
+ {
+  "theme": "ghusl",
+  "section": "The command to wash when junub",
+  "severity": "should",
+  "before": "shown words of 4:43: do not approach prayer while you are intoxicated until you know what you are saying or in a state of janabah, except those passing through [a place of prayer], until you have washed [your whole body].",
+  "after": "shown words of 4:43: one of you comes from the place of relieving himself or you have contacted women and find no water, then seek clean earth and wipe over your faces and your hands",
+  "why": "The old run was 36 words and opened with 'do not approach prayer while you are intoxicated', which alone, under a heading on the bath, reads as if drink were only wrong at prayer. The new run carries the second sentence; the command to wash is in the words of 5:6."
+ },
+ {
+  "theme": "ghusl",
+  "section": "Before one has bathed",
+  "severity": "minor",
+  "before": "When Abu Hurairah kept away from him because he was junub, he said that a believer never becomes impure. ['Sahih al-Bukhari 283']",
+  "after": "When Abu Hurairah, being junub, kept away from the Prophet, the Prophet told him that a believer never becomes impure. ['Sahih al-Bukhari 283']",
+  "why": "'Him', 'he was' and 'he said' were three different people in one sentence."
+ },
+ {
+  "theme": "wiping-over-socks",
+  "section": "Put on after a complete wuḍūʾ",
+  "severity": "minor",
+  "before": "When al-Mughirah reached to take off the Prophet's (ﷺ), he told him to leave them, as he had put them on after making wudu, and he wiped over them. ['Sahih al-Bukhari 206']",
+  "after": "When al-Mughirah reached to take them off the Prophet (ﷺ), he was told to leave them: the Prophet had put them on after making wudu, and he wiped over them. ['Sahih al-Bukhari 206']",
+  "why": "'To take off the Prophet's' had no noun, and the 'he's were unclear."
+ },
+ {
+  "theme": "wiping-over-socks",
+  "section": "Wiping the top, not the sole",
+  "severity": "should",
+  "before": "The top is wiped: Ali said that by opinion alone the underside would matter more, but he had seen the Prophet (ﷺ) wipe the upper part. ['Sunan Abi Dawud 162']",
+  "after": "The top is wiped: in a narration that some grade weak, Ali said that by opinion alone the underside would matter more, but he had seen the Prophet (ﷺ) wipe the upper part. ['Sunan Abi Dawud 162']",
+  "why": "Its grade is disputed (Zubair Ali Zai: weak; three others: authentic), and the other disputed narrations of this batch say so."
+ },
+ {
+  "theme": "menstruation",
+  "section": "Husband and wife during the period",
+  "severity": "should",
+  "before": "Allah calls menstruation harm, and says to keep away from wives until they are pure; the Prophet (ﷺ) explained: \"Do everything except intercourse.\" ['2:222', 'Sahih Muslim 302']",
+  "after": "Allah calls menstruation harm, and says to keep away from wives until they are pure and purify themselves; the Prophet (ﷺ) explained: \"Do everything except intercourse.\" ['2:222', 'Sahih Muslim 302']",
+  "why": "The verse's second condition, 'when they have purified themselves', was left out: a couple would think that the end of bleeding is enough."
+ },
+ {
+  "theme": "menstruation",
+  "section": "Husband and wife during the period",
+  "severity": "should",
+  "before": "Aishah said that when one of his wives had her period, he would ask her to tie on a waist-wrapper and then embrace her. ['Sahih Muslim 293a']",
+  "after": "Aishah said he would ask his wives to tie on a waist-wrapper during their periods, then embrace them. ['Sahih Muslim 293a'] Scholars differ on whether touching between a wife's navel and knees is allowed then. []",
+  "why": "Three of the four schools do not allow it uncovered, so 'everything except intercourse' cannot stand alone. The theme on marital intimacy says the same."
+ },
+ {
+  "theme": "menstruation",
+  "section": "When it ends, and other bleeding",
+  "severity": "should",
+  "before": "Umm Atiyyah said yellowish discharge was not counted as menses. ['Sahih al-Bukhari 326']",
+  "after": "Umm Atiyyah said yellowish discharge was not counted as menses. ['Sahih al-Bukhari 326'] Scholars take this as discharge after the period. []",
+  "why": "The explanation stood two sentences later, after childbirth, where 'that discharge' could be taken as the bleeding after a birth."
+ },
+ {
+  "theme": "menstruation",
+  "section": "When it ends, and other bleeding",
+  "severity": "serious",
+  "before": "Scholars take that discharge as coming after the period, and differ on the longest bleeding after childbirth can last. []",
+  "after": "Scholars say that if bleeding stops sooner, she washes and prays then, and differ on its longest limit. []",
+  "why": "'Women waited forty days' alone tells a mother whose bleeding has stopped to leave prayer until day forty. The first half is worded as in the theme on bleeding after childbirth."
+ }
+]

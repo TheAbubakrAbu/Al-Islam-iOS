@@ -240,9 +240,9 @@ struct DefaultTashkeelView: View {
     /// The three defaults at a glance: the bare pair as it is printed, and beneath it the pair as it
     /// is read. Baa is the carrier, as on the Tashkeel table's chips.
     private static let heroPairs: [(bare: String, marked: String, reading: String, mark: String)] = [
-        ("\u{0628}\u{0627}", "\u{0628}\u{064E}\u{0627}", "baa", "fatha"),
-        ("\u{0628}\u{064A}", "\u{0628}\u{0650}\u{064A}", "bee", "kasra"),
-        ("\u{0628}\u{0648}", "\u{0628}\u{064F}\u{0648}", "boo", "damma"),
+        ("\u{0628}\u{0627}", "\u{0628}\u{064E}\u{0627}", "bā", "fatḥah"),
+        ("\u{0628}\u{064A}", "\u{0628}\u{0650}\u{064A}", "bī", "kasrah"),
+        ("\u{0628}\u{0648}", "\u{0628}\u{064F}\u{0648}", "bū", "ḍammah"),
     ]
 
     private func arabicFont(base: CGFloat, relativeTo style: Font.TextStyle) -> Font {
@@ -357,12 +357,12 @@ struct DefaultTashkeelView: View {
             )
             ArabicExampleRow(
                 arabic: "كبير \u{2190} كَبِير",
-                transliteration: "kabeer",
+                transliteration: "kabīr",
                 note: String(localized: "Big: the baa sits before a yaa, so assume a kasra, \"bee\"")
             )
             ArabicExampleRow(
                 arabic: "نور \u{2190} نُور",
-                transliteration: "noor",
+                transliteration: "nūr",
                 note: String(localized: "Light: the noon sits before a waaw, so assume a damma, \"noo\"")
             )
         } header: {
@@ -405,7 +405,7 @@ struct DefaultTashkeelView: View {
             )
             ArabicExampleRow(
                 arabic: "على \u{2190} عَلَى",
-                transliteration: "'alaa",
+                transliteration: "ʿalā",
                 note: String(localized: "Upon: the letter before alif maqSoorah (ى) always carries a fatha")
             )
             ArabicExampleRow(
@@ -429,17 +429,17 @@ struct DefaultTashkeelView: View {
         Section {
             ArabicExampleRow(
                 arabic: "قَالَ",
-                transliteration: "qaala",
+                transliteration: "qāla",
                 note: String(localized: "He said: the alif is bare, so it is the long \"aa\"")
             )
             ArabicExampleRow(
                 arabic: "قِيلَ",
-                transliteration: "qeela",
+                transliteration: "qīla",
                 note: String(localized: "It was said: a bare yaa after a kasra, the long \"ee\"")
             )
             ArabicExampleRow(
                 arabic: "يَقُولُ",
-                transliteration: "yaqoolu",
+                transliteration: "yaqūlu",
                 note: String(localized: "He says: a bare waaw after a damma, the long \"oo\"")
             )
             ArabicExampleRow(
@@ -478,11 +478,11 @@ struct BaaHaaShapesView: View {
     static let skeleton = "\u{066E}\u{062D}\u{0640}"
 
     private static let baaShaped: [(letter: String, name: String)] = [
-        ("\u{0628}", "baa"), ("\u{062A}", "taa"), ("\u{062B}", "thaa"), ("\u{0646}", "noon"), ("\u{064A}", "yaa"),
+        ("\u{0628}", "bāʾ"), ("\u{062A}", "tāʾ"), ("\u{062B}", "thāʾ"), ("\u{0646}", "nūn"), ("\u{064A}", "yāʾ"),
     ]
 
     private static let haaShaped: [(letter: String, name: String)] = [
-        ("\u{062C}", "jeem"), ("\u{062D}", "Haa"), ("\u{062E}", "khaa"),
+        ("\u{062C}", "jīm"), ("\u{062D}", "ḥāʾ"), ("\u{062E}", "khāʾ"),
     ]
 
     private static let tatweel = "\u{0640}"
@@ -634,31 +634,31 @@ struct BaaHaaShapesView: View {
         Section {
             ArabicExampleRow(
                 arabic: "نَحۡنُ",
-                transliteration: "nahnu",
+                transliteration: "naḥnu",
                 note: String(localized: "We: noon on Haa"),
                 fontName: Settings.hafsUthmaniFontName
             )
             ArabicExampleRow(
                 arabic: "تَحۡتِهَا",
-                transliteration: "tahtihaa",
+                transliteration: "taḥtihā",
                 note: String(localized: "Beneath it: taa on Haa"),
                 fontName: Settings.hafsUthmaniFontName
             )
             ArabicExampleRow(
                 arabic: "يُحِبُّ",
-                transliteration: "yuhibbu",
+                transliteration: "yuḥibbu",
                 note: String(localized: "He loves: yaa on Haa"),
                 fontName: Settings.hafsUthmaniFontName
             )
             ArabicExampleRow(
                 arabic: "بِحَمۡدِ",
-                transliteration: "bihamdi",
+                transliteration: "bi-ḥamdi",
                 note: String(localized: "With the praise of: baa on Haa"),
                 fontName: Settings.hafsUthmaniFontName
             )
             ArabicExampleRow(
                 arabic: "تَجۡرِي",
-                transliteration: "tajree",
+                transliteration: "tajrī",
                 note: String(localized: "Flows: taa on jeem"),
                 fontName: Settings.hafsUthmaniFontName
             )
@@ -728,18 +728,18 @@ struct LaamAlifShapesView: View {
             id: "\u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}",
             pieces: ["\u{0671}", "\u{0644}\u{06E1}\u{0623}\u{064E}", "\u{0631}\u{06E1}", "\u{0636}\u{0650}"], lit: 1,
             litText: "\u{0644}\u{06E1}\u{0623}\u{064E}",
-            reading: "al-arDi", title: String(localized: "In the Middle, Standing Alone (2:11)"),
+            reading: "al-arḍi", title: String(localized: "In the Middle, Standing Alone (2:11)"),
             note: String(localized: "The alif before it never joins on, so the shape starts a piece of its own, and the raa after it starts the next.")),
         PiecesExample(
             id: "\u{0635}\u{064E}\u{0644}\u{064E}\u{0627}\u{062A}\u{0650}\u{064A}",
             pieces: ["\u{0635}\u{064E}\u{0644}\u{064E}\u{0627}", "\u{062A}\u{0650}\u{064A}"], lit: 0,
             litText: "\u{0644}\u{064E}\u{0627}",
-            reading: "Salaatii", title: String(localized: "In the Middle, Joined From Before (6:162)"),
+            reading: "ṣalātī", title: String(localized: "In the Middle, Joined From Before (6:162)"),
             note: String(localized: "The Saad joins on, and the taa after it starts a new piece.")),
         PiecesExample(
             id: "\u{0641}\u{064E}\u{0644}\u{064E}\u{0627}", pieces: ["\u{0641}\u{064E}\u{0644}\u{064E}\u{0627}"], lit: 0,
             litText: "\u{0644}\u{064E}\u{0627}",
-            reading: "falaa", title: String(localized: "At the End, Joined From Before (2:22)"),
+            reading: "fa-lā", title: String(localized: "At the End, Joined From Before (2:22)"),
             note: String(localized: "The faa joins on, and the word ends with the shape.")),
     ]
 
@@ -770,13 +770,13 @@ struct LaamAlifShapesView: View {
             symbol: "pause.circle", tint: .blue),
         CaseExample(
             arabic: "\u{0644}\u{0650}\u{0671}\u{0628}\u{06E1}\u{0646}\u{0650}\u{0647}\u{0650}\u{06E6}",
-            reading: "libnihii",
+            reading: "li-bnihī",
             title: String(localized: "A Connecting Alif (31:13)"),
             note: String(localized: "The alif is hamzatul waSl, never read in the middle of speech: the laam's kasra runs straight on into the baa."),
             symbol: "speaker.slash", tint: .orange),
         CaseExample(
             arabic: "\u{0644}\u{064E}\u{0623}\u{064E}\u{0627}\u{0652}\u{0630}\u{06E1}\u{0628}\u{064E}\u{062D}\u{064E}\u{0646}\u{0651}\u{064E}\u{0647}\u{064F}\u{06E5}\u{0653}",
-            reading: "la-adhbaHannahuu",
+            reading: "la-adhbaḥannahū",
             title: String(localized: "A Second Alif, Never Read (27:21)"),
             note: String(localized: "The laam alif carries a hamza, and after it the mushaf writes one more alif under a small circle. That alif is never read."),
             symbol: "eye.slash", tint: .orange),
@@ -786,25 +786,25 @@ struct LaamAlifShapesView: View {
     private static let noShape: [CaseExample] = [
         CaseExample(
             arabic: "\u{0648}\u{064E}\u{0644}\u{064E}\u{0670}\u{0643}\u{0650}\u{0646}",
-            reading: "walaakin",
+            reading: "wa-lākin",
             title: String(localized: "A Small Alif (2:12)"),
             note: String(localized: "The aa is the small alif over the laam, not a full alif, so the two never join into the shape. The mushaf writes the aa after a laam this way more than 850 times."),
             symbol: "character", tint: .purple),
         CaseExample(
             arabic: "\u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}",
-            reading: "Allaahi",
+            reading: "Allāhi",
             title: String(localized: "The Name of Allah (1:1)"),
             note: String(localized: "Its long aa is not written as an alif at all, so its two laams never take the shape."),
             symbol: "character", tint: .purple),
         CaseExample(
             arabic: "\u{0671}\u{0644}\u{06E1}\u{0640}\u{0654}\u{064E}\u{0670}\u{0646}\u{064E}",
-            reading: "al-aana",
+            reading: "al-āna",
             title: String(localized: "Now (2:71)"),
             note: String(localized: "The hamza sits on a short stroke and its aa is a small alif, so this laam never meets a full alif."),
             symbol: "character", tint: .purple),
         CaseExample(
             arabic: "\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}",
-            reading: "ʿalaa",
+            reading: "ʿalā",
             title: String(localized: "Alif MaqSoorah (2:5)"),
             note: String(localized: "Shaped like a dotless yaa, so the laam joins it the way it joins a yaa, not as the laam alif shape."),
             symbol: "character", tint: .purple),
@@ -1156,22 +1156,22 @@ struct LaamAlifShapesView: View {
             .id("quran")
             ArabicExampleRow(
                 arabic: "لَآ إِلَٰهَ إِلَّا ٱللَّهُ",
-                transliteration: "laaa ilaaha illallaah",
+                transliteration: "lā ilāha illā llāh",
                 note: String(localized: "There is no god but Allah (37:35): the madd sign, then the shaddah, on the same shape")
             )
             ArabicExampleRow(
                 arabic: "أَلَا",
-                transliteration: "alaa",
+                transliteration: "alā",
                 note: String(localized: "Unquestionably (6:31): alif, then a laam alif")
             )
             ArabicExampleRow(
                 arabic: "فَلَا",
-                transliteration: "falaa",
+                transliteration: "fa-lā",
                 note: String(localized: "So not (2:22): hanging off the faa before it")
             )
             ArabicExampleRow(
                 arabic: "وَلَا",
-                transliteration: "walaa",
+                transliteration: "wa-lā",
                 note: String(localized: "And not (1:7): waaw does not join, so the shape stands alone")
             )
             ArabicExampleRow(

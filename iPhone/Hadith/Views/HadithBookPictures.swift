@@ -523,6 +523,15 @@ struct HadithShelfGrades: Identifiable {
     let counts: [(category: HadithGradeCategory, count: Int)]
     let total: Int
 
+    /// Kept for the session under the grader they were counted by (`StatsCount`).
+    private static let kept = StatsCount<String, HadithShelfGrades>()
+    /// The shelf's grades by the grader the reader goes by now, if they have been counted.
+    static var ifMade: HadithShelfGrades? { kept.ifMade(HadithGrader.current.rawValue) }
+    /// The shelf's grades, counted off the main thread the first time.
+    static func counted(priority: TaskPriority = .userInitiated) async -> HadithShelfGrades {
+        await kept.counted(HadithGrader.current.rawValue, priority: priority) { make() }
+    }
+
     /// Counted from the grades the app ships, so no book is opened for it. Off the main thread.
     static func make() -> HadithShelfGrades {
         let grader = HadithGrader.current
@@ -676,6 +685,7 @@ private struct HadithGradeList: View {
             model: list,
             emptyText: String(localized: "No hadith of this book has this grade."),
             footnote: HadithGrader.current.countingRule + " " + String(localized: "Sahih al-Bukhari and Sahih Muslim carry no grade line and count as sahih, as the collections are.")
+                + (book.slug == "muslim" ? " " + String(localized: "Muslim's Introduction, his own words on narrators, is left ungraded.") : "")
         ) {
             EmptyView()
         }

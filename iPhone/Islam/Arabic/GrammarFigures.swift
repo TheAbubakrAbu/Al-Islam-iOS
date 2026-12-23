@@ -91,9 +91,9 @@ struct PronounEntry {
     let gloss: String
 
     static let first: [PronounEntry] = [
-        PronounEntry(alone: "أَنَا", readingAlone: "anaa", example: "رَبِّي", readingExample: "rabbee", ending: "ي",
+        PronounEntry(alone: "أَنَا", readingAlone: "anā", example: "رَبِّي", readingExample: "rabbī", ending: "ي",
                      person: String(localized: "I"), gloss: String(localized: "my Lord")),
-        PronounEntry(alone: "نَحۡنُ", readingAlone: "naHnu", example: "رَبُّنَا", readingExample: "rabbunaa", ending: "نَا",
+        PronounEntry(alone: "نَحۡنُ", readingAlone: "naḥnu", example: "رَبُّنَا", readingExample: "rabbunā", ending: "نَا",
                      person: String(localized: "we"), gloss: String(localized: "our Lord")),
     ]
 
@@ -102,7 +102,7 @@ struct PronounEntry {
                      person: String(localized: "you, one man"), gloss: String(localized: "your Lord")),
         PronounEntry(alone: "أَنتِ", readingAlone: "anti", example: "رَبُّكِ", readingExample: "rabbuki", ending: "كِ",
                      person: String(localized: "you, one woman"), gloss: String(localized: "your Lord")),
-        PronounEntry(alone: "أَنتُمَا", readingAlone: "antumaa", example: "رَبُّكُمَا", readingExample: "rabbukumaa", ending: "كُمَا",
+        PronounEntry(alone: "أَنتُمَا", readingAlone: "antumā", example: "رَبُّكُمَا", readingExample: "rabbukumā", ending: "كُمَا",
                      person: String(localized: "you two"), gloss: String(localized: "your Lord")),
         PronounEntry(alone: "أَنتُمۡ", readingAlone: "antum", example: "رَبُّكُمۡ", readingExample: "rabbukum", ending: "كُمۡ",
                      person: String(localized: "you all"), gloss: String(localized: "your Lord")),
@@ -113,9 +113,9 @@ struct PronounEntry {
     static let third: [PronounEntry] = [
         PronounEntry(alone: "هُوَ", readingAlone: "huwa", example: "رَبُّهُ", readingExample: "rabbuhu", ending: "هُ",
                      person: String(localized: "he, it"), gloss: String(localized: "his Lord")),
-        PronounEntry(alone: "هِيَ", readingAlone: "hiya", example: "رَبُّهَا", readingExample: "rabbuhaa", ending: "هَا",
+        PronounEntry(alone: "هِيَ", readingAlone: "hiya", example: "رَبُّهَا", readingExample: "rabbuhā", ending: "هَا",
                      person: String(localized: "she, it"), gloss: String(localized: "her Lord")),
-        PronounEntry(alone: "هُمَا", readingAlone: "humaa", example: "رَبُّهُمَا", readingExample: "rabbuhumaa", ending: "هُمَا",
+        PronounEntry(alone: "هُمَا", readingAlone: "humā", example: "رَبُّهُمَا", readingExample: "rabbuhumā", ending: "هُمَا",
                      person: String(localized: "they two"), gloss: String(localized: "their Lord")),
         PronounEntry(alone: "هُمۡ", readingAlone: "hum", example: "رَبُّهُمۡ", readingExample: "rabbuhum", ending: "هُمۡ",
                      person: String(localized: "they"), gloss: String(localized: "their Lord")),
@@ -261,15 +261,15 @@ struct EndingTrio: View {
         if kind == .fixed {
             let fixed = String(localized: "fixed")
             return [
-                Ending(word: "هَٰذَا", ending: "", reading: "haadhaa", mark: fixed, state: String(localized: "Raf\u{2018}")),
-                Ending(word: "هَٰذَا", ending: "", reading: "haadhaa", mark: fixed, state: String(localized: "NaSb")),
-                Ending(word: "هَٰذَا", ending: "", reading: "haadhaa", mark: fixed, state: String(localized: "Jarr")),
+                Ending(word: "هَٰذَا", ending: "", reading: "hādhā", mark: fixed, state: String(localized: "Raf\u{2018}")),
+                Ending(word: "هَٰذَا", ending: "", reading: "hādhā", mark: fixed, state: String(localized: "NaSb")),
+                Ending(word: "هَٰذَا", ending: "", reading: "hādhā", mark: fixed, state: String(localized: "Jarr")),
             ]
         }
         return [
-            Ending(word: "ٱللَّهُ", ending: "هُ", reading: "allaahu", mark: String(localized: "damma"), state: String(localized: "Raf\u{2018}")),
-            Ending(word: "ٱللَّهَ", ending: "هَ", reading: "allaaha", mark: String(localized: "fatha"), state: String(localized: "NaSb")),
-            Ending(word: "ٱللَّهِ", ending: "هِ", reading: "allaahi", mark: String(localized: "kasra"), state: String(localized: "Jarr")),
+            Ending(word: "ٱللَّهُ", ending: "هُ", reading: "allāhu", mark: String(localized: "damma"), state: String(localized: "Raf\u{2018}")),
+            Ending(word: "ٱللَّهَ", ending: "هَ", reading: "allāha", mark: String(localized: "fatha"), state: String(localized: "NaSb")),
+            Ending(word: "ٱللَّهِ", ending: "هِ", reading: "allāhi", mark: String(localized: "kasra"), state: String(localized: "Jarr")),
         ]
     }
 
@@ -342,14 +342,14 @@ struct CaseGrid: View {
     private var columns: [Column] {
         [
             Column(name: String(localized: "Raf\u{2018}"),
-                   definite: "ٱلۡكِتَابُ", definiteReading: "al-kitaabu", definiteEnding: "بُ", definiteMark: String(localized: "damma"),
-                   indefinite: "كِتَابٌ", indefiniteReading: "kitaabun", indefiniteEnding: "بٌ", indefiniteMark: String(localized: "dammatayn")),
+                   definite: "ٱلۡكِتَابُ", definiteReading: "al-kitābu", definiteEnding: "بُ", definiteMark: String(localized: "damma"),
+                   indefinite: "كِتَابٌ", indefiniteReading: "kitābun", indefiniteEnding: "بٌ", indefiniteMark: String(localized: "dammatayn")),
             Column(name: String(localized: "NaSb"),
-                   definite: "ٱلۡكِتَابَ", definiteReading: "al-kitaaba", definiteEnding: "بَ", definiteMark: String(localized: "fatha"),
+                   definite: "ٱلۡكِتَابَ", definiteReading: "al-kitāba", definiteEnding: "بَ", definiteMark: String(localized: "fatha"),
                    indefinite: "كِتَابًا", indefiniteReading: "kitaaban", indefiniteEnding: "بًا", indefiniteMark: String(localized: "fathatayn")),
             Column(name: String(localized: "Jarr"),
-                   definite: "ٱلۡكِتَابِ", definiteReading: "al-kitaabi", definiteEnding: "بِ", definiteMark: String(localized: "kasra"),
-                   indefinite: "كِتَابٍ", indefiniteReading: "kitaabin", indefiniteEnding: "بٍ", indefiniteMark: String(localized: "kasratayn")),
+                   definite: "ٱلۡكِتَابِ", definiteReading: "al-kitābi", definiteEnding: "بِ", definiteMark: String(localized: "kasra"),
+                   indefinite: "كِتَابٍ", indefiniteReading: "kitābin", indefiniteEnding: "بٍ", indefiniteMark: String(localized: "kasratayn")),
         ]
     }
 
@@ -418,11 +418,11 @@ struct PluralKindsStrip: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            GrammarCard(specimen: "مُسۡلِمُونَ", reading: "muslimoona",
+            GrammarCard(specimen: "مُسۡلِمُونَ", reading: "muslimūna",
                         title: String(localized: "Sound masculine"), caption: String(localized: "for men: adds an ending"))
-            GrammarCard(specimen: "مُسۡلِمَاتٌ", reading: "muslimaatun",
+            GrammarCard(specimen: "مُسۡلِمَاتٌ", reading: "muslimātun",
                         title: String(localized: "Sound feminine"), caption: String(localized: "for women, and words with ة"))
-            GrammarCard(specimen: "رِجَالٌ", reading: "rijaalun",
+            GrammarCard(specimen: "رِجَالٌ", reading: "rijālun",
                         title: String(localized: "Broken"), caption: String(localized: "for anyone: reshapes the word"))
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -456,14 +456,14 @@ struct PluralCountLadder: View {
     private var lines: [Line] {
         [
             Line(title: String(localized: "Masculine"), arabicTitle: "مُذَكَّر", steps: [
-                Step(word: "مُسۡلِمٌ", ending: "", reading: "muslimun", count: String(localized: "one")),
-                Step(word: "مُسۡلِمَانِ", ending: "انِ", reading: "muslimaani", count: String(localized: "two")),
-                Step(word: "مُسۡلِمُونَ", ending: "ونَ", reading: "muslimoona", count: String(localized: "three or more")),
+                Step(word: "مُسۡلِمٌ", ending: "", reading: "muslimūn", count: String(localized: "one")),
+                Step(word: "مُسۡلِمَانِ", ending: "انِ", reading: "muslimāni", count: String(localized: "two")),
+                Step(word: "مُسۡلِمُونَ", ending: "ونَ", reading: "muslimūna", count: String(localized: "three or more")),
             ]),
             Line(title: String(localized: "Feminine"), arabicTitle: "مُؤَنَّث", steps: [
                 Step(word: "مُسۡلِمَةٌ", ending: "ةٌ", reading: "muslimatun", count: String(localized: "one")),
-                Step(word: "مُسۡلِمَتَانِ", ending: "تَانِ", reading: "muslimataani", count: String(localized: "two")),
-                Step(word: "مُسۡلِمَاتٌ", ending: "اتٌ", reading: "muslimaatun", count: String(localized: "three or more")),
+                Step(word: "مُسۡلِمَتَانِ", ending: "تَانِ", reading: "muslimatāni", count: String(localized: "two")),
+                Step(word: "مُسۡلِمَاتٌ", ending: "اتٌ", reading: "muslimātun", count: String(localized: "three or more")),
             ]),
         ]
     }
@@ -666,15 +666,15 @@ struct PluralCaseTable: View {
         var cells: [Cell] {
             switch self {
             case .masculine:
-                return [Cell(word: "مُسۡلِمُونَ", ending: "ونَ", reading: "muslimoona", mark: String(localized: "waaw")),
-                        Cell(word: "مُسۡلِمِينَ", ending: "ينَ", reading: "muslimeena", mark: String(localized: "yaa, for both"))]
+                return [Cell(word: "مُسۡلِمُونَ", ending: "ونَ", reading: "muslimūna", mark: String(localized: "waaw")),
+                        Cell(word: "مُسۡلِمِينَ", ending: "ينَ", reading: "muslimīna", mark: String(localized: "yaa, for both"))]
             case .feminine:
-                return [Cell(word: "مُسۡلِمَاتٌ", ending: "اتٌ", reading: "muslimaatun", mark: String(localized: "dammatayn")),
-                        Cell(word: "مُسۡلِمَاتٍ", ending: "اتٍ", reading: "muslimaatin", mark: String(localized: "kasratayn, for both"))]
+                return [Cell(word: "مُسۡلِمَاتٌ", ending: "اتٌ", reading: "muslimātun", mark: String(localized: "dammatayn")),
+                        Cell(word: "مُسۡلِمَاتٍ", ending: "اتٍ", reading: "muslimātin", mark: String(localized: "kasratayn, for both"))]
             case .broken:
-                return [Cell(word: "رِجَالٌ", ending: "لٌ", reading: "rijaalun", mark: String(localized: "dammatayn")),
-                        Cell(word: "رِجَالًا", ending: "لًا", reading: "rijaalan", mark: String(localized: "fathatayn")),
-                        Cell(word: "رِجَالٍ", ending: "لٍ", reading: "rijaalin", mark: String(localized: "kasratayn"))]
+                return [Cell(word: "رِجَالٌ", ending: "لٌ", reading: "rijālun", mark: String(localized: "dammatayn")),
+                        Cell(word: "رِجَالًا", ending: "لًا", reading: "rijālan", mark: String(localized: "fathatayn")),
+                        Cell(word: "رِجَالٍ", ending: "لٍ", reading: "rijālin", mark: String(localized: "kasratayn"))]
             }
         }
     }
@@ -971,7 +971,7 @@ struct WordKindsStrip: View {
             GrammarCard(specimen: ArabicGrammarTopic.noun.specimen, reading: "ism",
                         title: String(localized: "Noun"), caption: String(localized: "a name: a person, a thing, an idea"),
                         isCurrent: current == .noun)
-            GrammarCard(specimen: ArabicGrammarTopic.verb.specimen, reading: "fi\u{2018}l",
+            GrammarCard(specimen: ArabicGrammarTopic.verb.specimen, reading: "fiʿl",
                         title: String(localized: "Verb"), caption: String(localized: "an action, in a time"),
                         isCurrent: current == .verb)
             // "Particle" under the reading Harf, so the tile does not say Harf twice. Dotted keys here and on

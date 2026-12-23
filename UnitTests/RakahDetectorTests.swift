@@ -256,4 +256,40 @@ final class RakahDetectorTests: XCTestCase {
         detector.adjust(by: -5)
         XCTAssertEqual(detector.rakahs, 0)
     }
+
+    // MARK: The review of 2026-12-22
+
+    func testTimeNotSeenIsNotTimeHeldDown() {
+        begin()
+        hold(folded, for: 20)
+        // A look at the watch, and the app is paused for a minute.
+        hold(looking, for: 1)
+        time += 60
+        hold(looking, for: 1)
+        hold(folded, for: 5)
+        XCTAssertEqual(detector.rakahs, 0)
+    }
+
+    func testASujoodStillCountsAfterAPause() {
+        begin()
+        hold(folded, for: 20)
+        hold(sujood, for: 1)
+        time += 30
+        // Still down when the app runs again: it counts once that has been seen for long enough.
+        hold(sitting, for: 4)
+        XCTAssertEqual(detector.rakahs, 0)
+        hold(sujood, for: 2)
+        XCTAssertEqual(detector.rakahs, 1)
+    }
+
+    func testAReadingThatIsNotANumberIsLeftOut() {
+        begin()
+        hold(folded, for: 5)
+        time += 0.05
+        detector.add(x: .nan, y: .nan, z: .nan, rotation: 0.1, at: time)
+        time += 0.05
+        detector.add(x: 0.2, y: 0.87, z: 0.15, rotation: .infinity, at: time)
+        rakah(standing: 15)
+        XCTAssertEqual(detector.rakahs, 1)
+    }
 }

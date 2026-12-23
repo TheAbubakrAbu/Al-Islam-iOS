@@ -213,7 +213,8 @@ struct FlightModeView: View {
     @State private var draft = FlightDraft(existing: nil)
     @State private var door: FlightDoor?
     /// The flight's globe over the whole screen, and what it grows out of (iOS 18).
-    @State private var showsGlobe = false
+    /// Holds the flight it opened on, which may land while it is up.
+    @State private var globe: FlightTimeline?
     @Namespace private var globeZoom
     /// The prayer whose sky the card wears on the ground, read once as the page opens.
     @State private var groundPeriod: String?
@@ -254,11 +255,9 @@ struct FlightModeView: View {
                 FlightSetupView(existing: flight.plan)
             }
         }
-        .fullScreenCover(isPresented: $showsGlobe) {
-            if let timeline = flight.timeline {
-                FlightGlobeViewer(timeline: timeline)
-                    .moonZoomTransition("flightGlobe", in: globeZoom)
-            }
+        .fullScreenCover(item: $globe) { timeline in
+            FlightGlobeViewer(timeline: timeline)
+                .moonZoomTransition("flightGlobe", in: globeZoom)
         }
         .onAppear {
             flight.refresh()
@@ -286,7 +285,7 @@ struct FlightModeView: View {
                 pausedSection(plan)
             } else if let timeline = flight.timeline {
                 FlightBoardSections(timeline: timeline, showsQibla: true, globeZoom: globeZoom,
-                                    openGlobe: { if door == nil { showsGlobe = true } },
+                                    openGlobe: { if door == nil { globe = timeline } },
                                     pickOrigin: { open(.origin) }, pickDestination: { openDestination() })
             } else {
                 waitingSection(plan)
@@ -298,7 +297,7 @@ struct FlightModeView: View {
     }
 
     private func open(_ target: FlightDoor) {
-        guard door == nil, !showsGlobe else { return }
+        guard door == nil, globe == nil else { return }
         settings.hapticFeedback()
         door = target
     }
@@ -698,9 +697,17 @@ struct FlightModeExplainer: View {
                     FlightIntroRow(systemImage: "airplane",
                                    title: String(localized: "Each prayer at the plane's own time"),
                                    text: String(localized: "A plane covers a time zone an hour, so the times for the city you left, or for the ground beneath you, are not when a prayer comes in for you. Flight Mode follows the plane and gives the time each prayer will reach it."))
+                    DataChartBlock(title: String(localized: "How Much of the Day Passes in an Hour"),
+                                   note: String(localized: "At \(Measurement(value: FlightDayPace.kilometresAnHour, unit: UnitSpeed.kilometersPerHour).formatted(.measurement(width: .abbreviated, usage: .general, numberFormatStyle: .number.precision(.fractionLength(0))))), as far north as Milan or Minneapolis. Flying east you meet the sun and the prayers come sooner; flying west you follow it and they come later.")) {
+                        FlightDayPace()
+                    }
                     FlightIntroRow(systemImage: NewerSymbol.named("sun.horizon.fill"),
                                    title: String(localized: "By the sun you can see"),
                                    text: String(localized: "From cruising height the sun sets about a quarter of an hour later than on the ground below, and dawn comes earlier. You pray, and break a fast, by the sky outside your own window, so the times allow for the height."))
+                    DataChartBlock(title: String(localized: "Why the Sun Sets Later Up There"),
+                                   note: String(localized: "The Earth's curve and the plane's height are drawn far larger than they are.")) {
+                        FlightHorizonPicture()
+                    }
                     FlightIntroRow(systemImage: "bell.fill",
                                    title: String(localized: "A notification for each one"),
                                    text: String(localized: "Once the plane's course is known, from GPS or from where you land, a notification is set for each prayer. They need no signal, so they arrive in airplane mode, with the phone's short tone instead of the adhan. After landing, the times are the arrival city's.").namingThisDevice)
@@ -739,6 +746,10 @@ struct FlightModeExplainer: View {
                     FlightIntroRow(systemImage: "arrow.triangle.merge",
                                    title: String(localized: "Where to pray each one"),
                                    text: String(localized: "Once it knows where you land, the board says beside each prayer that comes in during the flight whether it may be joined with the prayer before it on the ground before you board, whether it can wait for the ground after you land, or whether its time ends in the air, so it is prayed on board."))
+                    DataChartBlock(title: String(localized: "Three Places to Pray"),
+                                   note: String(localized: "The blue is the flight, the bar a prayer's time, and the check where you can pray it.")) {
+                        FlightWherePicture()
+                    }
                     FlightIntroRow(systemImage: "hourglass",
                                    title: String(localized: "When a time ends"),
                                    text: String(localized: "Fajr ends at sunrise. Dhuhr and Asr are to be prayed before the sun yellows, taken here as half an hour before sunset, and Maghrib and Isha before the middle of the night."))
@@ -1595,6 +1606,9 @@ struct FlightQiblaRow: View {
                 }
                 .padding(.vertical, 4)
                 .accessibilityElement(children: .combine)
+            } else if context.date >= timeline.landing {
+                // On the runway the nose follows the taxiways, not the route.
+                EmptyStateView("The plane is landing, so go by the Qiblah compass now.", symbol: "location.north.line")
             } else {
                 EmptyStateView("The Qiblah from your seat shows once the plane is in the air.", symbol: "location.north.line")
             }

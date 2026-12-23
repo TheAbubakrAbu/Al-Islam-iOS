@@ -53,6 +53,10 @@ struct TravelingModeExplainer: View {
     private var homeSection: some View {
         Section(header: Text("HOME CITY")) {
             let city = settings.homeLocation?.displayCity.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            DataChartBlock(title: String(localized: "How Far From Home")) {
+                HomeDistancePicture(home: city.isEmpty ? String(localized: "Your city") : city,
+                                    away: TravelingDistance.meters(home: settings.homeLocation, here: live.currentLocation))
+            }
             if city.isEmpty {
                 TravelingExplainerRow(
                     systemImage: "house.fill",
@@ -87,6 +91,10 @@ struct TravelingModeExplainer: View {
 
     private var changesSection: some View {
         Section(header: Text("WHAT CHANGES")) {
+            DataChartBlock(title: String(localized: "Your Prayers on a Journey"),
+                           note: String(localized: "A block is a rakah. The prayers in one frame may be prayed together.")) {
+                TravelPrayersPicture()
+            }
             TravelingExplainerRow(
                 systemImage: "list.bullet",
                 title: String(localized: "Two pairs in the prayer list"),
@@ -312,11 +320,14 @@ enum TravelingDistance {
     /// "412 mi" (or "663 km", as the locale measures), nil when either end is unknown or the two
     /// are the same place: inside the home city the number is GPS noise.
     static func fromHome(home: Location?, here: Location?) -> String? {
+        meters(home: home, here: here).map(TravelingModeBanner.distanceText)
+    }
+
+    static func meters(home: Location?, here: Location?) -> CLLocationDistance? {
         guard let home, let here, here.latitude != 1000, here.longitude != 1000 else { return nil }
         let meters = CLLocation(latitude: here.latitude, longitude: here.longitude)
             .distance(from: CLLocation(latitude: home.latitude, longitude: home.longitude))
-        guard meters > 1_000 else { return nil }
-        return TravelingModeBanner.distanceText(meters)
+        return meters > 1_000 ? meters : nil
     }
 }
 #endif

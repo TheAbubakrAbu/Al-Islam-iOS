@@ -69,6 +69,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "Scripts"))
 from islam_packs import Hadith  # noqa: E402
+import arabic_marks  # noqa: E402
 import compress_shipped as shipped  # noqa: E402
 
 ARGS = [a for a in sys.argv[1:] if not a.startswith("-")]
@@ -110,6 +111,7 @@ def load_book(slug):
         elif says_only_chapter(h["english"]):
             raise SystemExit(f"{slug}: {h['arabic']!r} has only \"Chapter\" in English: translate it in the engine's "
                              "tools/babs_fixes.py (TRANSLATED) and rebuild its db/babs/")
+        h["arabic"] = arabic_marks.heading(h["arabic"])
         out.append(h)
     return out
 

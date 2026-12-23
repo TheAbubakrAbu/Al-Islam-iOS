@@ -55,6 +55,7 @@ struct Widgets: WidgetBundle {
             PrayerRingLockWidget()
             PrayerWaveWidget()
             LockScreen2Widget()
+            CurrentNextTimesWidget()
             NextPrayerProgressWidget()
             PrayerRowLockWidget()
             LockScreen3Widget()

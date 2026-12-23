@@ -1,0 +1,3132 @@
+[
+ {
+  "id": "nisab-and-rates",
+  "opening": [
+   {
+    "t": "No zakat is due until wealth reaches a minimum amount (nisab).",
+    "refs": [
+     "Sahih Muslim 979a"
+    ]
+   },
+   {
+    "t": "On gold and silver it is then one fortieth, 2.5 percent, once a year has passed; on crops it is a tenth or a twentieth.",
+    "refs": [
+     "Sunan Abi Dawud 1573",
+     "Sahih al-Bukhari 1454",
+     "Sahih al-Bukhari 1483"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The least amount zakāt is due on",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that no zakat is due on less than five wasqs (a measure) of dates or grain, five camels, or five uqiyas (a weight) of silver.",
+      "refs": [
+       "Sahih Muslim 979a"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether the minimum for money today is set by the value of gold or of silver.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih Muslim 979a": "No sadaqa (zakat) is payable on less than five wasqs of (dates or grains), on less than five camel-heads and on less than five uqiyas (of silver)."
+    }
+   },
+   {
+    "label": "Gold and silver: one fortieth",
+    "say": [
+     {
+      "t": "Zakat on gold and silver is one fortieth, which is 2.5 percent.",
+      "refs": [
+       "Jami` at-Tirmidhi 620",
+       "Sunan Ibn Majah 1791"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that 200 dirhams of silver held for a year owe five dirhams, and 20 dinars of gold held for a year owe half a dinar.",
+      "refs": [
+       "Sunan Abi Dawud 1573"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether zakat is due on gold jewelry that a woman wears.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 1573": "When you possess two hundred dirhams and one year passes on them, five dirhams are payable.",
+     "Jami` at-Tirmidhi 620": "So bring charity for silver, one Dirham for every forty Dirham.",
+     "Sunan Ibn Majah 1791": "from every twenty Dinar or more. The Prophet used to take half a Dinar and from forty Dinar, one Dinar."
+    }
+   },
+   {
+    "label": "Crops and fruit",
+    "say": [
+     {
+      "t": "Allah says to give what is due from crops and fruit on the day of harvest.",
+      "refs": [
+       "6:141"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) set it at a tenth where rain or natural channels water the land, and a twentieth where a well or camels do.",
+      "refs": [
+       "Sahih al-Bukhari 1483",
+       "Sahih Muslim 981"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether it is due on every kind of crop.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "6:141": "Eat of [each of] its fruit when it yields and give its due [zakah] on the day of its harvest.",
+     "Sahih al-Bukhari 1483": "on the land irrigated by the well, half of an Ushr (i.e. one-twentieth) is compulsory (as Zakat on the yield of the land).",
+     "Sahih Muslim 981": "A tenth is payable on what is watered by rivers, or rains, and a twentieth on what is watered by camels."
+    }
+   },
+   {
+    "label": "Camels, cattle and sheep",
+    "say": [
+     {
+      "t": "Camels and sheep each have their own scale, which Abu Bakr wrote down as the Prophet's (ﷺ) orders.",
+      "refs": [
+       "Sahih al-Bukhari 1454"
+      ]
+     },
+     {
+      "t": "Nothing is required on fewer than five camels or forty sheep; five camels owe one sheep, and forty sheep owe one.",
+      "refs": [
+       "Sahih al-Bukhari 1454"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) set a calf (tabi) on thirty cattle, and an older cow (musinnah) on every forty.",
+      "refs": [
+       "Jami` at-Tirmidhi 622"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1454": "if somebody has got less than forty sheep, no Zakat is required, but if he wants to give, he can.",
+     "Jami` at-Tirmidhi 622": "A Tabi or a Tabi'ah (is due) on thirty cows, and a Musinnah (is due) on every forty."
+    }
+   },
+   {
+    "label": "A full year, and what is exempt",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that no zakat is due on wealth until a full year (hawl) has passed.",
+      "refs": [
+       "Jami` at-Tirmidhi 631",
+       "Sunan Ibn Majah 1792"
+      ]
+     },
+     {
+      "t": "He also said that a Muslim owes none on his horse or his slave.",
+      "refs": [
+       "Sahih al-Bukhari 1463"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether money gained during the year, such as wages, waits for a year of its own.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 631": "Whoever acquired wealth, then there is no Zakat on it until the Hawl has passed (while it is in his possession).",
+     "Sunan Ibn Majah 1792": "There is not Zakat on wealth until Hawl (one year) has passed.",
+     "Sahih al-Bukhari 1463": "There is no Zakat either on a horse or a slave belonging to a Muslim."
+    }
+   }
+  ]
+ },
+ {
+  "id": "who-receives-zakat",
+  "opening": [
+   {
+    "t": "Allah names eight kinds of people who may receive zakat, beginning with the poor and the needy.",
+    "refs": [
+     "9:60"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) said that it is taken from the wealthy and given to the poor.",
+    "refs": [
+     "Sahih al-Bukhari 1395"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The eight categories",
+    "say": [
+     {
+      "t": "Allah says zakat is only for eight groups: the poor, the needy, those who collect it, those whose hearts are to be brought together for Islam, freeing captives or slaves, those in debt, the cause of Allah, and the stranded traveler.",
+      "refs": [
+       "9:60"
+      ]
+     }
+    ],
+    "words": {
+     "9:60": "Zakah expenditures are only for the poor and for the needy and for those employed to collect [zakah] and for bringing hearts together [for Islam] and for freeing captives [or slaves]"
+    }
+   },
+   {
+    "label": "From the rich to the poor",
+    "say": [
+     {
+      "t": "Zakat moves from those who have plenty to those who do not.",
+      "refs": [
+       "Sahih al-Bukhari 1395"
+      ]
+     },
+     {
+      "t": "When the Prophet (ﷺ) sent Muadh to Yemen, he told him to teach the people that Allah has made it an obligation, taken from the wealthy among them and given to the poor.",
+      "refs": [
+       "Sahih al-Bukhari 1395"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1395": "Allah has made it obligatory for them to pay the Zakat from their property and it is to be taken from the wealthy among them and given to the poor."
+    }
+   },
+   {
+    "label": "Who the poor and needy are",
+    "say": [
+     {
+      "t": "The person in need may be the one nobody notices.",
+      "refs": [
+       "2:273",
+       "Sahih al-Bukhari 1479"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said the poor person is not the one who goes around asking for a mouthful or a date, but the one who has too little, whose condition others do not know, and who does not beg.",
+      "refs": [
+       "Sahih al-Bukhari 1479"
+      ]
+     }
+    ],
+    "words": {
+     "2:273": "An ignorant [person] would think them self-sufficient because of their restraint, but you will know them by their [characteristic] sign.",
+     "Sahih al-Bukhari 1479": "the poor is that who has not enough (money) to satisfy his needs and whose condition is not known to others"
+    }
+   },
+   {
+    "label": "Not for the wealthy or able-bodied",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said there is no share in it for a rich person or one strong and able to earn, with exceptions among the rich, such as its collector and a debtor.",
+      "refs": [
+       "Sunan Abi Dawud 1633",
+       "Sunan Abi Dawud 1635"
+      ]
+     },
+     {
+      "t": "Only someone in debt, ruined by disaster or truly poor may ask, until the need is met.",
+      "refs": [
+       "Sahih Muslim 1044"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether a poor person able to work may receive it.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 1633": "there is nothing spare in it for a rich man or for one who is strong and able to earn a living.",
+     "Sunan Abi Dawud 1635": "Sadaqah may not be given to rich man, with the exception of five classes",
+     "Sahih Muslim 1044": "one who has incurred debt, for him begging is permissible till he pays that off, after which he must stop it"
+    }
+   },
+   {
+    "label": "Not for the Prophet's family",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) and his family did not eat from what was given in charity.",
+      "refs": [
+       "Sahih al-Bukhari 1491"
+      ]
+     },
+     {
+      "t": "When al-Hasan, the son of Ali, put a charity date in his mouth, the Prophet told him to take it out, because “we do not eat a thing which is given in charity.”",
+      "refs": [
+       "Sahih al-Bukhari 1491"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1491": "Expel it from your mouth. Don't you know that we do not eat a thing which is given in charity?"
+    }
+   },
+   {
+    "label": "Charity to needy relatives",
+    "say": [
+     {
+      "t": "Giving to a relative counts twice: the Prophet (ﷺ) said it is both charity and upholding the ties of kinship.",
+      "refs": [
+       "Sunan an-Nasa'i 2582"
+      ]
+     },
+     {
+      "t": "When Zainab asked about spending zakat on her husband and the orphans in her care, he said yes, with a double reward.",
+      "refs": [
+       "Sahih al-Bukhari 1466"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether a wife may give her obligatory zakat to her husband.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sunan an-Nasa'i 2582": "Giving charity to a poor person is charity, and (giving) to a relative is two things, charity and upholding the ties of kinship.",
+     "Sahih al-Bukhari 1466": "she will receive a double rewards (for that): One for helping relatives, and the other for giving Zakat."
+    }
+   }
+  ]
+ },
+ {
+  "id": "charity",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said that charity does not decrease wealth, and that Allah accepts even a date's worth, if honestly earned, and makes its reward grow.",
+    "refs": [
+     "Sahih Muslim 2588",
+     "Sahih al-Bukhari 1410"
+    ]
+   },
+   {
+    "t": "He also said that every act of goodness is charity.",
+    "refs": [
+     "Sahih Muslim 1005"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Its reward with Allah",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that charity does not decrease wealth.",
+      "refs": [
+       "Sahih Muslim 2588"
+      ]
+     },
+     {
+      "t": "He said that Allah makes a date's worth, if honestly earned, grow as big as a mountain, and told people to save themselves from the Fire even with half a date.",
+      "refs": [
+       "Sahih al-Bukhari 1410",
+       "Sahih al-Bukhari 1417"
+      ]
+     },
+     {
+      "t": "Allah compares what is spent in His way to a seed that grows seven spikes, with a hundred grains in each.",
+      "refs": [
+       "2:261"
+      ]
+     }
+    ],
+    "words": {
+     "2:261": "The example of those who spend their wealth in the way of Allah is like a seed [of grain] which grows seven spikes; in each spike is a hundred grains.",
+     "2:245": "Who is it that would loan Allah a goodly loan so He may multiply it for him many times over?",
+     "Sahih al-Bukhari 1410": "Allah takes it in His right (hand) and then enlarges its reward for that person (who has given it), as anyone of you brings up his baby horse",
+     "Sahih Muslim 2588": "Charity does not decrease wealth, no one forgives another except that Allah increases his honor",
+     "Sahih al-Bukhari 1417": "Save yourself from Hell-fire even by giving half a date-fruit in charity."
+    }
+   },
+   {
+    "label": "Given in secret, without reminders",
+    "say": [
+     {
+      "t": "Giving openly is good, and Allah says that giving to the poor in secret is better.",
+      "refs": [
+       "2:271"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that Allah will shade the one who gives so secretly that his left hand does not know what his right hand gave.",
+      "refs": [
+       "Sahih al-Bukhari 1423"
+      ]
+     },
+     {
+      "t": "Allah warns believers not to undo their charity by reminding people of it or hurting them.",
+      "refs": [
+       "2:264"
+      ]
+     }
+    ],
+    "words": {
+     "2:271": "If you disclose your charitable expenditures, they are good; but if you conceal them and give them to the poor, it is better for you",
+     "2:264": "do not invalidate your charities with reminders or injury as does one who spends his wealth [only] to be seen by the people",
+     "2:262": "Those who spend their wealth in the way of Allah and then do not follow up what they have spent with reminders [of it] or [other] injury will have their reward with their Lord",
+     "Sahih al-Bukhari 1423": "a person who practices charity so secretly that his left hand does not know what his right hand has given"
+    }
+   },
+   {
+    "label": "The best charity",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said the charity with the most reward is given while healthy, afraid of poverty and hoping for wealth, not put off until death is near.",
+      "refs": [
+       "Sahih al-Bukhari 1419"
+      ]
+     },
+     {
+      "t": "He also said the best is given by a person of means, starting with his dependents.",
+      "refs": [
+       "Sahih al-Bukhari 1426"
+      ]
+     },
+     {
+      "t": "Scholars explain this as giving what you can spare once your family is provided for.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "3:92": "Never will you attain the good [reward] until you spend [in the way of Allah] from that which you love.",
+     "Sahih al-Bukhari 1419": "The charity which you practice while you are healthy, niggardly and afraid of poverty and wish to become wealthy.",
+     "Sahih al-Bukhari 1426": "The best charity is that which is practiced by a wealthy person. And start giving first to your dependents."
+    }
+   },
+   {
+    "label": "Every good deed is charity",
+    "say": [
+     {
+      "t": "Charity is not only money: the Prophet (ﷺ) said that every act of goodness is charity.",
+      "refs": [
+       "Sahih Muslim 1005"
+      ]
+     },
+     {
+      "t": "He named a good word, clearing harm from the road, praising Allah, and even intimacy with one's wife.",
+      "refs": [
+       "Sahih al-Bukhari 2989",
+       "Sahih Muslim 1006"
+      ]
+     },
+     {
+      "t": "For someone with nothing to give, he named working with one's hands, helping the needy, or doing good and keeping away from evil.",
+      "refs": [
+       "Sahih al-Bukhari 1445"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1005": "Every act of goodness is sadaqa.",
+     "Sahih al-Bukhari 2989": "(saying) a good word is also Sadaqa",
+     "Sahih al-Bukhari 1445": "he should perform good deeds and keep away from evil deeds and this will be regarded as charitable deeds.",
+     "Sahih Muslim 1006": "In every declaration of the glorification of Allah (i. e. saying Subhan Allah) there is a Sadaqa"
+    }
+   },
+   {
+    "label": "Charity that continues after death",
+    "say": [
+     {
+      "t": "Charity can go on after a person dies.",
+      "refs": [
+       "Sahih Muslim 1631"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that a person's deeds end at death except for three: ongoing charity, knowledge that people benefit from, and a righteous child who prays for them.",
+      "refs": [
+       "Sahih Muslim 1631"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1631": "When a man dies, his acts come to an end, but three, recurring charity, or knowledge (by which people) benefit, or a pious son, who prays for him (for the deceased)."
+    }
+   }
+  ]
+ },
+ {
+  "id": "hajj",
+  "opening": [
+   {
+    "t": "Hajj is a duty to Allah for whoever is able to make the journey, and one of the five things Islam is based on.",
+    "refs": [
+     "3:97",
+     "Sahih al-Bukhari 8"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) said that the reward of an accepted hajj is nothing except Paradise.",
+    "refs": [
+     "Sahih al-Bukhari 1773"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "A duty on whoever is able",
+    "say": [
+     {
+      "t": "Allah says that hajj is owed to Him by whoever is able to find a way to the House.",
+      "refs": [
+       "3:97"
+      ]
+     },
+     {
+      "t": "When the Prophet (ﷺ) was asked if it was due every year, he did not say yes, and said that a yearly duty would be more than people could do.",
+      "refs": [
+       "Sahih Muslim 1337"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether someone able may delay it.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "3:97": "And [due] to Allah from the people is a pilgrimage to the House - for whoever is able to find thereto a way.",
+     "22:27": "And proclaim to the people the Hajj [pilgrimage]; they will come to you on foot and on every lean camel; they will come from every distant pass",
+     "Sahih Muslim 1337": "O people, Allah has made Hajj obligatory for you; so perform Hajj.",
+     "Sahih al-Bukhari 8": "Islam is based on (the following) five (principles)"
+    }
+   },
+   {
+    "label": "Ḥajj without obscenity or sin",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that whoever performs hajj for Allah, without sexual relations and without sin, returns as if newly born.",
+      "refs": [
+       "Sahih al-Bukhari 1521"
+      ]
+     },
+     {
+      "t": "Allah says that during hajj there is to be no sexual relations, no disobedience and no disputing.",
+      "refs": [
+       "2:197"
+      ]
+     }
+    ],
+    "words": {
+     "2:197": "whoever has made Hajj obligatory upon himself therein [by entering the state of ihram], there is [to be for him] no sexual relations and no disobedience and no disputing during Hajj.",
+     "Sahih al-Bukhari 1521": "does not do evil or sins then he will return (after Hajj free from all sins) as if he were born anew."
+    }
+   },
+   {
+    "label": "The reward of an accepted ḥajj",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that the reward of an accepted hajj (hajj mabrur) is nothing except Paradise.",
+      "refs": [
+       "Sahih al-Bukhari 1773"
+      ]
+     },
+     {
+      "t": "Asked which deed is best, he named faith in Allah and His Messenger, then jihad in Allah's cause, then an accepted hajj.",
+      "refs": [
+       "Sahih al-Bukhari 1519"
+      ]
+     },
+     {
+      "t": "He told Aishah that for women it is the best jihad.",
+      "refs": [
+       "Sahih al-Bukhari 1520"
+      ]
+     },
+     {
+      "t": "Scholars say fighting is for a ruler to decide, never for private people.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1773": "the reward of Hajj Mabrur (the one accepted by Allah) is nothing except Paradise.",
+     "Sahih al-Bukhari 1519": "He was then asked, \"Which is the next?\" He said, \"To perform Hajj-Mabrur. \"",
+     "Sahih al-Bukhari 1520": "The best Jihad (for women) is Hajj Mabrur."
+    }
+   },
+   {
+    "label": "Ḥajj on behalf of another",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) allowed a woman to perform hajj for her father, who was too old and weak to sit firmly on a mount.",
+      "refs": [
+       "Sahih al-Bukhari 1513"
+      ]
+     },
+     {
+      "t": "He told another to do it for her mother, who died before a hajj she had vowed, and called it a debt owed to Allah.",
+      "refs": [
+       "Sahih al-Bukhari 1852"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether one must first have performed one's own hajj.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1513": "he is old and weak, and he cannot sit firm on the Mount; may I perform Hajj on his behalf?\" The Prophet (ﷺ) replied, \"Yes, you may.\"",
+     "Sahih al-Bukhari 1852": "Perform Hajj on her behalf. Had there been a debt on your mother, would you have paid it or not? So, pay Allah's debt as He has more right to be paid."
+    }
+   },
+   {
+    "label": "The reward of ʿumrah",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) told a woman who had missed hajj that umrah in Ramadan equals hajj in reward.",
+      "refs": [
+       "Sahih al-Bukhari 1782"
+      ]
+     },
+     {
+      "t": "Scholars explain this as equal in reward, not as taking the place of the duty of hajj.",
+      "refs": []
+     },
+     {
+      "t": "He also said that hajj and umrah, done in turn, remove poverty and sins, as a bellows removes filth from metal.",
+      "refs": [
+       "Jami` at-Tirmidhi 810"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1782": "Perform `Umra when Ramadan comes, for `Umra in Ramadan is equal to Hajj (in reward)",
+     "Jami` at-Tirmidhi 810": "Alternate between Hajj and Umrah; for those two remove poverty and sins just as the bellows removes filth from iron, gold, and silver"
+    }
+   }
+  ]
+ },
+ {
+  "id": "rites-of-hajj",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) told people to learn the rites of hajj from him.",
+    "refs": [
+     "Sahih Muslim 1297"
+    ]
+   },
+   {
+    "t": "They include standing at Arafah, stopping at Muzdalifah, stoning, sacrifice, shaving the head, and walking around the Kaaba and between Safa and Marwah.",
+    "refs": [
+     "Jami` at-Tirmidhi 889",
+     "Sahih al-Bukhari 1672",
+     "Sahih al-Bukhari 1736",
+     "Sahih al-Bukhari 1616"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Learning the rites from the Prophet",
+    "say": [
+     {
+      "t": "The rites of hajj are learned from what the Prophet (ﷺ) did.",
+      "refs": [
+       "Sahih Muslim 1297"
+      ]
+     },
+     {
+      "t": "While throwing the pebbles on the day of sacrifice, he told people to learn their rituals, saying he did not know whether he would perform hajj again.",
+      "refs": [
+       "Sahih Muslim 1297"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1297": "Learn your rituals (by seeing me performing them), for I do not know whether I would be performing Hajj after this Hajj of mine."
+    }
+   },
+   {
+    "label": "Entering iḥrām and the talbiyah",
+    "say": [
+     {
+      "t": "Pilgrims enter the sacred state (ihram) at the places the Prophet (ﷺ) fixed for each direction, or from where they set out if they live closer in.",
+      "refs": [
+       "Sahih al-Bukhari 1524"
+      ]
+     },
+     {
+      "t": "His talbiyah began “Labbayk Allahumma labbayk”, an answer to Allah's call that says He has no partner.",
+      "refs": [
+       "Sahih al-Bukhari 1549"
+      ]
+     },
+     {
+      "t": "Those with him entered ihram for umrah, for hajj, or for both.",
+      "refs": [
+       "Sahih al-Bukhari 1562"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1524": "whoever is living within these boundaries can assume Ihram from the place he starts, and the people of Mecca can assume Ihram from Mecca.",
+     "Sahih al-Bukhari 1549": "I respond to Your call O Allah, I respond to Your call, and I am obedient to Your orders, You have no partner",
+     "Sahih al-Bukhari 1562": "Some of us had assumed Ihram for `Umra only, some for both Hajj and `Umra, and others for Hajj only."
+    }
+   },
+   {
+    "label": "Ṭawāf and walking between Ṣafā and Marwah",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) went around the Kaaba seven times, the first three rounds at a quick pace, prayed two units (rakahs), then went between Safa and Marwah.",
+      "refs": [
+       "Sahih al-Bukhari 1616"
+      ]
+     },
+     {
+      "t": "Allah calls these two hills among His symbols.",
+      "refs": [
+       "2:158"
+      ]
+     },
+     {
+      "t": "Umar kissed the Black Stone because he had seen the Prophet do so, and said that it can neither benefit nor harm anyone.",
+      "refs": [
+       "Sahih al-Bukhari 1597"
+      ]
+     }
+    ],
+    "words": {
+     "22:29": "Then let them end their untidiness and fulfill their vows and perform Tawaf around the ancient House.",
+     "2:158": "Indeed, as-Safa and al-Marwah are among the symbols of Allah.",
+     "Sahih al-Bukhari 1616": "he used to do Ramal during the first three rounds, and in the last four rounds he used to walk; then after the Tawaf he used to offer two rak`at",
+     "Sahih al-Bukhari 1597": "I know that you are a stone and can neither benefit anyone nor harm anyone. Had I not seen Allah's Messenger (ﷺ) kissing you I would not have kissed you."
+    }
+   },
+   {
+    "label": "ʿArafah and Muzdalifah",
+    "say": [
+     {
+      "t": "At Arafat the Prophet (ﷺ) had it announced, “The Hajj is Arafah.”",
+      "refs": [
+       "Jami` at-Tirmidhi 889"
+      ]
+     },
+     {
+      "t": "Allah tells pilgrims to remember Him after they leave Arafat, and to ask His forgiveness.",
+      "refs": [
+       "2:198",
+       "2:199"
+      ]
+     },
+     {
+      "t": "When the Prophet reached Muzdalifah, he prayed Maghrib and then Isha, with no other prayer between them.",
+      "refs": [
+       "Sahih al-Bukhari 1672"
+      ]
+     }
+    ],
+    "words": {
+     "2:198": "when you depart from 'Arafat, remember Allah at al- Mash'ar al-Haram.",
+     "2:199": "Then depart from the place from where [all] the people depart and ask forgiveness of Allah. Indeed, Allah is Forgiving and Merciful.",
+     "Jami` at-Tirmidhi 889": "The Hajj is Arafah. Whoever came to Jam during the night, before the time of Fajr, then he has attended the Hajj.",
+     "Sahih al-Bukhari 1672": "he offered the (`Isha') prayer and he did not offer any prayer in between them (i.e. Maghrib and `Isha' prayers)."
+    }
+   },
+   {
+    "label": "Stoning, sacrifice and shaving",
+    "say": [
+     {
+      "t": "Ibn Umar threw seven pebbles at the first pillar (jamrah), saying Allahu akbar with each, then stoned the other two, as he had seen the Prophet (ﷺ) do.",
+      "refs": [
+       "Sahih al-Bukhari 1751"
+      ]
+     },
+     {
+      "t": "The Prophet prayed for mercy on those who shave their heads, then also on those who cut their hair short.",
+      "refs": [
+       "Sahih al-Bukhari 1727"
+      ]
+     },
+     {
+      "t": "When people unknowingly did these rites out of order, he said there was no harm.",
+      "refs": [
+       "Sahih al-Bukhari 1736"
+      ]
+     }
+    ],
+    "words": {
+     "2:203": "whoever hastens [his departure] in two days - there is no sin upon him; and whoever delays [until the third] - there is no sin upon him - for him who fears Allah.",
+     "Sahih al-Bukhari 1751": "Ibn `Umar used to do Rami of the Jamrat-ud-Dunya (the Jamra near to the Khaif mosque) with seven small stones and used to recite Takbir on throwing every pebble.",
+     "Sahih al-Bukhari 1727": "O Allah! Be merciful to those who get their head shaved,\" and on the fourth time he added, \"And to those who have their hair cut short.\"",
+     "Sahih al-Bukhari 1736": "when the Prophet (ﷺ) was asked about anything (about the ceremonies of Hajj) done before or after (its stated time) his reply was, \"Do it (now) and there is no harm.\""
+    }
+   },
+   {
+    "label": "The farewell ṭawāf and menstruation",
+    "say": [
+     {
+      "t": "A woman on her period does everything the pilgrims do, except walking around the Kaaba until she is clean.",
+      "refs": [
+       "Sahih al-Bukhari 305"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said this to Aishah when she wept, telling her that Allah ordained it for all the daughters of Adam.",
+      "refs": [
+       "Sahih al-Bukhari 305"
+      ]
+     },
+     {
+      "t": "Pilgrims were told to make tawaf the last thing before leaving, but menstruating women were excused.",
+      "refs": [
+       "Sahih al-Bukhari 1755"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1755": "The people were ordered to perform the Tawaf of the Ka`ba (Tawaf-al-Wada`) as the lastly thing, before leaving (Mecca), except the menstruating women who were excused.",
+     "Sahih al-Bukhari 305": "do what all the pilgrims do except that you do not perform the Tawaf round the Ka`ba till you are clean."
+    }
+   }
+  ]
+ },
+ {
+  "id": "ihram-restrictions",
+  "opening": [
+   {
+    "t": "In ihram a pilgrim keeps away from sexual relations, sin and disputing, from hunting on land, and from scented clothing.",
+    "refs": [
+     "2:197",
+     "5:96",
+     "Sahih al-Bukhari 1838"
+    ]
+   },
+   {
+    "t": "A man does not wear a shirt, trousers or headgear; a woman does not cover her face or wear gloves.",
+    "refs": [
+     "Sahih al-Bukhari 1838"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "No intimacy, sin or quarrelling",
+    "say": [
+     {
+      "t": "Allah says that whoever has entered ihram for hajj must have no sexual relations, no disobedience and no disputing during it.",
+      "refs": [
+       "2:197"
+      ]
+     },
+     {
+      "t": "He adds that He knows whatever good people do, and that the best provision is fear of Him (taqwa).",
+      "refs": [
+       "2:197"
+      ]
+     }
+    ],
+    "words": {
+     "2:197": "there is [to be for him] no sexual relations and no disobedience and no disputing during Hajj. And whatever good you do - Allah knows it."
+    }
+   },
+   {
+    "label": "Clothing and perfume",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said a man in ihram wears no shirt, trousers, headgear or hooded cloak, and a woman does not cover her face or wear gloves.",
+      "refs": [
+       "Sahih al-Bukhari 1838"
+      ]
+     },
+     {
+      "t": "He told a man to wash his perfume off three times; Aishah said she used to scent the Prophet when he was about to enter ihram.",
+      "refs": [
+       "Sahih al-Bukhari 1536",
+       "Sahih al-Bukhari 1539"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether perfume put on before ihram may remain.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1838": "do not wear anything perfumed with Wars or saffron, and the Muhrima (a woman in the state of Ihram) should not cover her face, or wear gloves.",
+     "Sahih al-Bukhari 1265": "neither perfume him, nor cover his head, for he will be resurrected on the Day of Resurrection saying, 'Labbaik,' (i.e. like a pilgrim).",
+     "Sahih al-Bukhari 1536": "Wash the perfume off your body thrice and take off the cloak and do the same in 'Umra as you do in Hajj.",
+     "Sahih al-Bukhari 1539": "I used to scent Allah's Messenger (ﷺ) when he wanted to assume Ihram and also on finishing Ihram before the Tawaf round the Ka`ba"
+    }
+   },
+   {
+    "label": "Hunting and killing game",
+    "say": [
+     {
+      "t": "Game from the land is forbidden in ihram, and game from the sea is lawful.",
+      "refs": [
+       "5:96"
+      ]
+     },
+     {
+      "t": "Allah says whoever kills game in ihram intentionally owes an equivalent animal as an offering, or feeding the needy, or the like of that in fasting.",
+      "refs": [
+       "5:95"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said five harmful animals may be killed in the sanctuary: the crow, kite, scorpion, mouse and rabid dog.",
+      "refs": [
+       "Sahih al-Bukhari 1829"
+      ]
+     }
+    ],
+    "words": {
+     "5:95": "do not kill game while you are in the state of ihram.",
+     "5:96": "forbidden to you is game from the land as long as you are in the state of ihram.",
+     "Sahih al-Bukhari 1825": "the Prophet (ﷺ) said to him, \"I have only returned it because I am Muhrim.\"",
+     "Sahih al-Bukhari 1829": "Five kinds of animals are harmful and could be killed in the Haram (Sanctuary). These are: the crow, the kite, the scorpion, the mouse and the rabid dog."
+    }
+   },
+   {
+    "label": "Shaving the head and its ransom",
+    "say": [
+     {
+      "t": "Allah says not to shave the head until the sacrificial animal reaches its place; whoever must shave because of illness or an ailment of the head owes a ransom (fidyah) of fasting, charity or sacrifice.",
+      "refs": [
+       "2:196"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told Kab, who was troubled by lice, to shave, then fast three days, feed six poor people or sacrifice a sheep.",
+      "refs": [
+       "Sahih al-Bukhari 1814"
+      ]
+     }
+    ],
+    "words": {
+     "2:196": "whoever among you is ill or has an ailment of the head [making shaving necessary must offer] a ransom of fasting [three days] or charity or sacrifice.",
+     "Sahih al-Bukhari 1814": "Have your head shaved and then either fast three days or feed six poor persons or slaughter one sheep as a sacrifice."
+    }
+   },
+   {
+    "label": "Marrying while in iḥrām",
+    "say": [
+     {
+      "t": "Uthman reported that the Prophet (ﷺ) said a person in ihram must not marry, arrange another's marriage, or propose.",
+      "refs": [
+       "Sahih Muslim 1409a"
+      ]
+     },
+     {
+      "t": "Ibn Abbas reported that the Prophet himself married Maymunah while in ihram.",
+      "refs": [
+       "Sahih al-Bukhari 1837"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether a marriage may be contracted in ihram.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1409a": "A Muhrim must neither marry himself, nor arrange the marriage of another one, nor should he make the proposal of marriage.",
+     "Sahih al-Bukhari 1837": "The Prophet (ﷺ) married Maimuna while he was in the state of Ihram, (only the ceremonies of marriage were held)."
+    }
+   },
+   {
+    "label": "Bathing and cupping in iḥrām",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) washed his head while in ihram.",
+      "refs": [
+       "Sahih al-Bukhari 1840"
+      ]
+     },
+     {
+      "t": "Abu Ayyub showed how, having water poured on his own head and rubbing it with his hands, and said he had seen the Prophet do the same.",
+      "refs": [
+       "Sahih al-Bukhari 1840"
+      ]
+     },
+     {
+      "t": "Ibn Abbas reported that he was also cupped in ihram.",
+      "refs": [
+       "Sahih al-Bukhari 1835"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1840": "rubbed his head with his hands by bringing them from back to front and from front to back and said, \"I saw the Prophet (ﷺ) doing like this.\"",
+     "Sahih al-Bukhari 1835": "Allah's Messenger (ﷺ) was cupped while he was in a state of Ihram."
+    }
+   }
+  ]
+ },
+ {
+  "id": "dhul-hijjah",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said that good deeds are never more beloved to Allah than in the first ten days of Dhul Hijjah.",
+    "refs": [
+     "Jami` at-Tirmidhi 757",
+     "Sahih al-Bukhari 969"
+    ]
+   },
+   {
+    "t": "There is no day, he said, when more people are set free from Hell than the Day of Arafah.",
+    "refs": [
+     "Sahih Muslim 1348"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "No days are better for good deeds",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that no good deeds on other days are better than those done in the first ten days of Dhul Hijjah.",
+      "refs": [
+       "Sahih al-Bukhari 969"
+      ]
+     },
+     {
+      "t": "Asked if that included jihad, he said not even jihad, except for a man who goes out with his life and wealth and returns with neither.",
+      "refs": [
+       "Sahih al-Bukhari 969",
+       "Jami` at-Tirmidhi 757"
+      ]
+     },
+     {
+      "t": "Scholars say fighting is for a ruler to decide, never for private people.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 969": "No good deeds done on other days are superior to those done on these (first ten days of Dhul Hijja).",
+     "Jami` at-Tirmidhi 757": "There are no days in which righteous deeds are more beloved to Allah than those ten days."
+    }
+   },
+   {
+    "label": "The ten nights and the known days",
+    "say": [
+     {
+      "t": "Allah swears by ten nights, and speaks of “known days” when people mention His name over the animals He provided, eat from them and feed the poor.",
+      "refs": [
+       "89:2",
+       "22:28"
+      ]
+     },
+     {
+      "t": "Scholars often explain the ten nights as the first ten of Dhul Hijjah.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "89:2": "And [by] ten nights",
+     "22:28": "mention the name of Allah on known days over what He has provided for them of [sacrificial] animals. So eat of them and feed the miserable and poor."
+    }
+   },
+   {
+    "label": "The day of ʿArafah",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that on no day does Allah free more people from Hell than on the Day of Arafah, and that the best supplication is that of this day.",
+      "refs": [
+       "Sahih Muslim 1348",
+       "Jami` at-Tirmidhi 3585"
+      ]
+     },
+     {
+      "t": "He hoped that fasting it would bring forgiveness for the year before it and the year after it.",
+      "refs": [
+       "Jami` at-Tirmidhi 749"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether a pilgrim at Arafah should fast it.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1348": "There is no day when God sets free more servants from Hell than the Day of 'Arafa.",
+     "Jami` at-Tirmidhi 749": "Fast the Day of Arafah, for indeed I anticipate that Allah will forgive (the sins) of the year after it, and the year before it.",
+     "Sahih al-Bukhari 45": "This day I have perfected your religion For you, completed My favor upon you, And have chosen for you Islam as your religion.",
+     "Jami` at-Tirmidhi 3585": "The best of supplication is the supplication of the Day of `Arafah."
+    }
+   },
+   {
+    "label": "Fasting the first nine days",
+    "say": [
+     {
+      "t": "One of the wives of the Prophet (ﷺ) reported that he used to fast the first nine days of Dhul Hijjah.",
+      "refs": [
+       "Sunan Abi Dawud 2437"
+      ]
+     },
+     {
+      "t": "Aishah said she never saw him fasting in the ten days.",
+      "refs": [
+       "Sahih Muslim 1176a"
+      ]
+     },
+     {
+      "t": "Scholars explain this as each of them telling what she herself knew.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 2437": "The Messenger of Allah (ﷺ) used to fast the first nine days of Dhul-Hijjah",
+     "Sahih Muslim 1176a": "I never saw the Messenger of Allah (ﷺ) fasting in the ten days of Dhu'I-Hijja."
+    }
+   },
+   {
+    "label": "The day of sacrifice and after",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that the Day of Arafah, the day of sacrifice and the days of tashriq are a festival for Muslims, days of eating and drinking.",
+      "refs": [
+       "Sunan Abi Dawud 2419"
+      ]
+     },
+     {
+      "t": "He called the day of sacrifice the greatest day in Allah's sight.",
+      "refs": [
+       "Sunan Abi Dawud 1765"
+      ]
+     },
+     {
+      "t": "Allah tells pilgrims to remember Him during numbered days.",
+      "refs": [
+       "2:203"
+      ]
+     },
+     {
+      "t": "Scholars explain this, for the Day of Arafah, as about the pilgrims there.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "2:203": "And remember Allah during [specific] numbered days.",
+     "Sunan Abi Dawud 2419": "The day of Arafah, the day of sacrifice, the days of tashriq are (the days of) our festival, O people of Islam. These are the days of eating and drinking.",
+     "Sunan Abi Dawud 1765": "The greatest day in Allah's sight is the day of sacrifice and next the day of resting"
+    }
+   },
+   {
+    "label": "For one who intends to sacrifice",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that someone who has an animal to sacrifice should not cut their hair or trim their nails once Dhul Hijjah begins, until the animal has been sacrificed.",
+      "refs": [
+       "Sahih Muslim 1977g"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether this is required or only recommended.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1977g": "he should not get his hair cut or nails trimmed until he has sacrificed the animal."
+    }
+   }
+  ]
+ },
+ {
+  "id": "reciting-quran",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said that the best of you are those who learn the Quran and teach it.",
+    "refs": [
+     "Sahih al-Bukhari 5027"
+    ]
+   },
+   {
+    "t": "Whoever recites it with great difficulty has a double reward, and every letter is rewarded tenfold.",
+    "refs": [
+     "Sahih al-Bukhari 4937",
+     "Jami` at-Tirmidhi 2910"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Learning and teaching it",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that the best of you are those who learn the Quran and teach it.",
+      "refs": [
+       "Sahih al-Bukhari 5027"
+      ]
+     },
+     {
+      "t": "Someone who has mastered it will be with the noble, righteous scribes, and someone who works at it and recites it with great difficulty will have a double reward.",
+      "refs": [
+       "Sahih al-Bukhari 4937"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5027": "The best among you (Muslims) are those who learn the Qur'an and teach it.",
+     "Sahih al-Bukhari 4937": "such a person exerts himself to learn the Qur'an by heart, and recites it with great difficulty, will have a double reward."
+    }
+   },
+   {
+    "label": "The reward of reciting it",
+    "say": [
+     {
+      "t": "Every letter is rewarded tenfold; the Prophet (ﷺ) said that Alif Lam Mim is not one letter but three.",
+      "refs": [
+       "Jami` at-Tirmidhi 2910"
+      ]
+     },
+     {
+      "t": "He said the Quran will come on the Day of Resurrection as an intercessor for those who recite it.",
+      "refs": [
+       "Sahih Muslim 804a"
+      ]
+     },
+     {
+      "t": "One devoted to it will be told to recite and ascend, up to the last verse he recites.",
+      "refs": [
+       "Sunan Abi Dawud 1464"
+      ]
+     }
+    ],
+    "words": {
+     "35:29": "those who recite the Book of Allah and establish prayer and spend [in His cause] out of what We have provided them, secretly and publicly, [can] expect a profit that will never perish",
+     "Jami` at-Tirmidhi 2910": "I do not say that Alif Lam Mim is a letter, but Alif is a letter, Lam is a letter and Mim is a letter",
+     "Sahih Muslim 804a": "Recite the Qur'an, for on the Day of Resurrection it will come as an intercessor for those who recite It.",
+     "Sunan Abi Dawud 1464": "One who was devoted to the Qur'an will be told to recite, ascend and recite carefully as he recited carefully when he was in the world",
+     "Sahih al-Bukhari 5020": "The example of him (a believer) who recites the Qur'an is like that of a citron which tastes good and smells good."
+    }
+   },
+   {
+    "label": "Reciting it slowly, well and with thought",
+    "say": [
+     {
+      "t": "Allah says to recite the Quran at a measured pace, and that He revealed it so that people might reflect on its verses.",
+      "refs": [
+       "73:4",
+       "38:29"
+      ]
+     },
+     {
+      "t": "He says to seek refuge in Him from Satan before reciting, and to listen closely when it is recited.",
+      "refs": [
+       "16:98",
+       "7:204"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said to beautify it with your voices.",
+      "refs": [
+       "Sunan Abi Dawud 1468"
+      ]
+     }
+    ],
+    "words": {
+     "73:4": "recite the Qur'an with measured recitation.",
+     "38:29": "[This is] a blessed Book which We have revealed to you, [O Muhammad], that they might reflect upon its verses",
+     "16:98": "when you recite the Qur'an, [first] seek refuge in Allah from Satan, the expelled [from His mercy].",
+     "7:204": "when the Qur'an is recited, then listen to it and pay attention that you may receive mercy.",
+     "Sunan Abi Dawud 1468": "Beautify the Qur'an with your voices."
+    }
+   },
+   {
+    "label": "Keeping what you have memorised",
+    "say": [
+     {
+      "t": "Memorized verses slip away easily unless they are kept up.",
+      "refs": [
+       "Sahih al-Bukhari 5033",
+       "Sahih al-Bukhari 5031"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that someone who knows the Quran by heart is like the owner of tied camels: if he keeps them tied he will control them, and if he releases them they will run away.",
+      "refs": [
+       "Sahih al-Bukhari 5031"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5033": "Commit yourself to the Qur'an, for by Him in whose Hand is my soul, it is surely more prone to break away than a camel in its bind.",
+     "Sahih al-Bukhari 5031": "If he keeps them tied, he will control them, but if he releases them, they will run away."
+    }
+   },
+   {
+    "label": "How much to recite",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) told Abdullah bin Amr to recite the whole Quran in one month.",
+      "refs": [
+       "Sahih al-Bukhari 5054"
+      ]
+     },
+     {
+      "t": "When he said he was able to do more, the Prophet told him seven days, and not less than that.",
+      "refs": [
+       "Sahih al-Bukhari 5054"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether finishing it faster is disliked.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5054": "Then finish the recitation of the Qur'an in seven days, and do not finish it in less than this period."
+    }
+   }
+  ]
+ },
+ {
+  "id": "virtues-of-surahs",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) called al-Fatihah the most superior surah in the Quran and said that al-Ikhlas equals a third of it.",
+    "refs": [
+     "Sahih al-Bukhari 5006",
+     "Sahih al-Bukhari 5013"
+    ]
+   },
+   {
+    "t": "He praised Ubayy bin Kab for naming Ayat al-Kursi as its greatest verse.",
+    "refs": [
+     "Sahih Muslim 810"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Sūrah al-Fātiḥah",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) called al-Fatihah the most superior surah in the Quran, with its seven repeated verses.",
+      "refs": [
+       "Sahih al-Bukhari 5006"
+      ]
+     },
+     {
+      "t": "He said that a prayer without it is deficient, and he related that Allah answers His servant as each part of it is recited.",
+      "refs": [
+       "Sahih Muslim 395a"
+      ]
+     },
+     {
+      "t": "An angel called it one of two lights given to no prophet before him.",
+      "refs": [
+       "Sahih Muslim 806"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5006": "Shall I not teach you the most superior Surah in the Qur'an?\" He said, '(It is), 'Praise be to Allah, the Lord of the worlds. ' (i.e., Surat Al-Fatiha)",
+     "Sahih Muslim 395a": "I have divided the prayer into two halves between Me and My servant, and My servant will receive what he asks.",
+     "Sahih Muslim 806": "Rejoice in two lights given to you which have not been given to any prophet before you: Fatihat al-Kitab and the concluding verses of Surah al-Baqara."
+    }
+   },
+   {
+    "label": "Āyat al-Kursī",
+    "say": [
+     {
+      "t": "Ubayy bin Kab named this as the greatest verse in the Quran, and the Prophet (ﷺ) praised his answer.",
+      "refs": [
+       "Sahih Muslim 810"
+      ]
+     },
+     {
+      "t": "Abu Hurairah was told by a thief that whoever recites it at bedtime has a guard from Allah until morning; the Prophet said the thief was a satan, a liar who had told the truth.",
+      "refs": [
+       "Sahih al-Bukhari 5010"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 810": "I said: Allah, there is no god but He, the Living, the Eternal. Thereupon he struck me on my breast and said: May knowledge be pleasant for you",
+     "Sahih al-Bukhari 5010": "When you go to your bed, recite Ayat-al-Kursi, (2.255) for then there will be a guard from Allah who will protect you all night long",
+     "2:255": "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep."
+    }
+   },
+   {
+    "label": "The last two verses of al-Baqarah",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that whoever recites these two verses at night, they will be enough for him.",
+      "refs": [
+       "Sahih al-Bukhari 5009"
+      ]
+     },
+     {
+      "t": "In them the believers say “We hear and we obey” and ask for pardon and mercy, and Allah says that He does not charge a soul beyond its capacity.",
+      "refs": [
+       "2:285",
+       "2:286"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5009": "If somebody recited the last two Verses of Surat Al-Baqara at night, that will be sufficient for him.",
+     "2:285": "We hear and we obey. [We seek] Your forgiveness, our Lord, and to You is the [final] destination.",
+     "2:286": "Allah does not charge a soul except [with that within] its capacity."
+    }
+   },
+   {
+    "label": "Al-Ikhlāṣ, al-Falaq and an-Nās",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) swore that al-Ikhlas is equal to one third of the Quran.",
+      "refs": [
+       "Sahih al-Bukhari 5013"
+      ]
+     },
+     {
+      "t": "Every night he recited it with al-Falaq and an-Nas, blew over his cupped hands and passed them over his body, three times.",
+      "refs": [
+       "Sahih al-Bukhari 5017"
+      ]
+     },
+     {
+      "t": "He said the like of al-Falaq and an-Nas had never been seen.",
+      "refs": [
+       "Sahih Muslim 814a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5013": "By Him in Whose Hand my life is, this Surah is equal to one-third of the Qur'an!",
+     "Sahih al-Bukhari 5017": "he used to cup his hands together and blow over it after reciting Surat Al-Ikhlas, Surat Al-Falaq and Surat An-Nas",
+     "Sahih Muslim 814a": "What wonderful verses have been sent down today. the like of which has never been seen!"
+    }
+   },
+   {
+    "label": "Al-Kahf and al-Mulk",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that whoever learns the first ten verses of al-Kahf by heart will be protected from the Dajjal (the false messiah).",
+      "refs": [
+       "Sahih Muslim 809a"
+      ]
+     },
+     {
+      "t": "He also said that al-Mulk, a surah of thirty verses, intercedes for a person until he is forgiven.",
+      "refs": [
+       "Jami` at-Tirmidhi 2891"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 809a": "If anyone learns by heart the first ten verses of the Surah al-Kahf, he will be protected from the Dajjal.",
+     "Jami` at-Tirmidhi 2891": "Indeed there is a Surah in the Qur'an of thirty Ayat, which intercedes for a man until he is forgiven."
+    }
+   },
+   {
+    "label": "Al-Baqarah and Āl ʿImrān",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that al-Baqarah and Al Imran will come on the Day of Resurrection like two clouds, or two flocks of birds, pleading for those who recite them.",
+      "refs": [
+       "Sahih Muslim 804a"
+      ]
+     },
+     {
+      "t": "He said that holding to al-Baqarah is a blessing and leaving it a cause of grief, and that Satan runs away from a house where it is recited.",
+      "refs": [
+       "Sahih Muslim 804a",
+       "Sahih Muslim 780"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 804a": "on the Day of Resurrection they will come as two clouds or two shades, or two flocks of birds in ranks, pleading for those who recite them.",
+     "Sahih Muslim 780": "Satan runs away from the house in which Surah Baqara is recited."
+    }
+   }
+  ]
+ },
+ {
+  "id": "supplication",
+  "opening": [
+   {
+    "t": "Allah says, “I am near”, and that He responds to whoever calls on Him.",
+    "refs": [
+     "2:186"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) said that He grants what a Muslim asks or turns away a like harm, unless it is for something sinful or for cutting family ties.",
+    "refs": [
+     "Jami` at-Tirmidhi 3573"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Allah is near and answers",
+    "say": [
+     {
+      "t": "Allah is near and responds: He says so Himself about anyone who calls on Him.",
+      "refs": [
+       "2:186"
+      ]
+     },
+     {
+      "t": "He is the one who answers the desperate person and removes evil.",
+      "refs": [
+       "27:62"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that our Lord is generous, and is ashamed to turn away empty the hands His servant raises to Him.",
+      "refs": [
+       "Sunan Abi Dawud 1488"
+      ]
+     }
+    ],
+    "words": {
+     "2:186": "indeed I am near. I respond to the invocation of the supplicant when he calls upon Me.",
+     "40:60": "And your Lord says, \"Call upon Me; I will respond to you.\"",
+     "27:62": "Is He [not best] who responds to the desperate one when he calls upon Him and removes evil",
+     "Sunan Abi Dawud 1479": "Supplication (du'a') is itself the worship.",
+     "Sunan Abi Dawud 1488": "Your Lord is munificent and generous, and is ashamed to turn away empty the hands of His servant when he raises them to Him."
+    }
+   },
+   {
+    "label": "How to ask",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) taught people to praise Allah first, then ask for blessings on him, then ask for whatever they wish.",
+      "refs": [
+       "Sunan Abi Dawud 1481"
+      ]
+     },
+     {
+      "t": "Allah says to call on Him humbly and privately, and by His best names.",
+      "refs": [
+       "7:55",
+       "7:180"
+      ]
+     },
+     {
+      "t": "The Prophet said to ask with determination, without adding “if You wish”.",
+      "refs": [
+       "Sahih al-Bukhari 6339"
+      ]
+     }
+    ],
+    "words": {
+     "7:55": "Call upon your Lord in humility and privately; indeed, He does not like transgressors.",
+     "7:180": "And to Allah belong the best names, so invoke Him by them.",
+     "Sunan Abi Dawud 1481": "he should mention the exaltation of his Lord in the beginning and praise Him; he should then invoke blessings on the Prophet (ﷺ); thereafter he should supplicate Allah for anything he wishes.",
+     "Sahih al-Bukhari 6339": "he should always appeal to Allah with determination, for nobody can force Allah to do something against His Will."
+    }
+   },
+   {
+    "label": "When it is most likely answered",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that in the last third of every night our Lord comes down to the nearest heaven and says, “Is there anyone to ask Me, so that I may grant him his request?”",
+      "refs": [
+       "Sahih al-Bukhari 1145"
+      ]
+     },
+     {
+      "t": "He also named prostration and, for a Muslim in prayer, a short hour on Friday.",
+      "refs": [
+       "Sahih Muslim 482",
+       "Sahih al-Bukhari 935"
+      ]
+     },
+     {
+      "t": "Anas reported that supplication between the adhan and the iqamah is not rejected.",
+      "refs": [
+       "Sunan Abi Dawud 521"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1145": "Is there anyone to ask Me, so that I may grant him his request? Is there anyone seeking My forgiveness, so that I may forgive him?",
+     "Sahih Muslim 482": "The nearest a servant comes to his Lord is when he is prostrating himself, so make supplication (in this state).",
+     "Sunan Abi Dawud 521": "The supplication made between the adhan and the iqamah is not rejected.",
+     "Sahih al-Bukhari 935": "There is an hour (opportune time) on Friday and if a Muslim gets it while praying and asks something from Allah, then Allah will definitely meet his demand."
+    }
+   },
+   {
+    "label": "When the answer seems slow",
+    "say": [
+     {
+      "t": "The answer may come in a form that was not asked for.",
+      "refs": [
+       "Jami` at-Tirmidhi 3573"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that Allah grants what a Muslim asks or turns away a like harm, unless it is for something sinful or for cutting family ties.",
+      "refs": [
+       "Jami` at-Tirmidhi 3573"
+      ]
+     },
+     {
+      "t": "He also said that a supplication is granted if the person does not grow impatient and say it was not.",
+      "refs": [
+       "Sahih al-Bukhari 6340"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6340": "The invocation of anyone of you is granted (by Allah) if he does not show impatience (by saying, \"I invoked Allah but my request has not been granted.\")",
+     "Jami` at-Tirmidhi 3573": "Allah grants it to him, or he turns away from him the like of it in evil; as long as he does not supplicate for something sinful, or the severing of the ties of kinship."
+    }
+   },
+   {
+    "label": "What stands in its way",
+    "say": [
+     {
+      "t": "Living on what is unlawful stands in the way of an answer.",
+      "refs": [
+       "Sahih Muslim 1015"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) described a worn-out traveler raising his hands and calling “O Lord”, while his food, drink and clothes were unlawful, and asked how he could be answered.",
+      "refs": [
+       "Sahih Muslim 1015"
+      ]
+     },
+     {
+      "t": "Scholars explain this as a warning, not as saying that such a person can never be answered.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1015": "his diet is unlawful, his drink is unlawful, and his clothes are unlawful and his nourishment is unlawful. How can then his supplication be accepted?"
+    }
+   },
+   {
+    "label": "The Prophet's most frequent supplication",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) most often asked Allah for good in this world, good in the Hereafter, and safety from the Fire.",
+      "refs": [
+       "Sahih al-Bukhari 6389"
+      ]
+     },
+     {
+      "t": "Allah quotes the same supplication in the Quran, so asking for good in this life has its place beside asking for the next.",
+      "refs": [
+       "2:201"
+      ]
+     }
+    ],
+    "words": {
+     "2:201": "Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire.",
+     "Sahih al-Bukhari 6389": "Give to us in the world that which is good and in the Hereafter that which is good, and save us from the torment of the Fire."
+    }
+   }
+  ]
+ },
+ {
+  "id": "morning-evening-dhikr",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said that the phrases dearest to Allah are Subhan Allah, Alhamdulillah, La ilaha illa Allah and Allahu Akbar.",
+    "refs": [
+     "Sahih Muslim 2137"
+    ]
+   },
+   {
+    "t": "He taught words of remembrance for after every prayer, for morning and evening, and for bedtime.",
+    "refs": [
+     "Sahih Muslim 597a",
+     "Sahih Muslim 2692",
+     "Sahih al-Bukhari 6318"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The words Allah loves most",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said the four phrases dearest to Allah are Subhan Allah, Alhamdulillah, La ilaha illa Allah and Allahu Akbar.",
+      "refs": [
+       "Sahih Muslim 2137"
+      ]
+     },
+     {
+      "t": "Whoever says Subhan Allah wa bihamdihi a hundred times a day is forgiven his sins, even if they are like the foam of the sea.",
+      "refs": [
+       "Sahih al-Bukhari 6405"
+      ]
+     },
+     {
+      "t": "He called La hawla wa la quwwata illa billah one of the treasures of Paradise.",
+      "refs": [
+       "Sahih al-Bukhari 6384"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2137": "The dearest phrases to Allah are four: Subhan Allah (Hallowed be Allah), Al-Hamdulillah (Praise be to Allah), La ilaha illa-Allah (There is no deity but Allah), Allahu Akbar (Allah is Greater).",
+     "Sahih al-Bukhari 6406": "they are very heavy in the balance and are very dear to The Beneficent (Allah), and they are, 'Subhan Allah Al- `Azim and 'Subhan Allah wa bihamdihi.'",
+     "Sahih al-Bukhari 6405": "Whoever says, 'Subhan Allah wa bihamdihi,' one hundred times a day, will be forgiven all his sins even if they were as much as the foam of the sea.",
+     "Sahih al-Bukhari 6403": "Whoever says: \"La ilaha illal-lah wahdahu la sharika lahu, lahu-l-mulk wa lahul- hamd wa huwa 'ala kulli shai'in qadir,\" one hundred times will get the same reward as given for manumitting ten slaves",
+     "Sahih al-Bukhari 6384": "Shall I tell you a word which is one of the treasures of Paradise? It is: La haul a wala quwwata illa bil-lah."
+    }
+   },
+   {
+    "label": "After the prayer",
+    "say": [
+     {
+      "t": "After every prayer, glorify Allah, praise Him and declare His greatness thirty-three times each, then complete the hundred with words that begin “There is no god but Allah”.",
+      "refs": [
+       "Sahih Muslim 597a"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that whoever does this is forgiven, even if his sins are like the foam of the sea.",
+      "refs": [
+       "Sahih Muslim 597a"
+      ]
+     },
+     {
+      "t": "He himself asked forgiveness three times on finishing the prayer.",
+      "refs": [
+       "Sahih Muslim 591"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 597a": "If anyone extols Allah after every prayer thirty-three times, and praises Allah thirty-three times, and declares His Greatness thirty-three times, ninety-nine times in all",
+     "Sahih Muslim 591": "O Allah! Thou art Peace, and peace comes from Thee; Blessed art Thou, O Possessor of Glory and Honour.",
+     "Sahih al-Bukhari 844": "There is no Deity but Allah, Alone, no Partner to Him. His is the Kingdom and all praise, and Omnipotent is he."
+    }
+   },
+   {
+    "label": "Morning and evening",
+    "say": [
+     {
+      "t": "Allah says to remember Him often, and to exalt Him morning and afternoon.",
+      "refs": [
+       "33:41",
+       "33:42"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that nothing will harm whoever says three times, morning and evening, words that begin “In the Name of Allah, who with His Name, nothing in the earth or the heavens can cause harm”.",
+      "refs": [
+       "Jami` at-Tirmidhi 3388"
+      ]
+     },
+     {
+      "t": "He also taught reciting the last three surahs three times.",
+      "refs": [
+       "Sunan Abi Dawud 5082"
+      ]
+     }
+    ],
+    "words": {
+     "33:42": "And exalt Him morning and afternoon.",
+     "33:41": "remember Allah with much remembrance",
+     "Jami` at-Tirmidhi 3388": "In the Name of Allah, who with His Name, nothing in the earth or the heavens can cause harm, and He is the Hearing, the Knowing",
+     "Sahih Muslim 2692": "He who recites in the morning and in the evening (these words):\" Exalted is Allah (He is free from imperfection) and all praise is due to Him\" one hundred times",
+     "Sunan Abi Dawud 5082": "Say: \"Say, He is Allah, One,\" and al-Mu'awwadhatan three times in the morning and evening; they will serve you for every purpose.",
+     "Sunan Abi Dawud 5068": "O Allah, by Thee we come to the morning, by Thee we come to the evening, by Thee are we resurrected."
+    }
+   },
+   {
+    "label": "Before sleep and on waking",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) told Ali and Fatimah to say Allahu Akbar, Subhan Allah and Alhamdulillah thirty-three times each at bedtime, as something better for them than a servant.",
+      "refs": [
+       "Sahih al-Bukhari 6318"
+      ]
+     },
+     {
+      "t": "He taught al-Bara to make wudu, lie on his right side, and make a supplication his last words.",
+      "refs": [
+       "Sahih al-Bukhari 6311"
+      ]
+     },
+     {
+      "t": "He confirmed that reciting Ayat al-Kursi in bed brings a guard from Allah until morning.",
+      "refs": [
+       "Sahih al-Bukhari 5010"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6312": "When the Prophet (ﷺ) went to bed, he would say: \"Bismika amutu wa ahya.\"",
+     "Sahih al-Bukhari 6311": "When you want to go to bed, perform ablution as you do for prayer, then lie down on your right side",
+     "Sahih al-Bukhari 6318": "say 'Allahu Akbar' thirty-three times, and 'Subhan Allah' thirty-three times, 'Al hamdu 'illah' thirty-three times, for that is better for you than a servant.",
+     "Sahih al-Bukhari 5010": "When you go to your bed, recite Ayat-al-Kursi, (2.255) for then there will be a guard from Allah who will protect you all night long"
+    }
+   }
+  ]
+ },
+ {
+  "id": "seeking-forgiveness",
+  "opening": [
+   {
+    "t": "Allah says that whoever does wrong and then seeks His forgiveness will find Him Forgiving and Merciful, and that no one should despair of His mercy.",
+    "refs": [
+     "4:110",
+     "39:53"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) himself asked for forgiveness more than seventy times a day.",
+    "refs": [
+     "Sahih al-Bukhari 6307"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Allah forgives whoever asks",
+    "say": [
+     {
+      "t": "Allah says that whoever does wrong and then seeks His forgiveness will find Him Forgiving and Merciful.",
+      "refs": [
+       "4:110"
+      ]
+     },
+     {
+      "t": "He tells those who have sinned against themselves not to despair, for He forgives all sins.",
+      "refs": [
+       "39:53"
+      ]
+     },
+     {
+      "t": "He promises forgiveness and gardens to those who remember Him after a sin, seek forgiveness and do not knowingly persist.",
+      "refs": [
+       "3:135",
+       "3:136"
+      ]
+     }
+    ],
+    "words": {
+     "4:110": "whoever does a wrong or wrongs himself but then seeks forgiveness of Allah will find Allah Forgiving and Merciful.",
+     "3:135": "remember Allah and seek forgiveness for their sins - and who can forgive sins except Allah? - and [who] do not persist in what they have done while they know.",
+     "3:136": "their reward is forgiveness from their Lord and gardens beneath which rivers flow [in Paradise], wherein they will abide eternally",
+     "39:53": "O My servants who have transgressed against themselves [by sinning], do not despair of the mercy of Allah. Indeed, Allah forgives all sins.",
+     "Jami` at-Tirmidhi 3540": "Were your sins to reach the clouds of the sky, then you sought forgiveness from Me, I would forgive you, and I would not mind.",
+     "Sahih Muslim 2749": "those people who would commit sin and seek forgiveness from Allah, and He would have pardoned them."
+    }
+   },
+   {
+    "label": "The best words for seeking forgiveness",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said the best way to ask for forgiveness (sayyid al-istighfar) begins, “O Allah, You are my Lord, there is none worthy of worship except You”, then admits one's sins and asks Him to forgive.",
+      "refs": [
+       "Sahih al-Bukhari 6306"
+      ]
+     },
+     {
+      "t": "Whoever says it with firm faith and dies that same day or night will be among the people of Paradise.",
+      "refs": [
+       "Sahih al-Bukhari 6306"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6306": "I acknowledge Your blessings upon me, and I admit my sins. So forgive me, for none forgives sins except You."
+    }
+   },
+   {
+    "label": "The Prophet's own practice",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that he asked Allah for forgiveness more than seventy times a day, and in another report that he sought repentance from Him a hundred times a day.",
+      "refs": [
+       "Sahih al-Bukhari 6307",
+       "Sahih Muslim 2702b"
+      ]
+     },
+     {
+      "t": "Ibn Umar said they counted him saying it a hundred times in one meeting: “My Lord, forgive me and pardon me.”",
+      "refs": [
+       "Sunan Abi Dawud 1516"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6307": "I ask for forgiveness from Allah and turn to Him in repentance more than seventy times a day.",
+     "Sahih Muslim 2702b": "O people, seek repentance from Allah. Verily, I seek repentance from Him a hundred times a day.",
+     "Sunan Abi Dawud 1516": "My Lord, forgive me and pardon me; Thou art the Pardoning and forgiving One",
+     "Sahih Muslim 591": "He begged forgiveness three times and said: O Allah! Thou art Peace, and peace comes from Thee"
+    }
+   },
+   {
+    "label": "What it brings in this life",
+    "say": [
+     {
+      "t": "Those who seek forgiveness and repent are promised good provision in this life.",
+      "refs": [
+       "11:3"
+      ]
+     },
+     {
+      "t": "Allah quotes prophets telling their people to ask His forgiveness, and He would send them rain, add to their strength and increase them in wealth and children.",
+      "refs": [
+       "11:52",
+       "71:10",
+       "71:11",
+       "71:12"
+      ]
+     },
+     {
+      "t": "Allah also says of a people that He would not punish them while they seek forgiveness.",
+      "refs": [
+       "8:33"
+      ]
+     }
+    ],
+    "words": {
+     "11:3": "Seek forgiveness of your Lord and repent to Him, [and] He will let you enjoy a good provision for a specified term",
+     "11:52": "ask forgiveness of your Lord and then repent to Him. He will send [rain from] the sky upon you in showers and increase you in strength [added] to your strength.",
+     "71:10": "Ask forgiveness of your Lord. Indeed, He is ever a Perpetual Forgiver.",
+     "71:11": "He will send [rain from] the sky upon you in [continuing] showers",
+     "71:12": "give you increase in wealth and children and provide for you gardens and provide for you rivers.",
+     "8:33": "Allah would not punish them while they seek forgiveness."
+    }
+   },
+   {
+    "label": "Before dawn and late in the night",
+    "say": [
+     {
+      "t": "Allah praises those who seek forgiveness in the hours before dawn.",
+      "refs": [
+       "51:18",
+       "3:17"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that when the last third of every night remains, our Lord comes down to the nearest heaven and says, “Is there anyone seeking My forgiveness, so that I may forgive him?”",
+      "refs": [
+       "Sahih al-Bukhari 1145"
+      ]
+     }
+    ],
+    "words": {
+     "51:18": "And in the hours before dawn they would ask forgiveness",
+     "3:17": "those who spend [in the way of Allah], and those who seek forgiveness before dawn.",
+     "Sahih al-Bukhari 1145": "Is there anyone to ask Me, so that I may grant him his request? Is there anyone seeking My forgiveness, so that I may forgive him?"
+    }
+   }
+  ]
+ },
+ {
+  "id": "salawat",
+  "opening": [
+   {
+    "t": "Allah tells the believers to ask for blessing and peace on the Prophet (ﷺ).",
+    "refs": [
+     "33:56"
+    ]
+   },
+   {
+    "t": "The Prophet said that Allah blesses ten times whoever asks a blessing on him once, and that these blessings reach him wherever people are.",
+    "refs": [
+     "Sahih Muslim 408",
+     "Sunan Abi Dawud 2042"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Allah's command to bless him",
+    "say": [
+     {
+      "t": "Allah says that He blesses the Prophet (ﷺ), that His angels ask blessing for him, and that the believers are to ask for blessing and peace on him.",
+      "refs": [
+       "33:56"
+      ]
+     }
+    ],
+    "words": {
+     "33:56": "O you who have believed, ask [Allah to confer] blessing upon him and ask [Allah to grant him] peace."
+    }
+   },
+   {
+    "label": "The reward for sending blessings on him",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that whoever asks a blessing on him once, Allah blesses ten times.",
+      "refs": [
+       "Sahih Muslim 408"
+      ]
+     },
+     {
+      "t": "When Ubayy bin Kab asked about giving all of his supplication to this, the Prophet said, “Then your problems would be solved and your sins would be forgiven.”",
+      "refs": [
+       "Jami` at-Tirmidhi 2457"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 408": "He who blesses me once, Allah would bless him ten times.",
+     "Jami` at-Tirmidhi 2457": "Should I make all of my Salat for you?' He said: 'Then your problems would be solved and your sins would be forgiven"
+    }
+   },
+   {
+    "label": "The wording he taught",
+    "say": [
+     {
+      "t": "Asked how to send blessings on him, the Prophet (ﷺ) taught words that begin “Allahumma salli ala Muhammad”.",
+      "refs": [
+       "Sahih al-Bukhari 6357"
+      ]
+     },
+     {
+      "t": "They ask Allah to send mercy and blessings on Muhammad and his family, as He sent them on Ibrahim and his family.",
+      "refs": [
+       "Sahih al-Bukhari 6357"
+      ]
+     },
+     {
+      "t": "Another wording he taught names his wives and offspring.",
+      "refs": [
+       "Sahih al-Bukhari 3369"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6357": "O Allah! Send Your Mercy on Muhammad and on the family of Muhammad, as You sent Your Mercy on Abraham and on the family of Abraham",
+     "Sahih al-Bukhari 3369": "Send Your Mercy on Muhammad and on his wives and on his off spring, as You sent Your Mercy on Abraham's family"
+    }
+   },
+   {
+    "label": "When to send them",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) asked for this after the adhan, often on Fridays, and before asking for one's own needs in supplication.",
+      "refs": [
+       "Sahih Muslim 384",
+       "Sunan Abi Dawud 1531",
+       "Sunan Abi Dawud 1481"
+      ]
+     },
+     {
+      "t": "He called stingy the person who hears him mentioned and does not do it, and prayed that such a person be humiliated.",
+      "refs": [
+       "Jami` at-Tirmidhi 3546",
+       "Jami` at-Tirmidhi 3545"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether it is required every time his name is heard.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih Muslim 384": "When you hear the Mu'adhdhin, repeat what he says, then invoke a blessing on me, for everyone who invokes a blessing on me will receive ten blessings from Allah",
+     "Sunan Abi Dawud 1531": "Among the most excellent of your days is Friday; so invoke many blessings on me on that day, for your blessing will be submitted to me.",
+     "Jami` at-Tirmidhi 3546": "The stingy person is the one before whom I am mentioned, and he does not send Salat upon me.",
+     "Sunan Abi Dawud 1481": "he should then invoke blessings on the Prophet (ﷺ); thereafter he should supplicate Allah for anything he wishes.",
+     "Jami` at-Tirmidhi 3545": "May the man before whom I am mentioned - and he does not send Salat upon me - be humiliated."
+    }
+   },
+   {
+    "label": "They reach him wherever you are",
+    "say": [
+     {
+      "t": "Blessings reach the Prophet (ﷺ) from anywhere: he said, “your blessings reach me wherever you may be”, and told people not to make his grave a place of festivity.",
+      "refs": [
+       "Sunan Abi Dawud 2042"
+      ]
+     },
+     {
+      "t": "He said that Allah has angels who travel the earth and bring him the greetings of peace (salam) of his community.",
+      "refs": [
+       "Sunan an-Nasa'i 1282"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 2042": "do not make my grave a place of festivity. But invoke blessings on me, for your blessings reach me wherever you may be.",
+     "Sunan an-Nasa'i 1282": "Allah (SWT) has angels who travel around on Earth conveying to me the Salams of my Ummah."
+    }
+   }
+  ]
+ },
+ {
+  "id": "moon-sighting",
+  "opening": [
+   {
+    "t": "Ramadan begins when its crescent is seen and ends when the next crescent is seen.",
+    "refs": [
+     "Sahih al-Bukhari 1909",
+     "Sahih al-Bukhari 1906"
+    ]
+   },
+   {
+    "t": "If the sky is overcast, the Prophet (ﷺ) said to complete thirty days of the month before.",
+    "refs": [
+     "Sahih al-Bukhari 1909",
+     "Sahih al-Bukhari 1907"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Fast and end the fast on seeing it",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said to start fasting on seeing the crescent and stop on seeing the next, and if the sky is overcast, to complete thirty days of Shaban.",
+      "refs": [
+       "Sahih al-Bukhari 1909"
+      ]
+     },
+     {
+      "t": "Allah calls the new moons measurements of time for people and for hajj.",
+      "refs": [
+       "2:189"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether astronomical calculation may take the place of sighting.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "2:185": "whoever sights [the new moon of] the month, let him fast it; and whoever is ill or on a journey - then an equal number of other days.",
+     "2:189": "They ask you, [O Muhammad], about the new moons. Say, \"They are measurements of time for the people and for Hajj.\"",
+     "Sahih al-Bukhari 1909": "Start fasting on seeing the crescent (of Ramadan), and give up fasting on seeing the crescent (of Shawwal), and if the sky is overcast (and you cannot see it), complete thirty days of Sha'ban.",
+     "Sahih al-Bukhari 1906": "Do not fast unless you see the crescent (of Ramadan), and do not give up fasting till you see the crescent (of Shawwal)"
+    }
+   },
+   {
+    "label": "Twenty-nine or thirty days",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that a month is sometimes twenty-nine days and sometimes thirty, speaking of his people as a nation that neither writes nor keeps accounts.",
+      "refs": [
+       "Sahih al-Bukhari 1913"
+      ]
+     },
+     {
+      "t": "When clouds hide the moon, he said to complete Shaban as thirty days.",
+      "refs": [
+       "Sahih al-Bukhari 1907"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1913": "The month is like this and this, i.e. sometimes of 29 days and sometimes of thirty days.",
+     "Sahih al-Bukhari 1907": "The month (can be) 29 nights (i.e. days), and do not fast till you see the moon, and if the sky is overcast, then complete Sha'ban as thirty days."
+    }
+   },
+   {
+    "label": "The day of doubt",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said not to fast a day or two before Ramadan, unless it falls on a day someone already has the habit of fasting.",
+      "refs": [
+       "Sahih al-Bukhari 1914"
+      ]
+     },
+     {
+      "t": "Ammar bin Yasir said that whoever fasts on a day of doubt has disobeyed the Prophet.",
+      "refs": [
+       "Jami` at-Tirmidhi 686"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether to fast when clouds may be hiding the crescent.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1914": "None of you should fast a day or two before the month of Ramadan unless he has the habit of fasting (Nawafil)",
+     "Jami` at-Tirmidhi 686": "Whoever fasts on a day in which there is doubt, then he has disobeyed Abul-Qasim (pbuh)."
+    }
+   },
+   {
+    "label": "Witnesses to the crescent",
+    "say": [
+     {
+      "t": "When Ibn Umar told the Prophet (ﷺ) he had sighted the moon, the Prophet fasted and told the people to fast.",
+      "refs": [
+       "Sunan Abi Dawud 2342"
+      ]
+     },
+     {
+      "t": "When two bedouins swore they had seen the next moon, he told people to end the fast.",
+      "refs": [
+       "Sunan Abi Dawud 2339"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether one witness is enough to begin Ramadan.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 2342": "I informed the Messenger of Allah (ﷺ) that I had sighted it. He fasted and commanded the people to fast.",
+     "Sunan Abi Dawud 2339": "two bedouins came and witnessed before the Prophet (ﷺ) swearing by Allah that they had sighted moon the previous evening. So the Messenger of Allah (ﷺ) commanded the people to break the fast.",
+     "Sunan an-Nasa'i 2116": "If it is obscured, then complete thirty days, and if two witnesses testify then fast and stop fasting."
+    }
+   },
+   {
+    "label": "One land's sighting, and fasting together",
+    "say": [
+     {
+      "t": "In the time of the Companions, Syria saw the moon a night before Madinah; Ibn Abbas kept to Madinah's sighting and said the Prophet (ﷺ) had commanded this.",
+      "refs": [
+       "Sahih Muslim 1087"
+      ]
+     },
+     {
+      "t": "The Prophet said that the fast is on the day the people fast.",
+      "refs": [
+       "Jami` at-Tirmidhi 697"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether one land's sighting counts for every other land.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1087": "But we saw it on Saturday night. So we will continue to fast till we complete thirty (fasts) or we see it (the new moon of Shawwal).",
+     "Jami` at-Tirmidhi 697": "The fast is the day the people fast, the breaking of the fast is the day the people break their fast, and the sacrifice is the day the people sacrifice."
+    }
+   },
+   {
+    "label": "What to say on seeing it",
+    "say": [
+     {
+      "t": "A narration that some grade as sound and others as weak says that when the Prophet (ﷺ) saw a crescent moon, he would say, “O Allah, bring it over us with blessing and faith, and security and Islam. My Lord and your Lord is Allah.”",
+      "refs": [
+       "Jami` at-Tirmidhi 3451"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 3451": "O Allah, bring it over us with blessing and faith, and security and Islam. My Lord and your Lord is Allah"
+    }
+   }
+  ]
+ },
+ {
+  "id": "umrah",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said that umrah is an expiation for the sins committed since the one before it, and that in Ramadan it equals hajj in reward.",
+    "refs": [
+     "Sahih al-Bukhari 1773",
+     "Sahih al-Bukhari 1782"
+    ]
+   },
+   {
+    "t": "He performed it four times.",
+    "refs": [
+     "Sahih al-Bukhari 1778"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Is ʿumrah a duty, as ḥajj is?",
+    "say": [
+     {
+      "t": "Scholars differ on whether umrah is a duty like hajj.",
+      "refs": []
+     },
+     {
+      "t": "Allah says to complete both for Him, and names hajj as owed to Him by whoever is able to make the journey.",
+      "refs": [
+       "2:196",
+       "3:97"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told Aishah that women owe a jihad without fighting, hajj and umrah, and told a man to perform both for his elderly father.",
+      "refs": [
+       "Sunan Ibn Majah 2901",
+       "Jami` at-Tirmidhi 930"
+      ]
+     }
+    ],
+    "words": {
+     "3:97": "And [due] to Allah from the people is a pilgrimage to the House - for whoever is able to find thereto a way.",
+     "2:196": "And complete the Hajj and 'umrah for Allah.",
+     "Sunan Ibn Majah 2901": "Upon them is a Jihad in which there is no fighting: Al-Hajj and Al-‘Umrah.",
+     "Jami` at-Tirmidhi 930": "Perform Hajj on behalf of your father and perform Umrah.",
+     "Sahih al-Bukhari 8": "Islam is based on (the following) five (principles)"
+    }
+   },
+   {
+    "label": "Its reward",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that umrah is an expiation for the sins committed between it and the one before.",
+      "refs": [
+       "Sahih al-Bukhari 1773"
+      ]
+     },
+     {
+      "t": "He also said that hajj and umrah, done in turn, remove poverty and sins as a bellows removes filth from metal, and that whoever performs umrah is among the guests of Allah.",
+      "refs": [
+       "Jami` at-Tirmidhi 810",
+       "Sunan an-Nasa'i 2625"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1773": "`Umra is an expiation for the sins committed (between it and the previous one).",
+     "Jami` at-Tirmidhi 810": "Alternate between Hajj and Umrah; for those two remove poverty and sins just as the bellows removes filth from iron, gold, and silver",
+     "Sunan an-Nasa'i 2625": "The guests of Allah are three: The ghazi, the Hajj (pilgrim) and the Mu'tamir"
+    }
+   },
+   {
+    "label": "ʿUmrah in Ramaḍān",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that umrah in Ramadan equals hajj in reward.",
+      "refs": [
+       "Sahih al-Bukhari 1782",
+       "Sahih al-Bukhari 1863"
+      ]
+     },
+     {
+      "t": "He told this to a woman of the Ansar who had missed hajj because her family's two camels were both in use.",
+      "refs": [
+       "Sahih al-Bukhari 1863"
+      ]
+     },
+     {
+      "t": "Scholars explain this as equal in reward, not as taking the place of the duty of hajj.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1782": "Perform `Umra when Ramadan comes, for `Umra in Ramadan is equal to Hajj (in reward)",
+     "Sahih al-Bukhari 1863": "Perform `Umra in the month of Ramadan, (as it is equivalent to Hajj or Hajj with me (in reward)."
+    }
+   },
+   {
+    "label": "The Prophet's four ʿumrahs",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) performed umrah four times: at Hudaybiyah, when the pagans hindered him; the year after; from al-Jiranah; and with his hajj.",
+      "refs": [
+       "Sahih al-Bukhari 1778",
+       "Sahih al-Bukhari 1780"
+      ]
+     },
+     {
+      "t": "The first three were in the month of Dhul Qadah.",
+      "refs": [
+       "Sahih al-Bukhari 1780"
+      ]
+     },
+     {
+      "t": "Anas said that he performed hajj once.",
+      "refs": [
+       "Sahih al-Bukhari 1778"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1778": "Four times. 1. `Umra of Hudaibiya in Dhi-l-Qa'da when the pagans hindered him; 2. `Umra in the following year",
+     "Sahih al-Bukhari 1780": "The Prophet (ﷺ) performed four `Umra (three) in Dhi-l-Qa'da except the (one) `Umra which he performed with his Hajj"
+    }
+   },
+   {
+    "label": "ʿUmrah before ḥajj, and repeating it",
+    "say": [
+     {
+      "t": "Ibn Umar said there is no harm in umrah before hajj, and that the Prophet (ﷺ) had done so himself.",
+      "refs": [
+       "Sahih al-Bukhari 1774"
+      ]
+     },
+     {
+      "t": "The Prophet had Aishah taken to perform umrah from al-Tanim.",
+      "refs": [
+       "Sahih al-Bukhari 1784"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether it is good to repeat umrah often.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1774": "`Ikrima bin Khalid asked Ibn `Umar about performing `Umra before Hajj. Ibn `Umar replied, \"There is no harm in it.\"",
+     "Sahih Muslim 1241": "'Umra has been incorporated in Hajj until the Day of Resurrection",
+     "Sahih al-Bukhari 1784": "the Prophet (ﷺ) had ordered him to let `Aisha ride behind him and to make her perform `Umra from at-Tan`im."
+    }
+   }
+  ]
+ },
+ {
+  "id": "seeking-refuge",
+  "opening": [
+   {
+    "t": "Allah says to seek refuge in Him from Satan.",
+    "refs": [
+     "7:200"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) used to seek refuge with Allah from worry, laziness and debt, from evil diseases, and from the punishment of the grave and the Fire.",
+    "refs": [
+     "Sahih al-Bukhari 6369",
+     "Sunan Abi Dawud 1554",
+     "Sahih al-Bukhari 1377"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The command to seek refuge",
+    "say": [
+     {
+      "t": "When an evil suggestion comes from Satan, Allah says to seek refuge in Him, for He is Hearing and Knowing.",
+      "refs": [
+       "7:200"
+      ]
+     },
+     {
+      "t": "He gives the words to say: “My Lord, I seek refuge in You from the incitements of the devils, and I seek refuge in You, my Lord, lest they be present with me.”",
+      "refs": [
+       "23:97",
+       "23:98"
+      ]
+     }
+    ],
+    "words": {
+     "7:200": "if an evil suggestion comes to you from Satan, then seek refuge in Allah. Indeed, He is Hearing and Knowing.",
+     "23:97": "My Lord, I seek refuge in You from the incitements of the devils",
+     "23:98": "I seek refuge in You, my Lord, lest they be present with me."
+    }
+   },
+   {
+    "label": "The two protecting sūrahs",
+    "say": [
+     {
+      "t": "The two are al-Falaq and an-Nas, which open by seeking refuge in the Lord of daybreak and the Lord of mankind.",
+      "refs": [
+       "113:1",
+       "114:1"
+      ]
+     },
+     {
+      "t": "When wind and deep darkness came over them on a journey, the Prophet (ﷺ) recited them and told Uqbah bin Amir that nothing compares with them for seeking refuge.",
+      "refs": [
+       "Sunan Abi Dawud 1463"
+      ]
+     }
+    ],
+    "words": {
+     "113:1": "I seek refuge in the Lord of daybreak",
+     "114:1": "I seek refuge in the Lord of mankind",
+     "Sunan Abi Dawud 1463": "use them when seeking refuge in Allah, for no one can use anything to compare with them for the purpose.",
+     "Sahih Muslim 814a": "What wonderful verses have been sent down today. the like of which has never been seen!"
+    }
+   },
+   {
+    "label": "The grave, the Fire and trials",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) used to seek refuge from the punishment of the grave, the punishment of the Fire, the trials of life and death, and the trial of the Dajjal (the false messiah).",
+      "refs": [
+       "Sahih al-Bukhari 1377"
+      ]
+     },
+     {
+      "t": "He told people to ask this after the last tashahhud of the prayer.",
+      "refs": [
+       "Sahih Muslim 588b"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1377": "I seek refuge with you from the punishment in the grave and from the punishment in the Hell fire and from the afflictions of life and death",
+     "Sahih Muslim 588b": "When any one of you completes the last tashahhud, he should seek refuge with Allah from four (trials). I.e. from the torment of Hell, from the torment of grave",
+     "Sahih al-Bukhari 6368": "from the trial and affliction of the grave and from the punishment in the grave; from the affliction of the Fire and from the punishment of the Fire"
+    }
+   },
+   {
+    "label": "Worry, laziness, cowardice, debt, poverty",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) used to seek refuge from worry and grief, incapacity and laziness, cowardice and miserliness, heavy debt and being overpowered by others.",
+      "refs": [
+       "Sahih al-Bukhari 6369"
+      ]
+     },
+     {
+      "t": "Asked why he mentioned debt so often, he said that a person in debt lies when he speaks and breaks his promises.",
+      "refs": [
+       "Sahih al-Bukhari 832"
+      ]
+     },
+     {
+      "t": "Scholars explain this as what debt can push someone to, not as true of everyone who owes.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6369": "I seek refuge with You from worry and grief, from incapacity and laziness, from cowardice and miserliness, from being heavily in debt and from being overpowered by (other) men.",
+     "Sahih al-Bukhari 832": "O Allah, I seek refuge with You from sins and from debt",
+     "Sahih al-Bukhari 2823": "I seek refuge with You from helplessness, laziness, cowardice and feeble old age",
+     "Sunan Abi Dawud 1544": "I seek refuge in Thee from poverty\", lack and abasement, and I seek refuge in Thee lest I cause or suffer wrong."
+    }
+   },
+   {
+    "label": "The heart, one's deeds, Allah's anger",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) sought refuge from knowledge that does not benefit, a heart that does not fear Allah, a soul that is not content, and a supplication that is not answered.",
+      "refs": [
+       "Sahih Muslim 2722"
+      ]
+     },
+     {
+      "t": "Aishah heard him in prostration at night, seeking refuge in Allah's pleasure from His anger and in His forgiveness from His punishment.",
+      "refs": [
+       "Sahih Muslim 486"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2722": "I seek refuge in Thee from the knowledge which does not benefit, from the heart that does not entertain the fear (of Allah), from the soul that does not feel contented",
+     "Sahih Muslim 2716a": "I seek refuge in Thee from the evil of what I did and from the evil of what I did not.",
+     "Sahih Muslim 486": "O Allah, I seek refuge in Thy pleasure from Thy anger, and in Thy forgiveness from Thy punishment"
+    }
+   },
+   {
+    "label": "Calamity, illness and harm",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) sought refuge from calamity, from the withdrawal of Allah's blessing, and from leprosy, madness and evil diseases.",
+      "refs": [
+       "Sahih al-Bukhari 6347",
+       "Sahih Muslim 2739",
+       "Sunan Abi Dawud 1554"
+      ]
+     },
+     {
+      "t": "He said that whoever stops at a place and seeks refuge in the perfect word of Allah from the evil of what He has created will not be harmed until he leaves it.",
+      "refs": [
+       "Sahih Muslim 2708a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6347": "Allah's Messenger (ﷺ) used to seek refuge with Allah from the difficult moment of a calamity and from being overtaken by destruction and from being destined to an evil end",
+     "Sahih Muslim 2739": "I seek refuge in Thee from the withdrawal of Thine blessing and the change of Thine protection (from me) and from the sudden wrath of Thine",
+     "Sunan Abi Dawud 1554": "O Allah, I seek refuge in Thee from leprosy, madness, elephantiasis, and evil diseases.",
+     "Sahih Muslim 2708a": "I seek refuge in the Perfect Word of Allah from the evil of what He has created,\" nothing would harm him until he marches from that stopping place."
+    }
+   }
+  ]
+ },
+ {
+  "id": "ongoing-charity-and-waqf",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said that ongoing charity is one of three things that outlast a person's death.",
+    "refs": [
+     "Sahih Muslim 1631"
+    ]
+   },
+   {
+    "t": "When Umar asked about land he prized, the Prophet suggested giving it as an endowment (waqf), with its fruits going to charity.",
+    "refs": [
+     "Sahih al-Bukhari 2737"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Deeds that go on after death",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that a person's deeds end at death except for three: ongoing charity, knowledge that benefits people, and a righteous child who prays for them.",
+      "refs": [
+       "Sahih Muslim 1631"
+      ]
+     },
+     {
+      "t": "Another narration, graded good by some and weak by others, adds a copy of the Quran left behind, a mosque, a house for travelers and a canal.",
+      "refs": [
+       "Sunan Ibn Majah 242"
+      ]
+     },
+     {
+      "t": "Allah says He records what people leave behind.",
+      "refs": [
+       "36:12"
+      ]
+     }
+    ],
+    "words": {
+     "36:12": "it is We who bring the dead to life and record what they have put forth and what they left behind",
+     "Sahih Muslim 1631": "When a man dies, his acts come to an end, but three, recurring charity, or knowledge (by which people) benefit, or a pious son, who prays for him (for the deceased).",
+     "Sunan Ibn Majah 242": "a mosque that he built; a house that he built for wayfarers; a canal that he dug; or charity that he gave during his lifetime when he was in good health.",
+     "Sunan Ibn Majah 241": "A righteous son who will pray for him, ongoing charity whose reward will reach him, and knowledge which is acted upon after his death."
+    }
+   },
+   {
+    "label": "Wells, mosques and trees",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) promised Paradise to whoever dug the well of Ruma, and Uthman dug it.",
+      "refs": [
+       "Sahih al-Bukhari 2778"
+      ]
+     },
+     {
+      "t": "He said that Allah builds a similar place in Paradise for whoever builds a mosque for His sake.",
+      "refs": [
+       "Sahih al-Bukhari 450"
+      ]
+     },
+     {
+      "t": "When a Muslim plants a tree or sows seed, whatever a person, bird or animal eats from it is charity for him.",
+      "refs": [
+       "Sahih al-Bukhari 2320"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2778": "Whoever will (buy and) dig the well of Ruma will be granted Paradise,' and I (bought and) dug it?",
+     "Sahih al-Bukhari 450": "Whoever built a mosque, (Bukair thought that `Asim, another sub-narrator, added, \"Intending Allah's Pleasure\"), Allah would build for him a similar place in Paradise.",
+     "Sahih al-Bukhari 2320": "There is none amongst the Muslims who plants a tree or sows seeds, and then a bird, or a person or an animal eats from it, but is regarded as a charitable gift for him.",
+     "Sunan Abi Dawud 1681": "Water (is best). He dug a well and said: It is for Umm Sa'd."
+    }
+   },
+   {
+    "label": "ʿUmar's endowment, its conditions and keeper",
+    "say": [
+     {
+      "t": "At the Prophet's (ﷺ) suggestion, Umar gave his land in Khaybar as an endowment, not to be sold, given away or inherited.",
+      "refs": [
+       "Sahih al-Bukhari 2737"
+      ]
+     },
+     {
+      "t": "Its yield went to the poor, relatives, travelers, guests, freeing slaves and the cause of Allah.",
+      "refs": [
+       "Sahih al-Bukhari 2737"
+      ]
+     },
+     {
+      "t": "Its keeper could eat from it fairly, as long as he did not seek to grow rich by it.",
+      "refs": [
+       "Sahih al-Bukhari 2764"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2737": "`Umar gave it in charity as an endowment on the condition that would not be sold nor given to anybody as a present and not to be inherited",
+     "Sahih al-Bukhari 2764": "The person acting as its administrator could eat from it reasonably and fairly",
+     "Sunan an-Nasa'i 3603": "Freeze it and donate its fruits."
+    }
+   },
+   {
+    "label": "Set aside by the Prophet and Companions",
+    "say": [
+     {
+      "t": "When the Prophet (ﷺ) died he left no money, only his white mule, his arms and a piece of land he had given in charity.",
+      "refs": [
+       "Sahih al-Bukhari 2739"
+      ]
+     },
+     {
+      "t": "When the verse about spending from what you love came down, Abu Talhah gave up his most prized garden and, as the Prophet advised, shared it among his relatives.",
+      "refs": [
+       "3:92",
+       "Sahih al-Bukhari 2769"
+      ]
+     }
+    ],
+    "words": {
+     "3:92": "Never will you attain the good [reward] until you spend [in the way of Allah] from that which you love.",
+     "Sahih al-Bukhari 2769": "I prize above al I my wealth, Bairuha' which I want to give in charity for Allah's Sake, hoping for its reward from Allah.",
+     "Sahih al-Bukhari 2739": "he did not leave any Dirham or Dinar (i.e. money), a slave or a slave woman or anything else except his white mule, his arms and a piece of land which he had given in charity.",
+     "Sahih al-Bukhari 2776": "whatever I leave (excluding the adequate support of my wives and the wages of my employees) is given in charity.",
+     "Sahih al-Bukhari 2774": "By Allah, we will not ask its price except from Allah."
+    }
+   }
+  ]
+ },
+ {
+  "id": "sacred-months-and-shaban",
+  "opening": [
+   {
+    "t": "Allah made four of the twelve months sacred: Dhul Qadah, Dhul Hijjah, Muharram and Rajab.",
+    "refs": [
+     "9:36",
+     "Sahih al-Bukhari 3197"
+    ]
+   },
+   {
+    "t": "Shaban is not among them, yet Aishah said that the Prophet (ﷺ) fasted more in it than in any other month except Ramadan.",
+    "refs": [
+     "Sahih al-Bukhari 3197",
+     "Sahih al-Bukhari 1969"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Twelve months, four of them sacred",
+    "say": [
+     {
+      "t": "Four of the twelve months are sacred, and the Prophet (ﷺ) named them: Dhul Qadah, Dhul Hijjah, Muharram and Rajab.",
+      "refs": [
+       "9:36",
+       "Sahih al-Bukhari 3197"
+      ]
+     },
+     {
+      "t": "Allah says not to wrong yourselves in them, calls fighting in the sacred month a great sin, and says to fight the disbelievers together as they fight you together.",
+      "refs": [
+       "9:36",
+       "2:217"
+      ]
+     },
+     {
+      "t": "Scholars say fighting is for a ruler to decide, never for private people.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "9:36": "of these, four are sacred. That is the correct religion, so do not wrong yourselves during them.",
+     "2:217": "Fighting therein is great [sin], but averting [people] from the way of Allah and disbelief in Him and [preventing access to] al-Masjid al-Haram and the expulsion of its people therefrom are greater [evil]",
+     "9:37": "the postponing [of restriction within sacred months] is an increase in disbelief by which those who have disbelieved are led [further] astray.",
+     "Sahih al-Bukhari 3197": "The year is of twelve months, out of which four months are sacred: Three are in succession Dhul-Qa' da, Dhul-Hijja and Muharram, and (the fourth is) Rajab"
+    }
+   },
+   {
+    "label": "Muḥarram, and what is said of Rajab",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) called Muharram Allah's month and said that the best fast after Ramadan is in it.",
+      "refs": [
+       "Sahih Muslim 1163a"
+      ]
+     },
+     {
+      "t": "Asked about fasting in Rajab, Said bin Jubayr quoted Ibn Abbas, who said that the Prophet would fast for long stretches and then stop for long stretches.",
+      "refs": [
+       "Sahih Muslim 1157c"
+      ]
+     },
+     {
+      "t": "Aishah said that he never performed umrah in Rajab.",
+      "refs": [
+       "Sahih al-Bukhari 1777"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1163a": "The most excellent fast after Ramadan is God's month. al-Muharram",
+     "Sahih Muslim 1157c": "observe fast (so continuously) that we (were inclined) to say that he would not break (them) and did not observe them so continuously) that we (were inclined to say) that he would not observe fast.",
+     "Sahih al-Bukhari 1777": "Allah's Messenger (ﷺ) never performed any `Umra in Rajab.",
+     "Sahih al-Bukhari 5474": "Neither Fara' nor 'Atira) is permissible)."
+    }
+   },
+   {
+    "label": "The Prophet's fasting in Shaʿbān",
+    "say": [
+     {
+      "t": "Aishah said she never saw the Prophet (ﷺ) fast a whole month except Ramadan, or fast more in any month than in Shaban.",
+      "refs": [
+       "Sahih al-Bukhari 1969"
+      ]
+     },
+     {
+      "t": "He told Usamah bin Zaid that people pay it little attention, and that deeds are taken up to Allah in it, so he liked to be fasting then.",
+      "refs": [
+       "Sunan an-Nasa'i 2357"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1969": "I never saw Allah's Messenger (ﷺ) fasting for a whole month except the month of Ramadan, and did not see him fasting in any month more than in the month of Sha'ban.",
+     "Sunan an-Nasa'i 2357": "It is a month in which the deeds are taken up to the Lord of the worlds, and I like that my deeds be taken up when I am fasting.",
+     "Sunan Abi Dawud 2431": "The month most liked by the Messenger of Allah (ﷺ) for fasting was Sha'ban."
+    }
+   },
+   {
+    "label": "What is reported of the middle night",
+    "say": [
+     {
+      "t": "A narration that some grade as good and others as weak says that on the middle night of Shaban Allah looks down and forgives all His creation, apart from the idolater and the one who keeps up enmity with others (mushahin).",
+      "refs": [
+       "Sunan Ibn Majah 1390"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether the night should be marked with extra worship.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sunan Ibn Majah 1390": "Allah looks down on the night of the middle of Sha’ban and forgives all His creation, apart from the idolater and the Mushahin."
+    }
+   },
+   {
+    "label": "Fasting after the middle of Shaʿbān",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said not to fast when half of Shaban remains, and not to fast a day or two before Ramadan, except for someone who has the habit.",
+      "refs": [
+       "Jami` at-Tirmidhi 738",
+       "Sahih al-Bukhari 1914"
+      ]
+     },
+     {
+      "t": "Yet Aishah said that he fasted nearly the whole of Shaban.",
+      "refs": [
+       "Sahih Muslim 1156f"
+      ]
+     },
+     {
+      "t": "Scholars differ on whether fasting in its second half is disliked.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 738": "When a half of Sha'ban remains then do not fast.",
+     "Sahih al-Bukhari 1914": "None of you should fast a day or two before the month of Ramadan unless he has the habit of fasting (Nawafil)",
+     "Sunan Abi Dawud 2328": "Did you fast the last day of Sha'ban? He replied: No. He said: If you did not observe a fast, you must fast for a day.",
+     "Sahih Muslim 1156f": "(It appeared as if) he observed fast throughout the whole of Sha'ban except a few (days)."
+    }
+   }
+  ]
+ },
+ {
+  "id": "kaaba-and-makkah",
+  "opening": [
+   {
+    "t": "Allah says that the House in Makkah was the first set up for mankind, and that Ibrahim and Ismail raised its foundations.",
+    "refs": [
+     "3:96",
+     "2:127"
+    ]
+   },
+   {
+    "t": "It is Allah who is worshipped there: Umar told the Black Stone that it can neither benefit nor harm anyone.",
+    "refs": [
+     "27:91",
+     "Sahih al-Bukhari 1597"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The first House set for mankind",
+    "say": [
+     {
+      "t": "Allah says that the first House of worship set up for mankind was the one in Makkah, blessed and a guidance.",
+      "refs": [
+       "3:96"
+      ]
+     },
+     {
+      "t": "He made it a place of return and safety, and charged Ibrahim and Ismail to purify it for those who worship there.",
+      "refs": [
+       "2:125"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that the mosque of al-Aqsa was built next, forty years later.",
+      "refs": [
+       "Sahih al-Bukhari 3366"
+      ]
+     }
+    ],
+    "words": {
+     "3:96": "the first House [of worship] established for mankind was that at Mecca - blessed and a guidance for the worlds.",
+     "3:97": "In it are clear signs [such as] the standing place of Abraham. And whoever enters it shall be safe.",
+     "2:125": "We made the House a place of return for the people and [a place of] security.",
+     "Sahih al-Bukhari 3366": "Which mosque was first built on the surface of the earth?\" He said, \"Al- Masjid-ul-,Haram (in Mecca).\""
+    }
+   },
+   {
+    "label": "Its building",
+    "say": [
+     {
+      "t": "Ibrahim and Ismail raised its foundations, praying, “Our Lord, accept this from us.”",
+      "refs": [
+       "2:127"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told Aishah that Quraysh later rebuilt it smaller than Ibrahim's foundation, and that he left it so because they had only recently come out of the age of ignorance.",
+      "refs": [
+       "Sahih al-Bukhari 1583"
+      ]
+     }
+    ],
+    "words": {
+     "2:127": "when Abraham was raising the foundations of the House and [with him] Ishmael, [saying], \"Our Lord, accept [this] from us. Indeed You are the Hearing, the Knowing.",
+     "Sahih al-Bukhari 1583": "when your people (Quraish) rebuilt the Ka`ba, they decreased it from its original foundation laid by Abraham"
+    }
+   },
+   {
+    "label": "Makkah made a safe sanctuary",
+    "say": [
+     {
+      "t": "Allah has made Makkah a sanctuary since the creation of the heavens and the earth, the Prophet (ﷺ) said: its game is not chased, and lost things are taken only to be announced.",
+      "refs": [
+       "Sahih al-Bukhari 1834"
+      ]
+     },
+     {
+      "t": "Fighting there was allowed to no one before him, and to him only for part of a day.",
+      "refs": [
+       "Sahih al-Bukhari 1834"
+      ]
+     },
+     {
+      "t": "Scholars say fighting is for a ruler to decide, never for private people.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "27:91": "I have only been commanded to worship the Lord of this city, who made it sacred and to whom [belongs] all things.",
+     "14:35": "My Lord, make this city [Mecca] secure and keep me and my sons away from worshipping idols.",
+     "22:25": "al-Masjid al-Haram, which We made for the people - equal are the resident therein and one from outside",
+     "Sahih al-Bukhari 1587": "Its thorny bushes should not be cut, its game should not be chased, and its fallen things should not be picked up except by one who would announce it publicly.",
+     "Sahih al-Bukhari 1834": "Allah has made this place (Mecca) a sanctuary since the creation of the heavens and the earth and will remain a sanctuary till the Day of Resurrection"
+    }
+   },
+   {
+    "label": "Prayer in the Sacred Mosque",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that one prayer in the Sacred Mosque is better than one hundred thousand prayers elsewhere.",
+      "refs": [
+       "Sunan Ibn Majah 1406"
+      ]
+     },
+     {
+      "t": "He said to set out on a journey only for three mosques: the Sacred Mosque, his own mosque, and al-Aqsa.",
+      "refs": [
+       "Sahih al-Bukhari 1189"
+      ]
+     },
+     {
+      "t": "Scholars explain this as travel to seek the virtue of a mosque, not as a ban on other journeys.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sunan Ibn Majah 1406": "one prayer in the Sacred Mosque is better than one hundred thousand prayers elsewhere.",
+     "Sahih al-Bukhari 1189": "Do not set out on a journey except for three Mosques i.e. Al-Masjid-Al-Haram, the Mosque of Allah's Messenger (ﷺ), and the Mosque of Al-Aqsa, (Mosque of Jerusalem)."
+    }
+   },
+   {
+    "label": "The Black Stone and Zamzam",
+    "say": [
+     {
+      "t": "Umar kissed the Black Stone only because he saw the Prophet (ﷺ) do so, saying, “I know that you are a stone and can neither benefit anyone nor harm anyone.”",
+      "refs": [
+       "Sahih al-Bukhari 1597"
+      ]
+     },
+     {
+      "t": "The Prophet said it came down from Paradise whiter than milk, and people's sins blackened it.",
+      "refs": [
+       "Jami` at-Tirmidhi 877"
+      ]
+     },
+     {
+      "t": "He also said that Zamzam water is for whatever it is drunk for.",
+      "refs": [
+       "Sunan Ibn Majah 3062"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1597": "I know that you are a stone and can neither benefit anyone nor harm anyone. Had I not seen Allah's Messenger (ﷺ) kissing you I would not have kissed you.",
+     "Jami` at-Tirmidhi 877": "The Black Stone descended from the Paradise, and it was more white than milk, then it was blackened by the sins of the children of Adam.",
+     "Sahih al-Bukhari 1637": "I gave Zamzam water to Allah's Messenger (ﷺ) and he drank it while standing.",
+     "Sunan Ibn Majah 3062": "The water of Zamzam is for whatever it is drunk for."
+    }
+   },
+   {
+    "label": "The Prophet's love for Makkah",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said of Makkah, “How sweet of a land you are and how dear you are to me”, and that he would not have lived anywhere else if his people had not driven him out.",
+      "refs": [
+       "Jami` at-Tirmidhi 3926"
+      ]
+     },
+     {
+      "t": "He called it the best land of Allah.",
+      "refs": [
+       "Sunan Ibn Majah 3108"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 3926": "How sweet of a land you are and how dear you are to me",
+     "Sunan Ibn Majah 3108": "By Allah, you are the best land of Allah, and the dearest of the land of Allah to me."
+    }
+   }
+  ]
+ },
+ {
+  "id": "madinah",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) declared Madinah a sanctuary and asked Allah to bless it.",
+    "refs": [
+     "Sahih Muslim 1362",
+     "Sahih Muslim 1373a"
+    ]
+   },
+   {
+    "t": "He said that one prayer in his mosque there is better than a thousand in any other mosque, except the Sacred Mosque in Makkah.",
+    "refs": [
+     "Sahih al-Bukhari 1190"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Madinah made a sanctuary",
+    "say": [
+     {
+      "t": "As Ibrahim declared Makkah sacred, the Prophet (ﷺ) declared Madinah sacred between its two mountains: no tree is to be cut there and no game disturbed.",
+      "refs": [
+       "Sahih Muslim 1362"
+      ]
+     },
+     {
+      "t": "He said that whoever starts a heresy or commits sins there incurs the curse of Allah, the angels and all people.",
+      "refs": [
+       "Sahih al-Bukhari 1867"
+      ]
+     },
+     {
+      "t": "Scholars explain this as a warning about grave sins, not as closing the door to repentance.",
+      "refs": []
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1362": "I declare Medina, that between the two mountains, as inviolable. No tree should be lopped and no game is to be molested.",
+     "Sahih al-Bukhari 1867": "whoever innovates in it an heresy or commits sins (bad deeds), then he will incur the curse of Allah, the angels, and all the people."
+    }
+   },
+   {
+    "label": "His supplication for its blessing",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) asked Allah to give Madinah twice the blessings He gave Makkah.",
+      "refs": [
+       "Sahih al-Bukhari 1885"
+      ]
+     },
+     {
+      "t": "When people brought him the first fruit, he asked Allah to bless their fruits, their city and their measures, then gave the fruit to the youngest child.",
+      "refs": [
+       "Sahih Muslim 1373a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1885": "Bestow on Medina twice the blessings You bestowed on Mecca.",
+     "Sahih Muslim 1373a": "O Allah, bless us in our fruits; and bless us in our city; and bless us in our sa's and bless us in our mudd."
+    }
+   },
+   {
+    "label": "The virtue of living there",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that angels guard the entrances of Madinah, and that neither plague nor the Dajjal (the false messiah) can enter it.",
+      "refs": [
+       "Sahih al-Bukhari 1880"
+      ]
+     },
+     {
+      "t": "He said that he will intercede for those who die there, and be an intercessor or witness for whoever bears its hardships with patience.",
+      "refs": [
+       "Jami` at-Tirmidhi 3917",
+       "Sahih Muslim 1378a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1876": "Belief returns and goes back to Medina as a snake returns and goes back to its hole (when in danger).",
+     "Sahih al-Bukhari 1880": "There are angels guarding the entrances (or roads) of Medina, neither plague nor Ad-Dajjal will be able to enter it.",
+     "Sahih al-Bukhari 1871": "it turns out (bad) persons as a furnace removes the impurities of iron.",
+     "Sahih Muslim 1378a": "For one among my Ummah who shows endurance against the hardships and rigours of Medina, I would be an intercessor or a witness on his behalf on the Day of Resurrection.",
+     "Jami` at-Tirmidhi 3917": "Whoever is able to die in Al-Madinah, then let him die there, for I will intercede for those who die there."
+    }
+   },
+   {
+    "label": "The Prophet's Mosque and the garden",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that one prayer in his mosque is better than a thousand in any other mosque, except the Sacred Mosque in Makkah.",
+      "refs": [
+       "Sahih al-Bukhari 1190"
+      ]
+     },
+     {
+      "t": "He called the space between his house and his pulpit (the rawdah) a garden of the gardens of Paradise.",
+      "refs": [
+       "Sahih al-Bukhari 1196"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1190": "One prayer in my Mosque is better than one thousand prayers in any other mosque excepting Al-Masjid-Al-Haram.",
+     "Sahih al-Bukhari 1196": "Between my house and my pulpit there is a garden of the gardens of Paradise, and my pulpit is on my fountain tank (i.e. Al-Kauthar)."
+    }
+   },
+   {
+    "label": "Qubāʾ and the mosque founded on piety",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) went to the mosque of Quba every Saturday, and said that whoever purifies himself at home and then prays there has a reward like that of umrah.",
+      "refs": [
+       "Sahih al-Bukhari 1193",
+       "Sunan Ibn Majah 1412"
+      ]
+     },
+     {
+      "t": "Asked which mosque was the one founded on piety, he said it was his own, and that there is much good in Quba.",
+      "refs": [
+       "Jami` at-Tirmidhi 323"
+      ]
+     }
+    ],
+    "words": {
+     "9:108": "A mosque founded on righteousness from the first day is more worthy for you to stand in.",
+     "Sahih al-Bukhari 1193": "The Prophet (ﷺ) used to go to the Mosque of Quba every Saturday (sometimes) walking and (sometimes) riding.",
+     "Sunan Ibn Majah 1412": "Whoever purifies himself in his house, then comes to the Quba’ Mosque and offers one prayer therein, will have a reward like that for ‘Umrah.",
+     "Jami` at-Tirmidhi 323": "It is this - meaning his Masjid - 'and in that one (Masjid Quba) there is much good."
+    }
+   },
+   {
+    "label": "Greeting him, and his grave",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that when anyone greets him, Allah returns his soul to him and he answers the greeting.",
+      "refs": [
+       "Sunan Abi Dawud 2041"
+      ]
+     },
+     {
+      "t": "He told people not to make his grave a place of festivity, but to ask for blessings on him, which reach him wherever they are.",
+      "refs": [
+       "Sunan Abi Dawud 2042"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 2041": "If any one of you greets me, Allah returns my soul to me and I respond to the greeting.",
+     "Sunan Abi Dawud 2042": "do not make my grave a place of festivity. But invoke blessings on me, for your blessings reach me wherever you may be."
+    }
+   }
+  ]
+ }
+]

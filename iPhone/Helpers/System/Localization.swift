@@ -28,6 +28,19 @@ extension String {
         return translated == self ? self : translated.localizedDigits
     }
 
+    /// This data string in the app's English, whatever the interface's language: an Arabic term with its
+    /// marks ("Sahih al-Bukhari" gives "Ṣaḥīḥ al-Bukhārī"), or itself when the English has nothing to add. For
+    /// a line that is English in every language: a citation, a shared text. DISPLAY only, like
+    /// `localizedDisplay`.
+    var englishDisplay: String {
+        AppLanguage.englishBundle?.localizedString(forKey: self, value: self, table: nil) ?? self
+    }
+
+    /// A name the app stores and compares as written (a reciter, a riwayah), with its Arabic marks where the
+    /// interface is English ("Mishary Alafasy" gives "Mishārī al-ʿAfāsī"), and as stored in every other
+    /// language. DISPLAY only: the stored name is the reader's setting and history.
+    var markedName: String { AppLanguage.isEnglish ? localizedDisplay : self }
+
     /// This display string with its digits written the way the interface writes numbers, so a number the app
     /// builds or a translation spells out matches every number Foundation and SwiftUI format: Arabic-Indic
     /// (٢:٢٥٥) where the locale writes them (Saudi Arabia, Egypt), Extended Arabic-Indic (۲:۲۵۵) where the
@@ -100,6 +113,9 @@ enum AppLanguage {
     static var code: String { Bundle.main.preferredLocalizations.first ?? "en" }
 
     static var isArabic: Bool { code.hasPrefix("ar") }
+
+    /// en.lproj as a bundle of its own. Its table holds only the keys whose English differs from the key.
+    fileprivate static let englishBundle: Bundle? = Bundle.main.path(forResource: "en", ofType: "lproj").flatMap(Bundle.init(path:))
 
     static var isUrdu: Bool { code.hasPrefix("ur") }
 

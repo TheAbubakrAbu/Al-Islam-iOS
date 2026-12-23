@@ -1,70 +1,28 @@
 import SwiftUI
 
 struct SurahsHeader: View {
-    @ObservedObject var quranData = QuranData.shared
-
-    @State private var randomSurah: Surah?
-
     var headerText: String
     /// The glyph leading the title; REVELATION ORDER passes its own.
     var icon: String
+    /// The Quran tab's sort, beside the title of the list it orders. No count (there are always 114) and
+    /// no shuffle since 2026-12-22: Random Surah is in the tab's More menu and its play menu.
+    var sortControl: AnyView?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(text: String = String(localized: "SURAHS"), icon: String = "book.fill") {
+    init(text: String = String(localized: "SURAHS"), icon: String = "book.fill", sortControl: AnyView? = nil) {
         headerText = text
         self.icon = icon
+        self.sortControl = sortControl
     }
 
     var body: some View {
-        HStack {
-            SectionIconHeader(headerText, icon: icon)
-
-            #if os(iOS)
-            Spacer()
-
-            goToSurah
-            // The count pill sits left of the shuffle, the section-header family's order. Simple Mode
-            // drops the count (CountPill hides itself) and the shuffle; Random Surah moves to the
-            // tab's More menu.
-            CountPill(count: quranData.quran.count)
-            randomSurahLink
-                .hiddenInSimple(.surahShuffle)
-            #endif
-        }
-        .onAppear {
-            if randomSurah == nil {
-                randomSurah = quranData.quran.randomElement()
-            }
+        // The sort drops under the title at the accessibility text sizes, where beside it REVELATION ORDER
+        // had room only for "REVE- / LATION / ORDER".
+        SectionHeaderLine(headerText, icon: icon,
+                          forceStacked: sortControl != nil && dynamicTypeSize.isAccessibilitySize) {
+            sortControl
         }
     }
-
-    #if os(iOS)
-    private var randomSurahLink: some View {
-        NavigationLink {
-            LazyDestination {
-                Group {
-                    if let randomSurah {
-                        SurahView(surah: randomSurah)
-                    } else {
-                        EmptyStateView("No surah found!", symbol: "book", size: .page)
-                    }
-                }
-                .onDisappear {
-                    randomSurah = quranData.quran.randomElement()
-                }
-            }
-        } label: {
-            Image(systemName: "shuffle.circle")
-                .padding(4)
-                .contentSurface()
-        }
-        // VoiceOver read the symbol's own name, "Shuffle In A Circle".
-        .accessibilityLabel("Random Surah")
-    }
-    
-    private var goToSurah: some View {
-        EmptyView()
-    }
-    #endif
 }
 
 struct JuzHeader: View {
@@ -307,7 +265,7 @@ struct SurahSectionHeader: View {
 
     var surah: Surah
     var compact: Bool = false
-    /// One step smaller again than `compact` - the page footer pill's row (user rule: caption2 there).
+    /// One step smaller again than `compact` - the folded page reader's strip (user rule: caption2 there).
     var micro: Bool = false
     /// Controls on the strip's trailing edge: the FOLDED page reader's jump menu and play button
     /// (`SurahPageReader.topSurahHeader`). With them the summary and the star move to the leading edge
@@ -316,15 +274,6 @@ struct SurahSectionHeader: View {
     /// The controls must be no taller than the summary line: the folded strip is exactly as tall as the
     /// unfolded one (Abu, 2026-11-30: "make sure the height is the same before and after").
     var trailingControls: AnyView? = nil
-    /// The list reader's pinned header (Abu, 2026-12-01: "Yes do all of that", of the surah's facts
-    /// as a card like a hadith's chips): a tap on the symbol or the summary raises the surah's card
-    /// at the summary (`SurahFactsCard`), whose door is the full Surah Info. Nil: the header stands
-    /// still, as the page reader's strip does (its whole strip opens Surah Info already).
-    var openInfo: (() -> Void)? = nil
-    #if os(iOS)
-    @State private var showsFacts = false
-    #endif
-
     var body: some View {
         #if os(watchOS)
         // One line: the surah's length, then its star and its play button. The two controls had a line
@@ -369,19 +318,12 @@ struct SurahSectionHeader: View {
             // Revelation symbol on the left, ayah/page info centered, favorite star on the right.
             // The symbol and star share the same size so the centered text sits exactly in the middle.
             ZStack {
-                factsButton { ayahSummary }
-                    .cardPopover(isPresented: $showsFacts) {
-                        SurahFactsCard(surah: surah, riwayah: settings.displayQiraahForArabic) {
-                            showsFacts = false
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { openInfo?() }
-                        }
-                        .qiraahCardPresentation()
-                    }
+                ayahSummary
                     .padding(.horizontal, 34)
                     .frame(maxWidth: .infinity, alignment: .center)
 
                 HStack {
-                    factsButton { revelationSymbol }
+                    revelationSymbol
 
                     Spacer()
 
@@ -391,25 +333,6 @@ struct SurahSectionHeader: View {
         }
         #endif
     }
-
-    #if os(iOS)
-    /// The symbol or the summary, a button raising the surah's card where the header has one.
-    @ViewBuilder
-    private func factsButton<Label: View>(@ViewBuilder _ label: () -> Label) -> some View {
-        if openInfo != nil {
-            Button {
-                settings.hapticFeedback()
-                showsFacts = true
-            } label: {
-                label().contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(Text("Shows the surah's facts: when it came down, its length and where it stands"))
-        } else {
-            label()
-        }
-    }
-    #endif
 
     private var symbolFont: Font {
         #if os(iOS)
@@ -690,158 +613,6 @@ struct HeaderRow: View {
             : .system(size: settings.readerArabicSize)
     }
 }
-
-#if os(iOS)
-/// A surah's facts in a card at the reader's pinned header (Abu, 2026-12-01: "Yes do all of that", of
-/// the header's facts explaining themselves the way a hadith's chips do): its name in both scripts,
-/// whether it is Makki or Madani and what that means, its ayahs in the riwayah being read (Hafs's
-/// count beside them where it differs), its length, the juz it runs through, its place in the order
-/// of revelation, its words and letters, the ayahs the sources except from its Makki or Madani
-/// whole, and the door to the full Surah Info.
-struct SurahFactsCard: View {
-    let surah: Surah
-    /// The riwayah being read, for its count of the ayahs.
-    let riwayah: String?
-    let openInfo: () -> Void
-
-    private var accent: Color { Settings.shared.accentColor.color }
-    private var isMakki: Bool { surah.type == "makkan" }
-
-    var body: some View {
-        // Its own height where the screen has room, and a scroll where it does not.
-        ViewThatFits(in: .vertical) {
-            card
-            ScrollView { card }
-        }
-    }
-
-    private var card: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            heading
-            Label {
-                Text(isMakki ? String(localized: "Makki: it came down before the Hijrah.") : String(localized: "Madani: it came down after the Hijrah."))
-            } icon: {
-                surah.revelationSymbol
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundColor(accent)
-            tiles
-            Text(verbatim: String(localized: "\(surah.wordCount) words") + JoinSeparator.dot + String(localized: "\(surah.letterCount) letters"))
-                .font(.caption)
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-            if let exceptions = surah.revelationExceptions?.trimmingCharacters(in: .whitespacesAndNewlines), !exceptions.isEmpty {
-                Text(verbatim: String(localized: "Exceptions: \(exceptions)"))
-                    .font(.caption)
-            }
-            Text("Makki and Madani name the time, not the place: what came down after the Hijrah is Madani even where it came down in Makkah. Lists of the order of revelation differ on some surahs; this is the order the surah list sorts by.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Button {
-                Settings.shared.hapticFeedback()
-                openInfo()
-            } label: {
-                Label(String(localized: "Surah Info"), systemImage: "info.circle")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 9)
-                    .foregroundColor(accent)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.14)))
-            }
-            .buttonStyle(.plain)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(16)
-        .popoverCardWidth(320)
-    }
-
-    /// The name over its meaning and its place in the mushaf, the Arabic name at the far side.
-    private var heading: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: surah.displayName)
-                    .font(.headline)
-                Text(verbatim: [surah.displayMeaning, isMakki ? String(localized: "Makki") : String(localized: "Madani")]
-                    .compactMap { $0 }.joined(separator: JoinSeparator.dot))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 4)
-            // The Arabic beside the transliteration; an Arabic-script interface already writes it.
-            if !AppLanguage.isArabicScript {
-                Text(verbatim: Surah.arabicLabel(surah.nameArabic))
-                    .arabicName(.headline, face: .quran)
-                    .foregroundColor(accent)
-                    .environment(\.layoutDirection, .rightToLeft)
-            }
-        }
-    }
-
-    /// Its ayahs, pages, juz and place in the order of revelation, a tile each.
-    private var tiles: some View {
-        let ayahs = surah.numberOfAyahs(for: riwayah)
-        let juzs = surah.juzs?.sorted() ?? [surah.firstJuz, surah.lastJuz].compactMap { $0 }
-        let juz = juzs.isEmpty ? nil : (juzs.first == juzs.last
-                                        ? String(juzs[0]).localizedDigits
-                                        : "\(String(juzs.first!).localizedDigits)–\(String(juzs.last!).localizedDigits)")
-        let count = 2 + (juz == nil ? 0 : 1) + ((surah.revelationOrder ?? 0) > 0 ? 1 : 0)
-        // Equals: the tiles shrink together, then go two to a row, then one, never one label shrunk
-        // alone ("REVELATION" came out smaller than "AYAHS" beside it; Abu, 2026-12-10: "it's
-        // chopped"). Equal columns, so the fit is judged by the widest tile.
-        return ShrinkTogether {
-            SummaryTileGrid(columns: count, spacing: 6, alignment: .top) { tileCells(ayahs: ayahs, juz: juz) }
-        } fallback: {
-            ShrinkTogether {
-                SummaryTileGrid(columns: 2, spacing: 6, alignment: .top) { tileCells(ayahs: ayahs, juz: juz) }
-            } fallback: {
-                SummaryTileGrid(columns: 1, spacing: 6, alignment: .top) { tileCells(ayahs: ayahs, juz: juz) }
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder
-    private func tileCells(ayahs: Int, juz: String?) -> some View {
-        tile(String(localized: "Ayahs"), String(ayahs).localizedDigits,
-             under: ayahs == surah.numberOfAyahs
-                ? nil
-                : "\(QiraatProfiles.shortName(of: Settings.Riwayah.hafsTag).localizedDisplay) \(String(surah.numberOfAyahs).localizedDigits)")
-        tile(String(localized: "Pages"), SurahPageLength.amount(twelfths: surah.pageLengthTwelfths))
-        if let juz {
-            tile(String(localized: "Juz"), juz)
-        }
-        if let order = surah.revelationOrder, order > 0 {
-            tile(String(localized: "Revelation"), "#" + String(order).localizedDigits)
-        }
-    }
-
-    private func tile(_ label: String, _ value: String, under: String? = nil) -> some View {
-        VStack(spacing: 1) {
-            Text(verbatim: label.localizedUppercase)
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            Text(verbatim: value)
-                .font(.subheadline.weight(.semibold))
-                .monospacedDigit()
-                .lineLimit(1)
-            if let under {
-                Text(verbatim: under)
-                    .font(.caption2)
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 6)
-        .padding(.horizontal, 4)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.07)))
-    }
-}
-#endif
 
 #Preview {
     AlIslamPreviewContainer(embedInNavigation: false) {

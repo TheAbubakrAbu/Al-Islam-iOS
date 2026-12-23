@@ -28,6 +28,7 @@ struct ArticleFigureCard: View {
             }
         }
         .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .sharesChart(ArticleFigures.all[key]?.title ?? "")
         .articleCardMargin()
     }
 }
@@ -95,7 +96,7 @@ struct FigureMentionsView: View {
             FigureMentionsInk(mentions: mentions)
                 .dataSlotScrub(.horizontal, count: 114) { index in
                     let count = counts[index + 1] ?? 0
-                    return DataCallout("\(index + 1). \(QuranMentions.surahNames[index])", value: count == 0 ? "None" : count == 1 ? "1 ayah" : "\(count) ayahs")
+                    return DataCallout("\(index + 1). \(QuranMentions.surahNames[index])", value: count == 0 ? "None" : count == 1 ? "1 āyah" : "\(count) āyahs")
                 }
         }
         .accessibilityElement(children: .ignore)

@@ -322,25 +322,22 @@ private struct SettingsPictureView: View {
         formatter.calendar = Calendar(identifier: .islamicUmmAlQura)
         formatter.locale = AppLanguage.isEnglish ? Locale(identifier: "en") : .current
         formatter.setLocalizedDateFormatFromTemplate("MMMMd")
+        formatter.useMarkedHijriMonths()
         return formatter
     }()
     #endif
 
     // MARK: Quran
 
-    /// The list reader as the switch changes it: the pinned header (the surah's name, and with the
-    /// dividers on the page and juz it has reached under it) and a divider where a page begins, in the
+    /// The list reader as the switch changes it: the surah's name, and a divider where a page begins, in the
     /// reader's own words ("Page 2 • Juz 1", page in the accent, juz quieter in the list). It drew a
     /// book icon and a bare number, which the reader never shows (Abu, 2026-12-20: "not very accurate").
     private var pageDividers: some View {
         MiniScreen {
             VStack(spacing: 6) {
-                VStack(spacing: 3) {
-                    Capsule().fill(Color.primary.opacity(0.55)).frame(width: 38, height: 4.5)
-                    if on { pageJuzLine(pinned: true) }
-                }
+                Capsule().fill(Color.primary.opacity(0.55)).frame(width: 38, height: 4.5)
                 MiniAyah(width: 92, tint: accent)
-                if on { pageJuzLine(pinned: false) }
+                if on { pageJuzLine }
                 MiniAyah(width: 76, tint: accent)
                 if !on { MiniAyah(width: 88, tint: accent) }
             }
@@ -349,18 +346,18 @@ private struct SettingsPictureView: View {
     }
 
     /// One page-and-juz line between two rules, as `SurahView.boundaryDivider` draws it.
-    private func pageJuzLine(pinned: Bool) -> some View {
+    private var pageJuzLine: some View {
         HStack(spacing: 4) {
-            Rectangle().fill(accent.opacity(pinned ? 0.55 : 0.45)).frame(height: 0.75)
+            Rectangle().fill(accent.opacity(0.45)).frame(height: 0.75)
             (Text(String(localized: "Page \(2)")).foregroundColor(accent)
                 + Text(verbatim: " \u{2022} ").foregroundColor(accent)
-                + Text(String(localized: "Juz \(1)")).foregroundColor(pinned ? accent : .secondary))
+                + Text(String(localized: "Juz \(1)")).foregroundColor(.secondary))
                 .font(.system(size: 7, weight: .semibold))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .layoutPriority(1)
-            Rectangle().fill(accent.opacity(pinned ? 0.55 : 0.45)).frame(height: 0.75)
+            Rectangle().fill(accent.opacity(0.45)).frame(height: 0.75)
         }
     }
 
@@ -468,7 +465,7 @@ private struct SettingsPictureView: View {
                 MiniText(lines: [92, 70], opacity: 0.22).frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 5) {
                     Text("Sahih")
-                    if on { Text(verbatim: "\u{0635}\u{062D}\u{064A}\u{062D}") }
+                    if on { Text(verbatim: "\u{0635}\u{064E}\u{062D}\u{0650}\u{064A}\u{062D}") }
                     Spacer(minLength: 0)
                 }
                 .font(.system(size: 9, weight: .bold))

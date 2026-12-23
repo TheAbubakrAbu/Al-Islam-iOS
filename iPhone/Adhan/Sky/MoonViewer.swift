@@ -286,7 +286,9 @@ struct MoonViewer: View {
                     .font(.subheadline.weight(.semibold))
 
                     // The white days are the full moon's nights: the Sunnah fast of every month.
-                    if (13...15).contains(hijri.day) {
+                    // Not the 13th of Dhul-Hijjah, a day of tashreeq, when fasting is not allowed: the
+                    // calendar's pictures and its events already leave it out.
+                    if (13...15).contains(hijri.day), !(hijri.month == 12 && hijri.day == 13) {
                         Text(String(localized: "A White Day: fasting the 13th, 14th and 15th of the month is Sunnah (Sunan al-Tirmidhi 761, graded hasan sahih by al-Albani).").localizedDigits)
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -408,13 +410,13 @@ struct MoonViewer: View {
 
     /// The Hijri date of `date`, the way the Adhan tab's header writes it: Umm al-Qura, the user's
     /// adjustment, and the day turning at Maghrib when that is on (`effectiveHijriReferenceDate`).
-    private func hijriDate(for date: Date) -> (text: String, day: Int)? {
+    private func hijriDate(for date: Date) -> (text: String, day: Int, month: Int)? {
         let reference = settings.effectiveHijriReferenceDate(now: date)
         let calendar = settings.hijriCalendar
         guard let adjusted = calendar.date(byAdding: .day, value: settings.hijriOffset, to: reference) else { return nil }
         // An Arabic interface gets the header's Arabic date, not its English transliteration.
         let text = AppLanguage.isArabicScript ? settings.arabicHijriText(for: adjusted).localizedDigits : Self.hijriFormatter.string(from: adjusted)
-        return (text, calendar.component(.day, from: adjusted))
+        return (text, calendar.component(.day, from: adjusted), calendar.component(.month, from: adjusted))
     }
 
     /// The header's Latin-script Hijri format (`Settings.updateDates`): English, or the locale's own in every
@@ -426,6 +428,7 @@ struct MoonViewer: View {
         formatter.calendar = calendar
         formatter.locale = AppLanguage.isEnglish ? Locale(identifier: "en") : .current
         formatter.dateStyle = .long
+        formatter.useMarkedHijriMonths()
         return formatter
     }()
 }

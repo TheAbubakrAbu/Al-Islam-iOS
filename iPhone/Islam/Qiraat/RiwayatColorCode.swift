@@ -126,7 +126,7 @@ struct RiwayahRuleCard: View {
 
     private func description(_ rule: QiraahTajweedStore.RuleAcrossRiwayat) -> String {
         if rule.key == "khilaf_harf" {
-            return "The word, or the letter, read differently from Ḥafṣ. Every print marks it; sixteen caption it “the letter differing from Ḥafṣ”, ad-Duri’s, Khalaf’s and Khallad’s “the word differing from Ḥafṣ”."
+            return "The word, or the letter, read differently from Ḥafṣ. Every print marks it; sixteen caption it “the letter differing from Ḥafṣ”, ad-Dūrī’s, Khalaf’s and Khallād’s “the word differing from Ḥafṣ”."
         }
         return QiraahTajweedStore.shortDescriptions[rule.key] ?? ""
     }
@@ -261,7 +261,7 @@ struct RiwayahColorCodeCards: View {
                 Text(verbatim: name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.primary)
-                Text(verbatim: "from \(card.option.teacher)")
+                Text(verbatim: "from \(card.option.teacher.markedName)")
                     .font(.caption)
                     .foregroundColor(.secondary)
                 Spacer(minLength: 6)
@@ -296,7 +296,7 @@ struct RiwayahColorCodeCards: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(name), from \(card.option.teacher). "
+        .accessibilityLabel(Text(verbatim: "\(name), from \(card.option.teacher.markedName). "
             + card.entries.map { "\($0.english): \(card.counts[$0.key] ?? 0) words" }.joined(separator: ". ")))
     }
 }

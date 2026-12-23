@@ -48,16 +48,26 @@ struct WordSimplifier {
         /// yaa of فِي is not read before ٱلۡأَرۡضِ and is a long vowel at a stop. Nil: not known, and the end
         /// is left as written.
         var next: String? = nil
+        /// How the word is come to, when it is the one read into; nil: on its own, or started on.
+        var entry: Entry? = nil
+
+        enum Entry {
+            /// Its connecting alif, if it opens on one, is not heard.
+            case joined
+            /// And the word before has merged into its first letter, whose shaddah that is.
+            case merged
+        }
 
         static func keepGoing(_ vowel: UInt32? = nil, into next: String? = nil) -> Context {
             Context(waslVowel: vowel, next: next)
         }
         static func stop(_ vowel: UInt32? = nil) -> Context { Context(waslVowel: vowel, stopping: true) }
+        static func readInto(_ entry: Entry) -> Context { Context(entry: entry) }
     }
 
     struct Change: Hashable, Identifiable {
         enum Kind: Int, CaseIterable {
-            case wasl, waslSilent, smallLetter, shaddah, firstShaddah, tanween, silent, sunLaam, taa
+            case wasl, waslSilent, smallLetter, hamzaAlif, shaddah, firstShaddah, tanween, silent, sunLaam, taa
             case longDropped, tanweenWasl, tanweenMerge, tanweenMeem, merge, mergedInside, noonMeem
             case stopTaa, stopTanweenFath, stopTanween, stopVowel, stopSilah, stopAlif, stopMadd, stopClear
             case stopLongVowel, stopYaa, printMarks
@@ -161,6 +171,8 @@ struct WordSimplifier {
     private static let smallHighNoon: UInt32 = 0x06E8, smallHighMeem: UInt32 = 0x06E2, smallLowMeem: UInt32 = 0x06ED
     private static let roundZero: UInt32 = 0x06DF, uprightZero: UInt32 = 0x06E0, tatweel: UInt32 = 0x0640
     private static let wasl: UInt32 = 0x0671
+    /// The dot under the raa of مَجۡر۪ىٰهَا (11:41), its aa leaning to an ee.
+    private static let imaalah: UInt32 = 0x06EA
 
     private static func scalar(_ value: UInt32) -> UnicodeScalar { UnicodeScalar(value)! }
 
@@ -201,8 +213,9 @@ struct WordSimplifier {
 
     private static func hasTanween(_ unit: Unit) -> Bool {
         unit.has(fathatan, dammatan, kasratan, openFathatan, openDammatan, openKasratan)
-            // Written as a vowel and a small meem before a baa (سَمِيعُۢ).
-            || (unit.base != "ن" && unit.has(smallHighMeem, smallLowMeem) && unit.has(fatha, damma, kasra))
+            // Written as a vowel and a small meem before a baa (سَمِيعُۢ, عَوَانُۢ). A noon with no vowel under that
+            // meem is the noon itself (مِنۢ).
+            || (unit.has(smallHighMeem, smallLowMeem) && unit.has(fatha, damma, kasra))
     }
 
     /// The letters that open a surah (طه, الٓر) carry no vowels at all, and follow none of the rules below.
@@ -316,7 +329,7 @@ struct WordSimplifier {
             var kept: [Unit] = []
             for (index, unit) in units.enumerated() {
                 // A connecting alif after a prefix (وَٱلصَّلَوٰةِ) is never started on, so never heard.
-                if unit.base.value == wasl, !unit.leading {
+                if unit.base.value == wasl, !unit.leading || context.entry != nil {
                     note(.waslSilent, unit.text, "", unit.place)
                     continue
                 }
@@ -345,6 +358,17 @@ struct WordSimplifier {
             var out: [Unit] = []
             for (index, original) in units.enumerated() {
                 var unit = original
+                // فَٱدَّٰرَٰءۡتُمۡ (2:72): this small alif only seats the hamza after it (رَأۡ), since no long vowel comes
+                // before a hamza with a sukoon inside a word.
+                if index > 0, unit.base == "ء", unit.has(sukoon), units[index - 1].has(dagger),
+                   units[(index + 1)...].contains(where: isLetter) {
+                    unit.base = "أ"
+                    note(.smallLetter, "\u{0640}\u{0670}" + original.text, unit.text, unit.place)
+                    out[out.count - 1].remove(dagger)
+                    if out[out.count - 1].base == "ا", out[out.count - 1].marks.isEmpty { out.removeLast() }
+                    out.append(unit)
+                    continue
+                }
                 let isLast = !units[(index + 1)...].contains(where: isLetter)
                 switch unit.base.value {
                 case smallWaw:
@@ -358,7 +382,15 @@ struct WordSimplifier {
                     out.append(unit)
                     continue
                 case tatweel:
-                    if unit.has(dagger) {
+                    if unit.has(dagger), unit.has(0x0654), unit.has(fatha) {
+                        // ٱلۡـَٰٔنَ: a hamza on the line with its fatha, and the small alif after it.
+                        var hamza = Unit(base: "ء", origin: unit.origin(of: 0x0654), marks: [], place: unit.place)
+                        hamza.add(fatha)
+                        let alif = Unit(base: "ا", origin: unit.origin(of: dagger), marks: [], place: unit.place)
+                        note(.smallLetter, original.text, hamza.text + alif.text, unit.place)
+                        out.append(hamza)
+                        out.append(alif)
+                    } else if unit.has(dagger) {
                         unit.base = "ا"
                         unit.origin = unit.origin(of: dagger)
                         unit.remove(dagger)
@@ -370,10 +402,40 @@ struct WordSimplifier {
                         unit.remove(smallHighYaa)
                         note(.smallLetter, original.text, unit.text, unit.place)
                         out.append(unit)
+                    } else if unit.has(smallHighNoon) {
+                        // نُـۨجِي (21:88).
+                        unit.base = "ن"
+                        unit.origin = unit.origin(of: smallHighNoon)
+                        unit.remove(smallHighNoon)
+                        unit.add(sukoon)
+                        note(.smallLetter, original.text, unit.text, unit.place)
+                        out.append(unit)
+                    } else if index > 0, unit.has(0x0654), unit.has(damma), units[index - 1].has(damma) {
+                        // لِيَسُـُٔواْ (17:7): read with a long uu before the hamza, which prints of the mushaf add as a small
+                        // waaw and this text leaves out.
+                        // The tatweel's own color is that waaw's (`TajweedStore`).
+                        let waaw = Unit(base: "و", origin: unit.origin, marks: [Sign(scalar: scalar(maddah), origin: unit.origin)], place: unit.place)
+                        unit.base = "ء"
+                        unit.origin = unit.origin(of: 0x0654)
+                        unit.remove(0x0654)
+                        note(.smallLetter, original.text, waaw.text + unit.text, unit.place)
+                        out.append(waaw)
+                        out.append(unit)
                     } else if !unit.marks.isEmpty {
                         out.append(unit)
                     }
                     // A bare tatweel only stretches the line.
+                    continue
+                case 0x0623 where unit.has(maddah) && !unit.has(fatha, damma, kasra):
+                    // ٱلۡأٓخِرَةِ: a laam alif has room for one alif, so the mushaf writes ءَا on it (277 places).
+                    let stretch = unit.marks.filter { $0.value != maddah }
+                    var hamza = Unit(base: "ء", origin: unit.origin, marks: [], leading: unit.leading, place: unit.place)
+                    hamza.add(fatha)
+                    hamza.take(.weightOnly)
+                    let alif = Unit(base: "ا", origin: unit.origin, marks: stretch, place: unit.place)
+                    note(.hamzaAlif, original.text, hamza.text + alif.text, unit.place)
+                    out.append(hamza)
+                    out.append(alif)
                     continue
                 default:
                     break
@@ -431,6 +493,11 @@ struct WordSimplifier {
             units = out
         }
 
+        // The doubling a merge gave the word's first letter is written in the word before.
+        if context.entry == .merged, let first = units.firstIndex(where: \.leading), units[first].has(shadda) {
+            units[first].remove(shadda)
+        }
+
         // The shaddah as the letter twice.
         if options.shaddah {
             var out: [Unit] = []
@@ -440,6 +507,7 @@ struct WordSimplifier {
                 unit.remove(shadda)
                 // Only the word's own first letter: the sun letter after a silent ٱل keeps its two.
                 if original.leading {
+                    if context.entry != nil { out.append(original); continue }
                     unit.take(.weightOnly)
                     note(.firstShaddah, original.text, unit.text, unit.place)
                     out.append(unit)
@@ -468,7 +536,7 @@ struct WordSimplifier {
                 if unit.has(fathatan, openFathatan) { vowel = fatha }
                 else if unit.has(dammatan, openDammatan) { vowel = damma }
                 else if unit.has(kasratan, openKasratan) { vowel = kasra }
-                else if unit.base != "ن", unit.has(smallHighMeem, smallLowMeem), unit.has(fatha, damma, kasra) {
+                else if unit.has(smallHighMeem, smallLowMeem), unit.has(fatha, damma, kasra) {
                     // The tanween written as a vowel and a small meem (سَمِيعُۢ): read -um before a baa.
                     vowel = unit.has(fatha) ? fatha : unit.has(damma) ? damma : kasra
                 }
@@ -588,7 +656,7 @@ struct WordSimplifier {
         // A bare alif or alif maqSoorah only carrying a tanween fath: the tanween is a long aa.
         if (unit.base == "ا" || unit.base == "ى"), unit.marks.isEmpty, last > 0 {
             var carrier = units[last - 1]
-            let iqlab = carrier.base != "ن" && carrier.has(smallHighMeem, smallLowMeem) && carrier.has(fatha)
+            let iqlab = carrier.has(smallHighMeem, smallLowMeem) && carrier.has(fatha)
             if carrier.has(fathatan, openFathatan) || iqlab {
                 let carrierBefore = carrier.text
                 carrier.remove(fathatan, openFathatan, smallHighMeem, smallLowMeem, fatha)
@@ -660,11 +728,89 @@ struct WordSimplifier {
             return
         }
         unit.remove(fatha, damma, kasra, dammatan, kasratan, openDammatan, openKasratan)
-        if unit.base != "ن" { unit.remove(smallHighMeem, smallLowMeem) }
+        unit.remove(smallHighMeem, smallLowMeem)
         if !unit.has(sukoon) { unit.add(sukoon) }
         units[last] = unit
         note(wasTanween ? .stopTanween : .stopVowel, before, unit.text, unit.place)
     }
+
+    // MARK: Alone, and into the next word
+
+    /// The word with its own ending, before another word touches it: خَيۡرٌ where the mushaf prints خَيۡرٞ before
+    /// لَّكُمۡ, مِنۡ where it prints مِن or مِنۢ, قَالُواْ with no stretch for a hamza that follows (Abu, 2026-12-22: "show what it
+    /// looks like word alone if u keep going compared to word when u actually keep going ... khayrul and
+    /// khayrun"). Written as the mushaf writes a word nothing is done to; its pause signs left off.
+    static func alone(_ word: String) -> String {
+        var units = Self.units(of: word)
+        if isVoweled(units), let last = lastRead(units) {
+            for index in units.indices where index > last { units[index].remove(maddah) }
+            let carriesTanween = longLetters.contains(units[last].base.value) && units[last].marks.isEmpty
+                && last > 0 && hasTanween(units[last - 1])
+            let end = carriesTanween ? last - 1 : last
+            var unit = units[end]
+            if unit.base != "ص" { unit.remove(0x06DC) }
+            if hasTanween(unit) {
+                let mark = unit.has(fathatan, openFathatan, fatha) ? fathatan
+                    : unit.has(dammatan, openDammatan, damma) ? dammatan : kasratan
+                unit.remove(fathatan, dammatan, kasratan, openFathatan, openDammatan, openKasratan,
+                            smallHighMeem, smallLowMeem, fatha, damma, kasra)
+                unit.add(mark)
+            } else if !unit.has(fatha, damma, kasra, shadda) {
+                unit.remove(maddah)
+                if !longLetters.contains(unit.base.value) || isSoft(units, end), !unit.has(sukoon, dagger) {
+                    unit.remove(smallHighMeem, smallLowMeem)
+                    unit.add(sukoon)
+                }
+            }
+            units[end] = unit
+        }
+        return units.map(\.text).joined()
+    }
+
+    /// A word that does nothing to the end of `word` when it follows it: it opens on a throat letter, which
+    /// neither hides a noon nor stretches a vowel, and never on the letter `word` ends on.
+    static func neutralNext(after word: String) -> String {
+        units(of: word).last(where: isLetter)?.base == "ه" ? "عَلَىٰ" : "هُوَ"
+    }
+
+    /// What reading on into the next word does to the end of this one.
+    enum Juncture: CaseIterable {
+        case plain, longDropped, kasra, merges, meem, hidesNoon, hidesMeem, stretches, pauses
+    }
+
+    static func juncture(_ word: String, into next: String?) -> Juncture {
+        let units = Self.units(of: word)
+        guard let next, let opening = Self.units(of: next).first(where: isLetter), isVoweled(units),
+              let last = lastRead(units) else { return .plain }
+        if units[last].base != "ص", units[last].has(0x06DC) { return .pauses }
+        let carriesTanween = longLetters.contains(units[last].base.value) && units[last].marks.isEmpty
+            && last > 0 && hasTanween(units[last - 1])
+        let unit = carriesTanween ? units[last - 1] : units[last]
+        switch reach(units, into: next) {
+        case .wasl:
+            if hasTanween(unit) { return .kasra }
+            let isLong = longLetters.contains(unit.base.value) && !isSoft(units, last)
+                && !unit.has(fatha, damma, kasra, sukoon, shadda, uprightZero)
+            return isLong ? .longDropped : .plain
+        case .merge: return .merges
+        case .meem: return .meem
+        case nil: break
+        }
+        if units[last...].contains(where: { $0.has(maddah) }) { return .stretches }
+        let isHiding = hidingLetters.contains(opening.base.value)
+        if hasTanween(unit) {
+            // A noon merging into a noon is spelled the same, and held with a ghunnah (حِطَّةٞ نَّغۡفِرۡ).
+            if opening.base == "ن", opening.has(shadda) { return .merges }
+            return isHiding ? .hidesNoon : .plain
+        }
+        guard unit.marks.isEmpty else { return .plain }
+        if unit.base == "ن", isHiding { return .hidesNoon }
+        return unit.base == "م" && opening.base == "ب" ? .hidesMeem : .plain
+    }
+
+    /// The fifteen letters a noon with no vowel, or a tanween's, is hidden before (ikhfaa).
+    private static let hidingLetters: Set<UInt32> = [0x062A, 0x062B, 0x062C, 0x062F, 0x0630, 0x0632, 0x0633, 0x0634,
+                                                     0x0635, 0x0636, 0x0637, 0x0638, 0x0641, 0x0642, 0x0643]
 
     // MARK: Normal and simple, the same
 
@@ -761,6 +907,7 @@ struct WordSimplifier {
     private static func longVowel(_ base: UnicodeScalar, after vowel: UInt32?) -> String? {
         let value = base.value
         if vowel == fatha, value == 0x0627 || value == 0x0649 { return "a" }
+        if vowel == imaalah, value == 0x0627 || value == 0x0649 { return "e" }
         if vowel == damma, value == 0x0648 { return "u" }
         if vowel == kasra, value == 0x064A || value == 0x0649 { return "i" }
         return nil
@@ -783,14 +930,25 @@ struct WordSimplifier {
     /// The word on its own (started on, then stopped on), every switch on, a beat at a time: a letter with
     /// a vowel opens a beat, and a long vowel letter or a letter with a sukoon closes the beat it follows.
     static func beats(_ word: String, startVowel: UInt32?) -> [Beat] {
-        let simple = simplify(word, options: Options(), context: .stop(startVowel))
+        beats(word, context: .stop(startVowel))
+    }
+
+    /// How the word sounds where `context` puts it, in the app's spelling: khayrun, khayrul, khayr. Nil for the
+    /// letters that open a surah, which are read by their names.
+    static func latin(_ word: String, context: Context) -> String? {
+        guard isVoweled(units(of: word)) else { return nil }
+        return beats(word, context: context).map(\.latin).joined()
+    }
+
+    private static func beats(_ word: String, context: Context) -> [Beat] {
+        let simple = simplify(word, options: Options(), context: context)
         /// A unit of the simple word, by its place there, back to where it came from in the word.
         func source(_ origin: Origin?) -> Origin? {
             origin.flatMap { simple.origins.indices.contains($0.slot) ? simple.origins[$0.slot] : nil }
         }
         var groups: [[Unit]] = []
         for unit in units(of: simple.text) {
-            if unit.has(fatha, damma, kasra) || groups.isEmpty {
+            if unit.has(fatha, damma, kasra, imaalah) || groups.isEmpty {
                 groups.append([unit])
             } else {
                 groups[groups.count - 1].append(unit)
@@ -803,7 +961,7 @@ struct WordSimplifier {
         for (index, group) in groups.enumerated() {
             var latin = ""
             for unit in group {
-                let vowel = [fatha, kasra, damma].first { unit.has($0) }
+                let vowel = [fatha, kasra, damma, imaalah].first { unit.has($0) }
                 if vowel == nil, unit.marks.allSatisfy({ $0.value == maddah }),
                    let long = longVowel(unit.base, after: lastVowel) {
                     latin += long
@@ -813,11 +971,12 @@ struct WordSimplifier {
                 }
                 // A word's opening hamza is not written in the spelling.
                 if !(atStart && hamzas.contains(unit.base.value) && unit.base.value != 0x0622) {
-                    latin += consonant(unit.base)
+                    // A hamza over or under another letter, or on the line, is what is read there (يَسۡـَٔلُونَكَ, تِلۡقَآيِٕ).
+                    latin += unit.has(0x0654, 0x0655) ? "ʾ" : consonant(unit.base)
                 }
                 atStart = false
                 if let vowel {
-                    latin += vowel == fatha ? "a" : vowel == kasra ? "i" : "u"
+                    latin += vowel == fatha ? "a" : vowel == kasra ? "i" : vowel == damma ? "u" : "e"
                     // The long aa of Allah's name is read and never written: al · laah, not "al · lah".
                     if vowel == fatha, let longLaam, source(unit.origin)?.slot == longLaam { latin += "a" }
                 }
@@ -825,11 +984,12 @@ struct WordSimplifier {
             }
             var arabic = group.map(\.text).joined()
             var origins = group.flatMap { unit in ([unit.origin] + unit.marks.map(\.origin)).map(source) }
-            if index > 0, let before = groups[index - 1].last, joinsForward(before) {
+            if index > 0, let before = groups[index - 1].last, joinsForward(before), group.first?.base != "ء" {
                 arabic = "\u{0640}" + arabic
                 origins.insert(nil, at: 0)
             }
-            if index + 1 < groups.count, let last = group.last, joinsForward(last) {
+            // A hamza on the line joins to nothing (شَيۡءٌ).
+            if index + 1 < groups.count, let last = group.last, joinsForward(last), groups[index + 1].first?.base != "ء" {
                 arabic += "\u{0640}"
                 origins.append(nil)
             }
@@ -861,6 +1021,7 @@ extension WordSimplifier.Change.Kind {
         case .stopLongVowel: return String(localized: "Stopping on it, its vowel is dropped and it is a long vowel, two counts")
         case .stopYaa: return String(localized: "Stopping on it, the word ends on a long ii: its second yaa is left out of the spelling and dropped before the connecting alif")
         case .smallLetter: return String(localized: "Small letter written in full")
+        case .hamzaAlif: return String(localized: "A Hamza, Then a Long Alif")
         case .shaddah: return String(localized: "Shaddah: the letter twice, the first with a sukoon")
         case .firstShaddah: return String(localized: "The shaddah on the first letter comes from the word before; on its own the word starts plain")
         case .tanween: return String(localized: "Tanween: the vowel, then a noon with a sukoon")
@@ -952,14 +1113,14 @@ enum WordLetterBreakdown {
             return special.name
         }
         switch letter {
-        case "أ": return "hamza on alif"
-        case "إ": return "hamza under alif"
+        case "أ": return "hamzah on alif"
+        case "إ": return "hamzah under alif"
         case "آ": return "alif maddah"
-        case "ٱ": return "hamzatul waSl"
-        case "ء": return "hamza"
-        case "ؤ": return "hamza on waaw"
-        case "ئ": return "hamza on yaa"
-        case "ى": return "alif maqSoorah"
+        case "ٱ": return "hamzat al-waṣl"
+        case "ء": return "hamzah"
+        case "ؤ": return "hamzah on wāw"
+        case "ئ": return "hamzah on yāʾ"
+        case "ى": return "alif maqṣūrah"
         default: return TajweedRuleCause.name(of: letter)
         }
     }
@@ -1365,8 +1526,8 @@ struct WordPiecesSplit: View {
     }
 }
 
-/// The word card's Simple page: the word as written and rewritten the way it is read, each kept going and
-/// stopped on, in their tajweed colors; sounded out a beat at a time; what was changed; and the switches
+/// The word card's Simple page: the word as written and rewritten the way it is read, alone, read into the next
+/// word and stopped on, in their tajweed colors; sounded out a beat at a time; what was changed; and the switches
 /// that set how far.
 struct WordSimplePage: View {
     /// The word's place in the reader's text, for its tajweed colors.
@@ -1377,8 +1538,10 @@ struct WordSimplePage: View {
         let range: NSRange
     }
 
+    @Environment(\.layoutDirection) private var layoutDirection
     private let settings = Settings.shared
     let word: String
+    /// How the word card spells it, for the letters that open a surah; every other word is spelled here.
     let transliteration: String?
     /// The reader's Quran face.
     let fontName: String
@@ -1428,7 +1591,7 @@ struct WordSimplePage: View {
             : fontName
     }
 
-    // MARK: The four forms
+    // MARK: The ways it is read
 
     private enum Spelling: CaseIterable {
         case written, simple
@@ -1441,20 +1604,27 @@ struct WordSimplePage: View {
     }
 
     private enum Reading: CaseIterable {
-        case keepGoing, stop
+        /// With its own ending, no other word touching it.
+        case alone
+        /// Read into the word after it.
+        case keepGoing
+        case stop
         var title: String {
             switch self {
+            case .alone: return String(localized: "Word Alone")
             case .keepGoing: return String(localized: "Keep Going")
             case .stop: return String(localized: "Stop Here")
             }
         }
     }
 
-    /// One way the word is written and read: four in all (Abu, 2026-12-21: "instead of 2 things: start and
-    /// stop have it be 4: Normal word (start and stop) and simple (start and stop)").
+    /// The word in one spelling, read one way. Normal and Simple each way (Abu, 2026-12-21: "Normal word (start
+    /// and stop) and simple (start and stop)"), and the word alone where the next one changes it (2026-12-22:
+    /// "khayrul and khayrun").
     private struct Form: Identifiable {
         let spelling: Spelling
         let reading: Reading
+        /// The word, and dimmed after it the word it is read into where that one changes it.
         let text: AttributedString
         let fontName: String
         /// The rules it is colored for, in the word's order, and why each is there.
@@ -1466,17 +1636,42 @@ struct WordSimplePage: View {
         var title: String { standsForBoth ? String(localized: "Normal and Simple") : spelling.title }
     }
 
+    /// One way of reading, or two that come out the same (Abu, 2026-12-22, of folding Keep Going and Stop Here
+    /// where they match: "Yes").
+    private struct Row: Identifiable {
+        let readings: [Reading]
+        var forms: [Form] = []
+        var caption = ""
+        /// How it sounds, and the word it is read into.
+        var latin: (word: String, next: String?)?
+        /// What the mushaf says of stopping here, or of pausing.
+        var signs: [StopSignInfo] = []
+        var hasNoSign = false
+        var id: String { readings.map { "\($0)" }.joined(separator: "|") }
+
+        var title: String {
+            switch (readings.first, readings.count) {
+            case (.keepGoing?, 2): return String(localized: "Keep Going or Stop Here")
+            case (.alone?, 2): return String(localized: "Word Alone or Stop Here")
+            default: return readings.first?.title ?? ""
+            }
+        }
+    }
+
     /// Everything the page draws, worked out once per pass.
     private struct Content {
-        var forms: [Form] = []
+        var rows: [Row] = []
         var changes: [WordSimplifier.Change] = []
         var beats: [(beat: WordSimplifier.Beat, text: AttributedString)] = []
-        /// Under each heading: what this way of reading does to the word's end.
-        var captions: [Reading: String] = [:]
 
-        func forms(_ reading: Reading) -> [Form] { forms.filter { $0.reading == reading } }
-        /// One of the two columns has one word and the other has two.
-        var isUneven: Bool { Set(Reading.allCases.map { forms($0).count }).count > 1 }
+        var forms: [Form] { rows.flatMap(\.forms) }
+        func forms(_ reading: Reading) -> [Form] { rows.first { $0.readings.contains(reading) }?.forms ?? [] }
+    }
+
+    /// One spelling of one way of reading, before it is known which of them are the same.
+    private struct Draft: Equatable {
+        let text: String
+        var worn: [TajweedWordRule?] = []
     }
 
     private func content() -> Content {
@@ -1484,64 +1679,97 @@ struct WordSimplePage: View {
         let next = passage.map {
             TajweedStore.shared.wordReadInto(surah: $0.surah, ayah: $0.ayah, text: $0.text, from: NSMaxRange($0.range))
         }
-        let context: [Reading: WordSimplifier.Context] = [.keepGoing: .keepGoing(startVowel, into: next), .stop: .stop(startVowel)]
+        let aloneWord = WordSimplifier.alone(word)
+        let contexts: [Reading: WordSimplifier.Context] = [
+            .alone: .keepGoing(startVowel), .keepGoing: .keepGoing(startVowel, into: next?.text), .stop: .stop(startVowel)
+        ]
         let longVowel = settings.isTajweedCategoryVisible(.maddNatural) ? TajweedWordRule(category: .maddNatural, alias: nil) : nil
         var stopPainters: [TajweedWordRule?] = []
-        var written: [Reading: (text: String, worn: [TajweedWordRule?])] = [:]
+        var drafts: [Reading: [Spelling: Draft]] = [:]
+        var causes: [Reading: [Spelling: [TajweedWordRule: TajweedRuleCause]]] = [:]
+        var changes: [Reading: [WordSimplifier.Change]] = [:]
 
-        for spelling in Spelling.allCases {
-            let options = spelling == .written ? WordSimplifier.Options.asWritten : self.options
-            let font = spelling == .written ? fontName : simpleFontName
-            var results: [Reading: WordSimplifier.Result] = [:]
-            for reading in Reading.allCases {
-                results[reading] = WordSimplifier.simplify(word, options: options, context: context[reading] ?? .keepGoing())
-            }
-            for reading in Reading.allCases {
-                guard let result = results[reading], let other = results[reading == .stop ? .keepGoing : .stop] else { continue }
-                // One word for the two of them when they are drawn alike (Abu, 2026-12-21: "if simple and normal
-                // are the exact same (if tajweed is on then tajweed and text else just text) just show one").
-                func isDrawnAsWritten(_ worn: [TajweedWordRule?] = []) -> Bool {
-                    guard spelling == .simple else {
-                        written[reading] = (result.text, worn)
-                        return false
-                    }
-                    guard let normal = written[reading], normal.worn == worn,
-                          WordSimplifier.isDrawnAlike(normal.text, result.text, givesLastYaaDots: font != fontName),
-                          let index = out.forms.firstIndex(where: { $0.reading == reading }) else { return false }
-                    out.forms[index].standsForBoth = true
-                    return true
+        for reading in Reading.allCases {
+            let source = reading == .alone ? aloneWord : word
+            let place = reading == .alone ? passage.map { alonePassage($0, aloneWord) } : passage
+            for spelling in Spelling.allCases {
+                let result = WordSimplifier.simplify(source, options: spelling == .written ? .asWritten : options,
+                                                     context: contexts[reading] ?? .keepGoing())
+                if spelling == .simple { changes[reading] = result.changes }
+                var draft = Draft(text: result.text)
+                if showsTajweed, let place {
+                    // The simple word opens on the hamza it is started with, so nothing before it is read.
+                    let startingHere = spelling == .simple && startVowel != nil && waslAlif
+                    let painters = TajweedStore.shared.wordPainters(
+                        surah: place.surah, ayah: place.ayah, text: place.text, wordRange: place.range,
+                        stopping: reading == .stop, startingHere: startingHere)
+                    if spelling == .simple, reading == .stop { stopPainters = painters }
+                    draft.worn = result.origins.map { $0?.rule(in: painters, longVowel: longVowel) }
+                    causes[reading, default: [:]][spelling] = TajweedStore.shared.wordCauses(
+                        surah: place.surah, ayah: place.ayah, text: place.text, wordRange: place.range,
+                        stopping: reading == .stop, startingHere: startingHere)
                 }
-                guard showsTajweed, let passage else {
-                    if isDrawnAsWritten() { continue }
-                    out.forms.append(Form(spelling: spelling, reading: reading,
-                                          text: lit(result.text, against: other.text), fontName: font))
-                    continue
-                }
-                // The simple word opens on the hamza it is started with, so nothing before it is read.
-                let startingHere = spelling == .simple && startVowel != nil && waslAlif
-                let painters = TajweedStore.shared.wordPainters(
-                    surah: passage.surah, ayah: passage.ayah, text: passage.text, wordRange: passage.range,
-                    stopping: reading == .stop, startingHere: startingHere)
-                if spelling == .simple, reading == .stop { stopPainters = painters }
-                let worn = result.origins.map { $0?.rule(in: painters, longVowel: longVowel) }
-                if isDrawnAsWritten(worn) { continue }
-                var seen = Set<TajweedWordRule>()
-                out.forms.append(Form(
-                    spelling: spelling, reading: reading,
-                    text: TajweedStore.shared.paintedWord(result.text, painters: worn, fontName: font),
-                    fontName: font, rules: worn.compactMap { $0 }.filter { seen.insert($0).inserted },
-                    causes: TajweedStore.shared.wordCauses(
-                        surah: passage.surah, ayah: passage.ayah, text: passage.text, wordRange: passage.range,
-                        stopping: reading == .stop, startingHere: startingHere)))
-            }
-            if spelling == .simple {
-                var seen = Set<String>()
-                out.changes = Reading.allCases.flatMap { results[$0]?.changes ?? [] }
-                    .filter { seen.insert($0.id).inserted }
-                    .sorted(by: WordSimplifier.Change.readingOrder)
-                out.captions = captions(into: next)
+                drafts[reading, default: [:]][spelling] = draft
             }
         }
+
+        // Which of the three are the same: the letters, and the colors while they are on. What the next word does
+        // is heard even where the switches and the colors leave it unwritten.
+        let nextChangesIt = WordSimplifier.juncture(word, into: next?.text) != .plain || drafts[.alone] != drafts[.keepGoing]
+        let rows: [[Reading]]
+        if !nextChangesIt {
+            rows = drafts[.keepGoing] == drafts[.stop] ? [[.keepGoing, .stop]] : [[.keepGoing], [.stop]]
+        } else if drafts[.alone] == drafts[.stop] {
+            rows = [[.keepGoing], [.alone, .stop]]
+        } else {
+            rows = [[.alone], [.keepGoing], [.stop]]
+        }
+
+        let captions = self.captions(into: next)
+        for readings in rows {
+            guard let reading = readings.last else { continue }
+            var row = Row(readings: readings)
+            let shown = nextChangesIt && reading == .keepGoing ? next?.text : nil
+            // What the colors do not say while they are off: the letters this way of reading has of its own.
+            let other: Reading = reading == .keepGoing ? (nextChangesIt ? .alone : .stop) : .keepGoing
+            for spelling in Spelling.allCases {
+                guard let draft = drafts[reading]?[spelling] else { continue }
+                let font = spelling == .written ? fontName : simpleFontName
+                let after = shown.map { nextWord($0, spelling) }
+                if spelling == .simple, let normal = drafts[reading]?[.written], normal.worn == draft.worn,
+                   shown.map({ nextWord($0, .written) }) == after,
+                   WordSimplifier.isDrawnAlike(normal.text, draft.text, givesLastYaaDots: font != fontName) {
+                    // One word for the two of them when they are drawn alike (Abu, 2026-12-21: "if simple and normal
+                    // are the exact same (if tajweed is on then tajweed and text else just text) just show one").
+                    row.forms[0].standsForBoth = true
+                    continue
+                }
+                var text = showsTajweed
+                    ? TajweedStore.shared.paintedWord(draft.text, painters: draft.worn, fontName: font)
+                    : lit(draft.text, against: drafts[other]?[spelling]?.text ?? draft.text)
+                if let after {
+                    var dimmed = AttributedString(" " + after)
+                    dimmed.foregroundColor = Self.nextWordColor
+                    text += dimmed
+                }
+                var seen = Set<TajweedWordRule>()
+                row.forms.append(Form(spelling: spelling, reading: reading, text: text, fontName: font,
+                                      rules: draft.worn.compactMap { $0 }.filter { seen.insert($0).inserted },
+                                      causes: causes[reading]?[spelling] ?? [:]))
+            }
+            row.caption = readings == [.keepGoing, .stop] ? captions.both : captions.each[reading] ?? ""
+            let sound = WordSimplifier.latin(reading == .alone ? aloneWord : word, context: contexts[reading] ?? .keepGoing())
+            row.latin = (sound ?? transliteration).map { word in
+                (word, shown.flatMap { WordSimplifier.latin($0, context: .readInto(mergesIntoNext($0) ? .merged : .joined)) })
+            }
+            addSigns(to: &row)
+            out.rows.append(row)
+        }
+
+        var seen = Set<String>()
+        out.changes = Reading.allCases.flatMap { changes[$0] ?? [] }
+            .filter { seen.insert($0.id).inserted }
+            .sorted(by: WordSimplifier.Change.readingOrder)
         out.beats = WordSimplifier.beats(word, startVowel: startVowel).map { beat in
             guard showsTajweed else { return (beat, AttributedString(beat.arabic)) }
             let worn = beat.origins.map { $0?.rule(in: stopPainters, longVowel: longVowel) }
@@ -1550,31 +1778,85 @@ struct WordSimplePage: View {
         return out
     }
 
-    /// What each way of reading does to the word's end, whatever the switches write of it.
-    private func captions(into next: String?) -> [Reading: String] {
-        func kinds(_ context: WordSimplifier.Context) -> Set<WordSimplifier.Change.Kind> {
-            Set(WordSimplifier.simplify(word, options: .init(), context: context).changes.map(\.kind))
-        }
-        let going = kinds(.keepGoing(startVowel, into: next)), stopping = kinds(.stop(startVowel))
-        let hasTaa = word.unicodeScalars.contains { $0 == "\u{0629}" }
+    /// The place of the word alone, for its colors: the same words before it, and after it one that does
+    /// nothing to it.
+    private func alonePassage(_ passage: Passage, _ aloneWord: String) -> Passage {
+        let before = (passage.text as NSString).substring(to: passage.range.location)
+        return Passage(surah: passage.surah, ayah: passage.ayah,
+                       text: before + aloneWord + " " + WordSimplifier.neutralNext(after: aloneWord),
+                       range: NSRange(location: passage.range.location, length: aloneWord.utf16.count))
+    }
 
-        let on: String
-        if going.contains(.longDropped) {
-            on = String(localized: "The long vowel is not read")
-        } else if going.contains(.tanweenWasl) {
-            on = String(localized: "The tanween's noon takes a kasra")
-        } else if hasTaa {
-            on = String(localized: "Taa marbuuTah read as t")
-        } else if !going.isDisjoint(with: [.merge, .tanweenMerge]) {
-            on = String(localized: "The end merges into the next word")
-        } else {
-            on = String(localized: "Reading on to the next word")
+    private func mergesIntoNext(_ next: String) -> Bool {
+        WordSimplifier.juncture(word, into: next) == .merges
+    }
+
+    /// The word read into, in the spelling of the word before it.
+    private func nextWord(_ next: String, _ spelling: Spelling) -> String {
+        guard spelling == .simple else { return WordSimplifier.simplify(next, options: .asWritten).text }
+        return WordSimplifier.simplify(next, options: options,
+                                       context: .readInto(merged && mergesIntoNext(next) ? .merged : .joined)).text
+    }
+
+    /// Behind the word, and still 3:1 on its card in light and dark.
+    private static let nextWordColor = Color.primary.opacity(0.45)
+
+    /// The mushaf's own word on stopping here (Abu, 2026-12-22, of saying whether a stop is all right: "Yes"): its
+    /// pause sign, the end of the ayah, or that it prints none. A short pause (سكت) belongs to reading on.
+    private func addSigns(to row: inout Row) {
+        guard let passage else { return }
+        let ranges = WordTokens.ranges(in: passage.text)
+        guard let index = ranges.firstIndex(where: { $0.location == passage.range.location }) else { return }
+        let tokens = ranges.map { (passage.text as NSString).substring(with: $0) }
+        let printed = WordSigns.signs(tokens: tokens, index: index).filter { !["sujood", "hizb"].contains($0.key) }
+        let endsAyah = !tokens[(index + 1)...].contains { $0.contains(where: \.isLetter) }
+        if row.readings.contains(.keepGoing) { row.signs += printed.filter { $0.key == "shortPause" } }
+        if row.readings.contains(.stop) {
+            row.signs += printed.filter { $0.key != "shortPause" }
+            if endsAyah { row.signs += StopSignInfo.all.filter { $0.key == "ayahEnd" } }
+            row.hasNoSign = printed.isEmpty && !endsAyah
+        }
+    }
+
+    /// What each way of reading does to the word's end, whatever the switches write of it.
+    private func captions(into next: TajweedStore.NextWord?) -> (each: [Reading: String], both: String) {
+        guard WordSimplifier.latin(word, context: .stop()) != nil else {
+            // الٓمٓ ٱللَّهُ (3:1): the one opening the next ayah changes.
+            let joins = next.map { $0.text.unicodeScalars.first?.value == 0x0671 } ?? false
+            let names = String(localized: "Each letter is read by its name")
+            let on = joins ? names + "\n" + String(localized: "Reading on, its last meem takes a fatha: miimal-laahu") : names
+            return ([.alone: names, .keepGoing: on, .stop: names], on)
+        }
+        let stopping = Set(WordSimplifier.simplify(word, options: .init(), context: .stop(startVowel)).changes.map(\.kind))
+        let hasTaa = word.unicodeScalars.contains { $0 == "\u{0629}" }
+        let taa = String(localized: "Taa marbuuTah read as t")
+        let juncture = WordSimplifier.juncture(word, into: next?.text)
+
+        let on: String?
+        switch juncture {
+        case .longDropped: on = String(localized: "The long vowel is not read")
+        case .kasra: on = String(localized: "The tanween's noon takes a kasra")
+        case .merges: on = String(localized: "The end merges into the next word")
+        case .meem: on = String(localized: "A noon before a baa is read as a meem")
+        case .hidesNoon: on = String(localized: "The noon is hidden before the next word")
+        case .hidesMeem: on = String(localized: "The meem is hidden before the next word")
+        case .stretches: on = String(localized: "The long vowel is stretched for the next word’s hamza")
+        // Its sign, under this line, says it.
+        case .pauses: on = nil
+        case .plain: on = hasTaa ? taa : String(localized: "The next word does not change it")
+        }
+        let into: String?
+        switch next?.place {
+        case .nextAyah?: into = String(localized: "Into the next ayah")
+        case .basmalah?: into = String(localized: "Into the basmalah, and on into the next surah")
+        case .nextSurah?: into = String(localized: "Into the next surah, which has no basmalah")
+        case .sameAyah?, nil: into = nil
         }
 
         var stop: String
         if hasTaa {
             stop = String(localized: "Taa marbuuTah read as h")
-        } else if going.contains(.longDropped) {
+        } else if juncture == .longDropped {
             stop = String(localized: "The long vowel is read, two counts")
         } else if !stopping.isDisjoint(with: [.stopLongVowel, .stopYaa]) {
             stop = String(localized: "The word ends on a long vowel")
@@ -1598,7 +1880,9 @@ struct WordSimplePage: View {
         case .softLetter: stop += "\n" + String(localized: "Soft letter before it: 2, 4 or 6 counts")
         case nil: break
         }
-        return [.keepGoing: on, .stop: stop]
+        let alone = String(localized: "Its own ending, before the next word changes it")
+        return ([.alone: hasTaa ? alone + "\n" + taa : alone, .keepGoing: [on, into].compactMap { $0 }.joined(separator: "\n"), .stop: stop],
+                String(localized: "Read the same either way"))
     }
 
     // MARK: Body
@@ -1608,14 +1892,8 @@ struct WordSimplePage: View {
 
         VStack(alignment: .leading, spacing: 14) {
             StudyCard(title: String(localized: "THE WORD, SIMPLIFIED")) {
-                VStack(spacing: 12) {
-                    formsGrid(content)
-                    if let transliteration, !transliteration.isEmpty {
-                        Text(transliteration)
-                            .font(.subheadline.italic())
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity)
-                    }
+                VStack(spacing: 14) {
+                    readings(content)
                     if offersTajweed {
                         Divider()
                         SettingsToggle(String(localized: "Tajweed Colors"), isOn: tajweedSwitch)
@@ -1664,7 +1942,8 @@ struct WordSimplePage: View {
 
             if !content.changes.isEmpty {
                 StudyCard(title: String(localized: "WHAT CHANGED")) {
-                    VStack(alignment: .leading, spacing: 10) {
+                    // Columns, so the arrows stand under each other whatever the letters' widths.
+                    Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 10) {
                         ForEach(content.changes) { change in
                             changeRow(change)
                         }
@@ -1696,116 +1975,157 @@ struct WordSimplePage: View {
         }
     }
 
-    // MARK: The grid
+    // MARK: The rows
 
-    /// Two columns, Keep Going and Stop Here, and two rows, Normal and Simple, or one word as tall as the two
-    /// where they are the same. The words share one size, the largest that lets the widest of them fit its
-    /// half; a word too long for that stands one under the other.
-    private func formsGrid(_ content: Content) -> some View {
+    private enum Arrangement {
+        /// Normal and Simple side by side.
+        case beside
+        /// Side by side, but for the row that shows two words.
+        case nextWordUnder
+        /// One under the other.
+        case under
+    }
+
+    /// A row for each way of reading. Every card on the page is as tall as the tallest word needs, and the words
+    /// share one size, the largest at which they fit (Abu, 2026-12-22: "why are these different heights? I
+    /// thought we said never to do that", of one card as tall as the two beside it).
+    private func readings(_ content: Content) -> some View {
         let size = CGFloat(settings.fontArabicSize)
         return ViewThatFits(in: .horizontal) {
-            formsTable(content, size: size + 6)
-            formsTable(content, size: size)
-            formsTable(content, size: max(size - 6, 20))
-            formsList(content, size: size)
+            rows(content, size: size + 6, .beside)
+            rows(content, size: size, .beside)
+            rows(content, size: size, .nextWordUnder)
+            rows(content, size: max(size - 6, 20), .nextWordUnder)
+            rows(content, size: size, .under)
         }
     }
 
-    private func formsTable(_ content: Content, size: CGFloat) -> some View {
-        VStack(spacing: 8) {
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(Reading.allCases, id: \.self) { reading in
-                    VStack(spacing: 2) {
-                        heading(reading.title)
-                        QuotedArabicText(content.captions[reading] ?? "", .caption2)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    // The words decide whether the two columns fit, not the lines over them.
-                    .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity)
-                }
-            }
-            HStack(spacing: 8) {
-                ForEach(Reading.allCases, id: \.self) { reading in
-                    // Two rows named once, by the first column, unless the columns are not named alike.
-                    let isNamed = reading == Reading.allCases.first || content.isUneven
-                    VStack(spacing: 8) {
-                        ForEach(content.forms(reading)) { form in
-                            VStack(alignment: .leading, spacing: 4) {
-                                formTitle(form)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
-                                    .opacity(isNamed ? 1 : 0)
-                                    .accessibilityHidden(true)
-                                tile(form, all: content.forms, size: size)
+    private func rows(_ content: Content, size: CGFloat, _ arrangement: Arrangement) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ForEach(content.rows) { row in
+                VStack(alignment: .leading, spacing: 6) {
+                    // The words decide what fits, not the lines over them.
+                    rowHeading(row).frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+                    if arrangement == .under || (arrangement == .nextWordUnder && row.latin?.next != nil) {
+                        ForEach(row.forms) { form in
+                            tile(form, beside: arrangement == .under ? [] : [form], all: content.forms, size: size)
+                        }
+                    } else {
+                        HStack(spacing: 8) {
+                            ForEach(row.forms) { form in
+                                tile(form, beside: row.forms, all: content.forms, size: size)
                             }
                         }
-                    }
-                }
-            }
-            // The column with one word stretches to the one with two.
-            .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func formTitle(_ form: Form) -> some View {
-        Text(form.title)
-            .font(.caption.weight(.medium))
-            .foregroundStyle(.secondary)
-    }
-
-    private func formsList(_ content: Content, size: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach(Reading.allCases, id: \.self) { reading in
-                VStack(alignment: .leading, spacing: 2) {
-                    heading(reading.title)
-                    QuotedArabicText(content.captions[reading] ?? "", .caption2)
-                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.top, reading == .stop ? 6 : 0)
-                ForEach(content.forms(reading)) { form in
-                    VStack(alignment: .leading, spacing: 4) {
-                        formTitle(form)
-                        wordText(form, size: size)
-                            .minimumScaleFactor(0.5)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                            .padding(.horizontal, 6)
-                            .background(tileGround)
                     }
-                    .accessibilityElement(children: .combine)
                 }
             }
         }
     }
 
-    private func heading(_ title: String) -> some View {
-        Text(title.localizedUppercase)
-            .font(.caption2.weight(.semibold))
+    private func rowHeading(_ row: Row) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    rowTitle(row).fixedSize()
+                    Spacer(minLength: 0)
+                    rowLatin(row).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    rowTitle(row)
+                    rowLatin(row)
+                }
+            }
+            if !row.caption.isEmpty {
+                QuotedArabicText(row.caption, .caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !row.signs.isEmpty {
+                WrappingHStack(spacing: 6, lineSpacing: 6, alignment: .leading) {
+                    ForEach(row.signs) { sign in
+                        ExplainButton(term: .sign(sign.key)) { signPill(sign) }
+                    }
+                }
+            } else if row.hasNoSign {
+                Text("No stop sign here: read on if you can")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func rowTitle(_ row: Row) -> some View {
+        Text(row.title.localizedUppercase)
+            .font(.caption.weight(.semibold))
             .tracking(AppLanguage.letterSpacing(0.5))
             .foregroundStyle(.primary)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    /// One word on its card. Every card is as wide and as tall as the largest of the four words needs, so
-    /// the four stay one size whichever of them is long.
-    private func tile(_ form: Form, all: [Form], size: CGFloat) -> some View {
-        ZStack {
-            ForEach(all) { other in
-                wordText(other, size: size).fixedSize().hidden().accessibilityHidden(true)
+    @ViewBuilder
+    private func rowLatin(_ row: Row) -> some View {
+        if let latin = row.latin {
+            (Text(latin.word).foregroundColor(.primary) + Text(latin.next.map { " " + $0 } ?? "").foregroundColor(.secondary))
+                .font(.subheadline.italic())
+                .environment(\.layoutDirection, .leftToRight)
+        }
+    }
+
+    /// The sign and what it asks, as the Legend words it; a tap raises its card.
+    private func signPill(_ sign: StopSignInfo) -> some View {
+        HStack(spacing: 6) {
+            StopSignGlyph(sign: sign, size: 15, fallback: .caption.weight(.semibold), accent: accent)
+                .frame(minWidth: 16, maxHeight: 18)
+            Text(sign.gist)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.primary)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .frame(minHeight: 30)
+        .background(Capsule().fill(accent.opacity(0.14)))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// One word on its card, named under it. Each card is as tall as the tallest word of the page (`all`), and
+    /// the ones side by side as wide as the widest of them (`beside`; none: the word shrinks to its card).
+    private func tile(_ form: Form, beside: [Form], all: [Form], size: CGFloat) -> some View {
+        VStack(spacing: 2) {
+            ZStack {
+                ForEach(all) { other in
+                    wordText(other, size: size).fixedSize().frame(width: 0).hidden().accessibilityHidden(true)
+                }
+                ForEach(beside) { other in
+                    wordText(other, size: size).fixedSize().hidden().accessibilityHidden(true)
+                }
+                if beside.isEmpty {
+                    wordText(form, size: size).minimumScaleFactor(0.5).textSelection(.enabled)
+                } else {
+                    wordText(form, size: size).fixedSize().textSelection(.enabled)
+                }
             }
-            wordText(form, size: size)
-                .fixedSize()
-                .textSelection(.enabled)
+            ZStack {
+                // A name shrunk to fit is shorter, and would make its card shorter.
+                formTitle(form).fixedSize().frame(width: 0).hidden().accessibilityHidden(true)
+                formTitle(form).minimumScaleFactor(0.6)
+            }
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(tileGround)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(form.title), \(form.reading.title)"))
+        .accessibilityLabel(Text(form.title))
         .accessibilityValue(Text(String(form.text.characters)))
+    }
+
+    private func formTitle(_ form: Form) -> some View {
+        Text(form.title)
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
     }
 
     private func wordText(_ form: Form, size: CGFloat) -> some View {
@@ -1827,13 +2147,13 @@ struct WordSimplePage: View {
     private func ruleKey(_ content: Content) -> some View {
         let going = keyEntries(content, .keepGoing), stopping = keyEntries(content, .stop)
         var seen = Set<String>()
-        let entries = (going + stopping).filter { seen.insert($0.title).inserted }
+        let entries = (going + stopping + keyEntries(content, .alone)).filter { seen.insert($0.title).inserted }
         if !entries.isEmpty {
             WrappingHStack(spacing: 6, lineSpacing: 6, alignment: .center) {
                 ForEach(entries) { entry in
                     let inGoing = going.contains { $0.title == entry.title }
                     let inStopping = stopping.contains { $0.title == entry.title }
-                    let only: Reading? = inGoing && inStopping ? nil : (inGoing ? .keepGoing : .stop)
+                    let only: Reading? = inGoing && inStopping ? nil : inGoing ? .keepGoing : inStopping ? .stop : .alone
                     if let id = entry.legendRuleID {
                         ExplainButton(term: .rule(id), lessonID: entry.rule.lessonID) { rulePill(entry, only: only) }
                     } else {
@@ -1903,40 +2223,60 @@ struct WordSimplePage: View {
         return out
     }
 
+    @ViewBuilder
     private func changeRow(_ change: WordSimplifier.Change) -> some View {
-        HStack(alignment: .center, spacing: 10) {
-            HStack(spacing: 6) {
-                if change.after.isEmpty {
-                    Text("left out")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else {
-                    chip(change.after, font: simpleFontName, highlighted: true)
-                }
-                Image(systemName: "arrow.left")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                chip(change.before, font: fontName, highlighted: false)
-            }
+        let words = QuotedArabicText(change.kind.title, .caption)
+            .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
-            .environment(\.layoutDirection, .leftToRight)
-            QuotedArabicText(change.kind.title, .caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        let arrow = Image(systemName: "arrow.left")
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.tertiary)
+            .accessibilityHidden(true)
+        // The letters change from right to left in either interface.
+        GridRow(alignment: .center) {
+            if layoutDirection == .rightToLeft {
+                chip(change, \.before)
+                arrow
+                chip(change, \.after)
+                words
+            } else {
+                chip(change, \.after)
+                arrow
+                chip(change, \.before)
+                words
+            }
         }
-        .accessibilityElement(children: .combine)
     }
 
-    private func chip(_ text: String, font: String, highlighted: Bool) -> some View {
+    @ViewBuilder
+    private func chip(_ change: WordSimplifier.Change, _ side: KeyPath<WordSimplifier.Change, String>) -> some View {
+        let isAfter = side == \.after
+        Group {
+            if change[keyPath: side].isEmpty {
+                Text("left out")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                ZStack {
+                    // Two fonts with lines of their own heights: the pair share the taller one's.
+                    chipText(change.before, fontName).frame(width: 0).hidden().accessibilityHidden(true)
+                    chipText(change.after, simpleFontName).frame(width: 0).hidden().accessibilityHidden(true)
+                    chipText(change[keyPath: side], isAfter ? simpleFontName : fontName)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 1)
+                .background(Capsule().fill((isAfter ? accent : Color.secondary).opacity(0.13)))
+            }
+        }
+        .gridColumnAlignment(.center)
+    }
+
+    private func chipText(_ text: String, _ font: String) -> some View {
         Text(text)
             .font(Font.arabic(font, size: 20))
             .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 1)
-            // Two fonts with lines of their own heights: the pair share the taller one's.
-            .frame(maxHeight: .infinity)
-            .background(Capsule().fill((highlighted ? settings.accentColor.color : Color.secondary).opacity(0.13)))
+            .fixedSize()
     }
 }
 #endif

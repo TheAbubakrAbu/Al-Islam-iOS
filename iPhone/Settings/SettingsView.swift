@@ -183,6 +183,8 @@ struct SettingsSearchEntry: Identifiable {
         case tutorials
         /// Settings › Widgets (2026-12-06): how to place one, what changes them, and every widget.
         case widgets
+        /// Settings › Storage: what the app takes on the phone, and what can be given back.
+        case storage
         /// Settings › Reset All Settings (2026-12-20): the two resets, each with what it keeps.
         case reset
         case credits
@@ -237,6 +239,7 @@ struct SettingsSearchEntry: Identifiable {
             case .featureList(let list): return list.systemImage
             case .tutorial, .tutorials: return TutorialTab.doorSymbol
             case .widgets: return WidgetsSettingsDoor.systemImage
+            case .storage: return StorageDoor.systemImage
             case .reset: return ResetSettingsView.systemImage
             case .credits: return "scroll.fill"
             case .whatsNew: return "sparkles"
@@ -497,6 +500,8 @@ struct SettingsView: View {
         case appearance
         case simpleMode
         case widgets
+        /// Settings › Storage: what the app takes on the phone, and what can be given back.
+        case storage
         case tips
         case tutorials
         case about
@@ -773,6 +778,7 @@ struct SettingsView: View {
         case "usageRecording": return .usageRecording
         case "simpleMode": return .simpleMode
         case "widgets": return .widgets
+        case "storage": return .storage
         case "reset": return .reset
         #if HAS_ICLOUD_BACKUP
         case "cloudBackup": return .cloudBackup
@@ -938,6 +944,11 @@ struct SettingsView: View {
                 WidgetsSettingsView()
             }
 
+            homeDoor(StorageDoor.title, systemImage: StorageDoor.systemImage,
+                     subtitle: StorageDoor.subtitle, split: split, selection: .storage) {
+                StorageView()
+            }
+
             // The switch lives on its page now, above the list of what it moves and where.
             homeDoor(String(localized: "Simple Mode"), systemImage: "rectangle.compress.vertical",
                      subtitle: String(localized: "Keep each tab to its essentials"),
@@ -1021,6 +1032,8 @@ struct SettingsView: View {
                 SimpleModeSettingsView()
             case .widgets:
                 WidgetsSettingsView()
+            case .storage:
+                StorageView()
             case .tips:
                 TipsHubView()
             case .tutorials:
@@ -1545,7 +1558,7 @@ extension SettingsSearchEntry {
     }
 
     private static let appearanceControlEntries: [SettingsSearchEntry] = [
-        .init(title: "Accent Color", path: "Appearance", keywords: "green color swatch tint theme", destination: .appearance),
+        .init(title: "Accent Color", path: "Appearance", keywords: "green color swatch tint theme multicolor each tab", destination: .appearance),
         .init(title: "Language", path: "Appearance", keywords: "language arabic english interface translate عربي العربية", destination: .appearance),
         .init(title: "App Theme (Light / Dark / Sepia / Gray)", path: "Appearance", keywords: "dark mode light mode night reading sepia gray paper background", destination: .appearance),
         .init(title: "Custom Background Color", path: "Appearance → Custom Colors", keywords: "custom color background hex picker theme", destination: .appearancePage(.customColors)),
@@ -1722,12 +1735,13 @@ struct AppearancePageView: View {
         )
     }
 
-    /// On = custom accent is active (color picker enabled). Off = revert to the app's default accent.
+    /// On = custom accent is active (color picker enabled). Off = revert to the app's default accent
+    /// (Multicolor where it is offered).
     private var customColorEnabledBinding: Binding<Bool> {
         Binding(
             get: { settings.accentColor == .custom },
             set: { isOn in
-                settings.accentColor = isOn ? .custom : AppIdentifiers.mainColor
+                settings.accentColor = isOn ? .custom : AppIdentifiers.defaultAccent
             }
         )
     }
@@ -1798,7 +1812,8 @@ struct AppearancePageView: View {
         Section {
             SettingsPictureToggle(String(localized: "Top Accent Glow"), caption: String(localized: "A soft wash of your accent atop each screen"), isOn: $appearanceSettings.showAccentGlow, picture: .accentGlow)
 
-            if settings.showAccentGlow {
+            // Multicolor says where the yellow and green go by itself (`AccentGlowOverlay`).
+            if settings.showAccentGlow, !settings.wearsMulticolor {
                 SettingsPictureToggle(String(localized: "Al-Islam Glow"), caption: String(localized: "Al-Islam's yellow and green instead"), isOn: $appearanceSettings.alIslamGlow, picture: .alIslamGlow)
                 .settingsDependent()
             }
@@ -1966,6 +1981,55 @@ struct SettingsAppearanceView: View {
     private static let swatchGridMaxWidth: CGFloat = 400
     #endif
 
+    /// Where Multicolor is not offered (the watch, before iOS 17), a phone's Multicolor paints the main
+    /// color, so that swatch is the one in use.
+    private func isChosen(_ accentColor: AccentColor) -> Bool {
+        settings.accentColor == accentColor
+            || (settings.accentColor == .multicolor && !AccentColor.offersMulticolor && accentColor == AppIdentifiers.mainColor)
+    }
+
+    #if os(iOS)
+    /// Multicolor, the default, over the one-color swatches: a row, since it needs its words.
+    private var multicolorRow: some View {
+        let isSelected = settings.accentColor == .multicolor
+        let colors = AccentColor.placeSwatches
+        let stops = colors.enumerated().flatMap { index, color -> [Gradient.Stop] in
+            [Gradient.Stop(color: color, location: Double(index) / Double(colors.count)),
+             Gradient.Stop(color: color, location: Double(index + 1) / Double(colors.count))]
+        }
+        return Button {
+            guard !isSelected else { return }
+            withAnimation { settings.accentColor = .multicolor }
+        } label: {
+            HStack(spacing: 12) {
+                Circle()
+                    .fill(AngularGradient(gradient: Gradient(stops: stops), center: .center, angle: .degrees(-90)))
+                    .frame(width: Self.swatchDiameter, height: Self.swatchDiameter)
+                    .overlay(Circle().stroke(isSelected ? Color.primary : Color.clear, lineWidth: 2))
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(AccentColor.multicolor.displayName)
+                        .font(.body)
+                        .foregroundStyle(Color.primary)
+                    SettingsCaption(String(localized: "Each tab has its own color. Or pick one color for the whole app."))
+                }
+
+                Spacer(minLength: 8)
+
+                Image(systemName: "checkmark")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(settings.accentColor.color)
+                    .opacity(isSelected ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+    #endif
+
     private func accentSwatch(_ accentColor: AccentColor) -> some View {
         // Every preset is a single colour, so a plain circle is right here.
         Circle()
@@ -1974,7 +2038,7 @@ struct SettingsAppearanceView: View {
             .frame(width: Self.swatchDiameter, height: Self.swatchDiameter)
             .overlay(
                 Circle()
-                    .stroke(settings.accentColor == accentColor ? Color.primary : Color.clear, lineWidth: 2)
+                    .stroke(isChosen(accentColor) ? Color.primary : Color.clear, lineWidth: 2)
             )
             #if os(watchOS)
             // The whole cell takes the tap, not the dot alone.
@@ -1984,7 +2048,7 @@ struct SettingsAppearanceView: View {
             .accessibilityLabel(accentColor.displayName)
             // A tap gesture, not a Button: VoiceOver heard "Green" with no word that it is a button
             // or that it is the accent in use.
-            .accessibilityAddTraits(settings.accentColor == accentColor ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAddTraits(isChosen(accentColor) ? [.isButton, .isSelected] : .isButton)
             .onTapGesture {
                 settings.hapticFeedback()
 
@@ -2011,6 +2075,8 @@ struct SettingsAppearanceView: View {
             SettingsCaption(String(localized: "System follows your device's Light or Dark Mode"))
                 .padding(.vertical, 2)
         }
+
+        if AccentColor.offersMulticolor { multicolorRow }
         #endif
 
         VStack(alignment: .leading) {

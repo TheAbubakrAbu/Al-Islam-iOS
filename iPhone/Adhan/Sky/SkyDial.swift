@@ -1,7 +1,7 @@
 #if os(iOS)
 import SwiftUI
 
-// The countdown card's looks, the button in its corner that goes from one to the next, and the one drawn
+// The countdown card's looks, the button in its corner that goes between the two skies, and the one drawn
 // here: the dial (Abu, 2026-12-21, of the ring in Adhan Stats: "that solar circle in stats is so sick is
 // there a way to include that in prayer countdown"). The whole day as a ring of the sky's own colours, a dot
 // for every prayer, the sun or the moon standing at now, and the time left in the middle. It is as tall as
@@ -35,12 +35,14 @@ enum SkyCountdownStyle: String, CaseIterable, Identifiable {
         settings.showSkyView = self != .plain
     }
 
-    /// The one the card's button goes to.
+    /// The one the card's button goes to: the other sky, never none (Abu, 2026-12-22: "don't turn off sky so
+    /// only cycle between these 2"). The sky is turned off in the menu and in Prayer Settings; from there the
+    /// button brings back the sky that was on.
     var next: SkyCountdownStyle {
         switch self {
         case .horizon: return .dial
-        case .dial: return .plain
-        case .plain: return .horizon
+        case .dial: return .horizon
+        case .plain: return Settings.shared.skyCountdownStyle == Self.dial.rawValue ? .dial : .horizon
         }
     }
 
@@ -61,8 +63,8 @@ enum SkyCountdownStyle: String, CaseIterable, Identifiable {
     }
 }
 
-/// The button in the countdown card's bottom corner, the same corner in every look: a tap goes to the next
-/// one, whose symbol it wears.
+/// The button in the countdown card's bottom corner, the same corner in every look: a tap goes to the other
+/// sky, whose symbol it wears.
 struct SkyCountdownSwitch: View {
     let style: SkyCountdownStyle
 

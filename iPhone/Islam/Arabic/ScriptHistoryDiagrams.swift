@@ -460,6 +460,7 @@ struct ScriptStagesCard: View {
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .sharesArticleCard(shown(ScriptStage.title))
         .padding(.vertical, 3)
     }
 }
@@ -484,15 +485,15 @@ struct LetterShape: Identifiable {
     static let note = "Before the dots, each grey outline stood for every letter under it, and the reader told them apart from the words he already knew. In the middle of a word five letters share one tooth."
 
     static let all: [LetterShape] = [
-        LetterShape("ـٮـ", letters: "ـبـ ـتـ ـثـ ـنـ ـيـ", names: "ba, ta, tha, noon and ya"),
-        LetterShape("ح", letters: "ج ح خ", names: "jeem, Ha and kha"),
-        LetterShape("س", letters: "س ش", names: "seen and sheen"),
-        LetterShape("د", letters: "د ذ", names: "daal and dhaal"),
-        LetterShape("ر", letters: "ر ز", names: "ra and zaay"),
-        LetterShape("ص", letters: "ص ض", names: "Saad and Daad"),
-        LetterShape("ط", letters: "ط ظ", names: "Taa and DHaa"),
-        LetterShape("ع", letters: "ع غ", names: "ayn and ghayn"),
-        LetterShape("ـڡـ", letters: "ـفـ ـقـ", names: "fa and qaaf"),
+        LetterShape("ـٮـ", letters: "ـبـ ـتـ ـثـ ـنـ ـيـ", names: "bāʾ, tāʾ, thāʾ, nūn and yāʾ"),
+        LetterShape("ح", letters: "ج ح خ", names: "jīm, ḥāʾ and khāʾ"),
+        LetterShape("س", letters: "س ش", names: "sīn and shīn"),
+        LetterShape("د", letters: "د ذ", names: "dāl and dhāl"),
+        LetterShape("ر", letters: "ر ز", names: "rāʾ and zāy"),
+        LetterShape("ص", letters: "ص ض", names: "ṣād and ḍād"),
+        LetterShape("ط", letters: "ط ظ", names: "ṭāʾ and ẓāʾ"),
+        LetterShape("ع", letters: "ع غ", names: "ʿayn and ghayn"),
+        LetterShape("ـڡـ", letters: "ـفـ ـقـ", names: "fāʾ and qāf"),
     ]
 }
 
@@ -528,6 +529,7 @@ struct LetterShapesCard: View {
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .sharesArticleCard(LetterShape.title)
         .padding(.vertical, 3)
     }
 

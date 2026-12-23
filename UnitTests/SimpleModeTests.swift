@@ -293,12 +293,20 @@ final class SimpleModeTests: XCTestCase {
         let storedAdvanced = Self.storedAdvancedKeys()
         let storedChoices = settings.tabSectionChoicesRaw
         let storedCollapsed = settings.tabSectionsCollapsedRaw
+        let storedMarks = settings.prayerTrackerData
+        let storedQada = settings.qadaBaselineData
         defer {
             restoreSimpleMode()
             Self.restoreAdvancedKeys(storedAdvanced)
             settings.tabSectionChoicesRaw = storedChoices
             settings.tabSectionsCollapsedRaw = storedCollapsed
+            settings.qadaBaselineData = storedQada
+            settings.prayerTrackerData = storedMarks
+            Settings.invalidateTrackerCaches()
         }
+        settings.qadaBaselineData = Data()
+        settings.prayerTrackerData = Data()
+        Settings.invalidateTrackerCaches()
         settings.tabSectionChoicesRaw = ""
         settings.tabSectionsCollapsedRaw = ""
 
@@ -311,11 +319,16 @@ final class SimpleModeTests: XCTestCase {
         XCTAssertTrue(settings.showsTabSection(.quranSummary), "Simple keeps the Quran tab's summary")
 
         settings.simpleMode = false
-        XCTAssertTrue(settings.showsTabSection(.adhanTracker), "Full shows the tracker by default")
+        XCTAssertFalse(settings.showsTabSection(.adhanTracker), "the tracker waits for the first marked prayer")
+        settings.setTabSectionChoice(.adhanTracker, true)
+        XCTAssertTrue(settings.showsTabSection(.adhanTracker), "turned on, it does not wait")
+        settings.setTabSectionChoice(.adhanTracker, nil)
+        settings.setPrayerMark("Fajr", on: Date().addingTimeInterval(-86_400), mark: .onTime)
+        XCTAssertTrue(settings.showsTabSection(.adhanTracker), "one marked prayer brings the tracker to the tab")
         settings.setTabSectionChoice(.adhanTracker, false)
         XCTAssertFalse(settings.showsTabSection(.adhanTracker), "put away, the tracker stays away in Full")
         settings.setTabSectionChoice(.adhanTracker, nil)
-        XCTAssertTrue(settings.showsTabSection(.adhanTracker), "with the choice forgotten, Full shows it again")
+        XCTAssertTrue(settings.showsTabSection(.adhanTracker), "with the choice forgotten, the marked prayer shows it again")
 
         settings.setTabSectionExpanded(.adhanGlance, false)
         XCTAssertFalse(settings.tabSectionExpanded(.adhanGlance))
@@ -336,8 +349,8 @@ final class SimpleModeTests: XCTestCase {
     /// The switches are found by the words someone tidying a tab would type.
     func testTabSectionSwitchesAreSearchable() {
         let titles = [
-            ("Prayer Tracker on the Adhan Tab", SettingsSearchEntry.adhanEntries),
-            ("At a Glance on the Adhan Tab", SettingsSearchEntry.adhanEntries),
+            ("Prayer Tracker on the Adhān Tab", SettingsSearchEntry.adhanEntries),
+            ("At a Glance on the Adhān Tab", SettingsSearchEntry.adhanEntries),
             ("Your Summary on the Quran Tab", SettingsSearchEntry.quranEntries),
             ("Your Summary on the Hadith Tab", SettingsSearchEntry.hadithEntries),
             // "About Hadith & the Sunnah on the Hadith Tab" left with its section (2026-12-01, now

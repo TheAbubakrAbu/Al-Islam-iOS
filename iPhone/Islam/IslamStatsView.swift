@@ -208,13 +208,14 @@ struct HisnNumbers {
 
     /// How the book's references spell each collection ("Abu Dawud", "An-Nasa'i", and "Ibn Mdjah" twice).
     private static let books: [(slug: String, pattern: String)] = [
-        ("bukhari", #"\bAl-Bukh?[aā]+ri|\bBukh?[aā]+ri"#),
+        // His Sahih, not the other book of his the references name.
+        ("bukhari", #"\bBukh?[aā]+r[iī](?!,? (?:in )?Al-Adab)"#),
         ("muslim", #"\bMuslim\b"#),
         ("abudawud", #"\bD[aā]+w(?:u|oo|ū)d"#),
         ("tirmidhi", #"Tirmi[a-z]*[iī]"#),
-        ("nasai", #"\bAn-Nas[aā]+['’`‘]?[iī]"#),
+        ("nasai", #"\b[Aa]n-Nas[aā]+['’`‘ʾ]?[iī]"#),
         ("ibnmajah", #"\bM[aād]+jah"#),
-        ("ahmed", #"\bAhmad\b"#),
+        ("ahmed", #"\bA[hḥ]mad\b"#),
     ]
 
     init(_ entries: [HisnDuasStore.Entry]) {
@@ -538,7 +539,8 @@ struct IslamStatsView: View {
         }
         return Section {
             DataChartBlock(title: String(localized: "Every library, by its words"),
-                           note: String(localized: "\(amount(numbers.pages, words: numbers.words)) in all, about \(numbers.hours) hours of reading. Tap a library to open it.")) {
+                           note: String(localized: "\(amount(numbers.pages, words: numbers.words)) in all, about \(numbers.hours) hours of reading. Tap a library to open it.")
+                               + " " + String(localized: "A page opened from inside another, such as a prophet's or a narrator's, counts here with its library, so a library can hold more than the chapters it lists.")) {
                 DataRowChart(bars: bars, figure: { DataChartFormat.short($0.value) }, select: { open(.resource($0.id)) })
             }
             DataChartBlock(title: String(localized: "The longest articles"),
@@ -662,7 +664,8 @@ struct IslamStatsView: View {
             .prefix(10).map(\.element)
         return Section {
             DataChartBlock(title: String(localized: "How many times each is said"),
-                           note: String(localized: "Most are said once. The ones repeated are most often said in the morning and evening.")) {
+                           note: String(localized: "Most are said once. The ones repeated are most often said in the morning and evening.")
+                               + " " + String(localized: "A duʿāʾ with only a part to repeat counts as said once.")) {
                 DataRowChart(bars: hisn.times.map { times in
                     DataBar(id: "\(times.count)",
                             label: times.count == 1 ? String(localized: "Once") : String(localized: "\(times.count) times"),
@@ -701,6 +704,8 @@ struct IslamStatsView: View {
             .padding(.vertical, 4)
         } header: {
             Text("DRAWN SO FAR")
+        } footer: {
+            Text("Pages with one takes in the prophecies and the miracles as well as the articles.")
         }
     }
 
@@ -806,7 +811,7 @@ struct IslamStatsView: View {
         }
 
         pictureSection(like: "zakahCalculator") {
-            pictureDoor(LazyDestination { HijriPicturesView(date: Date()) }) {
+            pictureDoor(LazyDestination { Self.hijriPictures }) {
                 PictureDoorLabel(title: String(localized: "The Calendar in Pictures"),
                                  caption: String(localized: "This month's moons, the year as a wheel, Ramadan through the seasons, and your age by the moon")) {
                     MoonRingPlate()
@@ -851,6 +856,18 @@ struct IslamStatsView: View {
                 ResourceSectionHeader(info.section, icon: info.sectionSymbol)
             }
         }
+    }
+
+    /// The calendar's pictures on the day the Adhan tab shows (its Maghrib switch and the reader's
+    /// adjustment), where the app has that tab; the plain calendar's day elsewhere.
+    @ViewBuilder
+    private static var hijriPictures: some View {
+        #if HAS_ADHAN
+        let today = AdhanHijriToday.now()
+        HijriPicturesView(year: today.year, month: today.month, day: today.day, shift: today.shift)
+        #else
+        HijriPicturesView(date: Date())
+        #endif
     }
 
     private func pictureDoor<Destination: View, Label: View>(_ destination: Destination,

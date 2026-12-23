@@ -223,8 +223,9 @@ struct QiraatQuilt: View {
                 tap: open.map { open in { spot in
                     if spot.row == spot.column {
                         open(.narrator(QiraatRoster.voices[spot.row].tag))
-                    } else {
-                        open(.pair(QiraatRoster.voices[spot.row].tag, QiraatRoster.voices[spot.column].tag, at: first(spot)))
+                    } else if numbers.named[spot.row][spot.column] > numbers.alike[spot.row][spot.column] {
+                        // The places where the two part, as a list; each opens the two side by side.
+                        open(.places(.part(spot.row, spot.column)))
                     }
                 } }
             )
@@ -240,11 +241,6 @@ struct QiraatQuilt: View {
 
     private var shares: [[Double]] {
         QiraatRoster.voices.map { row in QiraatRoster.voices.map { Self.strength(numbers.share(row.index, $0.index)) } }
-    }
-
-    /// The first place the two part: where their comparison opens.
-    private func first(_ spot: Spot) -> QiraatWordNumbers.Place? {
-        numbers.places.first { $0.masks[spot.row] != 0 && $0.masks[spot.column] != 0 && $0.masks[spot.row] & $0.masks[spot.column] == 0 }
     }
 
     private func callout(_ spot: Spot) -> DataCallout {
@@ -342,9 +338,10 @@ struct QiraatPlacesField: View {
         }
     }
 
+    /// A dot of a block, or its heading (`dot` nil): the kind itself, which opens the whole list of it.
     struct Spot: Hashable {
         let block: Int
-        let dot: Int
+        let dot: Int?
     }
 
     @State private var width: CGFloat = 330
@@ -357,6 +354,8 @@ struct QiraatPlacesField: View {
             find: { point, size -> Spot? in
                 let plot = Plot(size.width, counts: counts)
                 guard let block = plot.tops.lastIndex(where: { $0 <= max(point.y, 0) }), counts[block] > 0 else { return nil }
+                // The heading over the dots stands for the kind itself.
+                guard point.y >= plot.tops[block] + Self.head - 3 else { return Spot(block: block, dot: nil) }
                 let x = AppLanguage.isRightToLeft ? size.width - point.x : point.x
                 let column = min(max(Int(x / Self.step), 0), plot.columns - 1)
                 let row = max(Int((point.y - plot.tops[block] - Self.head) / Self.step), 0)
@@ -364,18 +363,41 @@ struct QiraatPlacesField: View {
             },
             mark: { spot, size in
                 if let spot {
-                    Circle().fill(Color.primary).frame(width: 9, height: 9)
-                        .position(Plot(size.width, counts: counts).center(block: spot.block, dot: spot.dot))
-                        .allowsHitTesting(false)
+                    let plot = Plot(size.width, counts: counts)
+                    if let dot = spot.dot {
+                        Circle().fill(Color.primary).frame(width: 9, height: 9)
+                            .position(plot.center(block: spot.block, dot: dot))
+                            .allowsHitTesting(false)
+                    } else {
+                        RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.08))
+                            .frame(width: size.width + 8, height: Self.head - 2)
+                            .position(x: size.width / 2, y: plot.tops[spot.block] + 8)
+                            .allowsHitTesting(false)
+                    }
                 }
             },
             anchor: { spot, size in
-                let at = Plot(size.width, counts: counts).center(block: spot.block, dot: spot.dot)
+                let plot = Plot(size.width, counts: counts)
+                guard let dot = spot.dot else { return CGPoint(x: size.width / 2, y: plot.tops[spot.block]) }
+                let at = plot.center(block: spot.block, dot: dot)
                 return CGPoint(x: at.x, y: at.y - 6)
             },
-            callout: { spot in QiraatWordCallouts.place(numbers.places[blocks[spot.block].places[spot.dot]]) },
+            callout: { spot in
+                guard let dot = spot.dot else {
+                    let block = blocks[spot.block]
+                    return DataCallout(block.kind.title, lines: [
+                        DataCallout.Line(value: String(localized: "\(block.places.count.formatted()) places"), color: accent),
+                        DataCallout.Line(value: block.kind.detail),
+                    ])
+                }
+                return QiraatWordCallouts.place(numbers.places[blocks[spot.block].places[dot]])
+            },
             tap: open.map { open in { spot in
-                let place = numbers.places[blocks[spot.block].places[spot.dot]]
+                guard let dot = spot.dot else {
+                    open(.places(.browse(ways: nil, kind: blocks[spot.block].kind)))
+                    return
+                }
+                let place = numbers.places[blocks[spot.block].places[dot]]
                 open(.place(surah: place.surah, ayah: place.ayah))
             } }
         )
@@ -471,9 +493,7 @@ struct QiraatWays: View {
             },
             anchor: { spot, size in CGPoint(x: slot(spot, size).midX, y: 0) },
             callout: { spot in example(ways[spot].ways).map(QiraatWordCallouts.place) ?? DataCallout(nil, lines: []) },
-            tap: open.map { open in { spot in
-                if let place = example(ways[spot].ways) { open(.place(surah: place.surah, ayah: place.ayah)) }
-            } }
+            tap: open.map { open in { spot in open(.places(.browse(ways: ways[spot].ways, kind: nil))) } }
         )
         .frame(height: 168)
         .accessibilityElement(children: .ignore)
@@ -527,6 +547,7 @@ private struct QiraatWaysInk: View, Equatable {
 struct QiraatDivisions: View {
     let splits: [Int]
     let accent: Color
+    var open: ((QiraatNumbersDoor) -> Void)? = nil
 
     fileprivate static let row: CGFloat = 19
 
@@ -545,7 +566,10 @@ struct QiraatDivisions: View {
             anchor: { spot, size in CGPoint(x: size.width / 2, y: CGFloat(spot) * Self.row) },
             callout: { spot in
                 DataCallout(String(localized: "\(spot + 1) read one way, \(19 - spot) the other"), value: String(localized: "\(splits[spot].formatted()) places"), color: accent)
-            }
+            },
+            tap: open.map { open in { spot in
+                if splits[spot] > 0 { open(.places(.split(spot + 1))) }
+            } }
         )
         .frame(height: CGFloat(splits.count) * Self.row)
         .accessibilityElement(children: .ignore)
@@ -670,8 +694,8 @@ struct QiraatAloneRose: View {
             callout: { spot in callout(spot) },
             tap: open.map { open in { spot in
                 switch spot {
-                case let .both(imam): open(.imam(QiraatRoster.imams[imam].id))
-                case let .one(voice): open(.narrator(QiraatRoster.voices[voice].tag))
+                case let .both(imam): open(.places(.aloneImam(imam)))
+                case let .one(voice): open(.places(.aloneVoice(voice)))
                 }
             } }
         )

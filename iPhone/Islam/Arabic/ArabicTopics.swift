@@ -83,8 +83,8 @@ enum ArabicTopicCatalog {
     /// Hamzatul waSl's spellings: the page's other names, and words about each of its three drills,
     /// so any of them finds all four.
     private static let waslNames = [
-        "Hamzatul WaSl", "Hamzat al-WaSl", "Hamzat ul WaSl", "Hamzat al WaSl", "Hamza al-WaSl", "Hamzah al-WaSl",
-        "WaSl", "WaSla", "WaSlah", "Connecting Hamza", "Joining Hamza", "Silent Alif", "Alif WaSl",
+        "Hamzatul WaSl", "Hamzat al-WaSl", "Hamzat ul Waṣl", "Hamzat al Waṣl", "Hamzah al-Waṣl", "Hamzah al-Waṣl",
+        "Waṣl", "Waṣla", "Waṣlah", "Connecting Hamzah", "Joining Hamzah", "Silent Alif", "Alif Waṣl",
         "همزة الوصل", "ٱ",
     ]
 
@@ -509,13 +509,17 @@ enum ArabicTopicCatalog {
     static func matching(_ text: String) -> [ArabicTopic] {
         let folded = fold(text)
         guard let query = SearchRank.Query(folded) else { return [] }
+        // Each word the reader's way or the app's: "tanween" and "tanwin" are the same page.
+        let terms = query.terms.map { term in LatinSpelling.alternatives(of: term) }
+        // The names are written the app's way, so a name is met in either spelling.
+        let queries = [query] + LatinSpelling.alternatives(of: folded).dropFirst().compactMap { SearchRank.Query($0) }
         let minimum = folded.containsArabicScript ? 2 : 3
         guard folded.replacingOccurrences(of: " ", with: "").count >= minimum else { return [] }
         var scored: [(topic: ArabicTopic, score: Int, order: Int)] = []
         for (order, topic) in all.enumerated() {
             let haystack = topic.haystack
-            guard query.terms.allSatisfy({ haystack.contains($0) }) else { continue }
-            var score = topic.score(query)
+            guard terms.allSatisfy({ haystack.containsAny(of: $0) }) else { continue }
+            var score = queries.map(topic.score).max() ?? 0
             if topic.section == .readingTest { score -= 50 }
             scored.append((topic, score, order))
         }

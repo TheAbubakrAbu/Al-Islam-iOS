@@ -153,7 +153,7 @@ struct TajweedCoursePicturesView: View {
         let worth = worth(course)
         if !worth.isEmpty {
             Section {
-                DataChartBlock(title: String(localized: "What each rule lesson opens"), note: String(localized: "How many words of the Quran have the rule. Tap one to open its lesson.")) {
+                DataChartBlock(title: String(localized: "What each rule lesson opens"), note: String(localized: "How many times the rule comes in the Quran. Tap one to open its lesson.")) {
                     DataRowChart(bars: worth, labelLimit: 190) { openedLesson = $0.id }
                 }
             } header: {
@@ -175,10 +175,10 @@ struct TajweedCoursePicturesView: View {
     private func worth(_ course: TajweedLessonsStore.Course) -> [DataBar] {
         var seen = Set<String>()
         return course.lessons.compactMap { lesson -> DataBar? in
-            guard let code = lesson.ruleCode, let count = course.ruleCounts[code] else { return nil }
+            guard let code = lesson.ruleCode, let count = TajweedRuleTimes.byRule[code] else { return nil }
             // The natural madd is taught twice: its own lesson, in the chapter of the madds, speaks for it.
             if course.lessons.last(where: { $0.ruleCode == code })?.id != lesson.id || !seen.insert(code).inserted { return nil }
-            return DataBar(id: lesson.id, label: lesson.titleEn.localizedDisplay.components(separatedBy: ":")[0], value: Double(count.words), spoken: String(localized: "\(count.words) words"))
+            return DataBar(id: lesson.id, label: lesson.titleEn.localizedDisplay.components(separatedBy: ":")[0], value: Double(count.times), spoken: String(localized: "\(count.times) times"))
         }
         .sorted { $0.value > $1.value }
     }

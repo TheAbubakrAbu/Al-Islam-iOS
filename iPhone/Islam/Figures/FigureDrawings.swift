@@ -18,13 +18,13 @@ enum FigureDrawing: String, Equatable, CaseIterable {
 
     var words: String {
         switch self {
-        case .asrShadow: return "A stick at noon with a short shadow. Asr begins when the shadow has grown by the stick\u{2019}s own length; the Hanafi school waits until it has grown by twice that."
+        case .asrShadow: return "A stick at noon with a short shadow. Asr begins when the shadow has grown by the stick\u{2019}s own length; the Ḥanafī school waits until it has grown by twice that."
         case .twoDawns: return "The false dawn stands up from the horizon like a column and fades. The true dawn spreads along the horizon and grows, and with it Fajr begins."
         case .crescentEvenings: return "Three evenings in the west just after sunset. On the first the moon sets with the sun and cannot be seen. On the second a thin crescent stands low. On the third it is thicker and higher."
-        case .nabawiPlan: return "The Prophet\u{2019}s masjid from above, the qiblah at the top: his house on the left, the pulpit on the right, the Rawdah between them, and the Suffah at the back."
-        case .aqsaPlan: return "The whole walled ground of al-Masjid al-Aqsa from above: the Qibli prayer hall at its south, the Dome of the Rock at its middle, and gates in its walls."
-        case .kabahParts: return "The Ka\u{2018}bah and its parts: the Black Stone in its eastern corner, the door above the ground, the covering, the spout, and the Hijr."
-        case .mushafPage: return "A page of the mushaf with its marks: the surah\u{2019}s heading, the basmalah, the number that ends an ayah, a pausing mark, a mark of prostration and a mark of a quarter."
+        case .nabawiPlan: return "The Prophet\u{2019}s masjid from above, the qiblah at the top: his house on the left, the pulpit on the right, the Rawḍah between them, and the Ṣuffah at the back."
+        case .aqsaPlan: return "The whole walled ground of al-Masjid al-Aqṣā from above: the Qiblī prayer hall at its south, the Dome of the Rock at its middle, and gates in its walls."
+        case .kabahParts: return "The Kaʿbah and its parts: the Black Stone in its eastern corner, the door above the ground, the covering, the spout, and the Ḥijr."
+        case .mushafPage: return "A page of the muṣḥaf with its marks: the sūrah\u{2019}s heading, the basmalah, the number that ends an āyah, a pausing mark, a mark of prostration and a mark of a quarter."
         case .brainMap: return "The brain from the side: the front plans and chooses, the top feels touch, the side hears, the back sees, the cerebellum keeps balance, and the brainstem keeps the breath and the heart."
         case .eyeCut: return "The eye cut through: light passes the cornea and the lens to the retina at the back. A cataract is the lens grown cloudy."
         case .cosmicWeb: return "Galaxies strung along threads, the threads meeting in clusters, with great empty spaces between."
@@ -113,7 +113,7 @@ private struct DrawingPainter {
             let slope = tall / shade, reach = min((foot - tall - 20) / slope, 112), sun = (x - reach, foot - tall - reach * slope)
             line([(x + shade, foot), sun], hex, 1.1, 0.75, dash: [4, 3]); s.glow(sun.0, sun.1, 17, hex, 0.45); disc(sun.0, sun.1, 8.5, .color(.paint(hex)))
         }
-        for (row, part) in [(18.0, "Noon: at its shortest", 0x5d4014 as UInt32), (80, "Asr: one stick longer", 0x7d4f10), (142, "Hanafi: two longer", 0x7a3519)].enumerated() {
+        for (row, part) in [(18.0, "Nūn: at its shortest", 0x5d4014 as UInt32), (80, "Asr: one stick longer", 0x7d4f10), (142, "Ḥanafī: two longer", 0x7a3519)].enumerated() {
             let y = foot + 9 + Double(row) * 16.5
             box(x, y - 3, part.0, 6, 0x4a3a22, 0.75, corner: 3); say(part.1, x - 9, y, 9.8, part.2, .bold, .trailing)
             if row > 0 { line([(x + 18, y - 5), (x + 18, y + 5)], 0xffffff, 1.3); if row == 2 { line([(x + 80, y - 5), (x + 80, y + 5)], 0xffffff, 1.3) } }
@@ -183,14 +183,14 @@ private struct DrawingPainter {
         arrow((160, 26), (160, 11), 0x2a8f86, 2.6); say("the qiblah, south", 170, 17, 9.5, 0x1c645d, .bold)
         // The Rawdah, between his house and his pulpit.
         box(x + 3, y + 6, 112, 58, 0x2a8f86, 0.4); s.c.stroke(Path(roundedRect: CGRect(x: x + 3, y: y + 6, width: 112, height: 58), cornerRadius: 4), with: .color(.paint(0x1c645d)), style: StrokeStyle(lineWidth: 1.6, dash: [4, 3]))
-        say("The Rawdah", x + 59, y + 32, 11.5, 0x0e3f3a, .heavy, .center); say("a garden of Paradise", x + 59, y + 46, 9, 0x17524c, .semibold, .center)
+        say("The Rawḍah", x + 59, y + 32, 11.5, 0x0e3f3a, .heavy, .center); say("a garden of Paradise", x + 59, y + 46, 9, 0x17524c, .semibold, .center)
         box(x + 116, y + 12, 11, 24, 0x7a4a22); say("Pulpit", x + 132, y + 24, 9.5, 0x4a2d14, .bold)
         // The rooms of his wives, along the east wall.
         for room in 0 ..< 5 { box(26, y + 6 + Double(room) * 27, 33, 23, room == 0 ? 0xc98a52 : 0xd7b27c, corner: 2) }
-        say("A\u{2019}ishah\u{2019}s", 42.5, y + 13.5, 7.6, 0x3b210e, .bold, .center); say("room", 42.5, y + 22, 7.6, 0x3b210e, .bold, .center)
+        say("ʿĀʾishah\u{2019}s", 42.5, y + 13.5, 7.6, 0x3b210e, .bold, .center); say("room", 42.5, y + 22, 7.6, 0x3b210e, .bold, .center)
         say("His wives\u{2019}", 5, y + 154, 8.8, 0x5a3d1c, .semibold); say("rooms", 5, y + 164, 8.8, 0x5a3d1c, .semibold)
         say("The open court", 160, y + 112, 10.5, 0x7a6236, .semibold, .center)
-        say("The Suffah", 160, y + t - 28, 11, 0x4a3414, .heavy, .center); say("where the poor of the Companions stayed", 160, y + t - 16, 8.6, 0x5f4722, .semibold, .center)
+        say("The Ṣuffah", 160, y + t - 28, 11, 0x4a3414, .heavy, .center); say("where the poor of the Companions stayed", 160, y + t - 16, 8.6, 0x5f4722, .semibold, .center)
         // The doors: the wall is cut.
         for (dx, dy, dw, dt) in [(x - 3, y + 84, 6.0, 20.0), (x + w - 3, y + 96, 6, 24)] { box(dx, dy, dw, dt, 0xe9d6ab, corner: 0) }
         say("Door", x + w + 8, y + 108, 9, 0x5a3d1c, .semibold); say("east", 10, 14, 8.5, 0x7a6236, .semibold); say("west", 310, 14, 8.5, 0x7a6236, .semibold, .trailing)
@@ -214,14 +214,14 @@ private struct DrawingPainter {
         say("Dome of the Rock", dome.0, dome.1 + 27, 9.6, 0x33291a, .bold, .center)
         // The Qibli hall, against the southern wall.
         box(112, 246, 34, 50, 0xb9a886, corner: 2); box(118, 252, 22, 40, 0xa3916c, corner: 1); disc(129, 285, 6.5, s.down([0x8d99a3, 0x5d6972], 278, 292))
-        say("The Qibli hall", 129, 238, 9.8, 0x2c2415, .heavy, .center)
-        s.c.stroke(Path(roundedRect: CGRect(x: 197, y: 262, width: 36, height: 30), cornerRadius: 2), with: .color(.paint(0x5b4a2e)), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])); say("Marwani", 250, 272, 9, 0x4a3a20, .bold); say("below ground", 250, 282, 8, 0x4a3a20, .semibold)
+        say("The Qiblī hall", 129, 238, 9.8, 0x2c2415, .heavy, .center)
+        s.c.stroke(Path(roundedRect: CGRect(x: 197, y: 262, width: 36, height: 30), cornerRadius: 2), with: .color(.paint(0x5b4a2e)), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])); say("Marwānī", 250, 272, 9, 0x4a3a20, .bold); say("below ground", 250, 282, 8, 0x4a3a20, .semibold)
         // The walls.
-        line([(75, 236), (77, 272)], 0xd0643f, 5); say("Al-Buraq", 5, 249, 9, 0x7a2f14, .bold); say("wall", 5, 259, 9, 0x7a2f14, .bold)
-        line([(246, 100), (246, 112)], 0xd0643f, 5); say("Bab ar-", 254, 101, 9, 0x7a2f14, .bold); say("Rahmah", 254, 111, 9, 0x7a2f14, .bold)
+        line([(75, 236), (77, 272)], 0xd0643f, 5); say("Al-Burāq", 5, 249, 9, 0x7a2f14, .bold); say("wall", 5, 259, 9, 0x7a2f14, .bold)
+        line([(246, 100), (246, 112)], 0xd0643f, 5); say("Bāb ar-", 254, 101, 9, 0x7a2f14, .bold); say("Raḥmah", 254, 111, 9, 0x7a2f14, .bold)
         arrow((292, 48), (292, 26), 0x5a4d35, 2); say("N", 292, 57, 10, 0x5a4d35, .heavy, .center)
         line([(16, h - 9), (16 + 100 * k, h - 9)], 0x4a3a20, 2); say("100 m", 20 + 100 * k, h - 9, 8.6, 0x4a3a20, .semibold)
-        say("all within the walls is al-Masjid al-Aqsa", 314, h - 9, 9, 0x4a3a20, .bold, .trailing)
+        say("all within the walls is al-Masjid al-Aqṣā", 314, h - 9, 9, 0x4a3a20, .bold, .trailing)
     }
 
     private func kabahParts() {
@@ -242,7 +242,7 @@ private struct DrawingPainter {
         var hijr = Path(); hijr.move(to: s.p(236, 178)); hijr.addCurve(to: s.p(248, 208), control1: s.p(312, 170), control2: s.p(318, 208)); s.c.stroke(hijr, with: .color(.paint(0xa39a86)), style: StrokeStyle(lineWidth: 11, lineCap: .round)); s.c.stroke(hijr, with: .color(.paint(0xe6dfd0)), style: StrokeStyle(lineWidth: 6, lineCap: .round))
         func tag(_ text: String, _ x: Double, _ y: Double, to: (Double, Double), _ anchor: UnitPoint = .leading) { line([(x, y), to], 0x7a2f14, 1.3); disc(to.0, to.1, 2.2, .color(.paint(0xd0643f))); say(text, x, y, 9.8, 0xffffff, .bold, anchor, plate: 0x7a2f14) }
         tag("The Black Stone", 52, 220, to: (edge - 4, 166), .center); tag("The door", 196, 220, to: (163, 160), .center)
-        tag("The spout", 284, 24, to: (238, top + 1), .center); tag("The Hijr", 284, 222, to: (286, 194), .center)
+        tag("The spout", 284, 24, to: (238, top + 1), .center); tag("The Ḥijr", 284, 222, to: (286, 194), .center)
         tag("The covering", 40, 24, to: (84, 60), .center); say("about 13 metres tall", 160, 14, 9.6, 0x2c4a58, .bold, .center)
     }
 
@@ -267,8 +267,8 @@ private struct DrawingPainter {
             let x = left ? 58.0 : 262.0; line([(left ? 60 : 260, y), to], 0xffffff, 1.2, 0.9); disc(to.0, to.1, 2, .color(.paint(0xffffff)))
             for (index, part) in text.enumerated() { say(part, x, y + (Double(index) - Double(text.count - 1) / 2) * 11, 9.2, 0xffffff, .bold, left ? .trailing : .leading) }
         }
-        tag(["The surah\u{2019}s", "name"], 36, to: (84, 36), left: true); tag(["The", "basmalah"], 62, to: (204, 59), left: false)
-        tag(["An ayah", "ends"], 121.6, to: (97, 121.6), left: true); tag(["A quarter", "begins"], 113, to: (193, 119), left: false)
+        tag(["The sūrah\u{2019}s", "name"], 36, to: (84, 36), left: true); tag(["The", "basmalah"], 62, to: (204, 59), left: false)
+        tag(["An āyah", "ends"], 121.6, to: (97, 121.6), left: true); tag(["A quarter", "begins"], 113, to: (193, 119), left: false)
         tag(["You may", "stop here"], 160, to: (141, 148), left: true); tag(["Prostrate", "here"], 219, to: (164, 219), left: false)
     }
 

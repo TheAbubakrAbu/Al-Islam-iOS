@@ -1246,6 +1246,8 @@ struct ReadPages: View {
     /// Each page's read ayahs out of its ayahs, 0 to 1.
     let read: [Int: Double]
     let color: Color
+    /// A revision's pages: the words say revised, and a short set numbers every juz.
+    var revises = false
     let open: (MushafAtlas.Sheet) -> Void
 
     struct Spot: Hashable { let row: Int, column: Int }
@@ -1286,7 +1288,8 @@ struct ReadPages: View {
                 callout: { spot in
                     let sheet = rows[spot.row][spot.column]
                     return DataCallout(String(localized: "Page \(sheet.id)"), lines: [
-                        DataCallout.Line(value: String(localized: "\((read[sheet.id] ?? 0).formatted(.percent.precision(.fractionLength(0)))) read"), color: color),
+                        DataCallout.Line(value: revises ? String(localized: "\((read[sheet.id] ?? 0).formatted(.percent.precision(.fractionLength(0)))) revised")
+                                            : String(localized: "\((read[sheet.id] ?? 0).formatted(.percent.precision(.fractionLength(0)))) read"), color: color),
                         DataCallout.Line(value: String(localized: "Surah \(sheet.firstSurah), \(atlas.span(sheet.firstSurah)?.name ?? "")")),
                         DataCallout.Line(value: String(localized: "Juz \(sheet.juz)")),
                     ])
@@ -1298,14 +1301,15 @@ struct ReadPages: View {
             .frame(maxWidth: .infinity)
 
             InkLegend {
-                InkKey(title: YouText.readName) { RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 8, height: 10) }
+                InkKey(title: revises ? String(localized: "Revised") : YouText.readName) { RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 8, height: 10) }
                 InkKey(title: String(localized: "Partly")) { RoundedRectangle(cornerRadius: 2).fill(color.opacity(0.45)).frame(width: 8, height: 10) }
                 InkKey(title: String(localized: "Not yet")) { RoundedRectangle(cornerRadius: 2).fill(Color.primary.opacity(0.1)).frame(width: 8, height: 10) }
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Every page of the mushaf")
-        .accessibilityValue(String(localized: "\(read.values.filter { $0 >= 1 }.count.formatted()) of \(atlas.sheets.count.formatted()) pages read in full."))
+        .accessibilityValue(revises ? String(localized: "\(read.values.filter { $0 >= 1 }.count.formatted()) of \(atlas.sheets.count.formatted()) pages revised in full this cycle.")
+                            : String(localized: "\(read.values.filter { $0 >= 1 }.count.formatted()) of \(atlas.sheets.count.formatted()) pages read in full."))
     }
 
     private struct ReadPagesInk: View, Equatable {
@@ -1333,7 +1337,7 @@ struct ReadPages: View {
                             context.fill(square, with: .color(color.opacity(0.25 + 0.4 * share)))
                         }
                     }
-                    if row == 0 || (row + 1).isMultiple(of: 5) {
+                    if row == 0 || (row + 1).isMultiple(of: 5) || rows.count <= 12 {
                         context.inkLabel((sheets.first?.juz ?? row + 1).formatted().localizedDigits,
                                       at: CGPoint(x: metrics.labelX, y: metrics.cell(row: row, column: 0).midY), anchor: .center, size: 9, weight: .semibold)
                     }

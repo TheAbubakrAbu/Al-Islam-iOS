@@ -119,25 +119,26 @@ enum ReadingTestText {
 
 // MARK: - The reading scheme
 
-/// The Latin spelling the test reads words in: the letter sounds the alphabet pages already use,
-/// made unambiguous ('ayn gets its own sign, because a test cannot ask "which spelling?" when two
-/// letters share one).
+/// The Latin spelling the test reads words in: the letters the whole app writes Arabic with, one sign for
+/// each Arabic letter, so a test can ask "which spelling?".
 enum ReadingScheme {
     static let ayn = "\u{02BF}"
-    static let hamza = "'"
+    static let hamza = "\u{02BE}"
 
     static let consonants: [String: String] = [
         "ء": hamza, "أ": hamza, "إ": hamza, "ؤ": hamza, "ئ": hamza,
-        "ب": "b", "ت": "t", "ث": "th", "ج": "j", "ح": "H", "خ": "kh", "د": "d", "ذ": "dh",
-        "ر": "r", "ز": "z", "س": "s", "ش": "sh", "ص": "S", "ض": "D", "ط": "T", "ظ": "Dh",
+        "ب": "b", "ت": "t", "ث": "th", "ج": "j", "ح": "ḥ", "خ": "kh", "د": "d", "ذ": "dh",
+        "ر": "r", "ز": "z", "س": "s", "ش": "sh", "ص": "ṣ", "ض": "ḍ", "ط": "ṭ", "ظ": "ẓ",
         "ع": ayn, "غ": "gh", "ف": "f", "ق": "q", "ك": "k", "ل": "l", "م": "m", "ن": "n",
         "ه": "h", "و": "w", "ي": "y",
     ]
 
-    private static let digraphs: Set<String> = ["th", "sh", "dh", "kh", "gh", "Dh"]
+    private static let digraphs: Set<String> = ["th", "sh", "dh", "kh", "gh"]
     static let vowels: Set<String> = ["a", "i", "u"]
+    private static let longVowels: [String: String] = ["ā": "a", "ī": "i", "ū": "u"]
 
-    /// A reading as sounds: digraphs kept whole, and the hyphen, the hamza and a space each a token.
+    /// A reading as sounds: digraphs kept whole, a long vowel as its short one twice (two counts), and the
+    /// hyphen, the hamza and a space each a token.
     static func tokens(_ reading: String) -> [String] {
         let characters = Array(reading)
         var out: [String] = []
@@ -151,7 +152,8 @@ enum ReadingScheme {
                     continue
                 }
             }
-            out.append(String(characters[index]))
+            let character = String(characters[index])
+            if let short = longVowels[character] { out += [short, short] } else { out.append(character) }
             index += 1
         }
         return out
@@ -161,11 +163,20 @@ enum ReadingScheme {
         !vowels.contains(token) && token != "-" && token != " "
     }
 
-    /// Tokens back into a reading, with the hyphen that keeps s + h from reading as sh.
+    /// Tokens back into a reading: a vowel said twice is its long one, and a hyphen keeps s + h from
+    /// reading as sh.
     static func join(_ tokens: [String]) -> String {
         var out = ""
-        for token in tokens {
-            if token == "h", let last = out.last, "tsdkgDT".contains(last),
+        var index = 0
+        while index < tokens.count {
+            let token = tokens[index]
+            index += 1
+            if index < tokens.count, tokens[index] == token, let long = longVowels.first(where: { $0.value == token })?.key {
+                out += long
+                index += 1
+                continue
+            }
+            if token == "h", let last = out.last, "tsdkg".contains(last),
                !digraphs.contains(String(out.suffix(2))) {
                 out += "-"
             }
@@ -176,12 +187,12 @@ enum ReadingScheme {
 
     /// Every line of the key, in the order the alphabet runs. Shown on the Reading Key sheet.
     static let key: [(sign: String, letter: String, note: String)] = [
-        ("'", "ء", String(localized: "hamza: a catch in the throat, as between the two halves of \u{201C}uh-oh\u{201D}. Not written at the start of a word.")),
+        (hamza, "ء", String(localized: "hamza: a catch in the throat, as between the two halves of \u{201C}uh-oh\u{201D}. Not written at the start of a word.")),
         ("b", "ب", String(localized: "as in book")),
         ("t", "ت", String(localized: "as in table")),
         ("th", "ث", String(localized: "as in three, never as in this")),
         ("j", "ج", String(localized: "as in jam")),
-        ("H", "ح", String(localized: "a deep, breathy h from the throat. Capital, to tell it from the soft h")),
+        ("ḥ", "ح", String(localized: "a deep, breathy h from the throat. The dot below tells it from the soft h")),
         ("kh", "خ", String(localized: "the ch of the Scottish loch")),
         ("d", "د", String(localized: "as in door")),
         ("dh", "ذ", String(localized: "the th of this, never of three")),
@@ -189,10 +200,10 @@ enum ReadingScheme {
         ("z", "ز", String(localized: "as in zebra")),
         ("s", "س", String(localized: "as in sun")),
         ("sh", "ش", String(localized: "as in ship")),
-        ("S", "ص", String(localized: "a heavy s, the mouth full. Capital = the heavy twin")),
-        ("D", "ض", String(localized: "a heavy d, from the side of the tongue")),
-        ("T", "ط", String(localized: "a heavy t")),
-        ("Dh", "ظ", String(localized: "a heavy dh")),
+        ("ṣ", "ص", String(localized: "a heavy s, the mouth full. The dot below marks the heavy twin")),
+        ("ḍ", "ض", String(localized: "a heavy d, from the side of the tongue")),
+        ("ṭ", "ط", String(localized: "a heavy t")),
+        ("ẓ", "ظ", String(localized: "a heavy dh")),
         (ayn, "ع", String(localized: "'ayn: a voiced squeeze deep in the throat. A sound, not a pause")),
         ("gh", "غ", String(localized: "a gargled r, as in the French Paris")),
         ("f", "ف", String(localized: "as in fan")),
@@ -208,12 +219,11 @@ enum ReadingScheme {
 
     static let vowelKey: [(sign: String, note: String)] = [
         ("a  i  u", String(localized: "the short vowels: fatha, kasra, damma (one count)")),
-        ("aa  ii  uu", String(localized: "the long vowels, written with alif, yaa and waaw (two counts)")),
-        ("aaaa  iiii  uuuu", String(localized: "a long vowel under the madd sign, held four to six counts")),
+        ("ā  ī  ū", String(localized: "the long vowels, written with alif, yaa and waaw (two counts)")),
         ("ay  aw", String(localized: "the soft letters: a fatha gliding into a yaa or a waaw")),
         ("an  in  un", String(localized: "tanween: the n is heard and never written")),
         ("bb", String(localized: "a doubled letter is a shaddah: hold it")),
-        ("al-  ash-sh", String(localized: "the hyphen marks the article; before a sun letter the laam is silent and the letter doubles")),
+        ("al-  ash-sh", String(localized: "the hyphen joins the article, or a small word like wa- or bi-; before a sun letter the lām is silent and the letter doubles")),
         ("s-h", String(localized: "a hyphen between two letters keeps them apart: s then h, not sh")),
     ]
 }
@@ -579,8 +589,8 @@ struct ReadingTier: Identifiable, Hashable {
             id: "mixed", stage: .stops, title: String(localized: "Hamza and the Madd Sign"), arabic: "الهَمزَة وَالمَدّ",
             summary: String(localized: "The hamza on its seats, and the long vowel held longer"),
             teaches: [
-                String(localized: "A hamza is one sound, a catch in the throat, whatever it sits on: an alif, a waaw, a yaa, or nothing at all. The readings write it as an apostrophe, and leave it off at the very start of a word."),
-                String(localized: "The madd sign over a long vowel means hold it longer, four to six counts. The readings write that vowel four letters long."),
+                String(localized: "A hamzah is one sound, a catch in the throat, whatever it sits on: an alif, a wāw, a yāʾ, or nothing at all. The readings write it as ʾ, and leave it off at the very start of a word."),
+                String(localized: "The madd sign over a long vowel means hold it longer, four to six counts. The readings spell that vowel like any other long one."),
             ],
             specimen: "آ", display: .joined, skills: [.read, .spell, .listen, .build, .gap, .match, .odd], hint: .letterByLetter,
             feature: String(localized: "a hamza or a madd sign")),
@@ -1283,16 +1293,16 @@ struct ReadingQuestionFactory {
         let endsLong = tokens.count >= 2 && ReadingScheme.vowels.contains(tokens[tokens.count - 1])
             && tokens[tokens.count - 2] == tokens[tokens.count - 1]
         if item.arabic.unicodeScalars.contains(ReadingTestText.taaMarbuta) {
-            let stem = String(right.dropLast())                              // raHma-
-            candidates += [stem + "t", stem + "taa"]                        // raHmat, raHmataa
+            let stem = String(right.dropLast())                              // raḥma-
+            candidates += [stem + "t", stem + "tā"]                         // raḥmat, raḥmatā
         } else if endsLong {
-            candidates += [String(reading.dropLast()), right + "u"]         // lahu, lahu
+            candidates += [ReadingScheme.join(Array(tokens.dropLast())), right + "u"]   // lahu, lahu
         } else if reading.hasSuffix("an") {
-            candidates += [String(reading.dropLast(2)), String(reading.dropLast(1))]          // qaliil, qaliila
+            candidates += [String(reading.dropLast(2)), String(reading.dropLast(1))]          // qalīl, qalīla
         } else if reading.hasSuffix("un") || reading.hasSuffix("in") {
-            candidates += [String(reading.dropLast(2)) + "aa", String(reading.dropLast(1))]   // aliimaa, aliimu
+            candidates += [String(reading.dropLast(2)) + "ā", String(reading.dropLast(1))]    // alīmā, alīmu
         } else if let last = tokens.last, ReadingScheme.vowels.contains(last) {
-            candidates.append(reading + last)                                // the vowel held instead of dropped
+            candidates.append(ReadingScheme.join(tokens + [last]))           // the vowel held instead of dropped
             candidates.append(right + (last == "a" ? "i" : "a"))             // stopped on the wrong vowel
         }
         var out: [String] = []
@@ -1508,9 +1518,9 @@ enum LatinMoves {
     }
 
     private static let soundAlikes: [String: [String]] = [
-        "s": ["S", "th"], "S": ["s"], "t": ["T"], "T": ["t"], "d": ["D"], "D": ["d", "Dh"],
-        "dh": ["Dh", "z"], "Dh": ["dh", "D"], "z": ["dh"], "th": ["s"], "h": ["H"], "H": ["h", "kh"],
-        "kh": ["H", "gh"], "gh": ["kh"], "k": ["q"], "q": ["k"],
+        "s": ["ṣ", "th"], "ṣ": ["s"], "t": ["ṭ"], "ṭ": ["t"], "d": ["ḍ"], "ḍ": ["d", "ẓ"],
+        "dh": ["ẓ", "z"], "ẓ": ["dh", "ḍ"], "z": ["dh"], "th": ["s"], "h": ["ḥ"], "ḥ": ["h", "kh"],
+        "kh": ["ḥ", "gh"], "gh": ["kh"], "k": ["q"], "q": ["k"],
         ReadingScheme.ayn: [ReadingScheme.hamza], ReadingScheme.hamza: [ReadingScheme.ayn],
     ]
 

@@ -23,15 +23,15 @@ final class AskAISuggestionTests: XCTestCase {
     }
 
     func testNoDuaChipWithoutADua() {
-        XCTAssertFalse(chips("What does Islam say about homosexuality?", duaTopics: ["anxiety", "travel"]).contains { $0.contains("dua") })
-        XCTAssertTrue(chips("How do I deal with anxiety?", duaTopics: ["anxiety"]).contains { $0.contains("dua") })
+        XCTAssertFalse(chips("What does Islam say about homosexuality?", duaTopics: ["anxiety", "travel"]).contains { $0.contains("duʿāʾ") })
+        XCTAssertTrue(chips("How do I deal with anxiety?", duaTopics: ["anxiety"]).contains { $0.contains("duʿāʾ") })
     }
 
     /// The dua chip needs a dua for the TOPIC, not for any word in the question ("prophet" is in
     /// many Hisn titles; "Is there a dua for mercy?" was offered on the strength of it).
     func testDuaChipNeedsADuaForTheTopicItself() {
-        XCTAssertFalse(chips("What does the Quran say about the Prophet\u{2019}s mercy?", duaTopics: ["prophet"]).contains { $0.contains("dua") })
-        XCTAssertTrue(chips("What does the Quran say about sickness?", duaTopics: ["sick"]).contains("Is there a dua for sickness?"))
+        XCTAssertFalse(chips("What does the Quran say about the Prophet\u{2019}s mercy?", duaTopics: ["prophet"]).contains { $0.contains("duʿāʾ") })
+        XCTAssertTrue(chips("What does the Quran say about sickness?", duaTopics: ["sick"]).contains("Is there a duʿāʾ for sickness?"))
     }
 
     /// The topic is a head word when the question has one ("celebrating Eid" is about Eid, not

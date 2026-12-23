@@ -59,7 +59,10 @@ struct FloorReading: Equatable {
 /// - `.view`: standing clear, most of the view was measured as far (a ceiling within range). Then
 ///   whatever hides that far view is over the phone, measured or not. This is the idea of Belal's app
 ///   (how much of the standing view the body hides) done with distance, and it is the only way a body
-///   too close to measure, or in black, can be told from an empty room.
+///   too close to measure, or in black, can be told from an empty room. The clear view is what HELD
+///   for `steadyFor`, not what one frame showed: the worshipper's own back, bowing a metre over the
+///   phone, is measured as far too, and where no ceiling can be measured it is the only far thing
+///   there is. A far view that is gone with nothing near and no less light was that, not a body.
 /// - `.near`: the clear view could not be measured (outdoors, a high ceiling). Then what is measured
 ///   as near counts; a body that came too close is remembered for a few seconds; and where most of
 ///   the view cannot be measured, the light is asked as well.
@@ -84,6 +87,14 @@ struct FloorCover {
     static let tooClose = 0.22
     /// A body remembered as too close, or a camera gone quiet over one, is believed this long.
     static let tooCloseFor: TimeInterval = 8
+    /// The clear view's far share is what four fifths of this long, uncovered, showed. A standing is
+    /// a Fatihah at least; a bow is a few seconds.
+    static let steadyFor: TimeInterval = 8
+    /// Each far view that turned out not to be the clear one doubles the wait, up to this.
+    static let steadyForAtMost: TimeInterval = 32
+    /// With no light to ask, a far view hidden with nothing near is believed this long: a sujood
+    /// right on the lens in a dark room. Past it, the far view was never the clear one.
+    static let unseenFor: TimeInterval = 20
 
     enum Basis: String, Equatable {
         /// Nothing to judge by.
@@ -98,8 +109,16 @@ struct FloorCover {
 
     private(set) var basis: Basis = .none
 
-    /// The far share of the clear view: follows the reading up at once, and down only slowly.
+    /// The far share of the clear view: what held for `steadyNeeded` while nothing was over the
+    /// phone. Left alone while covered, and until a view has held that long.
     private var clearFar = 0.0
+    /// The far shares read since the view was last covered, oldest first, none older than
+    /// `steadyNeeded`, and when that stretch began.
+    private var farSeen: [(time: TimeInterval, far: Double)] = []
+    private var farSeenSince: TimeInterval?
+    private var steadyNeeded = FloorCover.steadyFor
+    /// The far view has been hidden with nothing near and no light to ask, since then.
+    private var unseenSince: TimeInterval?
     /// The light of the clear view, kept the same way.
     private var clearLight: Double?
     private var clearLightAtLimit = true
@@ -119,29 +138,34 @@ struct FloorCover {
 
         if let depth = reading.depth {
             defer { lastDepth = depth }
-            if !isCovered { clearFar = max(depth.far, clearFar - 0.02 * elapsed) }
+            learnClearView(depth.far, at: reading.time, isCovered: isCovered)
+            let near = nearShare(depth, byLight: byLight, at: reading.time)
 
-            var share: Double
+            var share = near
             if clearFar >= Self.farViewNeeded {
                 basis = .view
-                tooCloseSince = nil
                 share = 1 - min(depth.far / clearFar, 1)
+                if share >= Self.clearBelow, near < Self.clearBelow {
+                    // The far view is hidden and nothing is measured near. A body too close or too
+                    // dark to measure, or a far view that was never the clear one (a long bow)?
+                    if let byLight {
+                        // Under a body it is darker. As bright as the clear view: nothing is there.
+                        if byLight < Self.clearBelow { share = near }
+                        unseenSince = nil
+                    } else {
+                        let since = unseenSince ?? reading.time
+                        unseenSince = since
+                        if reading.time - since > Self.unseenFor {
+                            dropClearView(to: depth.far)
+                            share = near
+                        }
+                    }
+                } else {
+                    unseenSince = nil
+                }
             } else {
                 basis = .near
-                if let last = lastDepth, last.near >= 0.5, last.nearMetres < Self.tooClose,
-                   depth.near < 0.5, depth.far < 0.3 {
-                    // It was nearly on the lens and now cannot be measured: closer still, not gone.
-                    tooCloseSince = reading.time
-                }
-                if depth.far >= 0.3 || (depth.near >= 0.2 && depth.nearMetres >= 0.3) {
-                    tooCloseSince = nil
-                }
-                if let since = tooCloseSince, reading.time - since > Self.tooCloseFor {
-                    tooCloseSince = nil
-                }
-                share = tooCloseSince == nil ? depth.near : max(depth.near, 0.9)
-                // Most of the view cannot be measured: black cloth, or the open sky? The light knows.
-                if depth.near + depth.far < 0.5, let byLight { share = max(share, byLight) }
+                unseenSince = nil
             }
             depthTime = reading.time
             depthShare = share
@@ -150,6 +174,10 @@ struct FloorCover {
 
         lastDepth = nil
         tooCloseSince = nil
+        unseenSince = nil
+        // Depth went quiet: what it read before is no steady view of anything.
+        farSeen.removeAll(keepingCapacity: true)
+        farSeenSince = nil
         if let last = depthTime, depthShare >= Self.coveredAbove, reading.time - last <= Self.tooCloseFor {
             // Covered when the camera went quiet: something is on the lens. The basis stays.
             return max(depthShare, byLight ?? 0)
@@ -161,6 +189,61 @@ struct FloorCover {
         }
         basis = .light
         return byLight
+    }
+
+    /// Keeps the picture of the clear view: the far share that at least four fifths of the last
+    /// `steadyNeeded`, uncovered, showed. One frame is not believed, and neither is a bow.
+    private mutating func learnClearView(_ far: Double, at time: TimeInterval, isCovered: Bool) {
+        guard !isCovered else {
+            farSeen.removeAll(keepingCapacity: true)
+            farSeenSince = nil
+            return
+        }
+        farSeenSince = farSeenSince ?? time
+        if let last = farSeen.last, time - last.time < 0.05 {
+            // Thirty frames a second are kept as twenty at most, the lower of two close together.
+            farSeen[farSeen.count - 1].far = min(last.far, far)
+        } else {
+            farSeen.append((time, far))
+        }
+        if let first = farSeen.firstIndex(where: { time - $0.time <= steadyNeeded }), first > 0 {
+            farSeen.removeFirst(first)
+        }
+        guard let since = farSeenSince, time - since >= steadyNeeded else { return }
+        let sorted = farSeen.map(\.far).sorted()
+        clearFar = sorted[sorted.count / 5]
+        if clearFar < Self.farViewNeeded { unseenSince = nil }
+    }
+
+    /// The far view believed in was not the clear one: start from what is there now, and ask the
+    /// next one to hold for twice as long.
+    private mutating func dropClearView(to far: Double) {
+        clearFar = far
+        farSeen.removeAll(keepingCapacity: true)
+        farSeenSince = nil
+        unseenSince = nil
+        steadyNeeded = min(steadyNeeded * 2, Self.steadyForAtMost)
+        basis = clearFar >= Self.farViewNeeded ? .view : .near
+    }
+
+    /// What is measured as near. A body that came too close to measure is remembered for a while,
+    /// and where most of the view cannot be measured (black cloth, or the open sky?) the light is
+    /// asked as well.
+    private mutating func nearShare(_ depth: FloorReading.Depth, byLight: Double?, at time: TimeInterval) -> Double {
+        if let last = lastDepth, last.near >= 0.5, last.nearMetres < Self.tooClose,
+           depth.near < 0.5, depth.far < 0.3 {
+            // It was nearly on the lens and now cannot be measured: closer still, not gone.
+            tooCloseSince = time
+        }
+        if depth.far >= 0.3 || (depth.near >= 0.2 && depth.nearMetres >= 0.3) {
+            tooCloseSince = nil
+        }
+        if let since = tooCloseSince, time - since > Self.tooCloseFor {
+            tooCloseSince = nil
+        }
+        var share = tooCloseSince == nil ? depth.near : max(depth.near, 0.9)
+        if depth.near + depth.far < 0.5, let byLight { share = max(share, byLight) }
+        return share
     }
 
     /// The light's answer, keeping its picture of the clear view up to date. One stop darker than
@@ -184,6 +267,10 @@ struct FloorCover {
     /// The clear view is learned again from the next reading (the phone was moved).
     mutating func forgetClearView() {
         clearFar = 0
+        farSeen.removeAll(keepingCapacity: true)
+        farSeenSince = nil
+        steadyNeeded = Self.steadyFor
+        unseenSince = nil
         clearLight = nil
         clearLightAtLimit = true
         lastDepth = nil
@@ -298,8 +385,15 @@ struct RakahFloorCounter {
         coverShare = share ?? 0
 
         guard phase == .counting else {
-            // Nothing to judge by counts as clear here: the session, not this gate, decides what to
-            // do when no sensor can tell.
+            guard share != nil else {
+                // Nothing to judge by: the count does not start on a guess. A camera that is slow
+                // to wake would otherwise find the worshipper still bent over the phone, counting
+                // already, and take that for a sujood. What to do when no sensor ever can tell is
+                // the session's to decide.
+                clearSince = nil
+                phase = .settling
+                return
+            }
             if coverShare < FloorCover.clearBelow {
                 let since = clearSince ?? time
                 clearSince = since

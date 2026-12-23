@@ -33,6 +33,7 @@ struct DateView: View {
         } else {
             fmt.setLocalizedDateFormatFromTemplate("dMMMMyyyy")
         }
+        fmt.useMarkedHijriMonths()
         return fmt
     }()
     private static let gregFormatter: DateFormatter = {

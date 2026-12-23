@@ -283,7 +283,8 @@ final class CarPlayController {
         case .symbol(let name):
             return UIImage(systemName: name)
         case .number(let number):
-            let accent = UIColor(settings.accentColor.color).resolvedColor(with: interface.carTraitCollection)
+            // Under Multicolor the car wears the app's own color, whichever tab the phone is on.
+            let accent = settings.accentColor.fixedColor(at: .app, with: interface.carTraitCollection)
             return CarPlayBadge.image(number: number, color: accent, scale: interface.carTraitCollection.displayScale)
         }
     }

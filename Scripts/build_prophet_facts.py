@@ -26,7 +26,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from transliteration import prose  # noqa: E402  the Islam tab's one spelling of names and terms
+from transliteration_marks import mark  # noqa: E402  the app's one spelling of names and terms
+from transliteration_packs import SURAHS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 QURAN_JSON = ROOT.parent / "Quran-Tajweed-Engine/sources/Quran.json"
@@ -43,7 +44,7 @@ FACTS = [
     dict(key="adam", name="Adam", arabic="آدَم", english="", rank="nabi", people="Father of mankind",
          book="", surah=0, sent="His children", known="Taught the names",
          stories=["StoryAdamView"], pillars="ProphetAdamView"),
-    dict(key="idris", name="Idris", arabic="إِدْرِيس", english="Enoch, many say", rank="nabi", people="Early, before Nuh most say",
+    dict(key="idris", name="Idris", arabic="إِدرِيس", english="Enoch, many say", rank="nabi", people="Early, before Nuh most say",
          book="", surah=0, sent="People not named", known="Raised to a high station",
          stories=["StoryIdrisView"], pillars="ProphetIdrisView"),
     dict(key="nuh", name="Nuh", arabic="نُوح", english="Noah", rank="ulul-azm", people="Line of Adam",
@@ -55,19 +56,19 @@ FACTS = [
     dict(key="salih", name="Salih", arabic="صَالِح", english="", rank="rasul", people="Arab",
          book="", surah=0, sent="Thamud of al-Hijr", known="The she-camel",
          stories=["StorySalihView"], pillars="ProphetSalihView"),
-    dict(key="ibrahim", name="Ibrahim", arabic="إِبْرَاهِيم", english="Abraham", rank="ulul-azm", people="Father of the prophets",
+    dict(key="ibrahim", name="Ibrahim", arabic="إِبرَاهِيم", english="Abraham", rank="ulul-azm", people="Father of the prophets",
          book="Suhuf", surah=14, sent="His people and their king", known="Khalil of Allah; the fire",
          stories=["StoryIbrahimView"], pillars="ProphetIbrahimView"),
     dict(key="lut", name="Lut", arabic="لُوط", english="Lot", rank="rasul", people="Ibrahim’s nephew",
          book="", surah=0, sent="Sodom and its towns", known="The overturned cities",
          stories=["StoryLutView"], pillars="ProphetLutView"),
-    dict(key="ismail", name="Isma’il", arabic="إِسْمَاعِيل", english="Ishmael", rank="rasul", people="Father of the Arabs",
+    dict(key="ismail", name="Isma’il", arabic="إِسمَاعِيل", english="Ishmael", rank="rasul", people="Father of the Arabs",
          book="", surah=0, sent="Makkah and Jurhum", known="Zamzam; the House raised",
          stories=["StoryKabahView"], pillars="ProphetIsmailView"),
-    dict(key="ishaq", name="Ishaq", arabic="إِسْحَاق", english="Isaac", rank="nabi", people="Son of Ibrahim and Sarah",
+    dict(key="ishaq", name="Ishaq", arabic="إِسحَاق", english="Isaac", rank="nabi", people="Son of Ibrahim and Sarah",
          book="", surah=0, sent="The land of Sham", known="Glad tidings to Sarah",
          stories=["StoryIshaqView"], pillars="ProphetIshaqView"),
-    dict(key="yaqub", name="Ya’qub / Isra’il", arabic="يَعْقُوب", english="Jacob, Israel", rank="nabi", people="Israel himself",
+    dict(key="yaqub", name="Ya’qub / Isra’il", arabic="يَعقُوب", english="Jacob, Israel", rank="nabi", people="Israel himself",
          book="", surah=0, sent="His household in Canaan", known="Beautiful patience; twelve sons",
          stories=["StoryYaqubView"], pillars="ProphetYaqubView"),
     dict(key="yusuf", name="Yusuf", arabic="يُوسُف", english="Joseph", rank="rasul", people="Israelite",
@@ -76,7 +77,7 @@ FACTS = [
     dict(key="ayyub", name="Ayyub", arabic="أَيُّوب", english="Job", rank="nabi", people="Line of Nuh (6:84)",
          book="", surah=0, sent="People not named", known="Patience in affliction",
          stories=["StoryAyyubView"], pillars="ProphetAyyubView"),
-    dict(key="shuayb", name="Shu’ayb", arabic="شُعَيْب", english="", rank="rasul", people="Arab",
+    dict(key="shuayb", name="Shu’ayb", arabic="شُعَيب", english="", rank="rasul", people="Arab",
          book="", surah=0, sent="Madyan and al-Aykah", known="Full measure and weight",
          stories=["StoryShuaybView"], pillars="ProphetShuaybView"),
     dict(key="musa", name="Musa", arabic="مُوسَىٰ", english="Moses", rank="ulul-azm", people="Israelite, of Levi",
@@ -85,19 +86,19 @@ FACTS = [
     dict(key="harun", name="Harun", arabic="هَارُون", english="Aaron", rank="rasul", people="Israelite, of Levi",
          book="", surah=0, sent="Pharaoh and Bani Isra’il", known="Musa’s brother and minister",
          stories=["StoryHarunView"], pillars="ProphetHarunView"),
-    dict(key="dhulkifl", name="Dhul-Kifl", arabic="ذُو الْكِفْل", english="", rank="nabi", people="Of Bani Isra’il, reported",
+    dict(key="dhulkifl", name="Dhul-Kifl", arabic="ذُو الكِفل", english="", rank="nabi", people="Of Bani Isra’il, reported",
          book="", surah=0, sent="People not named", known="Among the patient",
          stories=["StoryDhulKiflView"], pillars="ProphetDhulKiflView"),
     dict(key="dawud", name="Dawud", arabic="دَاوُود", english="David", rank="nabi", people="Israelite, of Judah",
          book="Zabur", surah=0, sent="Bani Isra’il, as their king", known="Jalut slain; iron made soft",
          stories=["StoryDawudView"], pillars="ProphetDawudView"),
-    dict(key="sulayman", name="Sulayman", arabic="سُلَيْمَان", english="Solomon", rank="nabi", people="Israelite, son of Dawud",
+    dict(key="sulayman", name="Sulayman", arabic="سُلَيمَان", english="Solomon", rank="nabi", people="Israelite, son of Dawud",
          book="", surah=0, sent="Bani Isra’il, as their king", known="The wind, the jinn, the birds",
          stories=["StorySulaymanView"], pillars="ProphetSulaymanView"),
-    dict(key="ilyas", name="Ilyas", arabic="إِلْيَاس", english="Elijah", rank="rasul", people="Of Bani Isra’il, reported",
+    dict(key="ilyas", name="Ilyas", arabic="إِليَاس", english="Elijah", rank="rasul", people="Of Bani Isra’il, reported",
          book="", surah=0, sent="The worshippers of Ba’l", known="He called them from Ba’l",
          stories=["StoryIlyasView"], pillars="ProphetIlyasView"),
-    dict(key="alyasa", name="al-Yasa’", arabic="الْيَسَع", english="Elisha", rank="nabi", people="Of Bani Isra’il, reported",
+    dict(key="alyasa", name="al-Yasaʿ", arabic="اليَسَع", english="Elisha", rank="nabi", people="Of Bani Isra’il, reported",
          book="", surah=0, sent="Bani Isra’il", known="Among the best",
          stories=["StoryAlyasaView"], pillars="ProphetAlyasaView"),
     dict(key="yunus", name="Yunus", arabic="يُونُس", english="Jonah", rank="rasul", people="Of Bani Isra’il, reported",
@@ -106,7 +107,7 @@ FACTS = [
     dict(key="zakariyya", name="Zakariyya", arabic="زَكَرِيَّا", english="Zechariah", rank="nabi", people="Israelite",
          book="", surah=0, sent="Bani Isra’il", known="Guardian of Maryam",
          stories=["StoryZakariyyaView"], pillars="ProphetZakariyaView"),
-    dict(key="yahya", name="Yahya", arabic="يَحْيَىٰ", english="John", rank="nabi", people="Israelite",
+    dict(key="yahya", name="Yahya", arabic="يَحيَى", english="John", rank="nabi", people="Israelite",
          book="", surah=0, sent="Bani Isra’il", known="Wisdom as a boy",
          stories=["StoryYahyaView"], pillars="ProphetYahyaView"),
     dict(key="isa", name="Isa", arabic="عِيسَىٰ", english="Jesus", rank="ulul-azm", people="Israelite, through Maryam",
@@ -115,7 +116,7 @@ FACTS = [
     dict(key="muhammad", name="Muhammad", arabic="مُحَمَّد ﷺ", english="", rank="ulul-azm", people="Arab, of Quraysh",
          book="Quran", surah=47, sent="All mankind and the jinn", known="The seal of the prophets",
          stories=["StoryMuhammadView"], pillars="ProphetMuhammadView"),
-    dict(key="maryam", name="Maryam", arabic="مَرْيَم", english="Mary", rank="", people="Family of ‘Imran",
+    dict(key="maryam", name="Maryam", arabic="مَريَم", english="Mary", rank="", people="Family of ‘Imran",
          book="", surah=19, sent="", known="The only woman named",
          stories=["StoryMaryamView"], pillars=""),
 ]
@@ -182,7 +183,7 @@ def quran():
 
 
 def surah_names():
-    return {s["id"]: s["nameTransliteration"] for s in quran()}
+    return dict(enumerate(SURAHS, 1))
 
 
 def find(forms: set, exclude=frozenset()):
@@ -272,7 +273,7 @@ def mentions_text(key: str, cached=None) -> str:
     for label, times, groups in m["also"]:
         parts.append(f"Also {label}, {times} time{'s' if times != 1 else ''}: " +
                      "; ".join(", ".join(f"{s}:{a}" for a in ayahs) for s, ayahs in groups) + ".")
-    return " ".join(parts)
+    return mark(" ".join(parts))
 
 
 def tags(key: str, cached=None):
@@ -303,7 +304,7 @@ def facts_text(key: str, cached=None) -> str:
     labels = {"rank": "Rank", "people": "Lineage", "book": "Book", "surah": "Surah named after", "count": "In the Quran",
               "sent": "Sent to", "known": "Known for"}
     head = f"{fact['name']} ({fact['arabic']})" + (f", {fact['english']}" if fact["english"] else "") + "."
-    return head + " " + " ".join(f"{labels[k]}: {v}." for k, v in tags(key, cached))
+    return mark(head + " " + " ".join(f"{labels[k]}: {v}." for k, v in tags(key, cached)))
 
 
 # MARK: - Swift
@@ -385,11 +386,11 @@ def write_swift():
         key = fact["key"]
         mm = m[key]
         lines.append("        ProphetFacts(")
-        lines.append(f"            key: {swift_string(key)}, name: {swift_string(prose(fact['name']))}, arabic: {swift_string(fact['arabic'])},")
-        lines.append(f"            english: {swift_string(prose(fact['english']))},")
+        lines.append(f"            key: {swift_string(key)}, name: {swift_string(mark(fact['name']))}, arabic: {swift_string(fact['arabic'])},")
+        lines.append(f"            english: {swift_string(mark(fact['english']))},")
         lines.append("            tags: [")
         for kind, text in tags(key, m):
-            lines.append(f"                .init(kind: .{kind}, text: {swift_string(prose(text))}),")
+            lines.append(f"                .init(kind: .{kind}, text: {swift_string(mark(text))}),")
         lines.append("            ],")
         lines.append(f"            times: {mm['times']}, ayahCount: {mm['ayahs']},")
         lines.append("            surahs: [")
@@ -397,7 +398,7 @@ def write_swift():
         lines.append("            ],")
         lines.append("            also: [")
         for label, times, groups in mm["also"]:
-            lines.append(f"                .init(label: {swift_string(prose(label))}, times: {times}, surahs: [")
+            lines.append(f"                .init(label: {swift_string(mark(label))}, times: {times}, surahs: [")
             lines += surah_list(groups, "                    ")
             lines.append("                ]),")
         lines.append("            ],")

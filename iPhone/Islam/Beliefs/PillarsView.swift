@@ -818,7 +818,7 @@ private struct ScriptureQuoteBody: View, Equatable {
                 .contentSurface(inRow: true)
                 .contentShape(Rectangle())
         }
-        .accessibilityLabel(Text(verbatim: AppLanguage.article(dimmed ? "Hadith Actions" : "Ayah Actions")))
+        .accessibilityLabel(Text(verbatim: AppLanguage.article(dimmed ? "Hadith Actions" : "Āyah Actions")))
     }
 
     /// What the quote's ⋯ and its hold offer: the ayah's or the narration's own actions under the same
@@ -1003,11 +1003,11 @@ struct IslamPillarsHero: View {
     }
 
     private static let five: [Pillar] = [
-        Pillar(id: "ShahadahView", name: "Shahaadah", arabic: "الشَّهَادَة", systemImage: "quote.bubble"),
-        Pillar(id: "SalahView", name: "Salaah", arabic: "الصَّلَاة", systemImage: "sun.max"),
-        Pillar(id: "ZakahView", name: "Zakaah", arabic: "الزَّكَاة", systemImage: "heart.circle"),
-        Pillar(id: "SawmView", name: "Sawm", arabic: "الصَّوم", systemImage: "moon.stars"),
-        Pillar(id: "HajjView", name: "Hajj", arabic: "الحَجّ", systemImage: "house"),
+        Pillar(id: "ShahadahView", name: "Shahādah", arabic: "الشَّهَادَة", systemImage: "quote.bubble"),
+        Pillar(id: "SalahView", name: "Ṣalāh", arabic: "الصَّلَاة", systemImage: "sun.max"),
+        Pillar(id: "ZakahView", name: "Zakāh", arabic: "الزَّكَاة", systemImage: "heart.circle"),
+        Pillar(id: "SawmView", name: "Ṣawm", arabic: "الصَّوم", systemImage: "moon.stars"),
+        Pillar(id: "HajjView", name: "Ḥajj", arabic: "الحَجّ", systemImage: "house"),
     ]
 
     private static let six: [Pillar] = [

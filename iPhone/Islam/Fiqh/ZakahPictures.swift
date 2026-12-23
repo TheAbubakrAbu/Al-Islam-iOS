@@ -13,10 +13,10 @@ private struct FortyCoins: View {
     private struct Kind { let title: String; let given: Int; let words: String; let source: (String, String) }
 
     private static let kinds: [Kind] = [
-        Kind(title: String(localized: "Money, gold, silver and trade goods"), given: 1, words: String(localized: "A fortieth, once a year"), source: ("abudawud:1572", "Abu Dawud 1572, Sahih")),
-        Kind(title: String(localized: "Crops you watered yourself"), given: 2, words: String(localized: "A twentieth, on the day of harvest"), source: ("bukhari:1483", "Bukhari 1483")),
-        Kind(title: String(localized: "Crops watered by the rain"), given: 4, words: String(localized: "A tenth, on the day of harvest"), source: ("bukhari:1483", "Bukhari 1483")),
-        Kind(title: String(localized: "Buried treasure"), given: 8, words: String(localized: "A fifth, the day it is found"), source: ("bukhari:1499", "Bukhari 1499")),
+        Kind(title: String(localized: "Money, gold, silver and trade goods"), given: 1, words: String(localized: "A fortieth, once a year"), source: ("abudawud:1572", "Abū Dāwūd 1572, Ṣaḥīḥ")),
+        Kind(title: String(localized: "Crops you watered yourself"), given: 2, words: String(localized: "A twentieth, on the day of harvest"), source: ("bukhari:1483", "Bukhārī 1483")),
+        Kind(title: String(localized: "Crops watered by the rain"), given: 4, words: String(localized: "A tenth, on the day of harvest"), source: ("bukhari:1483", "Bukhārī 1483")),
+        Kind(title: String(localized: "Buried treasure"), given: 8, words: String(localized: "A fifth, the day it is found"), source: ("bukhari:1499", "Bukhārī 1499")),
     ]
 
     @Environment(\.appearance) private var appearance
@@ -113,7 +113,7 @@ private struct NisabCubes: View {
             Text("Twenty dinars of gold or two hundred dirhams of silver. Own the worth of either for a lunar year and zakaah is due.")
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
-            PictureSource("abudawud:1573", "Abu Dawud 1573, Sahih")
+            PictureSource("abudawud:1573", "Abū Dāwūd 1573, Ṣaḥīḥ")
         }
     }
 }
@@ -211,7 +211,7 @@ struct HerdSteps: View {
             }
         }
         var most: Int { self == .sheep ? 520 : self == .cattle ? 125 : 155 }
-        var source: (String, String) { self == .cattle ? ("abudawud:1576", "Abu Dawud 1576, Sahih") : ("bukhari:1454", "Bukhari 1454") }
+        var source: (String, String) { self == .cattle ? ("abudawud:1576", "Abū Dāwūd 1576, Ṣaḥīḥ") : ("bukhari:1454", "Bukhārī 1454") }
     }
 
     /// The animals due on `count`, by kind: for sheep `[sheep]`, for cattle `[yearlings, cows in their

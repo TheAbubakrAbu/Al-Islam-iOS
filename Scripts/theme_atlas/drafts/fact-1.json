@@ -1,0 +1,290 @@
+[
+ {
+  "theme": "oneness-of-allah",
+  "section": "Allah's right over His servants",
+  "severity": "minor",
+  "before": "When he sent Muadh to Yemen, this was the first thing he told him to call people to. ['Sahih al-Bukhari 7372']",
+  "after": "When he sent Muadh to Yemen, worshipping Allah alone was the first thing he told him to call people to. ['Sahih al-Bukhari 7372']",
+  "why": "\"this\" pointed back to Allah not punishing them, not to His oneness"
+ },
+ {
+  "theme": "oneness-of-allah",
+  "section": "The reward of dying upon it",
+  "severity": "minor",
+  "before": "Allah saves from the Fire whoever sincerely testifies to this and that Muhammad is His Messenger. ['Sahih al-Bukhari 128']",
+  "after": "Allah saves from the Fire whoever sincerely testifies that none has the right to be worshipped but Allah and that Muhammad is His Messenger. ['Sahih al-Bukhari 128']",
+  "why": "\"this\" followed a clause about associating others with Allah, so it could be read the wrong way round"
+ },
+ {
+  "theme": "shirk",
+  "section": "The sin Allah does not forgive",
+  "severity": "should",
+  "before": "Scholars explain this as shirk that a person dies upon without repenting. []",
+  "after": "Scholars explain that the shirk never forgiven is the shirk a person dies upon without repenting. []",
+  "why": "\"this\" followed \"are forgiven what came before\"; a frightened reader could not tell what was being explained, and it is the sentence that keeps the door open"
+ },
+ {
+  "theme": "shirk",
+  "section": "Shirk in oaths and everyday speech",
+  "severity": "should",
+  "before": "He told people to say \"By the Lord of the Kabah\" and \"Whatever Allah wills, then what you will\". [\"Sunan an-Nasa'i 3773\"]",
+  "after": "He told those who wanted to swear an oath to say \"By the Lord of the Kabah\", and to say \"Whatever Allah wills, then what you will\". [\"Sunan an-Nasa'i 3773\"]",
+  "why": "dropped condition: the first wording is only for whoever wants to swear an oath"
+ },
+ {
+  "theme": "angels",
+  "section": "OPENING",
+  "severity": "minor",
+  "before": "The angels are Allah's messengers, created from light. ['35:1', 'Sahih Muslim 2996'] | Believing in them is part of faith, and among them are those who protect people, record what they do and take them at death. ['Sahih al-Bukhari 50', '13:11', '82:11', '32:11']",
+  "after": "The angels are Allah's messengers, created from light, and believing in them is part of faith. ['35:1', 'Sahih Muslim 2996', 'Sahih al-Bukhari 50'] | Among them are those who protect people, record what they do and take them at death. ['13:11', '82:11', '82:12', '32:11']",
+  "why": "82:11 says only \"Noble and recording\"; that it is what people do is in 82:12, which was not named. Split so that no sentence carries five numbers"
+ },
+ {
+  "theme": "jinn-and-satan",
+  "section": "Protection from him",
+  "severity": "serious",
+  "before": "When a bad thought comes from Satan, seek refuge in Allah; he has no authority over those who believe and rely on their Lord. ['7:200', '16:99']",
+  "after": "When a bad thought comes from Satan, seek refuge in Allah; Satan has no authority over those who believe and rely on their Lord. ['7:200', '16:99']",
+  "why": "\"seek refuge in Allah; he has no authority\" could be read as saying that Allah has no authority"
+ },
+ {
+  "theme": "jinn-and-satan",
+  "section": "Protection from him",
+  "severity": "should",
+  "before": "Whoever recites the Verse of the Throne (Ayat al-Kursi) at bedtime has a guardian from Allah, and Satan does not come near until dawn; the Prophet (ﷺ) confirmed this. ['Sahih al-Bukhari 3275']",
+  "after": "Whoever recites the Verse of the Throne (Ayat al-Kursi) at bedtime has a guardian from Allah, and Satan does not come near until dawn; a satan said so, and the Prophet (ﷺ) confirmed it. ['Sahih al-Bukhari 3275']",
+  "why": "speaker: the shown words are those of the thief, whom the Prophet called a satan and a liar who told the truth this once; the passage shows it, so the sentence must not hide it"
+ },
+ {
+  "theme": "prophets",
+  "section": "Their patience under trial",
+  "severity": "should",
+  "before": "The prophets are tried most severely of all people, the Prophet (ﷺ) said. ['Jami` at-Tirmidhi 2398'] | Messengers were denied and harmed, and they were patient until Allah's victory came to them. ['6:34'] | He told of a prophet whose nation beat him until he bled, and who asked Allah to forgive them because they did not know. ['Sahih al-Bukhari 3477']",
+  "after": "The prophets are tried most severely of all people, the Prophet (ﷺ) said. ['Jami` at-Tirmidhi 2398'] | He told of a prophet whose nation beat him until he bled, and who asked Allah to forgive them because they did not know. ['Sahih al-Bukhari 3477'] | Messengers were denied and harmed, and they were patient until Allah's victory came to them. ['6:34']",
+  "why": "\"He told of a prophet\" came straight after \"Allah's victory came to them\", so the speaker read as Allah; it is the Prophet"
+ },
+ {
+  "theme": "prophet-muhammad",
+  "section": "His character",
+  "severity": "minor",
+  "before": "Allah says he is of a great moral character and an excellent pattern to follow. ['68:4', '33:21']",
+  "after": "Allah says Muhammad is of a great moral character and an excellent pattern to follow. ['68:4', '33:21']",
+  "why": "the section opened with a pronoun that named nobody"
+ },
+ {
+  "theme": "prophet-muhammad",
+  "section": "Allah's servant and messenger",
+  "severity": "minor",
+  "before": "Allah told him to say that he is only a man like others, to whom revelation came, and calls him a messenger like those before him. ['18:110', '3:144']",
+  "after": "Allah told Muhammad to say that he is only a man like others, to whom revelation came, and calls him a messenger like those before him. ['18:110', '3:144']",
+  "why": "the section opened with a pronoun that named nobody"
+ },
+ {
+  "theme": "following-the-sunnah",
+  "section": "Whoever turns away from my Sunnah",
+  "severity": "minor",
+  "before": "Whoever does not follow his tradition is not from him, the Prophet (ﷺ) told men who vowed to pray all night, fast always or never marry. ['Sahih al-Bukhari 5063']",
+  "after": "Whoever does not follow his tradition is not from him, the Prophet (ﷺ) told men who said they would pray all night, fast always or never marry. ['Sahih al-Bukhari 5063']",
+  "why": "the passage has them say it; it does not call it a vow, which is a term with its own rulings"
+ },
+ {
+  "theme": "following-the-sunnah",
+  "section": "Whoever turns away from my Sunnah",
+  "severity": "should",
+  "before": "Allah warns those who go against his order of trial or a painful punishment. ['24:63']",
+  "after": "Allah warns those who go against the Prophet's order that a trial or a painful punishment may strike them. ['24:63']",
+  "why": "\"his order of trial\" misread as an order to hold a trial, and \"his\" could be Allah's; 24:63 says the Prophet's order and \"lest ... strike them\""
+ },
+ {
+  "theme": "following-the-sunnah",
+  "section": "Whoever turns away from my Sunnah / words Sahih al-Bukhari 7283",
+  "severity": "should",
+  "before": "My example and the example of what I have been sent with is that of a man who came to some people and said, 'O people! I have seen the enemy's army",
+  "after": "the example of that person who obeys me and follows what I have brought (the Qur'an and the Sunna), and the example of the one who disobeys me and disbelieves the truth I have brought.",
+  "why": "the run was the opening of the story, cut in the middle of the quoted warning; it carried no point about obeying or turning away"
+ },
+ {
+  "theme": "following-the-sunnah",
+  "section": "The Sunnah beside the Quran",
+  "severity": "minor",
+  "before": "He warned against setting his commands aside by saying that only Allah's Book is followed: what he forbids is like what Allah forbids. ['Sunan Abi Dawud 4605', 'Sunan Ibn Majah 12']",
+  "after": "The Prophet warned against setting his commands aside by saying that only Allah's Book is followed: what he forbids is like what Allah forbids. ['Sunan Abi Dawud 4605', 'Sunan Ibn Majah 12']",
+  "why": "\"He\" followed a sentence whose subject is Allah"
+ },
+ {
+  "theme": "divine-decree",
+  "section": "Everything is measured and written",
+  "severity": "minor",
+  "before": "Yes: Allah created all things by His decree, and every disaster is in a register before it comes to be. ['54:49', '57:22']",
+  "after": "Allah created all things by His decree, and every disaster is in a register before it comes to be. ['54:49', '57:22']",
+  "why": "the reader sees it under a heading, not after a question"
+ },
+ {
+  "theme": "divine-decree",
+  "section": "Written before birth, yet keep striving",
+  "severity": "serious",
+  "before": "Asked whether to depend on what is assigned, the Prophet (ﷺ) said no: carry on with your deeds. ['Sahih al-Bukhari 6605'] | Before birth an angel writes a person's provision, age and whether they are wretched or blessed, and a life may turn either way near its end. ['Sahih al-Bukhari 6594'] | A narration some graded weak says only dua turns back the decree. ['Jami` at-Tirmidhi 2139']",
+  "after": "Everyone's place in Paradise or the Fire is assigned, the Prophet (ﷺ) said, but do not rely on that: carry on with your deeds. ['Sahih al-Bukhari 6605'] | Before birth an angel writes provision, age and whether a person will be wretched or blessed in the Hereafter, and a life may turn either way near its end. ['Sahih al-Bukhari 6594'] | A narration some graded weak says dua turns back the decree. ['Jami` at-Tirmidhi 2139']",
+  "why": "\"what is assigned\" hid that it is a place in Paradise or the Fire, which anyone who opens the passage sees at once; \"wretched or blessed\" without \"in the Hereafter\" read as a sentence of misery on this life. \"only\" dropped from the third for room; the shown words keep it"
+ },
+ {
+  "theme": "divine-decree",
+  "section": "Our will and Allah's will",
+  "severity": "should",
+  "before": "People do have a will: whoever wills may take a way to their Lord and a right course. ['76:29', '81:28'] | Yet that will is never outside Allah's: no one wills except that Allah wills. ['76:30', '81:29']",
+  "after": "People do have a will: whoever wills may take a way to their Lord and a right course. ['76:29', '81:28'] | Yet that will is never outside Allah's: no one wills except that Allah wills. ['76:30', '81:29'] | Scholars explain that Allah's decree forces no one, and that people answer for what they choose. []",
+  "why": "\"no one wills except that Allah wills\" is easily misread as compulsion and is asked about (\"why try if it is all written\"); the explanation is the well-known one of Ahl as-Sunnah against those who said people are compelled"
+ },
+ {
+  "theme": "divine-decree",
+  "section": "Accepting what has happened",
+  "severity": "serious",
+  "before": "No one can harm you except as Allah has written. ['Jami` at-Tirmidhi 2516']",
+  "after": "No one can benefit or harm you, he said, except as Allah has written for you. ['Jami` at-Tirmidhi 2516']",
+  "why": "half of the narration was dropped, the half about benefit; alone, to someone being hurt, it read as if the harm had to be accepted. The speaker was missing as well"
+ },
+ {
+  "theme": "resurrection-and-judgment",
+  "section": "Wrongs settled between people",
+  "severity": "minor",
+  "before": "Whoever insulted, slandered, beat or killed others, or took their wealth, will pay them from his own good deeds, the Prophet (ﷺ) said. ['Sahih Muslim 2581']",
+  "after": "Whoever insulted, slandered, beat or killed others, or took their wealth unlawfully, will pay them from his own good deeds, the Prophet (ﷺ) said. ['Sahih Muslim 2581']",
+  "why": "dropped condition: the passage says \"unlawfully consumed the wealth of others\""
+ },
+ {
+  "theme": "intercession",
+  "section": "His prayer kept for his nation",
+  "severity": "minor",
+  "before": "He said his intercession will be for those of them who committed major sins. ['Sunan Abi Dawud 4739']",
+  "after": "The Prophet said his intercession will be for those of them who committed major sins. ['Sunan Abi Dawud 4739']",
+  "why": "\"He\" followed \"associating anything with Allah\" and could be read as Allah"
+ },
+ {
+  "theme": "intercession",
+  "section": "Who gains his intercession",
+  "severity": "should",
+  "before": "He also promised it to whoever, after the call to prayer, asks Allah to give him al-Wasilah, a rank in Paradise. ['Sahih Muslim 384', 'Sahih al-Bukhari 614']",
+  "after": "He also promised it to whoever, after the call to prayer, asks Allah to give the Prophet al-Wasilah, a rank in Paradise. ['Sahih Muslim 384', 'Sahih al-Bukhari 614']",
+  "why": "\"him\" read as the person asking; al-Wasilah is asked for the Prophet, and the passage says it fits only one servant"
+ },
+ {
+  "theme": "hell",
+  "section": "Its fire and its torment",
+  "severity": "minor",
+  "before": "They are given foul water that can hardly be swallowed. ['14:16', '14:17']",
+  "after": "The drink there is foul water that can hardly be swallowed. ['14:16', '14:17']",
+  "why": "14:16 does not say who is given it; \"they\" tied it to the people of 4:56"
+ },
+ {
+  "theme": "hell",
+  "section": "Who its people are",
+  "severity": "serious",
+  "before": "Allah says many were created for it, whose hearts do not understand, whose eyes do not see and whose ears do not hear. ['7:179']",
+  "after": "Allah says many jinn and people were created for it, who have hearts, eyes and ears but do not understand, see or hear with them. ['7:179']",
+  "why": "the verse says they have hearts, eyes and ears and do not use them; the sentence read as if they had been made unable to, which turns the reason for their end into an injustice"
+ },
+ {
+  "theme": "seeing-allah",
+  "section": "As clearly as the full moon",
+  "severity": "minor",
+  "before": "Yes: the Prophet (ﷺ) told his Companions that they will see their Lord with their own eyes. ['Sahih al-Bukhari 7435']",
+  "after": "The Prophet (ﷺ) told his Companions that they will see their Lord with their own eyes. ['Sahih al-Bukhari 7435']",
+  "why": "the reader sees it under a heading, not after a question"
+ },
+ {
+  "theme": "seeing-allah",
+  "section": "Seeing Allah in this life",
+  "severity": "minor",
+  "before": "Asked if he saw his Lord, the Prophet (ﷺ) said, \"He is Light; how could I see Him?\" ['Sahih Muslim 178a']",
+  "after": "Asked if he saw his Lord, the Prophet (ﷺ) said, \"(He is) Light; how could I see Him?\" ['Sahih Muslim 178a']",
+  "why": "inside quotation marks the passage's own words, with the translator's brackets"
+ },
+ {
+  "theme": "seeing-allah",
+  "section": "Those veiled from Him",
+  "severity": "should",
+  "before": "He will not speak to or look at those who trade His covenant and their oaths for a small price. ['3:77']",
+  "after": "On the Day of Resurrection He will not speak to or look at those who trade His covenant and their oaths for a small price. ['3:77']",
+  "why": "dropped limit: 3:77 says it of the Day of Resurrection, not of this life"
+ },
+ {
+  "theme": "faith",
+  "section": "Its branches",
+  "severity": "should",
+  "before": "He tied it to wishing for others what you like for yourself, and to good manners. ['Sahih al-Bukhari 13', 'Sunan Abi Dawud 4682']",
+  "after": "He tied it to wishing for your (Muslim) brother what you like for yourself, and to good manners. ['Sahih al-Bukhari 13', 'Sunan Abi Dawud 4682']",
+  "why": "the passage says \"his (Muslim) brother\"; \"others\" was wider than the text and a critic who opens it would see the difference"
+ },
+ {
+  "theme": "faith",
+  "section": "It rises and falls",
+  "severity": "serious",
+  "before": "Faith grows with Allah's verses, while an adulterer, a drinker or a thief is not a believer at that moment, the Prophet (ﷺ) said. ['9:124', 'Sahih al-Bukhari 2475'] | Scholars explain this as incomplete faith, not as leaving Islam. [] | Hanzala, who feared hypocrisy when his focus faded at home, was told that worship and worldly affairs each have their time. ['Sahih Muslim 2750a']",
+  "after": "Allah says each surah increases the believers in faith; the Prophet (ﷺ) said no one is a believer at the moment of committing adultery, drinking alcohol or stealing. ['9:124', 'Sahih al-Bukhari 2475'] | Scholars explain \"not a believer\" as incomplete faith, not as leaving Islam. [] | Hanzala feared hypocrisy when his focus faded at home, and the Prophet told him that worship and worldly affairs each have their time. ['Sahih Muslim 2750a']",
+  "why": "wrong speaker: \"the Prophet said\" also covered the growth of faith, which is Allah's word in 9:124. \"at that moment\" named no moment, \"this\" in the scholars' sentence also covered faith growing, and who answered Hanzala was left out"
+ },
+ {
+  "theme": "faith",
+  "section": "Who the true believers are",
+  "severity": "should",
+  "before": "True believers are those whose hearts fear when Allah is mentioned, whose faith grows when His verses are recited, and who rely on their Lord. ['8:2', '8:4'] | They pray and spend from what He has given them. ['8:3'] | They do not doubt, and they strive with their wealth and their lives in Allah's cause. ['49:15']",
+  "after": "True believers are those whose hearts fear when Allah is mentioned, whose faith grows when His verses are recited, and who rely on their Lord. ['8:2', '8:4'] | They pray, spend from what He has given them, do not doubt, and strive with their wealth and their lives in His cause. ['8:3', '49:15'] | Scholars explain these as the marks of complete faith. []",
+  "why": "people ask \"am I a real believer\"; without the well-known explanation (the believers whose faith is complete) the list closed the door on anyone who falls short of one mark. Two sentences joined to keep three"
+ },
+ {
+  "theme": "innovation",
+  "section": "OPENING",
+  "severity": "minor",
+  "before": "He called every innovation error, and he promised reward to whoever starts a good practice in Islam. ['Sahih Muslim 867a', 'Sahih Muslim 1017e']",
+  "after": "He called every innovation error, and he promised reward to whoever starts a good practice in Islam that others follow. ['Sahih Muslim 867a', 'Sahih Muslim 1017e']",
+  "why": "dropped condition: the reward in 1017e is for a practice that others follow"
+ },
+ {
+  "theme": "innovation",
+  "section": "Going beyond what was prescribed",
+  "severity": "minor",
+  "before": "To men who vowed to pray all night, fast without a break or never marry, the Prophet (ﷺ) said that he sleeps, breaks his fast and marries, and whoever does not follow his tradition is not from him. ['Sahih al-Bukhari 5063']",
+  "after": "To men who said they would pray all night, fast without a break or never marry, the Prophet (ﷺ) said that he sleeps, breaks his fast and marries, and whoever does not follow his tradition is not from him. ['Sahih al-Bukhari 5063']",
+  "why": "the passage has them say it; it does not call it a vow"
+ },
+ {
+  "theme": "innovation",
+  "section": "Those turned away from the Pool",
+  "severity": "serious",
+  "before": "Some of his companions will come to the Prophet (ﷺ) at his Pool and be taken away, he said, and he will be told: \"You do not know what they innovated in the religion after you.\" ['Sahih al-Bukhari 6582'] | Scholars explain these as people who turned back after his death, not his well-known Companions. []",
+  "after": "Some of his companions will come to the Prophet (ﷺ) at his Pool and be taken away, he said, and he will be told that he does not know what they innovated in the religion after him. ['Sahih al-Bukhari 6582'] | Scholars have explained these as people who left Islam after his death, or as hypocrites, and not as his well-known and honored Companions. []",
+  "why": "\"turned back\" did not say from what, so it could be read as the Companions going astray; the well-known explanations are those who left Islam after his death and the hypocrites. The quotation left out the passage's \"(new things)\", so it is now told and not quoted"
+ },
+ {
+  "theme": "mawlid",
+  "section": "Following his way",
+  "severity": "should",
+  "before": "He is an excellent pattern for anyone whose hope is in Allah and the Last Day. ['33:21']",
+  "after": "The Messenger of Allah is an excellent pattern for anyone whose hope is in Allah and the Last Day. ['33:21']",
+  "why": "\"He\" followed \"Allah will love them and forgive their sins\" and read as Allah"
+ },
+ {
+  "theme": "magic-and-evil-eye",
+  "section": "The evil eye is real",
+  "severity": "should",
+  "before": "When Sahl collapsed after a man admired his skin, he said that whoever sees something they like should pray for blessing for the person. ['Sunan Ibn Majah 3509']",
+  "after": "When Sahl collapsed after a man admired his skin, the Prophet said that whoever sees something they like should pray for blessing for the person. ['Sunan Ibn Majah 3509']",
+  "why": "\"he\" read as Sahl or the man who admired him"
+ },
+ {
+  "theme": "magic-and-evil-eye",
+  "section": "Seeking refuge and protection",
+  "severity": "minor",
+  "before": "Every night the Prophet (ﷺ) recited al-Ikhlas, al-Falaq and an-Nas, blew into his cupped hands and passed them over his body, three times. ['Sahih al-Bukhari 5017'] | Al-Falaq asks refuge from those who blow on knots (a way of working magic) and from an envier. ['113:1', '113:4', '113:5'] | He sought refuge for al-Hasan and al-Husayn from every devil and envious eye. ['Sahih al-Bukhari 3371']",
+  "after": "Every night the Prophet (ﷺ) recited al-Ikhlas, al-Falaq and an-Nas, blew into his cupped hands and passed them over his body, three times. ['Sahih al-Bukhari 5017'] | He sought refuge for al-Hasan and al-Husayn from every devil and envious eye. ['Sahih al-Bukhari 3371'] | Al-Falaq asks refuge from those who blow on knots (a way of working magic) and from an envier. ['113:1', '113:4', '113:5']",
+  "why": "\"He sought refuge\" followed \"from an envier\"; it now follows the Prophet"
+ },
+ {
+  "theme": "magic-and-evil-eye",
+  "section": "Seeking refuge and protection / words Jami` at-Tirmidhi 2058",
+  "severity": "should",
+  "before": "The Messenger of Allah(S.A.W) would seek refuge from the jinn and the (evil) eye of humans, until Al-Mu'awwidhatain were revealed.",
+  "after": "The Messenger of Allah(S.A.W) would seek refuge from the jinn and the (evil) eye of humans, until Al-Mu'awwidhatain were revealed. So when they were revealed he used them and left other than them.",
+  "why": "cut after \"until ... were revealed\", the run said he stopped seeking refuge; the next words say he used those two surahs"
+ }
+]

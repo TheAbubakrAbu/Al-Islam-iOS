@@ -1501,7 +1501,7 @@ private struct ReadingKeySheet: View {
             List {
                 Group {
                     Section {
-                        Text("The readings spell each letter the way the alphabet pages do. A capital letter is the heavy or deep twin of the small one, and two signs tell the hamza from the 'ayn, because a spelling test cannot ask which is which when they share one.")
+                        Text("The readings spell each letter the way the alphabet pages do. A dot below is the heavy or deep twin of the plain letter (ṣ, ḍ, ṭ, ẓ, ḥ), a line above makes a vowel long (ā, ī, ū), and ʾ and ʿ tell the hamzah from the ʿayn.")
                             .font(.subheadline)
                             .fixedSize(horizontal: false, vertical: true)
                     }

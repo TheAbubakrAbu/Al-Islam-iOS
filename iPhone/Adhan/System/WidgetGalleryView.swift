@@ -260,6 +260,8 @@ struct WidgetGalleryView: View {
                 Item("Prayer Ring", .accessoryRectangular) { PrayerRingLockView(entry: entry) },
                 Item("Current & Next Prayer", .accessoryRectangular) { LockScreen2EntryView(entry: entry) },
                 Item("Current & Next Prayer, traveling", .accessoryRectangular) { LockScreen2EntryView(entry: travelingPair) },
+                Item("Current & Next Times", .accessoryRectangular) { CurrentNextTimesEntryView(entry: entry) },
+                Item("Current & Next Times, traveling", .accessoryRectangular) { CurrentNextTimesEntryView(entry: travelingPair) },
                 Item("Current Prayer Progress", .accessoryRectangular) { NextPrayerProgressView(entry: entry) },
                 Item("Prayer Wave", .accessoryRectangular) { PrayerWaveView(entry: entry) },
                 Item("Prayer Row", .accessoryRectangular) { PrayerRowLockView(entry: entry) },
@@ -366,10 +368,10 @@ struct WidgetGalleryView: View {
         [
             ("Asr, short city", ringSample("Asr", arabic: "العَصر", image: "sun.min", hour: 15, minute: 45, elapsed: 0.2, city: "Mecca")),
             ("Maghrib, long city", ringSample("Maghrib", arabic: "المَغرِب", image: "sunset", hour: 17, minute: 45, elapsed: 0.85, city: "Rancho Santa Margarita, CA")),
-            ("Dhuhr, widest clock", ringSample("Dhuhr", arabic: "الظُهر", image: "sun.max", hour: 12, minute: 45, elapsed: 0.5, city: "Irvine, CA")),
+            ("Dhuhr, widest clock", ringSample("Dhuhr", arabic: "الظُّهر", image: "sun.max", hour: 12, minute: 45, elapsed: 0.5, city: "Irvine, CA")),
             ("Fajr", ringSample("Fajr", arabic: "الفَجر", image: NewerSymbol.named("sun.horizon"), hour: 5, minute: 12, elapsed: 0.65, city: "San Francisco, CA")),
             ("Traveling, combined", ringSample("Maghrib/Isha", arabic: "المَغرِب/العِشَاء", image: "sunset", hour: 18, minute: 30, elapsed: 0.4, city: "Thiruvananthapuram, India")),
-            ("Shurooq, no city", ringSample("Shurooq", arabic: "الشُرُوق", image: "sunrise", hour: 6, minute: 38, elapsed: 0.95, city: "")),
+            ("Shurooq, no city", ringSample("Shurooq", arabic: "الشُّرُوق", image: "sunrise", hour: 6, minute: 38, elapsed: 0.95, city: "")),
         ]
     }
 

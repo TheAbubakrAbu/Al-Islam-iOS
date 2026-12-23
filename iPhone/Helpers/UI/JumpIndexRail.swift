@@ -444,10 +444,10 @@ extension View {
     /// (`scrollProgressBar`). `showsProgress` is false on the two readers, which draw that bar in
     /// their own pinned header.
     func jumpIndexRail<ID: Hashable>(_ items: [JumpIndexItem], accessibilityName: String,
-                                     proxy: ScrollViewProxy, showsProgress: Bool = true,
+                                     proxy: ScrollViewProxy, showsProgress: Bool = true, tint: Color? = nil,
                                      rowID: @escaping (JumpIndexItem) -> ID?) -> some View {
         modifier(JumpIndexRailOverlay(items: items, accessibilityName: accessibilityName, proxy: proxy,
-                                      showsProgress: showsProgress, rowID: rowID))
+                                      showsProgress: showsProgress, tint: tint, rowID: rowID))
     }
 
     /// How far down a long list is, as the 3 pt bar the surah reader and a hadith chapter carry
@@ -694,6 +694,8 @@ private struct JumpIndexRailOverlay<ID: Hashable>: ViewModifier {
     let accessibilityName: String
     let proxy: ScrollViewProxy
     let showsProgress: Bool
+    /// The numbers' color where it is not the accent.
+    let tint: Color?
     let rowID: (JumpIndexItem) -> ID?
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -711,7 +713,7 @@ private struct JumpIndexRailOverlay<ID: Hashable>: ViewModifier {
             if JumpRailSwitch.lists.isOn(systemSettings), !items.isEmpty {
                 JumpIndexRail(
                     items: items,
-                    accent: appearanceSettings.accentColor.color,
+                    accent: tint ?? appearanceSettings.accentColor.color,
                     accessibilityName: accessibilityName,
                     onSelect: { item in
                         Settings.shared.hapticSelection()

@@ -33,7 +33,7 @@ final class HisnDuasTextTests: XCTestCase {
     /// The entry the report was about, as it now reads.
     func testBeforeSleepingDuaReadsWhole() throws {
         let entry = try XCTUnwrap(library.entries.first { $0.id == "hisn-104" })
-        XCTAssertEqual(entry.arabic, "اللّهُمَّ قِني عَذابَكَ يَوْمَ تَبْعَثُ عِبادَك.")
+        XCTAssertEqual(entry.arabic, "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَك.")
     }
 
     // MARK: Sources and grades (Scripts/hisn_grades.py, 2026-12-22)

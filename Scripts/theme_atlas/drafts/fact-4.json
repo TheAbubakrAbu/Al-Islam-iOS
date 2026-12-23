@@ -1,0 +1,282 @@
+[
+ {
+  "theme": "servants-and-workers",
+  "section": "Your servants are your brothers",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) told a man who had insulted a slave that slaves are his brothers: he should feed and clothe them as he does himself, and not burden them beyond what they can bear.  [Sahih al-Bukhari 2545]",
+  "after": "The Prophet (ﷺ) told Abu Dharr, who had insulted a man, that slaves are his brothers: he should feed and clothe them as he does himself, and not burden them beyond what they can bear.  [Sahih al-Bukhari 2545]",
+  "why": "The passage says he insulted \"a man\"; it does not say the man was a slave."
+ },
+ {
+  "theme": "slaves-and-freeing",
+  "section": "OPENING",
+  "severity": "minor",
+  "before": "The Quran counts freeing slaves as part of true righteousness and makes it the expiation for certain wrongs.  [2:177, 5:89, 4:92]",
+  "after": "The Quran counts freeing slaves as part of true righteousness and makes it an expiation for certain wrongs.  [2:177, 5:89, 4:92]",
+  "why": "In 5:89 freeing is one of three choices, so it is \"an\" expiation, not \"the\" expiation."
+ },
+ {
+  "theme": "slaves-and-freeing",
+  "section": "Helping them toward freedom",
+  "severity": "should",
+  "before": "Scholars explain those words as describing their situation, not as leave to force anyone.  []",
+  "after": "Scholars explain those words as describing what was happening then, not as a condition: forcing a woman into it is always forbidden.  []",
+  "why": "The earlier wording did not say plainly that the \"if\" is not a condition, which is the point a frightened or hostile reader needs. This is the well-known explanation in the books of tafsir."
+ },
+ {
+  "theme": "slaves-and-freeing",
+  "section": "Kind treatment commanded",
+  "severity": "minor",
+  "before": "His last words were about prayer and fearing Allah over them.  [Sunan Abi Dawud 5156]",
+  "after": "Ali said the Prophet's last words were about prayer and fearing Allah over them.  [Sunan Abi Dawud 5156]",
+  "why": "It is Ali who says these were the last words (Aishah reports others), so it is given as his report."
+ },
+ {
+  "theme": "slaves-and-freeing",
+  "section": "Striking a slave",
+  "severity": "should",
+  "before": "Whoever slaps or beats a slave owes an expiation, the Prophet (ﷺ) said: to set him free.  [Sahih Muslim 1657a]",
+  "after": "The Prophet (ﷺ) said the expiation for slapping or beating a slave is to set him free.  [Sahih Muslim 1657a]",
+  "why": "\"Owes\" made it a settled duty. The passage names the expiation, and the schools mostly take it as recommended."
+ },
+ {
+  "theme": "non-muslims",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "Faith is not to be forced on anyone, and a treaty with non-Muslims must be honored.  [2:256, Sahih al-Bukhari 3166]",
+  "after": "Faith is not to be forced on anyone, and the Prophet (ﷺ) said whoever kills someone under a treaty with the Muslims will not smell Paradise.  [2:256, Sahih al-Bukhari 3166]",
+  "why": "Bukhari 3166 speaks of killing a person under a treaty, not of honoring treaties in general."
+ },
+ {
+  "theme": "non-muslims",
+  "section": "Justice and keeping covenants",
+  "severity": "minor",
+  "before": "Hatred of a people is no excuse for injustice, and a polytheist who asks for protection is to be given it and brought to safety.  [5:8, 9:6]",
+  "after": "Hatred of a people is no excuse for injustice, and a polytheist who asks for protection is to be given it, so that he may hear Allah's words, and then brought to safety.  [5:8, 9:6]",
+  "why": "9:6 gives the purpose (\"so that he may hear the words of Allah\"), which had been dropped."
+ },
+ {
+  "theme": "funeral-rites",
+  "section": "The funeral prayer",
+  "severity": "should",
+  "before": "The funeral prayer is prayed in rows with four takbirs (saying \"Allahu akbar\"), as the Prophet (ﷺ) did for An-Najashi.  [Sahih al-Bukhari 1333] || Ibn Abbas recited Al-Fatiha in it and called this the Prophet's practice.  [Sahih al-Bukhari 1335] || It asks forgiveness and mercy for the dead person, and when a hundred Muslims all plead for him, their plea is accepted.  [Sahih Muslim 963a, Sahih Muslim 947]",
+  "after": "The funeral prayer is prayed in rows with four takbirs (saying \"Allahu akbar\"), as the Prophet (ﷺ) did for An-Najashi, and Ibn Abbas recited Al-Fatiha in it, calling this the Prophet's practice.  [Sahih al-Bukhari 1333, Sahih al-Bukhari 1335] || The prayer asks forgiveness and mercy for the dead person, and the plea of a hundred Muslims for him is accepted.  [Sahih Muslim 963a, Sahih Muslim 947] || Scholars differ on whether Al-Fatiha must be recited in it.  []",
+  "why": "The four schools differ on reciting Al-Fatiha here, and a reader would act on it. Sentences joined to make room."
+ },
+ {
+  "theme": "funeral-rites",
+  "section": "Following the bier",
+  "severity": "should",
+  "before": "He told people not to delay the body.  [Sahih al-Bukhari 1315] || He said to stand when a funeral passes, and Ali saw him stand for one and then sit.  [Sahih al-Bukhari 1311, Sahih Muslim 962d]",
+  "after": "He told people not to delay the body, and to stand when a funeral passes, though Ali saw him stand for one and then sit.  [Sahih al-Bukhari 1315, Sahih al-Bukhari 1311, Sahih Muslim 962d] || Scholars differ on whether people should still stand.  []",
+  "why": "The command to stand and the report of him sitting were left unexplained; the schools differ and a reader would act on it."
+ },
+ {
+  "theme": "funeral-rites",
+  "section": "Following the bier",
+  "severity": "should",
+  "before": "words Sahih al-Bukhari 1315: Hurry up with the dead body for if it was righteous, you are forwarding it to welfare",
+  "after": "words Sahih al-Bukhari 1315: Hurry up with the dead body for if it was righteous, you are forwarding it to welfare; and if it was otherwise, then you are putting off an evil thing down your necks.",
+  "why": "The run stopped before the half that hurts."
+ },
+ {
+  "theme": "visiting-graves",
+  "section": "Women visiting graves",
+  "severity": "should",
+  "before": "Scholars differ on whether women may visit graves.  []",
+  "after": "Scholars differ on whether women may visit graves; many who allow it say the curse came before the permission.  []",
+  "why": "A grieving woman was left with a curse and no explanation. This one is well known (At-Tirmidhi gives it) and is given as the view of those who allow it."
+ },
+ {
+  "theme": "marital-intimacy",
+  "section": "Made lawful between them, and rewarded",
+  "severity": "serious",
+  "before": "Intimacy in marriage is lawful and rewarded: the Prophet (ﷺ) counted it as a charity.  [Sahih Muslim 1006] || Allah calls spouses clothing for one another and allows it on fasting nights.  [2:187] || The verse likening a wife to a sown field, to be come to \"however you wish\", answered a claim that one position gives a child a squint.  [2:223, Sahih Muslim 1435a]",
+  "after": "Intimacy in marriage is lawful and rewarded: Allah allows it, even on fasting nights, and the Prophet (ﷺ) counted it as a charity.  [2:187, Sahih Muslim 1006] || The verse likening a wife to a sown field, to be come to \"however you wish\", answered a claim that one position gives a child a squint.  [2:223, Sahih Muslim 1435a] || Scholars explain those words as speaking of positions, not as leave to hurt her.  []",
+  "why": "\"However you wish\" could be read as leave to hurt a wife. The well-known explanation is added; the first two sentences are joined to make room, and \"clothing\" stays in the shown words."
+ },
+ {
+  "theme": "marital-intimacy",
+  "section": "What to avoid, and closeness during menses",
+  "severity": "should",
+  "before": "During menses only intercourse is avoided, until the wife is pure again: the Prophet (ﷺ) said, \"Do everything except intercourse.\"  [2:222, Sahih Muslim 302] || Aishah said he would be close with his wives in that time once they wore a waist wrap.  [Sahih al-Bukhari 302] || Anal intercourse is forbidden, and he called a man who does it accursed.  [Sunan Ibn Majah 1924, Sunan Abi Dawud 2162]",
+  "after": "During menses intercourse is avoided until the wife is pure again; the Prophet (ﷺ) said, \"Do everything except intercourse\", and Aishah said he would be close with his wives once they wore a waist wrap.  [2:222, Sahih Muslim 302, Sahih al-Bukhari 302] || Scholars differ on whether touching between her navel and knees is allowed then.  [] || Anal intercourse is forbidden, and the Prophet called a man who does it accursed.  [Sunan Ibn Majah 1924, Sunan Abi Dawud 2162]",
+  "why": "\"Only intercourse is avoided\" was given as settled. Three of the four schools also restrict contact between the navel and the knees."
+ },
+ {
+  "theme": "marital-intimacy",
+  "section": "Each one's right, and answering the call",
+  "severity": "serious",
+  "before": "The Prophet (ﷺ) said a wife should come when called, and that angels curse until morning one who refuses, leaving her husband angry.  [Jami` at-Tirmidhi 1160, Sahih al-Bukhari 3237] || Scholars explain this as refusing without a valid reason, such as illness; it is no leave to force her.  []",
+  "after": "The Prophet (ﷺ) said a wife should come when called, and that angels curse until morning one who refuses and leaves her husband to sleep angry; neither narration gives him leave to force or hurt her.  [Jami` at-Tirmidhi 1160, Sahih al-Bukhari 3237] || Scholars explain the curse as for refusing without a valid reason, such as illness.  []",
+  "why": "\"No leave to force her\" was put in the mouth of the scholars, but some classical jurists did not say so. It is true of the two narrations themselves, so it now stands there; the scholars' sentence keeps only what is certain (refusing without a valid reason)."
+ },
+ {
+  "theme": "guardian-and-consent-in-marriage",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "When a father married off a daughter who disliked the marriage, he declared it invalid.  [Sahih al-Bukhari 5138]",
+  "after": "When a father married off a daughter who disliked the marriage, the Prophet declared it invalid.  [Sahih al-Bukhari 5138]",
+  "why": "\"He\" could be read as the father."
+ },
+ {
+  "theme": "guardian-and-consent-in-marriage",
+  "section": "The guardian's part in the contract",
+  "severity": "should",
+  "before": "words 4:25: marry them with the permission of their people and give them their due compensation according to what is acceptable.",
+  "after": "words 4:25: those whom your right hands possess of believing slave girls. And Allah is most knowing about your faith. You [believers] are of one another. So marry them with the permission of their people",
+  "why": "Read alone, \"marry them with the permission of their people\" hid that the verse speaks of slave women."
+ },
+ {
+  "theme": "guardian-and-consent-in-marriage",
+  "section": "Asking for her consent",
+  "severity": "should",
+  "before": "She is to be asked, and she can refuse: the Prophet (ﷺ) said a woman married before is consulted, and a virgin is not given in marriage without her permission, which her silence can show.  [Sahih al-Bukhari 5136, Sunan Abi Dawud 2093] || If an orphan girl refuses, her guardian cannot act against her will.  [Sunan Abi Dawud 2093]",
+  "after": "Her consent is to be asked: the Prophet (ﷺ) said a woman married before is consulted, and a virgin is not given in marriage without her permission, which her silence can show.  [Sahih al-Bukhari 5136, Sunan Abi Dawud 2093] || If an orphan girl refuses, her guardian cannot act against her will.  [Sunan Abi Dawud 2093] || Scholars differ on a father's authority over a virgin daughter; many hold he may not force a grown one.  []",
+  "why": "\"She can refuse\" was given as settled for every bride; the passage says it of an orphan girl, and the schools differ on a father and his virgin daughter. Said without leaving a forced daughter alone with it."
+ },
+ {
+  "theme": "guardian-and-consent-in-marriage",
+  "section": "Making the marriage known",
+  "severity": "minor",
+  "before": "words Sahih al-Bukhari 5147: the Prophet (ﷺ) came and sat on my bed as far from me as you are sitting now, and our little girls started beating the tambourines",
+  "after": "words Sahih al-Bukhari 5147: our little girls started beating the tambourines and reciting elegiac verses mourning my father who had been killed in the battle of Badr.",
+  "why": "The run opened with where he sat, not with the point, and read oddly alone."
+ },
+ {
+  "theme": "who-may-not-be-married",
+  "section": "Forbidden by blood, marriage and nursing",
+  "severity": "should",
+  "before": "Scholars explain this as women captured in war, whose earlier marriage had ended.  []",
+  "after": "Scholars mostly explain this as women taken captive in war, whose earlier marriages were held to end with their capture.  []",
+  "why": "\"Had ended\" hid how it ended. Now it says plainly that capture ended it, and \"mostly\", since the early scholars also gave other readings."
+ },
+ {
+  "theme": "who-may-not-be-married",
+  "section": "Temporary marriage (mutʿah): permitted, then forbidden",
+  "severity": "should",
+  "before": "words Sahih al-Bukhari 5075: He forbade us that and then allowed us to marry women with a temporary contract",
+  "after": "words Sahih al-Bukhari 5075: \"Shall we get ourselves castrated?\" He forbade us that and then allowed us to marry women with a temporary contract",
+  "why": "Alone, \"He forbade us that\" read as if temporary marriage was forbidden and then allowed, the reverse of the section. \"That\" is castration."
+ },
+ {
+  "theme": "contraception",
+  "section": "On likening it to burying alive",
+  "severity": "should",
+  "before": "Two reports seem to pull apart: Judama heard the Prophet (ﷺ) call withdrawal a hidden form of burying alive, while Jabir says he rejected the claim that it is a minor infanticide, since nothing can prevent what Allah wants to create.  [Sahih Muslim 1442b, Jami` at-Tirmidhi 1136] || Scholars explain the first as strong discouragement, not as a ban.  []",
+  "after": "Two reports seem to pull apart: Judama heard the Prophet (ﷺ) call withdrawal a hidden form of burying alive, while Jabir, in a report some grade weak, says he rejected a claim made by Jews that it is a minor infanticide, since nothing can prevent what Allah wants to create.  [Sahih Muslim 1442b, Jami` at-Tirmidhi 1136] || Scholars mostly explain the first as discouragement, not as a ban.  []",
+  "why": "Tirmidhi 1136 is graded weak by two of four graders, and whose claim it was is said plainly, since the shown words no longer carry it. A few scholars (Ibn Hazm) did read the first as a ban, so \"mostly\"."
+ },
+ {
+  "theme": "contraception",
+  "section": "On likening it to burying alive",
+  "severity": "should",
+  "before": "words Jami` at-Tirmidhi 1136: the Jews claim that it is minor infanticide.' So he said: 'The Jews lie. When Allah wants to create it, nothing can prevent Him.'",
+  "after": "words Jami` at-Tirmidhi 1136: When Allah wants to create it, nothing can prevent Him.",
+  "why": "The run held \"The Jews lie\", which would mislead alone. This one carries the reason he gave; the sentence says whose claim he rejected."
+ },
+ {
+  "theme": "abortion-and-the-unborn",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars differ on ending a pregnancy before that.  []",
+  "why": "Read alone, the opening set abortion beside killing born children and never said that the schools differ before the soul is breathed in."
+ },
+ {
+  "theme": "abortion-and-the-unborn",
+  "section": "The stages in the womb",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said Allah appoints an angel at every womb, and the child's sex, provision and age are written while it is still there.  [Sahih al-Bukhari 318]",
+  "after": "The Prophet (ﷺ) said Allah appoints an angel at every womb, and the child's sex, provision, age and whether it will be wretched or blessed are written while it is still there.  [Sahih al-Bukhari 318]",
+  "why": "The hard one of the four things written was left out."
+ },
+ {
+  "theme": "breastfeeding-and-milk-kinship",
+  "section": "The wet nurse and her wage",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) had his baby son Ibrahim nursed with a family outside Madinah, and he used to go there, take him in his arms and kiss him.  [Sahih Muslim 2316]",
+  "after": "The Prophet (ﷺ) had his baby son Ibrahim nursed with a family on the outskirts of Madinah, and he used to go there, take him in his arms and kiss him.  [Sahih Muslim 2316]",
+  "why": "The passage says a suburb of Madinah, not outside it."
+ },
+ {
+  "theme": "breastfeeding-and-milk-kinship",
+  "section": "How many feedings",
+  "severity": "should",
+  "before": "Aishah spoke of ten clear feedings being revealed and then five, while Ali and Ibn Masud used to say that little or much nursing makes marriage prohibited.  [Sahih Muslim 1452b, Sunan an-Nasa'i 3311] || Scholars differ on how many feedings create kinship.  []",
+  "after": "Aishah spoke of ten clear feedings being revealed in the Quran and then five, while Ali and Ibn Masud used to say that little or much nursing makes marriage prohibited.  [Sahih Muslim 1452b, Sunan an-Nasa'i 3311] || Scholars explain that this wording was later withdrawn from recitation, and they differ on how many feedings create kinship.  []",
+  "why": "\"In the Quran\" had been dropped, though the reader sees it in the shown words and will not find it in the Quran. The well-known explanation is added."
+ },
+ {
+  "theme": "breastfeeding-and-milk-kinship",
+  "section": "The age at which nursing counts",
+  "severity": "serious",
+  "before": "He once told Sahla to suckle Salim, a grown man who came and went in her home; Umm Salamah said his wives saw this as a concession for Salim alone.  [Sahih Muslim 1453a, Sahih Muslim 1454] || The four schools count only nursing in infancy.  []",
+  "after": "He once told Sahla to suckle Salim, a grown man who came into her home; Umm Salamah said his other wives told Aishah this was a concession for Salim alone.  [Sahih Muslim 1453a, Sahih Muslim 1454] || The four schools count only nursing in infancy.  []",
+  "why": "\"His wives saw this as a concession\" counted Aishah among them; in the passage the others say it to her, because she held another view."
+ },
+ {
+  "theme": "breastfeeding-and-milk-kinship",
+  "section": "What milk kinship forbids",
+  "severity": "should",
+  "before": "When a woman said she had nursed both Uqba and his wife, he told Uqba to leave her.  [Sahih al-Bukhari 2660]",
+  "after": "When a woman said she had nursed both Uqba and his wife, he told Uqba to leave his wife.  [Sahih al-Bukhari 2660] || Scholars differ on whether one woman's word is enough.  []",
+  "why": "\"Leave her\" was unclear. A reader could end a marriage on this, and the schools differ on the testimony of one woman."
+ },
+ {
+  "theme": "marriage-proposal",
+  "section": "Proposing over another's proposal",
+  "severity": "minor",
+  "before": "words Sahih al-Bukhari 5142: a man should not ask for the hand of a girl who is already engaged to his Muslim brother, unless the first suitor gives her up",
+  "after": "words Sahih al-Bukhari 5142: a man should not ask for the hand of a girl who is already engaged to his Muslim brother, unless the first suitor gives her up, or allows him to ask for her hand.",
+  "why": "The run was cut in the middle of the exception."
+ },
+ {
+  "theme": "marriage-proposal",
+  "section": "Offering a daughter, or oneself, in marriage",
+  "severity": "minor",
+  "before": "A woman may offer herself: when Anas's daughter called a woman who did so shameless, he said, \"She was better than you.\"  [Sahih al-Bukhari 5120]",
+  "after": "A woman may offer herself: one did so to the Prophet, and Anas told his daughter, who had called her shameless, \"She was better than you.\"  [Sahih al-Bukhari 5120]",
+  "why": "It did not say to whom she offered herself, which is what the passage turns on."
+ },
+ {
+  "theme": "who-may-not-fast",
+  "section": "Making up missed days",
+  "severity": "should",
+  "before": "Scholars differ on whether someone who delays past the next Ramadan must also feed the poor.  []",
+  "after": "Scholars differ on whether they fast or feed the poor for him, and on whether delaying past the next Ramadan also calls for feeding.  []",
+  "why": "\"His guardians must fast for him\" stood alone, but the schools differ on it (most say feeding)."
+ },
+ {
+  "theme": "suhur-and-iftar",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "Allah says to eat and drink until dawn is distinct, then to fast until sunset, and once the sun has set the fast is broken without delay.  [2:187, Sahih al-Bukhari 1954, Sahih al-Bukhari 1957]",
+  "after": "Allah says to eat and drink until dawn is distinct, then to fast until sunset, and the Prophet said to break the fast without delay once the sun has set.  [2:187, Sahih al-Bukhari 1954, Sahih al-Bukhari 1957]",
+  "why": "The last clause read as Allah's words; it comes from the two narrations."
+ },
+ {
+  "theme": "laylat-al-qadr",
+  "section": "What to say that night",
+  "severity": "minor",
+  "before": "In Arabic it is \"Allahumma innaka afuwwun tuhibbul-afwa, fafu anni.\"  [Sunan Ibn Majah 3850]",
+  "after": "In Arabic it is \"Allahumma innaka 'afuwwun tuhibbul-'afwa, fa'fu 'anni.\"  [Sunan Ibn Majah 3850]",
+  "why": "People will recite this. \"fafu anni\" loses a letter; now as the passage writes it."
+ },
+ {
+  "theme": "zakat",
+  "section": "The warning for withholding it",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars mostly take hoarding as wealth kept without paying zakat.  []",
+  "why": "9:34 alone can frighten anyone with savings. This is the well-known explanation (from Ibn Umar)."
+ },
+ {
+  "theme": "zakat",
+  "section": "The warning for withholding it",
+  "severity": "should",
+  "before": "words Sahih al-Bukhari 1460: whoever had camels or cows or sheep and did not pay their Zakat, those animals will be brought on the Day of Resurrection far bigger and fatter than before",
+  "after": "words Sahih al-Bukhari 1460: those animals will be brought on the Day of Resurrection far bigger and fatter than before and they will tread him under their hooves, and will butt him with their horns",
+  "why": "The run stopped before the punishment, so it read as if fat animals were the warning."
+ }
+]

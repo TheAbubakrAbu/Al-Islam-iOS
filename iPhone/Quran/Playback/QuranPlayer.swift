@@ -983,7 +983,7 @@ final class QuranPlayer: ObservableObject {
             return (String(localized: "Server Not Responding"),
                     String(localized: "The audio server is taking too long to respond. Try again in a moment."))
         case .notFound:
-            let name = reciter?.name ?? String(localized: "this reciter")
+            let name = reciter?.displayName ?? String(localized: "this reciter")
             return (String(localized: "Recitation Not Available"),
                     String(localized: "The audio for this \(what) could not be found on the server. \(name) may not have recorded it. Try another reciter."))
         case .server:
@@ -1016,12 +1016,12 @@ final class QuranPlayer: ObservableObject {
         let downloaded = downloadedRecitersForSurah(surahNumber, excluding: failedReciter)
         guard let suggested = downloaded.first else { return false }
 
-        let names = downloaded.map { $0.name }.joined(separator: ", ")
+        let names = downloaded.map(\.displayName).joined(separator: ", ")
         let countText = downloaded.count == 1
             ? String(localized: "1 reciter downloaded")
             : String(localized: "\(downloaded.count) reciters downloaded")
         presentPlaybackFailure(
-            String(localized: "\(failedReciter.name) isn't downloaded and can't be streamed without internet. You have \(countText): \(names)."),
+            String(localized: "\(failedReciter.displayName) isn't downloaded and can't be streamed without internet. You have \(countText): \(names)."),
             title: String(localized: "Reciter Not Downloaded"),
             offlineSwitch: OfflineReciterSwitch(
                 surahNumber: surahNumber,
@@ -1681,12 +1681,12 @@ final class QuranPlayer: ObservableObject {
 
     private func recitationReciterName(for reciter: Reciter) -> String {
         if reciter.defaultToMinshawi {
-            return Reciter.minshawiAyahFallbackName
+            return Reciter.minshawiAyahFallbackName.markedName
         }
         // Mujawwad/Muallim variants with no per-ayah recording in that style play the reciter's Murattal - 
         // show that during ayah/range playback so the label matches what's actually heard.
         if let note = reciter.ayahMurattalStyleNote {
-            return note
+            return note.markedName
         }
         return reciter.displayNameForNowPlaying
     }
@@ -1743,7 +1743,7 @@ final class QuranPlayer: ObservableObject {
         }
 
         guard reciter.carriesSurah(surahNumber) else {
-            presentPlaybackFailure(String(localized: "\(reciter.name) has not recorded this surah. Please choose another reciter for it."))
+            presentPlaybackFailure(String(localized: "\(reciter.displayName) has not recorded this surah. Please choose another reciter for it."))
             return false
         }
 
@@ -2301,7 +2301,7 @@ final class QuranPlayer: ObservableObject {
 
     /// The notice's body text, kept here so every presenter words the substitution identically.
     func minshawiFallbackNoticeMessage(for reciter: Reciter?) -> String {
-        String(localized: "\(reciter?.name ?? String(localized: "This reciter")) has no verse-by-verse recordings. Individual ayahs and custom ranges will play in \(Reciter.minshawiAyahFallbackName). This won't be asked again for this reciter.")
+        String(localized: "\(reciter?.displayName ?? String(localized: "This reciter")) has no verse-by-verse recordings. Individual ayahs and custom ranges will play in \(Reciter.minshawiAyahFallbackName.markedName). This won't be asked again for this reciter.")
     }
 
     private func isMinshawiAyahFallbackConfirmed(_ reciter: Reciter) -> Bool {
@@ -5412,6 +5412,13 @@ final class PlaybackAudioCache: @unchecked Sendable {
         guard FileManager.default.fileExists(atPath: file.path) else { return nil }
         try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
         return file
+    }
+
+    /// Every copy gone (Settings › Storage). One being played keeps playing: its file stays open until the
+    /// player lets go of it. Downloads still coming in land as they would have.
+    func empty() {
+        let copies = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        copies.forEach { try? FileManager.default.removeItem(at: $0) }
     }
 
     /// Hands back the local copy, downloading it first if needed. `completion` runs on the main queue,

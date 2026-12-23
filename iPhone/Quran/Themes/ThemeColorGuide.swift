@@ -88,7 +88,8 @@ enum ThemeColorGuide {
     /// Tilawa's normalisation: decomposed, combining marks dropped, lowercased. `folding` also strips
     /// Arabic tashkeel, which the keywords never carry, so a vocalised title still matches.
     private static func normalize(_ text: String) -> String {
-        text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+        // The marks first: a keyword is written "salah" and "sharia", the topics "Ṣalāh" and "Sharīʿah".
+        text.foldingLatinDiacritics.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
             .lowercased()
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -144,7 +145,8 @@ enum ThemeColorGuide {
     }
 
     private static func classify(_ section: SurahSection) -> Classification {
-        let haystack = [section.title, section.titleArabic].filter { !$0.isEmpty }.joined(separator: " ")
+        // The patterns are written without marks, so the title is read without them.
+        let haystack = [section.title.foldingLatinDiacritics, section.titleArabic.removingArabicDiacriticsAndSigns].filter { !$0.isEmpty }.joined(separator: " ")
         let range = NSRange(haystack.startIndex..., in: haystack)
         var scores: [ThemeWashColor: Double] = [:]
         for (color, patterns) in sectionPatterns {

@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 import UserNotifications
 @testable import iPhone
@@ -45,6 +46,68 @@ final class SkyWeatherTests: XCTestCase {
         XCTAssertEqual(SkyWeatherLook(condition: "clear", cloudCover: 0).starFactor, 1)
         XCTAssertEqual(SkyWeatherLook(condition: "cloudy", cloudCover: 1).starFactor, 0)
         XCTAssertEqual(SkyWeatherLook(condition: "partlyCloudy", cloudCover: 0.5).starFactor, 0.5, accuracy: 0.001)
+    }
+
+    // MARK: The card's other readings
+
+    func testTheReadingsBesideTheTemperatureAreTheOnesWorthAGlance() {
+        var weather = reading(condition: "clear", cover: 0)
+        XCTAssertEqual(weather.extras.map(\.kind), [.uv, .humidity, .wind, .visibility])
+        weather.precipitationChance = 0.1
+        XCTAssertEqual(weather.extras.first?.kind, .uv, "rain that is not likely is not said")
+        weather.precipitationChance = 0.6
+        XCTAssertEqual(weather.extras.map(\.kind), [.rain, .uv, .humidity, .wind, .visibility])
+        weather.isDaylight = false
+        XCTAssertEqual(weather.extras.map(\.kind), [.rain, .humidity, .wind, .visibility], "no UV at night")
+        XCTAssertEqual(weather.extras.first { $0.kind == .wind }?.text, weather.windSpeedText, "the direction is for the sheet")
+
+        weather.isDaylight = true
+        weather.precipitationChance = nil
+        let rows = SkyWeather.rows(of: weather.extras).map { $0.map(\.kind) }
+        XCTAssertEqual(rows, [[.wind, .uv, .humidity, .visibility], [.visibility, .humidity, .uv, .wind],
+                              [.uv, .humidity], [.humidity, .uv], [.humidity, .wind], [.wind, .humidity], []],
+                       "the most useful stand next to the temperature, and UV gives way where its words are too long")
+        XCTAssertTrue(rows.allSatisfy { $0.count.isMultiple(of: 2) }, "the temperature is in the middle")
+    }
+
+    // MARK: The whole-tab sky
+
+    /// White words stand on the page, and grey captions on its cards, at every hour and over a sky the reader
+    /// made as light as can be.
+    @MainActor
+    func testWordsReadOnThePageAndItsCards() {
+        let skies = SkyPalette.editablePrayers.map { ($0, SkyPalette.defaultColors(for: $0)) }
+            + [("white", [Color.white, .white]), ("yellow", [Color.yellow, .white]), ("black", [Color.black, .black])]
+        for (name, colors) in skies {
+            for (at, tone) in SkyGradient.pageTones(colors) where at < 0.9 {
+                XCTAssertGreaterThanOrEqual(SkyGradient.contrast((1, 1, 1), tone), 3, "\(name): a header at \(at)")
+                let card = SkyGradient.pageCard(colors)
+                let ground = SkyGradient.mix(tone, card.tone, card.opacity)
+                XCTAssertGreaterThanOrEqual(SkyGradient.contrast(SkyGradient.mix(ground, (0.92, 0.92, 0.96), 0.6), ground), 4.5,
+                                            "\(name): a grey caption on a card at \(at)")
+            }
+        }
+    }
+
+    func testThePagesLightFollowsTheSun() {
+        let sunrise = Date(timeIntervalSinceReferenceDate: 800_000_000), sunset = sunrise.addingTimeInterval(11 * 3600)
+        func light(_ hours: Double) -> SkyPageLight {
+            SkyPageLight(moment: sunrise.addingTimeInterval(hours * 3600), sunrise: sunrise, sunset: sunset)
+        }
+        XCTAssertEqual(light(5.5).x, 0.5, accuracy: 0.001)
+        XCTAssertEqual(light(5.5).day, 1, accuracy: 0.001)
+        XCTAssertEqual(light(5.5).warmth, 0, accuracy: 0.001)
+        XCTAssertLessThan(light(0.2).x, 0.2, "it rises on the left")
+        XCTAssertGreaterThan(light(10.8).x, 0.8, "and sets on the right")
+        for hours in [0.0, 11] { XCTAssertEqual(light(hours).warmth, 1, accuracy: 0.001) }
+        XCTAssertEqual(light(14), SkyPageLight(moment: sunset.addingTimeInterval(3 * 3600), sunrise: sunrise, sunset: sunset))
+        XCTAssertEqual(light(14).night, 1, accuracy: 0.001)
+        // No jump as it crosses the horizon.
+        for edge in [0.0, 11] {
+            XCTAssertEqual(light(edge - 0.001).warmth, light(edge + 0.001).warmth, accuracy: 0.01)
+            XCTAssertEqual(light(edge - 0.001).x, light(edge + 0.001).x, accuracy: 0.01)
+            XCTAssertEqual(light(edge - 0.001).day, light(edge + 0.001).day, accuracy: 0.01)
+        }
     }
 
     // MARK: The tint
@@ -159,9 +222,9 @@ final class SkyWeatherTests: XCTestCase {
     func testCalculationCardNamesTheCountry() {
         let card = Settings.AutoChangeCard.calculation(previous: "Muslim World League", detected: "Umm al-Qura", regionCode: "SA")
         XCTAssertEqual(card.title, "Calculation Method Updated")
-        XCTAssertTrue(card.message.contains("Umm al-Qura"))
+        XCTAssertTrue(card.message.contains("Umm al-Qurā"))
         XCTAssertFalse(card.message.contains(" SA"), "the raw region code never shows")
-        XCTAssertEqual(card.confirmTitle, "Use Umm al-Qura")
+        XCTAssertEqual(card.confirmTitle, "Use Umm al-Qurā")
         XCTAssertEqual(card.overrideTitle, "Keep Muslim World League")
         let unknown = Settings.AutoChangeCard.calculation(previous: "A", detected: "B", regionCode: "")
         XCTAssertTrue(unknown.message.contains("this region"))

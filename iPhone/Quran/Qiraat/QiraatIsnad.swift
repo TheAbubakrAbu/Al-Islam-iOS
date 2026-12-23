@@ -69,26 +69,26 @@ enum QiraatIsnad {
 
     // MARK: - The people
 
-    static let prophet = IsnadNode(name: "Prophet Muhammad ﷺ", arabic: "رَسُولُ اللَّهِ ﷺ", detail: died(11, "632"), role: .prophet)
+    static let prophet = IsnadNode(name: "Prophet Muḥammad ﷺ", arabic: "رَسُولُ اللَّهِ ﷺ", detail: died(11, "632"), role: .prophet)
 
     enum Companion: String, CaseIterable {
         case ubayy, zayd, uthman, ali, ibnMasud, ibnAbbas, abuHurayrah, ibnAyyash, ibnSaib, umar, abuMusa, abuDarda, husayn
 
         var node: IsnadNode {
             switch self {
-            case .ubayy: return IsnadNode(name: "Ubayy ibn Ka'b", arabic: "أُبَيُّ بنُ كَعبٍ", detail: died(30, "650–51"), role: .companion, diedAH: 30, diedCE: "650–51")
-            case .zayd: return IsnadNode(name: "Zayd ibn Thabit", arabic: "زَيدُ بنُ ثَابِتٍ", detail: died(45, "665"), role: .companion, diedAH: 45, diedCE: "665")
-            case .uthman: return IsnadNode(name: "Uthman ibn Affan", arabic: "عُثمَانُ بنُ عَفَّانَ", detail: died(35, "656"), role: .companion, diedAH: 35, diedCE: "656")
-            case .ali: return IsnadNode(name: "Ali ibn Abi Talib", arabic: "عَلِيُّ بنُ أَبِي طَالِبٍ", detail: died(40, "661"), role: .companion, diedAH: 40, diedCE: "661")
-            case .ibnMasud: return IsnadNode(name: "Abdullah ibn Mas'ud", arabic: "عَبدُ اللَّهِ بنُ مَسعُودٍ", detail: died(32, "653"), role: .companion, diedAH: 32, diedCE: "653")
-            case .ibnAbbas: return IsnadNode(name: "Abdullah ibn Abbas", arabic: "عَبدُ اللَّهِ بنُ عَبَّاسٍ", detail: died(68, "687"), role: .companion, diedAH: 68, diedCE: "687")
-            case .abuHurayrah: return IsnadNode(name: "Abu Hurayrah", arabic: "أَبُو هُرَيرَةَ", detail: died(59, "679"), role: .companion, diedAH: 59, diedCE: "679")
-            case .ibnAyyash: return IsnadNode(name: "Abdullah ibn Ayyash", arabic: "عَبدُ اللَّهِ بنُ عَيَّاشٍ", detail: died(64, "683–84"), role: .companion, diedAH: 64, diedCE: "683–84")
-            case .ibnSaib: return IsnadNode(name: "Abdullah ibn as-Sa'ib", arabic: "عَبدُ اللَّهِ بنُ السَّائِبِ", detail: diedAbout(70, "689"), role: .companion, diedAH: 70, diedCE: "689")
-            case .umar: return IsnadNode(name: "Umar ibn al-Khattab", arabic: "عُمَرُ بنُ الخَطَّابِ", detail: died(23, "644"), role: .companion, diedAH: 23, diedCE: "644")
-            case .abuMusa: return IsnadNode(name: "Abu Musa al-Ash'ari", arabic: "أَبُو مُوسَى الأَشعَرِيُّ", detail: died(44, "664–65"), role: .companion, diedAH: 44, diedCE: "664–65")
-            case .abuDarda: return IsnadNode(name: "Abu ad-Darda", arabic: "أَبُو الدَّردَاءِ", detail: died(32, "652–53"), role: .companion, diedAH: 32, diedCE: "652–53")
-            case .husayn: return IsnadNode(name: "al-Husayn ibn Ali", arabic: "الحُسَينُ بنُ عَلِيٍّ", detail: died(61, "680"), role: .companion, diedAH: 61, diedCE: "680")
+            case .ubayy: return IsnadNode(name: "Ubayy ibn Kaʿb", arabic: "أُبَيُّ بنُ كَعبٍ", detail: died(30, "650–51"), role: .companion, diedAH: 30, diedCE: "650–51")
+            case .zayd: return IsnadNode(name: "Zayd ibn Thābit", arabic: "زَيدُ بنُ ثَابِتٍ", detail: died(45, "665"), role: .companion, diedAH: 45, diedCE: "665")
+            case .uthman: return IsnadNode(name: "ʿUthmān ibn ʿAffān", arabic: "عُثمَانُ بنُ عَفَّانَ", detail: died(35, "656"), role: .companion, diedAH: 35, diedCE: "656")
+            case .ali: return IsnadNode(name: "ʿAlī ibn Abī Ṭālib", arabic: "عَلِيُّ بنُ أَبِي طَالِبٍ", detail: died(40, "661"), role: .companion, diedAH: 40, diedCE: "661")
+            case .ibnMasud: return IsnadNode(name: "ʿAbdullāh ibn Masʿūd", arabic: "عَبدُ اللَّهِ بنُ مَسعُودٍ", detail: died(32, "653"), role: .companion, diedAH: 32, diedCE: "653")
+            case .ibnAbbas: return IsnadNode(name: "ʿAbdullāh ibn ʿAbbās", arabic: "عَبدُ اللَّهِ بنُ عَبَّاسٍ", detail: died(68, "687"), role: .companion, diedAH: 68, diedCE: "687")
+            case .abuHurayrah: return IsnadNode(name: "Abū Hurayrah", arabic: "أَبُو هُرَيرَةَ", detail: died(59, "679"), role: .companion, diedAH: 59, diedCE: "679")
+            case .ibnAyyash: return IsnadNode(name: "ʿAbdullāh ibn ʿAyyāsh", arabic: "عَبدُ اللَّهِ بنُ عَيَّاشٍ", detail: died(64, "683–84"), role: .companion, diedAH: 64, diedCE: "683–84")
+            case .ibnSaib: return IsnadNode(name: "ʿAbdullāh ibn as-Sāʾib", arabic: "عَبدُ اللَّهِ بنُ السَّائِبِ", detail: diedAbout(70, "689"), role: .companion, diedAH: 70, diedCE: "689")
+            case .umar: return IsnadNode(name: "ʿUmar ibn al-Khaṭṭāb", arabic: "عُمَرُ بنُ الخَطَّابِ", detail: died(23, "644"), role: .companion, diedAH: 23, diedCE: "644")
+            case .abuMusa: return IsnadNode(name: "Abū Mūsā al-Ashʿarī", arabic: "أَبُو مُوسَى الأَشعَرِيُّ", detail: died(44, "664–65"), role: .companion, diedAH: 44, diedCE: "664–65")
+            case .abuDarda: return IsnadNode(name: "Abū ad-Dardāʾ", arabic: "أَبُو الدَّردَاءِ", detail: died(32, "652–53"), role: .companion, diedAH: 32, diedCE: "652–53")
+            case .husayn: return IsnadNode(name: "al-Ḥusayn ibn ʿAlī", arabic: "الحُسَينُ بنُ عَلِيٍّ", detail: died(61, "680"), role: .companion, diedAH: 61, diedCE: "680")
             }
         }
 
@@ -97,17 +97,17 @@ enum QiraatIsnad {
             switch self {
             case .ubayy: return "Ubayy"
             case .zayd: return "Zayd"
-            case .uthman: return "Uthman"
-            case .ali: return "Ali"
-            case .ibnMasud: return "Ibn Mas'ud"
-            case .ibnAbbas: return "Ibn Abbas"
-            case .abuHurayrah: return "Abu Hurayrah"
-            case .ibnAyyash: return "Ibn Ayyash"
-            case .ibnSaib: return "Ibn as-Sa'ib"
-            case .umar: return "Umar"
-            case .abuMusa: return "Abu Musa"
-            case .abuDarda: return "Abu ad-Darda"
-            case .husayn: return "al-Husayn"
+            case .uthman: return "ʿUthmān"
+            case .ali: return "ʿAlī"
+            case .ibnMasud: return "Ibn Masʿūd"
+            case .ibnAbbas: return "Ibn ʿAbbās"
+            case .abuHurayrah: return "Abū Hurayrah"
+            case .ibnAyyash: return "Ibn ʿAyyāsh"
+            case .ibnSaib: return "Ibn as-Sāʾib"
+            case .umar: return "ʿUmar"
+            case .abuMusa: return "Abū Mūsā"
+            case .abuDarda: return "Abū ad-Dardāʾ"
+            case .husayn: return "al-Ḥusayn"
             }
         }
     }
@@ -141,61 +141,61 @@ enum QiraatIsnad {
     static let imamChains: [String: ImamChain] = [
         Settings.Riwayah.nafiTeacher: ImamChain(
             teachers: [
-                successor("Abu Ja'far Yazid ibn al-Qa'qa'", "أَبُو جَعفَرٍ يَزِيدُ بنُ القَعقَاعِ", 130, "748"),
-                successor("Abd ar-Rahman al-A'raj", "عَبدُ الرَّحمَنِ الأَعرَجُ", 117, "735–36"),
-                successor("Shaybah ibn Nisah", "شَيبَةُ بنُ نِصَاحٍ", 130, "747–48"),
+                successor("Abū Jaʿfar Yazīd ibn al-Qaʿqāʿ", "أَبُو جَعفَرٍ يَزِيدُ بنُ القَعقَاعِ", 130, "748"),
+                successor("ʿAbd ar-Raḥmān al-Aʿraj", "عَبدُ الرَّحمَنِ الأَعرَجُ", 117, "735–36"),
+                successor("Shaybah ibn Niṣāḥ", "شَيبَةُ بنُ نِصَاحٍ", 130, "747–48"),
                 successor("Muslim ibn Jundub", "مُسلِمُ بنُ جُندُبٍ", 106, "724–25"),
-                successor("Yazid ibn Ruman", "يَزِيدُ بنُ رُومَانَ", 130, "747–48"),
+                successor("Yazīd ibn Rūmān", "يَزِيدُ بنُ رُومَانَ", 130, "747–48"),
             ],
             companions: [.ubayy, .zayd, .umar, .ibnAbbas, .abuHurayrah, .ibnAyyash]
         ),
         Settings.Riwayah.ibnKathirTeacher: ImamChain(
             teachers: [
-                successor("Mujahid ibn Jabr", "مُجَاهِدُ بنُ جَبرٍ", 104, "722"),
-                successor("Dirbas, mawla of Ibn Abbas", "دِربَاسٌ مَولَى ابنِ عَبَّاسٍ", 100, "719", about: true),
+                successor("Mujāhid ibn Jabr", "مُجَاهِدُ بنُ جَبرٍ", 104, "722"),
+                successor("Dirbās, mawlā of Ibn ʿAbbās", "دِربَاسٌ مَولَى ابنِ عَبَّاسٍ", 100, "719", about: true),
             ],
             companions: [.ibnSaib, .ibnAbbas, .ubayy, .zayd, .umar]
         ),
         Settings.Riwayah.abiAmrTeacher: ImamChain(
             teachers: [
-                successor("Mujahid ibn Jabr", "مُجَاهِدُ بنُ جَبرٍ", 104, "722"),
-                successor("Sa'id ibn Jubayr", "سَعِيدُ بنُ جُبَيرٍ", 95, "714"),
-                successor("Abu Ja'far al-Madani", "أَبُو جَعفَرٍ المَدَنِيُّ", 130, "748"),
-                successor("al-Hasan al-Basri", "الحَسَنُ البَصرِيُّ", 110, "728"),
-                successor("Yahya ibn Ya'mar", "يَحيَى بنُ يَعمَرَ", 129, "746–47"),
-                successor("Nasr ibn Asim", "نَصرُ بنُ عَاصِمٍ", 89, "707–08"),
+                successor("Mujāhid ibn Jabr", "مُجَاهِدُ بنُ جَبرٍ", 104, "722"),
+                successor("Saʿīd ibn Jubayr", "سَعِيدُ بنُ جُبَيرٍ", 95, "714"),
+                successor("Abū Jaʿfar al-Madanī", "أَبُو جَعفَرٍ المَدَنِيُّ", 130, "748"),
+                successor("al-Ḥasan al-Baṣrī", "الحَسَنُ البَصرِيُّ", 110, "728"),
+                successor("Yaḥyā ibn Yaʿmar", "يَحيَى بنُ يَعمَرَ", 129, "746–47"),
+                successor("Naṣr ibn ʿĀṣim", "نَصرُ بنُ عَاصِمٍ", 89, "707–08"),
             ],
             companions: [.umar, .uthman, .ali, .ibnMasud, .abuMusa, .ibnAbbas, .ubayy, .zayd, .abuHurayrah]
         ),
         Settings.Riwayah.ibnAmirTeacher: ImamChain(
             teachers: [
-                successor("al-Mughirah ibn Abi Shihab", "المُغِيرَةُ بنُ أَبِي شِهَابٍ", 91, "709–10"),
+                successor("al-Mughīrah ibn Abī Shihāb", "المُغِيرَةُ بنُ أَبِي شِهَابٍ", 91, "709–10"),
             ],
             companions: [.abuDarda, .uthman]
         ),
         Settings.Riwayah.asimTeacher: ImamChain(
             teachers: [
-                successor("Abu Abd ar-Rahman as-Sulami", "أَبُو عَبدِ الرَّحمَنِ السُّلَمِيُّ", 74, "693–94"),
-                successor("Zirr ibn Hubaysh", "زِرُّ بنُ حُبَيشٍ", 82, "701–02"),
-                successor("Abu Amr ash-Shaybani", "أَبُو عَمرٍو الشَّيبَانِيُّ", 95, "713–14"),
+                successor("Abū ʿAbd ar-Raḥmān as-Sulamī", "أَبُو عَبدِ الرَّحمَنِ السُّلَمِيُّ", 74, "693–94"),
+                successor("Zirr ibn Ḥubaysh", "زِرُّ بنُ حُبَيشٍ", 82, "701–02"),
+                successor("Abū ʿAmr ash-Shaybānī", "أَبُو عَمرٍو الشَّيبَانِيُّ", 95, "713–14"),
             ],
             companions: [.uthman, .ali, .ibnMasud, .ubayy, .zayd]
         ),
         Settings.Riwayah.hamzahTeacher: ImamChain(
             teachers: [
-                successor("Sulayman al-A'mash", "سُلَيمَانُ الأَعمَشُ", 148, "765–66"),
-                successor("Humran ibn A'yan", "حُمرَانُ بنُ أَعيَنَ", 130, "747–48"),
-                successor("Ibn Abi Layla", "مُحَمَّدُ بنُ أَبِي لَيلَى", 148, "765–66"),
-                successor("Ja'far as-Sadiq", "جَعفَرٌ الصَّادِقُ", 148, "765"),
+                successor("Sulaymān al-Aʿmash", "سُلَيمَانُ الأَعمَشُ", 148, "765–66"),
+                successor("Ḥumrān ibn Aʿyan", "حُمرَانُ بنُ أَعيَنَ", 130, "747–48"),
+                successor("Ibn Abī Laylā", "مُحَمَّدُ بنُ أَبِي لَيلَى", 148, "765–66"),
+                successor("Jaʿfar aṣ-Ṣādiq", "جَعفَرٌ الصَّادِقُ", 148, "765"),
             ],
             companions: [.uthman, .ali, .ubayy, .zayd, .ibnMasud, .husayn]
         ),
         Settings.Riwayah.kisaiTeacher: ImamChain(
             teachers: [
-                successor("Hamzah az-Zayyat", "حَمزَةُ الزَّيَّاتُ", 156, "773"),
-                successor("Isa ibn Umar al-Hamadani", "عِيسَى بنُ عُمَرَ الهَمَدَانِيُّ", 156, "772–73"),
-                successor("Ibn Abi Layla", "مُحَمَّدُ بنُ أَبِي لَيلَى", 148, "765–66"),
-                successor("Abu Bakr ibn Ayyash (Shu'bah)", "أَبُو بَكرِ بنُ عَيَّاشٍ", 193, "808–09"),
+                successor("Ḥamzah az-Zayyāt", "حَمزَةُ الزَّيَّاتُ", 156, "773"),
+                successor("ʿĪsā ibn ʿUmar al-Hamadānī", "عِيسَى بنُ عُمَرَ الهَمَدَانِيُّ", 156, "772–73"),
+                successor("Ibn Abī Laylā", "مُحَمَّدُ بنُ أَبِي لَيلَى", 148, "765–66"),
+                successor("Abū Bakr ibn ʿAyyāsh (Shuʿbah)", "أَبُو بَكرِ بنُ عَيَّاشٍ", 193, "808–09"),
             ],
             companions: [.umar, .uthman, .ali, .ubayy, .zayd, .ibnMasud, .ibnAbbas, .abuHurayrah, .husayn]
         ),
@@ -205,9 +205,9 @@ enum QiraatIsnad {
         ),
         Settings.Riwayah.yaqubTeacher: ImamChain(
             teachers: [
-                successor("Sallam ibn Sulayman at-Tawil", "سَلَّامُ بنُ سُلَيمَانَ الطَّوِيلُ", 171, "787–88"),
-                successor("Shihab ibn Shurnufah", "شِهَابُ بنُ شُرنُفَةَ", 162, "778–79"),
-                successor("Mahdi ibn Maymun", "مَهدِيُّ بنُ مَيمُونٍ", 171, "787–88"),
+                successor("Sallām ibn Sulaymān aṭ-Ṭawīl", "سَلَّامُ بنُ سُلَيمَانَ الطَّوِيلُ", 171, "787–88"),
+                successor("Shihāb ibn Shurnufah", "شِهَابُ بنُ شُرنُفَةَ", 162, "778–79"),
+                successor("Mahdī ibn Maymūn", "مَهدِيُّ بنُ مَيمُونٍ", 171, "787–88"),
             ],
             companions: [.umar, .uthman, .ali, .ubayy, .zayd, .ibnMasud, .abuMusa, .ibnAbbas, .abuHurayrah]
         ),
@@ -215,9 +215,9 @@ enum QiraatIsnad {
             teachers: [
                 // Khalaf read on Sulaym, al-A'sha and Abu Zayd al-Ansari; Shu'bah's reading reached him
                 // through al-A'sha and Yahya ibn Adam, not by reading on Shu'bah (Ghayat an-Nihayah, his entry).
-                successor("Sulaym ibn Isa", "سُلَيمُ بنُ عِيسَى", 188, "803–04"),
-                successor("Ya'qub ibn Khalifah al-A'sha", "يَعقُوبُ بنُ خَلِيفَةَ الأَعشَى", 200, "816", about: true),
-                successor("Abu Zayd Sa'id ibn Aws al-Ansari", "أَبُو زَيدٍ سَعِيدُ بنُ أَوسٍ الأَنصَارِيُّ", 215, "830–31"),
+                successor("Sulaym ibn ʿĪsā", "سُلَيمُ بنُ عِيسَى", 188, "803–04"),
+                successor("Yaʿqūb ibn Khalīfah al-Aʿshā", "يَعقُوبُ بنُ خَلِيفَةَ الأَعشَى", 200, "816", about: true),
+                successor("Abū Zayd Saʿīd ibn Aws al-Anṣārī", "أَبُو زَيدٍ سَعِيدُ بنُ أَوسٍ الأَنصَارِيُّ", 215, "830–31"),
             ],
             companions: [.uthman, .ali, .ibnMasud, .zayd, .ubayy, .husayn]
         ),
@@ -226,111 +226,111 @@ enum QiraatIsnad {
     static let narratorChains: [String: NarratorChain] = [
         // Asim
         Settings.Riwayah.hafsTag: NarratorChain(links: [], students: [
-            student("Ubayd ibn as-Sabbah", "عُبَيدُ بنُ الصَّبَّاحِ", died(235, "849–50")),
-            student("Amr ibn as-Sabbah", "عَمرُو بنُ الصَّبَّاحِ", died(221, "836")),
+            student("ʿUbayd ibn aṣ-Ṣabbāḥ", "عُبَيدُ بنُ الصَّبَّاحِ", died(235, "849–50")),
+            student("ʿAmr ibn aṣ-Ṣabbāḥ", "عَمرُو بنُ الصَّبَّاحِ", died(221, "836")),
         ]),
         Settings.Riwayah.shubah: NarratorChain(links: [], students: [
-            student("Yahya ibn Adam", "يَحيَى بنُ آدَمَ", died(203, "818–19")),
-            student("Yahya al-Ulaymi", "يَحيَى العُلَيمِيُّ", died(243, "857–58")),
+            student("Yaḥyā ibn Ādam", "يَحيَى بنُ آدَمَ", died(203, "818–19")),
+            student("Yaḥyā al-ʿUlaymī", "يَحيَى العُلَيمِيُّ", died(243, "857–58")),
         ]),
         // Nafi
         Settings.Riwayah.warsh: NarratorChain(links: [], students: [
-            student("Abu Ya'qub al-Azraq", "أَبُو يَعقُوبَ الأَزرَقُ", died(240, "854–55")),
+            student("Abū Yaʿqūb al-Azraq", "أَبُو يَعقُوبَ الأَزرَقُ", died(240, "854–55")),
             // A student who read on Warsh himself; al-Asbahani (d. 296) took the riwayah from Warsh's students.
-            student("Yunus ibn Abd al-A'la", "يُونُسُ بنُ عَبدِ الأَعلَى", died(264, "877–78")),
+            student("Yūnus ibn ʿAbd al-Aʿlā", "يُونُسُ بنُ عَبدِ الأَعلَى", died(264, "877–78")),
         ]),
         Settings.Riwayah.qaloon: NarratorChain(links: [], students: [
-            student("Abu Nashit Muhammad ibn Harun", "أَبُو نَشِيطٍ مُحَمَّدُ بنُ هَارُونَ", died(258, "871–72")),
-            student("Ahmad al-Hulwani", "أَحمَدُ الحُلوَانِيُّ", died(250, "864–65")),
+            student("Abū Nashīṭ Muḥammad ibn Hārūn", "أَبُو نَشِيطٍ مُحَمَّدُ بنُ هَارُونَ", died(258, "871–72")),
+            student("Aḥmad al-Ḥulwānī", "أَحمَدُ الحُلوَانِيُّ", died(250, "864–65")),
         ]),
         // Ibn Kathir
         Settings.Riwayah.buzzi: NarratorChain(links: [
-            link("Ikrimah ibn Sulayman", "عِكرِمَةُ بنُ سُلَيمَانَ", diedAbout(200, "816")),
-            link("Isma'il al-Qust and Shibl ibn Abbad", "إِسمَاعِيلُ القُسطُ وَشِبلُ بنُ عَبَّادٍ", diedText("170 / 148", "786–87 / 765–66")),
+            link("ʿIkrimah ibn Sulaymān", "عِكرِمَةُ بنُ سُلَيمَانَ", diedAbout(200, "816")),
+            link("Ismāʿīl al-Qusṭ and Shibl ibn ʿAbbād", "إِسمَاعِيلُ القُسطُ وَشِبلُ بنُ عَبَّادٍ", diedText("170 / 148", "786–87 / 765–66")),
         ], students: [
-            student("Abu Rabi'ah Muhammad ibn Ishaq", "أَبُو رَبِيعَةَ مُحَمَّدُ بنُ إِسحَاقَ", died(294, "906–07")),
-            student("Ibn al-Habbab", "ابنُ الحُبَابِ", died(301, "913–14")),
+            student("Abū Rabīʿah Muḥammad ibn Isḥāq", "أَبُو رَبِيعَةَ مُحَمَّدُ بنُ إِسحَاقَ", died(294, "906–07")),
+            student("Ibn al-Ḥubāb", "ابنُ الحُبَابِ", died(301, "913–14")),
         ]),
         Settings.Riwayah.qunbul: NarratorChain(links: [
-            link("Ahmad al-Qawwas", "أَحمَدُ القَوَّاسُ", died(240, "854–55")),
-            link("Abu al-Ikhrit Wahb ibn Wadih", "أَبُو الإِخرِيطِ وَهبُ بنُ وَاضِحٍ", died(190, "805–06")),
-            link("Isma'il al-Qust", "إِسمَاعِيلُ القُسطُ", died(170, "786–87")),
+            link("Aḥmad al-Qawwās", "أَحمَدُ القَوَّاسُ", died(240, "854–55")),
+            link("Abū al-Ikhrīṭ Wahb ibn Wāḍiḥ", "أَبُو الإِخرِيطِ وَهبُ بنُ وَاضِحٍ", died(190, "805–06")),
+            link("Ismāʿīl al-Qusṭ", "إِسمَاعِيلُ القُسطُ", died(170, "786–87")),
         ], students: [
-            student("Ibn Mujahid", "ابنُ مُجَاهِدٍ", died(324, "936")),
-            student("Ibn Shanabudh", "ابنُ شَنَبُوذَ", died(328, "939–40")),
+            student("Ibn Mujāhid", "ابنُ مُجَاهِدٍ", died(324, "936")),
+            student("Ibn Shanabūdh", "ابنُ شَنَبُوذَ", died(328, "939–40")),
         ]),
         // Abu Amr
         Settings.Riwayah.duri: NarratorChain(links: [
-            link("Yahya al-Yazidi", "يَحيَى اليَزِيدِيُّ", died(202, "817–18")),
+            link("Yaḥyā al-Yazīdī", "يَحيَى اليَزِيدِيُّ", died(202, "817–18")),
         ], students: [
-            student("Abu az-Za'ra ibn Abdus", "أَبُو الزَّعرَاءِ ابنُ عَبدُوسٍ", diedAbout(280, "893")),
-            student("Abu Ja'far ibn Farah", "أَبُو جَعفَرٍ ابنُ فَرَحٍ", died(303, "915–16")),
+            student("Abū az-Zaʿrāʾ ibn ʿAbdūs", "أَبُو الزَّعرَاءِ ابنُ عَبدُوسٍ", diedAbout(280, "893")),
+            student("Abū Jaʿfar ibn Faraḥ", "أَبُو جَعفَرٍ ابنُ فَرَحٍ", died(303, "915–16")),
         ]),
         Settings.Riwayah.susi: NarratorChain(links: [
-            link("Yahya al-Yazidi", "يَحيَى اليَزِيدِيُّ", died(202, "817–18")),
+            link("Yaḥyā al-Yazīdī", "يَحيَى اليَزِيدِيُّ", died(202, "817–18")),
         ], students: [
-            student("Abu Imran Musa ibn Jarir", "أَبُو عِمرَانَ مُوسَى بنُ جَرِيرٍ", died(316, "928–29")),
-            student("Ibn Jumhur", "ابنُ جُمهُورٍ", diedAbout(300, "913")),
+            student("Abū ʿImrān Mūsā ibn Jarīr", "أَبُو عِمرَانَ مُوسَى بنُ جَرِيرٍ", died(316, "928–29")),
+            student("Ibn Jumhūr", "ابنُ جُمهُورٍ", diedAbout(300, "913")),
         ]),
         // Ibn Amir
         Settings.Riwayah.hisham: NarratorChain(links: [
-            link("Ayyub ibn Tamim", "أَيُّوبُ بنُ تَمِيمٍ", died(198, "813–14")),
-            link("Yahya adh-Dhimari", "يَحيَى الذِّمَارِيُّ", died(145, "762–63")),
+            link("Ayyūb ibn Tamīm", "أَيُّوبُ بنُ تَمِيمٍ", died(198, "813–14")),
+            link("Yaḥyā adh-Dhimārī", "يَحيَى الذِّمَارِيُّ", died(145, "762–63")),
         ], students: [
-            student("Ahmad al-Hulwani", "أَحمَدُ الحُلوَانِيُّ", died(250, "864–65")),
+            student("Aḥmad al-Ḥulwānī", "أَحمَدُ الحُلوَانِيُّ", died(250, "864–65")),
         ]),
         Settings.Riwayah.ibnDhakwan: NarratorChain(links: [
-            link("Ayyub ibn Tamim", "أَيُّوبُ بنُ تَمِيمٍ", died(198, "813–14")),
-            link("Yahya adh-Dhimari", "يَحيَى الذِّمَارِيُّ", died(145, "762–63")),
+            link("Ayyūb ibn Tamīm", "أَيُّوبُ بنُ تَمِيمٍ", died(198, "813–14")),
+            link("Yaḥyā adh-Dhimārī", "يَحيَى الذِّمَارِيُّ", died(145, "762–63")),
         ], students: [
-            student("Harun al-Akhfash", "هَارُونُ الأَخفَشُ", died(292, "904–05")),
-            student("as-Suri", "الصُّورِيُّ", died(307, "919–20")),
+            student("Hārūn al-Akhfash", "هَارُونُ الأَخفَشُ", died(292, "904–05")),
+            student("aṣ-Ṣūrī", "الصُّورِيُّ", died(307, "919–20")),
         ]),
         // Hamzah
         Settings.Riwayah.khalaf: NarratorChain(links: [
-            link("Sulaym ibn Isa", "سُلَيمُ بنُ عِيسَى", died(188, "803–04")),
+            link("Sulaym ibn ʿĪsā", "سُلَيمُ بنُ عِيسَى", died(188, "803–04")),
         ], students: [
-            student("Idris al-Haddad", "إِدرِيسُ الحَدَّادُ", died(292, "904–05")),
+            student("Idrīs al-Ḥaddād", "إِدرِيسُ الحَدَّادُ", died(292, "904–05")),
         ]),
         Settings.Riwayah.khallad: NarratorChain(links: [
-            link("Sulaym ibn Isa", "سُلَيمُ بنُ عِيسَى", died(188, "803–04")),
+            link("Sulaym ibn ʿĪsā", "سُلَيمُ بنُ عِيسَى", died(188, "803–04")),
         ], students: [
-            student("Ibn Shadhan al-Jawhari", "ابنُ شَاذَانَ الجَوهَرِيُّ", died(286, "899")),
-            student("al-Qasim al-Wazzan", "القَاسِمُ الوَزَّانُ", diedAbout(290, "903")),
+            student("Ibn Shādhān al-Jawharī", "ابنُ شَاذَانَ الجَوهَرِيُّ", died(286, "899")),
+            student("al-Qāsim al-Wazzān", "القَاسِمُ الوَزَّانُ", diedAbout(290, "903")),
         ]),
         // al-Kisai
         Settings.Riwayah.abuHarith: NarratorChain(links: [], students: [
-            student("Muhammad ibn Yahya al-Kisa'i", "مُحَمَّدُ بنُ يَحيَى الكِسَائِيُّ", died(288, "901")),
-            student("Salamah ibn Asim", "سَلَمَةُ بنُ عَاصِمٍ", diedAbout(270, "884")),
+            student("Muḥammad ibn Yaḥyā al-Kisāʾī", "مُحَمَّدُ بنُ يَحيَى الكِسَائِيُّ", died(288, "901")),
+            student("Salamah ibn ʿĀṣim", "سَلَمَةُ بنُ عَاصِمٍ", diedAbout(270, "884")),
         ]),
         Settings.Riwayah.duriKisai: NarratorChain(links: [], students: [
-            student("Ja'far an-Nasibi", "جَعفَرٌ النَّصِيبِيُّ", died(307, "919–20")),
-            student("Abu Uthman ad-Darir", "أَبُو عُثمَانَ الضَّرِيرُ", diedAbout(290, "903")),
+            student("Jaʿfar an-Naṣībī", "جَعفَرٌ النَّصِيبِيُّ", died(307, "919–20")),
+            student("Abū ʿUthmān aḍ-Ḍarīr", "أَبُو عُثمَانَ الضَّرِيرُ", diedAbout(290, "903")),
         ]),
         // Abu Ja'far
         // The Durrah's routes (al-Fadl ibn Shadhan and Hibat Allah for Ibn Wardan, al-Hashimi and
         // ad-Duri for Ibn Jammaz) reach the narrator through these students, a generation or two
         // down, so the students drawn are the ones who read on the narrator himself.
         Settings.Riwayah.ibnWardan: NarratorChain(links: [], students: [
-            student("Qalun", "قَالُون", died(220, "835")),
+            student("Qālūn", "قَالُون", died(220, "835")),
         ]),
         Settings.Riwayah.ibnJammaz: NarratorChain(links: [], students: [
-            student("Isma'il ibn Ja'far", "إِسمَاعِيلُ بنُ جَعفَرٍ", died(180, "796–97")),
+            student("Ismāʿīl ibn Jaʿfar", "إِسمَاعِيلُ بنُ جَعفَرٍ", died(180, "796–97")),
         ]),
         // Ya'qub
         Settings.Riwayah.ruways: NarratorChain(links: [], students: [
-            student("at-Tammar", "التَّمَّارُ", diedAbout(310, "922")),
+            student("at-Tammār", "التَّمَّارُ", diedAbout(310, "922")),
         ]),
         Settings.Riwayah.rawh: NarratorChain(links: [], students: [
             student("Ibn Wahb", "ابنُ وَهبٍ", diedAbout(300, "913")),
-            student("az-Zubayri", "الزُّبَيرِيُّ", diedAbout(300, "913")),
+            student("az-Zubayrī", "الزُّبَيرِيُّ", diedAbout(300, "913")),
         ]),
         // Khalaf al-Ashir
         Settings.Riwayah.ishaq: NarratorChain(links: [], students: []),
         Settings.Riwayah.idris: NarratorChain(links: [], students: [
-            student("ash-Shatti", "الشَّطِّيُّ", died(370, "980–81")),
-            student("al-Mutawwi'i", "المُطَّوِّعِيُّ", died(371, "981–82")),
-            student("al-Qati'i", "القَطِيعِيُّ", died(368, "978–79")),
+            student("ash-Shaṭṭī", "الشَّطِّيُّ", died(370, "980–81")),
+            student("al-Muṭṭawwiʿī", "المُطَّوِّعِيُّ", died(371, "981–82")),
+            student("al-Qaṭīʿī", "القَطِيعِيُّ", died(368, "978–79")),
         ]),
     ]
 
@@ -1067,8 +1067,8 @@ struct QiraatTreeView: View {
 struct QiraatTreeDoor: View {
     var body: some View {
         NavigationLink(destination: LazyDestination { QiraatTreeView() }) {
-            QiraatDoorRow(systemImage: "arrow.triangle.branch", title: "Tree of the Qiraat",
-                          subtitle: "All twenty riwayat in one tree, from the Prophet ﷺ through the Companions to the ten imams and their narrators")
+            QiraatDoorRow(systemImage: "arrow.triangle.branch", title: "Tree of the Qirāʾāt",
+                          subtitle: "All twenty riwāyāt in one tree, from the Prophet ﷺ through the Companions to the ten imāms and their narrators")
         }
     }
 }

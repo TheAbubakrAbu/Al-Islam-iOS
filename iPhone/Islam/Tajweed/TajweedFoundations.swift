@@ -199,7 +199,7 @@ enum TajweedTopic: String, CaseIterable, Identifiable {
 
     /// The id the page hands `selectableArticleList(article:)` for its Share and AI buttons: its corpus
     /// id, or "Tajweed-sifaat" for the one page the corpus does not carry (a link, no AI).
-    var pageID: String { articleID ?? "Tajweed-\(linkKey)" }
+    var pageID: String { articleID ?? "Tajwīd-\(linkKey)" }
 
     /// The page an article id or a page id belongs to (`AppLink.articlePage(id:)`, the Ask AI sources).
     static func topic(pageID: String) -> TajweedTopic? {
@@ -820,7 +820,7 @@ struct TajweedOverviewView: View {
 
                     ArticleStep(String(localized: "4. **Following the Sunnah:** The Prophet Muhammad ﷺ encouraged reciting the Quran beautifully. By learning Tajweed, you honor his teachings and example."))
 
-                    ScriptureQuote(text: "“Whoever does not recite Quran in a nice voice is not from us.” (Sahih al-Bukhari 7527)",
+                    ScriptureQuote(text: "“Whoever does not recite Quran in a nice voice is not from us.” (Ṣaḥīḥ al-Bukhārī 7527)",
                                    arabic: "لَيْسَ مِنَّا مَنْ لَمْ يَتَغَنَّ بِالْقُرْآنِ", dimmed: true)
                 }
 

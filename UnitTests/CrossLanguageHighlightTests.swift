@@ -403,6 +403,109 @@ final class CrossLanguageHighlightTests: XCTestCase {
 
     // MARK: - The transliteration line
 
+    // MARK: A marked word (the word card's Meaning, a root's ayahs, the Word of the Day)
+
+    /// The English that renders the word at `place` of an ayah, in each translation.
+    @MainActor
+    private func rendering(_ place: Int, _ surah: Int, _ ayah: Int) throws -> (saheeh: [String], mustafa: [String]) {
+        let text = try ayahText(surah, ayah)
+        let spans = try XCTUnwrap(CrossLanguageWordHighlight.quranSpans(
+            litWords: [place], surah: surah, ayah: ayah, rawText: text.arabic, displayText: text.arabic,
+            saheeh: text.saheeh, mustafa: text.mustafa, lightsSmallWords: true))
+        return (lit(spans.saheeh, in: text.saheeh), lit(spans.mustafa, in: text.mustafa))
+    }
+
+    /// Abu, 2026-12-22: "for search we have ... it highlights the English? Can we do that for meaning too?"
+    /// خَيۡرٞ (2:54) is "best" in Saheeh, and the first ٱلۡحَمۡدُ is "praise".
+    @MainActor
+    func testAMarkedWordLightsItsEnglish() async throws {
+        try await ready()
+        XCTAssertEqual(try rendering(16, 2, 54).saheeh, ["best"])
+        XCTAssertTrue(try rendering(0, 1, 2).saheeh.joined(separator: " ").lowercased().contains("praise"))
+        // بِسۡمِ and ٱللَّهِ, side by side, each light their own.
+        XCTAssertNotEqual(try rendering(0, 1, 1).saheeh, try rendering(1, 1, 1).saheeh)
+    }
+
+    /// A small word lights the small word it is, the one beside its neighbours: فِي and ٱلَّذِينَ in Saheeh.
+    @MainActor
+    func testAMarkedSmallWordLightsItsEnglish() async throws {
+        try await ready()
+        XCTAssertEqual(try rendering(17, 12, 21).saheeh, ["in"])                 // فِي ٱلۡأَرۡضِ
+        XCTAssertEqual(try rendering(1, 5, 36).saheeh, ["those who"])            // إِنَّ ٱلَّذِينَ كَفَرُواْ
+        // A search that names words by place is as it was: a small word lights nothing of its own.
+        let text = try ayahText(12, 21)
+        let search = try XCTUnwrap(CrossLanguageWordHighlight.quranSpans(
+            litWords: [17], surah: 12, ayah: 21, rawText: text.arabic, displayText: text.arabic,
+            saheeh: text.saheeh, mustafa: text.mustafa))
+        XCTAssertEqual(lit(search.saheeh, in: text.saheeh), [])
+    }
+
+    /// The recited word and the tapped one are named by where they stand among the ayah's words, however the reader
+    /// shows them (Abu, 2026-12-22: "highlight for words for English when the Arabic is highlighted and anywhere else it
+    /// applies"): 2:142 opens on a ۞, which is a token of the raw text, no word to a recitation, and gone when the
+    /// signs are hidden.
+    @MainActor
+    func testTheRecitedAndTheTappedWordLightTheirEnglish() async throws {
+        try await ready()
+        let ayah = try XCTUnwrap(QuranData.shared.ayah(surah: 2, ayah: 142))
+        let raw = ayah.rawArabicText(surahId: 2, qiraahOverride: "")
+        let hidden = ayah.displayArabicText(surahId: 2, clean: true)
+        XCTAssertEqual(WordTokens.count(in: raw), WordTokens.count(in: hidden) + 1, "2:142 no longer opens on a ۞")
+        func light(_ spans: CrossLanguageWordHighlight.QuranSpans?) -> [String] { lit(spans?.saheeh ?? [], in: ayah.textEnglishSaheeh) }
+
+        // ٱلسُّفَهَآءُ, "the foolish": the second word recited, the third token written, the second one shown.
+        let count = QuranWords.count(in: raw)
+        let recited = light(CrossLanguageWordHighlight.rendering(word: 1, of: count, surah: 2, ayah: ayah, transliteration: false))
+        XCTAssertEqual(recited, ["foolish"])
+        XCTAssertEqual(light(CrossLanguageWordHighlight.rendering(token: 2, of: raw, surah: 2, ayah: ayah, transliteration: false)), recited)
+        XCTAssertEqual(light(CrossLanguageWordHighlight.rendering(token: 1, of: hidden, surah: 2, ayah: ayah, transliteration: false)), recited)
+        XCTAssertEqual(light(CrossLanguageWordHighlight.rendering(token: 0, of: raw, surah: 2, ayah: ayah, transliteration: false)), [], "the ۞ is no word")
+        // Another count of words is another text: nothing rather than the wrong word.
+        XCTAssertNil(CrossLanguageWordHighlight.rendering(word: 1, of: count + 1, surah: 2, ayah: ayah, transliteration: false))
+    }
+
+    /// An English page lights the words that render the recited one, inside that ayah's own run.
+    @MainActor
+    func testAnEnglishPageLightsTheRecitedWord() async throws {
+        try await ready()
+        let first = try XCTUnwrap(QuranData.shared.ayah(surah: 112, ayah: 1)), second = try XCTUnwrap(QuranData.shared.ayah(surah: 112, ayah: 2))
+        for line in [\Ayah.textEnglishSaheeh, \Ayah.textEnglishMustafa] {
+            let page = "\(first[keyPath: line]) \u{0661} \(second[keyPath: line]) \u{0662}" as NSString
+            let start = page.range(of: second[keyPath: line]).location
+            let run = NSRange(location: start, length: page.length - start)
+            let lit = MushafPageTextView.renderingRanges(of: (surahID: 112, ayahID: 2, index: 0, count: 2), in: run, of: page)
+            XCTAssertEqual(lit.map { page.substring(with: $0) }, ["Allah"])
+            XCTAssertTrue(lit.allSatisfy { $0.location >= start }, "the first ayah's Allah was lit")
+        }
+    }
+
+    /// How many of the Quran's words light something in each translation when tapped, and that none lights a
+    /// whole sentence.
+    @MainActor
+    func testHowManyMarkedWordsLightTheirEnglish() async throws {
+        try await ready()
+        var words = 0, saheeh = 0, mustafa = 0, wide: [String] = []
+        for surah in QuranData.shared.quran {
+            for ayah in surah.ayahs where !ayah.textHafs.isEmpty {
+                let arabic = ayah.rawArabicText(surahId: surah.id, qiraahOverride: "")
+                for (place, token) in WordTokens.tokens(in: arabic).enumerated() where token.contains(where: \.isLetter) {
+                    guard let spans = CrossLanguageWordHighlight.quranSpans(
+                        litWords: [place], surah: surah.id, ayah: ayah.id, rawText: arabic, displayText: arabic,
+                        saheeh: ayah.textEnglishSaheeh, mustafa: ayah.textEnglishMustafa, lightsSmallWords: true) else { continue }
+                    words += 1
+                    if !spans.saheeh.isEmpty { saheeh += 1 }
+                    if !spans.mustafa.isEmpty { mustafa += 1 }
+                    let count = lit(spans.saheeh, in: ayah.textEnglishSaheeh).joined(separator: " ").split(separator: " ").count
+                    if count > 6 { wide.append("\(surah.id):\(ayah.id) \(token) \(lit(spans.saheeh, in: ayah.textEnglishSaheeh))") }
+                }
+            }
+        }
+        print("MARKED \(words) saheeh \(saheeh * 100 / max(words, 1))% mustafa \(mustafa * 100 / max(words, 1))% wide \(wide.count): \(wide.prefix(12).joined(separator: " | "))")
+        XCTAssertGreaterThan(saheeh * 100 / max(words, 1), 88)
+        XCTAssertGreaterThan(mustafa * 100 / max(words, 1), 75)
+        XCTAssertLessThan(wide.count, words / 1000)
+    }
+
     @MainActor
     private func transliterationSpans(_ query: String, _ surah: Int, _ ayah: Int) throws
     -> CrossLanguageWordHighlight.QuranSpans {
@@ -424,13 +527,14 @@ final class CrossLanguageHighlightTests: XCTestCase {
         XCTAssertEqual(lit(spans.saheeh, in: text.saheeh), ["purified"])
     }
 
-    /// 56:79 "Laa yamassuhooo illal mutahharoon": "illal" carries the next word's article, and that
+    /// 56:79 "Lā yamassuhū illā l-muṭahharūn": "illa l" runs onto the next word's article, and that
     /// one letter is not enough to light ٱلۡمُطَهَّرُونَ; the word after it is its own.
     @MainActor
     func testATransliterationWordLightsOnlyTheWordsItReallyCovers() async throws {
         try await ready()
         let text = try ayahText(56, 79)
-        XCTAssertEqual(tokenIndices(try transliterationSpans("illal", 56, 79).arabic, in: text.arabic), [2])
+        XCTAssertEqual(tokenIndices(try transliterationSpans("illa", 56, 79).arabic, in: text.arabic), [2])
+        XCTAssertEqual(tokenIndices(try transliterationSpans("illa l", 56, 79).arabic, in: text.arabic), [2])
         XCTAssertEqual(tokenIndices(try transliterationSpans("mutahharoon", 56, 79).arabic, in: text.arabic), [3])
     }
 
@@ -460,8 +564,8 @@ final class CrossLanguageHighlightTests: XCTestCase {
     @MainActor
     func testAnArabicQueryLightsTheTransliterationWordThatSpellsIt() async throws {
         try await ready()
-        XCTAssertEqual(try litTransliteration("مطهرة", 80, 14), ["mutah-hara"])
-        XCTAssertEqual(try litTransliteration("مرفوعة", 80, 14), ["Marfoo'atim"])
+        XCTAssertEqual(try litTransliteration("مطهرة", 80, 14), ["muṭahharah"])
+        XCTAssertEqual(try litTransliteration("مرفوعة", 80, 14), ["Marfūʿatin"])
     }
 
     /// 56:79 "Laa yamassuhooo illal mutahharoon": إلا is "illal" though that word ends in the next
@@ -469,16 +573,16 @@ final class CrossLanguageHighlightTests: XCTestCase {
     @MainActor
     func testATransliterationWordIsLitByTheArabicWordThatOwnsMostOfIt() async throws {
         try await ready()
-        XCTAssertEqual(try litTransliteration("إلا", 56, 79), ["illal"])
-        XCTAssertEqual(try litTransliteration("المطهرون", 56, 79), ["mutahharoon"])
+        XCTAssertEqual(try litTransliteration("إلا", 56, 79), ["illā"])
+        XCTAssertEqual(try litTransliteration("المطهرون", 56, 79), ["l-muṭahharūn"])
     }
 
     /// 1:6 "Ihdinas-Siraatal-Mustaqeem" is three Arabic words in one written word: the hyphens cut it.
     @MainActor
     func testAHyphenatedTransliterationIsReadInPieces() async throws {
         try await ready()
-        XCTAssertEqual(try litTransliteration("الصراط", 1, 6), ["Siraatal"])
-        XCTAssertEqual(try litTransliteration("المستقيم", 1, 6), ["Mustaqeem"])
+        XCTAssertEqual(try litTransliteration("الصراط", 1, 6), ["ṣ-ṣirāṭa"])
+        XCTAssertEqual(try litTransliteration("المستقيم", 1, 6), ["l-mustaqīm"])
     }
 
     /// A word reached through a TRANSLATION line lights its transliteration too ("purified" is
@@ -487,7 +591,7 @@ final class CrossLanguageHighlightTests: XCTestCase {
     @MainActor
     func testAnEnglishQueryLightsTheTransliterationOfTheWordItMeans() async throws {
         try await ready()
-        XCTAssertEqual(try litTransliteration("purified", 80, 14), ["mutah-hara"])
+        XCTAssertEqual(try litTransliteration("purified", 80, 14), ["muṭahharah"])
         XCTAssertEqual(try litTransliteration("mutah", 80, 14), [])
     }
 
@@ -504,9 +608,9 @@ final class CrossLanguageHighlightTests: XCTestCase {
                 rawText: text.arabic, displayText: text.arabic
             ).map { (line as NSString).substring(with: $0) }
         }
-        XCTAssertEqual(lit(9), ["'alaih"])
-        XCTAssertEqual(lit(10), ["innal"])
-        XCTAssertEqual(lit(11), ["laaha"])
+        XCTAssertEqual(lit(9), ["ʿalayhi"])
+        XCTAssertEqual(lit(10), ["inna"])
+        XCTAssertEqual(lit(11), ["llāha"])
     }
 
     /// 22:6 writes عَلَىٰ كُلِّ as one word, "'alaakulli". Each Arabic word lights its own letters of it.
@@ -514,7 +618,7 @@ final class CrossLanguageHighlightTests: XCTestCase {
     func testTwoArabicWordsWrittenAsOneAreLitByTheirLetters() async throws {
         try await ready()
         XCTAssertEqual(try litTransliteration("كل", 22, 6), ["kulli"])
-        XCTAssertEqual(try litTransliteration("على", 22, 6), ["'alaa"])
+        XCTAssertEqual(try litTransliteration("على", 22, 6), ["ʿalā"])
     }
 
     /// 2:19 "wa-barq(unwi)": the ending the line keeps in brackets is part of the word, and the
@@ -522,7 +626,7 @@ final class CrossLanguageHighlightTests: XCTestCase {
     @MainActor
     func testAnEndingInBracketsIsLitWithItsWord() async throws {
         try await ready()
-        XCTAssertEqual(try litTransliteration("برق", 2, 19), ["wa-barq(unwi)"])
+        XCTAssertEqual(try litTransliteration("برق", 2, 19), ["wa-barqun"])
     }
 
     /// A row that does not show the line passes none, and nothing is asked of it.

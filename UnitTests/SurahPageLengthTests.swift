@@ -43,6 +43,59 @@ final class SurahPageLengthTests: XCTestCase {
     }
 }
 
+/// What the strip under a reader's title says, and where its wheel lands (`MushafPagination.place` and `firstAyah`).
+@MainActor
+final class ReaderPlaceTests: XCTestCase {
+    override func setUp() async throws {
+        try await super.setUp()
+        await QuranData.shared.waitUntilLoaded()
+    }
+
+    private func place(_ surahID: Int, _ ayahID: Int) -> ReaderPlace? {
+        let quran = QuranData.shared.quran
+        guard let surah = quran.first(where: { $0.id == surahID }),
+              let ayah = surah.ayahs.first(where: { $0.id == ayahID }) else { return nil }
+        return MushafPagination.place(of: ayah, in: surah, quran: quran, qiraah: nil)
+    }
+
+    func testKnownPlaces() {
+        XCTAssertEqual(place(2, 30), ReaderPlace(page: 6, pageInSurah: 5, surahPages: 48, juz: 1, pageInJuz: 6, juzPages: 21))
+        XCTAssertEqual(place(2, 29)?.page, 5)
+        XCTAssertEqual(place(3, 1)?.pageInSurah, 1)
+        XCTAssertEqual(place(114, 6)?.page, 604)
+        XCTAssertEqual(place(114, 6)?.juz, 30)
+    }
+
+    /// The wheel's page is the page the strip then names, for all 604, and each count stays inside its whole.
+    func testEveryPageOfTheWheelLandsOnItself() {
+        let quran = QuranData.shared.quran
+        for page in 1...604 {
+            guard let landing = MushafPagination.firstAyah(onPage: page, quran: quran, qiraah: nil),
+                  let place = place(landing.surah.id, landing.ayahID) else { XCTFail("page \(page) has no first ayah"); continue }
+            XCTAssertEqual(place.page, page)
+            XCTAssertTrue((1...place.surahPages).contains(place.pageInSurah), "page \(page): \(place)")
+            XCTAssertTrue((1...place.juzPages).contains(place.pageInJuz), "page \(page): \(place)")
+        }
+        for juz in 1...30 {
+            let landing = MushafPagination.firstAyah(ofJuz: juz, quran: quran, qiraah: nil)
+            XCTAssertEqual(landing.flatMap { place($0.surah.id, $0.ayahID) }?.juz, juz)
+        }
+    }
+
+    /// The place is the ayah the list was landed on, from the moment it starts moving, though the row before it
+    /// still shows under the bar; a finger on the list makes it the topmost row again.
+    func testTheListStandsOnTheAyahItLandedOn() {
+        let visibility = AyahVisibilityModel()
+        let touch = TouchFlag()
+        XCTAssertEqual(visibility.placeAyahID(top: 3), 3)
+        visibility.noteLanding(30, touch: touch)
+        XCTAssertEqual(visibility.placeAyahID(top: 3), 30, "still on its way there")
+        XCTAssertEqual(visibility.placeAyahID(top: 29), 30, "landed, with 2:29 under the bar")
+        touch.value = true
+        XCTAssertEqual(visibility.placeAyahID(top: 29), 29, "scrolled by hand")
+    }
+}
+
 /// The app's pages are the Hafs printed-mushaf PDF's pages (Abu, 2026-11-30: "Follow page order of
 /// Quran from hafs pdf"): page N of page mode opens on the ayah the PDF's page N opens on, for all 604.
 ///

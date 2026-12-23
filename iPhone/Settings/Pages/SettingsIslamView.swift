@@ -272,9 +272,9 @@ struct SettingsIslamView: View {
         )
     }
 
-    /// بِسْمِ اللَّهِ: Highlight Allah's Off and On, short enough for two tiles side by side.
+    /// بِسمِ اللَّهِ: Highlight Allah's Off and On, short enough for two tiles side by side.
     private static let bismillahSample = "\u{0628}\u{0650}\u{0633}\u{0652}\u{0645}\u{0650} \u{0627}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"
-    /// سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: the font preview.
+    /// سُبحَانَ اللَّهِ وَبِحَمدِهِ: the font preview.
     private static let dhikrSample = "\u{0633}\u{064F}\u{0628}\u{0652}\u{062D}\u{064E}\u{0627}\u{0646}\u{064E} \u{0627}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650} \u{0648}\u{064E}\u{0628}\u{0650}\u{062D}\u{064E}\u{0645}\u{0652}\u{062F}\u{0650}\u{0647}\u{0650}"
 
     // MARK: Arabic Alphabet

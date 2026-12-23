@@ -133,7 +133,7 @@ struct SurahRow: View, Equatable {
     }
 
     /// The Makkan or Madinan symbol after a name or a meaning, a step over the words it follows: at a
-    /// caption's own size the Green Dome and its minaret were a smudge.
+    /// caption's own size the Green Dome was a smudge.
     private var revelationMark: Text {
         surah.revelationSymbolText.font(.footnote).foregroundColor(.secondaryOnGlass)
     }
@@ -1528,7 +1528,7 @@ struct AyahSearchRow: View, Equatable {
 
         let sources = NormalizedSources(
             arabic: settings.cleanSearch(arabic, whitespace: false).removingArabicDiacriticsAndSigns,
-            transliteration: settings.cleanSearch(transliteration, whitespace: false).removingArabicDiacriticsAndSigns,
+            transliteration: settings.transliterationSearchLanes(transliteration),
             saheeh: settings.cleanSearch(englishSaheeh, whitespace: false).removingArabicDiacriticsAndSigns,
             mustafa: settings.cleanSearch(englishMustafa, whitespace: false).removingArabicDiacriticsAndSigns,
             other: settings.otherMeaning(surah: surah, ayah: ayah).map {

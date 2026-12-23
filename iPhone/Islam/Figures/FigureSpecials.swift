@@ -34,8 +34,8 @@ struct FigureSpecialView: View {
 
     private var words: String {
         switch special {
-        case .tawaf: return "The Ka\u{2018}bah from above: each circuit begins and ends at the Black Stone, with the House on the pilgrim\u{2019}s left, and goes round the Hijr."
-        case .sai: return "Seven walks between Safa and Marwah: the first starts at Safa and the seventh ends at Marwah."
+        case .tawaf: return "The Kaʿbah from above: each circuit begins and ends at the Black Stone, with the House on the pilgrim\u{2019}s left, and goes round the Ḥijr."
+        case .sai: return "Seven walks between Ṣafā and Marwah: the first starts at Ṣafā and the seventh ends at Marwah."
         case .spread: return "One Companion told a hadith to several students, each told several more, and the compilers wrote it down from many roads."
         case .chain: return "A hadith has two parts: the chain of those who passed it on, and the text at its end."
         case .zakah: return "Of forty equal parts of the wealth, one is given."
@@ -98,7 +98,7 @@ struct FigureSpecialView: View {
         let pill = CGRect(x: size.width - 104 * unit, y: size.height - 24 * unit, width: 98 * unit, height: 17 * unit)
         context.fill(Path(roundedRect: pill, cornerRadius: 8.5 * unit), with: .color(.paint(0xd0643f))); say(context, "Black Stone: start", CGPoint(x: pill.midX, y: pill.midY), 9.5 * unit, .white)
         var lead = Path(); lead.move(to: CGPoint(x: pill.maxX - 14 * unit, y: pill.minY)); lead.addLine(to: CGPoint(x: middle.x + CGFloat(cos(Double(start))) * 150 * unit, y: middle.y + CGFloat(sin(Double(start))) * 150 * unit + 3 * unit)); context.stroke(lead, with: .color(.paint(0xd0643f)), lineWidth: 1.2 * unit)
-        say(context, "Hijr", CGPoint(x: middle.x - 34 * unit, y: middle.y - 46 * unit), 9 * unit, .paint(0x5a4d35))
+        say(context, "Ḥijr", CGPoint(x: middle.x - 34 * unit, y: middle.y - 46 * unit), 9 * unit, .paint(0x5a4d35))
         say(context, "Door", CGPoint(x: middle.x + 33 * unit, y: middle.y - 30 * unit), 8 * unit, .paint(0x5a4d35), .semibold)
         say(context, "N", CGPoint(x: 14 * unit, y: 20 * unit), 10 * unit, .paint(0x5a4d35)); say(context, "\u{2191}", CGPoint(x: 14 * unit, y: 9 * unit), 11 * unit, .paint(0x5a4d35))
     }
@@ -110,7 +110,7 @@ struct FigureSpecialView: View {
         let left = 58 * unit, right = size.width - 58 * unit
         // The stretch between the green lights, where men hurry.
         context.fill(Path(CGRect(x: left + (right - left) * 0.22, y: 18 * unit, width: (right - left) * 0.3, height: size.height - 40 * unit)), with: .color(.paint(0x5a9a48, 0.2)))
-        for (x, name) in [(24 * unit, "Safa"), (size.width - 24 * unit, "Marwah")] {
+        for (x, name) in [(24 * unit, "Ṣafā"), (size.width - 24 * unit, "Marwah")] {
             var hill = Path(); hill.move(to: CGPoint(x: x - 34 * unit, y: size.height)); hill.addCurve(to: CGPoint(x: x + 34 * unit, y: size.height), control1: CGPoint(x: x - 20 * unit, y: 10 * unit), control2: CGPoint(x: x + 20 * unit, y: 10 * unit)); hill.closeSubpath()
             context.fill(hill, with: .linearGradient(Gradient(colors: [.paint(0xa27a4d), .paint(0x7d5a36)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
             say(context, name, CGPoint(x: x, y: size.height - 14 * unit), 10.5 * unit, .white)
@@ -167,7 +167,7 @@ struct FigureSpecialView: View {
     // MARK: The chain and the text
 
     private func chain(_ context: GraphicsContext, _ size: CGSize, _ unit: CGFloat) {
-        let links: [(String, String, UInt32)] = [("Al-Bukhari", "wrote it in his book, d. 256 AH", 0x9a5fb5), ("Al-Humaydi", "his teacher, d. 219 AH", 0x3f78c9), ("Sufyan ibn Uyaynah", "d. 198 AH", 0x3f78c9), ("Yahya ibn Sa\u{2018}id", "d. 143 AH", 0x2a8f86), ("Muhammad ibn Ibrahim", "d. 120 AH", 0x2a8f86), ("Alqamah ibn Waqqas", "heard Umar on the pulpit", 0x2a8f86), ("Umar ibn al-Khattab", "heard the Prophet \u{FDFA}", 0xd0643f)]
+        let links: [(String, String, UInt32)] = [("Al-Bukhārī", "wrote it in his book, d. 256 AH", 0x9a5fb5), ("Al-Ḥumaydī", "his teacher, d. 219 AH", 0x3f78c9), ("Sufyān ibn ʿUyaynah", "d. 198 AH", 0x3f78c9), ("Yaḥyā ibn Saʿīd", "d. 143 AH", 0x2a8f86), ("Muḥammad ibn Ibrāhīm", "d. 120 AH", 0x2a8f86), ("ʿAlqamah ibn Waqqāṣ", "heard ʿUmar on the pulpit", 0x2a8f86), ("ʿUmar ibn al-Khaṭṭāb", "heard the Prophet \u{FDFA}", 0xd0643f)]
         let step = (size.height - 74 * unit) / CGFloat(links.count), x = 24 * unit
         var line = Path(); line.move(to: CGPoint(x: x, y: 20 * unit)); line.addLine(to: CGPoint(x: x, y: size.height - 62 * unit)); context.stroke(line, with: .color(.primary.opacity(0.22)), lineWidth: 2.5 * unit)
         for (index, link) in links.enumerated() {
@@ -179,7 +179,7 @@ struct FigureSpecialView: View {
         let edge = size.width - 62 * unit, end = size.height - 74 * unit
         var brace = Path(); brace.move(to: CGPoint(x: edge, y: 12 * unit)); brace.addLine(to: CGPoint(x: edge + 7 * unit, y: 12 * unit)); brace.addLine(to: CGPoint(x: edge + 7 * unit, y: end)); brace.addLine(to: CGPoint(x: edge, y: end))
         context.stroke(brace, with: .color(.primary.opacity(0.4)), style: StrokeStyle(lineWidth: 1.5 * unit, lineJoin: .round))
-        say(context, "Isnad", CGPoint(x: edge + 14 * unit, y: end / 2 - 4 * unit), 11 * unit, .primary, anchor: .leading); say(context, "the chain", CGPoint(x: edge + 14 * unit, y: end / 2 + 9 * unit), 8.5 * unit, .secondary, .medium, anchor: .leading)
+        say(context, "Isnād", CGPoint(x: edge + 14 * unit, y: end / 2 - 4 * unit), 11 * unit, .primary, anchor: .leading); say(context, "the chain", CGPoint(x: edge + 14 * unit, y: end / 2 + 9 * unit), 8.5 * unit, .secondary, .medium, anchor: .leading)
         let box = CGRect(x: 8 * unit, y: size.height - 58 * unit, width: size.width - 16 * unit, height: 50 * unit)
         context.fill(Path(roundedRect: box, cornerRadius: 12 * unit), with: .color(.paint(0xd9962e, 0.2)))
         say(context, "Matn: the text", CGPoint(x: box.minX + 12 * unit, y: box.minY + 15 * unit), 10.5 * unit, .primary, anchor: .leading)

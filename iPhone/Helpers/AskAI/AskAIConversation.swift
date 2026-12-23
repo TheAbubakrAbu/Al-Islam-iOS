@@ -434,7 +434,7 @@ final class AskAIConversation: ObservableObject {
         cancel()
         UsageLog.count(.askedAI)
         lastActivity = Date()
-        helpLineForCurrentTurn = AskAICrisis.mentionsSelfHarm(trimmed)
+        helpLineForCurrentTurn = AskAICrisis.earnsHelpLine(trimmed)
             ? AskAICrisis.helpLine(regionCode: Locale.current.region?.identifier) : nil
         let history = completedTurns()
         let focus = focusArticle
@@ -542,18 +542,27 @@ final class AskAIConversation: ObservableObject {
                                                             focus: focus, scope: scope)
                 #endif
                 sources = outcome.sources
+                if AskAICrisis.earnsHelpLine(trimmed, theme: outcome.openedTheme) {
+                    helpLineForCurrentTurn = AskAICrisis.helpLine(regionCode: Locale.current.region?.identifier)
+                }
                 passageSources = outcome.passageSources
                 closeSecond = outcome.hasCloseSecond
                 retrievalLog = String(format: "%.0f ms; lanes ", outcome.elapsed * 1000)
                     + outcome.laneCounts.map { "\($0.key.rawValue)=\($0.value)" }.sorted().joined(separator: " ")
                     + "; ranking " + outcome.ranking.prefix(16).map { String(format: "%@ %.2f", $0.reference, $0.score) }.joined(separator: " | ")
                 if !outcome.described.isEmpty { retrievalLog += "; described " + outcome.described.joined(separator: " | ") }
+                if !outcome.themes.isEmpty { retrievalLog += "; themes " + outcome.themes }
+                if !outcome.themePick.isEmpty { retrievalLog += "; pick " + outcome.themePick }
+                if !outcome.themeSections.isEmpty { retrievalLog += "; sections " + outcome.themeSections }
             }
             guard !Task.isCancelled else { return }
             #if DEBUG
             // "-askAIRetrieveOnly": the turn ends once its sources are found, so a list of questions
             // can be scored on what the search brings back in seconds (no model, no answer).
             if ProcessInfo.processInfo.arguments.contains("-askAIRetrieveOnly") {
+                // A turn with nothing to search ends in the frame it began in, and the queue of
+                // questions (`debugQueue`) never saw it answering: it waits for the turn to end.
+                try? await Task.sleep(nanoseconds: 100_000_000)
                 updateReply { $0.sources = sources; $0.refreshCitations() }
                 lastRetrievalLog = retrievalLog
                 resetStream()

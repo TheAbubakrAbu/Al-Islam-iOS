@@ -457,10 +457,77 @@ final class TajweedPaintTests: XCTestCase {
         XCTAssertEqual(drawn(yeh), tiny, "2:124: the small high yeh is not Tiny Madd")
     }
 
+    /// Three words the mushaf writes their own way (Abu, 2026-12-22: "fix those three tajweed colors on the page
+    /// too"): the small alif of 2:72 that only seats a hamza, the small noon of 21:88 that hides before the jeem,
+    /// and the long uu of 17:7 that the text leaves out and the face draws on the tatweel.
+    func testThreeWordsWrittenTheirOwnWay() async throws {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        guard TajweedLegendCategory.allCases.allSatisfy(Settings.shared.isTajweedCategoryVisible) else {
+            throw XCTSkip("a tajweed category is hidden in this simulator's settings")
+        }
+        /// The rule on each character of the ayah's word that begins with `start`, and what the card says of it.
+        func word(_ surah: Int, _ ayah: Int, _ start: String) throws -> (rules: [TajweedLegendCategory?], causes: [TajweedLegendCategory: TajweedRuleCause],
+                                                                         letters: [TajweedLegendCategory: [String]]) {
+            let text = try XCTUnwrap(data.ayah(surah: surah, ayah: ayah)).rawArabicText(surahId: surah, qiraahOverride: "")
+            let range = try XCTUnwrap(WordTokens.ranges(in: text).first {
+                (text as NSString).substring(with: $0).unicodeScalars.starts(with: start.unicodeScalars)
+            })
+            let store = TajweedStore.shared
+            let painters = store.wordPainters(surah: surah, ayah: ayah, text: text, wordRange: range, stopping: false)
+            let causes = store.ruleCauses(surah: surah, ayah: ayah, text: text, wordRange: range)
+            let letters = store.wordRuleLetters(surah: surah, ayah: ayah, text: text, wordRange: range)
+            return (painters.map { $0?.category }, Dictionary(causes.map { ($0.key.category, $0.value) }) { a, _ in a },
+                    Dictionary(letters.map { ($0.key.category, $0.value.map(\.text)) }) { a, _ in a })
+        }
+        // فَٱدَّٰرَٰءۡتُمۡ: the first small alif is a long aa, the second is not.
+        let seated = try word(2, 72, "\u{0641}\u{064E}\u{0671}\u{062F}")
+        XCTAssertEqual(seated.rules[6], .maddNaturalMiniature)
+        XCTAssertNil(seated.rules[9])
+        XCTAssertEqual(seated.rules[7], .tafkhim)
+
+        // نُـۨجِي: ikhfaa on the small noon alone.
+        let small = try word(21, 88, "\u{0646}\u{064F}\u{0640}\u{06E8}")
+        XCTAssertEqual(small.rules[3], .ikhfaaLight)
+        XCTAssertEqual(small.rules[0...2].compactMap { $0 }, [])
+        XCTAssertNotNil(small.causes[.ikhfaaLight])
+
+        // لِيَسُـُٔواْ: the madd before the hamza on the tatweel, the last waaw its own two counts, the letters plain.
+        let unwritten = try word(17, 7, "\u{0644}\u{0650}\u{064A}\u{064E}\u{0633}\u{064F}")
+        XCTAssertEqual(unwritten.rules[6], .maddConnected)
+        XCTAssertEqual(unwritten.rules[9], .maddNatural)
+        XCTAssertEqual((unwritten.rules[0...5] + unwritten.rules[7...8]).compactMap { $0 }, [])
+        XCTAssertEqual(unwritten.causes[.maddConnected]?.bases, ["و", "ء"])
+        XCTAssertEqual(unwritten.letters[.maddConnected], ["\u{06E5}\u{0653}"])
+    }
+
+    /// The face draws each part of لِيَسُـُٔواْ (17:7) and of رَٰءۡ (2:72) as a glyph of its own, so each shows its own
+    /// color: the madd on the small waaw and none of it on the letters, the raa's blue and none of it on the hamza
+    /// (`Scripts/patch_word_ligature_colors.py`).
+    func testTwoWordsAreDrawnInParts() throws {
+        let words: [(String, Set<Int>)] = [
+            ("\u{0644}\u{0650}\u{064A}\u{064E}\u{0633}\u{064F}\u{0640}\u{0654}\u{064F}\u{0648}\u{0627}\u{0652}", [0, 6, 7, 9]),
+            ("\u{0641}\u{064E}\u{0671}\u{062F}\u{0651}\u{064E}\u{0670}\u{0631}\u{064E}\u{0670}\u{0621}\u{06E1}\u{062A}\u{064F}\u{0645}\u{06E1}", [7, 9])
+        ]
+        for name in [Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName] {
+            for (word, wanted) in words {
+                let font = try XCTUnwrap(UIFont(name: name, size: 40), name)
+                let line = CTLineCreateWithAttributedString(NSAttributedString(string: word, attributes: [.font: font]))
+                var starts = Set<Int>()
+                for run in CTLineGetGlyphRuns(line) as! [CTRun] {
+                    var indices = [CFIndex](repeating: 0, count: CTRunGetGlyphCount(run))
+                    CTRunGetStringIndices(run, CFRange(location: 0, length: 0), &indices)
+                    starts.formUnion(indices)
+                }
+                XCTAssertTrue(starts.isSuperset(of: wanted), "\(name) \(word): \(starts.sorted())")
+            }
+        }
+    }
+
     /// A glyph shows only its first character's colour, so a rule painted on a later character of a
     /// ligature never showed (the madd inside the lam-alif of ٱلۡأٓخِرَةِ, the alif of بِـَٔا). Where the
     /// glyph's first character is plain, the whole glyph now takes that rule's colour; where it has a rule
-    /// of its own (the heavy raa of رَٰءۡ 2:72), it keeps it (`paintWholeGlyphs`, 2026-10-27).
+    /// of its own, it keeps it (`paintWholeGlyphs`, 2026-10-27).
     func testARuleInsideALigatureColoursTheGlyph() async throws {
         guard Settings.quranArabicFontName(selectedFontName: Settings.shared.fontArabic, qiraah: nil,
                                            style: Settings.shared.arabicScriptStyle) == Settings.hafsUthmaniFontName else {
@@ -492,7 +559,8 @@ final class TajweedPaintTests: XCTestCase {
         let biHamzaAlif: [UInt16] = [0x0628, 0x0650, 0x0640, 0x0654, 0x064E, 0x0627]
         XCTAssertEqual(try drawn(2, 39, at: biHamzaAlif, offset: 5), madd, "2:39: بِـَٔا does not show its madd")
         XCTAssertEqual(try drawn(2, 39, at: biHamzaAlif, offset: 0), rgba(UIColor.label), "2:39: the baa of بِـَٔا took the madd")
-        // رَٰءۡ: the glyph's raa is heavy and stays heavy
+        // رَٰءۡ: the raa is heavy, and the hamza beside it is plain (one glyph until 2026-12-22)
+        XCTAssertEqual(try drawn(2, 72, at: [0x0631, 0x064E, 0x0670, 0x0621, 0x06E1], offset: 3), rgba(UIColor.label), "2:72: the hamza took the raa's colour")
         XCTAssertEqual(try drawn(2, 72, at: [0x0631, 0x064E, 0x0670, 0x0621, 0x06E1], offset: 0),
                        rgba(UIColor(TajweedLegendCategory.tafkhim.color)), "2:72: the heavy raa lost its colour")
         // The sajdah words of 19:58 are each one glyph, overline included, and the line is never coloured
@@ -1715,11 +1783,11 @@ final class TajweedLetterWeightTests: XCTestCase {
         // ٱرۡكَبُواْ (11:41): a saakin raa right after hamzat al-wasl is heavy.
         let ride = try await weights(11, 41, "ٱركبوا")
         XCTAssertEqual(kinds(ride), ["ر heavy"])
-        XCTAssertTrue(ride[0].reason.contains("hamzat al-wasl"), ride[0].reason)
+        XCTAssertTrue(ride[0].reason.contains("hamzat al-waṣl"), ride[0].reason)
         // مَجۡر۪ىٰهَا (11:41): the one imaalah of Hafs, a light raa.
         let course = try await weights(11, 41, "مجرىها")
         XCTAssertEqual(kinds(course), ["ر light"])
-        XCTAssertTrue(course[0].reason.contains("imaalah"), course[0].reason)
+        XCTAssertTrue(course[0].reason.contains("imālah"), course[0].reason)
         // لَبِٱلۡمِرۡصَادِ (89:14): a kasra before the saakin raa, but a heavy saad after it in the word.
         let watch = try await weights(89, 14, "لبٱلمرصاد")
         XCTAssertEqual(kinds(watch).first, "ر heavy")
@@ -1859,17 +1927,17 @@ final class ReadingNoteTests: XCTestCase {
         // غِشَٰوَةٞۖ وَلَهُمۡ (2:7): staggered, and a waaw merges it with a hum.
         let veil = try await tanweenNote(2, 7, "غشوة")
         XCTAssertEqual(veil.kind, .tanweenStaggered)
-        XCTAssertTrue(veil.detail.contains("waaw") && veil.detail.contains("idghaam with ghunnah"), veil.detail)
+        XCTAssertTrue(veil.detail.contains("wāw") && veil.detail.contains("idghām with ghunnah"), veil.detail)
         // هُدٗى لِّلۡمُتَّقِينَ (2:2): staggered, a laam takes it with no hum.
         let guidance = try await tanweenNote(2, 2, "هدى")
-        XCTAssertTrue(guidance.detail.contains("idghaam without ghunnah"), guidance.detail)
+        XCTAssertTrue(guidance.detail.contains("idghām without ghunnah"), guidance.detail)
         // مَرَضٞ فَزَادَهُمُ (2:10): staggered, hidden before a faa.
         let disease = try await tanweenNote(2, 10, "مرض")
-        XCTAssertTrue(disease.detail.contains("faa") && disease.detail.contains("ikhfaa"), disease.detail)
+        XCTAssertTrue(disease.detail.contains("fāʾ") && disease.detail.contains("ikhfāʾ"), disease.detail)
         // أَلِيمُۢ بِمَا (2:10): the small meem, iqlaab before a baa.
         let painful = try await tanweenNote(2, 10, "أليم")
         XCTAssertEqual(painful.kind, .tanweenMeem)
-        XCTAssertTrue(painful.detail.contains("iqlaab"), painful.detail)
+        XCTAssertTrue(painful.detail.contains("iqlāb"), painful.detail)
         // خَيۡرًا ٱلۡوَصِيَّةُ (2:180): stacked, a kasra joins it to the connecting alif.
         let good = try await tanweenNote(2, 180, "خيرا")
         XCTAssertEqual(good.kind, .tanweenStacked)
@@ -1877,15 +1945,15 @@ final class ReadingNoteTests: XCTestCase {
         // عَظِيمٞ ends 2:7, and 2:8 opens on وَمِنَ: written staggered, for the waaw.
         let great = try await tanweenNote(2, 7, "عظيم")
         XCTAssertEqual(great.kind, .tanweenStaggered)
-        XCTAssertTrue(great.detail.contains("ends the ayah") && great.detail.contains("waaw"), great.detail)
+        XCTAssertTrue(great.detail.contains("ends the āyah") && great.detail.contains("wāw"), great.detail)
         // قَدِيرٌ ends 2:106, and 2:107 opens on أَلَمۡ: stacked, for the hamzah.
         let able = try await tanweenNote(2, 106, "قدير")
         XCTAssertEqual(able.kind, .tanweenStacked)
-        XCTAssertTrue(able.detail.contains("ends the ayah") && able.detail.contains("idhaar"), able.detail)
+        XCTAssertTrue(able.detail.contains("ends the āyah") && able.detail.contains("iẓhār"), able.detail)
         // عَلِيمُۢ ends an-Nisaa (4:176): the small meem, for the baa that opens the next surah.
         let knowing = try await tanweenNote(4, 176, "عليم")
         XCTAssertEqual(knowing.kind, .tanweenMeem)
-        XCTAssertTrue(knowing.detail.contains("ends the surah"), knowing.detail)
+        XCTAssertTrue(knowing.detail.contains("ends the sūrah"), knowing.detail)
         // A noon sakin with a small meem is no tanween: أَنۢبَتَتۡ (2:261).
         let data = QuranData.shared
         let raw = try XCTUnwrap(data.ayah(surah: 2, ayah: 261)).rawArabicText(surahId: 2, qiraahOverride: "")

@@ -15,11 +15,52 @@ final class AskAIIntentTests: XCTestCase {
         }
     }
 
+    /// A small-talk phrase counts only when it is all the message says. "What should I do when I
+    /// feel sad?" was answered as chit-chat, with no search at all, and so was every question that
+    /// happened to hold one of the phrases ("How do you pray Witr?", 2026-12-22).
+    func testAQuestionHoldingASmallTalkPhraseIsStillSearched() {
+        for text in ["What should I do when I feel sad?", "I feel sad", "How do you pray Witr?", "How do you pray for the dead?",
+                     "Can Allah help me with my debt?", "What dua can help me sleep?", "Which verse will help me be patient?",
+                     "Can you help me understand Surah Al-Mulk?", "What is this surah about?", "I'm tired of being tested",
+                     "Do you pray sunnah before Maghrib?"] {
+            XCTAssertTrue(q(text, topic: nil, history: false).intent.retrieves, text)
+        }
+        for text in ["How are you?", "How are you today?", "Do you pray?", "Are you a Muslim?", "Tell me a joke", "lol", "I'm bored"] {
+            XCTAssertEqual(q(text, topic: nil, history: false).intent, .smallTalk, text)
+        }
+        for text in ["What can you do?", "Who are you?", "Help me", "Can you help me?", "What is this app?", "What can I ask you about Islam?",
+                     "Hi, what can you do?"] {
+            XCTAssertEqual(q(text, topic: nil, history: false).intent, .capabilities, text)
+        }
+    }
+
     func testRealFollowUpsStayFollowUps() {
         for text in ["why?", "and zakat?", "tell me more", "who narrated that?", "is it sahih?", "what about fasting",
                      "explain this", "who was his father?", "is that hadith authentic?"] {
             XCTAssertTrue(q(text).isFollowUp, text)
         }
+    }
+
+    /// "Why ..." with nothing but everyday words in it is still a question of its own: this one was
+    /// answered with the sources of the question before it (2026-12-23).
+    func testAWholeQuestionInEverydayWordsIsNotAFollowUp() {
+        XCTAssertFalse(q("Why do bad things happen to good people?").isFollowUp)
+        XCTAssertTrue(q("why is that?").isFollowUp)
+        XCTAssertTrue(q("why did he do that to them then?").isFollowUp)
+    }
+
+    func testTheRulingOnSomethingIsARuling() {
+        for text in ["What is the ruling on interest?", "ruling on music", "What is the hukm of combining prayers?"] {
+            XCTAssertEqual(q(text, topic: nil, history: false).intent, .ruling, text)
+        }
+        XCTAssertEqual(q("What is tawhid?", topic: nil, history: false).intent, .define)
+    }
+
+    @MainActor func testADuaForTheOccasionLeadsOneThatOnlySaysItsWord() {
+        let found = AskAIRetriever.duaSources(for: q("What should I say when someone dies?", topic: nil, history: false), limit: 4,
+                                              hisn: HisnDuasStore.shared.loaded())
+        XCTAssertFalse(found.isEmpty)
+        XCTAssertFalse(found.contains { $0.reference.contains("I turn my face towards Thee") }, "\(found.map(\.reference))")
     }
 
     func testFiqhQuestionsAboutPrayerAreNotPrayerTimes() {

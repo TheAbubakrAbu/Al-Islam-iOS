@@ -302,6 +302,19 @@ final class HadithIsnadTreesPack: @unchecked Sendable {
         self.container = container
     }
 
+    /// The narrators on chains the script misread, counted by hand (2026-12-22), by the hadith's number in
+    /// its book. With them al-Bukhari has the twenty-two three-narrator chains his commentators count and
+    /// at-Tirmidhi the one. Al-Bukhari 497 and 3041 are Salamah's own account of the Prophet's ﷺ mosque
+    /// and camels, read as his words alone; 6097 is five ("I said to Abu Usamah: did al-A‘mash tell you")
+    /// and at-Tirmidhi 227 four, both read as three. In Ahmad's three-narrator chains a man inside the story
+    /// ("Anas, that Abu Musa asked"), a hadith read out to its teacher ("it was read to Sufyan: I heard
+    /// ‘Asim") or a second road was counted as another narrator.
+    private static let readByHand: [String: [Int: Int]] = [
+        "bukhari": [488: 3, 2916: 3, 5865: 5],
+        "tirmidhi": [227: 4],
+        "thulathiyyat": [56: 3, 76: 3, 148: 3, 165: 3, 166: 3, 207: 3, 264: 3],
+    ]
+
     /// The row's tree and counts, or nil when the script built none for it (fewer than two chains in
     /// its family). A binary search in the book's block.
     func summary(slug: String, idInBook: Int) -> Summary? {
@@ -335,6 +348,11 @@ final class HadithIsnadTreesPack: @unchecked Sendable {
                 summary.whole = values[8] & 2 != 0
                 summary.raised = values[8] & 1 != 0
                 summary.narrowestIDs = Array(values[10...])
+            }
+            if let read = Self.readByHand[slug]?[idInBook] {
+                summary.length = read
+                summary.whole = true
+                summary.raised = true
             }
             return summary
         } ?? nil
@@ -945,7 +963,7 @@ struct HadithClass: Hashable, Identifiable {
 
     /// Lowercased, marks and apostrophes off, hamza seats as bare alif: what `words` holds.
     private static func fold(_ text: String) -> String {
-        let lowered = text.lowercased()
+        let lowered = text.foldingLatinDiacritics.lowercased()
             .replacingOccurrences(of: "\u{2018}", with: "").replacingOccurrences(of: "\u{2019}", with: "")
             .replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "`", with: "")
             .replacingOccurrences(of: "\u{02BF}", with: "").replacingOccurrences(of: "\u{02BE}", with: "")

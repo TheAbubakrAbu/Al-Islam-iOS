@@ -26,28 +26,28 @@ final class ChooseSurahFacsimileTests: XCTestCase {
     func testPickedSurahTurnsTheFacsimileBack() {
         let app = launch(["-mushafPageLanguage", "pdf", "-lastRead", "58:1", "-pickSurah", "57"])
         assertPage(app, 537)
-        assertTitle(app, names: "Al-Hadid", after: "picking al-Hadid over the facsimile")
+        assertTitle(app, names: "Al-Ḥadīd", after: "picking al-Hadid over the facsimile")
     }
 
     /// The other way: facsimile on al-Waqi'ah (page 534), al-Hadid is three pages on.
     func testPickedSurahTurnsTheFacsimileForward() {
         let app = launch(["-mushafPageLanguage", "pdf", "-lastRead", "56:1", "-pickSurah", "57"])
         assertPage(app, 537)
-        assertTitle(app, names: "Al-Hadid", after: "picking al-Hadid over the facsimile, forward")
+        assertTitle(app, names: "Al-Ḥadīd", after: "picking al-Hadid over the facsimile, forward")
     }
 
     /// A far turn over the facsimile: al-Baqarah's first page to al-Hadid, 535 pages on.
     func testFarPickTurnsTheFacsimile() {
         let app = launch(["-mushafPageLanguage", "pdf", "-lastRead", "2:1", "-pickSurah", "57"])
         assertPage(app, 537)
-        assertTitle(app, names: "Al-Hadid", after: "picking al-Hadid from al-Baqarah over the facsimile")
+        assertTitle(app, names: "Al-Ḥadīd", after: "picking al-Hadid from al-Baqarah over the facsimile")
     }
 
     /// The composed pages, the same pick: the control.
     func testPickedSurahTurnsTheComposedPages() {
         let app = launch(["-mushafPageLanguage", "arabic", "-lastRead", "58:1", "-pickSurah", "57"])
         assertPage(app, 537)
-        assertTitle(app, names: "Al-Hadid", after: "picking al-Hadid over the composed pages")
+        assertTitle(app, names: "Al-Ḥadīd", after: "picking al-Hadid over the composed pages")
     }
 
     // MARK: Helpers (as in ChooseSurahModeSwitchTests)

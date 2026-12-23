@@ -1,0 +1,3321 @@
+[
+ {
+  "id": "kindness-to-parents",
+  "title": "Kindness to parents",
+  "scope": "birr al-walidayn; the mother's right; obeying them except in sin",
+  "aliases": [
+   "being good to parents",
+   "mom and dad",
+   "mum and dad",
+   "mother and father",
+   "dutiful to parents",
+   "obeying parents",
+   "respecting parents",
+   "birr walidayn",
+   "rights of parents",
+   "how to treat my parents",
+   "serving my mother",
+   "disobeying parents",
+   "parents ask me to sin",
+   "non-Muslim parents",
+   "elderly parents",
+   "honoring parents",
+   "overprotective parents",
+   "toxic parents",
+   "arguing with my parents",
+   "I shouted at my mother",
+   "I hurt my mother's feelings",
+   "my mom is angry with me",
+   "caring for my old parents",
+   "dua for my deceased parents",
+   "torn between my mother and my wife",
+   "paradise under the mother's feet",
+   "walidain"
+  ],
+  "facets": [
+   {
+    "label": "Commanded next to worshipping Allah alone",
+    "key": [
+     "17:23",
+     "17:24",
+     "4:36",
+     "31:14"
+    ]
+   },
+   {
+    "label": "The mother's right",
+    "key": [
+     "46:15",
+     "Sahih al-Bukhari 5971",
+     "Sunan an-Nasa'i 3104"
+    ]
+   },
+   {
+    "label": "Among the deeds Allah loves most",
+    "key": [
+     "Sahih al-Bukhari 527",
+     "Sahih al-Bukhari 3004",
+     "Jami` at-Tirmidhi 1899"
+    ]
+   },
+   {
+    "label": "Undutifulness among the gravest sins",
+    "key": [
+     "Sahih al-Bukhari 5976",
+     "Sahih Muslim 2551a",
+     "Sahih al-Bukhari 5973"
+    ]
+   },
+   {
+    "label": "When parents ask for what is wrong",
+    "key": [
+     "31:15",
+     "29:8",
+     "Sahih al-Bukhari 2620"
+    ]
+   },
+   {
+    "label": "Kindness that continues after them",
+    "key": [
+     "Sahih Muslim 2552a"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 5976": "Allah's Messenger (ﷺ) said",
+   "Sahih Muslim 2552a": "We said to him ('Abdullah"
+  },
+  "related": [
+   "ties-of-kinship",
+   "raising-children",
+   "respect-for-elders",
+   "cutting-family-ties",
+   "major-sins"
+  ]
+ },
+ {
+  "id": "ties-of-kinship",
+  "title": "Keeping the ties of kinship",
+  "scope": "silat al-rahim",
+  "aliases": [
+   "silat rahim",
+   "silat rahm",
+   "silaturahmi",
+   "silaturahim",
+   "family ties",
+   "kinship ties",
+   "good relations with relatives",
+   "rights of relatives",
+   "kith and kin",
+   "visiting relatives",
+   "relatives treat me badly",
+   "keeping in touch with family",
+   "extended family",
+   "blood relatives",
+   "charity to relatives",
+   "my siblings",
+   "family drama",
+   "family feud",
+   "problems with my sister",
+   "my own brother wronged me",
+   "family that ignores me",
+   "keeping contact with difficult relatives",
+   "reconnecting with family",
+   "mending family relationships",
+   "aunts and uncles",
+   "grandparents",
+   "sila rehmi",
+   "relatives"
+  ],
+  "facets": [
+   {
+    "label": "Commanded by Allah",
+    "key": [
+     "4:1",
+     "16:90",
+     "13:21"
+    ]
+   },
+   {
+    "label": "Its reward here and hereafter",
+    "key": [
+     "Sahih al-Bukhari 5985",
+     "Sahih al-Bukhari 1396",
+     "Sahih al-Bukhari 5989"
+    ]
+   },
+   {
+    "label": "Joining those who cut you off",
+    "key": [
+     "Sahih al-Bukhari 5991",
+     "Sahih Muslim 2558a"
+    ]
+   },
+   {
+    "label": "Giving relatives their due",
+    "key": [
+     "17:26",
+     "Sunan an-Nasa'i 2582"
+    ]
+   },
+   {
+    "label": "Warning against severing them",
+    "key": [
+     "47:22",
+     "47:23",
+     "Sahih al-Bukhari 5984"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2558a": "Allah's Messenger, I have"
+  },
+  "related": [
+   "kindness-to-parents",
+   "cutting-family-ties",
+   "neighbors",
+   "reconciling-people",
+   "charity"
+  ]
+ },
+ {
+  "id": "marriage",
+  "title": "Marriage",
+  "scope": "its purpose, encouragement to marry, choosing a spouse",
+  "aliases": [
+   "getting married",
+   "should I marry",
+   "nikah",
+   "nikkah",
+   "wedding",
+   "walima",
+   "walimah",
+   "choosing a spouse",
+   "choosing a wife",
+   "choosing a husband",
+   "seeing her before proposing",
+   "staying single",
+   "searching for a spouse",
+   "parents reject who I want to marry",
+   "forced into marriage by my parents",
+   "arranged marriage",
+   "tired of being single",
+   "cannot afford to marry",
+   "what to look for in a spouse",
+   "am I ready for marriage",
+   "getting engaged",
+   "marrying without a wali",
+   "marrying outside my culture",
+   "half of the deen",
+   "shaadi"
+  ],
+  "facets": [
+   {
+    "label": "Its purpose: tranquillity, affection and mercy",
+    "key": [
+     "30:21",
+     "7:189",
+     "16:72",
+     "25:74"
+    ]
+   },
+   {
+    "label": "Encouragement to marry",
+    "key": [
+     "24:32",
+     "Sahih al-Bukhari 5066",
+     "Sahih Muslim 1401",
+     "Sunan Ibn Majah 1847"
+    ]
+   },
+   {
+    "label": "Choosing a spouse",
+    "key": [
+     "2:221",
+     "Sahih al-Bukhari 5090",
+     "Sahih Muslim 715k",
+     "Jami` at-Tirmidhi 1084",
+     "Jami` at-Tirmidhi 1087"
+    ]
+   },
+   {
+    "label": "Her consent and her guardian",
+    "key": [
+     "Sahih al-Bukhari 5136",
+     "Sahih Muslim 1421a",
+     "Sunan Abi Dawud 2085"
+    ]
+   },
+   {
+    "label": "The wedding feast",
+    "key": [
+     "Sahih al-Bukhari 5155",
+     "Sahih al-Bukhari 5173"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 1401": "Someone among them (among his Companions) said:"
+  },
+  "related": [
+   "rights-of-spouses",
+   "mahr",
+   "polygyny",
+   "divorce",
+   "lowering-the-gaze"
+  ]
+ },
+ {
+  "id": "rights-of-spouses",
+  "title": "Rights of husband and wife",
+  "scope": "living with them in kindness; the best of you to his family; a husband spending on his family",
+  "aliases": [
+   "rights of the wife",
+   "rights of the husband",
+   "duties of a husband",
+   "duties of a wife",
+   "how to treat my wife",
+   "treating my husband",
+   "obeying my husband",
+   "husband does not provide",
+   "spending on my family",
+   "wife's maintenance",
+   "marital rights",
+   "being a good husband",
+   "being a good wife",
+   "kindness between spouses",
+   "my husband ignores me",
+   "my husband does not love me",
+   "husband does not help with housework",
+   "my husband keeps money from me",
+   "do I need my husband's permission",
+   "does a wife have to obey",
+   "what does a husband owe his wife",
+   "my spouse's flaws",
+   "affection between spouses",
+   "happy marriage with my spouse",
+   "husband does not give me money",
+   "no house money from my husband"
+  ],
+  "facets": [
+   {
+    "label": "Living together in kindness",
+    "key": [
+     "4:19",
+     "2:228",
+     "30:21"
+    ]
+   },
+   {
+    "label": "Good treatment of one's wife",
+    "key": [
+     "Sahih al-Bukhari 3331",
+     "Sahih Muslim 1468b",
+     "Jami` at-Tirmidhi 3895",
+     "Jami` at-Tirmidhi 1162"
+    ]
+   },
+   {
+    "label": "A husband spending on his family",
+    "key": [
+     "65:7",
+     "Sahih Muslim 995",
+     "Sahih al-Bukhari 5351",
+     "Sahih al-Bukhari 5364",
+     "Sunan Abi Dawud 2142"
+    ]
+   },
+   {
+    "label": "What a wife owes her husband",
+    "key": [
+     "4:34",
+     "Sahih al-Bukhari 5200",
+     "Sahih al-Bukhari 5195",
+     "Sahih al-Bukhari 5193",
+     "Jami` at-Tirmidhi 1163"
+    ]
+   },
+   {
+    "label": "The Prophet's own example and words",
+    "key": [
+     "Sahih al-Bukhari 6039",
+     "Sahih Muslim 2328a",
+     "Sahih al-Bukhari 5204"
+    ]
+   }
+  ],
+  "at": {
+   "Jami` at-Tirmidhi 1163": "Indeed you have rights over your women"
+  },
+  "related": [
+   "marriage",
+   "striking-and-discord",
+   "mahr",
+   "divorce",
+   "women-in-islam",
+   "cruelty-in-marriage"
+  ]
+ },
+ {
+  "id": "cruelty-in-marriage",
+  "title": "Cruelty and harm in marriage",
+  "scope": "a spouse who hurts or mistreats; no harm; the Prophet never struck a woman or a servant; a wife's way out (khul')",
+  "alone": true,
+  "aliases": [
+   "husband hits me",
+   "husband beats me",
+   "abusive husband",
+   "abusive wife",
+   "abusive marriage",
+   "domestic violence",
+   "domestic abuse",
+   "my husband hurts me",
+   "husband is cruel to me",
+   "mistreated by my husband",
+   "emotional abuse in marriage",
+   "violent husband",
+   "my wife abuses me",
+   "leaving an abusive husband",
+   "leave a husband who hurts me",
+   "husband forces himself on me",
+   "husband insults me"
+  ],
+  "facets": [
+   {
+    "label": "Harm and oppression are forbidden",
+    "key": [
+     "Sahih Muslim 2577a",
+     "Sunan Ibn Majah 2341",
+     "2:231"
+    ]
+   },
+   {
+    "label": "The Prophet's own example and words",
+    "key": [
+     "Sahih Muslim 2328a"
+    ]
+   },
+   {
+    "label": "Living together in kindness",
+    "key": [
+     "30:21",
+     "Sunan Ibn Majah 1977",
+     "Jami` at-Tirmidhi 1162"
+    ]
+   },
+   {
+    "label": "A wife's way out of a marriage that harms her",
+    "key": [
+     "Sunan Abi Dawud 2228",
+     "2:229",
+     "Sahih al-Bukhari 5273"
+    ]
+   }
+  ],
+  "related": [
+   "striking-and-discord",
+   "rights-of-spouses",
+   "divorce",
+   "oppression"
+  ]
+ },
+ {
+  "id": "mahr",
+  "title": "The bridal gift (mahr)",
+  "scope": "owed by the husband to the wife; the smallest and the best mahr",
+  "aliases": [
+   "mahr",
+   "mehr",
+   "mahar",
+   "dowry",
+   "dower",
+   "bridal gift",
+   "bride price",
+   "sadaq",
+   "marriage gift to the wife",
+   "wedding gift for the bride",
+   "how much to give the bride",
+   "money paid to the bride",
+   "what the groom gives the bride",
+   "groom's gift to the bride",
+   "how much should the groom pay",
+   "even an iron ring",
+   "meher",
+   "mas kahwin",
+   "maskawin",
+   "who pays the mahr"
+  ],
+  "facets": [
+   {
+    "label": "The wife's right at marriage",
+    "key": [
+     "4:4",
+     "4:24"
+    ]
+   },
+   {
+    "label": "How small it may be",
+    "key": [
+     "Sahih al-Bukhari 5150",
+     "Sahih al-Bukhari 5135",
+     "Sahih al-Bukhari 5148"
+    ]
+   },
+   {
+    "label": "Keeping it moderate",
+    "key": [
+     "Sahih Muslim 1426",
+     "Sunan Abi Dawud 2106"
+    ]
+   },
+   {
+    "label": "If divorce comes before consummation",
+    "key": [
+     "2:237",
+     "2:236"
+    ]
+   },
+   {
+    "label": "Not taking it back",
+    "key": [
+     "4:20",
+     "4:21",
+     "2:229"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 5135": "The Prophet (ﷺ) said, \"Have you got anything"
+  },
+  "related": [
+   "marriage",
+   "rights-of-spouses",
+   "divorce",
+   "waiting-period"
+  ]
+ },
+ {
+  "id": "divorce",
+  "title": "Divorce",
+  "scope": "talaq; its etiquette; the three divorces; reconciliation first",
+  "aliases": [
+   "talaq",
+   "talaaq",
+   "tallaq",
+   "three divorces",
+   "triple talaq",
+   "khula",
+   "khul",
+   "wife asking for separation",
+   "ending my marriage",
+   "leaving my husband",
+   "leaving my wife",
+   "taking my wife back",
+   "marriage is failing",
+   "halala",
+   "ruju",
+   "separated from my husband",
+   "my husband abandoned me",
+   "husband and wife splitting up",
+   "my marriage is falling apart",
+   "unhappy marriage",
+   "leaving my marriage",
+   "saving my marriage",
+   "divorce said in anger",
+   "getting back together after divorce",
+   "remarrying my ex wife",
+   "annulment",
+   "talak",
+   "cerai"
+  ],
+  "facets": [
+   {
+    "label": "Reconciliation comes first",
+    "key": [
+     "4:35",
+     "4:128",
+     "4:19",
+     "Sahih Muslim 2813b"
+    ]
+   },
+   {
+    "label": "How a divorce is given",
+    "key": [
+     "65:1",
+     "2:229",
+     "Sahih al-Bukhari 5251",
+     "Sunan Abi Dawud 2194"
+    ]
+   },
+   {
+    "label": "The three divorces",
+    "key": [
+     "2:230",
+     "Sahih al-Bukhari 5260",
+     "Sahih Muslim 1472a",
+     "Mishkat al-Masabih 3296",
+     "Sahih Muslim 1472b"
+    ]
+   },
+   {
+    "label": "Keeping or parting with kindness",
+    "key": [
+     "2:231",
+     "65:2",
+     "2:241",
+     "4:130"
+    ]
+   },
+   {
+    "label": "When the wife seeks separation",
+    "key": [
+     "Sahih al-Bukhari 5273",
+     "Sunan Abi Dawud 2226"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2813b": "Iblis places his throne upon"
+  },
+  "related": [
+   "waiting-period",
+   "striking-and-discord",
+   "mahr",
+   "rights-of-spouses",
+   "reconciling-people",
+   "cruelty-in-marriage"
+  ]
+ },
+ {
+  "id": "waiting-period",
+  "title": "The waiting period (ʿiddah)",
+  "scope": "of the divorced woman and of the widow",
+  "aliases": [
+   "iddah",
+   "iddat",
+   "idda",
+   "waiting period",
+   "widow's waiting time",
+   "widow mourning her husband",
+   "four months and ten days",
+   "when can a widow remarry",
+   "remarrying after divorce",
+   "three menstrual cycles",
+   "ihdad",
+   "how long before she can remarry",
+   "pregnant and divorced",
+   "newly widowed",
+   "rules for a widow",
+   "can a widow leave the house",
+   "pregnant widow",
+   "proposing to a widow",
+   "mourning period for a husband",
+   "marrying again after divorce",
+   "waiting time after talaq",
+   "where a divorced woman stays",
+   "divorced before consummation",
+   "eddah",
+   "idah"
+  ],
+  "facets": [
+   {
+    "label": "The divorced woman's waiting period",
+    "key": [
+     "2:228",
+     "65:4",
+     "33:49"
+    ]
+   },
+   {
+    "label": "Her home and upkeep while she waits",
+    "key": [
+     "65:1",
+     "65:6",
+     "Sahih Muslim 1483"
+    ]
+   },
+   {
+    "label": "The widow's four months and ten days",
+    "key": [
+     "2:234",
+     "Sahih al-Bukhari 1280",
+     "Sunan Abi Dawud 2300"
+    ]
+   },
+   {
+    "label": "The pregnant woman's term",
+    "key": [
+     "Sahih al-Bukhari 5318",
+     "Sahih al-Bukhari 5320"
+    ]
+   },
+   {
+    "label": "What a widow avoids while mourning",
+    "key": [
+     "Sahih al-Bukhari 5342",
+     "Sahih al-Bukhari 5336"
+    ]
+   },
+   {
+    "label": "Proposals during the waiting period",
+    "key": [
+     "2:235"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 2300": "He said: what did you say?"
+  },
+  "related": [
+   "divorce",
+   "death-and-condolence",
+   "marriage",
+   "menstruation",
+   "inheritance"
+  ]
+ },
+ {
+  "id": "raising-children",
+  "title": "Raising children",
+  "scope": "teaching prayer; fairness between children; Luqman's advice; mercy to children",
+  "aliases": [
+   "raising kids",
+   "Islamic parenting",
+   "parenting advice",
+   "bringing up my child",
+   "tarbiyah",
+   "tarbiya",
+   "teaching kids to pray",
+   "rights of children",
+   "disciplining children",
+   "favoring one child",
+   "treating children equally",
+   "Luqman's advice to his son",
+   "being a good father",
+   "being a good mother",
+   "mercy to children",
+   "my son refuses to pray",
+   "my teenager stopped praying",
+   "rebellious teenager",
+   "raising Muslim children in the West",
+   "kissing and hugging my children",
+   "sons and daughters treated the same",
+   "age children should start praying",
+   "what parents owe their children",
+   "single mother",
+   "a good upbringing",
+   "tarbiyat",
+   "children"
+  ],
+  "facets": [
+   {
+    "label": "A trust parents will answer for",
+    "key": [
+     "66:6",
+     "Sahih al-Bukhari 7138",
+     "Sahih al-Bukhari 1385"
+    ]
+   },
+   {
+    "label": "Luqmān's advice to his son",
+    "key": [
+     "31:13",
+     "31:16",
+     "31:17",
+     "31:18",
+     "31:19"
+    ]
+   },
+   {
+    "label": "Teaching prayer and manners",
+    "key": [
+     "20:132",
+     "Sunan Abi Dawud 495",
+     "Sahih al-Bukhari 5376"
+    ]
+   },
+   {
+    "label": "Mercy and affection to children",
+    "key": [
+     "Sahih al-Bukhari 5997",
+     "Sahih al-Bukhari 5998",
+     "Sahih al-Bukhari 5996"
+    ]
+   },
+   {
+    "label": "Fairness between children",
+    "key": [
+     "Sahih al-Bukhari 2587",
+     "Sahih al-Bukhari 2650"
+    ]
+   },
+   {
+    "label": "Raising daughters",
+    "key": [
+     "Sahih Muslim 2631",
+     "Sahih al-Bukhari 5995"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2587": "So, my father went to Allah's Messenger (ﷺ)",
+   "Sahih al-Bukhari 2650": "My mother said that she would not be satisfied"
+  },
+  "related": [
+   "kindness-to-parents",
+   "naming-and-newborns",
+   "orphans",
+   "respect-for-elders",
+   "seeking-knowledge"
+  ]
+ },
+ {
+  "id": "orphans",
+  "title": "Orphans",
+  "scope": "caring for the orphan; the orphan's property",
+  "aliases": [
+   "yateem",
+   "yatim",
+   "sponsoring an orphan",
+   "adoption",
+   "adopting a child",
+   "adopted son",
+   "foster child",
+   "fostering",
+   "kafalah",
+   "kafala",
+   "fatherless children",
+   "child without parents",
+   "I want to adopt",
+   "surname of an adopted child",
+   "legal guardian of a child",
+   "an orphan's money",
+   "sponsor a child",
+   "widows and orphans",
+   "orphanage",
+   "yetim",
+   "orphan"
+  ],
+  "facets": [
+   {
+    "label": "Not wronging or repelling the orphan",
+    "key": [
+     "93:9",
+     "107:1",
+     "107:2",
+     "89:17"
+    ]
+   },
+   {
+    "label": "Caring for the orphan and its reward",
+    "key": [
+     "2:220",
+     "76:8",
+     "Sahih al-Bukhari 6005",
+     "Sahih Muslim 2983"
+    ]
+   },
+   {
+    "label": "Guarding the orphan's property",
+    "key": [
+     "4:2",
+     "6:152",
+     "4:6",
+     "Sunan Abi Dawud 2872",
+     "Sahih Muslim 1826"
+    ]
+   },
+   {
+    "label": "Warning to those who consume it",
+    "key": [
+     "4:10",
+     "Sahih al-Bukhari 2766"
+    ]
+   },
+   {
+    "label": "Fostered children keep their fathers' names",
+    "key": [
+     "33:5",
+     "Sahih al-Bukhari 4782"
+    ]
+   }
+  ],
+  "related": [
+   "charity",
+   "raising-children",
+   "inheritance",
+   "helping-others",
+   "mercy"
+  ]
+ },
+ {
+  "id": "neighbors",
+  "title": "The neighbor's rights",
+  "scope": "Jibril kept advising me about the neighbor",
+  "aliases": [
+   "neighbor",
+   "neighbour",
+   "rights of neighbours",
+   "harming a neighbor",
+   "annoying neighbours",
+   "people next door",
+   "living next door",
+   "non-Muslim neighbor",
+   "sharing food with neighbors",
+   "haqq al-jar",
+   "noisy people upstairs",
+   "noise from the flat next door",
+   "the family across the street",
+   "people living in my building",
+   "getting along with people on my street",
+   "dispute over a shared wall",
+   "padosi",
+   "parosi",
+   "tetangga",
+   "jiran"
+  ],
+  "facets": [
+   {
+    "label": "Kindness to the neighbor is commanded",
+    "key": [
+     "4:36",
+     "Sahih al-Bukhari 6014",
+     "Sahih Muslim 47a",
+     "Jami` at-Tirmidhi 1944"
+    ]
+   },
+   {
+    "label": "Harming a neighbor and faith",
+    "key": [
+     "Sahih al-Bukhari 6016",
+     "Sahih Muslim 46",
+     "Al-Adab Al-Mufrad 119"
+    ]
+   },
+   {
+    "label": "Sharing food and gifts with neighbors",
+    "key": [
+     "Sahih Muslim 2625b",
+     "Sahih al-Bukhari 6017",
+     "Sahih al-Bukhari 6020",
+     "Jami` at-Tirmidhi 1943",
+     "Al-Adab Al-Mufrad 112"
+    ]
+   },
+   {
+    "label": "Forbearance between neighbors",
+    "key": [
+     "Sahih al-Bukhari 2463",
+     "Sunan Abi Dawud 5153"
+    ]
+   }
+  ],
+  "related": [
+   "hospitality",
+   "ties-of-kinship",
+   "rights-of-a-muslim",
+   "good-character",
+   "non-muslims"
+  ]
+ },
+ {
+  "id": "hospitality",
+  "title": "Honouring the guest",
+  "scope": "hospitality and its limits",
+  "aliases": [
+   "hospitality",
+   "guest",
+   "hosting people",
+   "visitors in my home",
+   "ikram dayf",
+   "diyafah",
+   "diyafa",
+   "invitation to a meal",
+   "invited to dinner",
+   "feeding visitors",
+   "being a good host",
+   "staying at someone's house",
+   "how long may a visitor stay",
+   "unexpected visitors",
+   "visitors who overstay",
+   "what to serve my visitors",
+   "dinner party",
+   "declining an invitation",
+   "an uninvited guest",
+   "manners when visiting someone's home",
+   "mehman",
+   "mehman nawazi",
+   "tamu"
+  ],
+  "facets": [
+   {
+    "label": "Honouring the guest is part of faith",
+    "key": [
+     "Sahih al-Bukhari 6018"
+    ]
+   },
+   {
+    "label": "Ibrāhīm and his honoured guests",
+    "key": [
+     "51:24",
+     "51:25",
+     "51:26",
+     "51:27"
+    ]
+   },
+   {
+    "label": "The guest's due and its limit",
+    "key": [
+     "Sahih al-Bukhari 6135",
+     "Sahih al-Bukhari 6137"
+    ]
+   },
+   {
+    "label": "Hosting even with little",
+    "key": [
+     "59:9",
+     "Sahih al-Bukhari 3798",
+     "Sahih al-Bukhari 5392"
+    ]
+   },
+   {
+    "label": "Invitations and the guest's manners",
+    "key": [
+     "33:53",
+     "Sahih al-Bukhari 5173",
+     "Sahih al-Bukhari 5434"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 3798": "So he took him to his wife and said"
+  },
+  "related": [
+   "neighbors",
+   "generosity",
+   "eating-and-drinking",
+   "asking-permission",
+   "travel"
+  ]
+ },
+ {
+  "id": "respect-for-elders",
+  "title": "Respect for the elderly and mercy to the young",
+  "scope": "he is not of us who does not respect our elders",
+  "aliases": [
+   "respecting elders",
+   "elderly",
+   "old people",
+   "older people",
+   "senior citizens",
+   "honoring the old",
+   "the aged",
+   "mercy to the young",
+   "kindness to the young",
+   "seniority",
+   "gentle with little ones",
+   "rude to someone older",
+   "talking back to my elders",
+   "respecting my seniors",
+   "giving my seat to an old person",
+   "let the eldest go first",
+   "young people disrespecting adults",
+   "growing old",
+   "playing with little kids",
+   "buzurg"
+  ],
+  "facets": [
+   {
+    "label": "Honouring elders, mercy to the young",
+    "key": [
+     "Jami` at-Tirmidhi 1919",
+     "Sunan Abi Dawud 4943",
+     "Sunan Abi Dawud 4843"
+    ]
+   },
+   {
+    "label": "The elder goes first",
+    "key": [
+     "Sahih al-Bukhari 246",
+     "Sahih al-Bukhari 6231",
+     "Sahih al-Bukhari 628"
+    ]
+   },
+   {
+    "label": "Old age in the Quran",
+    "key": [
+     "17:23",
+     "17:24",
+     "30:54"
+    ]
+   },
+   {
+    "label": "The Prophet's mercy to the young",
+    "key": [
+     "Sahih al-Bukhari 5997",
+     "Sahih al-Bukhari 6003",
+     "Sahih al-Bukhari 707",
+     "Sahih al-Bukhari 6247",
+     "Sahih al-Bukhari 6038"
+    ]
+   }
+  ],
+  "related": [
+   "kindness-to-parents",
+   "raising-children",
+   "mercy",
+   "good-character",
+   "humility"
+  ]
+ },
+ {
+  "id": "women-in-islam",
+  "title": "Women's standing and rights",
+  "scope": "treat women well; the believing men and women are equal in reward",
+  "aliases": [
+   "status of women",
+   "rights of women",
+   "standing of women",
+   "equality of men and women",
+   "gender equality",
+   "are women equal to men",
+   "treatment of women",
+   "respect for women",
+   "does Islam oppress women",
+   "role of women",
+   "position of women",
+   "female rights",
+   "honoring daughters",
+   "how Islam treats women",
+   "dignity of women",
+   "women working outside the home",
+   "can a woman have a career",
+   "girls' right to education",
+   "can a woman own property",
+   "are men superior to women",
+   "women treated unfairly",
+   "discrimination against women",
+   "sad that I had a baby girl",
+   "famous Muslim women",
+   "feminism",
+   "misogyny"
+  ],
+  "facets": [
+   {
+    "label": "Equal in faith and reward",
+    "key": [
+     "33:35",
+     "3:195",
+     "4:124",
+     "9:71"
+    ]
+   },
+   {
+    "label": "One origin for men and women",
+    "key": [
+     "4:1",
+     "49:13"
+    ]
+   },
+   {
+    "label": "The command to treat women well",
+    "key": [
+     "4:19",
+     "Sahih al-Bukhari 3331",
+     "Jami` at-Tirmidhi 1162"
+    ]
+   },
+   {
+    "label": "Daughters honoured, not despised",
+    "key": [
+     "16:58",
+     "16:59",
+     "81:8",
+     "81:9",
+     "Sahih Muslim 2631"
+    ]
+   },
+   {
+    "label": "Her property, consent, learning and worship",
+    "key": [
+     "4:7",
+     "4:32",
+     "Sahih al-Bukhari 5136",
+     "Sahih al-Bukhari 101",
+     "Sahih Muslim 442a",
+     "2:228"
+    ]
+   },
+   {
+    "label": "Women held up as examples",
+    "key": [
+     "66:11",
+     "66:12"
+    ]
+   }
+  ],
+  "related": [
+   "rights-of-spouses",
+   "hijab",
+   "marriage",
+   "inheritance",
+   "kindness-to-parents"
+  ]
+ },
+ {
+  "id": "polygyny",
+  "title": "Marrying more than one wife",
+  "scope": "up to four, on condition of justice",
+  "aliases": [
+   "polygamy",
+   "polygyny",
+   "second wife",
+   "multiple wives",
+   "four wives",
+   "two wives",
+   "co-wives",
+   "taking another wife",
+   "plural marriage",
+   "husband wants to marry again",
+   "justice between wives",
+   "taaddud",
+   "sharing my husband with another wife",
+   "why can men have several wives",
+   "treating wives equally",
+   "dividing time between wives",
+   "women a man cannot marry",
+   "polygamous marriage",
+   "poligami",
+   "marrying four wives",
+   "many wives"
+  ],
+  "facets": [
+   {
+    "label": "Up to four, on condition of justice",
+    "key": [
+     "4:3",
+     "Jami` at-Tirmidhi 1128",
+     "Sunan Ibn Majah 1952"
+    ]
+   },
+   {
+    "label": "Justice between wives",
+    "key": [
+     "4:129",
+     "Sahih al-Bukhari 2593",
+     "Sahih al-Bukhari 5214",
+     "Sunan Abi Dawud 2133"
+    ]
+   },
+   {
+    "label": "Women who may not be combined",
+    "key": [
+     "4:23",
+     "Sahih al-Bukhari 5109"
+    ]
+   }
+  ],
+  "at": {
+   "4:23": "And [also prohibited are] the wives of your sons"
+  },
+  "related": [
+   "marriage",
+   "rights-of-spouses",
+   "justice",
+   "women-in-islam",
+   "mahr"
+  ]
+ },
+ {
+  "id": "inheritance",
+  "title": "Inheritance",
+  "scope": "the fixed shares; no bequest for an heir; the third",
+  "aliases": [
+   "inherit",
+   "heirs",
+   "mirath",
+   "meerath",
+   "faraid",
+   "wasiyyah",
+   "wasiyya",
+   "last will and testament",
+   "bequest",
+   "dividing the estate",
+   "daughter's share",
+   "shares of the estate",
+   "leaving wealth to my children",
+   "property of the deceased",
+   "who gets my father's house",
+   "splitting my late father's money",
+   "my money after I die",
+   "my wealth after I die",
+   "family fighting over property",
+   "leaving everything to one child",
+   "how much can I leave to charity",
+   "son's share versus daughter's share",
+   "widow's share",
+   "disinherit",
+   "warisan",
+   "wirasat"
+  ],
+  "facets": [
+   {
+    "label": "The fixed shares: children, parents, spouses",
+    "key": [
+     "4:11",
+     "4:12",
+     "4:176"
+    ]
+   },
+   {
+    "label": "Relatives inherit, men and women",
+    "key": [
+     "4:7",
+     "4:33",
+     "8:75"
+    ]
+   },
+   {
+    "label": "What remains after the shares",
+    "key": [
+     "Sahih al-Bukhari 6732"
+    ]
+   },
+   {
+    "label": "Bequests: the third and the heir",
+    "key": [
+     "2:180",
+     "Sahih al-Bukhari 2744",
+     "Sahih al-Bukhari 2738",
+     "Sunan Abi Dawud 2870"
+    ]
+   },
+   {
+    "label": "Who does not inherit",
+    "key": [
+     "Sahih al-Bukhari 6764",
+     "Jami` at-Tirmidhi 2109"
+    ]
+   },
+   {
+    "label": "These shares are Allah's limits",
+    "key": [
+     "4:13",
+     "4:14"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2744": "I said to him, \"O Allah's Messenger (ﷺ)! I"
+  },
+  "related": [
+   "debt",
+   "orphans",
+   "ties-of-kinship",
+   "death-and-condolence",
+   "justice"
+  ]
+ },
+ {
+  "id": "friends-and-company",
+  "title": "Friends and companionship",
+  "scope": "a person is on the religion of his friend; the good and bad companion",
+  "aliases": [
+   "friends",
+   "friendship",
+   "choosing friends",
+   "good company",
+   "bad company",
+   "bad influence",
+   "righteous company",
+   "suhbah",
+   "sohbat",
+   "keeping good companions",
+   "peer pressure",
+   "best friend",
+   "people I spend time with",
+   "love for the sake of Allah",
+   "hanging out with the wrong crowd",
+   "my social circle",
+   "surrounding myself with good people",
+   "influenced by the people around me",
+   "people pulling me away from deen",
+   "pious company",
+   "buddies",
+   "dost",
+   "dosti"
+  ],
+  "facets": [
+   {
+    "label": "The good and the bad companion",
+    "key": [
+     "Sahih al-Bukhari 5534",
+     "Sunan Abi Dawud 4833"
+    ]
+   },
+   {
+    "label": "Keeping company with the righteous",
+    "key": [
+     "18:28",
+     "9:119",
+     "6:68",
+     "Sunan Abi Dawud 4832"
+    ]
+   },
+   {
+    "label": "Regret over a bad friend",
+    "key": [
+     "25:27",
+     "25:28",
+     "25:29",
+     "43:67"
+    ]
+   },
+   {
+    "label": "Loving one another for Allah's sake",
+    "key": [
+     "Sahih Muslim 2566",
+     "Sahih Muslim 2567",
+     "Sahih al-Bukhari 6169",
+     "Sunan Abi Dawud 5124"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2567": "Allah deputed an Angel to wait for him"
+  },
+  "related": [
+   "brotherhood",
+   "good-character",
+   "loneliness",
+   "rights-of-a-muslim",
+   "love-of-allah"
+  ]
+ },
+ {
+  "id": "greeting-of-salam",
+  "title": "The greeting of peace",
+  "scope": "spreading salam and returning it",
+  "aliases": [
+   "salam",
+   "salaam",
+   "assalamu alaikum",
+   "assalamualaikum",
+   "salamu alaykum",
+   "greeting people",
+   "greetings",
+   "saying hello",
+   "shaking hands",
+   "handshake",
+   "musafaha",
+   "replying to a greeting",
+   "spreading peace",
+   "greeting a non-Muslim",
+   "greeting a group of people",
+   "goodbye",
+   "walaikum assalam",
+   "assalam o alaikum",
+   "wa rahmatullahi wa barakatuh",
+   "selam",
+   "selamun aleykum"
+  ],
+  "facets": [
+   {
+    "label": "Spreading the greeting of peace",
+    "key": [
+     "Sahih Muslim 54a",
+     "Sahih al-Bukhari 6236",
+     "Jami` at-Tirmidhi 2485"
+    ]
+   },
+   {
+    "label": "Returning a greeting with a better one",
+    "key": [
+     "4:86",
+     "Sahih al-Bukhari 6227",
+     "Jami` at-Tirmidhi 2689"
+    ]
+   },
+   {
+    "label": "Who greets first",
+    "key": [
+     "Sahih al-Bukhari 6232",
+     "Sahih al-Bukhari 6231",
+     "Sunan Abi Dawud 5197"
+    ]
+   },
+   {
+    "label": "On entering, meeting and leaving",
+    "key": [
+     "24:27",
+     "Sunan Abi Dawud 5212",
+     "Sunan Abi Dawud 5208"
+    ]
+   },
+   {
+    "label": "Answering the People of the Book",
+    "key": [
+     "Sahih al-Bukhari 6258",
+     "Sahih al-Bukhari 6257"
+    ]
+   },
+   {
+    "label": "Shaking hands between men and women",
+    "key": [
+     "Sahih Muslim 1866b",
+     "Sunan Ibn Majah 2874"
+    ]
+   }
+  ],
+  "at": {
+   "Jami` at-Tirmidhi 2485": "It was said that the Messenger of Allah (s.a.w)"
+  },
+  "related": [
+   "rights-of-a-muslim",
+   "asking-permission",
+   "brotherhood",
+   "good-character",
+   "people-of-the-book"
+  ]
+ },
+ {
+  "id": "asking-permission",
+  "title": "Asking permission to enter",
+  "scope": "the three knocks; lowering the gaze in homes",
+  "aliases": [
+   "knocking on the door",
+   "knock three times",
+   "istidhan",
+   "istizan",
+   "entering someone's house",
+   "entering a home",
+   "walking into a room",
+   "privacy at home",
+   "peeking into a house",
+   "looking into people's homes",
+   "entering my parents' room",
+   "children knocking before entering",
+   "seeking leave to enter",
+   "ringing the doorbell",
+   "no one answered the door",
+   "being turned away at the door",
+   "walking in without knocking",
+   "barging into a room",
+   "visiting unannounced",
+   "asking before I come in",
+   "peeking through a window",
+   "respecting people's privacy",
+   "family entering my room without knocking",
+   "children walking into the parents' bedroom",
+   "entering an empty building",
+   "istithan"
+  ],
+  "facets": [
+   {
+    "label": "Ask leave and greet before entering",
+    "key": [
+     "24:27",
+     "24:28",
+     "Sunan Abi Dawud 5177"
+    ]
+   },
+   {
+    "label": "Three times, then go back",
+    "key": [
+     "Sahih al-Bukhari 6245"
+    ]
+   },
+   {
+    "label": "Permission is because of the gaze",
+    "key": [
+     "Sahih al-Bukhari 6241",
+     "Sunan Abi Dawud 5186"
+    ]
+   },
+   {
+    "label": "Saying who you are",
+    "key": [
+     "Sahih al-Bukhari 6250"
+    ]
+   },
+   {
+    "label": "Within the household",
+    "key": [
+     "24:58",
+     "24:59"
+    ]
+   },
+   {
+    "label": "Places no one lives in",
+    "key": [
+     "24:29"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 6245": "(When `Umar came to know about it) he said"
+  },
+  "related": [
+   "greeting-of-salam",
+   "lowering-the-gaze",
+   "hospitality",
+   "suspicion-and-spying",
+   "modesty"
+  ]
+ },
+ {
+  "id": "rights-of-a-muslim",
+  "title": "A Muslim's rights over another",
+  "scope": "the six rights; do not abandon your brother more than three days",
+  "aliases": [
+   "rights of a Muslim",
+   "six rights",
+   "five rights",
+   "duties to fellow Muslims",
+   "haqq al-muslim",
+   "not speaking to my brother",
+   "not talking for three days",
+   "boycotting a Muslim",
+   "cutting off a friend",
+   "not on speaking terms",
+   "silent treatment",
+   "what Muslims owe each other",
+   "sanctity of a Muslim",
+   "hajr",
+   "ignoring a friend after a fight",
+   "two Muslims who stopped speaking",
+   "have not spoken in months",
+   "not speaking to someone who upset me",
+   "refusing to speak to someone",
+   "ignoring someone's messages",
+   "blocking someone on social media",
+   "protecting a Muslim's honour"
+  ],
+  "facets": [
+   {
+    "label": "The rights listed",
+    "key": [
+     "Sahih Muslim 2162b",
+     "Sahih al-Bukhari 1240"
+    ]
+   },
+   {
+    "label": "His blood, wealth and honour are sacred",
+    "key": [
+     "Sahih Muslim 2564a",
+     "Sahih al-Bukhari 10"
+    ]
+   },
+   {
+    "label": "Not staying apart beyond three days",
+    "key": [
+     "Sahih al-Bukhari 6077",
+     "Sahih al-Bukhari 6065",
+     "Sahih Muslim 2565a"
+    ]
+   },
+   {
+    "label": "Brothers who help one another",
+    "key": [
+     "49:10",
+     "Sahih al-Bukhari 13",
+     "Sahih al-Bukhari 2442",
+     "Sahih al-Bukhari 2444"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2564a": "A Muslim is the brother of a Muslim"
+  },
+  "related": [
+   "brotherhood",
+   "greeting-of-salam",
+   "visiting-the-sick",
+   "reconciling-people",
+   "helping-others"
+  ]
+ },
+ {
+  "id": "servants-and-workers",
+  "title": "Servants and workers",
+  "scope": "your servants are your brothers; pay the worker before his sweat dries",
+  "aliases": [
+   "treating servants",
+   "household servants",
+   "workers",
+   "employees",
+   "employer",
+   "wages",
+   "maid",
+   "domestic helper",
+   "housemaid",
+   "labourers",
+   "laborers",
+   "hired help",
+   "khadim",
+   "unpaid salary",
+   "my boss",
+   "late salary",
+   "not getting paid for my work",
+   "underpaid and overworked",
+   "fair pay",
+   "mistreated at work",
+   "how to be a good manager",
+   "hiring someone to work for me",
+   "nanny",
+   "my driver",
+   "naukar",
+   "pembantu"
+  ],
+  "facets": [
+   {
+    "label": "Your servants are your brothers",
+    "key": [
+     "Sahih al-Bukhari 2545",
+     "Sahih al-Bukhari 5460"
+    ]
+   },
+   {
+    "label": "Paying the worker fully and promptly",
+    "key": [
+     "Sahih al-Bukhari 2270",
+     "Sunan Ibn Majah 2443"
+    ]
+   },
+   {
+    "label": "Gentleness and pardon toward them",
+    "key": [
+     "Sahih Muslim 2328a",
+     "Sahih al-Bukhari 6038",
+     "Sahih Muslim 1659a",
+     "Sunan Abi Dawud 5164"
+    ]
+   },
+   {
+    "label": "The strong and trustworthy worker",
+    "key": [
+     "28:26",
+     "Sahih al-Bukhari 7138"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 1659a": "He (Abu Mas'ud) reported: As he came near me"
+  },
+  "related": [
+   "lawful-earning",
+   "slaves-and-freeing",
+   "oppression",
+   "keeping-promises-and-trusts",
+   "justice"
+  ]
+ },
+ {
+  "id": "slaves-and-freeing",
+  "title": "Slaves and freeing them",
+  "scope": "the virtue of freeing a slave; kind treatment",
+  "aliases": [
+   "slavery",
+   "slaves",
+   "freeing a slave",
+   "manumission",
+   "emancipation",
+   "right hands possess",
+   "malakat aymanukum",
+   "bondage",
+   "setting captives free",
+   "riqab",
+   "bondsman",
+   "enslaving people",
+   "abolishing slavery",
+   "owning another human",
+   "modern slavery",
+   "why did Islam allow slavery",
+   "human trafficking",
+   "setting someone free",
+   "ransoming a captive",
+   "servitude",
+   "concubine"
+  ],
+  "facets": [
+   {
+    "label": "Freeing a slave as a great deed",
+    "key": [
+     "2:177",
+     "90:11",
+     "90:12",
+     "90:13",
+     "Sahih al-Bukhari 2517"
+    ]
+   },
+   {
+    "label": "Freeing as expiation",
+    "key": [
+     "58:3",
+     "5:89",
+     "4:92"
+    ]
+   },
+   {
+    "label": "Helping them toward freedom",
+    "key": [
+     "24:33",
+     "9:60"
+    ]
+   },
+   {
+    "label": "Kind treatment commanded",
+    "key": [
+     "4:36",
+     "Sahih al-Bukhari 2545",
+     "Sahih Muslim 2249a",
+     "Sunan Abi Dawud 5156"
+    ]
+   },
+   {
+    "label": "Striking a slave",
+    "key": [
+     "Sahih Muslim 1657a",
+     "Sahih Muslim 1659a"
+    ]
+   },
+   {
+    "label": "Enslaving a free person",
+    "key": [
+     "Sahih al-Bukhari 2227"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2545": "He replied, \"Once I abused a man and he",
+   "Sahih Muslim 1659a": "He (Abu Mas'ud) reported: As he came near me"
+  },
+  "related": [
+   "servants-and-workers",
+   "oaths-and-vows",
+   "charity",
+   "justice",
+   "mercy"
+  ]
+ },
+ {
+  "id": "people-of-the-book",
+  "title": "Jews and Christians (the People of the Book)",
+  "scope": "what the Quran says of them; their food and marriage; justice with them",
+  "aliases": [
+   "people of the book",
+   "people of the scripture",
+   "ahl kitab",
+   "ahlul kitab",
+   "Jews",
+   "Christians",
+   "Christianity",
+   "Judaism",
+   "food of the People of the Book",
+   "kitabi",
+   "nasara",
+   "yahud",
+   "followers of the Bible and Torah",
+   "is Jesus the son of God",
+   "same God as the Christians",
+   "Jewish people",
+   "Catholic",
+   "yahudi",
+   "nasrani",
+   "isai",
+   "Jews and Christians"
+  ],
+  "facets": [
+   {
+    "label": "The call to a common word",
+    "key": [
+     "3:64",
+     "29:46",
+     "Sahih al-Bukhari 4485"
+    ]
+   },
+   {
+    "label": "They are not all alike",
+    "key": [
+     "3:113",
+     "3:114",
+     "3:75",
+     "3:199"
+    ]
+   },
+   {
+    "label": "What the Quran corrects in their belief",
+    "key": [
+     "4:171",
+     "5:73"
+    ]
+   },
+   {
+    "label": "Called to believe in the final Messenger",
+    "key": [
+     "5:15",
+     "Sahih Muslim 153",
+     "Sahih al-Bukhari 97"
+    ]
+   },
+   {
+    "label": "Their food, marriage and fair dealing",
+    "key": [
+     "5:5",
+     "60:8",
+     "Sahih al-Bukhari 2068",
+     "Sahih al-Bukhari 3166"
+    ]
+   },
+   {
+    "label": "Alliance and following their way",
+    "key": [
+     "5:51",
+     "2:120",
+     "60:9"
+    ]
+   }
+  ],
+  "related": [
+   "non-muslims",
+   "revealed-books",
+   "prophets",
+   "no-compulsion",
+   "justice-with-enemies"
+  ]
+ },
+ {
+  "id": "non-muslims",
+  "title": "Living with non-Muslims",
+  "scope": "kindness and justice to those who do not fight you; no compulsion in religion",
+  "aliases": [
+   "non-Muslims",
+   "treating disbelievers",
+   "dealing with unbelievers",
+   "relations with kuffar",
+   "kafir friends",
+   "people of different faiths",
+   "followers of other religions",
+   "interfaith",
+   "coexistence",
+   "atheists",
+   "religious tolerance",
+   "non-Muslim friends",
+   "non-Muslim family",
+   "living in the West",
+   "living as a minority",
+   "respecting other people's beliefs",
+   "celebrating non-Muslim holidays",
+   "my classmates follow another religion",
+   "non believers",
+   "nonbelievers",
+   "Buddhists",
+   "agnostic",
+   "ghair muslim"
+  ],
+  "facets": [
+   {
+    "label": "Kindness and justice to those at peace",
+    "key": [
+     "60:8",
+     "60:9",
+     "Sahih al-Bukhari 2620",
+     "Jami` at-Tirmidhi 1943"
+    ]
+   },
+   {
+    "label": "Faith is not forced",
+    "key": [
+     "2:256",
+     "10:99",
+     "109:6"
+    ]
+   },
+   {
+    "label": "Justice and keeping covenants",
+    "key": [
+     "5:8",
+     "9:6",
+     "Sahih al-Bukhari 3166",
+     "Sunan Abi Dawud 3052"
+    ]
+   },
+   {
+    "label": "How the Prophet dealt with them",
+    "key": [
+     "Sahih al-Bukhari 1356",
+     "Sahih al-Bukhari 2068",
+     "Sahih al-Bukhari 1312"
+    ]
+   },
+   {
+    "label": "Speaking and inviting in the best way",
+    "key": [
+     "16:125",
+     "6:108"
+    ]
+   },
+   {
+    "label": "Whom the believers take as allies",
+    "key": [
+     "3:28",
+     "5:51"
+    ]
+   }
+  ],
+  "related": [
+   "people-of-the-book",
+   "no-compulsion",
+   "justice-with-enemies",
+   "calling-to-islam",
+   "neighbors"
+  ]
+ },
+ {
+  "id": "death-and-condolence",
+  "title": "When someone dies",
+  "scope": "what to say; patience; mourning; condolence",
+  "aliases": [
+   "someone passed away",
+   "condolences",
+   "taziyah",
+   "taziya",
+   "inna lillahi",
+   "inna lillah",
+   "mourning",
+   "how long to mourn",
+   "wailing",
+   "crying over the dead",
+   "death in the family",
+   "comforting the bereaved",
+   "bereavement",
+   "the dying person",
+   "what to say to a grieving friend",
+   "consoling a grieving family",
+   "visiting the family after a death",
+   "taking food to the bereaved",
+   "crying at a funeral",
+   "dua for the deceased",
+   "deathbed",
+   "esal e sawab",
+   "innalillahi",
+   "taziyat",
+   "takziah"
+  ],
+  "facets": [
+   {
+    "label": "What to say when death strikes",
+    "key": [
+     "2:156",
+     "2:157",
+     "Sahih Muslim 918b"
+    ]
+   },
+   {
+    "label": "At the side of the dying",
+    "key": [
+     "Sahih Muslim 916a",
+     "Sahih Muslim 920a"
+    ]
+   },
+   {
+    "label": "Tears with patience",
+    "key": [
+     "Sahih al-Bukhari 1303",
+     "Sahih al-Bukhari 1283",
+     "Sahih al-Bukhari 6424"
+    ]
+   },
+   {
+    "label": "The limits of mourning",
+    "key": [
+     "Sahih al-Bukhari 1294",
+     "Sahih Muslim 934",
+     "Sahih al-Bukhari 1280"
+    ]
+   },
+   {
+    "label": "Consoling and helping the bereaved",
+    "key": [
+     "Sahih al-Bukhari 1284",
+     "Sunan an-Nasa'i 2088",
+     "Jami` at-Tirmidhi 998",
+     "Sunan Ibn Majah 1601"
+    ]
+   },
+   {
+    "label": "Good done for the dead afterwards",
+    "key": [
+     "Sahih Muslim 1631",
+     "Sahih al-Bukhari 1388"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 1303": "Allah's Messenger (ﷺ) took Ibrahim and kissed him",
+   "Sahih al-Bukhari 1283": "The Prophet (ﷺ) passed by",
+   "Sunan an-Nasa'i 2088": "The Prophet met him and asked him about"
+  },
+  "related": [
+   "funeral-rites",
+   "losing-a-loved-one",
+   "patience",
+   "death",
+   "visiting-graves"
+  ]
+ },
+ {
+  "id": "funeral-rites",
+  "title": "The funeral",
+  "scope": "washing, shrouding, the funeral prayer, following the bier, burial",
+  "aliases": [
+   "janazah",
+   "janaza",
+   "jenazah",
+   "funeral prayer",
+   "washing the dead",
+   "ghusl mayyit",
+   "shroud",
+   "kafan",
+   "burial",
+   "burying the dead",
+   "how to bury a Muslim",
+   "funeral procession",
+   "carrying the bier",
+   "prayer over the dead",
+   "digging the grave",
+   "bathing the deceased",
+   "white cloth for the dead",
+   "lowering the body into the grave",
+   "putting earth on the grave",
+   "dead body",
+   "corpse",
+   "coffin",
+   "cremation",
+   "cenaze",
+   "mayit",
+   "tadfeen"
+  ],
+  "facets": [
+   {
+    "label": "Washing the dead",
+    "key": [
+     "Sahih al-Bukhari 1253",
+     "Sahih al-Bukhari 1265"
+    ]
+   },
+   {
+    "label": "The shroud",
+    "key": [
+     "Sahih al-Bukhari 1264",
+     "Sahih Muslim 943"
+    ]
+   },
+   {
+    "label": "The funeral prayer",
+    "key": [
+     "Sahih al-Bukhari 1333",
+     "Sahih Muslim 963a",
+     "Sahih al-Bukhari 1335",
+     "Sahih Muslim 947"
+    ]
+   },
+   {
+    "label": "Following the bier",
+    "key": [
+     "Sahih al-Bukhari 1325",
+     "Sahih al-Bukhari 1315",
+     "Sahih al-Bukhari 1311",
+     "Sahih Muslim 962d"
+    ]
+   },
+   {
+    "label": "Burial and what follows",
+    "key": [
+     "20:55",
+     "Sahih Muslim 966",
+     "Sunan Abi Dawud 3213",
+     "Sunan Abi Dawud 3221"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 943": "The Apostle of Allah (ﷺ) reprimanded (the audience) that"
+  },
+  "related": [
+   "death-and-condolence",
+   "visiting-graves",
+   "the-grave",
+   "death",
+   "rights-of-a-muslim"
+  ]
+ },
+ {
+  "id": "visiting-graves",
+  "title": "Visiting graves",
+  "scope": "allowed after being forbidden; what to say; what is forbidden at graves",
+  "aliases": [
+   "visiting the graveyard",
+   "cemetery",
+   "ziyarat",
+   "ziyarah",
+   "ziyarat qubur",
+   "women visiting graves",
+   "greeting the people of the graves",
+   "dua at the graveyard",
+   "praying at graves",
+   "building over graves",
+   "shrines",
+   "tombs",
+   "mazar",
+   "dargah",
+   "going to my mother's grave",
+   "my father's grave",
+   "reciting Quran at someone's grave",
+   "crying at a grave",
+   "flowers on a grave",
+   "speaking to the dead at their grave",
+   "sitting or walking on graves",
+   "headstone",
+   "tombstone",
+   "mausoleum",
+   "graveyard",
+   "qabristan",
+   "ziarah kubur"
+  ],
+  "facets": [
+   {
+    "label": "Allowed after being forbidden",
+    "key": [
+     "Sahih Muslim 977a",
+     "Sahih Muslim 976b",
+     "Sunan Abi Dawud 3235"
+    ]
+   },
+   {
+    "label": "What to say at the graves",
+    "key": [
+     "Sahih Muslim 975",
+     "Sahih Muslim 974a"
+    ]
+   },
+   {
+    "label": "Women visiting graves",
+    "key": [
+     "Sahih al-Bukhari 1283",
+     "Sahih Muslim 974b",
+     "Jami` at-Tirmidhi 1056"
+    ]
+   },
+   {
+    "label": "Sitting on, praying toward and building over graves",
+    "key": [
+     "Sahih Muslim 972a",
+     "Sahih al-Bukhari 1330",
+     "Sahih Muslim 970a",
+     "Sahih Muslim 971",
+     "Sunan Abi Dawud 2042"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 1283": "The Prophet (ﷺ) passed by"
+  },
+  "related": [
+   "funeral-rites",
+   "death-and-condolence",
+   "the-grave",
+   "shirk",
+   "death"
+  ]
+ },
+ {
+  "id": "marital-intimacy",
+  "title": "Intimacy between husband and wife",
+  "scope": "relations between spouses: what is said before, what is lawful and forbidden, bathing after, keeping it private",
+  "aliases": [
+   "marital relations",
+   "sexual relations with my wife",
+   "sex with my husband",
+   "sex between spouses",
+   "sexual intercourse in marriage",
+   "jima",
+   "making love to my wife",
+   "dua before intercourse",
+   "dua before intimacy",
+   "refusing my husband in bed",
+   "what is allowed in bed",
+   "anal intercourse",
+   "oral sex",
+   "seeing my wife naked",
+   "bedroom secrets",
+   "anal sex",
+   "not in the mood for sex",
+   "sharing our sex life with others",
+   "wedding night",
+   "no intimacy in my marriage",
+   "positions in bed with my wife",
+   "touching my wife during her period",
+   "sleeping after sex without a shower",
+   "being naked with my spouse",
+   "pleasing my wife in bed"
+  ],
+  "facets": [
+   {
+    "label": "Made lawful between them, and rewarded",
+    "key": [
+     "2:187",
+     "2:223",
+     "7:189",
+     "Sahih Muslim 1006",
+     "Sahih Muslim 1435a"
+    ]
+   },
+   {
+    "label": "What is said before",
+    "key": [
+     "Sahih al-Bukhari 141"
+    ]
+   },
+   {
+    "label": "What to avoid, and closeness during menses",
+    "key": [
+     "2:222",
+     "Sahih Muslim 302",
+     "Sahih al-Bukhari 302",
+     "Sunan Ibn Majah 1924",
+     "Sunan Abi Dawud 2162"
+    ]
+   },
+   {
+    "label": "Each one's right, and answering the call",
+    "key": [
+     "Sahih al-Bukhari 5199",
+     "Sahih al-Bukhari 1968",
+     "Jami` at-Tirmidhi 1160",
+     "Sahih al-Bukhari 3237"
+    ]
+   },
+   {
+    "label": "Washing afterwards",
+    "key": [
+     "Sahih Muslim 348a",
+     "Sahih al-Bukhari 288",
+     "Sahih Muslim 308",
+     "Sahih al-Bukhari 250"
+    ]
+   },
+   {
+    "label": "Keeping it private; what spouses may see",
+    "key": [
+     "Sahih Muslim 1437a",
+     "Sunan Abi Dawud 4017"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 1006": "in man's sexual Intercourse",
+   "Sahih al-Bukhari 1968": "Your Lord has a right on you"
+  },
+  "related": [
+   "rights-of-spouses",
+   "menstruation",
+   "contraception",
+   "ghusl",
+   "marriage"
+  ]
+ },
+ {
+  "id": "benefiting-the-dead",
+  "title": "What benefits the dead",
+  "scope": "deeds that reach someone after death: supplication, charity, paying their debts, the hajj or fasts they owed",
+  "aliases": [
+   "charity on behalf of my late mother",
+   "sadaqah on behalf of the dead",
+   "dua for my late father",
+   "helping the deceased",
+   "supplication for the dead",
+   "isal thawab",
+   "isale sawab",
+   "donating reward to the dead",
+   "helping my parents after their death",
+   "hajj on behalf of the dead",
+   "fasting on behalf of the dead",
+   "paying the debts of the dead",
+   "deeds cut off after death",
+   "reciting Quran for the dead",
+   "khatam for the dead",
+   "do the dead benefit from our deeds",
+   "charity for the deceased",
+   "died leaving unpaid debts",
+   "my mother died before completing her hajj",
+   "my late mother owed fasts",
+   "donating in memory of my grandfather",
+   "what to do for my dead parents",
+   "praying for my dead grandmother",
+   "feeding the poor for the deceased",
+   "does my dua reach the dead",
+   "sending rewards to a dead relative"
+  ],
+  "facets": [
+   {
+    "label": "Deeds that continue after death",
+    "key": [
+     "Sahih Muslim 1631",
+     "Sunan Ibn Majah 242"
+    ]
+   },
+   {
+    "label": "Supplication and asking forgiveness for them",
+    "key": [
+     "59:10",
+     "14:41",
+     "Sunan Abi Dawud 3221",
+     "Sunan Abi Dawud 3199",
+     "Al-Adab Al-Mufrad 36"
+    ]
+   },
+   {
+    "label": "Charity given on their behalf",
+    "key": [
+     "Sahih al-Bukhari 1388",
+     "Sahih al-Bukhari 2756",
+     "Sahih Muslim 1630",
+     "Sunan an-Nasa'i 3664"
+    ]
+   },
+   {
+    "label": "Paying the debts they left",
+    "key": [
+     "Jami` at-Tirmidhi 1078",
+     "Sunan Abi Dawud 3341",
+     "Sahih al-Bukhari 2298"
+    ]
+   },
+   {
+    "label": "The fasts, ḥajj and vows they owed",
+    "key": [
+     "Sahih al-Bukhari 1952",
+     "Sahih al-Bukhari 1852",
+     "Sahih Muslim 1149a",
+     "Sahih al-Bukhari 2761",
+     "Sunan Abi Dawud 2401"
+    ]
+   },
+   {
+    "label": "Limits the texts set",
+    "key": [
+     "53:39",
+     "9:113",
+     "Sunan Abi Dawud 2883"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 2883": "Had he been a Muslim and you had emancipated",
+   "Sahih Muslim 1149a": "Fasts of a month",
+   "Sunan Abi Dawud 3341": "Your companion has been detained",
+   "Sahih al-Bukhari 2298": "I am more rightful than other"
+  },
+  "related": [
+   "ongoing-charity-and-waqf",
+   "death-and-condolence",
+   "funeral-rites",
+   "visiting-graves",
+   "kindness-to-parents"
+  ]
+ },
+ {
+  "id": "guardian-and-consent-in-marriage",
+  "title": "The guardian and the bride's consent",
+  "scope": "what a marriage needs: the woman's guardian (wali), her own consent, making it known; a forced marriage",
+  "aliases": [
+   "wali in marriage",
+   "marriage without a wali",
+   "the bride's guardian",
+   "marrying without parents' permission",
+   "forced marriage",
+   "forced to marry",
+   "parents forcing me to marry",
+   "asking the bride's permission",
+   "consent to marriage",
+   "can a woman refuse a marriage",
+   "secret marriage",
+   "secret nikah",
+   "conditions of a valid nikah",
+   "announcing the marriage",
+   "father refuses to let me marry",
+   "eloping",
+   "bride's consent",
+   "guardian for marriage",
+   "father rejects my suitor",
+   "parents disapprove of the man I love",
+   "marrying behind my parents' back",
+   "pushed into an arranged marriage",
+   "family pressuring me to get married",
+   "convert with no wali",
+   "my wali is dead",
+   "got married without telling anyone",
+   "father blocking my marriage",
+   "does a bride have to agree"
+  ],
+  "facets": [
+   {
+    "label": "The guardian's part in the contract",
+    "key": [
+     "Sunan Abi Dawud 2085",
+     "Sunan Abi Dawud 2083",
+     "24:32",
+     "4:25"
+    ]
+   },
+   {
+    "label": "Asking for her consent",
+    "key": [
+     "Sahih al-Bukhari 5136",
+     "Sahih Muslim 1421a",
+     "Sahih al-Bukhari 5137",
+     "Sunan Abi Dawud 2093"
+    ]
+   },
+   {
+    "label": "Married against her will",
+    "key": [
+     "4:19",
+     "Sahih al-Bukhari 5138",
+     "Sunan Abi Dawud 2096"
+    ]
+   },
+   {
+    "label": "A guardian who stands in her way",
+    "key": [
+     "2:232",
+     "Sahih al-Bukhari 5130"
+    ]
+   },
+   {
+    "label": "Making the marriage known",
+    "key": [
+     "Sunan an-Nasa'i 3369",
+     "Sahih al-Bukhari 5147"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 5130": "That man was not a bad man",
+   "Sahih al-Bukhari 5147": "After the consummation of my marriage"
+  },
+  "related": [
+   "marriage",
+   "marriage-proposal",
+   "mahr",
+   "women-in-islam",
+   "who-may-not-be-married"
+  ]
+ },
+ {
+  "id": "who-may-not-be-married",
+  "title": "Forbidden marriages",
+  "scope": "relatives forbidden by blood, marriage or nursing; a woman with her aunt; temporary and exchange marriage",
+  "aliases": [
+   "women forbidden in marriage",
+   "relatives I cannot marry",
+   "marrying my cousin",
+   "marrying my niece",
+   "marrying two sisters",
+   "marrying my wife's sister",
+   "marrying a stepdaughter",
+   "incest",
+   "mutah marriage",
+   "mut'a",
+   "temporary marriage",
+   "halala marriage",
+   "tahlil marriage",
+   "shighar",
+   "exchange marriage",
+   "watta satta",
+   "first cousin marriage",
+   "marrying my aunt",
+   "marrying my father's ex-wife",
+   "pleasure marriage",
+   "short-term marriage",
+   "remarry my ex after another marriage",
+   "swapping brides between two families",
+   "list of mahrams",
+   "marrying an adopted son's ex-wife",
+   "mahram"
+  ],
+  "facets": [
+   {
+    "label": "Forbidden by blood, marriage and nursing",
+    "key": [
+     "4:23",
+     "4:22",
+     "4:24",
+     "Sahih al-Bukhari 2645",
+     "Sahih al-Bukhari 5107"
+    ]
+   },
+   {
+    "label": "Two women not joined in one marriage",
+    "key": [
+     "Sahih al-Bukhari 5109",
+     "Sunan Abi Dawud 2243"
+    ]
+   },
+   {
+    "label": "Cousins, and an adopted son's former wife",
+    "key": [
+     "33:50",
+     "33:37"
+    ]
+   },
+   {
+    "label": "Temporary marriage (mutʿah): permitted, then forbidden",
+    "key": [
+     "Sahih Muslim 1406d",
+     "Sahih al-Bukhari 4216",
+     "Sahih al-Bukhari 5075"
+    ]
+   },
+   {
+    "label": "Exchange marriage (shighar)",
+    "key": [
+     "Sahih al-Bukhari 5112",
+     "Sahih Muslim 1416"
+    ]
+   },
+   {
+    "label": "Marrying to make her lawful to another",
+    "key": [
+     "2:230",
+     "Sunan Abi Dawud 2076",
+     "Sahih al-Bukhari 5260"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 5107": "But that is not lawful for me",
+   "33:50": "and the daughters of your paternal uncles"
+  },
+  "related": [
+   "breastfeeding-and-milk-kinship",
+   "marrying-non-muslims",
+   "marriage",
+   "divorce",
+   "polygyny"
+  ]
+ },
+ {
+  "id": "contraception",
+  "title": "Contraception and withdrawal (azl)",
+  "scope": "preventing pregnancy: what the Companions asked about withdrawal, what the Prophet answered; spacing children",
+  "aliases": [
+   "birth control",
+   "contraceptives",
+   "contraceptive pill",
+   "condoms",
+   "azl",
+   "coitus interruptus",
+   "withdrawal method",
+   "family planning",
+   "preventing pregnancy",
+   "avoid getting pregnant",
+   "spacing pregnancies",
+   "do not want more children",
+   "sterilization",
+   "vasectomy",
+   "IUD",
+   "pull out method",
+   "not ready for another baby",
+   "waiting a few years before kids",
+   "getting my tubes tied",
+   "delaying the first baby",
+   "gap between babies",
+   "married couple who want no children",
+   "using protection during sex",
+   "permanent birth control"
+  ],
+  "facets": [
+   {
+    "label": "The Companions' practice in his lifetime",
+    "key": [
+     "Sahih Muslim 1440c",
+     "Sahih al-Bukhari 5208"
+    ]
+   },
+   {
+    "label": "What the Prophet answered when asked",
+    "key": [
+     "Sahih Muslim 1439a",
+     "Sahih Muslim 1438g",
+     "Sahih Muslim 1438j"
+    ]
+   },
+   {
+    "label": "No soul decreed fails to come",
+    "key": [
+     "Sunan Ibn Majah 1926",
+     "35:11"
+    ]
+   },
+   {
+    "label": "On likening it to burying alive",
+    "key": [
+     "Sahih Muslim 1442b",
+     "Jami` at-Tirmidhi 1136"
+    ]
+   },
+   {
+    "label": "Nursing, spacing and the wish for children",
+    "key": [
+     "2:233",
+     "Sunan an-Nasa'i 3328",
+     "Sahih Muslim 1443",
+     "Sunan Abi Dawud 2050"
+    ]
+   },
+   {
+    "label": "Ending the ability to have children",
+    "key": [
+     "Sahih al-Bukhari 5071"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 1438g": "There is a man whose wife has to suckle the child",
+   "Sahih Muslim 1442b": "Then they asked him about 'azl"
+  },
+  "related": [
+   "marital-intimacy",
+   "abortion-and-the-unborn",
+   "raising-children",
+   "divine-decree",
+   "childlessness"
+  ]
+ },
+ {
+  "id": "abortion-and-the-unborn",
+  "title": "Abortion and the unborn child",
+  "scope": "not killing children for fear of poverty; the stages in the womb and the soul; compensation for a lost fetus",
+  "aliases": [
+   "abortion",
+   "terminating a pregnancy",
+   "ending a pregnancy",
+   "aborting a baby",
+   "regretting an abortion",
+   "unborn baby",
+   "fetus",
+   "foetus",
+   "unwanted pregnancy",
+   "ensoulment",
+   "when is the soul breathed in",
+   "one hundred twenty days in the womb",
+   "killing children for fear of poverty",
+   "female infanticide",
+   "girls buried alive",
+   "getting rid of a pregnancy",
+   "had an abortion and feel guilty",
+   "cannot afford to have the baby",
+   "when does a fetus have a soul",
+   "when does life begin in the womb",
+   "abortion before four months",
+   "blood money for an unborn child",
+   "burying baby daughters alive"
+  ],
+  "facets": [
+   {
+    "label": "Killing children for fear of poverty",
+    "key": [
+     "17:31",
+     "6:151",
+     "60:12",
+     "Sahih al-Bukhari 4761"
+    ]
+   },
+   {
+    "label": "The infant girl buried alive",
+    "key": [
+     "81:8",
+     "81:9",
+     "Sahih al-Bukhari 2408"
+    ]
+   },
+   {
+    "label": "The stages in the womb",
+    "key": [
+     "23:13",
+     "23:14",
+     "22:5",
+     "Sahih al-Bukhari 318"
+    ]
+   },
+   {
+    "label": "The angel sent, and the soul breathed in",
+    "key": [
+     "Sahih al-Bukhari 3208",
+     "Sahih Muslim 2645a"
+    ]
+   },
+   {
+    "label": "Compensation for a fetus lost to a blow",
+    "key": [
+     "Sahih al-Bukhari 5758",
+     "Sahih al-Bukhari 6905",
+     "Sahih al-Bukhari 6910"
+    ]
+   },
+   {
+    "label": "Repentance is open",
+    "key": [
+     "25:70",
+     "39:53"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2645a": "When forty-two nights pass",
+   "Sahih al-Bukhari 3208": "human being is put together"
+  },
+  "related": [
+   "sanctity-of-life",
+   "creation-of-humankind",
+   "contraception",
+   "daughters",
+   "losing-a-loved-one"
+  ]
+ },
+ {
+  "id": "gifts",
+  "title": "Giving and accepting gifts",
+  "scope": "giving and accepting gifts, repaying them, not taking them back, gifts and non-Muslims, a gift for life",
+  "aliases": [
+   "giving gifts",
+   "exchanging gifts",
+   "accepting a gift",
+   "refusing a gift",
+   "hadiyyah",
+   "hadiya",
+   "hibah",
+   "giving presents",
+   "taking back a gift",
+   "asking for a gift back",
+   "gift from a non-Muslim",
+   "gifts for the newlyweds",
+   "returning a gift",
+   "thanking someone for a gift",
+   "a gift for life",
+   "give gifts and love one another",
+   "expensive present from a friend",
+   "Christmas present from a neighbour",
+   "friend wants the present back",
+   "unhappy with a gift",
+   "small gift for a neighbour",
+   "thanking someone for a present",
+   "turning down a gift of perfume",
+   "present from my Christian boss",
+   "gifts bring people closer",
+   "gifts"
+  ],
+  "facets": [
+   {
+    "label": "Gifts that bring love",
+    "key": [
+     "Al-Adab Al-Mufrad 594",
+     "Sahih al-Bukhari 2566",
+     "Sahih al-Bukhari 2259"
+    ]
+   },
+   {
+    "label": "Accepting what is given",
+    "key": [
+     "Sahih al-Bukhari 2568",
+     "Sahih al-Bukhari 2576",
+     "Sahih al-Bukhari 2582",
+     "Sahih al-Bukhari 1473"
+    ]
+   },
+   {
+    "label": "Giving in return, or giving thanks",
+    "key": [
+     "Sahih al-Bukhari 2585",
+     "Jami` at-Tirmidhi 2035",
+     "Al-Adab Al-Mufrad 215"
+    ]
+   },
+   {
+    "label": "Taking a gift back",
+    "key": [
+     "Sahih al-Bukhari 2622",
+     "Sunan Abi Dawud 3539",
+     "Sahih al-Bukhari 1490"
+    ]
+   },
+   {
+    "label": "Gifts to and from non-Muslims",
+    "key": [
+     "60:8",
+     "Sahih al-Bukhari 2620",
+     "Sahih al-Bukhari 2615",
+     "Sahih al-Bukhari 2619",
+     "Sunan Abi Dawud 3057"
+    ]
+   },
+   {
+    "label": "A gift for life (ʿumrā)",
+    "key": [
+     "Sahih Muslim 1625a",
+     "Sahih al-Bukhari 2625"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2619": "I have not given it to you to wear"
+  },
+  "related": [
+   "generosity",
+   "charity",
+   "neighbors",
+   "bribery",
+   "gratitude"
+  ]
+ },
+ {
+  "id": "breastfeeding-and-milk-kinship",
+  "title": "Nursing and milk kinship",
+  "scope": "nursing for two years; the wet nurse and her wage; how many feedings make kinship, at what age, what it forbids",
+  "aliases": [
+   "how long to breastfeed",
+   "breastfeeding for two years",
+   "nursing a child",
+   "weaning a child",
+   "milk siblings",
+   "milk brother",
+   "milk sister",
+   "milk mother",
+   "foster suckling",
+   "suckling",
+   "wet nurse",
+   "rada'ah",
+   "radaa",
+   "mahram through breastfeeding",
+   "breast milk donor",
+   "milk bank",
+   "my aunt nursed me as a baby",
+   "breastfed by the same woman",
+   "my wife is my milk sister",
+   "how many feedings make milk siblings",
+   "adult breastfeeding",
+   "breastfeeding an adopted baby",
+   "stop breastfeeding before two years",
+   "marrying someone my mother breastfed",
+   "hijab in front of my milk brother",
+   "donated milk for my baby"
+  ],
+  "facets": [
+   {
+    "label": "Nursing a child for two years",
+    "key": [
+     "2:233",
+     "31:14",
+     "46:15"
+    ]
+   },
+   {
+    "label": "The wet nurse and her wage",
+    "key": [
+     "65:6",
+     "28:12",
+     "Sahih Muslim 2316"
+    ]
+   },
+   {
+    "label": "How many feedings",
+    "key": [
+     "Sahih Muslim 1451a",
+     "Sahih Muslim 1452b",
+     "Sunan an-Nasa'i 3311"
+    ]
+   },
+   {
+    "label": "The age at which nursing counts",
+    "key": [
+     "Sahih al-Bukhari 5102",
+     "Jami` at-Tirmidhi 1152",
+     "Sahih Muslim 1454",
+     "Sahih Muslim 1453a"
+    ]
+   },
+   {
+    "label": "What milk kinship forbids",
+    "key": [
+     "4:23",
+     "Sahih al-Bukhari 2646",
+     "Sahih al-Bukhari 2645",
+     "Sahih al-Bukhari 2660"
+    ]
+   },
+   {
+    "label": "What milk kinship allows",
+    "key": [
+     "Sahih al-Bukhari 5239"
+    ]
+   }
+  ],
+  "related": [
+   "who-may-not-be-married",
+   "raising-children",
+   "maintenance-and-custody",
+   "naming-and-newborns",
+   "who-may-not-fast"
+  ],
+  "at": {
+   "Sahih al-Bukhari 2646": "If so-and-so were living"
+  }
+ },
+ {
+  "id": "daughters",
+  "title": "Daughters",
+  "scope": "the reward for raising daughters and sisters well; the shame some felt at a girl's birth; the Prophet's daughters",
+  "aliases": [
+   "bringing up daughters",
+   "having daughters",
+   "daughters and no sons",
+   "birth of a girl",
+   "disappointed at having a girl",
+   "wanting a son",
+   "preferring sons over daughters",
+   "three daughters",
+   "treating my daughter",
+   "reward for raising girls",
+   "raising sisters",
+   "father and daughter",
+   "the Prophet's daughters",
+   "Fatimah and her father",
+   "raising daughters",
+   "upset the baby is a girl",
+   "family wants a boy",
+   "expecting a baby girl",
+   "pressure to have a son",
+   "family ashamed of having girls",
+   "father of three girls",
+   "spending on my daughters",
+   "single mother raising girls",
+   "playing with my little girl",
+   "girls"
+  ],
+  "facets": [
+   {
+    "label": "The reward for raising them well",
+    "key": [
+     "Sahih Muslim 2631",
+     "Sahih al-Bukhari 5995",
+     "Sahih Muslim 2630",
+     "Sunan Ibn Majah 3669",
+     "Al-Adab Al-Mufrad 79"
+    ]
+   },
+   {
+    "label": "The shame felt at a girl's birth",
+    "key": [
+     "16:58",
+     "16:59",
+     "43:17"
+    ]
+   },
+   {
+    "label": "Sons and daughters are Allah's gift",
+    "key": [
+     "42:49",
+     "42:50"
+    ]
+   },
+   {
+    "label": "Maryam, a daughter Allah accepted",
+    "key": [
+     "3:36",
+     "3:37"
+    ]
+   },
+   {
+    "label": "The Prophet with his daughters and granddaughter",
+    "key": [
+     "Sunan Abi Dawud 5217",
+     "Sahih al-Bukhari 3623",
+     "Sahih al-Bukhari 3714",
+     "Sahih al-Bukhari 516",
+     "Sahih al-Bukhari 5361"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 5361": "Shall I direct you to something better",
+   "Sahih Muslim 2630": "She then divided the date",
+   "Sunan Abi Dawud 5217": "When she came to visit him"
+  },
+  "related": [
+   "raising-children",
+   "women-in-islam",
+   "abortion-and-the-unborn",
+   "family-of-the-prophet",
+   "naming-and-newborns"
+  ]
+ },
+ {
+  "id": "marriage-proposal",
+  "title": "Proposing marriage and seeing her",
+  "scope": "seeing the one you mean to marry; not proposing over a brother's proposal; hinting to a woman in her waiting period",
+  "aliases": [
+   "proposing to a woman",
+   "khitbah",
+   "khitba",
+   "engagement",
+   "engaged couple",
+   "fiance",
+   "fiancee",
+   "seeing her before marriage",
+   "looking at a prospective wife",
+   "meeting a potential spouse",
+   "proposing to someone already engaged",
+   "breaking off an engagement",
+   "asking for her hand",
+   "suitor",
+   "rishta",
+   "woman proposing to a man",
+   "marriage proposal",
+   "seeing her photo before marriage",
+   "texting my fiance",
+   "being alone with my fiance",
+   "attraction before marriage",
+   "two men proposed to the same woman",
+   "asking a widow to marry me",
+   "girl asks a man to marry her",
+   "turning down a good man who proposed",
+   "meeting a girl for marriage"
+  ],
+  "facets": [
+   {
+    "label": "Looking at the one you mean to marry",
+    "key": [
+     "Sahih Muslim 1424a",
+     "Jami` at-Tirmidhi 1087",
+     "Sunan Abi Dawud 2082",
+     "Sunan Ibn Majah 1864"
+    ]
+   },
+   {
+    "label": "Proposing over another's proposal",
+    "key": [
+     "Sahih al-Bukhari 5142",
+     "Sahih Muslim 1414"
+    ]
+   },
+   {
+    "label": "Hinting to a woman in her waiting period",
+    "key": [
+     "2:235",
+     "Sahih al-Bukhari 5124"
+    ]
+   },
+   {
+    "label": "Offering a daughter, or oneself, in marriage",
+    "key": [
+     "28:27",
+     "Sahih al-Bukhari 5122",
+     "Sahih al-Bukhari 5120"
+    ]
+   },
+   {
+    "label": "Answering a suitor of good religion",
+    "key": [
+     "Jami` at-Tirmidhi 1084",
+     "Jami` at-Tirmidhi 1085"
+    ]
+   },
+   {
+    "label": "Lowering the gaze, and not alone together",
+    "key": [
+     "24:30",
+     "Sahih al-Bukhari 3006"
+    ]
+   }
+  ],
+  "related": [
+   "marriage",
+   "guardian-and-consent-in-marriage",
+   "mixing-of-men-and-women",
+   "waiting-period",
+   "lowering-the-gaze"
+  ]
+ },
+ {
+  "id": "marrying-non-muslims",
+  "title": "Marrying a non-Muslim",
+  "scope": "women of the People of the Book; no marriage with idolaters; when one spouse becomes Muslim before the other",
+  "aliases": [
+   "interfaith marriage",
+   "Christian wife",
+   "marrying a Christian or a Jew",
+   "marrying a Jewish woman",
+   "marrying a Hindu",
+   "marrying an atheist",
+   "marrying a kafir",
+   "Muslim woman marrying a non-Muslim man",
+   "non-Muslim husband",
+   "non-Muslim wife",
+   "my husband is not Muslim",
+   "converted but my husband did not",
+   "my wife became Muslim",
+   "marrying outside the faith",
+   "marrying a mushrik",
+   "marrying a Christian woman",
+   "in love with a non-Muslim",
+   "my boyfriend is Christian",
+   "non-Muslim girlfriend",
+   "fell in love with a Hindu",
+   "marrying a Buddhist",
+   "must he convert to marry me",
+   "converting just for marriage",
+   "I converted but my wife is Christian",
+   "Jewish girlfriend"
+  ],
+  "facets": [
+   {
+    "label": "Women of the People of the Book",
+    "key": [
+     "5:5",
+     "Sahih al-Bukhari 5285"
+    ]
+   },
+   {
+    "label": "Idolaters, until they believe",
+    "key": [
+     "2:221"
+    ]
+   },
+   {
+    "label": "A believing woman and a disbelieving man",
+    "key": [
+     "60:10",
+     "Sunan an-Nasa'i 3341"
+    ]
+   },
+   {
+    "label": "When one spouse becomes Muslim first",
+    "key": [
+     "Jami` at-Tirmidhi 1143",
+     "Sahih al-Bukhari 5286"
+    ]
+   },
+   {
+    "label": "Religion first when choosing",
+    "key": [
+     "Sahih al-Bukhari 5090"
+    ]
+   },
+   {
+    "label": "Kindness to family who are not Muslim",
+    "key": [
+     "60:8",
+     "Sahih al-Bukhari 2620",
+     "31:15"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 5286": "If a lady from the first group of pagans"
+  },
+  "related": [
+   "people-of-the-book",
+   "who-may-not-be-married",
+   "embracing-islam",
+   "marriage",
+   "non-muslims"
+  ]
+ },
+ {
+  "id": "maintenance-and-custody",
+  "title": "Support and custody after divorce",
+  "scope": "after a divorce: her housing and upkeep, the parting gift, who keeps the child, paying for its nursing",
+  "aliases": [
+   "child custody",
+   "custody battle",
+   "who gets the kids after divorce",
+   "hadanah",
+   "hizanat",
+   "child support",
+   "alimony",
+   "nafaqah after divorce",
+   "nafaqa for the children",
+   "maintenance after divorce",
+   "ex-husband does not pay",
+   "supporting my ex-wife",
+   "divorced mother and her son",
+   "parting gift for the divorced woman",
+   "housing after divorce",
+   "father paying for his children",
+   "nafaqah",
+   "nafaqa",
+   "joint custody",
+   "losing my child if I remarry",
+   "child choosing which parent to live with",
+   "where do I live after divorce",
+   "kicked out after the divorce",
+   "supporting my ex during her pregnancy",
+   "monthly payments for kids after divorce",
+   "divorce settlement",
+   "kids after we split up",
+   "compensation after divorce"
+  ],
+  "facets": [
+   {
+    "label": "Her housing and upkeep",
+    "key": [
+     "65:6",
+     "65:1",
+     "Sunan an-Nasa'i 3403",
+     "Jami` at-Tirmidhi 1180",
+     "Sahih al-Bukhari 5325"
+    ]
+   },
+   {
+    "label": "The parting gift (mutʿah)",
+    "key": [
+     "2:241",
+     "2:236",
+     "33:49"
+    ]
+   },
+   {
+    "label": "Who keeps the child",
+    "key": [
+     "Sunan Abi Dawud 2276",
+     "Sunan an-Nasa'i 3496",
+     "Sunan Abi Dawud 2278",
+     "Sunan Abi Dawud 2244"
+    ]
+   },
+   {
+    "label": "Paying for the child",
+    "key": [
+     "2:233",
+     "65:7",
+     "Sahih al-Bukhari 5364",
+     "Sunan Abi Dawud 1692"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 2278": "As for the girl, I decided",
+   "Sunan Abi Dawud 2244": "embraced Islam and his wife refused",
+   "Sahih al-Bukhari 5325": "Urwa said to Aisha"
+  },
+  "related": [
+   "divorce",
+   "waiting-period",
+   "breastfeeding-and-milk-kinship",
+   "rights-of-spouses",
+   "raising-children"
+  ]
+ }
+]

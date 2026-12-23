@@ -301,9 +301,9 @@ struct TasbihBeadsArt: View {
     @Environment(\.appearance) private var appearance
 
     private static let words: [(count: Int, arabic: String)] = [
-        (33, "سُبْحَانَ اللَّهِ"),
-        (33, "الْحَمْدُ لِلَّهِ"),
-        (34, "اللَّهُ أَكْبَرُ"),
+        (33, "سُبحَانَ اللَّهِ"),
+        (33, "الحَمدُ لِلَّهِ"),
+        (34, "اللَّهُ أَكبَرُ"),
     ]
 
     var body: some View {
@@ -471,7 +471,7 @@ struct ZakahQuarterTenthArt: View {
             .flipsForRightToLeftLayoutDirection(true)
 
             VStack(alignment: .trailing, spacing: 0) {
-                ArtArabic("رُبْعُ الْعُشْرِ", size: 15, color: accent)
+                ArtArabic("رُبعُ العُشرِ", size: 15, color: accent)
                     .frame(height: 22)
                 Text(verbatim: "1/4 \u{00D7} 1/10 = 1/40".localizedDigits)
                     .font(.system(size: 10.5, weight: .bold, design: .rounded))
@@ -592,14 +592,14 @@ struct HijriMonthsGridArt: View {
     /// The months' names in the interface language: the app's own spellings in English ("Rabi
     /// al-Awwal"), the calendar's standalone names anywhere else.
     static let names: [String] = {
-        if AppLanguage.code.hasPrefix("en") { return hijriMonths.map(\.english) }
+        if AppLanguage.code.hasPrefix("en") { return hijriMonths.map(\.english.localizedDisplay) }
         let formatter = DateFormatter()
         var calendar = Calendar(identifier: .islamicUmmAlQura)
         calendar.locale = Locale(identifier: AppLanguage.code)
         formatter.calendar = calendar
         formatter.locale = Locale(identifier: AppLanguage.code)
         let symbols = formatter.standaloneMonthSymbols ?? []
-        return symbols.count == 12 ? symbols : hijriMonths.map(\.english)
+        return symbols.count == 12 ? symbols : hijriMonths.map(\.english.localizedDisplay)
     }()
 
     var body: some View {
@@ -903,18 +903,18 @@ struct ProphetsLastBrickArt: View {
     }
 
     private static let lower = [
-        Brick(name: "Nuh", symbol: artSymbol("sailboat", or: "drop")),
-        Brick(name: "Hud", symbol: "wind"),
-        Brick(name: "Ibrahim", symbol: "flame"),
-        Brick(name: "Yusuf", symbol: "moon.stars"),
-        Brick(name: "Musa", symbol: artSymbol("water.waves", or: "drop")),
+        Brick(name: "Nūḥ", symbol: artSymbol("sailboat", or: "drop")),
+        Brick(name: "Hūd", symbol: "wind"),
+        Brick(name: "Ibrāhīm", symbol: "flame"),
+        Brick(name: "Yūsuf", symbol: "moon.stars"),
+        Brick(name: "Mūsā", symbol: artSymbol("water.waves", or: "drop")),
     ]
     private static let upper = [
-        Brick(name: "Dawud", symbol: "shield"),
-        Brick(name: "Sulayman", symbol: artSymbol("bird", or: "leaf")),
-        Brick(name: "Yunus", symbol: artSymbol("fish", or: "drop")),
-        Brick(name: "Zakariya", symbol: artSymbol("figure.and.child.holdinghands", or: "person.2")),
-        Brick(name: "\u{2018}Isa", symbol: "eye"),
+        Brick(name: "Dāwūd", symbol: "shield"),
+        Brick(name: "Sulaymān", symbol: artSymbol("bird", or: "leaf")),
+        Brick(name: "Yūnus", symbol: artSymbol("fish", or: "drop")),
+        Brick(name: "Zakariyyā", symbol: artSymbol("figure.and.child.holdinghands", or: "person.2")),
+        Brick(name: "ʿĪsā", symbol: "eye"),
     ]
     private static let course: CGFloat = 19
     private static let lastWidth: CGFloat = 78
@@ -940,7 +940,7 @@ struct ProphetsLastBrickArt: View {
         .frame(height: 2 * Self.course + 3)
         // The house stands as the hadith builds it, in every interface.
         .environment(\.layoutDirection, .leftToRight)
-        .artFrame(Text(verbatim: AppLanguage.article("A wall of bricks, each a prophet with one of his signs: Nuh's ark, Hud's wind, Ibrahim's fire, Yusuf's dream, Musa's sea, Dawud's armour, Sulayman's birds, Yunus's fish, Zakariya's son, Isa healing the blind. The last brick, at the corner, is Muhammad, peace and blessings be upon him, with the revelation he was given.")))
+        .artFrame(Text(verbatim: AppLanguage.article("A wall of bricks, each a prophet with one of his signs: Nūḥ's ark, Hūd's wind, Ibrāhīm's fire, Yūsuf's dream, Mūsā's sea, Dāwūd's armour, Sulaymān's birds, Yūnus's fish, Zakariyā's son, ʿĪsā healing the blind. The last brick, at the corner, is Muḥammad, peace and blessings be upon him, with the revelation he was given.")))
     }
 
     private func brick(_ brick: Brick, accent: Color) -> some View {
@@ -969,7 +969,7 @@ struct ProphetsLastBrickArt: View {
     }
 
     private func lastBrick(_ accent: Color) -> some View {
-        Text(verbatim: AppLanguage.article("Muhammad \u{FDFA}"))
+        Text(verbatim: AppLanguage.article("Muḥammad \u{FDFA}"))
             .font(.system(size: 9.5, weight: .bold))
             .foregroundColor(.white)
             .lineLimit(1)
@@ -1008,7 +1008,7 @@ struct PropheciesTimelineArt: View {
         Stop(name: "Badr", year: "624", kind: .fulfilled),
         Stop(name: "Makkah", year: "630", kind: .fulfilled),
         Stop(name: "Persia", year: "651", kind: .fulfilled),
-        Stop(name: "Siffeen", year: "657", kind: .fulfilled),
+        Stop(name: "Ṣiffīn", year: "657", kind: .fulfilled),
         Stop(name: "Peace", year: "661", kind: .fulfilled),
         Stop(name: "Today", year: "", kind: .now),
         Stop(name: "", year: "", kind: .awaited),
@@ -1040,7 +1040,7 @@ struct PropheciesTimelineArt: View {
         .frame(height: Self.nameRow + 3 + Self.node + 3 + 10)
         // Time runs left to right, as on the page.
         .environment(\.layoutDirection, .leftToRight)
-        .artFrame(Text(verbatim: AppLanguage.article("A timeline from the first revelation in 610: prophecies fulfilled at Badr in 624, at the return to Makkah in 630, in the end of the Persian kings in 651, in Ammar's death in 657 and al-Hasan's peace in 661, signs seen in our own day, and a dashed line on to the signs still to come.")))
+        .artFrame(Text(verbatim: AppLanguage.article("A timeline from the first revelation in 610: prophecies fulfilled at Badr in 624, at the return to Makkah in 630, in the end of the Persian kings in 651, in ʿAmmār's death in 657 and al-Ḥasan's peace in 661, signs seen in our own day, and a dashed line on to the signs still to come.")))
     }
 
     private func column(_ stop: Stop, accent: Color) -> some View {
@@ -1136,7 +1136,7 @@ struct SunnahDayDialArt: View {
         }
         .frame(height: 38)
         .environment(\.layoutDirection, .leftToRight)
-        .artFrame(Text(verbatim: AppLanguage.article("His day from midnight to midnight, the night faint and the day bright: the night prayer and Witr, the siwaak on rising, the two rak‘ahs before Fajr, DuHa, the evening remembrances, sleeping soon after Isha, and lying down on the right side.")))
+        .artFrame(Text(verbatim: AppLanguage.article("His day from midnight to midnight, the night faint and the day bright: the night prayer and Witr, the siwāk on rising, the two rakʿahs before Fajr, Duha, the evening remembrances, sleeping soon after Isha, and lying down on the right side.")))
     }
 }
 
@@ -1206,7 +1206,7 @@ struct ProvingFingerprintsArt: View {
 
 // MARK: - Arabic Alphabet
 
-/// Arabic Alphabet: a word of the ayah above it (Quran 12:2), عَرَبِيّٗا ('arabiyyan, Arabic), taken apart
+/// Arabic Alphabet: a word of the ayah above it (Quran 12:2), عَرَبِيّٗا (ʿarabiyyan, Arabic), taken apart
 /// letter by letter, each letter in the shape it has in the word, with its sound and its place. The two
 /// things the hero's message names, how a letter is written at the start, middle and end of a word and
 /// the marks that give it a vowel, both at work in one real word. Raa never joins the letter after it,
@@ -1226,7 +1226,7 @@ struct ArabicAlphabetArt: View {
     /// From the right: each letter of the word in its joined shape, with its marks, how it is said
     /// (nil for the alif, which is not read), and where in the word it stands.
     private static let parts: [(glyph: String, sound: String?, place: LocalizedStringKey)] = [
-        ("\u{0639}\u{064E}\u{0640}", "'a", "Start"),
+        ("\u{0639}\u{064E}\u{0640}", "ʿa", "Start"),
         ("\u{0640}\u{0631}\u{064E}", "ra", "End"),
         ("\u{0628}\u{0650}\u{0640}", "bi", "Start"),
         ("\u{0640}\u{064A}\u{0651}\u{0657}\u{0640}", "yyan", "Middle"),
@@ -1242,7 +1242,7 @@ struct ArabicAlphabetArt: View {
                 // The word in Latin letters, for a reader who cannot read the script yet: left out
                 // where the interface reads in Arabic script.
                 if !AppLanguage.isArabicScript {
-                    Text(verbatim: "'arabiyyan")
+                    Text(verbatim: "ʿarabiyyan")
                         .font(.system(size: 10, weight: .bold, design: .rounded))
                         .foregroundColor(accent)
                 }
@@ -1310,13 +1310,13 @@ struct TajweedPathStage: Identifiable {
     /// the card has its height from the first frame.
     static var placeholder: [TajweedPathStage] {
         [
-            TajweedPathStage(id: "read", title: "Read the letters".localizedDisplay, arabic: "القراءة",
+            TajweedPathStage(id: "read", title: "Read the letters".localizedDisplay, arabic: "القِرَاءَة",
                              lessons: 0, done: 0, chaptersDone: [false]),
-            TajweedPathStage(id: "shape", title: "Shape the letters".localizedDisplay, arabic: "المخارج والصفات",
+            TajweedPathStage(id: "shape", title: "Shape the letters".localizedDisplay, arabic: "المَخَارِجُ وَالصِّفَات",
                              lessons: 0, done: 0, chaptersDone: [false, false, false]),
-            TajweedPathStage(id: "rules", title: "Apply the rules".localizedDisplay, arabic: "الأحكام",
+            TajweedPathStage(id: "rules", title: "Apply the rules".localizedDisplay, arabic: "الأَحكَام",
                              lessons: 0, done: 0, chaptersDone: [false, false, false, false]),
-            TajweedPathStage(id: "mushaf", title: "Read the muSHaf".localizedDisplay, arabic: "الوقف والابتداء",
+            TajweedPathStage(id: "mushaf", title: "Read the muSHaf".localizedDisplay, arabic: "الوَقفُ وَالِابتِدَاء",
                              lessons: 0, done: 0, chaptersDone: [false, false]),
         ]
     }
@@ -1391,10 +1391,10 @@ struct DhikrFourWordsArt: View {
     @Environment(\.appearance) private var appearance
 
     private static let words: [(arabic: String, said: String)] = [
-        ("سُبْحَانَ اللَّهِ", "SubHaanAllah"),
-        ("الْحَمْدُ لِلَّهِ", "AlHamdulillah"),
-        ("لَا إِلَهَ إِلَّا اللَّهُ", "La ilaaha illallah"),
-        ("اللَّهُ أَكْبَرُ", "Allahu Akbar"),
+        ("سُبحَانَ اللَّهِ", "Subḥāna llāh"),
+        ("الحَمدُ لِلَّهِ", "Al-ḥamdu li-llāh"),
+        ("لَا إِلَهَ إِلَّا اللَّهُ", "Lā ilāha illā llāh"),
+        ("اللَّهُ أَكبَرُ", "Allāhu akbar"),
     ]
 
     var body: some View {
@@ -1438,9 +1438,9 @@ struct ProphetStoriesArt: View {
     @Environment(\.appearance) private var appearance
 
     private static let names = [
-        "Adam", "Idris", "Nuh", "Hud", "Salih", "Ibrahim", "Lut", "Isma‘il", "Ishaq", "Ya‘qub", "Yusuf",
-        "Ayyub", "Shu‘ayb", "Musa", "Harun", "Dhul-Kifl", "Dawud", "Sulayman", "Ilyas", "Alyasa'", "Yunus",
-        "Zakariya", "Yahya", "Isa", "Muhammad",
+        "Ādam", "Idrīs", "Nūḥ", "Hūd", "Ṣāliḥ", "Ibrāhīm", "Lūṭ", "Ismāʿīl", "Isḥāq", "Yaʿqūb", "Yūsuf",
+        "Ayyūb", "Shuʿayb", "Mūsā", "Hārūn", "Dhul-Kifl", "Dāwūd", "Sulaymān", "Ilyās", "Alyasaʿ", "Yūnus",
+        "Zakariyyā", "Yaḥyā", "ʿĪsā", "Muḥammad",
     ]
     /// Nuh, Ibrahim, Musa, 'Isa and Muhammad ﷺ: the five of firm resolve (Quran 46:35, 33:7).
     private static let firm: Set<Int> = [2, 5, 13, 23, 24]
@@ -1502,7 +1502,7 @@ struct ProphetStoriesArt: View {
         }
         .padding(.top, Self.rise)
         .environment(\.layoutDirection, .leftToRight)
-        .artFrame(Text(verbatim: AppLanguage.article("The twenty-five prophets named in the Quran along one arc of time, from Adam to Muhammad, peace and blessings be upon him. The five of firm resolve stand larger: Nuh, Ibrahim, Musa, Isa and Muhammad.")))
+        .artFrame(Text(verbatim: AppLanguage.article("The twenty-five prophets named in the Quran along one arc of time, from Ādam to Muḥammad, peace and blessings be upon him. The five of firm resolve stand larger: Nūḥ, Ibrāhīm, Mūsā, ʿĪsā and Muḥammad.")))
     }
 
     private func mark(_ index: Int, accent: Color) -> some View {
@@ -1550,9 +1550,9 @@ struct BestGenerationsArt: View {
     @Environment(\.appearance) private var appearance
 
     private static let tiers: [(name: String, words: String)] = [
-        ("SaHaabah", "My generation"),
-        ("Taabi‘oon", "Then those who follow them"),
-        ("Atbaa‘ at-Taabi‘een", "Then those who follow them"),
+        ("Ṣaḥābah", "My generation"),
+        ("Tābiʿūn", "Then those who follow them"),
+        ("Atbāʿ at-Tābiʿīn", "Then those who follow them"),
     ]
     /// The first fullest.
     private static let ink: [Double] = [1, 0.62, 0.38]
@@ -1582,7 +1582,7 @@ struct BestGenerationsArt: View {
         }
         .frame(height: 46)
         .environment(\.layoutDirection, .leftToRight)
-        .artFrame(Text(verbatim: AppLanguage.article("The three best generations as three tiers, the first the fullest: the SaHaabah, the Prophet's generation, then the Taabi‘oon who followed them, then the Atbaa' at-Taabi‘een who followed them.")))
+        .artFrame(Text(verbatim: AppLanguage.article("The three best generations as three tiers, the first the fullest: the Ṣaḥābah, the Prophet's generation, then the Tābiʿūn who followed them, then the Atbāʿ at-Tābiʿīn who followed them.")))
     }
 }
 
@@ -1694,8 +1694,8 @@ struct QuranTwoWaysArt: View {
 
     private static let stops: [(name: String, year: String)] = [
         ("Revealed", "610"),
-        ("Abu Bakr", "632"),
-        ("Uthman", "~650"),
+        ("Abū Bakr", "632"),
+        ("ʿUthmān", "~650"),
         ("Dots", "~690"),
         ("Vowels", "~770"),
         ("Today", ""),
@@ -1743,7 +1743,7 @@ struct QuranTwoWaysArt: View {
         }
         .frame(height: 46)
         .environment(\.layoutDirection, .leftToRight)
-        .artFrame(Text(verbatim: AppLanguage.article("The Quran kept two ways, side by side from its revelation in 610 to today: in the hearts, memorised in every generation, and on the page, gathered under Abu Bakr in 632, copied under Uthman around 650, given its dots around 690 and its vowel signs around 770.")))
+        .artFrame(Text(verbatim: AppLanguage.article("The Quran kept two ways, side by side from its revelation in 610 to today: in the hearts, memorised in every generation, and on the page, gathered under Abū Bakr in 632, copied under ʿUthmān around 650, given its dots around 690 and its vowel signs around 770.")))
     }
 }
 
@@ -1758,7 +1758,7 @@ struct QuranTwoWaysArt: View {
 struct SahihConditionsArt: View {
     @Environment(\.appearance) private var appearance
 
-    private static let conditions = ["Connected", "Upright", "Precise", "No shudhudh", "No \u{2018}illah"]
+    private static let conditions = ["Connected", "Upright", "Precise", "No shudhūdh", "No ʿillah"]
     private static let tick: CGFloat = 18
 
     var body: some View {
@@ -1796,7 +1796,7 @@ struct SahihConditionsArt: View {
         }
         .frame(height: 34)
         .environment(\.layoutDirection, .leftToRight)
-        .artFrame(Text(verbatim: AppLanguage.article("The five conditions of a Sahih hadith, all met: a connected chain, upright narrators, precise narrators, no irregularity and no hidden defect. Together they make it Sahih.")))
+        .artFrame(Text(verbatim: AppLanguage.article("The five conditions of a Ṣaḥīḥ hadith, all met: a connected chain, upright narrators, precise narrators, no irregularity and no hidden defect. Together they make it Ṣaḥīḥ.")))
     }
 }
 

@@ -214,7 +214,7 @@ struct AppTip: Identifiable {
     }
 
     fileprivate var searchBlob: String {
-        "\(title) \(detail) \(place) \(group)".folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+        "\(title) \(detail) \(place) \(group)".foldedForLatinSearch
     }
 }
 
@@ -232,12 +232,10 @@ enum TipCatalog {
 
     /// The area's tips grouped under their headers, in the order written below.
     static func groups(in area: TipArea, matching query: String = "") -> [(title: String, tips: [AppTip])] {
-        let terms = query
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
-            .split(separator: " ").map(String.init)
+        let terms = LatinSpelling.terms(of: query)
         var order: [String] = []
         var byGroup: [String: [AppTip]] = [:]
-        for tip in tips(in: area) where terms.allSatisfy({ tip.searchBlob.contains($0) }) {
+        for tip in tips(in: area) where terms.allSatisfy({ tip.searchBlob.containsAny(of: $0) }) {
             if byGroup[tip.group] == nil { order.append(tip.group) }
             byGroup[tip.group, default: []].append(tip)
         }
@@ -251,12 +249,10 @@ enum TipCatalog {
     /// found without first guessing which settings page owns it. Empty query = no sections, and the
     /// hub shows its ordinary six rows instead.
     static func areaMatches(matching query: String) -> [(area: TipArea, tips: [AppTip])] {
-        let terms = query
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
-            .split(separator: " ").map(String.init)
+        let terms = LatinSpelling.terms(of: query)
         guard !terms.isEmpty else { return [] }
         return TipArea.allCases.compactMap { area in
-            let hits = tips(in: area).filter { tip in terms.allSatisfy { tip.searchBlob.contains($0) } }
+            let hits = tips(in: area).filter { tip in terms.allSatisfy { tip.searchBlob.containsAny(of: $0) } }
             guard !hits.isEmpty else { return nil }
             // Same rule as a single area's list: the tip TITLED for the query leads the ones that
             // only mention it.
@@ -419,7 +415,7 @@ enum TipCatalog {
                place: InterfaceText("Adhan tab, with Show Sky on")),
         AppTip(id: "adhan.moon", area: .adhan, group: InterfaceText("THE SKY"), systemImage: "moonphase.waxing.gibbous",
                title: InterfaceText("The moon is tonight's moon"),
-               detail: InterfaceText("The moon at the foot of the sky card shows the true phase and how much of it is lit. Pick another day under the prayer list and it shows that night's moon instead."),
+               detail: InterfaceText("The moon at the foot of the sky card shows the true phase and how much of it is lit. Pick another day over the prayer times and it shows that night's moon instead."),
                place: InterfaceText("Adhan tab")),
         AppTip(id: "adhan.moon3d", area: .adhan, group: InterfaceText("THE SKY"), systemImage: "moon.circle.fill",
                title: InterfaceText("Tap the moon to hold it"),
@@ -464,8 +460,8 @@ enum TipCatalog {
                place: InterfaceText("Adhan tab")),
         AppTip(id: "adhan.otherday", area: .adhan, group: InterfaceText("THE PRAYER LIST"), systemImage: "calendar",
                title: InterfaceText("Look at any other day"),
-               detail: InterfaceText("The date picker under the prayer list shows any day's times, and its arrows step a day at a time. Compare Today sets that day beside today's, and Back to Today returns."),
-               place: InterfaceText("Adhan tab"), isAvailable: TipCatalog.outsideSimpleMode),
+               detail: InterfaceText("Tap the calendar beside PRAYER TIMES to pick any day, or step a day at a time with the arrows. Compare Today sets that day beside today's, and Back to Today returns."),
+               place: InterfaceText("Adhan tab")),
         AppTip(id: "adhan.pull", area: .adhan, group: InterfaceText("THE PRAYER LIST"), systemImage: "arrow.down.circle",
                title: InterfaceText("Pull down for a fresh location"),
                detail: InterfaceText("Pulling down on the Adhan tab takes a new GPS fix, which is what corrects the city after a flight."),
@@ -477,19 +473,19 @@ enum TipCatalog {
 
         AppTip(id: "adhan.compass", area: .adhan, group: InterfaceText("QIBLAH AND PLACE"), systemImage: "location.north.line.fill",
                title: InterfaceText("Enlarge the compass"),
-               detail: InterfaceText("Tap the row with your city and the small compass to enlarge the Qiblah compass. It then shows your coordinates and elevation, and you can feel it: light taps while you are off, firmer ones as you close in, and a distinct one within five degrees. Touch and hold the compass to see it full screen."),
+               detail: InterfaceText("Tap the small compass beside your city to enlarge it. It then shows your coordinates and elevation, and you can feel it: light taps while you are off, firmer ones as you close in, and a distinct one within five degrees. Touch and hold the compass to see it full screen."),
                place: InterfaceText("Adhan tab"), tour: true),
         AppTip(id: "adhan.copy", area: .adhan, group: InterfaceText("QIBLAH AND PLACE"), systemImage: "doc.on.doc",
                title: InterfaceText("Copy where and when you are"),
-               detail: InterfaceText("Touch and hold the city name, the coordinates, or the Hijri date to copy them."),
+               detail: InterfaceText("Touch and hold your city to copy its name, your coordinates or the Hijri date."),
                place: InterfaceText("Adhan tab")),
         AppTip(id: "adhan.citytimes", area: .adhan, group: InterfaceText("QIBLAH AND PLACE"), systemImage: "globe.europe.africa.fill",
                title: InterfaceText("Another city's prayer times"),
-               detail: InterfaceText("Tap the city pill for City Prayer Times. Star the cities you check often, compare one with your own location, and read its times in its clock or yours. It never changes your own times."),
+               detail: InterfaceText("Tap your city for City Prayer Times. Star the cities you check often, compare one with your own location, and read its times in its clock or yours. It never changes your own times."),
                place: InterfaceText("Adhan tab")),
         AppTip(id: "adhan.glance", area: .adhan, group: InterfaceText("QIBLAH AND PLACE"), systemImage: "rectangle.grid.2x2.fill",
                title: InterfaceText("Every tile is a button"),
-               detail: InterfaceText("The AT A GLANCE tiles all open something. Qiblah opens a large compass, Daylight and Fasting Window open the Prayer Calendar, Moon opens the Hijri Calendar, and Prayer Calculation and Distance From Home open their settings."),
+               detail: InterfaceText("Open At a Glance under the prayer times: its tiles all open something. Qiblah opens a large compass, Daylight and Fasting Window open the Prayer Calendar, Moon opens the Hijri Calendar, and Prayer Calculation and Distance From Home open their settings."),
                place: InterfaceText("Adhan tab"), tour: true, isAvailable: TipCatalog.outsideSimpleMode),
 
         AppTip(id: "adhan.trackerhold", area: .adhan, group: InterfaceText("THE PRAYER TRACKER"), systemImage: "checkmark.circle.fill",
@@ -666,11 +662,11 @@ enum TipCatalog {
     private static let quran: [AppTip] = [
         AppTip(id: "quran.testmode", area: .quran, group: InterfaceText("READING"), systemImage: "eye.slash",
                title: InterfaceText("Test Mode: recite from memory"),
-               detail: InterfaceText("Test Mode, under the book button at the top of the reader, hides the Quran's text in both readers until you tap an ayah, so you can recite from memory and check yourself. Its settings choose whether the Arabic alone or everything hides, whether a tap shows one ayah or everything before it too, and whether Reveal as It's Recited uncovers each ayah as the reciter reaches it. Hide All Again, in the same menu, starts over."),
-               place: InterfaceText("Quran reader, book button at the top"), destination: .quranPage(.testMode), tour: true, card: (InterfaceText("Test Mode"), InterfaceText("Hide the text, recite from memory, tap an ayah to check."))),
+               detail: InterfaceText("Test Mode, under the surah's name at the top of the reader, hides the Quran's text in both readers until you tap an ayah, so you can recite from memory and check yourself. Its settings choose whether the Arabic alone or everything hides, whether a tap shows one ayah or everything before it too, and whether Reveal as It's Recited uncovers each ayah as the reciter reaches it. Hide All Again, in the same menu, starts over."),
+               place: InterfaceText("Quran reader, surah's name at the top"), destination: .quranPage(.testMode), tour: true, card: (InterfaceText("Test Mode"), InterfaceText("Hide the text, recite from memory, tap an ayah to check."))),
         AppTip(id: "quran.menushortcuts", area: .quran, group: InterfaceText("READING"), systemImage: "hand.tap.fill",
                title: InterfaceText("Hold a button for a shortcut"),
-               detail: InterfaceText("Double tap an ayah's text, anywhere off a word, to play just that ayah. Tap its play button for Choose Reciter, Repeat Ayah, Play From Ayah and Play This Ayah, or hold it for a custom range. Hold its ellipsis to share. The reader's own play button at the bottom opens its menu on a tap; hold it for a custom range (Choose Reciter, in a riwayah other than Hafs). Hadith ellipsis buttons share on a hold too. Every menu opens the moment you tap it. With VoiceOver, use the named actions or the menu."),
+               detail: InterfaceText("Double tap an ayah's text, anywhere off a word, to play just that ayah. Its ellipsis opens a short menu with Play This, Custom Range and Word by Word, and More Actions there holds the rest, like Repeat Ayah and Play From Ayah. Hold the ellipsis to share. The reader's own play button at the bottom opens its menu on a tap; hold it for a custom range (Choose Reciter, in a riwayah other than Hafs). Hadith ellipsis buttons share on a hold too. Every menu opens the moment you tap it. With VoiceOver, use the named actions or the menu."),
                place: InterfaceText("Ayah and hadith controls"), isAvailable: { hasMenuShortcuts }),
         AppTip(id: "quran.pinchzoom", area: .quran, group: InterfaceText("READING"), systemImage: "plus.magnifyingglass",
                title: InterfaceText("Pinch an ayah to zoom in"),
@@ -704,8 +700,8 @@ enum TipCatalog {
                place: InterfaceText("Quran reader"), tour: true),
         AppTip(id: "quran.modes", area: .quran, group: InterfaceText("MOVING AROUND"), systemImage: "book",
                title: InterfaceText("Pages or a list, same place"),
-               detail: InterfaceText("The book button at the top of the reader switches between List, Pages and Printed PDF, and keeps you on the same ayah. In the list, the small letters under them make the Arabic or the English smaller and larger, and the menu stays open while you try sizes."),
-               place: InterfaceText("Quran reader, book button at the top")),
+               detail: InterfaceText("Tap the surah's name at the top of the reader to switch between List, Pages and Printed PDF, and stay on the same ayah. In the list, the small letters under Reading Options make the Arabic or the English smaller and larger, and the menu stays open while you try sizes."),
+               place: InterfaceText("Quran reader, surah's name at the top")),
         AppTip(id: "quran.wheel", area: .quran, group: InterfaceText("MOVING AROUND"), systemImage: "number",
                title: InterfaceText("Jump to a page or a juz"),
                detail: InterfaceText("In page mode, tap the page or juz number at the foot of the page for a wheel, and the keyboard icon inside it to type the number instead."),
@@ -716,8 +712,8 @@ enum TipCatalog {
                place: InterfaceText("Quran reader, page mode"), tour: true),
         AppTip(id: "quran.pdf", area: .quran, group: InterfaceText("MOVING AROUND"), systemImage: "doc.richtext",
                title: InterfaceText("Read the printed mushaf"),
-               detail: InterfaceText("Tap the book button at the top of the reader and choose Printed PDF, wherever that riwayah's mushaf is included. Appearance, in the same menu, sets its lighting: Automatic, Light, or Dark."),
-               place: InterfaceText("Quran reader, book button at the top")),
+               detail: InterfaceText("Tap the surah's name at the top of the reader and choose Printed PDF, wherever that riwayah's mushaf is included. Appearance, under Reading Options in the same menu, sets its lighting: Automatic, Light, or Dark."),
+               place: InterfaceText("Quran reader, surah's name at the top")),
         AppTip(id: "quran.pinch", area: .quran, group: InterfaceText("MOVING AROUND"), systemImage: "plus.magnifyingglass",
                title: InterfaceText("Pinch a page to magnify it"),
                detail: InterfaceText("Pinch a mushaf page to zoom into it, up to five times its size."),
@@ -765,12 +761,12 @@ enum TipCatalog {
                place: InterfaceText("Quran reader, ayah actions")),
 
         AppTip(id: "quran.legend", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "circle.hexagongrid.fill",
-               title: InterfaceText("The Legend pill does two things"),
-               detail: InterfaceText("Tap the row of colored dots for the full tajweed guide. Touch and hold it for a quick reminder of what the colors mean. With tajweed colors and theme highlights both off, the dots turn grey and a tap opens the switches that bring them back."),
+               title: InterfaceText("The Legend button does two things"),
+               detail: InterfaceText("Tap the ring of colored dots at the bottom of the reader for the full tajweed guide. Touch and hold it for a quick reminder of what the colors mean. With tajweed colors and theme highlights both off, the dots turn grey and a tap opens the switches that bring them back."),
                place: InterfaceText("Quran reader"), tour: true),
         AppTip(id: "quran.tajweedcolors", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "eyedropper.halffull",
                title: InterfaceText("Choose your own tajweed colors"),
-               detail: InterfaceText("Open the tajweed guide from the reader's Legend pill, or from Customize Tajweed Colors in Quran Settings. Under More Detail, tap a rule's card to show or hide that rule, and use the color well on the card to recolor it."),
+               detail: InterfaceText("Open the tajweed guide from the reader's Legend button, or from Customize Tajweed Colors in Quran Settings. Under More Detail, tap a rule's card to show or hide that rule, and use the color well on the card to recolor it."),
                place: InterfaceText("Quran Settings, Arabic Text"), destination: .quranPage(.arabicText), card: (InterfaceText("Your Tajweed Colors"), InterfaceText("Show, hide, and recolor every tajweed rule."))),
         AppTip(id: "quran.compare", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "rectangle.split.2x1",
                title: InterfaceText("Compare the riwayat"),
@@ -853,16 +849,16 @@ enum TipCatalog {
 
         AppTip(id: "quran.swipe", area: .quran, group: InterfaceText("THE QURAN TAB"), systemImage: "hand.draw.fill",
                title: InterfaceText("Swipe a surah"),
-               detail: InterfaceText("Swipe a surah right to favorite it and left to play it. Touch and hold for View Fullscreen, Share Surah, Play Random Ayah, and Add to Queue."),
+               detail: InterfaceText("Swipe a surah right to favorite it and left to play it. Touch and hold for Full Screen, Share Surah, Play Random Ayah, and Add to Queue."),
                place: InterfaceText("Quran tab"), tour: true),
         AppTip(id: "quran.tiles", area: .quran, group: InterfaceText("THE QURAN TAB"), systemImage: "square.grid.3x3.fill",
                title: InterfaceText("Hold a tile for its menu"),
-               detail: InterfaceText("In any grid, a tap opens the tile and a touch and hold opens its menu. The small star in a tile's corner favorites it without opening it."),
+               detail: InterfaceText("In any grid, a tap opens the tile and a touch and hold opens its menu. In a surah's menu, Favorite keeps it under Favorites and puts a star in the tile's corner."),
                place: InterfaceText("Quran tab, grid view")),
         AppTip(id: "quran.sort", area: .quran, group: InterfaceText("THE QURAN TAB"), systemImage: "arrow.up.arrow.down",
                title: InterfaceText("Eleven ways to sort"),
-               detail: InterfaceText("The sort menu orders the surahs by revelation, by juz, by page, by their length in ayahs, pages, words, or letters, and by the sajdahs and the broken letters they carry. Its Khatm mode tracks a full reading and marks ayahs as you read them."),
-               place: InterfaceText("Quran tab")),
+               detail: InterfaceText("The button beside Surahs orders them by revelation, by juz, by page, by their length in ayahs, pages, words, or letters, and by the sajdahs and the broken letters they carry. The arrow lit on it, up or down, is the order, and its menu switches between Ascending and Descending. Its Khatm mode tracks a full reading and marks ayahs as you read them."),
+               place: InterfaceText("Quran tab, beside Surahs")),
         AppTip(id: "quran.planner", area: .quran, group: InterfaceText("THE QURAN TAB"), systemImage: "calendar.badge.clock",
                title: InterfaceText("Plan a khatm, or a revision"),
                detail: InterfaceText("The Quran Planner, a button under YOUR SUMMARY at the top of the Quran tab, holds two plans. Khatm sets a finish of one, two, or three months and recomputes each day's amount from what is left, so a missed day is absorbed. Revision keeps a juz range or chosen surahs in rotation, revised in full every week, two weeks, or month, with Continue Revising and Mark as Revised. One Daily Reminder covers both."),
@@ -877,8 +873,8 @@ enum TipCatalog {
                place: InterfaceText("Quran Settings, Highlight Themes"), destination: .quranPage(.highlightThemes), card: (InterfaceText("Highlight Themes"), InterfaceText("Passages washed in the color of what they speak about."))),
         AppTip(id: "quran.shuffleaotd", area: .quran, group: InterfaceText("THE QURAN TAB"), systemImage: "shuffle",
                title: InterfaceText("Another Ayah of the Day"),
-               detail: InterfaceText("The shuffle beside today's Ayah of the Day picks a different one, and the Today pill gathers the ayah, word, hadith, dua, and reminder of the day on one screen."),
-               place: InterfaceText("Quran tab, Your Summary"), isAvailable: TipCatalog.outsideSimpleMode),
+               detail: InterfaceText("Touch and hold the Ayah of the Day to shuffle it for a different one or hide it for today. Today, in the ⋯ menu, gathers the ayah, word, hadith, dua, and reminder of the day on one screen."),
+               place: InterfaceText("Quran tab, Your Summary")),
         AppTip(id: "quran.share", area: .quran, group: InterfaceText("THE QURAN TAB"), systemImage: "photo.fill",
                title: InterfaceText("Share an ayah as an image"),
                detail: InterfaceText("Share Ayah makes an image or plain text, with your choice of font and backdrop, tajweed colors, your note, and the ayah's details."),
@@ -919,7 +915,7 @@ enum TipCatalog {
                place: InterfaceText("Hadith reader"), tour: true),
         AppTip(id: "hadith.swipe", area: .hadith, group: InterfaceText("SAVING"), systemImage: "hand.draw.fill",
                title: InterfaceText("Swipe a book or a chapter"),
-               detail: InterfaceText("Swipe right to favorite it. Touch and hold for View Fullscreen and for sharing the book or the whole chapter."),
+               detail: InterfaceText("Swipe right to favorite it. Touch and hold for Full Screen and for sharing the book or the whole chapter."),
                place: InterfaceText("Hadith tab")),
         AppTip(id: "hadith.asks", area: .hadith, group: InterfaceText("SAVING"), systemImage: "checkmark.shield.fill",
                title: InterfaceText("It asks before removing"),
@@ -936,7 +932,7 @@ enum TipCatalog {
                place: InterfaceText("Hadith tab, search"), tour: true),
         AppTip(id: "hadith.semantic", area: .hadith, group: InterfaceText("SEARCH"), systemImage: "sparkles",
                title: InterfaceText("Search by meaning"),
-               detail: InterfaceText("Search also matches by meaning across all 20 collections, on your device, so \u{201C}controlling anger\u{201D} finds narrations that never say those words."),
+               detail: InterfaceText("Search also matches by meaning across every collection, on your device, so \u{201C}controlling anger\u{201D} finds narrations that never say those words."),
                place: InterfaceText("Hadith tab, search"), tour: true),
         AppTip(id: "hadith.crosslanguage", area: .hadith, group: InterfaceText("SEARCH"), systemImage: "character.bubble.fill",
                title: InterfaceText("One language lights the other"),
@@ -1097,7 +1093,7 @@ enum TipCatalog {
                place: InterfaceText("Islam tab, Tajweed Course"), isAvailable: { shipsQuran }),
         AppTip(id: "islam.names", area: .islam, group: InterfaceText("LEARNING"), systemImage: "signature",
                title: InterfaceText("A Name, full screen"),
-               detail: InterfaceText("Tap a Name of Allah in the grid, or choose View Fullscreen from any row's menu, to fill the screen with it. Tap a name's number badge to favorite it, and the shuffle in the header to land on one at random."),
+               detail: InterfaceText("Tap a Name of Allah in the grid, or choose Full Screen from any row's menu, to fill the screen with it. Tap a name's number badge to favorite it, and the shuffle in the header to land on one at random."),
                place: InterfaceText("Islam tab, 99 Names of Allah"), tour: true, isAvailable: TipCatalog.outsideSimpleMode),
         AppTip(id: "islam.pictures", area: .islam, group: InterfaceText("LEARNING"), systemImage: "chart.pie.fill",
                title: InterfaceText("See it drawn"),
@@ -1270,7 +1266,7 @@ enum TipCatalog {
                place: InterfaceText("Everywhere"), tour: true, isAvailable: TipCatalog.outsideSimpleMode),
         AppTip(id: "app.hold", area: .app, group: InterfaceText("FINDING THINGS"), systemImage: "hand.tap.fill",
                title: InterfaceText("Touch and hold is worth trying"),
-               detail: InterfaceText("Most rows, cards, tiles, and images answer a touch and hold with a menu: Copy, Share, Favorite, View Fullscreen, or Scroll To."),
+               detail: InterfaceText("Most rows, cards, tiles, and images answer a touch and hold with a menu: Copy, Share, Favorite, Full Screen, or Scroll To."),
                place: InterfaceText("Everywhere"), tour: true),
         AppTip(id: "app.menushortcuts", area: .app, group: InterfaceText("FINDING THINGS"), systemImage: "ellipsis.circle.fill",
                title: InterfaceText("Hold the ⋯ menu"),
@@ -1333,7 +1329,7 @@ enum TipCatalog {
 
         AppTip(id: "app.themes", area: .app, group: InterfaceText("HOW IT LOOKS"), systemImage: "paintpalette.fill",
                title: InterfaceText("Reading themes"),
-               detail: InterfaceText("Beyond light and dark there are Gray and Sepia themes, and under Custom Colors a background color of your own, with any accent color to match."),
+               detail: InterfaceText("Beyond light and dark there are Gray and Sepia themes, and under Custom Colors a background color of your own, with any accent color to match. Multicolor, the default, gives each tab a color of its own."),
                place: InterfaceText("Settings tab, Appearance"), destination: .appearance, card: (InterfaceText("Reading Themes"), InterfaceText("Gray, Sepia, or a background color of your own."))),
         AppTip(id: "app.classic", area: .app, group: InterfaceText("HOW IT LOOKS"), systemImage: "square.on.square",
                title: InterfaceText("Show Liquid Glass"),
@@ -1341,7 +1337,7 @@ enum TipCatalog {
                place: InterfaceText("Settings tab, Appearance, Look and Feel"), destination: .appearancePage(.lookAndFeel), isAvailable: { hasLiquidGlass }),
         AppTip(id: "app.glow", area: .app, group: InterfaceText("HOW IT LOOKS"), systemImage: "sun.haze.fill",
                title: InterfaceText("The glow at the top"),
-               detail: InterfaceText("Top Accent Glow washes the top of each screen in your accent color. Al-Islam Glow paints it yellow and green instead, and turning it off gives a flat background."),
+               detail: InterfaceText("Top Accent Glow washes the top of each screen in its color, and turning it off gives a flat background. With one accent color, Al-Islam Glow paints it yellow and green instead."),
                place: InterfaceText("Settings tab, Appearance, Custom Colors"), destination: .appearancePage(.customColors)),
         AppTip(id: "app.launchtab", area: .app, group: InterfaceText("HOW IT LOOKS"), systemImage: "rectangle.portrait.and.arrow.forward",
                title: InterfaceText("Choose the tab the app opens on"),
@@ -1708,7 +1704,8 @@ struct TipsTourView: View {
             TourPager(ids: cards.map(\.id), onFinish: { dismiss() }) { index in
                 let tip = cards[index]
                 TourCard(systemImage: tip.systemImage, tint: tip.area.tint, secondaryTint: tip.area.secondaryTint,
-                         index: index, count: cards.count, title: tip.title, detail: tip.detail, place: tip.place)
+                         index: index, count: cards.count, title: tip.title, detail: tip.detail,
+                         place: InterfaceText(display: tip.place, english: tip.english.place))
             }
             .navigationTitle(title ?? area.tourTitle)
             .navigationBarTitleDisplayMode(.inline)
@@ -1811,7 +1808,9 @@ struct TourCard: View {
     let count: Int
     let title: String
     let detail: String
-    let place: String
+    let place: InterfaceText
+    /// The part of that page the card is about, for its picture.
+    var spot: PlacePicture.Spot? = nil
     var status: AnyView? = nil
     var actions: [Action] = []
 
@@ -1820,8 +1819,18 @@ struct TourCard: View {
         // indicator says there is more to scroll to.
         ScrollView(showsIndicators: dynamicTypeSize.isAccessibilitySize) {
             VStack(spacing: 18) {
-                AccentIconChip(systemImage: systemImage, tint: tint, secondaryTint: secondaryTint, size: 92)
-                    .padding(.top, 28)
+                // Where it is, drawn, with the card's own symbol standing on its edge; the symbol alone where
+                // the place is no screen of the app.
+                if let picture = PlacePicture(place: place, spot: spot, symbol: systemImage, tint: tint) {
+                    picture
+                        // Low enough that the phone's own tab bar shows whole above the symbol.
+                        .padding(.bottom, 46)
+                        .overlay(alignment: .bottom) { AccentIconChip(systemImage: systemImage, tint: tint, secondaryTint: secondaryTint, size: 56) }
+                        .padding(.top, 14)
+                } else {
+                    AccentIconChip(systemImage: systemImage, tint: tint, secondaryTint: secondaryTint, size: 92)
+                        .padding(.top, 28)
+                }
 
                 Text("\(index + 1) of \(count)")
                     .font(.caption.weight(.semibold))
@@ -1838,7 +1847,7 @@ struct TourCard: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Label(place, systemImage: "mappin.and.ellipse")
+                Label(place.display, systemImage: "mappin.and.ellipse")
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(appearance.accent)
                     .padding(.vertical, 7)

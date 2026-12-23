@@ -116,9 +116,9 @@ extension Settings {
                     return "\(arabic) \(String(localized: "(default)"))"
                 }
                 if omitsDefaultSuffix, label.hasSuffix(" (default)") {
-                    return String(label.dropLast(" (default)".count))
+                    return String(label.dropLast(" (default)".count)).markedName
                 }
-                return label
+                return label.markedName
             }
         }
 
@@ -344,13 +344,13 @@ extension Settings {
         static func narratorSortKey(_ option: Option) -> String {
             let label = option.displayLabel(omitsDefaultSuffix: true)
             var narrator = label
-            for separator in [" an ", " \u{0639}\u{064E}\u{0646}"] {
+            for separator in [" \u{02BF}an ", " an ", " \u{0639}\u{064E}\u{0646}"] {
                 if let range = label.range(of: separator) {
                     narrator = String(label[..<range.lowerBound])
                     break
                 }
             }
-            let lower = narrator.lowercased()
+            let lower = narrator.foldingLatinDiacritics.lowercased()
             for prefix in ["al-", "ad-", "as-", "\u{0627}\u{0644}"] where lower.hasPrefix(prefix) {
                 return String(lower.dropFirst(prefix.count))
             }

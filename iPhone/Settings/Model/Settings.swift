@@ -221,6 +221,7 @@ enum AdhanWidgetKind: String, CaseIterable {
     case PrayerRingLockWidget
     case PrayerWaveWidget
     case LockScreen2Widget
+    case CurrentNextTimesWidget
     case NextPrayerProgressWidget
     case PrayerRowLockWidget
     case LockScreen3Widget
@@ -356,17 +357,17 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // And the Adhan tab's sky background and Compact Rows, on for everyone, once (2026-12-19).
         Settings.adoptSkyAndCompactRowsOnce()
 
-        let storedAccent = AccentColor(rawValue: appGroupUserDefaults?.string(forKey: "accentColor") ?? AppIdentifiers.mainColorString) ?? AppIdentifiers.mainColor
+        let storedAccent = appGroupUserDefaults?.string(forKey: "accentColor").flatMap(AccentColor.init) ?? AppIdentifiers.defaultAccent
         self.accentColor = storedAccent
         self.customAccentColorHex = appGroupUserDefaults?.string(forKey: "customAccentColorHex") ?? "34C759"
         self.customBackgroundColorHex = appGroupUserDefaults?.string(forKey: "customBackgroundColorHex") ?? "1C1C1E"
 
-        // The Al-Islam glow defaults ON, but only makes sense on the DEFAULT accent. An existing
+        // The Al-Islam glow defaults ON, but only makes sense on the app's OWN look. An existing
         // install that already moved to another accent gets no accent-CHANGE event to auto-disable
         // it (see `accentColor.didSet`), so the very first launch with no stored choice seeds it
         // off for them - exactly what the didSet would have done had this shipped earlier.
         if UserDefaults.standard.object(forKey: "alIslamGlow") == nil,
-           storedAccent != AppIdentifiers.mainColor {
+           !storedAccent.isAppsOwn {
             UserDefaults.standard.set(false, forKey: "alIslamGlow")
         }
 
@@ -1150,7 +1151,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     private static let sharedAppGroupPreferences: [AppGroupPreference] = [
         AppGroupPreference(
             key: "accentColor", backedUp: true, watch: .both,
-            read: { $0?.string(forKey: "accentColor") ?? AppIdentifiers.mainColorString },
+            read: { $0?.string(forKey: "accentColor") ?? AppIdentifiers.defaultAccent.rawValue },
             current: { $0.accentColor.rawValue },
             assign: { settings, value in
                 guard let raw = value as? String, let accent = AccentColor(rawValue: raw), accent != settings.accentColor else { return false }
@@ -1399,6 +1400,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // air (FlightMode.swift): location, like the plan itself.
         "flightAirportBannerDue", "flightAirportVisit", "flightAirportSure", "flightIgnoredAirportBanners",
         "flightGroundSightings", "flightLastAloft", "flightEndedPlan", "flightLostDeclinedUntil",
+        "flightFinished", "flightStartDeclinedUntil", "flightLandedAt",
         // The last Apple Weather reading for the sky (SkyWeather.swift): this place, this hour.
         "skyWeather",
         // Which translation's text was fetched onto this device, when its version was last looked up, and whether
@@ -1427,6 +1429,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // (`TrackerWidgetBridge.publishNow`): rebuilt from the tracker itself on every write and every
         // launch, so a backup carries the tracker and never this copy of it.
         "trackerWidgetState",
+        // A yes given to the Rakah Counter's question on the watch, on its way to the tracker
+        // (RakahTrackerLink.swift): the watch's short outbox, the stamps this phone already took, and
+        // the payload's name. The tracker itself is what a backup carries.
+        "rakahWatchAnswers", "rakahWatchAnswersSeen", "watchRakahAnswers",
         // Whether a recitation is playing on this phone right now, mirrored into the app group for the
         // Control Center toggle (`QuranPlayer.mirrorPlaybackStateForControls`): live state, and a restore
         // onto another phone would show that phone's toggle playing.
@@ -1641,12 +1647,12 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             guard Self.isAppProcess else { return }
             appGroupUserDefaults?.setValue(accentColor.rawValue, forKey: "accentColor")
             markExplicitlySet("accentColor")
-            // The Al-Islam glow rides the DEFAULT accent: it's on out of the box, but the moment the
-            // user picks any other accent it switches off so the glow follows their color instead of
-            // clashing with it. One-way only - coming back to the default never re-enables it; that
-            // takes the Appearance toggle. (Compared against `AppIdentifiers.mainColor`, not a
-            // hardcoded green: companion apps ship different default accents.)
-            if oldValue == AppIdentifiers.mainColor, accentColor != AppIdentifiers.mainColor {
+            // The Al-Islam glow rides the app's OWN look (`AccentColor.isAppsOwn`: Multicolor and the
+            // main color): it's on out of the box, but the moment the user picks any other accent it
+            // switches off so the glow follows their color instead of clashing with it. One-way only:
+            // coming back never re-enables it; that takes the Appearance toggle. (The main color, not
+            // a hardcoded green: companion apps ship different ones.)
+            if oldValue.isAppsOwn, !accentColor.isAppsOwn {
                 alIslamGlow = false
             }
             // Every widget renders in the accent, so a change must repaint them. Owned here (not an
@@ -4358,11 +4364,16 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         cleanSearch(silentFold, whitespace: whitespace).removingAlifWiqayaForSearch
     }
 
-    /// The transliteration's search twin. The natural-reading scheme the ayahs carry doubles long
-    /// vowels ("Rahmaanir Raheem", "Qaiyoom") and joins particles with hyphens ("wa-laa"), so a
-    /// reader who types "rahman" or "raheem" the short way would miss. The index keeps BOTH the
-    /// plain fold and this one; the query is never folded, so English words ("book", "see") are
-    /// untouched.
+    /// Both spellings of a recited line that a search reads: the way it is typed with its long vowels
+    /// doubled ("bismil laahir rahmaanir raheem", `LatinSpelling.recited`) and with them single.
+    func transliterationSearchLanes(_ line: String) -> String {
+        let typed = LatinSpelling.recited(line)
+        return cleanSearch(typed) + " " + foldedTransliterationForSearch(typed)
+    }
+
+    /// The second of those two: long vowels single, so a reader who types "rahman" or "raheem" finds the
+    /// ayah. The query is never folded, so English words ("book", "see") are untouched. `text` is a line
+    /// that has been through `LatinSpelling.recited`.
     func foldedTransliterationForSearch(_ text: String) -> String {
         var folded = cleanSearch(text)
         for (long, short) in [("aa", "a"), ("ee", "i"), ("ii", "i"), ("oo", "u"), ("uu", "u")] {
@@ -4858,9 +4869,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("showAccentGlow") var showAccentGlow: Bool = true
 
     /// Colors that wash with Al-Islam's brand yellow-and-green instead of the accent. ON by default -
-    /// it IS the app's signature look on the default accent - and auto-disabled the moment the accent
-    /// leaves the default (see `accentColor.didSet`); from there only the Appearance toggle brings it
-    /// back.
+    /// it IS the app's signature look on its main color - and auto-disabled the moment the accent
+    /// leaves the app's own (see `accentColor.didSet`); from there only the Appearance toggle brings it
+    /// back. Under Multicolor each tab glows in its own color, and this one in the Islam tab and Settings
+    /// alone (`AccentGlowOverlay`), whatever the switch says.
     @Setting("alIslamGlow") var alIslamGlow: Bool = true
 
     @Setting("colorSchemeString") var colorSchemeString: String = "system"

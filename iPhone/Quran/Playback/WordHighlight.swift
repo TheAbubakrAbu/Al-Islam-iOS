@@ -189,6 +189,13 @@ enum QuranWords {
         return found
     }
 
+    /// The other way: which word token `token` of `text` is. Nil for a token with no letter (a standalone ۞).
+    static func wordIndex(ofToken token: Int, in text: String) -> Int? {
+        let tokens = WordTokens.tokens(in: text)
+        guard tokens.indices.contains(token), tokens[token].unicodeScalars.contains(where: isArabicLetter) else { return nil }
+        return tokens[..<token].filter { $0.unicodeScalars.contains(where: isArabicLetter) }.count
+    }
+
     /// The range of word `index` inside `ayahRange` of a page's text (the mushaf composer's run for
     /// one ayah: its words, then its number ornament, which carries no letter and is skipped), when
     /// the run has exactly `count` words.
@@ -752,9 +759,9 @@ struct WordByWordMenuLabel: View {
 
     var body: some View {
         if player.isPlaying(surah: surah, ayah: ayah) {
-            Label("Stop Word by Word", systemImage: "stop.circle")
+            Label("Stop", systemImage: "stop.circle")
         } else {
-            Label("Play Word by Word", systemImage: "text.word.spacing")
+            Label("Word by Word", systemImage: "text.word.spacing")
         }
     }
 }

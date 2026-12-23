@@ -177,8 +177,8 @@ struct TajweedInMushafView: View {
 
                     TajweedWordCard(String(localized: "Sukoon or no sukoon"), words: [
                         TajweedWord("مِنۡ", "min", note: String(localized: "Noon has sukun: pronounce clearly")),
-                        TajweedWord("مَن يَقُولُ", "may-yaqul", note: String(localized: "No sukun on ن: merge (idghaam)")),
-                        TajweedWord("عَلِيمٌ", "'alimun", note: String(localized: "Tanween and no visible sukun: apply the rule")),
+                        TajweedWord("مَن يَقُولُ", "may-yaqūlu", note: String(localized: "No sukun on ن: merge (idghaam)")),
+                        TajweedWord("عَلِيمٌ", "ʿalīmun", note: String(localized: "Tanween and no visible sukun: apply the rule")),
                     ], size: 23)
 
                     ArticleParagraph(verbatim: String(localized: "If there is no sukun, the sound does not pass quickly."))
@@ -219,7 +219,7 @@ struct TajweedInMushafView: View {
                         TajweedWord("بًا", "ban"),
                         TajweedWord("بٌ", "bun"),
                         TajweedWord("بٍ", "bin"),
-                        TajweedWord("قُرۡءَانًا عَرَبِيًّا", "quraanan arabiyyan"),
+                        TajweedWord("قُرۡءَانًا عَرَبِيًّا", "qurʾānan ʿarabiyyan"),
                     ])
 
                     ArticleParagraph(verbatim: String(localized: "You hear a full, clear \"n\" sound."))
@@ -230,8 +230,8 @@ struct TajweedInMushafView: View {
 
                     TajweedWordCard(String(localized: "Staggered: do not pronounce the noon normally"), words: [
                         TajweedWord("أُمَّةٞ قَدۡ", "ummatun(g) qad", note: String(localized: "Special dammatayn: hidden noon with ghunnah")),
-                        TajweedWord("صِرَٰطٖ مُّسۡتَقِيمٖ", "siraatim-mustaqeem", note: String(localized: "Special kasratayn: merged into the mim")),
-                        TajweedWord("أُمَّةٗ وَسَطٗا", "ummataw-wasatan", note: String(localized: "Special fathatayn: idghaam with ghunnah")),
+                        TajweedWord("صِرَٰطٖ مُّسۡتَقِيمٖ", "ṣirāṭim-mustaqīm", note: String(localized: "Special kasratayn: merged into the mim")),
+                        TajweedWord("أُمَّةٗ وَسَطٗا", "ummataw-wasaṭan", note: String(localized: "Special fathatayn: idghaam with ghunnah")),
                     ], stacked: true, size: 23)
 
                     TajweedKeyLine(String(localized: "The mushaf is telling you: do not pronounce the nun normally here."), systemImage: "exclamationmark.circle.fill")
@@ -244,14 +244,14 @@ struct TajweedInMushafView: View {
 
                     TajweedWordCard(String(localized: "A. Sukoon on laam (qamariyyah)"), words: [
                         TajweedWord("ٱلۡقَمَر", "al-qamar"),
-                        TajweedWord("ٱلۡكِتَٰب", "al-kitab"),
-                        TajweedWord("ٱلۡهُدَىٰ", "al-huda"),
+                        TajweedWord("ٱلۡكِتَٰب", "al-kitāb"),
+                        TajweedWord("ٱلۡهُدَىٰ", "al-hudā"),
                     ])
 
                     TajweedWordCard(String(localized: "B. No sukun on laam (shamsiyyah)"), note: String(localized: "The laam merges into the next letter."), words: [
                         TajweedWord("ٱلشَّمۡس", "ash-shams"),
-                        TajweedWord("ٱلنَّاس", "an-nas"),
-                        TajweedWord("ٱلرَّحۡمَٰن", "ar-rahman"),
+                        TajweedWord("ٱلنَّاس", "an-nās"),
+                        TajweedWord("ٱلرَّحۡمَٰن", "ar-raḥmān"),
                     ])
 
                     TajweedKeyLine(String(localized: "If you do not see a sukun, the laam is not read."), systemImage: "eye.fill")
@@ -329,10 +329,10 @@ struct TajweedMakharijView: View {
                                      title: String(localized: "Key Notes"))
 
                     TajweedWordCard(String(localized: "Throat letters in words"), words: [
-                        TajweedWord("أَحَد", "ahad"),
-                        TajweedWord("نَعۡبُدُ", "na'-bu-du"),
-                        TajweedWord("غَفُور", "ghafur"),
-                        TajweedWord("خَالِد", "khalid"),
+                        TajweedWord("أَحَد", "aḥad"),
+                        TajweedWord("نَعۡبُدُ", "naʿ-bu-du"),
+                        TajweedWord("غَفُور", "ghafūr"),
+                        TajweedWord("خَالِد", "khālid"),
                     ])
 
                     TajweedFix(wrong: String(localized: "Replacing ع with أ"), right: String(localized: "Clear throat engagement"))
@@ -352,8 +352,8 @@ struct TajweedMakharijView: View {
 
                     TajweedWordCard(String(localized: "Tongue letters in words"), words: [
                         TajweedWord("قُلۡ", "qul"),
-                        TajweedWord("سَمِيع", "samee'"),
-                        TajweedWord("نُور", "nur"),
+                        TajweedWord("سَمِيع", "samīʿ"),
+                        TajweedWord("نُور", "nūr"),
                         TajweedWord("رَبِّ", "rabbi"),
                     ])
 
@@ -372,9 +372,9 @@ struct TajweedMakharijView: View {
                                      title: String(localized: "How They Work"), systemImage: "mouth.fill")
 
                     TajweedWordCard(String(localized: "Lip letters in words"), words: [
-                        TajweedWord("بَصِير", "basir"),
+                        TajweedWord("بَصِير", "baṣīr"),
                         TajweedWord("أَمۡر", "amr"),
-                        TajweedWord("فِيهِ", "fihi"),
+                        TajweedWord("فِيهِ", "fīhi"),
                     ])
 
                     TajweedFix(wrong: String(localized: "Weak or lazy lip contact"), right: String(localized: "Gentle, controlled movement"))
@@ -457,11 +457,11 @@ struct TajweedHeavyLightView: View {
                                      title: String(localized: "They are pronounced with:"))
 
                     TajweedWordCard(String(localized: "Always heavy"), words: [
-                        TajweedWord("قَالَ", "qala"),
-                        TajweedWord("صِرَٰط", "sirat"),
-                        TajweedWord("طَبَعَ", "ta-ba-'a"),
-                        TajweedWord("غَفُور", "ghafur"),
-                        TajweedWord("خَالِد", "khalid"),
+                        TajweedWord("قَالَ", "qāla"),
+                        TajweedWord("صِرَٰط", "ṣirāṭ"),
+                        TajweedWord("طَبَعَ", "ṭa-ba-ʿa"),
+                        TajweedWord("غَفُور", "ghafūr"),
+                        TajweedWord("خَالِد", "khālid"),
                     ])
                 }
 
@@ -479,16 +479,16 @@ struct TajweedHeavyLightView: View {
                     ArticleParagraph(verbatim: String(localized: "The letter matters too. The four that clamp the tongue (ص\u{200E} ض\u{200E} ط\u{200E} ظ\u{200E}) are the heaviest, ط most of all. ق,\u{200E} غ and خ only raise the tongue, so they are lighter. Put the two together: ق,\u{200E} غ and خ under a kasrah are the lightest heavy sounds in the Quran, while ص,\u{200E} ض,\u{200E} ط and ظ stay clearly heavy even then."))
 
                     TajweedWordCard(String(localized: "Heavy, at its lightest"), note: String(localized: "Under a kasrah: ق,\u{200E} غ and خ"), words: [
-                        TajweedWord("قِيلَ", "qila"),
-                        TajweedWord("غِيضَ", "ghida"),
-                        TajweedWord("خِيفَةٗ", "khifatan"),
+                        TajweedWord("قِيلَ", "qīla"),
+                        TajweedWord("غِيضَ", "ghīḍa"),
+                        TajweedWord("خِيفَةٗ", "khīfatan"),
                     ])
 
                     TajweedWordCard(String(localized: "Still clearly heavy"), note: String(localized: "Under a kasrah: ص,\u{200E} ض,\u{200E} ط and ظ"), words: [
-                        TajweedWord("صِرَٰطَ", "sirata"),
-                        TajweedWord("ضِيزَىٰٓ", "diza"),
-                        TajweedWord("طِبۡتُمۡ", "tibtum"),
-                        TajweedWord("ظِلّٗا", "zillan"),
+                        TajweedWord("صِرَٰطَ", "ṣirāṭa"),
+                        TajweedWord("ضِيزَىٰٓ", "ḍīzā"),
+                        TajweedWord("طِبۡتُمۡ", "ṭibtum"),
+                        TajweedWord("ظِلّٗا", "ẓillan"),
                     ])
 
                     TajweedFix(wrong: String(localized: "Thinning the qaaf of قِيلَ until it sounds like a kaaf"),
@@ -505,10 +505,10 @@ struct TajweedHeavyLightView: View {
 
                     TajweedWordCard(String(localized: "Always light"), words: [
                         TajweedWord("بِسۡم", "bism"),
-                        TajweedWord("نَعِيم", "na-'eem"),
-                        TajweedWord("سَبِيل", "sabil"),
+                        TajweedWord("نَعِيم", "na-ʿīm"),
+                        TajweedWord("سَبِيل", "sabīl"),
                         TajweedWord("يَوۡم", "yawm"),
-                        TajweedWord("فِيهِ", "fihi"),
+                        TajweedWord("فِيهِ", "fīhi"),
                     ])
 
                     TajweedKeyLine(String(localized: "Note: Laam (ل) and waw (و) are light by default, but laam becomes conditional in one specific case: Allah."), systemImage: "info.circle.fill")
@@ -522,8 +522,8 @@ struct TajweedHeavyLightView: View {
 
                     TajweedWordCard(String(localized: "Each letter its own weight"), words: [
                         TajweedWord("خَلَقَ", "kha-la-qa", note: String(localized: "light laam between two heavy letters")),
-                        TajweedWord("أَصۡحَـٰب", "as-hab", note: String(localized: "light haa after a heavy saad")),
-                        TajweedWord("ٱلۡمُسۡتَقِيم", "al-mustaqim", note: String(localized: "light seen and taa, then a heavy qaaf")),
+                        TajweedWord("أَصۡحَـٰب", "aṣ-ḥāb", note: String(localized: "light haa after a heavy saad")),
+                        TajweedWord("ٱلۡمُسۡتَقِيم", "al-mustaqīm", note: String(localized: "light seen and taa, then a heavy qaaf")),
                     ])
                 }
 
@@ -540,14 +540,14 @@ struct TajweedHeavyLightView: View {
 
                     TajweedWordCard(String(localized: "Heavy Raa"), note: String(localized: "With fathah (رَ) or dammah (رُ)"), words: [
                         TajweedWord("رَبِّ", "rabbi"),
-                        TajweedWord("رُزِقُوا", "ruziqu"),
-                        TajweedWord("قَرَأَ", "qaraa"),
+                        TajweedWord("رُزِقُوا", "ruziqū"),
+                        TajweedWord("قَرَأَ", "qaraʾa"),
                     ])
 
                     TajweedWordCard(String(localized: "Light Raa"), note: String(localized: "Raa with kasrah (رِ), or raa with sukoon preceded by an ORIGINAL kasrah, unless an isti'la letter with fatha/damma follows it in the same word (قِرۡطَاس, مِرۡصَاد), which makes it heavy again."), words: [
-                        TajweedWord("فِرۡعَوۡن", "firawn"),
-                        TajweedWord("رِجَال", "rijal"),
-                        TajweedWord("شِرۡعَة", "shirah"),
+                        TajweedWord("فِرۡعَوۡن", "firʿawn"),
+                        TajweedWord("رِجَال", "rijāl"),
+                        TajweedWord("شِرۡعَة", "shirʿah"),
                     ])
 
                     TajweedKeyLine(String(localized: "Rule of thumb: if the raa carries a vowel, look at that vowel. If the raa is sakin, look at the letter BEFORE it, and at what follows, for the isti'la exception."), systemImage: "lightbulb.fill")
@@ -565,15 +565,15 @@ struct TajweedHeavyLightView: View {
                                       size: 22, quranic: false)
 
                     TajweedWordCard(String(localized: "The kasrah is not original"), note: String(localized: "It belongs to Hamzatul WaSl, or only joins two words, so the raa stays heavy"), words: [
-                        TajweedWord("ٱرۡجِعِيٓ", "irji'i", note: String(localized: "Started on: the kasrah is Hamzatul WaSl's")),
-                        TajweedWord("ٱرۡكَعُواْ", "irka'u", note: String(localized: "Started on: the kasrah is Hamzatul WaSl's")),
-                        TajweedWord("أَمِ ٱرۡتَابُوٓاْ", "amir-tabu", note: String(localized: "Read on: the kasrah only keeps two sukoons apart")),
-                        TajweedWord("رَّبِّ ٱرۡحَمۡهُمَا", "rabbir-hamhuma", note: String(localized: "Read on: the kasrah ends the word before")),
+                        TajweedWord("ٱرۡجِعِيٓ", "irjiʿī", note: String(localized: "Started on: the kasrah is Hamzatul WaSl's")),
+                        TajweedWord("ٱرۡكَعُواْ", "irkaʿū", note: String(localized: "Started on: the kasrah is Hamzatul WaSl's")),
+                        TajweedWord("أَمِ ٱرۡتَابُوٓاْ", "amir-tābū", note: String(localized: "Read on: the kasrah only keeps two sukoons apart")),
+                        TajweedWord("رَّبِّ ٱرۡحَمۡهُمَا", "rabbi rḥamhumā", note: String(localized: "Read on: the kasrah ends the word before")),
                     ])
 
                     TajweedWordCard(String(localized: "An isti'la letter follows it"), note: String(localized: "In the same word, with a fathah or a dammah, so the raa stays heavy"), words: [
-                        TajweedWord("قِرۡطَاسٖ", "qirtas"),
-                        TajweedWord("مِرۡصَادٗا", "mirsada"),
+                        TajweedWord("قِرۡطَاسٖ", "qirṭās"),
+                        TajweedWord("مِرۡصَادٗا", "mirṣādā"),
                     ])
 
                     ArticleCallout(String(localized: "Starting on ٱرۡجِعِيٓ you say \u{201C}i\u{201D}, so a kasrah seems to sit right before the raa. Read on from the ayah before and it is gone: ٱلۡمُطۡمَئِنَّةُ ٱرۡجِعِيٓ is al-mutma'innatu rji'i. A vowel that comes and goes with where you start is not part of the word, so it cannot make the raa light."),
@@ -591,14 +591,14 @@ struct TajweedHeavyLightView: View {
                     #endif
 
                     TajweedWordCard(String(localized: "Heavy Laam (Only in \"Allah\")"), note: String(localized: "When preceded by fathah or dammah:"), words: [
-                        TajweedWord("ٱللَّهُ", "Allahu"),
-                        TajweedWord("قَالَ ٱللَّهُ", "qala Allahu"),
-                        TajweedWord("نَصۡرُ ٱللَّهِ", "nasru Allahi"),
+                        TajweedWord("ٱللَّهُ", "Allāhu"),
+                        TajweedWord("قَالَ ٱللَّهُ", "qāla llāhu"),
+                        TajweedWord("نَصۡرُ ٱللَّهِ", "naṣru llāhi"),
                     ])
 
                     TajweedWordCard(String(localized: "Light Laam (After Kasrah)"), words: [
-                        TajweedWord("بِٱللَّهِ", "billahi"),
-                        TajweedWord("لِلَّهِ", "lillahi"),
+                        TajweedWord("بِٱللَّهِ", "bi-llāhi"),
+                        TajweedWord("لِلَّهِ", "li-llāhi"),
                     ])
                 }
 
@@ -613,10 +613,10 @@ struct TajweedHeavyLightView: View {
                     #endif
 
                     TajweedWordCard(String(localized: "Alif follows the letter before it"), words: [
-                        TajweedWord("قَالَ", "qala", note: String(localized: "Heavy letter (ق)")),
-                        TajweedWord("صَادِق", "sadiq", note: String(localized: "Heavy letter (ص)")),
-                        TajweedWord("كَانَ", "kana", note: String(localized: "Light letter (ك)")),
-                        TajweedWord("نَاس", "nas", note: String(localized: "Light letter (ن)")),
+                        TajweedWord("قَالَ", "qāla", note: String(localized: "Heavy letter (ق)")),
+                        TajweedWord("صَادِق", "ṣādiq", note: String(localized: "Heavy letter (ص)")),
+                        TajweedWord("كَانَ", "kāna", note: String(localized: "Light letter (ك)")),
+                        TajweedWord("نَاس", "nās", note: String(localized: "Light letter (ن)")),
                     ])
 
                     TajweedFix(wrong: String(localized: "Making alif heavy by itself"), right: String(localized: "Alif follows, never leads"))
@@ -681,9 +681,9 @@ struct TajweedShamsQamarView: View {
 
                     TajweedWordCard(String(localized: "Moon letters: the laam is read"), words: [
                         TajweedWord("ٱلۡقَمَر", "al-qamar"),
-                        TajweedWord("ٱلۡكِتَٰب", "al-kitab"),
-                        TajweedWord("ٱلۡحَقّ", "al-haqq"),
-                        TajweedWord("ٱلۡغَفُور", "al-ghafur"),
+                        TajweedWord("ٱلۡكِتَٰب", "al-kitāb"),
+                        TajweedWord("ٱلۡحَقّ", "al-ḥaqq"),
+                        TajweedWord("ٱلۡغَفُور", "al-ghafūr"),
                         TajweedWord("ٱلۡيَوۡم", "al-yawm"),
                     ])
 
@@ -702,9 +702,9 @@ struct TajweedShamsQamarView: View {
 
                     TajweedWordCard(String(localized: "Sun letters: the laam merges"), words: [
                         TajweedWord("ٱلشَّمۡس", "ash-shams"),
-                        TajweedWord("ٱلنَّاس", "an-nas"),
-                        TajweedWord("ٱلرَّحۡمَٰن", "ar-rahman"),
-                        TajweedWord("ٱلصِّرَٰط", "as-sirat"),
+                        TajweedWord("ٱلنَّاس", "an-nās"),
+                        TajweedWord("ٱلرَّحۡمَٰن", "ar-raḥmān"),
+                        TajweedWord("ٱلصِّرَٰط", "aṣ-ṣirāṭ"),
                         TajweedWord("ٱلتَّوۡبَة", "at-tawbah"),
                     ])
 
@@ -779,10 +779,10 @@ struct TajweedMaddView: View {
                     TajweedKeyLine(String(localized: "Length: 2 counts"), systemImage: "timer")
 
                     TajweedWordCard(String(localized: "Natural madd, two counts"), words: [
-                        TajweedWord("قَالَ", "qa-la"),
-                        TajweedWord("يَقُولُ", "ya-qu-lu"),
-                        TajweedWord("فِيهِ", "fi-hi"),
-                        TajweedWord("نُور", "nur"),
+                        TajweedWord("قَالَ", "qā-la"),
+                        TajweedWord("يَقُولُ", "ya-qū-lu"),
+                        TajweedWord("فِيهِ", "fī-hi"),
+                        TajweedWord("نُور", "nūr"),
                     ])
 
                     ArticleParagraph(verbatim: String(localized: "If nothing special comes after, 2 counts, no more, no less."))
@@ -795,9 +795,9 @@ struct TajweedMaddView: View {
                     TajweedKeyLine(String(localized: "Length: 4 or 5 counts (be consistent)"), systemImage: "timer")
 
                     TajweedWordCard(String(localized: "Madd letter, then a hamzah in the same word"), words: [
-                        TajweedWord("جَآءَ", "jaaa"),
-                        TajweedWord("ٱلسَّمَآءِ", "as-samaaa"),
-                        TajweedWord("سُوٓءَ", "suuu"),
+                        TajweedWord("جَآءَ", "jāāāʾa"),
+                        TajweedWord("ٱلسَّمَآءِ", "as-samāāāʾi"),
+                        TajweedWord("سُوٓءَ", "sūūūʾa"),
                     ])
 
                     ArticleParagraph(verbatim: String(localized: "It is called wajib because the lengthening is mandatory."))
@@ -812,9 +812,9 @@ struct TajweedMaddView: View {
                     ArticleParagraph(verbatim: String(localized: "Choose one and stay consistent."))
 
                     TajweedWordCard(String(localized: "Madd letter ending one word, hamzah beginning the next"), words: [
-                        TajweedWord("فِيٓ أَنفُسِكُمۡ", "fi an-fu-si-kum"),
-                        TajweedWord("قَالُوٓاْ إِنَّا", "qalu in-na"),
-                        TajweedWord("إِنَّآ أَعۡطَيۡنَٰكَ", "in-naa a'-tay-naa-ka"),
+                        TajweedWord("فِيٓ أَنفُسِكُمۡ", "fī an-fu-si-kum"),
+                        TajweedWord("قَالُوٓاْ إِنَّا", "qālū in-nā"),
+                        TajweedWord("إِنَّآ أَعۡطَيۡنَٰكَ", "in-nā aʿ-ṭay-nā-ka"),
                     ])
 
                     ArticleParagraph(verbatim: String(localized: "If you lengthen it, always lengthen it. If you keep it short, always keep it short."))
@@ -834,10 +834,10 @@ struct TajweedMaddView: View {
                     TajweedKeyLine(String(localized: "Length: 2, 4, or 5 counts (treated exactly like Madd Munfasil; be consistent)"), systemImage: "timer")
 
                     TajweedWordCard(String(localized: "Joined in writing, separated in ruling"), words: [
-                        TajweedWord("يَٰٓأَيُّهَا", "ya + ayyuha", note: String(localized: "O you…")),
-                        TajweedWord("هَٰٓأَنتُمۡ", "ha + antum", note: String(localized: "here you are")),
-                        TajweedWord("يَٰٓإِبۡرَٰهِيمُ", "ya + Ibrahim", note: String(localized: "O Abraham")),
-                        TajweedWord("يَٰٓـَٔادَمُ", "ya + Adam", note: String(localized: "O Adam")),
+                        TajweedWord("يَٰٓأَيُّهَا", "yā + ayyuhā", note: String(localized: "O you…")),
+                        TajweedWord("هَٰٓأَنتُمۡ", "hā + antum", note: String(localized: "here you are")),
+                        TajweedWord("يَٰٓإِبۡرَٰهِيمُ", "yā + Ibrāhīm", note: String(localized: "O Abraham")),
+                        TajweedWord("يَٰٓـَٔادَمُ", "yā + Ādam", note: String(localized: "O Adam")),
                     ])
 
                     TajweedWordCard(String(localized: "One Word Can Hold Two Different Madds"),
@@ -861,8 +861,8 @@ struct TajweedMaddView: View {
                     TajweedWordCard(String(localized: "Madd Badal: hamzah BEFORE the madd"),
                                     note: String(localized: "A hamzah followed by a madd letter (the reverse of muttasil). Read 2 counts; it is not lengthened like muttasil."),
                                     words: [
-                                        TajweedWord("ءَامَنُواْ", "aa-manu"),
-                                        TajweedWord("ءَادَمَ", "aa-dama"),
+                                        TajweedWord("ءَامَنُواْ", "ā-manū"),
+                                        TajweedWord("ءَادَمَ", "ā-dama"),
                                     ])
 
                     TajweedWordCard(String(localized: "Madd \u{02BF}Iwad: tanwin fath at a stop"),
@@ -875,14 +875,14 @@ struct TajweedMaddView: View {
                     TajweedWordCard(String(localized: "Madd Tamkeen: doubled yaa"),
                                     note: String(localized: "A kasrah + shaddah yaa meeting a madd yaa. Read 2 counts, taking care not to swallow either yaa."),
                                     words: [
-                                        TajweedWord("ٱلنَّبِيِّـۧنَ", "an-nabiy-yiin"),
-                                        TajweedWord("حُيِّيتُم", "huy-yi-tum"),
+                                        TajweedWord("ٱلنَّبِيِّـۧنَ", "an-nabiy-yīn"),
+                                        TajweedWord("حُيِّيتُم", "ḥuy-yī-tum"),
                                     ])
 
                     TajweedWordCard(String(localized: "Madd Silah: the pronoun haa"),
                                     note: String(localized: "The attached pronoun \u{0647} (\u{201C}his/its\u{201D}) between two voweled letters is given a hidden waw/yaa. Sughra (small) is 2 counts; Kubra (large) is 4\u{2013}5 counts when a hamzah follows; it then behaves like Madd Munfasil."),
                                     words: [
-                                        TajweedWord("إِنَّهُۥ كَانَ", "sughra: in-na-hu"),
+                                        TajweedWord("إِنَّهُۥ كَانَ", "ṣughrā: in-na-hū"),
                                         TajweedWord("بِهِۦٓ أَحَدٗا", String(localized: "kubra: bi-hii (before hamzah)")),
                                     ])
 
@@ -892,8 +892,8 @@ struct TajweedMaddView: View {
                     TajweedWordCard(String(localized: "Genuine Muttasil Written With A Dagger Alif"),
                                     note: String(localized: "Not every dagger alif + hamzah is hukmi. When both sit inside one true word (no joined يَا/هَا particle), it is ordinary Madd Muttasil, for example أُوْلَٰٓئِكَ, مَلَٰٓئِكَة, and إِسۡرَٰٓءِيل."),
                                     words: [
-                                        TajweedWord("أُوْلَٰٓئِكَ", "muttasil: ula-aa-ika"),
-                                        TajweedWord("مَلَٰٓئِكَةِ", "muttasil: mala-aa-ikah"),
+                                        TajweedWord("أُوْلَٰٓئِكَ", "muttaṣil: ulāāā-ʾika"),
+                                        TajweedWord("مَلَٰٓئِكَةِ", "muttaṣil: malāāā-ʾikah"),
                                     ])
                 }
 
@@ -907,7 +907,7 @@ struct TajweedMaddView: View {
                         TajweedWord("خَوۡف", "khawf"),
                         TajweedWord("بَيۡت", "bayt"),
                         TajweedWord("قُرَيۡش", "quraysh"),
-                        TajweedWord("شَيۡءٌ", "shay'"),
+                        TajweedWord("شَيۡءٌ", "shayʾ"),
                     ])
 
                     // The correction the course merge made (2026-09-23): the old page listed شَيۡءٌ as a
@@ -936,13 +936,13 @@ struct TajweedMaddView: View {
                                     note: String(localized: "Occurs in the disconnected letters at the start of some surahs. If the letter name itself contains a madd followed by sukun, it is 6 counts."),
                                     words: [
                                         TajweedWord("الٓمٓ", String(localized: "Alif (no madd) Laaaaaam (6) Miiiiiim (6)")),
-                                        TajweedWord("كٓهيعٓصٓ", "Kaaaaaaf (6) Haa (2) Yaa (2) Ayyyn (4-6) Saaaaaad (6)"),
-                                        TajweedWord("حمٓ", "Haa (2) Miiiiiim (6)"),
+                                        TajweedWord("كٓهيعٓصٓ", "Kāāāf (6) Hā (2) Yā (2) ʿAyyyn (4-6) Ṣāāād (6)"),
+                                        TajweedWord("حمٓ", "Ḥā (2) Mīīīm (6)"),
                                     ], stacked: true)
 
                     TajweedWordCard(String(localized: "B. Madd Laazim Kalimi"), note: String(localized: "Less common, but very important."), words: [
-                        TajweedWord("ٱلضَّآلِّينَ", "ad-daaallin"),
-                        TajweedWord("ٱلطَّآمَّةُ", "at-taaammah"),
+                        TajweedWord("ٱلضَّآلِّينَ", "aḍ-ḍāāāllīn"),
+                        TajweedWord("ٱلطَّآمَّةُ", "aṭ-ṭāāāmmah"),
                     ])
                 }
 
@@ -1032,11 +1032,11 @@ struct TajweedQalqalahView: View {
                                      title: String(localized: "Qalqalah occurs when one of the five letters:"))
 
                     TajweedWordCard(String(localized: "A sakin qalqalah letter, bounced"), words: [
-                        TajweedWord("أَحَدۡ", "aha(d)"),
-                        TajweedWord("يَجۡعَل", "ya(j)-'al"),
+                        TajweedWord("أَحَدۡ", "aḥa(d)"),
+                        TajweedWord("يَجۡعَل", "ya(j)-ʿal"),
                         TajweedWord("أَجۡر", "a(j)r"),
-                        TajweedWord("يَقۡطَع", "ya(q)ta'"),
-                        TajweedWord("يَبۡتَغُون", "ya(b)taghun"),
+                        TajweedWord("يَقۡطَع", "ya(q)ṭaʿ"),
+                        TajweedWord("يَبۡتَغُون", "ya(b)taghūn"),
                     ])
 
                     TajweedKeyLine(String(localized: "Notice: the sound is heard, but no vowel is added."), systemImage: "ear")
@@ -1127,7 +1127,7 @@ struct TajweedIdghamIkhfaView: View {
                     // Tiles, not a line of text: each letter opens its own page (Abu, 2026-09-20).
                     TajweedLetterStrip(String(localized: "Letters"), letters: LetterTraits.idhaar.letters, tint: LetterTraits.idhaar.legendColor) { door = .letter($0) }
 
-                    TajweedWordCard(String(localized: "Example"), words: [TajweedWord("مِنۡ هَادٍ", "min hadin")])
+                    TajweedWordCard(String(localized: "Example"), words: [TajweedWord("مِنۡ هَادٍ", "min hādin")])
 
                     ArticleParagraph(verbatim: String(localized: "The throat letters prevent merging, so the sound must remain clear."))
                 }
@@ -1142,7 +1142,7 @@ struct TajweedIdghamIkhfaView: View {
                     TajweedLetterStrip(String(localized: "Without Ghunnah"), letters: LetterTraits.idghamBilaGhunnah.letters, tint: LetterTraits.idghamBilaGhunnah.legendColor) { door = .letter($0) }
 
                     TajweedWordCard(String(localized: "Examples"), words: [
-                        TajweedWord("مَن يَقُولُ", "may-yaqul", note: String(localized: "Idghaam with ghunnah")),
+                        TajweedWord("مَن يَقُولُ", "may-yaqūlu", note: String(localized: "Idghaam with ghunnah")),
                         TajweedWord("مِّن رَّبِّهِمۡ", "mir-rabbihim", note: String(localized: "Idghaam without ghunnah")),
                     ])
 
@@ -1154,7 +1154,7 @@ struct TajweedIdghamIkhfaView: View {
 
                     TajweedLetterStrip(String(localized: "Letter"), letters: LetterTraits.iqlaab.letters, tint: LetterTraits.iqlaab.legendColor) { door = .letter($0) }
 
-                    TajweedWordCard(String(localized: "Example"), words: [TajweedWord("سَمِيعُۢ بَصِيرٌ", "sami'um-basir")])
+                    TajweedWordCard(String(localized: "Example"), words: [TajweedWord("سَمِيعُۢ بَصِيرٌ", "samīʿum-baṣīr")])
 
                     ArticleParagraph(verbatim: String(localized: "The noon is not pronounced. It becomes a hidden miim."))
                 }
@@ -1279,8 +1279,8 @@ struct TajweedMeemSakinahView: View {
                     ArticleParagraph(verbatim: String(localized: "In this example, the Meem Saakinah in ءَاتَيۡنَٰهُمۡ is followed by ف, so it is read with Idhaar Shafawi."))
 
                     TajweedWordCard(String(localized: "Clear before any other letter"), words: [
-                        TajweedWord("لَكُمۡ فِيهَا", "lakum fiha"),
-                        TajweedWord("عَلَيۡكُمۡ سَلَامٌ", "alaykum salamun"),
+                        TajweedWord("لَكُمۡ فِيهَا", "lakum fīhā"),
+                        TajweedWord("عَلَيۡكُمۡ سَلَامٌ", "ʿalaykum salāmun"),
                     ])
                 }
 
@@ -1291,7 +1291,7 @@ struct TajweedMeemSakinahView: View {
 
                     TajweedWordCard(String(localized: "Examples"), words: [
                         TajweedWord("ثُمَّ", "thumma"),
-                        TajweedWord("لَمَّا", "lamma"),
+                        TajweedWord("لَمَّا", "lammā"),
                     ])
 
                     ArticleParagraph(verbatim: String(localized: "This is not one of the three Meem Saakinah rules, but it is closely related because it also involves ghunnah on meem."))
@@ -1606,7 +1606,7 @@ struct TajweedHamzatulWaslView: View {
                     ArticleParagraph(verbatim: String(localized: "When a word ending in tanwīn is followed by a word beginning with Hamzatul-WaSl, a connecting 'nِ' (kasrah nūn) is commonly inserted when continuing (e.g. بِغُلَٰمٍ ٱسۡمُهُۥ → bighulāmin ismuhu)."))
 
                     TajweedWordCard(String(localized: "Example"), words: [
-                        TajweedWord("بِغُلَٰمٍ ٱسۡمُهُۥ ← بِغُلَٰمِنِ سۡمُهُۥ", "bighulāmin ismuhu"),
+                        TajweedWord("بِغُلَٰمٍ ٱسۡمُهُۥ ← بِغُلَٰمِنِ سۡمُهُۥ", "bi-ghulāmini smuhū"),
                     ], stacked: true, size: 23)
                 }
 
@@ -1689,9 +1689,9 @@ struct TajweedWaqfView: View {
                     ArticleParagraph(verbatim: String(localized: "When stopping, the vowel is dropped, and the letter becomes saakin."))
 
                     TajweedWordCard(String(localized: "Connected → Stopping"), words: [
-                        TajweedWord("ٱلۡعَٰلَمِينَ ← ٱلۡعَٰلَمِينۡ", "al-'alamina → al-'alamin"),
-                        TajweedWord("ٱلۡكِتَٰبِ ← ٱلۡكِتَٰبۡ", "al-kitabi → al-kitab"),
-                        TajweedWord("نَسۡتَعِينُ ← نَسۡتَعِينۡ", "nasta'inu → nasta'in"),
+                        TajweedWord("ٱلۡعَٰلَمِينَ ← ٱلۡعَٰلَمِينۡ", "al-ʿālamīna → al-ʿālamīn"),
+                        TajweedWord("ٱلۡكِتَٰبِ ← ٱلۡكِتَٰبۡ", "al-kitābi → al-kitāb"),
+                        TajweedWord("نَسۡتَعِينُ ← نَسۡتَعِينۡ", "nastaʿīnu → nastaʿīn"),
                     ], stacked: true, size: 23)
 
                     ArticleParagraph(verbatim: String(localized: "The sound is cut cleanly, without adding extra vowels."))
@@ -1718,7 +1718,7 @@ struct TajweedWaqfView: View {
                     ArticleParagraph(verbatim: String(localized: "When stopping, taa marbutah is pronounced as haa saakinah (ـهۡ)."))
 
                     TajweedWordCard(String(localized: "Ta marbutah becomes a ha"), words: [
-                        TajweedWord("رَحۡمَةٌ ← رَحۡمَهۡ", "rahmah"),
+                        TajweedWord("رَحۡمَةٌ ← رَحۡمَهۡ", "raḥmah"),
                         TajweedWord("جَنَّةٍ ← جَنَّهۡ", "jannah"),
                     ], stacked: true, size: 23)
 

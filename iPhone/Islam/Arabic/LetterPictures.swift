@@ -591,25 +591,42 @@ struct OneEndingSurahs: View {
     var body: some View {
         SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 4, spacing: 7) {
             ForEach(Self.surahs(endings)) { surah in
-                VStack(spacing: 2) {
-                    PictureLetter(letter: String(surah.letters[0]), size: 24, color: AyahEndingInk.color(surah.letters[0]))
-                    // A break allowed after the hyphen: Russian will not break there by itself, and splits the name.
-                    Text(surah.name.replacingOccurrences(of: "-", with: "-\u{200B}"))
-                        .font(.caption2.weight(.semibold))
-                        .multilineTextAlignment(.center)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.75)
-                    Text(String(localized: "\(surah.letters.count) ayahs"))
-                        .font(.caption2).foregroundStyle(.secondary)
-                        .lineLimit(1).minimumScaleFactor(0.75)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .padding(.vertical, 8)
-                .padding(.horizontal, 4)
-                .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color.primary.opacity(0.05)))
-                .accessibilityElement(children: .combine)
+                tile(surah)
             }
         }
+    }
+
+    /// A tile opens its surah where the app has the reader (Abu, 2026-12-22: "let me actually see it").
+    @ViewBuilder
+    private func tile(_ surah: LetterBook.Endings) -> some View {
+        #if HAS_QURAN
+        Button { AppNavigation.shared.open(.surah(surah.id)) } label: { face(surah) }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Opens the surah"))
+        #else
+        face(surah)
+        #endif
+    }
+
+    private func face(_ surah: LetterBook.Endings) -> some View {
+        VStack(spacing: 2) {
+            PictureLetter(letter: String(surah.letters[0]), size: 24, color: AyahEndingInk.color(surah.letters[0]))
+            // A break allowed after the hyphen: Russian will not break there by itself, and splits the name.
+            Text(surah.name.replacingOccurrences(of: "-", with: "-\u{200B}"))
+                .font(.caption2.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+            Text(String(localized: "\(surah.letters.count) ayahs"))
+                .font(.caption2).foregroundStyle(.secondary)
+                .lineLimit(1).minimumScaleFactor(0.75)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 4)
+        .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color.primary.opacity(0.05)))
+        .contentShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 

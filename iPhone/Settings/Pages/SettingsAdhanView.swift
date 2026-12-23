@@ -2222,9 +2222,14 @@ struct PrayerNotificationsPreview: View {
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Room for "Maghrib" and "Shurooq"; a longer name ("Islamic Midnight") takes a second line.
+    @ScaledMetric(relativeTo: .subheadline) private var nameWidth: CGFloat = 64
+    /// Shurooq and the optional times are listed while they are on. One turned off here keeps its line until the
+    /// page is left, so the tap that did it can be taken back.
+    @State private var turnedOffHere: Set<String> = []
 
     var body: some View {
-        let rows = settings.notificationDay()
+        let rows = settings.notificationDay(keeping: turnedOffHere)
         if !rows.isEmpty {
             Section {
                 if !settings.notificationPreviewHidden {
@@ -2232,10 +2237,11 @@ struct PrayerNotificationsPreview: View {
                         if dynamicTypeSize.isAccessibilitySize {
                             stacked(rows)
                         } else {
-                            // The table while it fits; a line for each notification where it does not (a small
-                            // phone, a large text size, a language with longer words).
+                            // The table while it fits, drawn closer on a small phone; a line for each notification
+                            // where neither does (a large text size, a language with longer words).
                             ViewThatFits(in: .horizontal) {
                                 table(rows)
+                                table(rows, tight: true)
                                 stacked(rows)
                             }
                         }
@@ -2262,16 +2268,17 @@ struct PrayerNotificationsPreview: View {
     private static var onTime: String { String(localized: "On Time", comment: "A prayer's notification: when its time starts") }
     private static var question: String { String(localized: "Did you pray?") }
 
-    private func table(_ rows: [Settings.NotificationDayRow]) -> some View {
+    private func table(_ rows: [Settings.NotificationDayRow], tight: Bool = false) -> some View {
         let reminds = rows.contains { $0.reminder != nil }
         let asks = rows.contains { !$0.questions.isEmpty }
-        return Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 0) {
+        return Grid(alignment: .leading, horizontalSpacing: tight ? 8 : 12, verticalSpacing: 0) {
             // One column needs no name.
             if reminds || asks {
                 GridRow {
-                    Color.clear
-                        .gridCellUnsizedAxes([.horizontal, .vertical])
-                        .gridCellColumns(2)
+                    // One blank for the symbols and one for the names: a single cell across both kept the names'
+                    // column from filling the row, and left a strip on the right.
+                    Color.clear.frame(width: 0, height: 0)
+                    Color.clear.frame(width: 0, height: 0)
                     if reminds { columnTitle(Self.before) }
                     columnTitle(Self.onTime)
                     if asks { columnTitle(Self.question) }
@@ -2286,19 +2293,20 @@ struct PrayerNotificationsPreview: View {
                     Text(row.displayName)
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(row.isOn || !row.questions.isEmpty ? .primary : .secondary)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .frame(minWidth: nameWidth, idealWidth: nameWidth, maxWidth: .infinity, alignment: .leading)
 
-                    if reminds { time(row.reminder) }
+                    if reminds { time(row.reminder, tight: tight) }
                     if row.isOn {
-                        time(row.begins, prominent: true)
+                        time(row.begins, prominent: true, tight: tight)
                     } else {
                         Text("Off")
                             .font(.footnote)
                             .foregroundColor(.secondary)
                             .gridColumnAlignment(.trailing)
                     }
-                    if asks { questionTime(row.questions) }
+                    if asks { questionTime(row.questions, tight: tight) }
                 }
                 .accessibilityHidden(true)
             }
@@ -2318,9 +2326,9 @@ struct PrayerNotificationsPreview: View {
 
     /// Never narrower than its words: a time that could shrink let the grid give each column its header's width,
     /// so "10:42 PM" was cut short beside an empty strip.
-    private func time(_ date: Date?, prominent: Bool = false) -> some View {
+    private func time(_ date: Date?, prominent: Bool = false, tight: Bool = false) -> some View {
         Text(date.map { settings.formatDate($0) } ?? "")
-            .font(.footnote.weight(prominent ? .semibold : .regular))
+            .font((tight ? Font.caption : .footnote).weight(prominent ? .semibold : .regular))
             .monospacedDigit()
             .foregroundColor(.primary)
             .lineLimit(1)
@@ -2329,9 +2337,9 @@ struct PrayerNotificationsPreview: View {
     }
 
     /// The first question's time, and how many follow it.
-    private func questionTime(_ questions: [Date]) -> some View {
+    private func questionTime(_ questions: [Date], tight: Bool = false) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
-            time(questions.first)
+            time(questions.first, tight: tight)
             if questions.count > 1 {
                 Text("+\(questions.count - 1)")
                     .font(.caption2.weight(.medium))
@@ -2339,6 +2347,7 @@ struct PrayerNotificationsPreview: View {
                     .foregroundColor(.secondary)
             }
         }
+        .fixedSize()
         .gridColumnAlignment(.trailing)
     }
 
@@ -2385,6 +2394,7 @@ struct PrayerNotificationsPreview: View {
     private func symbolSwitch(_ row: Settings.NotificationDayRow) -> some View {
         Button {
             settings.hapticFeedback()
+            if row.isOn { turnedOffHere.insert(row.name) }
             withAnimation(.easeInOut) { settings.setNotification(!row.isOn, forPrayer: row.name) }
         } label: {
             NotificationMomentSymbol(systemImage: !row.isOn ? "bell.slash" : (row.playsAdhan ? "speaker.wave.2.fill" : "bell.fill"),
@@ -2710,6 +2720,25 @@ struct PrayerCalculationListView: View {
     @ObservedObject private var live = LiveState.shared
 
     @State private var searchText = ""
+    #if os(iOS)
+    /// Fajr and Isha today by every method, for the pictures and beside each method's name.
+    @State private var methodDay: MethodDay?
+
+    /// What those times depend on, the chosen method aside: every method's are worked out together.
+    private var methodDayKey: String {
+        let place = live.currentLocation.map { "\($0.latitude),\($0.longitude)" } ?? ""
+        return "\(place)|\(Calendar.current.startOfDay(for: Date()).timeIntervalSince1970)|\(settings.highLatitudeRule)|\(settings.customFajrAngle)|\(settings.customIshaAngle)|\(settings.offsetFajr)|\(settings.offsetSunrise)|\(settings.offsetMaghrib)|\(settings.offsetIsha)"
+    }
+
+    @ViewBuilder
+    private var picturesSection: some View {
+        if let methodDay, let method = selectedID == PrayerCalculationCatalog.customID ? customMethod : PrayerCalculationCatalog.method(id: selectedID) {
+            Section(header: Text("TODAY, BY YOUR METHOD")) {
+                CalculationPictures(day: methodDay, method: method)
+            }
+        }
+    }
+    #endif
 
     private var customMethod: PrayerCalculationMethod {
         PrayerCalculationCatalog.custom(
@@ -2723,7 +2752,7 @@ struct PrayerCalculationListView: View {
     }
 
     private func normalized(_ value: String) -> String {
-        value.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: .current)
+        value.foldedForLatinSearch
             .lowercased()
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -2737,7 +2766,7 @@ struct PrayerCalculationListView: View {
         let haystack = [method.name, method.region ?? "", method.angleSummary, method.id]
             .map(normalized)
             .joined(separator: " ")
-        return haystack.contains(query)
+        return haystack.containsAny(of: LatinSpelling.alternatives(of: query))
     }
 
     private var results: [PrayerCalculationMethod] {
@@ -2762,6 +2791,10 @@ struct PrayerCalculationListView: View {
                     // Above the methods (2026-11-25): the madhab is one switch, and it sat under a
                     // list of twenty methods, three screens down.
                     madhabAndHighLatitudeSection
+
+                    #if os(iOS)
+                    picturesSection
+                    #endif
 
                     Section(header: Text("METHODS")) {
                         ForEach(PrayerCalculationCatalog.methods) { methodRow($0) }
@@ -2788,6 +2821,9 @@ struct PrayerCalculationListView: View {
         }
         .navigationTitle("Prayer Calculation")
         #if os(iOS)
+        .task(id: methodDayKey) {
+            if let made = await MethodDay.make(settings: settings, custom: customMethod) { methodDay = made }
+        }
         // Applied BEFORE the bottom bar below it: bottom safe-area insets stack outward, so the inset
         // added first sits nearest the content and later ones go underneath it. With the bar first, the
         // Now Playing player landed UNDER it (Abu, 2026-10-07). The Quran tab's order is the same.
@@ -2837,16 +2873,30 @@ struct PrayerCalculationListView: View {
             #if os(iOS)
             // The angles lead: they are the thing that actually differs between two methods, and the reason
             // someone is on this screen at all.
-            Text(method.angleSummary)
-                .font(.caption.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(Color.secondary.opacity(0.12))
-                )
+            // The minutes they come to today stand at the end of the same line, under it at large text.
+            BesideOrBelow(spacing: 12) {
+                Text(method.angleSummary)
+                    .font(.caption.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(Color.secondary.opacity(0.12))
+                    )
+            } value: {
+                // One view whether or not the minutes are in yet: the layout asks for exactly two.
+                ZStack {
+                    if let times = methodDay?.times[method.id] {
+                        Text(verbatim: "\(ClockFormat.string(times.fajr)) · \(ClockFormat.string(times.isha))")
+                            .font(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(isSelected ? settings.accentColor.color : .secondary)
+                            .accessibilityLabel(Text(verbatim: "\(String(localized: "Fajr")) \(ClockFormat.spoken(times.fajr)), \(String(localized: "Isha")) \(ClockFormat.spoken(times.isha))"))
+                    }
+                }
+            }
             #endif
 
             HStack {

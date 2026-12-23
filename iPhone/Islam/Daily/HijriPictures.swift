@@ -16,6 +16,13 @@ enum HijriDates {
         hijri.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) ?? Date()
     }
 
+    /// The same day as a reader who moves the calendar by `shift` days meets it (the Adhan tab's own
+    /// adjustment): a Hijri date they are shown falls that many days earlier than the tables place it.
+    static func date(_ year: Int, _ month: Int, _ day: Int, shift: Int) -> Date {
+        let plain = date(year, month, day)
+        return shift == 0 ? plain : gregorian.date(byAdding: .day, value: -shift, to: plain) ?? plain
+    }
+
     static func days(inMonth month: Int, of year: Int) -> Int {
         hijri.range(of: .day, in: .month, for: date(year, month, 1))?.count ?? 30
     }
@@ -70,7 +77,7 @@ private func monthTitle(_ index: Int) -> String { monthNames[index].prefix(1).lo
 
 /// Each day of the month as the moon it has, in a ring on a night sky, with the chosen day's moon large
 /// in the middle.
-private struct MonthOfMoons: View {
+struct MonthOfMoons: View {
     private struct Day { let number: Int; let date: Date; let phase: MoonPhase }
 
     private let month: Int, year: Int
@@ -79,14 +86,19 @@ private struct MonthOfMoons: View {
 
     init(date: Date) {
         let parts = HijriDates.hijri.dateComponents([.year, .month, .day], from: date)
-        let year = parts.year ?? 1448, month = parts.month ?? 1
+        self.init(year: parts.year ?? 1448, month: parts.month ?? 1, day: parts.day ?? 1)
+    }
+
+    /// A month named by its own numbers, for a calendar that has them already. `shift` is the days its
+    /// reader moves the calendar by, so each moon is the one over them that night.
+    init(year: Int, month: Int, day: Int, shift: Int = 0) {
         self.year = year
         self.month = month
         days = (1 ... HijriDates.days(inMonth: month, of: year)).map { number in
-            let date = HijriDates.date(year, month, number)
+            let date = HijriDates.date(year, month, number, shift: shift)
             return Day(number: number, date: date, phase: MoonPhase.on(date))
         }
-        _chosen = State(initialValue: parts.day ?? 1)
+        _chosen = State(initialValue: min(max(day, 1), days.count))
     }
 
     /// The 13th is a day of eating and drinking in Dhul-Hijjah, so it is not one of them there.
@@ -161,7 +173,7 @@ private struct MonthOfMoons: View {
 
 /// The twelve months round a wheel, each as long as it is this year, with the days that are marked in it,
 /// the solar months running behind it, and a hand on the chosen day.
-private struct YearWheel: View {
+struct YearWheel: View {
     private struct Marked: Identifiable { let month: Int; let day: Int; let name: String; var id: Int { month * 100 + day } }
 
     private static let marked: [Marked] = [
@@ -172,18 +184,30 @@ private struct YearWheel: View {
         Marked(month: 12, day: 10, name: String(localized: "‘Eid al-ADHa")),
     ]
 
-    let date: Date
-    private let year: Int
+    private let year: Int, shift: Int
     private let lengths: [Int]
+    /// Days into the year the hand stands at, from 0; nil on a year that is not the one being lived.
+    private let today: Int?
     @State private var month: Int
 
     init(date: Date) {
-        self.date = date
-        let parts = HijriDates.hijri.dateComponents([.year, .month], from: date)
-        let year = parts.year ?? 1448
+        let parts = HijriDates.hijri.dateComponents([.year, .month, .day], from: date)
+        self.init(year: parts.year ?? 1448, month: parts.month ?? 1, today: (parts.month ?? 1, parts.day ?? 1))
+    }
+
+    /// A year named by its own number, open on `month`. `today` is the day being lived, or nil where the
+    /// year shown is another one (the wheel then has no hand); `shift` is the days its reader moves the
+    /// calendar by.
+    init(year: Int, month: Int, today: (month: Int, day: Int)?, shift: Int = 0) {
         self.year = year
-        lengths = (1 ... 12).map { HijriDates.days(inMonth: $0, of: year) }
-        _month = State(initialValue: parts.month ?? 1)
+        self.shift = shift
+        let lengths = (1 ... 12).map { HijriDates.days(inMonth: $0, of: year) }
+        self.lengths = lengths
+        self.today = today.map { today in
+            let month = min(max(today.month, 1), 12)
+            return lengths.prefix(month - 1).reduce(0, +) + min(max(today.day, 1), lengths[month - 1]) - 1
+        }
+        _month = State(initialValue: min(max(month, 1), 12))
     }
 
     private var total: Int { lengths.reduce(0, +) }
@@ -191,14 +215,18 @@ private struct YearWheel: View {
     private func before(_ month: Int) -> Int { lengths.prefix(month - 1).reduce(0, +) }
     private func degrees(_ days: Double) -> Double { days * 360 / Double(total) }
 
+    /// Where the year stands under its number: the day it is on, or its length where it is not this year.
+    private var standing: String {
+        today.map { String(localized: "Day \($0 + 1) of \(total)") } ?? String(localized: "\(total) days")
+    }
+
     private static func color(_ month: Int) -> Color {
         if month == 9 { return DataPalette.categorical(5) }
         return hijriMonths[month - 1].isSacred ? DataPalette.categorical(6) : Color.secondary.opacity(0.35)
     }
 
     var body: some View {
-        let first = HijriDates.date(year, 1, 1)
-        let today = Double(HijriDates.hijri.dateComponents([.day], from: HijriDates.hijri.startOfDay(for: first), to: HijriDates.hijri.startOfDay(for: date)).day ?? 0)
+        let first = HijriDates.date(year, 1, 1, shift: shift)
         VStack(alignment: .leading, spacing: 12) {
             GeometryReader { geometry in
                 let center = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2), side = min(geometry.size.width, geometry.size.height)
@@ -233,14 +261,16 @@ private struct YearWheel: View {
                             let at = YouRound.point(center, outer + 11, degrees(Double(before(day.month) + day.day) - 0.5))
                             context.fill(PointedStar().path(in: CGRect(x: at.x - 6, y: at.y - 6, width: 12, height: 12)), with: .color(DataPalette.categorical(3)))
                         }
-                        var hand = Path()
-                        hand.move(to: YouRound.point(center, inner - 2, degrees(today + 0.5)))
-                        hand.addLine(to: YouRound.point(center, outer + 8, degrees(today + 0.5)))
-                        context.stroke(hand, with: .color(.primary), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        if let today {
+                            var hand = Path()
+                            hand.move(to: YouRound.point(center, inner - 2, degrees(Double(today) + 0.5)))
+                            hand.addLine(to: YouRound.point(center, outer + 8, degrees(Double(today) + 0.5)))
+                            context.stroke(hand, with: .color(.primary), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        }
                     }
                     VStack(spacing: 0) {
                         Text(verbatim: year.formatted(.number.grouping(.never))).font(.system(size: 26, weight: .bold)).monospacedDigit()
-                        Text("Day \(Int(today) + 1) of \(total)").font(.system(size: 12)).foregroundStyle(.secondary)
+                        Text(standing).font(.system(size: 12)).foregroundStyle(.secondary)
                     }
                     .minimumScaleFactor(0.6).lineLimit(1)
                     .frame(width: inner * 0.9)
@@ -264,16 +294,16 @@ private struct YearWheel: View {
             .frame(maxWidth: .infinity)
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(String(localized: "Day \(Int(today) + 1) of \(total)"))
+            .accessibilityLabel("\(year.formatted(.number.grouping(.never))), \(standing)")
             VStack(alignment: .leading, spacing: 3) {
-                let start = HijriDates.date(year, month, 1), end = HijriDates.date(year, month, lengths[month - 1])
+                let start = HijriDates.date(year, month, 1, shift: shift), end = HijriDates.date(year, month, lengths[month - 1], shift: shift)
                 Text(verbatim: "\(month.formatted()). \(monthTitle(month - 1))".interfaceParagraph).font(.headline)
                 Text(HijriDates.text(start, end)).font(.subheadline).foregroundStyle(.secondary)
                 Text("\(lengths[month - 1]) days").font(.subheadline).foregroundStyle(.secondary)
                 ForEach(Self.marked.filter { $0.month == month }) { day in
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         PointedStar().fill(DataPalette.categorical(3)).frame(width: 11, height: 11)
-                        Text(verbatim: "\(day.name)\(AppLanguage.isArabicScript ? "،" : ",") \(HijriDates.text(HijriDates.date(year, day.month, day.day)))".interfaceParagraph).font(.subheadline)
+                        Text(verbatim: "\(day.name)\(AppLanguage.isArabicScript ? "،" : ",") \(HijriDates.text(HijriDates.date(year, day.month, day.day, shift: shift)))".interfaceParagraph).font(.subheadline)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -281,7 +311,7 @@ private struct YearWheel: View {
             }
             FlowLegend(names: [(String(localized: "The four sacred months"), DataPalette.categorical(6)), (monthTitle(8), DataPalette.categorical(5)),
                                (String(localized: "A marked day"), DataPalette.categorical(3))])
-            PictureSource("bukhari:3197", "Bukhari 3197")
+            PictureSource("bukhari:3197", "Bukhārī 3197")
         }
     }
 }
@@ -291,7 +321,7 @@ private struct YearWheel: View {
 /// Thirty-three Ramadans on one solar year: January at the top, each Ramadan an arc where it falls, the
 /// nearest year on the inside. Every one starts ten or eleven days before the last, so they wind back
 /// through the seasons and come home.
-private struct RamadanWalk: View {
+struct RamadanWalk: View {
     private struct Month { let year: Int; let start: Date; let end: Date; let from: Double; let length: Double }
 
     private let months: [Month]
@@ -299,10 +329,14 @@ private struct RamadanWalk: View {
     @State private var chosen = 0
 
     init(date: Date) {
-        let first = HijriDates.hijri.component(.year, from: date)
+        self.init(year: HijriDates.hijri.component(.year, from: date))
+    }
+
+    /// From a Hijri year, with the days its reader moves the calendar by.
+    init(year first: Int, shift: Int = 0) {
         let months = (first ... first + 32).map { year -> Month in
-            let start = HijriDates.date(year, 9, 1), days = HijriDates.days(inMonth: 9, of: year)
-            return Month(year: year, start: start, end: HijriDates.date(year, 9, days), from: HijriDates.turn(start), length: Double(days) / 365.25)
+            let start = HijriDates.date(year, 9, 1, shift: shift), days = HijriDates.days(inMonth: 9, of: year)
+            return Month(year: year, start: start, end: HijriDates.date(year, 9, days, shift: shift), from: HijriDates.turn(start), length: Double(days) / 365.25)
         }
         self.months = months
         let years = months.map { HijriDates.gregorian.component(.year, from: $0.start) }
@@ -427,7 +461,7 @@ private struct TwoAges: View {
             }
             Text("Zakaah's year and the age of fifteen are both counted by the moon.")
                 .font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            PictureSource("bukhari:2664", "Bukhari 2664")
+            PictureSource("bukhari:2664", "Bukhārī 2664")
         }
     }
 
@@ -580,23 +614,44 @@ struct YearsSinceHijrah: View {
 // MARK: - The page
 
 struct HijriPicturesView: View {
-    let date: Date
+    private let year: Int, month: Int, day: Int, shift: Int
+    private let date: Date
+
+    /// The converter's way in: a moment, read off the calendar as it stands.
+    init(date: Date) {
+        let parts = HijriDates.hijri.dateComponents([.year, .month, .day], from: date)
+        year = parts.year ?? 1448
+        month = parts.month ?? 1
+        day = parts.day ?? 1
+        shift = 0
+        self.date = date
+    }
+
+    /// The Adhan tab's way in: its own day, and the days its reader moves the calendar by, so every date
+    /// here is the one that tab shows.
+    init(year: Int, month: Int, day: Int, shift: Int) {
+        self.year = year
+        self.month = month
+        self.day = day
+        self.shift = shift
+        date = HijriDates.date(year, month, day, shift: shift)
+    }
 
     var body: some View {
         List {
             Group {
                 Section {
-                    DataChartBlock(title: String(localized: "Slide round the month and watch its moon"), note: nil) { MonthOfMoons(date: date) }
+                    DataChartBlock(title: String(localized: "Slide round the month and watch its moon"), note: nil) { MonthOfMoons(year: year, month: month, day: day, shift: shift) }
                 } header: {
                     ResourceSectionHeader(String(localized: "THE MONTH"), icon: "moonphase.waxing.crescent")
                 }
                 Section {
-                    DataChartBlock(title: String(localized: "Twelve months, four of them sacred"), note: nil) { YearWheel(date: date) }
+                    DataChartBlock(title: String(localized: "Twelve months, four of them sacred"), note: nil) { YearWheel(year: year, month: month, today: (month, day), shift: shift) }
                 } header: {
                     ResourceSectionHeader(String(localized: "hijri.year", defaultValue: "THE YEAR"), icon: "circle.dashed")
                 }
                 Section {
-                    DataChartBlock(title: String(localized: "Ramadan walks back through the seasons, and comes home after 33 years"), note: nil) { RamadanWalk(date: date) }
+                    DataChartBlock(title: String(localized: "Ramadan walks back through the seasons, and comes home after 33 years"), note: nil) { RamadanWalk(year: year, shift: shift) }
                 } header: {
                     ResourceSectionHeader(String(localized: "RAMADAN'S WALK"), icon: "arrow.counterclockwise")
                 }

@@ -139,7 +139,7 @@ struct ThemeHighlightsView: View {
                             .legendCard(color.color)
                     }
                 } else {
-                    LegendTileRows(items: ThemeWashColor.allCases) { color in
+                    LegendTileRows(items: ThemeWashColor.allCases, name: \.meaning) { color in
                         LegendCardTile(id: color.id, inspected: $inspected, hint: String(localized: "Shows what the color means")) {
                             ThemeColorCard(color: color)
                         } tile: {

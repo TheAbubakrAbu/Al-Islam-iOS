@@ -23,28 +23,19 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
     case heroStats
     case quickSearchHelp
     case optionalTimes
-    case dateStepper
     case atAGlance
     case prayerTracker
     case qadaRow
     case travelFooter
     case calendarFootStepper
-    case quranTodayPill
     case lastListenedTiles
-    case surahShuffle
     case juzRail
-    case topSurahPair
-    case ayahPlayMenu
-    case ayahLongMenu
-    case translationCaption
-    case pageJuzLine
     case globalSearch
     case legendPill
     case mushafMeters
     case findWholeQuran
     case playRandomAyah
     case playOtherOptions
-    case playTestMode
     case hadithTodayPill
     case hadithNarrators
     case hadithGrades
@@ -120,8 +111,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
             // A place reads as a phrase ("the bottom pair") in the catalog, but the page shows it as
             // a line of its own, so it starts with a capital there.
             case .elsewhere(let place):
-                let shown = place.localizedDisplay
-                return shown.prefix(1).uppercased() + shown.dropFirst()
+                return place.localizedDisplay.capitalizingFirstLetter
             case .dropped(let note): return note.isEmpty ? String(localized: "Dropped") : String(localized: "Dropped: \(note.localizedDisplay)")
             }
         }
@@ -156,28 +146,19 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
         Entry(.heroStats, surface: .everywhere, title: "The figures on a resource's hero card", door: .dropped()),
         Entry(.quickSearchHelp, surface: .everywhere, title: "Quick Search Help's examples on the Quran and Hadith tabs", door: .elsewhere("Tips & Tricks; the recent-search chips stay")),
         Entry(.optionalTimes, surface: .adhan, title: "The Optional Times pill", door: .settings("Prayer Settings › Optional Prayers")),
-        Entry(.dateStepper, surface: .adhan, title: "The Showing prayers for date stepper, with Compare Today", door: .elsewhere("the Prayer Calendar button under your city")),
         Entry(.atAGlance, surface: .adhan, title: "AT A GLANCE, until it is turned on", door: .settings("Prayer Settings › On the Adhan Tab › At a Glance")),
         Entry(.prayerTracker, surface: .adhan, title: "PRAYER TRACKER until a prayer is marked within 14 days, or it is turned on", door: .settings("Prayer Settings › On the Adhan Tab › Prayer Tracker; marking a prayer from its detail brings it back too")),
         Entry(.qadaRow, surface: .adhan, title: "The Qada Prayers row under PRAYER TRACKER, until a count is set up", door: .elsewhere("History & Insights, whose QADA PRAYERS row stays")),
         Entry(.travelFooter, surface: .adhan, title: "The travel footer under the prayer list", door: .elsewhere("the traveling banner, which opens Travel Settings")),
         Entry(.calendarFootStepper, surface: .adhan, title: "The Hijri Calendar's second year stepper", door: .elsewhere("the stepper at the top of IMPORTANT ISLAMIC DATES")),
-        Entry(.quranTodayPill, surface: .quran, title: "The Today pill on the Quran tab's YOUR SUMMARY", door: .moreMenu("Today")),
         Entry(.lastListenedTiles, surface: .quran, title: "The Last Listened Ayah and Surah tiles", door: .elsewhere("the play menu's Play Last Listened Surah")),
-        Entry(.surahShuffle, surface: .quran, title: "The SURAHS shuffle", door: .elsewhere("the play menu's Play Random Surah")),
-        Entry(.juzRail, surface: .quran, title: "The 1 to 30 juz index down the edge, outside the Juz sorts", door: .elsewhere("the Juz and Simple Juz sorts, in the sort row at the bottom")),
-        Entry(.topSurahPair, surface: .listReader, title: "The top Previous/Next surah pair", door: .elsewhere("the bottom pair")),
-        Entry(.ayahPlayMenu, surface: .listReader, title: "The ▶ button on each ayah", door: .elsewhere("the ayah ⋯ menu's Play This Ayah; More Actions… for the rest; a double tap on the ayah's text still plays it")),
-        Entry(.ayahLongMenu, surface: .listReader, title: "The long ayah ⋯ menu", door: .elsewhere("five actions plus More Actions…, which opens the full actions sheet")),
-        Entry(.translationCaption, surface: .listReader, title: "The default translation's name under the translation", door: .dropped()),
-        Entry(.pageJuzLine, surface: .listReader, title: "The pinned page/juz line", door: .elsewhere("the inline page and juz dividers")),
-        Entry(.globalSearch, surface: .listReader, title: "The Global button in the controls row", door: .elsewhere("the Quran tab's search")),
+        Entry(.juzRail, surface: .quran, title: "The 1 to 30 juz index down the edge, outside the Juz sorts", door: .elsewhere("the Juz and Simple Juz sorts, in the sort menu beside SURAHS")),
+        Entry(.globalSearch, surface: .listReader, title: "Search the Whole Quran, while searching a surah", door: .elsewhere("the Quran tab's search")),
         Entry(.legendPill, surface: .listReader, title: "The Legend pill while nothing on the page is coloured (both readers)", door: .settings("Quran Settings › Arabic Text for tajweed, Highlight Themes for themes")),
-        Entry(.mushafMeters, surface: .pageReader, title: "The page reader's meters, percentages and progress bar", door: .dropped()),
+        Entry(.mushafMeters, surface: .pageReader, title: "The page reader's progress bar", door: .dropped()),
         Entry(.findWholeQuran, surface: .pageReader, title: "Search the whole Quran in the find bar", door: .elsewhere("the Quran tab's search")),
         Entry(.playRandomAyah, surface: .playback, title: "Play Random Ayah in the Quran tab's play menu", door: .dropped()),
         Entry(.playOtherOptions, surface: .playback, title: "Other Options in the readers' play menus", door: .elsewhere("Play Custom Range is the play button's hold; repeats live in that sheet; the random picks are dropped")),
-        Entry(.playTestMode, surface: .playback, title: "Test Mode in the readers' play menus, while Test Mode is off", door: .settings("Quran Settings › Test Mode")),
         Entry(.hadithTodayPill, surface: .hadith, title: "The Today pill on the Hadith tab's YOUR SUMMARY", door: .moreMenu("Today")),
         Entry(.hadithNarrators, surface: .hadith, title: "The Narrators capsule under the Hadith tab's summary", door: .elsewhere("a narrator's name in any chain of narrators")),
         Entry(.hadithGrades, surface: .hadith, title: "GRADES under the Hadith tab's books, until it is turned on", door: .settings("Hadith Settings › On the Hadith Tab › Grades Chart")),
@@ -252,6 +233,14 @@ extension View {
     /// script's hook.
     func hiddenInSimple(_ trim: SimpleTrim, unless keep: Bool = false) -> some View {
         modifier(SimpleTrimGate(keep: keep))
+    }
+}
+
+extension Settings {
+    /// The color of the controls beside the Quran's text: quiet under Multicolor, so the text keeps the
+    /// color, and the accent when one color was chosen.
+    var readerControlInk: Color {
+        wearsMulticolor ? .secondary : accentColor.color
     }
 }
 

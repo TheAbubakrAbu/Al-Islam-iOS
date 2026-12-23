@@ -1,0 +1,490 @@
+[
+ {
+  "theme": "guarding-the-tongue",
+  "section": "The tongue's harvest",
+  "severity": "minor",
+  "before": "words Jami` at-Tirmidhi 2407: all of his body parts bow to the tongue and say: 'Fear Allah regarding us, we are only part of you.",
+  "after": "words Jami` at-Tirmidhi 2407: When the son of Adam wakes up in the morning, all of his body parts bow to the tongue and say: 'Fear Allah regarding us, we are only part of you.",
+  "why": "'All of his body parts' had lost whose body."
+ },
+ {
+  "theme": "despair",
+  "section": "Do not despair of Allah's mercy",
+  "severity": "serious",
+  "before": "Scholars explain this as thinking Allah cannot or will not help, not as feeling sad. [scholars]",
+  "after": "Scholars explain this despair as denying Allah's power or mercy, not as a believer's sadness or fear. [scholars]",
+  "why": "'Thinking Allah will not help' is exactly what a person in despair thinks at that moment; straight after 'only disbelievers despair' it told them they had left Islam. The known explanation is denial of Allah's power or mercy, not sadness or the fear of one's sins."
+ },
+ {
+  "theme": "despair",
+  "section": "The vastness of His mercy",
+  "severity": "should",
+  "before": "words Sahih al-Bukhari 6469: He made it into one hundred parts. He withheld with Him ninety-nine parts, and sent its one part to all His creatures.",
+  "after": "words Sahih al-Bukhari 6469: Allah created Mercy. The day He created it, He made it into one hundred parts. He withheld with Him ninety-nine parts, and sent its one part to all His creatures.",
+  "why": "'He made it into one hundred parts' did not say what 'it' is."
+ },
+ {
+  "theme": "boasting-and-self-praise",
+  "section": "Praising a person to his face",
+  "severity": "minor",
+  "before": "When a man praised another greatly, the Prophet (ﷺ) said, \"You have cut the neck of your friend.\" ['Sahih al-Bukhari 6061']",
+  "after": "When a man praised another greatly, the Prophet (ﷺ) said, \"You have cut the neck of your friend,\" meaning such praise harms him. ['Sahih al-Bukhari 6061']",
+  "why": "A literal phrase that puzzles now has its meaning."
+ },
+ {
+  "theme": "boasting-and-self-praise",
+  "section": "Every blessing and deed is from Allah",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said no one's deeds will save him from the Fire, not even his own, unless Allah bestows His mercy. ['Sahih al-Bukhari 6463']",
+  "after": "The Prophet (ﷺ) said no one will be saved from the Fire by his deeds, himself included, unless Allah bestows His mercy. ['Sahih al-Bukhari 6463']",
+  "why": "'Not even his own' could be read as each person's own deeds; the passage means the Prophet's."
+ },
+ {
+  "theme": "boasting-and-self-praise",
+  "section": "Every blessing and deed is from Allah",
+  "severity": "should",
+  "before": "words 49:17: Do not consider your Islam a favor to me. Rather, Allah has conferred favor upon you that He has guided you to the faith",
+  "after": "words 49:17: Do not consider your Islam a favor to me. Rather, Allah has conferred favor upon you that He has guided you to the faith, if you should be truthful.",
+  "why": "The run was cut before 'if you should be truthful'."
+ },
+ {
+  "theme": "boasting-and-self-praise",
+  "section": "Admiring oneself and one's blessings",
+  "severity": "minor",
+  "before": "words 39:49: when We bestow on him a favor from Us, he says, \"I have only been given it because of [my] knowledge.\" Rather, it is a trial",
+  "after": "words 39:49: when adversity touches man, he calls upon Us; then when We bestow on him a favor from Us, he says, \"I have only been given it because of [my] knowledge.\" Rather, it is a trial",
+  "why": "'Him' had lost its subject (man, in hardship, calls on Allah first)."
+ },
+ {
+  "theme": "verifying-news",
+  "section": "Passing on all that one hears",
+  "severity": "minor",
+  "before": "words 24:15: said with your mouths that of which you had no knowledge and thought it was insignificant while it was, in the sight of Allah, tremendous.",
+  "after": "words 24:15: you received it with your tongues and said with your mouths that of which you had no knowledge and thought it was insignificant while it was, in the sight of Allah, tremendous.",
+  "why": "The run began at 'said' with no subject."
+ },
+ {
+  "theme": "verifying-news",
+  "section": "When something is said about a believer",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars say someone who was wronged may report it and seek help. [scholars]",
+  "why": "'Call it a falsehood' and 'not for them to speak of it' could be turned against someone who tells of real harm; no passage of the section guards against that."
+ },
+ {
+  "theme": "arguing-and-quarrelling",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "Where people do argue about religion, Allah says to do it only in the way that is best. ['16:125', '29:46']",
+  "after": "Where people do argue about religion, Allah says to do it in the way that is best. ['16:125']",
+  "why": "'Only' was surer than 29:46, which makes an exception (those who commit injustice); 16:125 carries the sentence without it."
+ },
+ {
+  "theme": "arguing-and-quarrelling",
+  "section": "Leaving the argument, even when right",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars explain this as leaving pointless quarrels, not as silence about harm or a right. [scholars]",
+  "why": "Read by someone being hurt at home, Paradise for not quarreling 'even when in the right' sounds like an order to keep quiet."
+ },
+ {
+  "theme": "arguing-and-quarrelling",
+  "section": "Disputing about the Quran and the decree",
+  "severity": "minor",
+  "before": "When two men argued over a verse, the Prophet (ﷺ) was angry, and said people before were ruined by disputing over their Book. ['Sahih Muslim 2666']",
+  "after": "When two men argued over a verse, the Prophet (ﷺ) was angry, and said people before were ruined by disputing over the Book. ['Sahih Muslim 2666']",
+  "why": "The passage says 'the Book', not 'their Book'."
+ },
+ {
+  "theme": "arguing-and-quarrelling",
+  "section": "Disputing about the Quran and the decree",
+  "severity": "should",
+  "before": "words Sahih al-Bukhari 5060: Recite (and study) the Qur'an as long as you agree about its interpretation, but if you have any difference of opinion (as regards to its interpretation and meaning) then you should stop",
+  "after": "words Sahih al-Bukhari 5060: if you have any difference of opinion (as regards to its interpretation and meaning) then you should stop reciting it (for the time being).",
+  "why": "The run was cut at 'you should stop', before 'reciting it (for the time being)', which is its limit."
+ },
+ {
+  "theme": "slander-of-chaste-women",
+  "section": "Accusing without four witnesses",
+  "severity": "serious",
+  "before": "(nothing)",
+  "after": "Scholars say someone who was attacked may report it. [scholars]",
+  "why": "People who were assaulted ask about the four witnesses. Nothing in the section told them that reporting an attack is not what is condemned here."
+ },
+ {
+  "theme": "slander-of-chaste-women",
+  "section": "A husband's accusation or doubt (liʿān)",
+  "severity": "should",
+  "before": "A husband with no witness but himself takes five oaths that he is truthful; his wife's five oaths that he lies spare her punishment. ['24:6', '24:7', '24:8', '24:9']",
+  "after": "A husband who accuses his wife with no witness but himself takes five oaths that he is truthful; her five oaths that he lies spare her punishment. ['24:6', '24:7', '24:8', '24:9']",
+  "why": "The sentence never said that he accuses his wife, so the oaths had no reason."
+ },
+ {
+  "theme": "slander-of-chaste-women",
+  "section": "What the believers should have said",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars say someone who was attacked may report it. [scholars]",
+  "why": "'Called it an obvious falsehood, not theirs to speak of' could be used to silence someone who was attacked. Same wording as in the first section."
+ },
+ {
+  "theme": "slander-of-chaste-women",
+  "section": "What the believers should have said",
+  "severity": "minor",
+  "before": "words 24:15: said with your mouths that of which you had no knowledge and thought it was insignificant while it was, in the sight of Allah, tremendous.",
+  "after": "words 24:15: you received it with your tongues and said with your mouths that of which you had no knowledge and thought it was insignificant while it was, in the sight of Allah, tremendous.",
+  "why": "The run began at 'said' with no subject."
+ },
+ {
+  "theme": "mocking-the-religion",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "Those who repent and correct themselves will be with the believers. ['4:146']",
+  "after": "Those who repent, correct themselves, hold fast to Allah and are sincere to Him will be with the believers, He says. ['4:146']",
+  "why": "4:146 names four things; the opening gave two of them. The speaker is named too."
+ },
+ {
+  "theme": "mocking-the-religion",
+  "section": "Mocking Allah, His verses and His Messenger",
+  "severity": "should",
+  "before": "When mockers said they were only talking and playing, Allah asked whether they were mocking Him, His verses and His Messenger, and said they had disbelieved after believing, though He might pardon some. ['9:65', '9:66']",
+  "after": "When mockers said they were only talking and playing, Allah asked whether they were mocking Him, His verses and His Messenger, and said they had disbelieved after believing, though He might pardon some and punish others. ['9:65', '9:66']",
+  "why": "9:66 has two halves; 'We will punish another faction' was left out."
+ },
+ {
+  "theme": "mocking-the-religion",
+  "section": "Turning back, and accusing others",
+  "severity": "minor",
+  "before": "words Sahih al-Bukhari 6045: such an accusation will revert to him (i.e. the accuser) if his companion (the accused) is innocent.",
+  "after": "words Sahih al-Bukhari 6045: If somebody accuses another of Fusuq (by calling him 'Fasiq' i.e. a wicked person) or accuses him of Kufr, such an accusation will revert to him (i.e. the accuser) if his companion (the accused) is innocent.",
+  "why": "'Such an accusation' had lost which accusation."
+ },
+ {
+  "theme": "heedlessness",
+  "section": "Hearts that do not understand",
+  "severity": "should",
+  "before": "Scholars explain this as Allah knowing beforehand what they would choose. [scholars]",
+  "after": "Scholars explain that Allah knew beforehand what they would do; no one can know he is among them. [scholars]",
+  "why": "'What they would choose' sounded as if the decree were only a guess at human choice; the known explanation (Ibn Kathir) is that Allah knew what they would do. The second half keeps the verse from closing the door on a frightened reader."
+ },
+ {
+  "theme": "heedlessness",
+  "section": "The reckoning draws near unnoticed",
+  "severity": "minor",
+  "before": "People's reckoning has come near while they turn away in heedlessness, Allah says, listening to each reminder as if at play. ['21:1', '21:2']",
+  "after": "People's reckoning has come near while they turn away in heedlessness, Allah says, listening to each reminder while they are at play. ['21:1', '21:2']",
+  "why": "The verse says they are at play, not 'as if'."
+ },
+ {
+  "theme": "heedlessness",
+  "section": "Do not be among the heedless",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said whoever recites ten verses in prayer at night is not recorded among the negligent. ['Sunan Abi Dawud 1398']",
+  "after": "The Prophet (ﷺ) said whoever regularly recites ten verses in prayer at night is not recorded among the negligent. ['Sunan Abi Dawud 1398']",
+  "why": "The passage says 'regularly'."
+ },
+ {
+  "theme": "stealing-and-usurping",
+  "section": "Making it right before the Day",
+  "severity": "should",
+  "before": "Whoever wronged someone should seek his forgiveness before the Day when only good deeds can repay, the Prophet (ﷺ) said. ['Sahih al-Bukhari 2449']",
+  "after": "Whoever wronged someone should seek his pardon before the Day he pays with good deeds, or takes on that person's sins, the Prophet (ﷺ) said. ['Sahih al-Bukhari 2449']",
+  "why": "'Only good deeds can repay' hid the harder half: with no good deeds left, the sins of the wronged person are loaded on him."
+ },
+ {
+  "theme": "stealing-and-usurping",
+  "section": "Making it right before the Day",
+  "severity": "should",
+  "before": "Aishah said a woman whose hand was cut off for theft repented perfectly. ['Sahih al-Bukhari 2648']",
+  "after": "Aishah said a woman whose hand the Prophet ordered cut off for theft repented perfectly. ['Sahih al-Bukhari 2648']",
+  "why": "The passage says plainly that the Prophet ordered it; the passive hid that."
+ },
+ {
+  "theme": "stealing-and-usurping",
+  "section": "Making it right before the Day",
+  "severity": "should",
+  "before": "Scholars say this is for a court and a ruler, never for private people. [scholars]",
+  "after": "Scholars say this punishment is for a court and a ruler, never for private people. [scholars]",
+  "why": "After 'repented perfectly', 'this' pointed to the repentance."
+ },
+ {
+  "theme": "mercy",
+  "section": "Allah's mercy encompasses all things",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars say this ignorance covers every sin, even one done knowingly. [scholars]",
+  "why": "'Wrong out of ignorance' closes the door on a reader who sinned knowingly; the early explanation (Mujahid, Qatadah) is that every sin is ignorance."
+ },
+ {
+  "theme": "mercy",
+  "section": "Allah's mercy encompasses all things",
+  "severity": "should",
+  "before": "Seeing a mother nurse her child, the Prophet (ﷺ) said Allah is more merciful to His servants than she is to her child. ['Sahih al-Bukhari 5999']",
+  "after": "Seeing a captive mother nurse her child, the Prophet (ﷺ) said Allah is more merciful to His servants than she is to her child. ['Sahih al-Bukhari 5999']",
+  "why": "The passage says she was among war captives; someone who opens it would feel it was hidden."
+ },
+ {
+  "theme": "mercy",
+  "section": "Mercy between people",
+  "severity": "should",
+  "before": "words Sahih al-Bukhari 6011: if any part of the body is not well then the whole body shares the sleeplessness (insomnia) and fever with it.",
+  "after": "words Sahih al-Bukhari 6011: You see the believers as regards their being merciful among themselves and showing love among themselves and being kind, resembling one body",
+  "why": "The run spoke of a body with no word of the believers, or of mercy."
+ },
+ {
+  "theme": "patience",
+  "section": "Patience when people wrong you",
+  "severity": "should",
+  "before": "He allows no more than an equal return for harm, and says patience is better. ['16:126']",
+  "after": "Patience is better than paying back harm, He says, and any return may only be equal. ['16:126']",
+  "why": "Ending on 'patience is better', the next sentence ('this is for a court and a ruler') seemed to speak of patience."
+ },
+ {
+  "theme": "patience",
+  "section": "Patience when people wrong you",
+  "severity": "should",
+  "before": "Scholars say this is for a court and a ruler, never for private people. [scholars]",
+  "after": "Scholars say the return is for a court and a ruler, never for private people. [scholars]",
+  "why": "Now says what is for a court."
+ },
+ {
+  "theme": "patience",
+  "section": "Patience when people wrong you",
+  "severity": "should",
+  "before": "Scholars also say patience does not oblige anyone to stay where they are being harmed. [scholars]",
+  "after": "Scholars also say patience obliges no one to stay where they are harmed, or to hide it. [scholars]",
+  "why": "Someone being hurt at home may leave, but was not told that telling someone is no lack of patience."
+ },
+ {
+  "theme": "patience",
+  "section": "Patience when people wrong you",
+  "severity": "serious",
+  "before": "words 16:126: punish with an equivalent of that with which you were harmed. But if you are patient - it is better for those who are patient.",
+  "after": "words 16:126: if you punish [an enemy, O believers], punish with an equivalent of that with which you were harmed. But if you are patient - it is better for those who are patient.",
+  "why": "The run was cut after the 'if' and began 'punish with', an open order."
+ },
+ {
+  "theme": "gratitude",
+  "section": "Ways of giving thanks",
+  "severity": "minor",
+  "before": "He told people to look at those who have less, not more, so as not to belittle Allah's favors. ['Sahih Muslim 2963c']",
+  "after": "The Prophet told people to look at those who have less, not more, so as not to belittle Allah's favors. ['Sahih Muslim 2963c']",
+  "why": "After the scholars' sentence 'he' had no one to point to."
+ },
+ {
+  "theme": "gratitude",
+  "section": "Favors beyond counting",
+  "severity": "minor",
+  "before": "words 16:78: not knowing a thing, and He made for you hearing and vision and intellect that perhaps you would be grateful.",
+  "after": "words 16:78: Allah has extracted you from the wombs of your mothers not knowing a thing, and He made for you hearing and vision and intellect that perhaps you would be grateful.",
+  "why": "'Not knowing a thing' had lost its subject."
+ },
+ {
+  "theme": "truthfulness",
+  "section": "Where truthfulness leads",
+  "severity": "should",
+  "before": "words 33:24: Allah may reward the truthful for their truth and punish the hypocrites if He wills or accept their repentance.",
+  "after": "words 33:24: That Allah may reward the truthful for their truth and punish the hypocrites if He wills or accept their repentance.",
+  "why": "Without 'That', 'Allah may reward the truthful' read as if the reward were uncertain."
+ },
+ {
+  "theme": "trust-in-allah",
+  "section": "OPENING",
+  "severity": "minor",
+  "before": "Trust goes together with effort: when a man asked whether to tie his camel or leave it loose, the Prophet (ﷺ) told him to tie it and rely on Allah. ['Jami` at-Tirmidhi 2517']",
+  "after": "Trust goes together with effort: when a man asked whether to tie it (his camel) or leave it loose, the Prophet (ﷺ) told him to tie it and rely on Allah. ['Jami` at-Tirmidhi 2517']",
+  "why": "The passage says only 'tie it'; the camel now stands as an explanation."
+ },
+ {
+  "theme": "trust-in-allah",
+  "section": "Taking the means, then relying",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) told a man who asked whether to tie his camel or leave it loose to tie it and rely on Allah. ['Jami` at-Tirmidhi 2517']",
+  "after": "When a man asked whether to tie it (his camel) or leave it loose, the Prophet (ﷺ) told him to tie it and rely on Allah. ['Jami` at-Tirmidhi 2517']",
+  "why": "As in the opening."
+ },
+ {
+  "theme": "trust-in-allah",
+  "section": "Allah suffices whoever relies on Him",
+  "severity": "should",
+  "before": "Nothing will strike us except what Allah has decreed for us, and He is our protector. ['9:51']",
+  "after": "He told the Prophet (ﷺ) to say that nothing strikes us except what Allah, our protector, has decreed. ['9:51']",
+  "why": "Words the verse tells the Prophet to say stood as the app's own."
+ },
+ {
+  "theme": "trust-in-allah",
+  "section": "Allah suffices whoever relies on Him",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said if people relied on Allah as they should, He would provide for them as He does for a bird, which goes out empty and returns full. ['Jami` at-Tirmidhi 2344']",
+  "after": "The Prophet said if people relied on Allah as they should, He would provide for them as He does for a bird, which goes out empty and returns full. ['Jami` at-Tirmidhi 2344']",
+  "why": "(ﷺ) once a section."
+ },
+ {
+  "theme": "trust-in-allah",
+  "section": "Allah suffices whoever relies on Him",
+  "severity": "should",
+  "before": "words Jami` at-Tirmidhi 2344: He would provide for you just as a bird is provided for, it goes out in the morning empty, and returns full.",
+  "after": "words Jami` at-Tirmidhi 2344: If you were to rely upon Allah with the required reliance, then He would provide for you just as a bird is provided for, it goes out in the morning empty, and returns full.",
+  "why": "The run had lost its 'if'."
+ },
+ {
+  "theme": "trust-in-allah",
+  "section": "Sufficient for us is Allah",
+  "severity": "minor",
+  "before": "words 3:173: it [merely] increased them in faith, and they said, \"Sufficient for us is Allah, and [He is] the best Disposer of affairs.",
+  "after": "words 3:173: they said, \"Sufficient for us is Allah, and [He is] the best Disposer of affairs.\"",
+  "why": "'It increased them in faith' did not say what."
+ },
+ {
+  "theme": "generosity",
+  "section": "Spending is repaid and multiplied",
+  "severity": "should",
+  "before": "words 2:261: like a seed [of grain] which grows seven spikes; in each spike is a hundred grains. And Allah multiplies [His reward] for whom He wills.",
+  "after": "words 2:261: The example of those who spend their wealth in the way of Allah is like a seed [of grain] which grows seven spikes; in each spike is a hundred grains.",
+  "why": "The run had lost what is like a seed."
+ },
+ {
+  "theme": "generosity",
+  "section": "Preferring others over yourself",
+  "severity": "should",
+  "before": "Scholars explain that the children were not in need of food then. [scholars]",
+  "after": "Scholars explain that the children were not in need, since feeding them would come before a guest. [scholars]",
+  "why": "A bare 'not in need then' reads as an excuse, and might be taken as leave to let children go hungry; an-Nawawi's reason (feeding them is a duty that comes first) is what makes it true."
+ },
+ {
+  "theme": "generosity",
+  "section": "Preferring others over yourself",
+  "severity": "should",
+  "before": "words 59:9: give [them] preference over themselves, even though they are in privation. And whoever is protected from the stinginess of his soul - it is those who will be the successful.",
+  "after": "words 59:9: They love those who emigrated to them and find not any want in their breasts of what the emigrants were given but give [them] preference over themselves, even though they are in privation.",
+  "why": "'Give [them] preference over themselves' began without a subject and read as an order."
+ },
+ {
+  "theme": "generosity",
+  "section": "Giving without reminders or excess",
+  "severity": "minor",
+  "before": "Those who spend in Allah's way and do not follow it with reminders or hurt will have their reward with their Lord. ['2:262']",
+  "after": "Those who spend in Allah's way and do not follow it with reminders or hurt will have their reward with their Lord, He says. ['2:262']",
+  "why": "The speaker was not named."
+ },
+ {
+  "theme": "generosity",
+  "section": "Giving without reminders or excess",
+  "severity": "minor",
+  "before": "words 25:67: when they spend, do so not excessively or sparingly but are ever, between that, [justly] moderate",
+  "after": "words 25:67: [they are] those who, when they spend, do so not excessively or sparingly but are ever, between that, [justly] moderate",
+  "why": "'They' had lost its subject."
+ },
+ {
+  "theme": "forgiving-others",
+  "section": "OPENING",
+  "severity": "serious",
+  "before": "An equal return for a wrong is allowed, but whoever pardons and makes peace has his reward from Allah. ['42:40']",
+  "after": "Whoever pardons and makes peace has his reward from Allah. ['42:40'] || Scholars say pardoning is praised, not a duty, and one may keep away from someone harmful. [scholars]",
+  "why": "'An equal return for a wrong is allowed' stood alone, without who may carry it out, for people who ask about revenge; and people hurt at home met only the call to pardon."
+ },
+ {
+  "theme": "forgiving-others",
+  "section": "Pardon, hoping Allah pardons you",
+  "severity": "minor",
+  "before": "When people pardon an offense, He says, He too is ever Pardoning. ['4:149']",
+  "after": "(taken out)",
+  "why": "Taken out to make room for the safeguard; the verse is still shown."
+ },
+ {
+  "theme": "forgiving-others",
+  "section": "Pardon, hoping Allah pardons you",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars say pardoning is praised, not a duty, and one may keep away from someone harmful. [scholars]",
+  "why": "This section answers 'forgive someone who hurt me'; it had no word that pardon is not owed."
+ },
+ {
+  "theme": "forgiving-others",
+  "section": "Pardon in place of retaliation",
+  "severity": "should",
+  "before": "Scholars say this is for a court and a ruler, never for private people. [scholars]",
+  "after": "Scholars say the return is for a court and a ruler, never for private people. [scholars]",
+  "why": "After 'whoever pardons', 'this' pointed to the pardon."
+ },
+ {
+  "theme": "forgiving-others",
+  "section": "Pardon in place of retaliation",
+  "severity": "minor",
+  "before": "Scholars also say pardoning is praised and not a duty, and that one may keep away from someone harmful. [scholars]",
+  "after": "Scholars say pardoning is praised, not a duty, and one may keep away from someone harmful. [scholars]",
+  "why": "One wording through the theme, so the app shows it once."
+ },
+ {
+  "theme": "forgiving-others",
+  "section": "Meeting wrong with what is better",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars say pardoning is praised, not a duty, and one may keep away from someone harmful. [scholars]",
+  "why": "'Answer a bad deed with a better one' may be read by someone being hurt as an order to stay and be kind."
+ },
+ {
+  "theme": "forgiving-others",
+  "section": "How often to forgive",
+  "severity": "serious",
+  "before": "(nothing)",
+  "after": "Scholars say pardoning is praised, not a duty, and one may keep away from someone harmful. [scholars]",
+  "why": "'Seventy times a day' alone, read by someone being hurt every day, is an order to bear it."
+ },
+ {
+  "theme": "forgiving-others",
+  "section": "Pardon in place of retaliation",
+  "severity": "serious",
+  "before": "words 16:126: punish with an equivalent of that with which you were harmed. But if you are patient - it is better for those who are patient.",
+  "after": "words 16:126: if you punish [an enemy, O believers], punish with an equivalent of that with which you were harmed. But if you are patient - it is better for those who are patient.",
+  "why": "The run was cut after the 'if' and began 'punish with', an open order."
+ },
+ {
+  "theme": "forgiving-others",
+  "section": "Pardon, hoping Allah pardons you",
+  "severity": "minor",
+  "before": "words Sahih al-Bukhari 2078: 'Forgive him so that Allah may forgive us.' So, Allah forgave him.",
+  "after": "words Sahih al-Bukhari 2078: whenever his debtor was in straitened circumstances, he would say to his employees, 'Forgive him so that Allah may forgive us.' So, Allah forgave him.",
+  "why": "'Him' had no one to point to."
+ },
+ {
+  "theme": "forgiving-others",
+  "section": "How the prophets pardoned",
+  "severity": "should",
+  "before": "words Sahih al-Bukhari 3477: cleaning the blood off his face and saying, \"O Allah! Forgive my nation, for they have no knowledge.",
+  "after": "words Sahih al-Bukhari 3477: one of the prophets whose nation had beaten him and caused him to bleed, while he was cleaning the blood off his face and saying, \"O Allah! Forgive my nation, for they have no knowledge.",
+  "why": "The run did not say who bled or why."
+ },
+ {
+  "theme": "justice",
+  "section": "Justice even against yourself or kin",
+  "severity": "should",
+  "before": "When Usama pleaded for a woman who stole, the Prophet (ﷺ) said he would cut off even his own daughter Fatimah's hand for theft. ['Sahih al-Bukhari 6788']",
+  "after": "When Usama pleaded for a woman who stole, the Prophet (ﷺ) said he would cut off even his own daughter Fatimah's hand if she stole. ['Sahih al-Bukhari 6788']",
+  "why": "The passage says 'if'; without it the sentence could be read as if she had stolen."
+ },
+ {
+  "theme": "justice",
+  "section": "Justice even against yourself or kin",
+  "severity": "should",
+  "before": "words Sahih al-Bukhari 6788: if a noble person committed theft, they used to leave him, but if a weak person among them committed theft, they used to inflict the legal punishment on him.",
+  "after": "words Sahih al-Bukhari 6788: The nations before you went astray because if a noble person committed theft, they used to leave him, but if a weak person among them committed theft, they used to inflict the legal punishment on him.",
+  "why": "The run left out that this is what led nations astray, so the wrong was told without its blame."
+ },
+ {
+  "theme": "justice",
+  "section": "Allah commands justice",
+  "severity": "minor",
+  "before": "words 57:25: sent down with them the Scripture and the balance that the people may maintain [their affairs] in justice.",
+  "after": "words 57:25: We have already sent Our messengers with clear evidences and sent down with them the Scripture and the balance that the people may maintain [their affairs] in justice.",
+  "why": "The run had lost its subject."
+ },
+ {
+  "theme": "verifying-news",
+  "section": "When something is said about a believer",
+  "severity": "minor",
+  "before": "Think good of one another and call it a falsehood: Allah says that is what the believers should have done when they heard a slander. ['24:12'] || They should have said it was not for them to speak of it. ['24:16']",
+  "after": "When they heard a slander, Allah says, believers should have thought good of one another, called it a falsehood and said it was not theirs to speak of. ['24:12', '24:16']",
+  "why": "Joined, same claims, to make room for the scholars' sentence."
+ }
+]

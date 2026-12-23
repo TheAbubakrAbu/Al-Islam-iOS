@@ -73,6 +73,11 @@ def main():
     root = json.loads(lzma.decompress(open(PACK, "rb").read()))
     words = json.load(open(WORDS, encoding="utf-8"))["entries"]
     by_id = {e["id"]: e for e in root["entries"]}
+    if any("ḥ" in e["transliteration"] for e in root["entries"]):
+        # The pieces are the book's own letters, so they are cut from a fresh pack (build_hisn_duas.py), and
+        # transliteration_marks.py --packs marks the whole and the pieces alike afterwards.
+        print("The pack has its marks already: run build_hisn_duas.py for a fresh one, then transliteration_marks.py --packs")
+        sys.exit(0 if check_only else 1)
     problems = []
     for key, spec in words.items():
         if key not in by_id:

@@ -46,9 +46,9 @@ final class SimilarAyahIndexTests: XCTestCase {
 
     /// What a row says: one ayah and one surah have their own words.
     func testTheCountReadsAsEnglish() {
-        XCTAssertEqual(SimilarAyahCountText.full((1, 1)), "1 similar ayah in 1 surah")
-        XCTAssertEqual(SimilarAyahCountText.full((4, 1)), "4 similar ayahs in 1 surah")
-        XCTAssertEqual(SimilarAyahCountText.full((6, 3)), "6 similar ayahs in 3 surahs")
-        XCTAssertEqual(SimilarAyahCountText.short((6, 1)), "6 similar · 1 surah")
+        XCTAssertEqual(SimilarAyahCountText.full((1, 1)), "1 similar āyah in 1 sūrah")
+        XCTAssertEqual(SimilarAyahCountText.full((4, 1)), "4 similar āyahs in 1 sūrah")
+        XCTAssertEqual(SimilarAyahCountText.full((6, 3)), "6 similar āyahs in 3 sūrahs")
+        XCTAssertEqual(SimilarAyahCountText.short((6, 1)), "6 similar · 1 sūrah")
     }
 }

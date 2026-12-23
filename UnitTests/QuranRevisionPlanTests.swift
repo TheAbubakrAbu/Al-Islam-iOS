@@ -131,7 +131,7 @@ final class QuranRevisionPlanTests: XCTestCase {
         XCTAssertFalse(data.isEmpty)
         let decoded = try Settings.decoder.decode(QuranRevisionPlan.self, from: data)
         XCTAssertEqual(decoded, original)
-        XCTAssertEqual(QuranRevisionMath.scopeLabel(decoded.scope, quran: QuranData.shared.quran), "Juz 28 to 30")
+        XCTAssertEqual(QuranRevisionMath.scopeLabel(decoded.scope, quran: QuranData.shared.quran), "Juzʾ 28 to 30")
     }
 
     /// A restore or a merge writes the revised set's bytes behind the cache (`storedContentWasReplaced`):

@@ -1,0 +1,330 @@
+[
+ {
+  "theme": "leadership",
+  "section": "Obeying those in authority",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said to obey a ruler, even an Ethiopian slave, and to bear patiently what one dislikes: whoever disobeys him dies like those of the time of ignorance. ['Sahih al-Bukhari 7142', 'Sahih al-Bukhari 7053']",
+  "after": "The Prophet (ﷺ) said to obey a ruler, even an Ethiopian slave, and bear patiently what one dislikes: whoever disobeys him dies like those of the time of ignorance, as a rebellious sinner. ['Sahih al-Bukhari 7142', 'Sahih al-Bukhari 7053']",
+  "why": "The passage says in what sense: 'as rebellious sinners'. Left out, the line can be read as dying outside Islam."
+ },
+ {
+  "theme": "leadership",
+  "section": "Obeying those in authority",
+  "severity": "serious",
+  "before": "(nothing)",
+  "after": "Scholars say this never covers an order to sin. []",
+  "why": "The limit of all obedience stood only in the next section; this section can be shown alone and then read as obedience without a limit."
+ },
+ {
+  "theme": "unity",
+  "section": "Staying with the community",
+  "severity": "should",
+  "before": "Whoever dislikes what his ruler does should be patient, he said, for one who breaks from the Muslims dies like those of the time of ignorance. ['Sahih al-Bukhari 7054']",
+  "after": "Whoever dislikes what his ruler does should be patient, he said, for one who breaks from the Muslims dies like those of the time of ignorance, as a rebellious sinner. ['Sahih al-Bukhari 7054']",
+  "why": "The passage says 'as rebellious sinners'; without it the line can be read as calling such a person a disbeliever."
+ },
+ {
+  "theme": "unity",
+  "section": "Staying with the community",
+  "severity": "should",
+  "before": "WORDS Sahih al-Bukhari 7054: whoever becomes separate from the company of the Muslims even for a span and then dies, he will die as those who died in the Pre-lslamic period of Ignorance",
+  "after": "WORDS Sahih al-Bukhari 7054: whoever becomes separate from the company of the Muslims even for a span and then dies, he will die as those who died in the Pre-lslamic period of Ignorance (as rebellious sinners).",
+  "why": "The run was cut just before the words that say what it means."
+ },
+ {
+  "theme": "unity",
+  "section": "Splitting into sects",
+  "severity": "serious",
+  "before": "Scholars explain that group as those who keep to the way of the Prophet and his Companions. []",
+  "after": "Scholars explain that group as those on the way of the Prophet and his Companions, and say this lets no one call a Muslim a disbeliever. []",
+  "why": "72 of 73 'in Hell' stood with nothing to stop a reader from using it to call Muslims or a group disbelievers."
+ },
+ {
+  "theme": "unity",
+  "section": "Splitting into sects",
+  "severity": "should",
+  "before": "Allah says the Prophet has no part with those who split their religion; their affair is His. ['6:159']",
+  "after": "Allah says the affair of those who split their religion is left only to Him. ['6:159']",
+  "why": "'Their affair is His' was unclear, and hid that the judgment is for Allah alone. That the Prophet has no part with them is in the opening and the shown words."
+ },
+ {
+  "theme": "testimony-and-contracts",
+  "section": "A woman's testimony in other matters",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars differ on where a woman's testimony is accepted. []",
+  "why": "Two favorable examples alone looked like the whole answer; the four schools differ on the matters in which women may testify."
+ },
+ {
+  "theme": "justice-with-enemies",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said he will plead on the Day of Judgment for a person under treaty who is wronged. ['Sunan Abi Dawud 3052']",
+  "after": "The Prophet (ﷺ) said whoever kills a person who has a treaty with the Muslims will not smell Paradise. ['Sahih al-Bukhari 3166']",
+  "why": "The opening rested on a narration of disputed grade (Abi Dawud 3052) with no room to say so; al-Bukhari 3166 in the same section is sound."
+ },
+ {
+  "theme": "justice-with-enemies",
+  "section": "Wronging one under covenant",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said he will plead on the Day of Judgment for a person under treaty who is wronged, denied his right, overworked, or has anything taken without his consent. ['Sunan Abi Dawud 3052']",
+  "after": "In a narration some grade weak, the Prophet (ﷺ) said he will plead on the Day of Judgment for a person under treaty who is wronged, denied his right, overworked, or has anything taken without his consent. ['Sunan Abi Dawud 3052']",
+  "why": "Its grade is disputed (Zubair Ali Zai: weak; the others listed: good or sound) and it carries this claim alone."
+ },
+ {
+  "theme": "environment",
+  "section": "Do not spread corruption in the land",
+  "severity": "minor",
+  "before": "He speaks of one who destroys crops and animals, and says He does not like corruption. ['2:205']",
+  "after": "He speaks of one who strives to destroy crops and animals, and says He does not like corruption. ['2:205']",
+  "why": "The verse says he strives to destroy them."
+ },
+ {
+  "theme": "environment",
+  "section": "Keeping water, roads and shade clean",
+  "severity": "should",
+  "before": "WORDS Sahih Muslim 269: Easing on the thoroughfares or under the shades (where they take shelter and rest).",
+  "after": "WORDS Sahih Muslim 269: what are those things which provoke cursing? He said: Easing on the thoroughfares or under the shades (where they take shelter and rest).",
+  "why": "The run had lost that these things are condemned, and read alone said nothing."
+ },
+ {
+  "theme": "equality-and-racism",
+  "section": "Insulting someone's mother or origin",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars explain \"tantamount to unbelief\" as a grave sin, not as leaving Islam. []",
+  "why": "The shown words of Sahih Muslim 67 call slandering lineage and lamenting the dead 'tantamount to unbelief' and nothing explained it: a grieving reader, or one looking to call others disbelievers, could take it literally."
+ },
+ {
+  "theme": "sharia",
+  "section": "Judging by what Allah revealed",
+  "severity": "minor",
+  "before": "Allah told the Prophet (ﷺ) to judge by what He revealed and not by people's inclinations. ['5:48']",
+  "after": "Allah told the Prophet (ﷺ) to judge by what He revealed, not by people's inclinations. ['5:48']",
+  "why": "Shortened by a word to make room for the safeguard below."
+ },
+ {
+  "theme": "sharia",
+  "section": "Judging by what Allah revealed",
+  "severity": "serious",
+  "before": "Scholars explain that a Muslim who fails in this while believing in it remains a Muslim. []",
+  "after": "Scholars explain that a Muslim who fails in this while believing in it remains a Muslim, and that this is no leave to call people disbelievers. []",
+  "why": "5:44 is the verse most used to call Muslims and rulers disbelievers; the explanation did not say that it gives no such leave."
+ },
+ {
+  "theme": "compilation-of-the-quran",
+  "section": "Written and memorised in the Prophet's life",
+  "severity": "minor",
+  "before": "When a verse came, the Prophet (ﷺ) called for Zaid with a board, an inkpot and a shoulder bone, and told him to write it. ['Sahih al-Bukhari 4990']",
+  "after": "When one verse came, the Prophet (ﷺ) called for Zaid with a board, an inkpot and a shoulder bone, and told him to write it. ['Sahih al-Bukhari 4990']",
+  "why": "The passage tells of one verse (4:95); 'a verse' read as every time."
+ },
+ {
+  "theme": "compilation-of-the-quran",
+  "section": "Written and memorised in the Prophet's life",
+  "severity": "should",
+  "before": "Anas said four of the Ansar collected the Quran in his lifetime, and Jibril went over it with him once a year, twice in the year he died. ['Sahih al-Bukhari 5003', 'Sahih al-Bukhari 4998']",
+  "after": "Anas named four of the Ansar who collected the Quran in the Prophet's lifetime. ['Sahih al-Bukhari 5003'] | Jibril went over it with him once a year, and twice in the year he died. ['Sahih al-Bukhari 4998']",
+  "why": "The yearly review is told by Abu Hurairah, not Anas; and 'four collected' could be read as only four, while 4999 names others."
+ },
+ {
+  "theme": "compilation-of-the-quran",
+  "section": "Gathered under Abū Bakr",
+  "severity": "should",
+  "before": "After many who had memorized the Quran were killed at Yamamah, Abu Bakr had it gathered lest part be lost. ['Sahih al-Bukhari 4986']",
+  "after": "When many who knew the Quran by heart were killed at Yamamah, Umar feared more deaths might lose a large part of it, so Abu Bakr had it gathered. ['Sahih al-Bukhari 4986']",
+  "why": "The passage says it was Umar who feared and proposed it, that he feared further deaths, and that he said 'a large part'; 'lest part be lost' softened words a critic will find in the passage."
+ },
+ {
+  "theme": "compilation-of-the-quran",
+  "section": "Copied and sent out under ʿUthmān",
+  "severity": "minor",
+  "before": "When Hudhaifa feared division over the recitation, Uthman had the manuscripts Hafsah kept copied, sent one copy to every province, and ordered all other Quran writings burnt. ['Sahih al-Bukhari 4987']",
+  "after": "When Hudhaifa feared division over the recitation, Uthman had Hafsah's manuscripts copied, sent one copy to every province, and ordered all other Quran writings burnt. ['Sahih al-Bukhari 4987']",
+  "why": "Shortened to make room for the verse of al-Ahzab."
+ },
+ {
+  "theme": "compilation-of-the-quran",
+  "section": "Copied and sent out under ʿUthmān",
+  "severity": "minor",
+  "before": "He told the scribes to write any point they disagreed on in the dialect of Quraysh, and said he would not move anything from its place. ['Sahih al-Bukhari 4984', 'Sahih al-Bukhari 4536']",
+  "after": "Where the scribes disagreed he had them write in the dialect of Quraysh, and said he would move nothing from its place. ['Sahih al-Bukhari 4984', 'Sahih al-Bukhari 4536']",
+  "why": "Shortened to make room for the verse of al-Ahzab."
+ },
+ {
+  "theme": "compilation-of-the-quran",
+  "section": "Copied and sent out under ʿUthmān",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Zaid found one verse of al-Ahzab, which he had heard the Prophet (ﷺ) recite, only with Khuzaymah. ['Sahih al-Bukhari 2807']",
+  "why": "The shown words say a verse 'was missing' and no sentence spoke of it; the passage itself says that Zaid knew it from the Prophet's recitation."
+ },
+ {
+  "theme": "compilation-of-the-quran",
+  "section": "Revealed in seven modes",
+  "severity": "minor",
+  "before": "He had asked Jibril for more than one, because his people could not manage it. ['Sahih al-Bukhari 4991', 'Sahih Muslim 821a']",
+  "after": "He had asked Jibril for more than one way, because his people could not manage with one alone. ['Sahih al-Bukhari 4991', 'Sahih Muslim 821a']",
+  "why": "'Could not manage it' did not say what."
+ },
+ {
+  "theme": "judges-and-judgment",
+  "section": "Three kinds of judge, and an honest error",
+  "severity": "should",
+  "before": "Of three kinds of judge, the Prophet (ﷺ) said, one who knows what is right and judges by it goes to Paradise; one who knows it but is unjust, and one who judges in ignorance, go to Hell. ['Sunan Abi Dawud 3573']",
+  "after": "In a narration some grade weak, the Prophet (ﷺ) said that of three kinds of judge, one who knows what is right and judges by it goes to Paradise; one who knows it but is unjust, and one who judges in ignorance, go to Hell. ['Sunan Abi Dawud 3573']",
+  "why": "Its grade is disputed (Zubair Ali Zai: weak; the others listed: good or sound) and it carries this claim alone."
+ },
+ {
+  "theme": "judges-and-judgment",
+  "section": "Three kinds of judge, and an honest error",
+  "severity": "minor",
+  "before": "A judge who tries his best has two rewards if right, and one if he errs. ['Sahih Muslim 1716a']",
+  "after": "A judge who tries his best has two rewards if right, he said, and one if he errs. ['Sahih Muslim 1716a']",
+  "why": "Says whose words these are."
+ },
+ {
+  "theme": "judges-and-judgment",
+  "section": "Hearing both sides, never in anger",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) told Ali that when two people come for judgment, he should not judge for the first until he has heard the other. ['Jami` at-Tirmidhi 1331']",
+  "after": "In a narration some grade weak, the Prophet (ﷺ) told Ali that when two people come for judgment, he should not judge for the first until he has heard the other. ['Jami` at-Tirmidhi 1331']",
+  "why": "Two of the five graders listed call it weak, and it carries this claim alone."
+ },
+ {
+  "theme": "judges-and-judgment",
+  "section": "Proof and the oath",
+  "severity": "minor",
+  "before": "A man with no evidence for his claim to some land was told that only the other's oath was left; whoever took land wrongfully, he warned, would meet Allah angry with him. ['Sahih Muslim 139b']",
+  "after": "He told a man with no evidence for his claim to some land that only the other's oath was left, and warned that whoever took land wrongfully would meet Allah angry with him. ['Sahih Muslim 139b']",
+  "why": "'He warned' read as if the claimant said it."
+ },
+ {
+  "theme": "judges-and-judgment",
+  "section": "No bribe, favour or false claim",
+  "severity": "should",
+  "before": "He cursed those who give or take a bribe for a judgment, and would not spare a thief for being noble. ['Jami` at-Tirmidhi 1336', 'Sahih al-Bukhari 6788']",
+  "after": "He cursed those who give or take a bribe for a judgment, and said that if even his daughter Fatimah stole, he would cut off her hand. ['Jami` at-Tirmidhi 1336', 'Sahih al-Bukhari 6788']",
+  "why": "The hand was left out, though the reader meets it on opening the passage; the scholars' sentence that follows gives its limit."
+ },
+ {
+  "theme": "judges-and-judgment",
+  "section": "No bribe, favour or false claim",
+  "severity": "should",
+  "before": "WORDS Sahih al-Bukhari 6788: if a noble person committed theft, they used to leave him, but if a weak person among them committed theft, they used to inflict the legal punishment on him.",
+  "after": "WORDS Sahih al-Bukhari 6788: The nations before you went astray because if a noble person committed theft, they used to leave him, but if a weak person among them committed theft, they used to inflict the legal punishment on him.",
+  "why": "The run had lost 'went astray because' and read alone as a plain description, not a condemnation."
+ },
+ {
+  "theme": "jizyah-and-protected-peoples",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said that whoever kills a person under treaty with the Muslims will not smell Paradise, and that he will plead for one who is wronged. ['Sahih al-Bukhari 3166', 'Sunan Abi Dawud 3052']",
+  "after": "The Prophet (ﷺ) said whoever kills a person under treaty with the Muslims will not smell Paradise; in a narration some grade weak, he will plead for one who is wronged. ['Sahih al-Bukhari 3166', 'Sunan Abi Dawud 3052']",
+  "why": "Its grade is disputed (Zubair Ali Zai: weak; the others listed: good or sound) and it carries the second claim alone."
+ },
+ {
+  "theme": "jizyah-and-protected-peoples",
+  "section": "Not to be wronged or overburdened",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) said he will plead on the Day of Judgment for anyone under treaty who is wronged or overburdened. ['Sunan Abi Dawud 3052']",
+  "after": "In a narration some grade weak, the Prophet (ﷺ) said he will plead on the Day of Judgment for anyone under treaty who is wronged or overburdened. ['Sunan Abi Dawud 3052']",
+  "why": "Its grade is disputed (Zubair Ali Zai: weak; the others listed: good or sound) and it carries this claim alone."
+ },
+ {
+  "theme": "jizyah-and-protected-peoples",
+  "section": "The jizyah and who pays it",
+  "severity": "serious",
+  "before": "The Prophet (ﷺ) said to hold off if they pay, and set one dinar per adult in Yemen. ['Sahih Muslim 1731a', 'Sunan Abi Dawud 3038']",
+  "after": "The Prophet (ﷺ) told army leaders to break no pledge, kill no children, and hold off if the enemy agrees to pay it. ['Sahih Muslim 1731a']",
+  "why": "The limits the passage puts on that fighting (no broken pledge, no killing of children), and that it was said to army leaders, were left out beside a command to fight. The dinar of Yemen (Abi Dawud 3038, disputed grade) is left to its shown words."
+ },
+ {
+  "theme": "self-defence",
+  "section": "OPENING",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said whoever is killed defending his property, family, life or religion is a martyr. ['Sunan Abi Dawud 4772']",
+  "after": "The Prophet (ﷺ) said whoever is killed defending property, family, life or religion is a martyr. ['Sunan Abi Dawud 4772']",
+  "why": "Shortened by a word to make room for the safeguard below."
+ },
+ {
+  "theme": "self-defence",
+  "section": "OPENING",
+  "severity": "serious",
+  "before": "Allah does not blame one who answers a wrong done to him, but forbids transgressing, and rewards whoever pardons. ['42:41', '2:190', '42:40']",
+  "after": "Allah does not blame one who answers a wrong, but forbids transgressing, and rewards whoever pardons. ['42:41', '2:190', '42:40'] | Scholars say war and retaliation are for a ruler and a court, never for private people. []",
+  "why": "The opening is read by someone who reads nothing else, and 'no blame on one who answers a wrong' stood without the safeguard its sections carry."
+ },
+ {
+  "theme": "self-defence",
+  "section": "Killed defending property, family or faith",
+  "severity": "serious",
+  "before": "Scholars say no more force may be used than is needed to stop the attacker. []",
+  "after": "Scholars say property may be given up to stay safe, and no more force used than is needed to stop the attacker. []",
+  "why": "'Do not surrender it' and 'fight' could push someone being robbed at knifepoint to risk their life for a wallet; the well-known explanation is that defending property is allowed, not a duty."
+ },
+ {
+  "theme": "self-defence",
+  "section": "Seeking help before fighting",
+  "severity": "serious",
+  "before": "Scholars say no more force may be used than is needed to stop the attacker. []",
+  "after": "Scholars say property may be given up to stay safe, and no more force used than is needed to stop the attacker. []",
+  "why": "'Do not surrender it' and 'fight' could push someone being robbed at knifepoint to risk their life for a wallet; the well-known explanation is that defending property is allowed, not a duty."
+ },
+ {
+  "theme": "mistakes-forgetting-and-coercion",
+  "section": "Under force or dire need",
+  "severity": "serious",
+  "before": "(nothing)",
+  "after": "Scholars say a woman forced in this way bears no sin. []",
+  "why": "'Forgiving to those who were forced' could tell a victim of rape that there was a sin of hers to forgive."
+ },
+ {
+  "theme": "isa-jesus",
+  "section": "Allah is One, not three",
+  "severity": "should",
+  "before": "Those who say Allah is the Messiah, or the third of three, have disbelieved, yet He calls them to repent. ['5:72', '5:73', '5:74']",
+  "after": "Those who say Allah is the Messiah, or the third of three, have disbelieved; Paradise is forbidden to whoever joins others with Allah, yet He calls them to repent. ['5:72', '5:73', '5:74']",
+  "why": "5:72 also says that Paradise is forbidden to one who associates others with Allah; it was in neither the sentence nor the shown words."
+ },
+ {
+  "theme": "isa-jesus",
+  "section": "Allah is One, not three",
+  "severity": "minor",
+  "before": "Asked if he told people to take him and his mother as gods, Isa will say he had no right. ['5:116']",
+  "after": "Asked if he told people to take him and his mother as gods, Isa will say he had no right to. ['5:116']",
+  "why": "'He had no right' was left hanging."
+ },
+ {
+  "theme": "ibrahim",
+  "section": "The star, the moon and the sun",
+  "severity": "should",
+  "before": "Ibrahim said of a star, and then of the sun, \"This is my lord\", but when each set he turned to the One who created the heavens and the earth. ['6:76', '6:78', '6:79']",
+  "after": "Ibrahim said of a star, and then of the sun, \"This is my lord\", but each one set, and he turned to the One who created the heavens and the earth. ['6:76', '6:78', '6:79']",
+  "why": "He turned to the Creator after the sun set; of the star he only said that he does not like those that disappear."
+ },
+ {
+  "theme": "ibrahim",
+  "section": "The star, the moon and the sun",
+  "severity": "should",
+  "before": "Scholars explain \"This is my lord\" as his way of reasoning with them. []",
+  "after": "Scholars mostly explain \"This is my lord\" as his way of reasoning with them, not his belief. []",
+  "why": "Some early commentators read it otherwise, so 'scholars explain' was too sure; and it did not say the point: that he did not believe it."
+ },
+ {
+  "theme": "adam-and-hawwa",
+  "section": "Their repentance and the descent",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars explain that Adam's words to Musa about fate are no excuse for sin. []",
+  "why": "The shown words of al-Bukhari 3409 were left without any explanation and read as an excuse for sinning."
+ },
+ {
+  "theme": "adam-and-hawwa",
+  "section": "Their repentance and the descent",
+  "severity": "should",
+  "before": "WORDS Sahih al-Bukhari 3409: you blame me for a thing which had already been written in my fate before my creation?",
+  "after": "WORDS Sahih al-Bukhari 3409: You are Moses whom Allah selected as His Messenger and as the one to whom He spoke directly; yet you blame me for a thing which had already been written in my fate before my creation?",
+  "why": "The run had lost who speaks to whom."
+ }
+]

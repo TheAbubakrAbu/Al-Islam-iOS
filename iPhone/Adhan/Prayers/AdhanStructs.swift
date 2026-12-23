@@ -74,6 +74,11 @@ struct Prayer: Identifiable, Codable, Equatable {
         return zip(halves, keys).map { half, key in half == key ? key.localizedDisplay : half }.joined(separator: "/")
     }
 
+    /// `displayName` where a line is short: "Midnight" for "Islamic Midnight".
+    var shortDisplayName: String {
+        nameCustom == nil && nameTransliteration == "Islamic Midnight" ? String(localized: "Midnight") : displayName
+    }
+
     static func == (lhs: Prayer, rhs: Prayer) -> Bool {
         lhs.id == rhs.id
     }

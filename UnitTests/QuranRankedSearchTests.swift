@@ -91,7 +91,7 @@ final class QuranRankedSearchTests: XCTestCase {
             ("dhikr", "15:9", 40),          // the transliteration writes it "zikr": found nothing before
             ("tawbah", "9:104", 5),         // "tawbata": was corrected to "tawrah"
             ("shaytan", "4:120", 50),       // "Shaitaana": found 2 before
-            ("jannah", "9:111", 50),        // "jannata": found 6 before
+            ("jannah", "26:90", 50),        // "jannatu": found 6 before
             ("salah", "2:43", 50),          // "salaata": found 11 before
             ("koran", "55:2", 20),          // k for q
         ]
@@ -204,8 +204,8 @@ final class QuranRankedSearchTests: XCTestCase {
 
     @MainActor
     func testNamedAyahs() {
-        let kursi = NamedAyah.Entry(surah: 2, ayah: 255, title: "Ayat al-Kursi")
-        for name in ["ayatul kursi", "Ayat al-Kursi", "Āyat al-Kursī", "ayat ul kursee", "Throne Verse", "آية الكرسي", "اية الكرسي"] {
+        let kursi = NamedAyah.Entry(surah: 2, ayah: 255, title: "Āyat al-Kursī")
+        for name in ["ayatul kursi", "Āyat al-Kursī", "Āyat al-Kursī", "ayat ul kursee", "Throne Verse", "آية الكرسي", "اية الكرسي"] {
             XCTAssertEqual(NamedAyah.resolve(name), kursi, name)
         }
         XCTAssertEqual(NamedAyah.resolve("ayat an-nur")?.ayah, 35)

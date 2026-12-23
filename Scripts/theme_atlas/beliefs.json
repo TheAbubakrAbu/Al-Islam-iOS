@@ -1,0 +1,4189 @@
+[
+ {
+  "id": "oneness-of-allah",
+  "title": "The Oneness of Allah (tawḥīd)",
+  "scope": "Allah is One with no partner; none is worshipped but Him; the proofs of one Creator",
+  "aliases": [
+   "tawhid",
+   "tawheed",
+   "tauhid",
+   "oneness of God",
+   "monotheism",
+   "la ilaha illallah",
+   "la ilaha illa Allah",
+   "creator of the heavens and earth",
+   "none worthy of worship but Allah",
+   "worship Allah alone",
+   "belief in one God",
+   "unity of God",
+   "proof that God exists",
+   "existence of Allah",
+   "universe out of nothing",
+   "evidence that God exists",
+   "reasons to believe in God",
+   "signs of God in nature",
+   "belief in a creator",
+   "higher power",
+   "atheism"
+  ],
+  "facets": [
+   {
+    "label": "Allah is One, without equal",
+    "key": [
+     "112:1",
+     "112:2",
+     "112:3",
+     "112:4",
+     "2:163"
+    ]
+   },
+   {
+    "label": "None is worthy of worship but Him",
+    "key": [
+     "2:255",
+     "21:25",
+     "16:36",
+     "47:19",
+     "3:18"
+    ]
+   },
+   {
+    "label": "Signs and proofs of the one Creator",
+    "key": [
+     "21:22",
+     "23:91",
+     "52:35",
+     "52:36"
+    ]
+   },
+   {
+    "label": "Allah's right over His servants",
+    "key": [
+     "Sahih al-Bukhari 7373",
+     "Sahih al-Bukhari 7372"
+    ]
+   },
+   {
+    "label": "The reward of dying upon it",
+    "key": [
+     "Sahih Muslim 26a",
+     "Sahih Muslim 93a",
+     "Sahih al-Bukhari 128"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 128": "Allah's Messenger (ﷺ) said, \"There is none who testifies sincerely"
+  },
+  "related": [
+   "shirk",
+   "names-of-allah",
+   "purpose-of-life",
+   "faith",
+   "sincerity-and-intention"
+  ]
+ },
+ {
+  "id": "shirk",
+  "title": "Associating partners with Allah (shirk)",
+  "scope": "the sin that is not forgiven; its forms",
+  "aliases": [
+   "shirk",
+   "polytheism",
+   "idol worship",
+   "idolatry",
+   "unforgivable sin",
+   "setting up partners with Allah",
+   "worshipping others besides Allah",
+   "major shirk",
+   "associating partners with Allah",
+   "mushrik",
+   "types of shirk",
+   "asking saints for help",
+   "taking saints as intercessors",
+   "worshipping something besides God",
+   "giving God partners",
+   "paganism",
+   "polytheists"
+  ],
+  "facets": [
+   {
+    "label": "The sin Allah does not forgive",
+    "key": [
+     "4:48",
+     "5:72",
+     "39:65",
+     "31:13",
+     "8:38"
+    ]
+   },
+   {
+    "label": "The gravest of all sins",
+    "key": [
+     "Sahih al-Bukhari 4477",
+     "Sahih al-Bukhari 2654",
+     "Sahih al-Bukhari 2766"
+    ]
+   },
+   {
+    "label": "Calling on others besides Allah",
+    "key": [
+     "46:5",
+     "35:14",
+     "22:73",
+     "10:106",
+     "39:3"
+    ]
+   },
+   {
+    "label": "Hidden shirk: deeds done to be seen",
+    "key": [
+     "18:110",
+     "Sahih Muslim 2985",
+     "Sunan Ibn Majah 4204"
+    ]
+   },
+   {
+    "label": "Shirk in oaths and everyday speech",
+    "key": [
+     "Jami` at-Tirmidhi 1535",
+     "Sunan an-Nasa'i 3773"
+    ]
+   },
+   {
+    "label": "Meeting Allah free of shirk",
+    "key": [
+     "6:82",
+     "Sahih al-Bukhari 32",
+     "Sahih Muslim 93a"
+    ]
+   }
+  ],
+  "related": [
+   "oneness-of-allah",
+   "showing-off",
+   "fortune-tellers-and-omens",
+   "major-sins",
+   "magic-and-evil-eye"
+  ]
+ },
+ {
+  "id": "names-of-allah",
+  "title": "Allah's Names and Attributes",
+  "scope": "the ninety-nine Names; nothing is like Him",
+  "aliases": [
+   "names of Allah",
+   "ninety-nine names",
+   "asma ul husna",
+   "asma al husna",
+   "attributes of Allah",
+   "beautiful names",
+   "names of God",
+   "sifat of Allah",
+   "greatest name of Allah",
+   "description of Allah",
+   "Allah's qualities",
+   "names and attributes",
+   "Allah sees everything",
+   "Allah is watching us",
+   "what does Allah look like",
+   "how is Allah described",
+   "Allah hears everything",
+   "memorizing Allah's names",
+   "calling Allah by His names",
+   "does God have a body",
+   "imagining Allah",
+   "ism al azam",
+   "asmaul husna"
+  ],
+  "facets": [
+   {
+    "label": "The most beautiful Names are His",
+    "key": [
+     "7:180",
+     "59:23",
+     "59:24",
+     "17:110"
+    ]
+   },
+   {
+    "label": "Ninety-nine Names",
+    "key": [
+     "Sahih al-Bukhari 7392",
+     "Sahih Muslim 2677a"
+    ]
+   },
+   {
+    "label": "Nothing is like Him",
+    "key": [
+     "42:11",
+     "112:4",
+     "19:65"
+    ]
+   },
+   {
+    "label": "How Allah describes Himself",
+    "key": [
+     "2:255",
+     "57:3",
+     "20:5",
+     "Sahih Muslim 179a",
+     "Sahih al-Bukhari 7404"
+    ]
+   },
+   {
+    "label": "Calling on Him by His Names",
+    "key": [
+     "Sunan Abi Dawud 1493",
+     "Sunan Abi Dawud 1495"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 1495": "He then made supplication: O Allah, I ask"
+  },
+  "related": [
+   "oneness-of-allah",
+   "supplication",
+   "seeing-allah",
+   "mercy",
+   "remembrance-of-allah"
+  ]
+ },
+ {
+  "id": "angels",
+  "title": "The angels",
+  "scope": "Jibril, the recording angels, their nature and tasks",
+  "aliases": [
+   "angels",
+   "malaikah",
+   "malaika",
+   "Jibril",
+   "Jibreel",
+   "Gabriel",
+   "Mikail",
+   "Israfil",
+   "kiraman katibin",
+   "malak al-mawt",
+   "Azrael",
+   "angel of death",
+   "recording angels",
+   "guardian angels",
+   "angels who write our deeds",
+   "everything I do is recorded",
+   "holy spirit",
+   "archangel",
+   "Raqib and Atid",
+   "farishta",
+   "malaikat",
+   "Jibrail",
+   "Israfeel",
+   "Mikaeel",
+   "Izrail"
+  ],
+  "facets": [
+   {
+    "label": "Belief in the angels",
+    "key": [
+     "2:285",
+     "4:136",
+     "Sahih al-Bukhari 50"
+    ]
+   },
+   {
+    "label": "Made of light, never disobeying",
+    "key": [
+     "21:19",
+     "21:20",
+     "66:6",
+     "35:1",
+     "Sahih Muslim 2996"
+    ]
+   },
+   {
+    "label": "Jibrīl, who brought down the revelation",
+    "key": [
+     "2:97",
+     "26:193",
+     "26:194",
+     "Sahih al-Bukhari 4856"
+    ]
+   },
+   {
+    "label": "The angels who record and guard",
+    "key": [
+     "50:18",
+     "82:10",
+     "82:11",
+     "82:12",
+     "13:11"
+    ]
+   },
+   {
+    "label": "Their other tasks",
+    "key": [
+     "32:11",
+     "40:7",
+     "Sahih al-Bukhari 555",
+     "Sahih al-Bukhari 3209"
+    ]
+   }
+  ],
+  "related": [
+   "faith",
+   "jinn-and-satan",
+   "revealed-books",
+   "death",
+   "the-grave"
+  ]
+ },
+ {
+  "id": "jinn-and-satan",
+  "title": "The jinn and Satan",
+  "scope": "Iblis; his whispering; protection from him",
+  "aliases": [
+   "jinn",
+   "djinn",
+   "shaytan",
+   "shaitan",
+   "shaytaan",
+   "satan",
+   "devil",
+   "Iblis",
+   "Iblees",
+   "qareen",
+   "qarin",
+   "evil spirits",
+   "demons",
+   "ghosts",
+   "haunted house",
+   "evil presence in my house",
+   "spirits in my home",
+   "unseen creatures around us",
+   "made from smokeless fire",
+   "refused to bow to Adam",
+   "was the devil an angel",
+   "enemy of mankind",
+   "lucifer",
+   "paranormal",
+   "genie",
+   "jinnat",
+   "ifrit"
+  ],
+  "facets": [
+   {
+    "label": "The jinn: created from fire to worship",
+    "key": [
+     "55:15",
+     "51:56",
+     "72:1",
+     "72:2"
+    ]
+   },
+   {
+    "label": "Iblīs refused to bow to Ādam",
+    "key": [
+     "18:50",
+     "2:34",
+     "7:12"
+    ]
+   },
+   {
+    "label": "His vow to mislead mankind",
+    "key": [
+     "7:16",
+     "7:17",
+     "38:82",
+     "38:83",
+     "14:22"
+    ]
+   },
+   {
+    "label": "An enemy close to every person",
+    "key": [
+     "35:6",
+     "7:27",
+     "Sahih Muslim 2814a",
+     "Sahih al-Bukhari 3281"
+    ]
+   },
+   {
+    "label": "Protection from him",
+    "key": [
+     "7:200",
+     "16:98",
+     "16:99",
+     "Sahih al-Bukhari 3293",
+     "Sahih al-Bukhari 3275"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 3281": "Two Ansari men passed by, and when they",
+   "Sahih al-Bukhari 3293": "If one says one-hundred times in one day",
+   "Sahih al-Bukhari 3275": "I caught him and told him that I would"
+  },
+  "related": [
+   "whispers-of-satan",
+   "magic-and-evil-eye",
+   "angels",
+   "morning-evening-dhikr",
+   "desires-and-the-self"
+  ]
+ },
+ {
+  "id": "revealed-books",
+  "title": "The revealed books",
+  "scope": "the Torah, the Gospel, the Psalms and the Quran",
+  "aliases": [
+   "revealed books",
+   "divine books",
+   "holy books",
+   "scriptures",
+   "earlier scriptures",
+   "Torah",
+   "Tawrat",
+   "Injil",
+   "Injeel",
+   "Gospel",
+   "Zabur",
+   "Psalms",
+   "Bible",
+   "scrolls of Ibrahim",
+   "Bible corrupted",
+   "Quran preserved from change",
+   "Old Testament",
+   "New Testament",
+   "books sent before the Quran",
+   "divine revelation",
+   "belief in the books",
+   "Taurat",
+   "Zaboor",
+   "suhuf"
+  ],
+  "facets": [
+   {
+    "label": "Belief in every book Allah revealed",
+    "key": [
+     "4:136",
+     "2:285",
+     "2:136",
+     "2:4"
+    ]
+   },
+   {
+    "label": "The Torah, Gospel, Psalms and Scrolls",
+    "key": [
+     "3:3",
+     "5:44",
+     "5:46",
+     "4:163",
+     "87:18",
+     "87:19"
+    ]
+   },
+   {
+    "label": "The Quran confirms what came before",
+    "key": [
+     "5:48",
+     "10:37"
+    ]
+   },
+   {
+    "label": "The earlier books were altered",
+    "key": [
+     "2:79",
+     "2:75",
+     "5:13",
+     "Sahih al-Bukhari 7362",
+     "Sahih al-Bukhari 7363"
+    ]
+   },
+   {
+    "label": "The Quran is guarded from change",
+    "key": [
+     "15:9",
+     "41:42",
+     "17:88"
+    ]
+   }
+  ],
+  "related": [
+   "prophets",
+   "people-of-the-book",
+   "reciting-quran",
+   "faith",
+   "angels"
+  ]
+ },
+ {
+  "id": "prophets",
+  "title": "The prophets and messengers",
+  "scope": "belief in all of them; their mission",
+  "aliases": [
+   "belief in the prophets",
+   "number of prophets",
+   "anbiya",
+   "rusul",
+   "nabi and rasul",
+   "prophethood",
+   "nubuwwah",
+   "why Allah sent prophets",
+   "mission of the prophets",
+   "earlier prophets",
+   "previous prophets",
+   "names of the prophets",
+   "ulul azm",
+   "how many prophets were sent",
+   "the twenty-five prophets",
+   "do Muslims believe in Jesus",
+   "believe in Moses and Jesus",
+   "why God sent messengers",
+   "were prophets ordinary men",
+   "was a prophet sent to each nation",
+   "all prophets brought the same message",
+   "ambiya"
+  ],
+  "facets": [
+   {
+    "label": "Believing in all of them alike",
+    "key": [
+     "2:285",
+     "2:136",
+     "4:152",
+     "4:150",
+     "4:151"
+    ]
+   },
+   {
+    "label": "One message for every nation",
+    "key": [
+     "16:36",
+     "21:25",
+     "35:24",
+     "4:164",
+     "Sahih al-Bukhari 3443"
+    ]
+   },
+   {
+    "label": "Sent with good news and warning",
+    "key": [
+     "4:165",
+     "6:48"
+    ]
+   },
+   {
+    "label": "Men chosen by Allah",
+    "key": [
+     "14:11",
+     "25:20",
+     "21:7",
+     "22:75"
+    ]
+   },
+   {
+    "label": "Their patience under trial",
+    "key": [
+     "46:35",
+     "6:34",
+     "Jami` at-Tirmidhi 2398",
+     "Sahih al-Bukhari 3477"
+    ]
+   }
+  ],
+  "at": {
+   "Jami` at-Tirmidhi 2398": "\"O Messenger of Allah(s.a.w)!"
+  },
+  "related": [
+   "prophet-muhammad",
+   "revealed-books",
+   "faith",
+   "patience",
+   "calling-to-islam"
+  ]
+ },
+ {
+  "id": "prophet-muhammad",
+  "title": "The Prophet Muḥammad",
+  "scope": "the seal of the prophets; a mercy to the worlds; his character; loving and obeying him",
+  "aliases": [
+   "Muhammad",
+   "Mohammed",
+   "Mohammad",
+   "rasulullah",
+   "seal of the prophets",
+   "last prophet",
+   "final messenger",
+   "khatam an-nabiyyin",
+   "mercy to the worlds",
+   "character of the Prophet",
+   "life of the Prophet",
+   "seerah",
+   "sirah",
+   "rights of the Prophet",
+   "khatam an-nubuwwah",
+   "biography of the Prophet",
+   "a prophet after Muhammad",
+   "someone claiming to be a prophet",
+   "praising the Prophet too much",
+   "role model",
+   "Rasool Allah",
+   "Muhammed",
+   "Muhamad",
+   "Mohamad"
+  ],
+  "facets": [
+   {
+    "label": "The seal of the prophets",
+    "key": [
+     "33:40",
+     "Sahih al-Bukhari 3535",
+     "Sahih al-Bukhari 3532"
+    ]
+   },
+   {
+    "label": "A mercy sent to all people",
+    "key": [
+     "21:107",
+     "9:128",
+     "34:28",
+     "Sahih Muslim 2599"
+    ]
+   },
+   {
+    "label": "His character",
+    "key": [
+     "68:4",
+     "33:21",
+     "Sahih al-Bukhari 3560",
+     "Sahih al-Bukhari 6038"
+    ]
+   },
+   {
+    "label": "Loving him more than oneself",
+    "key": [
+     "33:6",
+     "Sahih al-Bukhari 15",
+     "Sahih al-Bukhari 6632"
+    ]
+   },
+   {
+    "label": "Obeying him",
+    "key": [
+     "4:80",
+     "3:31",
+     "Sahih al-Bukhari 7280"
+    ]
+   },
+   {
+    "label": "Allah's servant and messenger",
+    "key": [
+     "18:110",
+     "3:144",
+     "Sahih al-Bukhari 3445"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 6632": "We were with the Prophet"
+  },
+  "related": [
+   "following-the-sunnah",
+   "love-of-allah",
+   "salawat",
+   "prophets",
+   "good-character"
+  ]
+ },
+ {
+  "id": "following-the-sunnah",
+  "title": "Following the Sunnah",
+  "scope": "obeying the Messenger; whoever turns away from my Sunnah",
+  "aliases": [
+   "obeying the Messenger",
+   "obeying the Prophet",
+   "following the Prophet",
+   "importance of the sunnah",
+   "authority of the sunnah",
+   "adhering to the sunnah",
+   "holding fast to the sunnah",
+   "turning away from the sunnah",
+   "leaving the sunnah",
+   "meaning of sunnah",
+   "ittiba",
+   "Quranists",
+   "is the sunnah revelation",
+   "rejecting the sunnah",
+   "ignoring the sunnah",
+   "going against the sunnah",
+   "is the sunnah optional",
+   "is the sunnah binding",
+   "why do we need the sunnah",
+   "living by the sunnah",
+   "sticking to the sunnah",
+   "following the sunna",
+   "sunnat of the Prophet",
+   "the sunnah"
+  ],
+  "facets": [
+   {
+    "label": "Obeying the Messenger is obeying Allah",
+    "key": [
+     "4:80",
+     "4:59",
+     "59:7",
+     "33:36",
+     "3:31"
+    ]
+   },
+   {
+    "label": "The best example to follow",
+    "key": [
+     "33:21",
+     "Sahih al-Bukhari 7288",
+     "Sahih al-Bukhari 7280"
+    ]
+   },
+   {
+    "label": "Whoever turns away from my Sunnah",
+    "key": [
+     "24:63",
+     "4:65",
+     "Sahih al-Bukhari 5063",
+     "Sahih al-Bukhari 7283"
+    ]
+   },
+   {
+    "label": "Holding fast when people differ",
+    "key": [
+     "Jami` at-Tirmidhi 2676"
+    ]
+   },
+   {
+    "label": "The Sunnah beside the Quran",
+    "key": [
+     "16:44",
+     "53:3",
+     "53:4",
+     "Sunan Ibn Majah 12",
+     "Sunan Abi Dawud 4605"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 5063": "The other said, \"I will fast throughout the year",
+   "Jami` at-Tirmidhi 2676": "A man said: 'Indeed this is a farewell exhortation"
+  },
+  "related": [
+   "innovation",
+   "prophet-muhammad",
+   "love-of-allah",
+   "the-companions",
+   "seeking-knowledge"
+  ]
+ },
+ {
+  "id": "divine-decree",
+  "title": "The divine decree (qadr)",
+  "scope": "belief in it; if only; everything is written",
+  "aliases": [
+   "destiny",
+   "fate",
+   "predestination",
+   "qada and qadar",
+   "belief in qadr",
+   "qadr of Allah",
+   "taqdir",
+   "taqdeer",
+   "free will",
+   "is everything written",
+   "decree of Allah",
+   "maktub",
+   "dua changes destiny",
+   "kismat",
+   "is our fate already decided",
+   "what Allah has decreed",
+   "everything happens for a reason",
+   "my whole life is planned out",
+   "is my future decided",
+   "why try if it is all written",
+   "is my spouse written for me",
+   "can dua change what is written",
+   "judged if everything is written",
+   "do I choose my own actions",
+   "what if I had decided differently",
+   "accepting what Allah has written for me",
+   "naseeb",
+   "qismat",
+   "takdir"
+  ],
+  "facets": [
+   {
+    "label": "Everything is measured and written",
+    "key": [
+     "54:49",
+     "57:22",
+     "25:2",
+     "9:51",
+     "Sahih Muslim 2653b",
+     "Sunan Abi Dawud 4700"
+    ]
+   },
+   {
+    "label": "Belief in the decree, good and bad",
+    "key": [
+     "Jami` at-Tirmidhi 2144",
+     "Sahih Muslim 8a"
+    ]
+   },
+   {
+    "label": "Written before birth, yet keep striving",
+    "key": [
+     "Sahih al-Bukhari 6605",
+     "Sahih al-Bukhari 6594",
+     "Jami` at-Tirmidhi 2139"
+    ]
+   },
+   {
+    "label": "Our will and Allah's will",
+    "key": [
+     "76:29",
+     "76:30",
+     "81:28",
+     "81:29"
+    ]
+   },
+   {
+    "label": "Accepting what has happened",
+    "key": [
+     "64:11",
+     "57:23",
+     "Sahih Muslim 2664",
+     "Jami` at-Tirmidhi 2516"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Abi Dawud 4700": "Son! You will not get the",
+   "Sahih Muslim 8a": "He (the inquirer) said: Inform me about Iman (faith)",
+   "Jami` at-Tirmidhi 2516": "Be mindful of Allah and He will protect"
+  },
+  "related": [
+   "trust-in-allah",
+   "contentment",
+   "trials-and-tests",
+   "faith",
+   "provision"
+  ]
+ },
+ {
+  "id": "signs-of-the-hour",
+  "title": "The signs of the Hour",
+  "scope": "the minor signs, the Dajjal, the descent of Isa, Yajuj and Majuj, the sun from the west",
+  "aliases": [
+   "signs of the Day of Judgment",
+   "signs of Qiyamah",
+   "end times",
+   "end of the world",
+   "Yajuj and Majuj",
+   "Gog and Magog",
+   "Jesus returning to earth",
+   "descent of Isa",
+   "sun rising from the west",
+   "minor signs",
+   "major signs",
+   "beast of the earth",
+   "signs the end is near",
+   "when will the Hour come",
+   "apocalypse",
+   "armageddon",
+   "second coming of Jesus",
+   "Isa coming back",
+   "Dajal",
+   "Dajjaal",
+   "Yajooj and Majooj",
+   "akhir zaman"
+  ],
+  "facets": [
+   {
+    "label": "Known only to Allah, and near",
+    "key": [
+     "7:187",
+     "47:18",
+     "Sahih al-Bukhari 6504"
+    ]
+   },
+   {
+    "label": "The lesser signs",
+    "key": [
+     "Sahih al-Bukhari 80",
+     "Sahih al-Bukhari 1036",
+     "Sahih al-Bukhari 6496"
+    ]
+   },
+   {
+    "label": "The ten great signs",
+    "key": [
+     "Sahih Muslim 2901a"
+    ]
+   },
+   {
+    "label": "The Dajjāl",
+    "key": [
+     "Sahih al-Bukhari 7131",
+     "Sahih al-Bukhari 3338",
+     "Sahih Muslim 809a",
+     "Sahih Muslim 2946a"
+    ]
+   },
+   {
+    "label": "The descent of ʿĪsā and the Mahdī",
+    "key": [
+     "43:61",
+     "Sahih al-Bukhari 3448",
+     "Sunan Abi Dawud 4284",
+     "Sunan Abi Dawud 4283"
+    ]
+   },
+   {
+    "label": "Yaʾjūj and Maʾjūj and the last signs",
+    "key": [
+     "21:96",
+     "21:97",
+     "27:82",
+     "6:158",
+     "Sahih al-Bukhari 4635",
+     "Sahih al-Bukhari 3346"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2901a": "We are discussing about the Last Hour"
+  },
+  "related": [
+   "resurrection-and-judgment",
+   "death",
+   "faith",
+   "steadfastness",
+   "the-grave"
+  ]
+ },
+ {
+  "id": "death",
+  "title": "Death",
+  "scope": "every soul shall taste it; remembering it; a good end",
+  "aliases": [
+   "every soul will taste death",
+   "remembering death",
+   "moment of death",
+   "what happens when we die",
+   "fear of death",
+   "afraid of dying",
+   "pangs of death",
+   "sakarat al-mawt",
+   "preparing for death",
+   "soul leaving the body",
+   "time of death",
+   "sudden death",
+   "mawt",
+   "ajal",
+   "afraid of death",
+   "scared of dying suddenly",
+   "terrified of dying",
+   "death anxiety",
+   "getting ready for death",
+   "last moments of life",
+   "how the soul is taken",
+   "maut"
+  ],
+  "facets": [
+   {
+    "label": "Every soul will taste death",
+    "key": [
+     "3:185",
+     "21:35",
+     "4:78",
+     "63:11"
+    ]
+   },
+   {
+    "label": "Remembering death often",
+    "key": [
+     "Jami` at-Tirmidhi 2307",
+     "Sahih al-Bukhari 6416",
+     "Sunan Ibn Majah 4259"
+    ]
+   },
+   {
+    "label": "When the soul is taken",
+    "key": [
+     "16:32",
+     "89:27",
+     "89:28",
+     "23:99",
+     "23:100",
+     "Sahih al-Bukhari 6507"
+    ]
+   },
+   {
+    "label": "Not wishing for death",
+    "key": [
+     "Sahih al-Bukhari 5671",
+     "Sahih Muslim 2682"
+    ]
+   },
+   {
+    "label": "A good end",
+    "key": [
+     "3:102",
+     "Sunan Abi Dawud 3116",
+     "Sahih Muslim 2877a",
+     "Sahih Muslim 2878a"
+    ]
+   },
+   {
+    "label": "What stays with a person after death",
+    "key": [
+     "Sahih Muslim 1631",
+     "Sahih al-Bukhari 6514"
+    ]
+   }
+  ],
+  "related": [
+   "the-grave",
+   "good-end",
+   "death-and-condolence",
+   "funeral-rites",
+   "resurrection-and-judgment"
+  ]
+ },
+ {
+  "id": "the-grave",
+  "title": "The grave",
+  "scope": "the questioning, its punishment and bliss",
+  "aliases": [
+   "punishment of the grave",
+   "torment of the grave",
+   "adhab al-qabr",
+   "azab e qabr",
+   "questioning in the grave",
+   "Munkar and Nakir",
+   "barzakh",
+   "life in the grave",
+   "trial of the grave",
+   "what happens after death",
+   "what happens in the grave",
+   "qabr",
+   "after burial",
+   "scared of the torment of the grave",
+   "alone in the grave",
+   "darkness of the grave",
+   "squeezing of the grave",
+   "can the dead hear us",
+   "between death and resurrection",
+   "Munkar Nakeer",
+   "azab kubur",
+   "siksa kubur",
+   "grave"
+  ],
+  "facets": [
+   {
+    "label": "The questioning in the grave",
+    "key": [
+     "14:27",
+     "Sahih al-Bukhari 4699",
+     "Sahih al-Bukhari 1338",
+     "Sunan Abi Dawud 3221"
+    ]
+   },
+   {
+    "label": "The punishment of the grave",
+    "key": [
+     "40:46",
+     "Sahih al-Bukhari 1372",
+     "Sahih al-Bukhari 218"
+    ]
+   },
+   {
+    "label": "Its bliss and one's place shown",
+    "key": [
+     "Sahih al-Bukhari 1379",
+     "Jami` at-Tirmidhi 1071"
+    ]
+   },
+   {
+    "label": "The first stage of the Hereafter",
+    "key": [
+     "Jami` at-Tirmidhi 2308"
+    ]
+   },
+   {
+    "label": "Seeking refuge from its punishment",
+    "key": [
+     "Sahih Muslim 588a",
+     "Sahih al-Bukhari 1377"
+    ]
+   }
+  ],
+  "at": {
+   "Jami` at-Tirmidhi 1071": "They say: 'What did you used to say"
+  },
+  "related": [
+   "death",
+   "resurrection-and-judgment",
+   "visiting-graves",
+   "funeral-rites",
+   "good-end"
+  ]
+ },
+ {
+  "id": "resurrection-and-judgment",
+  "title": "The Resurrection and the Reckoning",
+  "scope": "the Day of Judgment, the scales, the records, the questions asked",
+  "aliases": [
+   "Day of Judgment",
+   "Day of Judgement",
+   "Day of Resurrection",
+   "Qiyamah",
+   "Qiyamat",
+   "Last Day",
+   "Hereafter",
+   "akhirah",
+   "life after death",
+   "scales of deeds",
+   "mizan",
+   "book of deeds",
+   "hisab",
+   "accountability before Allah",
+   "raised from the dead",
+   "asked on the Day of Resurrection",
+   "afterlife",
+   "doomsday",
+   "brought back to life",
+   "answering to Allah for my deeds",
+   "standing before Allah",
+   "weighing good and bad deeds",
+   "questions Allah will ask us",
+   "blowing of the trumpet",
+   "receiving the book in the right hand",
+   "qayamat",
+   "akhirat"
+  ],
+  "facets": [
+   {
+    "label": "The dead will be raised",
+    "key": [
+     "64:7",
+     "36:78",
+     "36:79",
+     "39:68"
+    ]
+   },
+   {
+    "label": "The gathering before Allah",
+    "key": [
+     "18:47",
+     "Sahih al-Bukhari 6527"
+    ]
+   },
+   {
+    "label": "The records of deeds",
+    "key": [
+     "18:49",
+     "17:13",
+     "17:14",
+     "99:7",
+     "99:8"
+    ]
+   },
+   {
+    "label": "The scales",
+    "key": [
+     "21:47",
+     "7:8",
+     "Sahih al-Bukhari 7563"
+    ]
+   },
+   {
+    "label": "What each person is asked",
+    "key": [
+     "15:92",
+     "15:93",
+     "Sahih al-Bukhari 6539",
+     "Riyad as-Salihin 407",
+     "Sunan an-Nasa'i 466"
+    ]
+   },
+   {
+    "label": "Wrongs settled between people",
+    "key": [
+     "Sahih Muslim 2581",
+     "Sahih al-Bukhari 6533"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2581": "He (the Holy Prophet) said: The poor of my Umma"
+  },
+  "related": [
+   "intercession",
+   "paradise",
+   "hell",
+   "signs-of-the-hour",
+   "the-grave"
+  ]
+ },
+ {
+  "id": "intercession",
+  "title": "Intercession",
+  "scope": "the Prophet's intercession on the Day of Resurrection",
+  "aliases": [
+   "shafaah",
+   "shafa'ah",
+   "shafaat",
+   "shafaa",
+   "intercede",
+   "intercessor",
+   "maqam mahmud",
+   "the praised station",
+   "intercession of the Prophet",
+   "intercession on the Day of Judgment",
+   "great intercession",
+   "will the Prophet plead for us",
+   "pleading for sinners",
+   "the Prophet's special prayer for his ummah",
+   "the Prophet asking forgiveness for his ummah",
+   "the Prophet speaking up for his ummah",
+   "syafaat",
+   "shafat"
+  ],
+  "facets": [
+   {
+    "label": "Only by Allah's permission",
+    "key": [
+     "2:255",
+     "20:109",
+     "21:28",
+     "39:44",
+     "53:26"
+    ]
+   },
+   {
+    "label": "The Prophet's great intercession",
+    "key": [
+     "17:79",
+     "Sahih al-Bukhari 4718",
+     "Sahih Muslim 2278",
+     "Sahih al-Bukhari 4712"
+    ]
+   },
+   {
+    "label": "His prayer kept for his nation",
+    "key": [
+     "Sahih Muslim 199a",
+     "Sunan Abi Dawud 4739",
+     "Sahih al-Bukhari 6304"
+    ]
+   },
+   {
+    "label": "Who gains his intercession",
+    "key": [
+     "Sahih al-Bukhari 99",
+     "Sahih al-Bukhari 614",
+     "Sahih Muslim 384"
+    ]
+   },
+   {
+    "label": "Others who will intercede",
+    "key": [
+     "Sahih Muslim 804a",
+     "Sunan Abi Dawud 2522",
+     "Sahih Muslim 947"
+    ]
+   },
+   {
+    "label": "Those it will not help",
+    "key": [
+     "74:48",
+     "2:48"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 4712": "The Prophet (ﷺ) added, \"Then I will go beneath"
+  },
+  "related": [
+   "resurrection-and-judgment",
+   "prophet-muhammad",
+   "salawat",
+   "hope-in-allah",
+   "adhan"
+  ]
+ },
+ {
+  "id": "paradise",
+  "title": "Paradise",
+  "scope": "its description, its people, its highest reward",
+  "aliases": [
+   "Jannah",
+   "jannat",
+   "go to heaven",
+   "description of Paradise",
+   "enter heaven",
+   "heaven and hell",
+   "life in heaven",
+   "Firdaws",
+   "Firdous",
+   "Firdaus",
+   "houris",
+   "hoor al-ayn",
+   "gardens of bliss",
+   "people of Paradise",
+   "levels of Paradise",
+   "levels of Jannah",
+   "what will heaven look like",
+   "who gets into heaven",
+   "will I see my family in heaven",
+   "families reunited in Jannah",
+   "reunited with loved ones in Paradise",
+   "rivers of Paradise",
+   "gates of Paradise",
+   "highest level of heaven",
+   "is heaven forever",
+   "what Allah has prepared for the righteous",
+   "deeds that lead to Paradise",
+   "cennet",
+   "janna",
+   "surga",
+   "heaven"
+  ],
+  "facets": [
+   {
+    "label": "What no eye has seen",
+    "key": [
+     "32:17",
+     "43:71",
+     "Sahih al-Bukhari 3244",
+     "Sahih al-Bukhari 3250"
+    ]
+   },
+   {
+    "label": "Its gardens, rivers and lasting ease",
+    "key": [
+     "47:15",
+     "2:25",
+     "35:34",
+     "35:35",
+     "Sahih Muslim 2837"
+    ]
+   },
+   {
+    "label": "Who its people are",
+    "key": [
+     "3:133",
+     "3:134",
+     "4:124",
+     "Sahih al-Bukhari 4918",
+     "Sahih Muslim 2816a"
+    ]
+   },
+   {
+    "label": "Its gates and levels",
+    "key": [
+     "39:73",
+     "Sahih al-Bukhari 2790",
+     "Sahih al-Bukhari 3257"
+    ]
+   },
+   {
+    "label": "Its highest reward",
+    "key": [
+     "9:72",
+     "10:26",
+     "Sahih al-Bukhari 6549",
+     "Sahih Muslim 181a"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2790": "He said, \"Paradise has one-hundred grades which Allah",
+   "Sahih al-Bukhari 6549": "Allah will say to the people of Paradise"
+  },
+  "related": [
+   "seeing-allah",
+   "hell",
+   "resurrection-and-judgment",
+   "hope-in-allah",
+   "taqwa"
+  ]
+ },
+ {
+  "id": "hell",
+  "title": "Hell",
+  "scope": "its description and its people",
+  "aliases": [
+   "Jahannam",
+   "jahanam",
+   "hellfire",
+   "punishment of the Fire",
+   "naar",
+   "Saqar",
+   "eternal punishment",
+   "dozakh",
+   "zaqqum",
+   "saved from the Fire",
+   "protection from the Fire",
+   "people of Hell",
+   "description of Hell",
+   "fear of Hell",
+   "stay in Hell forever",
+   "scared of the punishment of Hell",
+   "believers taken out of Hell",
+   "why Allah sends people to Hell",
+   "deeds that lead to Hell",
+   "saved from Hell",
+   "gates of Hell",
+   "levels of Hell",
+   "damnation",
+   "neraka",
+   "jahannum"
+  ],
+  "facets": [
+   {
+    "label": "Its fire and its torment",
+    "key": [
+     "4:56",
+     "14:16",
+     "14:17",
+     "Sahih al-Bukhari 3265",
+     "Sahih al-Bukhari 6561"
+    ]
+   },
+   {
+    "label": "Who its people are",
+    "key": [
+     "39:71",
+     "7:179",
+     "4:145",
+     "Sahih al-Bukhari 4918",
+     "Sahih al-Bukhari 6487"
+    ]
+   },
+   {
+    "label": "No death there and no relief",
+    "key": [
+     "35:36",
+     "43:77",
+     "20:74",
+     "Sahih al-Bukhari 6548"
+    ]
+   },
+   {
+    "label": "Believers brought out of it",
+    "key": [
+     "Sahih al-Bukhari 44",
+     "Sahih al-Bukhari 6560"
+    ]
+   },
+   {
+    "label": "Seeking protection from it",
+    "key": [
+     "66:6",
+     "2:201",
+     "25:65",
+     "25:66",
+     "Sahih al-Bukhari 6563"
+    ]
+   }
+  ],
+  "related": [
+   "paradise",
+   "resurrection-and-judgment",
+   "major-sins",
+   "repentance",
+   "taqwa"
+  ]
+ },
+ {
+  "id": "seeing-allah",
+  "title": "Seeing Allah in the Hereafter",
+  "scope": "the believers will see their Lord in Paradise; seeing Him in this life",
+  "aliases": [
+   "seeing Allah",
+   "see Allah",
+   "seeing God",
+   "see God",
+   "see our Lord",
+   "seeing our Lord",
+   "vision of Allah",
+   "ruyah",
+   "ruyatullah",
+   "Allah's Face in Paradise",
+   "see Allah in Paradise",
+   "see Allah in Jannah",
+   "see Allah in this life",
+   "seeing Allah in this world",
+   "is Allah visible",
+   "beholding Allah",
+   "sight of Allah",
+   "did Allah appear to Musa",
+   "did the Prophet see his Lord",
+   "looking at Allah's face",
+   "seeing God with our own eyes",
+   "ruyat Allah",
+   "deedar"
+  ],
+  "facets": [
+   {
+    "label": "Faces looking at their Lord",
+    "key": [
+     "75:22",
+     "75:23",
+     "10:26",
+     "50:35"
+    ]
+   },
+   {
+    "label": "As clearly as the full moon",
+    "key": [
+     "Sahih al-Bukhari 7436",
+     "Sahih al-Bukhari 554",
+     "Sahih al-Bukhari 7435"
+    ]
+   },
+   {
+    "label": "The greatest gift of Paradise",
+    "key": [
+     "Sahih Muslim 181a",
+     "Sahih al-Bukhari 7444"
+    ]
+   },
+   {
+    "label": "Seeing Allah in this life",
+    "key": [
+     "7:143",
+     "6:103",
+     "Sahih Muslim 178a",
+     "Sahih al-Bukhari 4855",
+     "Sahih Muslim 176a"
+    ]
+   },
+   {
+    "label": "Those veiled from Him",
+    "key": [
+     "83:15",
+     "3:77"
+    ]
+   }
+  ],
+  "related": [
+   "paradise",
+   "names-of-allah",
+   "resurrection-and-judgment",
+   "love-of-allah"
+  ]
+ },
+ {
+  "id": "faith",
+  "title": "Faith (īmān)",
+  "scope": "its pillars, its branches, its sweetness; it rises and falls",
+  "aliases": [
+   "faith",
+   "iman",
+   "imaan",
+   "eman",
+   "eemaan",
+   "pillars of faith",
+   "articles of faith",
+   "branches of faith",
+   "faith increases and decreases",
+   "true believer",
+   "what Muslims believe",
+   "aqeedah",
+   "aqidah",
+   "creed",
+   "taste of faith",
+   "the six beliefs",
+   "core beliefs",
+   "basic beliefs of a Muslim",
+   "believing in the unseen",
+   "am I a real believer",
+   "yaqeen",
+   "akidah",
+   "aqida",
+   "emaan",
+   "eeman"
+  ],
+  "facets": [
+   {
+    "label": "The pillars of faith",
+    "key": [
+     "2:285",
+     "4:136",
+     "2:177",
+     "Sahih Muslim 10"
+    ]
+   },
+   {
+    "label": "Its branches",
+    "key": [
+     "Sahih Muslim 35b",
+     "Sahih al-Bukhari 13",
+     "Sahih Muslim 47a",
+     "Sunan Abi Dawud 4682"
+    ]
+   },
+   {
+    "label": "Its sweetness",
+    "key": [
+     "Sahih al-Bukhari 16",
+     "Sahih Muslim 34"
+    ]
+   },
+   {
+    "label": "It rises and falls",
+    "key": [
+     "9:124",
+     "48:4",
+     "3:173",
+     "Sahih al-Bukhari 2475",
+     "Sahih Muslim 2750a"
+    ]
+   },
+   {
+    "label": "Who the true believers are",
+    "key": [
+     "8:2",
+     "8:3",
+     "8:4",
+     "49:15"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 10": "He said: Messenger of Allah, what is al-Iman (Faith)?",
+   "Sahih Muslim 2750a": "Thereupon Allah's Messenger (ﷺ) said: By Him in Whose Hand"
+  },
+  "related": [
+   "islam-and-its-pillars",
+   "low-faith",
+   "love-of-allah",
+   "oneness-of-allah",
+   "hypocrisy"
+  ]
+ },
+ {
+  "id": "innovation",
+  "title": "Innovation in religion (bidʿah)",
+  "scope": "every innovation is misguidance; whoever introduces into this matter of ours",
+  "aliases": [
+   "bidah",
+   "bid'ah",
+   "bida",
+   "bidat",
+   "biddah",
+   "innovation",
+   "innovating in religion",
+   "newly invented matters",
+   "adding to the religion",
+   "invented acts of worship",
+   "whoever introduces something new",
+   "good innovation",
+   "bidah hasanah",
+   "milad un nabi",
+   "culture versus religion",
+   "is it Islam or just culture",
+   "traditions passed off as religion",
+   "heresy",
+   "bidaah",
+   "bidaat"
+  ],
+  "facets": [
+   {
+    "label": "The warning against newly invented matters",
+    "key": [
+     "Sahih Muslim 867a",
+     "Sunan an-Nasa'i 1578",
+     "Jami` at-Tirmidhi 2676"
+    ]
+   },
+   {
+    "label": "Whoever adds to this matter of ours",
+    "key": [
+     "Sahih al-Bukhari 2697"
+    ]
+   },
+   {
+    "label": "A completed religion to be followed",
+    "key": [
+     "5:3",
+     "7:3",
+     "6:153",
+     "42:21"
+    ]
+   },
+   {
+    "label": "Going beyond what was prescribed",
+    "key": [
+     "57:27",
+     "Sahih al-Bukhari 5063"
+    ]
+   },
+   {
+    "label": "Starting a good or a bad practice",
+    "key": [
+     "Sahih Muslim 1017e",
+     "Sahih al-Bukhari 2010"
+    ]
+   },
+   {
+    "label": "Those turned away from the Pool",
+    "key": [
+     "Sahih al-Bukhari 6582"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 867a": "He would also say: \"The Last Hour and I",
+   "Sunan an-Nasa'i 1578": "In his Khutbah the Messenger of Allah (ﷺ)",
+   "Jami` at-Tirmidhi 2676": "A man said: 'Indeed this is a farewell exhortation",
+   "5:3": "This day those who disbelieve have despaired",
+   "Sahih al-Bukhari 5063": "The other said, \"I will fast throughout the year",
+   "Sahih Muslim 1017e": "Thereupon Allah's Messenger (ﷺ) said:",
+   "Sahih al-Bukhari 2010": "So, he made up his mind to congregate them"
+  },
+  "related": [
+   "following-the-sunnah",
+   "moderation",
+   "unity",
+   "seeking-knowledge",
+   "the-companions"
+  ]
+ },
+ {
+  "id": "mawlid",
+  "title": "The Prophet's birthday (mawlid)",
+  "scope": "his birth on a Monday; love of him; following his way, and what is newly begun: the texts each side cites",
+  "aliases": [
+   "mawlid",
+   "mawlid an-nabi",
+   "milad",
+   "milad an-nabi",
+   "eid milad",
+   "maulid",
+   "mawlud",
+   "celebrating the Prophet's birthday",
+   "Prophet's birthday",
+   "12 Rabi al-Awwal",
+   "moulid",
+   "maulud",
+   "celebrating the birth of Muhammad",
+   "mawlid party at the mosque",
+   "Rabi al-Awwal celebration",
+   "is mawlid bidah or allowed",
+   "day Muhammad was born",
+   "eid milad un nabi",
+   "mawlid gathering"
+  ],
+  "facets": [
+   {
+    "label": "The day he was born",
+    "key": [
+     "Sahih Muslim 1162e"
+    ]
+   },
+   {
+    "label": "Loving him, and joy in Allah's mercy",
+    "key": [
+     "Sahih al-Bukhari 15",
+     "33:56",
+     "10:58"
+    ]
+   },
+   {
+    "label": "Following his way",
+    "key": [
+     "3:31",
+     "33:21"
+    ]
+   },
+   {
+    "label": "What is newly begun in the religion",
+    "key": [
+     "Sahih al-Bukhari 2697",
+     "Sahih Muslim 867a"
+    ]
+   },
+   {
+    "label": "Whoever begins a good practice",
+    "key": [
+     "Sahih Muslim 1017e",
+     "Sahih al-Bukhari 2010"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 867a": "He would also say: \"The Last Hour and I",
+   "Sahih Muslim 1017e": "Thereupon Allah's Messenger (ﷺ) said:",
+   "Sahih al-Bukhari 2010": "So, he made up his mind to congregate them"
+  },
+  "related": [
+   "innovation",
+   "salawat",
+   "prophet-muhammad",
+   "following-the-sunnah",
+   "voluntary-fasts"
+  ]
+ },
+ {
+  "id": "magic-and-evil-eye",
+  "title": "Magic, the evil eye and ruqyah",
+  "scope": "protection and cure",
+  "aliases": [
+   "magic",
+   "sihr",
+   "sehr",
+   "witchcraft",
+   "sorcery",
+   "evil eye",
+   "nazar",
+   "ayn",
+   "ruqyah",
+   "ruqya",
+   "ruqiyah",
+   "jadu",
+   "jadoo",
+   "bewitched",
+   "exorcism",
+   "spell cast on me",
+   "generational curse",
+   "hex",
+   "jealous eye",
+   "witches",
+   "sorcerer",
+   "voodoo",
+   "spiritual healing",
+   "rukyah",
+   "sihir"
+  ],
+  "facets": [
+   {
+    "label": "Magic and its prohibition",
+    "key": [
+     "2:102",
+     "20:69",
+     "Sahih al-Bukhari 2766",
+     "Sahih al-Bukhari 5763"
+    ]
+   },
+   {
+    "label": "The evil eye is real",
+    "key": [
+     "Sahih Muslim 2188",
+     "Sahih al-Bukhari 5740",
+     "Sunan Ibn Majah 3509"
+    ]
+   },
+   {
+    "label": "Ruqyah that is allowed",
+    "key": [
+     "17:82",
+     "Sahih Muslim 2200",
+     "Sahih Muslim 2186",
+     "Sahih al-Bukhari 5743",
+     "Sahih al-Bukhari 5739",
+     "Sahih al-Bukhari 5736"
+    ]
+   },
+   {
+    "label": "Seeking refuge and protection",
+    "key": [
+     "113:1",
+     "113:4",
+     "113:5",
+     "Sahih al-Bukhari 5017",
+     "Jami` at-Tirmidhi 2058",
+     "Sahih al-Bukhari 3371"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 5736": "One of them (the Prophet's companions) started reciting Surat-al-Fatiha"
+  },
+  "related": [
+   "fortune-tellers-and-omens",
+   "jinn-and-satan",
+   "envy",
+   "morning-evening-dhikr",
+   "medicine"
+  ]
+ },
+ {
+  "id": "fortune-tellers-and-omens",
+  "title": "Fortune-tellers, omens and amulets",
+  "scope": "going to fortune-tellers; horoscopes and astrology; bad omens and superstition; charms",
+  "aliases": [
+   "fortune teller",
+   "fortune telling",
+   "soothsayer",
+   "kahin",
+   "astrology",
+   "horoscope",
+   "zodiac signs",
+   "omens",
+   "bad luck",
+   "superstition",
+   "tiyarah",
+   "amulet",
+   "taweez",
+   "tawiz",
+   "talisman",
+   "knowledge of the unseen",
+   "palmistry",
+   "tarot",
+   "psychic",
+   "predicting the future",
+   "star signs",
+   "numerology",
+   "lucky charm",
+   "lucky number",
+   "unlucky day",
+   "believing in luck",
+   "jinx",
+   "charms for protection",
+   "tamimah"
+  ],
+  "facets": [
+   {
+    "label": "Only Allah knows the unseen",
+    "key": [
+     "27:65",
+     "6:59",
+     "72:26",
+     "72:27"
+    ]
+   },
+   {
+    "label": "Going to fortune-tellers",
+    "key": [
+     "Sahih Muslim 2230",
+     "Sunan Ibn Majah 639",
+     "Sahih al-Bukhari 5762",
+     "Sahih al-Bukhari 2237"
+    ]
+   },
+   {
+    "label": "No evil omens",
+    "key": [
+     "7:131",
+     "Sahih al-Bukhari 5754",
+     "Sahih al-Bukhari 5707",
+     "Sunan Abi Dawud 3910"
+    ]
+   },
+   {
+    "label": "Stars and astrology",
+    "key": [
+     "Sahih al-Bukhari 846",
+     "Sunan Abi Dawud 3905"
+    ]
+   },
+   {
+    "label": "Amulets and charms",
+    "key": [
+     "10:107",
+     "Sunan Abi Dawud 3883",
+     "Jami` at-Tirmidhi 2072",
+     "Sahih al-Bukhari 3005",
+     "Sahih Muslim 2200"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 846": "He said, \"Allah has said, 'In this morning"
+  },
+  "related": [
+   "magic-and-evil-eye",
+   "shirk",
+   "trust-in-allah",
+   "divine-decree",
+   "dreams"
+  ]
+ },
+ {
+  "id": "the-companions",
+  "title": "The Companions of the Prophet",
+  "scope": "their virtue; do not revile my Companions",
+  "aliases": [
+   "sahabah",
+   "sahaba",
+   "sahabi",
+   "virtue of the Companions",
+   "insulting the Companions",
+   "cursing the Companions",
+   "reviling the Companions",
+   "rightly guided caliphs",
+   "khulafa rashidun",
+   "ten promised Paradise",
+   "ashara mubashara",
+   "criticising the Companions",
+   "best generation",
+   "Abu Bakr and Umar",
+   "criticizing the Companions",
+   "Uthman and Ali",
+   "the four caliphs",
+   "loving the Companions",
+   "Muhajireen and Ansar",
+   "khulafa e rashideen",
+   "radiyallahu anhu",
+   "salaf",
+   "sahabiyat",
+   "sahaaba",
+   "companions"
+  ],
+  "facets": [
+   {
+    "label": "Allah is pleased with them",
+    "key": [
+     "9:100",
+     "48:18",
+     "48:29",
+     "57:10"
+    ]
+   },
+   {
+    "label": "The best generation",
+    "key": [
+     "Sahih al-Bukhari 3651"
+    ]
+   },
+   {
+    "label": "Do not revile my Companions",
+    "key": [
+     "Sahih al-Bukhari 3673",
+     "Sahih Muslim 2540"
+    ]
+   },
+   {
+    "label": "The Emigrants, the Helpers, those after them",
+    "key": [
+     "59:8",
+     "59:9",
+     "59:10",
+     "Sahih al-Bukhari 17"
+    ]
+   },
+   {
+    "label": "The foremost among them",
+    "key": [
+     "Jami` at-Tirmidhi 3747",
+     "Sahih al-Bukhari 3655",
+     "Sahih al-Bukhari 3662",
+     "Sahih al-Bukhari 3706"
+    ]
+   }
+  ],
+  "related": [
+   "prophet-muhammad",
+   "following-the-sunnah",
+   "unity",
+   "brotherhood",
+   "leadership"
+  ]
+ },
+ {
+  "id": "purpose-of-life",
+  "title": "The purpose of life",
+  "scope": "created to worship; life as a test",
+  "aliases": [
+   "meaning of life",
+   "why did Allah create mankind",
+   "why did God create us",
+   "why did God create humans",
+   "reason for our existence",
+   "point of life",
+   "goal of life",
+   "life is a test",
+   "created to worship",
+   "purpose of creation",
+   "purpose of existence",
+   "dunya is a test",
+   "what is my purpose in this world",
+   "were we created for a purpose",
+   "why were human beings created",
+   "why did God put us on earth",
+   "this world is a test",
+   "the whole point of living",
+   "goal of a Muslim"
+  ],
+  "facets": [
+   {
+    "label": "Created to worship Allah",
+    "key": [
+     "51:56",
+     "98:5",
+     "2:21",
+     "6:162",
+     "Sahih al-Bukhari 7373"
+    ]
+   },
+   {
+    "label": "Life is a test",
+    "key": [
+     "67:2",
+     "18:7",
+     "76:2",
+     "29:2",
+     "6:165"
+    ]
+   },
+   {
+    "label": "Not created without purpose",
+    "key": [
+     "23:115",
+     "38:27",
+     "75:36",
+     "45:22"
+    ]
+   },
+   {
+    "label": "This life beside the Hereafter",
+    "key": [
+     "57:20",
+     "29:64",
+     "28:77",
+     "Sahih Muslim 2858",
+     "Sahih al-Bukhari 6416"
+    ]
+   }
+  ],
+  "related": [
+   "oneness-of-allah",
+   "trials-and-tests",
+   "love-of-this-world",
+   "death",
+   "time-and-youth"
+  ]
+ },
+ {
+  "id": "islam-and-its-pillars",
+  "title": "Islam and its five pillars",
+  "scope": "the hadith of Jibril; Islam is built on five",
+  "aliases": [
+   "five pillars",
+   "pillars of Islam",
+   "arkan al-islam",
+   "shahada",
+   "kalima shahadah",
+   "testimony of faith",
+   "declaration of faith",
+   "basics of Islam",
+   "Islam iman ihsan",
+   "foundations of Islam",
+   "Jibril's questions",
+   "definition of a Muslim",
+   "advice for a new Muslim",
+   "I want to convert",
+   "introduction to Islam",
+   "basic duties of a Muslim",
+   "shahadah",
+   "kalimah",
+   "rukun Islam"
+  ],
+  "facets": [
+   {
+    "label": "Islam is built on five",
+    "key": [
+     "Sahih al-Bukhari 8",
+     "Sunan Ibn Majah 63"
+    ]
+   },
+   {
+    "label": "The religion Allah accepts",
+    "key": [
+     "3:19",
+     "3:85",
+     "22:78",
+     "2:112"
+    ]
+   },
+   {
+    "label": "The pillars commanded in the Quran",
+    "key": [
+     "47:19",
+     "2:43",
+     "2:183",
+     "3:97"
+    ]
+   },
+   {
+    "label": "The duties every Muslim is taught",
+    "key": [
+     "Sahih al-Bukhari 1395",
+     "Sahih al-Bukhari 1397",
+     "Sahih Muslim 15a"
+    ]
+   },
+   {
+    "label": "Who is a Muslim",
+    "key": [
+     "Sahih al-Bukhari 10",
+     "Sahih al-Bukhari 391"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Ibn Majah 63": "He sat down facing the Prophet (ﷺ)"
+  },
+  "related": [
+   "faith",
+   "obligation-of-prayer",
+   "zakat",
+   "fasting-ramadan",
+   "hajj"
+  ]
+ },
+ {
+  "id": "love-of-allah",
+  "title": "Loving Allah and His Messenger",
+  "scope": "the sweetness of faith; say if you love Allah then follow me",
+  "aliases": [
+   "love of Allah",
+   "love of God",
+   "loving the Prophet",
+   "love for the Messenger",
+   "mahabbah",
+   "sweetness of faith",
+   "halawat al-iman",
+   "beloved to Allah",
+   "closeness to Allah",
+   "getting closer to Allah",
+   "wali of Allah",
+   "friends of Allah",
+   "love Allah more",
+   "signs that Allah loves me",
+   "does Allah still love me",
+   "how to earn Allah's love",
+   "loving Allah above everything",
+   "dear to Allah",
+   "yearning for Allah",
+   "mahabba",
+   "love"
+  ],
+  "facets": [
+   {
+    "label": "Allah and His Messenger dearer than all",
+    "key": [
+     "2:165",
+     "9:24",
+     "Sahih al-Bukhari 16"
+    ]
+   },
+   {
+    "label": "If you love Allah, follow me",
+    "key": [
+     "3:31",
+     "3:32"
+    ]
+   },
+   {
+    "label": "Loving the Messenger more than oneself",
+    "key": [
+     "33:6",
+     "Sahih al-Bukhari 15",
+     "Sahih al-Bukhari 6632"
+    ]
+   },
+   {
+    "label": "With those you love",
+    "key": [
+     "Sahih al-Bukhari 6171",
+     "Sahih al-Bukhari 6780"
+    ]
+   },
+   {
+    "label": "Those whom Allah loves",
+    "key": [
+     "5:54",
+     "2:195",
+     "3:76",
+     "Sahih al-Bukhari 6502",
+     "Sahih al-Bukhari 6040",
+     "Sahih al-Bukhari 7375"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 6632": "We were with the Prophet",
+   "Sahih al-Bukhari 6780": "The Prophet (ﷺ) lashed him because of drinking",
+   "Sahih al-Bukhari 7375": "a man who used to lead his companions"
+  },
+  "related": [
+   "following-the-sunnah",
+   "prophet-muhammad",
+   "faith",
+   "remembrance-of-allah",
+   "salawat"
+  ]
+ },
+ {
+  "id": "dajjal",
+  "title": "The Dajjāl (false messiah)",
+  "scope": "who he is, his trial, how long he stays, where he cannot enter, Isa killing him, protection from him",
+  "aliases": [
+   "masih ad-dajjal",
+   "al-masih al-dajjal",
+   "trial of the Dajjal",
+   "description of the Dajjal",
+   "one-eyed liar",
+   "one-eyed Dajjal",
+   "who will kill the Dajjal",
+   "how long will the Dajjal stay",
+   "protection from the Dajjal",
+   "safe from the Dajjal",
+   "Dajjal and surah al-kahf",
+   "where will the Dajjal appear",
+   "Dajjal's paradise and hell",
+   "places the Dajjal cannot enter",
+   "Dajjal",
+   "antichrist",
+   "false messiah",
+   "how to survive the Dajjal",
+   "scared of the Dajjal",
+   "one-eyed deceiver",
+   "Dajjal river of fire and water",
+   "kafir written on his forehead",
+   "ten verses of al-Kahf Dajjal",
+   "Dajjal forty days",
+   "can the Dajjal enter Makkah",
+   "Jesus kills the antichrist",
+   "is the antichrist a human"
+  ],
+  "facets": [
+   {
+    "label": "Every prophet warned of him",
+    "key": [
+     "Sahih al-Bukhari 7131",
+     "Sahih al-Bukhari 7127",
+     "Sahih Muslim 2946a"
+    ]
+   },
+   {
+    "label": "His description and his trial",
+    "key": [
+     "Sahih al-Bukhari 3338",
+     "Sahih al-Bukhari 7130",
+     "Sahih al-Bukhari 7132",
+     "Sahih al-Bukhari 7122"
+    ]
+   },
+   {
+    "label": "How long he stays on earth",
+    "key": [
+     "Sahih Muslim 2937a"
+    ]
+   },
+   {
+    "label": "Where he cannot enter",
+    "key": [
+     "Sahih al-Bukhari 1881",
+     "Sahih al-Bukhari 1880",
+     "Sahih Muslim 1380"
+    ]
+   },
+   {
+    "label": "ʿĪsā will kill him",
+    "key": [
+     "Jami` at-Tirmidhi 2244",
+     "Sahih Muslim 2940a"
+    ]
+   },
+   {
+    "label": "Protection from his trial",
+    "key": [
+     "Sahih Muslim 809a",
+     "Sahih Muslim 588a",
+     "Sahih al-Bukhari 7129",
+     "Sunan Abi Dawud 4319",
+     "Sunan Abi Dawud 4321"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 7132": "He will say 'I testify that you are",
+   "Sahih Muslim 2937a": "how long would he stay on the earth",
+   "Sahih Muslim 2940a": "Allah would then send Jesus son of Mary",
+   "Sunan Abi Dawud 4321": "Those of you who live up to his time"
+  },
+  "related": [
+   "signs-of-the-hour",
+   "mahdi",
+   "isa-jesus",
+   "seeking-refuge",
+   "tribulations"
+  ]
+ },
+ {
+  "id": "guidance-and-misguidance",
+  "title": "Guidance and misguidance",
+  "scope": "guidance is from Allah: asking for it, what brings it, the straight path; why some are left astray",
+  "aliases": [
+   "hidayah",
+   "hidaya",
+   "hidayat",
+   "guidance from Allah",
+   "asking Allah for guidance",
+   "dua for guidance",
+   "Allah guides whom He wills",
+   "sirat al-mustaqim",
+   "siratal mustaqeem",
+   "being led astray",
+   "going astray",
+   "misguided",
+   "why are some people not guided",
+   "you do not guide whom you love",
+   "why does Allah misguide people",
+   "hearts sealed by Allah",
+   "lost and need direction in life",
+   "my brother has gone astray",
+   "praying for someone to be guided",
+   "cannot make my family believe",
+   "afraid of losing guidance",
+   "how to find the true path",
+   "strayed from the right path",
+   "dua for my misguided brother"
+  ],
+  "facets": [
+   {
+    "label": "Guidance belongs to Allah",
+    "key": [
+     "28:56",
+     "2:272",
+     "Sahih al-Bukhari 4772"
+    ]
+   },
+   {
+    "label": "Asking Allah for guidance",
+    "key": [
+     "1:6",
+     "3:8",
+     "Sahih Muslim 2577a",
+     "Sahih Muslim 2725a",
+     "Sahih Muslim 2721a"
+    ]
+   },
+   {
+    "label": "Those whom Allah guides",
+    "key": [
+     "29:69",
+     "47:17",
+     "13:27",
+     "5:16"
+    ]
+   },
+   {
+    "label": "The straight path",
+    "key": [
+     "6:153",
+     "Sunan Ibn Majah 11",
+     "Jami` at-Tirmidhi 2859"
+    ]
+   },
+   {
+    "label": "Why some are left astray",
+    "key": [
+     "61:5",
+     "41:17",
+     "4:155",
+     "45:23"
+    ]
+   },
+   {
+    "label": "The One who turns the hearts",
+    "key": [
+     "Sahih Muslim 2655",
+     "Jami` at-Tirmidhi 2140"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 4772": "On that Allah's Messenger"
+  },
+  "related": [
+   "divine-decree",
+   "low-faith",
+   "steadfastness",
+   "calling-to-islam",
+   "quran-word-of-allah"
+  ]
+ },
+ {
+  "id": "disbelief",
+  "title": "Disbelief (kufr)",
+  "scope": "what disbelief (kufr) is and its end; those never reached; the warning against calling a Muslim a disbeliever",
+  "aliases": [
+   "kufr",
+   "takfir",
+   "calling a Muslim a kafir",
+   "calling someone a disbeliever",
+   "types of kufr",
+   "minor kufr and major kufr",
+   "denying the truth",
+   "rejecting faith",
+   "dying as a disbeliever",
+   "people who never heard of Islam",
+   "those the message never reached",
+   "where do good non-Muslims go",
+   "asking forgiveness for a disbeliever who died",
+   "do disbelievers go to hell",
+   "meaning of kufr",
+   "fate of the disbelievers",
+   "what makes someone a kafir",
+   "calling people kuffar",
+   "infidels",
+   "someone called me a kafir",
+   "fate of my non-Muslim grandparents",
+   "never heard about Muhammad",
+   "knowing the truth and denying it",
+   "do kind atheists go to hell"
+  ],
+  "facets": [
+   {
+    "label": "What the Quran describes as disbelief",
+    "key": [
+     "27:14",
+     "2:146",
+     "4:150",
+     "4:151"
+    ]
+   },
+   {
+    "label": "Dying upon it, or turning back first",
+    "key": [
+     "47:34",
+     "8:38",
+     "Sahih Muslim 153",
+     "Sahih Muslim 2808a"
+    ]
+   },
+   {
+    "label": "Those no messenger has reached",
+    "key": [
+     "17:15",
+     "4:165",
+     "28:59"
+    ]
+   },
+   {
+    "label": "The warning against calling a Muslim a disbeliever",
+    "key": [
+     "Sahih al-Bukhari 6103",
+     "4:94",
+     "Sahih al-Bukhari 6045",
+     "Sahih Muslim 96a"
+    ]
+   },
+   {
+    "label": "Deeds called disbelief, and Allah's pardon",
+    "key": [
+     "Sahih al-Bukhari 48",
+     "Sahih al-Bukhari 29",
+     "Sahih Muslim 67",
+     "Sahih Muslim 82a",
+     "Sunan Abi Dawud 425",
+     "4:48"
+    ]
+   },
+   {
+    "label": "Asking forgiveness for one who died upon it",
+    "key": [
+     "9:113",
+     "9:114",
+     "Sahih al-Bukhari 4675"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 29": "Do they disbelieve in Allah?",
+   "Sahih al-Bukhari 4675": "I will keep on asking",
+   "Sunan Abi Dawud 425": "Allah, the Exalted, has made five prayers",
+   "Sahih Muslim 96a": "I caught hold of a man"
+  },
+  "related": [
+   "shirk",
+   "hypocrisy",
+   "apostasy",
+   "non-muslims",
+   "khawarij"
+  ]
+ },
+ {
+  "id": "quran-word-of-allah",
+  "title": "The Quran, the word of Allah",
+  "scope": "revealed, not composed: its challenge, its protection, guidance and healing, sent down in Arabic over years",
+  "aliases": [
+   "who wrote the Quran",
+   "did Muhammad write the Quran",
+   "proof the Quran is from Allah",
+   "Quran is the speech of Allah",
+   "kalam Allah",
+   "kalamullah",
+   "challenge of the Quran",
+   "produce a surah like it",
+   "why is the Quran in Arabic",
+   "Quran revealed over twenty-three years",
+   "divine origin of the Quran",
+   "inimitability of the Quran",
+   "Quran not written by man",
+   "Quran is healing for the hearts",
+   "was the Quran copied from the Bible",
+   "was the Quran changed or corrupted",
+   "contradictions in the Quran",
+   "human author of the Quran",
+   "Quran preserved from corruption",
+   "Quran not revealed all at once",
+   "can humans write a book like it",
+   "preserved tablet",
+   "God's exact words"
+  ],
+  "facets": [
+   {
+    "label": "Revealed, not composed",
+    "key": [
+     "10:37",
+     "26:192",
+     "29:48",
+     "4:82",
+     "Sahih al-Bukhari 4981"
+    ]
+   },
+   {
+    "label": "The challenge to bring its like",
+    "key": [
+     "2:23",
+     "17:88",
+     "11:13"
+    ]
+   },
+   {
+    "label": "Called the word of Allah",
+    "key": [
+     "9:6",
+     "Jami` at-Tirmidhi 2925"
+    ]
+   },
+   {
+    "label": "Guarded by Allah",
+    "key": [
+     "15:9",
+     "41:42",
+     "85:21",
+     "85:22"
+    ]
+   },
+   {
+    "label": "A guidance and a healing",
+    "key": [
+     "17:9",
+     "2:2",
+     "10:57",
+     "17:82"
+    ]
+   },
+   {
+    "label": "Sent down in Arabic, over time",
+    "key": [
+     "12:2",
+     "17:106",
+     "25:32",
+     "2:185",
+     "Sahih al-Bukhari 3851"
+    ]
+   }
+  ],
+  "related": [
+   "revealed-books",
+   "reciting-quran",
+   "compilation-of-the-quran",
+   "pondering-the-quran",
+   "first-revelation"
+  ]
+ },
+ {
+  "id": "embracing-islam",
+  "title": "Embracing Islam: the new Muslim",
+  "scope": "entering Islam: it wipes out what came before; earlier good deeds, bathing, first lessons, a spouse not Muslim",
+  "aliases": [
+   "new Muslim",
+   "new convert",
+   "entering Islam",
+   "taking shahada",
+   "does Islam erase past sins",
+   "good deeds before Islam",
+   "ghusl after converting",
+   "wife embraces Islam before her husband",
+   "past sins before converting",
+   "converting while my husband is not Muslim",
+   "recently converted",
+   "what should a new Muslim learn",
+   "new Muslim with a non-Muslim family",
+   "converting to Islam",
+   "reverting to Islam",
+   "embracing Islam",
+   "support for reverts",
+   "steps to convert",
+   "thinking about converting",
+   "scared to tell my parents I converted",
+   "hiding my conversion from my family",
+   "shower before shahadah",
+   "accepting Islam on the deathbed",
+   "coworker wants to join Islam",
+   "are my old sins erased after converting"
+  ],
+  "facets": [
+   {
+    "label": "How people entered Islam",
+    "key": [
+     "110:2",
+     "Sahih al-Bukhari 4372",
+     "Sahih al-Bukhari 1356"
+    ]
+   },
+   {
+    "label": "What came before is wiped out",
+    "key": [
+     "8:38",
+     "Sahih Muslim 121",
+     "Sahih al-Bukhari 41",
+     "25:70"
+    ]
+   },
+   {
+    "label": "Earlier good, and a double reward",
+    "key": [
+     "Sahih al-Bukhari 1436",
+     "28:53",
+     "28:54",
+     "Sahih al-Bukhari 97"
+    ]
+   },
+   {
+    "label": "Bathing and cleansing on entering Islam",
+    "key": [
+     "Sunan Abi Dawud 355"
+    ]
+   },
+   {
+    "label": "What a new Muslim learns first",
+    "key": [
+     "Sahih al-Bukhari 1395",
+     "9:11",
+     "Sahih Muslim 2697b"
+    ]
+   },
+   {
+    "label": "A spouse or parent not yet Muslim",
+    "key": [
+     "60:10",
+     "Jami` at-Tirmidhi 1143",
+     "Sahih al-Bukhari 5286",
+     "Sahih al-Bukhari 2620",
+     "Sahih Muslim 2491"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 4372": "So he (i.e. Thumama) went to",
+   "Sahih Muslim 121": "Are you not aware of the fact that Islam wipes",
+   "Sahih al-Bukhari 5286": "If a lady from the first group",
+   "Sahih Muslim 2491": "I came out quite pleased"
+  },
+  "related": [
+   "islam-and-its-pillars",
+   "calling-to-islam",
+   "repentance",
+   "marrying-non-muslims",
+   "no-compulsion"
+  ]
+ },
+ {
+  "id": "mahdi",
+  "title": "The Mahdī of the last days",
+  "scope": "the guided leader of the last days: his name and lineage, his justice, his years, the Muslims' imam when Isa descends",
+  "aliases": [
+   "Imam Mahdi",
+   "Mehdi",
+   "the awaited Mahdi",
+   "the awaited imam",
+   "coming of the Mahdi",
+   "name of the Mahdi",
+   "family of the Mahdi",
+   "how long will the Mahdi rule",
+   "rule of the Mahdi",
+   "Mahdi from the Prophet's family",
+   "Mahdi and Isa",
+   "Mahdi fills the earth with justice",
+   "rightly guided leader of the last days",
+   "awaited Imam Mahdi",
+   "Mahdi",
+   "has the Mahdi arrived",
+   "what will the Mahdi look like",
+   "saviour at the end of time",
+   "will the Mahdi lead Jesus in prayer",
+   "claiming to be the Mahdi",
+   "Mahdi descended from Fatimah",
+   "how many years will the Mahdi rule",
+   "is the Mahdi real",
+   "Mahdi has the same name as Muhammad"
+  ],
+  "facets": [
+   {
+    "label": "His name and his lineage",
+    "key": [
+     "Sunan Abi Dawud 4284",
+     "Sunan Abi Dawud 4282",
+     "Jami` at-Tirmidhi 2230",
+     "Sunan Ibn Majah 4085"
+    ]
+   },
+   {
+    "label": "Filling the earth with justice",
+    "key": [
+     "Sunan Abi Dawud 4283",
+     "Sunan Abi Dawud 4285"
+    ]
+   },
+   {
+    "label": "The years of his rule and its plenty",
+    "key": [
+     "Jami` at-Tirmidhi 2232",
+     "Sunan Ibn Majah 4083"
+    ]
+   },
+   {
+    "label": "Their imām among them when ʿĪsā descends",
+    "key": [
+     "Sahih al-Bukhari 3449",
+     "Sahih Muslim 156"
+    ]
+   },
+   {
+    "label": "A caliph who gives without counting",
+    "key": [
+     "Sahih Muslim 2913a"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2913a": "there would be a caliph in the last"
+  },
+  "related": [
+   "signs-of-the-hour",
+   "dajjal",
+   "isa-jesus",
+   "tribulations",
+   "family-of-the-prophet"
+  ]
+ },
+ {
+  "id": "tribulations",
+  "title": "Times of trial and strife (fitan)",
+  "scope": "trials foretold for the community: bloodshed, staying out of strife, keeping home, worship in turmoil",
+  "aliases": [
+   "fitan",
+   "times of fitnah",
+   "civil war between Muslims",
+   "Muslims fighting each other",
+   "civil strife",
+   "tribulations",
+   "al-harj",
+   "staying home in times of strife",
+   "what to do in times of turmoil",
+   "worship in times of turmoil",
+   "afflictions falling like rain",
+   "Muslims at war with each other",
+   "fitna",
+   "living in a time of chaos",
+   "world falling apart",
+   "taking sides in a civil war",
+   "keeping my faith during war",
+   "fleeing to the mountains with my religion",
+   "believer in the morning, disbeliever by evening",
+   "staying out of the conflict",
+   "two Muslim armies fighting"
+  ],
+  "facets": [
+   {
+    "label": "The trials that were foretold",
+    "key": [
+     "Sahih al-Bukhari 7061",
+     "Sahih al-Bukhari 7060",
+     "Sahih Muslim 2908a",
+     "Sahih Muslim 2890a",
+     "8:25"
+    ]
+   },
+   {
+    "label": "When Muslims fight one another",
+    "key": [
+     "49:9",
+     "Sahih al-Bukhari 7077",
+     "Sahih al-Bukhari 7076",
+     "Sahih al-Bukhari 31",
+     "Sahih al-Bukhari 3629"
+    ]
+   },
+   {
+    "label": "Staying out of the strife",
+    "key": [
+     "Sahih al-Bukhari 7081",
+     "Sunan Abi Dawud 4263",
+     "Sunan Abi Dawud 4259",
+     "Sahih al-Bukhari 19"
+    ]
+   },
+   {
+    "label": "Keeping to one's home and tongue",
+    "key": [
+     "Jami` at-Tirmidhi 2406",
+     "Sunan Abi Dawud 4343"
+    ]
+   },
+   {
+    "label": "Holding to the main body",
+    "key": [
+     "Sahih al-Bukhari 7084",
+     "Sahih al-Bukhari 7054"
+    ]
+   },
+   {
+    "label": "Good deeds and refuge in turmoil",
+    "key": [
+     "Sahih Muslim 2948a",
+     "Sahih Muslim 118",
+     "Sahih Muslim 2867"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 31": "When two Muslims fight",
+   "Sunan Abi Dawud 4259": "So break your bows",
+   "Sunan Abi Dawud 4343": "Keep to your house",
+   "Sahih al-Bukhari 7084": "What do you order me to do if",
+   "Sahih Muslim 2867": "Seek refuge with Allah from turmoil",
+   "Sahih Muslim 2890a": "I asked my Lord three things"
+  },
+  "related": [
+   "signs-of-the-hour",
+   "unity",
+   "trials-and-tests",
+   "sanctity-of-life",
+   "khawarij"
+  ]
+ },
+ {
+  "id": "the-soul",
+  "title": "The soul (rūḥ)",
+  "scope": "the soul is of the affair of my Lord; breathed into the body; taken in sleep and at death; where souls go",
+  "aliases": [
+   "ruh",
+   "rooh",
+   "arwah",
+   "what is the soul made of",
+   "where do souls go after death",
+   "souls of the believers",
+   "souls of the dead",
+   "soul during sleep",
+   "soul breathed into the body",
+   "souls like enlisted troops",
+   "souls in green birds",
+   "does the soul leave us in sleep",
+   "soulmates",
+   "two souls connected",
+   "instant connection with a stranger",
+   "what happens to my soul in sleep",
+   "where is my grandmother's soul",
+   "what does the soul look like",
+   "do humans have a spirit",
+   "souls of martyrs",
+   "is the soul alive after death",
+   "souls"
+  ],
+  "facets": [
+   {
+    "label": "Of the affair of my Lord",
+    "key": [
+     "17:85",
+     "Sahih al-Bukhari 4721"
+    ]
+   },
+   {
+    "label": "Breathed into the body",
+    "key": [
+     "32:9",
+     "15:29",
+     "Sahih al-Bukhari 3208"
+    ]
+   },
+   {
+    "label": "Taken in sleep and at death",
+    "key": [
+     "39:42",
+     "6:60",
+     "Sahih al-Bukhari 595",
+     "Sahih Muslim 920a"
+    ]
+   },
+   {
+    "label": "Where souls go after death",
+    "key": [
+     "Sunan Ibn Majah 4271",
+     "3:169",
+     "Sahih Muslim 1887",
+     "Sahih Muslim 2872"
+    ]
+   },
+   {
+    "label": "Souls that know one another",
+    "key": [
+     "Sahih al-Bukhari 3336"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 4721": "They ask you (O, Muhammad) concerning the Spirit",
+   "Sahih al-Bukhari 3208": "(The matter of the Creation",
+   "Sahih al-Bukhari 595": "Allah captured your souls",
+   "Sahih Muslim 1887": "The souls, of the martyrs live"
+  },
+  "related": [
+   "death",
+   "the-grave",
+   "creation-of-humankind",
+   "martyrdom",
+   "abortion-and-the-unborn"
+  ]
+ },
+ {
+  "id": "throne-of-allah",
+  "title": "The Throne, and 'Where is Allah?'",
+  "scope": "the Throne and its bearers, the Kursi; 'above the Throne'; 'with you wherever you are'; the question of where Allah is",
+  "aliases": [
+   "is Allah everywhere",
+   "is Allah in the sky",
+   "is Allah above the heavens",
+   "throne of Allah",
+   "arsh",
+   "istawa",
+   "istiwa",
+   "the Kursi and the Throne",
+   "angels carrying the Throne",
+   "bearers of the Throne",
+   "Allah above His creation",
+   "location of Allah",
+   "Allah rose over the Throne",
+   "does Allah have a place",
+   "meaning of the arsh",
+   "does God have a physical location",
+   "how big is the Throne",
+   "does Allah sit on the Throne",
+   "closer than the jugular vein",
+   "what holds up the Throne",
+   "eight angels hold the Throne",
+   "size of the Kursi",
+   "above the sky or everywhere",
+   "pointing to the sky for Allah",
+   "throne"
+  ],
+  "facets": [
+   {
+    "label": "The Throne and the Kursī",
+    "key": [
+     "2:255",
+     "23:86",
+     "40:15",
+     "Sahih al-Bukhari 7423"
+    ]
+   },
+   {
+    "label": "The angels who carry it",
+    "key": [
+     "40:7",
+     "69:17",
+     "Sunan Abi Dawud 4727"
+    ]
+   },
+   {
+    "label": "'Established above the Throne' (istawā)",
+    "key": [
+     "20:5",
+     "7:54",
+     "25:59"
+    ]
+   },
+   {
+    "label": "'Where is Allah?' and 'in the heaven'",
+    "key": [
+     "Sahih Muslim 537",
+     "67:16",
+     "16:50",
+     "35:10",
+     "Sunan Abi Dawud 4941"
+    ]
+   },
+   {
+    "label": "Near, and with you wherever you are",
+    "key": [
+     "57:4",
+     "2:186",
+     "50:16",
+     "58:7",
+     "Sahih Muslim 2704a"
+    ]
+   },
+   {
+    "label": "Nothing is like Him",
+    "key": [
+     "42:11",
+     "112:4",
+     "Sahih Muslim 2713a"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 537": "He said to her: Where is Allah?",
+   "Sahih Muslim 2713a": "Thou art the First"
+  },
+  "related": [
+   "names-of-allah",
+   "oneness-of-allah",
+   "seeing-allah",
+   "beginning-of-creation",
+   "angels"
+  ]
+ },
+ {
+  "id": "pond-and-sirat",
+  "title": "The Pond and the Ṣirāṭ",
+  "scope": "the Prophet's Pond (al-Kawthar), who drinks and who is turned away; the bridge over Hell and its crossing",
+  "aliases": [
+   "hawd",
+   "hawdh",
+   "al-kawthar",
+   "al-kauthar",
+   "kawsar",
+   "hawd al-kawthar",
+   "pond of the Prophet",
+   "the Prophet's fountain",
+   "lake-fount",
+   "cistern of the Prophet",
+   "turned away from the pond",
+   "bridge over hell",
+   "pul sirat",
+   "crossing the sirat",
+   "bridge of sirat",
+   "people crossing the bridge over the Fire",
+   "kausar",
+   "river given to the Prophet in paradise",
+   "drinking from the Prophet's pond",
+   "never thirst again after the pond",
+   "falling off the bridge into hell",
+   "will everyone pass over hell",
+   "meeting the Prophet on Judgment Day",
+   "siraat",
+   "crossing the bridge like lightning",
+   "hooks on the bridge",
+   "sirat"
+  ],
+  "facets": [
+   {
+    "label": "Al-Kawthar, granted to the Prophet",
+    "key": [
+     "108:1",
+     "Sahih al-Bukhari 4964",
+     "Sahih Muslim 400a"
+    ]
+   },
+   {
+    "label": "What the Pond is like",
+    "key": [
+     "Sahih al-Bukhari 6579",
+     "Sahih Muslim 2300"
+    ]
+   },
+   {
+    "label": "Who drinks and who is turned away",
+    "key": [
+     "Sahih al-Bukhari 6583",
+     "Sahih al-Bukhari 6584",
+     "Sahih Muslim 249a",
+     "Sahih Muslim 247a"
+    ]
+   },
+   {
+    "label": "The bridge laid over Hell",
+    "key": [
+     "Sahih al-Bukhari 6573",
+     "Sunan Ibn Majah 4280",
+     "Sahih Muslim 2791"
+    ]
+   },
+   {
+    "label": "How people will cross it",
+    "key": [
+     "Jami` at-Tirmidhi 3159",
+     "19:71",
+     "19:72",
+     "Sahih Muslim 2496",
+     "Sahih al-Bukhari 7439",
+     "Sahih Muslim 195"
+    ]
+   },
+   {
+    "label": "Where the Prophet will be found",
+    "key": [
+     "Jami` at-Tirmidhi 2433"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 400a": "Do you know what Kauthar is?",
+   "Sahih Muslim 247a": "will you recognise us on that day",
+   "Sahih Muslim 249a": "how would you recognise those persons",
+   "Sahih al-Bukhari 6573": "Then a bridge will be laid over",
+   "Sahih al-Bukhari 7439": "Some of the believers will cross the bridge",
+   "Sahih Muslim 195": "the first of you would pass with",
+   "Jami` at-Tirmidhi 3159": "The people will pass over the Fire",
+   "Sahih Muslim 2496": "Hafsa said: And there is none"
+  },
+  "related": [
+   "resurrection-and-judgment",
+   "intercession",
+   "hell",
+   "paradise",
+   "innovation"
+  ]
+ },
+ {
+  "id": "beginning-of-creation",
+  "title": "How creation began",
+  "scope": "the Throne over the water, the Pen, the heavens and the earth in six days, the seven heavens, what was first made",
+  "aliases": [
+   "beginning of creation",
+   "creation of the universe",
+   "how was the universe created",
+   "origin of the universe",
+   "heavens and earth in six days",
+   "created in six days",
+   "first thing Allah created",
+   "what was created first",
+   "the Pen Allah created",
+   "seven heavens",
+   "seven earths",
+   "big bang",
+   "before the universe existed",
+   "throne over the water",
+   "how was the world created",
+   "how did the world begin",
+   "how did the universe begin",
+   "what existed before the world",
+   "God made the world in six days",
+   "did Allah rest after creation",
+   "heavens and earth were joined",
+   "sky was once smoke",
+   "living things made from water",
+   "kun fayakun"
+  ],
+  "facets": [
+   {
+    "label": "Before the heavens and the earth",
+    "key": [
+     "11:7",
+     "Sahih al-Bukhari 7418"
+    ]
+   },
+   {
+    "label": "The Pen and what was written",
+    "key": [
+     "Sunan Abi Dawud 4700",
+     "Sahih Muslim 2653b"
+    ]
+   },
+   {
+    "label": "The heavens and earth in six days",
+    "key": [
+     "7:54",
+     "50:38",
+     "41:9",
+     "41:10",
+     "41:12"
+    ]
+   },
+   {
+    "label": "How the heavens were formed",
+    "key": [
+     "2:29",
+     "41:11",
+     "21:30",
+     "65:12",
+     "67:3"
+    ]
+   },
+   {
+    "label": "What living things were made from",
+    "key": [
+     "24:45",
+     "Sahih Muslim 2996",
+     "15:26",
+     "15:27"
+    ]
+   },
+   {
+    "label": "He begins creation and repeats it",
+    "key": [
+     "30:27",
+     "29:19",
+     "36:82",
+     "Sahih al-Bukhari 3193"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 7418": "There was Allah and nothing else",
+   "Sunan Abi Dawud 4700": "The first thing Allah created was"
+  },
+  "related": [
+   "reflecting-on-creation",
+   "creation-of-humankind",
+   "throne-of-allah",
+   "divine-decree",
+   "adam-and-hawwa"
+  ]
+ },
+ {
+  "id": "creation-of-humankind",
+  "title": "The creation of humankind",
+  "scope": "from clay, then a drop; the stages in the womb, the soul breathed in, the best form; made weak and hasty; honoured",
+  "aliases": [
+   "creation of man",
+   "creation of human beings",
+   "embryology",
+   "stages in the womb",
+   "human created from clay",
+   "sperm-drop",
+   "clinging clot",
+   "alaqah",
+   "man was created weak",
+   "human weakness",
+   "man created hasty",
+   "children of Adam honoured",
+   "human evolution",
+   "creation of the human being",
+   "stages of the embryo",
+   "evolution",
+   "are humans made from clay",
+   "did humans come from monkeys",
+   "how a baby forms in the womb",
+   "why are humans so weak",
+   "why am I so impatient by nature",
+   "growing old and weak",
+   "feeling ugly but Allah shaped me",
+   "baby growing in the womb"
+  ],
+  "facets": [
+   {
+    "label": "From clay, then from a drop",
+    "key": [
+     "32:7",
+     "32:8",
+     "23:12",
+     "Sunan Abi Dawud 4693"
+    ]
+   },
+   {
+    "label": "The stages in the womb",
+    "key": [
+     "23:14",
+     "23:13",
+     "22:5",
+     "39:6",
+     "Sahih al-Bukhari 3208",
+     "Sahih al-Bukhari 318"
+    ]
+   },
+   {
+    "label": "The soul, hearing and sight",
+    "key": [
+     "32:9",
+     "76:2",
+     "16:78"
+    ]
+   },
+   {
+    "label": "The best form, and honoured",
+    "key": [
+     "95:4",
+     "17:70",
+     "64:3"
+    ]
+   },
+   {
+    "label": "Made weak, hasty and anxious",
+    "key": [
+     "4:28",
+     "21:37",
+     "70:19",
+     "Sahih Muslim 2611a"
+    ]
+   },
+   {
+    "label": "From weakness to strength to weakness",
+    "key": [
+     "30:54",
+     "40:67"
+    ]
+   }
+  ],
+  "related": [
+   "adam-and-hawwa",
+   "the-soul",
+   "purpose-of-life",
+   "beginning-of-creation",
+   "abortion-and-the-unborn"
+  ]
+ },
+ {
+  "id": "tawassul",
+  "title": "Seeking a means to Allah (tawassul)",
+  "scope": "nearness through faith, deeds and a person's supplication; calling on others besides Allah; graves as places of worship",
+  "aliases": [
+   "tawassul",
+   "tawasul",
+   "waseelah",
+   "wasila",
+   "wasilah",
+   "means of nearness to Allah",
+   "intermediary between me and Allah",
+   "dua through the Prophet",
+   "dua through a righteous person",
+   "asking the dead for help",
+   "calling on the dead",
+   "istighatha",
+   "praying to saints",
+   "dua through good deeds",
+   "graves as places of worship",
+   "praying at a shrine",
+   "asking a dead saint for help",
+   "asking the pious to pray for me",
+   "do I need a middleman",
+   "praying directly to God",
+   "making a wish at a shrine",
+   "praying to a pir",
+   "mosque built over a grave"
+  ],
+  "facets": [
+   {
+    "label": "Seeking nearness to Allah",
+    "key": [
+     "5:35",
+     "17:57",
+     "2:186"
+    ]
+   },
+   {
+    "label": "Asking Him by His Names",
+    "key": [
+     "7:180",
+     "Sunan Abi Dawud 1493"
+    ]
+   },
+   {
+    "label": "Asking by faith and righteous deeds",
+    "key": [
+     "3:193",
+     "3:16",
+     "Sahih al-Bukhari 2272"
+    ]
+   },
+   {
+    "label": "Asking through the Prophet and the righteous",
+    "key": [
+     "12:97",
+     "4:64",
+     "Sahih al-Bukhari 1010",
+     "Jami` at-Tirmidhi 3578",
+     "Sahih Muslim 2542a"
+    ]
+   },
+   {
+    "label": "Calling on others besides Him",
+    "key": [
+     "35:14",
+     "46:5",
+     "39:3",
+     "16:20",
+     "16:21"
+    ]
+   },
+   {
+    "label": "Graves are not places of worship",
+    "key": [
+     "Sahih Muslim 532",
+     "Sahih al-Bukhari 1330",
+     "Sahih Muslim 972a",
+     "Sunan Abi Dawud 2042"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 2272": "Nothing could save you from this rock",
+   "Sahih Muslim 2542a": "There would come to you a person from Yemen",
+   "Sahih Muslim 532": "Beware of those who preceded you",
+   "Jami` at-Tirmidhi 3578": "So he ordered him to perform"
+  },
+  "related": [
+   "shirk",
+   "supplication",
+   "intercession",
+   "visiting-graves",
+   "awliya"
+  ]
+ },
+ {
+  "id": "khawarij",
+  "title": "The Khawārij",
+  "scope": "they recite the Quran but it does not pass their throats; they kill Muslims; how they were dealt with",
+  "aliases": [
+   "khawarij",
+   "khawaarij",
+   "khariji",
+   "kharijite",
+   "haruriyyah",
+   "haruriyya",
+   "signs of the khawarij",
+   "recite the Quran not beyond their throats",
+   "Quran does not pass their throats",
+   "leave the religion like an arrow",
+   "kill Muslims and leave idolaters",
+   "Ali fighting the khawarij",
+   "khwarij",
+   "extremists killing fellow Muslims",
+   "look very religious but kill Muslims",
+   "rebels who fought Ali",
+   "Dhul-Khuwaysirah",
+   "accused the Prophet of being unfair",
+   "long prayers but leave the religion",
+   "first extremist sect",
+   "extremists reciting the Quran"
+  ],
+  "facets": [
+   {
+    "label": "Foretold, and how they are known",
+    "key": [
+     "Sahih al-Bukhari 5058",
+     "Sahih Muslim 1067",
+     "Sahih Muslim 1068a"
+    ]
+   },
+   {
+    "label": "They kill the people of Islam",
+    "key": [
+     "Sahih al-Bukhari 3344",
+     "Sahih Muslim 1064a"
+    ]
+   },
+   {
+    "label": "The Prophet held back from killing",
+    "key": [
+     "Sahih al-Bukhari 3610",
+     "Sahih al-Bukhari 4351",
+     "Sahih Muslim 1063a"
+    ]
+   },
+   {
+    "label": "Those who gave up their view",
+    "key": [
+     "Sahih Muslim 191e"
+    ]
+   },
+   {
+    "label": "When they broke away and fought",
+    "key": [
+     "Sahih Muslim 1065b",
+     "Sahih Muslim 1066g",
+     "Sahih al-Bukhari 3611",
+     "Sahih Muslim 1066f"
+    ]
+   },
+   {
+    "label": "The sanctity of a Muslim's faith and blood",
+    "key": [
+     "4:94",
+     "Sahih al-Bukhari 6103",
+     "Sahih al-Bukhari 391",
+     "4:93",
+     "4:48"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 3344": "Among the off-spring of this man",
+   "Sahih al-Bukhari 3610": "Allow me to chop his head off",
+   "Sahih al-Bukhari 4351": "Shall I chop his neck off?",
+   "Sahih al-Bukhari 3611": "In the last days of this world",
+   "Sahih Muslim 191e": "people would come out of the Hell",
+   "Sahih Muslim 1064a": "they would kill the followers of Islam",
+   "Sahih Muslim 1063a": "May there be protection of Allah!",
+   "Sahih Muslim 1066f": "By Allah, I believe that these"
+  },
+  "related": [
+   "disbelief",
+   "moderation",
+   "unity",
+   "sanctity-of-life",
+   "tribulations"
+  ]
+ },
+ {
+  "id": "awliya",
+  "title": "The friends of Allah (awliyāʾ)",
+  "scope": "believers who are mindful of Him; enmity to them; drawing near by duties, then more; wonders given to the righteous",
+  "aliases": [
+   "awliya",
+   "auliya",
+   "awliya Allah",
+   "waliullah",
+   "allies of Allah",
+   "karamat",
+   "karamah",
+   "miracles of the righteous",
+   "how to become a wali",
+   "enmity to a friend of Allah",
+   "wonders of the pious",
+   "close servants of Allah",
+   "awliya have no fear",
+   "Muslim saints and miracles",
+   "holy men with special powers",
+   "pious man with powers",
+   "Allah declares war on a person",
+   "loved by Allah but unknown to people",
+   "closer to Allah through extra worship",
+   "oath Allah fulfils for him",
+   "pulpits of light"
+  ],
+  "facets": [
+   {
+    "label": "Believers who are mindful of Allah",
+    "key": [
+     "10:62",
+     "10:63",
+     "10:64",
+     "2:257",
+     "7:196"
+    ]
+   },
+   {
+    "label": "Drawing near until Allah loves them",
+    "key": [
+     "Sahih al-Bukhari 6502",
+     "Sahih al-Bukhari 3209",
+     "19:96"
+    ]
+   },
+   {
+    "label": "Unnoticed by people, honoured by Allah",
+    "key": [
+     "Sahih Muslim 2622",
+     "Sahih al-Bukhari 4918"
+    ]
+   },
+   {
+    "label": "Those who love one another for Allah",
+    "key": [
+     "Sunan Abi Dawud 3527",
+     "Jami` at-Tirmidhi 2390"
+    ]
+   },
+   {
+    "label": "Wonders granted to the righteous",
+    "key": [
+     "3:37",
+     "Sahih al-Bukhari 465",
+     "Sahih al-Bukhari 3045",
+     "Sahih al-Bukhari 3581",
+     "Sahih Muslim 2984a",
+     "Sahih al-Bukhari 3469"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 3045": "By Allah, one day I saw him eating",
+   "Sahih al-Bukhari 3581": "By Allah, whenever we took a handful",
+   "Sunan Abi Dawud 3527": "They are people who love one another",
+   "Sahih Muslim 2984a": "I heard a voice from the clouds"
+  },
+  "related": [
+   "love-of-allah",
+   "taqwa",
+   "tawassul",
+   "the-companions",
+   "good-deeds"
+  ]
+ },
+ {
+  "id": "the-unseen",
+  "title": "The unseen (ghayb)",
+  "scope": "belief in what cannot be seen; its keys are with Allah alone; what the Prophet was shown; tomorrow and the Hour",
+  "aliases": [
+   "ghayb",
+   "ghaib",
+   "gayb",
+   "belief in the unseen",
+   "keys of the unseen",
+   "who knows the unseen",
+   "who knows the future",
+   "does anyone know tomorrow",
+   "did the Prophet know the unseen",
+   "mafatih al-ghayb",
+   "unseen world",
+   "only Allah knows the future",
+   "can anyone know the future",
+   "ilm al-ghayb",
+   "who has the keys of the ghayb",
+   "believing without seeing",
+   "believing in what I cannot see",
+   "does anyone know when I will die",
+   "ultrasound and what is in the womb",
+   "do jinn know the unseen",
+   "knowledge that belongs to God alone",
+   "invisible world",
+   "nobody knows tomorrow",
+   "which land I will die in",
+   "unseen"
+  ],
+  "facets": [
+   {
+    "label": "Believing in what is not seen",
+    "key": [
+     "2:3",
+     "67:12",
+     "50:33"
+    ]
+   },
+   {
+    "label": "The keys of the unseen",
+    "key": [
+     "6:59",
+     "31:34",
+     "Sahih al-Bukhari 4697"
+    ]
+   },
+   {
+    "label": "None knows it but Allah",
+    "key": [
+     "27:65",
+     "11:123",
+     "34:14",
+     "7:188",
+     "6:50"
+    ]
+   },
+   {
+    "label": "What the Prophet was shown",
+    "key": [
+     "3:44",
+     "72:26",
+     "72:27",
+     "Sahih al-Bukhari 6604"
+    ]
+   },
+   {
+    "label": "No one knows tomorrow or the Hour",
+    "key": [
+     "7:187",
+     "Sunan Ibn Majah 1897",
+     "Sahih al-Bukhari 50"
+    ]
+   }
+  ],
+  "at": {
+   "Sunan Ibn Majah 1897": "One of the things they were saying was",
+   "Sahih al-Bukhari 50": "When will the Hour be established?"
+  },
+  "related": [
+   "fortune-tellers-and-omens",
+   "angels",
+   "jinn-and-satan",
+   "divine-decree",
+   "signs-of-the-hour"
+  ]
+ },
+ {
+  "id": "fitrah",
+  "title": "The natural faith (fiṭrah)",
+  "scope": "every child is born upon it and its parents turn it; the covenant of Adam's children; children who die young",
+  "aliases": [
+   "natural faith",
+   "natural disposition",
+   "innate belief in God",
+   "born upon the fitrah",
+   "every child is born Muslim",
+   "are babies born Muslim",
+   "children who die young",
+   "where do children go when they die",
+   "do babies go to heaven",
+   "children of non-Muslims who die",
+   "infants in paradise",
+   "covenant with the children of Adam",
+   "Am I not your Lord",
+   "alastu bi rabbikum",
+   "primordial covenant",
+   "are babies born sinful",
+   "born believing in God",
+   "born with a pure nature",
+   "instinct to believe in God",
+   "atheists who call on God in danger",
+   "calling on God only in a storm",
+   "covenant before we were born",
+   "parents make their child Christian",
+   "kids who die before puberty",
+   "non-Muslim babies who die"
+  ],
+  "facets": [
+   {
+    "label": "The nature Allah made people upon",
+    "key": [
+     "30:30",
+     "Sahih al-Bukhari 1385",
+     "Sahih Muslim 2865a"
+    ]
+   },
+   {
+    "label": "The covenant of the children of Ādam",
+    "key": [
+     "7:172",
+     "7:173",
+     "Sahih al-Bukhari 3334"
+    ]
+   },
+   {
+    "label": "People know who created them",
+    "key": [
+     "31:25",
+     "29:61",
+     "10:22"
+    ]
+   },
+   {
+    "label": "Children of believers who die young",
+    "key": [
+     "52:21",
+     "Sahih al-Bukhari 1382",
+     "Sahih Muslim 2635"
+    ]
+   },
+   {
+    "label": "Children of others who die young",
+    "key": [
+     "Sahih al-Bukhari 1383",
+     "Sahih al-Bukhari 6599",
+     "Sahih al-Bukhari 7047",
+     "Sunan Abi Dawud 2521"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih Muslim 2865a": "I have created My servants as one having",
+   "Sahih al-Bukhari 7047": "And the tall man whom you saw in the garden",
+   "Sahih Muslim 2635": "Small children are the fowls of Paradise"
+  },
+  "related": [
+   "purpose-of-life",
+   "oneness-of-allah",
+   "losing-a-loved-one",
+   "disbelief",
+   "creation-of-humankind"
+  ]
+ },
+ {
+  "id": "islam-the-final-religion",
+  "title": "Islam, the religion Allah chose",
+  "scope": "the religion with Allah, the way of all the prophets, perfected and sent to all mankind; its ease and excellence",
+  "aliases": [
+   "final religion",
+   "true religion",
+   "is Islam the only true religion",
+   "religion chosen by Allah",
+   "religion of all the prophets",
+   "Islam is for all mankind",
+   "universal religion",
+   "perfection of the religion",
+   "religion perfected",
+   "religion of Ibrahim",
+   "merits of Islam",
+   "why Islam over other religions",
+   "are other religions accepted by Allah",
+   "hanifiyyah",
+   "best religion",
+   "proof that Islam is true",
+   "why choose Islam over Christianity",
+   "Islam compared to other religions",
+   "do all religions lead to God",
+   "will another prophet come after Muhammad",
+   "same religion as Moses and Jesus",
+   "was Ibrahim a Jew or Christian",
+   "is Islam an Arab religion"
+  ],
+  "facets": [
+   {
+    "label": "The religion in the sight of Allah",
+    "key": [
+     "3:19",
+     "5:3",
+     "Sahih al-Bukhari 7268"
+    ]
+   },
+   {
+    "label": "The way of all the prophets",
+    "key": [
+     "42:13",
+     "2:132",
+     "3:67",
+     "2:136",
+     "Sahih al-Bukhari 3443"
+    ]
+   },
+   {
+    "label": "Sent to all mankind",
+    "key": [
+     "34:28",
+     "7:158",
+     "Sahih al-Bukhari 438",
+     "21:107"
+    ]
+   },
+   {
+    "label": "The last of the prophets",
+    "key": [
+     "33:40",
+     "Sahih al-Bukhari 3535"
+    ]
+   },
+   {
+    "label": "Whoever seeks another religion",
+    "key": [
+     "3:85",
+     "Sahih Muslim 153"
+    ]
+   },
+   {
+    "label": "Its ease and its excellence",
+    "key": [
+     "22:78",
+     "4:125",
+     "Sahih al-Bukhari 39",
+     "Sahih Muslim 34"
+    ]
+   }
+  ],
+  "at": {
+   "Sahih al-Bukhari 438": "Every Prophet used to be sent to his nation",
+   "5:3": "This day I have perfected"
+  },
+  "related": [
+   "islam-and-its-pillars",
+   "prophets",
+   "no-compulsion",
+   "embracing-islam",
+   "people-of-the-book"
+  ]
+ },
+ {
+  "id": "allegiance-and-disavowal",
+  "title": "Loyalty and disavowal in faith",
+  "scope": "believers as allies; whom not to take as allies; kindness and justice to the peaceable; love and hate for Allah",
+  "aliases": [
+   "al-wala wal-bara",
+   "wala wal bara",
+   "loyalty and disavowal",
+   "taking disbelievers as allies",
+   "taking non-Muslims as allies",
+   "Jews and Christians as allies",
+   "love and hate for Allah's sake",
+   "hating for the sake of Allah",
+   "taghut",
+   "taghoot",
+   "disavowal of false gods",
+   "allies of the believers",
+   "disavowal in Islam",
+   "wala bara",
+   "walaa and baraa",
+   "siding with enemies of Islam",
+   "helping disbelievers against Muslims",
+   "who deserves my loyalty",
+   "trusting people who hate Islam",
+   "Ibrahim disowned the idols",
+   "kind to non-Muslims who are peaceful",
+   "rejecting idols and tyrants",
+   "loyal to the believers"
+  ],
+  "facets": [
+   {
+    "label": "Believers are allies of one another",
+    "key": [
+     "9:71",
+     "5:55",
+     "Sahih Muslim 215"
+    ]
+   },
+   {
+    "label": "Kindness and justice to the peaceable",
+    "key": [
+     "60:8",
+     "Sahih al-Bukhari 5978",
+     "5:8",
+     "31:15",
+     "60:7",
+     "Sahih al-Bukhari 3166"
+    ]
+   },
+   {
+    "label": "Those not to be taken as allies",
+    "key": [
+     "60:9",
+     "60:1",
+     "5:57",
+     "5:51",
+     "3:28",
+     "3:118"
+    ]
+   },
+   {
+    "label": "Loving and hating for Allah's sake",
+    "key": [
+     "Sunan Abi Dawud 4681",
+     "Sahih al-Bukhari 16",
+     "Sahih Muslim 2566"
+    ]
+   },
+   {
+    "label": "Ibrāhīm, his people and his father",
+    "key": [
+     "60:4",
+     "43:26",
+     "43:27",
+     "19:47"
+    ]
+   },
+   {
+    "label": "Turning away from false gods",
+    "key": [
+     "2:256",
+     "16:36"
+    ]
+   }
+  ],
+  "related": [
+   "non-muslims",
+   "people-of-the-book",
+   "brotherhood",
+   "justice-with-enemies",
+   "ibrahim"
+  ]
+ },
+ {
+  "id": "reflecting-on-creation",
+  "title": "Reflecting on Allah's signs",
+  "scope": "pondering the heavens, night and day, rain on dead land, ships, animals and oneself; signs for people who reason",
+  "aliases": [
+   "reflecting on creation",
+   "pondering creation",
+   "tafakkur",
+   "tafakur",
+   "contemplating the universe",
+   "signs of Allah in nature",
+   "signs in the heavens and the earth",
+   "signs in the universe",
+   "night and day are signs",
+   "rain gives life to dead land",
+   "signs within ourselves",
+   "beauty of nature",
+   "people who use reason",
+   "contemplating nature",
+   "reflecting on the sky and the stars",
+   "looking at the stars at night",
+   "nature makes me think of God",
+   "proof of God in nature",
+   "amazed by the universe",
+   "birds flying in the sky",
+   "how bees make honey",
+   "look at the camel",
+   "beautiful sunset",
+   "walking in nature",
+   "signs in the ocean and mountains"
+  ],
+  "facets": [
+   {
+    "label": "Those who look and give thought",
+    "key": [
+     "3:190",
+     "3:191",
+     "Sahih al-Bukhari 4569",
+     "45:13"
+    ]
+   },
+   {
+    "label": "The heavens, the sun and the moon",
+    "key": [
+     "50:6",
+     "10:5",
+     "36:40",
+     "Sahih al-Bukhari 1042"
+    ]
+   },
+   {
+    "label": "Night and day, rain and living land",
+    "key": [
+     "2:164",
+     "30:24",
+     "36:33",
+     "35:27"
+    ]
+   },
+   {
+    "label": "The sea, the animals and the birds",
+    "key": [
+     "16:14",
+     "16:66",
+     "16:69",
+     "16:79",
+     "88:17"
+    ]
+   },
+   {
+    "label": "Signs within yourselves",
+    "key": [
+     "51:20",
+     "51:21",
+     "30:21",
+     "30:22",
+     "41:53"
+    ]
+   },
+   {
+    "label": "Those who pass the signs by",
+    "key": [
+     "12:105",
+     "22:46"
+    ]
+   }
+  ],
+  "related": [
+   "beginning-of-creation",
+   "oneness-of-allah",
+   "gratitude",
+   "creation-of-humankind",
+   "pondering-the-quran"
+  ]
+ }
+]

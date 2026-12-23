@@ -1040,24 +1040,24 @@ struct HadithIsnadEnglish {
 
     /// Who stands at the foot of each book's chains, as Scripts/build_hadith_chains.py names him.
     private static let compilers: [String: String] = [
-        "bukhari": "al-Bukhari", "muslim": "Muslim", "abudawud": "Abu Dawud", "tirmidhi": "at-Tirmidhi",
-        "nasai": "an-Nasa'i", "ibnmajah": "Ibn Majah", "malik": "Yahya al-Laythi", "darimi": "ad-Darimi",
-        "ahmed": "Ahmad ibn Hanbal", "aladab_almufrad": "al-Bukhari", "shamail_muhammadiyah": "at-Tirmidhi",
-        "thulathiyyat": "Ahmad ibn Hanbal", "mishkat_almasabih": "al-Khatib at-Tabrizi", "riyad_assalihin": "an-Nawawi",
-        "bulugh_almaram": "Ibn Hajar al-Asqalani", "nawawi40": "an-Nawawi", "qudsi40": "Forty Hadith Qudsi",
+        "bukhari": "al-Bukhārī", "muslim": "Muslim", "abudawud": "Abū Dāwūd", "tirmidhi": "at-Tirmidhī",
+        "nasai": "an-Nasāʾī", "ibnmajah": "Ibn Mājah", "malik": "Yaḥyā al-Laythī", "darimi": "ad-Dārimī",
+        "ahmed": "Aḥmad ibn Ḥanbal", "aladab_almufrad": "al-Bukhārī", "shamail_muhammadiyah": "at-Tirmidhī",
+        "thulathiyyat": "Aḥmad ibn Ḥanbal", "mishkat_almasabih": "al-Khaṭīb at-Tabrīzī", "riyad_assalihin": "an-Nawawī",
+        "bulugh_almaram": "Ibn Ḥajar al-ʿAsqalānī", "nawawi40": "an-Nawawī", "qudsi40": "Forty Hadith Qudsī",
         "virtues_quran": "Suleiman Hani",
     ]
 
     /// Who stands at the foot of a chain that names him there ("f" in the code), by book: in the
     /// Musnad, Ahmad's son Abdullah, under the narrations he added to his father's book.
     static let feet: [String: (english: String, arabic: String)] = [
-        "ahmed": ("Abdullah ibn Ahmad", "عَبدُ اللَّهِ بنُ أَحمَدَ"),
+        "ahmed": ("ʿAbdullāh ibn Aḥmad", "عَبدُ اللَّهِ بنُ أَحمَدَ"),
     ]
 
     /// Who stands at the foot of one chain by name, by `key`: a book's transmitter who adds a road of
     /// his own beside the compiler's ("قال أبو إسحاق إبراهيم: حدثنا الحسن بن بشر", Muslim 1474c).
     static let transmitters: [String: String] = [
-        "ابو اسحاق ابراهيم": "Abu Ishaq Ibrahim ibn Sufyan",
+        "ابو اسحاق ابراهيم": "Abū Isḥāq Ibrāhīm ibn Sufyān",
     ]
 
     /// Under the compiler of a chain he gives without a link of his own to its first narrator.
@@ -1122,7 +1122,7 @@ struct HadithIsnadEnglish {
         "خاله": "his maternal uncle", "خالها": "her maternal uncle", "خالته": "his maternal aunt",
         "اخيه": "his brother", "اخيها": "her brother", "اخوه": "his brother", "اخته": "his sister",
         "ابنه": "his son", "ابنته": "his daughter", "ابويه": "his parents",
-        "مولاه": "his mawla", "مولاته": "her mawla", "زوجها": "her husband", "زوجته": "his wife",
+        "مولاه": "his mawlā", "مولاته": "her mawlā", "زوجها": "her husband", "زوجته": "his wife",
         "امراته": "his wife", "امراه": "a woman",
         // The same relations in the speaker's own voice and in the accusative ("حدثني أخي", "سمعت عمي",
         // "أن أباه"). Until 2026-11-22 the script gave each of these a narrator's page (every man's
@@ -1139,7 +1139,7 @@ struct HadithIsnadEnglish {
         // titled by one of them ("Walidati", "Khali"). Abu Dawud 575 writes "أبيه أنه" as one word.
         "لابيه": "his father", "والده": "his father", "والدي": "my father", "والدتي": "my mother",
         "امهما": "their mother", "اختي": "my sister", "وجده": "his grandfather", "لامراته": "his wife",
-        "مولاي": "my mawla", "مولاتها": "her mawla", "عماي": "my two paternal uncles",
+        "مولاي": "my mawlā", "مولاتها": "her mawlā", "عماي": "my two paternal uncles",
         "سيدي": "my master", "صاحبي": "my companion", "صاحبك": "your companion", "ابيهانه": "his father",
     ]
 
@@ -1151,7 +1151,7 @@ struct HadithIsnadEnglish {
         "غير واحد": "more than one", "غيره": "another", "غيرهما": "others", "غيرهم": "others",
         "شيخ": "a shaykh", "شيخا": "a shaykh", "الثقه": "the trustworthy one", "فلان": "so-and-so",
         "رجلان": "two men", "بعضهم": "one of them", "احدهما": "one of the two", "الاخر": "the other",
-        "ناس": "some people", "الناس": "the people", "قوما": "some people", "الانصار": "the Ansar",
+        "ناس": "some people", "الناس": "the people", "قوما": "some people", "الانصار": "the Anṣār",
         "اعرابي": "a Bedouin", "اعرابيا": "a Bedouin", "الاعرابي": "the Bedouin",
     ]
 

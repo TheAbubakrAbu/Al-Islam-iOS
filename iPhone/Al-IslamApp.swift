@@ -304,7 +304,20 @@ private struct MainTabView: View {
     /// True while a launch/splash screen still covers the tabs (drives the under-cover warm below).
     let isCovered: Bool
 
-    private enum AppTab: String, Hashable { case adhan, quran, hadith, islam, settings }
+    private enum AppTab: String, Hashable {
+        case adhan, quran, hadith, islam, settings
+
+        /// The color the tab wears under the Multicolor accent.
+        var place: AccentPlace {
+            switch self {
+            case .adhan: return .adhan
+            case .quran: return .quran
+            case .hadith: return .hadith
+            case .islam: return .islam
+            case .settings: return .app
+            }
+        }
+    }
 
     #if DEBUG
     /// Headless tab switching for verification runs: `Settings`' `-settingsProbe` posts this with the
@@ -347,7 +360,11 @@ private struct MainTabView: View {
         #if DEBUG
         let _ = LaunchClock.markOnce("main tab view: first body")
         #endif
+        // Before anything under it is drawn: a sheet and an off-screen picture ask for this one.
+        let _ = AccentPlace.current = selectedTab.place
         tabs
+            // The tab bar's own color; each tab's content says its own below.
+            .environment(\.accentPlace, selectedTab.place)
             #if DEBUG
             .onAppear { LaunchClock.markOnce("main tab view: on appear") }
             .onReceive(NotificationCenter.default.publisher(for: Self.debugSwitchTabNotification)) { note in
@@ -1147,8 +1164,10 @@ private struct MainTabView: View {
                     HadithTabRoot()
                 }
 
-                Tab("Islam", systemImage: "moon.stars", value: AppTab.islam) {
+                Tab(value: AppTab.islam) {
                     IslamTabRoot()
+                } label: {
+                    IslamTabLabel(isSelected: selectedTab == .islam)
                 }
 
                 // Settings stands alone at the trailing end of the bar. iOS 26 gave that place to the
@@ -1199,6 +1218,43 @@ private struct MainTabView: View {
     }
 }
 
+/// The Islam tab's icon in both of its colors while it is selected under Multicolor: a gold moon and green
+/// stars, painted into the picture itself, since a tab bar tints its icons with one.
+private struct IslamTabLabel: View {
+    let isSelected: Bool
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.colorScheme) private var colorScheme
+
+    /// Drawn into a bitmap: handed the symbol itself, colored, the bar drew it plain white (2026-12-22).
+    private static let duos: [ColorScheme: UIImage] = [.light: duo(.light), .dark: duo(.dark)].compactMapValues { $0 }
+
+    /// Deeper in light mode: a bright gold moon is 1.7:1 on a white bar.
+    private static func duo(_ style: UIUserInterfaceStyle) -> UIImage? {
+        let isDark = style == .dark
+        let gold = isDark ? UIColor(red: 0.98, green: 0.75, blue: 0.18, alpha: 1) : UIColor(red: 0.8, green: 0.56, blue: 0, alpha: 1)
+        let green = UIColor.systemGreen.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+        let deepGreen = UIColor(red: 0, green: 129 / 255, blue: 47 / 255, alpha: 1)
+        let palette = UIImage.SymbolConfiguration(paletteColors: [gold, isDark ? green : deepGreen])
+        let size = UIImage.SymbolConfiguration(pointSize: 19, weight: .regular, scale: .large)
+        guard let symbol = UIImage(systemName: "moon.stars.fill", withConfiguration: palette.applying(size)) else { return nil }
+        return UIGraphicsImageRenderer(size: symbol.size).image { _ in symbol.draw(at: .zero) }
+            .withRenderingMode(.alwaysOriginal)
+    }
+
+    var body: some View {
+        Label {
+            Text("Islam")
+        } icon: {
+            if isSelected, appearance.multicolor, let duo = Self.duos[colorScheme] {
+                Image(uiImage: duo).renderingMode(.original)
+            } else {
+                Image(systemName: "moon.stars")
+            }
+        }
+    }
+}
+
 // MARK: - Tab roots
 
 // Each tab's root behind a view that takes nothing (the Quran tab: one Bool). `MainTabView.body` runs
@@ -1213,14 +1269,16 @@ private struct MainTabView: View {
 // for its body again: the tab under it only ever answers to its own state and what it observes.
 
 private struct AdhanTabRoot: View {
-    var body: some View { AdhanView() }
+    var body: some View {
+        AdhanView().environment(\.accentPlace, .adhan)
+    }
 }
 
 private struct QuranTabRoot: View {
     /// Whether the Quran tab is the one on screen: the only thing the root is told.
     let isActive: Bool
 
-    var body: some View { QuranView(isActiveTab: isActive) }
+    var body: some View { QuranView(isActiveTab: isActive).environment(\.accentPlace, .quran) }
 }
 
 // The three light tabs also say when they have appeared: the walk behind the launch cover waits for
@@ -1228,19 +1286,19 @@ private struct QuranTabRoot: View {
 
 private struct HadithTabRoot: View {
     var body: some View {
-        HadithView().onAppear { LaunchWarmup.shared.markTabBuilt("hadith") }
+        HadithView().environment(\.accentPlace, .hadith).onAppear { LaunchWarmup.shared.markTabBuilt("hadith") }
     }
 }
 
 private struct IslamTabRoot: View {
     var body: some View {
-        IslamView().onAppear { LaunchWarmup.shared.markTabBuilt("islam") }
+        IslamView().environment(\.accentPlace, .islam).onAppear { LaunchWarmup.shared.markTabBuilt("islam") }
     }
 }
 
 private struct SettingsTabRoot: View {
     var body: some View {
-        SettingsView().onAppear { LaunchWarmup.shared.markTabBuilt("settings") }
+        SettingsView().environment(\.accentPlace, .app).onAppear { LaunchWarmup.shared.markTabBuilt("settings") }
     }
 }
 

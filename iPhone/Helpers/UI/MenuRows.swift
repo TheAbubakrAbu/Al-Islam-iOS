@@ -117,45 +117,74 @@ struct MenuChoice<Value: Hashable>: Identifiable {
     let value: Value
     let title: String
     let systemImage: String
+    /// Drawn instead of the symbol (an Arabic face's own letter).
+    let picture: UIImage?
     let isEnabled: Bool
 
     var id: Value { value }
 
-    init(_ value: Value, _ title: String, systemImage: String, isEnabled: Bool = true) {
+    init(_ value: Value, _ title: String, systemImage: String, picture: UIImage? = nil, isEnabled: Bool = true) {
         self.value = value
         self.title = title
         self.systemImage = systemImage
+        self.picture = picture
         self.isEnabled = isEnabled
     }
 }
 
+/// The last button of a `MenuChoiceRows` that is a door to more of them ("Other Languages…"), never lit.
+struct MenuMoreChoices {
+    let title: String
+    let systemImage: String
+    let action: () -> Void
+}
+
 /// A choice drawn as buttons side by side, the one that is on lit: two or three in a row, more as rows of
 /// three. `choose` runs only for a choice that is not already on.
+///
+/// The system draws a line between two rows and no app can take it away, so a line should mean something:
+/// where the choices fall into kinds, give each kind a `MenuChoiceRows` of its own with its own caption (the
+/// Quran sorts), and every line opens a named group. A group without the current choice has nothing lit.
 struct MenuChoiceRows<Value: Hashable>: View {
     private let title: String
     private let showsTitle: Bool
     private let choices: [MenuChoice<Value>]
     private let selection: Value
+    private let more: MenuMoreChoices?
     private let choose: (Value) -> Void
 
     /// `showsTitle: false` where the menu itself already says what is being chosen; the title is still what
     /// the plain picker below iOS 16.4 is called.
     init(_ title: String, showsTitle: Bool = true, choices: [MenuChoice<Value>], selection: Value,
-         choose: @escaping (Value) -> Void) {
+         more: MenuMoreChoices? = nil, choose: @escaping (Value) -> Void) {
         self.title = title
         self.showsTitle = showsTitle
         self.choices = choices
         self.selection = selection
+        self.more = more
         self.choose = choose
+    }
+
+    /// A place in the rows: a choice, or the door after the last one.
+    private enum Slot {
+        case choice(MenuChoice<Value>)
+        case more(MenuMoreChoices)
+    }
+
+    private var slots: [Slot] {
+        choices.map { .choice($0) } + (more.map { [.more($0)] } ?? [])
     }
 
     var body: some View {
         if #available(iOS 16.4, *) {
-            let rows = MenuRowTitle.rows(of: choices)
+            let rows = MenuRowTitle.rows(of: slots)
             ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                 MenuRow(showsTitle && index == 0 ? title : nil) {
-                    ForEach(row) { choice in
-                        button(choice, columns: row.count)
+                    ForEach(Array(row.enumerated()), id: \.offset) { _, slot in
+                        switch slot {
+                        case .choice(let choice): button(choice, columns: row.count)
+                        case .more(let more): moreButton(more, columns: row.count)
+                        }
                     }
                 }
             }
@@ -168,14 +197,28 @@ struct MenuChoiceRows<Value: Hashable>: View {
                 }
             }
             .pickerStyle(.inline)
+            if let more { moreButton(more, columns: 1) }
         }
+    }
+
+    private func moreButton(_ more: MenuMoreChoices, columns: Int) -> some View {
+        MenuRowButton(more.title, systemImage: more.systemImage, columns: columns, action: more.action)
     }
 
     private func button(_ choice: MenuChoice<Value>, columns: Int) -> some View {
         let isOn = choice.value == selection
         return Toggle(isOn: Binding(get: { isOn }, set: { _ in pick(choice.value) })) {
-            Label(MenuRowTitle.fitted(choice.title, columns: columns),
-                  systemImage: isOn && !Self.lightsTheChoice ? "checkmark.circle.fill" : choice.systemImage)
+            Label {
+                Text(verbatim: MenuRowTitle.fitted(choice.title, columns: columns))
+            } icon: {
+                if isOn && !Self.lightsTheChoice {
+                    Image(systemName: "checkmark.circle.fill")
+                } else if let picture = choice.picture {
+                    Image(uiImage: picture)
+                } else {
+                    Image(systemName: choice.systemImage)
+                }
+            }
         }
         .toggleStyle(.automatic)
         .disabled(!choice.isEnabled)
@@ -313,6 +356,82 @@ struct CopyPartsMenuRow: View {
                 AppClipboard.copy(translation)
             }
         }
+    }
+}
+
+/// Edit and Remove for a saved note, side by side: every ayah and hadith menu's, where Add Note was before
+/// there was one (a Note submenu of two lines until 2026-12-22).
+struct NoteMenuRow: View {
+    let edit: () -> Void
+    let remove: () -> Void
+
+    var body: some View {
+        MenuRow {
+            MenuRowButton(String(localized: "Edit Note"), systemImage: "note.text", columns: 2, action: edit)
+            MenuRowButton(String(localized: "Remove Note"), systemImage: "minus.circle", columns: 2, role: .destructive) {
+                withAnimation(.easeInOut) { remove() }
+            }
+        }
+    }
+}
+
+/// The Arabic faces side by side, each under its own ع, so the hand is seen and not only named (a submenu of
+/// five names until 2026-12-22). The names are the caller's: the tabs spell them each their own way.
+struct ArabicFaceMenuRows<Value: Hashable>: View {
+    let faces: [(value: Value, title: String, fontName: String)]
+    let selection: Value
+    let choose: (Value) -> Void
+
+    var body: some View {
+        MenuChoiceRows(String(localized: "Arabic Font"), choices: faces.map {
+            MenuChoice($0.value, $0.title, systemImage: "character.ar", picture: ArabicFaceGlyph.picture($0.fontName))
+        }, selection: selection, choose: choose)
+    }
+}
+
+extension ArabicFaceMenuRows where Value == Settings.IslamArabicFace {
+    /// The five faces of the Islam and Hadith tabs, under the names given.
+    init(uthmani: String, indopak: String, hijazi: String, kufi: String, selection: Value,
+         choose: @escaping (Value) -> Void) {
+        self.init(faces: [
+            (.uthmani, uthmani, Value.uthmani.fontName),
+            (.indopak, indopak, Value.indopak.fontName),
+            (.hijazi, hijazi, Value.hijazi.fontName),
+            (.kufi, kufi, Value.kufi.fontName),
+            (.basic, String(localized: "Basic"), Value.basic.fontName),
+        ], selection: selection, choose: choose)
+    }
+}
+
+/// A face's ع as a menu symbol: drawn by its ink, since every face sits differently in its line.
+@MainActor
+private enum ArabicFaceGlyph {
+    private static var pictures: [String: UIImage] = [:]
+
+    static func picture(_ fontName: String) -> UIImage? {
+        if let known = pictures[fontName] { return known }
+        let system = UIFont.systemFont(ofSize: 40, weight: .medium)
+        guard let font = fontName == Settings.systemArabicFontName
+            ? system.fontDescriptor.withDesign(.rounded).map({ UIFont(descriptor: $0, size: 40) }) ?? system
+            : UIFont(name: fontName, size: 40) else { return nil }
+
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: "\u{0639}", attributes: [
+            .font: font, .foregroundColor: UIColor.black,
+        ]))
+        let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+        guard ink.width > 0, ink.height > 0 else { return nil }
+
+        let size = CGSize(width: 24, height: 24)
+        let scale = min(20 / ink.width, 20 / ink.height)
+        let drawn = UIGraphicsImageRenderer(size: size).image { context in
+            let canvas = context.cgContext
+            canvas.translateBy(x: size.width / 2, y: size.height / 2)
+            canvas.scaleBy(x: scale, y: -scale)
+            canvas.textPosition = CGPoint(x: -ink.midX, y: -ink.midY)
+            CTLineDraw(line, canvas)
+        }.withRenderingMode(.alwaysTemplate)
+        pictures[fontName] = drawn
+        return drawn
     }
 }
 

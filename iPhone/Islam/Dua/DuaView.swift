@@ -28,7 +28,7 @@ struct DuaItem: Identifiable, Sendable {
         self.displayTranslation = reference.map { "\(translation)\n- \($0) -" } ?? translation
         self.searchBlob = [arabicText, transliteration, self.displayTranslation]
             .joined(separator: " ")
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            .foldedForLatinSearch
     }
 
     /// Where a referenced dua's words come from, when it is one: resolved as the screen builds its
@@ -154,7 +154,9 @@ struct DuaItem: Identifiable, Sendable {
     /// ("allahumma-inni-as-aluka-al-afiyah"). A public key once shared: a respelt transliteration
     /// sends its old links to the Dua page itself instead of the dua. Nil for a dua with neither.
     var linkKey: String? {
-        if let identity {
+        // Filled in, a referenced dua holds the row's own id as its identity (`resolved()`). That is no
+        // name for a link: its key stays the one it had before its words were read.
+        if let identity, source == nil || identity != referencedID {
             // A link carries letters, digits and - _ . only: "rabbana-2:201" travels as "rabbana-2-201".
             return String(identity.lowercased().unicodeScalars.map { scalar -> Character in
                 let plain = scalar.isASCII && (scalar.properties.isAlphabetic || ("0"..."9").contains(Character(scalar)))
@@ -166,7 +168,7 @@ struct DuaItem: Identifiable, Sendable {
     }
 
     static func linkSlug(_ text: String) -> String {
-        let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+        let folded = text.foldedForLatinSearch
         var slug = ""
         var pendingHyphen = false
         for scalar in folded.unicodeScalars {
@@ -186,11 +188,13 @@ struct DuaItem: Identifiable, Sendable {
         return String(cut)
     }
 
+    private var referencedID: String { "\(reference ?? "")-\(transliteration)" }
+
     /// Stable whether or not the words have been filled in: a reference names itself by its
     /// reference and transliteration, never by text that arrives later.
     var id: String {
         if let identity { return identity }
-        if source != nil { return "\(reference ?? "")-\(transliteration)" }
+        if source != nil { return referencedID }
         return "\(reference ?? transliteration)-\(arabicText)"
     }
 }
@@ -380,16 +384,16 @@ struct DuaView: View {
     private var normalizedQuery: String {
         searchText
             .trimmingCharacters(in: .whitespacesAndNewlines)
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            .foldedForLatinSearch
     }
 
     /// Collection rows filter IN PLACE while searching, the reading lists' rule.
     private func filteredCollections(for normalizedQuery: String) -> [DuaCollection] {
         guard !normalizedQuery.isEmpty else { return collections }
-        let matched = collections.filter {
-            $0.title.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current).contains(normalizedQuery)
-                || $0.subtitle.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current).contains(normalizedQuery)
-                || Self.translatedNames($0).contains { $0.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current).contains(normalizedQuery) }
+        let spellings = LatinSpelling.alternatives(of: normalizedQuery)
+        let matched = collections.filter { collection in
+            ([collection.title, collection.subtitle] + Self.translatedNames(collection))
+                .contains { $0.foldedForLatinSearch.containsAny(of: spellings) }
         }
         // The collection named for the query leads the ones whose subtitle mentions it.
         return SearchRank.sorted(matched, by: searchText) { [$0.title, $0.subtitle] + Self.translatedNames($0) }
@@ -405,8 +409,9 @@ struct DuaView: View {
     /// itself, not just the folder it lives in.
     private func matchingDuas(for normalizedQuery: String) -> [DuaItem] {
         guard !normalizedQuery.isEmpty else { return [] }
+        let spellings = LatinSpelling.alternatives(of: normalizedQuery)
         let matched = collections.flatMap { collection in
-            collection.items.filter { $0.searchBlob.contains(normalizedQuery) }
+            collection.items.filter { $0.searchBlob.containsAny(of: spellings) }
         }
         // Typed with tashkeel: the duas carrying the typed marks first (`TashkeelRank`). The typed text,
         // not the fold, which has dropped them.
@@ -441,9 +446,9 @@ struct DuaView: View {
         let texts = allDuaItems.map { "\($0.transliteration) \($0.translation)" }
         // Keyed by the dua's own id, so index -> dua resolution survives any reorder of the source.
         let keys = allDuaItems.map(\.id)
-        // v4 (2026-11-27): respelled again (prophets and common names plain, ظ as Dh, hadith books as the
-        // Hadith tab writes them; Scripts/transliteration.py), so an earlier build in Caches holds stale texts.
-        engine.prepare(corpusID: semanticCorpusID, version: "v4-\(texts.count)", texts: texts, keys: keys)
+        // v5 (2026-12-22): respelled with marks (Scripts/transliteration_marks.py), which the engine folds away
+        // before it embeds a word, so an earlier build in Caches holds stale texts.
+        engine.prepare(corpusID: semanticCorpusID, version: "v5-\(texts.count)", texts: texts, keys: keys)
     }
 
     private func prepareSemanticCorpus() {
@@ -767,7 +772,7 @@ struct DuaView: View {
             // The article kit's cards (Abu, 2026-10-03: "make it pretty like pillars and beliefs"): the
             // word and its root as an etymology card, the virtues as a lead and two quoted callouts.
             Section(header: Text("ETYMOLOGY")) {
-                ArticleEtymologyCard("Dua", arabic: "دُعَاء", root: "د ع و", rootLatin: "d-‘-w",
+                ArticleEtymologyCard("Dua", arabic: "دُعَاء", root: "د ع و", rootLatin: "d-ʿ-w",
                                      coreMeaning: String(localized: "to call, to invite, to summon"),
                                      text: String(localized: "Dua literally means calling out, especially calling upon Allah. In Islam it is not just asking for things; it is an act of worship, turning to Him with need, hope, fear, and love."))
             }
@@ -1120,10 +1125,11 @@ struct DuaCollectionView: View {
         // every single per-item check.
         let query = searchText
             .trimmingCharacters(in: .whitespacesAndNewlines)
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+            .foldedForLatinSearch
+        let spellings = LatinSpelling.alternatives(of: query)
         let shown = query.isEmpty
             ? current.items
-            : current.items.filter { $0.searchBlob.contains(query) }
+            : current.items.filter { $0.searchBlob.containsAny(of: spellings) }
         // A card's place is its place on the page, searching or not (a hadith card's "3 of 51").
         let places = Dictionary(current.items.enumerated().map { ($1.id, $0 + 1) }, uniquingKeysWith: { first, _ in first })
         #if os(iOS)
@@ -1438,17 +1444,17 @@ private enum DuaCollections {
         introductionTitle: "Supplications to Allah",
         introduction: String(localized: "Short, daily supplications that keep your heart connected to Allah in every situation. \"Call upon Me; I will respond to you.\" (Quran 40:60)"),
         items: [
-            DuaItem(hadith: "muslim:2739", cite: "Sahih Muslim 2739", arabic: 42...54, english: 1...34, transliteration: "Allahumma inni a‘oodhu bika min zawaali ni‘matika wa taHawwuli ‘aafiyatika wa fujaa’ati niqmatika wa jamee‘i sakhaTika"),
-            DuaItem(hadith: "ibnmajah:3871", cite: "Sunan Ibn Majah 3871", arabic: 44...51, english: 59...74, transliteration: "Allahumma inni as’aluka al-‘afwa wal-‘aafiyah fi ad-dunya wal-aakhirah"),
-            DuaItem(hadith: "muslim:2721a", cite: "Sahih Muslim 2721", arabic: 34...40, english: 1...17, transliteration: "Allahumma inni as’aluka al-huda wa at-tuqa wal-‘afaafa wal-ghina"),
-            DuaItem(hadith: "abudawud:5090", cite: "Sunan Abi Dawud 5090; its chain graded hasan by al-Albani", arabic: 85...102, english: 90...118, transliteration: "Allahumma inni a‘oodhu bika minal-kufri wal-faqr, Allahumma inni a‘oodhu bika min ‘adhaabil-qabr, la ilaaha illa ant", note: "Three times in the morning and three times in the evening"),
-            DuaItem(quran: "20:25-26", words: 1...7, transliteration: "Rabbi ishraH li Sadri wa yassir li amri", translation: "My Lord, expand for me my breast [with assurance] And ease for me my task"),
-            DuaItem(hadith: "abudawud:1522", cite: "Sunan Abi Dawud 1522", arabic: 67...73, english: 22...36, transliteration: "Allahumma a‘inni ala dhikrika wa shukrika wa Husni ibaadatika", note: "Taught to Mu‘adh to say after every prayer"),
-            DuaItem(quran: "2:201", words: 3...13, transliteration: "Rabbana aatina fid-dunya Hasanatan wa fil-aakhirati Hasanatan wa qina ‘adhaaban-naar", translation: "Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire."),
-            DuaItem(hadith: "muslim:2706a", cite: "Sahih Muslim 2706", arabic: 26...44, english: 1...37, transliteration: "Allahumma inni a‘oodhu bika minal-‘ajzi wal-kasal, wal-jubni wal-haram, wal-bukhl, wa a‘oodhu bika min ‘adhaabil-qabr, wa min fitnatil-maHya wal-mamaat"),
-            DuaItem(hadith: "ibnmajah:925", cite: "Sunan Ibn Majah 925; graded Sahih by al-Albani", arabic: 39...47, english: 11...23, transliteration: "Allahumma inni as’aluka ‘ilman naafi‘an, wa rizqan Tayyiban, wa ‘amalan mutaqabbalan", note: "Said after the salaam of the Fajr prayer"),
-            DuaItem(hadith: "abudawud:1529", cite: "Sunan Abi Dawud 1529", arabic: 42...48, english: 3...19, transliteration: "RaDeetu billahi Rabban, wa bil-Islaami deenan, wa bi-Muhammadin rasoola", note: "Whoever says it, Paradise is his due"),
-            DuaItem(quran: "2:255", transliteration: "Allahu la ilaaha illa Huwa, Al-Hayyul-Qayyoom. La ta’khudhuhu sinatun wa la nawm. Lahu ma fi as-samaawaati wa ma fi al-arD. Man dhal-ladhi yashfa‘u ‘indahu illa bi-idhnihi? Ya‘lamu ma bayna aydeehim wa ma khalfahum, wa la yuHeeToona bishay’in min ‘ilmihi illa bima shaa’. Wasi‘a kursiyyuhu as-samaawaati wal-arD, wa la ya’ooduhu HifDhuhuma, wa Huwal ‘Aliyyul-‘ADheem.")
+            DuaItem(hadith: "muslim:2739", cite: "Ṣaḥīḥ Muslim 2739", arabic: 42...54, english: 1...34, transliteration: "Allāhumma innī aʿūdhu bika min zawāli niʿmatika wa-taḥawwuli ʿāfiyatika wa-fujāʾati niqmatika wa-jamīʿi sakhaṭik"),
+            DuaItem(hadith: "ibnmajah:3871", cite: "Sunan Ibn Mājah 3871", arabic: 44...51, english: 59...74, transliteration: "Allāhumma innī asʾaluka l-ʿafwa wa-l-ʿāfiyata fī d-dunyā wa-l-ākhirah"),
+            DuaItem(hadith: "muslim:2721a", cite: "Ṣaḥīḥ Muslim 2721", arabic: 34...40, english: 1...17, transliteration: "Allāhumma innī asʾaluka l-hudā wa-t-tuqā wa-l-ʿafāfa wa-l-ghinā"),
+            DuaItem(hadith: "abudawud:5090", cite: "Sunan Abī Dāwūd 5090; its chain graded ḥasan by al-Albānī", arabic: 85...102, english: 90...118, transliteration: "Allāhumma innī aʿūdhu bika mina l-kufri wa-l-faqr, Allāhumma innī aʿūdhu bika min ʿadhābi l-qabr, lā ilāha illā ant", note: "Three times in the morning and three times in the evening"),
+            DuaItem(quran: "20:25-26", words: 1...7, transliteration: "Rabbi shraḥ lī ṣadrī wa-yassir lī amrī", translation: "My Lord, expand for me my breast [with assurance] And ease for me my task"),
+            DuaItem(hadith: "abudawud:1522", cite: "Sunan Abī Dāwūd 1522", arabic: 67...73, english: 22...36, transliteration: "Allāhumma aʿinnī ʿalā dhikrika wa-shukrika wa-ḥusni ʿibādatik", note: "Taught to Muʿādh to say after every prayer"),
+            DuaItem(quran: "2:201", words: 3...13, transliteration: "Rabbanā ātinā fī d-dunyā ḥasanatan wa-fī l-ākhirati ḥasanatan wa-qinā ʿadhāba n-nār", translation: "Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire."),
+            DuaItem(hadith: "muslim:2706a", cite: "Ṣaḥīḥ Muslim 2706", arabic: 26...44, english: 1...37, transliteration: "Allāhumma innī aʿūdhu bika mina l-ʿajzi wa-l-kasal, wa-l-jubni wa-l-haram, wa-l-bukhl, wa-aʿūdhu bika min ʿadhābi l-qabr, wa-min fitnati l-maḥyā wa-l-mamāt"),
+            DuaItem(hadith: "ibnmajah:925", cite: "Sunan Ibn Mājah 925; graded Ṣaḥīḥ by al-Albānī", arabic: 39...47, english: 11...23, transliteration: "Allāhumma innī asʾaluka ʿilman nāfiʿan, wa-rizqan ṭayyiban, wa-ʿamalan mutaqabbalā", note: "Said after the salām of the Fajr prayer"),
+            DuaItem(hadith: "abudawud:1529", cite: "Sunan Abī Dāwūd 1529", arabic: 42...48, english: 3...19, transliteration: "Raḍītu bi-llāhi rabban, wa-bi-l-islāmi dīnan, wa-bi-muḥammadin rasūlā", note: "Whoever says it, Paradise is his due"),
+            DuaItem(quran: "2:255", transliteration: "Allāhu lā ilāha illā huwa, al-ḥayyu l-qayyūm. Lā taʾkhudhuhū sinatun wa-lā nawm. Lahū mā fī s-samāwāti wa-mā fī l-arḍ. Man dhā lladhī yashfaʿu ʿindahū illā bi-idhnih? Yaʿlamu mā bayna aydīhim wa-mā khalfahum, wa-lā yuḥīṭūna bi-shayʾin min ʿilmihī illā bi-mā shāʾ. Wasiʿa kursiyyuhu s-samāwāti wa-l-arḍ, wa-lā yaʾūduhū ḥifẓuhumā, wa-huwa l-ʿaliyyu l-ʿaẓīm.")
         ]
     )
 
@@ -1460,17 +1466,18 @@ private enum DuaCollections {
         title: "Morning & Evening",
         subtitle: "The Prophet's daily adhkaar for morning and evening",
         systemImage: NewerSymbol.named("sun.horizon"),
-        introductionTitle: "Morning & Evening Adhkaar",
+        introductionTitle: "Morning & Evening Adhkār",
         introduction: String(localized: "Remembrances the Prophet ﷺ said at the start and end of every day, seeking Allah's protection, provision, and pleasure before the day makes its own claims. \"And exalt [Allah] with praise of your Lord before the rising of the sun and before its setting.\" (Quran 20:130)"),
         items: [
-            DuaItem(hadith: "bukhari:6306", cite: "Sahih al-Bukhari 6306", arabic: 39...75, english: 15...84, transliteration: "Allahumma anta Rabbi la ilaaha illa anta, khalaqtani wa ana ‘abduka, wa ana ‘ala ‘ahdika wa wa‘dika ma istaTa‘tu, a‘oodhu bika min sharri ma Sana‘tu, aboo’u laka bini‘matika ‘alayya, wa aboo’u laka bidhanbi faghfir li, fa innahu la yaghfiru adh-dhunooba illa anta", note: "The best way of seeking forgiveness; said in the morning and in the evening"),
-            DuaItem(hadith: "tirmidhi:3390", cite: "Jami‘ at-Tirmidhi 3390; Sahih Muslim 2723", arabic: [34...47, 51...90], english: [11...44, 66...152], transliteration: "Amsayna wa amsal-mulku lillah, walHamdu lillah, la ilaaha illallahu waHdahu la shareeka lah, lahul-mulku wa lahul-Hamdu wa huwa ‘ala kulli shay’in qadeer. Rabbi as’aluka khayra ma fi haadhihil-laylati wa khayra ma ba‘daha, wa a‘oodhu bika min sharri ma fi haadhihil-laylati wa sharri ma ba‘daha", note: "In the evening; in the morning it begins: ASbaHna wa aSbaHal-mulku lillah"),
-            DuaItem(hadith: "tirmidhi:3391", cite: "Jami‘ at-Tirmidhi 3391", arabic: [36...46, 51...61], english: [22...52, 76...106], transliteration: "Allahumma bika aSbaHna wa bika amsayna wa bika naHya wa bika namutu wa ilaykal-maSeer … Allahumma bika amsayna wa bika aSbaHna wa bika naHya wa bika namutu wa ilaykan-nushoor", note: "The first in the morning, the second in the evening"),
-            DuaItem(hadith: "abudawud:5088", cite: "Sunan Abi Dawud 5088", arabic: 34...49, english: 25...50, transliteration: "Bismillahil-ladhi la yaDurru ma‘a ismihi shay’un fil-arDi wa la fis-samaa’i wa huwas-Samee‘ul-‘Aleem", note: "Three times, morning and evening"),
-            DuaItem(hadith: "ibnmajah:3871", cite: "Sunan Ibn Majah 3871; Sunan Abi Dawud 5074", arabic: 44...84, english: 59...130, transliteration: "Allahumma inni as’alukal-‘aafiyata fid-dunya wal-aakhirah. Allahumma inni as’alukal-‘afwa wal-‘aafiyata fi deeni wa dunyaaya wa ahli wa maali. Allahumma-stur ‘awraati wa aamin raw‘aati. Allahumma-HfaDhni min bayni yadayya wa min khalfi wa ‘an yameeni wa ‘an shimaali wa min fawqi, wa a‘oodhu bi‘aDhamatika an ughtaala min taHti", note: "Every morning and evening; the Prophet ﷺ never left these words"),
-            DuaItem(hadith: "muslim:2692", cite: "Sahih Muslim 2692", arabic: 37...39, english: 12...26, transliteration: "SubHaanAllahi wa biHamdih", note: "One hundred times, morning and evening"),
-            DuaItem(hadith: "muslim:2726a", cite: "Sahih Muslim 2726", arabic: 91...101, english: 51...94, transliteration: "SubHaanAllahi wa biHamdihi ‘adada khalqihi wa riDa nafsihi wa zinata ‘arshihi wa midaada kalimaatih", note: "Three times"),
-            DuaItem(hadith: "tirmidhi:3529", cite: "Jami‘ at-Tirmidhi 3529", arabic: 82...114, english: 85...149, transliteration: "Allahumma faaTiras-samaawaati wal-arD, ‘aalimal-ghaybi wash-shahaadah, la ilaaha illa ant, rabba kulli shay’in wa maleekah, a‘oodhu bika min sharri nafsi wa min sharrish-shayTaani wa shirkih, wa an aqtarifa ‘ala nafsi soo’an aw ajurrahu ila Muslim", note: "Taught to Abu Bakr for the morning and the evening")
+            DuaItem(hadith: "bukhari:6306", cite: "Ṣaḥīḥ al-Bukhārī 6306", arabic: 39...75, english: 15...84, transliteration: "Allāhumma anta rabbī lā ilāha illā anta, khalaqtanī wa-anā ʿabduka, wa-anā ʿalā ʿahdika wa-waʿdika mā, istaṭaʿtu, aʿūdhu bika min sharri mā ṣanaʿtu, abūʾu laka bi-niʿmatika ʿalayya, wa-abūʾu laka bi-dhanbī fa-ghfir lī, fa-innahu lā yaghfiru dh-dhunūba illā ant", note: "The best way of seeking forgiveness; said in the morning and in the evening"),
+            DuaItem(hadith: "tirmidhi:3390", cite: "Jāmiʿ at-Tirmidhī 3390; Ṣaḥīḥ Muslim 2723", arabic: [34...47, 51...90], english: [11...44, 66...152], transliteration: "Amsaynā wa-amsā l-mulku li-llāh, wa-l-ḥamdu li-llāh, lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamdu wa-huwa ʿalā kulli shayʾin qadīr. Rabbi asʾaluka khayra mā fī hādhihi l-laylati wa-khayra mā baʿdahā, wa-aʿūdhu bika min sharri mā fī hādhihi l-laylati wa-sharri mā baʿdahā", note: "In the evening; in the morning it begins: Aṣbaḥnā wa-aṣbaḥa l-mulku li-llāh"),
+            DuaItem(hadith: "tirmidhi:3391", cite: "Jāmiʿ at-Tirmidhī 3391", arabic: [36...46, 51...61], english: [22...52, 76...106], transliteration: "Allāhumma bika aṣbaḥnā wa-bika amsaynā wa-bika naḥyā wa-bika namūtu wa-ilayka l-maṣīr … Allāhumma bika amsaynā wa-bika aṣbaḥnā wa-bika naḥyā wa-bika namūtu wa-ilayka n-nushūr", note: "The first in the morning, the second in the evening"),
+            DuaItem(hadith: "abudawud:5088", cite: "Sunan Abī Dāwūd 5088", arabic: 34...49, english: 25...50, transliteration: "Bismi llāhi lladhī lā yaḍurru maʿa smihi shayʾun fī l-arḍi wa-lā fī s-samāʾi wa-huwa s-samīʿu l-ʿalīm", note: "Three times, morning and evening"),
+            // Opens as Common Duas' shorter wording of it does, so its link needs a name of its own.
+            { var dua = DuaItem(hadith: "ibnmajah:3871", cite: "Sunan Ibn Mājah 3871; Sunan Abī Dāwūd 5074", arabic: 44...84, english: 59...130, transliteration: "Allāhumma innī asʾaluka l-ʿafwa wa-l-ʿāfiyata fī d-dunyā wa-l-ākhirah. Allāhumma innī asʾaluka l-ʿafwa wa-l-ʿāfiyata fī dīnī wa-dunyāya wa-ahlī wa-mālī. Allāhumma stur ʿawrātī wa-āmin rawʿātī. Wa-ḥfaẓnī min bayni yadayya wa-min khalfī wa-ʿan yamīnī wa-ʿan shimālī wa-min fawqī, wa-aʿūdhu bika an ughtāla min taḥtī", note: "Every morning and evening; the Prophet ﷺ never left these words"); dua.identity = "afiyah-morning-evening"; return dua }(),
+            DuaItem(hadith: "muslim:2692", cite: "Ṣaḥīḥ Muslim 2692", arabic: 37...39, english: 12...26, transliteration: "Subḥāna llāhi wa-bi-ḥamdih", note: "One hundred times, morning and evening"),
+            DuaItem(hadith: "muslim:2726a", cite: "Ṣaḥīḥ Muslim 2726", arabic: 91...101, english: 51...94, transliteration: "Subḥāna llāhi wa-bi-ḥamdihi ʿadada khalqihi wa-riḍā nafsihi wa-zinata ʿarshihi wa-midāda kalimātih", note: "Three times"),
+            DuaItem(hadith: "tirmidhi:3529", cite: "Jāmiʿ at-Tirmidhī 3529", arabic: 82...114, english: 85...149, transliteration: "Allāhumma fāṭira s-samāwāti wa-l-arḍ, ʿālima l-ghaybi wa-sh-shahādah, lā ilāha illā ant, rabba kulli shayʾin wa-malīkah, aʿūdhu bika min sharri nafsī wa-min sharri sh-shayṭāni wa-sharakih, wa-an aqtarifa ʿalā nafsī sūʾan aw ajurrahu ilā muslim", note: "Taught to Abū Bakr for the morning and the evening")
         ]
     )
 
@@ -1478,17 +1485,17 @@ private enum DuaCollections {
         title: "Sleep & Waking",
         subtitle: "What the Prophet said lying down to sleep and on waking",
         systemImage: "moon.zzz",
-        introductionTitle: "Sleep & Waking Duas",
+        introductionTitle: "Sleep & Waking Duʿāʾs",
         introduction: String(localized: "The Prophet ﷺ closed each day surrendering his soul to Allah and opened each morning with gratitude for its return. \"And it is He who has made the night for you as clothing and sleep [a means for] rest.\" (Quran 25:47)"),
         items: [
-            DuaItem(hadith: "bukhari:6324", cite: "Sahih al-Bukhari 6324", arabic: 29...32, english: 17...26, transliteration: "Bismika Allahumma amootu wa aHya", note: "When going to bed"),
-            DuaItem(hadith: "bukhari:6324", cite: "Sahih al-Bukhari 6324", arabic: 40...48, english: 47...69, transliteration: "AlHamdu lillahil-ladhi aHyaana ba‘da ma amaatana wa ilayhin-nushoor", note: "On waking"),
-            DuaItem(hadith: "muslim:2714a", cite: "Sahih Muslim 2714; Sahih al-Bukhari 6320", arabic: 63...83, english: 71...145, transliteration: "SubHaanaka Allahumma Rabbi, bika waDa‘tu janbi wa bika arfa‘uh, in amsakta nafsi faghfir laha, wa in arsaltaha faHfaDhha bima taHfaDhu bihi ‘ibaadakaS-SaaliHeen", note: "Lying down on the right side, after dusting the bed"),
-            DuaItem(hadith: "muslim:2710a", cite: "Sahih Muslim 2710; Sahih al-Bukhari 6311", arabic: 51...78, english: 21...77, transliteration: "Allahumma inni aslamtu wajhi ilayk, wa fawwaDtu amri ilayk, wa aljaa’tu Dhahri ilayk, raghbatan wa rahbatan ilayk, la malja’a wa la manja minka illa ilayk, aamantu bi-kitaabikal-ladhi anzalt, wa bi-nabiyyikal-ladhi arsalt", note: "The last words before sleep; whoever dies that night dies upon the fiTrah"),
-            DuaItem(hadith: "muslim:2727a", cite: "Sahih Muslim 2727; Sahih al-Bukhari 5362", arabic: 96...119, english: 38...85, transliteration: "Allahu Akbar (34 times), SubHaanAllah (33 times), AlHamdulillah (33 times)", note: "Taught to Ali and Fatimah at bedtime, in place of the servant they asked for"),
-            DuaItem(hadith: "abudawud:5045", cite: "Sunan Abi Dawud 5045", arabic: 43...48, english: 25...40, transliteration: "Allahumma qini ‘adhaabaka yawma tab‘athu ‘ibaadak", note: "Three times, with the right hand under the cheek"),
-            DuaItem(hadith: "muslim:2715", cite: "Sahih Muslim 2715", arabic: 33...46, english: 6...37, transliteration: "AlHamdu lillahil-ladhi aT‘amana wa saqaana wa kafaana wa aawaana, fakam mimman la kaafiya lahu wa la mu’wi", note: "On going to bed"),
-            DuaItem(hadith: "muslim:2712", cite: "Sahih Muslim 2712", arabic: 37...55, english: 1...50, transliteration: "Allahumma khalaqta nafsi wa anta tawaffaaha, laka mamaatuha wa maHyaaha, in aHyaytaha faHfaDhha, wa in amattaha faghfir laha. Allahumma inni as’alukal-‘aafiyah", note: "On going to bed")
+            DuaItem(hadith: "bukhari:6324", cite: "Ṣaḥīḥ al-Bukhārī 6324", arabic: 29...32, english: 17...26, transliteration: "Bismika llāhumma amūtu wa-aḥyā", note: "When going to bed"),
+            DuaItem(hadith: "bukhari:6324", cite: "Ṣaḥīḥ al-Bukhārī 6324", arabic: 40...48, english: 47...69, transliteration: "Al-ḥamdu li-llāhi lladhī aḥyānā baʿda mā amātanā wa-ilayhi n-nushūr", note: "On waking"),
+            DuaItem(hadith: "muslim:2714a", cite: "Ṣaḥīḥ Muslim 2714; Ṣaḥīḥ al-Bukhārī 6320", arabic: 63...83, english: 71...145, transliteration: "Subḥānaka llāhumma rabbī, bika waḍaʿtu janbī wa-bika arfaʿuh, in amsakta nafsī fa-ghfir lahā, wa-in arsaltahā fa-ḥfaẓhā bi-mā taḥfaẓu bihi ʿibādaka ṣ-ṣāliḥīn", note: "Lying down on the right side, after dusting the bed"),
+            DuaItem(hadith: "muslim:2710a", cite: "Ṣaḥīḥ Muslim 2710; Ṣaḥīḥ al-Bukhārī 6311", arabic: 51...78, english: 21...77, transliteration: "Allāhumma innī aslamtu wajhī ilayk, wa-fawwaḍtu amrī ilayk, wa-aljaʾtu ẓahrī ilayk, raghbatan wa-rahbatan ilayk, lā maljaʾa wa-lā manjā minka illā ilayk, āmantu bi-kitābika lladhī anzalt, wa-bi-nabiyyika lladhī arsalt", note: "The last words before sleep; whoever dies that night dies upon the fiṭrah"),
+            DuaItem(hadith: "muslim:2727a", cite: "Ṣaḥīḥ Muslim 2727; Ṣaḥīḥ al-Bukhārī 5362", arabic: 96...119, english: 38...85, transliteration: "Allāhu akbar (34 times), Subḥāna llāh (33 times), Al-ḥamdu li-llāh (33 times)", note: "Taught to ʿAlī and Fāṭimah at bedtime, in place of the servant they asked for"),
+            DuaItem(hadith: "abudawud:5045", cite: "Sunan Abī Dāwūd 5045", arabic: 43...48, english: 25...40, transliteration: "Allāhumma qinī ʿadhābaka yawma tabʿathu ʿibādak", note: "Three times, with the right hand under the cheek"),
+            DuaItem(hadith: "muslim:2715", cite: "Ṣaḥīḥ Muslim 2715", arabic: 33...46, english: 6...37, transliteration: "Al-ḥamdu li-llāhi lladhī aṭʿamanā wa-saqānā wa-kafānā wa-āwānā, fa-kam mimman lā kāfiya lahu wa-lā muʾwī", note: "On going to bed"),
+            DuaItem(hadith: "muslim:2712", cite: "Ṣaḥīḥ Muslim 2712", arabic: 37...55, english: 1...50, transliteration: "Allāhumma khalaqta nafsī wa-anta tawaffāhā, laka mamātuhā wa-maḥyāhā, in aḥyaytahā fa-ḥfaẓhā, wa-in amattahā fa-ghfir lahā. Allāhumma innī asʾaluka l-ʿāfiyah", note: "On going to bed")
         ]
     )
 
@@ -1496,16 +1503,16 @@ private enum DuaCollections {
         title: "Distress & Anxiety",
         subtitle: "The Prophet's duas for worry, grief, and hardship",
         systemImage: "heart",
-        introductionTitle: "Duas for Distress & Anxiety",
+        introductionTitle: "Duʿāʾs for Distress & Anxiety",
         introduction: String(localized: "Supplications the Prophet ﷺ said (and taught) for the moments when the heart is tight and the way out is hidden. \"Is He [not best] who responds to the desperate one when he calls upon Him and removes evil?\" (Quran 27:62)"),
         items: [
-            DuaItem(hadith: "muslim:2730a", cite: "Sahih Muslim 2730; Sahih al-Bukhari 6346", arabic: 43...66, english: 1...42, transliteration: "La ilaaha illallahul-‘ADheemul-Haleem, la ilaaha illallahu Rabbul-‘arshil-‘aDheem, la ilaaha illallahu Rabbus-samaawaati wa Rabbul-arDi wa Rabbul-‘arshil-kareem", note: "The Prophet's dua at times of distress"),
-            DuaItem(hadith: "tirmidhi:3524", cite: "Jami‘ at-Tirmidhi 3524", arabic: 37...42, english: 11...22, transliteration: "Ya Hayyu ya Qayyoom, bi-raHmatika astagheeth", note: "Said by the Prophet ﷺ whenever a matter distressed him"),
-            DuaItem(hadith: "tirmidhi:3505", cite: "Jami‘ at-Tirmidhi 3505", arabic: 42...50, english: 17...34, transliteration: "La ilaaha illa anta subHaanaka inni kuntu minaDh-Dhaalimeen", note: "The dua of Yunus in the belly of the whale; no Muslim asks with it for anything except that Allah answers him"),
-            DuaItem(hadith: "bukhari:6369", cite: "Sahih al-Bukhari 6369", arabic: 25...39, english: 6...36, transliteration: "Allahumma inni a‘oodhu bika minal-hammi wal-Hazan, wal-‘ajzi wal-kasal, wal-jubni wal-bukhl, wa Dala‘id-dayni wa ghalabatir-rijaal"),
-            DuaItem(arabicText: "اللَّهُمَّ إِنِّي عَبدُكَ ابنُ عَبدِكَ ابنُ أَمَتِكَ نَاصِيَتِي بِيَدِكَ مَاضٍ فِيَّ حُكمُكَ عَدلٌ فِيَّ قَضَاؤُكَ أَسأَلُكَ بِكُلِّ اسمٍ هُوَ لَكَ سَمَّيتَ بِهِ نَفسَكَ أَو أَنزَلتَهُ فِي كِتَابِكَ أَو عَلَّمتَهُ أَحَدًا مِن خَلقِكَ أَوِ استَأثَرتَ بِهِ فِي عِلمِ الغَيبِ عِندَكَ أَن تَجعَلَ القُرآنَ رَبِيعَ قَلبِي وَنُورَ صَدرِي وَجِلَاءَ حُزنِي وَذَهَابَ هَمِّي", transliteration: "Allahumma inni ‘abduka, ibnu ‘abdika, ibnu amatika, naaSiyati biyadika, maaDin fiyya Hukmuka, ‘adlun fiyya qaDaa’uka, as’aluka bikulli ismin huwa laka, sammayta bihi nafsaka, aw anzaltahu fi kitaabika, aw ‘allamtahu aHadan min khalqika, aw ista’tharta bihi fi ‘ilmil-ghaybi ‘indaka, an taj‘alal-Qur’aana rabee‘a qalbi, wa noora Sadri, wa jilaa’a Huzni, wa dhahaaba hammi", translation: "O Allah, I am Your servant, son of Your servant, son of Your maidservant. My forelock is in Your hand, Your command over me is ever executed, and Your decree over me is just. I ask You by every name that is Yours (with which You named Yourself, or revealed in Your Book, or taught to any of Your creation, or kept with Yourself in the knowledge of the unseen) that You make the Quran the spring of my heart, the light of my chest, the departure of my sorrow, and the passing of my worry. (Whoever says it, Allah removes his sorrow and grief and replaces them with joy)", reference: "Musnad Ahmad 3712; graded Sahih by al-Albani, as-Silsilah as-Sahihah 199"),
-            DuaItem(quran: "3:173", words: 13...16, transliteration: "Hasbunallahu wa ni‘mal-wakeel", translation: "Sufficient for us is Allah, and [He is] the best Disposer of affairs.", note: "Said by Ibrahim when he was thrown into the fire, and by Muhammad ﷺ when told that the people had gathered against him (Sahih al-Bukhari 4563)"),
-            DuaItem(hadith: "muslim:2704a", cite: "Sahih Muslim 2704; Sahih al-Bukhari 6384", arabic: 96...101, english: 124...134, transliteration: "La Hawla wa la quwwata illa billah", note: "A treasure from the treasures of Paradise")
+            DuaItem(hadith: "muslim:2730a", cite: "Ṣaḥīḥ Muslim 2730; Ṣaḥīḥ al-Bukhārī 6346", arabic: 43...66, english: 1...42, transliteration: "Lā ilāha illā llāhu l-ʿaẓīmu l-ḥalīm, lā ilāha illā llāhu rabbu l-ʿarshi l-ʿaẓīm, lā ilāha illā llāhu rabbu s-samāwāti wa-rabbu l-arḍi wa-rabbu l-ʿarshi l-karīm", note: "The Prophet's duʿāʾ at times of distress"),
+            DuaItem(hadith: "tirmidhi:3524", cite: "Jāmiʿ at-Tirmidhī 3524", arabic: 37...42, english: 11...22, transliteration: "Yā ḥayyu yā qayyūm, bi-raḥmatika astaghīth", note: "Said by the Prophet ﷺ whenever a matter distressed him"),
+            DuaItem(hadith: "tirmidhi:3505", cite: "Jāmiʿ at-Tirmidhī 3505", arabic: 42...50, english: 17...34, transliteration: "Lā ilāha illā anta subḥānaka innī kuntu mina ẓ-ẓālimīn", note: "The duʿāʾ of Yūnus in the belly of the whale; no Muslim asks with it for anything except that Allah answers him"),
+            DuaItem(hadith: "bukhari:6369", cite: "Ṣaḥīḥ al-Bukhārī 6369", arabic: 25...39, english: 6...36, transliteration: "Allāhumma innī aʿūdhu bika mina l-hammi wa-l-ḥazan, wa-l-ʿajzi wa-l-kasal, wa-l-jubni wa-l-bukhl, wa-ḍalaʿi d-dayni wa-ghalabati r-rijāl"),
+            DuaItem(arabicText: "اللَّهُمَّ إِنِّي عَبدُكَ ابنُ عَبدِكَ ابنُ أَمَتِكَ نَاصِيَتِي بِيَدِكَ مَاضٍ فِيَّ حُكمُكَ عَدلٌ فِيَّ قَضَاؤُكَ أَسأَلُكَ بِكُلِّ اسمٍ هُوَ لَكَ سَمَّيتَ بِهِ نَفسَكَ أَو أَنزَلتَهُ فِي كِتَابِكَ أَو عَلَّمتَهُ أَحَدًا مِن خَلقِكَ أَوِ استَأثَرتَ بِهِ فِي عِلمِ الغَيبِ عِندَكَ أَن تَجعَلَ القُرآنَ رَبِيعَ قَلبِي وَنُورَ صَدرِي وَجِلَاءَ حُزنِي وَذَهَابَ هَمِّي", transliteration: "Allāhumma innī ʿabduk, ibnu ʿabdik, ibnu amatika, nāṣiyatī bi-yadika, māḍin fiyya ḥukmuka, ʿadlun fiyya qaḍāʾuka, asʾaluka bi-kulli smin huwa laka, sammayta bihi nafsaka, aw anzaltahu fī kitābika, aw ʿallamtahu aḥadan min khalqika, awi staʾtharta bihi fī ʿilmi l-ghaybi ʿindaka, an tajʿala l-qurʾāna rabīʿa qalbī, wa-nūra ṣadrī, wa-jilāʾa ḥuznī, wa-dhahāba hammī", translation: "O Allah, I am Your servant, son of Your servant, son of Your maidservant. My forelock is in Your hand, Your command over me is ever executed, and Your decree over me is just. I ask You by every name that is Yours (with which You named Yourself, or revealed in Your Book, or taught to any of Your creation, or kept with Yourself in the knowledge of the unseen) that You make the Quran the spring of my heart, the light of my chest, the departure of my sorrow, and the passing of my worry. (Whoever says it, Allah removes his sorrow and grief and replaces them with joy)", reference: "Musnad Aḥmad 3712; graded Ṣaḥīḥ by al-Albānī, as-Silsilah aṣ-Ṣaḥīḥah 199"),
+            DuaItem(quran: "3:173", words: 13...16, transliteration: "Ḥasbunā llāhu wa-niʿma l-wakīl", translation: "Sufficient for us is Allah, and [He is] the best Disposer of affairs.", note: "Said by Ibrāhīm when he was thrown into the fire, and by Muḥammad ﷺ when told that the people had gathered against him (Ṣaḥīḥ al-Bukhārī 4563)"),
+            DuaItem(hadith: "muslim:2704a", cite: "Ṣaḥīḥ Muslim 2704; Ṣaḥīḥ al-Bukhārī 6384", arabic: 96...101, english: 124...134, transliteration: "Lā ḥawla wa-lā quwwata illā bi-llāh", note: "A treasure from the treasures of Paradise")
         ]
     )
 
@@ -1513,15 +1520,15 @@ private enum DuaCollections {
         title: "Travel",
         subtitle: "Duas for setting out, the road, and returning home",
         systemImage: "airplane",
-        introductionTitle: "Travel Duas",
+        introductionTitle: "Travel Duʿāʾs",
         introduction: String(localized: "From mounting the ride to returning home, the Prophet ﷺ wrapped the whole journey in remembrance. \"...that you may settle yourselves upon their backs and then remember the favor of your Lord.\" (Quran 43:13)"),
         items: [
-            DuaItem(hadith: "muslim:1342", cite: "Sahih Muslim 1342", arabic: 44...56, english: 0...30, transliteration: "SubHaanal-ladhi sakhkhara lana haadha wa ma kunna lahu muqrineen, wa inna ila Rabbina lamunqaliboon", note: "Said after Allahu Akbar three times, when mounted for travel"),
-            DuaItem(hadith: "muslim:1342", cite: "Sahih Muslim 1342", arabic: 57...84, english: 31...78, transliteration: "Allahumma inna nas’aluka fi safarina haadhal-birra wat-taqwa, wa minal-‘amali ma tarDa. Allahumma hawwin ‘alayna safarana haadha waTwi ‘anna bu‘dah. Allahumma antas-SaaHibu fis-safari wal-khaleefatu fil-ahl"),
-            DuaItem(hadith: "muslim:1342", cite: "Sahih Muslim 1342", arabic: 85...98, english: 79...105, transliteration: "Allahumma inni a‘oodhu bika min wa‘thaa’is-safari, wa ka’aabatil-manDhari, wa soo’il-munqalabi fil-maali wal-ahl"),
-            DuaItem(hadith: "muslim:1342", cite: "Sahih Muslim 1342", arabic: 108...112, english: 120...129, transliteration: "Aayiboona, taa’iboona, ‘aabidoona, li-Rabbina Haamidoon", note: "Added when returning from the journey"),
-            DuaItem(hadith: "muslim:2708a", cite: "Sahih Muslim 2708", arabic: 63...70, english: 16...32, transliteration: "A‘oodhu bikalimaatillahit-taammaati min sharri ma khalaq", note: "Whoever says it when stopping at a place, nothing will harm him until he moves on"),
-            DuaItem(hadith: "abudawud:2600", cite: "Sunan Abi Dawud 2600", arabic: 35...40, english: 19...33, transliteration: "Astawdi‘ullaha deenaka wa amaanataka wa khawaateema ‘amalik", note: "The Prophet's farewell to a departing traveler")
+            DuaItem(hadith: "muslim:1342", cite: "Ṣaḥīḥ Muslim 1342", arabic: 44...56, english: 0...30, transliteration: "Subḥāna lladhī sakhkhara lanā hādhā wa-mā kunnā lahu muqrinīn, wa-innā ilā rabbinā la-munqalibūn", note: "Said after Allāhu akbar three times, when mounted for travel"),
+            DuaItem(hadith: "muslim:1342", cite: "Ṣaḥīḥ Muslim 1342", arabic: 57...84, english: 31...78, transliteration: "Allāhumma innā nasʾaluka fī safarinā hādhā l-birra wa-t-taqwā, wa-mina l-ʿamali mā tarḍā. Allāhumma hawwin ʿalaynā safaranā hādhā wa-ṭwi ʿannā buʿdah. Allāhumma anta ṣ-ṣāḥibu fī s-safari wa-l-khalīfatu fī l-ahl"),
+            DuaItem(hadith: "muslim:1342", cite: "Ṣaḥīḥ Muslim 1342", arabic: 85...98, english: 79...105, transliteration: "Allāhumma innī aʿūdhu bika min waʿthāʾi s-safari, wa-kaʾābati l-manẓari, wa-sūʾi l-munqalabi fī l-māli wa-l-ahl"),
+            DuaItem(hadith: "muslim:1342", cite: "Ṣaḥīḥ Muslim 1342", arabic: 108...112, english: 120...129, transliteration: "Āyibūna, tāʾibūna, ʿābidūna, li-rabbinā ḥāmidūn", note: "Added when returning from the journey"),
+            DuaItem(hadith: "muslim:2708a", cite: "Ṣaḥīḥ Muslim 2708", arabic: 63...70, english: 16...32, transliteration: "Aʿūdhu bi-kalimāti llāhi t-tāmmāti min sharri mā khalaq", note: "Whoever says it when stopping at a place, nothing will harm him until he moves on"),
+            DuaItem(hadith: "abudawud:2600", cite: "Sunan Abī Dāwūd 2600", arabic: 35...40, english: 19...33, transliteration: "Astawdiʿu llāha dīnaka wa-amānataka wa-khawātīma ʿamalik", note: "The Prophet's farewell to a departing traveler")
         ]
     )
 
@@ -1529,14 +1536,14 @@ private enum DuaCollections {
         title: "Home & Mosque",
         subtitle: "Duas for stepping out, coming home, and the masjid",
         systemImage: "door.left.hand.open",
-        introductionTitle: "Home & Mosque Duas",
+        introductionTitle: "Home & Mosque Duʿāʾs",
         introduction: String(localized: "The Prophet ﷺ marked every threshold with remembrance: leaving in Allah's care, returning with His name, and entering His house asking for His mercy."),
         items: [
-            DuaItem(hadith: "abudawud:5095", cite: "Sunan Abi Dawud 5095", arabic: 38...48, english: 14...32, transliteration: "Bismillah, tawakkaltu ‘alallah, la Hawla wa la quwwata illa billah", note: "On leaving the home; it is said to him: you are guided, defended and protected"),
-            DuaItem(hadith: "abudawud:5094", cite: "Sunan Abi Dawud 5094; graded Sahih by al-Albani", arabic: 32...52, english: 20...54, transliteration: "Allahumma inni a‘oodhu bika an aDilla aw uDall, aw azilla aw uzall, aw aDhlima aw uDhlam, aw ajhala aw yujhala ‘alayy", note: "On leaving the home"),
-            DuaItem(hadith: "muslim:713a", cite: "Sahih Muslim 713", arabic: 43...47, english: 11...20, transliteration: "Allahumma-ftaH li abwaaba raHmatik", note: "On entering the masjid"),
-            DuaItem(hadith: "muslim:713a", cite: "Sahih Muslim 713", arabic: 52...56, english: 29...36, transliteration: "Allahumma inni as’aluka min faDlik", note: "On leaving the masjid"),
-            DuaItem(hadith: "abudawud:466", cite: "Sunan Abi Dawud 466", arabic: 51...60, english: 34...54, transliteration: "A‘oodhu billahil-‘ADheem, wa biwajhihil-kareem, wa sulTaanihil-qadeem, minash-shayTaanir-rajeem", note: "On entering the masjid; the devil says: he is protected from me all the day long")
+            DuaItem(hadith: "abudawud:5095", cite: "Sunan Abī Dāwūd 5095", arabic: 38...48, english: 14...32, transliteration: "Bismi llāh, tawakkaltu ʿalā llāh, lā ḥawla wa-lā quwwata illā bi-llāh", note: "On leaving the home; it is said to him: you are guided, defended and protected"),
+            DuaItem(hadith: "abudawud:5094", cite: "Sunan Abī Dāwūd 5094; graded Ṣaḥīḥ by al-Albānī", arabic: 32...52, english: 20...54, transliteration: "Allāhumma innī aʿūdhu bika an aḍilla aw uḍall, aw azilla aw uzall, aw aẓlima aw uẓlam, aw ajhala aw yujhala ʿalayy", note: "On leaving the home"),
+            DuaItem(hadith: "muslim:713a", cite: "Ṣaḥīḥ Muslim 713", arabic: 43...47, english: 11...20, transliteration: "Allāhumma ftaḥ lī abwāba raḥmatik", note: "On entering the masjid"),
+            DuaItem(hadith: "muslim:713a", cite: "Ṣaḥīḥ Muslim 713", arabic: 52...56, english: 29...36, transliteration: "Allāhumma innī asʾaluka min faḍlik", note: "On leaving the masjid"),
+            DuaItem(hadith: "abudawud:466", cite: "Sunan Abī Dāwūd 466", arabic: 51...60, english: 34...54, transliteration: "Aʿūdhu bi-llāhi l-ʿaẓīm, wa-bi-wajhihi l-karīm, wa-sulṭānihi l-qadīm, mina sh-shayṭāni r-rajīm", note: "On entering the masjid; the devil says: he is protected from me all the day long")
         ]
     )
 
@@ -1544,14 +1551,14 @@ private enum DuaCollections {
         title: "Food & Drink",
         subtitle: "Duas before, during, and after eating and drinking",
         systemImage: "fork.knife",
-        introductionTitle: "Food & Drink Duas",
+        introductionTitle: "Food & Drink Duʿāʾs",
         introduction: String(localized: "\"O messengers, eat from the good foods and work righteousness.\" (Quran 23:51) The sunnah surrounds every meal with Allah's name and gratitude for His provision."),
         items: [
-            DuaItem(hadith: "bukhari:5376", cite: "Sahih al-Bukhari 5376", arabic: 49...57, english: 31...53, transliteration: "Ya ghulaam, sammi Allah, wa kul bi-yameenik, wa kul mimma yaleek", note: "Before eating: say Bismillah"),
-            DuaItem(hadith: "abudawud:3767", cite: "Sunan Abi Dawud 3767", arabic: 64...67, english: 29...42, transliteration: "Bismillahi awwalahu wa aakhirah", note: "If one forgot to say Bismillah before starting"),
-            DuaItem(hadith: "abudawud:4023", cite: "Sunan Abi Dawud 4023", arabic: 43...55, english: 11...34, transliteration: "AlHamdu lillahil-ladhi aT‘amani haadhaT-Ta‘aama wa razaqaneehi min ghayri Hawlin minni wa la quwwah", note: "After eating"),
-            DuaItem(hadith: "tirmidhi:3455", cite: "Jami‘ at-Tirmidhi 3455; graded hasan by al-Albani", arabic: 100...105, english: 125...136, transliteration: "Allahumma baarik lana feehi wa zidna minhu", note: "On drinking milk"),
-            DuaItem(hadith: "abudawud:2357", cite: "Sunan Abi Dawud 2357", arabic: 51...59, english: 32...46, transliteration: "DhahabaDh-Dhama’u wabtallatil-‘urooqu wa thabatal-ajru in shaa’ Allah", note: "When breaking the fast")
+            DuaItem(hadith: "bukhari:5376", cite: "Ṣaḥīḥ al-Bukhārī 5376", arabic: 49...57, english: 31...53, transliteration: "Yā ghulām, sammi llāh, wa-kul bi-yamīnik, wa-kul mimmā yalīk", note: "Before eating: say Bismi llāh"),
+            DuaItem(hadith: "abudawud:3767", cite: "Sunan Abī Dāwūd 3767", arabic: 64...67, english: 29...42, transliteration: "Bismi llāhi awwalahu wa-ākhirah", note: "If one forgot to say Bismi llāh before starting"),
+            DuaItem(hadith: "abudawud:4023", cite: "Sunan Abī Dāwūd 4023", arabic: 43...55, english: 11...34, transliteration: "Al-ḥamdu li-llāhi lladhī aṭʿamanī hādhā ṭ-ṭaʿāma wa-razaqanīhi min ghayri ḥawlin minnī wa-lā quwwah", note: "After eating"),
+            DuaItem(hadith: "tirmidhi:3455", cite: "Jāmiʿ at-Tirmidhī 3455; graded ḥasan by al-Albānī", arabic: 100...105, english: 125...136, transliteration: "Allāhumma bārik lanā fīhi wa-zidnā minh", note: "On drinking milk"),
+            DuaItem(hadith: "abudawud:2357", cite: "Sunan Abī Dāwūd 2357", arabic: 51...59, english: 32...46, transliteration: "Dhahaba ẓ-ẓamaʾu wa-btallati l-ʿurūqu wa-thabata l-ajru in shāʾa llāh", note: "When breaking the fast")
         ]
     )
 
@@ -1559,14 +1566,14 @@ private enum DuaCollections {
         title: "Forgiveness & Repentance",
         subtitle: "Seeking Allah's pardon, as the Prophet did daily",
         systemImage: "arrow.uturn.backward.circle",
-        introductionTitle: "Forgiveness & Repentance Duas",
+        introductionTitle: "Forgiveness & Repentance Duʿāʾs",
         introduction: String(localized: "The Prophet ﷺ, though forgiven, sought Allah's forgiveness dozens of times a day, and taught his companions to do the same. \"And whoever does a wrong or wrongs himself but then seeks forgiveness of Allah will find Allah Forgiving and Merciful.\" (Quran 4:110)"),
         items: [
-            DuaItem(hadith: "abudawud:1516", cite: "Sunan Abi Dawud 1516", arabic: 37...45, english: 16...29, transliteration: "Rabbi-ghfir li wa tub ‘alayya, innaka antat-Tawwaabur-RaHeem", note: "The Prophet ﷺ was counted saying it a hundred times in a single gathering"),
-            DuaItem(hadith: "bukhari:834", cite: "Sahih al-Bukhari 834", arabic: 47...67, english: 49...82, transliteration: "Allahumma inni Dhalamtu nafsi Dhulman katheeran, wa la yaghfirudh-dhunooba illa anta, faghfir li maghfiratan min ‘indika, warHamni, innaka antal-Ghafoorur-RaHeem", note: "Taught by the Prophet ﷺ to Abu Bakr to say in prayer"),
-            DuaItem(hadith: "abudawud:1517", cite: "Sunan Abi Dawud 1517", arabic: 46...56, english: 7...28, transliteration: "Astaghfirullahal-ladhi la ilaaha illa huwal-Hayyul-Qayyoomu wa atoobu ilayh", note: "Whoever says it is forgiven, even if he had fled from battle"),
-            DuaItem(hadith: "muslim:483", cite: "Sahih Muslim 483", arabic: 43...53, english: 11...26, transliteration: "Allahumma-ghfir li dhanbi kullah, diqqahu wa jillah, wa awwalahu wa aakhirah, wa ‘alaaniyatahu wa sirrah", note: "Said by the Prophet ﷺ in prostration"),
-            DuaItem(hadith: "abudawud:4859", cite: "Sunan Abi Dawud 4859", arabic: 48...59, english: 20...51, transliteration: "SubHaanakallahumma wa biHamdika, ashhadu allaa ilaaha illa anta, astaghfiruka wa atoobu ilayk", note: "Said on rising from a gathering, an expiation for whatever happened in it")
+            DuaItem(hadith: "abudawud:1516", cite: "Sunan Abī Dāwūd 1516", arabic: 37...45, english: 16...29, transliteration: "Rabbi ghfir lī wa-tub ʿalayya, innaka anta t-tawwābu r-raḥīm", note: "The Prophet ﷺ was counted saying it a hundred times in a single gathering"),
+            DuaItem(hadith: "bukhari:834", cite: "Ṣaḥīḥ al-Bukhārī 834", arabic: 47...67, english: 49...82, transliteration: "Allāhumma innī ẓalamtu nafsī ẓulman kathīran, wa-lā yaghfiru dh-dhunūba illā anta, fa-ghfir lī maghfiratan min ʿindika, wa-rḥamnī, innaka anta l-ghafūru r-raḥīm", note: "Taught by the Prophet ﷺ to Abū Bakr to say in prayer"),
+            DuaItem(hadith: "abudawud:1517", cite: "Sunan Abī Dāwūd 1517", arabic: 46...56, english: 7...28, transliteration: "Astaghfiru llāha lladhī lā ilāha illā huwa l-ḥayyu l-qayyūmu wa-atūbu ilayh", note: "Whoever says it is forgiven, even if he had fled from battle"),
+            DuaItem(hadith: "muslim:483", cite: "Ṣaḥīḥ Muslim 483", arabic: 43...53, english: 11...26, transliteration: "Allāhumma ghfir lī dhanbī kullah, diqqahu wa-jillah, wa-awwalahu wa-ākhirah, wa-ʿalāniyatahu wa-sirrah", note: "Said by the Prophet ﷺ in prostration"),
+            DuaItem(hadith: "abudawud:4859", cite: "Sunan Abī Dāwūd 4859", arabic: 48...59, english: 20...51, transliteration: "Subḥānaka llāhumma wa-bi-ḥamdika, ashhadu an lā ilāha illā anta, astaghfiruka wa-atūbu ilayk", note: "Said on rising from a gathering, an expiation for whatever happened in it")
         ]
     )
 
@@ -1577,12 +1584,12 @@ private enum DuaCollections {
         introductionTitle: "Duas of the Prophets",
         introduction: String(localized: "The Quran preserves the very words the prophets called upon their Lord with (in illness, loneliness, need, and gratitude), and every one was answered. \"So We responded to him...\" (Quran 21:84)"),
         items: [
-            DuaItem(quran: "21:83", words: 5...10, transliteration: "Anni massaniyaD-Durru wa anta arHamur-raaHimeen", translation: "Indeed, adversity has touched me, and you are the Most Merciful of the merciful.", note: "Ayyub, in his affliction; Allah answered him and removed it"),
-            DuaItem(quran: "21:89", words: 4...10, transliteration: "Rabbi la tadharni fardan wa anta khayrul-waaritheen", translation: "My Lord, do not leave me alone [with no heir], while you are the best of inheritors.", note: "Zakariyya, asking for a child; and he was given Yahya"),
-            DuaItem(quran: "27:19", words: 5...23, transliteration: "Rabbi awzi‘ni an ashkura ni‘matakal-lati an‘amta ‘alayya wa ‘ala waalidayya wa an a‘mala SaaliHan tarDaahu wa adkhilni biraHmatika fi ‘ibaadikaS-SaaliHeen", translation: "My Lord, enable me to be grateful for Your favor which You have bestowed upon me and upon my parents and to do righteousness of which You approve. And admit me by Your mercy into [the ranks of] Your righteous servants.", note: "Sulayman, on hearing the ant"),
-            DuaItem(quran: "28:24", words: 7...14, transliteration: "Rabbi inni lima anzalta ilayya min khayrin faqeer", translation: "My Lord, indeed I am, for whatever good You would send down to me, in need.", note: "Musa, alone and destitute in Madyan; and he was soon given shelter, work, and family"),
-            DuaItem(quran: "71:28", words: 0...9, transliteration: "Rabbi-ghfir li wa liwaalidayya wa liman dakhala baytiya mu’minan wa lil-mu’mineena wal-mu’minaat", translation: "My Lord, forgive me and my parents and whoever enters my house a believer and the believing men and believing women.", note: "Nuh"),
-            DuaItem(quran: "26:83", transliteration: "Rabbi hab li Hukman wa alHiqni biS-SaaliHeen", note: "Ibrahim")
+            DuaItem(quran: "21:83", words: 5...10, transliteration: "Annī massaniya ḍ-ḍurru wa-anta arḥamu r-rāḥimīn", translation: "Indeed, adversity has touched me, and you are the Most Merciful of the merciful.", note: "Ayyūb, in his affliction; Allah answered him and removed it"),
+            DuaItem(quran: "21:89", words: 4...10, transliteration: "Rabbi lā tadharnī fardan wa-anta khayru l-wārithīn", translation: "My Lord, do not leave me alone [with no heir], while you are the best of inheritors.", note: "Zakariyyā, asking for a child; and he was given Yaḥyā"),
+            DuaItem(quran: "27:19", words: 5...23, transliteration: "Rabbi awziʿnī an ashkura niʿmataka llatī anʿamta ʿalayya wa-ʿalā wālidayya wa-an aʿmala ṣāliḥan tarḍāhu wa-adkhilnī bi-raḥmatika fī ʿibādika ṣ-ṣāliḥīn", translation: "My Lord, enable me to be grateful for Your favor which You have bestowed upon me and upon my parents and to do righteousness of which You approve. And admit me by Your mercy into [the ranks of] Your righteous servants.", note: "Sulaymān, on hearing the ant"),
+            DuaItem(quran: "28:24", words: 7...14, transliteration: "Rabbi innī li-mā anzalta ilayya min khayrin faqīr", translation: "My Lord, indeed I am, for whatever good You would send down to me, in need.", note: "Mūsā, alone and destitute in Madyan; and he was soon given shelter, work, and family"),
+            DuaItem(quran: "71:28", words: 0...9, transliteration: "Rabbi ghfir lī wa-li-wālidayya wa-li-man dakhala baytiya muʾminan wa-li-l-muʾminīna wa-l-muʾmināt", translation: "My Lord, forgive me and my parents and whoever enters my house a believer and the believing men and believing women.", note: "Nuh"),
+            DuaItem(quran: "26:83", transliteration: "Rabbi hab lī ḥukman wa-alḥiqnī bi-ṣ-ṣāliḥīn", note: "Ibrahim")
         ]
     )
 
@@ -1597,48 +1604,48 @@ private enum DuaCollections {
         // 59:10) hold more than one dua. Storing the full ayah on every entry made the same Arabic render two or
         // three times in a row, and made the block long enough to be cut off.
         items: [
-            DuaItem(quran: "2:127", words: 7...13, transliteration: "Rabbana taqabbal minna innaka antas-Samee‘ul-‘Aleem", translation: "Our Lord, accept [this] from us. Indeed You are the Hearing, the Knowing."),
-            DuaItem(quran: "2:128", transliteration: "Rabbana waj‘alna muslimayni laka wa min dhurriyyaatina ummatan muslimatan laka wa arina manaasikana wa tub ‘alayna innaka antat-Tawwaabur-RaHeem"),
+            DuaItem(quran: "2:127", words: 7...13, transliteration: "Rabbanā taqabbal minnā innaka anta s-samīʿu l-ʿalīm", translation: "Our Lord, accept [this] from us. Indeed You are the Hearing, the Knowing."),
+            DuaItem(quran: "2:128", transliteration: "Rabbanā wa-jʿalnā muslimayni laka wa-min dhurriyyatinā ummatan muslimatan laka wa-arinā manāsikanā wa-tub ʿalaynā innaka anta t-tawwābu r-raḥīm"),
             // The same ayah as Common Duas' 2:201, in the same words: its own identity keeps the two rows apart
             // wherever every dua is listed at once (search).
-            { var dua = DuaItem(quran: "2:201", words: 3...13, transliteration: "Rabbana aatina fid-dunya Hasanatan wa fil-aakhirati Hasanatan wa qina ‘adhaaban-naar", translation: "Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire."); dua.identity = "rabbana-2:201"; return dua }(),
-            DuaItem(quran: "2:250", words: 5...14, transliteration: "Rabbana afrigh ‘alayna Sabran wa thabbit aqdaamana wanSurna ‘alal-qawmil-kaafireen", translation: "Our Lord, pour upon us patience and plant firmly our feet and give us victory over the disbelieving people."),
-            DuaItem(quran: "2:286", words: 12...18, transliteration: "Rabbana la tu’aakhidhna in naseena aw akhTa’na", translation: "Our Lord, do not impose blame upon us if we have forgotten or erred."),
-            DuaItem(quran: "2:286", words: 19...29, transliteration: "Rabbana wa la taHmil ‘alayna iSran kama Hamaltahu ‘alal-ladheena min qablina", translation: "Our Lord, and lay not upon us a burden like that which You laid upon those before us."),
-            DuaItem(quran: "2:286", words: 30...48, transliteration: "Rabbana wa la tuHammilna ma la Taaqata lana bih; wa‘fu ‘anna waghfir lana warHamna; anta mawlaana fanSurna ‘alal-qawmil-kaafireen", translation: "Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people."),
-            DuaItem(quran: "3:8", transliteration: "Rabbana la tuzigh quloobana ba‘da idh hadaytana wa hab lana min ladunka raHmah; innaka antal-Wahhaab"),
-            DuaItem(quran: "3:9", transliteration: "Rabbana innaka jaami‘un-nasi liyawmin la rayba feeh; innallaha la yukhliful-mee‘aad"),
-            DuaItem(quran: "3:16", words: 2...10, transliteration: "Rabbana innana aamanna faghfir lana dhunoobana wa qina ‘adhaaban-naar", translation: "Our Lord, indeed we have believed, so forgive us our sins and protect us from the punishment of the Fire"),
-            DuaItem(quran: "3:53", transliteration: "Rabbana aamanna bima anzalta wattaba‘nar-rasoola faktubna ma‘ash-shaahideen"),
-            DuaItem(quran: "3:147", words: 6...18, transliteration: "Rabbanagh-fir lana dhunoobana wa israafana fi amrina wa thabbit aqdaamana wanSurna ‘alal-qawmil-kaafireen", translation: "Our Lord, forgive us our sins and the excess [committed] in our affairs and plant firmly our feet and give us victory over the disbelieving people."),
-            DuaItem(quran: "3:191", words: 12...20, transliteration: "Rabbana ma khalaqta haadha baaTilan subHaanaka faqina ‘adhaaban-naar", translation: "Our Lord, You did not create this aimlessly; exalted are You [above such a thing]; then protect us from the punishment of the Fire."),
-            DuaItem(quran: "3:192", transliteration: "Rabbana innaka man tudkhilin-naara faqad akhzaytah; wa ma liDh-Dhaalimeena min anSaar"),
-            DuaItem(quran: "3:193", words: 0...9, transliteration: "Rabbana innana sami‘na munaadiyan yunaadi lil-eemaani an aaminu bi-Rabbikum fa-aamanna", translation: "Our Lord, indeed we have heard a caller calling to faith, [saying], 'Believe in your Lord,' and we have believed."),
-            DuaItem(quran: "3:193", words: 10...19, transliteration: "Rabbana faghfir lana dhunoobana wa kaffir ‘anna sayyi’aatina wa tawaffana ma‘al-abraar", translation: "Our Lord, so forgive us our sins and remove from us our misdeeds and cause us to die with the righteous."),
-            DuaItem(quran: "3:194", transliteration: "Rabbana wa aatina ma wa‘adtana ‘ala rusulika wa la tukhzina yawmal-qiyaamah; innaka la tukhliful-mee‘aad"),
-            DuaItem(quran: "5:83", words: 16...20, transliteration: "Rabbana aamanna faktubna ma‘ash-shaahideen", translation: "Our Lord, we have believed, so register us among the witnesses."),
-            DuaItem(quran: "5:114", words: 4...21, transliteration: "Allahumma Rabbana anzil ‘alayna maa’idatan minas-samaa’i takoonu lana ‘eedan li-awwalina wa aakhirina wa aayatan minka warzuqna wa anta khayrur-raaziqeen", translation: "O Allah, our Lord, send down to us a table [spread with food] from the heaven to be for us a festival for the first of us and the last of us and a sign from You. And provide for us, and You are the best of providers."),
-            DuaItem(quran: "7:23", words: 1...11, transliteration: "Rabbana Dhalamna anfusana wa in lam taghfir lana wa tarHamna lanakoonanna minal-khaasireen", translation: "Our Lord, we have wronged ourselves, and if You do not forgive us and have mercy upon us, we will surely be among the losers."),
-            DuaItem(quran: "7:47", words: 8...13, transliteration: "Rabbana la taj‘alna ma‘al-qawmiDh-Dhaalimeen", translation: "Our Lord, do not place us with the wrongdoing people."),
-            DuaItem(quran: "7:89", words: 33...41, transliteration: "Rabbanaf-taH baynana wa bayna qawmina bil-Haqqi wa anta khayrul-faatiHeen", translation: "Our Lord, decide between us and our people in truth, and You are the best of those who give decision."),
-            DuaItem(quran: "7:126", words: 10...15, transliteration: "Rabbana afrigh ‘alayna Sabran wa tawaffana muslimeen", translation: "Our Lord, pour upon us patience and let us die as Muslims [in submission to You]."),
-            DuaItem(quran: "10:85-86", words: 4...14, transliteration: "Rabbana la taj‘alna fitnatan lil-qawmiDh-Dhaalimeen; wa najjina biraHmatika minal-qawmil-kaafireen", translation: "Our Lord, make us not [objects of] trial for the wrongdoing people And save us by Your mercy from the disbelieving people."),
-            DuaItem(quran: "14:38", transliteration: "Rabbana innaka ta‘lamu ma nukhfi wa ma nu‘lin; wa ma yakhfa ‘alallahi min shay’in fil-arDi wa la fis-samaa’"),
-            DuaItem(quran: "14:40", transliteration: "Rabbij-‘alni muqeemaS-Salati wa min dhurriyyati, Rabbana wa taqabbal du‘aa’"),
-            DuaItem(quran: "14:41", transliteration: "Rabbanagh-fir li wa liwaalidayya wa lil-mu’mineena yawma yaqoomul-Hisaab"),
-            DuaItem(quran: "18:10", words: 6...15, transliteration: "Rabbana aatina min ladunka raHmatan wa hayyi’ lana min amrina rashada", translation: "Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance."),
-            DuaItem(quran: "20:45", words: 1...9, transliteration: "Rabbana innana nakhaafu an yafruTa ‘alayna aw an yaTgha", translation: "Our Lord, indeed we are afraid that he will hasten [punishment] against us or that he will transgress."),
-            DuaItem(quran: "23:109", words: 6...13, transliteration: "Rabbana aamanna faghfir lana warHamna wa anta khayrur-raaHimeen", translation: "Our Lord, we have believed, so forgive us and have mercy upon us, and You are the best of the merciful."),
-            DuaItem(quran: "25:65-66", words: 2...14, transliteration: "Rabbanas-rif ‘anna ‘adhaaba jahannam; inna ‘adhaabaha kaana gharaama; innaha saa’at mustaqarran wa muqaama", translation: "Our Lord, avert from us the punishment of Hell. Indeed, its punishment is ever adhering; Indeed, it is evil as a settlement and residence."),
-            DuaItem(quran: "25:74", words: 2...12, transliteration: "Rabbana hab lana min azwaajina wa dhurriyyaatina qurrata a‘yunin waj‘alna lil-muttaqeena imaama", translation: "Our Lord, grant us from among our wives and offspring comfort to our eyes and make us an example for the righteous."),
-            DuaItem(quran: "35:34", words: 7...10, transliteration: "Inna Rabbana la-Ghafoorun Shakoor", translation: "Indeed, our Lord is Forgiving and Appreciative"),
-            DuaItem(quran: "40:7", words: 13...26, transliteration: "Rabbana wasi‘ta kulla shay’in raHmatan wa ‘ilman faghfir lilladheena taabu wattaba‘u sabeelaka wa qihim ‘adhaabal-jaHeem", translation: "Our Lord, You have encompassed all things in mercy and knowledge, so forgive those who have repented and followed Your way and protect them from the punishment of Hellfire."),
-            DuaItem(quran: "40:8-9", words: 0...17, transliteration: "Rabbana wa adkhilhum jannaati ‘adninil-lati wa‘adtahum wa man SalaHa min aabaa’ihim wa azwaajihim wa dhurriyyaatihim, innaka antal-‘Azeezul-Hakeem, wa qihimus-sayyi’aat", translation: "Our Lord, and admit them to gardens of perpetual residence which You have promised them and whoever was righteous among their fathers, their spouses and their offspring. Indeed, it is You who is the Exalted in Might, the Wise. And protect them from the evil consequences [of their deeds]."),
-            DuaItem(quran: "59:10", words: 5...18, transliteration: "Rabbanagh-fir lana wa li-ikhwaaninal-ladheena sabaqoona bil-eemaani wa la taj‘al fi quloobina ghillan lilladheena aamanu", translation: "Our Lord, forgive us and our brothers who preceded us in faith and put not in our hearts [any] resentment toward those who have believed."),
-            DuaItem(quran: "59:10", words: 19...22, transliteration: "Rabbana innaka Ra’oofur-RaHeem", translation: "Our Lord, indeed You are Kind and Merciful."),
-            DuaItem(quran: "60:4", words: 45...51, transliteration: "Rabbana ‘alayka tawakkalna wa ilayka anabna wa ilaykal-maSeer", translation: "Our Lord, upon You we have relied, and to You we have returned, and to You is the destination."),
-            DuaItem(quran: "60:5", transliteration: "Rabbana la taj‘alna fitnatan lilladheena kafaru waghfir lana Rabbana, innaka antal-‘Azeezul-Hakeem"),
-            DuaItem(quran: "66:8", words: 34...44, transliteration: "Rabbana atmim lana noorana waghfir lana, innaka ‘ala kulli shay’in qadeer", translation: "Our Lord, perfect for us our light and forgive us. Indeed, You are over all things competent.")
+            { var dua = DuaItem(quran: "2:201", words: 3...13, transliteration: "Rabbanā ātinā fī d-dunyā ḥasanatan wa-fī l-ākhirati ḥasanatan wa-qinā ʿadhāba n-nār", translation: "Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire."); dua.identity = "rabbana-2:201"; return dua }(),
+            DuaItem(quran: "2:250", words: 5...14, transliteration: "Rabbanā afrigh ʿalaynā ṣabran wa-thabbit aqdāmanā wa-nṣurnā ʿalā l-qawmi l-kāfirīn", translation: "Our Lord, pour upon us patience and plant firmly our feet and give us victory over the disbelieving people."),
+            DuaItem(quran: "2:286", words: 12...18, transliteration: "Rabbanā lā tuʾākhidhnā in nasīnā aw akhṭaʾnā", translation: "Our Lord, do not impose blame upon us if we have forgotten or erred."),
+            DuaItem(quran: "2:286", words: 19...29, transliteration: "Rabbanā wa-lā taḥmil ʿalaynā iṣran ka-mā ḥamaltahū ʿalā lladhīna min qablinā", translation: "Our Lord, and lay not upon us a burden like that which You laid upon those before us."),
+            DuaItem(quran: "2:286", words: 30...48, transliteration: "Rabbanā wa-lā tuḥammilnā mā lā ṭāqata lanā bihī; wa-ʿfu ʿannā wa-ghfir lanā wa-rḥamnā; anta mawlānā fa-nṣurnā ʿalā l-qawmi l-kāfirīn", translation: "Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people."),
+            DuaItem(quran: "3:8", transliteration: "Rabbanā lā tuzigh qulūbanā baʿda idh hadaytanā wa-hab lanā min ladunka raḥmatan; innaka anta l-wahhāb"),
+            DuaItem(quran: "3:9", transliteration: "Rabbanā innaka jāmiʿu n-nāsi li-yawmin lā rayba fīhi; inna llāha lā yukhlifu l-mīʿād"),
+            DuaItem(quran: "3:16", words: 2...10, transliteration: "Rabbanā innanā āmannā fa-ghfir lanā dhunūbanā wa-qinā ʿadhāba n-nār", translation: "Our Lord, indeed we have believed, so forgive us our sins and protect us from the punishment of the Fire"),
+            DuaItem(quran: "3:53", transliteration: "Rabbanā āmannā bi-mā anzalta wa-ttabaʿnā r-rasūla fa-ktubnā maʿa sh-shāhidīn"),
+            DuaItem(quran: "3:147", words: 6...18, transliteration: "Rabbanā ghfir lanā dhunūbanā wa-isrāfanā fī amrinā wa-thabbit aqdāmanā wa-nṣurnā ʿalā l-qawmi l-kāfirīn", translation: "Our Lord, forgive us our sins and the excess [committed] in our affairs and plant firmly our feet and give us victory over the disbelieving people."),
+            DuaItem(quran: "3:191", words: 12...20, transliteration: "Rabbanā mā khalaqta hādhā bāṭilan subḥānaka fa-qinā ʿadhāba n-nār", translation: "Our Lord, You did not create this aimlessly; exalted are You [above such a thing]; then protect us from the punishment of the Fire."),
+            DuaItem(quran: "3:192", transliteration: "Rabbanā innaka man tudkhili n-nāra fa-qad akhzaytahū; wa-mā li-ẓ-ẓālimīna min anṣār"),
+            DuaItem(quran: "3:193", words: 0...9, transliteration: "Rabbanā innanā samiʿnā munādiyan yunādī li-l-īmāni an āminū bi-rabbikum fa-āmannā", translation: "Our Lord, indeed we have heard a caller calling to faith, [saying], 'Believe in your Lord,' and we have believed."),
+            DuaItem(quran: "3:193", words: 10...19, transliteration: "Rabbanā fa-ghfir lanā dhunūbanā wa-kaffir ʿannā sayyiʾātinā wa-tawaffanā maʿa l-abrār", translation: "Our Lord, so forgive us our sins and remove from us our misdeeds and cause us to die with the righteous."),
+            DuaItem(quran: "3:194", transliteration: "Rabbanā wa-ātinā mā waʿadtanā ʿalā rusulika wa-lā tukhzinā yawma l-qiyāmati; innaka lā tukhlifu l-mīʿād"),
+            DuaItem(quran: "5:83", words: 16...20, transliteration: "Rabbanā āmannā fa-ktubnā maʿa sh-shāhidīn", translation: "Our Lord, we have believed, so register us among the witnesses."),
+            DuaItem(quran: "5:114", words: 4...21, transliteration: "Alāhumma rabbanā anzil ʿalaynā māʾidatan mina s-samāʾi takūnu lanā ʿīdan li-awwalinā wa-ākhirinā wa-āyatan minka wa-rzuqnā wa-anta khayru r-rāziqīn", translation: "O Allah, our Lord, send down to us a table [spread with food] from the heaven to be for us a festival for the first of us and the last of us and a sign from You. And provide for us, and You are the best of providers."),
+            DuaItem(quran: "7:23", words: 1...11, transliteration: "Rabbanā ẓalamnā anfusanā wa-in lam taghfir lanā wa-tarḥamnā la-nakūnanna mina l-khāsirīn", translation: "Our Lord, we have wronged ourselves, and if You do not forgive us and have mercy upon us, we will surely be among the losers."),
+            DuaItem(quran: "7:47", words: 8...13, transliteration: "Rabbanā lā tajʿalnā maʿa l-qawmi ẓ-ẓālimīn", translation: "Our Lord, do not place us with the wrongdoing people."),
+            DuaItem(quran: "7:89", words: 33...41, transliteration: "Rabbanā ftaḥ baynanā wa-bayna qawminā bi-l-ḥaqqi wa-anta khayru l-fātiḥīn", translation: "Our Lord, decide between us and our people in truth, and You are the best of those who give decision."),
+            DuaItem(quran: "7:126", words: 10...15, transliteration: "Rabbanā afrigh ʿalaynā ṣabran wa-tawaffanā muslimīn", translation: "Our Lord, pour upon us patience and let us die as Muslims [in submission to You]."),
+            DuaItem(quran: "10:85-86", words: 4...14, transliteration: "Rabbanā lā tajʿalnā fitnatan li-l-qawmi ẓ-ẓālimīn; wa-najjinā bi-raḥmatika mina l-qawmi l-kāfirīn", translation: "Our Lord, make us not [objects of] trial for the wrongdoing people And save us by Your mercy from the disbelieving people."),
+            DuaItem(quran: "14:38", transliteration: "Rabbanā innaka taʿlamu mā nukhfī wa-mā nuʿlinu; wa-mā yakhfā ʿalā llāhi min shayʾin fī l-arḍi wa-lā fī s-samāʾ"),
+            DuaItem(quran: "14:40", transliteration: "Rabbi jʿalnī muqīma ṣ-ṣalāti wa-min dhurriyyatī, rabbanā wa-taqabbal duʿāʾ"),
+            DuaItem(quran: "14:41", transliteration: "Rabbanā ghfir lī wa-li-wālidayya wa-li-l-muʾminīna yawma yaqūmu l-ḥisāb"),
+            DuaItem(quran: "18:10", words: 6...15, transliteration: "Rabbanā ātinā min ladunka raḥmatan wa-hayyiʾ lanā min amrinā rashadā", translation: "Our Lord, grant us from Yourself mercy and prepare for us from our affair right guidance."),
+            DuaItem(quran: "20:45", words: 1...9, transliteration: "Rabbanā innanā nakhāfu an yafruṭa ʿalaynā aw an yaṭghā", translation: "Our Lord, indeed we are afraid that he will hasten [punishment] against us or that he will transgress."),
+            DuaItem(quran: "23:109", words: 6...13, transliteration: "Rabbanā āmannā fa-ghfir lanā wa-rḥamnā wa-anta khayru r-rāḥimīn", translation: "Our Lord, we have believed, so forgive us and have mercy upon us, and You are the best of the merciful."),
+            DuaItem(quran: "25:65-66", words: 2...14, transliteration: "Rabbanā ṣrif ʿannā ʿadhāba jahannama; inna ʿadhābahā kāna gharāmā; innahā sāʾat mustaqarran wa-muqāmā", translation: "Our Lord, avert from us the punishment of Hell. Indeed, its punishment is ever adhering; Indeed, it is evil as a settlement and residence."),
+            DuaItem(quran: "25:74", words: 2...12, transliteration: "Rabbanā hab lanā min azwājinā wa-dhurriyyātinā qurrata aʿyunin wa-jʿalnā li-l-muttaqīna imāmā", translation: "Our Lord, grant us from among our wives and offspring comfort to our eyes and make us an example for the righteous."),
+            DuaItem(quran: "35:34", words: 7...10, transliteration: "Inna rabbanā la-ghafūrun shakūr", translation: "Indeed, our Lord is Forgiving and Appreciative"),
+            DuaItem(quran: "40:7", words: 13...26, transliteration: "Rabbanā wasiʿta kulla shayʾin raḥmatan wa-ʿilman fa-ghfir li-lladhīna tābū wa-ttabaʿū sabīlaka wa-qihim ʿadhāba l-jaḥīm", translation: "Our Lord, You have encompassed all things in mercy and knowledge, so forgive those who have repented and followed Your way and protect them from the punishment of Hellfire."),
+            DuaItem(quran: "40:8-9", words: 0...17, transliteration: "Rabbanā wa-adkhilhum jannāti ʿadnini llatī waʿadtahum wa-man ṣalaḥa min ābāʾihim wa-azwājihim wa-dhurriyyātihim, innaka anta l-ʿazīzu l-ḥakīm, wa-qihimu s-sayyiʾāt", translation: "Our Lord, and admit them to gardens of perpetual residence which You have promised them and whoever was righteous among their fathers, their spouses and their offspring. Indeed, it is You who is the Exalted in Might, the Wise. And protect them from the evil consequences [of their deeds]."),
+            DuaItem(quran: "59:10", words: 5...18, transliteration: "Rabbanā ghfir lanā wa-li-ikhwāninā lladhīna sabaqūnā bi-l-īmāni wa-lā tajʿal fī qulūbinā ghillan li-lladhīna āmanū", translation: "Our Lord, forgive us and our brothers who preceded us in faith and put not in our hearts [any] resentment toward those who have believed."),
+            DuaItem(quran: "59:10", words: 19...22, transliteration: "Rabbanā innaka raʾūfun raḥīm", translation: "Our Lord, indeed You are Kind and Merciful."),
+            DuaItem(quran: "60:4", words: 45...51, transliteration: "Rabbanā ʿalayka tawakkalnā wa-ilayka anabnā wa-ilayka l-maṣīr", translation: "Our Lord, upon You we have relied, and to You we have returned, and to You is the destination."),
+            DuaItem(quran: "60:5", transliteration: "Rabbanā lā tajʿalnā fitnatan li-lladhīna kafarū wa-ghfir lanā rabbanā, innaka anta l-ʿazīzu l-ḥakīm"),
+            DuaItem(quran: "66:8", words: 34...44, transliteration: "Rabbanā atmim lanā nūranā wa-ghfir lanā, innaka ʿalā kulli shayʾin qadīr", translation: "Our Lord, perfect for us our light and forgive us. Indeed, You are over all things competent.")
         ]
     )
 }
@@ -2191,8 +2198,7 @@ struct HisnDuaLibraryView: View {
 
     private var accent: Color { settings.accentColor.color }
     private var query: String {
-        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines).foldedForLatinSearch
     }
 
     /// A category as one of the dua screen's collections, so its page is the same page every other
@@ -2203,7 +2209,7 @@ struct HisnDuaLibraryView: View {
             title: category.label,
             subtitle: category.arabic,
             systemImage: "text.book.closed.fill",
-            introductionTitle: "From Hisn al-Muslim",
+            introductionTitle: "From Ḥiṣn al-Muslim",
             // The situation's label is the pack's English (the collection's title and id): shown in
             // the reader's language, the sentence around it as a whole.
             introduction: entries.count == 1
@@ -2445,12 +2451,13 @@ struct HisnDuaLibraryView: View {
     private static func filter(_ library: HisnDuasStore.Library?, query: String, typed: String) -> (categories: [HisnDuasStore.Category], matches: [HisnDuasStore.Entry]) {
         guard let library else { return ([], []) }
         guard !query.isEmpty else { return (library.categories, []) }
+        let spellings = LatinSpelling.alternatives(of: query)
         let categories = SearchRank.sorted(library.categories.filter { category in
-            (category.label + " " + category.arabic).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current).contains(query)
+            (category.label + " " + category.displayLabel + " " + category.arabic).foldedForLatinSearch.containsAny(of: spellings)
         }, by: typed) { [$0.label, $0.arabic] }
         let matches = library.entries.filter { entry in
             (entry.translation + " " + entry.transliteration + " " + entry.arabic)
-                .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current).contains(query)
+                .foldedForLatinSearch.containsAny(of: spellings)
         }
         return (categories, TashkeelRank.sorted(matches, by: typed) { [$0.arabic] })
     }

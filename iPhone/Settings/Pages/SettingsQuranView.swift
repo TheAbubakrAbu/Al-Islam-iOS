@@ -160,7 +160,7 @@ struct SettingsQuranView: View {
     /// The English Text page's note to a Pages reader: none of its switches reach the page itself.
     private var englishTextPagesNote: String? {
         guard ReaderLayout.pages.isOnScreen(settings) else { return nil }
-        return String(localized: "You are reading in Pages. A page shows one text, chosen under Language with the book button at the top of the reader. The settings here do not change the page; they still apply to ayah sheets, search results and the List layout.")
+        return String(localized: "You are reading in Pages. A page shows one text, chosen under Reading Options in the menu under the surah's name. The settings here do not change the page; they still apply to ayah sheets, search results and the List layout.")
     }
 
     /// The Arabic Text page's note to a Pages reader. An Arabic page reads everything here but the
@@ -170,9 +170,9 @@ struct SettingsQuranView: View {
         guard ReaderLayout.pages.isOnScreen(settings) else { return nil }
         let pageText = settings.resolvedMushafPageLanguage
         if pageText == .arabic {
-            return String(localized: "You are reading in Pages, and a page always shows its own text, chosen under Language with the book button at the top of the reader. This switch is for ayah sheets, search results and the List layout.")
+            return String(localized: "You are reading in Pages, and a page always shows its own text, chosen under Reading Options in the menu under the surah's name. This switch is for ayah sheets, search results and the List layout.")
         }
-        return String(localized: "Your pages are set to \(pageText.displayName) with the book button at the top of the reader, so the Arabic font, tajweed colors and marks set here do not change your pages. They still apply to ayah sheets, search results and the List layout.")
+        return String(localized: "Your pages are set to \(pageText.displayName) under Reading Options in the reader, so the Arabic font, tajweed colors and marks set here do not change your pages. They still apply to ayah sheets, search results and the List layout.")
     }
 
     /// The root's sections, on the page-search scaffold (iOS) or a plain list (the watch).
@@ -297,7 +297,7 @@ struct SettingsQuranView: View {
     /// "... (Murattal)"), which the reciters page shows in full.
     private var reciterValue: String {
         if settings.reciter == Settings.randomReciterName { return Settings.randomReciterDisplayName }
-        let name = settings.resolvedSelectedReciterIgnoringRandom()?.name ?? settings.reciter
+        let name = settings.resolvedSelectedReciterIgnoringRandom()?.displayName ?? settings.reciter
         guard let open = name.firstIndex(of: "(") else { return name }
         return name[..<open].trimmingCharacters(in: .whitespaces)
     }
@@ -2184,7 +2184,7 @@ struct ReciterListView: View {
                 // A reciter of whole surahs alone: with a meaning after each ayah, a surah too is Al-Minshawi's.
                 if quranDisplay.translationVoiceArabicFirst,
                    settings.resolvedSelectedReciterIgnoringRandom()?.defaultToMinshawi == true {
-                    streamed + Text(verbatim: " ") + Text("Ayahs default to \(Reciter.minshawiAyahFallbackName).")
+                    streamed + Text(verbatim: " ") + Text("Ayahs default to \(Reciter.minshawiAyahFallbackName.markedName).")
                 } else {
                     streamed
                 }
@@ -2349,56 +2349,56 @@ struct ReciterListView: View {
             // which stranded its only reciter in the OTHER GROUP catch-all at the bottom.
             ReciterSectionGroup(
                 id: "shubah",
-                title: Settings.Riwayah.shubah.localizedUppercase,
+                title: Settings.Riwayah.shubah.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.shubahArabic,
                 reciters: filteredReciters(recitersShubah),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "khalaf",
-                title: Settings.Riwayah.khalaf.localizedUppercase,
+                title: Settings.Riwayah.khalaf.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.khalafArabic,
                 reciters: filteredReciters(recitersKhalaf),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "warsh",
-                title: Settings.Riwayah.warsh.localizedUppercase,
+                title: Settings.Riwayah.warsh.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.warshArabic,
                 reciters: filteredReciters(recitersWarsh),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "qaloon",
-                title: Settings.Riwayah.qaloon.localizedUppercase,
+                title: Settings.Riwayah.qaloon.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.qaloonArabic,
                 reciters: filteredReciters(recitersQaloon),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "buzzi",
-                title: Settings.Riwayah.buzzi.localizedUppercase,
+                title: Settings.Riwayah.buzzi.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.buzziArabic,
                 reciters: filteredReciters(recitersBuzzi),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "qunbul",
-                title: Settings.Riwayah.qunbul.localizedUppercase,
+                title: Settings.Riwayah.qunbul.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.qunbulArabic,
                 reciters: filteredReciters(recitersQunbul),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "duri",
-                title: Settings.Riwayah.duri.localizedUppercase,
+                title: Settings.Riwayah.duri.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.duriArabic,
                 reciters: filteredReciters(recitersDuri),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "susi",
-                title: Settings.Riwayah.susi.localizedUppercase,
+                title: Settings.Riwayah.susi.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.susiArabic,
                 reciters: filteredReciters(recitersSusi),
                 isQiraah: true
@@ -2407,77 +2407,77 @@ struct ReciterListView: View {
             // so every riwayah the app can display also has full-surah audio.
             ReciterSectionGroup(
                 id: "hisham",
-                title: Settings.Riwayah.hisham.localizedUppercase,
+                title: Settings.Riwayah.hisham.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.hishamArabic,
                 reciters: filteredReciters(recitersHisham),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "ibnDhakwan",
-                title: Settings.Riwayah.ibnDhakwan.localizedUppercase,
+                title: Settings.Riwayah.ibnDhakwan.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.ibnDhakwanArabic,
                 reciters: filteredReciters(recitersIbnDhakwan),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "khallad",
-                title: Settings.Riwayah.khallad.localizedUppercase,
+                title: Settings.Riwayah.khallad.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.khalladArabic,
                 reciters: filteredReciters(recitersKhallad),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "abuHarith",
-                title: Settings.Riwayah.abuHarith.localizedUppercase,
+                title: Settings.Riwayah.abuHarith.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.abuHarithArabic,
                 reciters: filteredReciters(recitersAbuHarith),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "duriKisai",
-                title: Settings.Riwayah.duriKisai.localizedUppercase,
+                title: Settings.Riwayah.duriKisai.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.duriKisaiArabic,
                 reciters: filteredReciters(recitersDuriKisai),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "ibnWardan",
-                title: Settings.Riwayah.ibnWardan.localizedUppercase,
+                title: Settings.Riwayah.ibnWardan.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.ibnWardanArabic,
                 reciters: filteredReciters(recitersIbnWardan),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "ibnJammaz",
-                title: Settings.Riwayah.ibnJammaz.localizedUppercase,
+                title: Settings.Riwayah.ibnJammaz.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.ibnJammazArabic,
                 reciters: filteredReciters(recitersIbnJammaz),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "ruways",
-                title: Settings.Riwayah.ruways.localizedUppercase,
+                title: Settings.Riwayah.ruways.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.ruwaysArabic,
                 reciters: filteredReciters(recitersRuways),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "rawh",
-                title: Settings.Riwayah.rawh.localizedUppercase,
+                title: Settings.Riwayah.rawh.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.rawhArabic,
                 reciters: filteredReciters(recitersRawh),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "ishaq",
-                title: Settings.Riwayah.ishaq.localizedUppercase,
+                title: Settings.Riwayah.ishaq.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.ishaqArabic,
                 reciters: filteredReciters(recitersIshaq),
                 isQiraah: true
             ),
             ReciterSectionGroup(
                 id: "idris",
-                title: Settings.Riwayah.idris.localizedUppercase,
+                title: Settings.Riwayah.idris.markedName.localizedUppercase,
                 arabic: Settings.Riwayah.idrisArabic,
                 reciters: filteredReciters(recitersIdris),
                 isQiraah: true
@@ -2945,7 +2945,7 @@ struct ReciterListView: View {
 
     private func normalized(_ value: String) -> String {
         let folded = value
-            .folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: .current)
+            .foldedForLatinSearch
             .lowercased()
             .trimmingCharacters(in: .whitespacesAndNewlines)
         // Foundation's diacritic folding leaves Arabic's harakat in place, so a typed "ورش" never
@@ -2965,15 +2965,16 @@ struct ReciterListView: View {
 
     private func matchesSectionTitle(_ section: ReciterSectionGroup, query: String) -> Bool {
         guard !query.isEmpty else { return false }
-        return normalized(section.title).contains(query)
+        return normalized(section.title).containsAny(of: LatinSpelling.alternatives(of: query))
             || normalized(section.arabic ?? "").contains(query)
     }
 
     private func reciterMatchesSearch(_ reciter: Reciter, query: String) -> Bool {
         guard !query.isEmpty else { return false }
-        if normalized(reciter.name).contains(query) { return true }
+        let spellings = LatinSpelling.alternatives(of: query)
+        if normalized(reciter.name).containsAny(of: spellings) { return true }
         // The other names he is known and searched by (see `ReciterSpelling`).
-        if ReciterSpelling.otherNames(for: reciter).contains(where: { normalized($0).contains(query) }) { return true }
+        if ReciterSpelling.otherNames(for: reciter).contains(where: { normalized($0).containsAny(of: spellings) }) { return true }
         return riwayahMatchesSearch(of: reciter, query: query)
     }
 
@@ -2988,7 +2989,7 @@ struct ReciterListView: View {
             return normalized(riwayah.arabic).contains(query) || normalized(riwayah.teacherArabic).contains(query)
         }
         guard query.count >= 3, let narrator = normalized(riwayah.label).split(separator: " ").first else { return false }
-        return narrator.hasPrefix(query)
+        return LatinSpelling.alternatives(of: query).contains(where: narrator.hasPrefix)
     }
 
     /// Entry point for a reciter tap. A reciter with no ayah feed (ayahs fall back to Minshawi) is
@@ -3416,7 +3417,7 @@ struct ReciterListView: View {
                     pendingMurattalStyleReciter = nil
                 }
             } message: {
-                Text("\(pendingMurattalStyleReciter?.name ?? String(localized: "This reciter")) has no separate ayah-by-ayah recording in this style, so individual ayahs and custom ranges will play in \(pendingMurattalStyleReciter?.ayahMurattalStyleNote ?? String(localized: "Murattal")). Full-surah playback is unaffected.")
+                Text("\(pendingMurattalStyleReciter?.displayName ?? String(localized: "This reciter")) has no separate ayah-by-ayah recording in this style, so individual ayahs and custom ranges will play in \(pendingMurattalStyleReciter?.ayahMurattalStyleNote?.markedName ?? String(localized: "Murattal")). Full-surah playback is unaffected.")
             }
             .onChange(of: pendingScrollToReciterID) { id in
                 guard let id else { return }
@@ -3678,7 +3679,7 @@ private struct ReciterRow: View, Equatable {
     /// under it says what the year and the default are (Abu, 2026-12-13: "put it as a caption and say
     /// what that is").
     private var listDisplayName: String {
-        reciter.name == Self.minshawi1387Name ? "Muhammad Al-Minshawi" : reciter.name
+        reciter.name == Self.minshawi1387Name ? "Muhammad Al-Minshawi".markedName : reciter.displayName
     }
 
     private var listCaption: String? {
@@ -3783,7 +3784,7 @@ private struct ReciterRow: View, Equatable {
                                     confirmDownload = true
                                 }
                                 // On the download button that asks, so the dialog comes out of it (Abu, 2026-12-12).
-                                .confirmationDialog("Download \(reciter.name)?", isPresented: $confirmDownload, titleVisibility: .visible) {
+                                .confirmationDialog("Download \(reciter.displayName)?", isPresented: $confirmDownload, titleVisibility: .visible) {
                                     Button("Download All \(reciter.carriedSurahCount) Surahs") {
                                         settings.hapticFeedback()
                                         withAnimation {
@@ -3930,7 +3931,7 @@ private struct ReciterRow: View, Equatable {
         case .surahsOnly:
             return String(localized: "This reciter supports surahs only. Ayahs default to Minshawi (Murattal).")
         case .murattalAyahs:
-            let style = reciter.ayahMurattalStyleNote ?? String(localized: "Murattal")
+            let style = reciter.ayahMurattalStyleNote?.markedName ?? String(localized: "Murattal")
             return reciter.supportsAyahSegments
                 ? String(localized: "Streamed ayahs play in \(style). Download the surah to hear ayahs in this reciter's own voice, cut as offline ayah segments.")
                 : String(localized: "Individual ayahs and custom ranges play in \(style).")
@@ -3956,7 +3957,7 @@ private struct WatchReciterRow: View {
     /// parentheses, and "Surahs only" for a reciter who has no ayahs of their own. That used to be a
     /// sentence of four lines under each of them; choosing one still asks about exactly that first.
     private var nameParts: (name: String, detail: String?) {
-        let full = reciter.name
+        let full = reciter.displayName
         var name = full
         var details: [String] = []
         if full.hasSuffix(")"), let open = full.lastIndex(of: "("), open != full.startIndex {

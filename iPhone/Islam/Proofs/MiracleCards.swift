@@ -55,7 +55,7 @@ extension MiracleArticle {
             MiracleCard(after: 6, .tree("Languages in the article", note: "From the article’s own words.", branches: [ArticleBranch("Birds", "Their own languages; humans have decoded some"), ArticleBranch("All animals", "They glorify Allah, but we cannot comprehend their languages")])),
         ],
         "ants": [
-            MiracleCard(after: 6, .table("The word “said”", columns: ["Form", "Used for"], rows: [["Kala", "Males"], ["Kaalat", "Females"]], note: "The Quran used Kaalat (female) for the ant.")),
+            MiracleCard(after: 6, .table("The word “said”", columns: ["Form", "Used for"], rows: [["Kala", "Males"], ["Kālat", "Females"]], note: "The Quran used Kālat (female) for the ant.")),
             MiracleCard(after: 7, .versus(ArticleVersus.Side("The Quran", caption: "The ant is addressed in the **female form**; with no wings its only option was to hide underground"), ArticleVersus.Side("What is known now", caption: "Wingless ants foraging outside the nest are **strictly females**"), quranic: false)),
         ],
         "atmosphere": [
@@ -71,7 +71,7 @@ extension MiracleArticle {
             MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "“We turned them over to the **right, and to the left**”"), ArticleVersus.Side("What is known now", caption: "Turning over the body **prevents bedsores**"), quranic: false)),
         ],
         "big_bang_crunch": [
-            MiracleCard(after: 2, .checklist(["Fataknaahuma means tore clothes by force", "By pulling the fabric in opposite directions", "Dark Energy pulls the fabric of spacetime and expands it"], title: "The key word", icon: "book.fill")),
+            MiracleCard(after: 2, .checklist(["Fataknāhumā means tore clothes by force", "By pulling the fabric in opposite directions", "Dark Energy pulls the fabric of spacetime and expands it"], title: "The key word", icon: "book.fill")),
             MiracleCard(after: 3, .versus(ArticleVersus.Side("The Quran", caption: "The heavens and the Earth were **meshed together, tight and compact**, then torn apart"), ArticleVersus.Side("What is known now", caption: "Everything came out of the **cosmic singularity**"), quranic: false)),
         ],
         "bones": [
@@ -80,7 +80,7 @@ extension MiracleArticle {
         ],
         "brain_cells": [
             MiracleCard(after: 3, .stats([ArticleStat("86 bn", "neurons in the brain (around 86 billion)"), ArticleStat("40,000", "neurons in the heart (40 thousand)"), ArticleStat("2 mn", "times more neurons in the brain than the heart")])),
-            MiracleCard(after: 7, .versus(ArticleVersus.Side("The Quran", caption: "**Hearts can think**: Kuloob means hearts"), ArticleVersus.Side("What is known now", caption: "The heart has **brain cells** and exchanges signals with the brain"), quranic: false)),
+            MiracleCard(after: 7, .versus(ArticleVersus.Side("The Quran", caption: "**Hearts can think**: Kulūb means hearts"), ArticleVersus.Side("What is known now", caption: "The heart has **brain cells** and exchanges signals with the brain"), quranic: false)),
         ],
         "brain_functions": [
             MiracleCard(after: 1, .table("Brain parts in the article", columns: ["Part", "Handles"], rows: [["Rear of the brain", "Vision"], ["Prefrontal cortex", "Concocting lies"]], note: "For centuries the frontal part was thought to handle vision, simply because it is near the eyes.")),
@@ -107,7 +107,7 @@ extension MiracleArticle {
             MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "**The wind** has a role in triggering rain"), ArticleVersus.Side("What is known now", caption: "Wind carries sea salt and land dust to the clouds: **cloud seeding**"), quranic: false)),
         ],
         "clouds_weight": [
-            MiracleCard(after: 4, .term("Thiqaal", arabic: "ثِقَال", meaning: "**Heavy**. Here the clouds have weight.")),
+            MiracleCard(after: 4, .term("Thiqāl", arabic: "ثِقَال", meaning: "**Heavy**. Here the clouds have weight.")),
             MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "**Clouds have weight**"), ArticleVersus.Side("What is known now", caption: "Clouds are **very heavy**: the average cloud above your head weighs about 100 elephants"), quranic: false)),
         ],
         "coal": [
@@ -123,13 +123,13 @@ extension MiracleArticle {
             MiracleCard(after: 6, .versus(ArticleVersus.Side("The Quran", caption: "Crows show **behaviour similar to humans** towards their dead"), ArticleVersus.Side("What is known now", caption: "**Crows hold funerals** for their dead"), quranic: false)),
         ],
         "crucifixion": [
-            MiracleCard(after: 7, .term("Autaad", arabic: "ٱلۡأَوۡتَادِ", meaning: "**Stakes**: victims were tied or impaled on them.")),
-            MiracleCard(after: 9, .table("Where the Quran names it", columns: ["Ayah", "What it says"], rows: [
-                ["12:41", "Yusuf’s fellow prisoner will be crucified"],
+            MiracleCard(after: 7, .term("Awtād", arabic: "ٱلۡأَوۡتَادِ", meaning: "**Stakes**: victims were tied or impaled on them.")),
+            MiracleCard(after: 9, .table("Where the Quran names it", columns: ["Āyah", "What it says"], rows: [
+                ["12:41", "Yūsuf’s fellow prisoner will be crucified"],
                 ["89:10", "Pharaoh, the owner of the stakes"],
                 ["20:71", "Crucified on the trunks of palm trees"],
             ], note: "Hands and feet cut off on alternate sides: a stake, the article argues, not a T-shaped cross.")),
-            MiracleCard(after: 15, .versus(ArticleVersus.Side("The skeptics’ claim", caption: "The Romans invented crucifixion, so Yusuf’s time could not know it"), ArticleVersus.Side("What is known now", caption: "Assyrians and Babylonians used it **long before Rome**, and an Egyptian papyrus shows the stake"), quranic: false, correct: .right)),
+            MiracleCard(after: 15, .versus(ArticleVersus.Side("The skeptics’ claim", caption: "The Romans invented crucifixion, so Yūsuf’s time could not know it"), ArticleVersus.Side("What is known now", caption: "Assyrians and Babylonians used it **long before Rome**, and an Egyptian papyrus shows the stake"), quranic: false, correct: .right)),
         ],
         "deities": [
             MiracleCard(after: 1, .table("Who says what", columns: ["View", "Pharaohs were"], rows: [["Skeptics", "Respected and obeyed"], ["Egyptologists", "Worshiped like gods"], ["The Quran", "Claiming divinity"]], note: "The article says the skeptics held that Pharaohs were never worshiped like gods.")),
@@ -137,7 +137,7 @@ extension MiracleArticle {
         ],
         "desertification": [
             MiracleCard(after: 4, .chain([ArticleChainLink("Ubar", "Lay on the bank of a flowing river, as radar imaging shows"), ArticleChainLink("The river dried up", "The water was gone"), ArticleChainLink("A desert", "The whole area turned into a desert")], caption: "From river bank to desert")),
-            MiracleCard(after: 6, .versus(ArticleVersus.Side("The Quran", caption: "God gave ‘Ad’s people **gardens and springs**"), ArticleVersus.Side("What is known now", caption: "Ubar lay on a river bank; the river dried up and the area **became a desert**"), quranic: false)),
+            MiracleCard(after: 6, .versus(ArticleVersus.Side("The Quran", caption: "God gave ʿĀd’s people **gardens and springs**"), ArticleVersus.Side("What is known now", caption: "Ubar lay on a river bank; the river dried up and the area **became a desert**"), quranic: false)),
         ],
         "door_locks": [
             MiracleCard(after: 1, .stats([ArticleStat("6000", "years ago: door locks invented by Egyptians"), ArticleStat("3000", "years before the Greeks and Romans")])),
@@ -145,7 +145,7 @@ extension MiracleArticle {
         ],
         "earthquake": [
             MiracleCard(after: 3, .tree("Types of fault", note: "All may cause an interplate earthquake.", branches: [ArticleBranch("Normal", "One of the three main types"), ArticleBranch("Reverse (thrust)", "One of the three main types"), ArticleBranch("Strike-slip", "One of the three main types")])),
-            MiracleCard(after: 6, .versus(ArticleVersus.Side("The Quran", caption: "Yakhasif means **downward collapse**; Tamoor means vibrate: the collapse causes vibrations"), ArticleVersus.Side("What is known now", caption: "Earthquakes are **vibrations caused by sudden displacement of land**"), quranic: false)),
+            MiracleCard(after: 6, .versus(ArticleVersus.Side("The Quran", caption: "Yakhasif means **downward collapse**; Tamūr means vibrate: the collapse causes vibrations"), ArticleVersus.Side("What is known now", caption: "Earthquakes are **vibrations caused by sudden displacement of land**"), quranic: false)),
         ],
         "expanding_universe": [
             MiracleCard(after: 1, .checklist(["1400 years ago nobody knew about the expansion of the universe", "It was portrayed in the Quran", "Today we know that this is correct"], title: "The article in short", icon: "list.bullet")),
@@ -160,8 +160,8 @@ extension MiracleArticle {
             MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "Animals ridden on long journeys **become skinny** (Damer)"), ArticleVersus.Side("What is known now", caption: "**Endurance activities burn fats**; short walks do not make you skinny"), quranic: false)),
         ],
         "fault_lines": [
-            MiracleCard(after: 4, .checklist(["TaSaddaa means got cracked", "Sadaa means the crack itself", "Here the Earth has internal cracks"], title: "Two words in the verse", icon: "book.fill")),
-            MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "The Earth **cracks** (TaSaddaa means got cracked)"), ArticleVersus.Side("What is known now", caption: "Earth’s crust is **full of cracks and fault lines**"), quranic: false)),
+            MiracleCard(after: 4, .checklist(["Taṣaddā means got cracked", "Ṣadā means the crack itself", "Here the Earth has internal cracks"], title: "Two words in the verse", icon: "book.fill")),
+            MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "The Earth **cracks** (Taṣaddā means got cracked)"), ArticleVersus.Side("What is known now", caption: "Earth’s crust is **full of cracks and fault lines**"), quranic: false)),
         ],
         "fear": [
             MiracleCard(after: 1, .table("What links to fear", columns: ["View", "Fear is linked to"], rows: [["Skeptics", "The brain, not the heart"], ["Scientists", "The heart as well"]], note: "Fear is felt in the heart just as in the brain.")),
@@ -196,7 +196,7 @@ extension MiracleArticle {
             MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "Gardens bring **joy or delight**"), ArticleVersus.Side("What is known now", caption: "Gardens are being prescribed as a **natural antidepressant**"), quranic: false)),
         ],
         "gender": [
-            MiracleCard(after: 4, .checklist(["NuTfa means sperm", "The Quran says it is the sperm that determines male or female", "Sperm only comes from males"], title: "The key word", icon: "book.fill")),
+            MiracleCard(after: 4, .checklist(["Nuṭfah means sperm", "The Quran says it is the sperm that determines male or female", "Sperm only comes from males"], title: "The key word", icon: "book.fill")),
             MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "The sperm determines whether the baby is male or female"), ArticleVersus.Side("What is known now", caption: "**Males determine the sex of the baby** (by giving either the X or the Y chromosome)"), quranic: false)),
         ],
         "halocline": [
@@ -204,20 +204,20 @@ extension MiracleArticle {
             MiracleCard(after: 10, .versus(ArticleVersus.Side("The Quran", caption: "Two seas with different salinities, with **a barrier between them**"), ArticleVersus.Side("What is known now", caption: "That barrier is called the **halocline**"), quranic: false)),
         ],
         "haman": [
-            MiracleCard(after: 1, .table("Where Haman is found", columns: ["Source", "Where"], rows: [["The Bible (Esther)", "Aide to Persia’s king"], ["The Quran", "Egypt, with Moses"], ["Hieroglyphs", "Egypt: the name and title"]], note: "Skeptics said the Quran placed Haman in the wrong place and the wrong time.")),
-            MiracleCard(after: 3, .versus(ArticleVersus.Side("The Quran", caption: "Haman was **in Egypt** and his job was related to construction"), ArticleVersus.Side("What is known now", caption: "Hieroglyphs contain the name **Haman** and his title: Chief of the stone-quarry workers"), quranic: false)),
+            MiracleCard(after: 1, .table("Where Hāmān is found", columns: ["Source", "Where"], rows: [["The Bible (Esther)", "Aide to Persia’s king"], ["The Quran", "Egypt, with Moses"], ["Hieroglyphs", "Egypt: the name and title"]], note: "Skeptics said the Quran placed Hāmān in the wrong place and the wrong time.")),
+            MiracleCard(after: 3, .versus(ArticleVersus.Side("The Quran", caption: "Hāmān was **in Egypt** and his job was related to construction"), ArticleVersus.Side("What is known now", caption: "Hieroglyphs contain the name **Hāmān** and his title: Chief of the stone-quarry workers"), quranic: false)),
         ],
         "honey": [
             MiracleCard(after: 3, .chain([ArticleChainLink("Honey", "Hinders the growth of microbes"), ArticleChainLink("Fewer microbes", "Leads to faster healing of wounds")], caption: "How honey heals")),
-            MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "Shefa means **healing**: the healing properties of honey"), ArticleVersus.Side("What is known now", caption: "Honey is a **natural antibiotic**"), quranic: false)),
+            MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "Shifāʾ means **healing**: the healing properties of honey"), ArticleVersus.Side("What is known now", caption: "Honey is a **natural antibiotic**"), quranic: false)),
         ],
         "housefly": [
             MiracleCard(after: 3, .chain([ArticleChainLink("The housefly takes food", "Solid foods are broken down by enzymes"), ArticleChainLink("It is sucked up", "Whatever it takes is already digested"), ArticleChainLink("Different material", "So what it stole cannot be got back")], caption: "Why the stolen thing cannot be rescued")),
             MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "**Weak are the pursuer and the pursued**"), ArticleVersus.Side("What is known now", caption: "What the housefly took is **already digested**, now different material"), quranic: false)),
         ],
         "human_embryo": [
-            MiracleCard(after: 7, .table("Two stages in the verse", columns: ["Word", "Meaning", "Seen in the embryo"], rows: [["Alaqa", "Leech", "Looks like a leech"], ["Mudgha", "Something chewed", "Vertebra, week 6"]])),
-            MiracleCard(after: 9, .versus(ArticleVersus.Side("The Quran", caption: "Alaqa means **leech**, then Mudgha means **something chewed**"), ArticleVersus.Side("What is known now", caption: "The embryo looks like a leech; at week 6 the vertebra looks like **something chewed**"), quranic: false)),
+            MiracleCard(after: 7, .table("Two stages in the verse", columns: ["Word", "Meaning", "Seen in the embryo"], rows: [["ʿAlaqah", "Leech", "Looks like a leech"], ["Muḍghah", "Something chewed", "Vertebra, week 6"]])),
+            MiracleCard(after: 9, .versus(ArticleVersus.Side("The Quran", caption: "ʿAlaqah means **leech**, then Muḍghah means **something chewed**"), ArticleVersus.Side("What is known now", caption: "The embryo looks like a leech; at week 6 the vertebra looks like **something chewed**"), quranic: false)),
         ],
         "internal_waves": [
             MiracleCard(after: 4, .table("Two kinds of wave", columns: ["Wave", "Where it travels"], rows: [["Surface waves", "On the water’s surface"], ["Internal waves", "Between layers of the fluid"]], note: "Internal waves travel more slowly than surface waves of similar amplitude.")),
@@ -225,7 +225,7 @@ extension MiracleArticle {
         ],
         "karnak": [
             MiracleCard(after: 4, .stats([ArticleStat("3", "obelisks still stand"), ArticleStat("20", "obelisks in the original"), ArticleStat("5,000", "m2 covered by the Great Hypostyle Hall")])),
-            MiracleCard(after: 6, .versus(ArticleVersus.Side("The Quran", caption: "**Pharaoh of pillars**: Autaad means stakes or pillars"), ArticleVersus.Side("What is known now", caption: "The pillars and obelisks were built **later, in the New Kingdom, by Pharaohs**"), quranic: false)),
+            MiracleCard(after: 6, .versus(ArticleVersus.Side("The Quran", caption: "**Pharaoh of pillars**: Awtād means stakes or pillars"), ArticleVersus.Side("What is known now", caption: "The pillars and obelisks were built **later, in the New Kingdom, by Pharaohs**"), quranic: false)),
         ],
         "landslides": [
             MiracleCard(after: 1, .table("Where landslides occur", columns: ["Who", "Landslides occur in"], rows: [["Skeptics", "Sand dunes of Arabia only"], ["Geologists", "Rocky mountains too"]])),
@@ -298,7 +298,7 @@ extension MiracleArticle {
         "pollination": [
             MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "**Wind is related to pollination**"), ArticleVersus.Side("What is known now", caption: "Wind plays a **major role** in pollination"), quranic: false)),
             MiracleCard(after: 6, .stats([ArticleStat("12 mph", "wind speed above which honeybees do not forage"), ArticleStat("18 mph", "honeybee flight speed when empty")])),
-            MiracleCard(after: 9, .versus(ArticleVersus.Side("The Quran", caption: "The wind of ‘Ad was **infertile** (Akeem)"), ArticleVersus.Side("What is known now", caption: "**Strong winds hinder** pollination"), quranic: false)),
+            MiracleCard(after: 9, .versus(ArticleVersus.Side("The Quran", caption: "The wind of ʿĀd was **infertile** (Akīm)"), ArticleVersus.Side("What is known now", caption: "**Strong winds hinder** pollination"), quranic: false)),
         ],
         "porous_rocks": [
             MiracleCard(after: 2, .tree("Fluids a reservoir rock stores", note: "Inside its pores.", branches: [ArticleBranch("Water", "One of the fluids porous rocks can store"), ArticleBranch("Oil", "Accumulated in the pores"), ArticleBranch("Gas", "Accumulated in the pores")])),
@@ -306,7 +306,7 @@ extension MiracleArticle {
         ],
         "primordial_smoke": [
             MiracleCard(after: 4, .table("In the beginning", columns: ["Source", "It was"], rows: [["Christian Bible", "“Let there be light”"], ["The Quran", "Smoke (hot, non-transparent)"], ["Today", "Smoke-filled, light trapped"]])),
-            MiracleCard(after: 6, .versus(ArticleVersus.Side("The Quran", caption: "In the beginning it was **smoke** (Dukhaan)"), ArticleVersus.Side("What is known now", caption: "A **hot non-transparent gas**, like a smoke-filled chamber from which light could not escape"), quranic: false)),
+            MiracleCard(after: 6, .versus(ArticleVersus.Side("The Quran", caption: "In the beginning it was **smoke** (Dukhān)"), ArticleVersus.Side("What is known now", caption: "A **hot non-transparent gas**, like a smoke-filled chamber from which light could not escape"), quranic: false)),
         ],
         "sinkhole": [
             MiracleCard(after: 4, .stats([ArticleStat("1 m", "smallest sinkholes, in diameter and depth"), ArticleStat("600 m", "largest sinkholes, in diameter and depth")])),
@@ -321,8 +321,8 @@ extension MiracleArticle {
             MiracleCard(after: 8, .versus(ArticleVersus.Side("The Quran", caption: "**Water causes the soil to shake and rise upward**"), ArticleVersus.Side("What is known now", caption: "**Water causes soil to expand**"), quranic: false)),
         ],
         "sonic_weapons": [
-            MiracleCard(after: 5, .checklist(["SaiHa means shout or scream", "The angels shouted at Thamud, killing them all", "The people were killed by a sound wave"], title: "The key word", icon: "book.fill")),
-            MiracleCard(after: 6, .versus(ArticleVersus.Side("The Quran", caption: "The people of Thamud were **killed by a sound wave**"), ArticleVersus.Side("What is known now", caption: "Sound waves can **injure, incapacitate or even kill**"), quranic: false)),
+            MiracleCard(after: 5, .checklist(["Ṣayḥah means shout or scream", "The angels shouted at Thamūd, killing them all", "The people were killed by a sound wave"], title: "The key word", icon: "book.fill")),
+            MiracleCard(after: 6, .versus(ArticleVersus.Side("The Quran", caption: "The people of Thamūd were **killed by a sound wave**"), ArticleVersus.Side("What is known now", caption: "Sound waves can **injure, incapacitate or even kill**"), quranic: false)),
         ],
         "spider_web": [
             MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "The female form **It-takhathat** is used: the female spider builds the web"), ArticleVersus.Side("What is known now", caption: "**Only adult female spiders build webs**; males reserve their silk for mating"), quranic: false)),

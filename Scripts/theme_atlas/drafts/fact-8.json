@@ -1,0 +1,418 @@
+[
+ {
+  "theme": "sins-and-their-effects",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "A sin leaves a black spot on the heart, and stopping, seeking forgiveness and repenting polishes it clean. ['Jami` at-Tirmidhi 3334']",
+  "after": "A narration that some grade weak says a sin leaves a black spot on the heart, and stopping, seeking forgiveness and repenting polishes it clean. ['Jami` at-Tirmidhi 3334']",
+  "why": "Its grade is disputed (Zubair Ali Zai: weak; the others listed: good or sound) and it carries this claim alone."
+ },
+ {
+  "theme": "sins-and-their-effects",
+  "section": "The stain sin leaves on the heart",
+  "severity": "should",
+  "before": "A sin puts a black spot on the heart, the Prophet (ﷺ) said, and going back to it makes the spot grow until it covers the heart. ['Jami` at-Tirmidhi 3334']",
+  "after": "A sin puts a black spot on the heart, the Prophet (ﷺ) said in a narration that some grade weak, and going back to it makes the spot grow until it covers the heart. ['Jami` at-Tirmidhi 3334']",
+  "why": "Its grade is disputed (Zubair Ali Zai: weak; the others listed: good or sound) and it carries this claim alone."
+ },
+ {
+  "theme": "sins-and-their-effects",
+  "section": "A good deed after a bad one",
+  "severity": "minor",
+  "before": "When a man who had wrongly kissed a woman asked if the verse was for him, he answered that it was for all his followers. ['Sahih al-Bukhari 526']",
+  "after": "When a man who had wrongly kissed a woman asked if the verse was for him, the Prophet answered that it was for all his followers. ['Sahih al-Bukhari 526']",
+  "why": "'He answered' read as if the man answered himself."
+ },
+ {
+  "theme": "self-harm-and-despair",
+  "section": "This hardship will ease",
+  "severity": "should",
+  "before": "He does not charge a soul beyond what it can bear. ['2:286']",
+  "after": "He asks no more of a soul than it is able to do. ['2:286']",
+  "why": "2:286 is about what Allah asks of a person ('does not charge a soul except within its capacity'). 'Beyond what it can bear' tells someone who feels they cannot bear it that they are wrong, which the verse does not say."
+ },
+ {
+  "theme": "good-end",
+  "section": "Deeds are judged by their endings",
+  "severity": "serious",
+  "before": "He said that, as was written, a person near the Fire by his deeds may end with the deeds of Paradise and enter it, and the reverse can happen. ['Sahih al-Bukhari 6594']",
+  "after": "He said that, as was written, one near the Fire may end with the deeds of Paradise and enter it, and one near Paradise may end with those of the Fire and enter it. ['Sahih al-Bukhari 6594']",
+  "why": "'The reverse can happen' hid the hard half, which anyone who opens the hadith reads; the shown words can hold only the hopeful half, so the sentence must say both."
+ },
+ {
+  "theme": "good-end",
+  "section": "Deeds are judged by their endings",
+  "severity": "should",
+  "before": "Scholars explain a bad ending as the result of something hidden in the heart. [scholars]",
+  "after": "Scholars explain that a bad ending grows from hidden wrong and does not befall the sincere. [scholars]",
+  "why": "Alone, 'something hidden in the heart' leaves a frightened reader suspecting their own heart. The same well-known explanation says it does not happen to one who is sound within and without."
+ },
+ {
+  "theme": "harmed-for-your-faith",
+  "section": "When believers are laughed at",
+  "severity": "should",
+  "before": "He says He rewarded those who were mocked for their patience, and that they are the ones who succeed. ['23:110', '23:111']",
+  "after": "He says He rewarded, for their patience, those who were mocked, and that they are the ones who succeed. ['23:110', '23:111']",
+  "why": "It read as if they were mocked for their patience; 23:111 says they were rewarded for it."
+ },
+ {
+  "theme": "harmed-for-your-faith",
+  "section": "Patience and a gracious answer",
+  "severity": "should",
+  "before": "words Sahih al-Bukhari 3477: while he was cleaning the blood off his face and saying, \"O Allah! Forgive my nation, for they have no knowledge.\"",
+  "after": "words Sahih al-Bukhari 3477: one of the prophets whose nation had beaten him and caused him to bleed, while he was cleaning the blood off his face and saying, \"O Allah! Forgive my nation",
+  "why": "The run had lost its subject, and alone it read as words about Prophet Muhammad; he was telling of another prophet."
+ },
+ {
+  "theme": "comparing-with-others",
+  "section": "Being rich with what you have",
+  "severity": "minor",
+  "before": "words Sahih Muslim 1054: who has been provided with sufficient for his want and been made contented by Allah with what He has given him.",
+  "after": "words Sahih Muslim 1054: He Is successful who has accepted Islam, who has been provided with sufficient for his want and been made contented by Allah with what He has given him.",
+  "why": "The run began at 'who has been provided' and had lost both its subject and its point, that he is successful."
+ },
+ {
+  "theme": "seeking-knowledge",
+  "section": "Asking, and going out to learn",
+  "severity": "minor",
+  "before": "When you do not know, ask the people of the message, Allah says. ['16:43']",
+  "after": "When you do not know, ask the people of the message (those who know what was revealed), Allah says. ['16:43']",
+  "why": "'The people of the message' puzzles a new reader; its meaning is given in the same sentence."
+ },
+ {
+  "theme": "scholars-and-teaching",
+  "section": "Concealing knowledge",
+  "severity": "should",
+  "before": "words 3:187: \"You must make it clear to the people and not conceal it.\" But they threw it away behind their backs and exchanged it for a small price.",
+  "after": "words 3:187: Allah took a covenant from those who were given the Scripture, [saying], \"You must make it clear to the people and not conceal it.\" But they threw it away behind their backs",
+  "why": "The run opened in the middle of a quotation, with no sign of who was told or who threw it away."
+ },
+ {
+  "theme": "scholars-and-teaching",
+  "section": "Practising what one teaches",
+  "severity": "minor",
+  "before": "words 62:5: those who were entrusted with the Torah and then did not take it on is like that of a donkey who carries volumes [of books].",
+  "after": "words 62:5: The example of those who were entrusted with the Torah and then did not take it on is like that of a donkey who carries volumes [of books].",
+  "why": "Without 'The example of' the run was not a sentence and called the people themselves a donkey."
+ },
+ {
+  "theme": "enjoining-good",
+  "section": "A mark of the believers",
+  "severity": "should",
+  "before": "He calls the believers the best nation brought out for mankind. ['3:110']",
+  "after": "He calls the believers the best nation brought out for mankind: they enjoin right, forbid wrong and believe in Allah. ['3:110']",
+  "why": "3:110 ties the praise to what they do; left out, it read as rank by birth or name."
+ },
+ {
+  "theme": "enjoining-good",
+  "section": "A mark of the believers",
+  "severity": "minor",
+  "before": "words 22:41: if We give them authority in the land, establish prayer and give zakah and enjoin what is right and forbid what is wrong.",
+  "after": "words 22:41: those who, if We give them authority in the land, establish prayer and give zakah and enjoin what is right and forbid what is wrong.",
+  "why": "The run began at 'if' and had lost its subject."
+ },
+ {
+  "theme": "enjoining-good",
+  "section": "Whoever sees a wrong",
+  "severity": "minor",
+  "before": "Scholars say this is no leave for private people to use violence, and that it must not cause a greater harm. [scholars]",
+  "after": "Scholars say this is no leave for private people to use violence, and that stopping a wrong must not cause a greater one. [scholars]",
+  "why": "'It' had nothing clear to point to in the sentence that guards this hadith from misuse."
+ },
+ {
+  "theme": "jihad",
+  "section": "Sincerity, restraint and the leader's command",
+  "severity": "minor",
+  "before": "Do not wish to meet the enemy, the Prophet (ﷺ) said, but be patient when you do. ['Sahih al-Bukhari 3026']",
+  "after": "Do not wish to meet the enemy, the Prophet (ﷺ) said, but be patient when you meet them. ['Sahih al-Bukhari 3026']",
+  "why": "'When you do' could mean 'when you wish'."
+ },
+ {
+  "theme": "jihad",
+  "section": "Sincerity, restraint and the leader's command",
+  "severity": "should",
+  "before": "Scholars say fighting is never for private people to start. [scholars]",
+  "after": "Scholars say fighting is for a ruler to command, never for private people. [scholars]",
+  "why": "The safeguard is worded the same in every section of the theme, and 'to start' left room for joining a fight someone else started."
+ },
+ {
+  "theme": "jihad",
+  "section": "Other kinds of striving",
+  "severity": "should",
+  "before": "He told Aishah the best jihad is an accepted Hajj, and also named a word of justice to an oppressive ruler. ['Sahih al-Bukhari 1520', 'Sunan Abi Dawud 4344']",
+  "after": "He told Aishah that for women the best jihad is an accepted Hajj, and he also named a word of justice to an oppressive ruler. ['Sahih al-Bukhari 1520', 'Sunan Abi Dawud 4344']",
+  "why": "The passage limits it, '(for women)'. Without the limit it also contradicts Sahih al-Bukhari 26 one section above, where jihad comes before Hajj."
+ },
+ {
+  "theme": "martyrdom",
+  "section": "Sincerity, and asking for it",
+  "severity": "should",
+  "before": "Scholars say this is never leave to end one's life, or to fight without a ruler. [scholars]",
+  "after": "Scholars say this never permits ending one's own life. [scholars] Scholars say fighting is for a ruler to command, never for private people. [scholars]",
+  "why": "The two safeguards are now two sentences: the one on life stands alone and plain, the one on fighting is worded as in the rest of the theme."
+ },
+ {
+  "theme": "no-compulsion",
+  "section": "No compulsion in religion",
+  "severity": "should",
+  "before": "That verse came, Ibn Abbas said, when Banu an-Nadir were expelled and the Ansar would not leave their children among them. ['Sunan Abi Dawud 2682']",
+  "after": "That verse came, Ibn Abbas said, when Banu an-Nadir were expelled and the Ansar would not leave behind their children, who had been raised as Jews. ['Sunan Abi Dawud 2682']",
+  "why": "Without the children's religion, which the narration gives, the story does not show what it has to do with compulsion."
+ },
+ {
+  "theme": "prescribed-punishments",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "The Quran names penalties such as cutting the hand for theft, and lashes for unlawful sex and for false accusation. ['5:38', '24:2', '24:4']",
+  "after": "The Quran names penalties such as cutting the hand for theft, and lashes for unlawful sex by the unmarried and for false accusation. ['5:38', '24:2', '24:4']",
+  "why": "24:2 is limited to the unmarried, and the sections tell of stoning for the married; the opening dropped the limit and disagreed with them."
+ },
+ {
+  "theme": "prescribed-punishments",
+  "section": "The penalties the Quran names",
+  "severity": "serious",
+  "before": "words 5:33: that they be killed or crucified or that their hands and feet be cut off from opposite sides or that they be exiled from the land.",
+  "after": "words 5:33: the penalty for those who wage war against Allah and His Messenger and strive upon earth [to cause] corruption is none but that they be killed or crucified",
+  "why": "The run began 'that they be killed or crucified' with no word of whom, and alone read as an open order. The sentence beside it names all four penalties."
+ },
+ {
+  "theme": "prescribed-punishments",
+  "section": "Proof and conditions",
+  "severity": "serious",
+  "before": "Accusers who do not bring four witnesses are the liars in the sight of Allah. ['24:13']",
+  "after": "Allah says slanderers who do not produce four witnesses are the liars in His sight. ['24:13']",
+  "why": "24:13 speaks of those '[who slandered]'. As written it called anyone who reports a wrong without four witnesses a liar, which a person who was raped would read as meaning them."
+ },
+ {
+  "theme": "prescribed-punishments",
+  "section": "Proof and conditions",
+  "severity": "serious",
+  "before": "words 24:13: And when they do not produce the witnesses, then it is they, in the sight of Allah, who are the liars.",
+  "after": "words 24:13: Why did they [who slandered] not produce for it four witnesses? And when they do not produce the witnesses, then it is they, in the sight of Allah, who are the liars.",
+  "why": "The same: the run had lost 'who slandered'."
+ },
+ {
+  "theme": "prescribed-punishments",
+  "section": "Proof and conditions",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) turned away from a man until he had confessed four times, asked if he was mad and if he was married, and then ordered him stoned to death. ['Sahih al-Bukhari 6820']",
+  "after": "The Prophet (ﷺ) turned away from a man until he had confessed unlawful sex four times, asked if he was mad and if he was married, and then ordered him stoned to death. ['Sahih al-Bukhari 6820']",
+  "why": "It did not say what he had confessed, so the penalty stood without its cause."
+ },
+ {
+  "theme": "prescribed-punishments",
+  "section": "Turning away, concealing and pardoning",
+  "severity": "should",
+  "before": "The Prophet told people to forgive penalties among themselves, since any he heard of had to be carried out. ['Sunan Abi Dawud 4376']",
+  "after": "A narration some grade weak says to forgive penalties among yourselves, since any the Prophet heard of must be carried out. ['Sunan Abi Dawud 4376']",
+  "why": "Its grade is disputed (Zubair Ali Zai: weak; the others listed: good or sound) and it carries this claim alone."
+ },
+ {
+  "theme": "prescribed-punishments",
+  "section": "Turning away, concealing and pardoning",
+  "severity": "minor",
+  "before": "words Sunan Ibn Majah 2595: Why did you not give it to him before you brought him to me?",
+  "after": "words Sunan Ibn Majah 2595: I give my upper wrap to him in charity.” The Messenger of Allah (ﷺ) said: “Why did you not give it to him before you brought him to me?”",
+  "why": "Alone, the question did not say who gave what to whom."
+ },
+ {
+  "theme": "retaliation-and-pardon",
+  "section": "Retribution prescribed, and life in it",
+  "severity": "should",
+  "before": "He ordained an eye for an eye, and said that giving up that right is an expiation. ['5:45']",
+  "after": "For an earlier people He ordained an eye for an eye, and said that giving up that right is an expiation. ['5:45']",
+  "why": "5:45 says 'We ordained for them therein'; whom it was ordained for had been dropped."
+ },
+ {
+  "theme": "retaliation-and-pardon",
+  "section": "Retribution prescribed, and life in it",
+  "severity": "should",
+  "before": "Scholars say only a court and a ruler may carry this out, and only on the offender. [scholars]",
+  "after": "Scholars say this is for a court and a ruler, never for private people. [scholars]",
+  "why": "The safeguard is worded the same in every section of the theme; and the old wording was too sure, since jurists let the heir act with the ruler's leave."
+ },
+ {
+  "theme": "retaliation-and-pardon",
+  "section": "Pardon, and its reward with Allah",
+  "severity": "should",
+  "before": "Whenever Anas saw a case of retaliation brought to the Prophet (ﷺ), he urged pardon, and he said Allah increases the honor of one who forgives. ['Sunan Abi Dawud 4497', 'Sahih Muslim 2588']",
+  "after": "Whenever a case of retaliation was brought to the Prophet (ﷺ), Anas said, the Prophet urged pardon. ['Sunan Abi Dawud 4497'] The Prophet also said Allah increases the honor of one who forgives. ['Sahih Muslim 2588']",
+  "why": "'He urged pardon' could be Anas; each claim now carries its own number."
+ },
+ {
+  "theme": "retaliation-and-pardon",
+  "section": "Pardon, and its reward with Allah",
+  "severity": "serious",
+  "before": "(nothing)",
+  "after": "Scholars say this is for a court and a ruler, never for private people. [scholars]",
+  "why": "The section says a wrong may be repaid with its like and had no word on who may do so."
+ },
+ {
+  "theme": "retaliation-and-pardon",
+  "section": "The family's choice, and blood money",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said a killed person's relative may have the killer killed or demand blood money. ['Sunan Ibn Majah 2624']",
+  "after": "A victim's relative may have the killer killed or demand blood money, the Prophet (ﷺ) said. ['Sunan Ibn Majah 2624']",
+  "why": "Shortened to make room for the condition below."
+ },
+ {
+  "theme": "retaliation-and-pardon",
+  "section": "The family's choice, and blood money",
+  "severity": "serious",
+  "before": "For killing a believer by mistake, Allah requires freeing a believing slave, or two months' unbroken fasting for whoever cannot, and in most cases payment to the family unless they forgo it. ['4:92']",
+  "after": "Killing a believer by mistake is different: Allah requires freeing a believing slave or, failing that, two months' unbroken fasting, and paying the family unless they forgo it or are at war with you. ['4:92']",
+  "why": "'In most cases' hid the exception 4:92 states, a family at war with the Muslims."
+ },
+ {
+  "theme": "retaliation-and-pardon",
+  "section": "The family's choice, and blood money",
+  "severity": "serious",
+  "before": "Killing a believer by mistake is different: Allah requires freeing a believing slave or, failing that, two months' unbroken fasting, and paying the family unless they forgo it or are at war with you. ['4:92'] A victim's relative may have the killer killed or demand blood money, the Prophet (ﷺ) said. ['Sunan Ibn Majah 2624'] Scholars say this is for a court and a ruler, never for private people. [scholars]",
+  "after": "A victim's relative may have the killer killed or demand blood money, the Prophet (ﷺ) said. ['Sunan Ibn Majah 2624'] Scholars say this is for a court and a ruler, never for private people. [scholars] Killing a believer by mistake is different: Allah requires freeing a believing slave or, failing that, two months' unbroken fasting, and paying the family unless they forgo it or are at war with you. ['4:92']",
+  "why": "Read straight after the ruling on killing by mistake, 'may have the killer killed' told someone who killed by accident (a car crash is among the questions asked) that they may be put to death. The deliberate case now comes first, with its safeguard, and the mistake is said to be different."
+ },
+ {
+  "theme": "retaliation-and-pardon",
+  "section": "No more than the like of it",
+  "severity": "serious",
+  "before": "Punish with no more than the like of the harm done to you, Allah says, and patience is better. ['16:126']",
+  "after": "If you punish, do so with no more than the like of the harm done to you, Allah says, and patience is better. ['16:126']",
+  "why": "16:126 begins 'if you punish'. Without the 'if' it was an open order to punish."
+ },
+ {
+  "theme": "retaliation-and-pardon",
+  "section": "No more than the like of it",
+  "severity": "serious",
+  "before": "words 16:126: punish with an equivalent of that with which you were harmed. But if you are patient - it is better for those who are patient.",
+  "after": "words 16:126: if you punish [an enemy, O believers], punish with an equivalent of that with which you were harmed. But if you are patient - it is better for those who are patient.",
+  "why": "The run was cut after the 'if' and began 'punish with'."
+ },
+ {
+  "theme": "martyrdom",
+  "section": "The martyr's reward",
+  "severity": "minor",
+  "before": "words 4:69: those will be with the ones upon whom Allah has bestowed favor of the prophets, the steadfast affirmers of truth, the martyrs and the righteous.",
+  "after": "words 4:69: whoever obeys Allah and the Messenger - those will be with the ones upon whom Allah has bestowed favor of the prophets, the steadfast affirmers of truth, the martyrs and the righteous.",
+  "why": "The run had lost its condition, obeying Allah and the Messenger."
+ },
+ {
+  "theme": "sanctity-of-life",
+  "section": "One life as all mankind",
+  "severity": "minor",
+  "before": "Scholars say that such a case is for a court and a ruler, never for private people. [scholars]",
+  "after": "Scholars say this is for a court and a ruler, never for private people. [scholars]",
+  "why": "The safeguard is worded the same in every section of the theme."
+ },
+ {
+  "theme": "sanctity-of-life",
+  "section": "The weight of unlawful killing",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said the first cases judged between people will be bloodshed, and the end of the world is less to Allah than killing a Muslim. ['Sahih al-Bukhari 6864', \"Sunan an-Nasa'i 3987\"]",
+  "after": "The Prophet (ﷺ) said bloodshed is judged first on the Day of Resurrection, and the end of the world is less to Allah than killing a Muslim. ['Sahih al-Bukhari 6864', \"Sunan an-Nasa'i 3987\"]",
+  "why": "It did not say that this judging is on the Day of Resurrection."
+ },
+ {
+  "theme": "sanctity-of-life",
+  "section": "The weight of unlawful killing",
+  "severity": "should",
+  "before": "words Sahih al-Bukhari 2766: to kill the life which Allah has forbidden except for a just cause, (according to Islamic law)",
+  "after": "words Sahih al-Bukhari 2766: To join others in worship along with Allah, to practice sorcery, to kill the life which Allah has forbidden except for a just cause, (according to Islamic law)",
+  "why": "The run began 'to kill the life which Allah has forbidden', with no sign that it was naming a sin. The word 'sins' is too far back to reach; its two neighbours in the list show what it is."
+ },
+ {
+  "theme": "sanctity-of-life",
+  "section": "Blood, wealth and honour are sacred",
+  "severity": "should",
+  "before": "He named three exceptions: retribution for murder, a married person's adultery, and one who leaves Islam and the Muslims. ['Sahih al-Bukhari 6878']",
+  "after": "He named three cases where a Muslim's blood may be shed: retribution for murder, a married person's adultery, and leaving Islam and the Muslims. ['Sahih al-Bukhari 6878']",
+  "why": "'Exceptions' did not say that these are cases of being put to death, and could be read as exceptions for wealth and honor too."
+ },
+ {
+  "theme": "sanctity-of-life",
+  "section": "No killing on suspicion",
+  "severity": "should",
+  "before": "Asked if he should be given time until four witnesses are brought, he said yes. ['Sunan Abi Dawud 4533']",
+  "after": "Asked if the husband should give the man time until he brings four witnesses, he said yes. ['Sunan Abi Dawud 4533']",
+  "why": "It was not clear who was to be given time, or by whom."
+ },
+ {
+  "theme": "sanctity-of-life",
+  "section": "No killing on suspicion",
+  "severity": "minor",
+  "before": "Scholars say any punishment is for a court and a ruler, never for a husband, a family or any private person. [scholars]",
+  "after": "Scholars say this is for a court and a ruler, never for private people. [scholars]",
+  "why": "The safeguard is worded the same in every section of the theme."
+ },
+ {
+  "theme": "people-of-lut",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "Allah also tells those who have wronged themselves not to despair of His mercy, for He forgives all sins. ['39:53']",
+  "after": "Allah tells those who have wronged themselves not to despair of His mercy. ['39:53'] Scholars say the act is condemned, not a feeling that is not acted on. [scholars]",
+  "why": "The opening stands alone for many readers, and it left a person who only feels an attraction to think the stones were for them."
+ },
+ {
+  "theme": "people-of-lut",
+  "section": "Lūṭ's call and what he condemned",
+  "severity": "serious",
+  "before": "Scholars explain that what is condemned is the act, not a feeling that a person does not act on. [scholars]",
+  "after": "Scholars say the act is condemned, not a feeling that is not acted on. [scholars] Scholars say no private person may harm anyone over this. [scholars]",
+  "why": "Nothing in the theme said that no one may be harmed over this; the sentence on the act is worded as in the opening so that the app shows it once."
+ },
+ {
+  "theme": "people-of-lut",
+  "section": "Their end, and who was saved",
+  "severity": "minor",
+  "before": "He makes the wife of Lut an example of those who disbelieved: being under a righteous servant of His did not avail her. ['66:10']",
+  "after": "He makes the wife of Lut an example of those who disbelieved: being married to a righteous servant of His did not avail her. ['66:10']",
+  "why": "'Being under' a man is not plain English and reads as subjection."
+ },
+ {
+  "theme": "people-of-lut",
+  "section": "Their end, and who was saved",
+  "severity": "serious",
+  "before": "(nothing)",
+  "after": "Scholars say no private person may harm anyone over this. [scholars]",
+  "why": "The section tells of stones sent by Allah and may be shown alone; nothing may read as leave for a person to do the same."
+ },
+ {
+  "theme": "people-of-lut",
+  "section": "The narrations about their deed",
+  "severity": "should",
+  "before": "(nothing)",
+  "after": "Scholars say no private person may harm anyone over this. [scholars]",
+  "why": "The same safeguard, for when this section is shown alone."
+ },
+ {
+  "theme": "jihad",
+  "section": "Sincerity, restraint and the leader's command",
+  "severity": "minor",
+  "before": "Asked about fighting for booty, fame or show, he said that whoever fights for Allah's word to be supreme fights in His cause. ['Sahih al-Bukhari 2810']",
+  "after": "Asked about fighting for booty or fame, he said whoever fights for Allah's word to be supreme fights in His cause. ['Sahih al-Bukhari 2810']",
+  "why": "Shortened to make room for the safeguard; nothing false before."
+ },
+ {
+  "theme": "martyrdom",
+  "section": "Sincerity, and asking for it",
+  "severity": "minor",
+  "before": "Asked about fighting for booty, fame or show, he said that whoever fights for Allah's word to be supreme fights in His cause. ['Sahih al-Bukhari 2810']",
+  "after": "Asked about fighting for booty or fame, he said whoever fights for Allah's word to be supreme fights in His cause. ['Sahih al-Bukhari 2810']",
+  "why": "Shortened to make room for the safeguard; nothing false before."
+ },
+ {
+  "theme": "sanctity-of-life",
+  "section": "One life as all mankind",
+  "severity": "should",
+  "before": "Allah decreed that killing a soul, unless for a soul or for corruption in the land, is like killing all mankind, and saving one is like saving all. ['5:32']",
+  "after": "Allah decreed upon the Children of Israel that killing a soul, unless for a soul or for corruption in the land, is like killing all mankind, and saving one is like saving all. ['5:32']",
+  "why": "5:32 says for whom it was decreed, and critics quote it for leaving this out; the opening said it, the section did not."
+ },
+ {
+  "theme": "seeking-knowledge",
+  "section": "Seeking it for Allah's sake",
+  "severity": "should",
+  "before": "words Sunan Abi Dawud 3664: but he acquires it only to get some worldly advantage, he will not experience the arf, i.e. the fragrance, of Paradise.",
+  "after": "words Sunan Abi Dawud 3664: If anyone acquires knowledge that should be sought seeking the Face of Allah, but he acquires it only to get some worldly advantage, he will not experience the arf, i.e. the fragrance, of Paradise.",
+  "why": "The run had lost its limit, 'knowledge that should be sought seeking the Face of Allah'. Alone it told anyone who studies for a living that Paradise is lost to them."
+ }
+]

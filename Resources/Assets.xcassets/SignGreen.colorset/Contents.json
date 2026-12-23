@@ -23,9 +23,9 @@
         "color-space" : "srgb",
         "components" : {
           "alpha" : "1.000",
-          "blue" : "0x7A",
-          "green" : "0xC2",
-          "red" : "0x3F"
+          "blue" : "0x68",
+          "green" : "0xA9",
+          "red" : "0x2F"
         }
       },
       "idiom" : "universal"
@@ -35,9 +35,9 @@
         "color-space" : "srgb",
         "components" : {
           "alpha" : "1.000",
-          "blue" : "0x7A",
-          "green" : "0xC2",
-          "red" : "0x3F"
+          "blue" : "0x68",
+          "green" : "0xA9",
+          "red" : "0x2F"
         }
       },
       "idiom" : "watch"
