@@ -214,7 +214,7 @@ struct TajweedLessonDetailView: View {
                             .foregroundColor(accent)
                             .padding(.horizontal, 11)
                             .padding(.vertical, 5)
-                            .background(Capsule().fill(accent.opacity(0.13)))
+                            .background(ChipShape(.caption).fill(accent.opacity(0.13)))
                     }
                     if !card.trigger.isEmpty { ruleLine(String(localized: "When"), card.trigger.localizedDisplay, systemImage: "arrow.triangle.branch") }
                     if !card.action.isEmpty { ruleLine(String(localized: "Do"), card.action.localizedDisplay, systemImage: "ear") }

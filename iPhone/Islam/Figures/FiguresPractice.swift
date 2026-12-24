@@ -23,7 +23,7 @@ extension ArticleFigures {
         "rakahDots": ArticleFigure("Seventeen rakʿah a day", .dots(FigureDots(groups: [.init("Fajr", 2, 3), .init("Dhuhr", 4, 2), .init("Asr", 4, 0), .init("Maghrib", 3, 6), .init("Isha", 4, 4)], across: 17))),
         "fiftyToFive": ArticleFigure("Fifty made five", note: "They are five and they are fifty: each prayer counts as ten (Ṣaḥīḥ al-Bukhārī 349).", .dots(FigureDots(groups: [.init("The prayers we pray", 5, 1), .init("Lifted, with their reward kept", 45, 7)], across: 25))),
         "fastDay": ArticleFigure("A day of fasting", note: example, .ring(FigureRing(kind: .day, parts: [
-            .init("Suḥūr", h(3.75), h(5), 5, "Eat near its end"), .init("Fasting", h(5), h(18.17), 2, "From true dawn to sunset"), .init("Iftār", h(18.17), h(19), 0, "Hurry to break it"), .init("Night prayer", h(20), h(27), 4, "Tarāwīḥ"),
+            .init("Suḥūr", h(3.75), h(5), 5, "Eat near its end"), .init("Fasting", h(5), h(18.17), 2, "From true dawn to sunset"), .init("Ifṭār", h(18.17), h(19), 0, "Hurry to break it"), .init("Night prayer", h(20), h(27), 4, "Tarāwīḥ"),
         ], center: "Dawn to\nsunset"))),
         "fastYear": ArticleFigure("The fasts of the year", note: "The two ʿĪds and the three days after ʿĪd al-Aḍḥā are not for fasting.", .ring(FigureRing(kind: .year, parts: [
             FigureRing.days("ʿĀshūrāʾ", 1, 9, 10, 1, "The 10th of Muḥarram, with the 9th"), FigureRing.month("Shaʿbān", 8, 3, "He \u{FDFA} fasted most of it"), FigureRing.month("Ramaḍān", 9, 2, "The obligation"), FigureRing.days("Six of Shawwāl", 10, 2, 30, 5, "Any six days of it"), FigureRing.days("The day of ʿArafah", 12, 1, 9, 0, "The 9th, and the days before it"),
@@ -164,7 +164,7 @@ extension ArticleFigures {
             .init("hand.raised.fill", "Stop", "Leave the sin now", paint: 0), .init("heart.fill", "Regret", "For Allah\u{2019}s sake", paint: 6), .init("arrow.uturn.backward", "Resolve", "Not to go back", paint: 1), .init("hands.clap.fill", "Return", "What you owe to people", paint: 2),
         ], columns: 2))),
         "duaTimes": ArticleFigure("The hours a duʿāʾ is answered", .ring(FigureRing(kind: .day, parts: [
-            .init("The last third of the night", h(25.4), h(29), 4, "Ṣaḥīḥ al-Bukhārī 1145"), .init("Between adhān and iqāmah", h(12.25), h(12.75), 2, "At every prayer (Jāmiʿ at-Tirmidhī 212)"), .init("The end of Friday", h(17), h(18.17), 0, "Sunan Abī Dāwūd 1048"), .init("At iftār", h(18.17), h(18.6), 5, "When a fasting person breaks the fast"),
+            .init("The last third of the night", h(25.4), h(29), 4, "Ṣaḥīḥ al-Bukhārī 1145"), .init("Between adhān and iqāmah", h(12.25), h(12.75), 2, "At every prayer (Jāmiʿ at-Tirmidhī 212)"), .init("The end of Friday", h(17), h(18.17), 0, "Sunan Abī Dāwūd 1048"), .init("At ifṭār", h(18.17), h(18.6), 5, "When a fasting person breaks the fast"),
         ], center: "Ask Him"))),
         "ruqyahSteps": ArticleFigure("Ruqyah on yourself", .steps(FigureSteps(steps: [
             .init("heart.fill", "Rely", "The cure is from Allah", paint: 1), .init("hands.sparkles.fill", "Palms together", "Recite the last three sūrahs", times: 3, paint: 2), .init("wind", "Blow lightly", "Into them", paint: 7), .init("hand.raised.fill", "Wipe", "Over the body", paint: 3), .init("text.bubble.fill", "Where it hurts", "Bismi llāh, then his \u{FDFA} words", paint: 0), .init("repeat", "Again", "Morning and evening", paint: 5),

@@ -260,7 +260,7 @@ final class RakahTrackerLinkStoreTests: XCTestCase {
         settings.travelingMode = false
         settings.setTrackerExempt(false, on: day)
         settings.setWholeDay(nil, on: day)
-        UserDefaults.standard.removeObject(forKey: Self.seenKey)
+        UserDefaults.standard.clearForTest(Self.seenKey)
     }
 
     override func tearDown() async throws {

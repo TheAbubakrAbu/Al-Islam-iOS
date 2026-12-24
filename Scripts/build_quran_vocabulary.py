@@ -176,7 +176,8 @@ def load_tsv() -> dict[str, tuple[str, str]]:
 def uthmani(text: str) -> str:
     """A QUL dictionary form in the mushaf's marks, changed mark by mark only: the Uthmani sukoon,
     hamzatul wasl on a word-initial bare alif, and yaa (not alif maqsurah) inside a word or after
-    a kasra."""
+    a kasra. The ىٰ of مُزۡجَىٰة stays: the mushaf writes that alif so. (`build_qul_packs.py` spells the
+    word card's dictionary forms with this too.)"""
     text = text.replace("\u0652", "\u06E1")
     # A shadda on the first letter is the assimilation of the word before it (ٱلنَّاس, لَّيۡسَ),
     # written before or after that letter's vowel.
@@ -198,7 +199,7 @@ def uthmani(text: str) -> str:
             nxt = text[i + 1:]
             later_letter = bool(LETTER.search(nxt))
             after_kasra = i > 0 and text[i - 1] == "\u0650"
-            if later_letter or after_kasra and not nxt.startswith("\u0670"):
+            if (later_letter or after_kasra) and not nxt.startswith("\u0670"):
                 ch = "\u064A"
         out.append(ch)
     return "".join(out)

@@ -12,8 +12,8 @@ struct WorshipDay: Equatable {
     var isExample = false
 
     var prayers: [(name: String, time: Date)] {
-        [(String(localized: "Fajr"), fajr), (String(localized: "Dhuhr"), dhuhr), (String(localized: "Asr"), asr),
-         (String(localized: "Maghrib"), maghrib), (String(localized: "Isha"), isha)]
+        [("Fajr".prayerDisplay, fajr), ("Dhuhr".prayerDisplay, dhuhr), ("Asr".prayerDisplay, asr),
+         ("Maghrib".prayerDisplay, maghrib), ("Isha".prayerDisplay, isha)]
     }
 
     static func today(_ now: Date = Date()) -> WorshipDay {

@@ -411,7 +411,7 @@ final class AppLinkTests: XCTestCase {
     /// never move; every dhikr has its own id and names where it comes from.
     func testTheDhikrListKeepsItsOrderAndCitesEachOne() {
         XCTAssertEqual(Array(commonDhikrItems.prefix(9)).map(\.transliteration), [
-            "Subḥāna llāh", "Al-ḥamdu li-llāh", "Allahu Akbar", "Lā ilāha illā llāh", "Astaghfiru llāh",
+            "Subḥāna llāh", "Al-ḥamdu li-llāh", "Allāhu akbar", "Lā ilāha illā llāh", "Astaghfiru llāh",
             "Lā ḥawla wa-lā quwwata illā bi-llāh", "Subḥāna llāhi wa-bi-ḥamdihi, subḥāna llāhi l-ʿaẓīm",
             "Allāhumma ṣalli ʿalā muḥammadin wa-ʿalā āli muḥammad",
             "Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd, wa-huwa ʿalā kulli shayʾin qadīr",

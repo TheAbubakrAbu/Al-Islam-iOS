@@ -57,6 +57,9 @@ import sys
 import tempfile
 import zipfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from build_quran_vocabulary import uthmani  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = ROOT.parent / "Quran-Tajweed-Engine" / "sources"
 QUL = SOURCES / "QUL"
@@ -247,6 +250,17 @@ def parse_key(key: str) -> tuple[int, int] | None:
 
 # MARK: - Morphology
 
+# The one dictionary form the source types with an alif the mushaf writes as a dagger.
+DICTIONARY_FORMS = {"صَىٰحِب": "صَٰحِب"}
+
+
+def dictionary_form(text: str) -> str:
+    """A dictionary form in the mushaf's own marks: the source types ordinary ones (ضِعْف, اسْتَطَاعَ, آدَم, فِى), and
+    the word card draws them in the mushaf's face, where ْ is the sign of a silent letter."""
+    text = DICTIONARY_FORMS.get(text, text)
+    return uthmani(text)
+
+
 def normalize_root(letters: str) -> str:
     """"ث   و   ي" and "ض ف د ع" both come out as single-spaced letters."""
     return " ".join(letters.split())
@@ -407,7 +421,7 @@ def build_morphology(order: list[str], texts: dict[str, str], positions: Positio
     return {
         "v": 1,
         "roots": [[normalize_root(row[1]), row[2] or ""] for row in root_rows],
-        "lemmas": [[row[1], row[2] or ""] for row in lemma_rows],
+        "lemmas": [[dictionary_form(row[1]), row[2] or ""] for row in lemma_rows],
         "r": by_surah(per_token_root),
         "l": by_surah(per_token_lemma),
     }

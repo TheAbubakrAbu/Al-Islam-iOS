@@ -28,7 +28,9 @@
    "Holy Trinity",
    "Jesus healed the blind",
    "Jesus born without a father",
-   "Jesus made a bird from clay"
+   "Jesus made a bird from clay",
+   "Jesus",
+   "will Jesus come back"
   ],
   "facets": [
    {
@@ -76,6 +78,13 @@
      "4:157",
      "4:158",
      "3:55"
+    ]
+   },
+   {
+    "label": "His return before the Hour",
+    "key": [
+     "Sahih al-Bukhari 3448",
+     "43:61"
     ]
    },
    {
@@ -230,8 +239,10 @@
      "6:79",
      "6:75",
      "6:76",
+     "6:77",
      "6:78",
-     "6:83"
+     "6:83",
+     "16:120"
     ]
    },
    {
@@ -553,6 +564,7 @@
     "key": [
      "54:10",
      "71:28",
+     "11:36",
      "71:26",
      "71:27"
     ]
@@ -628,7 +640,8 @@
      "3:45",
      "19:17",
      "19:19",
-     "19:20"
+     "19:20",
+     "19:21"
     ]
    },
    {
@@ -639,6 +652,7 @@
      "19:27",
      "19:28",
      "19:29",
+     "19:30",
      "Sahih Muslim 2135"
     ]
    },
@@ -1165,7 +1179,8 @@
     "label": "What the Prophet said of them",
     "key": [
      "Sahih Muslim 2380a",
-     "Sahih al-Bukhari 3402"
+     "Sahih al-Bukhari 3402",
+     "18:82"
     ]
    }
   ],
@@ -1392,6 +1407,7 @@
      "7:65",
      "11:52",
      "46:21",
+     "26:124",
      "26:126"
     ]
    },

@@ -673,7 +673,7 @@ struct AdhanView: View {
             case .homeLocation:
                 MapView(choosingPrayerTimes: false)
                     .environmentObject(settings)
-                    .smallMediumSheetPresentation()
+                    .smallMediumSheetPresentation(startLarge: true)
                     .onDisappear { AppReviewManager.shared.notePause() }
             case .rakaahGuide:
                 RakaahGuideSheet()
@@ -2002,6 +2002,9 @@ private struct CurrentLocationRow: View {
         return live.currentAltitude
     }
 
+    /// Both lines' words begin at one edge: the mountains are twice as wide as the globe.
+    private static let readoutSymbolWidth: CGFloat = 20
+
     /// The device's actual latitude/longitude, and its elevation when the fix carries one, shown under
     /// the location (city) only while the big Qibla compass is expanded - a precise readout of "where
     /// you actually are" beneath the resolved place name.
@@ -2020,13 +2023,14 @@ private struct CurrentLocationRow: View {
                     Image(systemName: "globe")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(settings.adhanInk(.place))
+                        .frame(width: Self.readoutSymbolWidth)
 
                     // Wraps rather than shrinking below the elevation line under it (2026-12-10).
                     Text(formatCoordinates(latitude: loc.latitude, longitude: loc.longitude))
                         .font(.caption2)
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
+                        .foregroundStyle(Color.primary.opacity(0.75))
+                        .lineLimit(4)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -2035,19 +2039,22 @@ private struct CurrentLocationRow: View {
                         Image(systemName: NewerSymbol.named("mountain.2.fill"))
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(settings.adhanInk(.place))
+                            .frame(width: Self.readoutSymbolWidth)
 
                         Text(formatElevation(metres: altitude.metres))
                             .font(.caption2)
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
+                            .foregroundStyle(Color.primary.opacity(0.75))
+                            .lineLimit(4)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 10)
             .padding(.vertical, 8)
-            .conditionalGlassEffect()
+            // A card's corners, not a capsule's (Abu, 2026-12-23: "this should be rectangular rather than
+            // round"): around three lines the capsule curved in on the words.
+            .conditionalGlassEffect(rectangle: true, cornerRadius: WatchMetric.pick(14, watch: 10))
             .padding(.leading, 2)
             .padding(.top, 8)
             #if os(iOS)

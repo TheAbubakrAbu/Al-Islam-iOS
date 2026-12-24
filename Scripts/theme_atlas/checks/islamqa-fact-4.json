@@ -1,0 +1,488 @@
+[
+ {
+  "theme": "combining-prayers",
+  "section": "In Madinah without fear or journey",
+  "old": "The stronger view is that someone at home may join them for real hardship, such as sickness or soaking rain, but not without a reason.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "The stronger view is that someone not traveling may join them only for real hardship, such as sickness, or soaking rain when praying at the mosque.",
+    "refs": [],
+    "src": [
+     "197798",
+     "97844",
+     "31172"
+    ]
+   }
+  ],
+  "why": "31172: \"With regard to joining the prayers at home for the reason mentioned [rain], that is not permissible\"; \"someone at home ... soaking rain\" reads as leave to do exactly that.",
+  "add_passages": []
+ },
+ {
+  "theme": "congregational-prayer",
+  "section": "Coming when the call is heard",
+  "old": "The stronger view is that praying in congregation is a duty on men who are able; many scholars call it a strong sunnah.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "The stronger view is that men who are able must pray in congregation in the mosque; many scholars call it a strong sunnah.",
+    "refs": [],
+    "src": [
+     "40113",
+     "120"
+    ]
+   }
+  ],
+  "why": "The mosque is left out. 40113: \"obligatory for healthy men in the mosque ... not permissible ... to pray in his house even if he prays in congregation with his family\".",
+  "add_passages": []
+ },
+ {
+  "theme": "congregational-prayer",
+  "section": "opening",
+  "old": "The stronger view is that it is a duty on men who are able.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "The stronger view is that men who are able must pray it in the mosque; many scholars call it a strong sunnah.",
+    "refs": [],
+    "src": [
+     "40113",
+     "8918"
+    ]
+   }
+  ],
+  "why": "Same gap as in \"Coming when the call is heard\": 40113 says in the mosque, not only in a group; and the opening did not say that many scholars hold otherwise.",
+  "add_passages": []
+ },
+ {
+  "theme": "congregational-prayer",
+  "section": "opening",
+  "old": "The Prophet (ﷺ) said that prayer in congregation is twenty-seven times better than prayer alone, and that steps to the mosque erase sins and raise a person in rank.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The Prophet (ﷺ) said prayer in congregation is twenty-seven times better than prayer alone, and that steps to the mosque erase sins.",
+    "refs": [
+     "Sahih al-Bukhari 645",
+     "Sahih Muslim 666"
+    ],
+    "src": []
+   }
+  ],
+  "why": "Only shortened, so that the opening stays within 45 words with the sentence above. Skip it if length does not matter.",
+  "add_passages": []
+ },
+ {
+  "theme": "what-breaks-wudu",
+  "section": "opening",
+  "old": "The stronger view is that deep sleep and eating camel meat break it too, while light sleep and touching one's spouse do not.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that deep sleep and camel meat break it too, not light sleep or touching a spouse; many scholars differ.",
+    "refs": [
+     "Sahih Muslim 360a",
+     "Jami` at-Tirmidhi 96",
+     "Sunan Abi Dawud 200",
+     "Sunan Abi Dawud 179"
+    ],
+    "src": [
+     "36889",
+     "7103",
+     "2178"
+    ]
+   }
+  ],
+  "why": "The opening does not tell the reader that most scholars disagree about camel meat. 7103: \"This view has stronger evidence even though the majority follow the opposite\".",
+  "add_passages": []
+ },
+ {
+  "theme": "what-breaks-wudu",
+  "section": "Sleep and dozing",
+  "old": "The stronger view is that only sleep so deep you would not notice passing wind breaks wudu, whatever your position.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that only sleep too deep to notice passing wind breaks wudu; many scholars also go by position.",
+    "refs": [
+     "Jami` at-Tirmidhi 96",
+     "Sunan Abi Dawud 200"
+    ],
+    "src": [
+     "36889"
+    ]
+   }
+  ],
+  "why": "The disagreement is gone. 36889 gives sitting firmly as the test of \"the Hanafis and Shafi'is\", and sitting or standing as that of the Hanbalis.",
+  "add_passages": []
+ },
+ {
+  "theme": "what-breaks-wudu",
+  "section": "Discharge and touching the private part",
+  "old": "The stronger view is that only touching with desire breaks wudu, though wudu is always safer.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that only touching with desire breaks wudu; many scholars say any touch does, so wudu is safer.",
+    "refs": [],
+    "src": [
+     "82759"
+    ]
+   }
+  ],
+  "why": "The other view is not told. 82759 calls this \"the third opinion\"; the site's own list on 14321 has \"Touching one's penis\" as breaking wudu with no condition.",
+  "add_passages": []
+ },
+ {
+  "theme": "what-breaks-wudu",
+  "section": "Discharge and touching the private part",
+  "old": "On touching it, one narration says to make wudu, and another says that it is only a part of the body.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "On touching it, one narration says to make wudu; another calls it only a part of the body.",
+    "refs": [
+     "Sunan Abi Dawud 181",
+     "Sunan Abi Dawud 182"
+    ],
+    "src": []
+   }
+  ],
+  "why": "Only shortened, to make room for the sentence above.",
+  "add_passages": []
+ },
+ {
+  "theme": "what-breaks-wudu",
+  "section": "Touching or kissing a spouse",
+  "old": "The stronger view is that \"contacted women\" in the verse means intercourse, so touching a spouse does not break wudu unless fluid comes out.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that \"contacted women\" in the verse means intercourse, so touch alone does not break wudu; many scholars hold that it does.",
+    "refs": [
+     "4:43"
+    ],
+    "src": [
+     "2178",
+     "14321"
+    ]
+   }
+  ],
+  "why": "The disagreement is gone. 2178: \"The scholars differ as to whether touching one's wife directly breaks a man's wudu\"; the Shafi'is say it does, the Malikis and Hanbalis when there is desire.",
+  "add_passages": []
+ },
+ {
+  "theme": "tayammum",
+  "section": "If water is found after praying",
+  "old": "The stronger view is that a resident does not repeat it either, if water could not be found.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that a resident who looked and could not find water does not repeat it either.",
+    "refs": [],
+    "src": [
+     "40204",
+     "615640"
+    ]
+   }
+  ],
+  "why": "615640: \"If you did tayammum when you could have looked for water in the place where you were, or you could have bought it ... you must repeat that prayer\". 379113 is about a sick man; 40204 says such prayers \"are valid by virtue of the Tayammum he did when water was not available\".",
+  "add_passages": []
+ },
+ {
+  "theme": "wiping-over-socks",
+  "section": "The time limit",
+  "old": "The stronger view is that this limit is binding, counted from the first wiping.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Most scholars hold this limit binding; the stronger view counts it from the first wiping.",
+    "refs": [],
+    "src": [
+     "9640",
+     "12796"
+    ]
+   }
+  ],
+  "why": "Too weak for the limit itself: only the starting point is widely disputed (9640: \"This period starts from the first time one wipes over the socks\"). \"Most scholars\" is general knowledge, not a line on the page.",
+  "add_passages": []
+ },
+ {
+  "theme": "menstruation",
+  "section": "When it ends, and other bleeding",
+  "old": "The stronger view is that this is the limit; once bleeding stops, she washes and prays.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that this is the most; she washes and prays then, or sooner if the bleeding stops.",
+    "refs": [],
+    "src": [
+     "10488",
+     "50308"
+    ]
+   }
+  ],
+  "why": "A woman still bleeding on day 41 would read that she must wait for it to stop. 10488 is titled \"Maximum period for nifaas is 40 days\"; 50308 has her stop praying forty days \"unless she sees that she has become pure before that\".",
+  "add_passages": []
+ },
+ {
+  "theme": "menstruation",
+  "section": "When it ends, and other bleeding",
+  "old": "Umm Atiyyah said that after purification they did not count brown or yellow discharge as menses.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Umm Atiyyah said they did not count brown or yellow discharge after purification.",
+    "refs": [
+     "Sahih al-Bukhari 326",
+     "Sunan Abi Dawud 307"
+    ],
+    "src": []
+   }
+  ],
+  "why": "Only shortened, to make room for the sentence above.",
+  "add_passages": []
+ },
+ {
+  "theme": "prayer-times",
+  "section": "Times when prayer is not offered",
+  "old": "The stronger view is that missed prayers, and prayers with a cause such as greeting the mosque, may still be offered then.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Most scholars allow a missed prayer then; the stronger view is that a prayer with a cause, such as greeting the mosque, is allowed too.",
+    "refs": [
+     "Sahih al-Bukhari 597"
+    ],
+    "src": [
+     "20013",
+     "109254"
+    ]
+   }
+  ],
+  "why": "Two different cases were given one strength. 20013 on the missed prayer: \"This is the view of the majority of scholars\"; 109254 on prayers with a cause: \"the more correct of the two scholarly opinions\".",
+  "add_passages": []
+ },
+ {
+  "theme": "prayer-of-the-sick",
+  "section": "The Prophet praying seated",
+  "old": "The stronger view is to sit behind an imam who begins seated, as he told them to, and to stand if he began standing.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Many scholars have people stand behind a seated imam; the stronger view is to sit, as he told them to, unless the imam began standing.",
+    "refs": [
+     "Sahih al-Bukhari 688"
+    ],
+    "src": [
+     "11465"
+    ]
+   }
+  ],
+  "why": "The disagreement is gone, and it is a wide one: the Hanafis and Shafi'is have them stand, because the people stood in his last illness (al-Humaydi's note under Bukhari 689 says so). 11465 gives only its own view.",
+  "add_passages": []
+ },
+ {
+  "theme": "leading-the-prayer",
+  "section": "Following the imām, standing or seated",
+  "old": "The stronger view is to sit behind one who begins seated, as he said, and otherwise to stand.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Behind one who begins seated, the stronger view is to sit, as he said; many scholars have people stand.",
+    "refs": [
+     "Sahih al-Bukhari 689"
+    ],
+    "src": [
+     "11465"
+    ]
+   }
+  ],
+  "why": "Same gap as in prayer-of-the-sick, \"The Prophet praying seated\"; the two should tell the same story. 11465: \"If the imam starts praying sitting down, then the people behind him should pray sitting down\".",
+  "add_passages": []
+ },
+ {
+  "theme": "mosques",
+  "section": "The three mosques",
+  "old": "The stronger view is that this rules out setting out just to visit a grave, not ordinary travel.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that this rules out a journey made only to visit a grave, which many scholars allow, not ordinary travel.",
+    "refs": [
+     "Sahih al-Bukhari 1189"
+    ],
+    "src": [
+     "10011",
+     "87846"
+    ]
+   }
+  ],
+  "why": "The disagreement is gone, and readers may judge people who travel to a grave. 10011: \"according to the more correct of the two scholarly opinions\".",
+  "add_passages": []
+ },
+ {
+  "theme": "how-to-pray",
+  "section": "How the Prophet stood, bowed and prostrated",
+  "old": "The stronger view is that the hands rest on the chest while standing, the right over the left.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that the right hand rests over the left on the chest, though many scholars place them lower.",
+    "refs": [
+     "Sahih al-Bukhari 740"
+    ],
+    "src": [
+     "59957",
+     "13340"
+    ]
+   }
+  ],
+  "why": "The disagreement is gone. 59957 says of placing them beneath the navel: \"what is prescribed according to the well known view of the madhhab\".",
+  "add_passages": []
+ },
+ {
+  "theme": "how-to-pray",
+  "section": "How the Prophet stood, bowed and prostrated",
+  "old": "The Prophet (ﷺ) raised his hands at the opening takbir, at bowing and on rising from it, and bowed with a straight back, his hands on his knees.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The Prophet (ﷺ) raised his hands at the opening takbir, when bowing and when rising, and bowed with a straight back, hands on knees.",
+    "refs": [
+     "Sahih al-Bukhari 735",
+     "Sahih al-Bukhari 828"
+    ],
+    "src": []
+   }
+  ],
+  "why": "Only shortened, to make room for the sentence above (the section is already over 60 words).",
+  "add_passages": []
+ },
+ {
+  "theme": "missed-prayers",
+  "section": "Letting the time pass knowingly",
+  "old": "The four schools have a prayer left on purpose made up, which is safer; the stronger view is that repentance and many extra prayers replace it.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The four schools have a prayer left on purpose made up; the stronger view is that repentance and many extra prayers replace it.",
+    "refs": [],
+    "src": [
+     "111783",
+     "13664",
+     "197798"
+    ]
+   }
+  ],
+  "why": "\"which is safer\" is on none of the three pages and pulls against the view beside it. 111783: \"It is not valid for him to make it up\".",
+  "add_passages": []
+ },
+ {
+  "theme": "what-breaks-the-prayer",
+  "section": "Glancing, looking up, hands on hips",
+  "old": "The stronger view is that looking up is forbidden, yet none of these breaks the prayer while the body faces the qiblah (direction of prayer).",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The four schools call looking up disliked, the stronger view forbids it, and none of these breaks the prayer while the body faces the qiblah (direction of prayer).",
+    "refs": [],
+    "src": [
+     "119576",
+     "87749"
+    ]
+   }
+  ],
+  "why": "The view of the four schools, which stood here before, was dropped. 119576: \"the most correct (scholarly) view ... is that it is haraam, and not merely makrooh\".",
+  "add_passages": []
+ },
+ {
+  "theme": "qiblah",
+  "section": "When the direction is unknown or approximate",
+  "old": "The stronger view is that whoever tried to find it need not repeat the prayer; whoever did not try must.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that only one who did not try to find it repeats a prayer made the wrong way.",
+    "refs": [],
+    "src": [
+     "483121",
+     "101605"
+    ]
+   }
+  ],
+  "why": "A condition is missing: it has someone who did not try repeat even a prayer that was right. 101605: \"if he gets it right he does not have to repeat it, according to the correct opinion\".",
+  "add_passages": []
+ },
+ {
+  "theme": "prostration-of-recitation",
+  "section": "Some of the verses of prostration",
+  "old": "The stronger view is that there are fifteen such verses, two of them in Surah al-Hajj.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Most scholars count fourteen; the stronger view is that there are fifteen such verses, two of them in Surah al-Hajj.",
+    "refs": [],
+    "src": [
+     "5126"
+    ]
+   }
+  ],
+  "why": "The usual count is not told, and many printed mushafs mark it. The Hanafis, Shafi'is and Hanbalis count fourteen, the Malikis eleven; 5126 itself says scholars agreed only on the first ten.",
+  "add_passages": []
+ },
+ {
+  "theme": "sutrah",
+  "section": "What cuts the prayer and what does not",
+  "old": "The stronger view is that passing breaks the prayer of one alone or leading, though lying there does not; many scholars say \"cut\" means distracting.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that passing breaks the prayer of one alone or leading, though lying there does not; most scholars say \"cut\" means distracting.",
+    "refs": [],
+    "src": [
+     "118153",
+     "3404"
+    ]
+   }
+  ],
+  "why": "\"many\" is too weak: Abu Hanifah, Malik, al-Shafi'i and most scholars hold that nothing passing breaks the prayer (al-Nawawi's commentary on Sahih Muslim 510; from general knowledge, not on the two pages).",
+  "add_passages": []
+ },
+ {
+  "theme": "irregular-bleeding-and-nifas",
+  "section": "Telling the two apart",
+  "old": "The stronger view is to go by her usual days, then by the blood itself, then by six or seven days.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is to go by her usual days; without those, by the blood itself; failing that, by six or seven days.",
+    "refs": [
+     "Sunan Abi Dawud 274",
+     "Sunan an-Nasa'i 215",
+     "Sunan Abi Dawud 287"
+    ],
+    "src": [
+     "68818"
+    ]
+   }
+  ],
+  "why": "\"then ... then\" reads as three steps in a row. 68818: \"There are three cases for Istihadah\", one for each kind of woman.",
+  "add_passages": []
+ },
+ {
+  "notes": [
+   "Where the app now follows IslamQA against most scholars or the schools, in this file: camel meat, wiping the turban, touch below the navel during menstruation, touching a spouse, leaving prayer altogether, a prayer left on purpose, congregation as a duty, sitting behind a seated imam, hands on the chest, prayers with a cause at the forbidden times, what cuts the prayer, repeating a prayer made alone behind the row. Each is now worded with the other view beside it, but the owner should know the list.",
+   "Three words about numbers in my changes rest on general knowledge, not on a page I opened: \"most scholars\" for the binding limit on socks, \"most scholars count fourteen\" for the verses of prostration, and \"most scholars\" on what cuts the prayer. \"Many scholars\" for the seated imam is also not on 11465.",
+   "ibrahim, \"The star, the moon and the sun\": 1930 only says Ibrahim \"rebuked his people for worshipping heavenly bodies, the sun and moon\". The sentence stands on 6:83 and 16:120. One search found no better page. Some early commentators read the passage as his own searching.",
+   "tayammum, \"How the Prophet showed it\": 21074 describes one strike and the backs of the hands, but never says \"not to the elbows\". The Hanafis and Shafi'is hold two strikes, up to the elbows. One search found no page that weighs the two. Bukhari 338 carries the sentence, so I left it.",
+   "shortening-prayer, \"How far and how long a stay\": eighty kilometers is given on 82658 as the Standing Committee's view, not as that of most scholars. The three miles in the first sentence was the start of a longer trip, and the ten days in Makkah were four settled days (60358); a reader may find them at odds with the rule that follows.",
+   "how-to-pray, raising the hands: the old text said scholars differ on when they are raised, and Jami` at-Tirmidhi 257 (only at the first takbir, the Hanafi practice) is still a passage of the section. The new text gives only the stronger narration. I left it, since Bukhari 735 is clear, but Hanafi readers will miss their view.",
+   "leading-the-prayer, \"Who has most right to lead\": 20219 says Malik and al-Shafi'i put the one with most understanding of fiqh first. The section does not say so.",
+   "shortening-prayer, sunnah prayers on a journey: many scholars still recommend the regular sunnahs while traveling. purity-and-impurity, hides: other schools allow more kinds of hide. prayers-of-need: many later scholars allowed asking through the Prophet after his death. None of the three is told; I left them for length.",
+   "sutrah, \"Stopping one who tries to pass\": \"not as leave to hurt anyone\" is not on 20199 or 3404. It is safe and worth keeping. Its passage Sahih Muslim 505 is not in the library (p.py says NOT IN THE LIBRARY); 506a is.",
+   "children-of-israel: 10242 and 22471 support \"the people of their own time\" only in a phrase. I found nothing better.",
+   "About a third of the sections (34 of 100) run 61 to 64 words, over the limit of 60, and a few of my changes keep them there. I did not count length alone as a fault."
+  ]
+ }
+]

@@ -122,7 +122,7 @@ struct PrayerCalendarView: View {
             ForEach(Self.columns, id: \.self) { column in
                 // Full names, scaled to fit. `Al-Asr` truncates to a meaningless "Al-" if you clip to three
                 // characters, and a user's own spelling can be any length at all.
-                Text(settings.customPrayerName(for: column) ?? column.localizedDisplay)
+                Text(settings.shownPrayerName(for: column))
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -200,7 +200,7 @@ struct PrayerCalendarView: View {
         let months = self.months
         let city = live.currentLocation?.city ?? ""
         let columns = Self.columns
-        let titles = columns.map { settings.customPrayerName(for: $0) ?? $0.localizedDisplay }
+        let titles = columns.map { $0.prayerDisplay }
 
         // Rendering a year of tables is slow enough to drop frames on the main thread.
         DispatchQueue.global(qos: .userInitiated).async {
@@ -257,7 +257,7 @@ struct DayModel: Identifiable {
     func time(_ column: String) -> String? { times[column].map { ClockFormat.string($0) } }
 
     var accessibilityLabel: String {
-        let list = times.map { "\($0.key.localizedDisplay) \(ClockFormat.spoken($0.value))" }.sorted().joined(separator: ", ")
+        let list = times.map { "\($0.key.prayerDisplay) \(ClockFormat.spoken($0.value))" }.sorted().joined(separator: ", ")
         return String(localized: "Day \(dayOfMonth). \(list)")
     }
 }

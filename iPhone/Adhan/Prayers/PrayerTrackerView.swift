@@ -987,7 +987,7 @@ struct PrayerTrackerView: View {
             } label: {
                 face
             }
-            .accessibilityLabel("\(prayerName.localizedDisplay), \(dateLabel): \(mark?.spokenTitle ?? String(localized: "not marked"))")
+            .accessibilityLabel("\(prayerName.prayerDisplay), \(dateLabel): \(mark?.spokenTitle ?? String(localized: "not marked"))")
             .accessibilityHint("Tap to mark prayed. Press and hold for late or missed.")
             // On the cell that asks, so the dialog comes out of it (Abu, 2026-12-12).
             .trackerAskDialog(Binding(
@@ -1001,7 +1001,7 @@ struct PrayerTrackerView: View {
         } else {
             face
                 .opacity(record.counts && !hasBegun ? 0.4 : 1)
-                .accessibilityLabel("\(prayerName.localizedDisplay), \(dateLabel): \(record.exempt ? String(localized: "exempt") : String(localized: "not yet"))")
+                .accessibilityLabel("\(prayerName.prayerDisplay), \(dateLabel): \(record.exempt ? String(localized: "exempt") : String(localized: "not yet"))")
         }
     }
 

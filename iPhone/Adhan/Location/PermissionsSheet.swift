@@ -174,7 +174,7 @@ struct PermissionCards: View {
         .sheet(isPresented: $showHomePicker) {
             MapView(choosingPrayerTimes: false)
                 .environmentObject(settings)
-                .smallMediumSheetPresentation()
+                .smallMediumSheetPresentation(startLarge: true)
         }
     }
 
@@ -213,7 +213,7 @@ struct PermissionCards: View {
                     .foregroundColor(appearance.accent)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(Capsule().fill(appearance.accent.opacity(0.14)))
+                    .background(ChipShape(.footnote).fill(appearance.accent.opacity(0.14)))
             }
             .buttonStyle(.plain)
         } else {
@@ -242,7 +242,7 @@ struct PermissionCards: View {
                     .foregroundColor(appearance.accent)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(Capsule().fill(appearance.accent.opacity(0.14)))
+                    .background(ChipShape(.footnote).fill(appearance.accent.opacity(0.14)))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("permissionsChangeHomeCity")
@@ -381,7 +381,7 @@ struct AdhanPermissionSection: View {
                         .foregroundColor(appearance.accent)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(appearance.accent.opacity(0.14)))
+                        .background(ChipShape(.footnote).fill(appearance.accent.opacity(0.14)))
                 }
                 .buttonStyle(.borderless)
                 .disabled(asker.asking)

@@ -63,6 +63,14 @@ BASE_LETTER = re.compile("[ء-غف-يٱٮٯی]")
 TRAILING_PAUSE = re.compile(r"\s+[ۖ-ۭ]*\s*$")
 
 
+# The few segments the source spells out (a word whose letters do not divide: لِأٓبَآئِهِمۡ), in the mushaf's own
+# marks: it types them with ْ, which there is the sign of a silent letter, and three of them in other letters.
+MUSHAF_FORMS = {
+    "تُمْ": "تُمۡ", "هُمْ": "هُمۡ", "هِمْ": "هِمۡ", "وْ": "وۡ", "ءَاتَيْ": "ءَاتَيۡ", "إِلْ يَاسِينَ": "إِلۡ يَاسِينَ",
+    "ٱدَّٰرَْٰٔ": "ٱدَّٰرَٰءۡ", "صَىٰحِبَ": "صَٰحِبَ", "ىِ": "يِ", "وَلِىِّ": "وَلِيِّ",
+}
+
+
 def core_text(text: str) -> str:
     return TRAILING_PAUSE.sub("", text).strip()
 
@@ -104,6 +112,7 @@ def main() -> None:
     stats = {"tokens": 0, "annotated": 0, "counted": 0, "spelled": 0, "unannotated_words": 0}
 
     def form_ref(text: str) -> int:
+        text = MUSHAF_FORMS.get(text, text)
         if text not in form_ids:
             form_ids[text] = len(forms)
             forms.append(text)

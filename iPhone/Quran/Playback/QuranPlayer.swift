@@ -4378,6 +4378,9 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         }
         dedupeQueue.async {
             self.deduplicateExistingDownloadsIfNeeded()
+            // The shared copies no reciter's folder holds any more: every recitation removed before
+            // 2026-12-23 left its audio behind here (see `pruneUnusedSharedAudioFiles`).
+            try? self.pruneUnusedSharedAudioFiles()
         }
     }
 
@@ -4507,6 +4510,7 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         DispatchQueue.main.async {
             AyahTimingStore.shared.forgetTimings(reciterID: reciter.id)
         }
+        var failure: String?
         do {
             let dir = reciterDirectoryURL(reciter: reciter)
             if fileManager.fileExists(atPath: dir.path) {
@@ -4514,14 +4518,16 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             }
             try pruneUnusedSharedAudioFiles()
         } catch {
-            var state = statesByReciterID[reciter.id] ?? DownloadState()
-            state.errorMessage = error.localizedDescription
-            statesByReciterID[reciter.id] = state
+            failure = error.localizedDescription
         }
 
+        // What is on the disk now: nothing, unless the removal failed, and then what is left and why. (Until
+        // 2026-12-23 a blank state was written over the error, and the reciter looked removed.)
         // Fresh state must keep the CARRIED denominator - `DownloadState()` defaults to 114, which
         // resurrected the forever-96% bar on a partial-mushaf reciter's delete-then-redownload.
-        statesByReciterID[reciter.id] = DownloadState(totalSurahs: reciter.carriedSurahCount)
+        let left = downloadedStats(for: reciter)
+        statesByReciterID[reciter.id] = DownloadState(completedSurahs: left.count, totalSurahs: reciter.carriedSurahCount,
+                                                      totalBytes: left.bytes, errorMessage: failure)
     }
 
     func deleteAllDownloads() {
@@ -4993,7 +4999,7 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         }
     }
 
-    private func installDownloadedFile(from temporaryURL: URL, to targetURL: URL, reciter: Reciter) throws {
+    func installDownloadedFile(from temporaryURL: URL, to targetURL: URL, reciter: Reciter) throws {
         try ensureReciterDirectoryExists(reciter: reciter)
         try ensureSharedAudioDirectoryExists()
 
@@ -5002,6 +5008,9 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         }
 
         let sharedURL = try canonicalSharedFileURL(forDownloadedFileAt: temporaryURL)
+        // Between the move and the link the shared copy belongs to no reciter, and a prune would take it.
+        sharedAudioLock.lock()
+        defer { sharedAudioLock.unlock() }
         if fileManager.fileExists(atPath: sharedURL.path) {
             try? fileManager.removeItem(at: temporaryURL)
         } else {
@@ -5063,9 +5072,10 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
     }
 
     private func canonicalSharedFileURL(forDownloadedFileAt fileURL: URL) throws -> URL {
+        // Always an mp3, as every surah is: a finished download arrives as a .tmp file, and the shared copy
+        // kept that name.
         let hash = try sha256Hash(for: fileURL)
-        let ext = fileURL.pathExtension.isEmpty ? "mp3" : fileURL.pathExtension.lowercased()
-        return sharedAudioDirectoryURL().appendingPathComponent("\(hash).\(ext)", isDirectory: false)
+        return sharedAudioDirectoryURL().appendingPathComponent("\(hash).mp3", isDirectory: false)
     }
 
     private func sha256Hash(for fileURL: URL) throws -> String {
@@ -5096,9 +5106,15 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         }
     }
 
+    private let sharedAudioLock = NSLock()
+
+    /// Deletes the shared copies no reciter's folder links to. Whatever they are called: it once looked at .mp3
+    /// files only, the copies were named .tmp, and so removing a reciter never gave back any room.
     private func pruneUnusedSharedAudioFiles() throws {
         let sharedDir = sharedAudioDirectoryURL()
         guard fileManager.fileExists(atPath: sharedDir.path) else { return }
+        sharedAudioLock.lock()
+        defer { sharedAudioLock.unlock() }
 
         let sharedFiles = try fileManager.contentsOfDirectory(
             at: sharedDir,
@@ -5106,7 +5122,7 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             options: [.skipsHiddenFiles]
         )
 
-        for fileURL in sharedFiles where fileURL.pathExtension.lowercased() == "mp3" {
+        for fileURL in sharedFiles {
             let values = try? fileURL.resourceValues(forKeys: [.linkCountKey])
             let linkCount = values?.linkCount ?? 1
             if linkCount <= 1 {

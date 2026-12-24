@@ -52,7 +52,6 @@ Since Simple Mode v2 (2026-10-20) the table of what Simple hides is generated fr
 | sectionSearch | everywhere | The search glyph on BOOKMARKS and FAVORITES headers | Search's Bookmarks and Favorites filters |
 | sectionShuffles | everywhere | Shuffle buttons on section headers | Dropped |
 | outlineStar | everywhere | The outline star on a tile that is not a favorite | Press and hold › Favorite |
-| historyExpanders | everywhere | The +/− history buttons on YOUR SUMMARY | Dropped |
 | heroStats | everywhere | The figures on a resource's hero card | Dropped |
 | quickSearchHelp | everywhere | Quick Search Help's examples on the Quran and Hadith tabs | Tips & Tricks; the recent-search chips stay |
 | optionalTimes | adhan | The Optional Times pill | Settings › Prayer Settings › Optional Prayers |
@@ -68,8 +67,7 @@ Since Simple Mode v2 (2026-10-20) the table of what Simple hides is generated fr
 | mushafMeters | pageReader | The page reader's progress bar | Dropped |
 | findWholeQuran | pageReader | Search the whole Quran in the find bar | The Quran tab's search |
 | playRandomAyah | playback | Play Random Ayah in the Quran tab's play menu | Dropped |
-| playOtherOptions | playback | Other Options in the readers' play menus | Play Custom Range is the play button's hold; repeats live in that sheet; the random picks are dropped |
-| hadithTodayPill | hadith | The Today pill on the Hadith tab's YOUR SUMMARY | ⋯ menu › Today |
+| playOtherOptions | playback | Custom Range, the repeats and the random picks in the readers' play menus | Play Custom Range is the play button's hold; repeats live in that sheet; the random picks are dropped |
 | hadithNarrators | hadith | The Narrators capsule under the Hadith tab's summary | A narrator's name in any chain of narrators |
 | hadithGrades | hadith | GRADES under the Hadith tab's books, until it is turned on | Settings › Hadith Settings › On the Hadith Tab › Grades Chart |
 | bookStats | hadith | A book's stats and era lines on the tab | The book's own screen |

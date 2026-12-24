@@ -17,6 +17,15 @@ enum HadithTextPart: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Its name in the row under "Search In": one word, so the lit one holds it.
+    var menuTitle: String {
+        switch self {
+        case .whole: return String(localized: "Both")
+        case .chain: return String(localized: "Chain")
+        case .text: return String(localized: "Text")
+        }
+    }
+
     var detail: String {
         switch self {
         case .whole: return String(localized: "The narrators and the words of the hadith")

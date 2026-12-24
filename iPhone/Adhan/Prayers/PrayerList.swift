@@ -80,14 +80,16 @@ struct PrayerList: View {
         /// (`Settings.adoptSkyAndCompactRowsOnce`); a layout chosen after that is kept.
         static let standard: PrayerDisplayMode = .row
 
+        /// One short word each, so the lit one in the ⋯ More menu holds its whole name
+        /// (`MenuRowTitle.choiceRows`): they were "Glass Cards", "Two Columns", "Compact Rows".
         var displayName: String {
             switch self {
-            case .tiles: return String(localized: "Glass Cards")
-            case .centeredTiles: return String(localized: "Filled Cards")
-            case .grid: return String(localized: "Simple Grid")
+            case .tiles: return String(localized: "prayerLayout.glass", defaultValue: "Glass", comment: "A prayer times layout: cards of glass. One short word.")
+            case .centeredTiles: return String(localized: "prayerLayout.filled", defaultValue: "Filled", comment: "A prayer times layout: cards with a filled ground. One short word.")
+            case .grid: return String(localized: "prayerLayout.grid", defaultValue: "Grid", comment: "A prayer times layout: a plain grid. One short word.")
             case .list: return String(localized: "List")
-            case .split: return String(localized: "Two Columns")
-            case .row: return String(localized: "Compact Rows")
+            case .split: return String(localized: "prayerLayout.columns", defaultValue: "Columns", comment: "A prayer times layout: two columns. One short word.")
+            case .row: return String(localized: "Compact")
             }
         }
 
@@ -395,7 +397,7 @@ struct PrayerList: View {
 
             if showOptionalPrayerToggles, !settings.hides(.optionalTimes) {
                 VStack(spacing: 10) {
-                    optionalPrayerToggle(String(localized: "Duhaa"), isOn: $adhanSettings.showDuha)
+                    optionalPrayerToggle("Duhaa".prayerDisplay, isOn: $adhanSettings.showDuha)
                     optionalPrayerToggle(String(localized: "Islamic Midnight"), isOn: $adhanSettings.showIslamicMidnight)
                     optionalPrayerToggle(String(localized: "Last Third of the Night"), isOn: $adhanSettings.showLastThird)
                 }
@@ -650,7 +652,7 @@ struct PrayerList: View {
                 }
                 .modifier(prayerAccessibility(
                     for: prayer,
-                    name: prayer.compactDisplayName,
+                    name: prayer.shortDisplayName,
                     isCurrent: isCurrent,
                     mark: isComparisonBaseline ? nil : trackerMark(for: prayer),
                     showsBell: false
@@ -747,7 +749,7 @@ struct PrayerList: View {
                 }
                 .modifier(prayerAccessibility(
                     for: prayer,
-                    name: prayer.compactDisplayName,
+                    name: prayer.shortDisplayName,
                     isCurrent: isCurrent,
                     mark: isComparisonBaseline ? nil : trackerMark(for: prayer),
                     showsBell: false
@@ -845,7 +847,7 @@ struct PrayerList: View {
             }
             .modifier(prayerAccessibility(
                 for: prayer,
-                name: prayer.compactDisplayName,
+                name: prayer.shortDisplayName,
                 isCurrent: isCurrent,
                 mark: isComparisonBaseline ? nil : trackerMark(for: prayer),
                 showsBell: false
@@ -975,7 +977,7 @@ struct PrayerList: View {
                 }
                 .modifier(prayerAccessibility(
                     for: prayer,
-                    name: prayer.compactDisplayName,
+                    name: prayer.shortDisplayName,
                     isCurrent: isCurrent,
                     mark: isComparisonBaseline ? nil : trackerMark(for: prayer),
                     showsBell: Self.drawsBells && !isComparisonBaseline
@@ -992,7 +994,7 @@ struct PrayerList: View {
                           isComparisonBaseline: Bool) -> some View {
         #if os(watchOS)
         VStack(spacing: 0) {
-            Text(prayer.compactDisplayName)
+            Text(prayer.shortDisplayName)
                 .font(.footnote.weight(.semibold))
 
             // AM or PM small after the digits, where the reader's clock has one.
@@ -1669,7 +1671,7 @@ struct RakaahGuideTable: View {
     @ViewBuilder
     private func rowView(_ row: Row, accent: Color) -> some View {
         let name = VStack(alignment: .leading, spacing: 1) {
-            Text(row.name.localizedDisplay)
+            Text(row.name.prayerDisplay)
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(.primary)
             Text(row.arabic)
@@ -1703,7 +1705,7 @@ struct RakaahGuideTable: View {
         }
         .padding(.vertical, 9)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(row.name.localizedDisplay)
+        .accessibilityLabel(row.name.prayerDisplay)
         .accessibilityValue(spoken(row))
     }
 
@@ -2362,10 +2364,6 @@ private extension Prayer {
     var stableDisplayID: String {
         "\(nameTransliteration)-\(Int(time.timeIntervalSince1970))"
     }
-
-    var compactDisplayName: String {
-        nameTransliteration == "Islamic Midnight" ? String(localized: "Midnight") : nameTransliteration.localizedDisplay
-    }
 }
 
 /// A time on the reader's clock (`ClockFormat`), which it follows itself: a cell whose prayer has not
@@ -2524,7 +2522,7 @@ private struct PrayerGlassTile<Bell: View>: View {
             }
 
             HStack(spacing: 5) {
-                Text(prayer.compactDisplayName)
+                Text(prayer.shortDisplayName)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(color)
                     .lineLimit(nil)
@@ -2579,7 +2577,7 @@ private struct PrayerCenteredTile<Bell: View>: View {
                 .accessibilityHidden(true)
 
             HStack(spacing: 4) {
-                Text(prayer.compactDisplayName)
+                Text(prayer.shortDisplayName)
                     .font(.subheadline.weight(isCurrent ? .heavy : .bold))
                     .foregroundColor(color)
                     .lineLimit(nil)
@@ -2629,7 +2627,7 @@ private struct PrayerGridCell: View {
                     .font(.caption.weight(.semibold))
                     .accessibilityHidden(true)
 
-                Text(prayer.compactDisplayName)
+                Text(prayer.shortDisplayName)
                     .font(.footnote.weight(isCurrent ? .heavy : .semibold))
                     .lineLimit(nil)
                     .multilineTextAlignment(.center)
@@ -2789,7 +2787,7 @@ private struct PrayerRowCell: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Text(prayer.compactDisplayName)
+            Text(prayer.shortDisplayName)
                 .font(.caption.weight(isCurrent ? .heavy : .semibold))
                 .lineLimit(nil)
                 .multilineTextAlignment(.center)
@@ -2860,7 +2858,7 @@ private struct SplitPrayerRow: View {
 
     private var nameLine: some View {
         HStack(spacing: 5) {
-            Text(prayer.compactDisplayName)
+            Text(prayer.shortDisplayName)
                 .font(.footnote.weight(isCurrent ? .heavy : .bold))
                 .lineLimit(stacked ? nil : 1)
                 .fixedSize(horizontal: false, vertical: true)

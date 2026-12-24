@@ -21,7 +21,7 @@ final class GridModeMigrationTests: XCTestCase {
         saved = [:]
         for key in keys {
             if let value = defaults.object(forKey: key) { saved[key] = value }
-            defaults.removeObject(forKey: key)
+            defaults.clearForTest(key)
         }
     }
 
@@ -131,8 +131,8 @@ final class GridModeMigrationTests: XCTestCase {
         // A pre-split backup restored: its followers come back unset beside a stored Quran list, which
         // on the device that made it meant lists on all four screens.
         Settings.migrateGridModes()
-        for key in Settings.gridModeFollowerKeys { UserDefaults.standard.removeObject(forKey: key) }
-        UserDefaults.standard.removeObject(forKey: "hadithChapterGridMode")
+        for key in Settings.gridModeFollowerKeys { UserDefaults.standard.clearForTest(key) }
+        UserDefaults.standard.clearForTest("hadithChapterGridMode")
         UserDefaults.standard.set(false, forKey: "quranGridMode")
         UserDefaults.standard.set(true, forKey: "hadithGridMode")
         Settings.migrateGridModes(force: true)
@@ -155,7 +155,7 @@ final class SkyAndCompactRowsDefaultTests: XCTestCase {
         saved = [:]
         for key in keys {
             if let value = defaults.object(forKey: key) { saved[key] = value }
-            defaults.removeObject(forKey: key)
+            defaults.clearForTest(key)
         }
     }
 
@@ -207,5 +207,72 @@ final class SkyAndCompactRowsDefaultTests: XCTestCase {
         for section in TabSection.allCases where section.area == .adhan {
             XCTAssertFalse(section.accentTitle, section.header)
         }
+    }
+}
+
+/// Multicolor for an app still storing the green it came with (2026-12-23, `Settings.adoptMulticolorOnce`).
+/// On a throwaway app group, so the simulator's own accent is never touched.
+@MainActor
+final class MulticolorAdoptionTests: XCTestCase {
+    private let sentinel = "multicolorAdopted.2026-12-23"
+    private let suite = "MulticolorAdoptionTests"
+    private var saved: Any?
+    private var group: UserDefaults!
+
+    override func setUp() {
+        super.setUp()
+        saved = UserDefaults.standard.object(forKey: sentinel)
+        UserDefaults.standard.clearForTest(sentinel)
+        group = UserDefaults(suiteName: suite)
+        group.removePersistentDomain(forName: suite)
+    }
+
+    override func tearDown() {
+        if let saved { UserDefaults.standard.set(saved, forKey: sentinel) } else { UserDefaults.standard.removeObject(forKey: sentinel) }
+        group.removePersistentDomain(forName: suite)
+        super.tearDown()
+    }
+
+    private var accent: String? { group.string(forKey: "accentColor") }
+
+    func testTheOldDefaultMovesOver() {
+        group.set("green", forKey: "accentColor")
+        Settings.adoptMulticolorOnce(in: group)
+        XCTAssertEqual(accent, "multicolor")
+    }
+
+    func testAPickedColorStays() {
+        group.set("blue", forKey: "accentColor")
+        Settings.adoptMulticolorOnce(in: group)
+        XCTAssertEqual(accent, "blue")
+    }
+
+    func testANewInstallStoresNothing() {
+        Settings.adoptMulticolorOnce(in: group)
+        XCTAssertNil(accent, "it follows the default, which is Multicolor")
+    }
+
+    func testGreenPickedAfterwardsIsKept() {
+        Settings.adoptMulticolorOnce(in: group)
+        group.set("green", forKey: "accentColor")
+        Settings.adoptMulticolorOnce(in: group)
+        XCTAssertEqual(accent, "green")
+        XCTAssertTrue(Settings.isResetSpared(sentinel))
+    }
+
+    /// The Al-Islam Glow stored on from the green days would paint every tab under Multicolor.
+    func testTheOldGlowIsDroppedOnceUnderMulticolorOnly() {
+        group.set(true, forKey: "alIslamGlow")
+        Settings.dropStoredGlowUnderMulticolorOnce(accent: .green, own: group)
+        XCTAssertEqual(group.object(forKey: "alIslamGlow") as? Bool, true, "one color keeps it")
+
+        group.removeObject(forKey: "multicolorGlow.2026-12-23")
+        Settings.dropStoredGlowUnderMulticolorOnce(accent: .multicolor, own: group)
+        XCTAssertNil(group.object(forKey: "alIslamGlow"))
+
+        group.set(true, forKey: "alIslamGlow")
+        Settings.dropStoredGlowUnderMulticolorOnce(accent: .multicolor, own: group)
+        XCTAssertEqual(group.object(forKey: "alIslamGlow") as? Bool, true, "turned on afterwards, it stays")
+        XCTAssertTrue(Settings.isResetSpared("multicolorGlow.2026-12-23"))
     }
 }

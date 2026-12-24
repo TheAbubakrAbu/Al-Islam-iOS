@@ -342,17 +342,18 @@ final class SimpleModeTests: XCTestCase {
     func testTabSectionsPerTab() {
         XCTAssertEqual(TabSection.sections(on: .adhan), [.adhanTracker, .adhanGlance])
         XCTAssertEqual(TabSection.sections(on: .quran), [.quranSummary])
-        XCTAssertEqual(TabSection.sections(on: .hadith), [.hadithSummary, .hadithGrades])
+        XCTAssertEqual(TabSection.sections(on: .hadith), [.hadithSummary, .hadithGrades, .hadithShelf])
         XCTAssertEqual(Set(TabSection.allCases.map(\.key)).count, TabSection.allCases.count, "every key is its own")
     }
 
     /// The switches are found by the words someone tidying a tab would type.
     func testTabSectionSwitchesAreSearchable() {
         let titles = [
-            ("Prayer Tracker on the Adhān Tab", SettingsSearchEntry.adhanEntries),
-            ("At a Glance on the Adhān Tab", SettingsSearchEntry.adhanEntries),
+            ("Prayer Tracker on the Adhan Tab", SettingsSearchEntry.adhanEntries),
+            ("At a Glance on the Adhan Tab", SettingsSearchEntry.adhanEntries),
             ("Your Summary on the Quran Tab", SettingsSearchEntry.quranEntries),
             ("Your Summary on the Hadith Tab", SettingsSearchEntry.hadithEntries),
+            ("The Shelf on the Hadith Tab", SettingsSearchEntry.hadithEntries),
             // "About Hadith & the Sunnah on the Hadith Tab" left with its section (2026-12-01, now
             // the About capsule); the dead entry went 2026-12-13.
         ]

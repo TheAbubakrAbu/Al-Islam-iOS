@@ -1898,8 +1898,13 @@ struct AyahActionsSheet: View {
         .toggleStyle(.automatic)
     }
 
+    /// Where "-ayahSheetThemes" scrolls to.
+    private static let themesAnchor = "ayahSheetThemes"
+
     var body: some View {
         SheetNavigationContainer {
+            // The reader is for "-ayahSheetThemes" alone (DEBUG, below): it lays nothing out.
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: Self.contentSpacing) {
                     // The ayah itself, so the sheet says what you tapped rather than only naming it - the
@@ -1930,6 +1935,7 @@ struct AyahActionsSheet: View {
                     // and the topics that annotate it, as the sheet's last sections.
                     AyahInsightsCard(surah: surah, ayah: ayah, explains: true)
                         .padding(.top, Self.actionGroupSpacing - Self.contentSpacing)
+                        .id(Self.themesAnchor)
                 }
                 .readsWidth(into: $contentWidth)
                 .padding(.horizontal, Self.contentHorizontalPadding)
@@ -1951,6 +1957,18 @@ struct AyahActionsSheet: View {
             // display off Hafs, which removes the row, and a sheet whose host vanishes is torn down
             // mid-choice. The sheet's content is always here.
             .reciterPickerSheet(isPresented: $showReciterPicker)
+            #if DEBUG
+            // "-ayahSheetThemes" brings the sheet's THEMES card to the top a beat after it appears (a sheet
+            // cannot be scrolled headlessly); with "-sheetLarge" the whole card shows.
+            .onAppear {
+                guard ProcessInfo.processInfo.arguments.contains("-ayahSheetThemes") else { return }
+                // Twice: on a slow first launch the sheet has not laid its foot out after one second.
+                for delay in [1.0, 3.0] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) { proxy.scrollTo(Self.themesAnchor, anchor: .top) }
+                }
+            }
+            #endif
+            }
         }
         .ayahSheetFitProbe("sheet")
         // "Keep Screen On": held while this sheet is up, including under a sheet stacked on it, and

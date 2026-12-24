@@ -320,7 +320,7 @@ struct TajweedFoundationsView: View {
 
                         #if os(iOS) && HAS_QURAN
                         if group == .start {
-                            InPicturesSection {
+                            InPicturesSection(warm: { await TajweedPicturesView.warm() }) {
                                 NavigationLink(destination: LazyDestination { TajweedPicturesView() }) {
                                     PictureDoorLabel(title: String(localized: "Tajweed in Pictures"),
                                                      caption: String(localized: "The rule wheel, the madds counted out, and two letters side by side")) {
@@ -343,7 +343,7 @@ struct TajweedFoundationsView: View {
                         }
                     } else {
                         Section(header: ResourceSectionHeader(String(localized: "PAGES"), count: matches.count, icon: "magnifyingglass")) {
-                            ForEach(matches) { topicLink($0) }
+                            ForEach(matches) { topicLink($0).scrollDownRow($0.id) }
                         }
                     }
                 }
@@ -370,6 +370,7 @@ struct TajweedFoundationsView: View {
                 .background(Color.white.opacity(0.00001))
         }
         #endif
+        .scrollDownHost($searchText)
         .navigationTitle("Tajweed Foundations")
         .openScreen(.tajweedFoundations)
         #if os(iOS)

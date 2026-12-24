@@ -310,7 +310,19 @@ struct ProphecyLag: View {
 
 /// How many miracles each field of the library holds.
 struct MiracleFields: View {
-    @State private var counts: [(MiracleCategory, Int)] = []
+    @State private var counts = MiracleFields.kept.ifMade(0) ?? []
+
+    /// Kept for the session (`StatsCount`), and counted ahead of the page by its door.
+    private static let kept = StatsCount<Int, [(MiracleCategory, Int)]>()
+
+    static func warm() async { _ = await counted(.utility) }
+
+    private static func counted(_ priority: TaskPriority) async -> [(MiracleCategory, Int)] {
+        await kept.counted(0, priority: priority) {
+            guard let library = MiraclesStore.shared.library() else { return [] }
+            return MiracleCategory.allCases.map { ($0, library.count(in: $0)) }.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }
+        }
+    }
 
     var body: some View {
         ZStack {
@@ -321,10 +333,7 @@ struct MiracleFields: View {
         .frame(maxWidth: .infinity, minHeight: 40)
         .task {
             guard counts.isEmpty else { return }
-            counts = await Task.detached(priority: .userInitiated) { () -> [(MiracleCategory, Int)] in
-                guard let library = MiraclesStore.shared.library() else { return [] }
-                return MiracleCategory.allCases.map { ($0, library.count(in: $0)) }.filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }
-            }.value
+            counts = await Self.counted(.userInitiated)
         }
     }
 }

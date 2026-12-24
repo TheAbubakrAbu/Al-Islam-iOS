@@ -108,7 +108,7 @@ final class AdhanCatchUpOfferTests: XCTestCase {
             notificationID: "Dhuhr-test-\(UUID().uuidString)"
         )
         ForegroundAdhanPlayer.debugMissedAdhan = target
-        UserDefaults.standard.removeObject(forKey: Self.momentKey)
+        UserDefaults.standard.clearForTest(Self.momentKey)
         return target
     }
 
@@ -272,7 +272,7 @@ final class AdhanCatchUpOfferTests: XCTestCase {
         UserDefaults.standard.set(true, forKey: key)
         XCTAssertEqual(ForegroundAdhanPlayer.startingVolume, 1, "asked for, a simulator sounds the adhan")
 
-        UserDefaults.standard.removeObject(forKey: key)
+        UserDefaults.standard.clearForTest(key)
         XCTAssertEqual(ForegroundAdhanPlayer.startingVolume, 0, "quiet is the default in a simulator")
 
         Settings.shared.adhanOverridesSilentMode = true

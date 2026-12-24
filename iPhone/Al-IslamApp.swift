@@ -776,6 +776,8 @@ private struct MainTabView: View {
             //   +4.5 s  the hadith typo vocabulary (a file read, or once a walk of the packs; full tier only)
             //   +5.0 s  the topic and morphology packs (QuranView's task schedules it, so Al-Quran gets it
             //           too: `QuranLaunchWarmup.scheduleStudyPacksAfterReveal`; full tier only)
+            //   +5.5 s  each tab's Stats page counted, so its Stats button opens it whole (`StatsWarmup
+            //           .warmTabs`: up to a second of work a tab, off-main, utility; full tier only)
             //
             // And what only ONE tab reads waits for that tab to be opened as well (`TabVisits`,
             // 2026-12-15): the article corpus (Islam), the ayah index, the ranked lanes and the study
@@ -864,6 +866,14 @@ private struct MainTabView: View {
                     if let data = await HadithStore.shared.openOffMain(book, priority: .utility) { books.append(data) }
                 }
                 HadithVocabulary.shared.prepare(books: books)
+            }
+            // Shared: the figures of each tab's Stats page, ahead of the tap that opens it. On the reduced
+            // tier the page counts its own as it opens, and keeps them for the session.
+            .task {
+                await AppReveal.waitUntilRevealed()
+                try? await Task.sleep(nanoseconds: 5_500_000_000)
+                guard !Task.isCancelled, !AppPerformance.shouldAvoidBroadPrewarm else { return }
+                await StatsWarmup.warmTabs()
             }
             // Shared: the reminders' one launch pass (the Sunnah presets re-added, the extra kinds
             // rebuilt only when their inputs changed), off the AppDelegate's reveal wait where it
@@ -1152,7 +1162,7 @@ private struct MainTabView: View {
     private var tabs: some View {
         if #available(iOS 18.0, *) {
             TabView(selection: tabBarSelection) {
-                Tab("Adhan", systemImage: "mecca", value: AppTab.adhan) {
+                Tab(AppLanguage.adhanTab, systemImage: "mecca", value: AppTab.adhan) {
                     adhanTab
                 }
 
@@ -1182,7 +1192,7 @@ private struct MainTabView: View {
                 adhanTab
                     .tabItem {
                         Image(systemName: "safari")
-                        Text("Adhan")
+                        Text(AppLanguage.adhanTab)
                     }
                     .tag(AppTab.adhan)
 

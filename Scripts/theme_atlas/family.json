@@ -207,7 +207,10 @@
    "marrying without a wali",
    "marrying outside my culture",
    "half of the deen",
-   "shaadi"
+   "shaadi",
+   "soulmates",
+   "are soulmates real in islam",
+   "is my spouse already written for me"
   ],
   "facets": [
    {
@@ -244,6 +247,13 @@
      "Sahih al-Bukhari 5136",
      "Sahih Muslim 1421a",
      "Sunan Abi Dawud 2085"
+    ]
+   },
+   {
+    "label": "Souls that are drawn together",
+    "key": [
+     "Sahih Muslim 2638a",
+     "Sahih Muslim 2653b"
     ]
    },
    {
@@ -548,7 +558,7 @@
     ]
    },
    {
-    "label": "The three divorces",
+    "label": "The three divorces, and three said at once",
     "key": [
      "2:230",
      "Sahih al-Bukhari 5260",
@@ -631,7 +641,9 @@
     "key": [
      "65:1",
      "65:6",
-     "Sahih Muslim 1483"
+     "Sahih Muslim 1483",
+     "Sahih Muslim 1480l",
+     "Sunan Abi Dawud 2290"
     ]
    },
    {
@@ -1098,7 +1110,8 @@
    "sad that I had a baby girl",
    "famous Muslim women",
    "feminism",
-   "misogyny"
+   "misogyny",
+   "women"
   ],
   "facets": [
    {
@@ -1456,7 +1469,8 @@
     "label": "Answering the People of the Book",
     "key": [
      "Sahih al-Bukhari 6258",
-     "Sahih al-Bukhari 6257"
+     "Sahih al-Bukhari 6257",
+     "Al-Adab Al-Mufrad 1102"
     ]
    },
    {
@@ -1760,7 +1774,9 @@
     "label": "Helping them toward freedom",
     "key": [
      "24:33",
-     "9:60"
+     "9:60",
+     "Sahih Muslim 3029a",
+     "Sahih al-Bukhari 2283"
     ]
    },
    {
@@ -2126,7 +2142,8 @@
      "Sahih al-Bukhari 1325",
      "Sahih al-Bukhari 1315",
      "Sahih al-Bukhari 1311",
-     "Sahih Muslim 962d"
+     "Sahih Muslim 962d",
+     "Sunan an-Nasa'i 1924"
     ]
    },
    {
@@ -2428,7 +2445,7 @@
  {
   "id": "guardian-and-consent-in-marriage",
   "title": "The guardian and the bride's consent",
-  "scope": "what a marriage needs: the woman's guardian (wali), her own consent, making it known; a forced marriage",
+  "scope": "what a marriage needs: her guardian (wali), her own consent, witnesses; a forced marriage",
   "aliases": [
    "wali in marriage",
    "marriage without a wali",
@@ -2457,7 +2474,10 @@
    "my wali is dead",
    "got married without telling anyone",
    "father blocking my marriage",
-   "does a bride have to agree"
+   "does a bride have to agree",
+   "witnesses to a marriage",
+   "need witnesses to get married",
+   "how many witnesses for a nikah"
   ],
   "facets": [
    {
@@ -2494,7 +2514,7 @@
     ]
    },
    {
-    "label": "Making the marriage known",
+    "label": "Witnesses, and making the marriage known",
     "key": [
      "Sunan an-Nasa'i 3369",
      "Sahih al-Bukhari 5147"
@@ -2553,7 +2573,8 @@
      "4:22",
      "4:24",
      "Sahih al-Bukhari 2645",
-     "Sahih al-Bukhari 5107"
+     "Sahih al-Bukhari 5107",
+     "Sahih Muslim 1456a"
     ]
    },
    {
@@ -2751,7 +2772,7 @@
     ]
    },
    {
-    "label": "The angel sent, and the soul breathed in",
+    "label": "Ending a pregnancy, and when the soul is breathed in",
     "key": [
      "Sahih al-Bukhari 3208",
      "Sahih Muslim 2645a"
@@ -2910,7 +2931,8 @@
    "stop breastfeeding before two years",
    "marrying someone my mother breastfed",
    "hijab in front of my milk brother",
-   "donated milk for my baby"
+   "donated milk for my baby",
+   "breastfeeding"
   ],
   "facets": [
    {

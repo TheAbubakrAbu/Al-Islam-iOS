@@ -175,9 +175,13 @@ struct MenuChoiceRows<Value: Hashable>: View {
         choices.map { .choice($0) } + (more.map { [.more($0)] } ?? [])
     }
 
+    private var slotNames: [String] {
+        choices.map(\.title) + (more.map { [$0.title] } ?? [])
+    }
+
     var body: some View {
         if #available(iOS 16.4, *) {
-            let rows = MenuRowTitle.rows(of: slots)
+            let rows = MenuRowTitle.choiceRows(of: slots, names: slotNames)
             ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                 MenuRow(showsTitle && index == 0 ? title : nil) {
                     ForEach(Array(row.enumerated()), id: \.offset) { _, slot in
@@ -449,6 +453,20 @@ enum MenuRowTitle {
         return rows
     }
 
+    /// The rows of a choice. The one that is on is lit in a shape whose round ends eat into its name, and a
+    /// name on two lines makes that shape taller than the others (Abu, 2026-12-23: "the roundness is different
+    /// and it cuts it off and looks ugly"). So names in a row of three are one short word each, and where one
+    /// is longer (another language) an even number of choices goes two to a row, which holds about twice as much.
+    static func choiceRows<T>(of items: [T], names: [String]) -> [[T]] {
+        let size = UIApplication.shared.preferredContentSizeCategory
+        guard items.count > 4, items.count.isMultiple(of: 2), !size.isAccessibilityCategory,
+              names.contains(where: { width($0) > room(columns: 3) - roundEnds }) else { return rows(of: items) }
+        return stride(from: 0, to: items.count, by: 2).map { Array(items[$0..<min($0 + 2, items.count)]) }
+    }
+
+    /// What the lit shape's two round ends take from a name's line, at the height the name stands.
+    private static let roundEnds: CGFloat = 13
+
     /// `title` with its line break where a reader would put it. A name a little too long for its button is
     /// hyphenated by the system ("Two Col-umns"); one that would be is broken at the space instead. A name
     /// that fits, or that the system would break at a space by itself, is left alone.
@@ -472,9 +490,13 @@ enum MenuRowTitle {
         return columns == 2 ? 106 : 68
     }
 
-    private static func broken(_ title: String, room: CGFloat) -> String {
+    /// A name's own width in the row's font.
+    private static func width(_ text: String) -> CGFloat {
         let font = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize, weight: .medium)
-        func width(_ text: String) -> CGFloat { (text as NSString).size(withAttributes: [.font: font]).width }
+        return (text as NSString).size(withAttributes: [.font: font]).width
+    }
+
+    private static func broken(_ title: String, room: CGFloat) -> String {
         guard width(title) > room else { return title }
 
         let words = title.split(separator: " ").map(String.init)

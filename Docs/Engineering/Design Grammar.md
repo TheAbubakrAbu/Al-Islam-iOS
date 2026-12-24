@@ -81,7 +81,7 @@ Rules:
 | A door: a row that opens another screen and carries a caption, a value or an accessory | `SettingsRowLabel(title:systemImage:subtitle:value:)`: the accent chip, a body title, a one-line caption (two on a content row: `subtitleLineLimit: 2`), a trailing read-out in gray at the title's size (never the caption's: a menu row's value is body size, and a door's beside it read smaller, 2026-12-13). `chip:` takes a chip of the row's own (the theme legend), `accessory:` a count pill or an Arabic title. |
 | A switch | `SettingsToggle(title, caption:, systemImage:, isOn:)`: body title, caption inside the label, accent tint, haptic, the flagged page animation. Never a `Toggle` with `.font(.subheadline)` or `.font(.caption)`, never `.scaleEffect` on it (the share sheets' secondary options were 0.8 until 2026-10-26), never `.animation()` on its binding, never a second haptic in the binding's setter. The Adhan tab's optional-prayer switches keep the tab's second accent as their tint. The hadith and name share sheets' switches are plain accent `Toggle`s at full size in their scroll view, every one padded the same; Share Ayah's are chips (section 6). |
 | A text size | `FontSizeSlider` (one write on release). |
-| An action row (Set Home City, Refresh Widgets, Restore Default Colors) | `SettingsActionLabel(title, systemImage:, caption:)`: accent symbol and accent title, an optional one-line gray caption, no chip, no chevron. Destructive: `role: .destructive` and `tint: .red`. The Settings home, a tab root, keeps chips on its action rows (section 8b). |
+| An action row (Refresh Widgets, Restore Default Colors) | `SettingsActionLabel(title, systemImage:, caption:)`: accent symbol and accent title, an optional one-line gray caption, no chip, no chevron. Destructive: `role: .destructive` and `tint: .red`. The Settings home, a tab root, keeps chips on its action rows (section 8b). |
 | A content row (a surah, a book, a chapter, a theme, a name) | One family across the tabs (section 3a): a number pill, a `.subheadline.weight(.semibold)` title, `.caption2` captions in `.secondaryOnGlass`, the Arabic name in the primary colour with its number in the accent. |
 
 Rules:
@@ -133,9 +133,14 @@ with the magnifier, and a section the other tab lacks (ABOUT HADITH & THE SUNNAH
 over door rows with a footer, never a card of its own. The sub-screens pair the same way: both History
 screens open with the article kit's lead card, Browse by Theme and Browse by Topic with a `ResourceHero`.
 
-The Quran tab took the calmer form first (2026-12-22, Docs/Product/Motto Redesign Research.md), and the Hadith
-tab follows when it has its turn; until then it still has the Today pill, the + on its summary lines, the outline
-stars and the count. The form: a list's sort is a pill beside the title of the list it orders, never a row at the
+**The summary is one part for both** (`SummaryItem`, 2026-12-23): a tap on a line gives it the focus where it is, and the
+item in focus has its text and three small pills under it, Open, Play and ⋯ (`SectionHeaderPillLabel`, the pills of the
+section headers; wide buttons were "wayyy too big"). A second tap opens it, a hold is its ⋯ menu. The day's ayah or
+hadith keeps its text without the focus. A line's own height never changes, only what is under it: padding that grew with
+the focus stuck half way inside the List row.
+
+The Quran tab took the calmer form first (2026-12-22, Docs/Product/Motto Redesign Research.md), and the rest of the
+Hadith tab follows when it has its turn; until then it still has the outline stars and the count. The form: a list's sort is a pill beside the title of the list it orders, never a row at the
 bottom, and the arrow lit on the pill is the order in use (`SortOrderSymbol`; one arrow alone read as "scroll up"). A star marks a favorite and nothing else
 (`gridFavoriteStar(showsOutline: false)`). What a door already holds is not unfolded in the summary as well.
 
@@ -152,6 +157,14 @@ bottom, and the arrow lit on the pill is the order in use (`SortOrderSymbol`; on
 | An action pill in a sheet | `AyahSheetPillLabel` on `ayahSheetPillGlass()` (the accent at 10%), rows from `AyahActionLayout`, so every row fills the width. Two to a row (`paired: true`), the symbols stand in one column down the rows and the titles share one size (`pairedTitleSize`); a pill with a row to itself is centred (Abu, 2026-12-19). |
 | Choose Reciter, anywhere | It names the reciter chosen now (Abu, 2026-12-19): `ChooseReciterMenuLabel` in a menu, `ChooseReciterRowLabel` on a page, `currentReciterDisplayName` as a settings row's caption. Where it sits beside play buttons, it goes right under them. |
 | A toolbar button | A bare symbol, `.body.weight(.semibold)`, tinted the accent; a menu of options is `slider.horizontal.3`. |
+
+**Round only while the words take one line** (2026-12-23). Round ends are half as tall as the chip, so around two
+lines they curve in on the first and last letters and the words read as chopped. Every chip whose words can wrap (a
+name, a phrase, a longer language, a large text size) wears `ChipShape(.caption)`, given the text style it is set in,
+and not `Capsule()`: it is a capsule at one line and a rounded rectangle past it. The glass and surface modifiers take
+`chip: .caption` for the same thing. A number, a single letter or a chip held to one line keeps the capsule. A box
+that always holds several lines (the coordinates beside the compass, the calendar's floating date) is
+`rectangle: true` with a `cornerRadius` of its own.
 
 Never `.bordered` for a small chip in a row, and never a hand-drawn capsule at 0.08, 0.14 or 0.15: the chip style is
 the one tint strength.
@@ -358,18 +371,26 @@ A page leaves out what it does not have; it never reorders.
 | A choice that is clearer shown than named | Title and caption, then a tile per choice drawing the same words as that choice does; the chosen one ringed in the accent with a checkmark. Replaces a segmented picker (Hamzat al-Wasl, Hijazi Marks, Uthmani Script). | `SettingsPreviewTiles(selected:choose:)` |
 | A switch that changes how a screen looks | The switch, then a small drawing of that screen Off and On. | `SettingsPictureToggle(picture:)`, one case a switch in `SettingsPicture` |
 | A choice between looks | A tile per choice, each a small drawing, the chosen one ringed. Replaces a segmented picker or a menu of names (prayer Layout, Skyline, Article Length, Chain of Narrators). | `SettingsChoiceTiles(selected:choose:)`, which `SettingsPreviewTiles` is built on |
+| The same, five to a row | Narrower tiles, each name on one line, the checkmark in the tile's corner; three to a row at large text, then one. The color themes (`ThemePicture`) and the Arabic font, the same word in each face (`ArabicFaceTiles`). | `SettingsChoiceTiles(compact: true)` |
+| A line of the reader, told apart by its words | The switch, then one short ayah as that line writes it, on a soft card (Show Transliteration, Saheeh International, Clear Quran). | `SettingsSampleLine` |
+| A stepper that moves a time or a date | The prayer's symbol in its color, its name, then today's time with the offset in it and the offset in the accent ("+5 min"). Zero needs no words. A red Reset action under the section while any is moved. | `OffsetStepperLabel` |
 | An action on a pushed page | Accent symbol and accent title, an optional gray caption; no chip, no chevron. Red when destructive. | `SettingsActionLabel` |
 
 - **Three kinds of row, three looks.** A chip, a primary title and a chevron open a page. An accent symbol and
-  title do something here (Refresh Widgets, Back Up Now, Set Home City, Play the Launch Screen, the About page's
+  title do something here (Refresh Widgets, Back Up Now, Play the Launch Screen, the About page's
   Website and Contact). Plain text is information you cannot tap (the Widgets page's how-to steps). On
   2026-12-13 Refresh Widgets and the how-to rows above it looked the same, and so did the About page's links
   and its doors. iOS Settings draws an action as tinted text, and the HIG keeps colour for "elements that truly
   benefit from emphasis, such as ... primary actions" (`color.md`).
 - **The Settings home keeps chips on its action rows** (Language, Open App Settings, Leave a Review, Reset All
   Settings): it is a tab root, where every row is a chip row.
+- **A row that holds one place or thing shows the thing itself** (Home City, 2026-12-23): chip, "New York, NY",
+  "Change Home City", chevron, under a header that says what it is. Not a green action beside a capsule holding the
+  value: that was two looks in one row.
+- **A panel over a map is a material, not glass** (`mapPanel` in `MapView.swift`): over a city centre the glass let the
+  streets and their names through, across the words on it. The search field and the round buttons stay glass.
 - **A file the Widget target also compiles cannot use `SettingsActionLabel`** (`SettingsControls.swift` is not in
-  that target): `CustomPrayerNames.swift` draws the same thing with a `Label` tinted by `foregroundColor`.
+  that target). `CustomPrayerNames.swift` left that target on 2026-12-23 and uses the shared controls.
   `SettingsQuranView.swift` is compiled by the watch, so it may use the iOS-only parts (`SettingsActionLabel`,
   `SettingsPreviewTiles`) only inside `#if os(iOS)`; `SettingsPreviewToggle` is safe everywhere (the watch draws
   the switch alone).
@@ -409,6 +430,13 @@ A page leaves out what it does not have; it never reorders.
   shows a drawing of it (`SettingsPictures.swift`), in the reader's own accent, colours and sky, sized 124 by 70
   (78 wide where three stand side by side). A switch with nothing to see (a sound, a reminder, Keep Screen On)
   gets no picture.
+- **Tiles line up at the top.** The pictures of a row stand level however many lines a name takes
+  (`SettingsChoiceTiles`), and a row that is only a picture starts its separator at the margin
+  (`rowSeparatorAtTitle(inset: 0)`): the List hangs it on the row's first text, which is in the middle.
+- **A list of names leads with the name.** Prayer Calculation's methods are the name, who uses it, then the
+  angles and today's times (2026-12-23); the angles led in a gray pill, and the list opened with a column of them.
+- **Every page wears `applyConditionalListStyle()` and `themedListRowBackground()`**, iCloud Backup's three
+  included (2026-12-23): without them a page loses the glow, the reading theme and the top spacing.
 - **Explanations are footers.** No paragraphs inside a card: what a riwayah is reads under the RIWAYAH / QIRAAH
   card. A privacy note stays visible as a footer (the Apple Weather note under WEATHER).
 - **A segmented picker's footer reads the chosen value**, one line per choice (Article Length, Keep Screen On),
@@ -502,23 +530,33 @@ root, the Alphabet's SAY IT FAST) has no count, and START HERE and CONTINUE neve
   a menu there; ways to lay the page out (grid or list, the Alphabet's grouping) are toolbar items.
 - **A toolbar menu** of options is `slider.horizontal.3`; a menu of actions (the Journal's New Entry and Export)
   is `ellipsis.circle`.
-- **The Quran reader's bar** (Abu, 2026-12-23): the back button, the title and the gear, nothing else, so the title
-  stands in the middle. Its second line is the city's sign, what the name means and the length. The title's menu holds
-  everything about the surah and how it is read: Choose Surah, Surah Info and Select Ayahs in one row, List, Pages and
+- **The Quran reader's bar** (Abu, 2026-12-23): the back button, the title beside it, then search and the gear, each in
+  glass of its own ("make the buttons separate instead of one"), and no book ("no book"). Nothing stands under the bar.
+  The title's second line is what the name means, the length and the city's sign; a line too long for the room gives up
+  the meaning, then the Arabic name (`titleRoom`). The small arrow at its end says it opens a menu, which holds
+  everything about the surah and how it is read: All Surahs, Surah Info and Select in one row, List, Pages and
   Printed PDF in the next, then Reading Options (the list's text sizes and Compact, a page's Language, the print's
   Appearance), Test Mode ("shouldn't be hidden"), then the star. A finer option goes in Reading Options, so the menu stays short; it
   was a `book` button of its own from 2026-12-21 because the menu had grown too long.
-- **The Quran reader's chrome** (2026-12-23): the list and the pages have one layout, point for point. Under the title,
-  `ReaderPlaceBar`: the page and how much of the surah is read, the juz and how much of it is, and the qiraah as a third
-  part when another one is being read or comparison is on. A tap opens the page and juz wheel under it
-  (`ReaderJumpWheel`). In the list the rows end in the title's ground behind the strip (`readerTopBar`), never showing
-  between the bars. At the bottom, one row: the Legend, the search field, play. Search stays at the bottom, in reach
-  (Abu: "it's annoying to go all the way up"). A phone held sideways has the place in the bottom row, since its page has
+- **The Quran reader's chrome** (2026-12-23): the list and the pages have one layout, point for point. At the bottom, one
+  row: the Legend, the place, play. The place (`ReaderPlaceBar`) is the page and how much of the surah is read, the juz
+  and how much of it is, each with a small ring, and the qiraah as a third part when another one is being read or
+  comparison is on. A tap opens the page and juz wheel over it (`ReaderJumpWheel`), a hold opens Choose Surah, and one
+  touch never does both. The search button opens the same `SearchBar` in both, over the keyboard, with the row to itself
+  until its ✕.
+- **The other place for the search** (`readerSearchOnTop` off; Reading Options, Search Button, while Abu tries both): the
+  field is always in the bottom row and the place is a strip under the title. In the list the strip has a thin
+  material of its own (`readerTopBar`), so no row shows between the bars; iOS 26's `safeAreaBar` left its buttons dead,
+  so a change to its ground is checked with a tap (`testReaderPlaceTapAndHold`), not a picture. A phone held sideways has the place in the bottom row either way, since its page has
   no height to give. Round controls hold a symbol alone, as large as the play triangle: a word under it was cut by the
-  circle. Controls beside the text wear `readerControlInk`, so the text keeps the color. One button on each ayah, the ⋯.
+  circle. Controls beside the text wear `readerControlInk`, so the text keeps the color. Two buttons on each ayah of the list, ▶ and ⋯
+  ("we should bring back the play button for list mode").
   A new reader control goes into one of the menus, not into a second row.
-- **An ayah's menu plays it** (Abu, 2026-12-23): Play This, Custom Range and Word by Word in one row
+- **An ayah's menu plays it** (Abu, 2026-12-23): Play This, Range and By Word in one row
   (`AyahPlayMenuRow`), in every ayah menu.
+- **The play menu is one flat list** (`SurahPlaybackMenuItems`): Choose Reciter, the special ways, then the plain ones
+  nearest the thumb. Two rows that look alike say in a few words how they differ (Play Ayah by Ayah "Follows along on the
+  page", Play Surah "One full recording"). Nothing sits under a door called Other Options, which says nothing.
 - **A limit is said in words, on the rows that have it** (the reciter list, 2026-12-21): a dot of its color and a few
   words under the name. Nothing marks a row where everything works, and no list needs a color key.
 - **The screen's title is the tile's** ("Islamic Wallpapers", "Hijri Date Converter"); the spellings of
@@ -545,6 +583,11 @@ the resource, so the resource's first layer stays the simple one.
   of that tab, each header with a View All into Your Progress, then the charts. Opened for its charts (a day
   tile, the sky), the charts come first. The numbers are `ProfileStats` and the badges `AlIslamBadge`, never
   counted again for the page. The List wears `.tabProgressDoors($door)`, which holds the pushes and the sheet.
+- **A Stats page comes in parts** (Abu, 2026-12-23: "for qiraat and Hadith there's like different sections can we add
+  the same for adhan and Quran"): chips in its hero (`StatsTopicChips`), one part shown at a time, and a door to the
+  next part at its foot (`StatsNextSection`). The parts are an enum that is a `StatsTopic`: `QuranNumbersTopic` is
+  Mushaf, Surahs, Ayahs, Revelation; `AdhanStatsTopic` is Today, Prayers, Calendar. The person's progress and badges
+  stand on the first part only, and a page always opens on its first part.
 - **The door** is `InPicturesSection` holding a `PictureDoorLabel(title:caption:)` with a small plate of the
   page's first picture. The plate is drawn, never a symbol.
 - **The page** is a list of sections, each a `ResourceSectionHeader` over one `DataChartBlock`: a title that says
@@ -663,6 +706,19 @@ The pages where a reader does something, not only the ones where they look at fi
   small grey share button (`ShareChartButton`). A block becomes shareable with `.sharesChart(_:)`; the picture is a
   photograph of the block as it stands on the page (its picker's choice, its text size, its colors), never a second
   drawing. `shares: false` for a block that is a door or tiles. A new chart uses `DataChartBlock` and gets it for free.
+  A chart on a card whose sections have their own headings (Surah Info's themes card, 2026-12-23) keeps that
+  heading, ends it in `ShareChartButton()`, and wraps its block in `.sharesChart(_:)`.
+- **Where a thing falls along a run is a row of marks.** `DataTickRowChart`: a name, a thin track for the whole run
+  (a surah's ayahs), a block for each stretch the thing names, and its count at the end. A surah's topics on Surah
+  Info use it; the passages over them are one `DataSplitBar`, a part for each passage in the color Highlight Themes
+  gives it. A share of the surah by a color's MEANING is never drawn: a passage the guide cannot read gets its
+  color by rotation.
+- **One picture of a thing, wherever the thing is shown.** A surah's passages are `SurahThemeRibbon` in all three
+  places (2026-12-24): Surah Info, the theme legend's PASSAGES over the rows it stands for, and the held ayah's
+  THEMES card. Where a screen is about ONE place in the run, the bar takes a pin (`DataSplitBar.marker`): a rule
+  through the bar with a head over it, the part holding it in full color and the others pale, and the held part
+  named in a line underneath, since a color is never the only word for a thing. A ribbon with a pin does not open
+  anything on a tap: it says where you are.
 - **A chart over a list leads into it.** Where a set of ayahs is long enough to be lost in, the 114 surahs stand over it
   (`SurahSpread`, from three surahs up) and a tap goes to that surah's first row; a hadith topic does the same by book.
   Under that size the list is its own picture and gets none.
@@ -1053,6 +1109,20 @@ that".
 - `WordSimplifier.Juncture` names what the next word does, and the line under Keep Going says it. A new case needs its
   line: `testEveryJunctureInTheQuran` fails when a word changes and nothing is said.
 
+### 14h. Scroll Down (2026-12-23)
+
+Abu: "Add scroll down to other places in the app that it applies to". A result of a search over a list can leave the
+search and be read in its place, among its neighbours.
+
+- **It applies where the results are rows of the same list**: they have a place in it to go to. Results that come from
+  somewhere else (the encyclopedia's, a narrator's), a list read a page at a time and a picker have none.
+- **A full swipe from the leading edge, and a row of the hold menu**, both `ScrollDownButton`. It stands first in the
+  swipe, so in a search the full swipe is Scroll Down, and the star it shares the swipe with is one tap away.
+- **Two lines for a new list**: `.scrollDownHost($searchText)` on the List and `.scrollDownRow(id)` on each result, with
+  the id its row has in the full list's `ForEach`. `isResult: false` while nothing is searched for, `prepare:` to open
+  what the row is folded into.
+- **The id is handed over as its own type.** In an `AnyHashable` it matches no row and the list stays at its top.
+
 ## 15. Times, and the Adhan tab's looks (2026-12-21)
 
 - **Every time of day goes through `ClockFormat`** (AdhanStructs.swift): `settings.formatDate`, `ClockFormat.string`,
@@ -1119,6 +1189,11 @@ important actions, "use the same layout for the same kind of thing").
 - **What stays a line**: a choice whose name is a sentence or a person (a riwayah, a translation, a search rule), anything
   that opens a submenu, a destructive action, and an action met once in a while. A row of symbols nobody knows by heart
   is slower than three lines.
+- **The lit one holds its whole name.** The system lights it in a shape whose round ends eat into the words, and a name on
+  two lines makes that shape taller than its neighbours' (Abu, 2026-12-23: "the roundness is different and it cuts it off
+  and looks ugly"). So in a row of three each choice is one short word (Glass, Filled, Grid, List, Columns, Compact), at
+  most 66 pt in the row's font; what they are is the caption's job. Where a translation is longer, six choices go two to a
+  row by themselves (`MenuRowTitle.choiceRows`). A row's names all take one line or all take two.
 - **At most three in a row** (the system drops a fourth to a line of its own), one or two words each. A name in three
   columns has about 79 pt, 68 before iOS 26; `MenuRowTitle` breaks a name at its space where the system would hyphenate
   it ("Two Col-umns").
@@ -1127,3 +1202,31 @@ important actions, "use the same layout for the same kind of thing").
 - **A row's button cannot open a submenu**, and below iOS 18 the system does not light the chosen one, so its symbol
   becomes a checkmark there. At the accessibility text sizes every row turns into lines by itself.
 - **A button that flips one thing in one tap stays a button** (the Names' grid button): a menu there costs a tap.
+
+## 17. The Legend (2026-12-23)
+
+Abu: "tajweed legend and the other legends are chopped ... whether it's grid or not it's chopped and ugly". The parts
+are in `iPhone/Quran/Tajweed/LegendKit.swift`; Tajweed, Signs and Themes are built from them and nothing else.
+
+- **One surface each.** A tile is one plain surface, a card is one plain page, and nothing in either has a box of its
+  own: no plate under a letter, no capsule round a number, no wash behind an example. Rows of a card are parted by a
+  hairline. (Letters in a plate in a card in a sheet came to ten boxes on one rule.)
+- **Two pages, both kept** (`LegendPages`): the short one is every color on one screen (`LegendKeyTile`), the full one is
+  every rule in its group (`LegendWordTile`, two a row). A switch is one fade out and one fade in, never a page sliding
+  under another, and each page stays where it was left. The switch's binding is never animated.
+- **The full page's tile leads with a word of the Quran** in its colors, so a color is learned where it is read. A dot
+  before the name holds the mushaf's own shade; a ring means the mushaf gives the rule no color, an eye that its color is
+  switched off.
+- **One card per rule, the same from both pages**: its word, its name, what to do, its letters, then Show More. **One
+  example is on a card, and the others wait behind that button**, unless the rule is several things (the raa's four
+  cases): then one of each kind. The color is changed or hidden at the foot.
+  An example colors only what its rule is about: أَنۢبَتَتۡ for iqlab, not أَنۢبِئۡهُم, whose last meem wears the same color.
+- **Two colors where the page has two.** A letter that has a color of its own in the mushaf keeps it in an example: the
+  heavy letter after a hidden noon is blue, and the card says what each color is (`LegendRule.parts`). A letter the
+  mushaf leaves black stays black.
+- **Colors as text are deepened to read** (`LegendInk`): 4.5:1 for small text and letters, 3:1 for large words. The dot
+  is never deepened.
+- **A sign's tile is two halves**: the sign, large, and the word it stands on (Abu: "half of it is just big sign the
+  other half is the example").
+- **What acts on the whole page is one ⋯ menu** on its first card (compare, show all, hide all, reset), and the riwayah is
+  picked on that card too. No rows of buttons over the rules.

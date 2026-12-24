@@ -767,9 +767,7 @@ struct ExtraReminderSections: View {
                     adding = true
                 }
             } label: {
-                Label("Add a Reminder", systemImage: "plus.circle.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(accent)
+                SettingsActionLabel(title: String(localized: "Add a Reminder"), systemImage: "plus.circle.fill")
             }
             // Both editors hang off this ONE row. They used to sit on the NUDGES Section below, and a
             // modifier on a Section inside a List is applied to each of its rows: one `.sheet` became
@@ -843,7 +841,15 @@ struct ExtraReminderSections: View {
         #endif
     }
 
-    private var nudgesFooter: Text {
+    /// What the nudges do, then what holds for the whole page (`SunnahRemindersView`).
+    private var nudgesFooter: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            nudgesNote
+            Text("Reminders repeat on their own, even when the app has not been opened for a while. The Quran Planner on the Quran tab has its own daily reminder for a paced reading plan.")
+        }
+    }
+
+    private var nudgesNote: Text {
         #if HAS_HADITH
         Text("The two Pick Up nudges stay quiet on a day you have already read. Keep Your Streak only speaks while there is a streak to keep.")
         #else
@@ -902,7 +908,7 @@ struct ExtraReminderSections: View {
 }
 
 /// A switch row's label in the preset rows' grammar (`SunnahReminderRow`): the icon on a 30 pt chip and
-/// a semibold title. A plain `Label` drew a bare symbol under rows that all wear a chip.
+/// the title, at every settings row's size. A plain `Label` drew a bare symbol under rows that all wear a chip.
 private struct ExtraReminderLabel: View {
     let title: String
     let systemImage: String
@@ -911,7 +917,6 @@ private struct ExtraReminderLabel: View {
         HStack(spacing: 12) {
             AccentIconChip(systemImage: systemImage, size: 30)
             Text(title)
-                .font(.subheadline.weight(.semibold))
         }
     }
 }
@@ -951,7 +956,6 @@ private struct CustomReminderRow: View {
                 AccentIconChip(systemImage: symbol, size: 30)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.subheadline.weight(.semibold))
                     Text(store.scheduleLine(minutes: reminder.minutes, weekday: reminder.weekday))
                         .font(.caption)
                         .foregroundStyle(.secondary)

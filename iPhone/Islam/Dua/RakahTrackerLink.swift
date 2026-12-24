@@ -198,7 +198,7 @@ extension Settings {
         else { return nil }
         return RakahTrackerQuestion(
             prayer: prayer, day: day,
-            displayName: customPrayerName(for: prayer.nameTransliteration) ?? prayer.nameTransliteration.localizedDisplay,
+            displayName: shownPrayerName(for: prayer.nameTransliteration),
             offersLate: match.offersLate, asks: match.asks
         )
     }

@@ -203,7 +203,7 @@ enum ReadingScheme {
         ("ṣ", "ص", String(localized: "a heavy s, the mouth full. The dot below marks the heavy twin")),
         ("ḍ", "ض", String(localized: "a heavy d, from the side of the tongue")),
         ("ṭ", "ط", String(localized: "a heavy t")),
-        ("ẓ", "ظ", String(localized: "a heavy dh")),
+        ("ẓ", "ظ", String(localized: "a heavy dh: the th of this, the mouth full. Never a z, though it is written with one")),
         (ayn, "ع", String(localized: "'ayn: a voiced squeeze deep in the throat. A sound, not a pause")),
         ("gh", "غ", String(localized: "a gargled r, as in the French Paris")),
         ("f", "ف", String(localized: "as in fan")),
@@ -1519,7 +1519,7 @@ enum LatinMoves {
 
     private static let soundAlikes: [String: [String]] = [
         "s": ["ṣ", "th"], "ṣ": ["s"], "t": ["ṭ"], "ṭ": ["t"], "d": ["ḍ"], "ḍ": ["d", "ẓ"],
-        "dh": ["ẓ", "z"], "ẓ": ["dh", "ḍ"], "z": ["dh"], "th": ["s"], "h": ["ḥ"], "ḥ": ["h", "kh"],
+        "dh": ["ẓ", "z", "th"], "ẓ": ["dh", "ḍ", "z"], "z": ["dh", "ẓ"], "th": ["s", "dh"], "h": ["ḥ"], "ḥ": ["h", "kh"],
         "kh": ["ḥ", "gh"], "gh": ["kh"], "k": ["q"], "q": ["k"],
         ReadingScheme.ayn: [ReadingScheme.hamza], ReadingScheme.hamza: [ReadingScheme.ayn],
     ]

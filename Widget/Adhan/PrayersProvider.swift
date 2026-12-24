@@ -245,6 +245,7 @@ struct PrayersProvider: TimelineProvider {
         // names; and the traveling "View Full Prayers" flag was never mirrored at all (P10, P11).
         var highLatitudeRule: String?
         var customPrayerNames: [String: String]
+        var prayerNameMarks: Bool
         var travelingShowFullPrayers: Bool
         var widgetOptionalPrayers: [String]
         // The sky's weather (SkyWeather.swift): the app's cached reading and its switch.
@@ -273,6 +274,7 @@ struct PrayersProvider: TimelineProvider {
             showSkyScene: store?.object(forKey: "showSkyScene") as? Bool ?? true,
             highLatitudeRule: store?.string(forKey: "highLatitudeRule"),
             customPrayerNames: (store?.dictionary(forKey: "customPrayerNames") as? [String: String]) ?? [:],
+            prayerNameMarks: store?.bool(forKey: "prayerNameMarks") ?? false,
             travelingShowFullPrayers: store?.bool(forKey: "travelingShowFullPrayers") ?? false,
             widgetOptionalPrayers: store?.stringArray(forKey: Settings.widgetOptionalPrayersKey) ?? [],
             weather: store?.data(forKey: SkyWeather.storageKey),
@@ -570,6 +572,8 @@ struct PrayersProvider: TimelineProvider {
         if settings.highLatitudeRule != rule { settings.highLatitudeRule = rule }
         let names = (store?.dictionary(forKey: "customPrayerNames") as? [String: String]) ?? [:]
         if settings.customPrayerNames != names { settings.customPrayerNames = names }
+        let marks = store?.bool(forKey: "prayerNameMarks") ?? false
+        if settings.prayerNameMarks != marks { settings.prayerNameMarks = marks }
 
         // The user's manual offsets, mirrored from the app. Written to this process's standard
         // defaults (where @AppStorage reads) rather than assigned through the properties - each

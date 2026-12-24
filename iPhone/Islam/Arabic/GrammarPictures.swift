@@ -106,7 +106,7 @@ struct GrammarBook: Sendable {
     private static func little(tag: String, lemma: String) -> String? {
         switch (tag, lemma) {
         case ("P", "مِن"): return "min"
-        case ("P", "فِى"): return "fi"
+        case ("P", "فِي"): return "fi"
         case ("P", "عَلَىٰ"): return "ala"
         case ("P", "إِلَىٰ"): return "ila"
         case ("P", "عَن"): return "an_"
@@ -609,8 +609,22 @@ struct GrammarRingPlate: View {
 
 struct GrammarPicturesView: View {
     @Environment(\.appearance) private var appearance
-    @State private var book: GrammarBook?
-    @State private var surahs: [Surah] = []
+    @State private var book = GrammarPicturesView.kept.ifMade(0)
+    @State private var surahs = QuranData.shared.quran
+
+    /// Kept for the session (`StatsCount`): the whole page is drawn from it, and it used to be counted on
+    /// every visit, on a blank page.
+    private static let kept = StatsCount<Int, GrammarBook>()
+
+    /// Counted ahead of the page, for its door.
+    static func warm() async { _ = await counted(.utility) }
+
+    private static func counted(_ priority: TaskPriority) async -> GrammarBook {
+        QuranData.shared.ensureLoading()
+        await QuranData.shared.waitUntilCoreLoaded()
+        let quran = QuranData.shared.quran
+        return await kept.counted(0, priority: priority) { GrammarBook.make(quran) }
+    }
 
     var body: some View {
         List {
@@ -624,11 +638,8 @@ struct GrammarPicturesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task {
             guard book == nil else { return }
-            QuranData.shared.ensureLoading()
-            await QuranData.shared.waitUntilCoreLoaded()
-            let quran = QuranData.shared.quran
-            let counted = await Task.detached(priority: .userInitiated) { GrammarBook.make(quran) }.value
-            surahs = quran
+            let counted = await Self.counted(.userInitiated)
+            surahs = QuranData.shared.quran
             withAnimation(.easeOut(duration: 0.25)) { book = counted }
         }
     }

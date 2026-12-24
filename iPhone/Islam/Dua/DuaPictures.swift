@@ -95,7 +95,12 @@ private struct FatihahAnswered: View {
     /// The reader's own quote marks: „ “ in German, « » in French.
     private static let locale = Locale(identifier: AppLanguage.code)
     private static let open = locale.quotationBeginDelimiter ?? "\u{201C}", close = locale.quotationEndDelimiter ?? "\u{201D}"
-    @State private var ayahs: [Int: String] = [:]
+    /// There from the first frame when the Quran is in memory, which it is on all but a cold launch.
+    @State private var ayahs = FatihahAnswered.read()
+
+    private static func read() -> [Int: String] {
+        Dictionary(uniqueKeysWithValues: (QuranData.shared.quran.first?.ayahs ?? []).map { ($0.id, $0.textHafs) })
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -136,7 +141,7 @@ private struct FatihahAnswered: View {
             guard ayahs.isEmpty else { return }
             QuranData.shared.ensureLoading()
             await QuranData.shared.waitUntilCoreLoaded()
-            ayahs = Dictionary(uniqueKeysWithValues: (QuranData.shared.quran.first?.ayahs ?? []).map { ($0.id, $0.textHafs) })
+            ayahs = Self.read()
         }
     }
 }
@@ -144,8 +149,10 @@ private struct FatihahAnswered: View {
 /// Where the Quran's Rabbana duas are, a column a surah.
 struct RabbanaSurahs: View {
     let accent: Color
-    @State private var counts: [Int] = []
-    @State private var names: [String] = []
+    @State private var names = QuranData.shared.quran.map(\.displayName)
+
+    /// The forty of the Duas page, counted once.
+    private static let counts = count(DuaLibrary.shared.collections.first { $0.title == "40 Rabbana Duas" }?.items ?? [])
 
     static func count(_ duas: [DuaItem]) -> [Int] {
         var counts = Array(repeating: 0, count: 114)
@@ -157,20 +164,16 @@ struct RabbanaSurahs: View {
     }
 
     var body: some View {
-        Group {
-            if counts.count == 114, names.count == 114 {
-                SurahColumns(values: counts.map(Double.init), color: accent, height: 84, label: String(localized: "Where the Rabbana duas are")) { index in
-                    DataCallout("\(index + 1). \(names[index])", value: counts[index] == 1 ? String(localized: "1 dua") : String(localized: "\(counts[index]) duas"))
-                }
-            } else {
-                Color.clear.frame(height: 84)
-            }
+        let counts = Self.counts
+        SurahColumns(values: counts.map(Double.init), color: accent, height: 84, label: String(localized: "Where the Rabbana duas are")) { index in
+            DataCallout(names.indices.contains(index) ? "\(index + 1). \(names[index])" : "\(index + 1)",
+                        value: counts[index] == 1 ? String(localized: "1 dua") : String(localized: "\(counts[index]) duas"))
         }
         .task {
+            guard names.isEmpty else { return }
             QuranData.shared.ensureLoading()
             await QuranData.shared.waitUntilCoreLoaded()
             names = QuranData.shared.quran.map(\.displayName)
-            counts = Self.count(DuaLibrary.shared.collections.first { $0.title == "40 Rabbana Duas" }?.items ?? [])
         }
     }
 }
@@ -354,6 +357,13 @@ struct DuaPicturesView: View {
     @State private var day = WorshipDay.today()
     @State private var library: HisnDuasStore.Library? = HisnDuasStore.shared.libraryIfLoaded
     @State private var opened: DuaCollection?
+
+    /// Hisn al-Muslim and the Quran read ahead of the page, for its door.
+    static func warm() async {
+        QuranData.shared.ensureLoading()
+        guard HisnDuasStore.shared.libraryIfLoaded == nil else { return }
+        _ = await Task.detached(priority: .utility) { HisnDuasStore.shared.loaded() }.value
+    }
 
     var body: some View {
         List {

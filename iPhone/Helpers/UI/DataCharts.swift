@@ -426,6 +426,135 @@ struct DataDotRowChart: View {
     }
 }
 
+/// Rows on one shared run of slots, each marked at the slots it occurs in: WHERE along a surah a topic
+/// comes up, not how much of it. Slots side by side join into one block, a lone slot is never thinner
+/// than the eye can find, and the number of slots stands at the row's end. The run is named once, under
+/// the last row, by its two ends.
+struct DataTickRowChart: View {
+    struct Row: Identifiable, Hashable {
+        let id: String
+        let label: String
+        /// The slots it occurs in (ayah numbers), in order.
+        let places: [Int]
+        /// "8 ayahs, from ayah 3 to ayah 30": the row in words.
+        let spoken: String
+    }
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.layoutDirection) private var direction
+
+    let rows: [Row]
+    /// The first and the last slot of the run every row shares.
+    let slots: ClosedRange<Int>
+    /// What the run's two ends are called ("Ayah 1", "Ayah 30").
+    var ends: (first: String, last: String)? = nil
+    var rowHeight: CGFloat = 26
+    var labelFont: Font = .caption
+    var labelLimit: CGFloat = 150
+    /// The marks' colour where it means something on the page; nil is the accent.
+    var tint: Color? = nil
+    /// A tap on a row, where the row stands for something that opens.
+    var select: ((Row) -> Void)? = nil
+
+    @State private var labelWidth: CGFloat = 60
+    @ScaledMetric(relativeTo: .caption2) private var grown: CGFloat = 1
+
+    var body: some View {
+        let accent = tint ?? appearance.accent
+        let column = min(labelWidth, labelLimit)
+        let figureWidth = (DataTextWidth.widest(rows.map { $0.places.count.formatted() }, size: 11) + 2) * grown
+        let mirrored = direction == .rightToLeft
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(rows) { row in
+                    HStack(spacing: 8) {
+                        DataRowLabel(text: row.label, font: labelFont, width: column)
+                        Canvas { context, size in
+                            let track = CGRect(x: 0, y: size.height / 2 - 1, width: size.width, height: 2)
+                            context.fill(Path(roundedRect: track, cornerRadius: 1), with: .color(Color.primary.opacity(0.1)))
+                            for run in Self.runs(of: row.places) {
+                                let span = Self.span(of: run, in: slots, width: size.width, mirrored: mirrored)
+                                let block = CGRect(x: span.lowerBound, y: size.height * 0.24,
+                                                   width: span.upperBound - span.lowerBound, height: size.height * 0.52)
+                                context.fill(Path(roundedRect: block, cornerRadius: 1.5), with: .color(accent))
+                            }
+                        }
+                        Text(row.places.count.formatted())
+                            .font(.caption2)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .frame(width: figureWidth, alignment: .trailing)
+                    }
+                    .frame(height: rowHeight)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(row.label)
+                    .accessibilityValue(row.spoken)
+                    .modifier(DataRowAction(act: select.map { select -> () -> Void in { select(row) } }))
+                }
+            }
+            // The rows alone, not the run's names under them.
+            .dataSlotScrub(.vertical, count: rows.count, tap: select.map { select -> (Int) -> Void in
+                { index in
+                    Settings.shared.hapticFeedback()
+                    select(rows[index])
+                }
+            }) { index in
+                DataCallout(rows[index].label, value: rows[index].spoken)
+            }
+            if let ends {
+                HStack(spacing: 8) {
+                    Color.clear.frame(width: column, height: 1)
+                    HStack(spacing: 4) {
+                        Text(ends.first)
+                        Spacer(minLength: 4)
+                        Text(ends.last)
+                    }
+                    .font(.caption2)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    Color.clear.frame(width: figureWidth, height: 1)
+                }
+                .padding(.top, 2)
+                .accessibilityHidden(true)
+            }
+        }
+        .onPreferenceChange(DataLabelWidthKey.self) { labelWidth = max($0, 20) }
+    }
+
+    /// Slots that follow one another, as runs: [3, 4, 5, 9] is 3...5 and 9...9.
+    static func runs(of places: [Int]) -> [ClosedRange<Int>] {
+        var runs: [ClosedRange<Int>] = []
+        for place in places.sorted() {
+            if let last = runs.last, place <= last.upperBound + 1 {
+                runs[runs.count - 1] = last.lowerBound...max(last.upperBound, place)
+            } else {
+                runs.append(place...place)
+            }
+        }
+        return runs
+    }
+
+    /// Where a run of slots lies across a track `width` wide: at least two points, kept inside the track,
+    /// and from the right in a right-to-left interface.
+    static func span(of run: ClosedRange<Int>, in slots: ClosedRange<Int>, width: CGFloat, mirrored: Bool) -> ClosedRange<CGFloat> {
+        let slot = width / CGFloat(max(slots.count, 1))
+        var from = CGFloat(run.lowerBound - slots.lowerBound) * slot
+        var to = CGFloat(run.upperBound - slots.lowerBound + 1) * slot
+        // A hairline between neighbours that do not touch, where a slot is wide enough to spare it.
+        if slot >= 4 { to -= 1 }
+        if to - from < 2 {
+            let middle = (from + to) / 2
+            from = middle - 1
+            to = middle + 1
+        }
+        from = min(max(from, 0), max(width - 2, 0))
+        to = min(max(to, from + 2), width)
+        return mirrored ? (width - to)...(width - from) : from...to
+    }
+}
+
 /// One day's count, for `DataDayColumnChart`.
 struct DataDayColumn: Identifiable, Hashable {
     let day: Date
@@ -646,33 +775,88 @@ struct DataSplitBar: View {
         let value: Double
         let color: Color
         let spoken: String
+        /// A small line over the words in the callout, where a part has a name of its own ("Ayahs 1-5").
+        var heading: String? = nil
     }
 
     let parts: [Part]
     var height: CGFloat = 14
     /// A tap on a part, where the part stands for something that opens.
     var select: ((Part) -> Void)? = nil
+    /// "You are here": a place along the whole, counted in the parts' own unit from its start, where a pin
+    /// stands. The part holding it keeps its color and the others pale beside it.
+    var marker: Double? = nil
 
     @Environment(\.layoutDirection) private var direction
     /// The part under the finger.
     @State private var scrubbed: Int?
 
+    /// The room the pin's head takes over the bar.
+    private static let pinRoom: CGFloat = 8
+
     var body: some View {
         let total = max(parts.reduce(0) { $0 + $1.value }, 1)
+        let holder = Self.holder(of: marker, in: parts)?.part
         GeometryReader { geometry in
             let gaps = CGFloat(max(parts.count - 1, 0)) * 2
             HStack(spacing: 2) {
-                ForEach(parts) { part in
+                ForEach(Array(parts.enumerated()), id: \.element.id) { index, part in
                     RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(part.color)
+                        .fill(part.color.opacity(holder == nil || holder == index ? 1 : 0.4))
                         .frame(width: max(1, (geometry.size.width - gaps) * CGFloat(part.value / total)))
                 }
             }
         }
         .frame(height: height)
+        .overlay(pinLayer(total: total))
         .overlay(scrubLayer(total: total))
+        .padding(.top, marker == nil ? 0 : Self.pinRoom)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(parts.map(\.spoken).joined(separator: ", "))
+        .accessibilityLabel(parts.map { part in part.heading.map { "\($0): \(part.spoken)" } ?? part.spoken }.joined(separator: ", "))
+    }
+
+    /// The part a marked place falls in, and how far through that part it is (0 at its start, 1 at its end).
+    /// A place past the end belongs to the last part.
+    static func holder(of marker: Double?, in parts: [Part]) -> (part: Int, through: Double)? {
+        guard let marker, !parts.isEmpty else { return nil }
+        var passed = 0.0
+        for (index, part) in parts.enumerated() {
+            if marker <= passed + part.value || index == parts.count - 1 {
+                let through = part.value > 0 ? (marker - passed) / part.value : 0.5
+                return (index, min(max(through, 0), 1))
+            }
+            passed += part.value
+        }
+        return nil
+    }
+
+    /// The pin: a rule through the bar where the marked place is, and a head over it. Rimmed in the page's
+    /// ground so it reads on every color.
+    @ViewBuilder
+    private func pinLayer(total: Double) -> some View {
+        if let held = Self.holder(of: marker, in: parts) {
+            GeometryReader { geometry in
+                let frame = partFrames(width: geometry.size.width, total: total)[held.part]
+                let along = direction == .rightToLeft ? 1 - held.through : held.through
+                let x = min(max(frame.start + frame.length * CGFloat(along), 1.5), geometry.size.width - 1.5)
+                ZStack {
+                    Capsule()
+                        .fill(Color(.systemBackground))
+                        .frame(width: 5, height: height + 6)
+                    Capsule()
+                        .fill(Color.primary)
+                        .frame(width: 3, height: height + 4)
+                    Image(systemName: "arrowtriangle.down.fill")
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(Color.primary)
+                        .offset(y: -(height / 2 + Self.pinRoom / 2 + 1))
+                }
+                .position(x: x, y: geometry.size.height / 2)
+            }
+            .environment(\.layoutDirection, .leftToRight)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 
     /// A ring round the part under the finger and its words over it. The finger's strip reaches a
@@ -704,7 +888,7 @@ struct DataSplitBar: View {
                         .frame(width: frame.length + 4, height: height + 4)
                         .position(x: middle, y: geometry.size.height / 2)
                     DataCalloutPlacement(x: middle, top: reach) {
-                        DataCalloutView(callout: DataCallout(nil, value: parts[scrubbed].spoken, color: parts[scrubbed].color))
+                        DataCalloutView(callout: DataCallout(parts[scrubbed].heading, value: parts[scrubbed].spoken, color: parts[scrubbed].color))
                             .environment(\.layoutDirection, direction)
                     }
                     .allowsHitTesting(false)

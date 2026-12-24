@@ -66,7 +66,7 @@ enum HelpDoorArea: String, CaseIterable, Identifiable {
     var tabName: String {
         switch self {
         #if HAS_ADHAN
-        case .adhan: return String(localized: "Adhan")
+        case .adhan: return AppLanguage.adhanTab
         #endif
         #if HAS_QURAN
         case .quran: return String(localized: "Quran")
@@ -462,7 +462,7 @@ enum HelpDoorCatalog {
                               systemImage: "sunrise.fill", tint: SettingsTint.islam,
                               secondaryTint: SettingsTint.islamSecondary,
                               landing: .answer({ AnyView(DayBeginsAnswer()) }, pages: [.islamPage(.libraries)]),
-                              value: atFajr ? String(localized: "Fajr") : String(localized: "Midnight"), isOn: atFajr,
+                              value: atFajr ? "Fajr".prayerDisplay : String(localized: "Midnight"), isOn: atFajr,
                               actions: [
                                 HelpDoorAction(id: "fajr", title: String(localized: "At Fajr"), systemImage: "sunrise",
                                                isChosen: atFajr) {

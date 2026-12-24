@@ -1,0 +1,201 @@
+[
+ {
+  "theme": "equality-and-racism",
+  "section": "Insulting someone's mother or origin",
+  "old": "The Prophet called slandering lineage tantamount to unbelief, yet a habit found among his own nation.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "The Prophet called slandering lineage tantamount to unbelief: a grave sin, scholars say, not leaving Islam.",
+    "refs": [
+     "Sahih Muslim 67"
+    ],
+    "src": [
+     "5208",
+     "ar/135215"
+    ]
+   }
+  ],
+  "why": "The explanation that guards against calling a Muslim a disbeliever was dropped; 'yet a habit' does not say it. 5208 quotes Ibn Taymiyah on this very narration: 'not everyone who has a part of disbelief becomes a disbeliever because of it' (ar/159592 and ar/132083 also call it lesser disbelief)."
+ },
+ {
+  "theme": "circumcision",
+  "section": "One who enters Islam as an adult",
+  "old": "The stronger view is that it is a duty for a convert who can bear it safely; others are excused, and their Islam is sound.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "The stronger view is that it is a duty for a convert who can bear it safely; others are excused, and a convert's Islam is sound either way.",
+    "refs": [],
+    "src": [
+     "4",
+     "1163"
+    ]
+   }
+  ],
+  "why": "As written only the excused convert's Islam is sound, so one who could and did not looks like no Muslim. Page 4: 'A person's entering the religion of Islam is valid even if he does not get circumcised.'"
+ },
+ {
+  "theme": "partnership-and-agency",
+  "section": "A partner's first right to buy",
+  "old": "He gave a neighbor this right too, when the two properties share one road.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "The stronger view is that a neighbor has this right too when the two share one road; most scholars disagree.",
+    "refs": [
+     "Sunan Abi Dawud 3518"
+    ],
+    "src": [
+     "ar/525034"
+    ]
+   }
+  ],
+  "why": "A disputed view told as everyone's, with no source. ar/525034: the right belongs only to the undivided partner in 'the view of the majority' (madhhab al-jumhur); it prefers the third view, a neighbor who shares a right such as the road, and cites this narration."
+ },
+ {
+  "theme": "partnership-and-agency",
+  "section": "Sharing the work and the yield",
+  "old": "The stronger view is that letting land for a share of the crop is allowed, as at Khaybar.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that letting land for a share of the crop is allowed, as at Khaybar.",
+    "refs": [
+     "Sahih al-Bukhari 2499"
+    ],
+    "src": [
+     "ar/257699"
+    ]
+   }
+  ],
+  "why": "Text stands; the numbers do not fit. 120694 is about business with a non-Muslim and 286700 about a salary with a percentage. ar/257699 is exactly this question: the owner may give land to be farmed for a half or a third of what it yields, on the evidence of Khaybar."
+ },
+ {
+  "theme": "lost-property",
+  "section": "Lost things in Makkah and of pilgrims",
+  "old": "The stronger view is that it is never kept, even after a year, though most scholars allow that; it can be handed to those in charge of lost property.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that a find in Makkah is never kept, even after a year, though most scholars allow that; it can be handed to those in charge of lost property.",
+    "refs": [],
+    "src": [
+     "191459",
+     "4050"
+    ]
+   }
+  ],
+  "why": "After the sentence on pilgrims' things, 'it' reads as a pilgrim's property anywhere. 191459 limits this to Makkah and says a find in Madinah is announced for one year like elsewhere."
+ },
+ {
+  "theme": "circumcision",
+  "section": "opening",
+  "old": "The stronger view is that it is a duty for a male who can bear it safely; some scholars call it recommended.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that it is a duty for a male who can bear it safely; many scholars call it recommended.",
+    "refs": [],
+    "src": [
+     "4"
+    ]
+   }
+  ],
+  "why": "'Some' is too small: the Hanafi and Maliki schools, two of the four, call it a sunnah. This is from general knowledge; page 4 gives only the preferred view and 9412 says only that scholars differed."
+ },
+ {
+  "theme": "circumcision",
+  "section": "One of the practices of fiṭrah",
+  "old": "The stronger view is that it is a duty for males, as part of the way of Ibrahim; some scholars call it recommended.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that it is a duty for males, as part of the way of Ibrahim; many scholars call it recommended.",
+    "refs": [],
+    "src": [
+     "4"
+    ]
+   }
+  ],
+  "why": "'Some' is too small: the Hanafi and Maliki schools, two of the four, call it a sunnah. This is from general knowledge; page 4 gives only the preferred view and 9412 says only that scholars differed."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "opening",
+  "old": "The stronger view is that smoking is forbidden, because it harms the body.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Most scholars today say smoking is forbidden, because it harms the body.",
+    "refs": [],
+    "src": [
+     "9083",
+     "10922"
+    ]
+   }
+  ],
+  "why": "'The stronger view' alone is too weak and drops what stood here before (most today forbid it), which the section below still says. 118268: 'No one should argue about tobacco being evil and haraam.'"
+ },
+ {
+  "theme": "leadership",
+  "section": "Obeying those in authority",
+  "old": "If ordered to disobey Allah, he said, do not obey.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Do not obey an order to disobey Allah, he said.",
+    "refs": [
+     "Sahih al-Bukhari 7144"
+    ],
+    "src": []
+   }
+  ],
+  "why": "Can be read as leave to stop obeying altogether; the narration speaks of that order only ('one should not listen to it or obey it'). The passage carries it, so no number is needed, and 128453 goes on to when a ruler is fought and removed, which this section does not speak of."
+ },
+ {
+  "theme": "testimony-and-contracts",
+  "section": "A woman's testimony in other matters",
+  "old": "When a woman said she had nursed a couple, the Prophet (ﷺ) asked how he could keep her.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "When a woman said she had nursed a couple, the Prophet (ﷺ) asked the husband how he could keep his wife.",
+    "refs": [
+     "Sahih al-Bukhari 2640"
+    ],
+    "src": []
+   }
+  ],
+  "why": "After the shortening, 'he' reads as the Prophet and 'her' as the nurse. The passage: 'How (can you keep your wife) after it has been said'."
+ },
+ {
+  "theme": "testimony-and-contracts",
+  "section": "A woman's testimony in other matters",
+  "old": "If a husband alone accuses his wife of adultery, her four testimonies answer his and prevent punishment.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "If a husband alone accuses his wife of adultery, her four testimonies prevent punishment.",
+    "refs": [
+     "24:6",
+     "24:8"
+    ],
+    "src": []
+   }
+  ],
+  "why": "Only to make room for the clearer sentence on the couple (the section stays at 64 words); 24:8 says just this."
+ },
+ {
+  "notes": [
+   "pawning-and-guarantees, 'Using what is held in pledge': the old line said scholars differ on riding or milking a pledged animal; the new one speaks only of other pledges, so that disagreement is gone. To my knowledge most scholars do not let the holder use the animal, while the narration and the Hanbali view allow it. No IslamQA page I found speaks of it (140078 and 105457 do not), so I proposed no wording.",
+   "circumcision, 'One who enters Islam as an adult': al-Hasan's words that Greek and Abyssinian converts in the Prophet's time were not examined were cut for room. That is the main evidence on the other side, and the passage shown under the section still holds it.",
+   "equality-and-racism: 5208 is the page that explains the narration on lineage, but its subject is leaving prayer, which it holds to be disbelief. ar/135215 is about slandering lineage itself, but does not say it is lesser disbelief. A person may choose which stands first.",
+   "rape-and-assault and mistakes-forgetting-and-coercion: 144586 supports every sentence it stands behind ('she is not a sinner and is not to be blamed'), but it opens on whether a woman who fears rape may kill herself. A person should decide whether a survivor should be sent there. 4017 and 72338 are the other pages I read; both are harsher in other ways.",
+   "rules-of-war, captives: 13241 says a ruler may ransom, exchange, free, enslave or kill the men. It does not say 'most scholars', nor that some forbade killing captives. I found no better number.",
+   "self-defence, 'Killed defending property, family or faith': 78978 and 21932 support using the least force. That property may be given up rests only on 21932 ('if the harm is little and he gives up defending himself') and on a phrase in 4017 ('one's money, which one can give away'). I left the sentence and its numbers.",
+   "people-of-lut: 'al-Albani graded sound' holds: 10050 cites it as sahih in Sahih al-Jami, while the library's own grade line says hasan. Two other graders there call it weak, which the sentence no longer says.",
+   "partnership-and-agency, letting land for a share: to my knowledge Abu Hanifah, and Malik and ash-Shafi'i in most cases, did not allow it. ar/257699 does not name them, so I did not add it."
+  ]
+ }
+]

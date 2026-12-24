@@ -14,7 +14,9 @@ back); the Tajweed Foundations fields (version 5, Scripts/tajweed_foundations.py
 hold what the app can render: every word-list item is an ayah reference or text
 that is not a copy (the same rule as the drills), every family, door, extra,
 legend and image is one the app knows, and every video is a youtube.com link;
-and (when Tilawa is reachable) a fresh build reproduces the pack byte for byte.
+and (when Tilawa is reachable) a fresh build, marked the way `transliteration_marks.py --packs`
+marks it, says exactly what the pack says. The shipped file is put back afterwards: the builder
+writes over it, and a fresh build has none of the marks.
 
 Run:  python3 Scripts/verify_tajweed_lessons.py [tilawa-root]
 """
@@ -138,10 +140,16 @@ def main() -> None:
 
     tilawa = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else _builder.DEFAULT_TILAWA
     if (tilawa / "src" / "data" / "tajweedLessons.ts").exists():
-        before = blob
-        subprocess.run([sys.executable, str(ROOT / "Scripts" / "build_tajweed_lessons.py"), str(tilawa)],
-                       check=True, capture_output=True)
-        if PACK.read_bytes() != before:
+        try:
+            subprocess.run([sys.executable, str(ROOT / "Scripts" / "build_tajweed_lessons.py"), str(tilawa)],
+                           check=True, capture_output=True)
+            fresh = json.loads(lzma.decompress(PACK.read_bytes()))
+        finally:
+            PACK.write_bytes(blob)
+        sys.path.insert(0, str(ROOT / "Scripts"))
+        import transliteration_marks  # noqa: F401  the packs' script imports it by name
+        import transliteration_packs
+        if transliteration_packs.as_shipped("Quran/TajweedLessons.json.xz", fresh) != pack:
             problems.append("pack does not match a fresh build from source")
     else:
         print(f"note: Tilawa source not found at {tilawa} - skipped the rebuild check")

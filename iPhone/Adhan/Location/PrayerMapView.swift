@@ -115,7 +115,7 @@ struct PrayerTimesMapView: View {
                 showCityPicker = false
             })
             .environmentObject(settings)
-            .smallMediumSheetPresentation()
+            .smallMediumSheetPresentation(startLarge: true)
         }
         .onAppear {
             refreshPrayers()
@@ -194,7 +194,7 @@ struct PrayerTimesMapView: View {
             .disabled(!canCompareAutomaticLocation)
             Divider()
             Toggle(isOn: optionalBinding($mapShowDuha, fallback: settings.showDuha)) {
-                Label("Duhaa", systemImage: "sun.haze.fill")
+                Label("Duhaa".prayerDisplay, systemImage: "sun.haze.fill")
             }
             .toggleStyle(.automatic)
             Toggle(isOn: optionalBinding($mapShowIslamicMidnight, fallback: settings.showIslamicMidnight)) {
@@ -553,7 +553,7 @@ struct PrayerTimesMapView: View {
         }
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
-        .background(settings.accentColor.color.opacity(0.15), in: Capsule())
+        .background(settings.accentColor.color.opacity(0.15), in: ChipShape(.caption2))
         .foregroundStyle(settings.accentColor.color)
         .lineLimit(1)
     }

@@ -694,11 +694,32 @@ struct RuleWheelPlate: View {
 
 struct TajweedPicturesView: View {
     @Environment(\.appearance) private var appearance
-    @State private var book: RuleWheelBook?
-    @State private var signs: [String: Int] = [:]
-    @State private var names: [String] = []
+    @State private var book = TajweedPicturesView.kept.ifMade(0)?.wheel
+    @State private var signs = TajweedPicturesView.kept.ifMade(0)?.signs ?? [:]
+    @State private var names = QuranData.shared.quran.map(\.displayName)
     @State private var vocabulary: QuranVocabulary? = QuranVocabularyStore.shared.ifLoaded
     @State private var rule = TajweedLegendCategory.qalqalah
+
+    /// Counted from the whole text, kept for the session (`StatsCount`).
+    private struct Counts {
+        let wheel: RuleWheelBook
+        let signs: [String: Int]
+    }
+
+    private static let kept = StatsCount<Int, Counts>()
+
+    /// Counted ahead of the page, for its door.
+    static func warm() async {
+        _ = await counted(.utility)
+        _ = await Task.detached(priority: .utility) { QuranVocabularyStore.shared.load() }.value
+    }
+
+    private static func counted(_ priority: TaskPriority) async -> Counts {
+        QuranData.shared.ensureLoading()
+        await QuranData.shared.waitUntilCoreLoaded()
+        let quran = QuranData.shared.quran
+        return await kept.counted(0, priority: priority) { Counts(wheel: RuleWheelBook.make(quran), signs: StopSignRoad.count(quran)) }
+    }
 
     var body: some View {
         List {
@@ -747,14 +768,11 @@ struct TajweedPicturesView: View {
         .navigationTitle(String(localized: "Tajweed in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            guard book == nil else { return }
-            QuranData.shared.ensureLoading()
-            await QuranData.shared.waitUntilCoreLoaded()
-            let quran = QuranData.shared.quran
             if vocabulary == nil { vocabulary = await QuranVocabularyStore.shared.loaded() }
-            let counted = await Task.detached(priority: .userInitiated) { (RuleWheelBook.make(quran), StopSignRoad.count(quran)) }.value
-            names = quran.map(\.displayName)
-            withAnimation(.easeOut(duration: 0.25)) { book = counted.0; signs = counted.1 }
+            guard book == nil || names.isEmpty else { return }
+            let counted = await Self.counted(.userInitiated)
+            names = QuranData.shared.quran.map(\.displayName)
+            withAnimation(.easeOut(duration: 0.25)) { book = counted.wheel; signs = counted.signs }
         }
     }
 

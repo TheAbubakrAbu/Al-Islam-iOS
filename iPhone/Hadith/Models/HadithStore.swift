@@ -652,6 +652,12 @@ final class HadithStore: ObservableObject {
         #endif
     }
 
+    /// Forgets where one book was left; the tab's Last Read is then the book before it.
+    func forgetLastRead(slug: String) {
+        lastReadByBook[slug] = nil
+        persistLastRead()
+    }
+
     private func persistLastRead() {
         if let data = try? JSONEncoder().encode(lastReadByBook) {
             UserDefaults.standard.set(data, forKey: Self.lastReadByBookKey)

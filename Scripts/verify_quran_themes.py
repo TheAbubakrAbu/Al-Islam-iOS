@@ -108,10 +108,18 @@ def main() -> None:
 
     tilawa = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else _builder.DEFAULT_TILAWA
     if (tilawa / "assets" / "quran" / "thematic-topics.json").exists():
-        before = (blob_t, blob_s)
-        subprocess.run([sys.executable, str(ROOT / "Scripts" / "build_quran_themes.py"), str(tilawa)],
-                       check=True, capture_output=True)
-        if (_builder.OUT_TOPICS.read_bytes(), _builder.OUT_SECTIONS.read_bytes()) != before:
+        # The builder writes over the shipped files, and a fresh build has none of the marks: put them back.
+        try:
+            subprocess.run([sys.executable, str(ROOT / "Scripts" / "build_quran_themes.py"), str(tilawa)],
+                           check=True, capture_output=True)
+            fresh_t, fresh_s = inflate(_builder.OUT_TOPICS)[1], inflate(_builder.OUT_SECTIONS)[1]
+        finally:
+            _builder.OUT_TOPICS.write_bytes(blob_t)
+            _builder.OUT_SECTIONS.write_bytes(blob_s)
+        sys.path.insert(0, str(ROOT / "Scripts"))
+        import transliteration_marks  # noqa: F401  the packs' script imports it by name
+        import transliteration_packs as marks
+        if (marks.as_shipped("Quran/ThematicTopics.json.xz", fresh_t), marks.as_shipped("Quran/SurahSections.json.xz", fresh_s)) != (topics, sections):
             problems.append("packs do not match a fresh build from source")
     else:
         print(f"note: Tilawa sources not found at {tilawa} - skipped the rebuild check")

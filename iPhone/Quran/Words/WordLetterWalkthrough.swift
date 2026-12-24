@@ -205,7 +205,7 @@ struct WordLetterWalkthrough: View {
             .foregroundStyle(prominent ? accent : Color.primary)
             .padding(.horizontal, 16)
             .frame(minHeight: 40, maxHeight: .infinity)
-            .background(Capsule().fill((prominent ? accent : Color.secondary).opacity(0.13)))
+            .background(ChipShape(.subheadline).fill((prominent ? accent : Color.secondary).opacity(0.13)))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -324,7 +324,7 @@ struct WordLetterWalkthrough: View {
             .foregroundStyle(enabled ? accent : Color.secondary)
             .padding(.horizontal, 14)
             .frame(minHeight: 40)
-            .background(Capsule().fill((enabled ? accent : Color.secondary).opacity(0.13)))
+            .background(ChipShape(.subheadline).fill((enabled ? accent : Color.secondary).opacity(0.13)))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -393,8 +393,8 @@ struct WordLetterWalkthrough: View {
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Capsule().fill(isOn ? rule.color.opacity(0.22) : Color.secondary.opacity(0.08)))
-                    .overlay(Capsule().strokeBorder(isOn ? rule.color : .clear, lineWidth: 1.5))
+                    .background(ChipShape(.caption).fill(isOn ? rule.color.opacity(0.22) : Color.secondary.opacity(0.08)))
+                    .overlay(ChipShape(.caption).strokeBorder(isOn ? rule.color : .clear, lineWidth: 1.5))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -462,6 +462,10 @@ struct WordLetterWalkthrough: View {
                 }
             }
 
+            // A letter its Latin spelling misleads on: the ẓ of ٱلظَّٰلِمِينَ is no z.
+            if let caution = LetterCaution.of(String(letter.base)) {
+                infoRow(symbol: "exclamationmark.circle", title: caution.title, detail: caution.text, tint: .secondary)
+            }
             if let role {
                 infoRow(symbol: "info.circle", title: role.title, detail: role.detail, tint: .secondary)
             }
@@ -854,7 +858,7 @@ struct QuranWordLettersSheet: View {
                                 .foregroundStyle(settings.accentColor.color)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
-                                .background(Capsule().fill(settings.accentColor.color.opacity(0.13)))
+                                .background(ChipShape(.subheadline).fill(settings.accentColor.color.opacity(0.13)))
                             walkthrough(place)
                         }
                         .padding()
@@ -910,7 +914,7 @@ struct QuranWordLettersButton: View {
                 .foregroundStyle(settings.accentColor.color)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(Capsule().fill(settings.accentColor.color.opacity(0.13)))
+                .background(ChipShape(.caption).fill(settings.accentColor.color.opacity(0.13)))
                 .contentShape(Capsule())
         }
         .buttonStyle(.borderless)

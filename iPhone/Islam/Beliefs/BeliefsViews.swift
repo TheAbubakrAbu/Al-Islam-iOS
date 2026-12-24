@@ -1476,7 +1476,7 @@ struct TakbiratView: View {
                 Section(header: ArticleHeader("SHORT TAKBĪRAT")) {
                     ArticleParagraph(verbatim: "This is the short version of the Takbīr:")
 
-                    ArticleArabic(verbatim: "اللَّهُ أَكبَرُ اللَّهُ أَكبَرُ لَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكبَرُ اللَّهُ أَكبَرُ وَلِلَّهِ الحَمدُ")
+                    ArticleArabic(verbatim: "اللَّهُ أَكبَرُ اللَّهُ أَكبَرُ لَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكبَرُ اللَّهُ أَكبَرُ وَلِلَّهِ الحَمدُ")
 
                     ArticleParagraph(verbatim: "Allāhu akbar, Allāhu akbar, Lā ilāha illā llāh, Allāhu akbar, Allāhu akbar, wa-li-llāhi l-ḥamd")
 
@@ -1486,7 +1486,7 @@ struct TakbiratView: View {
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("THE TAKBĪR OF THE COMPANIONS")) {
                         ArticleParagraph(verbatim: "No fixed wording of the ʿĪd takbīr is narrated from the Prophet (peace and blessings be upon him) himself; what is established is the practice of his Companions, and their wording is what Ahl as-Sunnah keep to. Ibn Masʿūd (may Allah be pleased with him) would say:")
-                        ScriptureQuote(text: "“Allāhu akbar, Allāhu akbar, lā ilāha illā llāh, wa-llāhu Akbar, Allāhu akbar, wa-li-llāhi l-ḥamd: Allah is the Greatest, Allah is the Greatest, there is no deity but Allah; and Allah is the Greatest, Allah is the Greatest, and to Allah belongs all praise” (Muṣannaf Ibn Abī Shaybah; graded Ṣaḥīḥ by al-Albānī, Irwāʾ al-Ghalīl 3/125).", arabic: "اللَّهُ أَكبَرُ اللَّهُ أَكبَرُ، لَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكبَرُ اللَّهُ أَكبَرُ وَلِلَّهِ الحَمدُ", dimmed: true)
+                        ScriptureQuote(text: "“Allāhu akbar, Allāhu akbar, lā ilāha illā llāh, wa-llāhu Akbar, Allāhu akbar, wa-li-llāhi l-ḥamd: Allah is the Greatest, Allah is the Greatest, there is no deity but Allah; and Allah is the Greatest, Allah is the Greatest, and to Allah belongs all praise” (Muṣannaf Ibn Abī Shaybah; graded Ṣaḥīḥ by al-Albānī, Irwāʾ al-Ghalīl 3/125).", arabic: "اللَّهُ أَكبَرُ اللَّهُ أَكبَرُ، لَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكبَرُ اللَّهُ أَكبَرُ وَلِلَّهِ الحَمدُ", dimmed: true)
 
                         ArticleParagraph(verbatim: "And from Ibn ʿAbbās (may Allah be pleased with him):")
                         ScriptureQuote(text: "“Allāhu akbar kabīrā, Allāhu akbar kabīrā, Allāhu akbar wa-ajall, Allāhu akbar wa-li-llāhi l-ḥamd: Allah is the Greatest, truly great; Allah is the Greatest, truly great; Allah is the Greatest and most Majestic; Allah is the Greatest, and to Allah belongs all praise” (Ibn Abī Shaybah 2/168 and al-Maḥāmilī; graded Ṣaḥīḥ by al-Albānī, Irwāʾ al-Ghalīl 3/126).", arabic: "اللَّهُ أَكبَرُ كَبِيرًا، اللَّهُ أَكبَرُ كَبِيرًا، اللَّهُ أَكبَرُ وَأَجَلُّ، اللَّهُ أَكبَرُ وَلِلَّهِ الحَمدُ", dimmed: true)
@@ -1993,7 +1993,7 @@ struct CompileView: View {
                 Section(header: ArticleHeader("OVERVIEW")) {
                     ArticleParagraph(verbatim: "From the first revelation, the Quran was preserved by the Companions through precise memorization (Ḥifẓ) and careful writing on parchments, leather, bones, and leaves. Prophet Muḥammad (peace and blessings be upon him) had official scribes (including Zayd ibn Thābit) who wrote verses as they were revealed.")
 
-                    ArticleParagraph(verbatim: "Every year in Ramaḍān, Jibrīl (Gabriel) reviewed the Quran with Prophet Muḥammad (peace and blessings be upon him); in the final year this review occurred twice (al-ʿArḍah al-Ākhirah). Prophet Muḥammad (peace and blessings be upon him) taught the Companions the exact wording, pronunciation, and the order in which the sūrahs and āyāt should be recited.")
+                    ArticleParagraph(verbatim: "Every year in Ramaḍān, Jibrīl (Gabriel) reviewed the Quran with Prophet Muḥammad (peace and blessings be upon him); in the final year this review occurred twice (al-ʿArḍah al-Akhīrah). Prophet Muḥammad (peace and blessings be upon him) taught the Companions the exact wording, pronunciation, and the order in which the sūrahs and āyāt should be recited.")
 
                     ArticleTimelineCard([
                         ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "Memorized and written down", "The Companions memorized it word for word, scribes such as Zayd ibn Thābit wrote each passage as it was revealed, and Jibrīl reviewed it every Ramaḍān."),
@@ -2045,7 +2045,7 @@ struct CompileView: View {
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("STANDARDIZATION UNDER ʿUTHMĀN")) {
-                        ArticleParagraph(verbatim: "As Islam spread, differences in regional reading threatened dispute. Caliph ʿUthmān ibn ʿAffān formed a committee led by Zayd ibn Thābit with senior Qurayshī scholars to copy the Abū Bakr compilation into standardized copies, writing in the dialect of Quraysh wherever the scribes differed (Ṣaḥīḥ al-Bukhārī 4987). This is the Uthmanic rasm (consonantal skeleton): written without dots or tashkīl (vowel marks), it carries every reading of the final review (al-ʿArḍah al-Ākhirah) that fits it.")
+                        ArticleParagraph(verbatim: "As Islam spread, differences in regional reading threatened dispute. Caliph ʿUthmān ibn ʿAffān formed a committee led by Zayd ibn Thābit with senior Qurayshī scholars to copy the Abū Bakr compilation into standardized copies, writing in the dialect of Quraysh wherever the scribes differed (Ṣaḥīḥ al-Bukhārī 4987). This is the Uthmanic rasm (consonantal skeleton): written without dots or tashkīl (vowel marks), it carries every reading of the final review (al-ʿArḍah al-Akhīrah) that fits it.")
                         ScriptureQuote(hadith: "bukhari:4987", cite: "Ṣaḥīḥ al-Bukhārī 4987", arabic: 71...111, english: 109...169)
 
                         ArticleParagraph(verbatim: "ʿUthmān sent official copies to all the major cities (Makkah, Kūfah, Baṣrah, Shām, and others, with one kept in Madinah) and asked that non-verified personal materials be retired to prevent confusion between private notes/duʿāʾs and the Quranic text. The Companions agreed with this measure, preserving unity upon the authenticated text.")
@@ -2067,7 +2067,7 @@ struct CompileView: View {
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("STANDARDIZATION UNDER ʿUTHMĀN")) {
-                        ArticleParagraph(verbatim: "As Islam spread, differences in regional reading threatened dispute. Caliph ʿUthmān ibn ʿAffān formed a committee led by Zayd ibn Thābit with senior Qurayshī scholars to copy the Abū Bakr compilation into standardized copies, writing in the dialect of Quraysh wherever the scribes differed (Ṣaḥīḥ al-Bukhārī 4987). This is the Uthmanic rasm (consonantal skeleton): written without dots or tashkīl (vowel marks), it carries every reading of the final review (al-ʿArḍah al-Ākhirah) that fits it.")
+                        ArticleParagraph(verbatim: "As Islam spread, differences in regional reading threatened dispute. Caliph ʿUthmān ibn ʿAffān formed a committee led by Zayd ibn Thābit with senior Qurayshī scholars to copy the Abū Bakr compilation into standardized copies, writing in the dialect of Quraysh wherever the scribes differed (Ṣaḥīḥ al-Bukhārī 4987). This is the Uthmanic rasm (consonantal skeleton): written without dots or tashkīl (vowel marks), it carries every reading of the final review (al-ʿArḍah al-Akhīrah) that fits it.")
                         ScriptureQuote(hadith: "bukhari:4987", cite: "Ṣaḥīḥ al-Bukhārī 4987", arabic: 71...111, english: 109...169)
 
                         ArticleParagraph(verbatim: "This was not a limitation of the copies. Dots (iʿjām) were rare in the writing of the time and vowel signs had not yet been devised, and the Arabs, masters of their own language, read without them. Ibn al-Jazarī explains that the Companions left the copies bare of dots and vowels on purpose, so that one written skeleton could carry every reading authentically received from the Prophet (peace and blessings be upon him) that fit it, since the reliance was on memorization rather than on the writing alone (an-Nashr fī al-Qirāʾāt al-ʿAshr 1/7). Other scholars hold that the letters were not dotted at all in the Companions' time and that the dots came later: the vowel dots with Abū al-Aswad ad-Duʾalī, the letter dots with Naṣr ibn ʿĀṣim and Yaḥyā ibn Yaʿmar. On either view the copies were written bare, and the verified oral transmission determined how each word was recited.")
@@ -2107,7 +2107,7 @@ struct CompileView: View {
 
                     Section(header: ArticleHeader("KEY REPORTS (BRIEF)")) {
                         ScriptureQuote(hadith: "bukhari:4992", cite: "Ṣaḥīḥ al-Bukhārī 4992, Ṣaḥīḥ Muslim 818", arabic: 177...187, english: 204...237)
-                        ArticleBullet(verbatim: "• Double review in final Ramaḍān (al-ʿArḍah al-Ākhirah): reported in authentic narrations.")
+                        ArticleBullet(verbatim: "• Double review in final Ramaḍān (al-ʿArḍah al-Akhīrah): reported in authentic narrations.")
                         ArticleBullet(verbatim: "• Abū Bakr’s compilation via Zayd after Yamāmah: authentic reports in Ṣaḥīḥ collections.")
                         ArticleBullet(verbatim: "• ʿUthmān’s committee (with Zayd) and distribution of official copies: authentic reports in Ṣaḥīḥ collections.")
                     }
@@ -2615,7 +2615,7 @@ struct AhrufView: View {
                     }
 
                     Section(header: ArticleHeader("HOW AḤRUF WERE PRESERVED")) {
-                        ArticleParagraph(verbatim: "• Prophet Muḥammad (peace and blessings be upon him) taught the Companions each Ḥarf personally.\n• Jibrīl reviewed the Quran with Prophet Muḥammad (peace and blessings be upon him) every year in Ramaḍān.\n• In the year Prophet Muḥammad (peace and blessings be upon him) passed away, Jibrīl reviewed it twice (al-ʿArḍah al-Ākhirah).")
+                        ArticleParagraph(verbatim: "• Prophet Muḥammad (peace and blessings be upon him) taught the Companions each Ḥarf personally.\n• Jibrīl reviewed the Quran with Prophet Muḥammad (peace and blessings be upon him) every year in Ramaḍān.\n• In the year Prophet Muḥammad (peace and blessings be upon him) passed away, Jibrīl reviewed it twice (al-ʿArḍah al-Akhīrah).")
 
                         ArticleParagraph(verbatim: "About one year after the Prophet’s passing, Abū Bakr (may Allah be pleased with him) commissioned the first complete compilation of the Quran into one manuscript. During the caliphate of ʿUthmān (may Allah be pleased with him), the Ummah was then unified upon official copies from that preserved compilation, written in the Uthmanic rasm and sent to all the major cities. The rasm was a bare skeletal script, without dots or tashkīl (vowel marks), which the Arabs read without difficulty, and the Companions left it bare on purpose, so that one written skeleton could be read in every authentically received way that matched it (Ibn al-Jazarī, an-Nashr 1/7). Other scholars hold that the letters were simply not dotted yet in their time; on either view, the bare skeleton carried the readings.")
 
@@ -2822,9 +2822,9 @@ struct QiraatReadersView: View {
             QiraahMasterDetailView(profile: master)
         } label: {
             QiraatProfileRow(
-                title: master.id,
+                title: master.id.englishDisplay,
                 arabic: master.arabic,
-                detail: "\(master.city), died \(master.diedAH) AH",
+                detail: "\(master.city.englishDisplay), died \(master.diedAH) AH",
                 note: QiraatProfiles.recitedTodayShort(master: master.id),
                 ordinal: QiraatProfiles.ordinal(ofMaster: master.id)
             )
@@ -2836,9 +2836,9 @@ struct QiraatReadersView: View {
             RiwayahNarratorDetailView(profile: narrator)
         } label: {
             QiraatProfileRow(
-                title: "\(narrator.name) an \(master.id)",
+                title: "\(narrator.name.englishDisplay) ʿan \(master.id.englishDisplay)",
                 arabic: narrator.arabic,
-                detail: "\(narrator.city), died \(narrator.diedAH) AH",
+                detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
                 note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
                 systemImage: "link"
             )
@@ -3151,9 +3151,9 @@ struct QiraatView: View {
                     ForEach(QiraatProfiles.masters(in: QiraatProfiles.sevenIDs)) { master in
                         NavigationLink(destination: LazyDestination { QiraahMasterDetailView(profile: master) }) {
                             QiraatProfileRow(
-                                title: master.id,
+                                title: master.id.englishDisplay,
                                 arabic: master.arabic,
-                                detail: "\(master.city), died \(master.diedAH) AH",
+                                detail: "\(master.city.englishDisplay), died \(master.diedAH) AH",
                                 note: QiraatProfiles.recitedTodayShort(master: master.id),
                                 ordinal: QiraatProfiles.ordinal(ofMaster: master.id)
                             )
@@ -3167,9 +3167,9 @@ struct QiraatView: View {
                     ForEach(QiraatProfiles.masters(in: QiraatProfiles.threeIDs)) { master in
                         NavigationLink(destination: LazyDestination { QiraahMasterDetailView(profile: master) }) {
                             QiraatProfileRow(
-                                title: master.id,
+                                title: master.id.englishDisplay,
                                 arabic: master.arabic,
-                                detail: "\(master.city), died \(master.diedAH) AH",
+                                detail: "\(master.city.englishDisplay), died \(master.diedAH) AH",
                                 note: QiraatProfiles.recitedTodayShort(master: master.id),
                                 ordinal: QiraatProfiles.ordinal(ofMaster: master.id)
                             )
@@ -3192,9 +3192,9 @@ struct QiraatView: View {
                             ForEach(QiraatProfiles.narrators(ofMaster: master.id)) { narrator in
                                 NavigationLink(destination: LazyDestination { RiwayahNarratorDetailView(profile: narrator) }) {
                                     QiraatProfileRow(
-                                        title: "\(narrator.name) an \(master.id)",
+                                        title: "\(narrator.name.englishDisplay) ʿan \(master.id.englishDisplay)",
                                         arabic: narrator.arabic,
-                                        detail: "\(narrator.city), died \(narrator.diedAH) AH",
+                                        detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
                                         note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
                                         systemImage: "link"
                                     )
@@ -3210,9 +3210,9 @@ struct QiraatView: View {
                             ForEach(QiraatProfiles.narrators(ofMaster: master.id)) { narrator in
                                 NavigationLink(destination: LazyDestination { RiwayahNarratorDetailView(profile: narrator) }) {
                                     QiraatProfileRow(
-                                        title: "\(narrator.name) an \(master.id)",
+                                        title: "\(narrator.name.englishDisplay) ʿan \(master.id.englishDisplay)",
                                         arabic: narrator.arabic,
-                                        detail: "\(narrator.city), died \(narrator.diedAH) AH",
+                                        detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
                                         note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
                                         systemImage: "link"
                                     )
@@ -3268,7 +3268,7 @@ struct QiraatView: View {
                     }
 
                     Section(header: ArticleHeader("THE TEXTS STUDENTS MEMORISE")) {
-                        ArticleParagraph(verbatim: "The ten are taught from three poems, memorised and recited to a teacher line by line. Ash-Shāṭibiyyah (Ḥirz al-Amānī wa-Wajh at-Tahānī), by al-Qāsim ibn Firruh ash-Shāṭibī of Xativa in al-Andalus (d. 590 AH in Cairo), sets out the seven readings and their fourteen riwāyāt in 1,173 lines rhyming in lām, which is why it is also called al-Lāmiyyah. It opens with the names of the imāms and the code letters that stand for them, then the uṣūl (the rules that recur across the whole Quran: the hamzah, madd, idghām, the hāʾ of the pronoun), then the farsh (the word-by-word differences, sūrah by sūrah), and closes with notes on writing and pausing.")
+                        ArticleParagraph(verbatim: "The ten are taught from three poems, memorised and recited to a teacher line by line. Ash-Shāṭibiyyah (Ḥirz al-Amānī wa-Wajh at-Tahānī), by al-Qāsim ibn Fīrruh ash-Shāṭibī of Xativa in al-Andalus (d. 590 AH in Cairo), sets out the seven readings and their fourteen riwāyāt in 1,173 lines rhyming in lām, which is why it is also called al-Lāmiyyah. It opens with the names of the imāms and the code letters that stand for them, then the uṣūl (the rules that recur across the whole Quran: the hamzah, madd, idghām, the hāʾ of the pronoun), then the farsh (the word-by-word differences, sūrah by sūrah), and closes with notes on writing and pausing.")
 
                         ArticleParagraph(verbatim: "Ad-Durrah al-Muḍiyyah, by Ibn al-Jazarī (d. 833 AH), adds the three completing readings in about 240 lines. Together the two poems are the ʿAshara Ṣughrā, the ten by the shorter route, where students of the ten begin. His Ṭayyibat an-Nashr (about 1,015 lines, drawn from his prose an-Nashr fī al-Qirāʾāt al-ʿAshr) is the ʿAshara Kubrā: the same ten readings with many more Ṭuruq (routes of transmission) under each narrator, studied after the Ṣughrā.")
 
@@ -3288,7 +3288,7 @@ struct QiraatView: View {
                         ArticleBullet(verbatim: "• The usual road: Ḥafṣ ʿan ʿĀṣim with tajwīd first; then a second riwāyah or the seven, memorising ash-Shāṭibiyyah; then the ten by the Ṣughrā, adding ad-Durrah; then the Kubrā with Ṭayyibat an-Nashr. At every stage the Quran is read to a teacher who holds ijāzah, and books and apps are the supplement.")
                         ArticleBullet(verbatim: "• Remember: the variety of the readings is a mercy and an ease from Allah, not a contradiction. They illuminate the Quran’s depth and precision.")
                         ArticleChainDiagram([
-                            ArticleChainLink("Hafs an Aasim", "With tajwīd, first"),
+                            ArticleChainLink("Ḥafṣ ʿan ʿĀṣim", "With tajwīd, first"),
                             ArticleChainLink("A second riwāyah, or the seven", "Memorising ash-Shāṭibiyyah"),
                             ArticleChainLink("The ten by the Ṣughrā", "Adding ad-Durrah"),
                             ArticleChainLink("The Kubrā", "With Ṭayyibat an-Nashr"),

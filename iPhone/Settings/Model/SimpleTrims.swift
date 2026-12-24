@@ -19,7 +19,6 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
     case sectionSearch
     case sectionShuffles
     case outlineStar
-    case historyExpanders
     case heroStats
     case quickSearchHelp
     case optionalTimes
@@ -36,7 +35,6 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
     case findWholeQuran
     case playRandomAyah
     case playOtherOptions
-    case hadithTodayPill
     case hadithNarrators
     case hadithGrades
     case bookStats
@@ -63,7 +61,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
         var title: String {
             switch self {
             case .everywhere: return String(localized: "Every tab")
-            case .adhan: return String(localized: "Adhan")
+            case .adhan: return AppLanguage.adhanTab
             case .quran: return String(localized: "Quran tab")
             case .listReader: return String(localized: "List reader")
             case .pageReader: return String(localized: "Page reader")
@@ -142,7 +140,6 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
         Entry(.sectionSearch, surface: .everywhere, title: "The search glyph on BOOKMARKS and FAVORITES headers", door: .elsewhere("search's Bookmarks and Favorites filters")),
         Entry(.sectionShuffles, surface: .everywhere, title: "Shuffle buttons on section headers", door: .dropped()),
         Entry(.outlineStar, surface: .everywhere, title: "The outline star on a tile that is not a favorite", door: .longPress("Favorite")),
-        Entry(.historyExpanders, surface: .everywhere, title: "The +/− history buttons on YOUR SUMMARY", door: .dropped()),
         Entry(.heroStats, surface: .everywhere, title: "The figures on a resource's hero card", door: .dropped()),
         Entry(.quickSearchHelp, surface: .everywhere, title: "Quick Search Help's examples on the Quran and Hadith tabs", door: .elsewhere("Tips & Tricks; the recent-search chips stay")),
         Entry(.optionalTimes, surface: .adhan, title: "The Optional Times pill", door: .settings("Prayer Settings › Optional Prayers")),
@@ -158,8 +155,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
         Entry(.mushafMeters, surface: .pageReader, title: "The page reader's progress bar", door: .dropped()),
         Entry(.findWholeQuran, surface: .pageReader, title: "Search the whole Quran in the find bar", door: .elsewhere("the Quran tab's search")),
         Entry(.playRandomAyah, surface: .playback, title: "Play Random Ayah in the Quran tab's play menu", door: .dropped()),
-        Entry(.playOtherOptions, surface: .playback, title: "Other Options in the readers' play menus", door: .elsewhere("Play Custom Range is the play button's hold; repeats live in that sheet; the random picks are dropped")),
-        Entry(.hadithTodayPill, surface: .hadith, title: "The Today pill on the Hadith tab's YOUR SUMMARY", door: .moreMenu("Today")),
+        Entry(.playOtherOptions, surface: .playback, title: "Custom Range, the repeats and the random picks in the readers' play menus", door: .elsewhere("Play Custom Range is the play button's hold; repeats live in that sheet; the random picks are dropped")),
         Entry(.hadithNarrators, surface: .hadith, title: "The Narrators capsule under the Hadith tab's summary", door: .elsewhere("a narrator's name in any chain of narrators")),
         Entry(.hadithGrades, surface: .hadith, title: "GRADES under the Hadith tab's books, until it is turned on", door: .settings("Hadith Settings › On the Hadith Tab › Grades Chart")),
         Entry(.bookStats, surface: .hadith, title: "A book's stats and era lines on the tab", door: .elsewhere("the book's own screen")),

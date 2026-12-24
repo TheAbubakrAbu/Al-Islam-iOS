@@ -298,7 +298,9 @@ extension Surah {
     /// name an Arabic speaker says), the transliteration without its marks otherwise (a voice reads "Al-Baqarah" better than
     /// the letters with dots under them), Urdu included: Siri has no Urdu, so it
     /// speaks English or Arabic there. Display only; playback and stored records keep `nameTransliteration`.
+    /// Surah 3 in the everyday spelling (آل عمران): the mushaf's ءَالِ without its marks is no word Siri knows.
     var spokenName: String {
-        AppLanguage.isArabic ? nameArabic.removingArabicMarks() : nameTransliteration.foldingLatinDiacritics
+        AppLanguage.isArabic ? nameArabic.removingArabicMarks().replacingOccurrences(of: "\u{0621}\u{0627}", with: "\u{0622}")
+            : nameTransliteration.foldingLatinDiacritics
     }
 }

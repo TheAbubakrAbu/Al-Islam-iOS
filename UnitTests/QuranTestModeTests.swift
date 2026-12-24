@@ -37,7 +37,7 @@ final class QuranTestModeTests: XCTestCase {
     /// The default hides every line (Abu, 2026-10-25: "hide everything by default, not just Arabic"), and an
     /// unknown stored value falls back to the same.
     func testDefaultHidesEverything() {
-        UserDefaults.standard.removeObject(forKey: "quranTestModeHides")
+        UserDefaults.standard.clearForTest("quranTestModeHides")
         XCTAssertEqual(settings.quranTestHiding, .everything, "a fresh install hides everything")
         XCTAssertEqual(QuranTestHiding.allCases.first, .everything, "the picker leads with the default")
         settings.quranTestModeHides = "something else"

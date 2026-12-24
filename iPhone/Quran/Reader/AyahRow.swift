@@ -1060,9 +1060,10 @@ struct AyahRow: View, Equatable {
     /// taps; and down only the header's own 2 pt of padding, short of the Arabic line under them. The
     /// control's label wears the slop as padding and the control takes it back as negative padding, so
     /// the row's layout does not move.
+    private static let playHitSlop = EdgeInsets(top: 8, leading: 4, bottom: 2, trailing: 2)
     private static let ellipsisHitSlop = EdgeInsets(top: 8, leading: 2, bottom: 2, trailing: 8)
 
-    /// A header control's icon wearing its hit slop (see `ellipsisHitSlop`).
+    /// A header control's icon wearing its hit slop (see `playHitSlop`).
     private func headerControlIcon(_ systemName: String, slop: EdgeInsets) -> some View {
         Image(systemName: systemName)
             .resizable()
@@ -1318,6 +1319,8 @@ struct AyahRow: View, Equatable {
                 HStack(spacing: 4) {
                     Text("\(surah.id):\(ayah.id)")
                         .font(.subheadline.monospacedDigit().weight(.semibold))
+                        // The pill is one size, like the buttons across from it: past this "54:28" read "54:...".
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .foregroundColor(settings.accentColor.color)
                         .padding(5)
                         .frame(width: 60, height: 28)
@@ -1424,10 +1427,30 @@ struct AyahRow: View, Equatable {
                                 .frame(width: 28, height: 28)
                         }
 
-                        // One button on each ayah (2026-12-23): its menu holds Play This and Custom Range, and More
-                        // Actions the rest of the playback (Choose Reciter, Repeat, Play From Ayah). The ▶
-                        // that stood beside it went with the calmer reader; a double tap on the text still
-                        // plays the ayah (`ayahDoubleTap`).
+                        // ▶ opens the ayah's play menu and a hold on it Custom Range (Abu, 2026-10-23: "return it as a
+                        // menu... if you hold it open custom range"). It was gone for a day with the calmer reader
+                        // (2026-12-23: "we should bring back the play button for list mode"). No double tap: one
+                        // made every plain tap wait before the menu opened (2026-11-01).
+                        if settings.isHafsDisplay {
+                            ShortcutMenu(
+                                hold: MenuShortcut(String(localized: "Play Custom Range")) {
+                                    settings.hapticFeedback()
+                                    requestSheet(.secondary(.customRange))
+                                }
+                            ) {
+                                AyahPlaybackMenuItems(
+                                    surah: surah.id, ayah: ayah.id,
+                                    onChooseReciter: { requestSheet(.secondary(.reciter)) },
+                                    onCustomRange: { requestSheet(.secondary(.customRange)) }
+                                )
+                            } label: {
+                                headerControlIcon("play.circle", slop: Self.playHitSlop)
+                            }
+                            .padding(Self.playHitSlop.negated)
+                            .accessibilityLabel("Ayah Playback")
+                            .accessibilityIdentifier("ayahPlayButton")
+                        }
+
                         ShortcutMenu(
                             hold: MenuShortcut(String(localized: "Share Ayah")) {
                                 settings.hapticFeedback()
@@ -1559,15 +1582,7 @@ struct AyahRow: View, Equatable {
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             if !isSelecting, preview == nil {
                 if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Button {
-                        settings.hapticFeedback()
-                        withAnimation {
-                            scrollDown = ayah.id
-                        }
-                    } label: {
-                        Label("Scroll Down", systemImage: "arrow.down.to.line")
-                    }
-                    .tint(settings.accentColor.color)
+                    ScrollDownButton { withAnimation { scrollDown = ayah.id } }
                 }
 
                 Button {

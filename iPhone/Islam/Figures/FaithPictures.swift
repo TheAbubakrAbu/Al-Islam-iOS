@@ -398,12 +398,20 @@ enum FaithPictures: String, CaseIterable, Identifiable {
     }
 }
 
+extension FaithPictures {
+    /// The coastlines its maps draw, and the miracles' own count, read ahead of the page.
+    func warm() async {
+        _ = await FigureLand.load()
+        if self == .quranMiracles { await MiracleFields.warm() }
+    }
+}
+
 /// The IN PICTURES door of a Faith & Knowledge or Proofs & Dawah resource, under its hero.
 struct FaithPicturesSection: View {
     let pictures: FaithPictures
 
     var body: some View {
-        InPicturesSection {
+        InPicturesSection(warm: { await pictures.warm() }) {
             NavigationLink { LazyDestination { pictures.page } } label: { FaithPicturesLabel(pictures: pictures) }
         }
     }

@@ -462,7 +462,7 @@ final class CarPlayController {
         let alerts = player.alerts
         var actions: [CPAlertAction] = []
         if let offer = alerts.offlineReciterSwitch {
-            actions.append(CPAlertAction(title: String(localized: "Play \(offer.suggested.name)"), style: .default) { [weak self] _ in
+            actions.append(CPAlertAction(title: String(localized: "Play \(offer.suggested.displayName)"), style: .default) { [weak self] _ in
                 self?.dismissFailure()
                 QuranPlayer.shared.acceptOfflineReciterSwitch()
                 self?.showNowPlaying()

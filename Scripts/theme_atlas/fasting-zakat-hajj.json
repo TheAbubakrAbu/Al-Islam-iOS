@@ -591,7 +591,8 @@
      "Sahih al-Bukhari 2004",
      "Sahih Muslim 1134a",
      "Sunan Ibn Majah 1730",
-     "Sunan Ibn Majah 1738"
+     "Sunan Ibn Majah 1738",
+     "Sahih al-Bukhari 1988"
     ]
    },
    {
@@ -704,7 +705,8 @@
      "9:35",
      "3:180",
      "Sahih al-Bukhari 1403",
-     "Sahih al-Bukhari 1460"
+     "Sahih al-Bukhari 1460",
+     "Sahih al-Bukhari 1404"
     ]
    }
   ],
@@ -719,7 +721,7 @@
  {
   "id": "nisab-and-rates",
   "title": "The amounts of zakāt",
-  "scope": "nisab of gold, silver, crops and livestock; a quarter of a tenth",
+  "scope": "nisab of gold, silver, worn jewelry, crops and livestock; a quarter of a tenth",
   "aliases": [
    "nisab",
    "nisaab",
@@ -752,7 +754,9 @@
    "nisab of gold in grams",
    "savings below the threshold",
    "nisab for zakat",
-   "give to the poor each year"
+   "give to the poor each year",
+   "zakat on jewelry",
+   "zakat on gold jewelry I wear"
   ],
   "facets": [
    {
@@ -762,11 +766,12 @@
     ]
    },
    {
-    "label": "Gold and silver: one fortieth",
+    "label": "Gold, silver and worn jewelry: one fortieth",
     "key": [
      "Sunan Abi Dawud 1573",
      "Jami` at-Tirmidhi 620",
-     "Sunan Ibn Majah 1791"
+     "Sunan Ibn Majah 1791",
+     "Sunan Abi Dawud 1563"
     ]
    },
    {
@@ -1086,7 +1091,8 @@
      "3:97",
      "22:27",
      "Sahih Muslim 1337",
-     "Sahih al-Bukhari 8"
+     "Sahih al-Bukhari 8",
+     "Sunan Abi Dawud 1732"
     ]
    },
    {
@@ -1108,7 +1114,8 @@
     "label": "Ḥajj on behalf of another",
     "key": [
      "Sahih al-Bukhari 1513",
-     "Sahih al-Bukhari 1852"
+     "Sahih al-Bukhari 1852",
+     "Sunan Abi Dawud 1811"
     ]
    },
    {
@@ -1270,7 +1277,8 @@
      "Sahih al-Bukhari 1838",
      "Sahih al-Bukhari 1265",
      "Sahih al-Bukhari 1536",
-     "Sahih al-Bukhari 1539"
+     "Sahih al-Bukhari 1539",
+     "Sahih al-Bukhari 271"
     ]
    },
    {
@@ -1293,7 +1301,8 @@
     "label": "Marrying while in iḥrām",
     "key": [
      "Sahih Muslim 1409a",
-     "Sahih al-Bukhari 1837"
+     "Sahih al-Bukhari 1837",
+     "Sahih Muslim 1411"
     ]
    },
    {
@@ -1453,7 +1462,8 @@
      "Sahih Muslim 1348",
      "Jami` at-Tirmidhi 749",
      "Sahih al-Bukhari 45",
-     "Jami` at-Tirmidhi 3585"
+     "Jami` at-Tirmidhi 3585",
+     "Sahih al-Bukhari 1988"
     ]
    },
    {
@@ -1468,7 +1478,8 @@
     "key": [
      "2:203",
      "Sunan Abi Dawud 2419",
-     "Sunan Abi Dawud 1765"
+     "Sunan Abi Dawud 1765",
+     "Sahih al-Bukhari 1988"
     ]
    },
    {
@@ -1562,7 +1573,8 @@
    {
     "label": "How much to recite",
     "key": [
-     "Sahih al-Bukhari 5054"
+     "Sahih al-Bukhari 5054",
+     "Sunan Abi Dawud 1394"
     ]
    }
   ],
@@ -2069,7 +2081,8 @@
     "label": "The day of doubt",
     "key": [
      "Sahih al-Bukhari 1914",
-     "Jami` at-Tirmidhi 686"
+     "Jami` at-Tirmidhi 686",
+     "Sahih al-Bukhari 1907"
     ]
    },
    {
@@ -2794,7 +2807,8 @@
    {
     "label": "A wife's voluntary fast",
     "key": [
-     "Sahih al-Bukhari 5192"
+     "Sahih al-Bukhari 5192",
+     "Jami` at-Tirmidhi 782"
     ]
    }
   ],

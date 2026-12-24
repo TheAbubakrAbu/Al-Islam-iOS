@@ -675,14 +675,17 @@ enum AskAIText {
             if match.range.location > cursor {
                 result.append(NSAttributedString(string: ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor)), attributes: base))
             }
-            // "[1][2]" as "1 2" superscripts: the brackets go, a thin space joins a run.
+            // "[1][2]" as "1, 2" superscripts: the brackets go, and a comma keeps a pair from reading as
+            // twelve. Each bracket is a match of its own, so one that follows another starts with the comma.
+            let separator = ",\u{2009}"
+            let followsMark = cursor > 0 && match.range.location == cursor
             let group = ns.substring(with: match.range) as NSString
             var numbers: [String] = []
             for digits in digitsRegex.matches(in: group as String, range: NSRange(location: 0, length: group.length)) {
                 numbers.append(group.substring(with: digits.range))
             }
             // In the interface's digits, like the numbered source cards the marks point to.
-            result.append(NSAttributedString(string: numbers.joined(separator: "\u{2009}").localizedDigits, attributes: marker))
+            result.append(NSAttributedString(string: (followsMark ? separator : "") + numbers.joined(separator: separator).localizedDigits, attributes: marker))
             cursor = match.range.location + match.range.length
         }
         if cursor < ns.length {
@@ -692,8 +695,8 @@ enum AskAIText {
     }
 
     /// The answer as plain text for copying and sharing: markers become "[Quran 2:153]"-style
-    /// citations and the sources follow as a list.
-    static func shareText(answer: String, cited: [AskAISource], allSources: [AskAISource]) -> String {
+    /// citations and the sources follow as a list, the IslamQA answers it follows (`pages`) last.
+    static func shareText(answer: String, cited: [AskAISource], allSources: [AskAISource], pages: [String] = []) -> String {
         var text = answer
         let ns = text as NSString
         for match in markerRegex.matches(in: text, range: NSRange(location: 0, length: ns.length)).reversed() {
@@ -715,6 +718,10 @@ enum AskAIText {
                 line += ": \u{201C}\(AskAISource.clip(source.text, to: 240))\u{201D}"
                 return line
             }.joined(separator: "\n")
+        }
+        let links = pages.compactMap { AskAIThemeAnswer.IslamQA.url($0)?.absoluteString }
+        if !links.isEmpty {
+            text += "\n\n" + String(localized: "Explained on IslamQA") + "\n" + links.map { "\u{2022} " + $0 }.joined(separator: "\n")
         }
         return text.replacingOccurrences(of: #" {2,}"#, with: " ", options: .regularExpression)
     }

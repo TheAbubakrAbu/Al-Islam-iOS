@@ -49,9 +49,9 @@ final class RiwayahColorCodeModel: ObservableObject {
     /// Every print and Hafs: the set the narrators' short names are told apart within (the two ad-Duris).
     nonisolated static let comparedSet: Set<String> = Set(packOptions.map(\.tag) + [Settings.Riwayah.hafsTag])
 
-    /// The narrator's short English name, "ad-Duri (Abu Amr)" where another print shares it.
+    /// The narrator's short English name, "ad-Dūrī (Abū ʿAmr)" where another print shares it.
     nonisolated static func shortName(_ tag: String) -> String {
-        QiraatReaderNames.narratorName(tag, compared: comparedSet, display: false)
+        QiraatReaderNames.narratorName(tag, compared: comparedSet, form: \.englishDisplay)
     }
 
     /// Reads every pack once, off the main thread; later calls (every card appears) are no-ops.
@@ -141,7 +141,7 @@ struct RiwayahRuleCard: View {
                     .fill(color)
                     .frame(width: 12, height: 12)
                     .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
-                Text(verbatim: rule.english)
+                Text(verbatim: rule.english.englishDisplay)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.primary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -261,7 +261,7 @@ struct RiwayahColorCodeCards: View {
                 Text(verbatim: name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.primary)
-                Text(verbatim: "from \(card.option.teacher.markedName)")
+                Text(verbatim: "from \(card.option.teacher.englishDisplay)")
                     .font(.caption)
                     .foregroundColor(.secondary)
                 Spacer(minLength: 6)
@@ -278,7 +278,7 @@ struct RiwayahColorCodeCards: View {
                         Circle()
                             .fill(entry.color)
                             .frame(width: 8, height: 8)
-                        Text(verbatim: entry.english)
+                        Text(verbatim: entry.english.englishDisplay)
                             .font(.caption2)
                             .foregroundColor(.primary)
                             .lineLimit(1)
@@ -296,8 +296,8 @@ struct RiwayahColorCodeCards: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(name), from \(card.option.teacher.markedName). "
-            + card.entries.map { "\($0.english): \(card.counts[$0.key] ?? 0) words" }.joined(separator: ". ")))
+        .accessibilityLabel(Text(verbatim: "\(name), from \(card.option.teacher.englishDisplay). "
+            + card.entries.map { "\($0.english.englishDisplay): \(card.counts[$0.key] ?? 0) words" }.joined(separator: ". ")))
     }
 }
 

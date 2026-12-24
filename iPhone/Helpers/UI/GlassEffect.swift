@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The corner radius every rectangular glass surface uses, and that anything drawn ON one of them
 /// (a selection border, a focus ring) must match.
@@ -20,6 +21,45 @@ enum GlassCorner {
     }
 }
 
+/// The shape behind a chip of words: a capsule while the words take one line, a rounded rectangle once they
+/// wrap (Abu, 2026-12-23: "any place that looks chopped cause too much info and is round, let's make
+/// rectangular"). Round ends are half as tall as the chip, so around two lines they curve in on the first and
+/// last letters. A long name, a longer language or a large text size gets there on its own, so every chip
+/// whose words may wrap wears this and not `Capsule`. A number or a chip held to one line keeps the capsule.
+struct ChipShape: InsettableShape {
+    private let style: UIFont.TextStyle
+    /// The style's line at the standard text size, and the tallest a chip of one such line stands: past it the
+    /// words have wrapped.
+    private let line: CGFloat
+    private let oneLine: CGFloat
+    private var inset: CGFloat = 0
+
+    init(_ style: Font.TextStyle) {
+        switch style {
+        case .caption2: (self.style, line, oneLine) = (.caption2, 13, 28)
+        case .caption: (self.style, line, oneLine) = (.caption1, 16, 34)
+        case .footnote: (self.style, line, oneLine) = (.footnote, 18, 37)
+        case .subheadline, .callout: (self.style, line, oneLine) = (.subheadline, 20, 46)
+        default: (self.style, line, oneLine) = (.body, 22, 54)
+        }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        // The limit grows with the reader's text size, by a line and a half: halfway from one line to two. Read
+        // here and not in `init`, so a chip on screen follows a change of size.
+        let grown = max(UIFontMetrics(forTextStyle: style).scaledValue(for: line) - line, 0)
+        let round = min(rect.width, rect.height) / 2
+        let corner = rect.height <= oneLine + 1.5 * grown ? round : min(round, oneLine < 37 ? 10 : 14)
+        return RoundedRectangle(cornerRadius: max(corner - inset, 0), style: .continuous)
+            .path(in: rect.insetBy(dx: inset, dy: inset))
+    }
+
+    func inset(by amount: CGFloat) -> ChipShape {
+        var shape = self
+        shape.inset += amount
+        return shape
+    }
+}
 
 struct ConditionalGlassEffect: ViewModifier {
     // The appearance snapshot, not `Settings`: this modifier sits on ~205 sites (35 on the Adhan tab
@@ -68,6 +108,8 @@ struct ConditionalGlassEffect: ViewModifier {
     /// too round for: a 62 pt action tile at 24 pt is most of the way to a capsule. Setting it
     /// implies `rectangle`. A border drawn on such a shape must use the same number.
     var cornerRadius: CGFloat? = nil
+    /// The text style of a chip whose words may wrap: `ChipShape` in place of the capsule.
+    var chip: Font.TextStyle? = nil
     /// A shape in the CONTENT layer, set by `contentSurface(...)`: a card, a tile, a banner, a
     /// read-only badge, anything that repeats down a scrolling list. It draws the Classic Look's
     /// fill and hairline with Liquid Glass on as well (unless the Liquid Glass Everywhere setting,
@@ -142,6 +184,8 @@ struct ConditionalGlassEffect: ViewModifier {
                 content.glassEffect(drawsClear ? clearStyle : regularStyle, in: Circle())
             } else if drawsRectangle {
                 content.glassEffect(drawsClear ? clearStyle : regularStyle, in: RoundedRectangle(cornerRadius: rectangleCornerRadius, style: .continuous))
+            } else if let chip {
+                content.glassEffect(drawsClear ? clearStyle : regularStyle, in: ChipShape(chip))
             } else if drawsClear {
                 content.glassEffect(clearStyle)
             } else {
@@ -157,6 +201,8 @@ struct ConditionalGlassEffect: ViewModifier {
             fallbackGlassShape(content: content, shape: Circle())
         } else if drawsRectangle {
             fallbackGlassShape(content: content, shape: RoundedRectangle(cornerRadius: rectangleCornerRadius, style: .continuous))
+        } else if let chip {
+            fallbackGlassShape(content: content, shape: ChipShape(chip))
         } else {
             fallbackGlassShape(content: content, shape: Capsule())
         }
@@ -510,9 +556,10 @@ extension View {
         flat: Bool = false,
         systemGlass: Bool = false,
         inRow: Bool = false,
-        cornerRadius: CGFloat? = nil
+        cornerRadius: CGFloat? = nil,
+        chip: Font.TextStyle? = nil
     ) -> some View {
-        modifier(ConditionalGlassEffect(clear: clear, rectangle: rectangle, circle: circle, useColor: useColor, customTint: customTint, interactive: interactive, themeTint: themeTint, flat: flat, systemGlass: systemGlass, inRow: inRow, cornerRadius: cornerRadius))
+        modifier(ConditionalGlassEffect(clear: clear, rectangle: rectangle, circle: circle, useColor: useColor, customTint: customTint, interactive: interactive, themeTint: themeTint, flat: flat, systemGlass: systemGlass, inRow: inRow, cornerRadius: cornerRadius, chip: chip))
     }
 
     /// The shape of something in the CONTENT layer: a card, a tile, a banner, a read-only badge or
@@ -535,9 +582,10 @@ extension View {
         themeTint: Bool = true,
         flat: Bool = false,
         inRow: Bool = false,
-        cornerRadius: CGFloat? = nil
+        cornerRadius: CGFloat? = nil,
+        chip: Font.TextStyle? = nil
     ) -> some View {
-        modifier(ConditionalGlassEffect(clear: clear, rectangle: rectangle, circle: circle, useColor: useColor, customTint: customTint, interactive: interactive, themeTint: themeTint, flat: flat, inRow: inRow, cornerRadius: cornerRadius, surface: true))
+        modifier(ConditionalGlassEffect(clear: clear, rectangle: rectangle, circle: circle, useColor: useColor, customTint: customTint, interactive: interactive, themeTint: themeTint, flat: flat, inRow: inRow, cornerRadius: cornerRadius, chip: chip, surface: true))
     }
 
     /// What a mouse or a trackpad's pointer does over a control the app draws for itself: the system's

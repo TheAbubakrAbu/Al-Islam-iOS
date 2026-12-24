@@ -175,6 +175,9 @@ final class AskAIConversation: ObservableObject {
         var intent: AskAIIntent? = nil
         var engine: AskAIEngineKind? = nil
         var isFollowUp = false
+        /// The reader asked the model to write this answer although a theme could: a second try is
+        /// the model's too.
+        var isWritten = false
         /// A note the turn earned ("Private Cloud Compute was unavailable, so..."), shown under it.
         var note: String? = nil
         /// The turn is a crisis reply, or a question about suicide or self-harm: the help line is
@@ -186,6 +189,9 @@ final class AskAIConversation: ObservableObject {
         var citedReferences: [String] = []
         var suggestions: [String] = []
         var elapsed: Double? = nil
+        /// The answer laid out by its theme, set down by the app from words written ahead of time
+        /// (`AskAIThemeComposer`); `text` is the same answer as plain text. Nil when the model wrote it.
+        var theme: AskAIThemeAnswer? = nil
 
         var citedSources: [AskAISource] {
             citedReferences.compactMap { reference in sources.first { $0.reference == reference } }
@@ -421,7 +427,8 @@ final class AskAIConversation: ObservableObject {
         return last + 1
     }
 
-    func ask(_ raw: String) {
+    /// `written`: the model answers although a theme could (`answerWithModel`).
+    func ask(_ raw: String, written: Bool = false) {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         // A first-person crisis needs no model and no library: the app replies itself, before the
@@ -492,6 +499,7 @@ final class AskAIConversation: ObservableObject {
         reply.asksForRuling = question.asksForRuling
         reply.intent = question.intent
         reply.isFollowUp = question.isFollowUp
+        reply.isWritten = written
         messages.append(reply)
         isAnswering = true
 
@@ -510,6 +518,18 @@ final class AskAIConversation: ObservableObject {
             var history = history
             var passageSources = 0
             var closeSecond = false
+            // A follow-up inside the theme on screen ("tell me more", "what about animals?" under
+            // Mercy) is answered from it, whatever else its words could be read as.
+            if !written, let open = previousReply?.theme, let next = await AskAIThemeComposer.answer(followUp: question, in: open, scope: scope) {
+                guard !Task.isCancelled else { return }
+                // Someone who was given the help line keeps it as they read on.
+                if previousReply?.offersHelpLine == true || AskAICrisis.earnsHelpLine(trimmed, theme: next.answer.key) {
+                    helpLineForCurrentTurn = AskAICrisis.helpLine(regionCode: Locale.current.region?.identifier)
+                }
+                lastRetrievalLog = "inside the open theme"
+                settle(next)
+                return
+            }
             if question.intent == .sourceQuestion || question.intent == .recap {
                 // About the previous answer, or a rework of it: the sources it cited (all of them
                 // only when it cited none), nothing new. They are renumbered by first appearance,
@@ -529,31 +549,30 @@ final class AskAIConversation: ObservableObject {
                 }
                 retrievalLog = "previous turn's sources"
             } else if question.intent.retrieves {
+                // The search opens a theme before its other lanes are read. When that theme has
+                // written words for the question they are the answer, and the search ends there. A
+                // chat opened from an article is about the article, and is left to it.
+                let onTheme = written || focus != nil ? nil : themeAnswer(to: question, scope: scope)
                 #if HAS_ADHAN
                 let outcome = await AskAIRetriever.retrieve(question, budget: profile.retrievalBudget,
                                                             carried: previousReply?.sources ?? [],
                                                             carriedCited: previousReply?.citedSources ?? [],
-                                                            focus: focus, scope: scope, previousPrayer: previousPrayer)
+                                                            focus: focus, scope: scope, previousPrayer: previousPrayer, onTheme: onTheme)
                 if let asked = outcome.prayerRequest { lastPrayerRequest = asked }
                 #else
                 let outcome = await AskAIRetriever.retrieve(question, budget: profile.retrievalBudget,
                                                             carried: previousReply?.sources ?? [],
                                                             carriedCited: previousReply?.citedSources ?? [],
-                                                            focus: focus, scope: scope)
+                                                            focus: focus, scope: scope, onTheme: onTheme)
                 #endif
+                guard !Task.isCancelled, messages.last?.theme == nil else { return }
                 sources = outcome.sources
                 if AskAICrisis.earnsHelpLine(trimmed, theme: outcome.openedTheme) {
                     helpLineForCurrentTurn = AskAICrisis.helpLine(regionCode: Locale.current.region?.identifier)
                 }
                 passageSources = outcome.passageSources
                 closeSecond = outcome.hasCloseSecond
-                retrievalLog = String(format: "%.0f ms; lanes ", outcome.elapsed * 1000)
-                    + outcome.laneCounts.map { "\($0.key.rawValue)=\($0.value)" }.sorted().joined(separator: " ")
-                    + "; ranking " + outcome.ranking.prefix(16).map { String(format: "%@ %.2f", $0.reference, $0.score) }.joined(separator: " | ")
-                if !outcome.described.isEmpty { retrievalLog += "; described " + outcome.described.joined(separator: " | ") }
-                if !outcome.themes.isEmpty { retrievalLog += "; themes " + outcome.themes }
-                if !outcome.themePick.isEmpty { retrievalLog += "; pick " + outcome.themePick }
-                if !outcome.themeSections.isEmpty { retrievalLog += "; sections " + outcome.themeSections }
+                retrievalLog = outcome.log
             }
             guard !Task.isCancelled else { return }
             #if DEBUG
@@ -1057,6 +1076,108 @@ final class AskAIConversation: ObservableObject {
     }
     #endif
 
+    // MARK: - Answers laid out by their theme
+
+    /// What the search does with the theme a question opened: the turn is settled with the theme's own
+    /// words when it has some for the question, and otherwise the search goes on.
+    private func themeAnswer(to question: AskAIQuestion, scope: AskAIScope) -> AskAIRetriever.ThemeHook {
+        return { [weak self] shelf, sections, found in
+            guard let composed = await AskAIThemeComposer.answer(to: question, theme: shelf, leading: sections, scope: scope),
+                  let self, !Task.isCancelled else { return false }
+            #if DEBUG
+            // The queue of questions (`debugQueue`) must see the turn running before it ends.
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            guard !Task.isCancelled else { return false }
+            #endif
+            if AskAICrisis.earnsHelpLine(question.raw, theme: composed.answer.key) {
+                self.helpLineForCurrentTurn = AskAICrisis.helpLine(regionCode: Locale.current.region?.identifier)
+            }
+            self.lastRetrievalLog = found.log + "; answered by the theme"
+            self.settle(composed)
+            return true
+        }
+    }
+
+    /// Settles the running turn with a theme's answer: the app's own words, so nothing in it is
+    /// policed and no model is named beside it.
+    private func settle(_ composed: AskAIThemeComposer.Composed) {
+        resetStream()
+        guard let index = messages.indices.last, messages[index].role == .assistant else { return }
+        var reply = messages[index]
+        reply.theme = composed.answer
+        reply.text = composed.answer.text
+        reply.sources = composed.sources
+        reply.isStreaming = false
+        reply.elapsed = 0
+        reply.refreshCitations()
+        // The themes beside this one are what to ask next; after despair, the crisis chips are.
+        if let helpLine = helpLineForCurrentTurn {
+            reply.note = helpLine
+            reply.offersHelpLine = true
+            reply.suggestions = AskAICrisis.suggestions
+        }
+        messages[index] = reply
+        helpLineForCurrentTurn = nil
+        isAnswering = false
+        save()
+        #if DEBUG
+        lastRawAnswer = reply.text
+        debugLogLastTurn(failed: false, firstToken: nil)
+        #endif
+    }
+
+    /// A related theme tapped under an answer: asked by its name, and laid out from its opening.
+    func openTheme(_ shelf: Int) {
+        guard let theme = ThemeAtlas.shared.shelf(shelf), !theme.title.isEmpty else { return }
+        cancel()
+        lastActivity = Date()
+        helpLineForCurrentTurn = AskAICrisis.earnsHelpLine(theme.title, theme: theme.key)
+            ? AskAICrisis.helpLine(regionCode: Locale.current.region?.identifier) : nil
+        currentQuestion = nil
+        topic = theme.title.foldingLatinDiacritics.lowercased()
+        topicDisplay = theme.title
+        let chosen = AskAIScope.available.contains(scope) ? scope : .everything
+        if messages.count > Self.keptMessages { messages.removeFirst(messages.count - Self.keptMessages) }
+        var asked = Message(role: .user, text: theme.title)
+        asked.scope = chosen == .everything ? nil : chosen
+        messages.append(asked)
+        var reply = Message(role: .assistant, text: "", isStreaming: true)
+        reply.scope = asked.scope
+        reply.intent = .scripture
+        messages.append(reply)
+        isAnswering = true
+        task = Task { @MainActor in
+            let composed = await AskAIThemeComposer.answer(opening: shelf, scope: chosen)
+            guard !Task.isCancelled else { return }
+            if let composed {
+                lastRetrievalLog = "theme opened from another"
+                settle(composed)
+            } else {
+                // Nothing of it in the library chosen: asked by its name, like any question.
+                messages.removeLast(min(2, messages.count))
+                isAnswering = false
+                ask(theme.title)
+            }
+        }
+    }
+
+    /// Go Deeper: the theme's next sections, added to the last answer.
+    func goDeeper(_ id: UUID) async {
+        guard !isAnswering, let message = messages.first(where: { $0.id == id }), let theme = message.theme,
+              let composed = await AskAIThemeComposer.deeper(theme, sources: message.sources),
+              // Unchanged while the passages were read.
+              let index = messages.firstIndex(where: { $0.id == id }), messages[index].theme == theme else { return }
+        messages[index].theme = composed.answer
+        messages[index].sources = composed.sources
+        messages[index].text = composed.answer.text
+        messages[index].refreshCitations()
+        lastActivity = Date()
+        save()
+    }
+
+    /// The last question again, answered by the model from what the search finds.
+    func answerWithModel() { retryLast(written: true) }
+
     // MARK: - Control
 
     /// Stops a running answer, keeping whatever streamed so far (an empty reply is dropped with its
@@ -1106,11 +1227,12 @@ final class AskAIConversation: ObservableObject {
 
     /// Asks the last question again (after a failure, or to get a second answer): the last
     /// question/answer pair is dropped and the question re-asked.
-    func retryLast() {
+    func retryLast(written: Bool = false) {
         guard !isAnswering, let lastUser = messages.lastIndex(where: { $0.role == .user }) else { return }
+        let written = written || messages.last?.isWritten == true
         let question = messages[lastUser].text
         messages.removeSubrange(lastUser...)
-        ask(question)
+        ask(question, written: written)
     }
 
     // MARK: - Persistence
@@ -1242,11 +1364,14 @@ extension AskAIConversation.Message {
         intent = (try? container.decodeIfPresent(AskAIIntent.self, forKey: .intent)) ?? nil
         engine = (try? container.decodeIfPresent(AskAIEngineKind.self, forKey: .engine)) ?? nil
         isFollowUp = try container.decodeIfPresent(Bool.self, forKey: .isFollowUp) ?? false
+        isWritten = try container.decodeIfPresent(Bool.self, forKey: .isWritten) ?? false
         note = try container.decodeIfPresent(String.self, forKey: .note)
         offersHelpLine = try container.decodeIfPresent(Bool.self, forKey: .offersHelpLine) ?? false
         citedReferences = try container.decodeIfPresent([String].self, forKey: .citedReferences) ?? []
         suggestions = try container.decodeIfPresent([String].self, forKey: .suggestions) ?? []
         elapsed = try container.decodeIfPresent(Double.self, forKey: .elapsed)
+        // A layout a later build cannot read falls back to the same answer's plain text.
+        theme = (try? container.decodeIfPresent(AskAIThemeAnswer.self, forKey: .theme)) ?? nil
     }
 }
 

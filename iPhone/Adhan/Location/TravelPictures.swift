@@ -99,13 +99,14 @@ struct TravelPrayersPicture: View {
         let away: Int
     }
 
-    private static let columns = [
-        Column(id: "Fajr", name: String(localized: "Fajr"), home: 2, away: 2),
-        Column(id: "Dhuhr", name: String(localized: "Dhuhr"), home: 4, away: 2),
-        Column(id: "Asr", name: String(localized: "Asr"), home: 4, away: 2),
-        Column(id: "Maghrib", name: String(localized: "Maghrib"), home: 3, away: 3),
-        Column(id: "Isha", name: String(localized: "Isha"), home: 4, away: 2),
-    ]
+    /// Computed, so a prayer renamed while the app is open is renamed here too.
+    private static var columns: [Column] { [
+        Column(id: "Fajr", name: "Fajr".prayerDisplay, home: 2, away: 2),
+        Column(id: "Dhuhr", name: "Dhuhr".prayerDisplay, home: 4, away: 2),
+        Column(id: "Asr", name: "Asr".prayerDisplay, home: 4, away: 2),
+        Column(id: "Maghrib", name: "Maghrib".prayerDisplay, home: 3, away: 3),
+        Column(id: "Isha", name: "Isha".prayerDisplay, home: 4, away: 2),
+    ] }
 
     private static let block = CGSize(width: 30, height: 11)
 

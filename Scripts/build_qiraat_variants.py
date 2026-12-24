@@ -17,14 +17,15 @@ token ranges (-1 when a segment could not be placed, which the UI tolerates).
 The reading and juncture texts are stored with their sukoon marks normalized to the app's own
 convention (`sukoon.py`): the source writes a real sukoon as U+0652 in some rows and U+06E1 in
 others, and types a sukoon onto long vowels, so set beside the app's ayah text in one sheet the
-rows looked wrong. Silent letters keep their U+0652. The errata below stay keyed by the source's
-text as it came, so the lookup runs before the normalization.
+rows looked wrong. Silent letters keep their U+0652. Then `respell` gives each text the Quran's own spelling
+(`qiraat_variant_spellings.json`): the source types them in the modern one.
 
 The source is a scrape of Quran.com's own page data, not a published API: the factual layer
 (which imam reads what) is classical scholarship, but the English renderings and explanations
 are Quran.com's editorial text - clear their use with the Quran Foundation before a release.
 
-    python3 Scripts/build_qiraat_variants.py
+    python3 Scripts/build_qiraat_variants.py             # from the source
+    python3 Scripts/build_qiraat_variants.py --readers   # only the reader errata and the spelling, on the table as it stands
 """
 
 from __future__ import annotations
@@ -81,20 +82,154 @@ def skeleton(word: str) -> str:
     return re.sub(r"[^ء-ي]", "", w)
 
 
-# Errata against the Quran.com matrix, applied on build so a re-run cannot undo them. Keyed by
-# ayah, then by the reading's text; the value replaces that reading's reader list.
+# Errata against the Quran.com matrix: who reads what. Keyed by ayah, then by the reading as it is stored
+# (`normalize_sukoon`); the value is the reading's whole attribution, ([imams], [narrators]). An imam is named
+# where both his narrators read it so, a narrator where he parts from the other one.
 #
-# 16:43 نُّوحِىٓ: the source gives نُوحِي an empty matrix (no reader, no transmitter) and puts all
-# ten imams on يُوحَى, leaving the form Hafs actually recites attributed to nobody. The same word in
-# 12:109 and 21:7 carries the standard attribution and this restores it: Asim on نُوحِي, the other
-# nine on يُوحَى, and Shubah named there too because he parts from his imam here. The riwayah texts
-# confirm it - Hafs alone reads نُوحِي, Shubah and the rest read يُوحَى.
+# Each was settled by the printed mushafs of the riwayat concerned, which the twenty texts of this app are taken
+# from, read beside the table on 2026-12-23 (`Docs/Quran/Qiraat Sources Audit.md`, "2026-12-23"): the source had
+# two lists the wrong way round (12:109, 18:86, 24:6, 47:26, 73:9), one imam in another's place (21:35, 19:97,
+# 59:2, 43:11), a narrator's reading given to his imam (40:35, 48:29, 81:12), or nobody at all for a reader it
+# knows (Hafs at 25:38, 25:75, 27:93 and 104:9; Qalun at 2:189 and 29:41; Hamzah and Khalaf at 5:107; Ibn
+# Kathir at 7:44; and 16:43, where the form Hafs recites had an empty list).
 VARIANT_READER_ERRATA = {
-    "16:43": {
-        "نُوحِيْ": [5],
-        "يُوحَى": [1, 2, 3, 4, 6, 7, 8, 9, 10],
+    "2:164": {"وَتَصۡرِيفِ الرِّيَاحِ": ([1, 5, 6, 7, 8, 9, 10], []), "وَتَصۡرِيفِ الرِّيحِ": ([2, 3, 4], [])},
+    "2:189": {"البُيُوتَ": ([6, 9, 10], [1, 4]), "البِيُوتَ": ([1, 2, 3, 4, 8], [2, 3])},
+    "2:191": {
+        "تُقَاتِلُوهُمۡ - يُقَاتِلُوكُمۡ - قَاتَلُوكُمۡ": ([1, 5, 6, 7, 8, 9, 10], []),
+        "تَقۡتُلُوهُمۡ - يَقۡتُلُوكُمۡ - قَتَلُوكُمۡ": ([2, 3, 4], []),
     },
+    "2:281": {"تُرۡجَعُونَ": ([1, 2, 3, 4, 5, 6, 7, 8], []), "تَرۡجِعُونَ": ([9, 10], [])},
+    "4:162": {"سَنُؤۡتِيهِمۡ": ([1, 4, 5, 6, 7, 8, 9, 10], []), "سَيُؤۡتِيهِمۡ": ([2, 3], [])},
+    "5:107": {
+        "اِسۡتَحَقَّ عَلَيۡهِمۡ الأَوۡلَيَانِ": ([], [1]),
+        "اُسۡتُحِقَّ عَلَيۡهِمۡ الأَوۡلَيَانِ": ([1, 4, 6, 7, 8, 9], []),
+        "اُسۡتُحِقَّ عَلَيۡهِمۡ الأَوَّلِينَ": ([2, 3, 10], [2]),
+    },
+    "6:54": {"أَنَّهُ…فَإِنَّهُ": ([6, 7], []), "إِنَّهُ…فَإِنَّهُ": ([2, 3, 4, 8, 9], [])},
+    "6:83": {"دَرَجَاتٍ مَّنۡ": ([2, 3, 4, 5, 10], []), "دَرَجَاتِ مَنۡ": ([1, 6, 7, 8, 9], [])},
+    "7:25": {"تُخۡرَجُونَ": ([5, 6, 7, 8, 9], [9]), "تَخۡرُجُونَ": ([2, 3, 4, 10], [10])},
+    "7:44": {"أَنۡ لَّعۡنَةُ اللَّهِ": ([5, 7, 9, 10], [6]), "أَنَّ لَعۡنَةَ اللَّهِ": ([1, 2, 3, 4, 6], [5])},
+    "10:89": {"تَتَّبِعانِّ": ([2, 3, 4, 5, 6, 7, 8, 9, 10], [9]), "تَتَّبِعَانِ": ([], [10])},
+    "11:116": {"بَقِيَّةٍ": ([1, 2, 3, 4, 5, 7, 8, 9, 10], [15]), "بِقۡيَةٍ": ([], [16])},
+    "12:109": {"تَعۡقِلُونَ": ([1, 5, 6, 7, 10], []), "يَعۡقِلُونَ": ([2, 3, 4, 8, 9], [])},
+    # Yaqub joins the two ayahs with a kasrah; Ruways lifts the word only when he starts from it.
+    "14:2": {"اللّٰهِ الَّذِي": ([2, 3, 4, 5, 8, 9, 10], []), "اللّٰهُ الَّذِي": ([1, 6, 7], [])},
+    "16:43": {"نُوحِي": ([], [1]), "يُوحَى": ([1, 2, 3, 4, 6, 7, 8, 9, 10], [2])},
+    "16:68": {"بُيُوتًا": ([6, 9, 10], [1, 4]), "بِيُوتًا": ([1, 2, 3, 4, 8], [2, 3])},
+    "16:80": {"بُيُوتِكُم...بُيُوتًا": ([6, 9, 10], [1, 4]), "بِيُوتِكُم...بِيُوتًا": ([1, 2, 3, 4, 8], [2, 3])},
+    "18:86": {"حَمِئَةٍ": ([7, 8, 9, 10], [1]), "حَامِيَةٍ": ([1, 2, 3, 4, 6], [2])},
+    "19:74": {"وَرِءۡيًا": ([2, 3, 4, 5, 8, 9, 10], [4, 9]), "وَرِيًّا": ([6], [3, 10])},
+    "19:97": {"لِتُبَشِّرَ": ([1, 3, 4, 5, 6, 7, 8, 9, 10], []), "لِتَبۡشُرَ": ([2], [])},
+    "21:35": {"تُرۡجَعُونَ": ([1, 2, 3, 4, 5, 6, 7, 8, 9], []), "تَرجِعُونَ": ([10], [])},
+    "22:15": {"ثُمَّ لۡيَقۡطَعۡ": ([2, 3, 4, 5, 6, 8], [3, 18]), "ثُمَّ لِيَقۡطَعۡ": ([1, 9], [4, 17])},
+    "24:6": {"أَرۡبَعُ": ([2, 3, 4], [1]), "أَرۡبَعَ": ([1, 6, 7, 8, 9, 10], [2])},
+    "24:36": {"يُسَبِّحُ": ([2, 3, 4, 6, 7, 8, 9, 10], [1]), "يُسَبَّحُ": ([1], [2])},
+    "25:38": {"وَثَمُودَ": ([2, 10], [1]), "وَثَمُودًا": ([1, 3, 4, 6, 7, 8, 9], [2])},
+    "25:49": {"مَيۡتًا": ([1, 2, 3, 4, 5, 7, 8, 9, 10], []), "مَيِّتًا": ([6], [])},
+    "25:62": {"أَنۡ يَذَّكَّرَ": ([1, 4, 5, 6, 7, 8, 9, 10], []), "أَنۡ يَذۡكُرَ": ([2, 3], [])},
+    "25:75": {"وَيُلَقَّوۡنَ": ([1, 6, 7, 8, 9, 10], [1]), "وَيَلۡقَوۡنَ": ([2, 3, 4], [2])},
+    "27:93": {"تَعۡمَلُونَ": ([1, 6, 7, 10], [1]), "يَعۡمَلُونَ": ([2, 3, 4, 8, 9], [2])},
+    "29:41": {"البُيُوتِ": ([6, 9, 10], [1, 4]), "البِيُوتِ": ([1, 2, 3, 4, 8], [2, 3])},
+    "30:19": {"تُخۡرَجُونَ": ([5, 6, 7, 8, 9, 10], [9]), "تَخۡرُجُونَ": ([2, 3, 4], [10])},
+    "30:39": {"لِيَرۡبُوَ": ([1, 2, 3, 4, 5, 8, 9], []), "لِتُرۡبُوا": ([6, 7, 10], [])},
+    "31:30": {"يَدۡعُونَ": ([2, 3, 4, 9, 10], [1]), "تَدۡعُونَ": ([1, 6, 7, 8], [2])},
+    "34:14": {"مِنۡسَأَتَهُ": ([2, 3, 4, 5, 8, 10], [9]), "مِنۡسَأۡتَهُ": ([], [10])},
+    "34:52": {"التَّنَاوُشُ": ([1, 6, 7, 8, 10], [1]), "التَّنَاؤُشُ": ([2, 3, 4, 9], [2])},
+    "35:9": {"مَيِّتٍ": ([2, 3, 4, 6, 7], [1]), "مَيۡتٍ": ([1, 8, 9, 10], [2])},
+    "36:49": {"يَخِصِّمُونَ": ([3, 4, 5, 10], [10]), "يَخَصِّمُونَ": ([7, 8, 9], [9])},
+    "36:55": {"شُغُلٍ": ([1, 2, 3, 4, 5, 6, 10], []), "شُغۡلٍ": ([7, 8, 9], [])},
+    "36:70": {"لِيُنۡذِرَ": ([2, 3, 4, 5, 8, 9], []), "لِتُنۡذِرَ": ([1, 6, 7, 10], [])},
+    "37:123": {"وَإِنَّ إِلۡيَاسَ": ([2, 3, 4, 5, 6, 7, 8, 9, 10], [9]), "وَإِنَّ الۡيَاسَ": ([], [10])},
+    "40:35": {"قَلۡبِ": ([2, 3, 4, 5, 6, 7, 8, 10], [9]), "قَلۡبٍ": ([9], [10])},
+    "43:11": {"مَيۡتٗا": ([1, 2, 3, 4, 5, 7, 8, 9, 10], []), "مَيِّتٗا": ([6], [])},
+    "46:12": {"لِيُنذِرَ": ([2, 3, 4, 5, 9], [6]), "لِتُنذِرَ": ([1, 6, 7, 10], [5])},
+    "47:26": {"إِسۡرَارَهُمۡ": ([2, 3, 4], [1]), "أَسۡرَارَهُمۡ": ([1, 6, 7, 8, 9, 10], [2])},
+    "48:29": {"فَـآزَرَهُ": ([2, 3, 4, 5, 6, 7, 8, 9, 10], [9]), "فَـأَزَرَهُ": ([], [10])},
+    "55:35": {
+        "شُوَاظٌ مِنۡ نَارٍ وَنُحَاسٌ": ([1, 2, 3, 4, 5, 6, 7], [17]),
+        "شُوَاظٌ مِنۡ نَارٍ وَنُحَاسٍ": ([9], [18]),
+        "شِوَاظٌ مِنۡ نَارٍ وَنُحَاسٍ": ([8], []),
+    },
+    "57:15": {"لَا يُؤۡخَذُ": ([2, 3, 4, 5, 7, 8, 9], []), "لَا تُؤۡخَذُ": ([1, 6, 10], [])},
+    "59:2": {"يُخۡرِبُونَ": ([1, 2, 3, 4, 5, 6, 7, 8, 10], []), "يُخَرِّبُونَ": ([9], [])},
+    "63:5": {"لَوَّوۡا": ([1, 2, 3, 4, 5, 6, 8, 9], [17]), "لَوَوۡا": ([7], [18])},
+    "67:11": {"فَسُحۡقًا": ([1, 2, 3, 5, 7, 8, 9, 10], []), "فَسُحُقًا": ([4, 6], [])},
+    "72:5": {"وَأَنَّا": ([1, 2, 3, 4], [1]), "وَإِنَّا": ([6, 7, 8, 9, 10], [2])},
+    "72:7": {"وَأَنَّهُمۡ": ([1, 2, 3, 4], [1]), "وَإِنَّهُمۡ": ([6, 7, 8, 9, 10], [2])},
+    "72:8": {"وَأَنَّا": ([1, 2, 3, 4], [1]), "وَإِنَّا": ([6, 7, 8, 9, 10], [2])},
+    "72:9": {"وَأَنَّا": ([1, 2, 3, 4], [1]), "وَإِنَّا": ([6, 7, 8, 9, 10], [2])},
+    "72:10": {"وَأَنَّا": ([1, 2, 3, 4], [1]), "وَإِنَّا": ([6, 7, 8, 9, 10], [2])},
+    "72:11": {"وَأَنَّا": ([1, 2, 3, 4], [1]), "وَإِنَّا": ([6, 7, 8, 9, 10], [2])},
+    "72:12": {"وَأَنَّا": ([1, 2, 3, 4], [1]), "وَإِنَّا": ([6, 7, 8, 9, 10], [2])},
+    "72:13": {"وَأَنَّا": ([1, 2, 3, 4], [1]), "وَإِنَّا": ([6, 7, 8, 9, 10], [2])},
+    "73:9": {"رَبُّ": ([6, 7, 8, 9], [1]), "رَبِّ": ([1, 2, 3, 4, 10], [2])},
+    "75:37": {"يُمۡنَى": ([10], [1]), "تُمۡنَى": ([1, 2, 3, 4, 6, 7, 8, 9], [2])},
+    "81:12": {"سُعِّرَتۡ": ([6, 7], [1, 10, 17]), "سُعِرَتۡ": ([2, 3, 4, 8, 9], [2, 9, 18])},
+    "104:9": {"عَمَدٍ": ([1, 6, 7, 8, 9, 10], [1]), "عُمُدٍ": ([2, 3, 4], [2])},
 }
+
+
+# How the Quran writes each reading, by ayah: the source's text (`normalize_sukoon`) and the spelling the app shows.
+# The source types the readings in the modern spelling (آيَةٍ, الصِّرَاطَ, نَنۡسَخۡ, إِبۡرَاهِيمَ), the app draws them in the mushaf's
+# face beside the ayah itself, so 2,800 of them were respelled on 2026-12-24 from the app's own twenty texts: the
+# words the reading's own narrators have at that ayah (ءَايَةٍ, ٱلصِّرَٰطَ, نَنسَخۡ, إِبۡرَٰهِـۧمَ), matched by sound, with no lean or
+# softening signs and no stop signs. About 100 words no text of ours has were spelled by hand. No reading was
+# changed: every respelled word sounds as the source's does.
+SPELLINGS = json.loads((pathlib.Path(__file__).resolve().parent / "qiraat_variant_spellings.json").read_text(encoding="utf-8"))
+
+
+# The two places where the source types the same word for both readings, though its own note tells them apart:
+# (ayah, place, reading), the source's text and the reading it stands for.
+SOURCE_SLIPS = {
+    ("33:26", 0, 1): ("ٱلرُّعۡبَ", "ٱلرُّعُبَ"),
+    ("9:30", 1, 1): ("يُضَـٰهِـُٔونَ", "يُضَٰهُونَ"),
+}
+
+
+def respell(ayahs: dict) -> int:
+    """Set the spellings on a table. A text that already has its spelling is left alone; a source text the list
+    does not know, still in the modern spelling, stops the run."""
+    changed, unknown = 0, []
+    for key, places in ayahs.items():
+        spelled = SPELLINGS.get(key, {})
+        for place in places:
+            for row in [place, *place["readings"]]:
+                if row["t"] in spelled:
+                    row["t"] = spelled[row["t"]]
+                    changed += 1
+                elif "\u0622" in row["t"] or re.search(r"(?:^| )ال", row["t"]):
+                    unknown.append(f"{key} {row['t']}")
+    if unknown:
+        raise SystemExit("ERROR: no Quran spelling for: " + "; ".join(unknown))
+    return changed
+
+
+def correct_readers(ayahs: dict, transmitters: dict) -> int:
+    """Set the errata on a built table and hold the whole table to its rule: every place names each of the
+    twenty narrators once, by himself or through his imam. An erratum that finds no reading stops the build,
+    so a mark re-normalized upstream can never quietly bring the source's own list back."""
+    narrators: dict[int, list[int]] = {}
+    for tid, transmitter in transmitters.items():
+        narrators.setdefault(transmitter["r"], []).append(int(tid))
+    corrected = 0
+    for key, fixes in VARIANT_READER_ERRATA.items():
+        spelled = SPELLINGS.get(key, {})
+        fixes = {spelled.get(text, text): cells for text, cells in fixes.items()}
+        places = [j for j in ayahs.get(key, []) if set(fixes) <= {r["t"] for r in j["readings"]}]
+        if len(places) != 1:
+            raise SystemExit(f"ERROR: the reader errata of {key} match {len(places)} places, not one (did the source's text change?)")
+        for reading in places[0]["readings"]:
+            if reading["t"] in fixes:
+                reading["rd"], reading["tm"] = (sorted(cells) for cells in fixes[reading["t"]])
+        corrected += 1
+    for key, places in ayahs.items():
+        for place in places:
+            by_name = [t for r in place["readings"] for t in r["tm"]]
+            named = by_name + [t for r in place["readings"] for imam in r["rd"] for t in narrators[imam] if t not in by_name]
+            if sorted(named) != sorted(TRANSMITTER_TAGS):
+                raise SystemExit(f"ERROR: {key} {place['t']} does not name each of the twenty narrators once")
+    return corrected
 
 
 def locate(words: list[str], tokens: list[str]) -> tuple[int, int] | None:
@@ -167,8 +302,6 @@ def main() -> None:
 
     ayahs = {}
     junctures = readings = placed = unplaced = moved = 0
-    # Which errata actually found their reading; checked against the table after the walk.
-    applied_errata: set[tuple[str, str]] = set()
     placed_by_errata: set[str] = set()
     for key, record in source["ayahs"].items():
         if key not in tokens_by_key:
@@ -195,16 +328,12 @@ def main() -> None:
             for reading in juncture["readings"]:
                 cells = reading.get("matrix") or {}
                 text = reading.get("textUthmani") or reading.get("text") or ""
-                # Keyed by the source's text as it came; only what is stored is normalized.
-                fixed = VARIANT_READER_ERRATA.get(key, {}).get(text)
-                if fixed is not None:
-                    applied_errata.add((key, text))
                 row = {
                     "t": normalize_sukoon(text),
                     "tr": reading.get("transliteration") or "",
                     "en": reading.get("translation") or "",
                     "ex": ((reading.get("explanation") or {}).get("text") or "").strip(),
-                    "rd": sorted(fixed if fixed is not None else (int(r) for r in (cells.get("readers") or []))),
+                    "rd": sorted(int(r) for r in (cells.get("readers") or [])),
                     "tm": sorted(int(t) for t in (cells.get("transmitters") or [])),
                 }
                 if reading.get("grammaticalForm"):
@@ -234,27 +363,36 @@ def main() -> None:
         if packed:
             ayahs[key] = packed
 
-    # Every erratum must have found its reading. The table is keyed by the reading's exact text, so a
-    # single diacritic re-normalized upstream would make the lookup miss and the build would quietly
-    # ship the source's own (wrong) matrix again - the fix silently un-applying, which is the worst way
-    # for it to fail. Fail the build instead, loudly, naming what no longer matches.
-    expected_errata = {(ayah, text) for ayah, fixes in VARIANT_READER_ERRATA.items() for text in fixes}
-    if missed := expected_errata - applied_errata:
-        raise SystemExit(
-            "ERROR: reader errata never matched a reading (the source's text changed?): "
-            + ", ".join(f"{ayah} {text!r}" for ayah, text in sorted(missed))
-        )
-
     if missed := set(PLACE_ERRATA) - placed_by_errata:
         raise SystemExit("ERROR: place errata never moved a juncture: " + ", ".join(sorted(missed)))
 
-    body = json.dumps({"v": 1, "readers": readers, "transmitters": transmitters, "ayahs": ayahs},
-                      ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    for (key, place, reading), (typed, meant) in SOURCE_SLIPS.items():
+        row = ayahs[key][place]["readings"][reading]
+        if row["t"] != typed:
+            raise SystemExit(f"ERROR: the source no longer types {typed} at {key}")
+        row["t"] = meant
+
+    respell(ayahs)
+    corrected = correct_readers(ayahs, transmitters)
+    write({"v": 1, "readers": readers, "transmitters": transmitters, "ayahs": ayahs})
+    print(f"{len(ayahs)} ayahs, {junctures} junctures ({placed} segments placed, {unplaced} unplaced, {moved} set on Hafs's own word), {readings} readings, {corrected} places corrected")
+
+
+def write(table: dict) -> None:
+    body = json.dumps(table, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
     blob = xz_compress(body)
     OUT.write_bytes(blob)
-    print(f"{len(ayahs)} ayahs, {junctures} junctures ({placed} segments placed, {unplaced} unplaced, {moved} set on Hafs's own word), {readings} readings")
     print(f"{OUT.name}: {len(body):,} raw -> {len(blob):,} xz")
 
 
+def patch() -> None:
+    """Only the reader errata and the Quran's spelling, set on the table as it stands: its English notes carry
+    corrections of their own (the transliteration pass) that a build from the source would undo."""
+    table = json.loads(lzma.decompress(OUT.read_bytes()).decode("utf-8"))
+    print(f"{respell(table['ayahs'])} texts respelled")
+    print(f"{correct_readers(table['ayahs'], table['transmitters'])} places corrected")
+    write(table)
+
+
 if __name__ == "__main__":
-    main()
+    patch() if "--readers" in sys.argv[1:] else main()

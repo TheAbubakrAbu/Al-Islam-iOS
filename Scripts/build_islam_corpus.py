@@ -1782,6 +1782,7 @@ def file_articles(path, tajweed=False):
             if not body_sections:
                 continue
             article = {"id": name, "title": title_text, "sections": body_sections}
+            article["_title"] = title.group(1)        # as the page writes it: it may be a key of the catalog
             if marks:
                 article["_minutes"] = tuple(max(1, round(words[v] / READING_SPEED)) for v in ("short", "long"))
                 article["_words"] = (words["short"], words["long"])
@@ -1834,9 +1835,10 @@ def visuals_text(items) -> str:
            "        switch article {"]
     out += [f'        case "{a["id"]}": return {names[a["id"]]}' for a in pages]
     out += ["        default: return nil", "        }", "    }", "",
-            "    /// Each of those pages' navigation titles: the list that stands in for the page carries it.",
+            "    /// Each of those pages' navigation titles as the page writes it, a key of the catalog or the title itself:",
+            "    /// the list that stands in for the page draws it with `englishDisplay`.",
             "    static let titles: [String: String] = ["]
-    out += [f'        "{a["id"]}": {swift_literal(a["title"])},' for a in pages]
+    out += [f'        "{a["id"]}": {a["_title"]},' for a in pages]
     out += ["    ]"]
     for a in pages:
         out += ["", f"    private static let {names[a['id']]}: [ArticleSection] = ["]
@@ -2009,7 +2011,7 @@ def main():
         return
     write_lengths(items)
     for a in items:
-        for key in ("_minutes", "_words", "_contents", "_visuals", "_cards"):
+        for key in ("_minutes", "_words", "_contents", "_visuals", "_cards", "_title"):
             a.pop(key, None)
     mark_interface_text(items)
     payload = json.dumps({"version": 1, "articles": items}, ensure_ascii=False).encode()

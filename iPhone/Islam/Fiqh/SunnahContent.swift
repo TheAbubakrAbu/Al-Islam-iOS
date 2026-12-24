@@ -691,10 +691,10 @@ extension SunnahView {
                       .hadith("muslim:482", cite: "Ṣaḥīḥ Muslim 482", arabic: 45...54, english: 0...25),
                       .text("When the iqāmah is called, stop and stand for the prayer; the asking does not end there. The prayer has its own prostrations, where duʿāʾ is nearest to being heard, and the remembrances that follow the salām have their own page in this library. Between them, a Muslim who keeps this sunnah is asking Allah for things many times a day."),
                       .card(.timeline([
-                          ArticleMoment("Adhan", "Answer it and ask for the wasīlah"),
+                          ArticleMoment("Adhān", "Answer it and ask for the wasīlah"),
                           ArticleMoment("The gap", "Praise Allah, send blessings on the Prophet, then ask", "In your own words and language"),
                           ArticleMoment("Option", "Pray two rakʿahs if there is time"),
-                          ArticleMoment("Iqaamah", "Stop and stand for the prayer", "The asking does not end there"),
+                          ArticleMoment("Iqāmah", "Stop and stand for the prayer", "The asking does not end there"),
                       ], title: "From the call to the prayer")),
                   ]),
                   SignSection("WHY IT MATTERS", [
@@ -1506,7 +1506,7 @@ extension SunnahView {
                   SignSection("HOW TO KEEP IT", [
                       .text("As the gathering breaks up, before you stand, say: Subḥānaka Allāhumma wa-bi-ḥamdika, ashhadu allā ilāha illā anta, astaghfiruka wa-atūbu ilayk (glory be to You, O Allah, and praise; I bear witness that there is no god but You; I seek Your forgiveness and I turn to You in repentance)."),
                       .card(.tree("What the words contain", note: "One sentence, said before you stand.", branches: [
-                          ArticleBranch("Glory and praise", "Subḥānaka Allāhumma wa-biḥamdika"),
+                          ArticleBranch("Glory and praise", "Subḥānaka Allāhumma wa-bi-ḥamdika"),
                           ArticleBranch("The testimony of faith", "ashhadu allā ilāha illā anta"),
                           ArticleBranch("Forgiveness", "astaghfiruka"),
                           ArticleBranch("Repentance", "wa-atūbu ilayk"),
@@ -1823,7 +1823,7 @@ extension SunnahView {
                   ]),
                   SignSection("A NOTE", [
                       .text("This is the voluntary Ṣadaqah. Zakāh on wealth that reaches the threshold and has been held a year is an obligation with its own rates and its own recipients, and a daily gift, however regular, does not stand in for it; the one is the pillar, the other is the sunnah built around it."),
-                      .card(.versus(ArticleVersus.Side("Daily Ṣadaqah", caption: "Voluntary: small, regular, from honest earnings"), ArticleVersus.Side("Zakaah", caption: "**An obligation** with its own rates and recipients"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Daily Ṣadaqah", caption: "Voluntary: small, regular, from honest earnings"), ArticleVersus.Side("Zakāh", caption: "**An obligation** with its own rates and recipients"), quranic: false)),
                   ]),
               ]),
         .init(id: "friday", title: "Friday: the ghusl, going early, and the hour of answer",
@@ -1993,7 +1993,7 @@ extension SunnahView {
               sections: [
                   SignSection("WHAT HE DID", [
                       .text("The teaching came by an odd road. Abū Hurayrah was set to guard the Ramaḍān charity, and three nights running he caught a thief scooping from it and let him go on a plea of need. On the third night the thief bought his release with a lesson instead:"),
-                      .card(.chain([ArticleChainLink("Abu Hurayrah", "Set to guard the Ramaḍān charity"), ArticleChainLink("The thief", "Caught three nights running, let go on a plea of need"), ArticleChainLink("The third night", "He bought his release with a lesson"), ArticleChainLink("The Prophet", "Confirmed it: the liar had told the truth this once")], caption: "How the teaching came")),
+                      .card(.chain([ArticleChainLink("Abū Hurayrah", "Set to guard the Ramaḍān charity"), ArticleChainLink("The thief", "Caught three nights running, let go on a plea of need"), ArticleChainLink("The third night", "He bought his release with a lesson"), ArticleChainLink("The Prophet", "Confirmed it: the liar had told the truth this once")], caption: "How the teaching came")),
                       .hadith("bukhari:2311", cite: "Ṣaḥīḥ al-Bukhārī 2311", arabic: 205...234, english: 325...371),
                       .text("In the morning the Prophet asked again what the prisoner had done, heard the words, and gave his verdict on them and on the thief:"),
                       .hadith("bukhari:2311", cite: "Ṣaḥīḥ al-Bukhārī 2311", arabic: 309...338, english: 489...526),
@@ -2086,7 +2086,7 @@ extension SunnahView {
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("When you have lain down, say Subḥāna llāh (glory be to Allah) thirty-three times, Al-ḥamdu li-llāh (praise be to Allah) thirty-three times, and Allāhu akbar (Allah is greatest) thirty-four times: a hundred in all. Count on the fingers; a hundred takes a minute or two."),
-                      .card(.stats([ArticleStat("33", "Subḥāna llāh"), ArticleStat("33", "Al-ḥamdu li-llāh"), ArticleStat("34", "Allahu Akbar"), ArticleStat("100", "in all, on the fingers")])),
+                      .card(.stats([ArticleStat("33", "Subḥāna llāh"), ArticleStat("33", "Al-ḥamdu li-llāh"), ArticleStat("34", "Allāhu akbar"), ArticleStat("100", "in all, on the fingers")])),
                       .text("The order is not fixed. Al-Bukhārī's report puts the takbīr last and Muslim's puts it first, and both give it the thirty-fourth, so say them in whichever order you learned as long as the three counts are kept and the total comes to a hundred."),
                       .text("Keep it on hard nights too. ʿAlī did not leave it even on the night before Ṣiffīn, with a battle in the morning. If a day was too full for other remembrances, this one is said lying down and asks nothing of the body."),
                   ]),
@@ -2273,7 +2273,7 @@ extension SunnahView {
                       .card(.table("Scholars on the sutrah", columns: ["Scholar", "View"], rows: [
                           ["Ibn Bāz", "Stressed sunnah"],
                           ["Ibn ʿUthaymīn", "Stressed sunnah"],
-                          ["Al-Albani", "Obligatory"],
+                          ["Al-Albānī", "Obligatory"],
                       ], note: "On every view the prayer without one is valid.")),
                   ]),
               ]),
@@ -2349,7 +2349,7 @@ extension SunnahView {
                       .text("Al-Fātiḥah ends with a request, to be guided along the straight path and kept from the path of those who earned anger and those who went astray, and āmīn is the word that seals a request: O Allah, answer. The Prophet said it himself at the end of al-Fātiḥah, he told those praying behind him to say it with the imām, and he told them what is at stake in the timing."),
                       .card(.timeline([
                           ArticleMoment("The end", "Al-Fātiḥah ends with a request", "Guidance along the straight path, and keeping from the two wrong ones"),
-                          ArticleMoment("Imam", "Says the last words", "wa-laD-Ḍāllīn"),
+                          ArticleMoment("Imām", "Says the last words", "wa-lā ḍ-ḍāllīn"),
                           ArticleMoment("You", "Say Āmīn with him", "Not before him, not trailing after"),
                           ArticleMoment("Reward", "Past sins forgiven", "If your āmīn meets the angels’"),
                       ], title: "Āmīn, step by step")),
@@ -2358,7 +2358,7 @@ extension SunnahView {
                       .hadith("muslim:410f", cite: "Ṣaḥīḥ Muslim 410f", arabic: 29...54, english: 6...48),
                   ]),
                   SignSection("HOW TO KEEP IT", [
-                      .text("When the imām reaches wa-laD-Ḍāllīn, the last words of al-Fātiḥah, say Āmīn (O Allah, answer) as he says it: with him, not before him and not trailing after. In Fajr, Maghrib and Isha, where the recitation is aloud, say it aloud too, so that the whole congregation's āmīn rises together; in Dhuhr and Asr it is said quietly, like the recitation."),
+                      .text("When the imām reaches wa-lā ḍ-ḍāllīn, the last words of al-Fātiḥah, say Āmīn (O Allah, answer) as he says it: with him, not before him and not trailing after. In Fajr, Maghrib and Isha, where the recitation is aloud, say it aloud too, so that the whole congregation's āmīn rises together; in Dhuhr and Asr it is said quietly, like the recitation."),
                       .card(.table("Aloud or quiet", columns: ["Prayer", "Say āmīn"], rows: [
                           ["Fajr, Maghrib, Isha", "Aloud"],
                           ["Dhuhr and Asr", "Quietly"],
@@ -2483,9 +2483,9 @@ extension SunnahView {
                   SignSection("HOW TO KEEP IT", [
                       .text("When the Maghrib adhān is called, answer it, then stand and pray two rakʿahs before the iqāmah: al-Fātiḥah and a short sūrah in each, kept light, since the gap is short and the congregation is about to begin. Pray them in the masjid, towards a pillar or a wall as the Companions did, or at home if you pray Maghrib there."),
                       .card(.timeline([
-                          ArticleMoment("Adhan", "Answer it", "Then stand and pray"),
+                          ArticleMoment("Adhān", "Answer it", "Then stand and pray"),
                           ArticleMoment("The gap", "Two light rakʿahs", "Al-Fātiḥah and a short sūrah in each"),
-                          ArticleMoment("Iqaamah", "Join the congregation", "If it is called while you pray, stop and join, unless in the final moments"),
+                          ArticleMoment("Iqāmah", "Join the congregation", "If it is called while you pray, stop and join, unless in the final moments"),
                       ], title: "Between the two calls")),
                       .text("If the iqāmah is called while you are in them, stop and join the obligatory prayer unless you are in the final moments; the two are for whoever wishes, and the congregation is not to be missed for them. Where the masjid gives no gap at all, the sunnah is simply not available that day, and nothing is owed."),
                       .text("Keep them as a habit rather than a rule: he left them to the one who wishes, and the scholars read his reason as a caution against counting them with the regular sunnahs. Pray them most days, leave them without guilt when there is no time, and never let them delay the congregation."),
@@ -2611,7 +2611,7 @@ extension SunnahView {
               aliases: ["anger", "angry", "ghadab", "la taghdab", "rage", "temper", "isti'adhah", "a'udhu billah", "sulayman ibn surad", "abu dharr", "calm down", "shaytan"],
               sections: [
                   SignSection("WHAT HE DID", [
-                      .text("Sulaymān ibn Surad was sitting with the Prophet when two men began to abuse each other, and one of them went red in the face with the veins of his neck standing out. The Prophet said that he knew a word that would take the anger away if the man said it: I seek refuge with Allah from Shayṭān. The man, told what the Prophet had said, asked whether anyone thought he was mad; the anger had already closed his ears, which is why al-Bukhārī placed the report among the hadiths on Shayṭān and his soldiers."),
+                      .text("Sulaymān ibn Ṣurad was sitting with the Prophet when two men began to abuse each other, and one of them went red in the face with the veins of his neck standing out. The Prophet said that he knew a word that would take the anger away if the man said it: I seek refuge with Allah from Shayṭān. The man, told what the Prophet had said, asked whether anyone thought he was mad; the anger had already closed his ears, which is why al-Bukhārī placed the report among the hadiths on Shayṭān and his soldiers."),
                       .hadith("bukhari:3282", cite: "Ṣaḥīḥ al-Bukhārī 3282", arabic: 16...57, english: 0...74),
                       .text("Muslim's report gives the words in full, with the accursed added:"),
                       .hadith("muslim:2610a", cite: "Ṣaḥīḥ Muslim 2610a", arabic: 50...63, english: 0...31),
@@ -2774,8 +2774,8 @@ extension SunnahView {
                       .text("The words are said quietly, out of the afflicted person's hearing, so that he is not wounded by them; that is the etiquette the scholars attach to this sunnah, with the one exception of a sin done openly, where saying it within hearing may serve as a warning."),
                       .card(.table("How the report is graded", columns: ["Who", "Grade"], rows: [
                           ["at-Tirmidhī", "Ḥasan gharīb"],
-                          ["Aḥmad Shākir", "Sahih"],
-                          ["al-Albānī", "Sahih"],
+                          ["Aḥmad Shākir", "Ṣaḥīḥ"],
+                          ["al-Albānī", "Ṣaḥīḥ"],
                           ["Zubayr ʿAlī Zaʾī", "Weak"],
                           ["Darussalam", "Weak"],
                       ])),
@@ -2794,10 +2794,10 @@ extension SunnahView {
                       .quran("2:189"),
                   ]),
                   SignSection("HOW TO KEEP IT", [
-                      .text("When you see the crescent of a new month, say: Allāhumma ahillahu ʿalaynā bi-l-yumni wa-l-īmān, wa-s-salāmati wa-l-islam, rabbi wa-rabbukallāh (O Allah, bring it over us with blessing and faith, with safety and Islam; my Lord and your Lord is Allah)."),
+                      .text("When you see the crescent of a new month, say: Allāhumma ahillahu ʿalaynā bi-l-yumni wa-l-īmān, wa-s-salāmati wa-l-islām, rabbī wa-rabbuka llāh (O Allah, bring it over us with blessing and faith, with safety and Islam; my Lord and your Lord is Allah)."),
                       .text("Say it for any month, not only Ramaḍān; the report says the crescent without limiting it. Look for it at sunset on the twenty-ninth of the month, low in the west above where the sun went down, and if you catch it, say the words there. The report ties the words to the seeing, so they belong to the moment you see it."),
                       .text("Let the last sentence land. Rabbi wa-rabbukallāh is said to the moon: it is a created thing on its course, and the one who greets it with these words closes the door on any fear or honour owed to it. Then begin the month with what it brings: Ramaḍān with the fast, Dhul-Ḥijjah with its ten days, any month with its white days."),
-                      .card(.checklist(["Say it on seeing the crescent of any month, not only Ramaḍān", "Allāhumma ahillahu ʿalaynā bi-l-yumni wa-l-īmān, wa-s-salāmati wa-l-islam, rabbi wa-rabbukallāh", "Look at sunset on the twenty-ninth, low in the west", "The last sentence is said to the moon: a creature, not a power"], title: "How to keep it", icon: "moon.stars.fill")),
+                      .card(.checklist(["Say it on seeing the crescent of any month, not only Ramaḍān", "Allāhumma ahillahu ʿalaynā bi-l-yumni wa-l-īmān, wa-s-salāmati wa-l-islām, rabbī wa-rabbuka llāh", "Look at sunset on the twenty-ninth, low in the west", "The last sentence is said to the moon: a creature, not a power"], title: "How to keep it", icon: "moon.stars.fill")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The duʿāʾ asks for the four things a month can hold: blessing in it, faith through it, safety from its harms, and Islam kept to its end. The scholars count it among the sunnahs tied to time, like the words of morning and evening, which mark the turning of Allah's calendar with remembrance; and the line to the moon is a small lesson in tawḥīd said twelve times a year."),
@@ -2812,8 +2812,8 @@ extension SunnahView {
                       .text("The duʿāʾ is for the crescent of any month, said on seeing it; it is not a ritual of the first night, and there is no separate form for Ramaḍān."),
                       .card(.table("How the report is graded", columns: ["Who", "Grade"], rows: [
                           ["at-Tirmidhī", "Ḥasan gharīb"],
-                          ["Aḥmad Shākir", "Sahih"],
-                          ["al-Albānī", "Sahih"],
+                          ["Aḥmad Shākir", "Ṣaḥīḥ"],
+                          ["al-Albānī", "Ṣaḥīḥ"],
                           ["Zubayr ʿAlī Zaʾī", "Weak"],
                           ["Darussalam", "Weak"],
                       ])),
@@ -2849,11 +2849,11 @@ extension SunnahView {
                   SignSection("A NOTE", [
                       .text("Al-Albānī graded the report ḥasan, as did Aḥmad Shākir and Bashshār ʿAwwād; Zubayr ʿAlī Zaʾī grades it weak, and at-Tirmidhī called it gharīb. The reward is given here exactly as the narration gives it, no more and no less."),
                       .card(.table("How the report is graded", columns: ["Who", "Grade"], rows: [
-                          ["al-Albānī", "Hasan"],
-                          ["Aḥmad Shākir", "Hasan"],
-                          ["Bashshār ʿAwwād", "Hasan"],
+                          ["al-Albānī", "Ḥasan"],
+                          ["Aḥmad Shākir", "Ḥasan"],
+                          ["Bashshār ʿAwwād", "Ḥasan"],
                           ["Zubayr ʿAlī Zaʾī", "Weak"],
-                          ["at-Tirmidhī", "Ghareeb"],
+                          ["at-Tirmidhī", "Gharīb"],
                       ])),
                   ]),
               ]),
@@ -3094,7 +3094,7 @@ extension SunnahView {
                       .card(.table("What the narrations say", columns: ["Narrated by", "What it says"], rows: [
                           ["Jābir", "It is for whatever it is drunk for"],
                           ["Abū Dharr", "Blessed, and food: a month on it"],
-                          ["Ibn Abbas", "He drank it standing at the well"],
+                          ["Ibn ʿAbbās", "He drank it standing at the well"],
                       ])),
                   ]),
                   SignSection("HOW TO KEEP IT", [
@@ -3197,7 +3197,7 @@ extension SunnahView {
               aliases: ["henna", "hinna", "katam", "khidab", "grey hair", "white hair", "beard", "abu quhafah", "jews and christians", "colour", "dyeing", "shayb"],
               sections: [
                   SignSection("WHAT HE DID", [
-                      .text("On the day Makkah was opened, Abū Bakr brought his old father Abū Quḥāfah to the Prophet to accept Islam, his head and beard as white as the thaghamah, a plant whose flowers are pure white. The Prophet's instruction to the household was short, and it came with a limit."),
+                      .text("On the day Makkah was opened, Abū Bakr brought his old father Abū Quḥāfah to the Prophet to accept Islam, his head and beard as white as the thaghāmah, a plant whose flowers are pure white. The Prophet's instruction to the household was short, and it came with a limit."),
                       .hadith("muslim:2102b", cite: "Ṣaḥīḥ Muslim 2102b", arabic: 39...43, english: 0...6),
                       .text("Abū Hurayrah gives the reason the dyeing was urged: the Jews and the Christians did not dye their grey, and the Muslims were to be unlike them in it, as they were told to be unlike them in other matters of appearance and habit."),
                       .hadith("bukhari:3462", cite: "Ṣaḥīḥ al-Bukhārī 3462", arabic: 42...47, english: 4...31),
@@ -3525,7 +3525,7 @@ extension SunnahView {
                       .card(.timeline([
                           ArticleMoment("Rajab", "The honoured month"),
                           ArticleMoment("Shaʿbān", "Most voluntary fasting", "A month people pass over; deeds are raised in it"),
-                          ArticleMoment("Ramadan", "The obligatory month"),
+                          ArticleMoment("Ramaḍān", "The obligatory month"),
                       ], title: "Where Shaʿbān sits")),
                   ]),
                   SignSection("HOW TO KEEP IT", [

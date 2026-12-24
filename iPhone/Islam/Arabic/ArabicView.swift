@@ -953,7 +953,7 @@ struct ArabicView: View {
     /// at the accessibility sizes). The ids sit on the headers: `-arabicScrollTo shelf_<first page>`.
     @ViewBuilder
     private var learnSections: some View {
-        InPicturesSection {
+        InPicturesSection(warm: { await QuranLettersView.warm() }) {
             NavigationLink(destination: LazyDestination { ArabicTopicDestination(id: ArabicTopicCatalog.quranLettersID) }) {
                 PictureDoorLabel(title: String(localized: "Letters in the Quran"),
                                  caption: String(localized: "The wall of letters, the mouth, and how every ayah ends")) {

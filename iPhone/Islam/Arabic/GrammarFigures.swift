@@ -346,7 +346,7 @@ struct CaseGrid: View {
                    indefinite: "كِتَابٌ", indefiniteReading: "kitābun", indefiniteEnding: "بٌ", indefiniteMark: String(localized: "dammatayn")),
             Column(name: String(localized: "NaSb"),
                    definite: "ٱلۡكِتَابَ", definiteReading: "al-kitāba", definiteEnding: "بَ", definiteMark: String(localized: "fatha"),
-                   indefinite: "كِتَابًا", indefiniteReading: "kitaaban", indefiniteEnding: "بًا", indefiniteMark: String(localized: "fathatayn")),
+                   indefinite: "كِتَابًا", indefiniteReading: "kitāban", indefiniteEnding: "بًا", indefiniteMark: String(localized: "fathatayn")),
             Column(name: String(localized: "Jarr"),
                    definite: "ٱلۡكِتَابِ", definiteReading: "al-kitābi", definiteEnding: "بِ", definiteMark: String(localized: "kasra"),
                    indefinite: "كِتَابٍ", indefiniteReading: "kitābin", indefiniteEnding: "بٍ", indefiniteMark: String(localized: "kasratayn")),
@@ -977,7 +977,7 @@ struct WordKindsStrip: View {
             // "Particle" under the reading Harf, so the tile does not say Harf twice. Dotted keys here and on
             // the verb page's cards: the catalog's plain "Particle" and "Command" are the word-grammar
             // card's لام الحرف and لام الأمر (Localization Guide, "Two meanings, two keys").
-            GrammarCard(specimen: ArabicGrammarTopic.harf.specimen, reading: "Harf",
+            GrammarCard(specimen: ArabicGrammarTopic.harf.specimen, reading: "ḥarf",
                         title: String(localized: "grammar.particle", defaultValue: "Particle"), caption: String(localized: "a link: in, from, and"),
                         isCurrent: current == .harf)
         }

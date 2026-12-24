@@ -147,12 +147,79 @@ final class TransliterationMarksTests: XCTestCase {
         }
     }
 
+    /// An article's Diagrams version draws its own title: as marked as the full page's, never the plain key ("TaraaweeH").
+    func testDiagramTitlesAreMarked() throws {
+        XCTAssertGreaterThan(ArticleVisuals.titles.count, 100)
+        for (article, title) in ArticleVisuals.titles {
+            let shown = title.englishDisplay
+            XCTAssertNil(shown.range(of: "[a-z][A-Z]|‘", options: .regularExpression), "\(article): \(shown)")
+        }
+        for (article, title) in ["TaraweehView": "How to Pray Tarāwīḥ", "ProphetAyyubView": "Ayyūb",
+                                 "ProphetYaqubView": "Yaʿqūb / Isrāʾīl", "AdhanOtherView": "Adhān"] {
+            XCTAssertEqual(ArticleVisuals.titles[article]?.englishDisplay, title)
+        }
+    }
+
     /// A setting, a pin or an Ask AI citation saved before the marks still opens its page.
     func testSettingsSavedUnderTheOldSpellingOpen() {
         for entry in SettingsSearchEntry.all {
             let plain = entry.id.foldingLatinDiacritics
             XCTAssertNotNil(SettingsSearchEntry.entry(withID: plain), entry.id)
         }
+    }
+
+    // MARK: Names drawn from data
+
+    /// The five prayers are plain until the reader asks for the marks, and a name they typed is always theirs.
+    @MainActor
+    func testPrayerNamesTakeTheMarksOnlyWhenAsked() throws {
+        try XCTSkipUnless(Settings.prayerNamesTakeMarks, "this interface names the prayers in its own words")
+        let settings = Settings.shared
+        let before = (settings.prayerNameMarks, settings.customPrayerNames)
+        defer { (settings.prayerNameMarks, settings.customPrayerNames) = before }
+
+        settings.customPrayerNames = [:]
+        settings.prayerNameMarks = false
+        XCTAssertEqual(Settings.renameablePrayerNames.map(settings.shownPrayerName(for:)), ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"])
+        XCTAssertNil(settings.customDisplayName(forPrayerKey: "Dhuhr"))
+
+        settings.prayerNameMarks = true
+        XCTAssertEqual(Settings.renameablePrayerNames.map(settings.shownPrayerName(for:)), ["Fajr", "Ẓuhr", "ʿAṣr", "Maghrib", "ʿIshāʾ"])
+        XCTAssertEqual(settings.shownPrayerName(for: "Dhuhr/Asr"), "Ẓuhr/ʿAṣr")
+        XCTAssertEqual("Jumuah".prayerDisplay, "Jumuʿah")
+        XCTAssertEqual(settings.customDisplayName(forPrayerKey: "Isha"), "ʿIshāʾ", "what a Prayer carries to the widgets and the watch")
+        XCTAssertNil(settings.customDisplayName(forPrayerKey: "Isha", marks: false), "Ask AI is told the everyday name")
+
+        settings.customPrayerNames = ["Dhuhr": "Zuhr", "Asr": "  "]
+        XCTAssertEqual(settings.shownPrayerName(for: "Dhuhr"), "Zuhr")
+        XCTAssertEqual(settings.shownPrayerName(for: "Asr"), "ʿAṣr", "a blank name is no name")
+        XCTAssertEqual(settings.shownPrayerName(for: "Dhuhr/Asr"), "Zuhr/ʿAṣr")
+    }
+
+    /// The names an article's SOURCES rows show are written with their marks: those rows are drawn as they are
+    /// written, so a plain catalog key ("Al-Albani") would stay plain on the page.
+    func testSourceRowsAreWrittenWithTheirMarks() {
+        for (article, sources) in ArticleSources.table {
+            for text in sources.flatMap({ [$0.title, $0.subtitle] }) {
+                XCTAssertEqual(text.englishDisplay, text, article)
+            }
+        }
+    }
+
+    /// Where each reading is recited today is looked up, whole, in every language's table: a mark written into
+    /// the sentence in Swift would cost it its translation.
+    func testWhereAReadingIsRecitedIsTranslated() throws {
+        let arabic = try table("ar")
+        let masters = QiraatProfiles.masters(in: QiraatProfiles.sevenIDs + QiraatProfiles.threeIDs)
+        XCTAssertEqual(masters.count, 10)
+        let texts = masters.map { QiraatProfiles.recitedToday(master: $0.id) }
+            + masters.flatMap { QiraatProfiles.narrators(ofMaster: $0.id) }.map { QiraatProfiles.recitedToday(narrator: $0.id) }
+        XCTAssertEqual(texts.count, 30)
+        for text in texts {
+            XCTAssertNotEqual(arabic.localizedString(forKey: text, value: text, table: nil), text)
+        }
+        XCTAssertEqual(QiraatProfiles.recitedTodayShort(master: Settings.Riwayah.asimTeacher), "Most of the Muslim world, through Ḥafṣ")
+        XCTAssertEqual(RiwayahColorCodeModel.shortName(Settings.Riwayah.duri), "ad-Dūrī (Abū ʿAmr)")
     }
 
     // MARK: The Quran

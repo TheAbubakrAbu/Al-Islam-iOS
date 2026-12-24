@@ -86,7 +86,7 @@ final class NotificationBudgetTests: XCTestCase {
             trigger: DateComponents(year: 2026, month: 11, day: 16, hour: 18, minute: 0)
         )
 
-        UserDefaults.standard.removeObject(forKey: key)
+        UserDefaults.standard.clearForTest(key)
         XCTAssertTrue(Settings.mutesAdhanInSimulator, "quiet is the default in a simulator")
         let quiet = Settings.buildNotificationRequest(from: spec)
         XCTAssertNil(quiet.content.sound, "a simulator's adhan must not ring through the Mac")
@@ -114,8 +114,8 @@ final class NotificationBudgetTests: XCTestCase {
             UserDefaults.standard.set(savedBuilt, forKey: builtKey)
         }
 
-        UserDefaults.standard.removeObject(forKey: soundKey)
-        UserDefaults.standard.removeObject(forKey: builtKey)
+        UserDefaults.standard.clearForTest(soundKey)
+        UserDefaults.standard.clearForTest(builtKey)
         XCTAssertTrue(Settings.simulatorScheduleIsStale, "a schedule from before the rule is rebuilt")
 
         Settings.noteSimulatorScheduleBuilt()

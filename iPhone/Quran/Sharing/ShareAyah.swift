@@ -2090,7 +2090,7 @@ extension ShareAyahSheet {
 
 // `Color.uiColor` is in iPhone/Helpers/UI/ShareSupport.swift (ShareName.swift draws with it too).
 
-private extension UIColor {
+extension UIColor {
     func isVisuallyEqual(to other: UIColor) -> Bool {
         var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, a1: CGFloat = 0
         var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0, a2: CGFloat = 0

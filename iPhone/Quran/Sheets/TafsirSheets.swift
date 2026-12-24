@@ -741,6 +741,8 @@ struct SurahInfoSheet: View {
     #if DEBUG
     @State private var debugOpenSurahTafsir = false
     #endif
+    /// The topic whose page the themes card pushed.
+    @State private var themeTopic: ThemeTopic?
 
     /// The sources as the sheet DRAWS them: the outlines' ayah headings in the interface's language.
     private var sources: [SurahInfoSource] { sourceList(localized: true) }
@@ -906,6 +908,10 @@ struct SurahInfoSheet: View {
                             #endif
 
                             surahHeaderCard
+                            // Its themes as pictures, under its facts (Abu, 2026-12-23: "Surah info and
+                            // theme charts and graphics like showing how the themes change").
+                            surahThemesCard
+                                .id(Self.themesAnchor)
                             // Under the surah, not over it (Abu, 2026-11-30: "About this Surah ... should
                             // either be removed or placed underneath Surah row").
                             noticeCard
@@ -1004,6 +1010,12 @@ struct SurahInfoSheet: View {
                     .onAppear {
                         guard ProcessInfo.processInfo.arguments.contains("-openSurahTafsir") else { return }
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { debugOpenSurahTafsir = true }
+                    }
+                    // "-surahInfoThemes" brings the themes card to the top a beat after the sheet appears
+                    // (a sheet cannot be scrolled headlessly); with "-sheetLarge" the whole card shows.
+                    .onAppear {
+                        guard ProcessInfo.processInfo.arguments.contains("-surahInfoThemes") else { return }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { proxy.scrollTo(Self.themesAnchor, anchor: .top) }
                     }
                     #endif
                     }
@@ -1144,6 +1156,25 @@ struct SurahInfoSheet: View {
             }
             .buttonStyle(.plain)
             .simultaneousGesture(TapGesture().onEnded { settings.hapticFeedback() })
+        }
+    }
+
+    /// The themes card's place in the scroll view.
+    private static let themesAnchor = "surahInfoThemes"
+
+    /// The surah's themes as two pictures (`SurahThemesCard`): its passages from the first ayah to the last,
+    /// and where its most-named topics fall. A passage closes the sheet and opens its first ayah in the
+    /// reader; a topic's page is pushed inside the sheet, like the topic chips of an ayah's sheet.
+    @ViewBuilder
+    private var surahThemesCard: some View {
+        if SurahSectionsStore.isBundled || ThematicTopicsStore.isBundled, let surah = quranData.surah(surahNumber) {
+            SurahThemesCard(surah: surah.id, ayahCount: surah.numberOfAyahs, accent: settings.accentColor.color,
+                            openAyah: { ayah in
+                                dismiss()
+                                AppNavigation.shared.open(.ayah(surahNumber, ayah))
+                            },
+                            openTopic: { themeTopic = $0 })
+                .pushDestination(item: $themeTopic) { ThemeTopicDetailView(topic: $0, onOpenAyah: nil) }
         }
     }
 

@@ -54,7 +54,7 @@ struct Prayer: Identifiable, Codable, Equatable {
     let rakah: String
     let sunnahBefore: String
     let sunnahAfter: String
-    /// The user's own spelling, baked in at construction so widgets and the Watch pick it up for free when they
+    /// The user's own spelling, or the marked one they asked for, baked in at construction so widgets and the Watch pick it up for free when they
     /// decode the shared `prayersData`. Optional, so prayer data written by an older build still decodes.
     var nameCustom: String? = nil
 

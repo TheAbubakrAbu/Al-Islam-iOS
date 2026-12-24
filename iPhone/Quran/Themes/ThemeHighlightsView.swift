@@ -40,26 +40,53 @@ struct ThemeHighlightsView: View {
     private var sections: [SurahSection] { SurahSectionsStore.shared.sections(surah: surahID) }
 
     var body: some View {
-        List {
-            Group {
-                if let detailed {
-                    colorTilesSection(detailed: detailed.wrappedValue)
-                } else {
+        Group {
+            if let detailed {
+                LegendPages(showsFull: detailed.wrappedValue) {
+                    page { colorTilesSection(full: false) }
+                } full: {
+                    page { colorTilesSection(full: true) }
+                }
+            } else {
+                page {
                     introSection
                     everyPassageSection
                     legendSection
                 }
-                passagesSection
-                litThemesSection
             }
-            .themedListRowBackground()
         }
-        .applyConditionalListStyle()
-        .compactListSectionSpacing()
         .navigationTitle("Highlight Themes")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: detailed?.wrappedValue) { _ in inspected = nil }
     }
+
+    private func page<Top: View>(@ViewBuilder top: () -> Top) -> some View {
+        let top = top()
+        // The reader is for "-themesScrollToPassages" alone (DEBUG): it lays nothing out.
+        return ScrollViewReader { proxy in
+            List {
+                Group {
+                    top
+                    passagesSection
+                    litThemesSection
+                }
+                .themedListRowBackground()
+            }
+            .applyConditionalListStyle()
+            .compactListSectionSpacing()
+            #if DEBUG
+            // "-themesScrollToPassages" brings the PASSAGES section to the top a beat after the page appears
+            // (a list cannot be scrolled headlessly).
+            .onAppear {
+                guard ProcessInfo.processInfo.arguments.contains("-themesScrollToPassages") else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { proxy.scrollTo(Self.passagesAnchor, anchor: .top) }
+            }
+            #endif
+        }
+    }
+
+    /// Where "-themesScrollToPassages" scrolls to: the surah picker, the PASSAGES section's first row.
+    private static let passagesAnchor = "themePassages"
 
     private var introSection: some View {
         Section {
@@ -121,32 +148,25 @@ struct ThemeHighlightsView: View {
     }
 
     /// The Legend's first card and the seven colors, as its other two pages show theirs: the switch, then
-    /// tiles that open a card, or on the detailed page the cards. On the page's own ground, past the List's
-    /// cards, so the three pages line up.
-    private func colorTilesSection(detailed: Bool) -> some View {
+    /// tiles that open a card, or on the full page tiles that say it all. On the page's own ground, past the
+    /// List's cards, so the three pages line up.
+    private func colorTilesSection(full: Bool) -> some View {
         Section {
             VStack(alignment: .leading, spacing: LegendMetrics.spacing) {
                 LegendLead(title: String(localized: "Highlight Every Passage"), caption: everyPassageCaption) {
-                    ThemeLegendChip(size: 32)
-                } trailing: {
                     LegendLeadToggle(title: String(localized: "Highlight Every Passage"), isOn: everyPassage,
                                      accent: settings.accentColor.color)
                 }
-                LegendHeading(title: String(localized: "Color Meanings"))
-                if detailed {
-                    ForEach(ThemeWashColor.allCases) { color in
-                        ThemeColorCard(color: color)
-                            .legendCard(color.color)
-                    }
-                } else {
-                    LegendTileRows(items: ThemeWashColor.allCases, name: \.meaning) { color in
+                LegendHeading(title: String(localized: "Color Meanings"), tight: !full)
+                LegendTileRows(items: ThemeWashColor.allCases, name: \.meaning) { color in
+                    if full {
+                        ThemeColorTile(color: color)
+                    } else {
                         LegendCardTile(id: color.id, inspected: $inspected, hint: String(localized: "Shows what the color means")) {
                             ThemeColorCard(color: color)
                         } tile: {
-                            LegendTile(title: color.meaning, subtitle: color.name.capitalized, color: color.color) {
-                                Image(systemName: color.symbol)
-                                    .font(.title2.weight(.semibold))
-                                    .foregroundStyle(color.ink)
+                            LegendKeyTile(title: color.meaning, titleLines: 2) {
+                                ThemeColorMark(color: color, side: 30)
                             }
                         }
                     }
@@ -168,6 +188,9 @@ struct ThemeHighlightsView: View {
         let litCount = themeHighlights.litSectionCount(inSurah: surahID)
         Section {
             surahPicker
+                .id(Self.passagesAnchor)
+
+            passagesRibbon
 
             if sections.isEmpty {
                 EmptyStateView("No passage outline for this surah.", symbol: "text.alignleft")
@@ -181,6 +204,29 @@ struct ThemeHighlightsView: View {
         } footer: {
             // Elsewhere the page says it under its first switch.
             if detailed != nil { outlineSource }
+        }
+    }
+
+    /// The chosen surah from its first ayah to its last, a block for each passage in its color: the picture
+    /// the surah's info sheet draws, over the passages it stands for (Abu, 2026-12-24: "Add it in theme
+    /// legend too"). A finger slid over it names each passage; a tap opens one. A surah of one passage has
+    /// nothing to show changing, so it has no ribbon.
+    @ViewBuilder
+    private var passagesRibbon: some View {
+        if let surah = quranData.surah(surahID) {
+            let segments = SurahThemeAtlas.passages(surah: surahID, ayahCount: surah.numberOfAyahs)
+            if segments.count > 1 {
+                VStack(alignment: .leading, spacing: 8) {
+                    SurahThemeRibbon(segments: segments, ayahCount: surah.numberOfAyahs) { ayah in
+                        openAyah(surah: surahID, ayah: ayah)
+                    }
+                    Text("A block for each passage, as wide as it runs. Slide over them to read their names, or tap one to open it.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 6)
+            }
         }
     }
 
@@ -376,16 +422,56 @@ struct ThemeHighlightsView: View {
     }
 }
 
+/// A wash's color with its picture inside, so it is never told by the color alone.
+private struct ThemeColorMark: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let color: ThemeWashColor
+    let side: CGFloat
+
+    var body: some View {
+        let side = side * LegendMetrics.markGrowth(typeSize)
+        RoundedRectangle(cornerRadius: side * 0.28, style: .continuous)
+            .fill(color.color)
+            .overlay {
+                Image(systemName: color.symbol)
+                    .font(.system(size: side * 0.46, weight: .semibold))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: side, height: side)
+            .accessibilityHidden(true)
+    }
+}
+
+/// One wash on the full page: its color, what it means and what a passage in it is about.
+private struct ThemeColorTile: View {
+    let color: ThemeWashColor
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                ThemeColorMark(color: color, side: 30)
+                LegendTileName(title: color.meaning, alignment: .leading)
+            }
+            Text(color.legendDescription)
+                .font(.caption)
+                .foregroundStyle(Color.secondaryOnGlass)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .legendTile()
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// One wash explained: its color and what a passage in it is about.
 private struct ThemeColorCard: View {
     let color: ThemeWashColor
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            LegendCardHeader(title: color.meaning, subtitle: color.name.capitalized, color: color.color) {
-                Image(systemName: color.symbol)
-                    .font(.title.weight(.semibold))
-                    .foregroundStyle(color.ink)
+            LegendCardHeader(title: color.meaning, subtitle: color.name.capitalized) {
+                ThemeColorMark(color: color, side: 44)
             }
             Text(color.legendDescription)
                 .font(.subheadline)

@@ -89,6 +89,11 @@ struct TajweedCoursePicturesView: View {
     @State private var openedLesson: String?
     @State private var openedTier: String?
 
+    /// The lessons read ahead of the page, for its door.
+    static func warm() async {
+        _ = await Task.detached(priority: .utility) { TajweedLessonsStore.shared.course() }.value
+    }
+
     var body: some View {
         List {
             Group {

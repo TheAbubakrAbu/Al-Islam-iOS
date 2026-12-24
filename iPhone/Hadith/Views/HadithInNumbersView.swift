@@ -64,9 +64,24 @@ struct HadithNumbers {
         /// Where its agreed-upon hadiths stand along it, in order.
         let agreedPositions: [Int]
         let qudsi: [QudsiMark]
+        /// How many chapters it has, for the tab's shelf, which counts none of the rest (`onTab`).
+        var knownChapters: Int? = nil
 
+        var chapterCount: Int { knownChapters ?? chapters.count }
         var id: String { book.slug }
         var agreed: Int { agreedPositions.count }
+    }
+
+    /// The shelf for the foot of the Hadith tab, from the counts its book rows already show: nothing is
+    /// opened or counted for it. Empty until every book has been counted once, so no book is missing from it.
+    @MainActor static func shelfOnTab() -> [ShelfBook] {
+        let store = HadithStore.shared
+        let shelf = HadithCatalogBook.all.compactMap { book in
+            store.counts(for: book).map {
+                ShelfBook(book: book, hadiths: $0.hadiths, chapters: [], agreedPositions: [], qudsi: [], knownChapters: $0.chapters)
+            }
+        }
+        return shelf.count == HadithCatalogBook.all.count ? shelf : []
     }
 
     /// In Arabic and Urdu a narrator's Arabic name, elsewhere the English one. The index keeps the name

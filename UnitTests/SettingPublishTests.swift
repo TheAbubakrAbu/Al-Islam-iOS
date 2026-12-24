@@ -58,6 +58,19 @@ final class SettingPublishTests: XCTestCase {
         XCTAssertEqual(settings.showMuqattaatHelper, flipped)
     }
 
+    /// A view the announcement redraws at once reads the NEW value. Announced first and stored after, as `@Published`
+    /// does it, the reader's switch from List to Printed PDF was drawn with the old layout about one time in four and
+    /// stayed there (2026-12-23).
+    func testTheValueIsStoredBeforeItIsAnnounced() {
+        let settings = Settings.shared
+        let flipped = !settings.showMuqattaatHelper
+        var seen: Bool?
+        let sink = settings.objectWillChange.sink { _ in seen = settings.showMuqattaatHelper }
+        settings.showMuqattaatHelper = flipped
+        sink.cancel()
+        XCTAssertEqual(seen, flipped, "a redraw set off by the announcement would read the old value")
+    }
+
     func testUnchangedWriteDoesNotPublish() {
         let settings = Settings.shared
         let same = settings.showMuqattaatHelper

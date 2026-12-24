@@ -90,7 +90,7 @@ final class SettingsSliceTests: XCTestCase {
                 if let value { UserDefaults.standard.set(value, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
             }
         }
-        keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        keys.forEach { UserDefaults.standard.clearForTest($0) }
         XCTAssertTrue(Settings.shared.showJuzRail)
         XCTAssertTrue(Settings.shared.showJumpRail)
         XCTAssertTrue(JumpRailSwitch.juz.isOn(SystemSettings.shared))

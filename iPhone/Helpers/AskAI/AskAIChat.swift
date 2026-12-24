@@ -240,7 +240,7 @@ struct AskAIChatView: View {
         chat.messages.map { message in
             switch message.role {
             case .user: return String(localized: "You: \(message.text)")
-            case .assistant: return String(localized: "AI: \(AskAIText.shareText(answer: message.text, cited: message.citedSources, allSources: message.sources))")
+            case .assistant: return String(localized: "AI: \(AskAIText.shareText(answer: message.text, cited: message.citedSources, allSources: message.sources, pages: message.theme?.pages ?? []))")
             }
         }.joined(separator: "\n\n")
     }
@@ -277,8 +277,15 @@ struct AskAIChatView: View {
                 withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("bottom", anchor: .bottom) }
             }
             .onChange(of: chat.messages.last?.text) { _ in
-                guard followsStream else { return }
+                guard followsStream, chat.messages.last?.theme == nil else { return }
                 proxy.scrollTo("bottom", anchor: .bottom)
+            }
+            // A theme's answer arrives whole and is longer than the screen: it is read from its
+            // question down, a little air above it. (Go Deeper adds to it where the reader is, and moves nothing.)
+            .onChange(of: chat.messages.last?.theme?.key) { key in
+                guard key != nil, chat.messages.count >= 2 else { return }
+                followsStream = false
+                withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(chat.messages[chat.messages.count - 2].id, anchor: UnitPoint(x: 0.5, y: 0.02)) }
             }
         }
         // In a sheet (or pushed inside one), the Now Playing bar rides above the field, on top of the
@@ -390,6 +397,11 @@ struct AskAIChatView: View {
                 if showsHowItWorks {
                     VStack(alignment: .leading, spacing: 14) {
                         howItWorksRow(icon: "magnifyingglass", text: AskAICopy.searchedAcross)
+                        #if HAS_QURAN || HAS_HADITH
+                        if ThemeAtlas.hasPassages {
+                            howItWorksRow(icon: "square.stack", text: String(localized: "Most subjects, such as mercy or debts, are answered from a theme: sentences written with AI ahead of time and checked against the passages they name, with the passages\u{2019} own words under them. \u{201C}Let the AI write an answer\u{201D} asks Apple Intelligence instead."))
+                        }
+                        #endif
                         howItWorksRow(icon: "line.3.horizontal.decrease.circle", text: AskAICopy.scopes)
                         // The readings are named only while they are read: "Show Riwayah / Qiraah" on
                         // (`AskAIDepth.readsQiraat`).
@@ -605,16 +617,7 @@ struct AskAIChatView: View {
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         case .assistant:
-            #if DEBUG
-            // `-askAIThemeLayout a|b|c|d|e|f`: the broad-answer layouts as real screens, until one is picked.
-            if let layout = AskAIThemeAnswerView.Layout.debugChoice {
-                AskAIThemeAnswerPreviewCard(layout: layout, isSettled: !chat.isAnswering)
-            } else {
-                answerCard(message)
-            }
-            #else
             answerCard(message)
-            #endif
         }
     }
 
@@ -626,9 +629,16 @@ struct AskAIChatView: View {
         } onRetry: {
             settings.hapticFeedback()
             chat.retryLast()
+        } onDeeper: {
+            await chat.goDeeper(message.id)
+        } onRelated: { theme in
+            askedAboutArticle = true
+            chat.openTheme(theme)
+        } onWrite: {
+            chat.answerWithModel()
         }
         #if DEBUG
-        // `-askAIThemeScroll <points>` pages through today's card too, for the before picture.
+        // `-askAIThemeScroll <points>` pages through a card, for its pictures.
         .background(AskAIDebugScroll(isReady: !chat.isAnswering && message.id == chat.messages.last?.id))
         #endif
     }
@@ -864,6 +874,10 @@ private struct AskAIAnswerCard: View {
     let isLast: Bool
     let onSuggestion: (String) -> Void
     let onRetry: () -> Void
+    /// A theme's answer: its next sections, a theme beside it, and the model's own answer instead.
+    let onDeeper: () async -> Void
+    let onRelated: (Int) -> Void
+    let onWrite: () -> Void
 
     @State private var showAllSources = false
 
@@ -878,6 +892,11 @@ private struct AskAIAnswerCard: View {
                 Text(statusLine)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+            } else if let theme = message.theme {
+                // Help first: a theme's answer is long, and a line under it would be a screen away.
+                help
+                AskAIThemeAnswerView(answer: theme, sources: message.sources, isLast: isLast, offersHelp: message.offersHelpLine,
+                                     onDeeper: onDeeper, onRelated: onRelated, onWrite: onWrite)
             } else if !message.hasAnswerProse {
                 Text(message.text)
                     .font(.subheadline)
@@ -886,24 +905,10 @@ private struct AskAIAnswerCard: View {
                 AskAIAnswerProse(text: message.text)
             }
 
-            if let note = message.note {
-                Label(note, systemImage: "info.circle")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
+            if message.theme == nil { help }
 
-            // The help line as a thing to tap: the number for the reader's region, or the finder.
-            if message.offersHelpLine, !message.isStreaming,
-               let action = AskAICrisis.helpLineAction(regionCode: Locale.current.region?.identifier) {
-                Link(destination: action.url) {
-                    Label(action.label, systemImage: action.url.scheme == "tel" ? "phone.fill" : "safari")
-                        .font(.subheadline.weight(.semibold))
-                }
-                .buttonStyle(.bordered)
-                .tint(settings.accentColor.color)
-            }
-
-            if !cited.isEmpty {
+            // A theme's passages are quoted under its sections.
+            if !cited.isEmpty, message.theme == nil {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("SOURCES")
                         .font(.caption2.weight(.semibold))
@@ -916,7 +921,9 @@ private struct AskAIAnswerCard: View {
             }
 
             // A decline lists what the app found in the open: its text says the sources are below.
-            if !message.isStreaming, !uncited.isEmpty, message.declined {
+            if message.theme != nil {
+                EmptyView()
+            } else if !message.isStreaming, !uncited.isEmpty, message.declined {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("SOURCES THE APP FOUND")
                         .font(.caption2.weight(.semibold))
@@ -976,7 +983,7 @@ private struct AskAIAnswerCard: View {
             // A failure that streamed prose before it ("...\n\n(Apple Intelligence declined...)")
             // is AI prose too, and keeps the caution.
             if !message.isStreaming, message.hasAnswerProse, !(message.intent?.isConversational ?? false), message.intent != .crisis {
-                Label(message.asksForRuling
+                Label(message.theme != nil ? themeCaution : message.asksForRuling
                       ? "Not a ruling, and scholars differ on questions like this. This is AI: useful for quick, simple, general questions, never the final word. For your own situation ask a knowledgeable scholar of Ahl as-Sunnah."
                       : "This is AI: useful for quick, simple, general questions, never the final word. For anything that matters, ask a knowledgeable scholar of Ahl as-Sunnah.",
                       systemImage: "exclamationmark.triangle")
@@ -997,20 +1004,48 @@ private struct AskAIAnswerCard: View {
             if !message.isStreaming, !message.text.isEmpty {
                 Button {
                     settings.hapticFeedback()
-                    AppClipboard.copy(AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources))
+                    AppClipboard.copy(AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources, pages: message.theme?.pages ?? []))
                 } label: {
                     Label("Copy Answer", systemImage: "doc.on.doc")
                 }
-                ShareLink(item: AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources)) {
+                ShareLink(item: AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources, pages: message.theme?.pages ?? [])) {
                     Label("Share Answer", systemImage: "square.and.arrow.up")
                 }
-                if isLast {
+                // The same question opens the same theme: asking again would bring the same words.
+                if isLast, message.theme == nil {
                     Button(action: onRetry) {
                         Label("Ask Again", systemImage: "arrow.clockwise")
                     }
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private var help: some View {
+        if let note = message.note {
+            Label(note, systemImage: "info.circle")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+
+        // The help line as a thing to tap: the number for the reader's region, or the finder.
+        if message.offersHelpLine, !message.isStreaming,
+           let action = AskAICrisis.helpLineAction(regionCode: Locale.current.region?.identifier) {
+            Link(destination: action.url) {
+                Label(action.label, systemImage: action.url.scheme == "tel" ? "phone.fill" : "safari")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.bordered)
+            .tint(settings.accentColor.color)
+        }
+    }
+
+    /// A theme's sentences were not written for this question, and not by a scholar: both are said.
+    private var themeCaution: LocalizedStringKey {
+        message.asksForRuling
+            ? "Not a ruling. The sentences here were written with AI ahead of time and checked against the passages shown, not by a scholar. Where scholars differ, they follow the view explained on IslamQA. For your own situation ask a knowledgeable scholar of Ahl as-Sunnah."
+            : "The sentences here were written with AI ahead of time and checked against the passages shown, not by a scholar. Where scholars differ, they follow the view explained on IslamQA. For anything that matters, ask a knowledgeable scholar of Ahl as-Sunnah."
     }
 
     private func number(of source: AskAISource) -> Int {
@@ -1049,7 +1084,7 @@ private struct AskAIAnswerCard: View {
             // The answer to send on as it stands, its sources quoted under it (it was only in the
             // card's long-press menu: Abu, 2026-11-24, "allow me to share ... ask ai").
             if !message.isStreaming, message.hasAnswerProse, message.intent != .crisis {
-                ShareLink(item: AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources)) {
+                ShareLink(item: AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources, pages: message.theme?.pages ?? [])) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.caption.weight(.semibold))
                         .frame(width: 28, height: 22)

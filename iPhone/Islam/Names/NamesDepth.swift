@@ -183,7 +183,7 @@ struct NameThemeChips: View {
                 .foregroundColor(lit ? .white : appearance.accent)
                 .padding(.horizontal, 11)
                 .padding(.vertical, 6)
-                .background(Capsule().fill(lit ? appearance.accent : appearance.accent.opacity(0.12)))
+                .background(ChipShape(.caption).fill(lit ? appearance.accent : appearance.accent.opacity(0.12)))
         }
         .buttonStyle(.plain)
     }
@@ -257,7 +257,7 @@ struct NameDetailView: View {
                                             .foregroundColor(accent)
                                             .padding(.horizontal, 9)
                                             .padding(.vertical, 4)
-                                            .background(Capsule().fill(accent.opacity(0.12)))
+                                            .background(ChipShape(.caption).fill(accent.opacity(0.12)))
                                     }
                                 }
                             }
@@ -344,7 +344,7 @@ struct NameDetailView: View {
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
         .frame(maxHeight: .infinity)
-        .background(Capsule().fill(accent.opacity(0.12)))
+        .background(ChipShape(.caption).fill(accent.opacity(0.12)))
     }
 
     @ViewBuilder
@@ -430,7 +430,7 @@ struct NameDetailLink: View {
             .padding(.vertical, 8)
             .padding(.horizontal, 12)
             .contentShape(Rectangle())
-            .conditionalGlassEffect(useColor: 0.2)
+            .conditionalGlassEffect(useColor: 0.2, chip: .caption)
         }
         .buttonStyle(.plain)
         .padding(.top, 6)

@@ -122,11 +122,175 @@ final class EverydayChartsTests: XCTestCase {
         XCTAssertTrue(use.bytes.values.allSatisfy { $0 >= 0 })
     }
 
+    #if HAS_QURAN
+    /// A reciter no list holds, with one surah saved the way a finished download is: the system hands it over as
+    /// a .tmp file, and it is stored once and linked into the reciter's own folder.
+    @MainActor
+    private func downloadedReciter(_ name: String, bytes: Int) throws -> Reciter {
+        let reciter = Reciter(name: "Test \(name)", ayahIdentifier: "", ayahBitrate: "", surahLink: "https://example.invalid/\(name)/")
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("CFNetworkDownload_\(name).tmp")
+        try Data((0..<bytes).map { _ in UInt8.random(in: 0...255) }).write(to: file)
+        let manager = ReciterDownloadManager.shared
+        let folder = manager.timingsFileURL(reciter: reciter, surahNumber: 1).deletingLastPathComponent()
+        try manager.installDownloadedFile(from: file, to: folder.appendingPathComponent("001.mp3"), reciter: reciter)
+        return reciter
+    }
+
+    /// One download is one file on the disk, whatever number of folders it is linked into.
+    @MainActor
+    func testADownloadIsCountedOnceAndRemovedWhole() async throws {
+        let before = await StorageUse.measure().bytes[.recitations] ?? 0
+        let reciter = try downloadedReciter("Once", bytes: 3_000_000)
+        let manager = ReciterDownloadManager.shared
+        let with = await StorageUse.measure().bytes[.recitations] ?? 0
+        XCTAssertEqual(Double(with - before), 3_000_000, accuracy: 100_000, "the surah and its shared copy are the same file")
+        manager.ensureStateLoaded(for: reciter)
+        XCTAssertEqual(manager.state(for: reciter).totalBytes, 3_000_000)
+        manager.deleteDownloads(for: reciter)
+        let after = await StorageUse.measure().bytes[.recitations] ?? 0
+        XCTAssertEqual(after, before, "removing a reciter gives all of its room back")
+        XCTAssertEqual(manager.state(for: reciter).completedSurahs, 0)
+        XCTAssertNil(manager.state(for: reciter).errorMessage)
+    }
+
+    /// The word timings of a streamed surah sit in the reciter's folder, and nobody downloaded those.
+    @MainActor
+    func testTimingsAloneAreNoDownload() async throws {
+        let before = await StorageUse.measure()
+        let reciter = Reciter(name: "Test Streamed", ayahIdentifier: "", ayahBitrate: "", surahLink: "https://example.invalid/streamed/")
+        let file = ReciterDownloadManager.shared.wordTimingsFileURL(reciter: reciter, surahNumber: 1)
+        defer { ReciterDownloadManager.shared.deleteDownloads(for: reciter) }
+        try Data(count: 200_000).write(to: file)
+        let after = await StorageUse.measure()
+        XCTAssertEqual(after.bytes[.recitations] ?? 0, before.bytes[.recitations] ?? 0)
+        XCTAssertGreaterThanOrEqual(after.total - before.total, 200_000, "but it is counted somewhere")
+    }
+
+    /// A reciter whose files could not be removed stays on the list, with the reason.
+    @MainActor
+    func testAFailedRemovalSaysSo() throws {
+        let reciter = try downloadedReciter("Stuck", bytes: 50_000)
+        let manager = ReciterDownloadManager.shared, files = FileManager.default
+        let folder = manager.timingsFileURL(reciter: reciter, surahNumber: 1).deletingLastPathComponent()
+        try files.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
+        manager.deleteDownloads(for: reciter)
+        XCTAssertEqual(manager.state(for: reciter).completedSurahs, 1)
+        XCTAssertNotNil(manager.state(for: reciter).errorMessage)
+        try files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+        manager.deleteDownloads(for: reciter)
+        XCTAssertEqual(manager.state(for: reciter).completedSurahs, 0)
+    }
+    #endif
+
+    // MARK: Stats
+
+    /// Reading moves the mark on the wheel and nothing else: the count is kept, so Quran Stats still opens whole.
+    @MainActor
+    func testReadingKeepsTheQuranCount() async throws {
+        let reading = ReadingState.shared, kept = (reading.lastReadSurah, reading.lastReadAyah)
+        defer { (reading.lastReadSurah, reading.lastReadAyah) = kept }
+        (reading.lastReadSurah, reading.lastReadAyah) = (18, 10)
+        let counted = await QuranNumbers.counted()
+        XCTAssertEqual(counted.atlas.lastRead?.id, "18:10")
+        (reading.lastReadSurah, reading.lastReadAyah) = (36, 5)
+        XCTAssertEqual(try XCTUnwrap(QuranNumbers.ifMade, "the count is made again after an ayah is read").atlas.lastRead?.id, "36:5")
+        (reading.lastReadSurah, reading.lastReadAyah) = (0, 0)
+        XCTAssertNil(try XCTUnwrap(QuranNumbers.ifMade).atlas.lastRead)
+    }
+
     // MARK: Weather
 
     func testTheForecastComesBackAsItWasKept() throws {
         let hour = SkyWeatherHour(date: Date(timeIntervalSinceReferenceDate: 800_000_000), temperatureC: 21.5, rainChance: 0.4, windKph: 12, uvIndex: 5, symbolName: "sun.max.fill")
         XCTAssertEqual(try JSONDecoder().decode([SkyWeatherHour].self, from: JSONEncoder().encode([hour])), [hour])
+    }
+
+    // MARK: A surah's themes
+
+    /// The ribbon of a surah's info sheet holds every ayah once, in order, in all 114 surahs, and its topics
+    /// are counted from the pack: al-Mulk's are pinned.
+    func testASurahsThemesHoldEveryAyahOnce() async throws {
+        await QuranData.shared.ensureLoading()
+        await QuranData.shared.waitUntilCoreLoaded()
+        let quran = await QuranData.shared.quran
+        XCTAssertEqual(quran.count, 114)
+        for surah in quran {
+            let atlas = SurahThemeAtlas(surah: surah.id, ayahCount: surah.numberOfAyahs)
+            XCTAssertEqual(atlas.segments.first?.first, 1, "surah \(surah.id)")
+            XCTAssertEqual(atlas.segments.last?.last, surah.numberOfAyahs, "surah \(surah.id)")
+            for (one, next) in zip(atlas.segments, atlas.segments.dropFirst()) {
+                XCTAssertEqual(next.first, one.last + 1, "surah \(surah.id)")
+                XCTAssertNotEqual(next.section.id, one.section.id, "surah \(surah.id): two stretches of one passage side by side")
+            }
+            XCTAssertEqual(atlas.segments.reduce(0) { $0 + $1.ayahCount }, surah.numberOfAyahs, "surah \(surah.id)")
+            XCTAssertEqual(Set(atlas.segments.map(\.id)).count, atlas.segments.count, "surah \(surah.id)")
+            XCTAssertFalse(atlas.topics.isEmpty, "surah \(surah.id)")
+            for row in atlas.topics {
+                XCTAssertEqual(row.ayahs, Array(Set(row.ayahs)).sorted(), "surah \(surah.id), \(row.topic.name)")
+                XCTAssertTrue(row.ayahs.allSatisfy { (1...surah.numberOfAyahs).contains($0) }, "surah \(surah.id), \(row.topic.name)")
+            }
+            for (one, next) in zip(atlas.topics, atlas.topics.dropFirst()) {
+                XCTAssertGreaterThanOrEqual(one.ayahs.count, next.ayahs.count, "surah \(surah.id)")
+            }
+        }
+        let mulk = SurahThemeAtlas(surah: 67, ayahCount: 30)
+        XCTAssertEqual(mulk.segments.map(\.first), [1, 6, 12, 16, 20, 25])
+        XCTAssertEqual(mulk.segments.map(\.ayahCount), [5, 6, 4, 4, 5, 6])
+        XCTAssertEqual(mulk.topics.count, 40)
+        XCTAssertEqual(mulk.topics.prefix(2).map(\.ayahs.count), [8, 8])
+        XCTAssertEqual(Set(mulk.topics.prefix(2).map(\.topic.name)), ["Divine Power", "Disbelief"])
+        XCTAssertEqual(SurahThemeAtlas(surah: 1, ayahCount: 7).segments.count, 1, "al-Fatihah is one passage")
+        // The English carries its marks ("Āyah 5"); the numbers and the order are what is pinned.
+        XCTAssertEqual(SurahThemesPictures.spoken([3, 4, 9, 30]).foldingLatinDiacritics, "4 ayahs, from ayah 3 to ayah 30")
+        XCTAssertEqual(SurahThemesPictures.spoken([5]).foldingLatinDiacritics, "Ayah 5")
+    }
+
+    /// The pin of the held ayah's sheet stands in the passage that names the ayah, in every surah, and the
+    /// passages kept for a ribbon are the info sheet's own.
+    func testAnAyahsPinStandsInItsPassage() async throws {
+        let parts = [5.0, 6.0, 4.0].enumerated().map { DataSplitBar.Part(id: "\($0.offset)", value: $0.element, color: .red, spoken: "") }
+        // al-Mulk's first three passages: ayah 12 opens the third, so its middle is an eighth of the way in.
+        XCTAssertEqual(DataSplitBar.holder(of: 11.5, in: parts)?.part, 2)
+        XCTAssertEqual(try XCTUnwrap(DataSplitBar.holder(of: 11.5, in: parts)).through, 0.125, accuracy: 0.0001)
+        XCTAssertEqual(DataSplitBar.holder(of: 0.5, in: parts)?.part, 0)
+        XCTAssertEqual(DataSplitBar.holder(of: 5, in: parts)?.part, 0, "a seam belongs to the part before it")
+        XCTAssertEqual(DataSplitBar.holder(of: 99, in: parts)?.part, 2, "past the end is the last part")
+        XCTAssertEqual(DataSplitBar.holder(of: 99, in: parts)?.through, 1)
+        XCTAssertNil(DataSplitBar.holder(of: nil, in: parts))
+        XCTAssertNil(DataSplitBar.holder(of: 1, in: []))
+
+        await QuranData.shared.ensureLoading()
+        await QuranData.shared.waitUntilCoreLoaded()
+        for surah in await QuranData.shared.quran {
+            let segments = SurahThemeAtlas.passages(surah: surah.id, ayahCount: surah.numberOfAyahs)
+            XCTAssertEqual(segments, SurahThemeAtlas(surah: surah.id, ayahCount: surah.numberOfAyahs).segments, "surah \(surah.id)")
+            let bar = segments.map { DataSplitBar.Part(id: $0.id, value: Double($0.ayahCount), color: .red, spoken: "") }
+            for ayah in 1...surah.numberOfAyahs {
+                let named = try XCTUnwrap(SurahThemeRibbon.segment(holding: ayah, in: segments), "\(surah.id):\(ayah)")
+                XCTAssertTrue(named.section.contains(ayah: ayah), "\(surah.id):\(ayah)")
+                let held = try XCTUnwrap(DataSplitBar.holder(of: Double(ayah) - 0.5, in: bar), "\(surah.id):\(ayah)")
+                XCTAssertEqual(segments[held.part].id, named.id, "\(surah.id):\(ayah)")
+            }
+        }
+    }
+
+    /// A topic's marks: ayahs that follow one another are one block, and a block keeps inside the track from
+    /// either side.
+    func testATopicsMarksJoinNeighbours() {
+        XCTAssertEqual(DataTickRowChart.runs(of: [3, 4, 5, 9]), [3...5, 9...9])
+        XCTAssertEqual(DataTickRowChart.runs(of: [9, 3, 4]), [3...4, 9...9])
+        XCTAssertTrue(DataTickRowChart.runs(of: []).isEmpty)
+        let whole = DataTickRowChart.span(of: 1...10, in: 1...10, width: 100, mirrored: false)
+        XCTAssertEqual(whole.lowerBound, 0, accuracy: 0.01)
+        XCTAssertEqual(whole.upperBound, 99, accuracy: 0.01)
+        let first = DataTickRowChart.span(of: 1...1, in: 1...10, width: 100, mirrored: false)
+        let flipped = DataTickRowChart.span(of: 1...1, in: 1...10, width: 100, mirrored: true)
+        XCTAssertEqual(first.lowerBound, 0, accuracy: 0.01)
+        XCTAssertEqual(flipped.upperBound, 100, accuracy: 0.01)
+        // One ayah of al-Baqarah's 286 on a narrow track is still two points wide, and inside it.
+        let thin = DataTickRowChart.span(of: 286...286, in: 1...286, width: 120, mirrored: false)
+        XCTAssertEqual(thin.upperBound - thin.lowerBound, 2, accuracy: 0.01)
+        XCTAssertLessThanOrEqual(thin.upperBound, 120)
     }
 
     // MARK: Every picture draws
@@ -170,6 +334,18 @@ final class EverydayChartsTests: XCTestCase {
                 ForEach(Array(AlIslamBadge.allCases.prefix(90))) { badge in BadgeMedal(badge, earned: badge.hashValue % 4 != 0, size: 48) }
             })),
         ]
+        // A surah's themes on its info sheet: a middling outline, the longest surah, and a surah of one passage.
+        for (name, number) in [("surah-themes-mulk", 67), ("surah-themes-baqarah", 2), ("surah-themes-fatihah", 1)] {
+            let surah = try XCTUnwrap(quran.first { $0.id == number })
+            pictures.append((name, AnyView(SurahThemesPictures(atlas: SurahThemeAtlas.atlas(surah: number, ayahCount: surah.numberOfAyahs),
+                                                              accent: .green, openAyah: { _ in }, openTopic: { _ in }))))
+        }
+        // The same ribbon with a pin on one ayah, as the held ayah's sheet draws it: mid-surah, and the two ends.
+        for (name, number, ayah) in [("surah-ribbon-pin-mulk-12", 67, 12), ("surah-ribbon-pin-baqarah-1", 2, 1), ("surah-ribbon-pin-baqarah-286", 2, 286)] {
+            let surah = try XCTUnwrap(quran.first { $0.id == number })
+            pictures.append((name, AnyView(SurahThemeRibbon(segments: SurahThemeAtlas.passages(surah: number, ayahCount: surah.numberOfAyahs),
+                                                           ayahCount: surah.numberOfAyahs, height: 14, marked: ayah))))
+        }
         let places = ["Adhan tab", "Quran tab", "Quran reader", "Hadith tab", "Hadith reader", "Islam tab", "Settings › Hadith Settings", "Settings › Prayer Settings › Traveling Mode", "Lock Screen", "Control Center", "Apple Watch"]
         let spots: [PlacePicture.Spot?] = [.compass, .card, .words, .tiles, .grade, .card, nil, nil, nil, nil, nil]
         pictures.append(("places", AnyView(LazyVGrid(columns: [GridItem(.fixed(240)), GridItem(.fixed(240)), GridItem(.fixed(240))], spacing: 14) {

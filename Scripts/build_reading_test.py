@@ -50,7 +50,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import transliteration_marks  # noqa: E402
-from transliteration_packs import NAME, SURAHS, SURAH_ENGLISH  # noqa: E402
+from transliteration_packs import NAME, NAME_ARABIC, SURAHS, SURAH_ENGLISH  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = ROOT.parent / "Quran-Tajweed-Engine" / "sources"
@@ -862,7 +862,8 @@ def build_names(quran):
         rows.append(("surah", bare_spelling(s["nameArabic"]), s["nameArabic"], SURAHS[s["id"] - 1],
                      SURAH_ENGLISH.get(s["id"]) or mark(s["nameEnglish"])))
     for at, n in enumerate(json.loads(NAMES_JSON.read_text()), 1):
-        rows.append(("name", bare_spelling(n["name"]), n["name"], NAME[at], mark(n["meaning"])))
+        arabic = NAME_ARABIC.get(n["name"], n["name"])
+        rows.append(("name", bare_spelling(arabic), arabic, NAME[at], mark(n["meaning"])))
     return rows
 
 

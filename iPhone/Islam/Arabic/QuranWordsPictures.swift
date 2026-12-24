@@ -408,12 +408,43 @@ struct QuranWordsPicturesView: View {
 
     let vocabulary: QuranVocabulary
 
-    @State private var names: [String] = []
-    @State private var basis = WordsKnownAs.first(100)
-    @State private var roots: [(id: Int, letters: String, words: Int)] = []
+    @State private var names: [String]
+    @State private var basis: WordsKnownAs
+    @State private var roots: [Garden.Root]
     @State private var tree: RootTree?
     @State private var lone: WordLocation?
     @State private var studied: QuranWord?
+
+    /// The sixty roots with the most words, and the tree the garden opens on.
+    private struct Garden {
+        typealias Root = (id: Int, letters: String, words: Int)
+        let roots: [Root]
+        let tree: RootTree?
+
+        static func make() -> Garden {
+            let roots = MorphologyStore.shared.everyRoot().sorted { $0.words > $1.words }.prefix(60)
+                .map { (id: $0.id, letters: $0.root.letters, words: $0.words) }
+            return Garden(roots: roots, tree: (roots.first { $0.letters == "ع ل م" } ?? roots.first).flatMap { RootTree.make(id: $0.id) })
+        }
+    }
+
+    /// Kept for the session (`StatsCount`), and counted ahead of the page for its door.
+    private static let kept = StatsCount<Int, Garden>()
+
+    static func warm() async {
+        QuranData.shared.ensureLoading()
+        _ = await kept.counted(0, priority: .utility) { Garden.make() }
+    }
+
+    init(vocabulary: QuranVocabulary) {
+        self.vocabulary = vocabulary
+        let garden = Self.kept.ifMade(0)
+        _names = State(initialValue: QuranData.shared.quran.map(\.displayName))
+        _basis = State(initialValue: QuranWordsKnown.shared.knownCount(in: vocabulary.words) > 0 ? .mine : .first(100))
+        _roots = State(initialValue: garden?.roots ?? [])
+        _tree = State(initialValue: garden?.tree)
+        _lone = State(initialValue: garden == nil ? nil : vocabulary.once.randomElement())
+    }
 
     var body: some View {
         List {
@@ -438,19 +469,16 @@ struct QuranWordsPicturesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $studied) { QuranWordStudySheet(word: $0) }
         .task {
-            if known.knownCount(in: vocabulary.words) > 0 { basis = .mine }
-            QuranData.shared.ensureLoading()
-            await QuranData.shared.waitUntilCoreLoaded()
-            names = QuranData.shared.quran.map(\.displayName)
+            if names.isEmpty {
+                QuranData.shared.ensureLoading()
+                await QuranData.shared.waitUntilCoreLoaded()
+                names = QuranData.shared.quran.map(\.displayName)
+            }
             guard roots.isEmpty else { return }
-            let found = await Task.detached(priority: .userInitiated) { () -> ([(id: Int, letters: String, words: Int)], RootTree?) in
-                let all = MorphologyStore.shared.everyRoot().sorted { $0.words > $1.words }.prefix(60)
-                    .map { (id: $0.id, letters: $0.root.letters, words: $0.words) }
-                return (all, (all.first { $0.letters == "ع ل م" } ?? all.first).flatMap { RootTree.make(id: $0.id) })
-            }.value
-            roots = found.0
+            let garden = await Self.kept.counted(0) { Garden.make() }
+            roots = garden.roots
             withAnimation(.easeOut(duration: 0.25)) {
-                tree = found.1
+                tree = garden.tree
                 lone = vocabulary.once.randomElement()
             }
         }

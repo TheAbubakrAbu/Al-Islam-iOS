@@ -35,7 +35,7 @@ private enum GrammarCh1 {
                         reading: "naḥw"),
             GrammarTerm(id: "sarf", arabic: "صَرۡف", english: String(localized: "Word building"),
                         gloss: String(localized: "the shape of a single word: how one root is turned into many words"),
-                        reading: "Sarf"),
+                        reading: "ṣarf"),
         ],
         alsoUsed: [],
         idea: [
@@ -180,7 +180,7 @@ private enum GrammarCh1 {
                         gloss: String(localized: "an action, in a time"), reading: "fiʿl", role: .verb),
             GrammarTerm(id: "harf", arabic: "حَرۡف", english: String(localized: "grammar.particle", defaultValue: "Particle"),
                         gloss: String(localized: "a link like in, from, and: it means something only with other words"),
-                        reading: "Harf", role: .harf),
+                        reading: "ḥarf", role: .harf),
             GrammarTerm(id: "tanween", arabic: "تَنۡوِين", english: String(localized: "The -n ending"),
                         gloss: String(localized: "an n sound at the end of a noun, written as a doubled mark: ـٌ ـٍ ـً"),
                         reading: "tanwīn"),
@@ -200,7 +200,7 @@ private enum GrammarCh1 {
                 look: String(localized: "A word can stand alone; a statement says something whole."),
                 items: [
                     .words([
-                        GrammarWord(arabic: "كِتَابٌ", reading: "kitaab", english: String(localized: "A book: one word with a meaning")),
+                        GrammarWord(arabic: "كِتَابٌ", reading: "kitāb", english: String(localized: "A book: one word with a meaning")),
                         GrammarWord(arabic: "فِي", reading: "fī", english: String(localized: "In: a harf is a word too")),
                     ]),
                     .example(.quran(arabic: "وَٱللَّهُ عَلِيمٌ حَكِيمٞ", reference: "4:26",

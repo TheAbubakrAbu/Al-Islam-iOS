@@ -619,7 +619,8 @@
     "label": "Sincerity, and asking for it",
     "key": [
      "Sahih Muslim 1909",
-     "Sahih al-Bukhari 2810"
+     "Sahih al-Bukhari 2810",
+     "4:29"
     ]
    }
   ],
@@ -784,7 +785,8 @@
      "Sunan an-Nasa'i 4068",
      "Sahih al-Bukhari 7211",
      "Sunan Abi Dawud 4358",
-     "Sahih al-Bukhari 7157"
+     "Sahih al-Bukhari 7157",
+     "Sunan Abi Dawud 4356"
     ]
    },
    {
@@ -1023,8 +1025,7 @@
     "label": "One life as all mankind",
     "key": [
      "5:32",
-     "17:33",
-     "25:68"
+     "17:33"
     ]
    },
    {
@@ -1034,7 +1035,9 @@
      "Sahih al-Bukhari 6864",
      "Sahih al-Bukhari 6862",
      "Sahih al-Bukhari 2766",
-     "Sunan an-Nasa'i 3987"
+     "Sunan an-Nasa'i 3987",
+     "25:68",
+     "25:70"
     ]
    },
    {
@@ -1118,7 +1121,7 @@
      "7:81",
      "29:29",
      "26:165",
-     "26:166"
+     "Sahih al-Bukhari 2528"
     ]
    },
    {
@@ -1127,7 +1130,8 @@
      "11:77",
      "11:78",
      "7:82",
-     "54:37"
+     "54:37",
+     "26:166"
     ]
    },
    {
@@ -1203,7 +1207,8 @@
      "4:59",
      "Sahih al-Bukhari 7137",
      "Sahih al-Bukhari 7142",
-     "Sahih al-Bukhari 7053"
+     "Sahih al-Bukhari 7053",
+     "Sahih al-Bukhari 7144"
     ]
    },
    {
@@ -1331,7 +1336,8 @@
      "30:31",
      "30:32",
      "Sunan Abi Dawud 4596",
-     "Sunan Abi Dawud 4597"
+     "Sunan Abi Dawud 4597",
+     "Jami` at-Tirmidhi 2641"
     ]
    }
   ],
@@ -2426,7 +2432,8 @@
     "label": "Harm repelled without blame",
     "key": [
      "Sahih al-Bukhari 6892",
-     "Sahih al-Bukhari 6902"
+     "Sahih al-Bukhari 6902",
+     "Sunan an-Nasa'i 4860"
     ]
    },
    {
@@ -2549,6 +2556,74 @@
    "forgetting-in-prayer",
    "retaliation-and-pardon",
    "whispers-of-satan"
+  ]
+ },
+ {
+  "id": "rape-and-assault",
+  "title": "Rape and sexual assault",
+  "scope": "no sin on whoever was forced; the attacker's crime; speaking up and self-defence; Allah hears the one who was wronged",
+  "alone": true,
+  "aliases": [
+   "sexual assault",
+   "sexual abuse",
+   "sexual harassment",
+   "molested",
+   "molestation",
+   "groped",
+   "forced to have sex",
+   "someone forced himself on me",
+   "attacked and violated",
+   "touched me without my consent",
+   "victim of sexual abuse",
+   "is it my fault I was assaulted",
+   "abused as a child",
+   "punishment for sexual assault",
+   "assaulted against my will"
+  ],
+  "facets": [
+   {
+    "label": "No sin on the one who was forced",
+    "key": [
+     "24:33",
+     "Sunan Ibn Majah 2045",
+     "Sahih al-Bukhari 6949"
+    ]
+   },
+   {
+    "label": "A child bears no sin",
+    "key": [
+     "Sunan an-Nasa'i 3432"
+    ]
+   },
+   {
+    "label": "The crime is the attacker's",
+    "key": [
+     "Sunan Abi Dawud 4379",
+     "33:58"
+    ]
+   },
+   {
+    "label": "Speaking up and defending yourself",
+    "key": [
+     "4:148",
+     "42:39",
+     "Sunan Abi Dawud 4772"
+    ]
+   },
+   {
+    "label": "Allah hears the one who was wronged",
+    "key": [
+     "Sahih al-Bukhari 2448",
+     "14:42",
+     "Sahih Muslim 2582"
+    ]
+   }
+  ],
+  "related": [
+   "oppression",
+   "self-defence",
+   "mistakes-forgetting-and-coercion",
+   "relief-after-hardship"
   ]
  }
 ]

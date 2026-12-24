@@ -141,7 +141,8 @@
     "label": "Patience at the first shock",
     "key": [
      "Sahih al-Bukhari 1283",
-     "Sahih al-Bukhari 1302"
+     "Sahih al-Bukhari 1302",
+     "Sahih al-Bukhari 1304"
     ]
    },
    {
@@ -376,6 +377,7 @@
    {
     "label": "Allah suffices whoever relies on Him",
     "key": [
+     "65:2",
      "65:3",
      "3:160",
      "8:2",
@@ -475,7 +477,8 @@
      "Sahih al-Bukhari 676",
      "Sahih al-Bukhari 3445",
      "Sahih al-Bukhari 2568",
-     "Sunan Ibn Majah 3312"
+     "Sunan Ibn Majah 3312",
+     "Sahih al-Bukhari 7214"
     ]
    }
   ],
@@ -541,7 +544,8 @@
     "label": "Preferring others over yourself",
     "key": [
      "59:9",
-     "Sahih al-Bukhari 3798"
+     "Sahih al-Bukhari 3798",
+     "Sahih al-Bukhari 1426"
     ]
    },
    {
@@ -803,6 +807,14 @@
     ]
    },
    {
+    "label": "Lowering the gaze and covering",
+    "key": [
+     "24:30",
+     "24:31",
+     "Sahih al-Bukhari 4759"
+    ]
+   },
+   {
     "label": "Asking about religion despite shyness",
     "key": [
      "Sahih al-Bukhari 130"
@@ -966,7 +978,9 @@
    {
     "label": "The craving that is never filled",
     "key": [
-     "Sahih al-Bukhari 6439"
+     "Sahih al-Bukhari 6439",
+     "102:1",
+     "102:2"
     ]
    }
   ],
@@ -1029,6 +1043,7 @@
    {
     "label": "Gentle speech and gentle calling",
     "key": [
+     "20:43",
      "20:44",
      "3:159",
      "16:125"
@@ -1358,7 +1373,8 @@
     "key": [
      "Sunan Abi Dawud 2548",
      "Sunan Abi Dawud 2549",
-     "Sunan Abi Dawud 2567"
+     "Sunan Abi Dawud 2567",
+     "Sahih al-Bukhari 6203"
     ]
    },
    {
@@ -1669,7 +1685,12 @@
    "too late to repent",
    "apologizing to someone I wronged",
    "cannot forget my past sins",
-   "does Allah forgive all sins"
+   "does Allah forgive all sins",
+   "keep committing the same sin",
+   "same sin over and over",
+   "apologizing",
+   "hurt someone and want to say sorry",
+   "apologizing to someone I hurt"
   ],
   "facets": [
    {
@@ -1689,6 +1710,12 @@
      "9:104",
      "20:82",
      "Sahih Muslim 2759a"
+    ]
+   },
+   {
+    "label": "Falling into the same sin again",
+    "key": [
+     "Sahih Muslim 2758a"
     ]
    },
    {
@@ -1797,7 +1824,8 @@
     "key": [
      "63:9",
      "20:124",
-     "43:36"
+     "43:36",
+     "Sahih al-Bukhari 5641"
     ]
    }
   ],
@@ -1869,13 +1897,15 @@
     "label": "Constant deeds until death",
     "key": [
      "15:99",
-     "Sahih al-Bukhari 6464"
+     "Sahih al-Bukhari 6464",
+     "Sahih al-Bukhari 6463"
     ]
    },
    {
     "label": "Holding firm under trial",
     "key": [
      "Sahih al-Bukhari 3612",
+     "16:106",
      "Sahih Muslim 118"
     ]
    }
@@ -2380,6 +2410,7 @@
     "key": [
      "6:160",
      "99:7",
+     "99:8",
      "4:40",
      "Sahih al-Bukhari 6491"
     ]

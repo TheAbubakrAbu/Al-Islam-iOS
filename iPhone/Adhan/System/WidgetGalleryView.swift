@@ -6,7 +6,7 @@ import WidgetKit
 ///
 /// WidgetKit can't be driven from simctl (nothing places a widget on the simulator's home or lock screen
 /// headlessly), so this is how a layout change gets looked at before it ships: `-widgetGallery <page>`
-/// opens a page after the reveal (pages: glance, solar, day, grid, tiles, large, largesky, small, lock, ring, ringoptions, dates, tracker)
+/// opens a page after the reveal (pages: glance, solar, day, grid, tiles, large, largesky, small, lock, round, ring, ringoptions, dates, tracker)
 /// and `-widgetCity "<name>"` swaps in a city, since long names are what break footers. The layouts are
 /// the widget files' own entry views (the Widget/Adhan sources compile into the app for this), fed an
 /// entry built from the app's live prayers the way the provider builds one.
@@ -271,6 +271,8 @@ struct WidgetGalleryView: View {
                 Item("Prayer Progress Ring", .accessoryCircular) { PrayerProgressRingView(entry: entry) },
                 Item("Current Prayer Countdown", .accessoryCircular) { PrayerCountdownCircularView(entry: entry) },
             ]
+        case "round":
+            return roundItems
         case "ring":
             return ringItems
         case "ringoptions":
@@ -373,6 +375,28 @@ struct WidgetGalleryView: View {
             ("Traveling, combined", ringSample("Maghrib/Isha", arabic: "المَغرِب/العِشَاء", image: "sunset", hour: 18, minute: 30, elapsed: 0.4, city: "Thiruvananthapuram, India")),
             ("Shurooq, no city", ringSample("Shurooq", arabic: "الشُّرُوق", image: "sunrise", hour: 6, minute: 38, elapsed: 0.95, city: "")),
         ]
+    }
+
+    /// `-widgetGallery round`: the round Current Prayer Time with every name it has to hold.
+    private var roundItems: [Item] {
+        let names = [
+            ("Fajr", NewerSymbol.named("sun.horizon"), 5, 12), ("Shurooq", "sunrise", 6, 38), ("Duhaa", "sun.max", 9, 45),
+            ("Dhuhr", "sun.max", 12, 45), ("Jumuah", "sun.max.fill", 12, 45), ("Asr", "sun.min", 15, 45),
+            ("Maghrib", "sunset", 17, 45), ("Isha", "moon", 19, 25), ("Islamic Midnight", "moon.stars", 23, 57),
+            ("Last Third", "moon.zzz", 1, 38), ("Dhuhr/Asr", "sun.max", 12, 45), ("Maghrib/Isha", "sunset", 17, 45),
+        ]
+        return names.map { name, image, hour, minute in
+            let time = Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: Date()) ?? Date()
+            let prayer = Prayer(nameArabic: name, nameTransliteration: name, nameEnglish: name, time: time,
+                                image: image, rakah: "", sunnahBefore: "", sunnahAfter: "")
+            let sample = PrayersEntry(
+                date: Date(), accentColor: entry.accentColor, currentCity: entry.currentCity,
+                prayers: entry.prayers.isEmpty ? [prayer] : entry.prayers, fullPrayers: entry.fullPrayers,
+                currentPrayer: prayer, nextPrayer: entry.nextPrayer, hijriOffset: entry.hijriOffset,
+                switchHijriDateAtMaghrib: entry.switchHijriDateAtMaghrib, skyPeriod: entry.skyPeriod,
+                skyColors: entry.skyColors, weather: entry.weather)
+            return Item(name, .accessoryCircular) { LockScreen1EntryView(entry: sample) }
+        }
     }
 
     /// `-widgetGallery ring`: the Prayer Ring lock widget over `ringSamples`, then the two home screen

@@ -134,7 +134,12 @@ struct LetterShareSheet: View {
         ArabicLetterPage.quickFacts(for: letter).map(\.text)
     }
 
-    private var sound: String? { letter.englishSound?.localizedDisplay }
+    /// The sound line, and what the letter is not where its spelling misleads ("Not a Z").
+    private var sound: String? {
+        guard let sound = letter.englishSound?.localizedDisplay else { return nil }
+        guard let caution = LetterCaution.of(letter.letter) else { return sound }
+        return "\(sound)\n\(caution.title)."
+    }
 
     // A part the letter does not have (a hamza seat with no sound line, a letter with no profile) is
     // neither offered nor counted.

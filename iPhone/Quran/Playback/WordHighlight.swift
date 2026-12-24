@@ -761,7 +761,8 @@ struct WordByWordMenuLabel: View {
         if player.isPlaying(surah: surah, ayah: ayah) {
             Label("Stop", systemImage: "stop.circle")
         } else {
-            Label("Word by Word", systemImage: "text.word.spacing")
+            Label(String(localized: "By Word", comment: "A button that plays an ayah word by word. It stands beside Play This and Range, so as short as it goes."),
+                  systemImage: "text.word.spacing")
         }
     }
 }

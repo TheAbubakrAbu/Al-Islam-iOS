@@ -1086,7 +1086,7 @@ private struct OccurrenceLine: View {
                                 .font(.caption2.weight(.semibold))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 1)
-                                .background(Capsule().fill(accent.opacity(0.15)))
+                                .background(ChipShape(.caption2).fill(accent.opacity(0.15)))
                                 .foregroundColor(accent)
                         }
                     }

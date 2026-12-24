@@ -150,4 +150,75 @@ final class WordStudyTests: XCTestCase {
         XCTAssertEqual(opening(.root, last: "tajweed"), .root)
         XCTAssertEqual(opening(.meaning, last: "tajweed"), .meaning)
     }
+
+    // MARK: - Share Word
+
+    @MainActor
+    private func shared(_ surahID: Int, _ ayahID: Int, _ token: Int, meaning: String = "") throws -> SharedWord {
+        let surah = try XCTUnwrap(QuranData.shared.quran.first { $0.id == surahID })
+        let ayah = try XCTUnwrap(surah.ayahs.first { $0.id == ayahID })
+        let text = WordTokens.tokens(in: ayah.rawArabicText(surahId: surahID, qiraahOverride: ""))[token]
+        return try XCTUnwrap(SharedWord.make(surah: surah, ayah: ayah, token: token, text: text, meaning: meaning))
+    }
+
+    /// The last word of 2:35: every part is there to choose, and turning them all off leaves the word.
+    @MainActor
+    func testAWordIsSharedWithThePartsChosen() throws {
+        let word = try shared(2, 35, 17, meaning: "the wrongdoers")
+        XCTAssertEqual(word.root?.filter { !$0.isWhitespace }, "ظلم")
+        XCTAssertFalse(word.rules.isEmpty)
+        XCTAssertFalse(word.grammar.isEmpty)
+        XCTAssertGreaterThan(word.rootUses, 300)
+
+        var parts = SharedWord.Parts()
+        let usual = word.composed(parts)
+        XCTAssertTrue(usual.hasPrefix(word.text))
+        XCTAssertTrue(usual.contains("the wrongdoers"))
+        XCTAssertTrue(usual.hasSuffix(word.reference))
+        XCTAssertFalse(usual.contains(word.ayahText), "the ayah goes only when it is asked for")
+
+        parts.ayah = true
+        XCTAssertTrue(word.composed(parts).contains(word.ayahText))
+
+        let none = SharedWord.Parts(transliteration: false, meaning: false, tajweed: false, root: false, grammar: false,
+                                    ayah: false, reference: false)
+        XCTAssertEqual(word.composed(none), word.text)
+    }
+
+    /// A particle has no root, so nothing is said of one; a place past the ayah's end is no word.
+    @MainActor
+    func testAWordWithoutARootSaysNothingOfOne() throws {
+        let min = try shared(2, 35, 16)
+        XCTAssertNil(min.root)
+        XCTAssertFalse(min.composed(SharedWord.Parts()).contains("Root"))
+        XCTAssertNil(SharedWord.make(surah: min.surah, ayah: min.ayah, token: 99, text: "", meaning: ""))
+    }
+
+    /// A chip gives a rule's length once: "Madd Letters (2 Counts)" already has it.
+    func testAChipSaysALengthOnce() {
+        func chip(_ english: String, _ counts: String?) -> String {
+            SharedWord.Rule(id: "", name: "", english: english, counts: counts, color: .red).chip
+        }
+        XCTAssertEqual(chip("Madd Letters (2 Counts)", "2 counts"), "Madd Letters (2 Counts)")
+        XCTAssertEqual(chip("Heavy Letter", nil), "Heavy Letter")
+        XCTAssertTrue(chip("Ending Madd", "2, 4, or 6 counts").hasSuffix("2, 4, or 6 counts"))
+    }
+
+    /// Every design draws the card, and each part makes it taller. In the longest ayah too.
+    @MainActor
+    func testTheCardIsDrawnInEveryDesign() throws {
+        let word = try shared(2, 35, 17, meaning: "the wrongdoers")
+        var bare = SharedWord.Parts(), full = SharedWord.Parts()
+        bare.tajweed = false; bare.root = false; bare.grammar = false
+        full.ayah = true
+        for backdrop in ShareBackdrop.allCases {
+            let small = ShareWordSheet.drawImage(ShareWordSheet.renderInput(word, parts: bare, backdrop: backdrop))
+            let large = ShareWordSheet.drawImage(ShareWordSheet.renderInput(word, parts: full, backdrop: backdrop))
+            XCTAssertGreaterThan(small.size.width, 200)
+            XCTAssertEqual(small.size.width, large.size.width, "\(backdrop)")
+            XCTAssertGreaterThan(large.size.height, small.size.height + 100, "\(backdrop)")
+        }
+        let long = try shared(2, 282, 5)
+        XCTAssertGreaterThan(ShareWordSheet.drawImage(ShareWordSheet.renderInput(long, parts: full, backdrop: .classic)).size.height, 1000)
+    }
 }

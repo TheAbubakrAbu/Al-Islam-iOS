@@ -194,10 +194,13 @@ struct MushafAtlas {
         }
         atlas.sheets = sheets.keys.sorted().compactMap { sheets[$0] }
 
-        if let lastRead, lastRead.surah > 0 {
-            atlas.lastRead = atlas.place(surah: lastRead.surah, ayah: max(lastRead.ayah, 1))
-        }
+        atlas.mark(lastRead: lastRead)
         return atlas
+    }
+
+    /// Sets the mark for where the reader is, which is all of the atlas their reading changes.
+    mutating func mark(lastRead place: (surah: Int, ayah: Int)?) {
+        lastRead = place.flatMap { $0.surah > 0 ? self.place(surah: $0.surah, ayah: max($0.ayah, 1)) : nil }
     }
 
     /// A division of the table laid on the line, each from its first ayah to the next one's.
@@ -1507,6 +1510,394 @@ struct SurahPlaceStrips: View {
                     .environment(\.layoutDirection, .leftToRight)
                 }
             }
+        }
+    }
+}
+
+// MARK: - A surah's themes
+
+// A surah's themes as pictures on its info sheet (Abu, 2026-12-23: "Could be nice to have Surah info and
+// theme charts and graphics like showing how the themes change"). Two things the packs already hold, drawn
+// along the surah's own ayahs:
+// - its PASSAGES (`SurahSectionsStore`, the outline Highlight Themes paints) as one ribbon from the first
+//   ayah to the last, each passage as wide as its ayahs and in its own colour, with the passages named
+//   under it;
+// - its TOPICS (`ThematicTopicsStore`), the ones naming the most of its ayahs, each a row of marks where it
+//   falls.
+// Counted from the packs when the sheet opens, never typed in. The ribbon says nothing about how much of the
+// surah a colour's MEANING takes: `ThemeColorGuide` gives a passage it cannot read a colour by rotation, so
+// a share by meaning would count guesses.
+
+/// One stretch of a surah under one passage of its outline. An outline can nest a passage in a passage: the
+/// narrowest passage naming an ayah has it, as in the reader's wash, so a wide passage a narrow one sits
+/// inside comes back after it as a second stretch.
+struct SurahThemeSegment: Identifiable, Hashable {
+    let id: String
+    let section: SurahSection
+    let first: Int
+    let last: Int
+
+    var ayahCount: Int { last - first + 1 }
+
+    /// "Ayahs 7-18", or "Ayah 3".
+    var rangeLabel: String {
+        first == last ? String(localized: "Ayah \(first)") : String(localized: "Ayahs \(first)-\(last)")
+    }
+
+    /// The passage's name in the interface's script.
+    var title: String {
+        AppLanguage.isArabicScript && !section.titleArabic.isEmpty ? section.titleArabic : section.title
+    }
+}
+
+/// A surah's passages and topics, counted once a surah and kept.
+struct SurahThemeAtlas {
+    struct TopicRow: Identifiable {
+        let topic: ThemeTopic
+        /// The surah's ayahs the topic names, in order.
+        let ayahs: [Int]
+
+        var id: String { topic.id }
+    }
+
+    let surah: Int
+    let ayahCount: Int
+    /// The surah from its first ayah to its last, a stretch for each passage.
+    let segments: [SurahThemeSegment]
+    /// Every topic naming an ayah of the surah, the one naming the most first.
+    let topics: [TopicRow]
+
+    var isEmpty: Bool { segments.isEmpty && topics.isEmpty }
+
+    private static let lock = NSLock()
+    private static var kept: [Int: SurahThemeAtlas] = [:]
+
+    /// The atlas counted earlier in this run, if it was.
+    static func kept(surah: Int) -> SurahThemeAtlas? {
+        lock.lock(); defer { lock.unlock() }
+        return kept[surah]
+    }
+
+    /// The surah's atlas, counted now if it has not been. Safe off the main thread.
+    static func atlas(surah: Int, ayahCount: Int) -> SurahThemeAtlas {
+        if let found = kept(surah: surah), found.ayahCount == ayahCount { return found }
+        let made = SurahThemeAtlas(surah: surah, ayahCount: ayahCount)
+        lock.lock(); defer { lock.unlock() }
+        kept[surah] = made
+        return made
+    }
+
+    private static var keptPassages: [Int: (ayahCount: Int, segments: [SurahThemeSegment])] = [:]
+
+    /// The surah's passages alone, for a ribbon with no topics under it (the theme legend, the held ayah's
+    /// sheet): counted the first time, which is light enough for a body pass, and kept. Safe off the main
+    /// thread.
+    static func passages(surah: Int, ayahCount: Int) -> [SurahThemeSegment] {
+        lock.lock()
+        if let found = keptPassages[surah], found.ayahCount == ayahCount { lock.unlock(); return found.segments }
+        lock.unlock()
+
+        var segments: [SurahThemeSegment] = []
+        let sections = SurahSectionsStore.isBundled ? SurahSectionsStore.shared.sections(surah: surah) : []
+        if !sections.isEmpty, ayahCount > 0 {
+            var running: (section: SurahSection, first: Int)?
+            func close(before ayah: Int) {
+                guard let stretch = running else { return }
+                segments.append(SurahThemeSegment(id: "\(stretch.section.id)#\(stretch.first)", section: stretch.section,
+                                                  first: stretch.first, last: ayah - 1))
+                running = nil
+            }
+            for ayah in 1...ayahCount {
+                // The narrowest passage naming the ayah; of two as narrow, the outline's earlier one.
+                let owner = sections.filter { $0.contains(ayah: ayah) }
+                    .min { ($0.ayahCount, $0.order) < ($1.ayahCount, $1.order) }
+                if owner?.id != running?.section.id { close(before: ayah) }
+                if running == nil, let owner { running = (owner, ayah) }
+            }
+            close(before: ayahCount + 1)
+        }
+        lock.lock(); defer { lock.unlock() }
+        keptPassages[surah] = (ayahCount, segments)
+        return segments
+    }
+
+    init(surah: Int, ayahCount: Int) {
+        self.surah = surah
+        self.ayahCount = ayahCount
+        self.segments = Self.passages(surah: surah, ayahCount: ayahCount)
+
+        var rows: [TopicRow] = []
+        if ThematicTopicsStore.isBundled, ayahCount > 0 {
+            let prefix = "\(surah):"
+            for topic in ThematicTopicsStore.shared.topics() {
+                var mine = Set<Int>()
+                for key in topic.ayahs where key.hasPrefix(prefix) {
+                    if let ayah = Int(key.dropFirst(prefix.count)), (1...ayahCount).contains(ayah) { mine.insert(ayah) }
+                }
+                if !mine.isEmpty { rows.append(TopicRow(topic: topic, ayahs: mine.sorted())) }
+            }
+            rows.sort { one, other in
+                if one.ayahs.count != other.ayahs.count { return one.ayahs.count > other.ayahs.count }
+                if one.ayahs[0] != other.ayahs[0] { return one.ayahs[0] < other.ayahs[0] }
+                return one.topic.name < other.topic.name
+            }
+        }
+        topics = rows
+    }
+}
+
+/// A surah's passages as one ribbon from its first ayah to its last: a block for each passage, as wide as its
+/// ayahs and in the color Highlight Themes gives it, with the first and last ayah named under its ends. One
+/// picture in three places: the surah's info sheet, the theme legend's PASSAGES, and the held ayah's sheet,
+/// where a pin stands on the ayah (Abu, 2026-12-24: "Add it in theme legend too ... maybe hold down ayah
+/// showing like where it is"). A finger slid over it names each passage.
+struct SurahThemeRibbon: View {
+    let segments: [SurahThemeSegment]
+    let ayahCount: Int
+    var height: CGFloat = 18
+    /// The ayah the pin stands on, where the ribbon says where one ayah is.
+    var marked: Int? = nil
+    /// A passage was tapped: its first ayah, where the ribbon opens what it shows.
+    var open: ((Int) -> Void)? = nil
+
+    /// The passage holding an ayah, as the ribbon draws it.
+    static func segment(holding ayah: Int, in segments: [SurahThemeSegment]) -> SurahThemeSegment? {
+        segments.first { ($0.first...$0.last).contains(ayah) }
+    }
+
+    var body: some View {
+        VStack(spacing: 4) {
+            DataSplitBar(parts: segments.map { segment in
+                DataSplitBar.Part(id: segment.id, value: Double(segment.ayahCount),
+                                  color: SurahSectionsStore.shared.color(for: segment.section).color,
+                                  spoken: segment.title, heading: segment.rangeLabel)
+            }, height: height, select: open.map { open -> (DataSplitBar.Part) -> Void in
+                { part in
+                    if let segment = segments.first(where: { $0.id == part.id }) { open(segment.first) }
+                }
+            // An ayah takes the stretch from the one before it to itself: the pin stands in its middle.
+            }, marker: marked.map { Double($0 - (segments.first?.first ?? 1)) + 0.5 })
+            HStack(spacing: 4) {
+                Text(String(localized: "Ayah \(1)").localizedDigits)
+                Spacer(minLength: 4)
+                Text(String(localized: "Ayah \(ayahCount)").localizedDigits)
+            }
+            .font(.caption2)
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+/// The two pictures of a surah's themes, for its info sheet: how its passages follow one another, and where
+/// its most-named topics fall. A passage opens its first ayah; a topic opens its page.
+struct SurahThemesPictures: View {
+    let atlas: SurahThemeAtlas
+    let accent: Color
+    /// A passage was chosen: its first ayah opens in the reader.
+    let openAyah: (Int) -> Void
+    /// A topic was chosen: its page opens.
+    let openTopic: (ThemeTopic) -> Void
+
+    @Environment(\.chartShare) private var share
+    @State private var showsEveryPassage = false
+
+    /// An outline longer than this folds to its first few passages.
+    static let foldsPast = 6
+    static let foldedPassages = 4
+    /// The topics the second picture has room for.
+    static let topicRows = 5
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !atlas.segments.isEmpty { passages }
+            if !atlas.segments.isEmpty, !atlas.topics.isEmpty { Divider() }
+            if !atlas.topics.isEmpty { topics }
+        }
+    }
+
+    private func heading(_ title: String, _ symbol: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Label(title, systemImage: symbol)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(accent)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            ShareChartButton()
+        }
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text.localizedDigits)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: The passages
+
+    private var passages: some View {
+        let segments = atlas.segments
+        let title = String(localized: "How the Themes Change")
+        return VStack(alignment: .leading, spacing: 8) {
+            heading(title, "rectangle.split.3x1.fill")
+            if segments.count > 1 {
+                SurahThemeRibbon(segments: segments, ayahCount: atlas.ayahCount, open: openAyah)
+            }
+            PassageRows(segments: segments, folds: share?.photographing != true, showsEvery: $showsEveryPassage, accent: accent, open: openAyah)
+            note(segments.count > 1
+                 ? String(localized: "The surah from its first ayah to its last. Each block is one passage, as wide as its ayahs, in the color Highlight Themes gives it. Tap a passage to open it.")
+                 : String(localized: "This surah is one passage from its first ayah to its last, in the color Highlight Themes gives it. Tap it to open it."))
+        }
+        .sharesChart(title)
+    }
+
+    /// The passages by name under the ribbon: a long outline shows its first few until asked for the rest.
+    private struct PassageRows: View {
+        let segments: [SurahThemeSegment]
+        /// False while the picture is being sent, when every passage stands in it.
+        let folds: Bool
+        @Binding var showsEvery: Bool
+        let accent: Color
+        let open: (Int) -> Void
+
+        var body: some View {
+            let long = segments.count > SurahThemesPictures.foldsPast
+            let folded = long && folds && !showsEvery
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(folded ? Array(segments.prefix(SurahThemesPictures.foldedPassages)) : segments) { segment in
+                    row(segment)
+                }
+                if long, folds {
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        withAnimation(.easeInOut) { showsEvery.toggle() }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: showsEvery ? "chevron.up.circle" : "chevron.down.circle")
+                                .font(.subheadline)
+                                .accessibilityHidden(true)
+                            Text(showsEvery ? String(localized: "Show Fewer") : String(localized: "Show All \(segments.count) Passages"))
+                                .font(.subheadline.weight(.semibold))
+                            Spacer()
+                        }
+                        .foregroundColor(accent)
+                        .padding(.vertical, 6)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+
+        /// One passage: its colour's dot and range, its name, and how many ayahs it runs.
+        private func row(_ segment: SurahThemeSegment) -> some View {
+            let wash = SurahSectionsStore.shared.color(for: segment.section)
+            let count = segment.ayahCount == 1 ? String(localized: "\(segment.ayahCount) ayah") : String(localized: "\(segment.ayahCount) ayahs")
+            return Button {
+                Settings.shared.hapticFeedback()
+                open(segment.first)
+            } label: {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(wash.color)
+                                .frame(width: 8, height: 8)
+                            Text(segment.rangeLabel.localizedDigits.localizedUppercase)
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(.secondary)
+                        }
+                        Text(segment.title)
+                            .font(.footnote.weight(.medium))
+                            .foregroundColor(.primary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    Text(count.localizedDigits)
+                        .font(.caption2.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 5)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(Text("Opens the ayah"))
+        }
+    }
+
+    // MARK: The topics
+
+    private var topics: some View {
+        let rows = Array(atlas.topics.prefix(Self.topicRows))
+        let title = String(localized: "Where Its Topics Fall")
+        return VStack(alignment: .leading, spacing: 8) {
+            heading(title, "tag.fill")
+            DataTickRowChart(rows: rows.map { row in
+                DataTickRowChart.Row(id: row.id, label: row.topic.displayName, places: row.ayahs, spoken: Self.spoken(row.ayahs))
+            }, slots: 1...max(atlas.ayahCount, 1),
+               ends: (first: String(localized: "Ayah \(1)"), last: String(localized: "Ayah \(atlas.ayahCount)")),
+               tint: accent, select: { chosen in
+                if let row = rows.first(where: { $0.id == chosen.id }) { openTopic(row.topic) }
+            })
+            note(atlas.topics.count > rows.count
+                 ? String(localized: "The \(rows.count) topics that name the most of its ayahs, each marked where it falls. \(atlas.topics.count) topics name an ayah of this surah. Tap a topic to read its ayahs.")
+                 : String(localized: "Every topic that names an ayah of this surah, each marked where it falls. Tap a topic to read its ayahs."))
+        }
+        .sharesChart(title)
+    }
+
+    /// "8 ayahs, from ayah 3 to ayah 30", or "Ayah 5".
+    static func spoken(_ ayahs: [Int]) -> String {
+        guard let first = ayahs.first, let last = ayahs.last else { return "" }
+        return ayahs.count == 1 ? String(localized: "Ayah \(first)")
+                                : String(localized: "\(ayahs.count) ayahs, from ayah \(first) to ayah \(last)")
+    }
+}
+
+/// The themes card of a surah's info sheet: `SurahThemesPictures` on the sheet's own card. The packs are
+/// read off the main thread the first time (the topics' is not open until something asks), so the sheet
+/// opens at once and the card joins it a moment later; every time after, it is there from the first frame.
+struct SurahThemesCard: View {
+    let surah: Int
+    let ayahCount: Int
+    let accent: Color
+    let openAyah: (Int) -> Void
+    let openTopic: (ThemeTopic) -> Void
+
+    @State private var atlas: SurahThemeAtlas?
+
+    init(surah: Int, ayahCount: Int, accent: Color, openAyah: @escaping (Int) -> Void, openTopic: @escaping (ThemeTopic) -> Void) {
+        self.surah = surah
+        self.ayahCount = ayahCount
+        self.accent = accent
+        self.openAyah = openAyah
+        self.openTopic = openTopic
+        _atlas = State(initialValue: SurahThemeAtlas.kept(surah: surah))
+    }
+
+    var body: some View {
+        // A stack, not a Group: a task on a Group with nothing in it never starts.
+        VStack(spacing: 0) {
+            if let atlas, atlas.surah == surah, !atlas.isEmpty {
+                SurahThemesPictures(atlas: atlas, accent: accent, openAyah: openAyah, openTopic: openTopic)
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentSurface(rectangle: true, useColor: 0.08)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 24, style: .continuous)
+                            .stroke(accent.opacity(0.18), lineWidth: 1)
+                    )
+            }
+        }
+        .task(id: surah) {
+            guard atlas?.surah != surah else { return }
+            let surah = surah, ayahCount = ayahCount
+            atlas = await Task.detached(priority: .userInitiated) { SurahThemeAtlas.atlas(surah: surah, ayahCount: ayahCount) }.value
         }
     }
 }

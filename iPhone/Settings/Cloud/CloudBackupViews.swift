@@ -398,7 +398,7 @@ struct CloudProfileCard: View {
                         .font(.caption2.weight(.semibold))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(Capsule().fill(accent.opacity(0.18)))
+                        .background(ChipShape(.caption2).fill(accent.opacity(0.18)))
                 }
             }
             // Leading on purpose: inside a Menu's label a wrapped line centred itself.
@@ -791,15 +791,21 @@ struct CloudBackupSettingsView: View {
 
     var body: some View {
         List {
-            statusSection
-            if manager.isEnabled { profileSection }
-            contentsSection
+            Group {
+                statusSection
+                if manager.isEnabled { profileSection }
+                contentsSection
+            }
+            .themedListRowBackground()
+            // Its cards stand on the page itself, each on a ground of its own.
             profilesSection
-            fileSection
-            aboutSection
+            Group {
+                fileSection
+                aboutSection
+            }
+            .themedListRowBackground()
         }
-        // A plain List (no `applyConditionalListStyle`), so the sheet bar comes from here.
-        .sheetNowPlayingBar()
+        .applyConditionalListStyle()
         .navigationTitle("iCloud Backup")
         .navigationBarTitleDisplayMode(.inline)
         .task { await refresh() }
@@ -900,13 +906,16 @@ struct CloudBackupSettingsView: View {
                 .foregroundStyle(Color.primary)
             }
             .accessibilityHint("Renames this profile")
-            Button("Stop Backing Up on This \(CloudDevice.kind)", role: .destructive) {
+            Button(role: .destructive) {
                 settings.hapticFeedback()
                 RemovalConfirmation.present(
                     title: String(localized: "Stop backing up?"),
                     message: String(localized: "This \(CloudDevice.kind) stops saving to iCloud. The profile \u{201C}\(manager.nickname)\u{201D} stays in iCloud and can be restored later."),
                     confirmTitle: String(localized: "Stop Backing Up")
                 ) { manager.disable() }
+            } label: {
+                SettingsActionLabel(title: String(localized: "Stop Backing Up on This \(CloudDevice.kind)"),
+                                    systemImage: "icloud.slash", tint: .red)
             }
         }
     }
@@ -933,9 +942,11 @@ struct CloudBackupSettingsView: View {
         Section(header: Text("PROFILES IN YOUR ICLOUD"), footer: Text(profilesFooter)) {
             if listing && manager.profiles.isEmpty {
                 LoadingStateView(message: nil, symbol: "icloud")
+                    .themedListRowBackground()
             } else if manager.profiles.isEmpty {
                 EmptyStateView(message: Text(manager.accountAvailable == false ? "Sign in to iCloud in the Settings app to see your profiles." : "No profiles yet."),
                                symbol: manager.accountAvailable == false ? "icloud.slash" : "icloud")
+                    .themedListRowBackground()
             }
             ForEach(manager.profiles) { profile in
                 Menu {
@@ -982,14 +993,14 @@ struct CloudBackupSettingsView: View {
                 settings.hapticFeedback()
                 exportFile()
             } label: {
-                Label("Export a Backup File", systemImage: "square.and.arrow.up")
+                SettingsActionLabel(title: String(localized: "Export a Backup File"), systemImage: "square.and.arrow.up")
             }
             Button {
                 settings.hapticFeedback()
                 fileMessage = nil
                 importing = true
             } label: {
-                Label("Restore from a File", systemImage: "doc.badge.arrow.up")
+                SettingsActionLabel(title: String(localized: "Restore from a File"), systemImage: "doc.badge.arrow.up")
             }
             if let fileMessage {
                 Text(fileMessage).font(.footnote).foregroundColor(.red)
@@ -1164,6 +1175,7 @@ struct CloudContentsView: View {
 
     var body: some View {
         List {
+            Group {
             Section(header: Text("ON THIS \(CloudDevice.kind.localizedUppercase) NOW"), footer: Text(footer)) {
                 if let inventory {
                     ForEach(inventory.rows) { row in
@@ -1183,16 +1195,17 @@ struct CloudContentsView: View {
                     HStack(alignment: .top, spacing: 12) {
                         AccentIconChip(systemImage: item.systemImage, size: 30)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(item.title).font(.subheadline).foregroundColor(.primary)
-                            Text(item.detail).font(.footnote).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+                            Text(item.title).foregroundColor(.primary)
+                            Text(item.detail).font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .padding(.vertical, 2)
                 }
             }
+            }
+            .themedListRowBackground()
         }
-        // A plain List (no `applyConditionalListStyle`), so the sheet bar comes from here.
-        .sheetNowPlayingBar()
+        .applyConditionalListStyle()
         .navigationTitle("What's Included")
         .navigationBarTitleDisplayMode(.inline)
         .task { inventory = ContentInventory.current() }
@@ -1210,7 +1223,7 @@ struct CloudContentsView: View {
     private func line(_ title: String, systemImage: String, value: String, empty: Bool) -> some View {
         HStack(spacing: 12) {
             AccentIconChip(systemImage: systemImage, size: 30)
-            Text(title).font(.subheadline).foregroundColor(.primary)
+            Text(title).foregroundColor(.primary)
             Spacer(minLength: 8)
             Text(value)
                 .font(.subheadline)
@@ -1244,16 +1257,16 @@ struct CloudHistoryView: View {
                             .frame(width: 26, alignment: .center)
                             .padding(.top, 1)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(event.line).font(.subheadline).foregroundColor(.primary).fixedSize(horizontal: false, vertical: true)
+                            Text(event.line).foregroundColor(.primary).fixedSize(horizontal: false, vertical: true)
                             Text(Self.stamp(event.at)).font(.caption).foregroundColor(.secondary)
                         }
                     }
                     .padding(.vertical, 2)
                 }
             }
+            .themedListRowBackground()
         }
-        // A plain List (no `applyConditionalListStyle`), so the sheet bar comes from here.
-        .sheetNowPlayingBar()
+        .applyConditionalListStyle()
         .navigationTitle("History")
         .navigationBarTitleDisplayMode(.inline)
     }

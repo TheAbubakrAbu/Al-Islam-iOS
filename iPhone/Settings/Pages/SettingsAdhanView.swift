@@ -596,7 +596,7 @@ struct SettingsAdhanView: View {
     private var optionalTimesSection: some View {
         Section(header: Text("OPTIONAL PRAYERS").phoneHeader()) {
             optionalPrayerToggle(
-                title: String(localized: "Duhaa"),
+                title: "Duhaa".prayerDisplay,
                 subtitle: String(localized: "Voluntary, between sunrise and Dhuhr"),
                 icon: "sun.haze.fill",
                 isOn: $adhanSettings.showDuha
@@ -680,42 +680,35 @@ struct SettingsAdhanView: View {
     @ViewBuilder
     private var homeCityButton: some View {
         #if os(iOS)
-        HStack(spacing: 8) {
-            SettingsActionLabel(title: String(localized: "Set Home City"), systemImage: "mappin.and.ellipse")
-
-            Spacer(minLength: 8)
-
-            if let city = settings.homeLocation?.displayCity, !city.isEmpty {
-                HStack(spacing: 4) {
-                    Image(systemName: "house.fill")
-                        .font(.caption)
-                        .foregroundColor(settings.accentColor.color)
-                        .padding(.vertical, 2)
-
-                    Text(city)
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
-                }
-                .padding(.vertical, 6)
-                .padding(.horizontal, 10)
-                // Mirrors the current-city capsule in AdhanView.
-                .conditionalGlassEffect()
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .onTapGesture {
+        // The city itself, as a door like the app's others (2026-12-23). It was a green "Set Home City" beside a
+        // glass capsule with the city in it, the only row in Settings drawn that way.
+        Button {
             settings.hapticFeedback()
             showingMap = true
+        } label: {
+            SettingsRowLabel(
+                title: homeCity ?? String(localized: "Set Home City"),
+                systemImage: "house.fill",
+                subtitle: homeCity == nil ? String(localized: "No home city yet") : String(localized: "Change Home City"),
+                tint: SettingsTint.prayer,
+                titleLineLimit: 2,
+                showsChevron: true
+            )
         }
+        .foregroundStyle(.primary)
         .sheet(isPresented: $showingMap) {
             MapView(choosingPrayerTimes: false)
                 .environmentObject(settings)
-                .smallMediumSheetPresentation()
+                .smallMediumSheetPresentation(startLarge: true)
         }
         #endif
     }
+
+    #if os(iOS)
+    private var homeCity: String? {
+        settings.homeLocation.flatMap { $0.city.isEmpty ? nil : $0.displayCity }
+    }
+    #endif
 
     @ViewBuilder
     private var automaticTravelToggle: some View {
@@ -730,9 +723,9 @@ struct SettingsAdhanView: View {
     /// other pair of switches on the settings pages.
     @ViewBuilder
     private var travelingModeGroup: some View {
-        SettingsToggle(String(localized: "Traveling Mode"),
-                       caption: travelingModeCaption,
-                       isOn: travelingModeBinding)
+        SettingsPictureToggle(String(localized: "Traveling Mode"),
+                              caption: travelingModeCaption,
+                              isOn: travelingModeBinding, picture: .traveling)
             .disabled(settings.travelAutomatic && !isWatch)
 
         // The only door to full prayers for a Simple traveler: Simple hides the prayer list's travel
@@ -819,28 +812,20 @@ struct SettingsAdhanView: View {
                 .padding(.vertical, 2)
             }
             #else
+            // The date the offset lands on is the row's own second line, so the stepper's effect is under the
+            // finger. (An Arabic interface pairs the Arabic date with the Gregorian one.)
             Stepper(value: $adhanSettings.hijriOffset, in: -3...3) {
-                HStack {
-                    Text("Hijri Offset")
-                        .foregroundColor(.primary)
-
-                    Spacer()
-
-                    Text(hijriOffsetText(plusAtZero: false))
-                        .foregroundColor(settings.accentColor.color)
-                        .monospacedDigit()
-                }
-            }
-
-            // Today's date as the offset leaves it, in both scripts, so the stepper's effect is
-            // visible right under it. (An Arabic interface pairs the Arabic date with the Gregorian one.)
-            if let hijriDate = settings.hijriDate {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(hijriDate.companionLine)
-                    Text(hijriDate.arabic.localizedDigits)
+                    OffsetStepperLabel(title: String(localized: "Hijri Offset"), result: settings.hijriDate?.companionLine,
+                                       shift: settings.hijriOffset == 0 && settings.hijriDate != nil
+                                           ? nil : hijriOffsetText(plusAtZero: false)) { EmptyView() }
+
+                    if let hijriDate = settings.hijriDate {
+                        Text(hijriDate.arabic.localizedDigits)
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
                 }
-                .foregroundColor(.secondary)
-                .padding(.vertical, 2)
             }
             #endif
 
@@ -887,70 +872,149 @@ struct AdhanSoundOptions: View {
 }
 #endif
 
+/// A row whose stepper moves a time or a date: what it is, where it stands today with the move in it, and how
+/// far it was moved. Its value sat between the name and the buttons until 2026-12-23, three things crowded on
+/// one line with nothing to say what they came to (Abu: "manual offsets look chopped too").
+struct OffsetStepperLabel<Symbol: View>: View {
+    let title: String
+    /// Today's time or date, the offset included. Nil before there is a location.
+    let result: String?
+    /// "+5 min", or nil at zero, which needs no words.
+    let shift: String?
+    @ViewBuilder var symbol: () -> Symbol
+
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
+        HStack(spacing: 12) {
+            symbol()
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .foregroundColor(.primary)
+
+                // One line for both, so every row keeps its height as its value changes. Without a time to
+                // show, "0 min" holds the line.
+                HStack(spacing: 6) {
+                    if let result {
+                        Text(result)
+                            .foregroundColor(.secondary)
+                    }
+                    if let shift {
+                        Text(shift)
+                            .fontWeight(.semibold)
+                            .foregroundColor(appearance.accent)
+                    }
+                }
+                .font(.subheadline)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct PrayerOffsetsView: View {
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @ViewBuilder
-    private func offsetStepper(title: String, icon: String, value: Binding<Int>) -> some View {
-        // Wide enough to follow a local mosque that runs well off the calculated time, not just to nudge it.
+
+    private struct Row: Identifiable {
+        let key: String
+        let title: String
+        let value: Binding<Int>
+        var id: String { key }
+    }
+
+    private var rows: [Row] {
+        [
+            Row(key: "Fajr", title: "Fajr".prayerDisplay, value: $adhanSettings.offsetFajr),
+            Row(key: "Shurooq", title: String(localized: "Sunrise"), value: $adhanSettings.offsetSunrise),
+            Row(key: "Dhuhr", title: "Dhuhr".prayerDisplay, value: $adhanSettings.offsetDhuhr),
+            Row(key: "Asr", title: "Asr".prayerDisplay, value: $adhanSettings.offsetAsr),
+            Row(key: "Maghrib", title: "Maghrib".prayerDisplay, value: $adhanSettings.offsetMaghrib),
+            Row(key: "Isha", title: "Isha".prayerDisplay, value: $adhanSettings.offsetIsha),
+        ]
+    }
+
+    /// "+5 min" or "-5 min". The minus comes with the number.
+    private func shiftText(_ minutes: Int) -> String {
+        let text = String(localized: "\(minutes) min")
+        return minutes > 0 ? "+" + text : text
+    }
+
+    // Wide enough to follow a local mosque that runs well off the calculated time, not just to nudge it.
+    private func stepper(_ row: Row, time: Date?) -> some View {
         #if os(watchOS)
         // Without its symbol, which left "Maghrib" two thirds of the room between the buttons and cut it.
-        Stepper(value: value, in: -190...190) {
-            SettingsStepperLabel(title: title, value: String(localized: "\(value.wrappedValue) min"))
+        Stepper(value: row.value, in: -190...190) {
+            SettingsStepperLabel(title: row.title, value: String(localized: "\(row.value.wrappedValue) min"))
         }
         #else
-        Stepper(value: value, in: -190...190) {
-            HStack {
-                Image(systemName: icon)
-                    .foregroundColor(settings.accentColor.color)
-                    .frame(width: 22, alignment: .center)
-
-                Text(title)
-                    .foregroundColor(.primary)
-
-                Spacer()
-
-                Text("\(value.wrappedValue) min")
-                    .foregroundColor(settings.accentColor.color)
+        let minutes = row.value.wrappedValue
+        return Stepper(value: row.value, in: -190...190) {
+            OffsetStepperLabel(title: row.title, result: time.map { ClockFormat.string($0) },
+                               shift: minutes == 0 && time != nil ? nil : shiftText(minutes)) {
+                Image(systemName: Settings.prayerSymbol(for: row.key))
+                    .foregroundColor(settings.adhanInk(.prayer(row.key)))
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .frame(width: 26)
+                    .accessibilityHidden(true)
             }
-            .tint(settings.accentColor.color)
-            .foregroundColor(settings.accentColor.color)
+        }
+        .rowSeparatorAtTitle(inset: 38)
+        #endif
+    }
+
+    /// Today's times with the offsets in them, by the row's key. Friday's Dhuhr is Jumuah.
+    private var today: [String: Date] {
+        #if os(watchOS)
+        return [:]
+        #else
+        let prayers = settings.getPrayerTimes(for: Date(), fullPrayers: true) ?? []
+        return Dictionary(prayers.map { ($0.nameTransliteration == "Jumuah" ? "Dhuhr" : $0.nameTransliteration, $0.time) },
+                          uniquingKeysWith: { first, _ in first })
+        #endif
+    }
+
+    var body: some View {
+        let today = today
+
+        Section(header: Text("PRAYER OFFSETS").phoneHeader(), footer: offsetsFooter) {
+            ForEach(rows) { stepper($0, time: today[$0.key]) }
+        }
+
+        #if os(iOS)
+        if rows.contains(where: { $0.value.wrappedValue != 0 }) {
+            Section {
+                Button(role: .destructive) {
+                    settings.hapticFeedback()
+                    withSettingsPageAnimation {
+                        for row in rows where row.value.wrappedValue != 0 { row.value.wrappedValue = 0 }
+                    }
+                } label: {
+                    SettingsActionLabel(title: String(localized: "Reset Prayer Offsets"),
+                                        systemImage: "arrow.counterclockwise", tint: .red)
+                }
+            }
         }
         #endif
     }
 
-    private func travelOffsetCaption(for prayerName: String) -> String? {
-        switch prayerName {
-        case "Dhuhr":
-            return String(localized: "Also affects the combined traveling Dhuhr/Asr prayer.")
-        case "Maghrib":
-            return String(localized: "Also affects the combined traveling Maghrib/Isha prayer.")
-        default:
-            return nil
-        }
-    }
-
-    var body: some View {
-        Section(header: Text("PRAYER OFFSETS").phoneHeader(), footer: offsetsFooter) {
-            offsetStepper(title: String(localized: "Fajr"), icon: "sunrise", value: $adhanSettings.offsetFajr)
-            offsetStepper(title: String(localized: "Sunrise"), icon: "sunrise.fill", value: $adhanSettings.offsetSunrise)
-            offsetStepper(title: String(localized: "Dhuhr"), icon: "sun.max", value: $adhanSettings.offsetDhuhr)
-            offsetStepper(title: String(localized: "Asr"), icon: "sun.min", value: $adhanSettings.offsetAsr)
-            offsetStepper(title: String(localized: "Maghrib"), icon: "sunset", value: $adhanSettings.offsetMaghrib)
-            offsetStepper(title: String(localized: "Isha"), icon: "moon", value: $adhanSettings.offsetIsha)
-        }
-    }
-
-    /// The two notes under the steppers, as the section's footer (one grammar, 2026-10-25). Not on the
+    /// The notes under the steppers, as the section's footer (one grammar, 2026-10-25). Not on the
     /// watch, where they put a screen of reading between the prayers and the Hijri date: a name, its
-    /// minutes and the two buttons say it there.
+    /// minutes and the two buttons say it there. The traveling note is for someone traveling.
     @ViewBuilder
     private var offsetsFooter: some View {
         #if os(iOS)
         VStack(alignment: .leading, spacing: 6) {
             Text("Use these offsets to shift the calculated prayer times earlier or later. Negative values move the time earlier, positive values move it later.")
-            Text("In traveling mode, Dhuhr offset also affects the combined Dhuhr/Asr prayer, and Maghrib offset also affects the combined Maghrib/Isha prayer.")
+            if settings.travelingMode {
+                Text("In traveling mode, Dhuhr offset also affects the combined Dhuhr/Asr prayer, and Maghrib offset also affects the combined Maghrib/Isha prayer.")
+            }
         }
         #endif
     }
@@ -1427,8 +1491,8 @@ struct NotificationView: View {
             .foregroundColor(.white)
             .padding(.vertical, 6)
             .padding(.horizontal, 10)
-            .background(Capsule().fill(permissionPillColor))
-            .overlay(Capsule().stroke(Color.primary.opacity(0.12), lineWidth: 1))
+            .background(ChipShape(.caption).fill(permissionPillColor))
+            .overlay(ChipShape(.caption).stroke(Color.primary.opacity(0.12), lineWidth: 1))
     }
 
     // Plain-style Buttons, which a List row lets each answer its own taps (default-style ones in one
@@ -1752,7 +1816,7 @@ struct MoreNotificationView: View {
     private var allPrayersCaption: String {
         let on = obligatoryRows.filter { settings[keyPath: $0.notification] }
         guard !on.isEmpty, on.count < obligatoryRows.count else { return String(localized: "A notification when each prayer begins") }
-        let names = on.map(\.name.localizedDisplay)
+        let names = on.map(\.name.prayerDisplay)
         return String(localized: "On for \(names.sentenceList { list in list.formatted(.list(type: .and)) })")
     }
 
@@ -1860,7 +1924,7 @@ struct MoreNotificationView: View {
                     }) {
                         // The row grammar every settings link uses (chip, title, value), with the
                         // Manual Offsets page's symbol for each prayer.
-                        SettingsRowLabel(title: row.name.localizedDisplay, systemImage: Self.symbol(for: row.name),
+                        SettingsRowLabel(title: row.name.prayerDisplay, systemImage: Self.symbol(for: row.name),
                                          tint: SettingsTint.notifications, value: summary(for: row))
                     }
                     .tint(settings.accentColor.color)
@@ -1968,7 +2032,7 @@ struct PrayerNotificationWordingSection: View {
                     #endif
                     Picker(String(localized: "Isha Ends At"), selection: $adhanSettings.prayerNotificationIshaEndsAtFajr) {
                         Text("Islamic Midnight").tag(false)
-                        Text("Fajr").tag(true)
+                        Text("Fajr".prayerDisplay).tag(true)
                     }
                     #if os(iOS)
                     .pickerStyle(.segmented)
@@ -2013,6 +2077,7 @@ private struct PrayerNotificationPreview: View {
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.primary.opacity(0.06)))
         .padding(.vertical, 4)
+        .rowSeparatorAtTitle(inset: 0)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Notification preview: \(text)"))
     }
@@ -2045,7 +2110,7 @@ struct PrayerNotificationDay: View {
     /// read the story for any set of choices.
     static func moments(prayer: String, begins: Date, ends: [(name: String, time: Date)],
                         notifies: Bool, lead: Int, settings: Settings) -> [Moment] {
-        let name = prayer.localizedDisplay
+        let name = prayer.prayerDisplay
         var list: [Moment] = []
         if notifies, lead > 0 {
             list.append(Moment(id: "lead", systemImage: "bell.fill", title: String(localized: "Reminder"),
@@ -2072,7 +2137,7 @@ struct PrayerNotificationDay: View {
                                    detail: settings.naggingScheduleLine(forStart: start),
                                    time: end.time.addingTimeInterval(-Double(start) * 60), sends: true))
             }
-            list.append(Moment(id: "end.\(end.name)", systemImage: "flag.fill", title: end.name.localizedDisplay,
+            list.append(Moment(id: "end.\(end.name)", systemImage: "flag.fill", title: end.name.prayerDisplay,
                                detail: String(localized: "\(name)\u{2019}s time ends"), time: end.time, sends: false))
         }
         return list
@@ -2117,7 +2182,7 @@ struct PrayerNotificationDay: View {
                     .padding(.vertical, 4)
                 }
             } header: {
-                NotificationPreviewHeader(title: String(localized: "TODAY\u{2019}S \(prayer.localizedDisplay)"))
+                NotificationPreviewHeader(title: String(localized: "TODAY\u{2019}S \(prayer.prayerDisplay)"))
             }
         }
     }
@@ -2557,7 +2622,7 @@ struct PrayerNotificationDetailView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .navigationTitle(prayerName.localizedDisplay)
+        .navigationTitle(prayerName.prayerDisplay)
     }
 }
 
@@ -2638,6 +2703,7 @@ extension SettingsSearchEntry {
         .init(title: "Hijri Date Offset", path: "Prayer Settings → Manual Offsets", keywords: "hijri adjust day moon date calendar", destination: .prayerPage(.manualOffsets)),
         .init(title: "Switch Hijri Date at Maghrib", path: "Prayer Settings → Manual Offsets", keywords: "hijri date sunset maghrib midnight islamic day", destination: .prayerPage(.manualOffsets)),
         .init(title: "Custom Prayer Names", path: "Prayer Settings → Custom Prayer Names", keywords: "rename spelling fadjr salah names", destination: .prayerPage(.customPrayerNames)),
+        .init(title: "Transliteration Marks", path: "Prayer Settings → Custom Prayer Names", keywords: "diacritics dots macron letters prayer names zuhr asr isha exact", destination: .prayerPage(.customPrayerNames)),
         .init(title: "Show Sky (Sun Arc, Moon, Stars)", path: "Prayer Settings → Sky", keywords: "sky card sun arc moon phase stars countdown adhan tab", destination: .prayerPage(.sky)),
         .init(title: "Sky Fills the Screen", path: "Prayer Settings → Sky", keywords: "sky whole tab background full screen fill page gradient behind everything glass rows adhan tab color", destination: .prayerPage(.sky)),
         .init(title: "Skyline (Mosque, Pyramids, Palms)", path: "Prayer Settings → Sky", keywords: "skyline scene silhouette mosque pyramids palm trees sun moon horizon widgets", destination: .prayerPage(.sky)),
@@ -2870,35 +2936,6 @@ struct PrayerCalculationListView: View {
         let isSelected = selectedID == method.id
 
         return VStack(alignment: .leading, spacing: WatchMetric.pick(4, watch: 0)) {
-            #if os(iOS)
-            // The angles lead: they are the thing that actually differs between two methods, and the reason
-            // someone is on this screen at all.
-            // The minutes they come to today stand at the end of the same line, under it at large text.
-            BesideOrBelow(spacing: 12) {
-                Text(method.angleSummary)
-                    .font(.caption.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(Color.secondary.opacity(0.12))
-                    )
-            } value: {
-                // One view whether or not the minutes are in yet: the layout asks for exactly two.
-                ZStack {
-                    if let times = methodDay?.times[method.id] {
-                        Text(verbatim: "\(ClockFormat.string(times.fajr)) · \(ClockFormat.string(times.isha))")
-                            .font(.caption)
-                            .monospacedDigit()
-                            .foregroundStyle(isSelected ? settings.accentColor.color : .secondary)
-                            .accessibilityLabel(Text(verbatim: "\(String(localized: "Fajr")) \(ClockFormat.spoken(times.fajr)), \(String(localized: "Isha")) \(ClockFormat.spoken(times.isha))"))
-                    }
-                }
-            }
-            #endif
-
             HStack {
                 HighlightedSnippet(
                     source: method.name,
@@ -2921,9 +2958,29 @@ struct PrayerCalculationListView: View {
                     .padding(.vertical, WatchMetric.pick(2, watch: 0))
             }
 
-            // Last on the wrist: who uses a method is what tells twenty names apart at a glance, and the
-            // angles in their own pill over each name made a row of three parts.
-            #if os(watchOS)
+            // The name leads, as on every other row, then who uses it: that is what tells twenty names
+            // apart. The angles and what they come to today are the detail under it (they led the row
+            // until 2026-12-23, so a list of names opened with a column of gray pills).
+            #if os(iOS)
+            BesideOrBelow(spacing: 12) {
+                Text(method.angleSummary)
+                    .font(.caption.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            } value: {
+                // One view whether or not the minutes are in yet: the layout asks for exactly two.
+                ZStack {
+                    if let times = methodDay?.times[method.id] {
+                        Text(verbatim: "\(ClockFormat.string(times.fajr)) · \(ClockFormat.string(times.isha))")
+                            .font(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(isSelected ? settings.accentColor.color : .secondary)
+                            .accessibilityLabel(Text(verbatim: "\("Fajr".prayerDisplay) \(ClockFormat.spoken(times.fajr)), \("Isha".prayerDisplay) \(ClockFormat.spoken(times.isha))"))
+                    }
+                }
+            }
+            .padding(.top, 2)
+            #else
             SettingsCaption(method.angleSummary)
             #endif
         }
@@ -2964,12 +3021,35 @@ struct PrayerCalculationListView: View {
         }
     }
 
+    #if os(iOS)
+    /// Today's Asr by the majority's shadow length and by the Hanafi one.
+    private var asrTimes: (standard: Date, hanafi: Date)? {
+        guard let inUse = settings.getPrayerTimes(for: Date(), fullPrayers: true)?.first(where: { $0.nameTransliteration == "Asr" })?.time,
+              let other = settings.otherMadhabAsrTime(onSameDayAs: Date()) else { return nil }
+        return settings.hanafiMadhab ? (standard: other, hanafi: inUse) : (standard: inUse, hanafi: other)
+    }
+    #endif
+
     /// The madhab + high-latitude controls. They lived inline on the PARENT settings screen (twice
     /// orphaned in refactors); they belong here with the rest of the calculation choices - and the
     /// settings-search index deep-links "hanafi"/"high latitude" to this screen.
     private var madhabAndHighLatitudeSection: some View {
         Section {
-            SettingsToggle(String(localized: "Hanafi Calculation for Asr"), caption: String(localized: "A later Asr, as the Hanafi madhab holds"), isOn: $adhanSettings.hanafiMadhab)
+            VStack(alignment: .leading, spacing: 8) {
+                SettingsToggle(String(localized: "Hanafi Calculation for Asr"), caption: String(localized: "A later Asr, as the Hanafi madhab holds"), isOn: $adhanSettings.hanafiMadhab)
+
+                // Today's Asr each way, under the switch that moves it.
+                #if os(iOS)
+                if let asr = asrTimes {
+                    SettingsChoiceTiles([.init(false, String(localized: "Off")), .init(true, String(localized: "On"))]) { hanafi in
+                        Text(ClockFormat.string(hanafi ? asr.hanafi : asr.standard))
+                            .font(.system(.title3, design: .rounded).weight(.semibold).monospacedDigit())
+                            .lineLimit(1)
+                            .frame(minHeight: 44)
+                    }
+                }
+                #endif
+            }
 
             if settings.advanced(.prayerCalculation) {
                 Picker("High Latitude Rule", selection: $adhanSettings.highLatitudeRule) {

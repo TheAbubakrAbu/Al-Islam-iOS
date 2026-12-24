@@ -570,7 +570,8 @@
     "label": "As Hārūn was to Mūsā",
     "key": [
      "Sahih al-Bukhari 4416",
-     "Sahih Muslim 2404a"
+     "Sahih Muslim 2404a",
+     "Sahih al-Bukhari 2741"
     ]
    },
    {
@@ -692,7 +693,8 @@
      "Sahih al-Bukhari 3699",
      "Jami` at-Tirmidhi 3704",
      "Jami` at-Tirmidhi 3705",
-     "Jami` at-Tirmidhi 3708"
+     "Jami` at-Tirmidhi 3708",
+     "Sunan Ibn Majah 112"
     ]
    },
    {
@@ -927,6 +929,7 @@
    {
     "label": "As his death drew near",
     "key": [
+     "Sahih al-Bukhari 4428",
      "Sahih al-Bukhari 4442",
      "Sahih al-Bukhari 4430",
      "Sahih al-Bukhari 680",
@@ -948,7 +951,8 @@
      "Sahih al-Bukhari 4437",
      "Sahih al-Bukhari 4440",
      "Sahih al-Bukhari 6510",
-     "Sahih al-Bukhari 4449"
+     "Sahih al-Bukhari 4449",
+     "Sahih al-Bukhari 4586"
     ]
    },
    {
@@ -1335,7 +1339,8 @@
      "8:67",
      "Sunan Abi Dawud 2691",
      "Sahih al-Bukhari 3008",
-     "8:69"
+     "8:69",
+     "Sahih Muslim 1763"
     ]
    },
    {
@@ -1412,6 +1417,7 @@
      "Sahih al-Bukhari 3811",
      "Sahih al-Bukhari 4055",
      "Jami` at-Tirmidhi 3738",
+     "Sahih al-Bukhari 4063",
      "Sahih al-Bukhari 2805"
     ]
    },
@@ -1419,6 +1425,7 @@
     "label": "Hamzah and the martyrs",
     "key": [
      "3:169",
+     "Sahih al-Bukhari 4072",
      "Sahih al-Bukhari 4045",
      "Sahih al-Bukhari 1343",
      "Sunan Abi Dawud 2520"
@@ -1442,7 +1449,10 @@
    "patience",
    "allahs-help-and-victory",
    "trust-in-allah"
-  ]
+  ],
+  "at": {
+   "Sahih al-Bukhari 4072": "I hid myself under a rock"
+  }
  },
  {
   "id": "conquest-of-makkah",
@@ -1605,7 +1615,8 @@
     "key": [
      "Jami` at-Tirmidhi 1163",
      "Sahih Muslim 1218a",
-     "Sahih Muslim 2328a"
+     "Sahih Muslim 2328a",
+     "Sunan Abi Dawud 2146"
     ]
    },
    {

@@ -3680,7 +3680,7 @@ extension Optional: SettingStorable where Wrapped: SettingStorable {
 /// changed write, two per unchanged one, one per foreign key.
 ///
 /// This wrapper reads the store through (a raw write by a restore or a `-seedBool` shows at the next
-/// read), writes the same key the same way, and tells the host ONCE, before the write, only when the
+/// read), writes the same key the same way, and tells the host ONCE, right after the write, only when the
 /// value changes. The host publishes and routes; the wrapper never echoes.
 /// The key behind a `@Setting`, readable through a `Mirror` of the host: the slice test walks every
 /// stored setting this way and fails on one that no slice owns.
@@ -3723,12 +3723,16 @@ struct Setting<Value: SettingStorable>: SettingKeyed {
         set {
             let wrapper = host[keyPath: storageKeyPath]
             let current = Value.readSetting(.standard, key: wrapper.key) ?? wrapper.defaultValue
-            if current != newValue {
-                host.settingWillChange(wrapper.key)
-            }
             // Written even when equal: the first write of a default value lands the key in the
             // store, exactly as the SwiftUI wrapper did.
             newValue.writeSetting(.standard, key: wrapper.key)
+            // Stored first, then published. Publishing can make SwiftUI draw at once, to finish an update that
+            // was already waiting: told before the write, that draw read the OLD value and used up the news, and
+            // the view stayed as it was. List to Pages or Printed PDF did nothing one time in four that way
+            // (Abu, 2026-12-23: "I can't switch to pdf when I am in list mode"). No subscriber wants the old value.
+            if current != newValue {
+                host.settingWillChange(wrapper.key)
+            }
         }
     }
 }

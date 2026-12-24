@@ -59,25 +59,34 @@ struct StorageUse: Equatable {
             var use = StorageUse()
             use.bytes[.app] = size(Bundle.main.bundleURL)
             let support = folder(.applicationSupportDirectory), caches = folder(.cachesDirectory)
-            let recitations = support.map { size($0.appendingPathComponent("ReciterDownloads", isDirectory: true)) } ?? 0
+            let downloads = support?.appendingPathComponent("ReciterDownloads", isDirectory: true)
+            // The timings of a surah that was only streamed sit in its reciter's folder too. Nobody downloaded
+            // those, and they stood here as a downloaded recitation over "Nothing is downloaded".
+            let recitations = downloads.map { size($0) { $0.pathExtension != "json" } } ?? 0
+            let timings = downloads.map { size($0) { $0.pathExtension == "json" } } ?? 0
             let translations = support.map { size($0.appendingPathComponent("QuranTranslations", isDirectory: true)) } ?? 0
             let streamed = caches.map { size($0.appendingPathComponent("PlaybackAudio", isDirectory: true)) } ?? 0
             use.bytes[.recitations] = recitations
             use.bytes[.translations] = translations
             use.bytes[.streamed] = streamed
-            use.bytes[.working] = max(0, (caches.map { size($0) } ?? 0) - streamed) + size(files.temporaryDirectory)
-            use.bytes[.yours] = (folder(.documentDirectory).map { size($0) } ?? 0) + max(0, (support.map { size($0) } ?? 0) - recitations - translations)
+            use.bytes[.working] = max(0, (caches.map { size($0) } ?? 0) - streamed) + size(files.temporaryDirectory) + timings
+            use.bytes[.yours] = (folder(.documentDirectory).map { size($0) } ?? 0) + max(0, (support.map { size($0) } ?? 0) - recitations - timings - translations)
             return use
         }.value
     }
 
-    /// Every file under a folder, by the room it takes on the disk.
-    private static func size(_ folder: URL) -> Int64 {
-        let keys: Set<URLResourceKey> = [.isRegularFileKey, .totalFileAllocatedSizeKey, .fileAllocatedSizeKey]
+    /// Every file under a folder, by the room it takes on the disk. A file in two folders at once is counted
+    /// once: a downloaded surah is a single file linked into `SharedAudio` and into its reciter's folder, and
+    /// until 2026-12-23 every recitation was given twice its size here.
+    private static func size(_ folder: URL, where counts: (URL) -> Bool = { _ in true }) -> Int64 {
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .totalFileAllocatedSizeKey, .fileAllocatedSizeKey, .linkCountKey, .fileResourceIdentifierKey]
+        var linked: Set<AnyHashable> = []
         guard let files = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: Array(keys)) else { return 0 }
         var total: Int64 = 0
         for case let file as URL in files {
-            guard let values = try? file.resourceValues(forKeys: keys), values.isRegularFile == true else { continue }
+            guard let values = try? file.resourceValues(forKeys: keys), values.isRegularFile == true, counts(file) else { continue }
+            if (values.linkCount ?? 1) > 1, let identity = values.fileResourceIdentifier as? NSObject,
+               !linked.insert(AnyHashable(identity)).inserted { continue }
             total += Int64(values.totalFileAllocatedSize ?? values.fileAllocatedSize ?? 0)
         }
         return total
@@ -216,7 +225,7 @@ private struct KeptRecitationRow: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 5) {
                 BesideOrBelow(spacing: 12) {
-                    Text(verbatim: reciter.name).font(.subheadline.weight(.semibold))
+                    Text(verbatim: reciter.displayName).font(.subheadline.weight(.semibold))
                 } value: {
                     Text(verbatim: StorageUse.text(state.totalBytes)).font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
                 }
@@ -228,6 +237,9 @@ private struct KeptRecitationRow: View {
                 .accessibilityHidden(true)
                 Text(state.completedSurahs == 1 ? String(localized: "\(state.completedSurahs) surah") : String(localized: "\(state.completedSurahs) surahs"))
                     .font(.caption).foregroundStyle(.secondary)
+                if let error = state.errorMessage, !error.isEmpty {
+                    Text(verbatim: error).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                }
             }
             .accessibilityElement(children: .combine)
             Button {
@@ -238,8 +250,8 @@ private struct KeptRecitationRow: View {
             }
             .buttonStyle(.borderless)
             .padding(.trailing, -10)
-            .accessibilityLabel(Text("Remove \(reciter.name)"))
-            .confirmationDialog("Remove \(reciter.name)?", isPresented: $asks, titleVisibility: .visible) {
+            .accessibilityLabel(Text("Remove \(reciter.displayName)"))
+            .confirmationDialog("Remove \(reciter.displayName)?", isPresented: $asks, titleVisibility: .visible) {
                 Button("Remove Downloads", role: .destructive, action: remove)
             } message: {
                 Text("This frees \(StorageUse.text(state.totalBytes)). You can still stream the reciter, or download again at any time.")

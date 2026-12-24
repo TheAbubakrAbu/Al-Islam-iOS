@@ -223,7 +223,7 @@ struct LearnMoreButton: View {
                 .foregroundColor(settings.accentColor.accent2)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(8)
-                .conditionalGlassEffect()
+                .conditionalGlassEffect(chip: .subheadline)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

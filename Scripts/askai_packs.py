@@ -75,6 +75,8 @@ class Book:
         texts = pack.text_rows()
         self.narrations: list[Narration] = []
         self.by_number: dict[str, Narration] = {}
+        # The app prints a narration its book gives no number by its place ("Bulugh al-Maram 1682").
+        self.by_place: dict[str, Narration] = {}
         for row, (record, text) in enumerate(zip(pack.rows, texts)):
             _hid, id_in_book, chapter, citation, suffix, _block, flags = record
             number = (str(citation) + suffix_letters(suffix)) if citation > 0 else ""
@@ -86,6 +88,8 @@ class Book:
                 # The first row of a number is the one the app opens for it (sunnah.com's order).
                 self.by_number.setdefault(number, narration)
                 self.by_number.setdefault(str(citation), narration)
+            else:
+                self.by_place.setdefault(str(id_in_book), narration)
         self.chapters = [(cid, first, count, [s.decode("utf-8", "replace") for s in strings])
                          for cid, first, count, strings in pack.chapters]
 
@@ -211,7 +215,8 @@ class Library:
         slug = self.slug_by_title.get(match.group(1))
         if not slug:
             return None
-        narration = self.book(slug).by_number.get(match.group(3))
+        book = self.book(slug)
+        narration = book.by_number.get(match.group(3)) or book.by_place.get(match.group(3))
         if narration is None:
             return None
         return ("hadith", narration, narration.english)

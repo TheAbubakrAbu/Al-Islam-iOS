@@ -492,7 +492,7 @@ class Atlas:
                                 continue
                             sames[member] = self.canon.get(member, member)
                         by_reference[reference] = member
-                        if member not in group and not any(member in other for _, other in groups):
+                        if member not in group:      # Two sections may rest on one passage: each can be shown alone.
                             group.append(member)
                     groups.append((facet["label"], group))
                 # The theme's own order: the first passage of each facet, then the second of each, so
@@ -500,6 +500,7 @@ class Atlas:
                 members = []
                 for depth in range(max((len(group) for _, group in groups), default=0)):
                     members += [group[depth] for _, group in groups if depth < len(group)]
+                members = list(dict.fromkeys(members))
                 canon = [sames[m] for m in members]
                 facets = [(label, [members.index(m) for m in group]) for label, group in groups]
                 # `at`: where a long passage's window starts, when its point lies past the opening.
@@ -701,7 +702,39 @@ class Atlas:
             "soft": self.soft,
             "phrases": [[words, replacement] for words, replacement in self.phrases],
             "nearStop": sorted(NEAR_STOP),
+            "plain": self.plain_names(),
         }
+
+    def plain_names(self) -> dict:
+        """What a name means when it is all a question asks about (Scripts/theme_atlas/names.txt):
+        the name to its theme's id. The app reads it (`ThemeAtlas.plainShelf`); the resolver here
+        does not, so what it measures is the words alone."""
+        if not self.with_authored:
+            return {}
+        names, problems = plain_names()
+        known = {shelf.key for shelf in self.shelves if shelf.kind == AUTHORED}
+        problems += [f"names.txt: no theme {key!r}" for key in sorted(set(names.values()) - known)]
+        if problems:
+            raise SystemExit("\n".join(problems))
+        return names
+
+
+def plain_names() -> tuple[dict, list]:
+    """The rows of names.txt, and what is wrong with them."""
+    names, problems = {}, []
+    path = AUTHORED_DIR / "names.txt"
+    for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else []:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, _, rest = line.partition(":")
+        for name in (part.strip() for part in rest.split(",")):
+            if name != name.lower() or not name.isascii() or name.startswith("the ") or not name:
+                problems.append(f"names.txt: write {name!r} in lower case, without accents or a leading 'the'")
+            elif name in names:
+                problems.append(f"names.txt: {name!r} stands twice ({names[name]}, {key})")
+            names[name] = key.strip()
+    return names, problems
 
 
 # Questions the pack carries with this resolver's own answers, so the app's resolver can be held to

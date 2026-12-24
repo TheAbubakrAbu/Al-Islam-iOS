@@ -255,6 +255,7 @@ def mark_text(text):
     if len(text)>0:
         text0=text
     t=SKIP.sub(lambda m:hold(m.group(0)),text)
+    t=_ROOT.sub(lambda m:hold(_root(m)),t)     # a root's r- before ṭ is a letter, not an article to join (s-r-ṭ)
     if PHR: t=phrases(t,hold)
     for p in OWNED: t=re.sub(re.escape(p),lambda m:hold(m.group(0)),t)
     for rx,form in PHRASES:
@@ -422,6 +423,8 @@ C0(r"\b(?P<w>Amir) (?=ibn\b|bin\b)",'ʿāmir'); C0(r"\b(?P<w>Hajar)(?=['’]s (?
 C0(r"\b(?P<w>Zul-?kifl)\b",lambda m:'Dhul-Kifl'); C0(r"\b(?P<w>Zul-Qarna[iy]n)\b",lambda m:'Dhul-Qarnayn'); C0(r"\b(?P<w>(?:Aa?ya{1,2}tul|A[ya]*yat-al|ayat al)-?[ ]?Kursi+)\b",lambda m:'Āyat al-Kursī')
 C0(r"\b(?P<w>Laylat?-?tul-Qadr|La[iy]latul-Qadr|La[iy]lat-ul-Qadr)\b",lambda m:'Laylat al-Qadr'); C0(r"\b(?P<w>Huquq-al-Ibad)\b",lambda m:'Ḥuqūq al-ʿIbād')
 C0(r"\b(?P<w>dha)(?= lladh)",'dhā'); C0(r"\b(?P<w>A[Dd]-Daa?rr)\b",lambda m:'Aḍ-Ḍārr')
+C0(r"(?P<w>ʿaqib)(?=\** \(عَقِب)",'ʿaqib')      # the heel; ʿāqib is the one who comes after
+C0(r"(?<!\w)(?P<w>['‘’][Aa]rid)\b(?!['’])",'ʿāriḍ')      # the madd: without its apostrophe it is the English word
 C0(r"\b[Bb]an[iī] (?P<w>Israel)\b",'isrāʾīl'); C0(r"\b(?P<w>[Bb]ani)(?= (?:Adam|Isra|an-|al-|as-))",'banī'); C0(r"(?i)(?<![\w’'\-])(?P<w>ya)(?= (?:bani|abaana|abāna|abana)\b)",'yā')
 C0(r"\b(?P<w>Al-Lu'lu'i|al-Lu'lu'i)\b",lambda m:m.group('w')[:3]+'Luʾluʾī'); C0(r"\b(?P<w>rji'i)\b",'rjiʿī'); C0(r"\b(?P<w>i'tu)\b",'iʾtu'); C0(r"\b(?P<w>mu'minan)\b",'muʾminan'); C0(r"\b(?P<w>yu[’']min[uū]n)\b",'yuʾminūn')
 C0(r"\b(?P<w>[Ww]a['’]l)-(?=[^\W\d_ʿʾ])",lambda m:m.group('w')[0]+'a-l'); C0(r"\b(?P<w>Ba'ath)\b",'baʿth')
@@ -525,14 +528,13 @@ def _oldquotes(t):
     return _LEADS.sub(lambda m:case(m.group('w'),_LEAD[m.group('w').lower()]),t)
 # a root in Latin letters, "H-m-d": read off the Arabic beside it when there is any, else its own letters' marks
 _LETTERS=dict(zip('ءأإؤئابتثجحخدذرزسشصضطظعغفقكلمنهوي',"ʾ ʾ ʾ ʾ ʾ ʾ b t th j ḥ kh d dh r z s sh ṣ ḍ ṭ ẓ ʿ gh f q k l m n h w y".split()))
-_L=r"(?:[HSDTZ]|sh|th|dh|kh|gh|[a-zḥṣḍṭẓ]|[‘’'ʿʾ])"
+_L=r"(?:Dh|[HSDTZ]|sh|th|dh|kh|gh|[a-zḥṣḍṭẓ]|[‘’'ʿʾ])"
 _ROOT=re.compile(rf"(?<![\w‘’'ʿʾ\-]){_L}(?:-{_L}){{2,3}}(?![\w‘’'ʿʾ\-])(?=(?:\*{{0,2}} \((?P<ar>[ء-ي](?:[ \-][ء-ي]){{2,3}})\))?)")
 _ROOTS={'h-m-d':'ḥ-m-d','s-l-h':'ṣ-l-ḥ'}
-def _roots(t):
-    def say(m):
-        if m['ar']: return '-'.join(_LETTERS[c] for c in re.split('[ \\-]',m['ar']))
-        w=m.group(0); return _ROOTS.get(w) or re.sub('[HSDTZ‘’\']',lambda c:{'H':'ḥ','S':'ṣ','D':'ḍ','T':'ṭ','Z':'ẓ','‘':'ʿ'}.get(c.group(0),'ʾ'),w)
-    return _ROOT.sub(say,t)
+def _root(m):
+    if m['ar']: return '-'.join(_LETTERS[c] for c in re.split('[ \\-]',m['ar']))
+    w=m.group(0); return _ROOTS.get(w) or re.sub('Dh|[HSDTZ‘’\']',lambda c:{'Dh':'ẓ','H':'ḥ','S':'ṣ','D':'ḍ','T':'ṭ','Z':'ẓ','‘':'ʿ'}.get(c.group(0),'ʾ'),w)
+def _roots(t): return _ROOT.sub(_root,t)
 # an apostrophe left at the end of a word that has its marks: the hamza it stands for, or one too many
 _END=re.compile(r"(?P<w>[^\W\d_]*[āīūḥṣḍṭẓʿʾĀĪŪḤṢḌṬẒ][^\W\d_]*)[’'](?![^\W\d_])")
 def _hamza(t):
@@ -561,10 +563,22 @@ def everyday_prayers(text):
     return _PRAYER.sub(lambda m: PRAYERS[m.group(0)], text)
 
 
+# A tab's name stays plain as well (Abu, 2026-12-23, of the tab bar: "adhan is with transliteration but not the other tabs
+# no diacretics for that please"), in the bar and wherever the app names it: the Adhan tab, Adhan Stats, Adhan Settings.
+# The call itself keeps its marks: Adhān Sound, Play Adhān.
+_TAB = re.compile(r"\b(?:Adhān|ADHĀN)(?=(?: and Islam)? tabs?\b| (?:Tab|TAB|Settings|Stats|STATS|Tutorial|Resources)\b|, Quran, Hadith\b)")
+# "Adhan" alone is the article's title and the call, so it keeps its marks; the code names the tab (`AppLanguage.adhanTab`).
+
+
+def everyday_tabs(text):
+    """The text with the Adhan tab's name as the tab bar writes it."""
+    return _TAB.sub(lambda m: "ADHAN" if m.group(0).isupper() else "Adhan", text)
+
+
 @functools.lru_cache(maxsize=None)
 def mark(text):
     """A piece of English, with every Arabic word in it marked."""
-    return everyday_prayers(LINES[text] if text in LINES else text if text in SETTLED else _settle(text, mark_text))
+    return everyday_tabs(everyday_prayers(LINES[text] if text in LINES else text if text in SETTLED else _settle(text, mark_text)))
 
 
 def _settle(text, fn):
@@ -783,15 +797,17 @@ def catalog_pass(write, found={}):
 # so its marks are written there too. Everywhere else a string that has a catalog key keeps its plain key.
 ARTICLES = ("iPhone/Islam/Beliefs/", "iPhone/Islam/Library/", "iPhone/Islam/Proofs/", "iPhone/Islam/Figures/",
             "iPhone/Islam/Content/Article", "iPhone/Islam/Content/HadithSciencesViews", "iPhone/Islam/Content/IsnadDiagram",
-            "iPhone/Islam/Content/ResourceArtwork", "iPhone/Islam/Fiqh/HowToGuides")
+            "iPhone/Islam/Content/ResourceArtwork", "iPhone/Islam/Fiqh/HowToGuides", "iPhone/Islam/Fiqh/SunnahContent",
+            "iPhone/Islam/Qiraat/RiwayatDifferencesView")
 SKIP_FILES = {"iPhone/Islam/Names/NamesOfAllahFallback.swift",      # --packs writes it with the 99 Names
               "iPhone/Islam/Arabic/ArabicReadingBank.swift",        # --packs writes it from its syllables
               "iPhone/Islam/Library/ProphetFacts.swift",            # generated: build_prophet_facts.py
               "iPhone/Islam/Content/ArticleLengths.swift", "iPhone/Islam/Content/ArticleVisuals.swift"}  # build_islam_corpus.py
-# Plain titles that another file's data is looked up by.
-KEPT = {("iPhone/Islam/Dua/DuaScenes.swift", "After Salaah"), ("iPhone/Islam/Dua/DuaPictures.swift", "After Salaah")}
+# Plain titles that another file's data is looked up by, and the first half of a sentence whose whole is a key.
+KEPT = {("iPhone/Islam/Dua/DuaScenes.swift", "After Salaah"), ("iPhone/Islam/Dua/DuaPictures.swift", "After Salaah")} | {
+    ("iPhone/Islam/Qiraat/QiraatProfiles.swift", f"Historically {city}. ") for city in ("Kufa", "Kufa and Baghdad", "Basra", "Baghdad")}
 # Places SwiftUI or the app looks the string up by itself, so a key there stays a key.
-LOOKED_UP = re.compile(r"(?:(?:localized|defaultValue):|(?:Text|Label|Toggle|Picker|Button|Section|TextField|Menu|Link|InterfaceText|"
+LOOKED_UP = re.compile(r"(?:(?:localized|defaultValue):|(?<!\w)(?:Text|Label|Toggle|Picker|Button|Section|TextField|Menu|Link|InterfaceText|"
                        r"navigationTitle|EmptyStateView|accessibilityLabel|accessibilityHint|accessibilityValue|LocalizedStringKey|"
                        r"LocalizedStringResource|NavigationLink|DisclosureGroup|LabeledContent|ProgressView|confirmationDialog|alert)\()\s*$")
 LISTS_OF_TERMS = re.compile(r"\b(aliases|keywords|names|spellings|tags|terms|alsoUsed|words|exclude\w*)\s*(?::\s*\[?[\w<>\[\]]*\]?\s*=\s*|:\s*)\[\s*$")
@@ -933,7 +949,8 @@ def swift_edits(path, rel, keys):
                 not (" " in body and "/Figures/" in rel):
             continue        # a short lower-case word in a list is something to match, not something to read
         if catalog_key(body, sort == "multi") in keys and (
-                not article or LOOKED_UP.search(before) or src[end:end + 24].lstrip('"#').startswith(".localizedDisplay")):
+                not article and not reading or LOOKED_UP.search(before) or
+                src[end:end + 24].lstrip('"#').startswith(".localizedDisplay")):
             continue
         new = READERS[body] if body in READERS and not re.search(r"\b(?:label|transliteration|english)\s*:\s*$", before) \
             else mark_literal(body, mark_label if reading else mark)

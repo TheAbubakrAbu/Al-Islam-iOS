@@ -27,7 +27,7 @@ final class LegendRuleTests: XCTestCase {
         await QuranData.shared.waitUntilLoaded()
         let painter = TajweedStore.legendExamples
         for rule in rules {
-            let examples = rule.examples + rule.kinds.flatMap(\.examples)
+            let examples = rule.allExamples
             // More than one, since a rule meets its letters in more than one way (Abu, 2026-12-22).
             XCTAssertGreaterThan(examples.count, 1, "\(rule.id) has \(examples.count) examples")
             for list in [rule.examples] + rule.kinds.map(\.examples) {
@@ -78,9 +78,43 @@ final class LegendRuleTests: XCTestCase {
             XCTAssertEqual(key.rules.count, key.ruleIDs.count, key.id)
             for rule in key.rules {
                 XCTAssertEqual(rule.color, key.color, "\(key.id): \(rule.id)")
-                XCTAssertEqual(rule.count?.filter(\.isNumber), key.counts.map { $0.counts.map(String.init).joined() }, "\(key.id): \(rule.id)")
+                XCTAssertEqual(rule.length, key.counts, "\(key.id): \(rule.id)")
             }
             if key.ruleIDs.count > 1 { XCTAssertFalse(key.gist.isEmpty || key.arabic.isEmpty, key.id) }
+        }
+    }
+
+    /// A tile and a card lead with one word (2026-12-23). It is one of the rule's own examples, and it wears
+    /// every color the card says something about: the color key's, and the letters'.
+    func testEveryRuleLeadsWithAWordThatShowsItsColors() {
+        for rule in rules {
+            guard let lead = rule.lead else { XCTFail("\(rule.id) has no word"); continue }
+            XCTAssertTrue(rule.allExamples.contains(lead), "\(rule.id) leads with a word it does not list")
+            if let color = rule.color { XCTAssertTrue(lead.paints.contains(color), "\(rule.id) leads with a word without its color") }
+            for part in rule.parts { XCTAssertTrue(lead.paints.contains(part.color), "\(rule.id): \(part.text)") }
+            if let color = rule.lettersWear { XCTAssertTrue(lead.paints.contains(color), "\(rule.id): its letters") }
+            XCTAssertNotNil(LegendRuleSection.section(of: rule.id), rule.id)
+        }
+        // The letter that makes a hidden noon heavy is colored in every example (Abu, 2026-12-23).
+        for example in rules.first(where: { $0.id == "ikhfaaHeavy" })?.examples ?? [] {
+            XCTAssertEqual(Set(example.paints), [.ikhfaaHeavy, .tafkhim], example.id)
+        }
+        // No two tiles of the first page share a name.
+        let names = LegendKeySection.hafs.flatMap(\.keys).map(\.name)
+        XCTAssertEqual(Set(names).count, names.count)
+    }
+
+    /// Every sign's tile has a word of the Quran that carries it, a letter or more of it, and more on its row.
+    func testEverySignHasAWordForItsTile() async throws {
+        await QuranData.shared.waitUntilLoaded()
+        for sign in StopSignInfo.all {
+            let short = try XCTUnwrap(sign.tileWords(wide: false), sign.key), wide = try XCTUnwrap(sign.tileWords(wide: true), sign.key)
+            for words in [short, wide] {
+                XCTAssertTrue(words.unicodeScalars.contains { sign.marks.contains($0.value) }, "\(sign.key): \(words)")
+                XCTAssertTrue(words.unicodeScalars.contains { (0x0621...0x064A).contains($0.value) }, "\(sign.key): \(words)")
+            }
+            XCTAssertLessThanOrEqual(WordTokens.tokens(in: short).count, 2, "\(sign.key): \(short)")
+            XCTAssertGreaterThan(WordTokens.tokens(in: wide).count, 1, "\(sign.key): \(wide)")
         }
     }
 
@@ -103,6 +137,22 @@ final class LegendRuleTests: XCTestCase {
                 if count > 60 { XCTAssertEqual(more.count, 3, "\(option.tag) \(entry.key)") }
             }
         }
+    }
+
+    /// Every riwayah's rule names are voweled in the pack the app reads. The loose files had their vowels
+    /// for two days before the pack was made again from them (2026-12-24).
+    func testEveryRiwayahRuleNameIsVoweled() {
+        let vowels = Set("\u{064B}\u{064C}\u{064D}\u{064E}\u{064F}\u{0650}".unicodeScalars)
+        var names = 0
+        for option in Settings.Riwayah.allOptions {
+            for entry in QiraahTajweedStore.shared.legend(for: option.tag) {
+                for word in entry.arabic.split(separator: " ") {
+                    XCTAssertTrue(word.unicodeScalars.contains(where: vowels.contains), "\(option.tag) \(entry.key): \(word)")
+                }
+                names += 1
+            }
+        }
+        XCTAssertGreaterThan(names, 60)
     }
 
     // MARK: The signs

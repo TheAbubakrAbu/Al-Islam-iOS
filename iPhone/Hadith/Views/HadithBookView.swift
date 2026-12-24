@@ -1554,7 +1554,7 @@ struct HadithBookView: View {
             .foregroundStyle(settings.accentColor.color)
             .padding(.horizontal, 6)
             .padding(.vertical, 3)
-            .contentSurface()
+            .contentSurface(chip: .caption2)
     }
 
     /// "ASK AI" with the sparkles glyph in the header gray, as the Quran search's `askAIHeader` draws it, for this book.
@@ -1840,8 +1840,11 @@ struct HadithBookView: View {
         // highlight at all"). On the row, not the label: it is the row's whole cell.
         .rowSelectionHighlight(isCurrent, isActive: usesColumnNavigation)
         .contextMenu { chapterContextMenu(chapter, data: data) }
-        // The surah rows' swipe language, icon-only: favorite leading, scroll-to trailing.
+        // The surah rows' swipe language, icon-only: favorite leading (after a search result's Scroll
+        // Down), scroll-to trailing.
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
+            if !searchText.isEmpty { ScrollDownButton { pendingScrollToChapterId = chapter.id } }
+
             Button {
                 settings.hapticFeedback()
                 withAnimation(.easeInOut) {

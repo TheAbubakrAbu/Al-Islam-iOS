@@ -68,7 +68,7 @@ struct DateView: View {
                         ]
                     ) {
                         HijriMonthsGridArt(month: hijriCalendar.component(.month, from: convertedDate))
-                    }.folding(.message))
+                    }.folding(.message).learnMore(proxy))
                     selectionSection
                     convertedDateSection
                     // After the answer, as on a calculator.
@@ -128,6 +128,7 @@ struct DateView: View {
         Section(header: ResourceSectionHeader(String(localized: "WHAT IS HIJRI?"), icon: "moon")) {
             ArticleLead(String(localized: "The Hijri calendar is the Islamic lunar calendar. It tracks months by moon cycles, so dates shift through the solar year and are primarily used for Islamic worship and sacred days."),
                         eyebrow: String(localized: "IN SHORT"))
+                .heroInfo()
 
             ArticleCallout(paragraphs: [String(localized: "Conversions use the Umm al-Qura calendar, which is worked out ahead of time. Where a month began by sighting the moon, its dates can be a day away from these.")],
                            title: String(localized: "Umm al-Qura"), systemImage: "moon.stars.fill")

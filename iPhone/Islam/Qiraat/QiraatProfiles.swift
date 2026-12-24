@@ -108,19 +108,21 @@ enum QiraatProfiles {
     /// alive by teachers with ijazah, by recordings and by the printed mushafs, which is what
     /// "taught by specialists" means below. Shown on the guide's rows and on every profile page
     /// (Abu, 2026-09-04: "mention where each riwayah/qiraah is generally recited").
+    /// Every sentence here is a key of the catalog (its marks are in the catalog's English), so it is written as
+    /// the key is, and drawn through `localizedDisplay` or `englishDisplay`.
     static let specialistsNote = "Taught by specialists with ijazah and heard in recordings; no region recites it in public worship today."
 
     private static let masterRegions: [String: String] = [
-        Settings.Riwayah.nafiTeacher: "The Maghreb and West Africa through Warsh, Libya and Tunisia through Qālūn. The second most recited reading in the world.",
+        Settings.Riwayah.nafiTeacher: "The Maghreb and West Africa through Warsh, Libya and Tunisia through Qaaloon. The second most recited reading in the world.",
         Settings.Riwayah.ibnKathirTeacher: "Historically the reading of Makkah. Today taught by specialists and heard in recordings; no region recites it in public worship.",
-        Settings.Riwayah.abiAmrTeacher: "Sudan, Chad and Somalia through ad-Dūrī, with pockets of Nigeria. As-Sūsī is studied rather than recited regionally.",
+        Settings.Riwayah.abiAmrTeacher: "Sudan, Chad and Somalia through ad-Doori, with pockets of Nigeria. As-Susi is studied rather than recited regionally.",
         Settings.Riwayah.ibnAmirTeacher: "Historically Damascus and greater Syria. Today taught by specialists and heard in recordings.",
         Settings.Riwayah.asimTeacher: "Most of the Muslim world, through Hafs. That means the Middle East, Turkey, South and Southeast Asia and the diaspora; Shu‘bah is taught by specialists.",
-        Settings.Riwayah.hamzahTeacher: "Historically Kūfah. Today taught by specialists and heard in recordings.",
-        Settings.Riwayah.kisaiTeacher: "Historically Kūfah and Baghdād. Today taught by specialists and heard in recordings.",
+        Settings.Riwayah.hamzahTeacher: "Historically Koofah. Today taught by specialists and heard in recordings.",
+        Settings.Riwayah.kisaiTeacher: "Historically Koofah and Baghdaad. Today taught by specialists and heard in recordings.",
         Settings.Riwayah.abiJafarTeacher: "Historically Madinah. Today taught by specialists and heard in recordings.",
         Settings.Riwayah.yaqubTeacher: "Historically Basrah. Today taught by specialists and heard in recordings.",
-        Settings.Riwayah.khalafAshirTeacher: "Historically Kūfah and Baghdād. Today taught by specialists and heard in recordings.",
+        Settings.Riwayah.khalafAshirTeacher: "Historically Koofah and Baghdaad. Today taught by specialists and heard in recordings.",
     ]
 
     private static let narratorRegions: [String: String] = [
@@ -134,16 +136,16 @@ enum QiraatProfiles {
         Settings.Riwayah.susi: specialistsNote,
         Settings.Riwayah.hisham: "Historically Damascus and greater Syria. " + specialistsNote,
         Settings.Riwayah.ibnDhakwan: "Historically Damascus and greater Syria. " + specialistsNote,
-        Settings.Riwayah.khalaf: "Historically Kūfah. " + specialistsNote,
-        Settings.Riwayah.khallad: "Historically Kūfah. " + specialistsNote,
-        Settings.Riwayah.abuHarith: "Historically Kūfah and Baghdād. " + specialistsNote,
-        Settings.Riwayah.duriKisai: "Historically Kūfah and Baghdād. " + specialistsNote,
+        Settings.Riwayah.khalaf: "Historically Kufa. " + specialistsNote,
+        Settings.Riwayah.khallad: "Historically Kufa. " + specialistsNote,
+        Settings.Riwayah.abuHarith: "Historically Kufa and Baghdad. " + specialistsNote,
+        Settings.Riwayah.duriKisai: "Historically Kufa and Baghdad. " + specialistsNote,
         Settings.Riwayah.ibnWardan: "Historically Madinah. " + specialistsNote,
         Settings.Riwayah.ibnJammaz: "Historically Madinah. " + specialistsNote,
-        Settings.Riwayah.ruways: "Historically Baṣrah. " + specialistsNote,
-        Settings.Riwayah.rawh: "Historically Baṣrah. " + specialistsNote,
-        Settings.Riwayah.ishaq: "Historically Baghdād. " + specialistsNote,
-        Settings.Riwayah.idris: "Historically Baghdād. " + specialistsNote,
+        Settings.Riwayah.ruways: "Historically Basra. " + specialistsNote,
+        Settings.Riwayah.rawh: "Historically Basra. " + specialistsNote,
+        Settings.Riwayah.ishaq: "Historically Baghdad. " + specialistsNote,
+        Settings.Riwayah.idris: "Historically Baghdad. " + specialistsNote,
     ]
 
     static func recitedToday(master id: String) -> String {
@@ -154,13 +156,13 @@ enum QiraatProfiles {
         narratorRegions[tag] ?? specialistsNote
     }
 
-    /// The short form for a list row: the text up to its first full stop.
+    /// The short form for an article's list row, which is English in every language: the text up to its first full stop.
     static func recitedTodayShort(master id: String) -> String {
-        firstSentence(recitedToday(master: id))
+        firstSentence(recitedToday(master: id).englishDisplay)
     }
 
     static func recitedTodayShort(narrator tag: String) -> String {
-        firstSentence(recitedToday(narrator: tag))
+        firstSentence(recitedToday(narrator: tag).englishDisplay)
     }
 
     private static func firstSentence(_ text: String) -> String {
@@ -1080,7 +1082,7 @@ struct QiraahLineageRow: View {
             let narrators = QiraatProfiles.narrators(ofMaster: masterID).map(\.name)
             VStack(alignment: .leading, spacing: 8) {
                 QiraatProfileRow(
-                    title: "\(master.id) · \(master.city)",
+                    title: "\(master.id.localizedDisplay) · \(master.city.localizedDisplay)",
                     arabic: master.arabic,
                     // One whole sentence, its list in the interface's own form ("Qalun dan Warsh").
                     detail: narrators.isEmpty ? "" : String(localized: "Narrated by \(narrators.map(\.localizedDisplay).sentenceList { $0.joined(separator: " and ") })"),
@@ -1106,7 +1108,7 @@ struct QiraahLineageRow: View {
                         .foregroundColor(.primary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Capsule().fill(appearance.accent.opacity(0.12)))
+                        .background(ChipShape(.caption2).fill(appearance.accent.opacity(0.12)))
                 }
             }
         } else {
@@ -1114,24 +1116,6 @@ struct QiraahLineageRow: View {
                 .font(.caption2.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-}
-
-extension View {
-    /// Starts the List row separator at the row's title. A List aligns the separator to a row's
-    /// text, and a note line under the title (an icon, then text) dragged it part-way across.
-    /// The guide does not exist on watchOS, whose lists draw no separators to align.
-    @ViewBuilder
-    func rowSeparatorAtTitle(inset: CGFloat) -> some View {
-        #if os(watchOS)
-        self
-        #else
-        if #available(iOS 16.0, *) {
-            alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + inset }
-        } else {
-            self
-        }
-        #endif
     }
 }
 

@@ -399,7 +399,7 @@ private struct HadithNarratorContent: View {
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 3)
-                        .contentSurface(interactive: false, inRow: true)
+                        .contentSurface(interactive: false, inRow: true, chip: .caption)
                         .accessibilityElement(children: .combine)
                     }
                 }

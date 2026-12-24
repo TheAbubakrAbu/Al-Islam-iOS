@@ -98,4 +98,25 @@ final class StatsPageTests: XCTestCase {
     func testWithoutPrayerTimesItEndsAtMidnight() {
         XCTAssertEqual(pauseEnd(date(10, 15), fajr: nil), date(11, 0))
     }
+
+    // MARK: - The parts of a page
+
+    /// Each part's foot opens the next one and the last has none, every part has a chip and a symbol, and
+    /// every part that can be next says what it shows.
+    private func checkParts<Topic: StatsTopic>(_: Topic.Type, first: Topic, file: StaticString = #filePath, line: UInt = #line) {
+        let all = Array(Topic.allCases)
+        XCTAssertEqual(all.first, first, file: file, line: line)
+        XCTAssertEqual(all.map(\.next), all.dropFirst().map(Optional.some) + [nil], file: file, line: line)
+        XCTAssertEqual(Set(all.map(\.title)).count, all.count, file: file, line: line)
+        for part in all {
+            XCTAssertFalse(part.title.isEmpty, file: file, line: line)
+            XCTAssertNotNil(UIImage(systemName: part.systemImage), part.systemImage, file: file, line: line)
+        }
+        for part in all.dropFirst() { XCTAssertFalse(part.summary.isEmpty, part.title, file: file, line: line) }
+    }
+
+    func testTheQuranAndAdhanPagesComeInParts() {
+        checkParts(QuranNumbersTopic.self, first: .mushaf)
+        checkParts(AdhanStatsTopic.self, first: .today)
+    }
 }

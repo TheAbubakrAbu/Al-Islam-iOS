@@ -1226,7 +1226,7 @@ private struct RakahCounterPrayingView: View {
                     .foregroundColor(counter.isComplete ? .black : .white.opacity(0.6))
                     .padding(.horizontal, 30)
                     .frame(height: 50)
-                    .background(Capsule().fill(counter.isComplete ? accent.opacity(0.8) : Color.white.opacity(0.1)))
+                    .background(ChipShape(.headline).fill(counter.isComplete ? accent.opacity(0.8) : Color.white.opacity(0.1)))
             }
             .buttonStyle(.plain)
             roundButton(systemImage: "plus", label: Text("One rakah more")) { session.adjust(by: 1) }

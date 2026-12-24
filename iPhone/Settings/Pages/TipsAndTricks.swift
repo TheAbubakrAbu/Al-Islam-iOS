@@ -770,7 +770,7 @@ enum TipCatalog {
                place: InterfaceText("Quran Settings, Arabic Text"), destination: .quranPage(.arabicText), card: (InterfaceText("Your Tajweed Colors"), InterfaceText("Show, hide, and recolor every tajweed rule."))),
         AppTip(id: "quran.compare", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "rectangle.split.2x1",
                title: InterfaceText("Compare the riwayat"),
-               detail: InterfaceText("With Comparison mode on, a riwayah picker sits above the reader's search bar, and an ayah's Compare Ayah sets the readings side by side. The Qiraat Explorer steps through every place the riwayat differ."),
+               detail: InterfaceText("With Comparison mode on, the riwayah stands beside the page and the juz in the reader, a tap away from another one, and an ayah's Compare Ayah sets the readings side by side. The Qiraat Explorer steps through every place the riwayat differ."),
                place: InterfaceText("Quran Settings, Arabic Text"), destination: .quranPage(.arabicTextMore), card: (InterfaceText("Compare Riwayat"), InterfaceText("Read the riwayat side by side and step through where they differ."))),
         AppTip(id: "quran.qiraatnumbers", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "chart.bar.xaxis",
                title: InterfaceText("The ten readings, drawn"),
@@ -816,7 +816,7 @@ enum TipCatalog {
 
         AppTip(id: "quran.playmenu", area: .quran, group: InterfaceText("LISTENING"), systemImage: "play.circle.fill",
                title: InterfaceText("The play button is a menu"),
-               detail: InterfaceText("Tap play for Choose Reciter and Play Ayah by Ayah, and under Other Options a custom range, a random ayah, a random reciter, and Repeat Surah up to 20 times."),
+               detail: InterfaceText("Tap play for Choose Reciter, a custom range, Repeat Surah up to 20 times, and a random ayah or reciter. Play Ayah by Ayah follows along on the page; Play Surah is one full recording."),
                place: InterfaceText("Quran reader"), tour: true),
         AppTip(id: "quran.range", area: .quran, group: InterfaceText("LISTENING"), systemImage: "repeat",
                title: InterfaceText("A range built for memorizing"),
@@ -1337,7 +1337,7 @@ enum TipCatalog {
                place: InterfaceText("Settings tab, Appearance, Look and Feel"), destination: .appearancePage(.lookAndFeel), isAvailable: { hasLiquidGlass }),
         AppTip(id: "app.glow", area: .app, group: InterfaceText("HOW IT LOOKS"), systemImage: "sun.haze.fill",
                title: InterfaceText("The glow at the top"),
-               detail: InterfaceText("Top Accent Glow washes the top of each screen in its color, and turning it off gives a flat background. With one accent color, Al-Islam Glow paints it yellow and green instead."),
+               detail: InterfaceText("Top Accent Glow washes the top of each screen in its color, and turning it off gives a flat background. Al-Islam Glow paints it yellow and green on every tab instead."),
                place: InterfaceText("Settings tab, Appearance, Custom Colors"), destination: .appearancePage(.customColors)),
         AppTip(id: "app.launchtab", area: .app, group: InterfaceText("HOW IT LOOKS"), systemImage: "rectangle.portrait.and.arrow.forward",
                title: InterfaceText("Choose the tab the app opens on"),
@@ -1852,7 +1852,7 @@ struct TourCard: View {
                     .foregroundColor(appearance.accent)
                     .padding(.vertical, 7)
                     .padding(.horizontal, 12)
-                    .background(Capsule().fill(appearance.accent.opacity(0.12)))
+                    .background(ChipShape(.footnote).fill(appearance.accent.opacity(0.12)))
 
                 if let status {
                     status
@@ -1872,7 +1872,7 @@ struct TourCard: View {
                                     .fixedSize(horizontal: false, vertical: true)
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 9)
-                                    .background(Capsule().fill(appearance.accent.opacity(position == 0 ? 0.14 : 0)))
+                                    .background(ChipShape(.subheadline).fill(appearance.accent.opacity(position == 0 ? 0.14 : 0)))
                                     .contentShape(Capsule())
                             }
                             .buttonStyle(.plain)

@@ -826,7 +826,7 @@ struct ShadowChart: View {
                 .foregroundStyle(accent)
                 .symbolSize(40)
                 .annotation(position: .bottom, spacing: 3) {
-                    Text(day.marker("Dhuhr")?.name ?? String(localized: "Dhuhr"))
+                    Text(day.marker("Dhuhr")?.name ?? "Dhuhr".prayerDisplay)
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(Color.primary)
                         .fixedSize()
@@ -1289,7 +1289,7 @@ struct SunPathDome: View {
                     .frame(width: 8, height: 8)
                     .position(at)
                 // Towards the centre, inside the arc: the rim side holds the compass letter.
-                RingLabel(name: day.marker("Dhuhr")?.name ?? String(localized: "Dhuhr"),
+                RingLabel(name: day.marker("Dhuhr")?.name ?? "Dhuhr".prayerDisplay,
                           detail: SymbolNumber.degrees(highest.altitude.rounded(), places: 0))
                     .position(x: at.x - unit.dx * 26, y: at.y - unit.dy * 24)
             }

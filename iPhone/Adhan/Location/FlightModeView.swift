@@ -1218,7 +1218,7 @@ struct FlightPassFrame<Middle: View, Lines: View>: View {
                     .textCase(.uppercase)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(Capsule().fill(Color.white.opacity(0.24)))
+                    .background(ChipShape(.caption2).fill(Color.white.opacity(0.24)))
             }
             if open != nil {
                 Image(systemName: "chevron.forward")
@@ -1559,7 +1559,7 @@ private struct FlightPrayerRow: View {
         // Where to pray it, in the order the guide gives (How to Pray on a Plane): on the ground
         // before boarding, on the ground after landing, and on board only when the time would
         // otherwise run out.
-        func name(_ kind: FlightPrayerKind) -> String { kind.name.localizedDisplay }
+        func name(_ kind: FlightPrayerKind) -> String { kind.name.prayerDisplay }
         func onBoard(until end: Date?) -> String? {
             guard let end, end > now else { return nil }
             return String(localized: "Its time ends in the air, at \(FlightFormat.time(end)): pray it on board")
@@ -1814,7 +1814,7 @@ struct FlightLocationRow<Compass: View>: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
-        .conditionalGlassEffect()
+        .conditionalGlassEffect(rectangle: true, cornerRadius: 14)
         .contextMenu {
             if let reading {
                 Button {

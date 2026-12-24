@@ -357,6 +357,24 @@ enum StatsPage: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The page's name in the menu that lists them all under "Stats": one word, so the lit one holds it.
+    var menuTitle: String {
+        switch self {
+        #if HAS_ADHAN
+        case .adhan: return AppLanguage.adhanTab
+        #endif
+        #if HAS_QURAN
+        case .quran: return String(localized: "Quran")
+        case .qiraat: return String(localized: "Qiraat")
+        #endif
+        #if HAS_HADITH
+        case .hadith: return String(localized: "Hadith")
+        #endif
+        case .islam: return String(localized: "Islam")
+        case .you: return String(localized: "stats.you", defaultValue: "You", comment: "The reader's own stats, beside Adhan, Quran, Hadith and Islam under Stats. One short word.")
+        }
+    }
+
     /// The tab bar's symbol for a tab's page, the Quran tab's Qiraat door's for Qiraat Stats, and Your
     /// Progress's for Your Stats.
     var systemImage: String {
@@ -447,9 +465,10 @@ final class StatsCount<Key: Equatable, Value>: @unchecked Sendable {
     }
 }
 
-/// Counts the Stats pages a reader has not opened yet, while they read the one they did, so a swap from
-/// the title menu lands on a finished page. One page after another, at a low priority, and each kept by
-/// its own type for the session.
+/// Counts the Stats pages before they are asked for, one after another, at a low priority, each kept by its
+/// own type for the session. A tab's own page is counted once that tab has been opened (`warmTabs`), so its
+/// Stats button opens a finished page; it used to be counted only once it was on the screen. The others are
+/// counted while the reader looks at the first one (`run`), so a swap from the title menu finds them ready.
 enum StatsWarmup {
     #if DEBUG
     /// `-statsNoCache`: every page counts again on every visit, as they did until 2026-12-22, so one
@@ -464,25 +483,106 @@ enum StatsWarmup {
     @MainActor static func run() async {
         guard !isOff, !started else { return }
         started = true
-        // The page that opened builds first.
-        try? await Task.sleep(nanoseconds: 800_000_000)
-        #if HAS_QURAN
-        await QuranNumbers.warm()
-        if Task.isCancelled { started = false; return }
-        if Settings.shared.showQiraahDetails {
-            _ = await Task.detached(priority: .utility) { QiraatWordNumbers.make().places.count }.value
-        }
-        #endif
-        if Task.isCancelled { started = false; return }
+        // The page that opened builds first, and its slide is over.
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        // The quickest first, so whichever page is picked next is the likelier to be ready. Your Stats and
+        // Hadith Stats have nothing on their first screen without their figures; the others open on the
+        // reader's progress.
         #if HAS_HADITH
         await HadithNumbers.warm()
         if Task.isCancelled { started = false; return }
         #endif
-        _ = await Task.detached(priority: .utility) { IslamNumbers.counted().surahs.count }.value
-        if Task.isCancelled { return }
-        // Your Stats gathers a record of its own, the heaviest of them (1.4 s of work, measured): it
-        // starts here too, as it does when the Settings tab shows its card.
         YouRecord.prewarm()
+        #if HAS_QURAN
+        await warmQuran()
+        if Task.isCancelled { started = false; return }
+        #endif
+        await IslamStatsView.warm()
+    }
+
+    /// Each tab's own page, once its tab has been opened. Called once, after the launch.
+    @MainActor static func warmTabs() async {
+        guard !isOff else { return }
+        await withTaskGroup(of: Void.self) { group in
+            #if HAS_QURAN
+            group.addTask { await TabVisits.waitForVisit(to: [.quran]); await warmQuran() }
+            #endif
+            #if HAS_HADITH
+            group.addTask { await TabVisits.waitForVisit(to: [.hadith]); await HadithNumbers.warm() }
+            #endif
+            group.addTask { await TabVisits.waitForVisit(to: [.islam]); await IslamStatsView.warm() }
+        }
+    }
+
+    #if HAS_QURAN
+    @MainActor private static func warmQuran() async {
+        await QuranNumbers.warm()
+        if Settings.shared.showQiraahDetails, !Task.isCancelled { await QiraatInNumbersView.warm() }
+    }
+    #endif
+}
+
+/// One part of a Stats page that is shown a part at a time (Abu, 2026-12-23: "for stats since for qiraat
+/// and Hadith there's like different sections can we add the same for adhan and Quran").
+protocol StatsTopic: CaseIterable, Identifiable, Hashable where AllCases: RandomAccessCollection {
+    /// Its chip, and its row at the foot of the part before it.
+    var title: String { get }
+    var systemImage: String { get }
+    /// What its pictures show, under that row.
+    var summary: String { get }
+}
+
+extension StatsTopic {
+    var next: Self? {
+        let all = Array(Self.allCases)
+        return all.firstIndex(of: self).flatMap { $0 + 1 < all.count ? all[$0 + 1] : nil }
+    }
+}
+
+/// A Stats page's parts as chips in its hero, the one shown filled.
+struct StatsTopicChips<Topic: StatsTopic>: View {
+    @Binding var topic: Topic
+
+    var body: some View {
+        FlowLayout(spacing: 6) {
+            ForEach(Topic.allCases) { entry in
+                Button {
+                    Settings.shared.hapticFeedback()
+                    topic = entry
+                } label: {
+                    Text(entry.title)
+                }
+                .buttonStyle(.accentChip(filled: topic == entry))
+                .accessibilityAddTraits(topic == entry ? .isSelected : [])
+            }
+        }
+        .padding(.top, 4)
+    }
+}
+
+/// The foot of a part: the door to the next, which opens at the page's top (`topID`, the hero's id).
+struct StatsNextSection<Topic: StatsTopic>: View {
+    @Binding var topic: Topic
+    let proxy: ScrollViewProxy
+    let topID: String
+
+    var body: some View {
+        if let next = topic.next {
+            Section {
+                Button {
+                    Settings.shared.hapticFeedback()
+                    topic = next
+                    // The next part's rows are in the List before it is asked to scroll among them.
+                    DispatchQueue.main.async { proxy.scrollTo(topID, anchor: .top) }
+                } label: {
+                    SettingsRowLabel(title: next.title, systemImage: next.systemImage, subtitle: next.summary, showsChevron: true)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            } header: {
+                Text("NEXT")
+            }
+        }
     }
 }
 
@@ -573,9 +673,9 @@ struct StatsHost: View {
     /// Each page under its tab's symbol, the open one lit.
     private var menu: some View {
         MenuChoiceRows(
-            String(localized: "Stats"), showsTitle: false,
+            String(localized: "Stats"),
             choices: listed.map {
-                MenuChoice($0, $0.title, systemImage: $0.systemImage,
+                MenuChoice($0, $0.menuTitle, systemImage: $0.systemImage,
                            isEnabled: $0 == page || !openBehind.contains($0.screen))
             },
             selection: page

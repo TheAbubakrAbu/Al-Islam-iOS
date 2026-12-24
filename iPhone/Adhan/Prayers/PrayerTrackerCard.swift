@@ -10,7 +10,7 @@ import SwiftUI
 
 /// A canonical prayer's name as the reader spells it.
 func trackerPrayerLabel(_ name: String, settings: Settings = .shared) -> String {
-    settings.customPrayerName(for: name) ?? name.localizedDisplay
+    settings.shownPrayerName(for: name)
 }
 
 /// A tap that cannot be recorded without a question: the prayer's time has already ended, so "on
@@ -154,8 +154,8 @@ struct TrackerMarkChip: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Capsule().fill(selected ? tint : tint.opacity(0.12)))
-            .overlay(Capsule().strokeBorder(tint.opacity(selected ? 0 : 0.35), lineWidth: 1))
+            .background(ChipShape(.caption2).fill(selected ? tint : tint.opacity(0.12)))
+            .overlay(ChipShape(.caption2).strokeBorder(tint.opacity(selected ? 0 : 0.35), lineWidth: 1))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -196,8 +196,8 @@ struct TrackerCongregationChip: View {
             .foregroundColor(selected ? .white : tint)
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(Capsule().fill(selected ? tint : tint.opacity(0.12)))
-            .overlay(Capsule().strokeBorder(tint.opacity(selected ? 0 : 0.35), lineWidth: 1))
+            .background(ChipShape(.caption2).fill(selected ? tint : tint.opacity(0.12)))
+            .overlay(ChipShape(.caption2).strokeBorder(tint.opacity(selected ? 0 : 0.35), lineWidth: 1))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

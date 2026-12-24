@@ -337,11 +337,11 @@ enum QiraatIsnad {
     // MARK: - The chains as layers
 
     private static func imamNode(_ master: QiraahMasterProfile) -> IsnadNode {
-        IsnadNode(name: master.id, arabic: master.arabic, detail: master.city.localizedDisplay + JoinSeparator.dot + died(master.diedAH, String(master.diedCE)), role: .imam)
+        IsnadNode(name: master.id.localizedDisplay, arabic: master.arabic, detail: master.city.localizedDisplay + JoinSeparator.dot + died(master.diedAH, String(master.diedCE)), role: .imam)
     }
 
     private static func narratorNode(_ narrator: RiwayahNarratorProfile, highlighted: Bool) -> IsnadNode {
-        IsnadNode(name: narrator.name, arabic: narrator.arabic, detail: narrator.city.localizedDisplay + JoinSeparator.dot + died(narrator.diedAH, narrator.diedCE),
+        IsnadNode(name: narrator.name.localizedDisplay, arabic: narrator.arabic, detail: narrator.city.localizedDisplay + JoinSeparator.dot + died(narrator.diedAH, narrator.diedCE),
                   role: highlighted ? .narrator : .student)
     }
 

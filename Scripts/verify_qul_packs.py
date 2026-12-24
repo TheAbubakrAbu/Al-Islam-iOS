@@ -111,7 +111,7 @@ def main() -> None:
     for key, lemma_text, home, slipped in (("4:106", "كَانَ", "كَانَ", "غَفُورٗا"),
                                            ("59:9", "شُحّ", shuhha, "نَفۡسِهِۦ"),
                                            ("64:16", "شُحّ", shuhha, "نَفۡسِهِۦ"),
-                                           ("4:129", "مَيْل", "ٱلۡمَيۡلِ", "فَتَذَرُوهَا")):
+                                           ("4:129", "مَيۡل", "ٱلۡمَيۡلِ", "فَتَذَرُوهَا")):
         ids = [i + 1 for i, row in enumerate(lemmas) if row[0] == lemma_text]
         words = texts[key].split()
         if len(ids) != 1 or words.count(home) != 1 or words.count(slipped) != 1:
@@ -217,14 +217,28 @@ def main() -> None:
     # 8. Rebuild and compare.
     tilawa = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else _qul.DEFAULT_TILAWA
     rebuilt = _qul.build_all(tilawa)
+    sys.path.insert(0, str(ROOT / "Scripts"))
+    import transliteration_marks  # noqa: F401  the packs' script imports it by name
+    import transliteration_packs as marks
+    marked = {name for name, _ in marks.JSON_PACKS}
     for name, body in rebuilt.items():
-        _, on_disk = load(name)
-        if on_disk != body:
+        shipped, on_disk = load(name)
+        same = marks.as_shipped(f"Quran/{name}", json.loads(body)) == shipped if f"Quran/{name}" in marked else on_disk == body
+        if not same:
             problems.append(f"{name}: the shipped pack differs from a fresh build")
-    result = subprocess.run([sys.executable, str(ROOT / "Scripts" / "build_qiraat_variants.py")],
-                            capture_output=True, text=True)
-    if result.returncode != 0:
+    # The builder writes over the shipped file, and a fresh build has none of the marks: put it back.
+    path = DATA / "QiraatVariants.json.xz"
+    blob = path.read_bytes()
+    try:
+        result = subprocess.run([sys.executable, str(ROOT / "Scripts" / "build_qiraat_variants.py")],
+                                capture_output=True, text=True)
+        fresh = load("QiraatVariants.json.xz")[0] if result.returncode == 0 else None
+    finally:
+        path.write_bytes(blob)
+    if fresh is None:
         problems.append(f"QiraatVariants: rebuild failed: {result.stderr.strip()[:200]}")
+    elif marks.as_shipped("Quran/QiraatVariants.json.xz", fresh) != variants:
+        problems.append("QiraatVariants: the shipped pack differs from a fresh build")
 
     if problems:
         print(f"FAILED: {len(problems)} problem(s)", file=sys.stderr)

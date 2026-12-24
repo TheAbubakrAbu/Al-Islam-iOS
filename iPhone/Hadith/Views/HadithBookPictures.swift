@@ -230,19 +230,27 @@ struct BooksTogether: View {
 
     private func center(in size: CGSize) -> CGPoint { CGPoint(x: size.width / 2, y: size.height / 2) }
 
+    /// How far the books stand from the middle: further on a wide card.
+    private static func reach(across width: CGFloat) -> CGFloat { min(reach + max(width - side, 0) / 4, 130) }
+
+    /// The picture grows with its circle, so the names above and below keep their room. Held at 274 at every
+    /// width, an iPad cut off the book at the top and the two at the bottom.
+    static func height(across width: CGFloat) -> CGFloat { 274 + 2 * (reach(across: width) - reach) }
+
     static func angle(_ index: Int, of count: Int) -> Double { -.pi / 2 + 2 * .pi * Double(index) / Double(max(count, 1)) }
 
     static func place(_ index: Int, of count: Int, in size: CGSize) -> CGPoint {
         let turn = angle(index, of: count)
-        let reach = min(Self.reach + max(size.width - side, 0) / 4, 130)
+        let reach = Self.reach(across: size.width)
         return CGPoint(x: size.width / 2 + reach * CGFloat(cos(turn)), y: size.height / 2 + reach * CGFloat(sin(turn)))
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            circle(in: geometry.size)
+        HeightFromWidth(height: Self.height(across:)) {
+            GeometryReader { geometry in
+                circle(in: geometry.size)
+            }
         }
-        .frame(height: 274)
         .frame(maxWidth: 460)
         .frame(maxWidth: .infinity)
         .environment(\.layoutDirection, .leftToRight)

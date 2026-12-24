@@ -1,7 +1,8 @@
 #if os(iOS)
 import SwiftUI
 
-/// Two color pickers per prayer for the Adhan tab's sky card, with a live preview above them.
+/// Two color pickers per prayer for the Adhan tab's sky card, with a live preview above them: that prayer's
+/// sky as the card draws it, sun, moon and skyline included.
 ///
 /// Only the six real prayers appear. Jumuah, the traveling-mode pairs and the optional night times inherit
 /// through `SkyPalette.editableKey`, so there is nothing extra to set or keep in sync.
@@ -46,27 +47,40 @@ struct SkyColorsView: View {
     }
 
     private var preview: some View {
-        SkyGradient.fill(settings.skyGradientColors(forPrayer: previewPrayer))
-            .frame(height: 96)
+        SettingsSkyPicture(prayer: previewPrayer,
+                           style: settings.showSkyScene ? SkySceneStyle(rawValue: settings.skySceneStyle) ?? .pyramidsMosque : nil,
+                           ground: 0.8)
+            .frame(height: 150)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
             )
-            .overlay(alignment: .bottomLeading) {
-                Text(settings.customPrayerName(for: previewPrayer) ?? previewPrayer.localizedDisplay)
-                    .font(.caption.weight(.semibold))
+            .overlay(alignment: .topLeading) {
+                Label(settings.shownPrayerName(for: previewPrayer), systemImage: Settings.prayerSymbol(for: previewPrayer))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
-                    .padding(10)
+                    .shadow(color: .black.opacity(0.35), radius: 2)
+                    .padding(12)
             }
             .animation(.easeInOut(duration: 0.25), value: previewPrayer)
             .animation(.easeInOut(duration: 0.25), value: settings.skyGradientsJSON)
     }
 
     private func row(for prayer: String) -> some View {
-        HStack {
-            Text(settings.customPrayerName(for: prayer) ?? prayer.localizedDisplay)
-                .font(.subheadline)
+        let isShown = previewPrayer == prayer
+        return HStack(spacing: 12) {
+            Image(systemName: Settings.prayerSymbol(for: prayer))
+                .foregroundColor(settings.adhanInk(.prayer(prayer)))
+                .font(.body) // a row's own font ignores the size limit
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                .frame(width: 26)
+                .accessibilityHidden(true)
+
+            // The one in the preview reads in the accent.
+            Text(settings.shownPrayerName(for: prayer))
+                .fontWeight(isShown ? .semibold : .regular)
+                .foregroundColor(isShown ? settings.accentColor.color : .primary)
 
             Spacer()
 
@@ -76,9 +90,14 @@ struct SkyColorsView: View {
                 .labelsHidden()
         }
         .contentShape(Rectangle())
-        .onTapGesture { withAnimation { previewPrayer = prayer } }
+        .onTapGesture {
+            guard previewPrayer != prayer else { return }
+            settings.hapticFeedback()
+            withAnimation { previewPrayer = prayer }
+        }
+        .rowSeparatorAtTitle(inset: 38)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(prayer.localizedDisplay) sky colors, top and bottom")
+        .accessibilityLabel("\(prayer.prayerDisplay) sky colors, top and bottom")
     }
 
     /// `ColorPicker` needs a `Binding<Color>`, but the palette is stored as a hex pair. Reading rebuilds the

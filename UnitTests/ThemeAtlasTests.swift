@@ -31,6 +31,35 @@ final class ThemeAtlasTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(found.narrations.count, 4)
     }
 
+    /// A question that is one plain name opens the theme the name belongs to, however it is asked.
+    /// "women" once opened Lowering the gaze, "forgiveness" Despair and "wills" the People of the Cave.
+    func testAPlainNameOpensItsOwnTheme() {
+        let expected: [(String, String)] = [
+            ("What does Islam say about women?", "women-in-islam"), ("Tell me about women in Islam", "women-in-islam"),
+            ("what does the quran say about Jesus", "isa-jesus"), ("Who was Jesus?", "isa-jesus"), ("Who is Allah?", "oneness-of-allah"),
+            ("Who is God in Islam?", "oneness-of-allah"), ("Tell me about the Prophet", "prophet-muhammad"), ("What is Islam?", "islam-and-its-pillars"),
+            ("What is sin?", "sins-and-their-effects"), ("What does Islam say about forgiveness?", "seeking-forgiveness"),
+            ("What does Islam say about wills?", "inheritance"), ("What does the Qur\u{2019}an say about Aaron?", "musa-and-pharaoh"),
+            ("What does the Quran and Sunnah say about mothers?", "kindness-to-parents"), ("Tell me the story of Prophet Y\u{16B}suf", "yusuf"),
+            ("Tell me about the life of Umar", "umar"), ("Who was Fatimah?", "family-of-the-prophet"), ("Why are we here?", "purpose-of-life"),
+            ("What does Islam say about women's rights?", "women-in-islam"), ("Explain the Quran", "quran-word-of-allah"),
+        ]
+        for (question, key) in expected {
+            let resolution = atlas.resolve(question)
+            XCTAssertTrue(resolution.isConfident, question)
+            XCTAssertEqual(resolution.matches.first.flatMap { atlas.shelf($0.shelf)?.key }, key, question)
+        }
+        // A longer question is about more than the name in it.
+        for question in ["Can women go to the mosque?", "Is Jesus God?", "What did Umar say about the plague?", "What is the ruling on women driving?"] {
+            XCTAssertNil(atlas.plainShelf(for: question), question)
+        }
+        XCTAssertGreaterThan(atlas.plainNames.count, 300)
+        for (name, shelf) in atlas.plainNames {
+            let question = "What does Islam say about \(name)?"
+            XCTAssertEqual(atlas.resolve(question).matches.first?.shelf, shelf, question)
+        }
+    }
+
     func testAQuestionWithNoSubjectStaysQuiet() {
         for question in ["ok", "the", "", "How do I change the reciter?", "What is the best way to do it?", "Tell me something good"] {
             XCTAssertFalse(atlas.resolve(question).isConfident, question)

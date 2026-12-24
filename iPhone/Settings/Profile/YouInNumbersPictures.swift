@@ -87,7 +87,7 @@ extension UsageArea {
     /// The tab's name, as its button reads.
     var title: String {
         switch self {
-        case .adhan: return String(localized: "Adhan")
+        case .adhan: return AppLanguage.adhanTab
         case .quran: return String(localized: "Quran")
         case .hadith: return String(localized: "Hadith")
         case .islam: return String(localized: "Islam")

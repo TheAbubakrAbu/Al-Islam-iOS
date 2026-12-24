@@ -1440,15 +1440,18 @@ extension TajweedLegendCategory {
             return [
                 TajweedRuleKind(id: "haqeeqi", name: "Ikhfāʾ Ḥaqīqī", arabic: "إِخفَاءٌ حَقِيقِيّ",
                                 detail: String(localized: "Noon sakin or tanween before one of the five heavy letters: the noon is hidden, and its hum takes on the next letter's heaviness."),
-                                examples: [TajweedPhraseExample(77, 29, 0, paints: [.ikhfaaHeavy], TajweedExampleType.oneWord),
-                                           TajweedPhraseExample(15, 10, 2, 3, paints: [.ikhfaaHeavy], TajweedExampleType.twoWords),
-                                           TajweedPhraseExample(67, 1, 7, 8, paints: [.ikhfaaHeavy], TajweedExampleType.tanween)]),
+                                // The heavy letter in its own blue beside the noon it makes heavy, and no other heavy
+                                // letter in the words.
+                                examples: [TajweedPhraseExample(56, 29, 1, paints: [.ikhfaaHeavy, .tafkhim], TajweedExampleType.oneWord),
+                                           TajweedPhraseExample(15, 10, 2, 3, paints: [.ikhfaaHeavy, .tafkhim], TajweedExampleType.twoWords),
+                                           TajweedPhraseExample(67, 1, 7, 8, paints: [.ikhfaaHeavy, .tafkhim], TajweedExampleType.tanween)]),
             ]
         case .iqlaab:
             return [
                 TajweedRuleKind(id: "iqlaab", name: "Iqlāb", arabic: "إِقلَاب",
                                 detail: String(localized: "Noon sakin or tanween before ب: the noon turns into a hidden meem, held two counts. The mushaf marks it with a small meem."),
-                                examples: [TajweedPhraseExample(2, 33, 2, paints: [.iqlaab], TajweedExampleType.oneWord),
+                                // Not أَنۢبِئۡهُم (2:33): its last meem is hidden before a ب too, so a second letter wore the color.
+                                examples: [TajweedPhraseExample(2, 261, 9, paints: [.iqlaab], TajweedExampleType.oneWord),
                                            TajweedPhraseExample(2, 56, 2, 3, paints: [.iqlaab], TajweedExampleType.twoWords),
                                            TajweedPhraseExample(22, 75, 9, 10, paints: [.iqlaab], TajweedExampleType.tanween)]),
                 TajweedRuleKind(id: "shafawi", name: "Ikhfāʾ Shafawī", arabic: "إِخفَاءٌ شَفَوِيّ",

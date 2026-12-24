@@ -246,12 +246,14 @@ enum ShareCardComposer {
 
     private static let chipGap: CGFloat = 6
 
-    /// The chips in rows no wider than the measure, each chip whole.
+    /// The chips in rows no wider than the measure, each chip whole. One with more to say than a row holds
+    /// (a long rule's name at a large text size) is set smaller, as the words were cut off at both ends.
     private static func chipRows(_ chips: [ShareCardChip], measure: CGFloat) -> [[(chip: ShareCardChip, size: CGSize)]] {
         var rows: [[(chip: ShareCardChip, size: CGSize)]] = []
         var row: [(chip: ShareCardChip, size: CGSize)] = []
         var used: CGFloat = 0
-        for chip in chips {
+        for whole in chips {
+            let chip = fitted(whole, in: measure - 20)
             let words = chip.text.size()
             let size = CGSize(width: min(measure, ceil(words.width) + 20), height: ceil(words.height) + 10)
             if !row.isEmpty, used + chipGap + size.width > measure {
@@ -264,6 +266,19 @@ enum ShareCardComposer {
         }
         if !row.isEmpty { rows.append(row) }
         return rows
+    }
+
+    /// `chip` in the largest type that keeps its words inside `room`.
+    private static func fitted(_ chip: ShareCardChip, in room: CGFloat) -> ShareCardChip {
+        let width = ceil(chip.text.size().width)
+        guard width > room, room > 0 else { return chip }
+        let text = NSMutableAttributedString(attributedString: chip.text)
+        text.enumerateAttribute(.font, in: NSRange(location: 0, length: text.length)) { value, range, _ in
+            guard let font = value as? UIFont else { return }
+            // A hair under, because glyph widths do not shrink in exact step with the size.
+            text.addAttribute(.font, value: font.withSize(font.pointSize * room / width * 0.98), range: range)
+        }
+        return ShareCardChip(text: text, fill: chip.fill, stroke: chip.stroke)
     }
 
     // MARK: Overflow

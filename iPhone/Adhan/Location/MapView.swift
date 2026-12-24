@@ -4,6 +4,12 @@ import MapKit
 import CoreLocation
 import UIKit
 
+/// The map a city is chosen on. Two screens share it: Set Home City (`choosingPrayerTimes: false`), where a
+/// choice is saved as home at once, and the city picker of City Prayer Times and Adhan Stats (`onSelectCity`).
+///
+/// Redesigned 2026-12-23 (Abu: "set home city looks so ugly"): the search bar floats alone, one card at the
+/// foot says where home is and offers the phone's own place, and the map draws the 48 mile line itself
+/// instead of a bullet point telling of it.
 struct MapView: View {
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
@@ -16,131 +22,97 @@ struct MapView: View {
 
     @State private var searchText = ""
     @State private var cityItems: [MKMapItem] = []
+    /// The words `cityItems` answers: "No matches found" waits for a search that came back empty.
+    @State private var answeredText = ""
+    @State private var isSearching = false
     @State private var selectedItem: MKMapItem?
     @State private var showAlert = false
     @State private var searchTask: Task<Void, Never>?
-    @State private var choosingPrayerTimes: Bool
     @State private var region: MKCoordinateRegion
+    /// Bumped to move the map to `region`, so choosing the same city again brings the map back to it.
+    @State private var regionMoves = 0
 
     /// When set, tapping a city calls this instead of setting homeLocation.
-    var onSelectCity: ((Location) -> Void)? = nil
+    private let onSelectCity: ((Location) -> Void)?
+    private var choosesHome: Bool { onSelectCity == nil }
 
-    private let kaabaCoordinate = CLLocationCoordinate2D(latitude: 21.422445, longitude: 39.826388)
-
-    private static let distanceFormatter: NumberFormatter = {
-        let formatter = NumberFormatter()
-        formatter.maximumFractionDigits = 1
-        return formatter
-    }()
+    private static let kaabaCoordinate = CLLocationCoordinate2D(latitude: 21.422445, longitude: 39.826388)
+    /// Closer than this the phone is at home: the distance would be GPS noise, and one pin would cover the other.
+    private static let atHomeRadius: CLLocationDistance = 1_000
 
     init(choosingPrayerTimes: Bool, onSelectCity: ((Location) -> Void)? = nil) {
-        _choosingPrayerTimes = State(initialValue: choosingPrayerTimes)
         self.onSelectCity = onSelectCity
 
-        let coordinate: CLLocationCoordinate2D = {
-            let settings = Settings.shared
-            if let home = settings.homeLocation {
-                return home.coordinate
-            }
-            if let current = settings.currentLocation, current.latitude != 1000, current.longitude != 1000 {
-                return current.coordinate
-            }
-            return CLLocationCoordinate2D(latitude: 21.422445, longitude: 39.826388)
-        }()
-
-        _region = State(initialValue: MKCoordinateRegion(
-            center: coordinate,
-            span: MKCoordinateSpan(latitudeDelta: 0.5, longitudeDelta: 0.5)
-        ))
+        let settings = Settings.shared
+        if let home = settings.homeLocation, Self.isOnGlobe(home) {
+            _region = State(initialValue: onSelectCity == nil ? Self.homeRegion(home.coordinate) : Self.cityRegion(home.coordinate))
+        } else if let current = settings.currentLocation, Self.isOnGlobe(current) {
+            _region = State(initialValue: Self.cityRegion(current.coordinate))
+        } else {
+            _region = State(initialValue: Self.cityRegion(Self.kaabaCoordinate))
+        }
     }
 
     private var scheme: ColorScheme {
         settings.colorScheme ?? systemScheme
     }
 
+    private var accent: Color { settings.accentColor.color }
+
+    // MARK: Places
+
+    /// The old "no fix yet" location is (1000, 1000), and MKMapView throws on a point off the globe.
+    private static func isOnGlobe(_ location: Location) -> Bool {
+        CLLocationCoordinate2DIsValid(location.coordinate)
+    }
+
+    /// A city and its surroundings.
+    private static func cityRegion(_ center: CLLocationCoordinate2D) -> MKCoordinateRegion {
+        MKCoordinateRegion(center: center, span: MKCoordinateSpan(latitudeDelta: 0.2, longitudeDelta: 0.2))
+    }
+
+    /// Home with the whole traveling line around it. Before iOS 17 the map draws no line, so it stays on the city.
+    private static func homeRegion(_ center: CLLocationCoordinate2D) -> MKCoordinateRegion {
+        guard #available(iOS 17.0, *) else { return cityRegion(center) }
+        let across = Settings.travelThresholdM * 2.35
+        return MKCoordinateRegion(center: center, latitudinalMeters: across, longitudinalMeters: across)
+    }
+
+    private var current: Location? {
+        live.currentLocation.flatMap { Self.isOnGlobe($0) ? $0 : nil }
+    }
+
+    /// Meters between here and home, once both are known.
+    private var metersFromHome: CLLocationDistance? {
+        guard let current, let home = settings.homeLocation else { return nil }
+        return CLLocation(latitude: current.latitude, longitude: current.longitude)
+            .distance(from: CLLocation(latitude: home.latitude, longitude: home.longitude))
+    }
+
+    private var isAtHome: Bool { (metersFromHome ?? .infinity) < Self.atHomeRadius }
+
     private var markers: [MarkerItem] {
         var items: [MarkerItem] = []
-
-        if let current = live.currentLocation,
-           current.latitude != 1000,
-           current.longitude != 1000 {
-            items.append(
-                MarkerItem(
-                    id: "current",
-                    coordinate: CLLocationCoordinate2D(latitude: current.latitude, longitude: current.longitude),
-                    tint: .cyan,
-                    systemImage: "location.fill"
-                )
-            )
+        if let current, !(choosesHome && isAtHome) {
+            items.append(MarkerItem(id: "current", title: String(localized: "Your location"),
+                                    coordinate: current.coordinate, tint: .blue, systemImage: "location.fill"))
         }
-
         if let selectedItem {
-            items.append(
-                MarkerItem(
-                    id: "selected",
-                    coordinate: selectedItem.placemark.coordinate,
-                    tint: .green,
-                    systemImage: "mappin.circle.fill"
-                )
-            )
-            return items
+            items.append(MarkerItem(id: "selected", title: primaryLocationName(for: selectedItem),
+                                    coordinate: selectedItem.placemark.coordinate, tint: accent, systemImage: "mappin"))
+        } else if let home = settings.homeLocation, Self.isOnGlobe(home), choosesHome || !isAtHome {
+            items.append(MarkerItem(id: "home", title: String(localized: "Your home city"),
+                                    coordinate: home.coordinate, tint: accent, systemImage: "house.fill"))
         }
-
-        if let home = settings.homeLocation {
-            items.append(
-                MarkerItem(
-                    id: "home",
-                    coordinate: home.coordinate,
-                    tint: settings.accentColor.color,
-                    systemImage: "house.fill"
-                )
-            )
-        }
-
         return items
     }
 
-    private var distanceString: String? {
-        guard
-            let current = live.currentLocation,
-            let home = settings.homeLocation,
-            current.latitude != 1000,
-            current.longitude != 1000
-        else { return nil }
-
-        let here = CLLocation(latitude: current.latitude, longitude: current.longitude)
-        let there = CLLocation(latitude: home.latitude, longitude: home.longitude)
-        let meters = here.distance(from: there)
-        let kilometers = meters / 1_000
-        let miles = meters / 1_609.344
-
-        guard
-            let kmText = Self.distanceFormatter.string(from: kilometers as NSNumber),
-            let mileText = Self.distanceFormatter.string(from: miles as NSNumber)
-        else { return nil }
-
-        return String(localized: "\(mileText) mi / \(kmText) km")
-    }
+    // MARK: Body
 
     var body: some View {
         SheetNavigationContainer {
-            interactiveMap
-                .edgesIgnoringSafeArea(.all)
-                .overlay(alignment: .top) {
-                    SearchOverlay(
-                        searchText: $searchText,
-                        cityItems: cityItems,
-                        onSelect: select(_:),
-                        primaryLocationName: primaryLocationName(for:),
-                        secondaryLocationName: secondaryLocationName(for:),
-                        cityIconName: cityIconName(for:)
-                    )
-                }
-                // Over a map the bar floats: no scroll-edge ground behind it.
-                .adaptiveSafeArea(edge: .bottom, groundsBar: false) {
-                    bottomInsetContent
-                }
-                .navigationTitle(onSelectCity != nil ? "Choose City" : "Select Location")
+            page
+                .navigationTitle(choosesHome ? "Set Home City" : "Choose City")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
@@ -151,7 +123,8 @@ struct MapView: View {
                             Image(systemName: "xmark")
                                 .font(.body.weight(.semibold))
                         }
-                        .tint(settings.accentColor.color)
+                        .tint(accent)
+                        .accessibilityLabel("Close")
                     }
                 }
                 .confirmationDialog("Location Access Denied", isPresented: $showAlert) {
@@ -164,144 +137,218 @@ struct MapView: View {
                 .onChange(of: searchText) { newText in
                     scheduleSearch(for: newText)
                 }
-                .onAppear {
-                    configureInitialRegion()
-                }
                 .preferredColorScheme(scheme)
         }
-        .accentColor(settings.accentColor.color)
-        .tint(settings.accentColor.color)
-    }
-
-    private var interactiveMap: some View {
-        Map(coordinateRegion: $region, annotationItems: markers) { marker in
-            MapAnnotation(coordinate: marker.coordinate) {
-                AnimatedMarkerBubble(tint: marker.tint, systemImage: marker.systemImage)
-            }
-        }
+        .accentColor(accent)
+        .tint(accent)
     }
 
     @ViewBuilder
-    private var bottomInsetContent: some View {
-        // City-picker mode: show a confirm bar for the selected item
-        if let onSelectCity, let selectedItem {
-            let city = selectedItem.placemark.locality ?? selectedItem.placemark.name ?? "Unknown"
-            let state = selectedItem.placemark.administrativeArea ?? ""
-            let country = selectedItem.placemark.country ?? ""
-            let fullName = [city, state, country].filter { !$0.isEmpty }.joined(separator: ", ")
-            VStack(spacing: 8) {
-                HStack(spacing: 10) {
-                    Image(systemName: "mappin.circle.fill")
-                        .foregroundStyle(settings.accentColor.color)
-                        .font(.title3)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(city.isEmpty ? fullName.cityDisplay : city)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                        if !state.isEmpty || !country.isEmpty {
-                            Text([state, country].filter { !$0.isEmpty }.joined(separator: ", ").cityDisplay)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+    private var page: some View {
+        if #available(iOS 17.0, *) {
+            // The map runs on behind the card, and keeps the city above it. A plain inset, not
+            // `adaptiveSafeArea`, which ends a sheet's page above its bar: that left a black strip here.
+            CityMap(region: region, moves: regionMoves, markers: markers,
+                    travelLine: choosesHome ? settings.homeLocation?.coordinate : nil, accent: accent)
+                .overlay(alignment: .top) { searchControls }
+                .safeAreaInset(edge: .bottom, spacing: 0) { visibleCard }
+        } else {
+            // This older Map draws no tiles at all when it runs under a bar in a sheet, so it ends above the card.
+            Map(coordinateRegion: $region, annotationItems: markers) { marker in
+                MapAnnotation(coordinate: marker.coordinate) {
+                    AnimatedMarkerBubble(marker: marker)
+                }
+            }
+            .edgesIgnoringSafeArea(.all)
+            .overlay(alignment: .top) { searchControls }
+            .adaptiveSafeArea(edge: .bottom, groundsBar: false) { visibleCard }
+        }
+    }
+
+    /// Out of the way while a city is being looked for: the keyboard carried it up over the matches.
+    @ViewBuilder
+    private var visibleCard: some View {
+        if !isSearching, searchText.isEmpty { card }
+    }
+
+    // MARK: Search
+
+    private var searchControls: some View {
+        VStack(spacing: 8) {
+            SearchBar(text: $searchText, placeholder: String(localized: "Search a city or address"),
+                      onFocusChanged: { focused in
+                          withAnimation(.easeInOut(duration: 0.2)) { isSearching = focused }
+                      })
+
+            if !searchText.isEmpty {
+                if !cityItems.isEmpty {
+                    matches
+                } else if answeredText == searchText {
+                    EmptyStateView("No matches found", symbol: "magnifyingglass")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                        .mapPanel()
+                }
+            }
+        }
+        .padding(.horizontal)
+        .padding(.top, 4)
+    }
+
+    private var matches: some View {
+        UpToHeight(maxHeight: 340) {
+            ScrollView {
+                VStack(spacing: 0) {
+                    ForEach(Array(cityItems.enumerated()), id: \.offset) { index, item in
+                        if index > 0 { Divider().padding(.leading, 52) }
+                        SearchResultRow(primaryTitle: primaryLocationName(for: item),
+                                        secondaryTitle: secondaryLocationName(for: item),
+                                        isHome: isHome(item), searchQuery: searchText) { select(item) }
                     }
-                    Spacer()
                 }
-                .padding(.horizontal)
+                .padding(.vertical, 4)
+            }
+        }
+        .mapPanel()
+    }
 
-                Button {
-                    settings.hapticFeedback()
-                    let location = Location(
-                        city: [city, state].filter { !$0.isEmpty }.joined(separator: ", "),
-                        latitude: selectedItem.placemark.coordinate.latitude,
-                        longitude: selectedItem.placemark.coordinate.longitude
-                    )
-                    onSelectCity(location)
-                } label: {
-                    Text("Select \(city.isEmpty ? String(localized: "City") : city)")
-                        .font(.headline)
-                        .foregroundColor(.primary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                }
-                .conditionalGlassEffect(rectangle: true, useColor: 0.25, customTint: settings.accentColor.color)
-                .padding(.horizontal)
+    // MARK: Card
+
+    private var card: some View {
+        Group {
+            if choosesHome {
+                homeCard
+            } else if let selectedItem {
+                pickedCityCard(selectedItem)
             }
-            .padding(.vertical, 12)
-            .conditionalGlassEffect(rectangle: true, useColor: 0.08)
-        } else if !choosingPrayerTimes, settings.homeLocation != nil || hasValidCurrentLocation {
-            VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                if let home = settings.homeLocation {
-                    HomeLocationSummaryCard(home: home, distanceString: distanceString)
-                }
-                // Always offer the one-tap "use my location" shortcut whenever a real fix exists,
-                // even before a home has been chosen.
-                if hasValidCurrentLocation {
-                    useCurrentButton
-                }
+        }
+        .padding(.horizontal)
+        .padding(.bottom, 8)
+    }
+
+    private var homeCard: some View {
+        MapCard {
+            if let home = settings.homeLocation {
+                MapCardRow(systemImage: "house.fill", title: home.displayCity,
+                           caption: isAtHome ? String(localized: "Your home city. You are here now.") : String(localized: "Your home city"),
+                           isHeading: true)
+            } else {
+                MapCardRow(systemImage: "house.fill", title: String(localized: "No home city yet"),
+                           caption: String(localized: "Traveling Mode measures how far you are from your home city. Set it to the place you live."),
+                           isHeading: true)
             }
-            .padding(.bottom, 26)
-            .padding(.horizontal)
+
+            // The one-tap answer whenever the phone knows where it is, before a home has been chosen too.
+            if let current, !isAtHome {
+                Divider()
+                Button(action: useCurrentLocation) {
+                    MapCardRow(systemImage: "location.fill", title: String(localized: "Use Current Location"),
+                               caption: currentCaption(current))
+                }
+                .buttonStyle(.plain)
+            }
+
+            if settings.homeLocation != nil {
+                Divider()
+                Label {
+                    Text(String(localized: "Past 48 mi (77 km) from home, you are traveling.").localizedDigits)
+                        .foregroundColor(.secondaryOnGlass)
+                        .fixedSize(horizontal: false, vertical: true)
+                } icon: {
+                    Image(systemName: "circle.dashed").foregroundColor(accent)
+                }
+                .font(.caption)
+            }
         }
     }
 
-    private var hasValidCurrentLocation: Bool {
-        guard let current = live.currentLocation else { return false }
-        return current.latitude != 1000 && current.longitude != 1000
+    /// "Princeton, NJ · 45 mi from home"
+    private func currentCaption(_ current: Location) -> String {
+        guard let metersFromHome else { return current.displayCity }
+        let distance = TravelingModeBanner.distanceText(metersFromHome)
+        return current.displayCity + " · " + String(localized: "\(distance) from home")
     }
 
-    private var useCurrentButton: some View {
-        Button {
-            settings.hapticFeedback()
-            guard let current = live.currentLocation else { return }
-
-            withAnimation {
-                let coordinate = CLLocationCoordinate2D(latitude: current.latitude, longitude: current.longitude)
-                updateRegion(to: coordinate)
-                selectedItem = MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
-                settings.homeLocation = Location(city: current.city, latitude: current.latitude, longitude: current.longitude)
+    private func pickedCityCard(_ item: MKMapItem) -> some View {
+        let city = primaryLocationName(for: item)
+        return MapCard {
+            MapCardRow(systemImage: "mappin", title: city, caption: secondaryLocationName(for: item), isHeading: true)
+            Button {
+                settings.hapticFeedback()
+                onSelectCity?(location(of: item))
+            } label: {
+                Text("Select \(city)")
+                    .font(.headline)
+                    .foregroundColor(accent)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(accent.opacity(0.16)))
+                    .contentShape(Rectangle())
             }
-
-            settings.fetchPrayerTimes {
-                if !settings.locationNeverAskAgain && settings.showLocationAlert {
-                    showAlert = true
-                    // Asked for the current location and got "access denied": no review prompt on
-                    // its heels (AppReview.swift).
-                    AppReviewManager.shared.noteSetback(.minor)
-                }
-            }
-        } label: {
-            Text("Automatically Use Current Location")
-                .foregroundColor(.primary)
-                .contentShape(Rectangle())
-                .frame(maxWidth: .infinity, alignment: .center)
+            .buttonStyle(.plain)
         }
-        .font(.headline)
-        .foregroundColor(settings.accentColor.color)
-        .padding(18)
-        .conditionalGlassEffect(useColor: 0.25)
+    }
+
+    // MARK: Actions
+
+    private func useCurrentLocation() {
+        settings.hapticFeedback()
+        guard let current else { return }
+
+        withAnimation {
+            settings.homeLocation = Location(city: current.city, latitude: current.latitude, longitude: current.longitude)
+            move(to: Self.homeRegion(current.coordinate))
+        }
+
+        settings.fetchPrayerTimes {
+            if !settings.locationNeverAskAgain && settings.showLocationAlert {
+                showAlert = true
+                // Asked for the current location and got "access denied": no review prompt on
+                // its heels (AppReview.swift).
+                AppReviewManager.shared.noteSetback(.minor)
+            }
+        }
     }
 
     private func select(_ item: MKMapItem) {
         settings.hapticFeedback()
-
-        let city = item.placemark.locality ?? item.placemark.name ?? "Unknown"
-        let state = item.placemark.administrativeArea ?? ""
-        let fullName = state.isEmpty ? city : "\(city), \(state)"
+        endEditing()
 
         withAnimation {
-            selectedItem = item
-            updateRegion(to: item.placemark.coordinate)
             searchText = ""
-
-            // In home-picker mode, also update homeLocation
-            if onSelectCity == nil {
-                settings.homeLocation = Location(
-                    city: fullName,
-                    latitude: item.placemark.coordinate.latitude,
-                    longitude: item.placemark.coordinate.longitude
-                )
+            isSearching = false
+            if choosesHome {
+                settings.homeLocation = location(of: item)
+                move(to: Self.homeRegion(item.placemark.coordinate))
+            } else {
+                selectedItem = item
+                move(to: Self.cityRegion(item.placemark.coordinate))
             }
         }
+    }
+
+    private func move(to newRegion: MKCoordinateRegion) {
+        guard CLLocationCoordinate2DIsValid(newRegion.center) else { return }
+        region = newRegion
+        regionMoves += 1
+    }
+
+    // MARK: Names
+
+    /// The state or province, unless it only repeats the city ("Cairo, Cairo").
+    private func region(of item: MKMapItem) -> String? {
+        let area = item.placemark.administrativeArea
+        return area == (item.placemark.locality ?? item.placemark.name) ? nil : area
+    }
+
+    /// "Irvine, CA", as every saved place in the app is named.
+    private func location(of item: MKMapItem) -> Location {
+        let city = item.placemark.locality ?? item.placemark.name ?? "Unknown"
+        return Location(city: [city, region(of: item) ?? ""].filter { !$0.isEmpty }.joined(separator: ", "),
+                        latitude: item.placemark.coordinate.latitude,
+                        longitude: item.placemark.coordinate.longitude)
     }
 
     private func formattedName(for item: MKMapItem) -> String {
@@ -316,43 +363,20 @@ struct MapView: View {
     }
 
     private func secondaryLocationName(for item: MKMapItem) -> String {
-        let state = item.placemark.administrativeArea ?? ""
-        let country = item.placemark.country ?? ""
-        let parts = [state, country].filter { !$0.isEmpty }
+        let parts = [region(of: item) ?? "", item.placemark.country ?? ""].filter { !$0.isEmpty }
         return (parts.isEmpty ? formattedName(for: item) : parts.joined(separator: ", ")).cityDisplay
     }
 
-    private func cityIconName(for item: MKMapItem) -> String {
-        guard let home = settings.homeLocation else { return "location" }
+    private func isHome(_ item: MKMapItem) -> Bool {
+        guard let home = settings.homeLocation else { return false }
         let coordinate = item.placemark.coordinate
-        let latitudeMatches = abs(coordinate.latitude - home.latitude) < 0.0001
-        let longitudeMatches = abs(coordinate.longitude - home.longitude) < 0.0001
-        return (latitudeMatches && longitudeMatches) ? "house.fill" : "location"
-    }
-
-    private func updateRegion(to coordinate: CLLocationCoordinate2D) {
-        // MKMapView throws "Invalid Region" for a point off the globe, e.g. the old (1000, 1000) "no fix" location.
-        guard CLLocationCoordinate2DIsValid(coordinate) else { return }
-        region = MKCoordinateRegion(
-            center: coordinate,
-            span: MKCoordinateSpan(latitudeDelta: 0.2, longitudeDelta: 0.2)
-        )
-    }
-
-    private func configureInitialRegion() {
-        if let home = settings.homeLocation {
-            updateRegion(to: home.coordinate)
-        } else if let current = live.currentLocation {
-            updateRegion(to: CLLocationCoordinate2D(latitude: current.latitude, longitude: current.longitude))
-        } else {
-            updateRegion(to: kaabaCoordinate)
-        }
+        return abs(coordinate.latitude - home.latitude) < 0.0001 && abs(coordinate.longitude - home.longitude) < 0.0001
     }
 
     private func search(for text: String) async {
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else {
-            await MainActor.run { cityItems = [] }
+            await MainActor.run { cityItems = []; answeredText = "" }
             return
         }
 
@@ -391,7 +415,10 @@ struct MapView: View {
         }
 
         await MainActor.run {
+            // An answer to words typed over since would replace the newer one.
+            guard !Task.isCancelled else { return }
             cityItems = Array(uniqueItems.prefix(10))
+            answeredText = text
         }
     }
 
@@ -412,205 +439,190 @@ struct MapView: View {
 
 private struct MarkerItem: Identifiable {
     let id: String
+    let title: String
     let coordinate: CLLocationCoordinate2D
     let tint: Color
     let systemImage: String
 }
 
 private struct AnimatedMarkerBubble: View {
-    let tint: Color
-    let systemImage: String
+    let marker: MarkerItem
 
     @State private var isVisible = false
 
     var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 14, weight: .semibold))
+        Image(systemName: marker.systemImage)
+            .font(.system(size: 15, weight: .semibold))
             .foregroundColor(.white)
-            .padding(9)
-            .background(Circle().fill(tint))
-            .overlay(
-                Circle()
-                    .stroke(Color.white.opacity(0.9), lineWidth: 2)
-            )
-            .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
+            .frame(width: 34, height: 34)
+            .background(Circle().fill(marker.tint))
+            .overlay(Circle().stroke(Color.white, lineWidth: 2))
+            .shadow(color: .black.opacity(0.22), radius: 5, y: 2)
             .scaleEffect(isVisible ? 1 : 0.72)
             .opacity(isVisible ? 1 : 0)
+            .accessibilityElement()
+            .accessibilityLabel(Text(marker.title))
             .onAppear {
-                withAnimation(.spring(response: 0.24, dampingFraction: 0.82)) {
-                    isVisible = true
+                // Built inside the Map's own update, where a state write is "Modifying state during view
+                // update" (`MasjidView`'s marker, same reason).
+                DispatchQueue.main.async {
+                    withAnimation(.spring(response: 0.24, dampingFraction: 0.82)) { isVisible = true }
                 }
             }
     }
 }
 
-private struct SearchOverlay: View {
-    private let settings = Settings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @Binding var searchText: String
-    let cityItems: [MKMapItem]
-    let onSelect: (MKMapItem) -> Void
-    let primaryLocationName: (MKMapItem) -> String
-    let secondaryLocationName: (MKMapItem) -> String
-    let cityIconName: (MKMapItem) -> String
+/// iOS 17+: the camera-position Map, which can draw the traveling line. It moves when it is told to
+/// (`moves`) and leaves the camera to the reader's fingers otherwise.
+@available(iOS 17.0, *)
+private struct CityMap: View {
+    let region: MKCoordinateRegion
+    let moves: Int
+    let markers: [MarkerItem]
+    /// The middle of the 48 mile line, on Set Home City.
+    let travelLine: CLLocationCoordinate2D?
+    let accent: Color
+
+    @State private var position: MapCameraPosition
+
+    init(region: MKCoordinateRegion, moves: Int, markers: [MarkerItem], travelLine: CLLocationCoordinate2D?, accent: Color) {
+        self.region = region
+        self.moves = moves
+        self.markers = markers
+        self.travelLine = travelLine
+        self.accent = accent
+        _position = State(initialValue: .region(region))
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            searchHeader
-            resultsList
-        }
-        .conditionalGlassEffect(rectangle: true)
-        .padding(.horizontal)
-    }
-
-    private var searchHeader: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SearchBar(text: $searchText.animation(.easeInOut), placeholder: String(localized: "Search a city or address"))
-
-            if !searchText.isEmpty {
-                Text(cityItems.count == 1 ? String(localized: "\(cityItems.count) match found") : String(localized: "\(cityItems.count) matches found"))
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(settings.accentColor.color)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.horizontal, 6)
-                    .padding(.bottom, -8)
+        Map(position: $position) {
+            if let travelLine, CLLocationCoordinate2DIsValid(travelLine) {
+                MapCircle(center: travelLine, radius: Settings.travelThresholdM)
+                    .foregroundStyle(accent.opacity(0.1))
+                    .stroke(accent, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 6]))
             }
-        }
-        .padding(8)
-    }
-
-    @ViewBuilder
-    private var resultsList: some View {
-        if !searchText.isEmpty {
-            if cityItems.isEmpty {
-                EmptyStateView("No matches found", symbol: "magnifyingglass")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
-            } else {
-                ScrollView {
-                    VStack(spacing: 0) {
-                        ForEach(Array(cityItems.enumerated()), id: \.offset) { _, item in
-                            SearchResultRow(
-                                item: item,
-                                primaryTitle: primaryLocationName(item),
-                                secondaryTitle: secondaryLocationName(item),
-                                iconName: cityIconName(item),
-                                searchQuery: searchText,
-                                onSelect: { onSelect(item) }
-                            )
-                        }
-                    }
+            ForEach(markers) { marker in
+                Annotation(marker.title, coordinate: marker.coordinate, anchor: .center) {
+                    AnimatedMarkerBubble(marker: marker)
                 }
-                .frame(height: min(CGFloat(cityItems.count) * 76, 150))
+                .annotationTitles(.hidden)
             }
         }
+        // The map's own points of interest step back, so the city reads as its subject.
+        .mapStyle(.standard(pointsOfInterest: .excludingAll))
+        .onChange(of: moves) {
+            withAnimation(.easeInOut(duration: 0.35)) { position = .region(region) }
+        }
+    }
+}
+
+/// As tall as its one view, up to `maxHeight`: a ScrollView alone takes all the height it is offered.
+private struct UpToHeight: Layout {
+    let maxHeight: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let view = subviews.first else { return .zero }
+        let ideal = view.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        return CGSize(width: proposal.width ?? ideal.width, height: min(ideal.height, maxHeight))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }
 
 private struct SearchResultRow: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @ObservedObject private var systemSettings = SystemSettings.shared
-    let item: MKMapItem
     let primaryTitle: String
     let secondaryTitle: String
-    let iconName: String
+    let isHome: Bool
     let searchQuery: String
     let onSelect: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: iconName)
+        Button(action: onSelect) {
+            HStack(spacing: 12) {
+                Image(systemName: isHome ? "house.fill" : "mappin.and.ellipse")
+                    .font(.body)
                     .foregroundColor(settings.accentColor.color)
+                    .frame(width: 24)
+                    .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: 3) {
-                    HighlightedSnippet(
-                        source: primaryTitle,
-                        term: searchQuery,
-                        font: .subheadline.weight(.semibold),
-                        accent: settings.accentColor.color,
-                        fg: .primary
-                    )
-                        .multilineTextAlignment(.leading)
-
-                    HighlightedSnippet(
-                        source: secondaryTitle,
-                        term: searchQuery,
-                        font: .caption,
-                        accent: settings.accentColor.color,
-                        fg: .secondary
-                    )
-                        .multilineTextAlignment(.leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    HighlightedSnippet(source: primaryTitle, term: searchQuery, font: .body.weight(.semibold),
+                                       accent: settings.accentColor.color, fg: .primary)
+                    HighlightedSnippet(source: secondaryTitle, term: searchQuery, font: .caption,
+                                       accent: settings.accentColor.color, fg: .secondaryOnGlass)
                 }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
             .contentShape(Rectangle())
-            .onTapGesture {
-                onSelect()
-            }
-
-            Image(systemName: "checkmark.circle")
-                .font(.headline)
-                .foregroundColor(settings.accentColor.color)
-                .frame(width: 36, height: 36)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    settings.hapticFeedback()
-                    onSelect()
-                }
         }
-        .padding()
+        .buttonStyle(.plain)
     }
 }
 
-private struct HomeLocationSummaryCard: View {
-    private let settings = Settings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    /// Prayer times and the location publish from `LiveState`, not `Settings` (see its comment).
-    @ObservedObject private var live = LiveState.shared
-
-    let home: Location
-    let distanceString: String?
+/// The one card at the foot of the map.
+private struct MapCard<Content: View>: View {
+    @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            locationInfoRow(String(localized: "Home"), value: home.displayCity, systemImage: "house.fill", accent: true)
-
-            if let current = live.currentLocation {
-                locationInfoRow(String(localized: "Current"), value: current.displayCity, systemImage: "location.fill", accent: true)
-
-                if let distanceString {
-                    locationInfoRow(String(localized: "Distance"), value: distanceString, systemImage: "arrow.right.arrow.left")
-                        .font(.subheadline)
-                }
-            }
-
-            Text(String(localized: "• Must be at least 48 miles (≈ 77 km) from home to be considered traveling").localizedDigits)
-                .font(.footnote)
-                .foregroundColor(.secondary)
-                .padding(.top, 4)
-                .multilineTextAlignment(.leading)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .conditionalGlassEffect(rectangle: true)
+        VStack(alignment: .leading, spacing: 12) { content }
+            .frame(maxWidth: 560, alignment: .leading)
+            .padding(16)
+            .mapPanel()
     }
+}
 
-    private func locationInfoRow(_ title: String, value: String, systemImage: String, accent: Bool = false) -> some View {
-        Label {
-            HStack(spacing: 4) {
-                Text(title)
-                    .fontWeight(.semibold)
-                Text(value)
-                    .lineLimit(1)
-            }
-        } icon: {
+private extension View {
+    /// The ground of the matches and of the card. A material and not Liquid Glass: over the middle of a city the
+    /// glass let the streets and their names through, across the words on it.
+    func mapPanel() -> some View {
+        let shape = RoundedRectangle(cornerRadius: GlassCorner.rectangle, style: .continuous)
+        return background(.regularMaterial, in: shape)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.2), radius: 10, y: 3)
+    }
+}
+
+/// A row of the card: a symbol in its circle, a name, and a line under it. The heading is the place itself;
+/// a row under it is something to tap, in the accent.
+private struct MapCardRow: View {
+    @Environment(\.appearance) private var appearance
+    let systemImage: String
+    let title: String
+    let caption: String
+    var isHeading = false
+
+    var body: some View {
+        HStack(spacing: 14) {
             Image(systemName: systemImage)
-                .frame(width: 18)
+                .font(isHeading ? .title3 : .body)
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                .foregroundColor(appearance.accent)
+                .frame(width: 44, height: isHeading ? 44 : 28)
+                .background { if isHeading { Circle().fill(appearance.accent.opacity(0.15)) } }
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(isHeading ? .title3.weight(.bold) : .body.weight(.semibold))
+                    .foregroundColor(isHeading ? .primary : appearance.accent)
+                Text(caption)
+                    .font(.caption)
+                    .foregroundColor(.secondaryOnGlass)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .font(.headline)
-        .foregroundColor(accent ? settings.accentColor.color : .primary)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

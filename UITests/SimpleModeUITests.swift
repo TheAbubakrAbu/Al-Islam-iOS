@@ -127,7 +127,9 @@ final class SimpleModeUITests: XCTestCase {
     /// "Summary tiles are so ugly with inconsistencies 2 lines for headers and the actual verses are
     /// too small"). Continue Reading leads since 2026-12-22 and the Ayah of the Day closes with its verse
     /// under it; the places to pick up from are one bare 44 pt line each, every one the same height whatever the length of its name ("Last
-    /// Listened Ayah" was the title that wrapped); and a line opens what it names.
+    /// Listened Ayah" was the title that wrapped). Since 2026-12-23 a tap gives a line the focus where it is, with Open,
+    /// Play and ⋯ under it (Abu: "have that take focus not open it then have an open button and a play and ellipses
+    /// button"), and those are small (Abu: "wayyy too big").
     func testQuranSummaryIsLinesThatOpen() {
         let app = launch(["-launchTabQuran", "-lastRead", "2:255",
                           "-seedBool", "simpleMode=0,quranPageMode=0,THEfirstLaunch=0,saveLastReadAyah=1,showAyahOfTheDay=1"])
@@ -139,21 +141,42 @@ final class SimpleModeUITests: XCTestCase {
 
         XCTAssertTrue(lastRead.label.contains("Al-Baqarah 2:255"), "the Last Read line does not name its ayah: \(lastRead.label)")
         XCTAssertLessThan(lastRead.frame.minY, daily.frame.minY, "Continue Reading does not lead the summary")
-        XCTAssertGreaterThan(daily.frame.height, lastRead.frame.height + 30, "the Ayah of the Day shows no verse under its line")
-        XCTAssertEqual(lastRead.frame.height, 44, accuracy: 1, "a bare summary line is not 44 pt")
         XCTAssertGreaterThan(lastRead.frame.width, app.frame.width * 0.75, "a summary line is not the screen's width")
-        // Every bare line is the same height: no name wraps.
-        for kind in ["listenedAyah", "listenedSurah"] {
-            let line = app.buttons["summaryLine.\(kind)"]
-            if line.exists {
-                XCTAssertEqual(line.frame.height, lastRead.frame.height, accuracy: 0.5, "the \(kind) line is not the Last Read line's height")
+
+        let open = app.buttons["summaryOpen"], play = app.buttons["summaryPlay"], more = app.buttons["summaryMore"]
+        /// The three are under `line`, in one row, small, and there is one of each on the page.
+        func checkButtons(under line: XCUIElement, _ name: String) {
+            for (button, title) in [(open, "Open"), (play, "Play"), (more, "⋯")] {
+                XCTAssertTrue(button.waitForExistence(timeout: 5), "\(name) in focus has no \(title)")
+                XCTAssertEqual(app.buttons.matching(identifier: button.identifier).count, 1, "\(title) is on the page more than once")
+                // A pill's touch area reaches a little past the pill, into the air under the text.
+                XCTAssertGreaterThanOrEqual(button.frame.minY, line.frame.maxY - 8, "\(title) is over the \(name) line")
+                XCTAssertEqual(button.frame.midY, open.frame.midY, accuracy: 1, "\(title) is not in the row of the others")
+                XCTAssertLessThan(button.frame.width, app.frame.width * 0.3, "\(title) is wide again")
             }
         }
+        checkButtons(under: lastRead, "Continue Reading")
+        XCTAssertLessThan(open.frame.maxY, daily.frame.minY, "the buttons are not under the line in focus")
+
+        daily.tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertTrue(lastRead.exists, "a tap on another line left the page")
+        XCTAssertGreaterThan(open.frame.minY, daily.frame.maxY - 8, "the focus did not move to the Ayah of the Day")
+        checkButtons(under: daily, "Ayah of the Day")
+        // Every line without the focus is the same height: no name wraps.
+        for kind in ["reading", "listenedAyah", "listenedSurah"] {
+            let line = app.buttons["summaryLine.\(kind)"]
+            if line.exists { XCTAssertEqual(line.frame.height, 44, accuracy: 1, "the \(kind) line is not 44 pt") }
+        }
+        attachScreenshot("Summary, Ayah of the Day in focus")
 
         lastRead.tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertLessThan(open.frame.maxY, daily.frame.minY, "the focus did not come back to Continue Reading")
+        open.tap()
         let opened = app.staticTexts["2:255"].waitForExistence(timeout: 10)
         if !opened { attachScreenshot("Summary line tap") }
-        XCTAssertTrue(opened, "the Last Read line did not open its ayah")
+        XCTAssertTrue(opened, "Open did not open the ayah last read")
     }
 
     /// The sort is the pill beside SURAHS, in both modes, and nowhere else: not a row at the bottom (its home
@@ -360,23 +383,16 @@ final class SimpleModeUITests: XCTestCase {
         for item in ["Prayer Calendar", "Hijrī Calendar"] {
             XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 5), "no \(item) capsule under the location")
         }
-        // The layout is a submenu (Abu: "have it be a menu that opens the other"): its row names the
-        // layout in use, and the six choices wait inside it. Opened by hand, not through
-        // `openMoreMenu`: its row is found by a label prefix, and the menu's other item (Tutorial) is a
-        // capsule on the tab too, so finding it would not prove the menu opened.
-        let layoutRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Prayer Times Layout'")).firstMatch
-        more.tap()
-        if !layoutRow.waitForExistence(timeout: 4) {
-            dismissNotificationBanners()
-            more.tap()
+        // The layouts are in the menu itself since 2026-12-20, two rows of three under their caption (a submenu
+        // before that). One short word each, one height (Abu, 2026-12-23: "the roundness is different and it cuts it
+        // off and looks ugly"): the lit one's shape is as tall as its words.
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Glass"]), "the Adhan More menu has no Prayer Times Layout")
+        let layouts = ["Glass", "Filled", "Grid", "List", "Columns", "Compact"].map { app.buttons[$0].firstMatch }
+        for layout in layouts {
+            XCTAssertTrue(layout.waitForExistence(timeout: 5), "the Prayer Times Layout rows are missing \(layout)")
+            XCTAssertEqual(layout.frame.height, layouts[0].frame.height, accuracy: 1, "\(layout.label) is not the height of the others")
         }
-        XCTAssertTrue(layoutRow.waitForExistence(timeout: 5), "the Adhan More menu has no Prayer Times Layout submenu")
-        XCTAssertFalse(app.buttons["Tiles"].exists, "the layouts are listed in the menu itself, not behind the submenu")
-        layoutRow.tap()
-        for item in ["Tiles", "Centered Tiles", "Grid", "List", "Split", "One Row"] {
-            XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 5), "the Prayer Times Layout submenu has no \(item)")
-        }
-        attachScreenshot("adhan-layout-submenu")
+        attachScreenshot("adhan-layout-rows")
         // Close the menu, then the capsule really opens the calendar.
         app.tap()
         let capsule = app.buttons["Prayer Calendar"]
@@ -1083,7 +1099,7 @@ final class SimpleModeUITests: XCTestCase {
             print(app.debugDescription)
         }
         XCTAssertTrue(started, "double tap did not start playback")
-        XCTAssertFalse(app.buttons["Play This Āyah"].exists, "double tap opened the playback menu")
+        XCTAssertFalse(app.buttons["Play This"].exists, "double tap opened the playback menu")
         XCTAssertFalse(app.buttons["Select Text"].exists, "double tap opened the row actions")
         if started { app.buttons["Stop playing"].firstMatch.tap() }
     }
@@ -1253,8 +1269,8 @@ final class SimpleModeUITests: XCTestCase {
     /// the page re-fitted into a shorter box the moment Search was tapped.
     func testPageFindLeavesThePageStill() {
         let app = launch(["-launchTabQuran", "-quranPageMode", "-mushafPageLanguage", "arabic",
-                          "-lastRead", "2:30", "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1"])
-        let search = app.buttons["Search this page"]
+                          "-lastRead", "2:30", "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1,readerSearchOnTop=1"])
+        let search = app.buttons["readerSearch"]
         XCTAssertTrue(search.waitForExistence(timeout: 15), "the page reader never showed its Search")
         // The controls row, by the Legend at its end.
         let controls = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Legend")).firstMatch
@@ -1282,7 +1298,7 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertEqual(pageBand(app).minY, page.minY, accuracy: 0.5, "the find moved the page")
         XCTAssertEqual(pageBand(app).height, page.height, accuracy: 0.5, "the find resized the page")
 
-        app.buttons["Close search"].tap()
+        app.buttons["Cancel search"].tap()
         XCTAssertTrue(controls.waitForExistence(timeout: 5), "closing the find did not bring the controls row back")
         Thread.sleep(forTimeInterval: 0.8)
         XCTAssertTrue(controls.isHittable, "the controls row came back unusable")
@@ -1292,9 +1308,10 @@ final class SimpleModeUITests: XCTestCase {
     /// The list reader is laid out as the page reader is (Abu, 2026-12-23): the page and juz in a strip under
     /// the title, and the Legend, the search field and play at the bottom. The strip steps aside for a search;
     /// a tap on its page opens the wheel, which jumps the list, into another surah too.
+    /// With the search kept at the bottom (Reading Options, Search Button).
     func testListReaderPlaceAndSearch() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-displayQiraah", "", "-lastRead", "2:30",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1"])
+                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1,readerSearchOnTop=0"])
         func place(_ page: Int) -> XCUIElement {
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Page \(page)")).firstMatch
         }
@@ -1338,6 +1355,109 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["readerTitleMenu"].label.contains("Imr"),
                       "page 50 is Ali Imran's, and the title reads \"\(app.buttons["readerTitleMenu"].label)\"")
         attachScreenshot("List after typing page 50")
+    }
+
+    /// A tap on the place opens its wheel and a hold opens Choose Surah, never both, in both readers.
+    /// The readers as they come (2026-12-23): search and Settings are two buttons of their own beside the title, which
+    /// keeps its whole name; the place is at the bottom between the Legend and play; search takes that row, over the
+    /// keyboard, and gives it back. Then the switch in Reading Options moves the search down and the place up.
+    func testReaderSearchOnTopAndItsSwitch() {
+        for layout in ["-quranListMode", "-quranPageMode"] {
+            let app = launch(["-launchTabQuran", layout, "-displayQiraah", "", "-mushafPageLanguage", "arabic", "-lastRead", "2:30",
+                              "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1,readerSearchOnTop=1"])
+            let search = app.buttons["readerSearch"], title = app.buttons["readerTitleMenu"]
+            XCTAssertTrue(search.waitForExistence(timeout: 15), "\(layout): no search beside Settings")
+            let gear = app.navigationBars.buttons["Settings"].firstMatch
+            XCTAssertTrue(gear.exists, "\(layout): no Settings in the bar")
+            XCTAssertGreaterThan(gear.frame.minX, search.frame.maxX, "\(layout): search and Settings are one button")
+            XCTAssertLessThan(title.frame.maxX, search.frame.minX, "\(layout): the title runs under the search")
+            let place = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Page", "Jump to")).firstMatch
+            let legend = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Legend")).firstMatch
+            XCTAssertTrue(place.waitForExistence(timeout: 5), "\(layout): the page is nowhere")
+            XCTAssertEqual(place.frame.midY, legend.frame.midY, accuracy: 4, "\(layout): the page and the Legend are not one row")
+            XCTAssertGreaterThan(place.frame.midY, app.frame.height * 0.7, "\(layout): the page is not at the bottom")
+            XCTAssertFalse(app.textFields.firstMatch.exists, "\(layout): a search field is up before it is asked for")
+
+            search.tap()
+            let field = app.textFields.firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 5), "\(layout): the search did not open")
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "\(layout): the search came up without the keyboard")
+            field.typeText("mercy")
+            Thread.sleep(forTimeInterval: 1.5)
+            attachScreenshot("Search open \(layout)")
+            XCTAssertFalse(place.exists && place.isHittable, "\(layout): the place is still up beside the search")
+            app.buttons["Cancel search"].tap()
+            XCTAssertTrue(place.waitForExistence(timeout: 5), "\(layout): leaving the search did not bring the place back")
+            XCTAssertTrue(field.waitForNonExistence(timeout: 5), "\(layout): the field stayed after its ✕")
+
+            title.tap()
+            let options = app.buttons["Reading Options"].firstMatch
+            XCTAssertTrue(options.waitForExistence(timeout: 5), "\(layout): the title's menu has no Reading Options")
+            options.tap()
+            let bottom = app.buttons["At the Bottom"].firstMatch
+            XCTAssertTrue(bottom.waitForExistence(timeout: 5), "\(layout): Reading Options has no Search Button choice")
+            bottom.tap()
+            let moved = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in place.exists && place.frame.midY < app.frame.height * 0.3 }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 6), .completed, "\(layout): the page did not move under the title")
+            // The page reader's search at the bottom has the same identifier as the button in the bar.
+            XCTAssertFalse(search.exists && search.frame.midY < app.frame.height * 0.3, "\(layout): the search stayed at the top")
+            attachScreenshot("Search at the bottom \(layout)")
+            app.terminate()
+        }
+    }
+
+    /// Every layout from every other, by the title's menu, each time (Abu, 2026-12-23: "I can't switch to pdf when I am
+    /// in list mode": one tap in four was lost while the switch was announced before it was stored). Nothing pins the
+    /// layout here: `-mushafPageLanguage` would hold the page's style whatever is tapped.
+    func testLayoutsSwitchEveryTime() {
+        let app = launch(["-launchTabQuran", "-quranListMode", "-displayQiraah", "", "-lastRead", "2:30",
+                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1,readerSearchOnTop=1"])
+        let title = app.buttons["readerTitleMenu"]
+        XCTAssertTrue(title.waitForExistence(timeout: 15), "the reader did not open")
+        func choice(_ layout: String) -> XCUIElement {
+            let item = app.buttons[layout].firstMatch
+            for _ in 0..<3 where !item.exists {
+                title.tap()
+                _ = item.waitForExistence(timeout: 3)
+            }
+            return item
+        }
+        for (turn, layout) in ["Printed PDF", "List", "Pages", "List", "Printed PDF", "Pages", "Printed PDF", "List", "Printed PDF"].enumerated() {
+            let item = choice(layout)
+            XCTAssertTrue(item.exists, "turn \(turn): the title's menu has no \(layout)")
+            item.tap()
+            Thread.sleep(forTimeInterval: 3)
+            XCTAssertEqual(app.buttons["ayahActionsMenu"].exists, layout == "List", "turn \(turn): \(layout) did not take")
+            XCTAssertTrue(choice(layout).isSelected, "turn \(turn): the menu does not light \(layout) after it was chosen")
+            // The menu is left by choosing what is already on.
+            app.buttons[layout].firstMatch.tap()
+            Thread.sleep(forTimeInterval: 1)
+        }
+        attachScreenshot("Printed PDF from the list")
+    }
+
+    /// In both places the place can stand: at the bottom, and under the title.
+    func testReaderPlaceTapAndHold() {
+        for (layout, onTop) in [("-quranListMode", 1), ("-quranPageMode", 1), ("-quranListMode", 0), ("-quranPageMode", 0)] {
+            let app = launch(["-launchTabQuran", layout, "-displayQiraah", "", "-mushafPageLanguage", "arabic",
+                              "-lastRead", "2:30", "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1,readerSearchOnTop=\(onTop)"])
+            for name in ["Page", "Juz"] {
+                let part = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", name, "Jump to")).firstMatch
+                XCTAssertTrue(part.waitForExistence(timeout: 15), "\(layout): no \(name) (search on top \(onTop))")
+                part.tap()
+                XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 5), "\(layout): a tap on \(name) did not open its wheel")
+                part.tap()
+                XCTAssertTrue(app.pickerWheels.firstMatch.waitForNonExistence(timeout: 5), "\(layout): a second tap on \(name) left the wheel up")
+                part.press(forDuration: 0.9)
+                let chooser = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Choose S")).firstMatch
+                XCTAssertTrue(chooser.waitForExistence(timeout: 5), "\(layout): holding \(name) did not open Choose Surah")
+                XCTAssertFalse(app.pickerWheels.firstMatch.exists, "\(layout): holding \(name) opened its wheel as well")
+                attachScreenshot("Holding \(name) \(layout)")
+                app.buttons["Close"].firstMatch.tap()
+                XCTAssertTrue(chooser.waitForNonExistence(timeout: 5), "\(layout): Choose Surah did not close")
+            }
+            app.terminate()
+        }
     }
 
     /// Test Mode is on the surah's menu itself, never a level down and never trimmed by Simple Mode (Abu,
@@ -1521,7 +1641,7 @@ final class SimpleModeUITests: XCTestCase {
         let menu = app.buttons["ayahActionsMenu"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 15), "no ayah menu in the list reader")
         menu.tap()
-        for item in ["Bookmark", "Copy", "Share", "Play This Āyah", "See Tafsīr", "More Actions\u{2026}"] {
+        for item in ["Bookmark", "Copy", "Share", "Play This", "Range", "By Word", "See Tafsīr", "More Actions\u{2026}"] {
             XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 5), "the ayah menu has no \(item)")
         }
         XCTAssertFalse(app.buttons["Similar Āyahs"].exists, "the ayah menu still carries the long list")
@@ -1555,7 +1675,7 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(app.buttons.matching(identifier: "ayahActionsMenu").allElementsBoundByIndex.contains { $0.isHittable },
                       "the pinch covered the reader with a sheet")
         XCTAssertFalse(app.buttons["Select Text"].exists, "the pinch opened the row actions")
-        XCTAssertFalse(app.buttons["Play This Āyah"].exists, "the pinch opened the playback menu")
+        XCTAssertFalse(app.buttons["Play This"].exists, "the pinch opened the playback menu")
     }
 
     /// The same pinch on a hadith row grows its narration in place.

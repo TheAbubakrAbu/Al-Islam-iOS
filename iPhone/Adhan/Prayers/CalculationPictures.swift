@@ -78,8 +78,8 @@ struct CalculationPictures: View {
             DataChartBlock(title: String(localized: "Every Method Today"),
                            note: String(localized: "Each dot is a method, at the minute it gives. Yours is in full color.")) {
                 VStack(alignment: .leading, spacing: 14) {
-                    MethodStrip(title: String(localized: "Fajr"), day: day, selected: method.id) { $0.fajr }
-                    MethodStrip(title: String(localized: "Isha"), day: day, selected: method.id) { $0.isha }
+                    MethodStrip(title: "Fajr".prayerDisplay, day: day, selected: method.id) { $0.fajr }
+                    MethodStrip(title: "Isha".prayerDisplay, day: day, selected: method.id) { $0.isha }
                 }
             }
         }
@@ -122,7 +122,7 @@ private struct TwilightPicture: View {
         .insidePicture()
         .accessibilityElement()
         .accessibilityLabel(Text("The Sun at Fajr and Isha"))
-        .accessibilityValue(Text(verbatim: "\(String(localized: "Fajr")) \(ClockFormat.spoken(times.fajr)), \(String(localized: "Isha")) \(ClockFormat.spoken(times.isha))"))
+        .accessibilityValue(Text(verbatim: "\("Fajr".prayerDisplay) \(ClockFormat.spoken(times.fajr)), \("Isha".prayerDisplay) \(ClockFormat.spoken(times.isha))"))
     }
 }
 
@@ -209,9 +209,9 @@ private struct TwilightMarks: View, Animatable {
     var body: some View {
         Canvas { context, size in
             let frame = TwilightFrame(day: day, size: size, mirrored: mirrored)
-            mark(context, frame, at: CGPoint(x: frame.x(dawn: fajr), y: frame.y(day.dawnHeight(fajr))), name: String(localized: "Fajr"),
+            mark(context, frame, at: CGPoint(x: frame.x(dawn: fajr), y: frame.y(day.dawnHeight(fajr))), name: "Fajr".prayerDisplay,
                  time: day.sunrise.addingTimeInterval(-60 * fajr), depth: -day.dawnHeight(fajr))
-            mark(context, frame, at: CGPoint(x: frame.x(dusk: isha), y: frame.y(day.duskHeight(isha))), name: String(localized: "Isha"),
+            mark(context, frame, at: CGPoint(x: frame.x(dusk: isha), y: frame.y(day.duskHeight(isha))), name: "Isha".prayerDisplay,
                  time: day.sunset.addingTimeInterval(60 * isha), depth: -day.duskHeight(isha))
         }
     }

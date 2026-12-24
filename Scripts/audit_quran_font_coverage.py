@@ -94,13 +94,15 @@ for _ in range(n):
         sid=r.u32(); cnt=r.u32(); order.append((sid,cnt))
     blk = r.u16()
     readings.append((key, order, blk))
+opened = {}  # readings that share one solid block follow each other in it
 for key, order, blk in readings:
-    rr = R(block(blk)); texts={}
+    rr = opened[blk] = opened.get(blk) or R(block(blk)); texts={}
     for sid,cnt in order:
         for _ in range(cnt):
             aid = rr.u32(); texts[f'{sid}:{aid}'] = rr.str()
     json.dump(texts, open(OUT/f'{key}.json','w'), ensure_ascii=False)
     print('reading', key, len(texts))
+assert all(rr.rem() == 0 for rr in opened.values()), 'qiraat.qpk: bytes left after the last reading'
 
 # --- qiraah.solidpack (12 beta) ---
 d = open(DATA/'qiraah.solidpack','rb').read()

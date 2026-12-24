@@ -252,7 +252,7 @@ struct ArticleVisualsPage: ViewModifier {
             }
             .englishArticle()
             // Half the pages put their title on the List this one stands in for.
-            .navigationTitle(Text(verbatim: ArticleVisuals.titles[article] ?? ""))
+            .navigationTitle(Text(verbatim: ArticleVisuals.titles[article]?.englishDisplay ?? ""))
         } else {
             content
         }

@@ -78,7 +78,7 @@ enum NagIshaEnd: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .midnight: return String(localized: "Islamic Midnight")
-        case .fajr: return String(localized: "Fajr")
+        case .fajr: return "Fajr".prayerDisplay
         case .both: return String(localized: "Both")
         }
     }
@@ -331,8 +331,8 @@ struct PrayerNaggingRows: View {
     let prayer: String
 
     private var caption: String {
-        let name = prayer.localizedDisplay
-        guard prayer != "Isha", let end = NaggingDeadline.asking(prayer).first?.endName.localizedDisplay else {
+        let name = prayer.prayerDisplay
+        guard prayer != "Isha", let end = NaggingDeadline.asking(prayer).first?.endName.prayerDisplay else {
             return String(localized: "Asks \u{201C}Did you pray \(name)?\u{201D} until you answer")
         }
         return String(localized: "Asks \u{201C}Did you pray \(name)?\u{201D} before \(end), until you answer")
@@ -546,7 +546,7 @@ struct NaggingOptionsView: View {
         let prayer = settings.naggedPrayers.first ?? "Fajr"
         let shared = settings.sharedNaggingStart
         return .init(id: "nag", systemImage: "exclamationmark.bubble.fill",
-                     title: shared == nil ? String(localized: "Did you pray \(prayer.localizedDisplay)?") : String(localized: "Did you pray?"),
+                     title: shared == nil ? String(localized: "Did you pray \(prayer.prayerDisplay)?") : String(localized: "Did you pray?"),
                      detail: settings.naggingScheduleLine(forStart: shared ?? settings.naggingStart(forPrayer: prayer)),
                      time: Date(), sends: true)
     }

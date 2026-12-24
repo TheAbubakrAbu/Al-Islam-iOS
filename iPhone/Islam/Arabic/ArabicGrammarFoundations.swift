@@ -88,7 +88,7 @@ struct ArabicGrammarView: View {
                     continueSection
 
                     #if os(iOS) && HAS_QURAN
-                    InPicturesSection {
+                    InPicturesSection(warm: { await GrammarPicturesView.warm() }) {
                         NavigationLink(destination: LazyDestination { GrammarPicturesView() }) {
                             PictureDoorLabel(title: String(localized: "Grammar in Pictures"),
                                              caption: String(localized: "The Quran\u{2019}s nouns, verbs and little words, drawn")) {
@@ -115,7 +115,7 @@ struct ArabicGrammarView: View {
                         }
                     } else {
                         Section(header: SectionPillHeader(title: String(localized: "LESSONS"), count: matches.count)) {
-                            ForEach(matches) { lessonLink($0) }
+                            ForEach(matches) { lessonLink($0).scrollDownRow($0.id) }
                         }
                     }
                 }
@@ -140,6 +140,7 @@ struct ArabicGrammarView: View {
                 .background(Color.white.opacity(0.00001))
         }
         #endif
+        .scrollDownHost($searchText)
         .navigationTitle("Arabic Grammar")
         #if DEBUG
         // On the List itself: a hook on a lesson row only fires once that lazy row scrolls into view.

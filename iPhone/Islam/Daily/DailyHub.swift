@@ -453,7 +453,7 @@ struct DailyHubView: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .contentSurface(inRow: true)
+            .contentSurface(inRow: true, chip: .footnote)
     }
 
     private func shuffleButton(label: String, action: @escaping () -> Void) -> some View {

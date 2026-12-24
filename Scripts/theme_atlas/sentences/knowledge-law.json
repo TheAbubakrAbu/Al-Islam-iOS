@@ -1,218 +1,833 @@
 [
  {
-  "id": "apostasy",
+  "id": "seeking-knowledge",
   "opening": [
    {
-    "t": "Allah warns that whoever leaves Islam and dies in disbelief loses all good deeds, yet He forgives those who repent.",
+    "t": "Allah raises by degrees those who believe and those who are given knowledge.",
     "refs": [
-     "2:217",
-     "3:89"
+     "58:11"
     ]
    },
    {
-    "t": "One forced to deny the faith while the heart believes is excepted.",
+    "t": "The Prophet (ﷺ) said that when someone takes a path to gain knowledge, Allah makes the path to Paradise easy for him.",
     "refs": [
-     "16:106"
-    ]
-   },
-   {
-    "t": "Narrations name a death penalty, which scholars say is only for a court and ruler.",
-    "refs": [
-     "Sahih al-Bukhari 6922",
-     "Sahih al-Bukhari 6878"
+     "Jami` at-Tirmidhi 2646"
     ]
    }
   ],
   "sections": [
    {
-    "label": "What the Quran says of turning back",
+    "label": "The rank of those who know",
     "say": [
      {
-      "t": "Allah says that whoever leaves the faith and dies a disbeliever loses all good deeds and stays in the Fire.",
+      "t": "Allah says He raises by degrees those who believe and those who are given knowledge, and that the ones who fear Him are those who have knowledge.",
       "refs": [
-       "2:217"
+       "58:11",
+       "35:28"
       ]
      },
      {
-      "t": "Those He says He will never forgive are people who turned back again and again and then grew in disbelief.",
+      "t": "He names people of knowledge beside the angels as witnesses that there is no deity except Him.",
       "refs": [
-       "4:137"
-      ]
-     },
-     {
-      "t": "The loss He names is for those who die in disbelief.",
-      "refs": [
-       "2:217"
+       "3:18"
       ]
      }
     ],
     "words": {
-     "5:54": "whoever of you should revert from his religion - Allah will bring forth [in place of them] a people He will love and who will love Him",
-     "2:217": "whoever of you reverts from his religion [to disbelief] and dies while he is a disbeliever - for those, their deeds have become worthless in this world and the Hereafter",
-     "4:137": "Indeed, those who have believed then disbelieved, then believed, then disbelieved, and then increased in disbelief - never will Allah forgive them, nor will He guide them to a way.",
-     "47:25": "those who reverted back [to disbelief] after guidance had become clear to them - Satan enticed them and prolonged hope for them.",
-     "3:86": "How shall Allah guide a people who disbelieved after their belief and had witnessed that the Messenger is true and clear signs had come to them?"
+     "58:11": "Allah will raise those who have believed among you and those who were given knowledge, by degrees.",
+     "39:9": "Are those who know equal to those who do not know?\" Only they will remember [who are] people of understanding.",
+     "35:28": "Only those fear Allah, from among His servants, who have knowledge. Indeed, Allah is Exalted in Might and Forgiving.",
+     "3:18": "Allah witnesses that there is no deity except Him, and [so do] the angels and those of knowledge"
     }
    },
    {
-    "label": "Forced, while the heart believes",
+    "label": "A path made easy to Paradise",
     "say": [
      {
-      "t": "Someone who is forced to renounce the faith, while the heart stays sure of it, is excepted from Allah's warning.",
+      "t": "When someone takes a path to gain knowledge, Allah makes the path to Paradise easy for him, the Prophet (ﷺ) said.",
       "refs": [
-       "16:106"
+       "Jami` at-Tirmidhi 2646"
       ]
      },
      {
-      "t": "The wrath and the great punishment are for those who willingly open their hearts to disbelief.",
+      "t": "He said that if Allah wants good for a person, He gives him understanding of the religion.",
       "refs": [
-       "16:106"
+       "Sahih al-Bukhari 71"
       ]
      }
     ],
     "words": {
-     "16:106": "Whoever disbelieves in Allah after his belief... except for one who is forced [to renounce his religion] while his heart is secure in faith."
+     "Sunan Abi Dawud 3641": "If anyone travels on a road in search of knowledge, Allah will cause him to travel on one of the roads of Paradise.",
+     "Sahih al-Bukhari 71": "If Allah wants to do good to a person, He makes him comprehend the religion.",
+     "Jami` at-Tirmidhi 2646": "Whoever takes a path upon which to obtain knowledge, Allah makes the path to Paradise easy for him."
     }
    },
    {
-    "label": "The narrations on its penalty",
+    "label": "Asking, and going out to learn",
     "say": [
      {
-      "t": "The Prophet (ﷺ) named leaving Islam among three cases where a Muslim's life may be taken; one wording adds leaving the Muslims, another waging war.",
+      "t": "When you do not know, ask the people of the message (those who know what was revealed), Allah says.",
       "refs": [
-       "Sahih al-Bukhari 6878",
-       "Sunan an-Nasa'i 4048"
+       "16:43"
       ]
      },
      {
-      "t": "Ibn Abbas, objecting to a burning, reported his words: whoever changes his religion, kill him.",
+      "t": "He told the Prophet (ﷺ) to say, \"My Lord, increase me in knowledge.\"",
       "refs": [
-       "Sahih al-Bukhari 6922"
+       "20:114"
       ]
      },
      {
-      "t": "Scholars differ on the conditions.",
+      "t": "He told the believers not to go out to battle all at once, so that a group could learn the religion and warn their people when they return.",
       "refs": [
-       "Sahih al-Bukhari 6878",
-       "Sunan an-Nasa'i 4048"
-      ]
-     },
-     {
-      "t": "They say it is for a court and ruler, never private people.",
-      "refs": [
-       "Sahih al-Bukhari 6922"
+       "9:122"
       ]
      }
     ],
     "words": {
-     "Sahih al-Bukhari 6878": "The blood of a Muslim who confesses that none has the right to be worshipped but Allah and that I am His Apostle, cannot be shed except in three cases",
-     "Sahih al-Bukhari 6922": "I would have killed them according to the statement of Allah's Messenger (ﷺ), 'Whoever changed his Islamic religion, then kill him.'",
-     "Sunan an-Nasa'i 4048": "a man who left Islam and waged war against Allah, the Might and Sublime, and His Messenger, who should be killed, or crucified, or banished from the land."
+     "16:43": "So ask the people of the message if you do not know.",
+     "20:114": "and say, \"My Lord, increase me in knowledge.\"",
+     "9:122": "there should separate from every division of them a group [remaining] to obtain understanding in the religion and warn their people when they return to them"
     }
    },
    {
-    "label": "Cases from the Prophet's time",
+    "label": "Seeking it for Allah's sake",
     "say": [
      {
-      "t": "The cases differed.",
+      "t": "Religious knowledge is to be sought for the Face of Allah: the Prophet (ﷺ) said that whoever acquires it only for some worldly gain will not find the fragrance of Paradise.",
       "refs": [
-       "Sunan an-Nasa'i 4068",
-       "Sunan Abi Dawud 4358",
-       "Sahih al-Bukhari 7211",
-       "Sahih al-Bukhari 7157"
+       "Sunan Abi Dawud 3664"
       ]
      },
      {
-      "t": "A man who regretted leaving Islam was sent word of forgiveness and returned.",
+      "t": "Another narration, which some grade weak, warns of the Fire for those who seek it to argue and to draw people's attention.",
       "refs": [
-       "Sunan an-Nasa'i 4068"
-      ]
-     },
-     {
-      "t": "Ibn Abi Sarh was ordered killed, then given protection.",
-      "refs": [
-       "Sunan Abi Dawud 4358"
-      ]
-     },
-     {
-      "t": "A Bedouin who wanted his pledge cancelled left Madinah.",
-      "refs": [
-       "Sahih al-Bukhari 7211"
-      ]
-     },
-     {
-      "t": "Muadh, a Companion, called for one man's death as Allah's and His Messenger's verdict.",
-      "refs": [
-       "Sahih al-Bukhari 7157"
-      ]
-     },
-     {
-      "t": "Scholars say that is for rulers, never private people.",
-      "refs": [
-       "Sahih al-Bukhari 7157"
+       "Jami` at-Tirmidhi 2654"
       ]
      }
     ],
     "words": {
-     "Sunan an-Nasa'i 4068": "Verily, Allah is Oft-Forgiving, Most Merciful' was revealed. So he sent word to him, and he accepted Islam",
-     "Sahih al-Bukhari 7211": "\"O Allah's Messenger (ﷺ)! Cancel my Pledge.\" But the Prophet (ﷺ) refused. The bedouin finally went out (of Medina)",
-     "Sunan Abi Dawud 4358": "The Messenger of Allah (ﷺ) commanded to kill him on the day of Conquest (of Mecca). Uthman ibn Affan sought protection for him. The Messenger of Allah (ﷺ) gave him protection.",
-     "Sahih al-Bukhari 7157": "\"He embraced Islam and then reverted back to Judaism.\" Mu`adh said, \"I will not sit down unless you kill him (as it is) the verdict of Allah and His Apostle."
+     "Sunan Abi Dawud 3664": "If anyone acquires knowledge that should be sought seeking the Face of Allah, but he acquires it only to get some worldly advantage, he will not experience the arf, i.e. the fragrance, of Paradise.",
+     "Jami` at-Tirmidhi 2654": "Whoever seeks knowledge to contend with the scholars, or to use it to argue with the fools, and to have people's faces turn towards him, then he shall be admitted to the Fire."
     }
    },
    {
-    "label": "The door of repentance",
+    "label": "Knowledge that keeps benefiting",
     "say": [
      {
-      "t": "The way back is open.",
+      "t": "Knowledge that people benefit from continues for a person after death, the Prophet (ﷺ) said, as do ongoing charity and a pious child who prays for him.",
       "refs": [
-       "3:89",
-       "8:38"
+       "Sahih Muslim 1631"
       ]
      },
      {
-      "t": "Allah makes an exception for those who repent and put themselves right, for He is Forgiving and Merciful.",
+      "t": "He likened knowledge to rain on fertile soil, which drinks it and brings forth plants, like a person who learns and then teaches others.",
       "refs": [
-       "3:89"
-      ]
-     },
-     {
-      "t": "If disbelievers stop, He says, what is past will be forgiven; the warning is for those who go back to hostility.",
-      "refs": [
-       "8:38"
+       "Sahih al-Bukhari 79"
       ]
      }
     ],
     "words": {
-     "3:89": "Except for those who repent after that and correct themselves. For indeed, Allah is Forgiving and Merciful.",
-     "8:38": "Say to those who have disbelieved [that] if they cease, what has previously occurred will be forgiven for them."
+     "Sahih Muslim 1631": "When a man dies, his acts come to an end, but three, recurring charity, or knowledge (by which people) benefit, or a pious son, who prays for him",
+     "Sahih al-Bukhari 79": "some of which was fertile soil that absorbed rain water and brought forth vegetation and grass in abundance."
+    }
+   }
+  ]
+ },
+ {
+  "id": "scholars-and-teaching",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said the best people are those who learn the Quran and teach it, and he told people to make things easy for others.",
+    "refs": [
+     "Sahih al-Bukhari 5027",
+     "Sahih al-Bukhari 69"
+    ]
+   },
+   {
+    "t": "Allah warns against hiding what He revealed.",
+    "refs": [
+     "2:159"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The standing of the scholars",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said a scholar's rank above a worshipper is like his own above the least of his Companions, and that Allah and His angels bless one who teaches people good.",
+      "refs": [
+       "Jami` at-Tirmidhi 2685"
+      ]
+     },
+     {
+      "t": "A narration that some grade weak calls the learned the heirs of the prophets.",
+      "refs": [
+       "Sunan Abi Dawud 3641"
+      ]
+     }
+    ],
+    "words": {
+     "35:28": "Only those fear Allah, from among His servants, who have knowledge. Indeed, Allah is Exalted in Might and Forgiving.",
+     "3:18": "Allah witnesses that there is no deity except Him, and [so do] the angels and those of knowledge",
+     "Sunan Abi Dawud 3641": "The learned are the heirs of the Prophets, and the Prophets leave neither dinar nor dirham, leaving only knowledge, and he who takes it takes an abundant portion.",
+     "Jami` at-Tirmidhi 2685": "The superiority of the scholar over the worshiper is like my superiority over the least of you."
     }
    },
    {
-    "label": "Belief is not compelled",
+    "label": "Teaching and passing knowledge on",
     "say": [
      {
-      "t": "Allah says there is to be no compulsion in accepting the religion, for the right way has become clear from the wrong.",
+      "t": "The best of you are those who learn the Quran and teach it, the Prophet (ﷺ) said.",
       "refs": [
-       "2:256"
+       "Sahih al-Bukhari 5027"
       ]
      },
      {
-      "t": "The truth is from your Lord: whoever wills, let him believe, and whoever wills, let him disbelieve.",
+      "t": "He prayed for anyone who hears his words, learns them and passes them on, because they may reach someone who understands them better.",
       "refs": [
-       "18:29"
+       "Sunan Abi Dawud 3660"
       ]
      },
      {
-      "t": "He also warns of a fire prepared for the wrongdoers.",
+      "t": "Knowledge that benefits people outlasts a person's death.",
       "refs": [
-       "18:29"
+       "Sahih Muslim 1631"
       ]
      }
     ],
     "words": {
-     "2:256": "There shall be no compulsion in [acceptance of] the religion. The right course has become clear from the wrong.",
-     "18:29": "The truth is from your Lord, so whoever wills - let him believe; and whoever wills - let him disbelieve.\" Indeed, We have prepared for the wrongdoers a fire"
+     "3:79": "Be pious scholars of the Lord because of what you have taught of the Scripture and because of what you have studied.",
+     "Sahih al-Bukhari 5027": "The best among you (Muslims) are those who learn the Qur'an and teach it.",
+     "Sunan Abi Dawud 3660": "May Allah brighten a man who hears a tradition from us, gets it by heart and passes it on to others.",
+     "Sahih Muslim 1631": "When a man dies, his acts come to an end, but three, recurring charity, or knowledge (by which people) benefit, or a pious son, who prays for him"
+    }
+   },
+   {
+    "label": "Concealing knowledge",
+    "say": [
+     {
+      "t": "Allah curses those who conceal the guidance He made clear, except those who repent, correct themselves and make it known: He accepts their repentance.",
+      "refs": [
+       "2:159",
+       "2:160"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that whoever is asked about something he knows and conceals it will wear a bridle of fire on the Day of Resurrection.",
+      "refs": [
+       "Sunan Abi Dawud 3658"
+      ]
+     }
+    ],
+    "words": {
+     "2:159": "those who conceal what We sent down of clear proofs and guidance after We made it clear for the people in the Scripture - those are cursed by Allah",
+     "2:160": "Except for those who repent and correct themselves and make evident [what they concealed]. Those - I will accept their repentance",
+     "3:187": "Allah took a covenant from those who were given the Scripture, [saying], \"You must make it clear to the people and not conceal it.\" But they threw it away behind their backs",
+     "Sunan Abi Dawud 3658": "He who is asked something he knows and conceals it will have a bridle of fire put on him on the Day of Resurrection."
+    }
+   },
+   {
+    "label": "Teaching gently and with ease",
+    "say": [
+     {
+      "t": "Make religion easy for people, give them good news, and do not drive them away, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 69"
+      ]
+     },
+     {
+      "t": "When a Bedouin urinated in the mosque, he told people to leave him and pour water over the place.",
+      "refs": [
+       "Sahih al-Bukhari 220"
+      ]
+     },
+     {
+      "t": "He chose suitable times to preach so that people would not get bored.",
+      "refs": [
+       "Sahih al-Bukhari 68"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 69": "Facilitate things to people (concerning religious matters), and do not make it hard for them and give them good tidings and do not make them run away",
+     "Sahih al-Bukhari 220": "You have been sent to make things easy and not to make them difficult.",
+     "Sahih al-Bukhari 68": "used to take care of us in preaching by selecting a suitable time, so that we might not get bored."
+    }
+   },
+   {
+    "label": "Practising what one teaches",
+    "say": [
+     {
+      "t": "Allah questions those who tell others to be righteous and forget themselves.",
+      "refs": [
+       "2:44"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told of a man thrown into the Fire who had told people to do good but did not do it himself.",
+      "refs": [
+       "Sahih al-Bukhari 3267"
+      ]
+     },
+     {
+      "t": "Scholars explain that the blame is for leaving the good, not for teaching it.",
+      "refs": [],
+      "src": [
+       "217453"
+      ]
+     }
+    ],
+    "words": {
+     "2:44": "Do you order righteousness of the people and forget yourselves while you recite the Scripture? Then will you not reason?",
+     "62:5": "The example of those who were entrusted with the Torah and then did not take it on is like that of a donkey who carries volumes [of books].",
+     "Sahih al-Bukhari 3267": "Yes, I used to order you to do good deeds, but I did not do them myself, and I used to forbid you to do bad deeds, yet I used to do them myself."
+    }
+   },
+   {
+    "label": "Speaking without knowledge",
+    "say": [
+     {
+      "t": "Do not follow what you have no knowledge of, Allah says, and do not call things lawful or unlawful to invent lies about Him.",
+      "refs": [
+       "17:36",
+       "16:116"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that when no scholars remain, people will take ignorant leaders who give rulings without knowledge and lead others astray.",
+      "refs": [
+       "Sahih al-Bukhari 100"
+      ]
+     }
+    ],
+    "words": {
+     "17:36": "And do not pursue that of which you have no knowledge. Indeed, the hearing, the sight and the heart - about all those [one] will be questioned.",
+     "16:116": "And do not say about what your tongues assert of untruth, \"This is lawful and this is unlawful,\" to invent falsehood about Allah.",
+     "Sahih al-Bukhari 100": "people will take as their leaders ignorant persons who when consulted will give their verdict without knowledge. So they will go astray and will lead the people astray."
+    }
+   }
+  ]
+ },
+ {
+  "id": "calling-to-islam",
+  "opening": [
+   {
+    "t": "Allah says to invite to His way with wisdom and good instruction, and to argue in the way that is best.",
+    "refs": [
+     "16:125"
+    ]
+   },
+   {
+    "t": "He told the Prophet (ﷺ) that he was a reminder, not a controller, and that Allah guides whom He wills.",
+    "refs": [
+     "88:21",
+     "88:22",
+     "28:56"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "With wisdom and good words",
+    "say": [
+     {
+      "t": "Invite people with wisdom and good instruction, and argue in the way that is best, Allah says.",
+      "refs": [
+       "16:125"
+      ]
+     },
+     {
+      "t": "With people of earlier scripture, too, argue only in the best way, except with those among them who do wrong.",
+      "refs": [
+       "29:46"
+      ]
+     },
+     {
+      "t": "Musa and Harun were told to speak gently to Pharaoh, so that perhaps he would be reminded.",
+      "refs": [
+       "20:44"
+      ]
+     }
+    ],
+    "words": {
+     "16:125": "Invite to the way of your Lord with wisdom and good instruction, and argue with them in a way that is best.",
+     "41:33": "And who is better in speech than one who invites to Allah and does righteousness and says, \"Indeed, I am of the Muslims.\"",
+     "12:108": "This is my way; I invite to Allah with insight, I and those who follow me.",
+     "20:44": "And speak to him with gentle speech that perhaps he may be reminded or fear [Allah].",
+     "29:46": "And do not argue with the People of the Scripture except in a way that is best, except for those who commit injustice among them"
+    }
+   },
+   {
+    "label": "Conveying what you know",
+    "say": [
+     {
+      "t": "Pass on what came from the Prophet (ﷺ), even a single sentence, he said, but whoever lies about him on purpose will take a place in the Fire.",
+      "refs": [
+       "Sahih al-Bukhari 3461"
+      ]
+     },
+     {
+      "t": "He prayed for anyone who hears his words, learns them and passes them on.",
+      "refs": [
+       "Sunan Abi Dawud 3660"
+      ]
+     },
+     {
+      "t": "Allah calls for people who invite to good, and calls them the successful.",
+      "refs": [
+       "3:104"
+      ]
+     }
+    ],
+    "words": {
+     "3:104": "And let there be [arising] from you a nation inviting to [all that is] good, enjoining what is right and forbidding what is wrong",
+     "Sahih al-Bukhari 3461": "Convey (my teachings) to the people even if it were a single sentence",
+     "Sunan Abi Dawud 3660": "May Allah brighten a man who hears a tradition from us, gets it by heart and passes it on to others."
+    }
+   },
+   {
+    "label": "The reward of guiding someone",
+    "say": [
+     {
+      "t": "Whoever calls others to what is right earns a reward like theirs, without theirs being reduced, and whoever calls to error carries a sin like theirs, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih Muslim 2674"
+      ]
+     },
+     {
+      "t": "He told Ali that one person guided by Allah through him would be better for him than many red camels.",
+      "refs": [
+       "Riyad as-Salihin 1379"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2674": "He who called (people) to righteousness, there would be reward (assured) for him like the rewards of those who adhered to it, without their rewards being diminished in any respect.",
+     "Sahih Muslim 1893a": "One who guides to something good has a reward similar to that of its doer.",
+     "Riyad as-Salihin 1379": "if a single person is guided by Allah through you, it will be better for you than a whole lot of red camels."
+    }
+   },
+   {
+    "label": "Beginning with what matters most",
+    "say": [
+     {
+      "t": "Belief comes first: the Prophet (ﷺ) told Muadh to invite people in Yemen to testify that none has the right to be worshipped but Allah and that Muhammad is His Messenger, then, if they accepted, to the five prayers, then zakat.",
+      "refs": [
+       "Sahih al-Bukhari 1496"
+      ]
+     },
+     {
+      "t": "He also said to make things easy and not drive people away.",
+      "refs": [
+       "Sahih al-Bukhari 69"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1496": "invite them to testify that none has the right to be worshipped but Allah, and that Muhammad is His Apostle.",
+     "Sahih al-Bukhari 69": "Facilitate things to people (concerning religious matters), and do not make it hard for them and give them good tidings and do not make them run away"
+    }
+   },
+   {
+    "label": "Guidance is in Allah's hands",
+    "say": [
+     {
+      "t": "Even the Prophet (ﷺ) could not guide whomever he liked: Allah told him that He guides whom He wills, and that people's guidance was not his responsibility.",
+      "refs": [
+       "28:56",
+       "2:272"
+      ]
+     },
+     {
+      "t": "His part was to remind them, not to control them.",
+      "refs": [
+       "88:21",
+       "88:22"
+      ]
+     }
+    ],
+    "words": {
+     "28:56": "you do not guide whom you like, but Allah guides whom He wills. And He is most knowing of the [rightly] guided.",
+     "88:21": "So remind, [O Muhammad]; you are only a reminder.",
+     "88:22": "You are not over them a controller.",
+     "2:272": "Not upon you, [O Muhammad], is [responsibility for] their guidance, but Allah guides whom He wills."
+    }
+   }
+  ]
+ },
+ {
+  "id": "enjoining-good",
+  "opening": [
+   {
+    "t": "Allah says believing men and women are allies who enjoin what is right and forbid what is wrong.",
+    "refs": [
+     "9:71"
+    ]
+   },
+   {
+    "t": "He says to invite with wisdom, and the Prophet (ﷺ) said kindness makes a thing more beautiful.",
+    "refs": [
+     "16:125",
+     "Sahih Muslim 2594a"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "A mark of the believers",
+    "say": [
+     {
+      "t": "Believing men and women are allies of one another, Allah says: they enjoin what is right, forbid what is wrong, pray, give zakat and obey Him.",
+      "refs": [
+       "9:71"
+      ]
+     },
+     {
+      "t": "He calls the believers the best nation brought out for mankind: they enjoin right, forbid wrong and believe in Allah.",
+      "refs": [
+       "3:110"
+      ]
+     },
+     {
+      "t": "Luqman told his son to enjoin right and forbid wrong, and to be patient over what befalls him.",
+      "refs": [
+       "31:17"
+      ]
+     }
+    ],
+    "words": {
+     "3:110": "You are the best nation produced [as an example] for mankind. You enjoin what is right and forbid what is wrong and believe in Allah.",
+     "3:104": "And let there be [arising] from you a nation inviting to [all that is] good, enjoining what is right and forbidding what is wrong",
+     "9:71": "The believing men and believing women are allies of one another. They enjoin what is right and forbid what is wrong",
+     "22:41": "those who, if We give them authority in the land, establish prayer and give zakah and enjoin what is right and forbid what is wrong.",
+     "31:17": "O my son, establish prayer, enjoin what is right, forbid what is wrong, and be patient over what befalls you."
+    }
+   },
+   {
+    "label": "Whoever sees a wrong",
+    "say": [
+     {
+      "t": "Whoever sees an evil should change it with his hand; if he cannot, with his tongue; and if he cannot, with his heart, which is the weakest of faith, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sunan an-Nasa'i 5008"
+      ]
+     },
+     {
+      "t": "Scholars say this is no leave for private people to use violence, and that stopping a wrong must not cause a greater one.",
+      "refs": [],
+      "src": [
+       "96662",
+       "101639"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan an-Nasa'i 5008": "Whoever among you sees an evil, let him change it with his hand; if he cannot, then with his tongue; if he cannot, then with his heart- and that is the weakest of Faith."
+    }
+   },
+   {
+    "label": "When a people stop forbidding wrong",
+    "say": [
+     {
+      "t": "Wrong left alone harms everyone: the Prophet (ﷺ) compared it to a boat where, if some are left to make a hole, all are lost, and if they are stopped, all are safe.",
+      "refs": [
+       "Sahih al-Bukhari 2493"
+      ]
+     },
+     {
+      "t": "He warned people to command good and forbid evil, or Allah will soon send a punishment and not answer their calls.",
+      "refs": [
+       "Jami` at-Tirmidhi 2169"
+      ]
+     }
+    ],
+    "words": {
+     "5:79": "They used not to prevent one another from wrongdoing that they did. How wretched was that which they were doing.",
+     "5:78": "Cursed were those who disbelieved among the Children of Israel by the tongue of David and of Jesus, the son of Mary. That was because they disobeyed and [habitually] transgressed.",
+     "7:165": "We saved those who had forbidden evil and seized those who wronged, with a wretched punishment, because they were defiantly disobeying.",
+     "Sahih al-Bukhari 2493": "if the people in the upper part left the others do what they had suggested, all the people of the ship would be destroyed, but if they prevented them, both parties would be safe.",
+     "Jami` at-Tirmidhi 2169": "Either you command good and forbid evil, or Allah will soon send upon you a punishment from Him, then you will call upon Him, but He will not respond to you.",
+     "Jami` at-Tirmidhi 2168": "When the people see the wrongdoer and they do not take him by the hand, then soon Allah shall envelope you in a punishment from him."
+    }
+   },
+   {
+    "label": "Doing what you enjoin",
+    "say": [
+     {
+      "t": "Allah asks why people order righteousness and forget themselves, and says it is greatly hateful to Him that they say what they do not do.",
+      "refs": [
+       "2:44",
+       "61:2",
+       "61:3"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told of a man in the Fire who had told people to do good but did not do it.",
+      "refs": [
+       "Sahih al-Bukhari 3267"
+      ]
+     },
+     {
+      "t": "Scholars explain that the blame is for leaving the good, not for advising it.",
+      "refs": [],
+      "src": [
+       "217453"
+      ]
+     }
+    ],
+    "words": {
+     "2:44": "Do you order righteousness of the people and forget yourselves while you recite the Scripture? Then will you not reason?",
+     "61:2": "O you who have believed, why do you say what you do not do?",
+     "61:3": "Great is hatred in the sight of Allah that you say what you do not do.",
+     "Sahih al-Bukhari 3267": "Yes, I used to order you to do good deeds, but I did not do them myself, and I used to forbid you to do bad deeds, yet I used to do them myself."
+    }
+   },
+   {
+    "label": "With gentleness and wisdom",
+    "say": [
+     {
+      "t": "Correct people kindly: the Prophet (ﷺ) said kindness makes a thing more beautiful, and a thing without it is spoiled.",
+      "refs": [
+       "Sahih Muslim 2594a"
+      ]
+     },
+     {
+      "t": "When a Bedouin urinated in the mosque, he told people to leave him, and said they were sent to make things easy.",
+      "refs": [
+       "Sahih al-Bukhari 220"
+      ]
+     },
+     {
+      "t": "Musa and Harun were told to speak gently to Pharaoh.",
+      "refs": [
+       "20:44"
+      ]
+     }
+    ],
+    "words": {
+     "16:125": "Invite to the way of your Lord with wisdom and good instruction, and argue with them in a way that is best.",
+     "20:44": "And speak to him with gentle speech that perhaps he may be reminded or fear [Allah].",
+     "Sahih Muslim 2594a": "Kindness is not to be found in anything but that it adds to its beauty and it is not withdrawn from anything but it makes it defective.",
+     "Sahih al-Bukhari 220": "You have been sent to make things easy and not to make them difficult."
+    }
+   }
+  ]
+ },
+ {
+  "id": "jihad",
+  "opening": [
+   {
+    "t": "Allah permitted fighting to people being fought, because they were wronged, and said not to transgress.",
+    "refs": [
+     "22:39",
+     "2:190"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) said the mujahid is one who strives against his own soul.",
+    "refs": [
+     "Jami` at-Tirmidhi 1621"
+    ]
+   },
+   {
+    "t": "Scholars say war is for a ruler to command, never for private people.",
+    "refs": [],
+    "src": [
+     "69746"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Striving with wealth and life",
+    "say": [
+     {
+      "t": "Allah says true believers strive in His cause with their wealth and lives, which He has bought from them in return for Paradise.",
+      "refs": [
+       "49:15",
+       "9:111"
+      ]
+     },
+     {
+      "t": "Those who fight, who kill and are killed, rank above the able who stay behind, though He promises both the best reward.",
+      "refs": [
+       "9:111",
+       "4:95"
+      ]
+     },
+     {
+      "t": "Scholars say war is for a ruler to command, never for private people.",
+      "refs": [],
+      "src": [
+       "69746"
+      ]
+     }
+    ],
+    "words": {
+     "49:15": "The believers are only the ones who have believed in Allah and His Messenger and then doubt not but strive with their properties and their lives in the cause of Allah.",
+     "61:10": "O you who have believed, shall I guide you to a transaction that will save you from a painful punishment?",
+     "61:11": "you believe in Allah and His Messenger and strive in the cause of Allah with your wealth and your lives. That is best for you, if you should know.",
+     "9:111": "Allah has purchased from the believers their lives and their properties [in exchange] for that they will have Paradise. They fight in the cause of Allah, so they kill and are killed.",
+     "4:95": "Allah has preferred the mujahideen through their wealth and their lives over those who remain [behind], by degrees. And to both Allah has promised the best [reward]."
+    }
+   },
+   {
+    "label": "Why fighting was permitted",
+    "say": [
+     {
+      "t": "Allah permitted fighting to people who were wronged, being fought, and driven from their homes only for saying, \"Our Lord is Allah.\"",
+      "refs": [
+       "22:39",
+       "22:40"
+      ]
+     },
+     {
+      "t": "He enjoined it although they hated it, and told them to fight those who fight them, not to transgress, and to fight for the oppressed.",
+      "refs": [
+       "2:216",
+       "2:190",
+       "4:75"
+      ]
+     },
+     {
+      "t": "Scholars say war is for a ruler to command, never for private people.",
+      "refs": [],
+      "src": [
+       "69746"
+      ]
+     }
+    ],
+    "words": {
+     "22:39": "Permission [to fight] has been given to those who are being fought, because they were wronged.",
+     "22:40": "those who have been evicted from their homes without right - only because they say, \"Our Lord is Allah.\"",
+     "2:190": "Fight in the way of Allah those who fight you but do not transgress. Indeed. Allah does not like transgressors.",
+     "4:75": "And what is [the matter] with you that you fight not in the cause of Allah and [for] the oppressed among men, women, and children",
+     "2:216": "Fighting has been enjoined upon you while it is hateful to you. But perhaps you hate a thing and it is good for you"
+    }
+   },
+   {
+    "label": "Its rank among deeds",
+    "say": [
+     {
+      "t": "Asked about the best deed, the Prophet (ﷺ) named faith in Allah and His Messenger, then jihad in Allah's cause, then an accepted Hajj.",
+      "refs": [
+       "Sahih al-Bukhari 26"
+      ]
+     },
+     {
+      "t": "He said Allah guarantees Paradise to one who strives in His cause if he is killed, or a safe return home with reward and booty.",
+      "refs": [
+       "Sahih al-Bukhari 2787"
+      ]
+     },
+     {
+      "t": "Scholars say war is for a ruler to command, never for private people.",
+      "refs": [],
+      "src": [
+       "69746"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 26": "To believe in Allah and His Apostle (Muhammad). The questioner then asked, \"What is the next (in goodness)? He replied, \"To participate in Jihad (religious fighting) in Allah's Cause.\"",
+     "Sahih al-Bukhari 2787": "Allah guarantees that He will admit the Mujahid in His Cause into Paradise if he is killed, otherwise He will return him to his home safely with rewards and war booty.",
+     "Sahih al-Bukhari 2792": "A single endeavor (of fighting) in Allah's Cause in the forenoon or in the afternoon is better than the world and whatever is in it.",
+     "Sahih al-Bukhari 2785": "Instruct me as to such a deed as equals Jihad (in reward).\" He replied, \"I do not find such a deed.\""
+    }
+   },
+   {
+    "label": "Sincerity, restraint and the leader's command",
+    "say": [
+     {
+      "t": "Do not wish to meet the enemy, the Prophet (ﷺ) said, but be patient when you meet them.",
+      "refs": [
+       "Sahih al-Bukhari 3026"
+      ]
+     },
+     {
+      "t": "Asked about fighting for booty or fame, he said whoever fights for Allah's word to be supreme fights in His cause.",
+      "refs": [
+       "Sahih al-Bukhari 2810"
+      ]
+     },
+     {
+      "t": "He called the leader a shield whose orders are obeyed in battle.",
+      "refs": [
+       "Sunan an-Nasa'i 4196"
+      ]
+     },
+     {
+      "t": "Scholars say war is for a ruler to command, never for private people.",
+      "refs": [],
+      "src": [
+       "69746"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2810": "He who fights that Allah's Word (i.e. Islam) should be superior, fights in Allah's Cause.",
+     "Sahih al-Bukhari 3026": "Do not wish to meet the enemy, but when you meet face) the enemy, be patient.",
+     "Sunan an-Nasa'i 4196": "The Imam is like a shield whose orders should be obeyed when they (the Muslims) fight, and where they should seek protection."
+    }
+   },
+   {
+    "label": "Striving against the self",
+    "say": [
+     {
+      "t": "Striving against yourself is called jihad too: the Prophet (ﷺ) said the mujahid is one who strives against his own soul.",
+      "refs": [
+       "Jami` at-Tirmidhi 1621"
+      ]
+     },
+     {
+      "t": "Allah promises to guide those who strive for Him to His ways.",
+      "refs": [
+       "29:69"
+      ]
+     },
+     {
+      "t": "Scholars say the well-known words about returning from \"the lesser jihad to the greater jihad\" are not an authentic narration.",
+      "refs": [],
+      "src": [
+       "10455"
+      ]
+     }
+    ],
+    "words": {
+     "29:69": "And those who strive for Us - We will surely guide them to Our ways. And indeed, Allah is with the doers of good.",
+     "Jami` at-Tirmidhi 1621": "The Mujahid is one who strives against his own soul."
+    }
+   },
+   {
+    "label": "Other kinds of striving",
+    "say": [
+     {
+      "t": "Not all jihad is fighting: Allah told the Prophet (ﷺ) to strive against the disbelievers with the Quran.",
+      "refs": [
+       "25:52"
+      ]
+     },
+     {
+      "t": "The Prophet told a man who asked to join jihad, and whose parents were alive, to serve them.",
+      "refs": [
+       "Sahih al-Bukhari 3004"
+      ]
+     },
+     {
+      "t": "He told Aishah that for women the best jihad is an accepted Hajj, and he also named a word of justice to an oppressive ruler.",
+      "refs": [
+       "Sahih al-Bukhari 1520",
+       "Sunan Abi Dawud 4344"
+      ]
+     }
+    ],
+    "words": {
+     "25:52": "So do not obey the disbelievers, and strive against them with the Qur'an a great striving.",
+     "Sahih al-Bukhari 3004": "Are your parents alive?\" He replied in the affirmative. The Prophet (ﷺ) said to him, \"Then exert yourself in their service.\"",
+     "Sahih al-Bukhari 1520": "The best Jihad (for women) is Hajj Mabrur.",
+     "Sunan Abi Dawud 4344": "The best fighting (jihad) in the path of Allah is (to speak) a word of justice to an oppressive ruler."
     }
    }
   ]
@@ -284,7 +899,7 @@
       ]
      },
      {
-      "t": "Commanders were to offer Islam, then the jizya (a tax), and fight those who refused both.",
+      "t": "Commanders were to offer Islam, then the jizyah (a tax), and fight those who refused both.",
       "refs": [
        "Sahih Muslim 1731a"
       ]
@@ -375,9 +990,10 @@
       ]
      },
      {
-      "t": "Scholars differ on a ruler's other choices, among them execution and enslavement.",
-      "refs": [
-       "47:4"
+      "t": "Scholars mostly held that a ruler could also choose execution or enslavement; some forbade killing captives.",
+      "refs": [],
+      "src": [
+       "13241"
       ]
      },
      {
@@ -418,6 +1034,1564 @@
     "words": {
      "4:29": "do not kill yourselves [or one another]. Indeed, Allah is to you ever Merciful.",
      "Sahih Muslim 110c": "he who killed himself with anything Allah would torment him with that in the Fire of Hell."
+    }
+   }
+  ]
+ },
+ {
+  "id": "martyrdom",
+  "opening": [
+   {
+    "t": "Allah says those killed in His cause are alive with their Lord and provided for.",
+    "refs": [
+     "3:169"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) also counted as martyrs those who die of plague, by drowning or under a falling building, and a woman who dies while pregnant.",
+    "refs": [
+     "Sahih al-Bukhari 2829",
+     "Sunan Abi Dawud 3111"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Alive with their Lord",
+    "say": [
+     {
+      "t": "Never think of those killed in Allah's cause as dead, He says: they are alive with their Lord, provided for and rejoicing in His bounty.",
+      "refs": [
+       "3:169",
+       "3:170"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said their souls live in the bodies of green birds and eat the fruits of Paradise wherever they like.",
+      "refs": [
+       "Sahih Muslim 1887"
+      ]
+     },
+     {
+      "t": "Scholars say war is for a ruler to command, never for private people.",
+      "refs": [],
+      "src": [
+       "69746"
+      ]
+     }
+    ],
+    "words": {
+     "3:169": "And never think of those who have been killed in the cause of Allah as dead. Rather, they are alive with their Lord, receiving provision",
+     "3:170": "Rejoicing in what Allah has bestowed upon them of His bounty",
+     "2:154": "And do not say about those who are killed in the way of Allah, \"They are dead.\" Rather, they are alive, but you perceive [it] not.",
+     "Sahih Muslim 1887": "They eat the fruits of Paradise from wherever they like and then nestle in these chandeliers."
+    }
+   },
+   {
+    "label": "The martyr's reward",
+    "say": [
+     {
+      "t": "All the sins of a martyr are forgiven except debt, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih Muslim 1886a"
+      ]
+     },
+     {
+      "t": "He said the martyr is shown his place in Paradise, protected from the punishment of the grave, crowned with dignity, married to seventy-two wives of Paradise, and may intercede for seventy relatives.",
+      "refs": [
+       "Jami` at-Tirmidhi 1663"
+      ]
+     },
+     {
+      "t": "Scholars say war is for a ruler to command, never for private people.",
+      "refs": [],
+      "src": [
+       "69746"
+      ]
+     }
+    ],
+    "words": {
+     "4:69": "whoever obeys Allah and the Messenger - those will be with the ones upon whom Allah has bestowed favor of the prophets, the steadfast affirmers of truth, the martyrs and the righteous.",
+     "Sahih al-Bukhari 2817": "except a Mujahid who wishes to return to the world so that he may be martyred ten times because of the dignity he receives (from Allah).",
+     "Sahih Muslim 1886a": "All the sins of a Shahid (martyr) are forgiven except debt.",
+     "Jami` at-Tirmidhi 1663": "he is shown his place in Paradise, he is protected from punishment in the grave, secured from the greatest terror, the crown of dignity is placed upon his head"
+    }
+   },
+   {
+    "label": "Who counts as a martyr",
+    "say": [
+     {
+      "t": "Those who die of plague, a stomach disease, drowning, fire or a falling building are counted as martyrs, and so is a woman who dies while pregnant, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 2829",
+       "Sunan Abi Dawud 3111"
+      ]
+     },
+     {
+      "t": "He said the same of whoever is killed protecting his property, or over his religion, his life or his family.",
+      "refs": [
+       "Sahih al-Bukhari 2480",
+       "Jami` at-Tirmidhi 1421"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2829": "Five are regarded as martyrs: They are those who die because of plague, Abdominal disease, drowning or a falling building etc., and the martyrs in Allah's Cause.",
+     "Sahih Muslim 1915a": "One who is slain in the way of Allah is a martyr; one who dies in the way of Allah, is a martyr; one who dies of plague is a martyr",
+     "Sahih al-Bukhari 2480": "Whoever is killed while protecting his property then he is a martyr.",
+     "Jami` at-Tirmidhi 1421": "whoever is killed over his blood, then he is martyr, and whoever is killed over his family, then he is martyr.",
+     "Sunan Abi Dawud 3111": "one who is burnt to death is a martyr; who one is killed by a building falling on him is a martyr; and a woman who dies while pregnant is a martyr."
+    }
+   },
+   {
+    "label": "Sincerity, and asking for it",
+    "say": [
+     {
+      "t": "Whoever sincerely asks for martyrdom is ranked among the martyrs even if he dies in his bed, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih Muslim 1909"
+      ]
+     },
+     {
+      "t": "Asked about fighting for booty or fame, he said whoever fights for Allah's word to be supreme fights in His cause.",
+      "refs": [
+       "Sahih al-Bukhari 2810"
+      ]
+     },
+     {
+      "t": "Yet Allah forbids ending one's own life.",
+      "refs": [
+       "4:29"
+      ],
+      "src": [
+       "217995",
+       "182716"
+      ]
+     },
+     {
+      "t": "Scholars say war is for a ruler to command, never for private people.",
+      "refs": [],
+      "src": [
+       "69746"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1909": "Who sought martyrdom with sincerity will be ranked by Allah among the martyrs even if he died on his bed.",
+     "Sahih al-Bukhari 2810": "He who fights that Allah's Word (i.e. Islam) should be superior, fights in Allah's Cause.",
+     "4:29": "And do not kill yourselves [or one another]. Indeed, Allah is to you ever Merciful."
+    }
+   }
+  ]
+ },
+ {
+  "id": "no-compulsion",
+  "opening": [
+   {
+    "t": "Allah says there shall be no compulsion in the religion, for the right course has become clear from the wrong.",
+    "refs": [
+     "2:256"
+    ]
+   },
+   {
+    "t": "He asked the Prophet (ﷺ) whether he would compel people to become believers.",
+    "refs": [
+     "10:99"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "No compulsion in religion",
+    "say": [
+     {
+      "t": "Allah says there shall be no compulsion in the religion, for the right course has become clear from the wrong.",
+      "refs": [
+       "2:256"
+      ]
+     },
+     {
+      "t": "That verse came, Ibn Abbas said, when Banu an-Nadir were expelled and the Ansar would not leave behind their children, who had been raised as Jews.",
+      "refs": [
+       "Sunan Abi Dawud 2682"
+      ]
+     },
+     {
+      "t": "Allah asked the Prophet (ﷺ) whether he would compel people to become believers.",
+      "refs": [
+       "10:99"
+      ]
+     }
+    ],
+    "words": {
+     "2:256": "There shall be no compulsion in [acceptance of] the religion. The right course has become clear from the wrong.",
+     "10:99": "Then, [O Muhammad], would you compel the people in order that they become believers?",
+     "11:28": "should we force it upon you while you are averse to it?",
+     "Sunan Abi Dawud 2682": "They said: We shall not leave our children. So Allah the Exalted revealed; \"Let there be no compulsion in religion. Truth stands out clear from error.\""
+    }
+   },
+   {
+    "label": "To you your religion",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) was told to say, \"For you is your religion, and for me is my religion.\"",
+      "refs": [
+       "109:6"
+      ]
+     },
+     {
+      "t": "Whoever wills may believe and whoever wills may disbelieve, Allah told him to say, with a warning of the Fire for wrongdoers.",
+      "refs": [
+       "18:29"
+      ]
+     },
+     {
+      "t": "Whoever is guided is guided for the good of his own soul.",
+      "refs": [
+       "10:108"
+      ]
+     }
+    ],
+    "words": {
+     "109:6": "For you is your religion, and for me is my religion.",
+     "18:29": "whoever wills - let him believe; and whoever wills - let him disbelieve.\" Indeed, We have prepared for the wrongdoers a fire whose walls will surround them.",
+     "10:108": "whoever is guided is only guided for [the benefit of] his soul, and whoever goes astray only goes astray [in violation] against it. And I am not over you a manager."
+    }
+   },
+   {
+    "label": "The Messenger's task is to convey",
+    "say": [
+     {
+      "t": "The task was to remind and convey, not to control: Allah told the Prophet (ﷺ) that he was only a reminder, and was neither a controller nor a tyrant over people.",
+      "refs": [
+       "88:21",
+       "88:22",
+       "50:45"
+      ]
+     },
+     {
+      "t": "If they turned away, only clear notification was his duty.",
+      "refs": [
+       "42:48",
+       "16:82"
+      ]
+     }
+    ],
+    "words": {
+     "88:21": "So remind, [O Muhammad]; you are only a reminder.",
+     "88:22": "You are not over them a controller.",
+     "50:45": "you are not over them a tyrant. But remind by the Qur'an whoever fears My threat.",
+     "42:48": "We have not sent you, [O Muhammad], over them as a guardian; upon you is only [the duty of] notification.",
+     "16:82": "But if they turn away, [O Muhammad] - then only upon you is [responsibility for] clear notification."
+    }
+   },
+   {
+    "label": "Guidance belongs to Allah",
+    "say": [
+     {
+      "t": "Guiding hearts belongs to Allah: He told the Prophet (ﷺ) that he did not guide whomever he liked, but that Allah guides whom He wills.",
+      "refs": [
+       "28:56"
+      ]
+     },
+     {
+      "t": "Their guidance was not his responsibility, He said.",
+      "refs": [
+       "2:272"
+      ]
+     }
+    ],
+    "words": {
+     "28:56": "you do not guide whom you like, but Allah guides whom He wills. And He is most knowing of the [rightly] guided.",
+     "2:272": "Not upon you, [O Muhammad], is [responsibility for] their guidance, but Allah guides whom He wills."
+    }
+   },
+   {
+    "label": "Safety and fairness for those not fighting you",
+    "say": [
+     {
+      "t": "Allah does not forbid kindness and justice toward those who do not fight you over religion or drive you from your homes, and He loves those who are just.",
+      "refs": [
+       "60:8"
+      ]
+     },
+     {
+      "t": "If a polytheist seeks protection, He says to grant it so that he may hear His words, then bring him to a place of safety.",
+      "refs": [
+       "9:6"
+      ]
+     }
+    ],
+    "words": {
+     "9:6": "if any one of the polytheists seeks your protection, then grant him protection so that he may hear the words of Allah. Then deliver him to his place of safety.",
+     "60:8": "Allah does not forbid you from those who do not fight you because of religion and do not expel you from your homes - from being righteous toward them and acting justly toward them."
+    }
+   }
+  ]
+ },
+ {
+  "id": "apostasy",
+  "opening": [
+   {
+    "t": "Allah warns that whoever leaves Islam and dies in disbelief loses all good deeds, yet He forgives those who repent.",
+    "refs": [
+     "2:217",
+     "3:89"
+    ]
+   },
+   {
+    "t": "One forced to deny the faith while the heart believes is excepted.",
+    "refs": [
+     "16:106"
+    ]
+   },
+   {
+    "t": "Narrations name a death penalty, which scholars say is only for a court and ruler.",
+    "refs": [
+     "Sahih al-Bukhari 6922",
+     "Sahih al-Bukhari 6878"
+    ],
+    "src": [
+     "126938",
+     "12461"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "What the Quran says of turning back",
+    "say": [
+     {
+      "t": "Allah says that whoever leaves the faith and dies a disbeliever loses all good deeds and stays in the Fire.",
+      "refs": [
+       "2:217"
+      ]
+     },
+     {
+      "t": "Those He says He will never forgive are people who turned back again and again and then grew in disbelief.",
+      "refs": [
+       "4:137"
+      ]
+     },
+     {
+      "t": "The loss He names is for those who die in disbelief.",
+      "refs": [
+       "2:217"
+      ]
+     }
+    ],
+    "words": {
+     "5:54": "whoever of you should revert from his religion - Allah will bring forth [in place of them] a people He will love and who will love Him",
+     "2:217": "whoever of you reverts from his religion [to disbelief] and dies while he is a disbeliever - for those, their deeds have become worthless in this world and the Hereafter",
+     "4:137": "Indeed, those who have believed then disbelieved, then believed, then disbelieved, and then increased in disbelief - never will Allah forgive them, nor will He guide them to a way.",
+     "47:25": "those who reverted back [to disbelief] after guidance had become clear to them - Satan enticed them and prolonged hope for them.",
+     "3:86": "How shall Allah guide a people who disbelieved after their belief and had witnessed that the Messenger is true and clear signs had come to them?"
+    }
+   },
+   {
+    "label": "Forced, while the heart believes",
+    "say": [
+     {
+      "t": "Someone who is forced to renounce the faith, while the heart stays sure of it, is excepted from Allah's warning.",
+      "refs": [
+       "16:106"
+      ]
+     },
+     {
+      "t": "The wrath and the great punishment are for those who willingly open their hearts to disbelief.",
+      "refs": [
+       "16:106"
+      ]
+     }
+    ],
+    "words": {
+     "16:106": "Whoever disbelieves in Allah after his belief... except for one who is forced [to renounce his religion] while his heart is secure in faith."
+    }
+   },
+   {
+    "label": "The narrations on its penalty",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) named leaving Islam among three cases where a Muslim's life may be taken; one wording adds leaving the Muslims, another waging war.",
+      "refs": [
+       "Sahih al-Bukhari 6878",
+       "Sunan an-Nasa'i 4048"
+      ]
+     },
+     {
+      "t": "Ibn Abbas, objecting to a burning, reported his words: whoever changes his religion, kill him.",
+      "refs": [
+       "Sahih al-Bukhari 6922"
+      ]
+     },
+     {
+      "t": "Most scholars say one must first be asked to repent.",
+      "refs": [],
+      "src": [
+       "14231"
+      ]
+     },
+     {
+      "t": "Scholars say it is for a court and ruler, never for private people.",
+      "refs": [],
+      "src": [
+       "126938",
+       "20327"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6878": "The blood of a Muslim who confesses that none has the right to be worshipped but Allah and that I am His Apostle, cannot be shed except in three cases",
+     "Sahih al-Bukhari 6922": "I would have killed them according to the statement of Allah's Messenger (ﷺ), 'Whoever changed his Islamic religion, then kill him.'",
+     "Sunan an-Nasa'i 4048": "a man who left Islam and waged war against Allah, the Might and Sublime, and His Messenger, who should be killed, or crucified, or banished from the land."
+    }
+   },
+   {
+    "label": "Cases from the Prophet's time",
+    "say": [
+     {
+      "t": "A man who regretted leaving Islam was sent word of forgiveness and returned.",
+      "refs": [
+       "Sunan an-Nasa'i 4068"
+      ]
+     },
+     {
+      "t": "Ibn Abi Sarh was ordered killed, then given protection when he repented.",
+      "refs": [
+       "Sunan Abi Dawud 4358"
+      ],
+      "src": [
+       "217153"
+      ]
+     },
+     {
+      "t": "A Bedouin who wanted his pledge cancelled left Madinah.",
+      "refs": [
+       "Sahih al-Bukhari 7211"
+      ]
+     },
+     {
+      "t": "Muadh, a Companion, called for one man's death as Allah's and His Messenger's verdict, when he refused to repent.",
+      "refs": [
+       "Sahih al-Bukhari 7157",
+       "Sunan Abi Dawud 4356"
+      ]
+     },
+     {
+      "t": "Scholars say that is for rulers, never private people.",
+      "refs": [],
+      "src": [
+       "126938",
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan an-Nasa'i 4068": "Verily, Allah is Oft-Forgiving, Most Merciful' was revealed. So he sent word to him, and he accepted Islam",
+     "Sahih al-Bukhari 7211": "\"O Allah's Messenger (ﷺ)! Cancel my Pledge.\" But the Prophet (ﷺ) refused. The bedouin finally went out (of Medina)",
+     "Sunan Abi Dawud 4358": "The Messenger of Allah (ﷺ) commanded to kill him on the day of Conquest (of Mecca). Uthman ibn Affan sought protection for him. The Messenger of Allah (ﷺ) gave him protection.",
+     "Sahih al-Bukhari 7157": "\"He embraced Islam and then reverted back to Judaism.\" Mu`adh said, \"I will not sit down unless you kill him (as it is) the verdict of Allah and His Apostle.",
+     "Sunan Abi Dawud 4356": "He invited him to repent for twenty days or about so. Muadh then came and invited him (to embrace Islam) but he refused."
+    }
+   },
+   {
+    "label": "The door of repentance",
+    "say": [
+     {
+      "t": "The way back is open.",
+      "refs": [
+       "3:89",
+       "8:38"
+      ]
+     },
+     {
+      "t": "Allah makes an exception for those who repent and put themselves right, for He is Forgiving and Merciful.",
+      "refs": [
+       "3:89"
+      ]
+     },
+     {
+      "t": "If disbelievers stop, He says, what is past will be forgiven; the warning is for those who go back to hostility.",
+      "refs": [
+       "8:38"
+      ]
+     }
+    ],
+    "words": {
+     "3:89": "Except for those who repent after that and correct themselves. For indeed, Allah is Forgiving and Merciful.",
+     "8:38": "Say to those who have disbelieved [that] if they cease, what has previously occurred will be forgiven for them."
+    }
+   },
+   {
+    "label": "Belief is not compelled",
+    "say": [
+     {
+      "t": "Allah says there is to be no compulsion in accepting the religion, for the right way has become clear from the wrong.",
+      "refs": [
+       "2:256"
+      ]
+     },
+     {
+      "t": "The truth is from your Lord: whoever wills, let him believe, and whoever wills, let him disbelieve.",
+      "refs": [
+       "18:29"
+      ]
+     },
+     {
+      "t": "He also warns of a fire prepared for the wrongdoers.",
+      "refs": [
+       "18:29"
+      ]
+     }
+    ],
+    "words": {
+     "2:256": "There shall be no compulsion in [acceptance of] the religion. The right course has become clear from the wrong.",
+     "18:29": "The truth is from your Lord, so whoever wills - let him believe; and whoever wills - let him disbelieve.\" Indeed, We have prepared for the wrongdoers a fire"
+    }
+   }
+  ]
+ },
+ {
+  "id": "prescribed-punishments",
+  "opening": [
+   {
+    "t": "The Quran names penalties such as cutting the hand for theft, and lashes for unlawful sex by the unmarried and for false accusation.",
+    "refs": [
+     "5:38",
+     "24:2",
+     "24:4"
+    ]
+   },
+   {
+    "t": "Allah turns in forgiveness to whoever repents and reforms.",
+    "refs": [
+     "5:39"
+    ]
+   },
+   {
+    "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+    "refs": [],
+    "src": [
+     "12461"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The penalties the Quran names",
+    "say": [
+     {
+      "t": "Allah names cutting the hand for theft, a hundred lashes for unmarried people guilty of sexual relations, and eighty for accusing chaste women without four witnesses.",
+      "refs": [
+       "5:38",
+       "24:2",
+       "24:4"
+      ]
+     },
+     {
+      "t": "For waging war on Him and His Messenger and spreading corruption, He names killing, crucifixion, cutting hands and feet on opposite sides, or exile.",
+      "refs": [
+       "5:33"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "5:38": "[As for] the thief, the male and the female, amputate their hands in recompense for what they committed as a deterrent [punishment] from Allah.",
+     "24:2": "The [unmarried] woman or [unmarried] man found guilty of sexual intercourse - lash each one of them with a hundred lashes",
+     "24:4": "And those who accuse chaste women and then do not produce four witnesses - lash them with eighty lashes and do not accept from them testimony ever after.",
+     "5:33": "the penalty for those who wage war against Allah and His Messenger and strive upon earth [to cause] corruption is none but that they be killed or crucified"
+    }
+   },
+   {
+    "label": "Proof and conditions",
+    "say": [
+     {
+      "t": "Allah says slanderers who do not produce four witnesses are the liars in His sight.",
+      "refs": [
+       "24:13"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) turned away from a man until he had confessed unlawful sex four times, asked if he was mad and if he was married, and then ordered him stoned to death.",
+      "refs": [
+       "Sahih al-Bukhari 6820"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "24:13": "Why did they [who slandered] not produce for it four witnesses? And when they do not produce the witnesses, then it is they, in the sight of Allah, who are the liars.",
+     "Sahih al-Bukhari 6820": "\"Are you mad?\" He said \"No.\" He said, \"Are you married?\" He said, \"Yes.\" Then the Prophet (ﷺ) ordered that he be stoned to death",
+     "Sahih al-Bukhari 6789": "The hand should be cut off for stealing something that is worth a quarter of a Dinar or more.",
+     "Sunan Abi Dawud 4403": "There are three (persons) whose actions are not recorded: a sleeper till he awakes, a boy till he reaches puberty, and a lunatic till he comes to reason."
+    }
+   },
+   {
+    "label": "Turning away, concealing and pardoning",
+    "say": [
+     {
+      "t": "When Maiz came to confess adultery, the Prophet (ﷺ) told him to go back, ask Allah's forgiveness and repent.",
+      "refs": [
+       "Sahih Muslim 1695a"
+      ]
+     },
+     {
+      "t": "He was stoned to death after confessing a fourth time.",
+      "refs": [
+       "Sahih Muslim 1695a"
+      ]
+     },
+     {
+      "t": "The Prophet also said to forgive penalties among yourselves, since any that he heard of must be carried out.",
+      "refs": [
+       "Sunan Abi Dawud 4376"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6824": "Probably you have only kissed (the lady), or winked, or looked at her?",
+     "Sahih al-Bukhari 6823": "Haven't you prayed with us?' He said, \"Yes.\" The Prophet (ﷺ) said, \"Allah has forgiven your sin.\"",
+     "Sunan Abi Dawud 4376": "Forgive the infliction of prescribed penalties among yourselves, for any prescribed penalty of which I hear must be carried out.",
+     "Jami` at-Tirmidhi 1428": "They mentioned to the Messenger of Allah (ﷺ), that he ran upon feeling the rocks at the time of death. So the Messenger of Allah (ﷺ) said: 'Why didn't you leave him?",
+     "Sahih Muslim 1695a": "Woe be upon you, go back, ask forgiveness of Allah and turn to Him in repentance.",
+     "Sunan Ibn Majah 2595": "I give my upper wrap to him in charity.” The Messenger of Allah (ﷺ) said: “Why did you not give it to him before you brought him to me?”"
+    }
+   },
+   {
+    "label": "One law for noble and weak",
+    "say": [
+     {
+      "t": "The law is one for all: when Usamah spoke up for a woman who had stolen, the Prophet (ﷺ) said earlier people were destroyed for punishing the poor and forgiving the rich.",
+      "refs": [
+       "Sahih al-Bukhari 6787"
+      ]
+     },
+     {
+      "t": "He swore that he would cut off the hand of his own daughter Fatimah if she stole.",
+      "refs": [
+       "Sahih al-Bukhari 6787"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6787": "The people before you were destroyed because they used to inflict the legal punishments on the poor and forgive the rich."
+    }
+   },
+   {
+    "label": "Repentance and expiation",
+    "say": [
+     {
+      "t": "Allah turns in forgiveness to whoever repents after wrongdoing and reforms.",
+      "refs": [
+       "5:39"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said the legal punishment expiates the sin, and if Allah screens someone, it is for Him to excuse or punish.",
+      "refs": [
+       "Sahih al-Bukhari 6784"
+      ]
+     },
+     {
+      "t": "Of a woman stoned to death for adultery, he said her repentance was enough for seventy.",
+      "refs": [
+       "Sahih Muslim 1696a"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "5:39": "But whoever repents after his wrongdoing and reforms, indeed, Allah will turn to him in forgiveness.",
+     "5:34": "Except for those who return [repenting] before you apprehend them. And know that Allah is Forgiving and Merciful.",
+     "24:5": "Except for those who repent thereafter and reform, for indeed, Allah is Forgiving and Merciful.",
+     "Sahih al-Bukhari 6784": "whoever commits something of such sins and receives the legal punishment for it, that will be considered as the expiation for that sin",
+     "Sahih Muslim 1696a": "She has made such a repentance that if it were to be divided among seventy men of Medina, it would be enough.",
+     "Sahih al-Bukhari 6780": "Do not curse him, for by Allah, I know for he loves Allah and His Apostle."
+    }
+   }
+  ]
+ },
+ {
+  "id": "retaliation-and-pardon",
+  "opening": [
+   {
+    "t": "Allah prescribed legal retribution for those murdered, and the victim's family may instead pardon or take blood money.",
+    "refs": [
+     "2:178",
+     "Sunan Ibn Majah 2624"
+    ]
+   },
+   {
+    "t": "He says whoever pardons and makes reconciliation has his reward from Him.",
+    "refs": [
+     "42:40"
+    ]
+   },
+   {
+    "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+    "refs": [],
+    "src": [
+     "8980"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Retribution prescribed, and life in it",
+    "say": [
+     {
+      "t": "Allah prescribed legal retribution for murder, the free for the free, the slave for the slave, the female for the female, and said it saves lives.",
+      "refs": [
+       "2:178",
+       "2:179"
+      ]
+     },
+     {
+      "t": "For an earlier people He ordained an eye for an eye, and said that giving up that right is an expiation.",
+      "refs": [
+       "5:45"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "8980"
+      ]
+     }
+    ],
+    "words": {
+     "2:178": "prescribed for you is legal retribution for those murdered - the free for the free, the slave for the slave, and the female for the female.",
+     "2:179": "And there is for you in legal retribution [saving of] life, O you [people] of understanding, that you may become righteous.",
+     "5:45": "But whoever gives [up his right as] charity, it is an expiation for him."
+    }
+   },
+   {
+    "label": "Pardon, and its reward with Allah",
+    "say": [
+     {
+      "t": "A wrong may be repaid with its like, but whoever pardons and makes reconciliation has his reward from Allah, He says.",
+      "refs": [
+       "42:40"
+      ]
+     },
+     {
+      "t": "Whenever a case of retaliation was brought to the Prophet (ﷺ), Anas said, the Prophet urged pardon.",
+      "refs": [
+       "Sunan Abi Dawud 4497"
+      ]
+     },
+     {
+      "t": "The Prophet also said Allah increases the honor of one who forgives.",
+      "refs": [
+       "Sahih Muslim 2588"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "8980"
+      ]
+     }
+    ],
+    "words": {
+     "42:40": "And the retribution for an evil act is an evil one like it, but whoever pardons and makes reconciliation - his reward is [due] from Allah.",
+     "42:43": "And whoever is patient and forgives - indeed, that is of the matters [requiring] determination.",
+     "Sunan Abi Dawud 4497": "some dispute which involved retaliation was brought to him but he commanded regarding it for remission.",
+     "Sahih Muslim 2588": "no one forgives another except that Allah increases his honor"
+    }
+   },
+   {
+    "label": "The family's choice, and blood money",
+    "say": [
+     {
+      "t": "A victim's relative may have the killer killed or demand blood money, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sunan Ibn Majah 2624"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "8980"
+      ]
+     },
+     {
+      "t": "Killing a believer by mistake is different: Allah requires freeing a believing slave or, failing that, two months' unbroken fasting, and paying the family unless they forgo it or are at war with you.",
+      "refs": [
+       "4:92"
+      ]
+     }
+    ],
+    "words": {
+     "4:92": "whoever kills a believer by mistake - then the freeing of a believing slave and a compensation payment presented to the deceased's family [is required] unless they give [up their right as] charity.",
+     "Sahih al-Bukhari 2703": "Later the relatives of the girl agreed and forgave her.",
+     "Sunan Ibn Majah 2624": "If a person's relative is killed, he has the choice of two things: He may either have the killer killed, or he may demand the blood money."
+    }
+   },
+   {
+    "label": "No more than the like of it",
+    "say": [
+     {
+      "t": "If you punish, do so with no more than the like of the harm done to you, Allah says, and patience is better.",
+      "refs": [
+       "16:126"
+      ]
+     },
+     {
+      "t": "When someone is killed unjustly, his heir is given authority, but he must not exceed the limits in taking life.",
+      "refs": [
+       "17:33"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "8980"
+      ]
+     }
+    ],
+    "words": {
+     "17:33": "And whoever is killed unjustly - We have given his heir authority, but let him not exceed limits in [the matter of] taking life.",
+     "16:126": "if you punish [an enemy, O believers], punish with an equivalent of that with which you were harmed. But if you are patient - it is better for those who are patient."
+    }
+   }
+  ]
+ },
+ {
+  "id": "sanctity-of-life",
+  "opening": [
+   {
+    "t": "Allah decreed upon the Children of Israel that whoever kills a soul, unless for a soul or for corruption in the land, is as if he had killed all mankind, and whoever saves one is as if he had saved all mankind.",
+    "refs": [
+     "5:32"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "One life as all mankind",
+    "say": [
+     {
+      "t": "Allah decreed upon the Children of Israel that killing a soul, unless for a soul or for corruption in the land, is like killing all mankind, and saving one is like saving all.",
+      "refs": [
+       "5:32"
+      ]
+     },
+     {
+      "t": "He forbids taking a life He has made sacred, except by right.",
+      "refs": [
+       "17:33"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "5:32": "whoever kills a soul unless for a soul or for corruption [done] in the land - it is as if he had slain mankind entirely.",
+     "17:33": "And do not kill the soul which Allah has forbidden, except by right."
+    }
+   },
+   {
+    "label": "The weight of unlawful killing",
+    "say": [
+     {
+      "t": "Allah warns that whoever kills a believer on purpose has Hell as his recompense, to abide there eternally, with His anger and His curse.",
+      "refs": [
+       "4:93"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said bloodshed is judged first on the Day of Resurrection, and the end of the world is less to Allah than killing a Muslim.",
+      "refs": [
+       "Sahih al-Bukhari 6864",
+       "Sunan an-Nasa'i 3987"
+      ]
+     },
+     {
+      "t": "Most scholars hold that a killer who sincerely repents can still be forgiven.",
+      "refs": [
+       "25:68",
+       "25:70"
+      ],
+      "src": [
+       "182945",
+       "18"
+      ]
+     }
+    ],
+    "words": {
+     "4:93": "But whoever kills a believer intentionally - his recompense is Hell, wherein he will abide eternally, and Allah has become angry with him and has cursed him",
+     "Sahih al-Bukhari 6864": "The first cases to be decided among the people (on the Day of Resurrection) will be those of blood-shed.",
+     "Sahih al-Bukhari 6862": "A faithful believer remains at liberty regarding his religion unless he kills somebody unlawfully.",
+     "Sahih al-Bukhari 2766": "To join others in worship along with Allah, to practice sorcery, to kill the life which Allah has forbidden except for a just cause, (according to Islamic law)",
+     "Sunan an-Nasa'i 3987": "The extinction of the whole world is less significant before Allah than killing a Muslim man.",
+     "25:68": "And those who do not invoke with Allah another deity or kill the soul which Allah has forbidden [to be killed], except by right",
+     "25:70": "Except for those who repent, believe and do righteous work. For them Allah will replace their evil deeds with good."
+    }
+   },
+   {
+    "label": "Blood, wealth and honour are sacred",
+    "say": [
+     {
+      "t": "A Muslim's blood, wealth and honor are sacred to other Muslims, the Prophet (ﷺ) said, and none of them should even point a weapon at another.",
+      "refs": [
+       "Sunan Ibn Majah 3933",
+       "Sahih al-Bukhari 7072"
+      ]
+     },
+     {
+      "t": "He named three cases where a Muslim's blood may be shed: retribution for murder, a married person's adultery, and leaving Islam and the Muslims.",
+      "refs": [
+       "Sahih al-Bukhari 6878"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Ibn Majah 3933": "The whole of the Muslim is sacred to his fellow Muslim, his blood, his wealth and his honor.",
+     "Sahih al-Bukhari 1739": "Your blood, your properties, and your honor are sacred to one another like the sanctity of this day of yours",
+     "Sahih al-Bukhari 6878": "cannot be shed except in three cases: In Qisas for murder, a married person who commits illegal sexual intercourse and the one who reverts from Islam (apostate) and leaves the Muslims.",
+     "Sahih al-Bukhari 7072": "None of you should point out towards his Muslim brother with a weapon, for he does not know, Satan may tempt him to hit him"
+    }
+   },
+   {
+    "label": "The life of one under covenant",
+    "say": [
+     {
+      "t": "Whoever kills a person who has a treaty with the Muslims will not smell the scent of Paradise, though it is perceived from a distance of forty years, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 3166"
+      ]
+     },
+     {
+      "t": "Scholars explain that this protects non-Muslims who live among Muslims or visit them under a promise of safety.",
+      "refs": [],
+      "src": [
+       "132520"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 3166": "Whoever killed a person having a treaty with the Muslims, shall not smell the smell of Paradise though its smell is perceived from a distance of forty years."
+    }
+   },
+   {
+    "label": "Your own life and your children's",
+    "say": [
+     {
+      "t": "Your own life is protected too: Allah says not to kill yourselves, and that He is ever Merciful to you.",
+      "refs": [
+       "4:29"
+      ]
+     },
+     {
+      "t": "He forbids killing children out of poverty or fear of it, because He provides for them and for you.",
+      "refs": [
+       "17:31",
+       "6:151"
+      ]
+     }
+    ],
+    "words": {
+     "4:29": "And do not kill yourselves [or one another]. Indeed, Allah is to you ever Merciful.",
+     "17:31": "And do not kill your children for fear of poverty. We provide for them and for you. Indeed, their killing is ever a great sin.",
+     "6:151": "do not kill your children out of poverty; We will provide for you and them."
+    }
+   },
+   {
+    "label": "No killing on suspicion",
+    "say": [
+     {
+      "t": "Asked if a man who finds his wife with someone should kill him, the Prophet (ﷺ) said no.",
+      "refs": [
+       "Sahih Muslim 1498a"
+      ]
+     },
+     {
+      "t": "Asked if the husband should give the man time until he brings four witnesses, he said yes.",
+      "refs": [
+       "Sunan Abi Dawud 4533"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "101972"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1498a": "tell me if a man finds his wife with another person, should he kill him? Allah's Messenger (ﷺ) said: No.",
+     "24:4": "And those who accuse chaste women and then do not produce four witnesses - lash them with eighty lashes and do not accept from them testimony ever after.",
+     "Sunan Abi Dawud 4533": "What do you think if I find with my wife a man; should I give him some time until I bring four witnesses?\" He said: \"Yes\"."
+    }
+   }
+  ]
+ },
+ {
+  "id": "people-of-lut",
+  "opening": [
+   {
+    "t": "Lut told his people that approaching men with desire instead of women was an immorality, and Allah rained stones on them.",
+    "refs": [
+     "7:80",
+     "7:81",
+     "7:84"
+    ]
+   },
+   {
+    "t": "Allah tells those who have wronged themselves not to despair of His mercy.",
+    "refs": [
+     "39:53"
+    ]
+   },
+   {
+    "t": "Scholars say the act is condemned, not a feeling that is not acted on.",
+    "refs": [],
+    "src": [
+     "7491"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Lūṭ's call and what he condemned",
+    "say": [
+     {
+      "t": "Lut condemned his people for approaching men with desire instead of women, calling it an immorality no people before them had committed.",
+      "refs": [
+       "7:80",
+       "7:81"
+      ]
+     },
+     {
+      "t": "He also blamed them for obstructing the road and doing evil in their gatherings.",
+      "refs": [
+       "29:29"
+      ]
+     },
+     {
+      "t": "Allah forgives what whispers in the heart unless it is acted on or spoken.",
+      "refs": [
+       "Sahih al-Bukhari 2528"
+      ],
+      "src": [
+       "7491"
+      ]
+     },
+     {
+      "t": "Scholars say no private person may harm anyone over this.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "7:80": "Do you commit such immorality as no one has preceded you with from among the worlds?",
+     "7:81": "Indeed, you approach men with desire, instead of women. Rather, you are a transgressing people.",
+     "29:29": "Indeed, you approach men and obstruct the road and commit in your meetings [every] evil.",
+     "26:165": "Do you approach males among the worlds",
+     "Sahih al-Bukhari 2528": "Allah has accepted my invocation to forgive what whispers in the hearts of my followers, unless they put it to action or utter it."
+    }
+   },
+   {
+    "label": "The guests and the people's answer",
+    "say": [
+     {
+      "t": "When angels came to Lut as guests, his people rushed to him and demanded them, and he told them to fear Allah and not disgrace him.",
+      "refs": [
+       "11:77",
+       "11:78",
+       "54:37"
+      ]
+     },
+     {
+      "t": "He said, \"these are my daughters; they are purer for you.\"",
+      "refs": [
+       "11:78"
+      ]
+     },
+     {
+      "t": "Scholars explain that he meant the women of his people, the mates Allah had created for them.",
+      "refs": [
+       "26:166"
+      ],
+      "src": [
+       "145516"
+      ]
+     }
+    ],
+    "words": {
+     "11:77": "he was anguished for them and felt for them great discomfort and said, \"This is a trying day.\"",
+     "11:78": "O my people, these are my daughters; they are purer for you. So fear Allah and do not disgrace me concerning my guests.",
+     "7:82": "Evict them from your city! Indeed, they are men who keep themselves pure.",
+     "54:37": "And they had demanded from him his guests, but We obliterated their eyes, [saying], \"Taste My punishment and warning.\"",
+     "26:166": "And leave what your Lord has created for you as mates? But you are a people transgressing."
+    }
+   },
+   {
+    "label": "Their end, and who was saved",
+    "say": [
+     {
+      "t": "Allah saved Lut and his family, except his wife, who remained with the evildoers.",
+      "refs": [
+       "7:83"
+      ]
+     },
+     {
+      "t": "He turned the city upside down and rained stones of hard clay upon them.",
+      "refs": [
+       "15:74"
+      ]
+     },
+     {
+      "t": "He makes the wife of Lut an example of those who disbelieved: being married to a righteous servant of His did not avail her.",
+      "refs": [
+       "66:10"
+      ]
+     },
+     {
+      "t": "Scholars say no private person may harm anyone over this.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "7:84": "And We rained upon them a rain [of stones]. Then see how was the end of the criminals.",
+     "7:83": "So We saved him and his family, except for his wife; she was of those who remained [with the evildoers].",
+     "11:81": "So set out with your family during a portion of the night and let not any among you look back - except your wife; indeed, she will be struck by that which strikes them.",
+     "15:74": "And We made the highest part [of the city] its lowest and rained upon them stones of hard clay.",
+     "66:10": "They were under two of Our righteous servants but betrayed them, so those prophets did not avail them from Allah at all, and it was said, \"Enter the Fire with those who enter.\""
+    }
+   },
+   {
+    "label": "The narrations about their deed",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said a man should not lie with a man under one covering, nor a woman with a woman, nor should they see each other's private parts.",
+      "refs": [
+       "Sahih Muslim 338a"
+      ]
+     },
+     {
+      "t": "In a narration that some grade weak, he said that what he feared most from his people was the behavior of the people of Lut.",
+      "refs": [
+       "Jami` at-Tirmidhi 1457"
+      ]
+     },
+     {
+      "t": "Scholars say no private person may harm anyone over this.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 338a": "a man should not lie with another man under one covering, and a woman should not lie with another woman under one covering.",
+     "Jami` at-Tirmidhi 1457": "What I fear most from my Ummah is the behavior of the people of Lut."
+    }
+   },
+   {
+    "label": "The door of repentance",
+    "say": [
+     {
+      "t": "No one is shut out: Allah tells those who have wronged themselves by sinning not to despair of His mercy, for He forgives all sins, and He is the Forgiving, the Merciful.",
+      "refs": [
+       "39:53"
+      ]
+     }
+    ],
+    "words": {
+     "39:53": "do not despair of the mercy of Allah. Indeed, Allah forgives all sins. Indeed, it is He who is the Forgiving, the Merciful."
+    }
+   }
+  ]
+ },
+ {
+  "id": "leadership",
+  "opening": [
+   {
+    "t": "Allah commands obedience to Him, to the Messenger and to those in authority, and the Prophet (ﷺ) said no one is to be obeyed in disobedience to Allah.",
+    "refs": [
+     "4:59",
+     "Sahih al-Bukhari 7144"
+    ]
+   },
+   {
+    "t": "A ruler, he said, is a guardian who is responsible for his people.",
+    "refs": [
+     "Sahih al-Bukhari 7138"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Obeying those in authority",
+    "say": [
+     {
+      "t": "Allah commands believers to obey Him, the Messenger and those in authority, and to refer disagreements to Allah and the Messenger.",
+      "refs": [
+       "4:59"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said to obey a ruler, even an Ethiopian slave, and bear patiently what one dislikes: whoever disobeys him dies like those of the time of ignorance, as a rebellious sinner.",
+      "refs": [
+       "Sahih al-Bukhari 7142",
+       "Sahih al-Bukhari 7053"
+      ]
+     },
+     {
+      "t": "Do not obey an order to disobey Allah, he said.",
+      "refs": [
+       "Sahih al-Bukhari 7144"
+      ]
+     }
+    ],
+    "words": {
+     "4:59": "obey Allah and obey the Messenger and those in authority among you. And if you disagree over anything, refer it to Allah and the Messenger",
+     "Sahih al-Bukhari 7137": "whoever obeys the ruler I appoint, obeys me, and whoever disobeys him, disobeys me.",
+     "Sahih al-Bukhari 7142": "You should listen to and obey, your ruler even if he was an Ethiopian (black) slave whose head looks like a raisin.",
+     "Sahih al-Bukhari 7053": "Whoever disapproves of something done by his ruler then he should be patient",
+     "Sahih al-Bukhari 7144": "but if an act of disobedience (to Allah) is imposed one should not listen to it or obey it."
+    }
+   },
+   {
+    "label": "No obedience in disobeying Allah",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said a Muslim must listen and obey, whether he likes the order or not, unless he is ordered to disobey Allah: then he should neither listen nor obey.",
+      "refs": [
+       "Sahih al-Bukhari 7144"
+      ]
+     },
+     {
+      "t": "When a commander ordered his men to enter a fire, the Prophet said obedience is required only in what is good.",
+      "refs": [
+       "Sahih al-Bukhari 7257"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 7144": "if an act of disobedience (to Allah) is imposed one should not listen to it or obey it.",
+     "Sahih al-Bukhari 7257": "No obedience for evil deeds, obedience is required only in what is good."
+    }
+   },
+   {
+    "label": "Deciding by consultation",
+    "say": [
+     {
+      "t": "Allah told the Prophet (ﷺ) to pardon those around him, ask forgiveness for them and consult them, and once he had decided, to rely upon Him.",
+      "refs": [
+       "3:159"
+      ]
+     },
+     {
+      "t": "He describes those who answer their Lord as people who pray, settle their affairs by consulting one another, and spend from what He gave them.",
+      "refs": [
+       "42:38"
+      ]
+     }
+    ],
+    "words": {
+     "3:159": "So pardon them and ask forgiveness for them and consult them in the matter. And when you have decided, then rely upon Allah.",
+     "42:38": "those who have responded to their lord and established prayer and whose affair is [determined by] consultation among themselves"
+    }
+   },
+   {
+    "label": "The just ruler and his trust",
+    "say": [
+     {
+      "t": "Allah commands justice when judging between people.",
+      "refs": [
+       "4:58"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said a ruler is a guardian responsible for his people, and that those who are just will sit on pulpits of light beside Allah.",
+      "refs": [
+       "Sahih al-Bukhari 7138",
+       "Sahih Muslim 1827"
+      ]
+     },
+     {
+      "t": "One who rules people and does not look after them honestly, he said, will never even smell Paradise.",
+      "refs": [
+       "Sahih al-Bukhari 7150"
+      ]
+     }
+    ],
+    "words": {
+     "4:58": "Allah commands you to render trusts to whom they are due and when you judge between people to judge with justice.",
+     "38:26": "judge between the people in truth and do not follow [your own] desire, as it will lead you astray from the way of Allah.",
+     "Sahih al-Bukhari 7138": "The Imam (ruler) of the people is a guardian and is responsible for his subjects",
+     "Sahih Muslim 1827": "the Dispensers of justice will be seated on the pulpits of light beside God, on the right side of the Merciful, Exalted and GlorioUS.",
+     "Sahih al-Bukhari 7150": "Any man whom Allah has given the authority of ruling some people and he does not look after them in an honest manner, will never feel even the smell of Paradise."
+    }
+   },
+   {
+    "label": "Seeking office",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said not to seek to rule: one given authority on demand is held responsible for it, and one given it unasked is helped.",
+      "refs": [
+       "Sahih al-Bukhari 7146"
+      ]
+     },
+     {
+      "t": "He called authority a trust: a humiliation on the Day of Judgment, except for one who fulfils it.",
+      "refs": [
+       "Sahih Muslim 1825"
+      ]
+     },
+     {
+      "t": "Yusuf asked for charge of the storehouses as a knowing guardian.",
+      "refs": [
+       "12:55"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 7146": "Do not seek to be a ruler, for if you are given authority on your demand then you will be held responsible for it",
+     "Sahih Muslim 1825": "authority is a trust, and on the Day of judgment it is a cause of humiliation and repentance except for one who fulfils its obligations and (properly) discharges the duties attendant thereon.",
+     "12:55": "\"Appoint me over the storehouses of the land. Indeed, I will be a knowing guardian.\""
+    }
+   },
+   {
+    "label": "When rulers do wrong",
+    "say": [
+     {
+      "t": "Asked about taking the sword to bad rulers, the Prophet (ﷺ) said no, as long as they establish prayer: hate what they do, but do not withdraw obedience.",
+      "refs": [
+       "Sahih Muslim 1855a"
+      ]
+     },
+     {
+      "t": "He called a word of justice to an oppressive ruler the best jihad.",
+      "refs": [
+       "Sunan Abi Dawud 4344"
+      ]
+     },
+     {
+      "t": "Scholars say taking up arms against a ruler is never for private people.",
+      "refs": [],
+      "src": [
+       "128453",
+       "9911"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1855a": "Shouldn't we overthrow them with the help of the sword? He said: No, as long as they establish prayer among you.",
+     "Sahih Muslim 55a": "\"The Religion is sincerity.\" We said, \"To whom?\" He said \"To Allah, to His Book, To His Messenger, and to the leaders of the Muslims and their masses.\"",
+     "Sunan Abi Dawud 4344": "The best fighting (jihad) in the path of Allah is (to speak) a word of justice to an oppressive ruler.",
+     "Riyad as-Salihin 186": "not to dispute about rule with those in power, except in case of evident infidelity regarding which there is a proof from Allah."
+    }
+   }
+  ]
+ },
+ {
+  "id": "unity",
+  "opening": [
+   {
+    "t": "Allah tells the believers to hold firmly to His rope all together and not be divided, and calls them brothers.",
+    "refs": [
+     "3:103",
+     "49:10"
+    ]
+   },
+   {
+    "t": "Of those who split their religion into sects, He says the Prophet has no part with them and their affair is left to Him.",
+    "refs": [
+     "6:159"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Hold fast to the rope of Allah",
+    "say": [
+     {
+      "t": "Allah tells the believers to hold firmly to His rope all together and not be divided, remembering that He made enemies into brothers.",
+      "refs": [
+       "3:103"
+      ]
+     },
+     {
+      "t": "He warns of a great punishment for those who divided after clear proofs had come, and says that disputing costs courage and strength.",
+      "refs": [
+       "3:105",
+       "8:46"
+      ]
+     }
+    ],
+    "words": {
+     "3:103": "hold firmly to the rope of Allah all together and do not become divided.",
+     "3:105": "do not be like the ones who became divided and differed after the clear proofs had come to them. And those will have a great punishment.",
+     "8:46": "do not dispute and [thus] lose courage and [then] your strength would depart; and be patient.",
+     "42:13": "to establish the religion and not be divided therein."
+    }
+   },
+   {
+    "label": "One body, one building",
+    "say": [
+     {
+      "t": "Allah calls the believers brothers and tells them to make peace between their brothers.",
+      "refs": [
+       "49:10"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) compared them to one body, which shares the sleeplessness and fever when any part is unwell, and to a building whose parts strengthen each other, lacing his fingers together as he said it.",
+      "refs": [
+       "Sahih al-Bukhari 6011",
+       "Sahih al-Bukhari 2446"
+      ]
+     }
+    ],
+    "words": {
+     "49:10": "The believers are but brothers, so make settlement between your brothers.",
+     "Sahih al-Bukhari 6011": "resembling one body, so that, if any part of the body is not well then the whole body shares the sleeplessness (insomnia) and fever with it.",
+     "Sahih al-Bukhari 2446": "A believer to another believer is like a building whose different parts enforce each other."
+    }
+   },
+   {
+    "label": "Staying with the community",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said Allah is pleased when people hold fast to His rope and are not scattered, and that Allah's Hand is with the community (jamaah).",
+      "refs": [
+       "Sahih Muslim 1715a",
+       "Jami` at-Tirmidhi 2166"
+      ]
+     },
+     {
+      "t": "Whoever dislikes what his ruler does should be patient, he said, for one who breaks from the Muslims dies like those of the time of ignorance, as a rebellious sinner.",
+      "refs": [
+       "Sahih al-Bukhari 7054"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1715a": "He is pleased with you that you worship Him and associate nor anything with Him, that you hold fast the rope of Allah, and be not scattered",
+     "Sahih al-Bukhari 7054": "whoever becomes separate from the company of the Muslims even for a span and then dies, he will die as those who died in the Pre-lslamic period of Ignorance (as rebellious sinners).",
+     "Jami` at-Tirmidhi 2166": "\"Allah's Hand is with the Jama'ah.\""
+    }
+   },
+   {
+    "label": "What sets hearts apart",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) told Muslims not to hate, envy or desert one another, and said none may shun his brother for more than three days.",
+      "refs": [
+       "Sahih al-Bukhari 6065"
+      ]
+     },
+     {
+      "t": "When two men recited a verse differently, he told them both were correct and not to differ, for nations before them differed and were destroyed.",
+      "refs": [
+       "Sahih al-Bukhari 3476"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6065": "Do not hate one another, and do not be jealous of one another, and do not desert each other, and O, Allah's worshipers! Be brothers.",
+     "Sahih al-Bukhari 3476": "Both of you are correct, so don't differ, for the nations before you differed, so they were destroyed.",
+     "Sahih Muslim 2812": "the Satan has lost all hopes that the worshippers would ever worship (him) in the peninsula of Arabia, but he (is hopeful) that he would sow the seed of dissension amongst them."
+    }
+   },
+   {
+    "label": "Splitting into sects",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said his community would split into seventy-three sects: seventy-two in Hell and one, the majority group, in Paradise.",
+      "refs": [
+       "Sunan Abi Dawud 4597"
+      ]
+     },
+     {
+      "t": "That group, he said, follows what he and his Companions follow.",
+      "refs": [
+       "Jami` at-Tirmidhi 2641"
+      ],
+      "src": [
+       "90112"
+      ]
+     },
+     {
+      "t": "Scholars say this lets no one call a Muslim a disbeliever.",
+      "refs": [],
+      "src": [
+       "90112"
+      ]
+     },
+     {
+      "t": "Allah says the affair of those who split their religion is left only to Him.",
+      "refs": [
+       "6:159"
+      ]
+     }
+    ],
+    "words": {
+     "6:159": "those who have divided their religion and become sects - you, [O Muhammad], are not [associated] with them in anything. Their affair is only [left] to Allah",
+     "30:31": "fear Him and establish prayer and do not be of those who associate others with Allah",
+     "30:32": "those who have divided their religion and become sects, every faction rejoicing in what it has.",
+     "Sunan Abi Dawud 4596": "my community will be split up into seventy-three sects.",
+     "Sunan Abi Dawud 4597": "this community will be split into seventy three: seventy two of them will go to Hell and one of them will go to Paradise, and it is the majority group.",
+     "Jami` at-Tirmidhi 2641": "All of them are in the Fire Except one sect.\" He said: \"And which is it O Messenger of Allah?\" He said: \"What I am upon and my Companions."
     }
    }
   ]
@@ -558,6 +2732,2300 @@
      "Sahih Muslim 1468b": "if he dislikes one of her characteristics, he will be pleased with another.",
      "Sahih al-Bukhari 3331": "So treat women nicely.",
      "Jami` at-Tirmidhi 3895": "The best of you is the best to his wives, and I am the best of you to my wives"
+    }
+   }
+  ]
+ },
+ {
+  "id": "testimony-and-contracts",
+  "opening": [
+   {
+    "t": "Allah tells believers to write down a debt and take witnesses, to keep their contracts, and to give true testimony even against themselves.",
+    "refs": [
+     "2:282",
+     "5:1",
+     "4:135"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) said that whoever makes a claim must bring the proof.",
+    "refs": [
+     "Jami` at-Tirmidhi 1341"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Writing debts and taking witnesses",
+    "say": [
+     {
+      "t": "Allah tells believers to write down a debt that has a set term and to call two men as witnesses, or, if there are not two men, a man and two women, so that if one woman errs the other can remind her.",
+      "refs": [
+       "2:282"
+      ]
+     },
+     {
+      "t": "Witnesses, He says, must not refuse when called or conceal testimony.",
+      "refs": [
+       "2:282",
+       "2:283"
+      ]
+     }
+    ],
+    "words": {
+     "2:282": "if there are not two men [available], then a man and two women from those whom you accept as witnesses - so that if one of the women errs, then the other can remind her.",
+     "2:283": "do not conceal testimony, for whoever conceals it - his heart is indeed sinful"
+    }
+   },
+   {
+    "label": "Witnesses who stand for Allah",
+    "say": [
+     {
+      "t": "Allah tells believers to bear witness justly for His sake, even against themselves, their parents or relatives, and not to let hatred of a people make them unjust.",
+      "refs": [
+       "4:135",
+       "5:8"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said the best witness is the one who gives his evidence before he is asked for it.",
+      "refs": [
+       "Sahih Muslim 1719"
+      ]
+     }
+    ],
+    "words": {
+     "4:135": "be persistently standing firm in justice, witnesses for Allah, even if it be against yourselves or parents and relatives.",
+     "5:8": "do not let the hatred of a people prevent you from being just. Be just; that is nearer to righteousness.",
+     "65:2": "bring to witness two just men from among you and establish the testimony for [the acceptance of] Allah.",
+     "Sahih Muslim 1719": "Should I not tell you of the best witnesses? He is the one who produces his evidence before he is asked for it."
+    }
+   },
+   {
+    "label": "The claimant's proof, the denier's oath",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said proof is due from the claimant and an oath from the one the claim is against, for if people were given whatever they claimed, they would claim others' lives and property.",
+      "refs": [
+       "Jami` at-Tirmidhi 1341",
+       "Sahih Muslim 1711a"
+      ]
+     },
+     {
+      "t": "Whoever takes a false oath to seize a Muslim's property, he said, will meet Allah angry with him.",
+      "refs": [
+       "Sahih al-Bukhari 2416"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 1711a": "If the people were given according to their claims, they would claim the lives of persons and their properties, but the oath must be taken by the defendant.",
+     "Sahih al-Bukhari 2416": "Whoever takes a false oath so as to take the property of a Muslim (illegally) will meet Allah while He will be angry with him.",
+     "Jami` at-Tirmidhi 1341": "The proof is due from the claimant, and the oath is due from the one the claim is made against."
+    }
+   },
+   {
+    "label": "Keeping contracts and conditions",
+    "say": [
+     {
+      "t": "Allah commands believers to fulfil contracts, and says people will be questioned about their commitments.",
+      "refs": [
+       "5:1",
+       "17:34"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said Muslims keep to their conditions, and that those of marriage have the greatest right to be fulfilled.",
+      "refs": [
+       "Sunan Abi Dawud 3594",
+       "Sahih al-Bukhari 2721"
+      ]
+     },
+     {
+      "t": "He allowed settlements between Muslims; one version adds, except one that makes the unlawful lawful or the lawful unlawful.",
+      "refs": [
+       "Sunan Abi Dawud 3594"
+      ]
+     }
+    ],
+    "words": {
+     "5:1": "O you who have believed, fulfill [all] contracts.",
+     "17:34": "fulfill [every] commitment. Indeed, the commitment is ever [that about which one will be] questioned.",
+     "16:91": "fulfill the covenant of Allah when you have taken it, [O believers], and do not break oaths after their confirmation",
+     "Sahih al-Bukhari 2721": "the conditions which make it legal for you to have sexual relations (i.e. the marriage contract) have the greatest right to be fulfilled.",
+     "Sunan Abi Dawud 3594": "Muslims are on (i.e. stick to) their conditions."
+    }
+   },
+   {
+    "label": "False witness",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) warned against false witness when naming the greatest sins, along with joining others in worship with Allah and undutifulness to parents, and sat up and kept repeating the warning.",
+      "refs": [
+       "Sahih al-Bukhari 2654"
+      ]
+     },
+     {
+      "t": "Allah tells people to avoid false statement, and describes those who do not testify to falsehood.",
+      "refs": [
+       "22:30",
+       "25:72"
+      ]
+     }
+    ],
+    "words": {
+     "25:72": "those who do not testify to falsehood, and when they pass near ill speech, they pass by with dignity.",
+     "22:30": "avoid the uncleanliness of idols and avoid false statement",
+     "Sahih al-Bukhari 2654": "And I warn you against giving a false witness, and he kept on saying that warning till we thought he would not stop."
+    }
+   },
+   {
+    "label": "A woman's testimony in other matters",
+    "say": [
+     {
+      "t": "If a husband alone accuses his wife of adultery, her four testimonies prevent punishment.",
+      "refs": [
+       "24:6",
+       "24:8"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     },
+     {
+      "t": "When a woman said she had nursed a couple, the Prophet (ﷺ) asked the husband how he could keep his wife.",
+      "refs": [
+       "Sahih al-Bukhari 2640"
+      ]
+     },
+     {
+      "t": "The stronger view is that one trustworthy woman's word proves nursing; most scholars ask for more.",
+      "refs": [
+       "Sahih al-Bukhari 2640"
+      ],
+      "src": [
+       "192787",
+       "175250"
+      ]
+     }
+    ],
+    "words": {
+     "24:6": "those who accuse their wives [of adultery] and have no witnesses except themselves - then the witness of one of them [shall be] four testimonies [swearing] by Allah that indeed, he is of the truthful.",
+     "24:8": "it will prevent punishment from her if she gives four testimonies [swearing] by Allah that indeed, he is of the liars.",
+     "Sahih al-Bukhari 2640": "\"How (can you keep your wife) after it has been said (that both of you were suckled by the same woman)?\""
+    }
+   }
+  ]
+ },
+ {
+  "id": "justice-with-enemies",
+  "opening": [
+   {
+    "t": "Allah commands justice even toward people one hates, and does not forbid kindness to those who do not fight Muslims over religion or expel them.",
+    "refs": [
+     "5:8",
+     "60:8"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) said whoever kills a person who has a treaty with the Muslims will not smell Paradise.",
+    "refs": [
+     "Sahih al-Bukhari 3166"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Hatred must not bend justice",
+    "say": [
+     {
+      "t": "Allah says not to let hatred of a people keep you from being just: justice is nearer to righteousness.",
+      "refs": [
+       "5:8"
+      ]
+     },
+     {
+      "t": "Even hatred of those who had kept the believers from the Sacred Mosque was not to lead them to transgress, and justice is owed even against oneself and one's relatives.",
+      "refs": [
+       "5:2",
+       "4:135"
+      ]
+     }
+    ],
+    "words": {
+     "5:8": "do not let the hatred of a people prevent you from being just. Be just; that is nearer to righteousness.",
+     "5:2": "do not let the hatred of a people for having obstructed you from al-Masjid al-Haram lead you to transgress.",
+     "4:135": "be persistently standing firm in justice, witnesses for Allah, even if it be against yourselves or parents and relatives."
+    }
+   },
+   {
+    "label": "Fairness to those not fighting you",
+    "say": [
+     {
+      "t": "Allah does not forbid kindness and justice toward those who do not fight you over religion or expel you from your homes, and He loves those who are just.",
+      "refs": [
+       "60:8"
+      ]
+     },
+     {
+      "t": "Of polytheists who had a treaty with the believers, He says: as long as they are upright toward you, be upright toward them.",
+      "refs": [
+       "9:7"
+      ]
+     }
+    ],
+    "words": {
+     "60:8": "Allah does not forbid you from those who do not fight you because of religion and do not expel you from your homes - from being righteous toward them and acting justly toward them.",
+     "9:7": "as long as they are upright toward you, be upright toward them. Indeed, Allah loves the righteous [who fear Him]."
+    }
+   },
+   {
+    "label": "Judging fairly between all people",
+    "say": [
+     {
+      "t": "Allah commands judging between people with justice, and told the Prophet (ﷺ) not to be an advocate for the deceitful.",
+      "refs": [
+       "4:58",
+       "4:105"
+      ]
+     },
+     {
+      "t": "When a Companion had no proof against a Jew who denied his share of some land, the Prophet asked the Jew for an oath, though the Companion feared losing his property.",
+      "refs": [
+       "Sahih al-Bukhari 2416"
+      ]
+     }
+    ],
+    "words": {
+     "4:58": "Allah commands you to render trusts to whom they are due and when you judge between people to judge with justice.",
+     "4:105": "judge between the people by that which Allah has shown you. And do not be for the deceitful an advocate.",
+     "Sahih al-Bukhari 2416": "I took him to the Prophet who asked me whether I had a proof of my ownership. When I replied in the negative, the Prophet asked the Jew to take an oath."
+    }
+   },
+   {
+    "label": "Wronging one under covenant",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said he will plead on the Day of Judgment for a person under treaty who is wronged, denied his right, overworked, or has anything taken without his consent.",
+      "refs": [
+       "Sunan Abi Dawud 3052"
+      ]
+     },
+     {
+      "t": "He also said whoever kills a person who has a treaty with the Muslims will not smell Paradise.",
+      "refs": [
+       "Sahih al-Bukhari 3166"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 3052": "if anyone wrongs a contracting man, or diminishes his right, or forces him to work beyond his capacity, or takes from him anything without his consent, I shall plead for him",
+     "Sahih al-Bukhari 3166": "Whoever killed a person having a treaty with the Muslims, shall not smell the smell of Paradise though its smell is perceived from a distance of forty years."
+    }
+   },
+   {
+    "label": "Answering harm with what is better",
+    "say": [
+     {
+      "t": "Repel evil with what is better, Allah says, and your enemy becomes like a devoted friend.",
+      "refs": [
+       "41:34"
+      ]
+     },
+     {
+      "t": "Punishment must not go beyond the harm done, and patience is better.",
+      "refs": [
+       "16:126"
+      ]
+     },
+     {
+      "t": "When some Jews wished death on him, the Prophet (ﷺ) answered only \"And upon you\", and told Aishah that Allah likes kindness in all matters.",
+      "refs": [
+       "Sahih al-Bukhari 6927"
+      ]
+     }
+    ],
+    "words": {
+     "41:34": "Repel [evil] by that [deed] which is better; and thereupon the one whom between you and him is enmity [will become] as though he was a devoted friend.",
+     "16:126": "if you punish [an enemy, O believers], punish with an equivalent of that with which you were harmed. But if you are patient - it is better for those who are patient.",
+     "Sahih al-Bukhari 6927": "Allah is kind and lenient and likes that one should be kind and lenient in all matters."
+    }
+   }
+  ]
+ },
+ {
+  "id": "environment",
+  "opening": [
+   {
+    "t": "Allah made people successors on the earth to see how they will act, and forbids causing corruption on it.",
+    "refs": [
+     "10:14",
+     "7:56"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) said that when a Muslim plants a tree, whatever a person, bird or animal eats from it is charity for him.",
+    "refs": [
+     "Sahih al-Bukhari 2320"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Successors on the earth, and tested",
+    "say": [
+     {
+      "t": "Allah made people successors upon the earth, to test them through what He has given them and see how they will act.",
+      "refs": [
+       "6:165",
+       "10:14"
+      ]
+     },
+     {
+      "t": "When He told the angels, they asked whether He would place there one who causes corruption and sheds blood; He said that He knows what they do not.",
+      "refs": [
+       "2:30"
+      ]
+     }
+    ],
+    "words": {
+     "6:165": "it is He who has made you successors upon the earth",
+     "10:14": "Then We made you successors in the land after them so that We may observe how you will do.",
+     "2:30": "\"Indeed, I will make upon the earth a successive authority.\"",
+     "7:10": "We have certainly established you upon the earth and made for you therein ways of livelihood. Little are you grateful."
+    }
+   },
+   {
+    "label": "Do not spread corruption in the land",
+    "say": [
+     {
+      "t": "Allah forbids causing corruption on the earth after it was set right.",
+      "refs": [
+       "7:56"
+      ]
+     },
+     {
+      "t": "He speaks of one who strives to destroy crops and animals, and says He does not like corruption.",
+      "refs": [
+       "2:205"
+      ]
+     },
+     {
+      "t": "Corruption has appeared on land and sea through what people's hands have earned, He says, so that they may taste some of it and perhaps return.",
+      "refs": [
+       "30:41"
+      ]
+     }
+    ],
+    "words": {
+     "7:56": "cause not corruption upon the earth after its reformation.",
+     "2:205": "he strives throughout the land to cause corruption therein and destroy crops and animals. And Allah does not like corruption.",
+     "30:41": "Corruption has appeared throughout the land and sea by [reason of] what the hands of people have earned",
+     "28:77": "do good as Allah has done good to you. And desire not corruption in the land. Indeed, Allah does not like corrupters."
+    }
+   },
+   {
+    "label": "No excess, even in water",
+    "say": [
+     {
+      "t": "Allah says to eat and drink but not be excessive, and calls the wasteful brothers of the devils.",
+      "refs": [
+       "7:31",
+       "17:27"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) made wudu with one mudd of water (a small measure).",
+      "refs": [
+       "Sahih al-Bukhari 201"
+      ]
+     },
+     {
+      "t": "Showing a man how to wash each part three times, he said whoever does more than this has done wrong.",
+      "refs": [
+       "Sunan Ibn Majah 422"
+      ]
+     }
+    ],
+    "words": {
+     "7:31": "eat and drink, but be not excessive. Indeed, He likes not those who commit excess.",
+     "6:141": "Eat of [each of] its fruit when it yields and give its due [zakah] on the day of its harvest. And be not excessive.",
+     "17:27": "the wasteful are brothers of the devils, and ever has Satan been to his Lord ungrateful.",
+     "Sahih al-Bukhari 201": "used to perform ablution with one Mudd of water.",
+     "Sunan Ibn Majah 422": "This is the ablution, and whoever does more than this, has done evil, transgressed the limits and wronged himself."
+    }
+   },
+   {
+    "label": "Planting and reviving the land",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said whatever a bird, person or animal eats from what a Muslim plants counts as charity for him.",
+      "refs": [
+       "Sahih al-Bukhari 2320"
+      ]
+     },
+     {
+      "t": "If the Final Hour comes while you hold a shoot and can still plant it, he said, plant it.",
+      "refs": [
+       "Al-Adab Al-Mufrad 479"
+      ]
+     },
+     {
+      "t": "Whoever cultivates land that belongs to no one has more right to it.",
+      "refs": [
+       "Sahih al-Bukhari 2335"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2320": "There is none amongst the Muslims who plants a tree or sows seeds, and then a bird, or a person or an animal eats from it, but is regarded as a charitable gift for him.",
+     "Al-Adab Al-Mufrad 479": "If the Final Hour comes while you have a shoot of a plant in your hands and it is possible to plant it before the Hour comes, you should plant it.",
+     "Sahih al-Bukhari 2335": "He who cultivates land that does not belong to anybody is more rightful (to own it)."
+    }
+   },
+   {
+    "label": "Keeping water, roads and shade clean",
+    "say": [
+     {
+      "t": "Asked by a Companion for something that would benefit him, the Prophet (ﷺ) told him to remove what is troublesome from the paths of the Muslims.",
+      "refs": [
+       "Sahih Muslim 2618a"
+      ]
+     },
+     {
+      "t": "He warned that relieving oneself on roads or in the shade where people rest brings curses, and forbade urinating in still water.",
+      "refs": [
+       "Sahih Muslim 269",
+       "Sahih Muslim 281"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 269": "what are those things which provoke cursing? He said: Easing on the thoroughfares or under the shades (where they take shelter and rest).",
+     "Sahih Muslim 281": "The Messenger of Allah (ﷺ) forbade to urinate in stagnant water.",
+     "Sahih Muslim 2618a": "Remove the troublesome thing from the paths of the Muslims."
+    }
+   },
+   {
+    "label": "Creatures are communities like you",
+    "say": [
+     {
+      "t": "Allah says the creatures of the earth and the birds are communities like you.",
+      "refs": [
+       "6:38"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told of a man forgiven for watering a thirsty dog, and said there is reward for serving any living creature.",
+      "refs": [
+       "Sahih al-Bukhari 2363"
+      ]
+     },
+     {
+      "t": "He told of a prophet whom Allah reproached for burning a nation of ants because one bit him.",
+      "refs": [
+       "Sahih al-Bukhari 3019"
+      ]
+     }
+    ],
+    "words": {
+     "6:38": "there is no creature on [or within] the earth or bird that flies with its wings except [that they are] communities like you.",
+     "Sahih al-Bukhari 3019": "It is because one ant bit you that you burnt a nation amongst the nations that glorify Allah?",
+     "Sahih al-Bukhari 2363": "\"Yes, there is a reward for serving any animate.\""
+    }
+   }
+  ]
+ },
+ {
+  "id": "moderation",
+  "opening": [
+   {
+    "t": "Allah says He intends ease for people and not hardship, and has placed no difficulty in the religion.",
+    "refs": [
+     "2:185",
+     "22:78"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) said the religion is easy, warned against extremes, and said the deed most loved by Allah is the most regular, even if small.",
+    "refs": [
+     "Sahih al-Bukhari 39",
+     "Sunan an-Nasa'i 3057",
+     "Sahih al-Bukhari 6464"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "A middle nation, a middle course",
+    "say": [
+     {
+      "t": "Allah says He made the believers a just community (the Arabic word also means middle), to be witnesses over the people.",
+      "refs": [
+       "2:143"
+      ]
+     },
+     {
+      "t": "He describes good spending as neither excessive nor sparing but between the two, and told the Prophet (ﷺ) to recite in prayer neither too loudly nor too quietly.",
+      "refs": [
+       "25:67",
+       "17:110"
+      ]
+     }
+    ],
+    "words": {
+     "2:143": "thus we have made you a just community that you will be witnesses over the people and the Messenger will be a witness over you.",
+     "25:67": "when they spend, do so not excessively or sparingly but are ever, between that, [justly] moderate",
+     "17:29": "do not make your hand [as] chained to your neck or extend it completely and [thereby] become blamed and insolvent.",
+     "17:110": "do not recite [too] loudly in your prayer or [too] quietly but seek between that an [intermediate] way."
+    }
+   },
+   {
+    "label": "The religion is ease",
+    "say": [
+     {
+      "t": "Allah says He intends ease for you and not hardship, and has placed no difficulty upon you in the religion.",
+      "refs": [
+       "2:185",
+       "22:78"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said the religion is easy, and whoever overburdens himself in it cannot keep going.",
+      "refs": [
+       "Sahih al-Bukhari 39"
+      ]
+     },
+     {
+      "t": "Aishah said that, given two choices, he took the easier as long as it was not sinful.",
+      "refs": [
+       "Sahih al-Bukhari 6126"
+      ]
+     }
+    ],
+    "words": {
+     "2:185": "Allah intends for you ease and does not intend for you hardship",
+     "22:78": "He has chosen you and has not placed upon you in the religion any difficulty.",
+     "4:28": "Allah wants to lighten for you [your difficulties]; and mankind was created weak.",
+     "Sahih al-Bukhari 39": "Religion is very easy and whoever overburdens himself in his religion will not be able to continue in that way.",
+     "Sahih al-Bukhari 6126": "he would choose the easier of the two as long as it was not sinful to do so, but if it was sinful, he would not approach it."
+    }
+   },
+   {
+    "label": "Do not go to extremes",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) warned that people before were destroyed by going to extremes in religion, and said three times that those who split hairs were ruined.",
+      "refs": [
+       "Sunan an-Nasa'i 3057",
+       "Sahih Muslim 2670"
+      ]
+     },
+     {
+      "t": "Allah warns the People of the Scripture against exceeding the limits in religion, and believers against forbidding the good things He made lawful.",
+      "refs": [
+       "5:77",
+       "5:87"
+      ]
+     }
+    ],
+    "words": {
+     "5:77": "do not exceed limits in your religion beyond the truth and do not follow the inclinations of a people who had gone astray before",
+     "5:87": "do not prohibit the good things which Allah has made lawful to you and do not transgress.",
+     "Sunan an-Nasa'i 3057": "beware of going to extremes in religious matters, for those who came before you were destroyed because of going to extremes in religious matters.",
+     "Sahih Muslim 2670": "Ruined, were those who indulged in hair-splitting."
+    }
+   },
+   {
+    "label": "Giving each its due",
+    "say": [
+     {
+      "t": "Salman told Abu ad-Darda that his Lord, his soul and his family each have a right over him, and the Prophet (ﷺ) said Salman had spoken the truth.",
+      "refs": [
+       "Sahih al-Bukhari 1968"
+      ]
+     },
+     {
+      "t": "He told others to fast some days and leave others, to pray at night and also sleep, and to sit down when tired.",
+      "refs": [
+       "Sahih al-Bukhari 5199",
+       "Sahih al-Bukhari 1150"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1968": "Your Lord has a right on you, your soul has a right on you, and your family has a right on you",
+     "Sahih al-Bukhari 1150": "You should pray as long as you feel active, and when you get tired, sit down.",
+     "Sahih al-Bukhari 5199": "Your body has a right over you, your eyes have a right over you and your wife has a right over you."
+    }
+   },
+   {
+    "label": "Steady, within what you can bear",
+    "say": [
+     {
+      "t": "Allah does not charge a soul with more than it can bear.",
+      "refs": [
+       "2:286"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said the deed Allah loves most is the most regular and constant, even if it is little.",
+      "refs": [
+       "Sahih al-Bukhari 6464"
+      ]
+     },
+     {
+      "t": "Told of a woman who prayed to excess, he disapproved, and said to do what is within one's capacity.",
+      "refs": [
+       "Sahih al-Bukhari 43"
+      ]
+     }
+    ],
+    "words": {
+     "2:286": "Allah does not charge a soul except [with that within] its capacity.",
+     "Sahih al-Bukhari 6464": "the most beloved deed to Allah is the most regular and constant even if it were little.",
+     "Sahih al-Bukhari 43": "Do (good) deeds which is within your capacity (without being overtaxed) as Allah does not get tired (of giving rewards) but (surely) you will get tired"
+    }
+   }
+  ]
+ },
+ {
+  "id": "equality-and-racism",
+  "opening": [
+   {
+    "t": "Allah made people into peoples and tribes so that they may know one another, and the most noble in His sight is the most righteous.",
+    "refs": [
+     "49:13"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) said all are children of Adam, and told people to stop boasting of their ancestors.",
+    "refs": [
+     "Sunan Abi Dawud 5116"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "One family, made to know one another",
+    "say": [
+     {
+      "t": "Allah created all people from one soul, and made them peoples and tribes so that they may know one another; the most noble in His sight is the most righteous.",
+      "refs": [
+       "4:1",
+       "49:13"
+      ]
+     },
+     {
+      "t": "The diversity of languages and colors, He says, is among His signs.",
+      "refs": [
+       "30:22"
+      ]
+     }
+    ],
+    "words": {
+     "49:13": "made you peoples and tribes that you may know one another. Indeed, the most noble of you in the sight of Allah is the most righteous of you.",
+     "4:1": "fear your Lord, who created you from one soul and created from it its mate and dispersed from both of them many men and women.",
+     "30:22": "of His signs is the creation of the heavens and the earth and the diversity of your languages and your colors."
+    }
+   },
+   {
+    "label": "The noblest is the most mindful of Allah",
+    "say": [
+     {
+      "t": "Asked who is the most honorable of people, the Prophet (ﷺ) answered: the most righteous.",
+      "refs": [
+       "Sahih al-Bukhari 3490"
+      ]
+     },
+     {
+      "t": "He said Allah looks at people's hearts and deeds, not their faces and wealth.",
+      "refs": [
+       "Sahih Muslim 2564c"
+      ]
+     },
+     {
+      "t": "At the conquest of Makkah he told people they are the children of Adam, whom Allah created from dust.",
+      "refs": [
+       "Jami` at-Tirmidhi 3270"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 3490": "\"Who is the most honorable amongst the people?\" He said, \"The most righteous (i.e. Allah-fearing) amongst you.\"",
+     "Sahih Muslim 2564c": "Allah does not look to your faces and your wealth but He looks to your heart and to your deeds.",
+     "Jami` at-Tirmidhi 3270": "People are children of Adam and Allah created Adam from the dust."
+    }
+   },
+   {
+    "label": "Boasting of ancestors and lineage",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) told people to stop boasting of their ancestors: all are children of Adam, and Adam came from dust.",
+      "refs": [
+       "Sunan Abi Dawud 5116"
+      ]
+     },
+     {
+      "t": "He counted boasting of rank and reviling others' lineage among the habits of the time before Islam, and said lineage does not carry forward one who is slow in good deeds.",
+      "refs": [
+       "Sahih Muslim 934",
+       "Sahih Muslim 2699a"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 5116": "You are sons of Adam, and Adam came from dust. Let the people cease to boast about their ancestors.",
+     "Sahih Muslim 934": "Among my people there are four characteristics belonging to pre-Islamic period which they do not abandon: boasting of high rank, reviling other peoples' genealogies",
+     "Sahih Muslim 2699a": "he who is slow-paced in doing good deeds, his (high) lineage does not make him go ahead."
+    }
+   },
+   {
+    "label": "Insulting someone's mother or origin",
+    "say": [
+     {
+      "t": "When Abu Dharr reproached a man for his non-Arab mother, the Prophet (ﷺ) told him that something of the time of ignorance was still in him.",
+      "refs": [
+       "Sahih Muslim 1661a"
+      ]
+     },
+     {
+      "t": "Allah tells believers not to ridicule, insult or call each other by offensive nicknames, for those ridiculed may be better than them.",
+      "refs": [
+       "49:11"
+      ]
+     },
+     {
+      "t": "The Prophet called slandering lineage tantamount to unbelief: a grave sin, scholars say, not leaving Islam.",
+      "refs": [
+       "Sahih Muslim 67"
+      ],
+      "src": [
+       "5208",
+       "ar/135215"
+      ]
+     }
+    ],
+    "words": {
+     "49:11": "let not a people ridicule [another] people; perhaps they may be better than them",
+     "Sahih Muslim 1661a": "Abu Dharr, you are a person who still has (in him the remnants) of the days (of Ignorance).",
+     "Sahih Muslim 67": "Two (things) are found among men which are tantamount to unbelief: slandering one's lineage and lamentation on the dead."
+    }
+   },
+   {
+    "label": "The tribal call of the time of ignorance",
+    "say": [
+     {
+      "t": "When two men in a quarrel called on their own groups, the Ansar and the Emigrants, for help, the Prophet (ﷺ) said it was a call of the time of ignorance and to leave it, as detestable.",
+      "refs": [
+       "Sahih al-Bukhari 4905"
+      ]
+     },
+     {
+      "t": "He said one killed under a blind banner, for family or tribe, dies the death of that time.",
+      "refs": [
+       "Sahih Muslim 1850"
+      ]
+     }
+    ],
+    "words": {
+     "48:26": "those who disbelieved had put into their hearts chauvinism - the chauvinism of the time of ignorance.",
+     "Sahih al-Bukhari 4905": "\"What is this call for, which is characteristic of the period of ignorance?\"",
+     "Sahih Muslim 1850": "killed under the banner of a man who is blind (to his just cause), who raises the slogan of family or supports his own tribe, dies the death of one belonging to the days of Jahiliyya.",
+     "Sunan Abi Dawud 5117": "If anyone helps his people in an unrighteous cause, he is like a camel which falls into a well and is pulled out by its tail."
+    }
+   },
+   {
+    "label": "Honoured whatever their birth or wealth",
+    "say": [
+     {
+      "t": "Umar used to call Bilal, whom Abu Bakr had freed from slavery, \"our chief\".",
+      "refs": [
+       "Sahih al-Bukhari 3754"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told Bilal he had heard his footsteps ahead of him in Paradise.",
+      "refs": [
+       "Sahih al-Bukhari 1149"
+      ]
+     },
+     {
+      "t": "He said a poor man others thought unfit to marry was better than an earth full of men like the one they respected.",
+      "refs": [
+       "Sahih al-Bukhari 5091"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 3754": "\"Abu Bakr is our chief, and he manumitted our chief,\" meaning Bilal.",
+     "Sahih al-Bukhari 3730": "He was worthy of leadership and was one of the dearest persons to me, and (now) this (i.e. Usama) is one of the dearest to me after him (i.e. Zaid).",
+     "Sahih al-Bukhari 1149": "\"Tell me of the best deed you did after embracing Islam, for I heard your footsteps in front of me in Paradise.\"",
+     "Sahih al-Bukhari 5091": "\"This poor man is better than so many of the first as filling the earth."
+    }
+   }
+  ]
+ },
+ {
+  "id": "sharia",
+  "opening": [
+   {
+    "t": "Allah says the ruling on whatever people disagree over belongs to Him, and told the Prophet (ﷺ) to judge by what He revealed.",
+    "refs": [
+     "42:10",
+     "5:48"
+    ]
+   },
+   {
+    "t": "He orders justice and forbids oppression, and intends ease for people, not hardship.",
+    "refs": [
+     "16:90",
+     "2:185"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Judgement belongs to Allah",
+    "say": [
+     {
+      "t": "Yusuf said that legislation is for Allah alone, who commanded that none be worshipped but Him.",
+      "refs": [
+       "12:40"
+      ]
+     },
+     {
+      "t": "Allah says the ruling on whatever you disagree over is referred to Him, and that for people of certain faith no one is better than He in judgment.",
+      "refs": [
+       "42:10",
+       "5:50"
+      ]
+     }
+    ],
+    "words": {
+     "12:40": "Legislation is not but for Allah. He has commanded that you worship not except Him.",
+     "42:10": "in anything over which you disagree - its ruling is [to be referred] to Allah.",
+     "5:50": "who is better than Allah in judgement for a people who are certain [in faith]."
+    }
+   },
+   {
+    "label": "Judging by what Allah revealed",
+    "say": [
+     {
+      "t": "Allah told the Prophet (ﷺ) to judge by what He revealed, not by people's inclinations.",
+      "refs": [
+       "5:48"
+      ]
+     },
+     {
+      "t": "He calls those who do not judge by it disbelievers and defiantly disobedient; Ibn Abbas said these verses were revealed about the Jews.",
+      "refs": [
+       "5:44",
+       "5:47",
+       "Sunan Abi Dawud 3576"
+      ]
+     },
+     {
+      "t": "Scholars explain that a Muslim who fails in this while believing in it remains a Muslim, and that this is no leave to call people disbelievers.",
+      "refs": [],
+      "src": [
+       "111923",
+       "13659"
+      ]
+     }
+    ],
+    "words": {
+     "5:48": "judge between them by what Allah has revealed and do not follow their inclinations away from what has come to you of the truth.",
+     "45:18": "We put you, [O Muhammad], on an ordained way concerning the matter [of religion]; so follow it",
+     "5:44": "whoever does not judge by what Allah has revealed - then it is those who are the disbelievers.",
+     "5:47": "whoever does not judge by what Allah has revealed - then it is those who are the defiantly disobedient.",
+     "Sunan Abi Dawud 3576": "These three verses were revealed about the Jews, particularly about Quraizah and al-Nadir."
+    }
+   },
+   {
+    "label": "The believer hears and obeys",
+    "say": [
+     {
+      "t": "When called to Allah and His Messenger to judge between them, believers say: we hear and we obey.",
+      "refs": [
+       "24:51"
+      ]
+     },
+     {
+      "t": "Once Allah and His Messenger have decided a matter, Allah says, believers have no other choice in it, and they do not truly believe until they take the Prophet (ﷺ) as judge in their disputes.",
+      "refs": [
+       "33:36",
+       "4:65"
+      ]
+     }
+    ],
+    "words": {
+     "24:51": "The only statement of the [true] believers when they are called to Allah and His Messenger to judge between them is that they say, \"We hear and we obey.\"",
+     "4:59": "if you disagree over anything, refer it to Allah and the Messenger",
+     "4:65": "they will not [truly] believe until they make you, [O Muhammad], judge concerning that over which they dispute among themselves and then find within themselves no discomfort from what you have judged",
+     "33:36": "It is not for a believing man or a believing woman, when Allah and His Messenger have decided a matter, that they should [thereafter] have any choice about their affair."
+    }
+   },
+   {
+    "label": "What the law protects",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) told the Muslims that their blood, property and honor are sacred to one another.",
+      "refs": [
+       "Sahih al-Bukhari 67"
+      ]
+     },
+     {
+      "t": "Allah forbids killing except by legal right, and says legal retribution saves life.",
+      "refs": [
+       "6:151",
+       "2:179"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     },
+     {
+      "t": "Through intoxicants and gambling, Allah says, Satan wants to cause hatred.",
+      "refs": [
+       "5:91"
+      ]
+     }
+    ],
+    "words": {
+     "6:151": "do not kill the soul which Allah has forbidden [to be killed] except by [legal] right.",
+     "2:179": "there is for you in legal retribution [saving of] life, O you [people] of understanding, that you may become righteous.",
+     "5:91": "Satan only wants to cause between you animosity and hatred through intoxicants and gambling and to avert you from the remembrance of Allah and from prayer.",
+     "Sahih al-Bukhari 67": "Your blood, property and honor are sacred to one another (i.e. Muslims) like the sanctity of this day of yours, in this month of yours and in this city of yours."
+    }
+   },
+   {
+    "label": "Its justice and ease",
+    "say": [
+     {
+      "t": "Allah orders justice, good conduct and giving to relatives, and forbids immorality and oppression.",
+      "refs": [
+       "16:90"
+      ]
+     },
+     {
+      "t": "He says He sent the messengers with the Scripture and the balance so that people may uphold justice, and that He intends ease for you, not hardship.",
+      "refs": [
+       "57:25",
+       "2:185"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said the religion is easy.",
+      "refs": [
+       "Sahih al-Bukhari 39"
+      ]
+     }
+    ],
+    "words": {
+     "57:25": "sent down with them the Scripture and the balance that the people may maintain [their affairs] in justice.",
+     "16:90": "Allah orders justice and good conduct and giving to relatives and forbids immorality and bad conduct and oppression.",
+     "2:185": "Allah intends for you ease and does not intend for you hardship",
+     "Sahih al-Bukhari 39": "Religion is very easy and whoever overburdens himself in his religion will not be able to continue in that way."
+    }
+   },
+   {
+    "label": "What people may not claim or force",
+    "say": [
+     {
+      "t": "Allah says not to call things lawful or unlawful untruthfully, for that is to invent falsehood about Him.",
+      "refs": [
+       "16:116"
+      ]
+     },
+     {
+      "t": "He says there shall be no compulsion in accepting the religion.",
+      "refs": [
+       "2:256"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) warned that if a man calls his brother a disbeliever, it is surely true of one of the two.",
+      "refs": [
+       "Sahih al-Bukhari 6103"
+      ]
+     }
+    ],
+    "words": {
+     "16:116": "do not say about what your tongues assert of untruth, \"This is lawful and this is unlawful,\" to invent falsehood about Allah.",
+     "2:256": "There shall be no compulsion in [acceptance of] the religion. The right course has become clear from the wrong.",
+     "Sahih al-Bukhari 6103": "\"If a man says to his brother, O Kafir (disbeliever)!' Then surely one of them is such (i.e., a Kafir)."
+    }
+   }
+  ]
+ },
+ {
+  "id": "compilation-of-the-quran",
+  "opening": [
+   {
+    "t": "The Quran was written down and known by heart in the Prophet's lifetime, gathered under Abu Bakr, and copied and sent to every province under Uthman.",
+    "refs": [
+     "Sahih al-Bukhari 4990",
+     "Sahih al-Bukhari 5003",
+     "Sahih al-Bukhari 4986",
+     "Sahih al-Bukhari 4987"
+    ]
+   },
+   {
+    "t": "Allah says that He sent it down and will be its guardian.",
+    "refs": [
+     "15:9"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Written and memorised in the Prophet's life",
+    "say": [
+     {
+      "t": "When one verse came, the Prophet (ﷺ) called for Zayd with a board, an inkpot and a shoulder bone, and told him to write it.",
+      "refs": [
+       "Sahih al-Bukhari 4990"
+      ]
+     },
+     {
+      "t": "Anas named four of the Ansar who collected the Quran in the Prophet's lifetime.",
+      "refs": [
+       "Sahih al-Bukhari 5003"
+      ]
+     },
+     {
+      "t": "Jibril went over it with him once a year, and twice in the year he died.",
+      "refs": [
+       "Sahih al-Bukhari 4998"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 4990": "\"Call Zaid for me and let him bring the board, the inkpot and the scapula bone",
+     "Sahih al-Bukhari 5003": "\"Four, all of whom were from the Ansar: Ubai bin Ka`b, Mu`adh bin Jabal, Zaid bin Thabit and Abu Zaid.\"",
+     "Sahih al-Bukhari 4998": "Gabriel used to repeat the recitation of the Qur'an with the Prophet (ﷺ) once a year, but he repeated it twice with him in the year he died.",
+     "Sahih al-Bukhari 4999": "Take (learn) the Qur'an from four: `Abdullah bin Masud, Salim, Mu`adh and Ubai bin Ka`b.",
+     "29:49": "the Qur'an is distinct verses [preserved] within the breasts of those who have been given knowledge."
+    }
+   },
+   {
+    "label": "Gathered under Abū Bakr",
+    "say": [
+     {
+      "t": "When many who knew the Quran by heart were killed at Yamamah, Umar feared more deaths might lose a large part of it, so Abu Bakr had it gathered.",
+      "refs": [
+       "Sahih al-Bukhari 4986"
+      ]
+     },
+     {
+      "t": "Zayd ibn Thabit collected it from palm stalks, stones and men's memories, finding the end of at-Tawbah with only one man.",
+      "refs": [
+       "Sahih al-Bukhari 4986"
+      ]
+     },
+     {
+      "t": "Scholars explain that Zayd knew the Quran by heart and was confirming it.",
+      "refs": [],
+      "src": [
+       "10012"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 4986": "So I started looking for the Qur'an and collecting it from (what was written on) palme stalks, thin white stones and also from the men who knew it by heart",
+     "Sahih al-Bukhari 7191": "you used to write the Divine Inspiration for Allah's Messenger (ﷺ). So you should search for the fragmentary scripts of the Qur'an and collect it (in one Book)."
+    }
+   },
+   {
+    "label": "Copied and sent out under ʿUthmān",
+    "say": [
+     {
+      "t": "When Hudhayfah feared division over the recitation, Uthman had Hafsah's manuscripts copied, sent one copy to every province, and ordered all other Quran writings burnt.",
+      "refs": [
+       "Sahih al-Bukhari 4987"
+      ]
+     },
+     {
+      "t": "Where the scribes disagreed he had them write in the dialect of Quraysh, and said he would move nothing from its place.",
+      "refs": [
+       "Sahih al-Bukhari 4984",
+       "Sahih al-Bukhari 4536"
+      ]
+     },
+     {
+      "t": "Zayd found one verse of al-Ahzab, which he had heard the Prophet (ﷺ) recite, only with Khuzaymah.",
+      "refs": [
+       "Sahih al-Bukhari 2807"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 4987": "`Uthman sent to every Muslim province one copy of what they had copied, and ordered that all the other Qur'anic materials, whether written in fragmentary manuscripts or whole copies, be burnt.",
+     "Sahih al-Bukhari 4984": "\"In case you disagree with Zaid bin Thabit (Al-Ansari) regarding any dialectic Arabic utterance of the Qur'an, then write it in the dialect of Quraish",
+     "Sahih al-Bukhari 4536": "I will not shift anything of it (i.e. the Qur'an) from its original position.",
+     "Sahih al-Bukhari 2807": "one of the Verses of Surat Al-Ahzab was missing which I used to hear Allah's Messenger (ﷺ) reciting. I could not find it except with Khuza`ima bin Thabjt Al-Ansari"
+    }
+   },
+   {
+    "label": "Revealed in seven modes",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said the Quran was revealed to be recited in seven ways, so recite whichever is easier for you.",
+      "refs": [
+       "Sahih al-Bukhari 4992"
+      ]
+     },
+     {
+      "t": "He had asked Jibril for more than one way, because his people could not manage with one alone.",
+      "refs": [
+       "Sahih al-Bukhari 4991",
+       "Sahih Muslim 821a"
+      ]
+     },
+     {
+      "t": "Ibn Shihab had heard that they do not differ on what is permitted and forbidden.",
+      "refs": [
+       "Sahih Muslim 819a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 4992": "This Qur'an has been revealed to be recited in seven different ways, so recite of it whichever (way) is easier for you",
+     "Sahih al-Bukhari 4991": "continued asking him to recite it in other ways, and he recited it in several ways till he ultimately recited it in seven different ways.",
+     "Sahih Muslim 819a": "these seven styles are essentially one, not differing about what is permitted and what is forbidden.",
+     "Sahih Muslim 821a": "Allah has commanded you to recite the Qur'an to your people in seven dialects, and in whichever dialect they would recite, they would be right.",
+     "Jami` at-Tirmidhi 2944": "Indeed the Qur'an was revealed in seven modes."
+    }
+   },
+   {
+    "label": "Its gathering and keeping promised",
+    "say": [
+     {
+      "t": "Allah says that He sent down the Quran and that He will be its guardian.",
+      "refs": [
+       "15:9"
+      ]
+     },
+     {
+      "t": "He told the Prophet (ﷺ) that gathering it in his heart and its recitation were upon Him, and that He would make him recite it.",
+      "refs": [
+       "75:17",
+       "87:6"
+      ]
+     }
+    ],
+    "words": {
+     "75:17": "upon Us is its collection [in your heart] and [to make possible] its recitation.",
+     "15:9": "it is We who sent down the Qur'an and indeed, We will be its guardian.",
+     "87:6": "We will make you recite, [O Muhammad]"
+    }
+   }
+  ]
+ },
+ {
+  "id": "parables-of-the-quran",
+  "opening": [
+   {
+    "t": "Allah says He gives people every kind of example in the Quran so that they may remember and give thought.",
+    "refs": [
+     "39:27",
+     "59:21"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) also taught by parables: rain falling on different soils, people sharing one ship, a house missing one brick.",
+    "refs": [
+     "Sahih al-Bukhari 79",
+     "Sahih al-Bukhari 2493",
+     "Sahih al-Bukhari 3535"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Why Allah gives examples",
+    "say": [
+     {
+      "t": "Allah gives examples so that people may remember and give thought, and says that only those of knowledge understand them.",
+      "refs": [
+       "39:27",
+       "59:21",
+       "29:43"
+      ]
+     },
+     {
+      "t": "He is not timid to use even a mosquito: believers know it is the truth, and by it He guides many and misleads only the defiantly disobedient.",
+      "refs": [
+       "2:26"
+      ]
+     }
+    ],
+    "words": {
+     "2:26": "Allah is not timid to present an example - that of a mosquito or what is smaller than it.",
+     "39:27": "We have certainly presented for the people in this Qur'an from every [kind of] example - that they might remember.",
+     "29:43": "these examples We present to the people, but none will understand them except those of knowledge.",
+     "59:21": "If We had sent down this Qur'an upon a mountain, you would have seen it humbled and coming apart from fear of Allah."
+    }
+   },
+   {
+    "label": "The good word, truth and light",
+    "say": [
+     {
+      "t": "Allah likens a good word to a tree with firm roots and high branches, and a bad word to an uprooted tree with no stability.",
+      "refs": [
+       "14:24",
+       "14:26"
+      ]
+     },
+     {
+      "t": "The example of His light is like a lamp in a niche, light upon light.",
+      "refs": [
+       "24:35"
+      ]
+     },
+     {
+      "t": "Falsehood vanishes like foam, and what benefits people remains.",
+      "refs": [
+       "13:17"
+      ]
+     }
+    ],
+    "words": {
+     "14:24": "a good word like a good tree, whose root is firmly fixed and its branches [high] in the sky?",
+     "14:26": "the example of a bad word is like a bad tree, uprooted from the surface of the earth, not having any stability.",
+     "24:35": "Allah is the Light of the heavens and the earth. The example of His light is like a niche within which is a lamp",
+     "24:40": "he to whom Allah has not granted light - for him there is no light.",
+     "13:17": "As for the foam, it vanishes, [being] cast off; but as for that which benefits the people, it remains on the earth."
+    }
+   },
+   {
+    "label": "Setting others beside Allah",
+    "say": [
+     {
+      "t": "Those who take allies other than Allah are like a spider, He says, whose home is the weakest of homes.",
+      "refs": [
+       "29:41"
+      ]
+     },
+     {
+      "t": "What people call on besides Him could not create a fly, even if they all gathered for it.",
+      "refs": [
+       "22:73"
+      ]
+     },
+     {
+      "t": "He asks if a slave shared by quarreling owners is equal to one with a single master.",
+      "refs": [
+       "39:29"
+      ]
+     }
+    ],
+    "words": {
+     "29:41": "The example of those who take allies other than Allah is like that of the spider who takes a home. And indeed, the weakest of homes is the home of the spider",
+     "22:73": "those you invoke besides Allah will never create [as much as] a fly, even if they gathered together for that purpose.",
+     "39:29": "a slave owned by quarreling partners and another belonging exclusively to one man - are they equal in comparison?"
+    }
+   },
+   {
+    "label": "Worldly life and what is spent",
+    "say": [
+     {
+      "t": "Allah likens life in this world to rain: plants grow, then become dry remnants scattered by the winds.",
+      "refs": [
+       "18:45"
+      ]
+     },
+     {
+      "t": "What is spent in His way is like a seed that grows seven spikes of a hundred grains each.",
+      "refs": [
+       "2:261"
+      ]
+     },
+     {
+      "t": "A man given two gardens lost their fruits, and wished he had associated no one with his Lord.",
+      "refs": [
+       "18:32",
+       "18:42"
+      ]
+     }
+    ],
+    "words": {
+     "18:32": "We granted to one of them two gardens of grapevines, and We bordered them with palm trees and placed between them [fields of] crops.",
+     "18:45": "the life of this world, [its being] like rain which We send down from the sky, and the vegetation of the earth mingles with it and [then] it becomes dry remnants",
+     "10:24": "when the earth has taken on its adornment and is beautified and its people suppose that they have capability over it, there comes to it Our command by night or by day",
+     "2:261": "The example of those who spend their wealth in the way of Allah is like a seed [of grain] which grows seven spikes; in each spike is a hundred grains.",
+     "18:42": "\"Oh, I wish I had not associated with my Lord anyone.\""
+    }
+   },
+   {
+    "label": "The Prophet's own parables",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) likened himself to a man holding people back from a fire they rush into like moths, and to the last brick that completes a house.",
+      "refs": [
+       "Sahih al-Bukhari 6483",
+       "Sahih al-Bukhari 3535"
+      ]
+     },
+     {
+      "t": "He likened those who keep Allah's limits and those who break them to people on one ship: if none stop those making a hole, all are lost.",
+      "refs": [
+       "Sahih al-Bukhari 2493"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 79": "The example of guidance and knowledge with which Allah has sent me is like abundant rain falling on the earth, some of which was fertile soil that absorbed rain water",
+     "Sahih al-Bukhari 6483": "I take hold of the knots at your waist (belts) to prevent you from falling into the Fire, but you insist on falling into it.",
+     "Sahih al-Bukhari 3535": "So I am that brick, and I am the last of the Prophets.",
+     "Sahih al-Bukhari 2493": "if the people in the upper part left the others do what they had suggested, all the people of the ship would be destroyed, but if they prevented them, both parties would be safe.",
+     "Sahih al-Bukhari 5020": "The example of him (a believer) who recites the Qur'an is like that of a citron which tastes good and smells good.",
+     "Sahih al-Bukhari 61": "there is a tree, the leaves of which do not fall and is like a Muslim."
+    }
+   }
+  ]
+ },
+ {
+  "id": "judges-and-judgment",
+  "opening": [
+   {
+    "t": "Allah commands that people be judged with justice, whether they are rich or poor.",
+    "refs": [
+     "4:58",
+     "4:135"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) said proof is due from the claimant and an oath from the one the claim is against, and that no judge should judge while angry.",
+    "refs": [
+     "Jami` at-Tirmidhi 1341",
+     "Sahih al-Bukhari 7158"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Judging with truth and justice",
+    "say": [
+     {
+      "t": "Allah commands judging between people with justice, without following desire or favoring relatives, the rich or the poor.",
+      "refs": [
+       "4:58",
+       "38:26",
+       "4:135"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said Allah is with the judge as long as he is not unjust, and that the just will sit on pulpits of light beside Him.",
+      "refs": [
+       "Sunan Ibn Majah 2312",
+       "Sahih Muslim 1827"
+      ]
+     }
+    ],
+    "words": {
+     "38:26": "judge between the people in truth and do not follow [your own] desire, as it will lead you astray from the way of Allah.",
+     "4:58": "Allah commands you to render trusts to whom they are due and when you judge between people to judge with justice.",
+     "5:42": "if you judge, judge between them with justice. Indeed, Allah loves those who act justly.",
+     "4:135": "Whether one is rich or poor, Allah is more worthy of both. So follow not [personal] inclination, lest you not be just.",
+     "Sunan Ibn Majah 2312": "Allah is with the judge so long as he is not unjust, but if he rules unjustly, He entrusts him to himself.",
+     "Sahih Muslim 1827": "the Dispensers of justice will be seated on the pulpits of light beside God, on the right side of the Merciful, Exalted and GlorioUS."
+    }
+   },
+   {
+    "label": "Three kinds of judge, and an honest error",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that of three kinds of judge, one who knows what is right and judges by it goes to Paradise; one who knows it but is unjust, and one who judges in ignorance, go to Hell.",
+      "refs": [
+       "Sunan Abi Dawud 3573"
+      ]
+     },
+     {
+      "t": "A judge who tries his best has two rewards if right, he said, and one if he errs.",
+      "refs": [
+       "Sahih Muslim 1716a"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 3573": "Judges are of three types, one of whom will go to Paradise and two to Hell.",
+     "Sahih Muslim 1716a": "if he gave a judgment after having tried his best (to arrive at a correct decision) but erred, there is one reward for him."
+    }
+   },
+   {
+    "label": "The weight of the office",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that whoever is appointed a judge has been killed without a knife.",
+      "refs": [
+       "Sunan Abi Dawud 3571"
+      ]
+     },
+     {
+      "t": "Scholars explain this as a warning of how heavy the office is.",
+      "refs": [],
+      "src": [
+       "95366"
+      ]
+     },
+     {
+      "t": "He told Abu Dharr that authority is a trust, and a cause of humiliation on the Day of Judgment except for one who fulfils its duties.",
+      "refs": [
+       "Sahih Muslim 1825"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 3571": "He who has been appointed a judge has been killed without a knife.",
+     "Sahih Muslim 1825": "authority is a trust, and on the Day of judgment it is a cause of humiliation and repentance except for one who fulfils its obligations and (properly) discharges the duties attendant thereon."
+    }
+   },
+   {
+    "label": "Hearing both sides, never in anger",
+    "say": [
+     {
+      "t": "In a narration some grade weak, the Prophet (ﷺ) told Ali that when two people come for judgment, he should not judge for the first until he has heard the other.",
+      "refs": [
+       "Jami` at-Tirmidhi 1331"
+      ]
+     },
+     {
+      "t": "A judge should not judge between two people while he is angry, he said.",
+      "refs": [
+       "Sahih al-Bukhari 7158"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 1331": "When two men come to you seeking judgement, do not judge for the first until you have heard the statement of the other.",
+     "Sahih al-Bukhari 7158": "\"A judge should not judge between two persons while he is in an angry mood.\""
+    }
+   },
+   {
+    "label": "Proof and the oath",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said proof is due from the claimant, and an oath from the one the claim is against.",
+      "refs": [
+       "Jami` at-Tirmidhi 1341"
+      ]
+     },
+     {
+      "t": "He told a man with no evidence for his claim to some land that only the other's oath was left, and warned that whoever took land wrongfully would meet Allah angry with him.",
+      "refs": [
+       "Sahih Muslim 139b"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 1341": "The proof is due from the claimant, and the oath is due from the one the claim is made against.",
+     "Sahih Muslim 1711a": "If the people were given according to their claims, they would claim the lives of persons and their properties, but the oath must be taken by the defendant.",
+     "Sahih Muslim 139b": "He who appropriated the land wrongfully would meet Allah in a state that He would be angry with him."
+    }
+   },
+   {
+    "label": "No bribe, favour or false claim",
+    "say": [
+     {
+      "t": "What is wrongly won in judgment must not be taken: the Prophet (ﷺ) called it a piece of Fire.",
+      "refs": [
+       "Sahih al-Bukhari 7169"
+      ]
+     },
+     {
+      "t": "He cursed those who give or take a bribe for a judgment, and said that if even his daughter Fatimah stole, he would cut off her hand.",
+      "refs": [
+       "Jami` at-Tirmidhi 1336",
+       "Sahih al-Bukhari 6788"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "2:188": "do not consume one another's wealth unjustly or send it [in bribery] to the rulers",
+     "Sahih al-Bukhari 7169": "if ever I judge (by error) and give the right of a brother to his other (brother) then he (the latter) should not take it, for I am giving him only a piece of Fire.",
+     "Sahih al-Bukhari 6788": "The nations before you went astray because if a noble person committed theft, they used to leave him, but if a weak person among them committed theft, they used to inflict the legal punishment on him.",
+     "Jami` at-Tirmidhi 1336": "The Messenger of Allah (ﷺ) cursed the one who bribes and the one who takes a bribe for a judgement."
+    }
+   }
+  ]
+ },
+ {
+  "id": "jizyah-and-protected-peoples",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said whoever kills a person under treaty with the Muslims will not smell Paradise, and that he himself will plead for one who is wronged.",
+    "refs": [
+     "Sahih al-Bukhari 3166",
+     "Sunan Abi Dawud 3052"
+    ]
+   },
+   {
+    "t": "Non-Muslims paid a tax, the jizyah, and Allah says there is no compulsion in religion.",
+    "refs": [
+     "Jami` at-Tirmidhi 1587",
+     "2:256"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Safety of those under covenant",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said Allah will forbid Paradise to whoever kills a person under treaty without justification.",
+      "refs": [
+       "Sunan an-Nasa'i 4747"
+      ]
+     },
+     {
+      "t": "Allah says to protect any polytheist who seeks it, so that he may hear His words, then bring him to a place of safety.",
+      "refs": [
+       "9:6"
+      ]
+     },
+     {
+      "t": "The Prophet upheld the asylum a woman, Umm Hani, had given a man.",
+      "refs": [
+       "Sahih al-Bukhari 3171"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 3166": "Whoever killed a person having a treaty with the Muslims, shall not smell the smell of Paradise though its smell is perceived from a distance of forty years.",
+     "Sunan an-Nasa'i 4747": "Whoever kills a Mu'ahad with no justification, Allah will forbid Paradise to him.",
+     "9:6": "if any one of the polytheists seeks your protection, then grant him protection so that he may hear the words of Allah. Then deliver him to his place of safety.",
+     "Sahih al-Bukhari 3171": "We will grant asylum to the one whom you have granted asylum."
+    }
+   },
+   {
+    "label": "Not to be wronged or overburdened",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said he will plead on the Day of Judgment for anyone under treaty who is wronged or overburdened.",
+      "refs": [
+       "Sunan Abi Dawud 3052"
+      ]
+     },
+     {
+      "t": "The wounded Umar told his successor to keep their agreement, defend them and not overtax them.",
+      "refs": [
+       "Sahih al-Bukhari 3052"
+      ]
+     },
+     {
+      "t": "Seeing some held in the sun over jizyah, Hisham quoted the Prophet: Allah torments those who torment people.",
+      "refs": [
+       "Sahih Muslim 2613b"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 3052": "if anyone wrongs a contracting man, or diminishes his right, or forces him to work beyond his capacity, or takes from him anything without his consent, I shall plead for him",
+     "Sahih al-Bukhari 3052": "he should observe the convention agreed upon with them, and fight on their behalf (to secure their safety) and he should not over-tax them beyond their capability.",
+     "Sahih Muslim 2613b": "Allah would torment those who torment people in the world."
+    }
+   },
+   {
+    "label": "The jizyah and who pays it",
+    "say": [
+     {
+      "t": "Allah commands fighting those given the Scripture who do not adopt the religion of truth, until they willingly pay jizyah, a tax, while humbled.",
+      "refs": [
+       "9:29"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told army leaders to break no pledge, kill no children, and hold off if the enemy agrees to pay it.",
+      "refs": [
+       "Sahih Muslim 1731a"
+      ]
+     },
+     {
+      "t": "Scholars say war is for a ruler to command, never for private people.",
+      "refs": [],
+      "src": [
+       "69746"
+      ]
+     }
+    ],
+    "words": {
+     "9:29": "who do not adopt the religion of truth from those who were given the Scripture - [fight] until they give the jizyah willingly while they are humbled.",
+     "Sahih Muslim 1731a": "If they agree to pay, accept it from them and hold off your hands. If they refuse to pay the tax, seek Allah's help and fight them.",
+     "Sunan Abi Dawud 3038": "he ordered to take from everyone who had reached puberty one dinar or its equivalent in Mu'afiri garment of Yemen origin.",
+     "Jami` at-Tirmidhi 1587": "the Prophet (ﷺ) took Jizyah from the Zoroastrians of Hajar."
+    }
+   },
+   {
+    "label": "Their belief and places of worship",
+    "say": [
+     {
+      "t": "Allah says there shall be no compulsion in accepting the religion, and asks the Prophet (ﷺ) if he would compel people to believe.",
+      "refs": [
+       "2:256",
+       "10:99"
+      ]
+     },
+     {
+      "t": "Had He not checked some people by means of others, He says, monasteries, churches, synagogues and mosques in which His name is much mentioned would have been demolished.",
+      "refs": [
+       "22:40"
+      ]
+     }
+    ],
+    "words": {
+     "2:256": "There shall be no compulsion in [acceptance of] the religion. The right course has become clear from the wrong.",
+     "22:40": "were it not that Allah checks the people, some by means of others, there would have been demolished monasteries, churches, synagogues, and mosques in which the name of Allah is much mentioned.",
+     "10:99": "would you compel the people in order that they become believers?"
+    }
+   },
+   {
+    "label": "Kindness and justice towards them",
+    "say": [
+     {
+      "t": "Allah does not forbid kindness and justice toward those who do not fight you over religion or expel you from your homes.",
+      "refs": [
+       "60:8"
+      ]
+     },
+     {
+      "t": "He forbids making allies of those who do so or help in it, and says hatred of a people must not keep you from being just.",
+      "refs": [
+       "60:9",
+       "5:8"
+      ]
+     }
+    ],
+    "words": {
+     "60:8": "Allah does not forbid you from those who do not fight you because of religion and do not expel you from your homes - from being righteous toward them and acting justly toward them.",
+     "60:9": "Allah only forbids you from those who fight you because of religion and expel you from your homes and aid in your expulsion - [forbids] that you make allies of them.",
+     "5:8": "do not let the hatred of a people prevent you from being just. Be just; that is nearer to righteousness."
+    }
+   },
+   {
+    "label": "How the Prophet dealt with them",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) stood up as a funeral passed and, told that it was a Jew's, asked whether it was not a living soul.",
+      "refs": [
+       "Sahih al-Bukhari 1312"
+      ]
+     },
+     {
+      "t": "He rented the land of Khaybar to the Jews for half its yield, and left his armor with a Jew as security for barley.",
+      "refs": [
+       "Sahih al-Bukhari 2499",
+       "Sahih al-Bukhari 2069"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1312": "When he was told that it was the coffin of a Jew, he said, \"Is it not a living being (soul)?\"",
+     "Sahih al-Bukhari 2499": "Allah's Messenger (ﷺ) rented the land of Khaibar to the Jews on the condition that they would work on it and cultivate it and take half of its yield.",
+     "Sahih al-Bukhari 2069": "The Prophet (ﷺ) had mortgaged his armor to a Jew in Medina and took from him some barley for his family."
+    }
+   }
+  ]
+ },
+ {
+  "id": "self-defence",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said whoever is killed defending property, family, life or religion is a martyr.",
+    "refs": [
+     "Sunan Abi Dawud 4772"
+    ]
+   },
+   {
+    "t": "Allah does not blame one who answers a wrong, but forbids transgressing, and rewards whoever pardons.",
+    "refs": [
+     "42:41",
+     "2:190",
+     "42:40"
+    ]
+   },
+   {
+    "t": "Scholars say war and retaliation are for a ruler and a court, never for private people.",
+    "refs": [],
+    "src": [
+     "69746",
+     "8980"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Killed defending property, family or faith",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said whoever is killed defending his property, family, life or religion is a martyr.",
+      "refs": [
+       "Sunan Abi Dawud 4772"
+      ]
+     },
+     {
+      "t": "Asked about someone who comes to take one's property, he said not to surrender it, and to fight him if he fights.",
+      "refs": [
+       "Sahih Muslim 140"
+      ]
+     },
+     {
+      "t": "Scholars say property may be given up to stay safe, and no more force used than is needed to stop the attacker.",
+      "refs": [],
+      "src": [
+       "78978",
+       "21932"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 4772": "He who is killed while protecting his property is a martyr, and he who is killed while defending his family, or his blood, or his religion is a martyr.",
+     "Sahih al-Bukhari 2480": "Whoever is killed while protecting his property then he is a martyr.",
+     "Sahih Muslim 140": "Don't surrender your possession to him. He (the inquirer) said: If he fights me? He (the Holy Prophet) remarked: Then fight (with him)."
+    }
+   },
+   {
+    "label": "Permission given to the wronged",
+    "say": [
+     {
+      "t": "Allah places no blame on one who avenges himself after being wronged.",
+      "refs": [
+       "42:41"
+      ]
+     },
+     {
+      "t": "He permitted fighting to those being fought, because they were wronged, driven from their homes only for saying that Allah is their Lord.",
+      "refs": [
+       "22:39",
+       "22:40"
+      ]
+     },
+     {
+      "t": "Scholars say war and retaliation are for a ruler and a court, never for private people.",
+      "refs": [],
+      "src": [
+       "69746",
+       "8980"
+      ]
+     }
+    ],
+    "words": {
+     "22:39": "Permission [to fight] has been given to those who are being fought, because they were wronged.",
+     "22:40": "those who have been evicted from their homes without right - only because they say, \"Our Lord is Allah.\"",
+     "42:39": "And those who, when tyranny strikes them, they defend themselves",
+     "42:41": "whoever avenges himself after having been wronged - those have not upon them any cause [for blame]."
+    }
+   },
+   {
+    "label": "Equal measure and not beyond",
+    "say": [
+     {
+      "t": "Allah says to fight those who fight you but not to transgress, and to answer an assault only in the same way.",
+      "refs": [
+       "2:190",
+       "2:194"
+      ]
+     },
+     {
+      "t": "Scholars say war and retaliation are for a ruler and a court, never for private people.",
+      "refs": [],
+      "src": [
+       "69746",
+       "8980"
+      ]
+     },
+     {
+      "t": "Patience is better, He says, and whoever pardons and makes peace has a reward from Him.",
+      "refs": [
+       "16:126",
+       "42:40"
+      ]
+     }
+    ],
+    "words": {
+     "2:190": "Fight in the way of Allah those who fight you but do not transgress. Indeed. Allah does not like transgressors.",
+     "2:194": "whoever has assaulted you, then assault him in the same way that he has assaulted you. And fear Allah",
+     "16:126": "if you punish [an enemy, O believers], punish with an equivalent of that with which you were harmed. But if you are patient - it is better for those who are patient.",
+     "42:40": "the retribution for an evil act is an evil one like it, but whoever pardons and makes reconciliation - his reward is [due] from Allah."
+    }
+   },
+   {
+    "label": "Seeking help before fighting",
+    "say": [
+     {
+      "t": "Asked about someone who comes to take one's wealth, the Prophet (ﷺ) said to remind him of Allah, then seek the help of Muslims nearby, then of the ruler, and to fight only when neither can be reached.",
+      "refs": [
+       "Sunan an-Nasa'i 4081"
+      ]
+     },
+     {
+      "t": "Scholars say property may be given up to stay safe, and no more force used than is needed to stop the attacker.",
+      "refs": [],
+      "src": [
+       "78978",
+       "21932"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan an-Nasa'i 4081": "\"Seek the help of the Muslims around you against him.\" He said: \"What if there are no Muslims around me?\" He said: \"Seek the help of the ruler against him.\"",
+     "Sunan an-Nasa'i 4082": "What if he persists?' He said: 'Then fight. If you are killed you will be in Paradise, and if you kill him, he will be in the Fire."
+    }
+   },
+   {
+    "label": "Harm repelled without blame",
+    "say": [
+     {
+      "t": "When a man pulled his hand from a biter's mouth and two teeth fell out, the Prophet (ﷺ) said no blood money was due.",
+      "refs": [
+       "Sahih al-Bukhari 6892"
+      ]
+     },
+     {
+      "t": "He said one who injures the eye of a person peeping at him without permission is not to blame.",
+      "refs": [
+       "Sahih al-Bukhari 6902"
+      ]
+     },
+     {
+      "t": "Another sound narration says the one who peeped has no right to blood money or retaliation.",
+      "refs": [
+       "Sunan an-Nasa'i 4860"
+      ],
+      "src": [
+       "27190"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6892": "One of you bit his brother as a male camel bites. (Go away), there is no Diya (Blood-money) for you.",
+     "Sahih al-Bukhari 6902": "If any person peeps at you without your permission and you poke him with a stick and injure his eye, you will not be blamed.",
+     "Sunan an-Nasa'i 4860": "Whoever looks into a house without the permission of the occupants and they put out his eye, he has no right to blood money or retaliation."
+    }
+   },
+   {
+    "label": "Restraint, and strife between Muslims",
+    "say": [
+     {
+      "t": "Allah praises patience and forgiveness, and says that answering evil with what is better can turn an enemy into something like a devoted friend.",
+      "refs": [
+       "42:43",
+       "41:34"
+      ]
+     },
+     {
+      "t": "If two Muslims face each other with swords, each wanting to kill the other, both are in Hell, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sunan an-Nasa'i 4120"
+      ]
+     },
+     {
+      "t": "In coming turmoil, he said, break your weapons.",
+      "refs": [
+       "Sunan Abi Dawud 4259"
+      ]
+     }
+    ],
+    "words": {
+     "42:43": "whoever is patient and forgives - indeed, that is of the matters [requiring] determination.",
+     "41:34": "Repel [evil] by that [deed] which is better; and thereupon the one whom between you and him is enmity [will become] as though he was a devoted friend.",
+     "5:32": "whoever kills a soul unless for a soul or for corruption [done] in the land - it is as if he had slain mankind entirely.",
+     "5:28": "If you should raise your hand against me to kill me - I shall not raise my hand against you to kill you. Indeed, I fear Allah",
+     "Sunan Abi Dawud 4259": "break your bows, cut your bowstrings and strike your swords on stones. If people then come in to one of you, let him be like the better of Adam's two sons.",
+     "Sunan an-Nasa'i 4120": "If two Muslims confront each other with swords, each of them wanting to kill the other, they will both be in Hell."
+    }
+   }
+  ]
+ },
+ {
+  "id": "mistakes-forgetting-and-coercion",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said Allah has forgiven his nation their mistakes, their forgetfulness and what they are forced to do.",
+    "refs": [
+     "Sunan Ibn Majah 2043"
+    ]
+   },
+   {
+    "t": "The pen that records deeds is lifted from the sleeper, the child and the insane, and no soul is charged beyond its capacity.",
+    "refs": [
+     "Jami` at-Tirmidhi 1423",
+     "2:286"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Mistakes and forgetfulness pardoned",
+    "say": [
+     {
+      "t": "Allah says there is no blame on you for a mistake, only for what your hearts intended.",
+      "refs": [
+       "33:5"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said Allah has forgiven his nation their mistakes, their forgetfulness and what they are forced to do.",
+      "refs": [
+       "Sunan Ibn Majah 2043"
+      ]
+     },
+     {
+      "t": "Allah would not let a people He has guided stray until He makes clear what they should avoid.",
+      "refs": [
+       "9:115"
+      ]
+     }
+    ],
+    "words": {
+     "2:286": "\"Our Lord, do not impose blame upon us if we have forgotten or erred.",
+     "33:5": "there is no blame upon you for that in which you have erred but [only for] what your hearts intended.",
+     "Sunan Ibn Majah 2043": "Allah has forgiven for me my nation their mistakes and forgetfulness, and what they are forced to do.",
+     "Sahih Muslim 126": "Our Lord, call us not to account if we forget or make a mistake. He the (Lord) said: I indeed did it.",
+     "Sahih al-Bukhari 1933": "If somebody eats or drinks forgetfully then he should complete his fast, for what he has eaten or drunk, has been given to him by Allah.",
+     "9:115": "Allah would not let a people stray after He has guided them until He makes clear to them what they should avoid."
+    }
+   },
+   {
+    "label": "Under force or dire need",
+    "say": [
+     {
+      "t": "Whoever is forced to deny the faith while the heart is secure in it is excepted from Allah's warning of wrath.",
+      "refs": [
+       "16:106"
+      ]
+     },
+     {
+      "t": "Allah forbids forcing slave girls into prostitution, and is forgiving and merciful to those who were forced.",
+      "refs": [
+       "24:33"
+      ]
+     },
+     {
+      "t": "Scholars say a woman forced in this way bears no sin.",
+      "refs": [],
+      "src": [
+       "144586"
+      ]
+     },
+     {
+      "t": "There is no divorce under coercion, the Prophet (ﷺ) said, as most scholars hold.",
+      "refs": [
+       "Sunan Ibn Majah 2046"
+      ],
+      "src": [
+       "99645",
+       "183691"
+      ]
+     }
+    ],
+    "words": {
+     "16:106": "except for one who is forced [to renounce his religion] while his heart is secure in faith.",
+     "24:33": "if someone should compel them, then indeed, Allah is [to them], after their compulsion, Forgiving and Merciful.",
+     "2:173": "whoever is forced [by necessity], neither desiring [it] nor transgressing [its limit], there is no sin upon him.",
+     "Sunan Ibn Majah 2046": "There is no divorce and no manumission at the time of coercion."
+    }
+   },
+   {
+    "label": "The pen is lifted from three",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said the pen is lifted from three: the sleeper until he wakes, the child until he grows up, and the insane until he recovers his mind.",
+      "refs": [
+       "Jami` at-Tirmidhi 1423",
+       "Sunan an-Nasa'i 3432"
+      ]
+     },
+     {
+      "t": "Scholars explain this as meaning that no sin is written against them.",
+      "refs": [],
+      "src": [
+       "240095",
+       "132519"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 1423": "The pen has been lifted from three; for the sleeping person until he awakens, for the boy until he becomes a young man and for the mentally insane until he regains sanity.",
+     "Sunan an-Nasa'i 3432": "From the sleeper until he wakes up, from the minor until he grows up, and from the insane until he comes back to his senses or recovers."
+    }
+   },
+   {
+    "label": "No soul beyond its capacity",
+    "say": [
+     {
+      "t": "Allah charges no soul beyond its capacity, and says no one will be wronged.",
+      "refs": [
+       "23:62"
+      ]
+     },
+     {
+      "t": "Whoever has little spends from what Allah gave him, and after hardship He brings ease.",
+      "refs": [
+       "65:7"
+      ]
+     },
+     {
+      "t": "Of the oppressed men, women and children who can find no way, He says it is expected that He will pardon them.",
+      "refs": [
+       "4:98",
+       "4:99"
+      ]
+     }
+    ],
+    "words": {
+     "23:62": "We charge no soul except [with that within] its capacity, and with Us is a record which speaks with truth; and they will not be wronged.",
+     "65:7": "Allah does not charge a soul except [according to] what He has given it. Allah will bring about, after hardship, ease.",
+     "4:98": "the oppressed among men, women and children who cannot devise a plan nor are they directed to a way",
+     "4:99": "For those it is expected that Allah will pardon them, and Allah is ever Pardoning and Forgiving."
+    }
+   },
+   {
+    "label": "Thoughts and slips of the tongue",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said Allah forgives what whispers in the hearts of his followers, unless they act on it or say it.",
+      "refs": [
+       "Sahih al-Bukhari 2528"
+      ]
+     },
+     {
+      "t": "Allah does not blame you for what is unintentional in your oaths, but for what your hearts have earned.",
+      "refs": [
+       "2:225"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2528": "Allah has accepted my invocation to forgive what whispers in the hearts of my followers, unless they put it to action or utter it.",
+     "2:225": "Allah does not impose blame upon you for what is unintentional in your oaths, but He imposes blame upon you for what your hearts have earned.",
+     "Sahih Muslim 2747a": "out of boundless joy says: O Lord, Thou art my servant and I am Thine Lord. He commits this mistake out of extreme delight."
+    }
+   },
+   {
+    "label": "What a mistake still requires",
+    "say": [
+     {
+      "t": "Whoever kills a believer by mistake must free a believing slave and pay compensation to the family, unless they forgo it; whoever cannot find one fasts two months in a row.",
+      "refs": [
+       "4:92"
+      ]
+     },
+     {
+      "t": "A forgotten prayer is prayed when it is remembered, and the Prophet (ﷺ) said nothing else makes up for it.",
+      "refs": [
+       "Sahih Muslim 684a"
+      ]
+     }
+    ],
+    "words": {
+     "4:92": "whoever kills a believer by mistake - then the freeing of a believing slave and a compensation payment presented to the deceased's family [is required] unless they give [up their right as] charity.",
+     "Sahih Muslim 684a": "He who forgets the prayer should say it when he remembers it, there is no explation for it, except this."
+    }
+   }
+  ]
+ },
+ {
+  "id": "rape-and-assault",
+  "opening": [
+   {
+    "t": "Someone who was forced has no sin for it: the Prophet (ﷺ) said that Allah has forgiven what his nation is forced to do.",
+    "refs": [
+     "Sunan Ibn Majah 2045"
+    ]
+   },
+   {
+    "t": "The crime is the attacker's: the Prophet (ﷺ) sentenced a man who confessed to raping a woman.",
+    "refs": [
+     "Sunan Abi Dawud 4379"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "No sin on the one who was forced",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said Allah has forgiven his nation what they are forced to do.",
+      "refs": [
+       "Sunan Ibn Majah 2045"
+      ]
+     },
+     {
+      "t": "Allah forbids forcing slave girls who want to stay chaste into prostitution, and is Forgiving and Merciful to those forced.",
+      "refs": [
+       "24:33"
+      ]
+     },
+     {
+      "t": "Scholars say the sin is only on whoever forced them.",
+      "refs": [],
+      "src": [
+       "144586"
+      ]
+     },
+     {
+      "t": "By law, Umar punished the man who forced a slave girl, not her, because it was against her will.",
+      "refs": [
+       "Sahih al-Bukhari 6949"
+      ]
+     }
+    ],
+    "words": {
+     "24:33": "if someone should compel them, then indeed, Allah is [to them], after their compulsion, Forgiving and Merciful.",
+     "Sunan Ibn Majah 2045": "\"Allah has forgiven my nation for mistakes and forgetfulness, and what they are forced to do.\"",
+     "Sahih al-Bukhari 6949": "he did not flog the female slave because the male-slave had committed illegal sexual intercourse by force, against her will."
+    }
+   },
+   {
+    "label": "A child bears no sin",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said the pen is lifted from a child until they grow up: nothing is written against them.",
+      "refs": [
+       "Sunan an-Nasa'i 3432"
+      ]
+     },
+     {
+      "t": "Scholars say a child, girl or boy, who was abused bears no sin for it, even if talked into it.",
+      "refs": [],
+      "src": [
+       "240095"
+      ]
+     },
+     {
+      "t": "Scholars say anyone older who was forced bears no sin either.",
+      "refs": [],
+      "src": [
+       "144586"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan an-Nasa'i 3432": "The pen has been lifted from three: From the sleeper until he wakes up, from the minor until he grows up"
+    }
+   },
+   {
+    "label": "The crime is the attacker's",
+    "say": [
+     {
+      "t": "Harming believers who did nothing to earn it is clear sin.",
+      "refs": [
+       "33:58"
+      ]
+     },
+     {
+      "t": "A rapist confessed; the Prophet (ﷺ) sentenced him to stoning, and said he had truly repented.",
+      "refs": [
+       "Sunan Abi Dawud 4379"
+      ]
+     },
+     {
+      "t": "The woman had mistaken another man for him; the Prophet told her Allah had forgiven her.",
+      "refs": [
+       "Sunan Abi Dawud 4379"
+      ]
+     },
+     {
+      "t": "Scholars explain: being forced, she had no sin.",
+      "refs": [],
+      "src": [
+       "144586"
+      ]
+     },
+     {
+      "t": "Scholars say legal punishment is for courts and rulers, never for private people.",
+      "refs": [],
+      "src": [
+       "12461"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 4379": "the man who (actually) had assaulted her stood up and said: Messenger of Allah, I am the man who did it to her.",
+     "33:58": "those who harm believing men and believing women for [something] other than what they have earned have certainly born upon themselves a slander and manifest sin."
+    }
+   },
+   {
+    "label": "Speaking up and defending yourself",
+    "say": [
+     {
+      "t": "Allah does not like evil to be spoken of in public, except by someone who has been wronged.",
+      "refs": [
+       "4:148"
+      ]
+     },
+     {
+      "t": "Scholars say this covers telling someone who can help, such as a doctor or the police.",
+      "refs": [],
+      "src": [
+       "105391",
+       "188900"
+      ]
+     },
+     {
+      "t": "Whoever is killed defending family, life or religion is a martyr, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sunan Abi Dawud 4772"
+      ]
+     },
+     {
+      "t": "Scholars say not being able to fight back is no sin, for child or adult.",
+      "refs": [],
+      "src": [
+       "144586",
+       "240095"
+      ]
+     }
+    ],
+    "words": {
+     "4:148": "Allah does not like the public mention of evil except by one who has been wronged. And ever is Allah Hearing and Knowing.",
+     "42:39": "those who, when tyranny strikes them, they defend themselves",
+     "Sunan Abi Dawud 4772": "he who is killed while defending his family, or his blood, or his religion is a martyr."
+    }
+   },
+   {
+    "label": "Allah hears the one who was wronged",
+    "say": [
+     {
+      "t": "Nothing stands between Allah and the call of someone who was wronged, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 2448"
+      ]
+     },
+     {
+      "t": "Allah says never to think that He is unaware of what wrongdoers do: He only delays them to a Day when eyes will stare in horror.",
+      "refs": [
+       "14:42"
+      ]
+     },
+     {
+      "t": "On the Day of Resurrection, the Prophet (ﷺ) said, rights will certainly be given back to those they belong to.",
+      "refs": [
+       "Sahih Muslim 2582"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2448": "there is no screen between his invocation and Allah.",
+     "14:42": "never think that Allah is unaware of what the wrongdoers do. He only delays them for a Day when eyes will stare [in horror].",
+     "Sahih Muslim 2582": "Rights will certainly be restored to those entitled to them on the Day of Resurrection"
     }
    }
   ]

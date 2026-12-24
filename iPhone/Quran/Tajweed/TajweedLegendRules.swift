@@ -9,7 +9,8 @@ import SwiftUI
 // The Legend listed its seventeen COLORS before, and several rules share one: the green of a hum stands
 // for five of them, the grey for nine. The colors stay what the engine paints (`TajweedLegendCategory`);
 // an entry here only names the color it wears, or none, since a clear noon or a light raa is colored by
-// nothing. The long page is this list. The first page is the shorter `LegendKey` list at the foot of the
+// nothing. The full page is this list, a tile each under its groups (Abu, 2026-12-23: "bring back grid mode
+// divided into all the new groups"). The first page is the shorter `LegendKey` list at the foot of the
 // file: what each color marks, on one screen (Abu, 2026-12-22: "I liked that short compact look we had
 // before where we didn't need to scroll"). `LegendRuleTests` holds every example to its words, every
 // color to an entry and every colored rule to one tile.
@@ -21,25 +22,36 @@ struct LegendRule: Identifiable {
     let arabic: String
     /// The name in plain English, a few words.
     let meaning: String
-    /// The letters on its plate, in the rule's color.
+    /// The letters it is about, for a tile that has no word of its own.
     let sample: String
     /// The color it wears in the mushaf; nil for a rule nothing colors.
     var color: TajweedLegendCategory? = nil
-    /// How long it is held, or how strong it is.
-    var count: String? = nil
+    /// How long it is held.
+    var length: QiraatMaddLength? = nil
     /// What to do, in a sentence or two.
     let gist: String
     /// What to look for on the page.
     var tip: String? = nil
     var letters: (caption: String, letters: [String])? = nil
+    /// The color those letters wear on the page; nil where nothing colors them.
+    var lettersWear: TajweedLegendCategory? = nil
+    /// What each color says, where its examples wear two.
+    var parts: [LegendPart] = []
     /// `LetterFamily` ids: the letter groups behind the rule, each opening to its phrase.
     var families: [String] = []
     /// Its examples, where the rule is one thing.
     var examples: [TajweedPhraseExample] = []
     /// Its kinds, each with its own examples, where it is several.
     var kinds: [TajweedRuleKind] = []
+    /// The example its tile and its card lead with, where that is not its first: one of the above.
+    var hero: TajweedPhraseExample? = nil
 
-    /// The longer note on its color, on the one rule that stands for the color: the detailed page's.
+    var allExamples: [TajweedPhraseExample] { examples + kinds.flatMap(\.examples) }
+    var lead: TajweedPhraseExample? { hero ?? allExamples.first }
+    /// It is several things and no one word stands for them all, so its card shows a word of each.
+    var showsKinds: Bool { examples.isEmpty && hero == nil && !kinds.isEmpty }
+
+    /// The longer note on its color, on the one rule that stands for the color.
     var note: String? {
         guard let color, Self.standsFor[color] == id else { return nil }
         return color.longDescription
@@ -61,16 +73,26 @@ struct LegendRule: Identifiable {
     }
 }
 
+/// One color of a rule's examples and what it is on: "The heavy letter".
+struct LegendPart: Identifiable {
+    let color: TajweedLegendCategory
+    let text: String
+    var id: String { color.rawValue }
+}
+
 struct LegendRuleSection: Identifiable {
     let id: String
-    /// Its name on the chip that jumps to it.
-    let short: String
     let title: String
     let caption: String
     let rules: [LegendRule]
 
     static func rule(_ id: String) -> LegendRule? {
         hafs.lazy.flatMap(\.rules).first { $0.id == id }
+    }
+
+    /// The group a rule stands in.
+    static func section(of ruleID: String) -> LegendRuleSection? {
+        hafs.first { $0.rules.contains { $0.id == ruleID } }
     }
 
     static let hafs: [LegendRuleSection] = [
@@ -80,10 +102,9 @@ struct LegendRuleSection: Identifiable {
     // MARK: The noon
 
     private static let afterNoon = String(localized: "After a noon sakin or a tanween")
-    private static let twoCounts = String(localized: "2 counts")
 
     private static let noon = LegendRuleSection(
-        id: "noon", short: String(localized: "Noon"),
+        id: "noon",
         title: String(localized: "Noon Sakin and Tanween"),
         caption: String(localized: "A noon with no vowel, or the noon sound that ends a tanween. The letter after it decides how it is read."),
         rules: [
@@ -107,11 +128,15 @@ struct LegendRuleSection: Identifiable {
             ),
             LegendRule(
                 id: "idghaamGhunnah", name: "Idghām bi-Ghunnah", arabic: "إِدغَامٌ بِغُنَّة",
-                meaning: String(localized: "Merged with a hum"), sample: "ن يّ", color: .generalGhunnah, count: twoCounts,
+                meaning: String(localized: "Merged with a hum"), sample: "ن يّ", color: .generalGhunnah, length: .init(2),
                 gist: String(localized: "Before a letter of يَنۡمُو the noon merges into it, with a hum of two counts. The noon turns grey, and the hum is colored on the letter it merges into."),
                 tip: String(localized: "The noon has no mark on it at all. Before م and ن the next letter also has a shaddah."),
-                letters: (afterNoon, ["ي", "ن", "م", "و"]), families: ["idghamGhunnah"],
-                kinds: kinds(.idghamGhunnah, "kaamil", "naaqis")
+                letters: (afterNoon, ["ي", "ن", "م", "و"]), lettersWear: .generalGhunnah,
+                parts: [LegendPart(color: .idghamBilaGhunnah, text: String(localized: "The noon, not read")),
+                        LegendPart(color: .generalGhunnah, text: String(localized: "The hum"))],
+                families: ["idghamGhunnah"],
+                kinds: kinds(.idghamGhunnah, "kaamil", "naaqis"),
+                hero: example(.idghamGhunnah, "naaqis", at: 0)
             ),
             LegendRule(
                 id: "idghaamBilaaGhunnah", name: "Idghām Bilā Ghunnah", arabic: "إِدغَامٌ بِلَا غُنَّة",
@@ -122,27 +147,32 @@ struct LegendRuleSection: Identifiable {
             ),
             LegendRule(
                 id: "iqlaab", name: "Iqlāb", arabic: "إِقلَاب",
-                meaning: String(localized: "Turned into a meem"), sample: "نۢ ب", color: .iqlaab, count: twoCounts,
+                meaning: String(localized: "Turned into a meem"), sample: "نۢ ب", color: .iqlaab, length: .init(2),
                 gist: detail(.iqlaab, "iqlaab"),
                 letters: (afterNoon, ["ب"]), families: ["iqlaab"], examples: examples(.iqlaab, "iqlaab")
             ),
             LegendRule(
                 id: "ikhfaaLight", name: String(localized: "Ikhfaa, Light"), arabic: "إِخفَاءٌ مُرَقَّق",
-                meaning: String(localized: "Hidden, with a light hum"), sample: "ن ت", color: .ikhfaaLight, count: twoCounts,
+                meaning: String(localized: "Hidden, with a light hum"), sample: "ن ت", color: .ikhfaaLight, length: .init(2),
                 gist: detail(.ikhfaaLight, "haqeeqi"),
                 letters: (afterNoon, ["ت", "ث", "ج", "د", "ذ", "ز", "س", "ش", "ف", "ك"]), families: ["ikhfaa"],
-                examples: examples(.ikhfaaLight, "haqeeqi")
+                examples: examples(.ikhfaaLight, "haqeeqi"), hero: example(.ikhfaaLight, "haqeeqi", at: 1)
             ),
             LegendRule(
                 id: "ikhfaaHeavy", name: String(localized: "Ikhfaa, Heavy"), arabic: "إِخفَاءٌ مُفَخَّم",
-                meaning: String(localized: "Hidden, with a heavy hum"), sample: "ن ق", color: .ikhfaaHeavy, count: twoCounts,
+                meaning: String(localized: "Hidden, with a heavy hum"), sample: "ن ق", color: .ikhfaaHeavy, length: .init(2),
                 gist: detail(.ikhfaaHeavy, "haqeeqi"),
-                letters: (afterNoon, ["ص", "ض", "ط", "ظ", "ق"]), families: ["ikhfaa"],
-                examples: examples(.ikhfaaHeavy, "haqeeqi")
+                // The letter that makes it heavy keeps the blue it has in the mushaf (Abu, 2026-12-23: "help make it
+                // clearer by making the heavy letter colored too").
+                letters: (afterNoon, ["ص", "ض", "ط", "ظ", "ق"]), lettersWear: .tafkhim,
+                parts: [LegendPart(color: .ikhfaaHeavy, text: String(localized: "The noon, hidden")),
+                        LegendPart(color: .tafkhim, text: String(localized: "The heavy letter"))],
+                families: ["ikhfaa"],
+                examples: examples(.ikhfaaHeavy, "haqeeqi"), hero: example(.ikhfaaHeavy, "haqeeqi", at: 1)
             ),
             LegendRule(
                 id: "noonMushaddadah", name: "Nūn Mushaddadah", arabic: "نُونٌ مُشَدَّدَة",
-                meaning: String(localized: "A noon with a shaddah"), sample: "نّ", color: .generalGhunnah, count: twoCounts,
+                meaning: String(localized: "A noon with a shaddah"), sample: "نّ", color: .generalGhunnah, length: .init(2),
                 gist: detail(.generalGhunnah, "noon"), families: ["ghunnah"], examples: examples(.generalGhunnah, "noon")
             ),
         ])
@@ -150,7 +180,7 @@ struct LegendRuleSection: Identifiable {
     // MARK: The meem
 
     private static let meem = LegendRuleSection(
-        id: "meem", short: String(localized: "Meem"),
+        id: "meem",
         title: String(localized: "Meem Sakin"),
         caption: String(localized: "A meem with no vowel. The letter after it decides."),
         rules: [
@@ -167,21 +197,21 @@ struct LegendRuleSection: Identifiable {
             ),
             LegendRule(
                 id: "ikhfaaShafawi", name: "Ikhfāʾ Shafawī", arabic: "إِخفَاءٌ شَفَوِيّ",
-                meaning: String(localized: "Hidden at the lips"), sample: "م ب", color: .iqlaab, count: twoCounts,
+                meaning: String(localized: "Hidden at the lips"), sample: "م ب", color: .iqlaab, length: .init(2),
                 gist: detail(.iqlaab, "shafawi"),
                 letters: (String(localized: "After a meem sakin"), ["ب"]), families: ["ikhfaaShafawi"],
-                examples: examples(.iqlaab, "shafawi")
+                examples: examples(.iqlaab, "shafawi"), hero: example(.iqlaab, "shafawi", at: 1)
             ),
             LegendRule(
                 id: "idghaamShafawi", name: "Idghām Shafawī", arabic: "إِدغَامٌ شَفَوِيّ",
-                meaning: String(localized: "Merged into a meem"), sample: "م مّ", color: .idghamGhunnah, count: twoCounts,
+                meaning: String(localized: "Merged into a meem"), sample: "م مّ", color: .idghamGhunnah, length: .init(2),
                 gist: detail(.idghamGhunnah, "shafawi"),
-                letters: (String(localized: "After a meem sakin"), ["م"]), families: ["idghamShafawi"],
+                letters: (String(localized: "After a meem sakin"), ["م"]), lettersWear: .idghamGhunnah, families: ["idghamShafawi"],
                 examples: examples(.idghamGhunnah, "shafawi")
             ),
             LegendRule(
                 id: "meemMushaddadah", name: "Mīm Mushaddadah", arabic: "مِيمٌ مُشَدَّدَة",
-                meaning: String(localized: "A meem with a shaddah"), sample: "مّ", color: .generalGhunnah, count: twoCounts,
+                meaning: String(localized: "A meem with a shaddah"), sample: "مّ", color: .generalGhunnah, length: .init(2),
                 gist: detail(.generalGhunnah, "meem"), families: ["ghunnah"], examples: examples(.generalGhunnah, "meem")
             ),
         ])
@@ -189,7 +219,7 @@ struct LegendRuleSection: Identifiable {
     // MARK: The laam of al-
 
     private static let laam = LegendRuleSection(
-        id: "laam", short: String(localized: "Laam"),
+        id: "laam",
         title: String(localized: "The Laam of Al-"),
         caption: String(localized: "The marks tell the two apart, so there is no list to learn."),
         rules: [
@@ -214,7 +244,7 @@ struct LegendRuleSection: Identifiable {
     // MARK: Silent letters
 
     private static let silent = LegendRuleSection(
-        id: "silent", short: String(localized: "Silent"),
+        id: "silent",
         title: String(localized: "Silent Letters"),
         caption: String(localized: "Written in the mushaf and not read, always or only while you read on."),
         rules: [
@@ -282,7 +312,7 @@ struct LegendRuleSection: Identifiable {
     // MARK: Letters that merge
 
     private static let merging = LegendRuleSection(
-        id: "merging", short: String(localized: "Merging"),
+        id: "merging",
         title: String(localized: "Two Letters Merged"),
         caption: String(localized: "A letter with no vowel runs into the one after it. The merged letter has no mark, and the one after it has a shaddah."),
         rules: [
@@ -326,14 +356,14 @@ struct LegendRuleSection: Identifiable {
     private static let qalqalahLetters = (caption: String(localized: "The letters that bounce"), letters: ["ق", "ط", "ب", "ج", "د"])
 
     private static let qalqalah = LegendRuleSection(
-        id: "qalqalah", short: "Qalqalah",
+        id: "qalqalah",
         title: "Qalqalah",
         caption: String(localized: "The five letters of قُطۡبُ جَدٍّ bounce when they have no vowel, in three strengths."),
         rules: [
             LegendRule(
                 id: "qalqalahSughra", name: "Qalqalah Ṣughrā", arabic: "قَلقَلَةٌ صُغرَى",
                 meaning: String(localized: "The lightest bounce"), sample: "دۡ", color: .qalqalah,
-                gist: detail(.qalqalah, "sughra"), letters: qalqalahLetters, families: ["qalqalah"],
+                gist: detail(.qalqalah, "sughra"), letters: qalqalahLetters, lettersWear: .qalqalah, families: ["qalqalah"],
                 examples: examples(.qalqalah, "sughra")
             ),
             LegendRule(
@@ -341,7 +371,7 @@ struct LegendRuleSection: Identifiable {
                 meaning: String(localized: "Stronger, at a stop"), sample: "قِ", color: .qalqalah,
                 gist: String(localized: "You stop on the letter, so its vowel is dropped and it bounces more strongly than inside a word."),
                 tip: String(localized: "The color shows it at the end of an ayah, where everyone stops. Stop on any other word that ends in one of the five and it bounces the same."),
-                letters: qalqalahLetters, families: ["qalqalah"],
+                letters: qalqalahLetters, lettersWear: .qalqalah, families: ["qalqalah"],
                 examples: examples(.qalqalah, "kubra")
             ),
             LegendRule(
@@ -349,7 +379,7 @@ struct LegendRuleSection: Identifiable {
                 meaning: String(localized: "Strongest, with a shaddah"), sample: "بَّ", color: .qalqalah,
                 gist: String(localized: "You stop on one of the five letters and it has a shaddah: the strongest bounce there is. Press on the doubled letter, then let it bounce."),
                 tip: String(localized: "Some teachers name only two strengths and count this one with Qalqalah Kubra. How it is read is the same."),
-                letters: qalqalahLetters, families: ["qalqalah"],
+                letters: qalqalahLetters, lettersWear: .qalqalah, families: ["qalqalah"],
                 examples: [TajweedPhraseExample(111, 1, 4, paints: [.qalqalah], String(localized: "At the end of an ayah")),
                            // The only ayah that ends on one. Anywhere else it takes a stop inside the ayah.
                            TajweedPhraseExample(103, 3, 6, paints: [], String(localized: "Only if you stop on it"))]
@@ -359,7 +389,7 @@ struct LegendRuleSection: Identifiable {
     // MARK: Heavy and light
 
     private static let weight = LegendRuleSection(
-        id: "weight", short: String(localized: "Heavy"),
+        id: "weight",
         title: String(localized: "Heavy and Light"),
         caption: String(localized: "Heavy fills the mouth, with the back of the tongue raised. Only what is heavy is colored."),
         rules: [
@@ -368,7 +398,7 @@ struct LegendRuleSection: Identifiable {
                 meaning: String(localized: "The seven raised letters"), sample: "ص", color: .tafkhim,
                 gist: detail(.tafkhim, "always"),
                 tip: String(localized: "A kasra makes them lighter, never light. ص ض ط ظ stay clearly heavy under it."),
-                letters: (String(localized: "Always heavy"), ["خ", "ص", "ض", "غ", "ط", "ق", "ظ"]), families: ["heavy"],
+                letters: (String(localized: "Always heavy"), ["خ", "ص", "ض", "غ", "ط", "ق", "ظ"]), lettersWear: .tafkhim, families: ["heavy"],
                 examples: examples(.tafkhim, "always")
             ),
             LegendRule(
@@ -425,7 +455,7 @@ struct LegendRuleSection: Identifiable {
                                     examples: [TajweedPhraseExample(103, 1, 0, paints: [.tafkhim]), TajweedPhraseExample(97, 1, 4, paints: [.tafkhim])]),
                     TajweedRuleKind(id: "either", name: String(localized: "Read Both Ways"), arabic: "",
                                     detail: String(localized: "A heavy letter with a sukoon stands between the kasra and the raa. مِصۡرَ is better heavy and ٱلۡقِطۡرِ better light, each as it is when you read on."),
-                                    examples: [TajweedPhraseExample(12, 99, 9, paints: []), TajweedPhraseExample(34, 12, 9, paints: [])]),
+                                    examples: [TajweedPhraseExample(12, 99, 9, paints: [.tafkhim]), TajweedPhraseExample(34, 12, 9, paints: [.tafkhim])]),
                 ]
             ),
             LegendRule(
@@ -455,34 +485,35 @@ struct LegendRuleSection: Identifiable {
     // MARK: Madds
 
     private static let maddTwo = LegendRuleSection(
-        id: "maddTwo", short: "Madd",
+        id: "maddTwo",
         title: String(localized: "Madd of Two Counts"),
         caption: String(localized: "Madd is elongation: a long vowel held longer. With no hamzah and no sukoon after it, it is two counts, no more and no less."),
         rules: [
             LegendRule(
                 id: "maddTabee", name: "Madd Ṭabīʿī", arabic: "مَدٌّ طَبِيعِيّ",
-                meaning: String(localized: "The natural madd"), sample: "ـَا", color: .maddNatural, count: twoCounts,
+                meaning: String(localized: "The natural madd"), sample: "ـَا", color: .maddNatural, length: .init(2),
                 gist: String(localized: "A long vowel letter after its matching vowel (alif after a fatha, yaa after a kasra, waaw after a damma): held two counts."),
                 families: ["maddLetters"], kinds: TajweedLegendCategory.maddNatural.kinds
             ),
             LegendRule(
                 id: "maddSmall", name: String(localized: "Small Madd Letters"), arabic: "حُرُوفُ المَدِّ الصَّغِيرَة",
-                meaning: String(localized: "Written small, read the same"), sample: "ـٰ", color: .maddNaturalMiniature, count: twoCounts,
+                meaning: String(localized: "Written small, read the same"), sample: "ـٰ", color: .maddNaturalMiniature, length: .init(2),
                 gist: String(localized: "A small letter written over or after a letter is a long vowel too, held two counts."),
                 kinds: TajweedLegendCategory.maddNaturalMiniature.kinds
             ),
             LegendRule(
                 id: "maddBadal", name: "Madd Badal", arabic: "مَدُّ البَدَل",
-                meaning: String(localized: "Hamzah first, then the madd"), sample: "ءَا", color: .maddNatural, count: twoCounts,
+                meaning: String(localized: "Hamzah first, then the madd"), sample: "ءَا", color: .maddNatural, length: .init(2),
                 gist: String(localized: "The hamzah comes first and its long vowel follows. Two counts in Hafs, like a natural madd."),
                 tip: String(localized: "Warsh may also hold it four or six counts."),
-                examples: [TajweedPhraseExample(103, 3, 2, paints: [.maddNatural], TajweedExampleType.alif),
-                           TajweedPhraseExample(98, 4, 3, paints: [.maddNatural], TajweedExampleType.waaw),
+                // Words whose one long vowel is the badal: ءَامَنُواْ and أُوتُواْ color a second, natural one.
+                examples: [TajweedPhraseExample(2, 31, 1, paints: [.maddNatural], TajweedExampleType.alif),
+                           TajweedPhraseExample(69, 19, 2, paints: [.maddNatural], TajweedExampleType.waaw),
                            TajweedPhraseExample(8, 2, 13, paints: [.maddNatural], TajweedExampleType.yaa)]
             ),
             LegendRule(
                 id: "maddIwad", name: "Madd ʿIwaḍ", arabic: "مَدُّ العِوَض",
-                meaning: String(localized: "In place of a tanween"), sample: "جٗا", count: twoCounts,
+                meaning: String(localized: "In place of a tanween"), sample: "جٗا", length: .init(2),
                 gist: String(localized: "Stop on a word that ends in an \"an\" tanween: the tanween is dropped, and an alif is held for two counts in its place."),
                 tip: String(localized: "Not on a taa marbuuTah: رَحۡمَةٗ stops on a haa."),
                 examples: [TajweedPhraseExample(110, 2, 6, paints: []),
@@ -490,7 +521,7 @@ struct LegendRuleSection: Identifiable {
             ),
             LegendRule(
                 id: "silahSughra", name: "Madd Ṣilah Ṣughrā", arabic: "مَدُّ الصِّلَةِ الصُّغرَى",
-                meaning: String(localized: "The haa of \"him\""), sample: "هُۥ", color: .maddNaturalMiniature, count: twoCounts,
+                meaning: String(localized: "The haa of \"him\""), sample: "هُۥ", color: .maddNaturalMiniature, length: .init(2),
                 gist: String(localized: "The haa that means \"him\" or \"his\", between two letters with vowels, is joined to a small waaw or yaa and held two counts."),
                 tip: String(localized: "The mushaf prints the small letter after the haa. Stop on the word and it is dropped: innah."),
                 examples: [TajweedPhraseExample(86, 8, 0, paints: [.maddNaturalMiniature], TajweedExampleType.waaw),
@@ -503,35 +534,37 @@ struct LegendRuleSection: Identifiable {
             ),
             LegendRule(
                 id: "tamkeen", name: "Madd Tamkīn", arabic: "مَدُّ التَّمكِين",
-                meaning: String(localized: "Two yaas together"), sample: "يِّي", color: .maddNatural, count: twoCounts,
+                meaning: String(localized: "Two yaas together"), sample: "يِّي", color: .maddNatural, length: .init(2),
                 gist: String(localized: "A yaa with a shaddah and a kasra, then a yaa that lengthens it. Read both clearly, so the first does not swallow the second."),
                 examples: [TajweedPhraseExample(4, 86, 1, paints: [.maddNatural]), TajweedPhraseExample(2, 61, 51, paints: [.maddNaturalMiniature])]
             ),
         ])
 
     private static let maddHamzah = LegendRuleSection(
-        id: "maddHamzah", short: String(localized: "Madd + hamzah"),
+        id: "maddHamzah",
         title: String(localized: "Madd Before a Hamzah"),
         caption: String(localized: "A hamzah after the long vowel makes it longer. What matters is whether the two are in one word."),
         rules: [
             LegendRule(
                 id: "muttasil", name: "Madd Muttaṣil", arabic: "مَدٌّ مُتَّصِل",
                 meaning: String(localized: "Joined: in one word"), sample: "ـَآء", color: .maddConnected,
-                count: TajweedLegendCategory.maddConnected.countLabel,
+                length: .init(4, 5),
                 gist: detail(.maddConnected, "muttasil"), families: ["maddLetters"], examples: examples(.maddConnected, "muttasil")
             ),
             LegendRule(
                 id: "munfasil", name: "Madd Munfaṣil", arabic: "مَدٌّ مُنفَصِل",
                 meaning: String(localized: "Separated: across two words"), sample: "ـَآ أ", color: .maddSeparated,
-                count: TajweedLegendCategory.maddSeparated.countLabel,
+                length: .init(2, 4, 5),
                 gist: detail(.maddSeparated, "munfasil"),
                 tip: String(localized: "Stop on the first word and the hamzah is no longer there, so the madd goes back to two counts."),
-                families: ["maddLetters"], examples: examples(.maddSeparated, "munfasil")
+                families: ["maddLetters"], examples: examples(.maddSeparated, "munfasil"),
+                // The shortest of them: on a tile it stands beside the longest of the numbers.
+                hero: example(.maddSeparated, "munfasil", at: 2)
             ),
             LegendRule(
                 id: "munfasilHukmi", name: "Munfaṣil Ḥukmī", arabic: "مَدٌّ مُنفَصِلٌ حُكمِيّ",
                 meaning: String(localized: "Separated, though written as one word"), sample: "هَٰٓأ", color: .maddSeparated,
-                count: TajweedLegendCategory.maddSeparated.countLabel,
+                length: .init(2, 4, 5),
                 gist: String(localized: "It looks joined, because the mushaf writes the two words as one. They are still two words, so the madd is separated: read it as you read your munfasil, not your muttasil."),
                 kinds: [
                     TajweedRuleKind(id: "yaa", name: String(localized: "Yaa, the Call"), arabic: "يَا النِّدَاء",
@@ -548,22 +581,23 @@ struct LegendRuleSection: Identifiable {
             LegendRule(
                 id: "silahKubra", name: "Madd Ṣilah Kubrā", arabic: "مَدُّ الصِّلَةِ الكُبرَى",
                 meaning: String(localized: "The haa of \"him\" before a hamzah"), sample: "هُۥٓ", color: .maddSeparated,
-                count: TajweedLegendCategory.maddSeparated.countLabel,
+                length: .init(2, 4, 5),
                 gist: String(localized: "The same haa as the Silah Sughra, but the next word starts with a hamzah, so it is held as long as your munfasil."),
                 examples: [TajweedPhraseExample(104, 3, 2, 3, paints: [.maddSeparated], TajweedExampleType.waaw),
-                           TajweedPhraseExample(2, 27, 11, 12, paints: [.maddSeparated], TajweedExampleType.yaa)]
+                           TajweedPhraseExample(2, 27, 11, 12, paints: [.maddSeparated], TajweedExampleType.yaa)],
+                hero: TajweedPhraseExample(2, 27, 11, 12, paints: [.maddSeparated], TajweedExampleType.yaa)
             ),
         ])
 
     private static let maddSukoon = LegendRuleSection(
-        id: "maddSukoon", short: String(localized: "Madd + sukoon"),
+        id: "maddSukoon",
         title: String(localized: "Madd Before a Sukoon"),
         caption: String(localized: "A sukoon after the long vowel makes it longer: one that is always there, or one your stop makes."),
         rules: [
             LegendRule(
                 id: "laazimKalimi", name: "Lāzim Kalimī", arabic: "مَدٌّ لَازِمٌ كَلِمِيّ",
                 meaning: String(localized: "Necessary, in a word"), sample: "ـَآلّ", color: .maddNecessary,
-                count: TajweedLegendCategory.maddNecessary.countLabel,
+                length: .init(6),
                 gist: String(localized: "A shaddah or a sukoon follows the long vowel in the same word, so it is held six counts."),
                 families: ["maddLetters"],
                 kinds: [
@@ -582,7 +616,7 @@ struct LegendRuleSection: Identifiable {
             LegendRule(
                 id: "laazimHarfi", name: "Lāzim Ḥarfī", arabic: "مَدٌّ لَازِمٌ حَرفِيّ",
                 meaning: String(localized: "Necessary, in an opening letter"), sample: "الٓمٓ", color: .maddNecessary,
-                count: TajweedLegendCategory.maddNecessary.countLabel,
+                length: .init(6),
                 gist: detail(.maddNecessary, "harfi"), families: ["openersSix", "openersTwo", "openersNone"],
                 examples: [TajweedPhraseExample(2, 1, 0, paints: [.maddNecessary]),
                            TajweedPhraseExample(50, 1, 0, paints: [.maddNecessary]),
@@ -592,7 +626,7 @@ struct LegendRuleSection: Identifiable {
             LegendRule(
                 id: "aarid", name: "ʿĀriḍ li-s-Sukūn", arabic: "مَدٌّ عَارِضٌ لِلسُّكُون",
                 meaning: String(localized: "Made by your stop"), sample: "ـِين", color: .maddSukoon,
-                count: TajweedLegendCategory.maddSukoon.countLabel,
+                length: .init(2, 4, 6),
                 gist: detail(.maddSukoon, "aarid"),
                 tip: String(localized: "Choose one length and keep to it for the whole recitation. Read on and it is a natural madd of two counts."),
                 families: ["maddLetters"], examples: examples(.maddSukoon, "aarid")
@@ -600,7 +634,7 @@ struct LegendRuleSection: Identifiable {
             LegendRule(
                 id: "leen", name: "Madd Līn", arabic: "مَدُّ اللِّين",
                 meaning: String(localized: "The soft letters, at a stop"), sample: "ـَيۡ", color: .maddSukoon,
-                count: TajweedLegendCategory.maddSukoon.countLabel,
+                length: .init(2, 4, 6),
                 gist: detail(.maddSukoon, "leen"),
                 tip: String(localized: "Read on and there is no madd at all: a soft sound, not lengthened."),
                 families: ["leen"], examples: examples(.maddSukoon, "leen")
@@ -624,6 +658,10 @@ struct LegendRuleSection: Identifiable {
     private static func examples(_ category: TajweedLegendCategory, _ id: String) -> [TajweedPhraseExample] {
         kind(category, id).examples
     }
+
+    private static func example(_ category: TajweedLegendCategory, _ id: String, at index: Int) -> TajweedPhraseExample {
+        kind(category, id).examples[index]
+    }
 }
 
 // MARK: - The first page
@@ -637,7 +675,7 @@ struct LegendKey: Identifiable {
     /// For the card of a tile that stands for several rules; a single rule's card is the rule's own.
     var arabic = ""
     let brief: String
-    let mark: String
+    let mark: LegendMark
     let color: TajweedLegendCategory
     var counts: QiraatMaddLength? = nil
     /// What the several rules have in common.
@@ -652,6 +690,16 @@ struct LegendKey: Identifiable {
     }
 }
 
+/// The letters on a small tile, each in the color it has on the page: the noon of a hidden noon is colored and
+/// the letter that hides it is not, unless that letter is a heavy one.
+struct LegendMark {
+    let parts: [(text: String, color: TajweedLegendCategory?)]
+
+    init(_ parts: (String, TajweedLegendCategory?)...) { self.parts = parts.map { (text: $0.0, color: $0.1) } }
+
+    var text: String { parts.map(\.text).joined() }
+}
+
 struct LegendKeySection: Identifiable {
     let id: String
     let title: String
@@ -664,67 +712,67 @@ struct LegendKeySection: Identifiable {
     /// Every group even, so no row ends in one wide tile.
     static let hafs: [LegendKeySection] = [
         LegendKeySection(id: "noonMeem", title: String(localized: "Noon and Meem"), keys: [
-            LegendKey(id: "idghaamGhunnah", name: "Idghām", brief: String(localized: "Merged, ghunnah"), mark: "ن يّ",
+            LegendKey(id: "idghaamGhunnah", name: String(localized: "Idghaam, Hum"), brief: String(localized: "Merged, ghunnah"), mark: LegendMark(("ن ", .idghamBilaGhunnah), ("يّ", .generalGhunnah)),
                       color: .generalGhunnah, counts: two, ruleIDs: ["idghaamGhunnah"]),
-            LegendKey(id: "idghaamBilaaGhunnah", name: "Idghām", brief: String(localized: "Merged, no ghunnah"), mark: "ن لّ",
+            LegendKey(id: "idghaamBilaaGhunnah", name: String(localized: "Idghaam, No Hum"), brief: String(localized: "Merged, no ghunnah"), mark: LegendMark(("ن ", .idghamBilaGhunnah), ("لّ", nil)),
                       color: .idghamBilaGhunnah, ruleIDs: ["idghaamBilaaGhunnah"]),
-            LegendKey(id: "ikhfaaLight", name: "Ikhfāʾ", brief: String(localized: "Hidden, light"), mark: "ن ت",
+            LegendKey(id: "ikhfaaLight", name: String(localized: "Ikhfaa, Light"), brief: String(localized: "Hidden, light"), mark: LegendMark(("ن ", .ikhfaaLight), ("ت", nil)),
                       color: .ikhfaaLight, counts: two, ruleIDs: ["ikhfaaLight"]),
-            LegendKey(id: "ikhfaaHeavy", name: "Ikhfāʾ", brief: String(localized: "Hidden, heavy"), mark: "ن ق",
+            LegendKey(id: "ikhfaaHeavy", name: String(localized: "Ikhfaa, Heavy"), brief: String(localized: "Hidden, heavy"), mark: LegendMark(("ن ", .ikhfaaHeavy), ("ق", .tafkhim)),
                       color: .ikhfaaHeavy, counts: two, ruleIDs: ["ikhfaaHeavy"]),
-            LegendKey(id: "iqlaab", name: "Iqlāb", brief: String(localized: "Becomes a meem"), mark: "نۢ ب",
+            LegendKey(id: "iqlaab", name: "Iqlāb", brief: String(localized: "Becomes a meem"), mark: LegendMark(("نۢ ", .iqlaab), ("ب", nil)),
                       color: .iqlaab, counts: two, ruleIDs: ["iqlaab"]),
-            LegendKey(id: "ghunnah", name: "Ghunnah", arabic: "غُنَّة", brief: String(localized: "Nasal hum"), mark: "نّ",
+            LegendKey(id: "ghunnah", name: "Ghunnah", arabic: "غُنَّة", brief: String(localized: "Nasal hum"), mark: LegendMark(("نّ", .generalGhunnah)),
                       color: .generalGhunnah, counts: two,
                       gist: String(localized: "A hum through the nose, held for two counts, on every noon and meem that has a shaddah."),
                       ruleIDs: ["noonMushaddadah", "meemMushaddadah"]),
-            LegendKey(id: "ikhfaaShafawi", name: "Ikhfāʾ Shafawī", brief: String(localized: "Hidden before baa"), mark: "م ب",
+            LegendKey(id: "ikhfaaShafawi", name: "Ikhfāʾ Shafawī", brief: String(localized: "Hidden before baa"), mark: LegendMark(("م ", .iqlaab), ("ب", nil)),
                       color: .iqlaab, counts: two, ruleIDs: ["ikhfaaShafawi"]),
-            LegendKey(id: "idghaamShafawi", name: "Idghām Shafawī", brief: String(localized: "Merged into meem"), mark: "م مّ",
+            LegendKey(id: "idghaamShafawi", name: "Idghām Shafawī", brief: String(localized: "Merged into meem"), mark: LegendMark(("م مّ", .idghamGhunnah)),
                       color: .idghamGhunnah, counts: two, ruleIDs: ["idghaamShafawi"]),
         ]),
         LegendKeySection(id: "letters", title: String(localized: "Letters"), keys: [
-            LegendKey(id: "laamShamsiyyah", name: "Lām Shamsiyyah", brief: String(localized: "Before a sun letter"), mark: "ٱلشّ",
+            LegendKey(id: "laamShamsiyyah", name: "Lām Shamsiyyah", brief: String(localized: "Before a sun letter"), mark: LegendMark(("ٱ", nil), ("ل", .lamShamsiyah), ("شّ", nil)),
                       color: .lamShamsiyah, ruleIDs: ["laamShamsiyyah"]),
-            LegendKey(id: "hamzatWasl", name: "Hamzat al-Waṣl", brief: String(localized: "Connecting alif"), mark: "ٱ",
+            LegendKey(id: "hamzatWasl", name: "Hamzat al-Waṣl", brief: String(localized: "Connecting alif"), mark: LegendMark(("ٱ", .hamzatWaslSilent)),
                       color: .hamzatWaslSilent, ruleIDs: ["hamzatWasl"]),
             LegendKey(id: "silent", name: String(localized: "Silent Letters"), arabic: "حُرُوفٌ لَا تُنطَق",
-                      brief: String(localized: "Written, not read"), mark: "واْ", color: .droppedLetter,
+                      brief: String(localized: "Written, not read"), mark: LegendMark(("و", nil), ("اْ", .droppedLetter)), color: .droppedLetter,
                       gist: String(localized: "Written in the mushaf and not read, always or only while you read on."),
                       ruleIDs: ["harfZaaid", "sevenAlifs", "tanweenAlif", "alifSeat", "longVowelDropped"]),
             LegendKey(id: "merged", name: String(localized: "Merged Letters"), arabic: "إِدغَام",
-                      brief: String(localized: "First one not read"), mark: "د تّ", color: .droppedLetter,
+                      brief: String(localized: "First one not read"), mark: LegendMark(("د ", .droppedLetter), ("تّ", nil)), color: .droppedLetter,
                       gist: String(localized: "A letter with no vowel runs into the one after it. The merged letter has no mark, and the one after it has a shaddah."),
                       ruleIDs: ["mutamaathilayn", "mutajaanisayn", "mutaqaaribayn"]),
-            LegendKey(id: "qalqalah", name: "Qalqalah", arabic: "قَلقَلَة", brief: String(localized: "Echoing bounce"), mark: "دۡ",
+            LegendKey(id: "qalqalah", name: "Qalqalah", arabic: "قَلقَلَة", brief: String(localized: "Echoing bounce"), mark: LegendMark(("دۡ", .qalqalah)),
                       color: .qalqalah,
                       gist: String(localized: "Five letters bounce when they have no vowel. The bounce grows at a stop, and is strongest on a letter with a shaddah."),
                       ruleIDs: ["qalqalahSughra", "qalqalahKubra", "qalqalahAkbar"]),
-            LegendKey(id: "tafkheem", name: "Tafkhīm", arabic: "تَفخِيم", brief: String(localized: "Heavy sound"), mark: "ص",
+            LegendKey(id: "tafkheem", name: "Tafkhīm", arabic: "تَفخِيم", brief: String(localized: "Heavy sound"), mark: LegendMark(("ص", .tafkhim)),
                       color: .tafkhim,
                       gist: String(localized: "A full, heavy sound. Seven letters always have it. The raa and the laam of Allah's name have it by the vowels around them."),
                       ruleIDs: ["heavyLetters", "raaHeavy", "laamAllah"]),
         ]),
         LegendKeySection(id: "madd", title: TajweedLegendCategory.Section.madd.title, keys: [
-            LegendKey(id: "maddTabee", name: "Madd Ṭabīʿī", arabic: "مَدٌّ طَبِيعِيّ", brief: String(localized: "Natural"), mark: "ـَا",
+            LegendKey(id: "maddTabee", name: "Madd Ṭabīʿī", arabic: "مَدٌّ طَبِيعِيّ", brief: String(localized: "Natural"), mark: LegendMark(("ـَا", .maddNatural)),
                       color: .maddNatural, counts: two,
                       gist: String(localized: "A long vowel with no hamzah and no sukoon after it, held for two counts."),
                       ruleIDs: ["maddTabee", "maddBadal", "tamkeen"]),
             LegendKey(id: "maddSmall", name: String(localized: "Small Madd"), arabic: "حُرُوفُ المَدِّ الصَّغِيرَة",
-                      brief: String(localized: "Written small"), mark: "ـٰ", color: .maddNaturalMiniature, counts: two,
+                      brief: String(localized: "Written small"), mark: LegendMark(("ـٰ", .maddNaturalMiniature)), color: .maddNaturalMiniature, counts: two,
                       gist: String(localized: "A small alif, waaw or yaa. It is read as the full letter is, for two counts."),
                       ruleIDs: ["maddSmall", "silahSughra"]),
-            LegendKey(id: "muttasil", name: "Madd Muttaṣil", brief: String(localized: "Joined"), mark: "ـَآء",
+            LegendKey(id: "muttasil", name: "Madd Muttaṣil", brief: String(localized: "Joined"), mark: LegendMark(("ـَآ", .maddConnected), ("ء", nil)),
                       color: .maddConnected, counts: QiraatMaddLength(4, 5), ruleIDs: ["muttasil"]),
-            LegendKey(id: "munfasil", name: "Madd Munfaṣil", arabic: "مَدٌّ مُنفَصِل", brief: String(localized: "Separated"), mark: "ـَآ أ",
+            LegendKey(id: "munfasil", name: "Madd Munfaṣil", arabic: "مَدٌّ مُنفَصِل", brief: String(localized: "Separated"), mark: LegendMark(("ـَآ ", .maddSeparated), ("أ", nil)),
                       color: .maddSeparated, counts: QiraatMaddLength(2, 4, 5),
                       gist: String(localized: "A long vowel ends one word and a hamzah begins the next, even where the two are written as one word."),
                       ruleIDs: ["munfasil", "munfasilHukmi", "silahKubra"]),
-            LegendKey(id: "aarid", name: "Madd ʿĀriḍ", arabic: "مَدٌّ عَارِضٌ لِلسُّكُون", brief: String(localized: "At a stop"), mark: "ـِين",
+            LegendKey(id: "aarid", name: "Madd ʿĀriḍ", arabic: "مَدٌّ عَارِضٌ لِلسُّكُون", brief: String(localized: "At a stop"), mark: LegendMark(("ـِي", .maddSukoon), ("ن", nil)),
                       color: .maddSukoon, counts: QiraatMaddLength(2, 4, 6),
                       gist: String(localized: "Your stop takes the last letter's vowel away, so the long vowel or soft letter before it may be held longer."),
                       ruleIDs: ["aarid", "leen"]),
-            LegendKey(id: "laazim", name: "Madd Lāzim", arabic: "مَدٌّ لَازِم", brief: String(localized: "Necessary"), mark: "ـَآلّ",
+            LegendKey(id: "laazim", name: "Madd Lāzim", arabic: "مَدٌّ لَازِم", brief: String(localized: "Necessary"), mark: LegendMark(("ـَآ", .maddNecessary), ("لّ", nil)),
                       color: .maddNecessary, counts: QiraatMaddLength(6),
                       gist: String(localized: "A sukoon or a shaddah that never leaves follows the long vowel, so it is always held for six counts."),
                       ruleIDs: ["laazimKalimi", "laazimHarfi"]),

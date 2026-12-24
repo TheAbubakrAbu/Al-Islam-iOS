@@ -185,7 +185,7 @@ struct SettingsIslamView: View {
                     // The picker over a dhikr in the face it picks (Abu, 2026-12-13: previews everywhere).
                     // Following the Quran's font, there is nothing here to pick.
                     VStack(alignment: .leading, spacing: 8) {
-                        if !islamSettings.oneArabicFont { IslamArabicFontPicker() }
+                        if !islamSettings.oneArabicFont { IslamArabicFontTiles() }
                         SettingsPreviewTiles([
                             SettingsPreviewSample(0, label: String(localized: "Preview"),
                                                   attributed: Text.islamHighlighted(Self.dhikrSample,
@@ -242,11 +242,14 @@ struct SettingsIslamView: View {
 
                     #if os(iOS) && HAS_QURAN
                     // The reader's colors in the ayahs an article quotes, while the reader has them on.
-                    SettingsToggle(String(localized: "Tajweed Colors in Quotes"),
-                                   caption: quranDisplay.showTajweedColors
-                                       ? String(localized: "Colors the ayahs quoted in articles the way the Quran tab does.")
-                                       : String(localized: "Colors the ayahs quoted in articles while the Quran tab's tajweed colors are on. They are off now."),
-                                   isOn: $islamSettings.quotesShowTajweed)
+                    let sample = Self.quoteSample
+                    SettingsPreviewToggle(String(localized: "Tajweed Colors in Quotes"),
+                                          caption: quranDisplay.showTajweedColors
+                                              ? String(localized: "Colors the ayahs quoted in articles the way the Quran tab does.")
+                                              : String(localized: "Colors the ayahs quoted in articles while the Quran tab's tajweed colors are on. They are off now."),
+                                          isOn: $islamSettings.quotesShowTajweed,
+                                          offAttributed: AttributedString(String(sample.characters)), onAttributed: sample,
+                                          fontName: settings.quranDisplayFontName, size: 28)
                         .disabled(!quranDisplay.showTajweedColors)
                     #endif
                 }
@@ -273,6 +276,19 @@ struct SettingsIslamView: View {
     }
 
     /// بِسمِ اللَّهِ: Highlight Allah's Off and On, short enough for two tiles side by side.
+    #if os(iOS) && HAS_QURAN
+    /// The last two words of Al-Fatihah in the reader's tajweed colors: Tajweed Colors in Quotes.
+    private static var quoteSample: AttributedString {
+        guard let ayah = QuranData.shared.ayah(surah: 1, ayah: 7) else { return AttributedString(bismillahSample) }
+        let text = ayah.displayArabicText(surahId: 1, clean: false, qiraahOverride: "")
+        let words = text.split(separator: " ").suffix(2).joined(separator: " ")
+        guard let painted = TajweedStore.shared.attributedText(surah: 1, ayah: 7, text: ayah.rawArabicText(surahId: 1, qiraahOverride: ""),
+                                                               displayText: text, cleanDisplayText: false),
+              let range = painted.range(of: words, options: .backwards) else { return AttributedString(words) }
+        return AttributedString(painted[range])
+    }
+    #endif
+
     private static let bismillahSample = "\u{0628}\u{0650}\u{0633}\u{0652}\u{0645}\u{0650} \u{0627}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"
     /// سُبحَانَ اللَّهِ وَبِحَمدِهِ: the font preview.
     private static let dhikrSample = "\u{0633}\u{064F}\u{0628}\u{0652}\u{062D}\u{064E}\u{0627}\u{0646}\u{064E} \u{0627}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650} \u{0648}\u{064E}\u{0628}\u{0650}\u{062D}\u{064E}\u{0645}\u{0652}\u{062F}\u{0650}\u{0647}\u{0650}"
@@ -404,7 +420,7 @@ struct SettingsIslamView: View {
 
     #if HAS_QURAN
     private var wordOfTheDayToggle: some View {
-        SettingsToggle(String(localized: "Show Word of the Day"), caption: String(localized: "A new word atop the Al-Islam tab each day"), isOn: $quranDisplay.showWordOfTheDay)
+        SettingsPictureToggle(String(localized: "Show Word of the Day"), caption: String(localized: "A new word atop the Al-Islam tab each day"), isOn: $quranDisplay.showWordOfTheDay, picture: .dailyCard)
     }
     #endif
 

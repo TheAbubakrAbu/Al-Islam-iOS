@@ -18,6 +18,9 @@ import sys
 import unicodedata
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_quran_vocabulary import uthmani  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 QURAN = ROOT.parent / "Quran-Tajweed-Engine/sources/Quran.json"
 MORPHOLOGY = ROOT / "Resources/Data/Quran/Morphology.json.xz"
@@ -46,6 +49,7 @@ APART = {
 
 # key: (what it is called in a figure's words, the Arabic, a pattern over the bare letters, or a root)
 FRONT = "(?:[وف]?[بلك]?(?:ا?ل)?)"
+# The Arabic here is a label, so it follows the app's own rule: every vowel, no sukoon.
 WORDS = {
     "salah": ("the prayer", "الصَّلَاة", "ا?" + FRONT + "(?:صلوة|صلوت|صلوات|صلاته|صلاتهم|صلاتك|صلاتي|صلوتك)(?:هم|ك|ه)?"),
     "zakah": ("zakah", "الزَّكَاة", FRONT + "زكوة"),
@@ -53,34 +57,34 @@ WORDS = {
     "hajj": ("Hajj", "الحَجّ", "lemma:حَجّ|حِجّ|حَآجّ|حَجَّ"),
     "angels": ("the angels", "المَلَائِكَة", "lemma:مَلَك"),
     "jinn": ("the jinn", "الجِنّ", "lemma:جِنّ|جَآنّ"),
-    "satan": ("Satan and the devils", "الشَّيْطَان", "lemma:شَيْطَٰن|إِبْلِيس"),
+    "satan": ("Satan and the devils", "الشَّيطَان", "lemma:شَيْطَٰن|إِبْلِيس"),
     "paradise": ("the Garden", "الجَنَّة", "lemma:جَنَّة"),
     "hell": ("Jahannam", "جَهَنَّم", "lemma:جَهَنَّم"),
-    "lastday": ("the Day of Resurrection", "يَوْم القِيَامَة", "lemma:قِيَٰمَة"),
+    "lastday": ("the Day of Resurrection", "يَوم القِيَامَة", "lemma:قِيَٰمَة"),
     "hour": ("the Hour", "السَّاعَة", "lemma:سَاعَة"),
-    "tawrah": ("the Tawrah", "التَّوْرَاة", FRONT + "توري?ي?ة"),
-    "injil": ("the Injil", "الإِنْجِيل", "lemma:إِنجِيل"),
+    "tawrah": ("the Tawrah", "التَّورَاة", FRONT + "توري?ي?ة"),
+    "injil": ("the Injil", "الإِنجِيل", "lemma:إِنجِيل"),
     "zabur": ("the Zabur", "الزَّبُور", FRONT + "زبورا?"),
-    "quran": ("the Quran by that name", "القُرْآن", "lemma:قُرْءَان"),
-    "pharaoh": ("Pharaoh", "فِرْعَوْن", "lemma:فِرْعَوْن"),
-    "israel": ("the Children of Isra'il", "بَنُو إِسْرَائِيل", FRONT + "اسريل|" + FRONT + "اسراءيل|" + FRONT + "اسرءيل"),
-    "sabr": ("patience", "الصَّبْر", "root:ص ب ر"),
-    "tawbah": ("repentance", "التَّوْبَة", "root:ت و ب"),
-    "mercy": ("mercy", "الرَّحْمَة", "lemma:رَحْمَة"),
-    "shukr": ("gratitude", "الشُّكْر", "root:ش ك ر"),
-    "taqwa": ("taqwa, guarding oneself", "التَّقْوَى", "root:و ق ي"),
-    "shirk": ("shirk", "الشِّرْك", "root:ش ر ك"),
-    "kufr": ("disbelief", "الكُفْر", "root:ك ف ر"),
+    "quran": ("the Quran by that name", "القُرآن", "lemma:قُرْءَان"),
+    "pharaoh": ("Pharaoh", "فِرعَون", "lemma:فِرْعَوْن"),
+    "israel": ("the Children of Isra'il", "بَنُو إِسرَائِيل", FRONT + "اسريل|" + FRONT + "اسراءيل|" + FRONT + "اسرءيل"),
+    "sabr": ("patience", "الصَّبر", "root:ص ب ر"),
+    "tawbah": ("repentance", "التَّوبَة", "root:ت و ب"),
+    "mercy": ("mercy", "الرَّحمَة", "lemma:رَحْمَة"),
+    "shukr": ("gratitude", "الشُّكر", "root:ش ك ر"),
+    "taqwa": ("taqwa, guarding oneself", "التَّقوَى", "root:و ق ي"),
+    "shirk": ("shirk", "الشِّرك", "root:ش ر ك"),
+    "kufr": ("disbelief", "الكُفر", "root:ك ف ر"),
     "hypocrites": ("the hypocrites", "المُنَافِقُون", FRONT + "(?:منفقون|منفقين|منفقت|منافقون|منافقين|منافقات)"),
     "riba": ("riba", "الرِّبَا", FRONT + "ربوا?ا?|ربا"),
     "tawakkul": ("relying on Allah", "التَّوَكُّل", "root:و ك ل"),
-    "dhikr": ("remembrance", "الذِّكْر", "root:ذ ك ر"),
-    "knowledge": ("knowing and knowledge", "العِلْم", "lemma:عِلْم"),
-    "maryam": ("Maryam", "مَرْيَم", "lemma:مَرْيَم"),
+    "dhikr": ("remembrance", "الذِّكر", "root:ذ ك ر"),
+    "knowledge": ("knowing and knowledge", "العِلم", "lemma:عِلْم"),
+    "maryam": ("Maryam", "مَريَم", "lemma:مَرْيَم"),
     "nasara": ("the Christians", "النَّصَارَى", FRONT + "(?:نصري|نصارى|نصاري|نصرانيا)"),
     "yahud": ("the Jews", "اليَهُود", FRONT + "(?:يهود|يهوديا)"),
-    "peopleofbook": ("the People of the Book", "أَهْل الكِتَاب", "pair:اهل الكتب"),
-    "istighfar": ("asking forgiveness", "الِاسْتِغْفَار", "root:غ ف ر"),
+    "peopleofbook": ("the People of the Book", "أَهل الكِتَاب", "pair:اهل الكتب"),
+    "istighfar": ("asking forgiveness", "الِاستِغفَار", "root:غ ف ر"),
     "ad": ("the people of ‘Ad", "عَاد", "lemma:عَاد"),
     "thamud": ("Thamud", "ثَمُود", "lemma:ثَمُود"),
     "judgment": ("the Reckoning", "الحِسَاب", "lemma:حِسَاب"),
@@ -89,11 +93,11 @@ WORDS = {
     "soul": ("the ruh", "الرُّوح", "lemma:رُوح"),
     "scales": ("the scale", "المِيزَان", "lemma:مِيزَان"),
     "sujud": ("bowing down and masjids", "السُّجُود", "root:س ج د"),
-    "revelation": ("revelation", "الوَحْي", "root:و ح ي"),
-    "reason": ("using one’s mind", "العَقْل وَالفِكْر", "root:ع ق ل|ف ك ر"),
-    "creation": ("creating", "الخَلْق", "root:خ ل ق"),
+    "revelation": ("revelation", "الوَحي", "root:و ح ي"),
+    "reason": ("using one’s mind", "العَقل وَالفِكر", "root:ع ق ل|ف ك ر"),
+    "creation": ("creating", "الخَلق", "root:خ ل ق"),
     "orphans": ("the orphan", "اليَتِيم", "root:ي ت م"),
-    "justice": ("justice", "القِسْط وَالعَدْل", "root:ق س ط|ع د ل"),
+    "justice": ("justice", "القِسط وَالعَدل", "root:ق س ط|ع د ل"),
     "ummah": ("a community", "الأُمَّة", "lemma:أُمَّة"),
     "light": ("light", "النُّور", "lemma:نُور"),
     "covenant": ("the covenant", "المِيثَاق", FRONT + "(?:ميثق|ميثقا|ميثقه|ميثقكم|ميثقهم)"),
@@ -110,7 +114,7 @@ def count(spec, data, quran, seen, apart=()):
     """Ayahs of each surah, by number."""
     out = collections.Counter()
     nfc = lambda text: unicodedata.normalize("NFC", text)  # noqa: E731
-    lemmas = {nfc(name) for part in re.findall(r"lemma:([^|]+(?:\|[^|:]+)*)", spec) for name in part.split("|")}
+    lemmas = {nfc(uthmani(name)) for part in re.findall(r"lemma:([^|]+(?:\|[^|:]+)*)", spec) for name in part.split("|")}
     roots = {name.rstrip(":") for part in re.findall(r"root:(.+)", spec) for name in part.split("|") if not name.endswith(":")}
     pair = re.match(r"pair:(\S+) (\S+)", spec)
     pattern = None if spec.startswith(("lemma:", "root:", "pair:")) else re.compile("(?:" + spec.split("|lemma:")[0] + ")$")

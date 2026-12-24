@@ -296,10 +296,10 @@ extension PropheciesView {
                       .text("He gathered it from palm stalks, flat stones and the memories of men. Under ʿUthmān that collection was copied into standard copies, one sent to each province."),
                       .card(.chain([
                           ArticleChainLink("al-Yamāmah", "Many who knew the Quran by heart are killed"),
-                          ArticleChainLink("Umar", "Urges Abū Bakr to gather it into one volume"),
+                          ArticleChainLink("ʿUmar", "Urges Abū Bakr to gather it into one volume"),
                           ArticleChainLink("Abū Bakr", "Gives the task to Zayd ibn Thābit"),
                           ArticleChainLink("Zayd ibn Thābit", "Gathers it from palm stalks, flat stones and the memories of men"),
-                          ArticleChainLink("Uthman", "Has it copied into standard copies, one sent to each province"),
+                          ArticleChainLink("ʿUthmān", "Has it copied into standard copies, one sent to each province"),
                       ], caption: "From memories to one volume to every province")),
                       .text("It has been memorised whole in every generation since, in every Muslim land, and a slip in public recitation is corrected by the people praying behind. The physical record agrees. In 2015 the University of Birmingham announced that two leaves in its collection, holding parts of Sūrahs 18 to 20, were written on parchment radiocarbon-dated to 568–645 CE, a span that includes the Prophet's lifetime. Their words follow the standard text read today."),
                       .card(.versus(ArticleVersus.Side("Foretold", caption: "Allah would guard it: said while it lived in the memories of a persecuted few"), ArticleVersus.Side("Fulfilled", caption: "Memorised whole in every generation since, in every Muslim land, and recited today as then"), quranic: false)),
@@ -594,7 +594,7 @@ extension PropheciesView {
                       .text("When Sūrat al-Jumuʿah was revealed, Abū Hurayrah asked who were the 'others' in this verse, the ones who had not yet joined the believers:"),
                       .quran("62:3"),
                       .hadith("bukhari:4897", cite: "Ṣaḥīḥ al-Bukhārī 4897", arabic: 52...80, english: 56...100),
-                      .card(.term("The Pleiades", arabic: "الثُّرَيَّا", meaning: "Ath-Thuraiya, “the highest star”: if faith were even there, men of Salmān’s people would reach it.")),
+                      .card(.term("The Pleiades", arabic: "الثُّرَيَّا", meaning: "Ath-Thurayyā, “the highest star”: if faith were even there, men of Salmān’s people would reach it.")),
                       .text("Another narration names the land outright:"),
                       .hadith("muslim:2546a", cite: "Ṣaḥīḥ Muslim 2546a", arabic: 38...56, english: 0...29),
                   ]),
@@ -700,7 +700,7 @@ extension PropheciesView {
                       .hadith("muslim:2873", cite: "Ṣaḥīḥ Muslim 2873", arabic: 87...127, english: 89...157),
                       .card(.chain([
                           ArticleChainLink("Anas ibn Mālik", "Heard ʿUmar tell it on a journey between Makkah and Madinah"),
-                          ArticleChainLink("Umar", "Saw it, and swore they did not miss the places marked"),
+                          ArticleChainLink("ʿUmar", "Saw it, and swore they did not miss the places marked"),
                           ArticleChainLink("The Prophet", "Marked where each man would fall, the day before"),
                       ], caption: "Who reports it")),
                       .text("Seventy of Quraysh were killed that day, Abū Jahl among them. Any commander might hope to win a battle. He said, the day before, where each named man would fall, and Anas and ʿUmar both report that not one of them fell anywhere else."),
@@ -1117,8 +1117,8 @@ extension PropheciesView {
                       .hadith("bukhari:3693", cite: "Ṣaḥīḥ al-Bukhārī 3693", arabic: 98...128, english: 128...190),
                       .card(.chain([
                           ArticleChainLink("Abū Bakr", "Asks to come in: the glad tidings of Paradise"),
-                          ArticleChainLink("Umar", "Given the same"),
-                          ArticleChainLink("Uthman", "Paradise, with a calamity that will befall him; he praised Allah"),
+                          ArticleChainLink("ʿUmar", "Given the same"),
+                          ArticleChainLink("ʿUthmān", "Paradise, with a calamity that will befall him; he praised Allah"),
                       ], caption: "Three men at the garden gate Abū Mūsā kept")),
                   ]),
                   SignSection("WHAT HAPPENED", [
@@ -3166,7 +3166,7 @@ extension PropheciesView {
                       .text("Al-Bukhārī gives it again in the Book of Trials (7058). There the grandson who carried it from Saʿīd adds that Marwān cursed the boys, and that he himself used to go with Saʿīd to the court of Banū Marwān when they ruled in Syria; when Saʿīd saw them as young boys he would say, perhaps these are among them."),
                       .card(.chain([
                           ArticleChainLink("The Prophet", "The trustworthy, truly inspired one"),
-                          ArticleChainLink("Abu Hurayrah", "Said it before Marwān; could name the clans, and did not"),
+                          ArticleChainLink("Abū Hurayrah", "Said it before Marwān; could name the clans, and did not"),
                           ArticleChainLink("Saʿīd ibn ʿAmr", "An Umayyad, there to hear it"),
                           ArticleChainLink("His grandson", "Adds that Marwān cursed the boys (al-Bukhārī 7058)"),
                       ], caption: "An Umayyad narrator carried it to an Umayyad prince")),

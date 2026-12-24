@@ -75,4 +75,22 @@ final class LetterCombinationsTests: XCTestCase {
         }
         XCTAssertGreaterThan(inside, 100)
     }
+
+    // MARK: - Letters whose spelling misleads
+
+    /// Every caution is about a letter of the alphabet and shows a word that has the letter in it.
+    func testEveryCautionShowsAWordWithItsLetter() throws {
+        XCTAssertEqual(Set(LetterCaution.letters), ["ث", "ح", "خ", "ذ", "ص", "ض", "ط", "ظ", "ع", "غ", "ق"])
+        for letter in LetterCaution.letters {
+            let caution = try XCTUnwrap(LetterCaution.of(letter))
+            // By scalar: in the word the letter carries its marks, and the two are one Character.
+            XCTAssertTrue(caution.text.unicodeScalars.contains(letter.unicodeScalars.first!), "\(letter): \(caution.text)")
+            XCTAssertTrue(caution.title.hasPrefix("Not "), caution.title)
+        }
+    }
+
+    /// A letter whose spelling reads true has none.
+    func testAPlainLetterHasNoCaution() {
+        for letter in ["ب", "ز", "س", "ه", "ك", "ل"] { XCTAssertNil(LetterCaution.of(letter), letter) }
+    }
 }

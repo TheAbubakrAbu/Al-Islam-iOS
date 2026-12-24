@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import iPhone
 
@@ -188,5 +189,31 @@ final class MulticolorTests: XCTestCase {
         XCTAssertFalse(accentColors.contains(.multicolor), "it has its own row over the colors")
         XCTAssertTrue(AccentColor.multicolor.isAppsOwn, "the glow belongs to it")
         XCTAssertFalse(AccentColor.red.isAppsOwn)
+    }
+}
+
+/// The shape behind a chip of words (`ChipShape`): round while they take one line, a rounded rectangle once they
+/// wrap, so no letter of the first or last line runs into a curve.
+final class ChipShapeTests: XCTestCase {
+    private let nearTheCorner = CGPoint(x: 5, y: 5)
+
+    private func rect(_ height: CGFloat) -> CGRect { CGRect(x: 0, y: 0, width: 160, height: height) }
+
+    func testOneLineIsRound() {
+        for (style, height) in [(.caption2, 26), (.caption, 30), (.footnote, 34), (.subheadline, 42), (.headline, 50)] as [(Font.TextStyle, CGFloat)] {
+            XCTAssertEqual(ChipShape(style).path(in: rect(height)).contains(CGPoint(x: 3, y: 3)), false, "\(style) at \(height) points is square")
+        }
+    }
+
+    func testTwoLinesAreARectangle() {
+        for (style, height) in [(.caption2, 40), (.caption, 46), (.footnote, 50), (.subheadline, 62), (.headline, 70)] as [(Font.TextStyle, CGFloat)] {
+            XCTAssertTrue(ChipShape(style).path(in: rect(height)).contains(nearTheCorner), "\(style) at \(height) points has round ends")
+            XCTAssertFalse(Capsule().path(in: rect(height)).contains(nearTheCorner))
+        }
+    }
+
+    /// `strokeBorder` draws inside the fill's own edge.
+    func testAnInsetShapeStaysInside() {
+        XCTAssertEqual(ChipShape(.caption).inset(by: 2).path(in: rect(50)).boundingRect, rect(50).insetBy(dx: 2, dy: 2))
     }
 }

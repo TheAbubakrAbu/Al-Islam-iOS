@@ -182,6 +182,24 @@ struct SettingsCaption: View {
     }
 }
 
+extension View {
+    /// Starts the List row separator at the row's title. A List aligns the separator to a row's
+    /// text, and a note line under the title (an icon, then text) dragged it part-way across.
+    /// The guide does not exist on watchOS, whose lists draw no separators to align.
+    @ViewBuilder
+    func rowSeparatorAtTitle(inset: CGFloat) -> some View {
+        #if os(watchOS)
+        self
+        #else
+        if #available(iOS 16.0, *) {
+            alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + inset }
+        } else {
+            self
+        }
+        #endif
+    }
+}
+
 // MARK: - Toggle
 
 /// A switch in the Settings grammar: title, caption under it inside the label, the accent tint, a
@@ -496,25 +514,36 @@ struct SettingsChoiceTiles<Value: Hashable, Picture: View>: View {
     let choices: [Choice]
     let selected: Value?
     let columns: Int
+    /// Five to a row: narrower tiles, each name on one line, the tick in the tile's corner.
+    let compact: Bool
     let choose: ((Value) -> Void)?
     @ViewBuilder let picture: (Value) -> Picture
 
     @Environment(\.appearance) private var appearance
 
-    init(_ choices: [Choice], selected: Value? = nil, columns: Int? = nil, choose: ((Value) -> Void)? = nil,
-         @ViewBuilder picture: @escaping (Value) -> Picture) {
+    init(_ choices: [Choice], selected: Value? = nil, columns: Int? = nil, compact: Bool = false,
+         choose: ((Value) -> Void)? = nil, @ViewBuilder picture: @escaping (Value) -> Picture) {
         self.choices = choices
         self.selected = selected
         self.columns = max(columns ?? choices.count, 1)
+        self.compact = compact
         self.choose = choose
         self.picture = picture
     }
 
     var body: some View {
         ShrinkTogether {
-            SummaryTileGrid(columns: columns, spacing: 10, alignment: .top) { tiles }
+            SummaryTileGrid(columns: columns, spacing: compact ? 6 : 10, alignment: .top) { tiles }
         } fallback: {
-            VStack(spacing: 8) { tiles }
+            if compact {
+                ShrinkTogether {
+                    SummaryTileGrid(columns: 3, spacing: 8, alignment: .top) { tiles }
+                } fallback: {
+                    VStack(spacing: 8) { tiles }
+                }
+            } else {
+                VStack(spacing: 8) { tiles }
+            }
         }
         .padding(.vertical, 4)
         .accessibilityHidden(choose == nil)
@@ -548,25 +577,82 @@ struct SettingsChoiceTiles<Value: Hashable, Picture: View>: View {
                 .frame(maxWidth: .infinity)
 
             HStack(spacing: 4) {
-                if isChosen {
+                if isChosen, !compact {
                     Image(systemName: "checkmark.circle.fill")
                         .accessibilityHidden(true)
                 }
                 Text(choice.label.localizedDigits)
                     .multilineTextAlignment(.center)
+                    .lineLimit(compact ? 1 : nil)
             }
             .font(.caption)
             .foregroundColor(isChosen ? appearance.accent : .secondary)
             // The name wraps rather than widening its tile: what is drawn above it decides whether the
             // tiles fit side by side, so "Follow the Print" takes two lines instead of stacking all three.
-            .frame(idealWidth: 64)
+            // Five to a row keep their names whole instead (`compact`), so there the names decide too.
+            .frame(idealWidth: compact ? nil : 64)
         }
         .padding(.vertical, 10)
-        .padding(.horizontal, 8)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.horizontal, compact ? 4 : 8)
+        // From the top: beside a name of two lines, one of one line keeps its picture level with the rest.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(shape.fill(Color.primary.opacity(0.05)))
         .overlay(shape.strokeBorder(isChosen ? appearance.accent : Color.clear, lineWidth: 2))
+        .overlay(alignment: .topTrailing) {
+            if isChosen, compact {
+                Image(systemName: "checkmark.circle.fill")
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, appearance.accent)
+                    .font(.footnote)
+                    .padding(4)
+                    .accessibilityHidden(true)
+            }
+        }
         .contentShape(shape)
+    }
+}
+
+/// One Arabic word in each face the app writes it in, and the choice between them. It was a segmented
+/// control of five names, which says nothing about a face to someone who has never seen it (2026-12-23).
+struct ArabicFaceTiles<Face: Hashable>: View {
+    /// The face, its name, and the font that draws it.
+    let faces: [(face: Face, name: String, font: String)]
+    let selected: Face
+    let choose: (Face) -> Void
+
+    /// بِسۡمِ, the first word of the Quran: short, and every face writes its teeth and its
+    /// closing meem in its own way.
+    private static var word: String { "\u{0628}\u{0650}\u{0633}\u{06E1}\u{0645}\u{0650}" }
+
+    var body: some View {
+        SettingsChoiceTiles(faces.map { .init($0.face, $0.name) }, selected: selected, compact: true, choose: choose) { face in
+            let font = faces.first { $0.face == face }?.font ?? Settings.systemArabicFontName
+            Text(Self.word)
+                .font(Font.arabic(font, size: 25))
+                .arabicFontDesign(custom: font != Settings.systemArabicFontName)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(height: 48)
+        }
+    }
+}
+
+/// What a line of the reader says, under the switch that shows it: its own words for one ayah.
+struct SettingsSampleLine: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.05)))
+            .leftToRightContent()
     }
 }
 
@@ -1111,8 +1197,9 @@ struct IslamArabicSizePreview: View {
                 .font(custom ? Font.arabic(settings.nonQuranArabicFontName, size: (26 * scale).rounded(), relativeTo: .title2)
                              : .system(size: (22 * scale).rounded()))
                 .arabicFontDesign(custom: custom)
-                .multilineTextAlignment(.trailing)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+                // Leading, inside a right-to-left line, is the right edge.
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .environment(\.layoutDirection, .rightToLeft)
                 .fixedSize(horizontal: false, vertical: true)
 

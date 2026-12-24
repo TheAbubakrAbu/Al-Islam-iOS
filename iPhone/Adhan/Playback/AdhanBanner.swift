@@ -156,7 +156,7 @@ private struct AdhanBannerCard: View {
 
     let card: AdhanBannerPresenter.Card
 
-    private var prayerName: String { card.prayerName.localizedDisplay }
+    private var prayerName: String { card.prayerName.prayerDisplay }
     private var isPlaying: Bool { card.isPlaying }
     private var reason: ForegroundAdhanPlayer.OfferReason? { card.reason }
     private var key: String { card.key }
@@ -281,7 +281,7 @@ private struct AdhanBannerCard: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .background(Capsule().fill(accent))
+                .background(ChipShape(.caption).fill(accent))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isPlaying ? "Stop adhan" : "Play adhan")

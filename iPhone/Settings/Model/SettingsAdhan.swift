@@ -1414,6 +1414,48 @@ extension Settings {
         return custom
     }
 
+    /// The prayers' names with the marks that say which Arabic letters they have. The rest of the app's
+    /// transliteration is always marked; these names are plain unless the reader asks (`prayerNameMarks`).
+    /// Fajr and Maghrib have nothing to mark.
+    static let markedPrayerNames = ["Dhuhr": "Ẓuhr", "Asr": "ʿAṣr", "Isha": "ʿIshāʾ", "Shurooq": "Shurūq",
+                                    "Jumuah": "Jumuʿah", "Duhaa": "Ḍuḥā"]
+
+    /// The marked name of a prayer, where the interface writes it as English does. French and Dutch say
+    /// "Dhuhr" too; Turkish says "Öğle", which has no Arabic letters to show.
+    static func markedPrayerName(for transliteration: String) -> String? {
+        guard let marked = markedPrayerNames[transliteration],
+              transliteration.localizedDisplay == transliteration.englishDisplay else { return nil }
+        return marked
+    }
+
+    /// Whether the marks would change any of the five names in this language, so the switch has work to do.
+    static var prayerNamesTakeMarks: Bool {
+        renameablePrayerNames.contains { markedPrayerName(for: $0) != nil }
+    }
+
+    /// A prayer's name before any the reader typed: marked if they asked for the marks, else the everyday one.
+    func defaultPrayerName(for transliteration: String) -> String {
+        (prayerNameMarks ? Self.markedPrayerName(for: transliteration) : nil) ?? transliteration.localizedDisplay
+    }
+
+    /// A prayer as this reader calls it, from its key: the name they typed, else the default. A traveling pair
+    /// ("Dhuhr/Asr") is its two names. Every screen that names a prayer from a key goes through here; one that
+    /// holds a `Prayer` reads its `displayName`, which says the same.
+    func shownPrayerName(for transliteration: String) -> String {
+        let halves = transliteration.split(separator: "/").map(String.init)
+        guard halves.count > 1 else {
+            return customPrayerName(for: transliteration) ?? defaultPrayerName(for: transliteration)
+        }
+        guard customDisplayName(forPrayerKey: transliteration) != nil else { return transliteration.localizedDisplay }
+        return halves.map { shownPrayerName(for: $0) }.joined(separator: "/")
+    }
+
+    /// The symbol a prayer wears on the Adhan tab.
+    static func prayerSymbol(for transliteration: String) -> String {
+        // Sunrise is filed under its English name; without this it wore the night's moon.
+        prayerProtos[transliteration == "Shurooq" ? "Sunrise" : transliteration]?.img ?? "moon"
+    }
+
     private func automaticCalculationMethod(for countryCode: String) -> String {
         Self.countryCalculationMap[countryCode] ?? PrayerCalculationCatalog.muslimWorldLeagueID
     }
@@ -2120,14 +2162,18 @@ extension Settings {
         )
     }
 
-    /// The custom name for a prayer key, including the traveling-mode pairs - "Dhuhr/Asr" reads as the user's
-    /// two spellings joined, and only differs from the default when at least one half was actually renamed.
-    private func customDisplayName(forPrayerKey key: String) -> String? {
+    /// The name for a prayer key where it is not the everyday one: typed by the reader, or marked
+    /// (`prayerNameMarks`). The traveling-mode pairs included: "Dhuhr/Asr" reads as the two spellings joined, and
+    /// only differs from the default when at least one half does. `marks: false` asks for the typed names alone.
+    func customDisplayName(forPrayerKey key: String, marks: Bool = true) -> String? {
+        func name(_ key: String) -> String? {
+            customPrayerName(for: key) ?? (marks && prayerNameMarks ? Self.markedPrayerName(for: key) : nil)
+        }
         let halves = key.split(separator: "/").map(String.init)
-        guard halves.count > 1 else { return customPrayerName(for: key) }
+        guard halves.count > 1 else { return name(key) }
 
-        guard halves.contains(where: { customPrayerName(for: $0) != nil }) else { return nil }
-        return halves.map { customPrayerName(for: $0) ?? $0 }.joined(separator: "/")
+        guard halves.contains(where: { name($0) != nil }) else { return nil }
+        return halves.map { name($0) ?? $0 }.joined(separator: "/")
     }
     
     /// Ultra‑fast prayer generator. Returns `nil` if location is not valid.
@@ -2325,6 +2371,7 @@ extension Settings {
                        rakah: "2",
                        sunnahBefore: "0",
                        sunnahAfter: "2 and 2 (masjid) or 2 (home)",
+                       nameCustom: customDisplayName(forPrayerKey: "Jumuah"),
                        sunnahNote: "Pray 4 sunnah rakahs after Jumuah (as 2 then 2) when praying at the masjid (Sahih Muslim 881), or 2 rakahs when praying at home (Sahih al-Bukhari 937).")
             )
         } else {
@@ -2433,7 +2480,8 @@ extension Settings {
                 // Two at the least; scholars differ on the most. Optional, so no screen calls it fard.
                 rakah: "2+",
                 sunnahBefore: "0",
-                sunnahAfter: "0"
+                sunnahAfter: "0",
+                nameCustom: customDisplayName(forPrayerKey: "Duhaa")
             ))
         }
 
@@ -5300,7 +5348,7 @@ extension Settings {
             ),
         ]
         for name in Self.trackablePrayerNames.sorted() {
-            let shown = customDisplayName(forPrayerKey: name) ?? name.localizedDisplay
+            let shown = shownPrayerName(for: name)
             categories.insert(UNNotificationCategory(
                 identifier: Self.prayerCategoryIdentifier(asking: name, offersLate: false),
                 actions: [action(Self.nagActionMarkPrayedIdentifier, String(localized: "Yes, I prayed \(shown)"))] + rest,

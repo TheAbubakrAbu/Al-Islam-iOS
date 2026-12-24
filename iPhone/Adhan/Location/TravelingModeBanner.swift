@@ -147,7 +147,7 @@ struct QasrHeaderBadge: View {
         .foregroundColor(.white)
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
-        .background(Capsule().fill(fill))
+        .background(ChipShape(.caption2).fill(fill))
         .fixedSize()
         .accessibilityElement(children: .combine)
         .accessibilityLabel(settings.travelingShowFullPrayers ? "Traveling mode on" : "Traveling mode on, Qasr prayers")

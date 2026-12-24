@@ -540,9 +540,9 @@ after Phase 4, c not now), 4, 5 and 6; no to 2.
 |---|---|
 | 0. Scoreboard | Done: `answer-key.json` (161 questions), `answer-key-heldout.json` (45), `answer-key-heldout2.json` (40), `score_key.py`, the core tests, blind grading by readers |
 | 1. The app's own labels | Done, inside the Atlas |
-| 2. The Atlas | Done: 362 hand-written themes, 1,916 sections, about 6,000 references, about 9,000 ways of asking |
+| 2. The Atlas | Done: 364 hand-written themes, 1,927 sections, about 6,000 references, about 9,000 ways of asking |
 | 3. Finding the theme | Done; short of its gate on questions the themes were not tuned on (below) |
-| 4. Theme answers | Done: layout F (Abu's pick), all 362 themes written and checked, Go Deeper, Browse the Theme, Related |
+| 4. Theme answers | Done: layout F (Abu's pick), all 364 themes written and checked, Go Deeper, Browse the Theme, Related |
 | 5. Specific questions | Done: the model picks the theme and at most two of its sections, and the answer is those sections' own sentences |
 | 6. A bigger window | Not started. Private Cloud Compute is out (Abu, decision 2) |
 | 7. Finish | Not started: the sibling apps, the new strings in fourteen languages, the guide |
@@ -550,7 +550,7 @@ after Phase 4, c not now), 4, 5 and 6; no to 2.
 ### The answer
 
 - `AskAIThemeComposer` lays out an answer from three things: the theme, the sections the model picked, and the
-  written sentences (`ThemeAnswerText`, from `Resources/Data/Islam/ThemeAnswers.xz`, 324 KB). No AI writes at
+  written sentences (`ThemeAnswerText`, from `Resources/Data/Islam/ThemeAnswers.xz`, 332 KB). No AI writes at
   that moment. `AskAIThemeAnswerView` draws it. A question that opens no theme still gets the model's answer.
 - **Broad question**: the opening, then its first three sections. **Specific question**: the sections that fit. **"Tell me more"**
   and Go Deeper: the sections not shown yet. **"Tell me about X"**: the theme named.
@@ -559,25 +559,39 @@ after Phase 4, c not now), 4, 5 and 6; no to 2.
 - "Not what you asked? Let the AI write an answer" is the way out when the wrong theme opened.
 - For someone in distress or being hurt at home, the counts, the related themes and that way out are left away, and the
   help line stays above the answer.
+- The model picks a theme's sections by their headings alone, so a heading says what is under it: "Someone who does not pray", not
+  "Leaving the prayer", which "I don't pray, am I still a Muslim?" never reached.
+  After the IslamQA round, 40 questions about the rulings were asked in the app. Ten opened a section beside the one that
+  answers them, and were fixed the same way or with a new alias ("Whether men must pray in the mosque", not "Coming when the call is heard").
 - When a library is chosen (Quran only, one hadith book), sections without a passage from it are left out.
 - **People and events** ("Who was Khadijah?", "Tell me the story of Yusuf", "the battle of Badr") open their theme too, when the
   question names it in full. A detail about them ("How did Khadijah meet the Prophet?") still goes to the search.
 - **A plain name has one meaning.** "What does Islam say about women?" is one word, and a dozen themes have it in their
-  names. `Scripts/theme_atlas/names.txt` says which theme each of 434 such names belongs to ("women", "Allah", "the
+  names. `Scripts/theme_atlas/names.txt` says which theme each of 446 such names belongs to ("women", "Allah", "the
   Prophet", "sin", "Jesus", "mothers"). It is read only when the name is all the question asks about. Asking 552 plain
   subjects showed why: before it, 25 opened the wrong theme ("women" opened Lowering the gaze, "forgiveness" opened Despair,
   "wills" the People of the Cave) and about 80 opened none. After editing it: `verify_theme_atlas.py`, `build_theme_atlas.py`.
 
 ### How the sentences were made and checked
 
-- 5,726 sentences. One writer wrote each batch of themes from the passages in full; another reader, who had not seen the writing,
-  then checked every sentence against its passages. That second reader changed 636 things, 85 of them serious (a wrong
+- 5,784 sentences. One writer wrote each batch of themes from the passages in full; another reader, who had not seen the writing,
+  then checked every sentence against its passages. That second reader changed 677 things, 95 of them serious (a wrong
   speaker, a dropped condition, words that could hurt someone). A third reader tied sentence to passage in the first 42 themes.
-- Every sentence that starts "Scholars" (456 different ones) stands on no passage. Two more readers went through all of
-  them, some with a look at reference sites, and changed 31. **No scholar has read any of it.** The list is in
-  `Ask AI Scholars' Sentences.md`; the hardest 35 subjects are in `Ask AI Theme Spot Check.md`, word for word.
+- **Where scholars differ the app follows IslamQA** (islamqa.info), with its evidence from the Quran and the authentic Sunnah (Abu,
+  2026-12-23). A view is written "The stronger view is that ...", with its reason where there is room, and the same sentence says so when most
+  scholars or the four schools hold something else. Each of the 511 views names the answer it follows (`src`, 572 pages, listed in
+  `Scripts/theme_atlas/checks/islamqa.json`); the app links to the first, except the few that exist only in Arabic.
+- Twelve readers opened those pages and matched every view, and every narration a view leans on, to them. Six more, who had not seen
+  that work, checked each change against its page and its passages: they corrected 105 (14 serious, such as prayer joined "at home"
+  where the page allows it only at the mosque). All of them were AI. **No scholar has read any of it.** The list to hand to one is
+  `Ask AI Scholars' Sentences.md`; the hardest 36 subjects are in `Ask AI Theme Spot Check.md`, word for word, with the rulings that go
+  against most scholars at its top.
 - A narration's weakness is named in the sentence when two or more of the graders the app lists call it weak and nothing
   stronger carries the claim. Where the four schools all act on it (the rates of zakat, vomiting while fasting), it is not.
+- **The last two themes** (smoking and care of the body; rape and sexual assault) were written after asking eighty everyday questions in the app:
+  both had opened a wrong theme or a poor answer. The second stands alone, like harm in a marriage: no other subject and no count beside it.
+- The rules a writer and a checker follow, and what the checkers changed and why, are in `Scripts/theme_atlas/checks`. A new theme's
+  sentences go through both, the checker being someone who did not write them.
 - To change a sentence: edit `Scripts/theme_atlas/sentences/<file>.json`, then `check_theme_sentences.py`,
   `build_theme_answers.py` and `theme_spot_check.py`. To change a theme's sections or passages: its own file, then also
   `verify_theme_atlas.py` and `build_theme_atlas.py`.
@@ -608,7 +622,7 @@ evidence or the attribution. The gate is 80%.
 - **What it costs.** 218 sections took a writer, a fact-checker and a third reader who tied each sentence to
   its passages. The second found 73 things to correct (6 serious), the third 17 more. All 362 themes
   would add about 400 KB to the app. (They added 324 KB.)
-- A sentence that only says what scholars hold carries no number: the passage does not say it.
+- A sentence that only says what scholars hold carries no number, since no passage says it: it names its IslamQA answer.
 
 ### Finding the passages
 
@@ -647,9 +661,10 @@ theme, and stories that share no word with any theme's name ("my dad bought my b
 
 ### Next
 
-1. Abu's answers to the ten questions at the top of `Ask AI Theme Spot Check.md`.
+1. One answer from Abu: whether to give a phone number for harm at home and sexual assault (top of `Ask AI Theme Spot Check.md`). His ruling
+   to follow IslamQA settled the other nine questions.
 2. Subjects with no theme yet, which still get the model's answer: in-laws and step-parents, IVF, organ donation, vaccines, piracy,
-   voting, lawyers, birthdays, films, chess and cards, crushes, sexual assault, karma, aliens and dinosaurs, umrah step by step,
+   voting, lawyers, birthdays, films, chess and cards, crushes, karma, life insurance, aliens and dinosaurs, umrah step by step,
    laughing in prayer, a Quran that falls, non-Muslims in Makkah; Idris, Ilyas, Bilal, Salman, Khalid ibn al-Walid, Abu Talib, Ta'if,
    Karbala; the qiraat; Sunni and Shia.
 3. Phase 7, then Phase 6.

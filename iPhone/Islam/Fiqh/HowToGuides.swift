@@ -719,8 +719,8 @@ struct TayammumView: View {
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("WHAT TO USE")) {
-                        ArticleParagraph(articleMarkdown: "Anything that is of the earth's surface and is clean: soil, sand, dust, or a stone or dusty wall. Allah calls it **saʿīd Ṭayyib (صَعِيد طَيِّب)**, clean earth. It need not leave visible dust on the hands; a light strike is enough.")
-                        ArticleTermCard("Clean earth", arabic: "صَعِيد طَيِّب", meaning: "**saʿīd Ṭayyib**: anything that is of the earth's surface and is clean, such as soil, sand, dust, or a stone or dusty wall.")
+                        ArticleParagraph(articleMarkdown: "Anything that is of the earth's surface and is clean: soil, sand, dust, or a stone or dusty wall. Allah calls it **ṣaʿīd ṭayyib (صَعِيد طَيِّب)**, clean earth. It need not leave visible dust on the hands; a light strike is enough.")
+                        ArticleTermCard("Clean earth", arabic: "صَعِيد طَيِّب", meaning: "**ṣaʿīd ṭayyib**: anything that is of the earth's surface and is clean, such as soil, sand, dust, or a stone or dusty wall.")
                     }
 
                     Section(header: ArticleHeader("STEP BY STEP")) {
@@ -3018,7 +3018,7 @@ struct ZakatFitrView: View {
                 ArticleLengthSection()
 
                 Section(header: ArticleHeader("SUMMARY")) {
-                    ArticleLead(articleMarkdown: "In short: **Zakāt al-Fiṭr (زَكَاة الفِطر)** is one sa' of staple food, about 2 to 3 kg depending on the food, given for every Muslim in the household before the ʿĪd al-Fiṭr prayer. It purifies the fasting person from idle talk and feeds the poor on the day of ʿĪd.")
+                    ArticleLead(articleMarkdown: "In short: **Zakāt al-Fiṭr (زَكَاة الفِطر)** is one ṣāʿ of staple food, about 2 to 3 kg depending on the food, given for every Muslim in the household before the ʿĪd al-Fiṭr prayer. It purifies the fasting person from idle talk and feeds the poor on the day of ʿĪd.")
                     ArticleRootCard("fitr")
                     #if os(iOS)
                     ArticleFigureCard("fitrMeasure").articleCardRow()
@@ -3039,14 +3039,14 @@ struct ZakatFitrView: View {
                     }
 
                     Section(header: ArticleHeader("WHAT AND HOW MUCH")) {
-                        ArticleParagraph(articleMarkdown: "One **sa' (صَاع)**, the Prophet's measure of about four double handfuls, of the staple food of the land: dates, barley, wheat, raisins, rice, or the like. Abū Saʿīd (may Allah be pleased with him) said:")
+                        ArticleParagraph(articleMarkdown: "One **ṣāʿ (صَاع)**, the Prophet's measure of about four double handfuls, of the staple food of the land: dates, barley, wheat, raisins, rice, or the like. Abū Saʿīd (may Allah be pleased with him) said:")
                         ScriptureQuote(hadith: "bukhari:1506", cite: "Ṣaḥīḥ al-Bukhārī 1506", arabic: 33...55, english: 0...32)
-                        ArticleParagraph(verbatim: "A sa' is a measure of volume, so its weight depends on the food: Ibn ʿUthaymīn weighed it at about 2.04 kg of good wheat, and Ibn Bāz put it at about 3 kg; giving 3 kg is safe. The Sunnah is to give food itself. Some scholars allow its value in money when that benefits the poor more; the majority hold to food, as the Prophet legislated it.")
-                        ArticleTableCard("How much is a sa'", columns: ["Measured by", "Amount"], rows: [
+                        ArticleParagraph(verbatim: "A ṣāʿ is a measure of volume, so its weight depends on the food: Ibn ʿUthaymīn weighed it at about 2.04 kg of good wheat, and Ibn Bāz put it at about 3 kg; giving 3 kg is safe. The Sunnah is to give food itself. Some scholars allow its value in money when that benefits the poor more; the majority hold to food, as the Prophet legislated it.")
+                        ArticleTableCard("How much is a ṣāʿ", columns: ["Measured by", "Amount"], rows: [
                             ["The hands", "About four double handfuls"],
                             ["Ibn ʿUthaymīn", "About 2.04 kg of good wheat"],
                             ["Ibn Bāz", "About 3 kg"],
-                        ], note: "A sa' is a measure of volume, so its weight depends on the food. Giving 3 kg is safe.")
+                        ], note: "A ṣāʿ is a measure of volume, so its weight depends on the food. Giving 3 kg is safe.")
                     }
 
                     Section(header: ArticleHeader("WHEN")) {
@@ -3065,7 +3065,7 @@ struct ZakatFitrView: View {
                     }
 
                     Section(header: ArticleHeader("TO WHOM")) {
-                        ArticleParagraph(verbatim: "To the poor and needy Muslims of your town. It may be given directly or through a trusted person or mosque who delivers it in time; one sa' may be split among several, and several sa' may be given to one.")
+                        ArticleParagraph(verbatim: "To the poor and needy Muslims of your town. It may be given directly or through a trusted person or mosque who delivers it in time; one ṣāʿ may be split among several, and several ṣāʿ may be given to one.")
                     }
                 }
 
@@ -3082,7 +3082,7 @@ struct ZakatFitrView: View {
                     }
 
                     Section(header: ArticleHeader("WHAT AND HOW MUCH")) {
-                        ArticleParagraph(articleMarkdown: "One **sa' (صَاع)** of the staple food of the land: dates, barley, wheat, raisins, rice, or the like. A sa' is a measure of volume, so its weight depends on the food; giving 3 kg is safe. The Sunnah is to give food itself.")
+                        ArticleParagraph(articleMarkdown: "One **ṣāʿ (صَاع)** of the staple food of the land: dates, barley, wheat, raisins, rice, or the like. A ṣāʿ is a measure of volume, so its weight depends on the food; giving 3 kg is safe. The Sunnah is to give food itself.")
                     }
 
                     Section(header: ArticleHeader("WHEN")) {
@@ -3102,7 +3102,7 @@ struct ZakatFitrView: View {
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
-                    ArticleClosing("A sa' of food for every member of the house, in the hands of the poor before the ʿĪd prayer: it seals the fast and gives everyone a share in the joy of ʿĪd.")
+                    ArticleClosing("A ṣāʿ of food for every member of the house, in the hands of the poor before the ʿĪd prayer: it seals the fast and gives everyone a share in the joy of ʿĪd.")
                 }
 
                 ArticleSourcesSection(article: "ZakatFitrView")

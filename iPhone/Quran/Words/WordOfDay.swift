@@ -587,6 +587,7 @@ struct WordOfDayIndexView: View {
                     }) {
                         WordIndexRow(word: row.word, arabic: row.arabic, query: query, isToday: row.id == todayID)
                     }
+                    .scrollDownRow(row.id, isResult: !query.isEmpty)
                 }
                 if shown.isEmpty, !query.isEmpty {
                     EmptyStateView("Nothing here matches your search.", symbol: "magnifyingglass", size: .page)
@@ -616,6 +617,7 @@ struct WordOfDayIndexView: View {
                 .padding(.bottom, BottomBarCushion.standard)
                 .background(Color.white.opacity(0.00001))
         }
+        .scrollDownHost($searchText)
         .navigationTitle("All Words")
         .navigationBarTitleDisplayMode(.inline)
         .task {

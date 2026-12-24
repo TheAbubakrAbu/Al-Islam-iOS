@@ -387,30 +387,22 @@ struct QuranTestModeSettingsView: View {
                 }
 
                 Section(header: Text("WHAT IT HIDES"), footer: Text(settings.quranTestHiding.caption)) {
-                    Picker("What It Hides", selection: $quranDisplay.quranTestModeHides) {
-                        ForEach(QuranTestHiding.allCases) { hiding in
-                            Text(hiding.title).tag(hiding.rawValue)
-                        }
+                    SettingsChoiceTiles(QuranTestHiding.allCases.map { .init($0, $0.title) },
+                                        selected: settings.quranTestHiding,
+                                        choose: { quranDisplay.quranTestModeHides = $0.rawValue }) { hiding in
+                        TestModePicture(look: .hides(hiding))
                     }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                    .onChange(of: settings.quranTestModeHides) { _ in settings.hapticFeedback() }
                 }
 
                 Section(header: Text("WHAT A TAP SHOWS"),
                         footer: Text("Tap the ayah that is showing to hide it again. \"Hide All Again\", under the surah's name at the top of the reader, starts over.")) {
-                    Picker("What a Tap Shows", selection: $quranDisplay.quranTestModeReveals) {
-                        ForEach(QuranTestReveal.allCases) { reveal in
-                            Text(reveal.title).tag(reveal.rawValue)
-                        }
+                    SettingsChoiceTiles(QuranTestReveal.allCases.map { .init($0, $0.title) },
+                                        selected: settings.quranTestReveal,
+                                        choose: { quranDisplay.quranTestModeReveals = $0.rawValue }) { reveal in
+                        TestModePicture(look: .reveals(reveal))
                     }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                    .onChange(of: settings.quranTestModeReveals) { _ in
-                        settings.hapticFeedback()
-                        // The two remember different things, so a switch starts the test over.
-                        testMode.hideAll()
-                    }
+                    // The two remember different things, so a switch starts the test over.
+                    .onChange(of: settings.quranTestModeReveals) { _ in testMode.hideAll() }
                 }
 
                 Section(header: Text("BEHAVIOR")) {
@@ -436,19 +428,18 @@ private struct TestModeMenuPicture: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            HStack(spacing: 4) {
-                Image(systemName: "book")
-                    .frame(width: 34, height: 34)
-                    .overlay(Circle().strokeBorder(appearance.accent, lineWidth: 1.5))
-                Image(systemName: "gear")
-                    .frame(width: 34, height: 34)
-                    .opacity(0.45)
+            // The title pill as the reader's bar draws it: the surah's number and its name.
+            HStack(spacing: 6) {
+                Text(verbatim: "1".localizedDigits)
+                    .foregroundColor(appearance.accent)
+                Text(QuranData.shared.surah(1)?.displayName ?? "")
             }
-            .font(.body)
-            .foregroundStyle(appearance.accent)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 4)
+            .font(.subheadline.bold())
+            .lineLimit(1)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 9)
             .background(Capsule().fill(Color.primary.opacity(0.08)))
+            .overlay(Capsule().strokeBorder(appearance.accent, lineWidth: 1.5))
 
             VStack(spacing: 0) {
                 menuRow(String(localized: "Test Mode"), systemImage: "eye.slash", checked: isOn)
@@ -460,6 +451,7 @@ private struct TestModeMenuPicture: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
+        .rowSeparatorAtTitle(inset: 0)
         .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("In the reader, the surah's name at the top opens a menu with Test Mode and Hide All Again."))

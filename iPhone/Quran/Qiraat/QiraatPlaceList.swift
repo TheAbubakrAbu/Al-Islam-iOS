@@ -11,11 +11,25 @@ import SwiftUI
 // from the door under the first picture of Words, the list has two filters of its own: how many ways, and
 // what changes.
 //
+// The Explorer has a door to it too (Abu, 2026-12-23: "Have every place in a list be openable in qiraat
+// explorer"). There a tapped place goes back to that Explorer, now at the place, rather than pushing a
+// second one, and the list opens again where it was left (`QiraatPlaceListSpot`).
+//
 // The surahs are the sections (114 at most): a section for every place would be 1,634 of them, and a List
 // lays its sections out at the square of their number.
 
+/// Where the Explorer's list was left: its filters and the place taken from it.
+struct QiraatPlaceListSpot: Equatable {
+    let set: QiraatPlaceSet
+    let place: Int
+}
+
 struct QiraatPlaceListView: View {
     private let start: QiraatPlaceSet
+    /// The Explorer's own way to a place; nil pushes an Explorer.
+    private var pick: ((QiraatWordNumbers.Place, QiraatPlaceListSpot) -> Void)?
+    /// The row it opens on.
+    private var spot: Int?
 
     @Environment(\.appearance) private var appearance
     /// Handed on to the Explorer, whose Stats door is greyed while Qiraat Stats is open behind.
@@ -28,8 +42,10 @@ struct QiraatPlaceListView: View {
     @State private var kind: QiraatChangeKind?
     @State private var door: QiraatNumbersDoor?
 
-    init(_ set: QiraatPlaceSet) {
+    init(_ set: QiraatPlaceSet, at spot: Int? = nil, pick: ((QiraatWordNumbers.Place, QiraatPlaceListSpot) -> Void)? = nil) {
         start = set
+        self.spot = spot
+        self.pick = pick
         if case let .browse(ways, kind) = set {
             _ways = State(initialValue: ways)
             _kind = State(initialValue: kind)
@@ -65,7 +81,10 @@ struct QiraatPlaceListView: View {
         return groups
     }
 
+    private static func rowID(_ place: Int) -> String { "place-\(place)" }
+
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             if let numbers {
                 let set = set
@@ -84,6 +103,7 @@ struct QiraatPlaceListView: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
+                                .id(Self.rowID(place.id))
                             }
                         } header: {
                             SectionPillHeader(title: QiraatPrintNumbers.surahName(group.id).localizedUppercase, count: group.places.count)
@@ -101,14 +121,21 @@ struct QiraatPlaceListView: View {
                 .carryingOpenScreens(openScreens, openScreenInstances)
         }
         .task {
-            guard numbers == nil else { return }
-            numbers = await Task.detached(priority: .userInitiated) { QiraatWordNumbers.make() }.value
+            if numbers == nil {
+                numbers = await Task.detached(priority: .userInitiated) { QiraatWordNumbers.make() }.value
+                // The rows are in the List before it is asked to scroll among them.
+                if spot != nil { try? await Task.sleep(nanoseconds: 80_000_000) }
+            }
+            if let spot { proxy.scrollTo(Self.rowID(spot), anchor: .center) }
+        }
         }
     }
 
     private func open(_ place: QiraatWordNumbers.Place) {
         settings.hapticFeedback()
-        if case let .part(a, b) = start {
+        if let pick {
+            pick(place, QiraatPlaceListSpot(set: set, place: place.id))
+        } else if case let .part(a, b) = start {
             door = .pair(QiraatRoster.voices[a].tag, QiraatRoster.voices[b].tag, surah: place.surah, ayah: place.ayah)
         } else {
             door = .place(surah: place.surah, ayah: place.ayah)
@@ -261,8 +288,8 @@ struct QiraatReaderPills: View {
                     .multilineTextAlignment(.leading)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(Capsule().fill(accent.opacity(qiraah.whole ? 0.12 : 0)))
-                    .overlay(Capsule().strokeBorder(accent.opacity(qiraah.whole ? 0 : 0.45), lineWidth: 1))
+                    .background(ChipShape(.caption).fill(accent.opacity(qiraah.whole ? 0.12 : 0)))
+                    .overlay(ChipShape(.caption).strokeBorder(accent.opacity(qiraah.whole ? 0 : 0.45), lineWidth: 1))
             }
         }
     }

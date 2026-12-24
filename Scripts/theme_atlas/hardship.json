@@ -31,7 +31,9 @@
    "why did the prophets suffer",
    "worst year of my life",
    "why is life so unfair",
-   "tragedy in my family"
+   "tragedy in my family",
+   "why did God create evil",
+   "why does evil exist"
   ],
   "facets": [
    {
@@ -325,6 +327,7 @@
     "label": "Safety promised to those who believe",
     "key": [
      "6:82",
+     "Sahih al-Bukhari 32",
      "10:62",
      "46:13"
     ]
@@ -429,7 +432,7 @@
  {
   "id": "losing-a-loved-one",
   "title": "Losing a child or loved one",
-  "scope": "patience at the first shock; the house of praise",
+  "scope": "grief when a child, a parent or someone dear has died; patience at the first shock; the house of praise",
   "aliases": [
    "lost my child",
    "death of a child",
@@ -459,7 +462,17 @@
    "can't accept that he is gone",
    "grieving my husband",
    "why did Allah take my baby away",
-   "sudden loss of a family member"
+   "sudden loss of a family member",
+   "my grandmother died",
+   "my grandfather died",
+   "coping with a death in the family",
+   "my father died",
+   "my mother died",
+   "my husband died",
+   "my wife died",
+   "coping with grief",
+   "my father died and I can't cope",
+   "my mother died and I can't cope"
   ],
   "facets": [
    {
@@ -917,7 +930,8 @@
     "key": [
      "Jami` at-Tirmidhi 2307",
      "Sunan Ibn Majah 4259",
-     "Jami` at-Tirmidhi 1054"
+     "Jami` at-Tirmidhi 1054",
+     "Jami` at-Tirmidhi 1056"
     ]
    },
    {
@@ -1515,7 +1529,8 @@
     "label": "Asked how you spent your life",
     "key": [
      "Riyad as-Salihin 407",
-     "Sahih al-Bukhari 6419"
+     "Sahih al-Bukhari 6419",
+     "Jami` at-Tirmidhi 3537"
     ]
    },
    {
@@ -2025,7 +2040,8 @@
     "key": [
      "2:214",
      "12:110",
-     "Sahih al-Bukhari 3612"
+     "Sahih al-Bukhari 3612",
+     "Sahih al-Bukhari 3389"
     ]
    },
    {

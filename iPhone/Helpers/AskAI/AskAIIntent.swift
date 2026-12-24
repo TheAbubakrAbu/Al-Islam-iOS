@@ -265,6 +265,8 @@ struct AskAIQuestion {
     private static func looksLikeFollowUp(_ lowered: String, words: [String], substantiveCount: Int, hasHistory: Bool) -> Bool {
         guard hasHistory, !lowered.isEmpty else { return false }
         let whole = NSRange(location: 0, length: (lowered as NSString).length)
+        // "Go deeper" holds two words that carry meaning, and no subject.
+        if AskAILexicon.goesOnRegex.firstMatch(in: lowered, range: whole) != nil { return true }
         let standaloneShape = standaloneShapeRegex.firstMatch(in: lowered, range: whole) != nil
         if substantiveCount < 2, words.count <= 5, !(standaloneShape && substantiveCount >= 1) { return true }
         guard substantiveCount <= 3 else { return false }
@@ -670,6 +672,10 @@ enum AskAILexicon {
         }
         return result as String
     }
+
+    /// A message that asks only for more of the last answer.
+    static let goesOnRegex = try! NSRegularExpression(
+        pattern: #"^(please )?((tell|show|give) me )?(some )?more( please| about (it|this|that))?$|^(go|keep) (on|deeper|going)$|^continue$|^(what|anything) else( is there)?$"#)
 
     static let followUpStarters = [
         "and ", "but ", "so ", "then ", "also ", "what about", "how about", "why", "more ", "more?", "elaborate", "expand",

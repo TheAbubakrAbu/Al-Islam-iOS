@@ -54,8 +54,9 @@ enum AskAIThemeResolver {
     static let isOff = false
     #endif
 
-    /// The kinds of question a theme can answer. A story, a dua and a reference have lanes of their
-    /// own, and a wrong theme beside them is worse than none.
+    /// The kinds of question the model files under a theme. A story, a dua and a reference have lanes of
+    /// their own, and a wrong theme beside them is worse than none. (A story that names its theme opens
+    /// it without being asked about: AskAIRetriever.)
     static func asks(_ intent: AskAIIntent) -> Bool {
         switch intent {
         case .general, .ruling, .howTo, .scripture, .hadith, .define: return true

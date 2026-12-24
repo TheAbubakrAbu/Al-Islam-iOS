@@ -328,6 +328,54 @@ struct IslamStatsView: View {
         }
         #endif
         _topic = State(initialValue: topic)
+        _hisn = State(initialValue: Self.keptHisn.ifMade(0))
+        #if HAS_HADITH
+        let grader = HadithGrader.current.rawValue
+        _articleGrades = State(initialValue: Self.keptArticleGrades.ifMade(grader))
+        _hisnGrades = State(initialValue: Self.keptHisnGrades.ifMade(grader))
+        #endif
+    }
+
+    /// Kept for the session (`StatsCount`), the grades under the grader they were counted by: every visit
+    /// counted them again, the duas on the main thread.
+    private static let keptHisn = StatsCount<Int, HisnNumbers>()
+    #if HAS_HADITH
+    private static let keptArticleGrades = StatsCount<String, IslamGrades>()
+    private static let keptHisnGrades = StatsCount<String, IslamGrades>()
+    #endif
+
+    /// For `StatsWarmup`: the coastlines every article's map draws, then the articles and the duas with
+    /// their grades, counted ahead of the page, quietly. The grades used to be left to the page, so their
+    /// two charts came in after the rest.
+    static func warm() async {
+        _ = await FigureLand.load()
+        _ = await Task.detached(priority: .utility) { IslamNumbers.counted().surahs.count }.value
+        #if HAS_HADITH
+        let grader = HadithGrader.current.rawValue
+        _ = await keptArticleGrades.counted(grader, priority: .utility) { IslamGrades.ofTheArticles() }
+        #endif
+        guard HisnDuasStore.isBundled,
+              let library = await Task.detached(priority: .utility, operation: { HisnDuasStore.shared.loaded() }).value else { return }
+        _ = await keptHisn.counted(0, priority: .utility) { HisnNumbers(library.entries) }
+        #if HAS_HADITH
+        _ = await keptHisnGrades.counted(grader, priority: .utility) { IslamGrades.ofHisn(library.entries) }
+        #endif
+    }
+
+    /// What the pages behind the Pictures part draw, counted while its doors are on the screen, one after
+    /// another. Each resource's own door does the same for its page (`InPicturesSection`).
+    private static func warmPictures() async {
+        await DuaPicturesView.warm()
+        await TasbihPicturesView.warm()
+        NamesDetailsStore.shared.prewarm()
+        await QuranLettersView.warm()
+        #if HAS_QURAN
+        for warm in [TajweedPicturesView.warm, TajweedCoursePicturesView.warm, QuranWordsPicturesView.warm, GrammarPicturesView.warm] {
+            guard !Task.isCancelled else { return }
+            await warm()
+        }
+        #endif
+        await MiracleFields.warm()
     }
 
     var body: some View {
@@ -377,18 +425,19 @@ struct IslamStatsView: View {
             if library == nil, HisnDuasStore.isBundled {
                 library = await Task.detached(priority: .userInitiated) { HisnDuasStore.shared.loaded() }.value
             }
-            if hisn == nil, let library { hisn = HisnNumbers(library.entries) }
+            if hisn == nil, let library { hisn = await Self.keptHisn.counted(0) { HisnNumbers(library.entries) } }
         }
         #if HAS_HADITH
         // Counted again when the grader changes, on the page itself or in Settings.
         .task(id: "\(topic.rawValue) \(grader) \(library == nil)") {
             if topic == .articles {
-                articleGrades = await Task.detached(priority: .userInitiated) { IslamGrades.ofTheArticles() }.value
+                articleGrades = await Self.keptArticleGrades.counted(HadithGrader.current.rawValue) { IslamGrades.ofTheArticles() }
             } else if topic == .duas, let library {
-                hisnGrades = await Task.detached(priority: .userInitiated) { IslamGrades.ofHisn(library.entries) }.value
+                hisnGrades = await Self.keptHisnGrades.counted(HadithGrader.current.rawValue) { IslamGrades.ofHisn(library.entries) }
             }
         }
         #endif
+        .task(id: topic) { if topic == .pictures { await Self.warmPictures() } }
         #if HAS_QURAN
         .task {
             if vocabulary == nil {

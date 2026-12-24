@@ -436,7 +436,7 @@ struct LastListenedSurahRow: View {
 ///
 /// The label alone, so a host can put its own control round it (`GridTileMenu` on the Hadith of the
 /// Day, for its long-press menu); `SummaryLine` is the label as a plain button.
-struct SummaryLineLabel<Accessory: View, Detail: View>: View {
+struct SummaryLineLabel<Detail: View>: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -446,21 +446,13 @@ struct SummaryLineLabel<Accessory: View, Detail: View>: View {
     let title: String
     let icon: String
     let reference: String
-    /// Whether `detail` draws anything: the line then keeps air above and below, where a bare line
-    /// is centred in its 44 pt.
+    /// Whether `detail` draws anything under the line.
     var hasDetail: Bool = false
-    /// Whether the line keeps the expander's slot when it has none, so every reference in the
-    /// summary ends on the same edge.
-    var keepsExpanderSlot: Bool = true
-    /// Whether this item's recents are the ones unfolded under the summary (flips the expander).
-    var isExpanded: Bool = false
-    /// Unfolds this item's recents under the summary; nil, no expander.
-    var onExpand: (() -> Void)? = nil
+    /// What a tap on the line does, at its end: unfold the item here, or open it once it is unfolded.
+    var sign: String
     /// The chip's ground and symbol where the line has a color of its own; nil is the accent.
     var chip: (fill: Color, glyph: Color)? = nil
-    /// Before the reference: the last listened surah's play button.
-    @ViewBuilder var accessory: Accessory
-    /// Under the line: the day's verse or narration.
+    /// Under the line: the verse, the narration, or how far the listening got.
     @ViewBuilder var detail: Detail
 
     var body: some View {
@@ -468,17 +460,14 @@ struct SummaryLineLabel<Accessory: View, Detail: View>: View {
         // and an iPad sidebar. Decided from the environment, never by `ViewThatFits`: in a List row
         // that measures the taller form while the shorter one draws.
         let stacked = dynamicTypeSize.isAccessibilitySize || isSidebarColumn
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: stacked ? .top : .center, spacing: SummaryLineMetrics.chipGap) {
                 AccentIconChip(systemImage: icon, tint: chip?.fill, size: SummaryLineMetrics.chipSize, glyph: chip?.glyph ?? .white)
 
                 if stacked {
                     VStack(alignment: .leading, spacing: 2) {
                         name
-                        HStack(spacing: 6) {
-                            accessory
-                            referenceText
-                        }
+                        referenceText
                     }
                     Spacer(minLength: 6)
                 } else {
@@ -489,18 +478,25 @@ struct SummaryLineLabel<Accessory: View, Detail: View>: View {
                     BesideOrBelow(spacing: 6) {
                         name
                     } value: {
-                        HStack(spacing: 6) {
-                            accessory
-                            referenceText
-                        }
+                        referenceText
                     }
                 }
 
-                expander
+                Image(systemName: sign)
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.secondaryOnGlass)
+                    .frame(width: SummaryLineMetrics.signWidth)
+                    .accessibilityHidden(true)
             }
+            .padding(.vertical, stacked ? 10 : 0)
+            // 44 pt, the smallest thing a finger should be asked to hit, with or without a verse under it: an item
+            // unfolds by gaining its text and nothing else. The line's own air used to grow with it, and inside a List
+            // row that animation stopped half way, with the verse drawn over the buttons (2026-12-23).
+            .frame(maxWidth: .infinity, minHeight: SummaryLineMetrics.minHeight, alignment: .leading)
 
             if hasDetail {
                 detail
+                    .padding(.bottom, 10)
             }
         }
         // The content keeps its IDEAL height. A VStack offers each child an equal share of the
@@ -509,9 +505,6 @@ struct SummaryLineLabel<Accessory: View, Detail: View>: View {
         // with the room for its second line left empty above the block (at the accessibility sizes
         // on 26:8; at any size on an ayah two lines long).
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, hasDetail || stacked ? 10 : 0)
-        // 44 pt, the smallest thing a finger should be asked to hit.
-        .frame(maxWidth: .infinity, minHeight: SummaryLineMetrics.minHeight, alignment: .leading)
         // A whole number of points tall, so the hairline under it starts on a pixel
         // (`WholePointHeight` has what happened when it did not; the block of lines is rounded too).
         .modifier(WholePointHeight())
@@ -533,51 +526,115 @@ struct SummaryLineLabel<Accessory: View, Detail: View>: View {
             .foregroundColor(settings.accentColor.color)
             .lineLimit(2)
     }
+}
 
-    @ViewBuilder
-    private var expander: some View {
-        if let onExpand {
-            Image(systemName: isExpanded ? "minus.circle" : "plus.circle")
-                .font(.subheadline)
-                .foregroundColor(settings.accentColor.color)
-                .frame(width: SummaryLineMetrics.expanderWidth)
-                .contentShape(Rectangle().inset(by: -10))
-                .onTapGesture {
-                    settings.hapticFeedback()
-                    onExpand()
+/// One item of a tab's YOUR SUMMARY: a line, and for the one item in focus its text and three buttons under it.
+///
+/// A tap on a line gives it the focus where it is and never leaves the page; the item that had it folds back to its
+/// line (Abu, 2026-12-23: "when I click on something different like last listened Surah instead of the main one have
+/// that take focus not open it then have an open button and a play and ellipses button so all 3 are options"). The three
+/// are the small pills the section headers have, never wide buttons ("the play and open buttons are wayyy too big"). A
+/// tap on the item in focus opens it, as its Open button does, and a hold on any line opens the ⋯ menu. The Quran and
+/// the Hadith tab draw every item through this ("Add consistency between Quran and Hadith").
+struct SummaryItem<Detail: View, PlayButton: View, MenuItems: View>: View {
+    /// What the UI tests find the line by: "summaryLine.reading", "summaryLine.ayahOfTheDay", ...
+    let id: String
+    let title: String
+    let icon: String
+    let reference: String
+    /// See `SummaryLineLabel.chip`.
+    var chip: (fill: Color, glyph: Color)? = nil
+    let isFocused: Bool
+    /// The day's ayah or hadith: it is there to be read, so its text shows without the focus too.
+    var keepsDetail = false
+    let focus: () -> Void
+    let open: () -> Void
+    @ViewBuilder var playButton: PlayButton
+    @ViewBuilder var menu: () -> MenuItems
+    @ViewBuilder var detail: Detail
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // A `GridTileMenu`, not a `contextMenu`: every line shares ONE List row, and a context menu would lift
+            // them all.
+            GridTileMenu(primaryAction: {
+                Settings.shared.hapticFeedback()
+                if isFocused { open() } else { withAnimation(.easeInOut(duration: 0.25)) { focus() } }
+            }, menu: menu) {
+                SummaryLineLabel(title: title, icon: icon, reference: reference, hasDetail: isFocused || keepsDetail,
+                                 sign: isFocused ? "chevron.forward" : "chevron.down", chip: chip) { detail }
+            }
+            .accessibilityHint(isFocused ? Text("Open") : Text(verbatim: ""))
+            .accessibilityIdentifier("summaryLine.\(id)")
+
+            if isFocused {
+                HStack(spacing: 8) {
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        open()
+                    } label: {
+                        SectionHeaderPillLabel(String(localized: "Open"), systemImage: "arrow.up.forward")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("summaryOpen")
+
+                    playButton
+
+                    Menu(content: menu) {
+                        SectionHeaderPillLabel("\u{22EF}")
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("More")
+                    .accessibilityIdentifier("summaryMore")
+
+                    Spacer(minLength: 0)
                 }
-                .accessibilityLabel("Show recent \(title)")
-        } else if keepsExpanderSlot {
-            Color.clear.frame(width: SummaryLineMetrics.expanderWidth, height: 1)
+                .padding(.bottom, 12)
+                .transition(.opacity)
+            }
         }
     }
 }
 
-/// A summary line as a button (see `SummaryLineLabel`).
-struct SummaryLine<Accessory: View, Detail: View>: View {
-    let title: String
-    let icon: String
-    let reference: String
-    var hasDetail: Bool = false
-    var keepsExpanderSlot: Bool = true
-    var isExpanded: Bool = false
-    var onExpand: (() -> Void)? = nil
-    /// See `SummaryLineLabel.chip`.
-    var chip: (fill: Color, glyph: Color)? = nil
-    let onTap: () -> Void
-    @ViewBuilder var accessory: Accessory
-    @ViewBuilder var detail: Detail
+/// The Quran summary's play button: it plays the item, or stops what is playing.
+struct SummaryQuranPlayButton: View {
+    let play: () -> Void
+    @ObservedObject private var phase = QuranPlayer.shared.phase
 
     var body: some View {
+        let isOn = phase.isPlaying || phase.isPaused || phase.isLoading
         Button {
             Settings.shared.hapticFeedback()
-            onTap()
+            isOn ? QuranPlayer.shared.stop() : play()
         } label: {
-            SummaryLineLabel(title: title, icon: icon, reference: reference, hasDetail: hasDetail,
-                             keepsExpanderSlot: keepsExpanderSlot, isExpanded: isExpanded, onExpand: onExpand, chip: chip,
-                             accessory: { accessory }, detail: { detail })
+            SectionHeaderPillLabel(isOn ? String(localized: "Stop") : String(localized: "Play"),
+                                   systemImage: isOn ? "stop.fill" : "play.fill")
         }
-        .buttonStyle(SummaryLineButtonStyle())
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("summaryPlay")
+    }
+}
+
+/// How far the last listened surah got: who recites, a bar, and the time.
+struct SummaryListeningLines: View {
+    let last: LastListenedSurah
+
+    var body: some View {
+        let share = last.fullDuration > 0 ? CGFloat(last.currentDuration / last.fullDuration) : 0
+        VStack(alignment: .leading, spacing: 8) {
+            Text(verbatim: last.reciter.displayNameWithEnglishQiraah)
+                .font(.subheadline)
+                .foregroundColor(.primary)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 10) {
+                TrackedBar(fraction: share, height: 4, color: Settings.shared.accentColor.color)
+                Text(verbatim: "\(formatMMSS(last.currentDuration)) / \(formatMMSS(last.fullDuration))".localizedDigits)
+                    .font(.caption.monospacedDigit())
+                    .foregroundColor(.secondaryOnGlass)
+                    .fixedSize()
+            }
+        }
     }
 }
 
@@ -585,7 +642,7 @@ struct SummaryLine<Accessory: View, Detail: View>: View {
 enum SummaryLineMetrics {
     static let chipSize: CGFloat = 24
     static let chipGap: CGFloat = 10
-    static let expanderWidth: CGFloat = 22
+    static let signWidth: CGFloat = 14
     static let minHeight: CGFloat = 44
     /// Where a line's name starts, past its chip: where the hairline between two lines starts too.
     static let textInset: CGFloat = chipSize + chipGap
@@ -714,61 +771,6 @@ struct SummaryVerseLines: View {
     }
 }
 
-/// The last listened surah's play button, before its name on the summary line: a tap opens its two
-/// ways to play, a hold resumes where the listening stopped.
-struct SummarySurahPlayButton: View {
-    private let settings = Settings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    /// Actions only: not observed. Play state publishes on its own object (see `NowPlayingState`).
-    private let quranPlayer = QuranPlayer.shared
-    @ObservedObject private var playbackPhase = QuranPlayer.shared.phase
-
-    let surah: Surah
-    let lastListenedSurah: LastListenedSurah
-
-    var body: some View {
-        ShortcutMenu(hold: MenuShortcut(String(localized: "Play Last Listened")) {
-            settings.hapticFeedback()
-            quranPlayer.playSurah(surahNumber: lastListenedSurah.surahNumber,
-                                  surahName: lastListenedSurah.surahName, certainReciter: true)
-        }) {
-            // Who recited it and how far in: the tile drew these on lines of their own.
-            Text(verbatim: "\(lastListenedSurah.reciter.displayNameWithEnglishQiraah), \(formatMMSS(lastListenedSurah.currentDuration).localizedDigits) / \(formatMMSS(lastListenedSurah.fullDuration).localizedDigits)")
-                .foregroundStyle(.secondary)
-
-            Button {
-                settings.hapticFeedback()
-                quranPlayer.playSurah(
-                    surahNumber: lastListenedSurah.surahNumber,
-                    surahName: lastListenedSurah.surahName,
-                    certainReciter: true
-                )
-            } label: {
-                Label("Play Last Listened", systemImage: "play.fill")
-            }
-
-            Button {
-                settings.hapticFeedback()
-                quranPlayer.playSurah(
-                    surahNumber: lastListenedSurah.surahNumber,
-                    surahName: surah.nameTransliteration
-                )
-            } label: {
-                Label("Play from Beginning", systemImage: "memories")
-            }
-        } label: {
-            Image(systemName: "play.fill")
-                .font(.subheadline)
-                .foregroundColor(settings.accentColor.color)
-                .opacity(!playbackPhase.isPlaying && !playbackPhase.isPaused ? 1 : 0.35)
-                // The glyph is small: the target is the line's whole height and reaches back
-                // toward the name's side, while the glyph itself stays beside the surah it plays.
-                .frame(minWidth: 30, minHeight: SummaryLineMetrics.minHeight, alignment: .trailing)
-                .contentShape(Rectangle())
-        }
-        .disabled(playbackPhase.isPlaying || playbackPhase.isPaused)
-    }
-}
 #endif
 
 struct LastReadAyahRow: View {

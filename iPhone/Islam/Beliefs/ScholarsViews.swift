@@ -80,7 +80,7 @@ struct ScholarBookshelf: View {
                     .monospacedDigit()
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
-                    .background(Capsule().fill(accent.opacity(0.18)))
+                    .background(ChipShape(.caption2).fill(accent.opacity(0.18)))
             }
             .foregroundColor(accent)
             .padding(.bottom, 8)
@@ -455,7 +455,7 @@ struct SahabahScholarsView: View {
 
                         ArticleParagraph(articleMarkdown: "**Shaykh al-Islam (شَيخ الإِسلَام)**: shaykh (شَيخ) is “elder” or “master”: a title of honour given by the scholars to one to whom the people of an age turned in creed and law. It was given to Abū Ismāʿīl al-Harawī in the fifth century, to Ibn Taymiyyah above all, and to Ibn Ḥajar; Ibn Nāṣir ad-Dīn ad-Dimashqī wrote ar-Radd al-Wāfir to show how many imāms had used it for Ibn Taymiyyah.")
 
-                        ArticleParagraph(articleMarkdown: "**Amīr al-Muʾminīn fi l-Hadith (أَمِير المُؤمِنِين فِي الحَدِيث)**: “the Commander of the Believers in hadith,” the highest title of the hadith scholars, given to a handful of masters in each age, among them Shuʿbah and Sufyān ath-Thawrī, as adh-Dhahabī records in Siyar Aʿlām an-Nubalāʾ, then al-Bukhārī, and in later times Ibn Ḥajar.")
+                        ArticleParagraph(articleMarkdown: "**Amīr al-Muʾminīn fī l-Hadith (أَمِير المُؤمِنِين فِي الحَدِيث)**: “the Commander of the Believers in hadith,” the highest title of the hadith scholars, given to a handful of masters in each age, among them Shuʿbah and Sufyān ath-Thawrī, as adh-Dhahabī records in Siyar Aʿlām an-Nubalāʾ, then al-Bukhārī, and in later times Ibn Ḥajar.")
 
                         ArticleParagraph(articleMarkdown: "**Mujaddid (مُجَدِّد)**: “renewer,” from the root ج-د-د: one who renews the religion after it has been neglected, by teaching the Sunnah and removing innovation. The Prophet (peace be upon him) said:")
                         ScriptureQuote(hadith: "abudawud:4291", cite: "Sunan Abī Dāwūd 4291; graded Ṣaḥīḥ by al-Albānī", arabic: 36...49, english: 4...25)
@@ -508,7 +508,7 @@ struct SalafScholarsView: View {
                     ScholarEntry(name: "Al-Ḥasan al-Baṣrī", arabic: "الحَسَن البَصرِي", meta: "d. 110 AH / 728 CE · Baṣrah", description: "Raised in the house of Umm Salamah, the preacher of Baṣrah whose sermons on the Hereafter, sincerity, and the decree are the pattern of every later reminder. It was from his circle that Wāṣil ibn ʿAṭāʾ withdrew to found the Muʿtazilah, and al-Ḥasan remained upon the Sunnah.")
 
                     ScholarEntry(name: "Mujāhid ibn Jabr", arabic: "مُجَاهِدُ بنُ جَبرٍ", meta: "d. 104 AH / 722 CE · Makkah", description: "Who said he read the Quran to Ibn ʿAbbās three times, stopping at every verse to ask about it. His explanations fill the tafsīr of aṭ-Ṭabarī.", books: [
-                        ScholarBook("Tafsīr Mujāhid", "تَفسِيرُ مُجَاهِد", "The Tafsīr of Mujāhid", .tafsir, note: "His explanations of the Quran as his student Ibn Abī Najīh carried them, later gathered into one book."),
+                        ScholarBook("Tafsīr Mujāhid", "تَفسِيرُ مُجَاهِد", "The Tafsīr of Mujāhid", .tafsir, note: "His explanations of the Quran as his student Ibn Abī Najīḥ carried them, later gathered into one book."),
                     ])
 
                     ScholarEntry(name: "Saʿīd ibn Jubayr, ʿIkrimah, ʿAṭāʾ ibn Abī Rabāḥ", arabic: "تَلَامِيذُ ابنِ عَبَّاسٍ", meta: "d. 95, 105, 114 AH · Kūfah and Makkah", description: "The three other great students of Ibn ʿAbbās. Saʿīd ibn Jubayr was killed by al-Ḥajjāj in 95 AH after the revolt of Ibn al-Ashʿath, and his death is counted a martyrdom; ʿIkrimah carried his master’s tafsīr; ʿAṭāʾ was the muftī of Makkah in the Ḥajj season.")
@@ -572,10 +572,10 @@ struct SalafScholarsView: View {
                 Section(header: ArticleHeader("THE IMĀMS OF HADITH")) {
                     ArticleParagraph(verbatim: "The generation after the four imāms gave the nation the collections in which the Sunnah is preserved:")
 
-                    ScholarEntry(name: "Yaḥyā ibn Maʿīn, ʿAlī ibn al-Madīnī, Isḥāq ibn Rāhwayh", arabic: "أَئِمَّة الجَرح وَالتَّعدِيل", meta: "d. 233, 234, 238 AH · Baghdād, Baṣrah, Nishapur", description: "The masters of narrator criticism, the companions of Imām Aḥmad, and the teachers of al-Bukhārī.", books: [
+                    ScholarEntry(name: "Yaḥyā ibn Maʿīn, ʿAlī ibn al-Madīnī, Isḥāq ibn Rāhawayh", arabic: "أَئِمَّة الجَرح وَالتَّعدِيل", meta: "d. 233, 234, 238 AH · Baghdād, Baṣrah, Nishapur", description: "The masters of narrator criticism, the companions of Imām Aḥmad, and the teachers of al-Bukhārī.", books: [
                         ScholarBook("At-Tārīkh", "تَارِيخُ ابنِ مَعِين", "The History of Ibn Maʿīn", .narrators, by: "Yaḥyā ibn Maʿīn", note: "His verdicts on narrators, as his student ad-Dūrī recorded them."),
                         ScholarBook("Al-ʿIlal", "العِلَل", "The Hidden Defects", .narrators, by: "ʿAlī ibn al-Madīnī", note: "The faults hidden in chains that look sound."),
-                        ScholarBook("Musnad Isḥāq ibn Rāhwayh", "مُسنَدُ إِسحَاقَ بنِ رَاهَوَيه", "The Musnad of Isḥāq ibn Rāhwayh", .hadith, by: "Isḥāq ibn Rāhwayh"),
+                        ScholarBook("Musnad Isḥāq ibn Rāhawayh", "مُسنَدُ إِسحَاقَ بنِ رَاهَوَيه", "The Musnad of Isḥāq ibn Rāhawayh", .hadith, by: "Isḥāq ibn Rāhawayh"),
                     ])
 
                     ScholarEntry(name: "Muḥammad ibn Ismāʿīl al-Bukhārī", arabic: "البُخَارِي", meta: "194–256 AH / 810–870 CE · Bukhara", description: "Who chose about 7,300 hadith from six hundred thousand for his Ṣaḥīḥ, the most authentic book after the Quran, praying two units before entering each one.", books: [
@@ -589,7 +589,7 @@ struct SalafScholarsView: View {
                     ScholarEntry(name: "Muslim ibn al-Ḥajjāj", arabic: "مُسلِم", meta: "204–261 AH / 821–875 CE · Nishapur", description: "Al-Bukhārī’s student, whose Ṣaḥīḥ is second to his master’s in authenticity and first in arrangement.", books: [
                         ScholarBook("Al-Musnad aṣ-Ṣaḥīḥ", "المُسنَدُ الصَّحِيح", "The Authentic Musnad", .hadith, note: "Known as Ṣaḥīḥ Muslim, with every route of a hadith gathered in one place."),
                         ScholarBook("At-Tamyīz", "التَّميِيز", "Telling Them Apart", .narrators, note: "How the critics tell a narrator’s slip from his sound report."),
-                        ScholarBook("Al-Kuna wa-l-Asmāʾ", "الكُنَى وَالأَسمَاء", "Kunyahs and Names", .narrators),
+                        ScholarBook("Al-Kunā wa-l-Asmāʾ", "الكُنَى وَالأَسمَاء", "Kunyahs and Names", .narrators),
                     ])
 
                     ScholarEntry(name: "Abū Dāwūd, at-Tirmidhī, an-Nasāʾī, Ibn Mājah", arabic: "أَصحَاب السُّنَن", meta: "d. 275, 279, 303, 273 AH", description: "The authors of the four Sunan, completing the six books. At-Tirmidhī (a student of al-Bukhārī) recorded the grade of each hadith and the opinions of the jurists; an-Nasāʾī was the strictest of them in narrators.", books: [
@@ -613,7 +613,7 @@ struct SalafScholarsView: View {
                     ScholarEntry(name: "Ad-Dārimī, Ibn Khuzaymah, Ibn Ḥibbān, ad-Dāraquṭnī, al-Ḥākim, al-Bayhaqī", arabic: "الحُفَّاظ", meta: "3rd to 5th century AH", description: "The hadith masters whose Sunan, Ṣaḥīḥs, and Mustadrak preserved what the six left, and whose books on creed (al-Bukhārī’s Khalq Afʿāl al-ʿIbād, the reply to the Jahmiyyah of ʿUthmān ibn Saʿīd ad-Dārimī (d. 280 AH), a different man from the Dārimī of the Sunan, Ibn Khuzaymah’s Kitāb at-Tawḥīd) recorded the Atharī creed with its evidences; al-Bayhaqī, though Ashʿarī in creed, preserved in al-Asmāʾ wa-ṣ-Ṣifāt the narrations of the Salaf on the attributes.", books: [
                         ScholarBook("Sunan ad-Dārimī", "سُنَنُ الدَّارِمِيّ", "The Sunan of ad-Dārimī", .hadith, by: "ʿAbdullāh ad-Dārimī"),
                         ScholarBook("Ar-Radd ʿalā al-Jahmiyyah", "الرَّدُّ عَلَى الجَهمِيَّة", "The Reply to the Jahmiyyah", .creed, by: "ʿUthmān ibn Saʿīd ad-Dārimī"),
-                        ScholarBook("Naqd ad-Dārimī ʿalā al-Marīsi", "نَقضُ الدَّارِمِيِّ عَلَى المَرِيسِيّ", "Ad-Dārimī’s Refutation of al-Marīsi", .creed, by: "ʿUthmān ibn Saʿīd ad-Dārimī"),
+                        ScholarBook("Naqḍ ad-Dārimī ʿalā al-Marīsī", "نَقضُ الدَّارِمِيِّ عَلَى المَرِيسِيّ", "Ad-Dārimī’s Refutation of al-Marīsī", .creed, by: "ʿUthmān ibn Saʿīd ad-Dārimī"),
                         ScholarBook("Kitāb at-Tawḥīd", "كِتَابُ التَّوحِيد", "The Book of Tawḥīd", .creed, by: "Ibn Khuzaymah", note: "The attributes of Allah affirmed, each with its chain."),
                         ScholarBook("Ṣaḥīḥ Ibn Khuzaymah", "صَحِيحُ ابنِ خُزَيمَة", "The Ṣaḥīḥ of Ibn Khuzaymah", .hadith, by: "Ibn Khuzaymah"),
                         ScholarBook("Ṣaḥīḥ Ibn Ḥibbān", "صَحِيحُ ابنِ حِبَّان", "The Ṣaḥīḥ of Ibn Ḥibbān", .hadith, by: "Ibn Ḥibbān"),
@@ -633,7 +633,7 @@ struct SalafScholarsView: View {
                         ScholarBook("Sharḥ Uṣūl Iʿtiqād Ahl as-Sunnah", "شَرحُ أُصُولِ اعتِقَادِ أَهلِ السُّنَّةِ وَالجَمَاعَة", "Explaining the Foundations of the Creed of Ahl as-Sunnah", .creed, by: "al-Lālakāʾī"),
                         ScholarBook("At-Tamhīd", "التَّمهِيد", "The Groundwork", .hadith, by: "Ibn ʿAbd al-Barr", note: "The meanings and the chains of the Muwaṭṭaʾ of Mālik."),
                         ScholarBook("Jāmiʿ Bayān al-ʿIlm wa-Faḍlih", "جَامِعُ بَيَانِ العِلمِ وَفَضلِه", "Knowledge and Its Virtue", .heart, by: "Ibn ʿAbd al-Barr"),
-                        ScholarBook("Al-Istiʿāb", "الِاستِيعَاب", "The Full Account", .history, by: "Ibn ʿAbd al-Barr", note: "The lives of the Companions."),
+                        ScholarBook("Al-Istīʿāb", "الِاستِيعَاب", "The Full Account", .history, by: "Ibn ʿAbd al-Barr", note: "The lives of the Companions."),
                         ScholarBook("Tārīkh Baghdād", "تَارِيخُ بَغدَاد", "The History of Baghdād", .history, by: "al-Khaṭīb"),
                         ScholarBook("Al-Kifāyah fī ʿIlm ar-Riwāyah", "الكِفَايَةُ فِي عِلمِ الرِّوَايَة", "What Suffices in the Science of Narration", .narrators, by: "al-Khaṭīb"),
                         ScholarBook("Sharaf Aṣḥāb al-Hadith", "شَرَفُ أَصحَابِ الحَدِيث", "The Honour of the People of Hadith", .creed, by: "al-Khaṭīb"),
@@ -653,7 +653,7 @@ struct SalafScholarsView: View {
                         ArticleChainLink("The imāms of hadith", "the generation after the four imāms, whose collections preserve the Sunnah"),
                         ArticleChainLink("The four imāms of fiqh", "from the third generation and the students they taught"),
                         ArticleChainLink("Atbāʿ at-Tābiʿīn", "the third generation, the students of the Tābiʿūn"),
-                        ArticleChainLink("The Taabi‘oon", "met the Companions and took the religion from them"),
+                        ArticleChainLink("The Tābiʿūn", "met the Companions and took the religion from them"),
                         ArticleChainLink("The Companions", "the teachers of the Tābiʿūn"),
                     ], caption: "The religion carried by chains of teacher and student")
                 }
@@ -704,7 +704,7 @@ struct TabariView: View {
 
                 Section(header: ArticleHeader("HIS WORKS")) {
                     ScholarBookshelf([
-                        ScholarBook("Jāmiʿ al-Bayān ʿan Taʾwīl Aay al-Qurʾān", "جَامِعُ البَيَانِ عَن تَأوِيلِ آيِ القُرآن", "The Comprehensive Exposition of the Interpretation of the Verses of the Quran", .tafsir, note: "Known as Tafsīr aṭ-Ṭabarī: the mother of all books of tafsīr. For each verse he gathers the explanations of the Companions and the Tābiʿūn with their chains, weighs them, and gives his judgement from the Arabic language. Later works of tafsīr by narration, Ibn Kathīr’s among them, draw on it."),
+                        ScholarBook("Jāmiʿ al-Bayān ʿan Taʾwīl Āy al-Qurʾān", "جَامِعُ البَيَانِ عَن تَأوِيلِ آيِ القُرآن", "The Comprehensive Exposition of the Interpretation of the Verses of the Quran", .tafsir, note: "Known as Tafsīr aṭ-Ṭabarī: the mother of all books of tafsīr. For each verse he gathers the explanations of the Companions and the Tābiʿūn with their chains, weighs them, and gives his judgement from the Arabic language. Later works of tafsīr by narration, Ibn Kathīr’s among them, draw on it."),
                         ScholarBook("Tārīkh ar-Rusul wa-l-Mulūk", "تَارِيخُ الرُّسُلِ وَالمُلُوك", "The History of the Messengers and Kings", .history, note: "The great chronicle from the creation to the year 302 AH. He gave each report with its chain so the reader could judge it, warning in his introduction that he was a transmitter of what he collected, not its guarantor."),
                         ScholarBook("Tahdhīb al-Āthār", "تَهذِيبُ الآثَار", "The Refinement of the Narrations", .hadith, note: "A hadith work with the fiqh drawn from each narration, left unfinished."),
                         ScholarBook("Ikhtilāf al-Fuqahāʾ", "اختِلَافُ الفُقَهَاء", "The Differences of the Jurists", .fiqh),
@@ -1017,7 +1017,7 @@ struct DhahabiView: View {
                         ScholarBook("Tadhkirat al-Ḥuffāẓ", "تَذكِرَةُ الحُفَّاظ", "The Memorial of the Hadith Masters", .narrators, note: "The generations of the hadith masters."),
                         ScholarBook("Al-Kāshif", "الكَاشِف", "The Revealer", .narrators, note: "On the narrators of the six books."),
                         ScholarBook("Talkhīṣ al-Mustadrak", "تَلخِيصُ المُستَدرَك", "The Mustadrak Abridged", .hadith, note: "His check on al-Ḥākim’s claims of authenticity."),
-                        ScholarBook("Maʿrifat al-Qurrāʾ al-Kibar", "مَعرِفَةُ القُرَّاءِ الكِبَار", "Knowing the Great Reciters", .tafsir, note: "The lives of the masters of the Qirāʾāt."),
+                        ScholarBook("Maʿrifat al-Qurrāʾ al-Kibār", "مَعرِفَةُ القُرَّاءِ الكِبَار", "Knowing the Great Reciters", .tafsir, note: "The lives of the masters of the Qirāʾāt."),
                         ScholarBook("Al-ʿUluww li-l-ʿAliyy al-Ghaffār", "العُلُوُّ لِلعَلِيِّ الغَفَّار", "The Highness of the Most High, the Forgiving", .creed, note: "The sayings of the Salaf affirming that Allah is above His creation, gathered generation by generation."),
                         ScholarBook("Al-Kabāʾir", "الكَبَائِر", "The Major Sins", .heart, note: "The major sins, with their evidences."),
                         ScholarBook("Al-Mūqiẓah", "المُوقِظَة", "The Awakener", .narrators, note: "The terms of the science of hadith in a few pages."),
@@ -1086,7 +1086,7 @@ struct IbnKathirView: View {
                         ScholarBookshelf([
                             ScholarBook("Tafsīr al-Qurʾān al-ʿAẓīm", "تَفسِيرُ القُرآنِ العَظِيم", "Explaining the Mighty Quran", .tafsir, note: "The tafsīr most read by Muslims today."),
                             ScholarBook("Al-Bidāyah wa-n-Nihāyah", "البِدَايَةُ وَالنِّهَايَة", "The Beginning and the End", .history, note: "The history of the world from the creation, through the prophets, the sīrah in great detail, the caliphates and the events of every year to 768 AH, ending with the signs of the Hour and the Hereafter."),
-                            ScholarBook("Qiṣāṣ al-Anbiyāʾ", "قَصَصُ الأَنبِيَاء", "The Stories of the Prophets", .history, note: "Drawn from al-Bidāyah wa-n-Nihāyah."),
+                            ScholarBook("Qaṣaṣ al-Anbiyāʾ", "قَصَصُ الأَنبِيَاء", "The Stories of the Prophets", .history, note: "Drawn from al-Bidāyah wa-n-Nihāyah."),
                             ScholarBook("As-Sīrah an-Nabawiyyah", "السِّيرَةُ النَّبَوِيَّة", "The Life of the Prophet", .history, note: "Drawn from al-Bidāyah wa-n-Nihāyah."),
                             ScholarBook("Faḍāʾil al-Qurʾān", "فَضَائِلُ القُرآن", "The Virtues of the Quran", .tafsir),
                             ScholarBook("Jāmiʿ al-Masānīd wa-s-Sunan", "جَامِعُ المَسَانِيدِ وَالسُّنَن", "The Compilation of the Musnads and Sunans", .hadith, note: "The hadith of the ten books arranged by Companion."),
@@ -1125,7 +1125,7 @@ struct IbnKathirView: View {
                         ScholarBookshelf([
                             ScholarBook("Tafsīr al-Qurʾān al-ʿAẓīm", "تَفسِيرُ القُرآنِ العَظِيم", "Explaining the Mighty Quran", .tafsir),
                             ScholarBook("Al-Bidāyah wa-n-Nihāyah", "البِدَايَةُ وَالنِّهَايَة", "The Beginning and the End", .history),
-                            ScholarBook("Qiṣāṣ al-Anbiyāʾ", "قَصَصُ الأَنبِيَاء", "The Stories of the Prophets", .history),
+                            ScholarBook("Qaṣaṣ al-Anbiyāʾ", "قَصَصُ الأَنبِيَاء", "The Stories of the Prophets", .history),
                             ScholarBook("As-Sīrah an-Nabawiyyah", "السِّيرَةُ النَّبَوِيَّة", "The Life of the Prophet", .history),
                         ])
                     }
@@ -1188,7 +1188,7 @@ struct LaterScholarsView: View {
                         ScholarBook("Kashf ash-Shubuhāt", "كَشفُ الشُّبُهَات", "Clearing Away the Doubts", .creed),
                         ScholarBook("Nawāqiḍ al-Islam", "نَوَاقِضُ الإِسلَام", "The Nullifiers of Islam", .creed),
                         ScholarBook("Masāʾil al-Jāhiliyyah", "مَسَائِلُ الجَاهِلِيَّة", "The Ways of the Days of Ignorance", .creed),
-                        ScholarBook("Adab al-Mashy ilā aṣ-Ṣalāh", "آدَابُ المَشيِ إِلَى الصَّلَاة", "The Manners of Walking to the Prayer", .fiqh),
+                        ScholarBook("Ādāb al-Mashy ilā aṣ-Ṣalāh", "آدَابُ المَشيِ إِلَى الصَّلَاة", "The Manners of Walking to the Prayer", .fiqh),
                         ScholarBook("Mukhtaṣar Sīrat ar-Rasūl", "مُختَصَرُ سِيرَةِ الرَّسُول", "The Messenger’s Life in Brief", .history),
                     ])
                     ArticleChainDiagram([
@@ -1299,7 +1299,7 @@ struct LaterScholarsView: View {
                         ScriptureQuote(text: "“Part of faith in Allah is faith in what He has described Himself with in His Book and in what His Messenger Muḥammad (peace be upon him) has described Him with, without distortion (taḥrīf) or denial (taʿṭīl), and without asking how (takyīf) or likening (tamthīl)” (Ibn Taymiyyah, al-ʿAqīdah al-Wāsiṭiyyah, p. 57).", arabic: "وَمِنَ الإِيمَانِ بِاللَّهِ: الإِيمَانُ بِمَا وَصَفَ بِهِ نَفسَهُ فِي كِتَابِهِ، وَبِمَا وَصَفَهُ بِهِ رَسُولُهُ مُحَمَّدٌ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ، مِن غَيرِ تَحرِيفٍ وَلَا تَعطِيلٍ، وَمِن غَيرِ تَكيِيفٍ وَلَا تَمثِيلٍ", dimmed: true)
                         ArticleParagraph(verbatim: "He then cites the verse that is the foundation of the whole creed:")
                         ScriptureQuote(quran: "42:11", words: 13...18)
-                        ArticleParagraph(verbatim: "A mujassim (مُجَسِّم), from jism (جِسم), “body,” is one who likens Allah to the bodies of His creation. A man who affirms the attributes exactly as Allah affirmed them and denies any likeness exactly as Allah denied it is not a mujassim; he is on the way of the Salaf. In 705 AH al-Wāsiṭiyyah was examined in three public sessions in Damascus before the judges and scholars of the city, and nothing against the Sunnah was found in it; Ibn ʿAbd al-Hādī records the sessions in al-Uqūd ad-Durriyyah and Ibn Kathīr in al-Bidāyah wa-n-Nihāyah. When a later writer claimed that whoever called him Shaykh al-Islam was a disbeliever, Ibn Nāṣir ad-Dīn ad-Dimashqī replied with ar-Radd al-Wāfir, gathering the words of more than eighty scholars of every school who had given him that title, and Ibn Ḥajar wrote an endorsement of the book. Adh-Dhahabī, who knew him for years, wrote that he had not seen his like (see the page “Ibn Taymiyyah”).")
+                        ArticleParagraph(verbatim: "A mujassim (مُجَسِّم), from jism (جِسم), “body,” is one who likens Allah to the bodies of His creation. A man who affirms the attributes exactly as Allah affirmed them and denies any likeness exactly as Allah denied it is not a mujassim; he is on the way of the Salaf. In 705 AH al-Wāsiṭiyyah was examined in three public sessions in Damascus before the judges and scholars of the city, and nothing against the Sunnah was found in it; Ibn ʿAbd al-Hādī records the sessions in al-ʿUqūd ad-Durriyyah and Ibn Kathīr in al-Bidāyah wa-n-Nihāyah. When a later writer claimed that whoever called him Shaykh al-Islam was a disbeliever, Ibn Nāṣir ad-Dīn ad-Dimashqī replied with ar-Radd al-Wāfir, gathering the words of more than eighty scholars of every school who had given him that title, and Ibn Ḥajar wrote an endorsement of the book. Adh-Dhahabī, who knew him for years, wrote that he had not seen his like (see the page “Ibn Taymiyyah”).")
 
                         ArticleParagraph(articleMarkdown: "**Did Ibn Taymiyyah hate ʿAlī or the Ahlul Bayt?**")
                         ArticleParagraph(verbatim: "No. Minhāj as-Sunnah is a reply to a Rāfiḍī book, and it refutes the exaggeration about ʿAlī, not ʿAlī. In it Ibn Taymiyyah affirms ʿAlī’s virtues, his caliphate as the fourth of the rightly guided, and that he was nearer to the truth than those who fought him, citing the Prophet’s words about ʿAmmār, who was killed in ʿAlī’s army at Ṣiffīn:")

@@ -217,7 +217,7 @@ struct FocusNameDetails: View {
                         .foregroundColor(.primary.opacity(0.9))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(Color.primary.opacity(0.08)))
+                        .background(ChipShape(.subheadline).fill(Color.primary.opacity(0.08)))
                 }
             }
         } else {

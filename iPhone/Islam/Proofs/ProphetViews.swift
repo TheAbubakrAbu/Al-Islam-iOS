@@ -848,8 +848,8 @@ struct ProphetIsmailView: View {
                         ArticleParagraph(articleMarkdown: "**Ismāʿīl (إِسمَاعِيل)**, Ishmael, is the elder son of Ibrāhīm, born to Ḥajar. The Arabs of the Ḥijāz descend from him, and through him, Prophet Muḥammad (peace and blessings be upon him).")
 
                         ArticleChainDiagram([
-                            ArticleChainLink("Ibrahim", "his father"),
-                            ArticleChainLink("Isma‘il", "the elder son, born to Ḥajar"),
+                            ArticleChainLink("Ibrāhīm", "his father"),
+                            ArticleChainLink("Ismāʿīl", "the elder son, born to Ḥajar"),
                             ArticleChainLink("The Arabs of the Ḥijāz", "descend from him"),
                             ArticleChainLink("Prophet Muḥammad ﷺ", "through him"),
                         ], caption: "The line to the last of the prophets")
@@ -892,8 +892,8 @@ struct ProphetIsmailView: View {
                         ArticleParagraph(articleMarkdown: "**Ismāʿīl (إِسمَاعِيل)**, Ishmael, is the elder son of Ibrāhīm, born to Ḥajar. The Arabs of the Ḥijāz descend from him, and through him, Prophet Muḥammad (peace and blessings be upon him).")
 
                         ArticleChainDiagram([
-                            ArticleChainLink("Ibrahim", "his father"),
-                            ArticleChainLink("Isma‘il", "the elder son, born to Ḥajar"),
+                            ArticleChainLink("Ibrāhīm", "his father"),
+                            ArticleChainLink("Ismāʿīl", "the elder son, born to Ḥajar"),
                             ArticleChainLink("The Arabs of the Ḥijāz", "descend from him"),
                             ArticleChainLink("Prophet Muḥammad ﷺ", "through him"),
                         ], caption: "The line to the last of the prophets")
@@ -958,8 +958,8 @@ struct ProphetIshaqView: View {
 
                     ArticleChainDiagram([
                         ArticleChainLink("Ibrāhīm and Sārah", "his parents"),
-                        ArticleChainLink("Ishaq", "the second son of Ibrāhīm"),
-                        ArticleChainLink("Ya‘qub", "his son"),
+                        ArticleChainLink("Isḥāq", "the second son of Ibrāhīm"),
+                        ArticleChainLink("Yaʿqūb", "his son"),
                         ArticleChainLink("The twelve tribes", "came from Yaʿqūb"),
                         ArticleChainLink("The prophets of the Children of Israel", "almost every prophet sent to them"),
                     ], caption: "What came through Isḥāq")
@@ -2104,7 +2104,7 @@ struct ProphetYunusView: View {
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("OVERVIEW")) {
-                        ArticleParagraph(articleMarkdown: "**Yūnus (يُونُس)**, Jonah, was sent to the people of Nineveh. He is named 4 times and a sūrah carries his name. He is also called **Dhun-Nūn (ذُو النُّون)**, the one of the whale, and **Ṣāḥib al-Hut**, the companion of the fish.")
+                        ArticleParagraph(articleMarkdown: "**Yūnus (يُونُس)**, Jonah, was sent to the people of Nineveh. He is named 4 times and a sūrah carries his name. He is also called **Dhun-Nūn (ذُو النُّون)**, the one of the whale, and **Ṣāḥib al-Ḥūt**, the companion of the fish.")
 
                         ScriptureQuote(quran: "37:139-141")
                     }
@@ -2151,7 +2151,7 @@ struct ProphetYunusView: View {
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("OVERVIEW")) {
-                        ArticleParagraph(articleMarkdown: "**Yūnus (يُونُس)**, Jonah, was sent to the people of Nineveh. He is named 4 times and a sūrah carries his name. He is also called **Dhun-Nūn (ذُو النُّون)**, the one of the whale, and **Ṣāḥib al-Hut**, the companion of the fish.")
+                        ArticleParagraph(articleMarkdown: "**Yūnus (يُونُس)**, Jonah, was sent to the people of Nineveh. He is named 4 times and a sūrah carries his name. He is also called **Dhun-Nūn (ذُو النُّون)**, the one of the whale, and **Ṣāḥib al-Ḥūt**, the companion of the fish.")
                     }
 
                     Section(header: ArticleHeader("HIS STORY")) {

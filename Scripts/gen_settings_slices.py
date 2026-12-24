@@ -40,7 +40,7 @@ SLICES = {
         'permission alerts: the Adhan tab and its settings pages.',
         {'travelingMode', 'homeLocation', 'favoriteLocations', 'hanafiMadhab', 'prayerCalculation', 'hijriOffset',
          'highLatitudeRule', 'customPrayerNames', 'hijriDateData', 'datePrayers', 'dateFullPrayers', 'changedDate',
-         'lastScheduledHijriYear', 'dateNotifications', 'dateNotificationsDayBefore', 'prayerNotificationEnglishNames', 'prayerNotificationEndTimes', 'prayerNotificationIshaEndsAtFajr',
+         'lastScheduledHijriYear', 'dateNotifications', 'dateNotificationsDayBefore', 'prayerNotificationEnglishNames', 'prayerNameMarks', 'prayerNotificationEndTimes', 'prayerNotificationIshaEndsAtFajr',
          'switchHijriDateAtMaghrib', 'alertToneSound', 'customFajrAngle', 'customIshaAngle', 'currentCountryCode',
          'showLocationAlert', 'showNotificationAlert', 'locationNeverAskAgain', 'notificationNeverAskAgain',
          'locationAlertSnoozedUntil', 'notificationAlertSnoozedUntil', 'showPrayerInfo', 'showDuha',
@@ -54,7 +54,7 @@ SLICES = {
     'QuranDisplay': (
         'How the Quran reads: fonts and sizes, tajweed, translations, word by word, page mode, riwayah, '
         'the reciter, sort and list options, test mode.',
-        {'reciter', 'reciterId', 'reciteType', 'showBookmarks', 'showFavorites', 'quranPageMode', 'mushafFitPage',
+        {'reciter', 'reciterId', 'reciteType', 'showBookmarks', 'showFavorites', 'quranPageMode', 'readerSearchOnTop', 'mushafFitPage',
          'mushafTwoPageSpread', 'mushafPageLanguage', 'mushafPDFAppearance', 'mushafHafsPDFEdition',
          'showMuqattaatHelper', 'showSimilarAyahCounts', 'showAyahInformation', 'showSurahInformation', 'beginnerMode', 'quranSortModeRaw',
          'quranSortDirectionRaw', 'khatmGroupByJuz', 'searchForSurahs', 'saveLastReadAyah', 'saveLastListenedSurah',

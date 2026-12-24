@@ -962,7 +962,7 @@ struct CompanionTenView: View {
         ArticleSection("KEY TERMS", only: .long, [
             .term("Al-ʿAsharah al-Mubashsharūn", arabic: "العَشَرَةُ المُبَشَّرُونَ", meaning: "**The ten given glad tidings**: the ten Companions named together as people of Paradise in the hadith of ʿAbd ar-Raḥmān ibn ʿAwf and Saʿīd ibn Zayd."),
             .term("Ḥawārī", arabic: "حَوَارِيّ", meaning: "A **devoted helper** and disciple. The Quran uses it for the disciples of ʿĪsā (61:14), and the Prophet used it for az-Zubayr: every prophet has a Ḥawārī, and mine is az-Zubayr."),
-            .term("Āmīn", arabic: "أَمِين", meaning: "**Trustworthy**, one to whom a trust can be handed. The Prophet called Abū ʿUbaydah ibn al-Jarrāḥ the āmīn of this ummah."),
+            .term("Amīn", arabic: "أَمِين", meaning: "**Trustworthy**, one to whom a trust can be handed. The Prophet called Abū ʿUbaydah ibn al-Jarrāḥ the amīn of this ummah."),
             .term("Shūrā", arabic: "شُورَى", meaning: "**Consultation**. ʿUmar left the choice of his successor to a council of six of the ten, and ʿAbd ar-Raḥmān ibn ʿAwf, after three nights of consulting the people, gave his pledge to ʿUthmān."),
         ]),
     ]
@@ -1778,7 +1778,7 @@ struct CompanionWomenView: View {
             .longOnly(.hadith("bukhari:2711", cite: "Ṣaḥīḥ al-Bukhārī 2711", arabic: 110...155, english: [113...194])),
             .text("The verse makes the women emigrants answerable for their own faith. They were to be examined, their belief was theirs, and once it was known, no treaty between men could send them back."),
             .chain([
-                ArticleChainLink("The treaty of al-Hudaybiyah", "Quraysh could demand back any man who fled from Makkah to Madinah, and the Prophet ﷺ kept that term."),
+                ArticleChainLink("The treaty of al-Ḥudaybiyah", "Quraysh could demand back any man who fled from Makkah to Madinah, and the Prophet ﷺ kept that term."),
                 ArticleChainLink("Umm Kulthūm bint ʿUqbah", "The daughter of one of his bitterest enemies came alone, a young woman, and her family came after her to take her back."),
                 ArticleChainLink("The revelation (60:10)", "Believing women were to be examined, and were not to be returned."),
                 ArticleChainLink("The ruling", "Their belief was theirs: once it was known, no treaty between men could send them back."),
@@ -1988,7 +1988,7 @@ struct CompanionTabiunView: View {
             .shortOnly(.text("These three generations, the Companions, the Tābiʿūn and their students, are the Salaf. Their agreement in creed is the measure for every later school, because the Prophet vouched for their goodness and they received the religion closest to its source.")),
             .chain([
                 ArticleChainLink("Atbāʿ at-Tābiʿīn", "The students of the Tābiʿūn: the third of the best generations."),
-                ArticleChainLink("The Taabi‘oon", "Met a Companion while believing and died Muslims: the second."),
+                ArticleChainLink("The Tābiʿūn", "Met a Companion while believing and died Muslims: the second."),
                 ArticleChainLink("The Companions", "The first generation, from whom the Tābiʿūn learned."),
                 ArticleChainLink("The Prophet ﷺ", "He vouched for the goodness of these three generations."),
             ], caption: "The Salaf: three generations, back to the source"),

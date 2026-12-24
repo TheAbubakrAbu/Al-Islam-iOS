@@ -666,7 +666,7 @@ final class QiraahTajweedStore: @unchecked Sendable {
                 } else if !resolverFirst, rule.hasExtent,
                           let extent = Self.clusterRange(baseLo: rule.baseLo, baseHi: rule.baseHi,
                                                          in: units, tokenStart: start, tokenEnd: end) {
-                    ranges = [extent]
+                    ranges = [key == "madd_badal" ? Self.withoutLaamBeforeMaddSeat(extent, in: units) : extent]
                 } else {
                     ranges = Self.paintRanges(key: key, in: units, tokenStart: start, tokenEnd: end)
                 }
@@ -687,6 +687,18 @@ final class QiraahTajweedStore: @unchecked Sendable {
         FontGlyphs.colourWholeGlyphs(ns, painted: paintedUnits, fontName: Self.drawingFontName(tag: tag))
         FontGlyphs.plainSajdahLine(ns, fontName: Self.drawingFontName(tag: tag), plain: UIColor.label)
         return AttributedString(ns)
+    }
+
+    /// The madd al-badal of لَأٓيَٰتٖ and لِأٓدَمَ (Warsh) is on the hamza and its alif, as in ءَا. The print's font
+    /// draws the whole laam alif as one glyph, so its color runs over the laam too, and so did the pack
+    /// measured from it (68 words, 2026-12-24); the app's face draws the laam on its own. In وَبِالَاخِرَةِ, where
+    /// the hamza is dropped, the laam carries its vowel and stays colored.
+    private static func withoutLaamBeforeMaddSeat(_ range: NSRange, in units: [UInt16]) -> NSRange {
+        let end = min(NSMaxRange(range), units.count)
+        guard range.location < end, units[range.location] == 0x0644,
+              let seat = (range.location + 1..<end).first(where: { (0x0621...0x064A).contains(units[$0]) && units[$0] != 0x0640 }),
+              units[seat] == 0x0623, seat + 1 < end, units[seat + 1] == 0x0653 else { return range }
+        return NSRange(location: seat, length: end - seat)
     }
 
     /// The face this riwayah is drawn in, resolved the way every renderer resolves it.

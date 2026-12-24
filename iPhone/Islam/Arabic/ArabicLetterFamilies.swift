@@ -652,7 +652,7 @@ struct LetterFamiliesView: View {
                         }
                     } else {
                         Section(header: SectionPillHeader(title: String(localized: "FAMILIES"), count: matches.count)) {
-                            ForEach(matches) { familyLink($0) }
+                            ForEach(matches) { familyLink($0).scrollDownRow($0.id) }
                         }
                     }
                 }
@@ -679,6 +679,7 @@ struct LetterFamiliesView: View {
                 .background(Color.white.opacity(0.00001))
         }
         #endif
+        .scrollDownHost($searchText)
         .navigationTitle(title)
         .openScreen(.letterFamilies)
         .onDisappear { ArabicSpeech.shared.stop() }

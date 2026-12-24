@@ -85,14 +85,7 @@ struct ExplainButton<Label: View>: View {
     /// doors stand under it either way, never scrolled out of sight.
     private var card: some View {
         VStack(spacing: 0) {
-            ViewThatFits(in: .vertical) {
-                explanation
-                if #available(iOS 17.0, *) {
-                    ScrollView { explanation }.scrollIndicatorsFlash(onAppear: true)
-                } else {
-                    ScrollView { explanation }
-                }
-            }
+            LegendCardBody { explanation }
             Divider()
             doors
                 .padding(.horizontal, 16)
@@ -112,9 +105,6 @@ struct ExplainButton<Label: View>: View {
                 }
             }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var doors: some View {

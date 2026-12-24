@@ -171,6 +171,7 @@ struct ZakahCalculatorView: View {
     #endif
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             Group {
                 // The ANSWER first (Abu, 2026-09-19). The old order put seven empty amount rows and
@@ -191,7 +192,7 @@ struct ZakahCalculatorView: View {
                         ]
                     ) {
                         ZakahQuarterTenthArt()
-                    }.folding(.message))
+                    }.folding(.message).learnMore(proxy))
                 }
                 #endif
                 if shows("result") { resultSection }
@@ -257,6 +258,7 @@ struct ZakahCalculatorView: View {
                     KeyboardDoneButton { focusedField = false }
                 }
             }
+        }
         }
     }
 
@@ -662,6 +664,7 @@ struct ZakahCalculatorView: View {
     private var notesSection: some View {
         Section(header: ResourceSectionHeader(String(localized: "WHAT THIS ASSUMES"), icon: "info.circle")) {
             ArticleLead(Self.notesLead, eyebrow: String(localized: "IN SHORT"))
+                .heroInfo()
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(verbatim: Self.notesSides)

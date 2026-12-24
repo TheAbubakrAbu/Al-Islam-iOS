@@ -671,6 +671,7 @@ struct ThemesBrowseView: View {
                 .padding(.bottom, BottomBarCushion.standard)
                 .background(Color.white.opacity(0.00001))
         }
+        .scrollDownHost($searchText)
         .navigationTitle("Browse by Theme")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -707,6 +708,11 @@ struct ThemesBrowseView: View {
                         }
                     } label: {
                         topicLabel(topic)
+                    }
+                    .scrollDownRow(topic.id, isResult: isSearching) {
+                        // Its section open, and past the first ten.
+                        collapsedDomains.remove(group.domain)
+                        showAllDomains.insert(group.domain)
                     }
                 }
 

@@ -1444,13 +1444,7 @@ struct HadithRow: View, Equatable {
         .swipeActions(edge: .leading) {
             if !isSelecting, preview == nil {
                 if let onScrollDown {
-                    Button {
-                        settings.hapticFeedback()
-                        onScrollDown()
-                    } label: {
-                        Label("Scroll Down", systemImage: "arrow.down.to.line")
-                    }
-                    .tint(settings.accentColor.color)
+                    ScrollDownButton(action: onScrollDown)
                 }
 
                 Button {
@@ -2448,6 +2442,43 @@ struct HadithSummaryNarration: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .leftToRightContent()
             }
+        }
+    }
+}
+
+/// The Hadith summary's play button: the narration read aloud, in Arabic while the tab shows it, else in English. The
+/// Quran summary's button to look at (`SummaryQuranPlayButton`).
+struct SummaryHadithPlayButton: View {
+    let slug: String
+    let idInBook: Int
+    @ObservedObject private var speech = ArabicSpeech.shared
+
+    private var speaksArabic: Bool { Settings.shared.showHadithArabic && speech.isAvailable }
+
+    var body: some View {
+        let isOn = speech.currentText != nil
+        if isOn || speaksArabic || speech.isEnglishAvailable {
+            Button {
+                Settings.shared.hapticFeedback()
+                isOn ? speech.stop() : speak()
+            } label: {
+                SectionHeaderPillLabel(isOn ? String(localized: "Stop") : String(localized: "Play"),
+                                       systemImage: isOn ? "stop.fill" : "play.fill")
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("summaryPlay")
+        }
+    }
+
+    private func speak() {
+        guard let book = HadithCatalogBook.bySlug[slug],
+              let hadith = HadithStore.shared.book(book)?.hadith(numbered: idInBook) else { return }
+        let text = hadith.allText
+        let arabic = HadithRow.spokenArabic(text.arabic, book: book, hadith: hadith)
+        if speaksArabic, !arabic.isEmpty {
+            speech.speak(arabic, rate: 0.42)
+        } else {
+            speech.speakEnglish([text.narrator, text.text].filter { !$0.isEmpty }.joined(separator: "\n"))
         }
     }
 }

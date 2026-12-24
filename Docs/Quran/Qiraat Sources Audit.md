@@ -328,7 +328,157 @@ Slips in the riwayah texts themselves, found the same way and still open (each t
 - 106:1 لِإِيلَٰفِ spelled as Hafs has it for Ibn Amir (لِإِلَٰفِ) and Abu Jafar (لِيلَٰفِ)
 - 75:1 and 10:16 for Ibn Kathir's two; and 11:116, 55:74 and 10:78, where the texts write one way and the table lists two
 
-## Appendix: the errata block, ready to paste
+## 2026-12-23: the lists corrected, and what is left
+
+Abu: "im assuming the differences aren't from the app and are from Quran.com? Why not work backwards to make
+sure everything else is also good?" The table was compared with all twenty texts again, and each flagged place was
+read on the printed lines (one narrator for each imam, 81 lines, with the ones settled in September).
+
+**Applied.** 62 places, in `VARIANT_READER_ERRATA` of `Scripts/build_qiraat_variants.py`, whole attributions with
+narrators. The appendix below is superseded: its seven whole-imam lines and 46:12 are in the table now; its 48:10
+line is not (see below). Eight more places had left somebody out: nobody was named for Hafs at 25:38, 25:75, 27:93
+and 104:9, for Qalun at 2:189 and 29:41, for Hamzah and Khalaf al-Ashir at 5:107, or for Ibn Kathir's two at 7:44.
+The builder now stops if any place does not name each of the twenty once.
+`python3 Scripts/build_qiraat_variants.py --readers` sets only these lists on the table as it stands; a full build
+from the source would undo the transliteration pass over its notes.
+
+**What moved.** Flagged places went from 90 to 36, and agreement from 98.6 to 99.3 percent up to 99.6 to 100. The
+Explorer's index reads the table too, so it was exported again: 122 entries at 38 ayahs had been filed as a
+letter's difference, and 1,763 ayahs now hold a real difference (it was 1,754). The Quran-Tajweed-Engine copies
+(`data/qiraat-variants.json`, `data/qiraat-places.json` and its import script) still have the old lists.
+
+**Left alone, because the print and the books of the ten do not say the same, or two routes are both sound:**
+48:10 (the print of Ruways has the nun, the table the ya), 30:11 (the print of Rawh has the ta, the table the ya),
+7:58 (the print of Ibn Jammaz has نَكِدٗا), 10:71, 10:78, 17:43, 19:19, 19:66, 25:19, 55:56, 55:74, 80:25, 8:59, 9:19,
+3:188, 4:11, 4:12, 6:63, 6:64, 7:123, 7:85, 11:68, 27:25, 38:33, 43:19, 37:16, 3:169, 4:154.
+
+**Slips in our own texts.** This pass listed 186 words of the twelve newer texts with a lost or shifted mark, and
+a few different readings (31:13, 31:16 and 31:17 for Ishaq and Idris, 18:18 for Ibn Amir's two). They were corrected
+later the same day, with many more: see the next section. What it left open is listed there.
+
+## 2026-12-23, later: the twelve newer texts corrected against the printed page
+
+Abu: "check the qiraat stuff could be good to find problems and fix stuff even more." The twelve newer texts
+(`Resources/Data/Quran/Qiraah*.json.deflate`, the ones still marked beta) were read against their printed volumes
+again, this time by the shapes the page draws and not by the letters the extraction made of them.
+
+**Applied: 2,063 words.** The list is `Scripts/riwayah_errata.json`: one row a word, with the surah, the text's
+OWN ayah number, the word's place in the ayah, the word as it was, the word as it should be, and why.
+`python3 Scripts/patch_riwayah_errata.py` applies it (`--dry-run` lists, `--check` confirms), stops before writing
+anything if a word is neither the old form nor the new one, and rebuilds `qiraah.solidpack`, the file the app reads.
+
+| Riwayah | Words |
+|---|---|
+| Hisham | 72 |
+| Ibn Dhakwan | 72 |
+| Khalaf | 104 |
+| Khallad | 68 |
+| ad-Duri (al-Kisai) | 88 |
+| Abu al-Harith | 92 |
+| Ibn Wardan | 203 |
+| Ibn Jammaz | 204 |
+| Ruways | 565 |
+| Rawh | 469 |
+| Ishaq | 63 |
+| Idris | 63 |
+
+**What they were.**
+
+| Kind | Words | Example |
+|---|---|---|
+| A shaddah lost | 757 | لِلَّهِ after a joined word → لِّلَّهِ; إِلَا → إِلَّا (Yaqub's two, 369 of them); تَكُونَنَ → تَكُونَنَّ |
+| A hamza's long a written short | 409 | ٱلۡأَخِرَةِ → ٱلۡأٓخِرَةِ (Yaqub's two, 404 of them) |
+| The dot of a softened hamza lost | 294 | إِسۡرَآيلَ → إِسۡرَآ۟يلَ (Abu Jafar's two, 43 places each); see below |
+| A vowel, a sukun, a tanween or a small alef lost or on the wrong letter | 271 | وَتَفۡرِيقا → وَتَفۡرِيقَۢا |
+| A shaddah that is not on the page | 123 | لِّأُنذِرَكُم → لِأُنذِرَكُم |
+| A shaddah without its vowel | 74 | لِنَبِيّ → لِنَبِيّٖ |
+| Other marks on the wrong letter or word | 91 | |
+| An imalah dot lost | 18 | |
+| Stray or lost letters | 18 | كامَا → كَمَا; اَ۬لرَّسُولَالۡإِ → اَ۬لرَّسُولَاْ |
+| A different reading | 8 | يَٰبُنَيَّ → يَٰبُنَيِّ (Ishaq and Idris, 31:13, 31:16, 31:17); رُعبُا → رُعُبٗا (Ibn Amir's two, their 18:17) |
+
+**How each was made certain.** The engine's extraction pipeline
+(`Quran-Tajweed-Engine/sources/Qiraat/_staging-riwayat/`, read only) keeps every glyph of every printed word. The
+shaddah is one fixed outline in all three font families, so counting it in a word settles every shaddah row: of the
+935 rows that change a count, 873 agree with the page outright and the other 62 are explained (labelled print
+slips; Abu Jafar's لِّلهِ, where the page also draws the article's shaddah that the digital convention leaves bare;
+a stray glyph at 55:19). After the list was applied the whole of each text was swept the same way. Words still
+disagreeing with the page: Hisham 0, Ibn Dhakwan 0, Khalaf 5, Khallad 7, ad-Duri (al-Kisai) 7, Abu al-Harith 20,
+Ruways 9, Rawh 9, Ishaq 3, Idris 3, every one a known artefact (كَلَّا drawn with a doubled outline; pages set with
+the other family's glyph numbers: Abu al-Harith 4:7 to 4:11 and 9:14 to 9:20, ad-Duri 89:27 to 90:18) or a labelled
+print slip. Abu Jafar's two show about 2,394 each, all convention (the article's lam left bare, the shaddah on a
+ya or waw after a nun). Abu al-Harith was also compared word by word with ad-Duri, and Khalaf with Khallad on
+20:125 to 20:135: only true differences are left.
+
+**The softened hamza.** The page marks a hamza read softly (tashil) with a dot and no hamza sign; the extraction
+kept the letter and lost the dot. The glyphs were drawn one by one to learn which is which:
+
+| Glyph | What it draws | Written as |
+|---|---|---|
+| `Hamd2#116`, madani `Hamd2#3` | alif, dot below | ا۪ |
+| `Hamd2#127` | alif, dot below, kasra | اِ۪ |
+| `Hamd2#10` | alif, dot above, fatha | اَ۬ |
+| `Hamd2#4` | the tooth of a ya, dot below (for ئِ) | ى۪ |
+| `Hamd2#6` (basri), `Hamd2#84` (madani) | waw, dot above | و۬ |
+| `Hamd2#8`, `Hamd2#9`, `MSH-Quraan1#40` | alif, dot above | ا۬ |
+| `Hamd2#7` | a dot alone on the line, after a long alif | آ۟ as the verified هَٰؤُلَآ۟ |
+| madani `Hamd2#76` | hamza, small alif, dotted alif | ءَٰا۬ |
+
+Ruways gained 30 ا۪, 23 اِ۪, 25 اَ۬, 13 ى۪, ءَا۬عۡجَمِيّٞ at 41:44 and أَو۬نَبِّئُكُم at 3:15. Ibn Wardan and Ibn Jammaz each gained
+11 ا۪, 2 اِ۪, 24 اَ۬, 13 ى۪ (أَٰى۪مَّةٗ), 3 ا۬ where a circle stood (4:5, 23:44, 40:78), 5 lone dots (هَٰا۬نتُمُۥ four times,
+ا۬حَدٞ at 4:43), ا۬حَدٞ at 5:6, ءَٰا۬يْن at 36:19 and the 43 إِسۡرَآ۟يلَ (at 7:137 the dot had been read as an alif). Every
+row but Israel and Abu Jafar's 6:19 is spelled as a verified text spells the same place, Qunbul mostly. The app
+already reads these signs: `QiraatLetterTable.swift` takes a dot after a hamza with a vowel, or after a long alif
+that does not open a word, as a softened hamza, and `WaslSigns.swift` takes a bare alif with a vowel and a dot as a
+joined start.
+
+**Print slips: 48 rows.** A reason ending "(print slip: the page itself sets this word wrong)" marks a word the
+volume sets wrong. It was corrected only where three things agree: the narrator's partner under the same imam, the
+same word elsewhere in the same text, and the family's verified text.
+
+**True readings kept out of the list**, so nobody "corrects" them later: تَلُوٓاْ 4:135; the ٱلرِّيحِ family; ٱلۡأَوَّلِينَ 5:107;
+عَٰلِيهِمۡ 76:21; Hamzah's joined 37:1 to 37:3 and 51:1; Abu Jafar's light ya; Ruways at 47:31; أَلَا يَسۡجُدُواْ 27:25, light
+for al-Kisai's two, Abu Jafar's two and Ruways; Yaqub's إِلَا أَن at 9:110; ءَامَنتُمۡ as a statement for Ruways at 7:123,
+20:71 and 26:49; and Abu Jafar joins the plural meem (مُۥ), so no shaddah follows it (26:173, 40:67).
+
+**Left as printed, with a doubt noted.** Ruways and Rawh 33:10: the page ends ٱلظُّنُونَا with the stop-only sign, the
+same glyph (`HQPB5#50`) as on all 44 أَنَا۠, while the books say Yaqub never reads that alif. 33:66 and 33:67, which
+held stray letters, were set to اْ as Abu Amr's verified text has them. Ruways 18:102 إِنَّا (a full hamza where the
+rule says softened). Ibn Wardan and Ibn Jammaz 24:45 ا۪نَّ and 24:46 ا۪لَىٰ (no kasra glyph). Ruways 21:99 and 26:4,
+اَ۬ where Qunbul writes اَ۟. Ibn Wardan and Ibn Jammaz 3:15 أَٰوۡ۟, as the verified Qalun.
+
+**Still open, not changed.**
+
+- Words split or glued, which change an ayah's word count, and the printed-line tables (`Lines*.json.deflate`)
+  and the pinned print flags are keyed by word: Khalaf 7:46 كُ لَّۢا, 2:224 وَ تُصۡلِحُواْ, 39:69 وَجِاْيٓءَ; Abu al-Harith 81:24
+  بِضظَ نِينٖ; Rawh 2:114 لَهُمۡفِي and his 36:27 جُندٖمِن; Abu Jafar 20:133 and 72:16 وَأَنلَّوِ; Hisham 43:68; Hisham and Ibn
+  Dhakwan 3:188 لَايَحۡسَبَنَّ. `Scripts/fix_beta_spaces.py` is the tool that re-keys the flags when a space goes in.
+- A reading or a mark still to settle: Abu Jafar 106:1 (print لِيلَٰفِ without the hamza, ours لِإِيلَٰفِ), 67:27 سۡيٓـَٔتۡ,
+  33:51 and 70:13 تُـُوِي; Yaqub 31:13, 12:21, 12:11; Khallad's clear noon at 8:48, 33:10 and 46:29, and his 12:24; Ibn
+  Dhakwan 7:43 and 38:23.
+- The seven older texts were not part of this pass: Qunbul 10:16 (print وَلَأَدۡرَىٰكُمُۥ, ours وَلَا أَدۡرَىٰكُمُۥ) and 13:33, 13:34;
+  Warsh 3:60 فنَجۡعَل, 18:52 أَنَّهم, 27:66 بُرهَٰنَكُمُۥٓ, 43:58 جَدَلاَ; ad-Duri 43:78; Qalun and Warsh 14:5.
+
+**What follows the texts.** `WaslSigns.json.xz` and `UnitTests/WaslSignSamples.swift` were made again with the
+engine's `scripts/al-islam/build_wasl_signs.py --app`: one code changed (Ruways and Rawh 33:4 اُ۬لَّٰٓيِٕ is now seen as
+a joined start), and every softened hamza keeps its "no start here" code. The Explorer's index
+(`QiraatPlaces.json.xz`) was exported again. It compares readings, not every mark, so only 62 of its entries
+moved: 32,351 ayah places (it was 32,360), and 1,750 ayahs with a real difference (it was 1,763). Fifteen entries
+went, all slips that had looked like a reading (Ruways 2:114, Abu al-Harith, Ishaq and Idris 5:68, Ibn Amir's two
+98:5); six came (Ishaq and Idris 31:13, 31:16, 31:17); and in Ruways thirteen softened hamzas that had been filed
+as a letter's difference are now filed as the reading the table lists (21:73, 28:5, 36:19 and others). Not
+touched, because no row joins or splits a word: `lines.solidpack`, `Scripts/tajweed-extraction/print-flags.json`,
+`QiraatVariants.json.xz`, and `tajweed.solidpack`, which covers the seven verified texts only.
+
+**Two cautions.** The engine's pipeline still holds the texts as extracted, so emitting the twelve from it again
+would undo every row: run `patch_riwayah_errata.py` after any such emit (`--check` says whether it is needed). And
+the patch script rebuilds the qiraah pack alone, on purpose: on the day of this pass the loose
+`Tajweed*.json.deflate` files were newer than the committed `tajweed.solidpack` (their legends' Arabic rule names
+had gained their vowels on 2026-12-22), so `build_solidpacks.py` run whole changed that pack too. The
+transliteration work rebuilt `tajweed.solidpack` from the loose files the same night, and its script now remakes
+the pack whenever it changes a legend.
+
+## Appendix: the errata block, as it was in September (superseded 2026-12-23)
 
 Additions for `VARIANT_READER_ERRATA` in `Scripts/build_qiraat_variants.py` (keyed by ayah, then by the
 reading's exact source text; the value replaces the reading's reader list, transmitter cells are kept;

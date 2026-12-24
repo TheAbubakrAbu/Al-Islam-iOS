@@ -304,8 +304,8 @@ func ayahPlayFromMenuItems(
 }
 
 #if os(iOS)
-/// Play This, Custom Range and Word by Word side by side: every ayah menu that plays an ayah has this row, under
-/// the names the ayah's sheet gives them (Abu, 2026-12-23: "for context menu/menu we need play this and custom
+/// Play This, Range and By Word side by side, each in a word or two that keep to one line: every ayah menu that plays an ayah has this
+/// row. The ayah's sheet has the same three with their longer names, where there is room for them (Abu, 2026-12-23: "for context menu/menu we need play this and custom
 /// range at least").
 struct AyahPlayMenuRow: View {
     let surah: Int
@@ -319,7 +319,7 @@ struct AyahPlayMenuRow: View {
                 QuranPlayer.shared.playAyah(surahNumber: surah, ayahNumber: ayah)
             }
 
-            MenuRowButton(String(localized: "Custom Range"), systemImage: "slider.horizontal.3", action: onCustomRange)
+            MenuRowButton(String(localized: "Range", comment: "A button that plays a range of ayahs the reader chooses, between Play This and By Word. One short word."), systemImage: "slider.horizontal.3", action: onCustomRange)
 
             // Each word's own clip in turn, lit as it sounds (WordClipPlayer); the same button stops it.
             Button {
@@ -332,6 +332,43 @@ struct AyahPlayMenuRow: View {
     }
 }
 
+/// An ayah's own play menu, under the ▶ on its row: the row every ayah menu has, then who recites, how often, and
+/// how far on from here.
+struct AyahPlaybackMenuItems: View {
+    private let settings = Settings.shared
+    private var quranPlayer: QuranPlayer { .shared }
+
+    let surah: Int
+    let ayah: Int
+    let onChooseReciter: () -> Void
+    let onCustomRange: () -> Void
+
+    var body: some View {
+        AyahPlayMenuRow(surah: surah, ayah: ayah, onCustomRange: onCustomRange)
+
+        Button {
+            settings.hapticFeedback()
+            onChooseReciter()
+        } label: {
+            ChooseReciterMenuLabel()
+        }
+
+        Menu {
+            RepeatCountMenuItems { count in
+                quranPlayer.playAyah(surahNumber: surah, ayahNumber: ayah, repeatCount: count)
+            }
+        } label: {
+            Label("Repeat Ayah", systemImage: "repeat")
+        }
+
+        Menu {
+            ayahPlayFromMenuItems(surah: surah, ayah: ayah, settings: settings, quranPlayer: quranPlayer)
+        } label: {
+            Label("Play From Ayah", systemImage: "play.circle.fill")
+        }
+    }
+}
+
 /// A surah's play menu, row for row, wherever a surah is played from: the list reader's play button,
 /// the page reader's footer and its folded top strip, and the About this Surah sheet (Abu, 2026-11-30:
 /// "Needs to be consistency in play Surah button as well as choose reciter like genuinely"). The list
@@ -339,8 +376,10 @@ struct AyahPlayMenuRow: View {
 /// its own words ("Play 2×", "Play Forever", a RECITER card with "Change"); one list means the rows,
 /// their order and their wording cannot drift apart again.
 ///
-/// Choose Reciter leads, then Other Options, Play Ayah by Ayah, Play Last Listened (naming the surah), and Play Surah
-/// at the bottom (the user-picked order; hosts keep declared order with `fixedMenuOrder`). With more
+/// Choose Reciter leads, then the special ways (Custom Range, Repeat, Random), then the plain ones: Play Last
+/// Listened (naming the surah), Play Ayah by Ayah, and Play Surah at the bottom, nearest the thumb (hosts keep declared
+/// order with `fixedMenuOrder`). One line each and nothing under "Other Options" (Abu, 2026-12-23: "play button more
+/// options looks messy and hard to understand"); the two that look alike say in a few words how they differ. With more
 /// than one surah on screen (`onScreen`: page 604 carries 112, 113 and 114), Play Surah and Play Ayah
 /// by Ayah ask which. Test Mode is not here: it is a way of READING, so it sits with the other reading
 /// choices in the menu under the surah's name (Abu, 2026-11-30: "Should test mode be at the top instead of the bottom
@@ -387,57 +426,57 @@ struct SurahPlaybackMenuItems: View {
             Divider()
         }
 
-        Text("Surah Playback")
-            .foregroundStyle(.secondary)
-
-        // Simple Mode drops Other Options: Play Custom Range is the play button's hold, the repeats live
-        // in that range's sheet, and the random picks go.
+        // Simple Mode drops these: Play Custom Range is the play button's hold, the repeats live in that
+        // range's sheet, and the random picks go.
         if !settings.hides(.playOtherOptions) {
+            // Ayah-level playback in a Hafs display only: the ayah audio is Hafs-numbered, so in
+            // Warsh the highlight ran an ayah ahead for the whole surah (Quality Guide A5).
+            if settings.isHafsDisplay, let onPlayCustomRange {
+                Button {
+                    settings.hapticFeedback()
+                    onPlayCustomRange()
+                } label: {
+                    Label("Play Custom Range", systemImage: "slider.horizontal.3")
+                }
+            }
+
             Menu {
-                Text("More Playback")
-                    .foregroundStyle(.secondary)
+                RepeatCountMenuItems { count in
+                    quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration,
+                                          repeatCount: count)
+                    onStarted?()
+                }
+            } label: {
+                Label("Repeat Surah", systemImage: "repeat")
+            }
 
-                // Ayah-level playback in a Hafs display only: the ayah audio is Hafs-numbered, so in
-                // Warsh the highlight ran an ayah ahead for the whole surah (Quality Guide A5).
-                if settings.isHafsDisplay {
-                    if let onPlayCustomRange {
-                        Button {
-                            settings.hapticFeedback()
-                            onPlayCustomRange()
-                        } label: {
-                            Label("Play Custom Range", systemImage: "slider.horizontal.3")
-                        }
-                    }
-
+            if settings.isHafsDisplay {
+                Menu {
                     MenuRow {
-                        MenuRowButton(String(localized: "Play Random Ayah"), systemImage: "shuffle.circle", columns: 2) {
+                        MenuRowButton(String(localized: "Random Ayah"), systemImage: "shuffle.circle", columns: 2) {
                             playRandomAyah()
                         }
-                        MenuRowButton(String(localized: "Play Random Reciter"), systemImage: "person.wave.2", columns: 2) {
+                        MenuRowButton(String(localized: "Random Reciter"), systemImage: "person.wave.2", columns: 2) {
                             playRandomReciter()
                         }
                     }
-                } else {
-                    Button {
-                        settings.hapticFeedback()
-                        playRandomReciter()
-                    } label: {
-                        Label("Play Random Reciter", systemImage: "person.wave.2")
-                    }
-                }
-
-                Menu {
-                    RepeatCountMenuItems { count in
-                        quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration,
-                                              repeatCount: count)
-                        onStarted?()
-                    }
                 } label: {
-                    Label("Repeat Surah", systemImage: "repeat")
+                    Label {
+                        Text("Play Random", comment: "A menu line that opens two choices: a random ayah, or the surah by a random reciter.")
+                    } icon: {
+                        Image(systemName: "shuffle")
+                    }
                 }
-            } label: {
-                Label("Other Options", systemImage: "ellipsis.circle")
+            } else {
+                Button {
+                    settings.hapticFeedback()
+                    playRandomReciter()
+                } label: {
+                    Label("Play Random Reciter", systemImage: "person.wave.2")
+                }
             }
+
+            Divider()
         }
 
         // Always there once something has been listened to, named, whichever surah is on screen (Abu,
@@ -454,10 +493,9 @@ struct SurahPlaybackMenuItems: View {
             }
         }
 
-        // Play Surah at the visual BOTTOM, nearest the thumb on a bottom bar, Play Ayah by Ayah beside it
-        // (its line sat over Play Last Listened until 2026-12-21). No reciter caption: the Choose Reciter
-        // row already names the reciter (Abu, 2026-09-21: "no point in saying the name twice"). Where
-        // each has to ask which surah, they stay lines: a row's button cannot open a submenu.
+        // Play Surah at the visual BOTTOM, nearest the thumb on a bottom bar, Play Ayah by Ayah over it. No
+        // reciter caption: the Choose Reciter row already names the reciter (Abu, 2026-09-21: "no point in
+        // saying the name twice").
         let playTitle = canResumeLast ? String(localized: "Play from Beginning") : String(localized: "Play Surah")
         if asksWhichSurah {
             if settings.isHafsDisplay {
@@ -487,19 +525,27 @@ struct SurahPlaybackMenuItems: View {
             } label: {
                 Label("Play Surah", systemImage: "memories")
             }
-        } else if settings.isHafsDisplay {
-            MenuRow {
-                MenuRowButton(String(localized: "Play Ayah by Ayah"), systemImage: "list.number", columns: 2) {
-                    playAyahByAyah(surah)
-                }
-                MenuRowButton(playTitle, systemImage: "memories", columns: 2) { playSurah(surah) }
-            }
         } else {
+            if settings.isHafsDisplay {
+                Button {
+                    settings.hapticFeedback()
+                    playAyahByAyah(surah)
+                } label: {
+                    Image(systemName: "list.number")
+                    Text("Play Ayah by Ayah")
+                    Text("Follows along on the page", comment: "Under Play Ayah by Ayah in the play menu: the ayah being recited is lit and the page moves with it.")
+                }
+            }
+
             Button {
                 settings.hapticFeedback()
                 playSurah(surah)
             } label: {
-                Label(playTitle, systemImage: "memories")
+                Image(systemName: "memories")
+                Text(verbatim: playTitle)
+                if settings.isHafsDisplay {
+                    Text("One full recording", comment: "Under Play Surah in the play menu: the whole surah as one piece of audio.")
+                }
             }
         }
     }
@@ -1530,6 +1576,8 @@ struct LeftSwipeActions: ViewModifier {
     let bookmarkedAyahs: Set<String>?
     let bookmarkedSurah: Int?
     let bookmarkedAyah: Int?
+    /// A search result's jump to the surah's own row, first on the edge (`ScrollDownButton`).
+    var scrollDown: (() -> Void)? = nil
 
     private var isFavorite: Bool {
         favoriteSurahs.contains(surah)
@@ -1567,6 +1615,8 @@ struct LeftSwipeActions: ViewModifier {
         content
             #if os(iOS)
             .swipeActions(edge: .leading) {
+                if let scrollDown { ScrollDownButton(action: scrollDown) }
+
                 Button {
                     settings.hapticFeedback()
                     withAnimation(.easeInOut) {
@@ -1597,14 +1647,16 @@ public extension View {
         favoriteSurahs: Set<Int>,
         bookmarkedAyahs: Set<String>? = nil,
         bookmarkedSurah: Int? = nil,
-        bookmarkedAyah: Int? = nil
+        bookmarkedAyah: Int? = nil,
+        scrollDown: (() -> Void)? = nil
     ) -> some View {
         modifier(LeftSwipeActions(
             surah: surah,
             favoriteSurahs: favoriteSurahs,
             bookmarkedAyahs: bookmarkedAyahs,
             bookmarkedSurah: bookmarkedSurah,
-            bookmarkedAyah: bookmarkedAyah
+            bookmarkedAyah: bookmarkedAyah,
+            scrollDown: scrollDown
         ))
     }
 }

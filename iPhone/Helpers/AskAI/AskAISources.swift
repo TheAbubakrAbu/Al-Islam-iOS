@@ -657,7 +657,10 @@ enum AskAISourceFactory {
         func written(_ date: Date, _ style: Date.FormatStyle.DateStyle) -> String {
             date.formatted(Date.FormatStyle(date: style, time: .omitted, locale: english, calendar: calendar, timeZone: place.timeZone))
         }
-        func name(_ prayer: Prayer) -> String { prayer.nameCustom ?? prayer.nameTransliteration }
+        // The reader's own names, never the marked ones (`prayerNameMarks`): the question will say "Dhuhr".
+        func name(_ prayer: Prayer) -> String {
+            settings.customDisplayName(forPrayerKey: prayer.nameTransliteration, marks: false) ?? prayer.nameTransliteration
+        }
         func time(_ named: String, in list: [Prayer]) -> Date? { list.first { $0.nameTransliteration == named }?.time }
         let isToday = calendar.isDate(day, inSameDayAs: now)
         let nextDay = calendar.date(byAdding: .day, value: 1, to: day) ?? day

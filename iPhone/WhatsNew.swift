@@ -352,7 +352,7 @@ struct WhatsNewView: View {
                 .foregroundColor(appearance.accent)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 5)
-                .background(Capsule().fill(appearance.accent.opacity(0.14)))
+                .background(ChipShape(.subheadline).fill(appearance.accent.opacity(0.14)))
         }
         .frame(maxWidth: .infinity)
     }

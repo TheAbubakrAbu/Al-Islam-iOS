@@ -550,7 +550,7 @@ struct ShiaAnswerView: View {
 
                         ArticleParagraph(verbatim: "Imām Aḥmad said who they are, and what reviling the Companions does to a man:")
                         ScriptureQuote(text: "“I asked my father: Who are the Rāfiḍah? He said: The one who reviles and curses Abū Bakr and ʿUmar, may Allah have mercy on them both” (ʿAbdullāh ibn Aḥmad, in al-Khallāl, as-Sunnah 777).", arabic: "قُلتُ لِأَبِي: مَنِ الرَّافِضَةُ؟ قَالَ: الَّذِي يَشتِمُ وَيَسُبُّ أَبَا بَكرٍ وَعُمَرَ رَحِمَهُمَا اللَّهُ", dimmed: true)
-                        ScriptureQuote(text: "“I asked Abū ʿAbdillāh about one who reviles Abū Bakr, ʿUmar and ʿĀʾishah. He said: I do not consider him to be upon Islam” (al-Marrūdhi, in al-Khallāl, as-Sunnah 779).", arabic: "سَأَلتُ أَبَا عَبدِ اللَّهِ عَن مَن يَشتِمُ أَبَا بَكرٍ وَعُمَرَ وَعَائِشَةَ؟ قَالَ: مَا أُرَاهُ عَلَى الإِسلَامِ", dimmed: true)
+                        ScriptureQuote(text: "“I asked Abū ʿAbdillāh about one who reviles Abū Bakr, ʿUmar and ʿĀʾishah. He said: I do not consider him to be upon Islam” (al-Marrūdhī, in al-Khallāl, as-Sunnah 779).", arabic: "سَأَلتُ أَبَا عَبدِ اللَّهِ عَن مَن يَشتِمُ أَبَا بَكرٍ وَعُمَرَ وَعَائِشَةَ؟ قَالَ: مَا أُرَاهُ عَلَى الإِسلَامِ", dimmed: true)
 
                         ArticleParagraph(verbatim: "Abū Zurʿah ar-Rāzī gave the reason it is so grave:")
                         ScriptureQuote(text: "“If you see a man disparaging any of the Companions of the Messenger of Allah ﷺ, know that he is a zindīq. The Messenger ﷺ is true to us and the Quran is true, and it was the Companions of the Messenger of Allah who conveyed this Quran and the Sunnah to us. They want to discredit our witnesses to annul the Book and the Sunnah; they themselves deserve discrediting more, and they are zanādiqah” (al-Khaṭīb, al-Kifāyah, p. 49).", arabic: "إِذَا رَأَيتَ الرَّجُلَ يَنتَقِصُ أَحَدًا مِن أَصحَابِ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ فَاعلَم أَنَّهُ زِندِيقٌ، وَذَلِكَ أَنَّ الرَّسُولَ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ عِندَنَا حَقٌّ، وَالقُرآنُ حَقٌّ، وَإِنَّمَا أَدَّى إِلَينَا هَذَا القُرآنَ وَالسُّنَنَ أَصحَابُ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ، وَإِنَّمَا يُرِيدُونَ أَن يَجرَحُوا شُهُودَنَا لِيُبطِلُوا الكِتَابَ وَالسُّنَّةَ، وَالجَرحُ بِهِم أَولَى وَهُم زَنَادِقَةٌ", dimmed: true)
@@ -742,7 +742,7 @@ struct ShiaAnswerView: View {
 
                         ArticleParagraph(articleMarkdown: "**Zaydiyyah (الزَّيدِيَّة)**: the followers of Zayd ibn ʿAlī (d. 122 AH). They are the closest of the Shīʿah to Ahl as-Sunnah: Zayd himself and the early Zaydiyyah accepted the caliphates of Abū Bakr and ʿUmar, holding that the less excellent may lead while the more excellent is present, and did not curse the Companions (the Jārūdiyyah, who later prevailed in Yemen, fault the two caliphs), and they claim neither infallibility nor a hidden imām; their imām is any descendant of Fāṭimah who is learned and rises openly (ash-Shahrastānī, al-Milal wa-n-Niḥal 1/154–158).")
 
-                        ArticleParagraph(articleMarkdown: "**Imāmiyyah / Ithnā Ashʿariyyah (الإِمَامِيَّة / الِاثنَا عَشَرِيَّة)**: “the Twelvers,” the largest body of the Shīʿah today. Their twelve imāms are ʿAlī, al-Ḥasan, al-Ḥusayn, ʿAlī Zayn al-ʿĀbidīn, Muḥammad al-Bāqir, Jaʿfar aṣ-Ṣādiq, Mūsā al-Kāẓim, ʿAlī ar-Riḍā, Muḥammad al-Jawād, ʿAlī al-Hādī, al-Ḥasan al-Askari, and Muḥammad ibn al-Ḥasan, who is said to have gone into occultation as a small child in Sāmarrāʾ in 260 AH. Ahl as-Sunnah honour the first of these as the fourth rightly guided caliph, the next two as the masters of the youth of Paradise, and Zayn al-ʿĀbidīn, al-Bāqir, and aṣ-Ṣādiq as imāms of knowledge and piety whose narrations are in the books of the Sunnah; the dispute is not over loving them but over the claims of divine appointment and infallibility made for them.")
+                        ArticleParagraph(articleMarkdown: "**Imāmiyyah / Ithnā Ashʿariyyah (الإِمَامِيَّة / الِاثنَا عَشَرِيَّة)**: “the Twelvers,” the largest body of the Shīʿah today. Their twelve imāms are ʿAlī, al-Ḥasan, al-Ḥusayn, ʿAlī Zayn al-ʿĀbidīn, Muḥammad al-Bāqir, Jaʿfar aṣ-Ṣādiq, Mūsā al-Kāẓim, ʿAlī ar-Riḍā, Muḥammad al-Jawād, ʿAlī al-Hādī, al-Ḥasan al-ʿAskarī, and Muḥammad ibn al-Ḥasan, who is said to have gone into occultation as a small child in Sāmarrāʾ in 260 AH. Ahl as-Sunnah honour the first of these as the fourth rightly guided caliph, the next two as the masters of the youth of Paradise, and Zayn al-ʿĀbidīn, al-Bāqir, and aṣ-Ṣādiq as imāms of knowledge and piety whose narrations are in the books of the Sunnah; the dispute is not over loving them but over the claims of divine appointment and infallibility made for them.")
 
                         ArticleParagraph(articleMarkdown: "**Ismāʿīliyyah (الإِسمَاعِيلِيَّة)**: named after Ismāʿīl ibn Jaʿfar aṣ-Ṣādiq, who died in his father’s lifetime and whom they hold to be the seventh imām. From them came the Fatimid dynasty that ruled North Africa and Egypt (297-567 AH), and the **Qarāmiṭah** of Baḥrayn, who in 317 AH attacked Makkah during the Ḥajj, slaughtered the pilgrims inside the sanctuary, and carried off the Black Stone, which stayed away from the Kaʿbah for about twenty-two years (Ibn Kathīr, al-Bidāyah wa-n-Nihāyah, events of 317 AH). Their doctrine of a hidden meaning (bāṭin) behind the texts emptied the sharīʿah of its rulings.")
 
@@ -901,7 +901,7 @@ struct ChristianityAnswerView: View {
                     ArticleChainDiagram([
                         ArticleChainLink("Moses", "promised a prophet like himself “from among their brethren” (Deuteronomy 18:18), whom Ibn Taymiyyah and Ibn al-Qayyim identified as coming from the children of Ishmael"),
                         ArticleChainLink("Jesus", "promised “another Comforter” who would abide forever and guide to all truth (John 14:16, 16:13)"),
-                        ArticleChainLink("Muhammad ﷺ", "the one who would come after him, whom Jesus foretold"),
+                        ArticleChainLink("Muḥammad ﷺ", "the one who would come after him, whom Jesus foretold"),
                     ], caption: "What Moses and Jesus promised")
                 }
 
@@ -1191,7 +1191,7 @@ struct JudaismAnswerView: View {
                         ArticleChainLink("The promise to Moses", "God would raise up “a Prophet from among their brethren, like unto thee,” and put His words in his mouth"),
                         ArticleChainLink("“Their brethren”", "the children of Ishmael"),
                         ArticleChainLink("“Like unto thee”", "like Moses, with a law, a nation, and victory; no Israelite prophet after Moses matched him in that"),
-                        ArticleChainLink("Muhammad ﷺ", "the prophet like Moses"),
+                        ArticleChainLink("Muḥammad ﷺ", "the prophet like Moses"),
                     ], caption: "Deuteronomy 18:18 as Ibn Taymiyyah and Ibn al-Qayyim read it")
                     #if os(iOS)
                     ArticleFigureCard("isaiahMap")
@@ -1837,13 +1837,13 @@ struct PaganismAnswerView: View {
                         ArticleBranch("The spirits of places"),
                     ])
 
-                    ArticleParagraph(verbatim: "Ibn ʿAbbās (may Allah be pleased with him) explained how it began. The idols of the people of Nūḥ, Wadd, Suwāʿ, Yaghūth, Yaʿūq, and Naṣr, were the names of righteous men:")
+                    ArticleParagraph(verbatim: "Ibn ʿAbbās (may Allah be pleased with him) explained how it began. The idols of the people of Nūḥ, Wadd, Suwāʿ, Yaghūth, Yaʿūq, and Nasr, were the names of righteous men:")
                     ScriptureQuote(hadith: "bukhari:4920", cite: "Ṣaḥīḥ al-Bukhārī 4920", arabic: 66...91, english: 93...152)
 
                     ArticleParagraph(verbatim: "Every idol began as excess in honouring someone or something Allah created. That is why Islam guards so carefully against the veneration of graves and saints: it is the road paganism took.")
 
                     ArticleChainDiagram([
-                        ArticleChainLink("Righteous men", "Wadd, Suwāʿ, Yaghūth, Yaʿūq, and Naṣr were their names"),
+                        ArticleChainLink("Righteous men", "Wadd, Suwāʿ, Yaghūth, Yaʿūq, and Nasr were their names"),
                         ArticleChainLink("Excess in honouring them", "Every idol began this way"),
                         ArticleChainLink("The idols of the people of Nūḥ", "Bearing the names of those men"),
                     ], caption: "How idol worship began, as Ibn ʿAbbās explained (Ṣaḥīḥ al-Bukhārī 4920)")
@@ -1976,7 +1976,7 @@ struct PaganismAnswerView: View {
                         ArticleParagraph(verbatim: "No. Ḥajj, Ṭawāf, the sacrifice, and the sanctity of the House are older than paganism in Arabia; they are the rites of Ibrāhīm, whom Allah commanded:")
                         ScriptureQuote(quran: "22:27")
                         ScriptureQuote(quran: "2:125", words: 11...21)
-                        ArticleParagraph(verbatim: "The pagans had corrupted these rites with naked Ṭawāf, whistling and clapping at the House, a partner in the talbiyah (see the key terms below), and tribal privileges. Quraysh, calling themselves al-Hums, would not stand at ʿArafāt with the other Arabs:")
+                        ArticleParagraph(verbatim: "The pagans had corrupted these rites with naked Ṭawāf, whistling and clapping at the House, a partner in the talbiyah (see the key terms below), and tribal privileges. Quraysh, calling themselves al-Ḥums, would not stand at ʿArafāt with the other Arabs:")
                         ScriptureQuote(hadith: "bukhari:4520", cite: "Ṣaḥīḥ al-Bukhārī 4520", arabic: 20...53, english: 0...51)
                         ArticleParagraph(verbatim: "Islam stripped every one of these away and restored the rite of Ibrāhīm. In the year before the Farewell Ḥajj Abū Bakr had it proclaimed:")
                         ScriptureQuote(hadith: "bukhari:1622", cite: "Ṣaḥīḥ al-Bukhārī 1622", arabic: 53...62, english: 43...64)
@@ -2077,7 +2077,7 @@ struct PaganismAnswerView: View {
                         ArticleParagraph(articleMarkdown: "**ʿAmr ibn Luḥayy**: the chief of Khuzāʿah who, generations before the Prophet (peace be upon him), brought idol worship into the pure religion of Ibrāhīm and Ismāʿīl at Makkah. Ibn Isḥāq relates, in the Sīrah of Ibn Hishām, that he was the first to change the religion of Ismāʿīl: he brought the idol Hubal from Syria, set it up for the people to worship, and instituted the sacred animals that were dedicated to the gods. The Prophet (peace be upon him) saw his punishment:")
                         ScriptureQuote(hadith: "bukhari:3521", cite: "Ṣaḥīḥ al-Bukhārī 3521, Ṣaḥīḥ Muslim 2856", arabic: 44...59, english: 57...90)
 
-                        ArticleParagraph(articleMarkdown: "**The idols of the people of Nūḥ**: Wadd, Suwāʿ, Yaghūth, Yaʿūq, and Naṣr (Quran 71:23), which Ibn ʿAbbās (may Allah be pleased with him) explained were the names of righteous men whose statues were later worshipped (Ṣaḥīḥ al-Bukhārī 4920, quoted above). Ibn Taymiyyah (may Allah have mercy on him) drew from this the rule that shirk first entered mankind through excessive veneration of the righteous and their graves (Iqtiḍāʾ aṣ-Ṣirāṭ al-Mustaqīm).")
+                        ArticleParagraph(articleMarkdown: "**The idols of the people of Nūḥ**: Wadd, Suwāʿ, Yaghūth, Yaʿūq, and Nasr (Quran 71:23), which Ibn ʿAbbās (may Allah be pleased with him) explained were the names of righteous men whose statues were later worshipped (Ṣaḥīḥ al-Bukhārī 4920, quoted above). Ibn Taymiyyah (may Allah have mercy on him) drew from this the rule that shirk first entered mankind through excessive veneration of the righteous and their graves (Iqtiḍāʾ aṣ-Ṣirāṭ al-Mustaqīm).")
 
                         ArticleParagraph(articleMarkdown: "**Ṭiyarah (طِيَرَة)**: from Ṭayr, a bird; taking omens, originally from the flight of birds, then from any sign, day, number, or event. The Prophet (peace be upon him) said:")
                         ScriptureQuote(hadith: "abudawud:3910", cite: "Sunan Abī Dāwūd 3910; graded Ṣaḥīḥ by al-Albānī", arabic: 32...35, english: 4...16)

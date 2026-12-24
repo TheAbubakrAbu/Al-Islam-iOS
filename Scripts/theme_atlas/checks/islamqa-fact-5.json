@@ -1,0 +1,208 @@
+[
+ {
+  "theme": "ali",
+  "section": "As Hārūn was to Mūsā",
+  "old": "Aishah, who was with him as he died, denied it.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Aishah, who was with him as he died, denied that he named Ali.",
+    "refs": [
+     "Sahih al-Bukhari 2741"
+    ]
+   }
+  ],
+  "why": "\"denied it\" stands after \"take this as an honor\" and can be read as denying the honor; in the passage she denies that he \"had appointed `Ali by will as his successor\"."
+ },
+ {
+  "theme": "ali",
+  "section": "As Hārūn was to Mūsā",
+  "old": "Scholars of Ahl as-Sunnah take this as an honor, not as naming the next caliph.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars of Ahl as-Sunnah take this as an honor, not as naming the next caliph.",
+    "refs": [],
+    "src": [
+     "12103",
+     "211665"
+    ]
+   }
+  ],
+  "why": "211665 is about a narration on Umar and only names this one in passing; 12103 (Did the Prophet appoint Ali as khaleefah?) says he did not. 7186 is about the first caliph and Ghadir Khumm, not this narration."
+ },
+ {
+  "theme": "ali",
+  "section": "Love of him, and his nearness",
+  "old": "Scholars of Ahl as-Sunnah explain mawla as love and loyalty, not rule.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars of Ahl as-Sunnah explain mawla as love and loyalty, not rule.",
+    "refs": [],
+    "src": [
+     "26794",
+     "139054"
+    ]
+   }
+  ],
+  "why": "Order only: 26794 is on this very narration (\"it is incorrect to interpret the mawla as referring to the imam who conducts the affairs of the believers\"); 139054 is on another one, \"the waliy of every believer after I am gone\"."
+ },
+ {
+  "theme": "conquest-of-makkah",
+  "section": "Safety given, and those excepted",
+  "old": "Scholars say both men killed had murdered a Muslim and left Islam.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars say one killed, Ibn Khatal, murdered a Muslim and left Islam.",
+    "refs": [],
+    "src": [
+     "ar/307788"
+    ]
+   }
+  ],
+  "why": "The page says this of Ibn Khatal alone (an-Nawawi: he had left Islam and killed a Muslim who served him). It never names the second man, Miqyas bin Subabah, and no other opened page does."
+ },
+ {
+  "theme": "hypocrisy",
+  "section": "How the hypocrites pray",
+  "old": "Scholars call that heaviness a warning, not proof of disbelief.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars say a Muslim who shares these traits is warned, not judged a disbeliever.",
+    "refs": [],
+    "src": [
+     "153691",
+     "40150"
+    ]
+   }
+  ],
+  "why": "\"that heaviness\" points back past the sentence on Asr, and neither page calls it a warning: 40150 calls it \"the sign of the hypocrites\"; 153691 says a Muslim with such traits \"resembles the hypocrites in some of their actions\" and stays a Muslim."
+ },
+ {
+  "theme": "hard-heartedness",
+  "section": "Remembering death and visiting graves",
+  "old": "Most scholars only dislike women visiting graves, and some allow it; the stronger view is that they do not go, because he cursed women who do.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Most scholars only dislike women visiting graves, and some allow it; the stronger view is that it is not allowed, because he cursed women who do so.",
+    "refs": [
+     "Jami` at-Tirmidhi 1056"
+    ],
+    "src": [
+     "127",
+     "8198"
+    ]
+   }
+  ],
+  "why": "\"they do not go\" does not say what the ruling is. 127: \"it is forbidden, this one probably being the strongest opinion\"; 8198: \"it is not allowed for women to visit graves\"."
+ },
+ {
+  "theme": "cheating",
+  "section": "Whoever cheats is not one of us",
+  "old": "Scholars explain that these words make cheating a major sin, but not one that takes a Muslim out of Islam.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars explain that these words make cheating a major sin, but not one that takes a Muslim out of Islam.",
+    "refs": [],
+    "src": [
+     "22845",
+     "127933"
+    ]
+   }
+  ],
+  "why": "127933 is about loving for your brother and only says in passing that one who deceives a Muslim commits a major sin and is no disbeliever. 22845 is on these words: \"sufficient warning against cheating\", \"this heinous sin\". Both are needed."
+ },
+ {
+  "theme": "arguing-and-quarrelling",
+  "section": "Disputing about the Quran and the decree",
+  "old": "What he blamed was setting one part of it against another.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "When a dispute about the decree angered him too, he blamed setting one part of the Quran against another.",
+    "refs": [
+     "Sunan Ibn Majah 85"
+    ]
+   }
+  ],
+  "why": "He said this to Companions \"disputing about the Divine Decree\", not in the two narrations before it. As written it explains \"disbelief\" with words from another occasion, then tells that occasion again as a separate one."
+ },
+ {
+  "theme": "arguing-and-quarrelling",
+  "section": "Disputing about the Quran and the decree",
+  "old": "A dispute about the decree angered him too.",
+  "severity": "minor",
+  "new": [],
+  "why": "Now said in the sentence above: it is the same narration, Sunan Ibn Majah 85."
+ },
+ {
+  "theme": "humility",
+  "section": "The Prophet's humility",
+  "old": "Any slave woman of Madinah could lead him where she wished, Anas said: he went along with her, though his hand touched no unrelated woman.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Any slave woman of Madinah could take him by the hand, Anas said: scholars explain that he went along with her, touching no unrelated woman's hand.",
+    "refs": [
+     "Sahih al-Bukhari 6072",
+     "Sahih al-Bukhari 7214"
+    ],
+    "src": [
+     "226616"
+    ]
+   }
+  ],
+  "why": "Anas said \"take hold of the hand\", and the passage shown beside the sentence says so; the sentence drops it and gives Anas the scholars' explanation (\"was gentle with that slave woman and went along with her\"). Say both, each with its speaker."
+ },
+ {
+  "theme": "controlling-anger",
+  "section": "Do not get angry",
+  "old": "Scholars explain this as keeping away from what stirs anger, and not acting on it when it comes.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars explain this as keeping away from what stirs anger, and not acting on it when it comes.",
+    "refs": [],
+    "src": [
+     "658",
+     "45647"
+    ]
+   }
+  ],
+  "why": "45647 lists ways to calm anger; keeping away from its causes is in 658: those \"who keep away from the causes of anger and struggle within themselves to control it\"."
+ },
+ {
+  "theme": "reconciling-people",
+  "section": "Peace between husband and wife",
+  "old": "Scholars say a wife who is being harmed may seek safety and a judge's help.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars say a wife who is being harmed may seek safety and a judge's help.",
+    "refs": [],
+    "src": [
+     "149359",
+     "82439"
+    ]
+   }
+  ],
+  "why": "Order only: 82439 is about asking for divorce and never speaks of safety; 149359 says \"it is permissible for her to tell the police so that they can protect her\"."
+ },
+ {
+  "notes": [
+   "miracles-of-the-prophet / What he foretold: with the Iraq and Syria line gone, \"no Khosrau or Caesar would follow once each perished\" stands unexplained, though Caesars ruled in Constantinople for centuries more. No IslamQA page was found that explains it (one search, plus 190967). A person may prefer to drop that sentence and say only: He swore that Muslims would spend the treasures of Khosrau and Caesar in Allah's cause, and scholars note that the Companions did.",
+   "modesty / Lowering the gaze and covering (and hijab / opening): \"Many scholars let the face and hands show\" is true but may be too weak. From general knowledge, not from an opened page, most jurists of the schools say the face and hands are not awrah, while many of them still ask for the face to be covered where temptation is feared. The two IslamQA pages give no count. A person should choose between many and most, the same word in both themes.",
+   "description-of-the-prophet / What he wore: 8341 says scholars differed on plain red for men. From general knowledge, many allow it or only dislike it. \"The stronger view\" shows that it is disputed, so it was left; the section has no room to name the other side.",
+   "hope-in-allah / Never despair of Allah's mercy: 174619 has a condition the sentence leaves out. Despair is a major sin, not disbelief, unless a person denies that Allah's mercy could reach him. The kinder wording was left, since themes on despair take sources only.",
+   "judging-others / Calling a Muslim a disbeliever: neither 218441 nor 85102 says in words that the accuser stays a Muslim. They support the rest (the sin returns to him; judging is for the qualified). No better page was found with one search. The sentence is right to keep.",
+   "conquest-of-makkah: from general knowledge, the books of the Prophet's life tell the same of Miqyas bin Subabah (he killed a Muslim and left Islam). If a page that says so is found, \"both men\" can come back.",
+   "justice / Fairness in rule and in the family: 22169 and 8217 take fairness in gifts to mean a son gets twice a daughter's share, and say what a child needs (such as marriage costs) is not a gift. The sentence says fairness, not equal shares, so it does not go against them; a person may want this said somewhere.",
+   "farewell-pilgrimage / His counsel about women: the first sentence still quotes \"captives with you\", and its explanation (in a husband's charge) is gone. \"Wives are Allah's trust\" softens it, so it was left."
+  ]
+ }
+]

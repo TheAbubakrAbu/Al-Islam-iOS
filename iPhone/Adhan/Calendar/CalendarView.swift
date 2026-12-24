@@ -406,7 +406,7 @@ struct CalendarView: View {
                         .padding(.horizontal, 14)
                         .padding(.vertical, 7)
                         .background(settings.accentColor.color.opacity(0.12))
-                        .clipShape(Capsule())
+                        .clipShape(ChipShape(.caption))
                         .contentShape(Capsule())
                 }
             }
@@ -455,7 +455,8 @@ struct CalendarView: View {
                     .multilineTextAlignment(.center)
             }
             .padding()
-            .conditionalGlassEffect()
+            // Two lines, so a card's corners rather than a capsule's.
+            .conditionalGlassEffect(rectangle: true, cornerRadius: 18)
             .padding(.horizontal, 22)
             .padding(.top, 2)
         }
@@ -773,7 +774,7 @@ struct HijriMonthCalendarView: View {
                         .foregroundColor(accent)
                         .padding(.horizontal, 10)
                         .frame(height: 32)
-                        .background(Capsule().fill(accent.opacity(0.12)))
+                        .background(ChipShape(.caption).fill(accent.opacity(0.12)))
                 }
                 if !isViewingTodayMonth {
                     Button {
@@ -785,7 +786,7 @@ struct HijriMonthCalendarView: View {
                             .foregroundColor(.white)
                             .padding(.horizontal, 12)
                             .frame(height: 32)
-                            .background(Capsule().fill(accent))
+                            .background(ChipShape(.caption).fill(accent))
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
@@ -820,7 +821,7 @@ struct HijriMonthCalendarView: View {
                       label: String(localized: "Next Year")) { changeYear(by: 1) }
         }
         .frame(height: 32)
-        .background(Capsule().fill(Color.primary.opacity(0.06)))
+        .background(ChipShape(.subheadline).fill(Color.primary.opacity(0.06)))
     }
 
     private var isViewingTodayMonth: Bool {

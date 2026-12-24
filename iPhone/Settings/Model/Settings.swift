@@ -356,13 +356,17 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         Settings.resetTutorialNudgesOnce()
         // And the Adhan tab's sky background and Compact Rows, on for everyone, once (2026-12-19).
         Settings.adoptSkyAndCompactRowsOnce()
+        // And Multicolor for an app still on the old default green, once (2026-12-23).
+        Settings.adoptMulticolorOnce(in: appGroupUserDefaults)
 
         let storedAccent = appGroupUserDefaults?.string(forKey: "accentColor").flatMap(AccentColor.init) ?? AppIdentifiers.defaultAccent
+        Settings.dropStoredGlowUnderMulticolorOnce(accent: storedAccent)
         self.accentColor = storedAccent
         self.customAccentColorHex = appGroupUserDefaults?.string(forKey: "customAccentColorHex") ?? "34C759"
         self.customBackgroundColorHex = appGroupUserDefaults?.string(forKey: "customBackgroundColorHex") ?? "1C1C1E"
 
-        // The Al-Islam glow defaults ON, but only makes sense on the app's OWN look. An existing
+        // Where the main color is the default accent, the Al-Islam glow defaults ON, but it only makes
+        // sense on the app's OWN look. An existing
         // install that already moved to another accent gets no accent-CHANGE event to auto-disable
         // it (see `accentColor.didSet`), so the very first launch with no stored choice seeds it
         // off for them - exactly what the didSet would have done had this shipped earlier.
@@ -378,6 +382,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         self.hijriOffset = appGroupUserDefaults?.integer(forKey: "hijriOffset") ?? 0
         self.highLatitudeRule = appGroupUserDefaults?.string(forKey: "highLatitudeRule") ?? Settings.automaticHighLatitudeRule
         self.customPrayerNames = (appGroupUserDefaults?.dictionary(forKey: "customPrayerNames") as? [String: String]) ?? [:]
+        self.prayerNameMarks = appGroupUserDefaults?.bool(forKey: "prayerNameMarks") ?? false
 
         if let locationData = appGroupUserDefaults?.data(forKey: "currentLocation") {
             do {
@@ -411,7 +416,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // Every publish (a `@Published` write or a `@Setting` write - both route through
         // `objectWillChange`) invalidates the render-signature memo. Off-main publishes are a bug
         // elsewhere, but must not race the main-only cache, so they hop.
-        // `objectWillChange` fires BEFORE the new value is stored (that is what "will" means), so
+        // For a `@Published` value `objectWillChange` fires BEFORE the new value is stored (that is what
+        // "will" means; a `@Setting` is stored first since 2026-12-23), so
         // clearing the memo here only is not enough: anything that recomputes the signature during
         // the same turn of the run loop - a SwiftUI body pass this very publish scheduled - reads the
         // OLD value and caches it again, and every equatable row then compares equal and keeps its
@@ -891,8 +897,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     private static var debugChangingKey: String?
     #endif
 
-    /// A `@Setting` is about to change: one publish, before the write (what `objectWillChange`
-    /// means), and only when the value moved (the wrapper checks). This is the ONLY publish a stored
+    /// A `@Setting` has changed: one publish, right after its write (before it, a draw the publish itself
+    /// set off read the old value: see the `@Setting` wrapper's setter), and only when the value moved (the
+    /// wrapper checks). This is the ONLY publish a stored
     /// setting makes: no defaults-observer echo, nothing for a foreign key, nothing for an unchanged
     /// write (Performance Guide, section 18).
     func settingWillChange(_ key: String) {
@@ -1234,6 +1241,15 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
                 settings.customPrayerNames = names
                 return true
             }),
+        AppGroupPreference(
+            key: "prayerNameMarks", backedUp: true, watch: .both,
+            read: { $0?.bool(forKey: "prayerNameMarks") ?? false },
+            current: { $0.prayerNameMarks },
+            assign: { settings, value in
+                guard let marks = value as? Bool, marks != settings.prayerNameMarks else { return false }
+                settings.prayerNameMarks = marks
+                return true
+            }),
     ]
     #else
     private static let prayerAppGroupPreferences: [AppGroupPreference] = []
@@ -1414,7 +1430,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "showHelpShortcuts",
         "didAdoptMinshawiAdhanDefault", "ReciterDownloadManagerDedupeVersion", "hadithLastRead", "groupBySurah",
         "advancedSettingsPerScreenMigrated", "advancedSwitchesTrimmed", "advancedSwitchesTrimmed.2026-12-22", "gridModesPerScreenMigrated", "historyCardSwitchesRemoved",
-        "tutorialNudgesReset.2026-12-02b", "skyAndCompactRowsAdopted.2026-12-19",
+        "tutorialNudgesReset.2026-12-02b", "skyAndCompactRowsAdopted.2026-12-19", "multicolorAdopted.2026-12-23",
+        "multicolorGlow.2026-12-23",
         // What was last scheduled, played or drawn here.
         "lastCalculationNotificationAt", "lastTravelingNotificationAt", "lastScheduledHijriYear",
         "extraRemindersArmedSignature", "foregroundAdhanLastPlayedMoment", "adhanClipStamps",
@@ -1648,11 +1665,12 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             appGroupUserDefaults?.setValue(accentColor.rawValue, forKey: "accentColor")
             markExplicitlySet("accentColor")
             // The Al-Islam glow rides the app's OWN look (`AccentColor.isAppsOwn`: Multicolor and the
-            // main color): it's on out of the box, but the moment the user picks any other accent it
-            // switches off so the glow follows their color instead of clashing with it. One-way only:
-            // coming back never re-enables it; that takes the Appearance toggle. (The main color, not
-            // a hardcoded green: companion apps ship different ones.)
-            if oldValue.isAppsOwn, !accentColor.isAppsOwn {
+            // main color): the moment the user picks any other accent it switches off so the glow
+            // follows their color instead of clashing with it, and picking Multicolor switches it off
+            // too, so each tab glows in its own. One-way only: coming back never re-enables it; that
+            // takes the Appearance toggle. (The main color, not a hardcoded green: companion apps ship
+            // different ones.)
+            if accentColor != oldValue, oldValue.isAppsOwn, !accentColor.isAppsOwn || accentColor == .multicolor {
                 alIslamGlow = false
             }
             // Every widget renders in the accent, so a change must repaint them. Owned here (not an
@@ -1897,6 +1915,20 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             Settings.invalidatePrayerComputationCache()
             fetchPrayerTimesDebounced(force: true)
             markExplicitlySet("customPrayerNames")
+        }
+    }
+
+    /// The prayers' names with their transliteration marks ("ʿAṣr", "ʿIshāʾ"), for a reader who wants the exact
+    /// Arabic letters. Off by default: the prayers keep their everyday names (Abu, 2026-12-22). A name typed on
+    /// Custom Prayer Names still wins. In the app group, like the typed names, for the widgets and the watch.
+    @Published var prayerNameMarks: Bool {
+        willSet { SettingsSlices.willChange("prayerNameMarks") }
+        didSet {
+            guard Self.isAppProcess else { return }
+            appGroupUserDefaults?.setValue(prayerNameMarks, forKey: "prayerNameMarks")
+            Settings.invalidatePrayerComputationCache()
+            fetchPrayerTimesDebounced(force: true)
+            markExplicitlySet("prayerNameMarks")
         }
     }
 
@@ -3007,6 +3039,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// Reads a surah as swipeable mushaf pages instead of a scrolling ayah list. Toggled from the Quran tab's
     /// toolbar, but only takes effect inside SurahView - the surah browse list itself is unchanged.
     @Setting("quranPageMode") var quranPageMode = false
+    /// Where the reader's search is. On: a button at the top, beside Settings, and the page, juz and riwayah
+    /// stand in the bottom row. Off: the field is in the bottom row, and they are a strip under the title.
+    @Setting("readerSearchOnTop") var readerSearchOnTop = true
     /// Reading mode sets each mushaf page the way its printed mushaf does: every line breaks where the
     /// displayed riwayah's print breaks it (`MushafPrintLineTable`), at the largest size whose widest
     /// printed line fits the screen. Off, the page renders at the chosen font size and scrolls.
@@ -3931,6 +3966,31 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             defaults.removeObject(forKey: key)
         }
         defaults.set(true, forKey: sentinel)
+    }
+
+    /// Multicolor for an app that still stores the accent it came with, once (Abu, 2026-12-23: "by default make
+    /// the app multicolor"). Green was the default until 4.7.0, and a stored green is often no choice at all:
+    /// Reset All Settings wrote it. So green moves; every other color was picked and stays. Written rather than
+    /// removed, because the key may be in `explicitlySetKeys`, which the watch and the backup read. Green picked
+    /// after this is kept: the sentinel is device-only and a settings reset spares it.
+    static func adoptMulticolorOnce(in group: UserDefaults?) {
+        let sentinel = "multicolorAdopted.2026-12-23"
+        guard isAppProcess, AccentColor.offersMulticolor, let group,
+              !UserDefaults.standard.bool(forKey: sentinel) else { return }
+        if group.string(forKey: "accentColor") == AppIdentifiers.mainColorString {
+            group.set(AccentColor.multicolor.rawValue, forKey: "accentColor")
+        }
+        UserDefaults.standard.set(true, forKey: sentinel)
+    }
+
+    /// Under Multicolor the Al-Islam Glow is a choice again (2026-12-23), and one stored on from the green days
+    /// would paint every tab yellow and green unasked. So it is dropped once, and each tab starts in its own
+    /// color. An accent of one color keeps what it stored.
+    static func dropStoredGlowUnderMulticolorOnce(accent: AccentColor, own: UserDefaults = .standard) {
+        let sentinel = "multicolorGlow.2026-12-23"
+        guard isAppProcess, !own.bool(forKey: sentinel) else { return }
+        if accent == .multicolor { own.removeObject(forKey: "alIslamGlow") }
+        own.set(true, forKey: sentinel)
     }
     
     @Setting("THEfontArabic") var fontArabic: String = "KFGQPCHAFSUthmanicScript-Regula" {
@@ -4871,9 +4931,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// Colors that wash with Al-Islam's brand yellow-and-green instead of the accent. ON by default -
     /// it IS the app's signature look on its main color - and auto-disabled the moment the accent
     /// leaves the app's own (see `accentColor.didSet`); from there only the Appearance toggle brings it
-    /// back. Under Multicolor each tab glows in its own color, and this one in the Islam tab and Settings
-    /// alone (`AccentGlowOverlay`), whatever the switch says.
-    @Setting("alIslamGlow") var alIslamGlow: Bool = true
+    /// back. Under Multicolor each tab glows in its own color until this is turned on (Abu, 2026-12-23: "Where
+    /// is Al Islam yellow green accent glow?"), so there it is off by default; the Islam tab and Settings wear
+    /// it either way (`AccentGlowOverlay`).
+    @Setting("alIslamGlow") var alIslamGlow: Bool = AppIdentifiers.defaultAccent == AppIdentifiers.mainColor
 
     @Setting("colorSchemeString") var colorSchemeString: String = "system"
     var colorScheme: ColorScheme? {
@@ -5003,23 +5064,24 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
 
     /// Background shown behind list content for custom themes (warm cream / neutral charcoal / user-picked).
     var themeBackgroundColor: Color? {
-        switch colorSchemeString {
-        case "sepia": return Color(red: 0.90, green: 0.83, blue: 0.69)
-        case "gray":  return Color(red: 0.13, green: 0.13, blue: 0.14)
-        case "custom": return Color(hex: customBackgroundColorHex)
+        colorSchemeString == "custom" ? Color(hex: customBackgroundColorHex) : Self.readingThemeColors(colorSchemeString)?.ground
+    }
+
+    /// Sepia's and Gray's own two colors: the page, and the rows on it. The theme pictures draw in them too.
+    static func readingThemeColors(_ scheme: String) -> (ground: Color, row: Color)? {
+        switch scheme {
+        case "sepia": return (Color(red: 0.90, green: 0.83, blue: 0.69), Color(red: 0.93, green: 0.90, blue: 0.82))
+        case "gray":  return (Color(red: 0.13, green: 0.13, blue: 0.14), Color(red: 0.19, green: 0.19, blue: 0.20))
         default:      return nil
         }
     }
 
     /// Row / card color for plain (non-glass) list rows in custom themes, set apart from the background.
     var themeRowBackgroundColor: Color? {
-        switch colorSchemeString {
-        case "sepia": return Color(red: 0.93, green: 0.90, blue: 0.82)
-        case "gray":  return Color(red: 0.19, green: 0.19, blue: 0.20)
         // A shade offset from the picked background (lighter on dark, darker on light) so cards stand out.
-        case "custom": return adjustedCustomBackground(by: (customBackgroundLuminance ?? 1) < 0.5 ? 0.06 : -0.06)
-        default:      return nil
-        }
+        colorSchemeString == "custom"
+            ? adjustedCustomBackground(by: (customBackgroundLuminance ?? 1) < 0.5 ? 0.06 : -0.06)
+            : Self.readingThemeColors(colorSchemeString)?.row
     }
 
     /// Tint blended into Liquid Glass cards/controls for custom themes, so glass reads as warm cream

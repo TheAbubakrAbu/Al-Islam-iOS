@@ -166,7 +166,7 @@ struct PicturePicker<ID: Hashable>: View {
             }
             .foregroundStyle(appearance.accent)
             .padding(.horizontal, 14).padding(.vertical, 8)
-            .background(Capsule().fill(appearance.accent.opacity(0.13)))
+            .background(ChipShape(.caption2).fill(appearance.accent.opacity(0.13)))
         }
         .frame(maxWidth: .infinity)
     }
@@ -249,13 +249,16 @@ struct PictureDoorLabel<Art: View>: View {
 }
 
 /// IN PICTURES: the one door to a resource's page of pictures, in the same place on every resource, after
-/// START HERE and before its content.
+/// START HERE and before its content. `warm` counts what the page draws while its door is on the screen,
+/// so the page opens on its pictures: they used to be counted once it was open, and came in one by one
+/// (Abu, 2026-12-23: "some pics from the charts like for dua take a second to load").
 struct InPicturesSection<Door: View>: View {
+    var warm: () async -> Void = {}
     @ViewBuilder let door: Door
 
     var body: some View {
         Section {
-            door
+            door.task { await warm() }
         } header: {
             ResourceSectionHeader(String(localized: "IN PICTURES"), icon: "chart.bar.xaxis")
         }

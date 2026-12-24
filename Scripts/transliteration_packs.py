@@ -7,6 +7,7 @@ changes nothing. Ids, slugs, tags, keywords, aliases, published translations and
 touched, and its Arabic only gains the vowels its edition left out (Scripts/hadith_vowels.py).
 """
 import collections
+import itertools
 import json
 import lzma
 import pathlib
@@ -21,9 +22,11 @@ sys.path.insert(0, str(HERE))
 import arabic_marks as AR  # noqa: E402
 import arabic_translit as ARABIC  # noqa: E402
 import arabic_translit_marks as NAMES  # noqa: E402
+import build_solidpacks  # noqa: E402
 import compress_shipped as SHIPPED  # noqa: E402
 import hadith_vowels as VOWELS  # noqa: E402
 import reblock_packs as PACKS  # noqa: E402
+import teaching_sukoon as SUKOON  # noqa: E402
 import transliteration_marks as M  # noqa: E402
 
 ROOT = HERE.parent
@@ -60,6 +63,8 @@ Dhul-Jalāli wa-l-Ikrām, Al-Muqsiṭ, Al-Jāmiʿ, Al-Ghaniyy, Al-Mughnī, Al-M�
 Al-Badīʿ, Al-Bāqī, Al-Wārith, Ar-Rashīd, Aṣ-Ṣabūr'''.replace('\n', ' ').split(', ')
 assert len(ALLAH) == 99
 NAME = {i + 1: n for i, n in enumerate(ALLAH)}
+# At-Tawwāb, printed with one of its two shaddahs.
+NAME_ARABIC = {'التَّوَاب': 'التَّوَّاب'}
 
 
 # ------------------------------------------------------------------------------------------ containers
@@ -98,6 +103,57 @@ class Step:
             write_json(self.path, value)
             assert read_json(self.path) == value
         return self
+
+
+# What a source pack misspells and no word list can put right: its own accents (Hârût), a name with two Arabic
+# words behind it (Nasr the idol, Naṣr the victory), and plain slips in its English. By file, whole words only.
+CORRECTED = {
+    'QuranTopics': {
+        'Hârût and Mârût': 'Hārūt and Mārūt', 'Luqmân': 'Luqmān', 'Mâlik': 'Mālik', 'Sâmiri': 'As-Sāmirī', 'Tabûk': 'Tabūk',
+        "wuḍû'": 'wuḍūʾ', "ilâ'": 'īlāʾ', 'Ramaḍân': 'Ramaḍān', 'shafâ’ah': 'shafāʿah', 'li’ân': 'liʿān', 'Lât': 'al-Lāt', 'ʿUzzā, and Manât': 'al-ʿUzzā, and Manāt',
+        'Suwâ’, Yaghûth, Ya’ûq, and Naṣr': 'Suwāʿ, Yaghūth, Yaʿūq, and Nasr', 'Naṣr (نَسر)': 'Nasr (نَسر)', 'Naṣr (نسر)': 'Nasr (نسر)',
+        'Yaʿūq, and Naṣr': 'Yaʿūq, and Nasr', 'Hunain': 'Ḥunayn', 'Zaqqûm': 'az-Zaqqūm',
+        'Ḥamrâ Al-Asad': 'Ḥamrāʾ al-Asad', 'ẓihâr': 'ẓihār', 'Ṣâliḥ': 'Ṣāliḥ', 'An-Naḍîr': 'an-Naḍīr', 'Ḥudaibiyah': 'al-Ḥudaybiyah',
+        'Battle of Ḥunain': 'Battle of Ḥunayn', 'Aad': 'ʿĀd', 'Al-Jahiliyah': 'Al-Jāhiliyyah', 'Firdous': 'Firdaws', 'Zaqqum': 'Zaqqūm',
+        'Tubba': 'Tubbaʿ', 'Ayub': 'Ayyūb', 'Medinah': 'Madinah', 'Balqis': 'Bilqīs', "Hur'in": 'Ḥūr ʿīn', 'Muhammed': 'Muḥammad', 'Muhammd': 'Muḥammad',
+        "Muhammed's": "Muḥammad's",
+        'Issac': 'Isaac', 'worhsip': 'worship', 'altough': 'although', 'explictly': 'explicitly', 'relgions': 'religions', 'Apostacy': 'Apostasy',
+        'Weaponary': 'Weaponry', 'weaponary': 'weaponry', 'repentence': 'repentance', 'aquire': 'acquire', 'aquisition only though': 'acquisition only through',
+        'loathesome': 'loathsome', 'sufficent': 'sufficient', 'eventhing': 'everything', 'refrences': 'references', 'Relegious': 'Religious',
+        'Encourging': 'Encouraging', 'Interpertations': 'Interpretations', 'ettiquette': 'etiquette', 'Minster’s': 'Minister’s', 'Despreate': 'Desperate',
+        'Backbit': 'Backbiting',
+    },
+    'AyahThemes': {
+        'Khizer': 'al-Khiḍr', 'treaty of Hudeybiyah': 'treaty of al-Ḥudaybiyah', 'Treaty of Hudeybiyah': 'Treaty of al-Ḥudaybiyah', 'Saleh': 'Ṣāliḥ',
+        "Saleh's": "Ṣāliḥ's", 'Mubahla': 'Mubāhalah', 'Khayber': 'Khaybar', 'Qureysh': 'Quraysh', 'Ayub': 'Ayyūb', "Ayub's": "Ayyūb's", 'Azra': 'Ezra',
+        'Layan': 'Liʿān', 'AL-Quran': 'Al-Quran', 'divided amon yourselves': 'divided among yourselves', 'inspite': 'in spite',
+        'Qiblah durin': 'Qiblah during', 'True Religio': 'True Religion', 'give charit': 'give charity',
+    },
+    'ThematicTopics': {
+        'Ayub': 'Ayyūb', 'Tama and Shuh': 'Ṭamaʿ and Shuḥḥ', 'Infāq fi sabilillah': 'Infāq fī sabīli llāh', 'Nahi anil Munkar': 'Nahy ʿan al-Munkar',
+        'Amr bil Maʿrūf': 'Amr bi-l-Maʿrūf', 'Amrad al-Qulub': 'Amrāḍ al-Qulūb', 'Khatm ala al-Qulub': 'Khatm ʿalā al-Qulūb', 'Khalilullah': 'Khalīlullāh',
+        'Tawrat': 'Tawrāh', 'Qurbani': 'Qurbānī', 'Iftār': 'Ifṭār',
+    },
+    'HadithTopics': {'FãTihat': 'Fātiḥat', 'As-Sila': 'Aṣ-Ṣilah', 'Mutafāḥish': 'Mutafaḥḥish', 'Mutafahish': 'Mutafaḥḥish'},
+    'QiraatVariants': {
+        'as-sabiqūn': 'as-sābiqūn', 'ʿĀzar': 'Āzar', 'ruṭabān': 'ruṭaban', 'Isḥaq': 'Isḥāq', "ḥamalat'hu": 'ḥamalathu', 'stengthen': 'strengthen', 'intrasitive': 'intransitive',
+        'interlocuters': 'interlocutors', 'readings convery': 'readings convey', 'is denotes': 'denotes', 'There are so many’”': 'There are so many”',
+        'there are so many’”': 'there are so many”', '“‘it saddens': '“it saddens',
+        'al-malā’ikah': 'al-malāʾikah',
+    },
+    'HisnDuas': {'wa-kābati': 'wa-kaʾābati', 'kābati': 'kaʾābati'},
+}
+
+
+def corrected(name, by=M.mark):
+    """`by`, then this file's own corrections, in composed letters (a source may split ṣ into s and its dot)."""
+    table = CORRECTED[name]
+    words = re.compile(r"(?<![\w‘’'])(?:%s)(?![\w]|['’]\w)" % '|'.join(re.escape(old) for old in sorted(table, key=len, reverse=True)))
+
+    def fix(text):
+        text = re.sub('[A-Za-z][\u0300-\u036f]+', lambda match: unicodedata.normalize('NFC', match.group(0)), text)
+        return words.sub(lambda match: table[match.group(0)], by(text))
+    return fix
 
 
 def plainly(old, new):
@@ -148,8 +204,42 @@ HISN_LATIN = {
     "Hayya 'alas-Salāh": "Ḥayya ʿalā ṣ-ṣalāh", "Hayya 'alal-Falāh": "Ḥayya ʿalā l-falāḥ",
     "Jibraīl, Mīkaīl and Israfīl": "Jibrāʾīl, Mīkāʾīl and Isrāfīl",
     "Lā ḥawla wa lā quwwata 'illā billāh": "Lā ḥawla wa-lā quwwata illā bi-llāh",
+    "fī ṣ-ṣafar": "fī s-safar", "waʿthāʾi ṣ-ṣafar": "waʿthāʾi s-safar", "ʿalāniyyatahu": "ʿalāniyatahu",
+    "Allahs Messenger": "Allah's Messenger", "Allahs protection": "Allah's protection",
 }
-HISN_ARABIC = {"أِوْ": "أَوْ", "قَضَاؤكَ": "قَضَاؤُكَ", "وَعلَى": "وَعَلَى", "وَلَكُمْ العَافِيَة": "وَلَكُمُ العَافِيَة"}
+# Its Arabic: marks the print has on the wrong letter, doubled or left out, and three words with a letter missing
+# (tawakkalnā, wa-asʾaluka, wa-aʿūdhu). Every one was settled by the same dua in the app's hadith books, or by its
+# own Latin line (2026-12-23). Everywhere first, then by the dua's number. Matched whatever order the marks are in.
+HISN_ARABIC = {
+    "أِوْ": "أَوْ", "قَضَاؤكَ": "قَضَاؤُكَ", "وَعلَى": "وَعَلَى", "وَلَكُمْ العَافِيَة": "وَلَكُمُ العَافِيَة",
+    "السَّموَاتِ": "السَّمَوَاتِ", "إِلهَ": "إِلَهَ", "إِلهِي": "إِلَهِي", "أَللَّهُمَّ": "اللَّهُمَّ", "اللَّهمَّ": "اللَّهُمَّ",
+    "مُحمَّد": "مُحَمَّد", "مُحَمّدًا": "مُحَمَّدًا", "النَّبيُّ": "النَّبِيُّ", "النَّبيَّ": "النَّبِيَّ", "وَهوَ": "وَهُوَ", "وِمنْ": "وَمِنْ",
+    "قَيّومُ": "قَيُّومُ", "القَيّوُمُ": "القَيُّومُ", "إِنَّي": "إِنِّي", "بِأَنَّي": "بِأَنِّي", "يَكنْ": "يَكُنْ", "كَبِيرَا": "كَبِيرًا",
+    "كَثِيرَا": "كَثِيرًا", "أَصِيلَا": "أَصِيلًا", "رَبَّاً": "رَبًّا", "دِينَاً": "دِينًا", "حَنِيفَاً": "حَنِيفًا", "زَوْجَاً": "زَوْجًا",
+    "جِدَّاً": "جِدًّا", " وَ ": " وَ", " ,": "،", ", ": "، ", " )": ")",
+}
+HISN_ARABIC_AT = {
+    '1': {"وَإلِيه": "وَإِلَيْهِ"}, '2': {"اغْفرْ": "اغْفِرْ"}, '3': {"وَرَدّ عَليّ": "وَرَدَّ عَلَيَّ"}, '17': {"أَُظْلَم": "أُظْلَم"},
+    '10': {"الْخُبْثِ": "الْخُبُثِ"}, '18': {"تَوَكّلْن ": "تَوَكَّلْنَا "}, '148': {"يَشْفِيك": "يَشْفِيَك"},
+    '19': {"بَصَرِيِ": "بَصَرِي", "يَمِينيِ": "يَمِينِي", "خَلْفيِ": "خَلْفِي", "وَمْن": "وَمِنْ", "وَعظِّمْ": "وَعَظِّمْ", "اجِعَلْ": "اجْعَلْ",
+           "نُورَا": "نُورًا", "عَلَى نُورًا": "عَلَى نُورٍ"},
+    '30': {"تَحْكمُ": "تَحْكُمُ"},
+    '32': {"الْجَنَّةُحَق": "الْجَنَّةُ حَق", "السَّاعَةُحَق": "السَّاعَةُ حَق", "النَّبِيّونَ": "النَّبِيُّونَ", "وَمحَمَّدٌ": "وَمُحَمَّدٌ",
+           "[أَنْتَ إِلَهِي لَا إِلَهَ إِلَّا أَنْت": "[أَنْتَ إِلَهِي لَا إِلَهَ إِلَّا أَنْت]", "أَنْت]]": "أَنْت]", " ]": "]"},
+    '35': {"قُدّْوس": "قُدُّوس"}, '44': {"أَحْسنُ": "أَحْسَنُ"}, '46': {"وَعَلَانِيَّتَهُ": "وَعَلَانِيَتَهُ"}, '47': {"وَبِمعَافَاتِكَ": "وَبِمُعَافَاتِكَ"},
+    '53': {"بَارِكْتَ": "بَارَكْتَ"}, '54': {"بَارِكْتَ": "بَارَكْتَ"}, '56': {"، أَعُوذُ بِكَ مِنْ فِتْنَةِ المَحْيَا": "، وَأَعُوذُ بِكَ مِنْ فِتْنَةِ المَحْيَا"},
+    '62': {"بِعِلْمِكَ الغَيْبِ": "بِعِلْمِكَ الغَيْبَ", "، أَسْأَلُكَ نَعِيمًا": "، وَأَسْأَلُكَ نَعِيمًا", "بًرْدَ": "بَرْدَ", "مُضلَّة": "مُضِلَّة"},
+    '63': {"الرَّحِّيم": "الرَّحِيم"}, '64': {"لَكَ الْحَمْدُ": "لَكَ الْحَمْدَ"}, '78': {"النِّشُور": "النُّشُور"},
+    '80': {"أَُشْهِدُك": "أُشْهِدُك", "وَمَلَائِكَتِك": "وَمَلَائِكَتَك", "وَأَنَّ ُ ": "وَأَنَّ "}, '84': {"وَأهْلِي": "وَأَهْلِي"},
+    '88': {"بِرَحْمَتِكِ": "بِرَحْمَتِكَ"}, '107': {"وَمُنَزِّلَ": "وَمُنْزِلَ"}, '111': {"وَأَلْجَاْتُ": "وَأَلْجَأْتُ"}, '112': {"بَيْنَهمَا": "بَيْنَهُمَا"},
+    '113': {"يَحْضرُون": "يَحْضُرُون"}, '118': {"يَكْفرُك": "يَكْفُرُك"},
+    '121': {"أَعْوذُ": "أَعُوذُ", "وَالعًجْزِ": "وَالعَجْزِ", "وَضَلْعِ": "وَضَلَعِ"}, '126': {"إِنَا ": "إِنَّا ", "شُرُورِهمْ": "شُرُورِهِمْ"},
+    '154': {"وَإِنَا ": "وَإِنَّا ", "اْجُرْنِي": "أْجُرْنِي"}, '156': {"نَقّيْتَ": "نَقَّيْتَ"}, '167': {"اُرْسِلَتْ": "أُرْسِلَتْ"},
+    '181': {"مُسْتَغْنىً": "مُسْتَغْنًى"}, '184': {"المَلَائِكَةِ": "المَلَائِكَةُ"}, '189': {"بِالَكُم": "بَالَكُم"},
+    '199': {".(مَنْ": "(مَنْ", "وَالْاسْتِعَاذَةُ": "وَالِاسْتِعَاذَةُ"}, '214': {"صَعَدْنَا": "صَعِدْنَا"}, '226': {"وَتَقْرأُ": "وَتَقْرَأُ"},
+    '233': {"وَالمُلْكُ": "وَالمُلْكَ"}, '236': {"وَكبَّرَهُ": "وَكَبَّرَهُ"}, '238': {"وَهَللَّهُ": "وَهَلَّلَهُ"}, '243': {"تَألَّمَ": "تَأَلَّمَ"},
+    '247': {"فَاجرٌ": "فَاجِرٌ", "خَلقَ": "خَلَقَ"}, '248': {"مَرَّةٍ": "مَرَّةً"}, '263': {"اغْفِرِ لِي": "اغْفِرْ لِي"}, '265': {" ،و (": "، و("},
+}
 
 
 def replaced(note, item, table, *fields):
@@ -159,6 +249,28 @@ def replaced(note, item, table, *fields):
             for old, new in table.items():
                 text = text.replace(old, new)
             item[field] = note(item[field], text)
+
+
+def any_order(text):
+    """A pattern for Arabic text whose letters may carry the same marks in another order, and no other mark."""
+    marks = '\u064b-\u0652\u0670'
+    return re.compile(''.join(
+        '(?:%s)(?![%s])' % ('|'.join(sorted(map(''.join, itertools.permutations(run)))), marks) if re.match(f'[{marks}]', run) else re.escape(run)
+        for run in re.findall(f'[{marks}]+|[^{marks}]', text)))
+
+
+def shadda_first(text):
+    """The order arabic_marks.py writes a letter's marks in."""
+    return re.sub('([\u064b-\u0650\u0670])\u0651', '\u0651\\1', text)
+
+
+HISN_SPELLED = {number: [(any_order(old), shadda_first(new)) for old, new in table.items()] for number, table in [('*', HISN_ARABIC), *HISN_ARABIC_AT.items()]}
+
+
+def dua_spelled(number, text):
+    for old, new in HISN_SPELLED['*'] + HISN_SPELLED.get(number, []):
+        text = old.sub(lambda _: new, text)
+    return text
 
 
 def hisn(value, note):
@@ -174,7 +286,10 @@ def hisn(value, note):
         marked(note, entry, 'reference', by=reference)
         marked(note, entry, 'transliteration', 'duaTransliteration', by=M.mark_label)
         replaced(note, entry, HISN_LATIN, 'transliteration', 'duaTransliteration', 'translation', 'reference')
-        replaced(note, entry, HISN_ARABIC, 'arabic', 'duaArabic')
+        marked(note, entry, 'transliteration', 'duaTransliteration', by=corrected('HisnDuas', str))
+        marked(note, entry, 'arabic', 'duaArabic', by=lambda text: dua_spelled(entry['number'], text))
+        if entry['number'] == '18':
+            marked(note, entry, 'transliteration', by=lambda text: re.sub('tawakkaln$', 'tawakkalnā', text.strip()))
 
 
 # Two lines whose Latin came from another source, or was misspelled.
@@ -193,6 +308,7 @@ def daily(value, note):
         target = str(entry.get('target', ''))
         if entry.get('type') == 'name' and target.startswith('names:'):
             name = NAME[int(target.split(':')[1])]
+            entry['ar'] = note(entry['ar'], NAME_ARABIC.get(entry['ar'], entry['ar']))
             entry['tr'] = note(entry.get('tr', ''), name)
             if ':' in entry.get('short', ''):
                 entry['short'] = note(entry['short'], name + entry['short'][entry['short'].index(':'):])
@@ -265,6 +381,7 @@ def names_pack(step, write):
         fields = [f.decode('utf-8') if isinstance(f, (bytes, bytearray)) else f for f in fields]
         others = [cursor.string() for _ in range(cursor.u32())]
         others = [f.decode('utf-8') if isinstance(f, (bytes, bytearray)) else f for f in others]
+        fields[0] = step.note(fields[0], NAME_ARABIC.get(fields[0], fields[0]))
         fields[1] = step.note(fields[1], NAME[number])
         fields[2:] = [step.note(f, own_name(M.mark(f), number)) for f in fields[2:]]
         others = [step.note(o, M.mark_label(o)) for o in others]
@@ -292,8 +409,8 @@ def names_fallback(records, note, write):
     by_number = {r[0]: r for r in records}
     before = json.dumps(rows, ensure_ascii=False)
     for row in rows:
-        _, _, transliteration, found, meaning, desc, others = by_number[row['number']]
-        row.update(transliteration=transliteration, found=found, meaning=meaning, desc=desc, otherNames=others)
+        _, name, transliteration, found, meaning, desc, others = by_number[row['number']]
+        row.update(name=name, transliteration=transliteration, found=found, meaning=meaning, desc=desc, otherNames=others)
     after = json.dumps(rows, ensure_ascii=False, separators=(',', ':'))
     if json.dumps(rows, ensure_ascii=False) != before:
         note('NamesOfAllahFallback.swift', 'rewritten from the pack')
@@ -306,7 +423,7 @@ def names_fallback(records, note, write):
 def ayah_themes(value, note):
     for rows in value['themes'].values():
         for row in rows:
-            marked(note, row, 2)
+            marked(note, row, 2, by=corrected('AyahThemes'))
 
 
 def surah_sections(value, note):
@@ -320,15 +437,16 @@ def surah_sections(value, note):
 def quran_topics(value, note):
     for topic in value['topics']:
         if topic.get('n'):
-            topic['n'] = note(topic['n'], M.mark(topic['n'].replace('Ⱬ', 'Dh')))
+            name = corrected('QuranTopics')(topic['n'].replace('Ⱬ', 'Dh'))
+            topic['n'] = note(topic['n'], 'Nasr' if topic.get('ar') in ('نسر', 'نَسر') else name)
         marked(note, topic, 'ar', by=AR.title)
-        marked(note, topic, 'd', by=lambda text: AR.titles_in(M.mark(text)))
+        marked(note, topic, 'd', by=lambda text: AR.titles_in(corrected('QuranTopics')(text)))
 
 
 def thematic_topics(value, note):
     for topic in value['topics']:
         marked(note, topic, 'name', 'category')
-        marked(note, topic, 'description', by=lambda text: AR.titles_in(M.mark(text)))
+        marked(note, topic, 'description', by=lambda text: AR.titles_in(corrected('ThematicTopics')(text)))
 
 
 def vocabulary(value, note):
@@ -336,24 +454,57 @@ def vocabulary(value, note):
         marked(note, word, 2)
 
 
+# The qiraat table's own slips in a reading, by ayah: each was settled by the twenty riwayah texts of the app, or by the
+# other half of the same row (2026-12-23). Matched on "Arabic | Latin", so one table holds both and a line that stands
+# twice is told apart. Who reads what is not here: that is VARIANT_READER_ERRATA in build_qiraat_variants.py.
+VARIANT_SPELLED = {
+    '2:83': {'tāʿbudūna': 'taʿbudūna', 'yāʿbudūna': 'yaʿbudūna'}, '2:282': {'yuḍārrā': 'yuḍārra'},
+    '3:151': {'الرُعۡبَ': 'الرُّعۡبَ'}, '3:178': {'ولَا': 'وَلَا'}, '3:180': {'ولَا': 'وَلَا'}, '3:181': {'وقَتۡلَهُمۡ': 'وَقَتۡلَهُمۡ', '…قَتۡلُهُمۡ': '…وَقَتۡلُهُمۡ'},
+    '3:184': {' والزُّبُرِ': ' وَالزُّبُرِ', ' وبِالزُّبُرِ': ' وَبِالزُّبُرِ', ' والكِتَابِ': ' وَالكِتَابِ', ' وبِالكِتَابِ': ' وَبِالكِتَابِ'},
+    '3:187': {'نُنَّّهُ': 'نُنَّهُ'}, '4:25': {'والمُحۡصَ': 'المُحۡصَ', 'والمُحۡصِ': 'المُحۡصِ'}, '4:95': {'الضَرَرِ': 'الضَّرَرِ'}, '5:57': {'والۡكُفَّارَ': 'وَالۡكُفَّارَ', 'والۡكُفَّارِ': 'وَالۡكُفَّارِ'},
+    '5:112': {'طِِيعُ': 'طِيعُ'}, '6:27': {'ونَكُونَ': 'وَنَكُونَ', 'ونَكُونُ': 'وَنَكُونُ'}, '6:119': {'fuṣṣala': 'fuṣṣila'}, '6:137': {'shurakāʾihum': 'shurakāʾihim'},
+    '8:50': {'وَفَّي |': 'وَفَّى |'}, '8:66': {'ضُعَفًاء': 'ضُعَفَاءَ'}, '9:19': {'ʿwa-imārata': 'wa-ʿimārata'}, '9:30': {'يُضَـٰهِـُٔونَ | yuḍāhūna': 'يُضَـٰهُونَ | yuḍāhūna'},
+    '9:66': {'تٌعَذَّبۡ': 'تُعَذَّبۡ'}, '10:44': {'ولكِنَّ': 'وَلكِنَّ'}, '11:41': {'mujrāha*': 'mujrāhā*'}, '11:46': {'ṣaliḥin': 'ṣāliḥin'}, '11:111': {'وَإِِن': 'وَإِن'},
+    '12:90': {'qalū': 'qālū'}, '13:5': {'ءَإِنَّا | a-idhā kunnā turāban a-inna': 'ءَإِنَّا | a-idhā kunnā turāban a-innā'}, '15:40': {'mukhlaṣina': 'mukhlaṣīna', 'mukhliṣina': 'mukhliṣīna'},
+    '16:17': {'تَذَّّ': 'تَذَّ'}, '16:90': {'تَذَّّ': 'تَذَّ'}, '17:23': {'اُفَّّ': 'اُفَّ'}, '19:2': {'زَكَرِيَّاءُ': 'زَكَرِيَّاءَ'}, '20:135': {'الصِرَاطِ': 'الصِّرَاطِ', 'السِرَاطِ': 'السِّرَاطِ'},
+    '21:67': {'اُفَّّ': 'اُفَّ'}, '21:96': {'فُتِّحَتۡ يَأۡجُوجُ وَمَأۡجُوجُ': 'فُتِّحَتۡ يَاجُوجُ وَمَاجُوجُ'}, '23:14': {'| iẓāman': '| ʿiẓāman'},
+    '23:44': {'رُسُلُنَا': 'رُسُلَنَا', 'رُسۡلُنَا': 'رُسۡلَنَا'}, '26:176': {'asḥābu': 'aṣḥābu'}, '28:6': {'wa-junūdahuma': 'wa-junūdahumā', 'wa junūduhuma': 'wa-junūduhumā'},
+    '29:25': {'مَوَدَّةُ بَيۡنَكُمۡ': 'مَوَدَّةُ بَيۡنِكُمۡ'}, '29:66': {'ولِيَ': 'وَلِيَ', 'ولۡيَ': 'وَلۡيَ'}, '33:26': {'ٱلرُّعۡبَ': 'الرُّعُبَ'}, '34:19': {'baʿada': 'bāʿada'},
+    '38:13': {'asḥābu': 'aṣḥābu'}, '40:51': {'رُسُلُنَا': 'رُسُلَنَا', 'رُسۡلُنَا': 'رُسۡلَنَا'}, '40:70': {'رُسُلُنَا': 'رُسُلَنَا', 'رُسۡلُنَا': 'رُسۡلَنَا'},
+    '40:77': {'تُرۡجَعُونَ': 'يُرۡجَعُونَ', 'تَرۡجِعُونَ': 'يَرۡجِعُونَ'}, '42:33': {'الرِّيحِ': 'الرِّيحَ', 'الرِّيَاحِ': 'الرِّيَاحَ'}, '46:13': {'| lā khawf': '| fa-lā khawf'},
+    '46:17': {'اُفَّّ': 'اُفَّ'}, '48:6': {'s-suʾ': 's-sūʾ'}, '52:21': {'| wa-ttabaʿt': '| wa-ttabaʿat', '| wattabaʿt': '| wa-ttabaʿat'},
+    '73:20': {'وَنِصۡفِهُ': 'وَنِصۡفِهِ'}, '74:56': {'yadhkūrūna': 'yadhkurūna', 'tadhkūrūna': 'tadhkurūna'},
+}
+
+
 def variants(value, note):
-    for rows in value['ayahs'].values():
+    for ayah, rows in value['ayahs'].items():
+        table = [(any_order(old), new) for old, new in VARIANT_SPELLED.get(ayah, {}).items()]
         for row in rows:
-            marked(note, row, 'note')
+            marked(note, row, 'note', by=corrected('QiraatVariants'))
             for reading in row['readings']:
-                marked(note, reading, 'en', 'ex')
+                marked(note, reading, 'en', 'ex', by=corrected('QiraatVariants'))
+                # already in the app's letters; noted only when it changes, so these recited words stay out of
+                # the search's list (build_marked_words.py reads every note)
+                spelled = f"{reading['t']} | {corrected('QiraatVariants', str)(reading['tr'])}"
+                for old, new in table:
+                    spelled = old.sub(lambda _: new, spelled)
+                for key, text in zip(('t', 'tr'), spelled.split(' | ')):
+                    if text != reading[key]:
+                        reading[key] = note(reading[key], text)
     for people in (value['readers'], value['transmitters']):
         for person in people.values():
-            marked(note, person, 'n')
+            marked(note, person, 'n', by=corrected('QiraatVariants'))
 
 
 def hadith_topics(value, note):
     for entry in value['entries']:
-        marked(note, entry, 'title')
+        marked(note, entry, 'title', by=corrected('HadithTopics'))
 
 
 def lessons(value, note):
-    """The words shown are string-catalog keys and are marked there; the Latin readings are not."""
+    """The words shown are string-catalog keys and are marked there; the Latin readings are not. The Arabic takes the
+    mushaf's sukoon (teaching_sukoon.py): the course draws it in the mushaf's face, where ْ is a silent letter."""
     settled = dict(M.DATA['lessons'])
     settled.update({new: new for new in M.DATA['lessons'].values()})
     keys = M._catalog_keys()
@@ -369,13 +520,13 @@ def lessons(value, note):
                 elif key == 'nameLatin' and isinstance(inner, str) and inner and inner not in keys:
                     node[key] = note(inner, M.mark_label(inner))
                 elif isinstance(inner, str) and inner not in keys:
-                    node[key] = note(inner, AR.titles_in(inner))
+                    node[key] = note(inner, SUKOON.lesson(AR.titles_in(inner)))
                 else:
                     walk(inner, key)
         elif isinstance(node, list):
             for at, inner in enumerate(node):
                 if isinstance(inner, str) and inner not in keys:
-                    node[at] = note(inner, AR.titles_in(inner))
+                    node[at] = note(inner, SUKOON.lesson(AR.titles_in(inner)))
                 else:
                     walk(inner, parent)
     walk(value)
@@ -832,6 +983,31 @@ def voweled_arabic(rows, note):
             row['name'] = note(row['name'], new)
 
 
+# Narrators whose English disagrees with their own Arabic (Ḥusayn for حُصَيْن), or took in a word of the sentence
+# around the name ("he is", "called"), by the Arabic name. Found by comparing all 14,495 letter by letter, 2026-12-23.
+NARRATORS = {
+    'عُرْوَة بْن عَامر': 'ʿUrwah ibn ʿĀmir',
+    'رَافع بْن عَمْرِو': 'Rāfiʿ ibn ʿAmr',
+    'رَافع بْن عَمْرو الْغِفَارِيّ': 'Rāfiʿ ibn ʿAmr al-Ghifārī',
+    'ضُبَيْعَةَ بْنِ حُصَيْنٍ الثَّعْلَبِيِّ': 'Ḍubayʿah ibn Ḥuṣayn ath-Thaʿlabī',
+    'أَبِي الْحُصَيْنِ الْهَيْثَمِ بْنِ شُفَيٍّ': 'Abū al-Ḥuṣayn al-Haytham ibn Shufayy',
+    'عُمَر بْن حُصَيْن': 'ʿUmar ibn Ḥuṣayn',
+    'عِمْرَان بْن حُصَيْن الْخُزَاعِيِّ': 'ʿImrān ibn Ḥuṣayn al-Khuzāʿī',
+    'عَبْدِ اللَّهِ وَهُوَ ابْنُ عَبْدِ الرَّحْمَنِ الأَنْصَارِيُّ الأَشْهَلِيُّ': 'ʿAbdullāh ibn ʿAbd ar-Raḥmān al-Anṣārī al-Ashhalī',
+    'عَلِيٌّ ـ هُوَ ابْنُ أَبِي هَاشِمٍ': 'ʿAlī ibn Abī Hāshim',
+    'وَاصِلٍ هُوَ ابْنُ السَّائِبِ': 'Wāṣil ibn as-Sāʾib',
+    'أَحْمَدُ بْنُ مُحَمَّدِ بْنِ عُبَيْدِ اللَّهِ - هُوَ ابْنُ أَبِي رَجَاءٍ': 'Aḥmad ibn Muḥammad ibn ʿUbaydullāh ibn Abī Rajāʾ',
+    'عَبْدُ اللَّهِ - وَهُوَ ابْنُ سَلِيطٍ': 'ʿAbdullāh ibn Salīṭ',
+    'ابْنُ لَهِيعَةَ وَحَسَنُ بْنُ مُوسَى': 'Ibn Lahīʿah and Ḥasan ibn Mūsā',
+    'أَبُو كَامِلٍ وَهَاشِمٌ': 'Abū Kāmil and Hāshim',
+    'الْقَاسِمِ بْنِ أَبِي بَزَّةَقَالَ': 'al-Qāsim ibn Abī Bazzah',
+    'لِأُهْبَانَ بْنِ صَيْفِيٍّ': 'Uhbān ibn Ṣayfī',
+    'مَيمُونِ بنِ أَبِي شَبِيبٍ رَحِمَهُ اللَّه': 'Maymūn ibn Abī Shabīb',
+    'لَنَا يُقَالُ لَهَا لَيْلَى': 'Laylā',
+    'لَهُ يُقَالُ لَهَا كَبْشَةُ الأَنْصَارِيَّةُ': 'Kabshah al-Anṣāriyyah',
+}
+
+
 def narrators(step, write):
     import build_hadith_chains as CHAINS
     eager, blocks, fields = CHAINS.read_container(step.path)
@@ -862,7 +1038,7 @@ def narrators(step, write):
     for row in open_rows:
         names[row['id']] = joined_name(row['english'], words, NAMES.marked(row['name']), voweled_name(row['name'], spoken))
     for row in rows:
-        row['english'] = step.note(row['english'], names[row['id']])
+        row['english'] = step.note(row['english'], NARRATORS.get(row['name'], names[row['id']]))
     voweled_arabic(rows, step.note)
     if step.changes and write:
         blocks[0] = CHAINS.row_block([(row['id'], row['head'] + CHAINS.packed_string(row['english']) + row['tail']) for row in rows])
@@ -998,9 +1174,19 @@ JSON_PACKS = [('Islam/HisnDuas.json.xz', hisn), ('Islam/DailyReminders.json.xz',
               ('Quran/TajweedLessons.json.xz', lessons)]
 
 
+def as_shipped(path, value):
+    """What a fresh build of this pack says once it is marked, for the checkers that rebuild from source."""
+    next(change for name, change in JSON_PACKS if name == path)(value, plainly)
+    return value
+
+
 def all_steps(write):
     steps = [Step(path).json(change, write) for path, change in JSON_PACKS]
-    steps += [Step(path.relative_to(DATA)).json(legend, write) for path in sorted((DATA / 'Quran').glob('Tajweed*.json.deflate'))]
+    legends = [Step(path.relative_to(DATA)).json(legend, write) for path in sorted((DATA / 'Quran').glob('Tajweed*.json.deflate'))]
+    if write and any(step.changes for step in legends):
+        # The app reads these from tajweed.solidpack, never from the loose files.
+        build_solidpacks.build('tajweed.solidpack', build_solidpacks.FAMILIES['tajweed.solidpack'])
+    steps += legends
     text = Step('Quran/quran.qpk')
     cards = quran_pack(text, write)
     steps += [text, Step('Quran/WordByWord.json.xz').json(word_by_word(cards), write),

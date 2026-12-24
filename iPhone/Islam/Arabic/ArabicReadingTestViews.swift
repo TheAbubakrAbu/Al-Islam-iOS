@@ -1504,6 +1504,11 @@ private struct ReadingKeySheet: View {
                         Text("The readings spell each letter the way the alphabet pages do. A dot below is the heavy or deep twin of the plain letter (ṣ, ḍ, ṭ, ẓ, ḥ), a line above makes a vowel long (ā, ī, ū), and ʾ and ʿ tell the hamzah from the ʿayn.")
                             .font(.subheadline)
                             .fixedSize(horizontal: false, vertical: true)
+
+                        // The one dotted letter whose plain twin is not the letter it is written with.
+                        Text("One exception: ẓ is the heavy twin of dh (ذ), not of z. It never sounds like a z.")
+                            .font(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Section {

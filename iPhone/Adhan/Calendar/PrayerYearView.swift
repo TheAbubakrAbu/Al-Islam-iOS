@@ -149,7 +149,7 @@ struct PrayerYearView: View {
     // MARK: Times
 
     private func name(_ column: String) -> String {
-        settings.customPrayerName(for: column) ?? column.localizedDisplay
+        settings.shownPrayerName(for: column)
     }
 
     private func timesSection(_ year: PrayerYear) -> some View {

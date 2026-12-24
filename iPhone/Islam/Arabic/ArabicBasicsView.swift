@@ -352,7 +352,7 @@ struct DefaultTashkeelView: View {
         Section {
             ArabicExampleRow(
                 arabic: "كتاب \u{2190} كِتَاب",
-                transliteration: "kitaab",
+                transliteration: "kitāb",
                 note: String(localized: "Book: the taa sits before an alif, so it takes a fatha and reads \"taa\"")
             )
             ArabicExampleRow(
@@ -400,7 +400,7 @@ struct DefaultTashkeelView: View {
         Section {
             ArabicExampleRow(
                 arabic: "رحمة \u{2190} رَحۡمَة",
-                transliteration: "rahmah",
+                transliteration: "raḥmah",
                 note: String(localized: "Mercy: the letter before taa marbuuTah (ة) always carries a fatha")
             )
             ArabicExampleRow(
@@ -722,7 +722,7 @@ struct LaamAlifShapesView: View {
     private static let positions: [PiecesExample] = [
         PiecesExample(
             id: "\u{0644}\u{064E}\u{0627}", pieces: ["\u{0644}\u{064E}\u{0627}"], lit: 0, litText: "\u{0644}\u{064E}\u{0627}",
-            reading: "laa", title: String(localized: "On Its Own (2:2)"),
+            reading: "lā", title: String(localized: "On Its Own (2:2)"),
             note: String(localized: "The whole word is the one shape.")),
         PiecesExample(
             id: "\u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}",
@@ -1150,7 +1150,7 @@ struct LaamAlifShapesView: View {
         Section {
             ArabicExampleRow(
                 arabic: "لَا",
-                transliteration: "laa",
+                transliteration: "lā",
                 note: String(localized: "No, not (2:2): the shape on its own")
             )
             .id("quran")

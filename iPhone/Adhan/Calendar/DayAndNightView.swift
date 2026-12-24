@@ -253,6 +253,38 @@ struct SunDay {
     }
 }
 
+/// The page's three parts.
+enum AdhanStatsTopic: String, StatsTopic {
+    case today, prayers, calendar
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .today: return String(localized: "Today")
+        case .prayers: return String(localized: "Prayers")
+        case .calendar: return String(localized: "Calendar")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .today: return "sun.max.fill"
+        case .prayers: return "clock.fill"
+        case .calendar: return "calendar"
+        }
+    }
+
+    var summary: String {
+        switch self {
+        // The first part is never the next one.
+        case .today: return ""
+        case .prayers: return String(localized: "How long each prayer's time lasts, the shadows that mark Dhuhr and Asr, and the year ahead")
+        case .calendar: return String(localized: "The Hijri month and year in pictures, and how Ramadan moves through the seasons")
+        }
+    }
+}
+
 struct DayAndNightView: View {
     private let settings = Settings.shared
     @Environment(\.appearance) private var appearance
@@ -275,6 +307,25 @@ struct DayAndNightView: View {
     @State private var otherDay: SunDay?
     /// The Hijri day the calendar's pictures stand on, read again whenever the day is built.
     @State private var hijri = AdhanHijriToday.now()
+    @State private var topic: AdhanStatsTopic
+
+    private static let top = "top"
+
+    init(dayLeads: Bool = false) {
+        self.dayLeads = dayLeads
+        var topic = AdhanStatsTopic.today
+        #if DEBUG
+        // `-adhanStatsTopic prayers`: the part it opens on. Headless verification only.
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-adhanStatsTopic"), arguments.indices.contains(index + 1),
+           let named = AdhanStatsTopic(rawValue: arguments[index + 1]) {
+            topic = named
+        } else if arguments.contains("-scrollToHijriPictures") {
+            topic = .calendar
+        }
+        #endif
+        _topic = State(initialValue: topic)
+    }
 
     /// The place shown, by name.
     private var shown: Location? { place?.location ?? live.currentLocation }
@@ -288,58 +339,71 @@ struct DayAndNightView: View {
                 headline: shown.map { String(localized: "Today in \($0.displayCity)") }
                     ?? String(localized: "Today"),
                 message: String(localized: "Every prayer time follows the sun. This is its path today, and how the day and the night divide.")
-            ).folding(.message))
+            ) {
+                StatsTopicChips(topic: $topic)
+            })
+            .id(Self.top)
 
-            StatsPlaceSection(place: $place, other: $other)
+            // The calendar is the same everywhere; the other two parts are a city's.
+            if topic != .calendar {
+                StatsPlaceSection(place: $place, other: $other)
 
-            if let day, let other, let otherDay, let shown {
-                StatsComparison(place: StatsPlace.shortName(shown), day: day,
-                                other: StatsPlace.shortName(other.location), otherDay: otherDay,
-                                hoursAhead: (otherDay.shift - day.shift) / 3600)
+                if let day, let other, let otherDay, let shown {
+                    StatsComparison(place: StatsPlace.shortName(shown), day: day,
+                                    other: StatsPlace.shortName(other.location), otherDay: otherDay,
+                                    hoursAhead: (otherDay.shift - day.shift) / 3600)
+                }
             }
 
-            if !dayLeads { TabProgressSections(tab: .adhan, door: $progressDoor) }
-
-            if let day {
-                skySection(day)
-                sunSection(day)
-                if !day.spans.isEmpty {
-                    spansSection(day)
+            switch topic {
+            case .today:
+                if !dayLeads { TabProgressSections(tab: .adhan, door: $progressDoor) }
+                if let day {
+                    skySection(day)
+                    sunSection(day)
+                    if !day.spans.isEmpty {
+                        spansSection(day)
+                    }
+                    if day.samples.contains(where: { $0.altitude > 0 }) {
+                        pathSection(day)
+                    }
+                } else if shown == nil {
+                    needsLocation
                 }
-                if !day.windows.isEmpty {
-                    windowsSection(day)
+                if dayLeads { TabProgressSections(tab: .adhan, door: $progressDoor) }
+            case .prayers:
+                if let day {
+                    if !day.windows.isEmpty {
+                        windowsSection(day)
+                    }
+                    if let shadows = ShadowDay(day: day, hanafi: settings.hanafiMadhab) {
+                        shadowSection(day, shadows)
+                        if let views = AsrViews(shadows: shadows, accent: appearance.accent) {
+                            asrSection(views)
+                        }
+                    }
+                    Section {
+                        NavigationLink {
+                            PrayerYearView(place: place, other: other)
+                        } label: {
+                            Label("The Year in Prayer Times", systemImage: "chart.xyaxis.line")
+                        }
+                    }
+                } else if shown == nil {
+                    needsLocation
                 }
-                if let shadows = ShadowDay(day: day, hanafi: settings.hanafiMadhab) {
-                    shadowSection(day, shadows)
-                    if let views = AsrViews(shadows: shadows, accent: appearance.accent) {
-                        asrSection(views)
+            case .calendar:
+                hijriSections
+                Section {
+                    NavigationLink(destination: LazyDestination {
+                        HijriPicturesView(year: hijri.year, month: hijri.month, day: hijri.day, shift: hijri.shift)
+                    }) {
+                        Label(String(localized: "The Calendar in Pictures"), systemImage: "moonphase.waxing.crescent")
                     }
                 }
-                if day.samples.contains(where: { $0.altitude > 0 }) {
-                    pathSection(day)
-                }
-            } else if shown == nil {
-                EmptyStateView("Prayer times need a location before a calendar can be built.", symbol: "location.slash")
             }
 
-            hijriSections
-
-            if dayLeads { TabProgressSections(tab: .adhan, door: $progressDoor) }
-
-            Section {
-                if day != nil {
-                    NavigationLink {
-                        PrayerYearView(place: place, other: other)
-                    } label: {
-                        Label("The Year in Prayer Times", systemImage: "chart.xyaxis.line")
-                    }
-                }
-                NavigationLink(destination: LazyDestination {
-                    HijriPicturesView(year: hijri.year, month: hijri.month, day: hijri.day, shift: hijri.shift)
-                }) {
-                    Label(String(localized: "The Calendar in Pictures"), systemImage: "moonphase.waxing.crescent")
-                }
-            }
+            StatsNextSection(topic: $topic, proxy: proxy, topID: Self.top)
         }
         // Every chart writes its times again on the new clock.
         .id(ClockFormat.style)
@@ -365,6 +429,10 @@ struct DayAndNightView: View {
     }
 
     private static let hijriPictures = "hijriPictures"
+
+    private var needsLocation: some View {
+        EmptyStateView("Prayer times need a location before a calendar can be built.", symbol: "location.slash")
+    }
 
     /// Everything the day is worked out from: the place, the list's times (the method, the school and the
     /// offsets are in them) and the prayer now, which turns the day over at Fajr. The page stays open under

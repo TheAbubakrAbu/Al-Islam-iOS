@@ -2118,7 +2118,7 @@ extension EnvironmentValues {
 /// collapses to invisible when the glow is off or a custom reading theme owns the background.
 ///
 /// Under Multicolor each tab washes in its own color, and the yellow and green stay with the Islam tab
-/// (gold and green are its colors) and the app's own pages.
+/// (gold and green are its colors) and the app's own pages, unless Al-Islam Glow puts them on every tab.
 struct AccentGlowOverlay: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.accentPlace) private var accentPlace
@@ -2144,7 +2144,7 @@ struct AccentGlowOverlay: View {
     var body: some View {
         let strength = resolvedStrength
         let place = accentPlace.resolved
-        let brand = appearance.multicolor ? place == .islam || place == .app : appearance.alIslamGlow
+        let brand = appearance.alIslamGlow || (appearance.multicolor && (place == .islam || place == .app))
 
         // Nothing to draw: skip the GeometryReader and the three zero-opacity gradients rather than
         // composing (and compositing) invisible layers behind ~90 screens. The wash lives inside a
@@ -4873,6 +4873,25 @@ struct IslamArabicFontPicker: View {
     }
 }
 
+/// The same choice on a settings page, as the faces themselves (`ArabicFaceTiles`). The segmented picker
+/// stays where it floats over the letters it changes (the Arabic alphabet).
+struct IslamArabicFontTiles: View {
+    private let settings = Settings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    var body: some View {
+        ArabicFaceTiles(faces: [(Settings.IslamArabicFace.uthmani, String(localized: "Uthmani"), Settings.IslamArabicFace.uthmani.fontName),
+                                (.indopak, String(localized: "IndoPak"), Settings.IslamArabicFace.indopak.fontName),
+                                (.hijazi, String(localized: "Hijazi"), Settings.IslamArabicFace.hijazi.fontName),
+                                (.kufi, String(localized: "Kufi"), Settings.IslamArabicFace.kufi.fontName),
+                                (.basic, String(localized: "Basic"), Settings.IslamArabicFace.basic.fontName)],
+                        selected: settings.islamArabicFace,
+                        choose: { settings.islamArabicFace = $0 })
+            .rowSeparatorAtTitle(inset: 0)
+    }
+}
+
 #if HAS_QURAN
 /// Same Font Everywhere (`Settings.oneArabicFont`): one switch, under every Arabic font picker of the app.
 struct OneArabicFontToggle: View {
@@ -4903,6 +4922,121 @@ extension Color {
 }
 
 // MARK: - Section header accessories (count pill / collapse / shuffle)
+
+// MARK: - Scroll Down
+
+/// Scroll Down, on a result of a search over a list: the search ends and the list lands on the row's own
+/// place in it, among its neighbours. A full swipe from the leading edge does it, on every searched list
+/// whose rows have such a place (Abu, 2026-12-23: "Add scroll down to other places in the app that it
+/// applies to"; it was the ayahs' and the hadiths' alone). One button, so they all read the same.
+///
+/// A list without a jump of its own takes two lines: `scrollDownHost` on the List, and `scrollDownRow`
+/// on each result with the id its row has in the full list (the `ForEach`'s, which is the one a List
+/// scrolls by). A list that already had one puts `ScrollDownButton` first in its leading swipe.
+struct ScrollDownButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            action()
+        } label: {
+            Label("Scroll Down", systemImage: "arrow.down.to.line")
+        }
+        .tint(Settings.shared.accentColor.color)
+    }
+}
+
+/// What a searched list lends its rows. A reference that never changes, so handing it down re-renders none
+/// of them.
+@MainActor
+final class ScrollDownJump {
+    fileprivate var land: ((@escaping (ScrollViewProxy) -> Void) -> Void)?
+
+    /// Ends the search and lands on the row with `id`. The id goes to the List as the type it is: wrapped
+    /// in an `AnyHashable` it matches no row, and the list stays where it was.
+    func callAsFunction(_ id: some Hashable) {
+        land?({ $0.scrollTo(id, anchor: .top) })
+    }
+}
+
+private struct ScrollDownJumpKey: EnvironmentKey {
+    static let defaultValue: ScrollDownJump? = nil
+}
+
+extension EnvironmentValues {
+    var scrollDownJump: ScrollDownJump? {
+        get { self[ScrollDownJumpKey.self] }
+        set { self[ScrollDownJumpKey.self] = newValue }
+    }
+}
+
+private struct ScrollDownHost: ViewModifier {
+    @Binding var searchText: String
+    @State private var jump = ScrollDownJump()
+
+    func body(content: Content) -> some View {
+        ScrollViewReader { proxy in
+            content
+                .environment(\.scrollDownJump, jump)
+                .onAppear {
+                    let searchText = $searchText
+                    jump.land = { scroll in
+                        EmptyView().endEditing()
+                        // Without a slide: the whole list has only just come back, unmeasured, and a slide
+                        // across it shows empty screens and stops short (the surah list's rule). And never in
+                        // the search's own update, which is still swapping the rows. The second landing is
+                        // for a list that filters a moment after the last letter, and for one whose rows
+                        // measured differently once they were drawn.
+                        searchText.wrappedValue = ""
+                        for delay in [0.15, 0.45] {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { scroll(proxy) }
+                        }
+                    }
+                }
+        }
+    }
+}
+
+private struct ScrollDownRow<ID: Hashable>: ViewModifier {
+    @Environment(\.scrollDownJump) private var jump
+    let id: ID
+    let isResult: Bool
+    let prepare: (() -> Void)?
+
+    private func land() {
+        prepare?()
+        jump?(id)
+    }
+
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        content
+            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                if isResult, jump != nil { ScrollDownButton(action: land) }
+            }
+            .contextMenu {
+                if isResult, jump != nil { ScrollDownButton(action: land) }
+            }
+        #else
+        content
+        #endif
+    }
+}
+
+extension View {
+    /// Lets the results of this List's search scroll down to their own rows (`scrollDownRow`).
+    func scrollDownHost(_ searchText: Binding<String>) -> some View {
+        modifier(ScrollDownHost(searchText: searchText))
+    }
+
+    /// Scroll Down on a result, by a leading swipe or its menu. `id` is the row's in the full list.
+    /// `isResult` is false while the list is whole and the row is already in its place; `prepare` opens
+    /// whatever the row is folded into.
+    func scrollDownRow(_ id: some Hashable, isResult: Bool = true, prepare: (() -> Void)? = nil) -> some View {
+        modifier(ScrollDownRow(id: id, isResult: isResult, prepare: prepare))
+    }
+}
 
 /// Explicit units for search pills. Group counts describe the loaded matches; a + marks
 /// a lower bound when more matches have yet to be retrieved.
@@ -6315,9 +6449,9 @@ struct AccentChipButtonStyle: ButtonStyle {
             .foregroundColor(filled ? .white : tint)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .background(Capsule().fill(filled ? tint : tint.opacity(0.12)))
-            .contentShape(Capsule())
-            .pointerHighlight(Capsule())
+            .background(ChipShape(.caption).fill(filled ? tint : tint.opacity(0.12)))
+            .contentShape(ChipShape(.caption))
+            .pointerHighlight(ChipShape(.caption))
             .opacity(configuration.isPressed ? 0.6 : (isEnabled ? 1 : 0.5))
     }
 }

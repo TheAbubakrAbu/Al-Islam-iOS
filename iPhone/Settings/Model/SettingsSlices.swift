@@ -301,17 +301,17 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
         "notificationIsha", "notificationIslamicMidnight", "notificationLastThird", "notificationMaghrib",
         "notificationNeverAskAgain", "notificationPreviewHidden", "notificationSunrise", "notificationsEnabled",
         "offsetAsr", "offsetDhuhr", "offsetFajr", "offsetIsha",
-        "offsetMaghrib", "offsetSunrise", "prayerCalculation", "prayerNotificationEndTimes",
-        "prayerNotificationEnglishNames", "prayerNotificationIshaEndsAtFajr", "preNotificationAsr", "preNotificationDhuhr",
-        "preNotificationDuha", "preNotificationFajr", "preNotificationIsha", "preNotificationIslamicMidnight",
-        "preNotificationLastThird", "preNotificationMaghrib", "preNotificationSunrise", "shortAdhanAsr",
-        "shortAdhanDhuhr", "shortAdhanFajr", "shortAdhanIsha", "shortAdhanMaghrib",
-        "showDuha", "showIslamicMidnight", "showLastThird", "showLocationAlert",
-        "showNotificationAlert", "showPrayerInfo", "showSkyScene", "showSkyView",
-        "skyCountdownStyle", "skyFillsAdhanTab", "skyGradients", "skySceneStyle",
-        "skyShowsWeather", "switchHijriDateAtMaghrib", "travelAutomatic", "travelTurnOffAutomatic",
-        "travelTurnOnAutomatic", "travelingIntroNotified", "travelingMode", "travelingModeExplained",
-        "travelingModeOnSince", "travelingShowFullPrayers",
+        "offsetMaghrib", "offsetSunrise", "prayerCalculation", "prayerNameMarks",
+        "prayerNotificationEndTimes", "prayerNotificationEnglishNames", "prayerNotificationIshaEndsAtFajr", "preNotificationAsr",
+        "preNotificationDhuhr", "preNotificationDuha", "preNotificationFajr", "preNotificationIsha",
+        "preNotificationIslamicMidnight", "preNotificationLastThird", "preNotificationMaghrib", "preNotificationSunrise",
+        "shortAdhanAsr", "shortAdhanDhuhr", "shortAdhanFajr", "shortAdhanIsha",
+        "shortAdhanMaghrib", "showDuha", "showIslamicMidnight", "showLastThird",
+        "showLocationAlert", "showNotificationAlert", "showPrayerInfo", "showSkyScene",
+        "showSkyView", "skyCountdownStyle", "skyFillsAdhanTab", "skyGradients",
+        "skySceneStyle", "skyShowsWeather", "switchHijriDateAtMaghrib", "travelAutomatic",
+        "travelTurnOffAutomatic", "travelTurnOnAutomatic", "travelingIntroNotified", "travelingMode",
+        "travelingModeExplained", "travelingModeOnSince", "travelingShowFullPrayers",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -864,6 +864,13 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
     }
     #endif
 
+    #if HAS_ADHAN
+    var prayerNameMarks: Bool {
+        get { Settings.shared.prayerNameMarks }
+        set { Settings.shared.prayerNameMarks = newValue }
+    }
+    #endif
+
     #if HAS_ADHAN && HAS_ADHAN
     var prayerNotificationEndTimes: Bool {
         get { Settings.shared.prayerNotificationEndTimes }
@@ -1246,20 +1253,20 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         "mushafPageLanguage", "mushafTwoPageSpread", "qiraatComparisonMode", "quranArabicScriptStyle",
         "quranPageMode", "quranSortDirection", "quranSortMode", "quranTestModeEndsOnLeave",
         "quranTestModeHides", "quranTestModeOn", "quranTestModeReveals", "quranTestModeRevealsRecited",
-        "quranTranslationID", "quranTranslationStamp", "quranWaslSign", "reciteType",
-        "reciter", "reciterId", "removeArabicDots", "riwayahTajweedHiddenRules",
-        "saveLastListenedAyah", "saveLastListenedSurah", "saveLastReadAyah", "searchForSurahs",
-        "shareShowAyahInformation", "shareShowSurahInformation", "showArabicText", "showAyahOfTheDay",
-        "showBookmarks", "showEnglishMustafa", "showEnglishSaheeh", "showFavorites",
-        "showFullSurahRow", "showMuqattaatHelper", "showOtherQiraatReciters", "showPageJuzDividers",
-        "showSimilarAyahCounts", "showTajweedBareNuunMeem", "showTajweedColors", "showTajweedGeneralGhunnah",
-        "showTajweedHamzatWaslSilent", "showTajweedIdghamBiGhunnahHeavy", "showTajweedIdghamBilaGhunnah", "showTajweedIkhfaa",
-        "showTajweedIqlab", "showTajweedLamShamsiyah", "showTajweedMadd246", "showTajweedMaddConnected",
-        "showTajweedMaddNatural2", "showTajweedMaddNaturalMiniature", "showTajweedMaddNecessary6", "showTajweedMaddSeparated",
-        "showTajweedQalqalah", "showTajweedSukoonJazm", "showTajweedTafkhim", "showTransliteration",
-        "showWordOfTheDay", "tajweedCustomColors", "translationVoiceArabicFirst", "translationVoiceID",
-        "useFontArabic", "westernAyahNumbers", "wordByWordInline", "wordByWordInlineTranslation",
-        "wordByWordInlineTransliteration", "wordByWordMeanings",
+        "quranTranslationID", "quranTranslationStamp", "quranWaslSign", "readerSearchOnTop",
+        "reciteType", "reciter", "reciterId", "removeArabicDots",
+        "riwayahTajweedHiddenRules", "saveLastListenedAyah", "saveLastListenedSurah", "saveLastReadAyah",
+        "searchForSurahs", "shareShowAyahInformation", "shareShowSurahInformation", "showArabicText",
+        "showAyahOfTheDay", "showBookmarks", "showEnglishMustafa", "showEnglishSaheeh",
+        "showFavorites", "showFullSurahRow", "showMuqattaatHelper", "showOtherQiraatReciters",
+        "showPageJuzDividers", "showSimilarAyahCounts", "showTajweedBareNuunMeem", "showTajweedColors",
+        "showTajweedGeneralGhunnah", "showTajweedHamzatWaslSilent", "showTajweedIdghamBiGhunnahHeavy", "showTajweedIdghamBilaGhunnah",
+        "showTajweedIkhfaa", "showTajweedIqlab", "showTajweedLamShamsiyah", "showTajweedMadd246",
+        "showTajweedMaddConnected", "showTajweedMaddNatural2", "showTajweedMaddNaturalMiniature", "showTajweedMaddNecessary6",
+        "showTajweedMaddSeparated", "showTajweedQalqalah", "showTajweedSukoonJazm", "showTajweedTafkhim",
+        "showTransliteration", "showWordOfTheDay", "tajweedCustomColors", "translationVoiceArabicFirst",
+        "translationVoiceID", "useFontArabic", "westernAyahNumbers", "wordByWordInline",
+        "wordByWordInlineTranslation", "wordByWordInlineTransliteration", "wordByWordMeanings",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1474,6 +1481,11 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
     var quranTranslationStamp: String {
         get { Settings.shared.quranTranslationStamp }
         set { Settings.shared.quranTranslationStamp = newValue }
+    }
+
+    var readerSearchOnTop: Bool {
+        get { Settings.shared.readerSearchOnTop }
+        set { Settings.shared.readerSearchOnTop = newValue }
     }
 
     var reciteType: String {

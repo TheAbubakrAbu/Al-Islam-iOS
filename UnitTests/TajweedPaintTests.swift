@@ -268,7 +268,7 @@ final class TajweedPaintTests: XCTestCase {
         let meem = try rule(on: "\u{0647}\u{064F}\u{0645}", letterAt: 2)
         XCTAssertEqual(meem.category, .iqlaab)
         XCTAssertEqual(meem.alias, .ikhfaaShafawi)
-        XCTAssertEqual(meem.transliteration, "Ikhfaa Shafawi")
+        XCTAssertEqual(meem.transliteration, "Ikhfāʾ Shafawī")
     }
 
     /// J11: three small misses.
@@ -524,6 +524,29 @@ final class TajweedPaintTests: XCTestCase {
         }
     }
 
+    /// The letters the faces draw joined are glyphs of their own, so each can show its own color: the laam, the
+    /// hamza and the alif of ٱلۡأٓخِرَةِ and the small alif of ءَٰ in KFGQPC HAFS, and the joined pairs of KFGQPC Warsh
+    /// (خَيۡرٞ, إِنِّيَ, شَيۡءٖ, لَا), 2,427 letters of the other readings that hid or spread a color until 2026-12-24.
+    func testJoinedLettersAreGlyphsOfTheirOwn() throws {
+        let hafs = [Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName]
+        let words: [(fonts: [String], word: String, starts: Set<Int>)] = [
+            (hafs, "\u{0671}\u{0644}\u{06E1}\u{0623}\u{0653}\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}", [1, 3, 4]),
+            (hafs, "\u{0644}\u{0650}\u{0623}\u{0653}\u{062F}\u{064E}\u{0645}\u{064E}", [0, 2, 3]),
+            (hafs, "\u{0633}\u{064E}\u{0648}\u{06E1}\u{0621}\u{064E}\u{0670}\u{062A}\u{0650}\u{0647}\u{0650}\u{0645}\u{064E}\u{0627}", [4, 6]),
+            ([Settings.warshUthmaniFontName], "\u{062E}\u{064E}\u{064A}\u{06E1}\u{0631}\u{065E}", [2, 4]),
+            ([Settings.warshUthmaniFontName], "\u{0625}\u{0650}\u{0646}\u{0651}\u{0650}\u{064A}\u{064E}", [2, 5]),
+            ([Settings.warshUthmaniFontName], "\u{0634}\u{064E}\u{064A}\u{06E1}\u{0621}\u{0656}", [0, 2]),
+            ([Settings.warshUthmaniFontName], "\u{0648}\u{064E}\u{0644}\u{064E}\u{0627}", [2, 4])
+        ]
+        for (fonts, word, wanted) in words {
+            for name in fonts {
+                XCTAssertNotNil(UIFont(name: name, size: 40), name)
+                let starts = FontGlyphs.starts(word: word, fontName: name)
+                XCTAssertTrue(Set(starts).isSuperset(of: wanted), "\(name) \(word): \(starts)")
+            }
+        }
+    }
+
     /// A glyph shows only its first character's colour, so a rule painted on a later character of a
     /// ligature never showed (the madd inside the lam-alif of ٱلۡأٓخِرَةِ, the alif of بِـَٔا). Where the
     /// glyph's first character is plain, the whole glyph now takes that rule's colour; where it has a rule
@@ -552,8 +575,13 @@ final class TajweedPaintTests: XCTestCase {
             return rgba(NSAttributedString(styled).attribute(.foregroundColor, at: start + offset, effectiveRange: nil) as? UIColor)
         }
         let madd = rgba(UIColor(TajweedLegendCategory.maddNatural.color))
-        // ٱلۡأٓخِرَةِ: the laam of the lam-alif glyph carries the madd of its alif
-        XCTAssertEqual(try drawn(2, 4, at: [0x0644, 0x06E1, 0x0623, 0x0653], offset: 0), madd, "2:4: the lam-alif does not show its madd")
+        // ٱلۡأٓخِرَةِ: the laam, the hamza and the alif are glyphs of their own, and only the alif (the madd sign's
+        // character) shows the madd (Abu, 2026-12-24; the whole lam-alif was gold before)
+        let laamMaddSeat: [UInt16] = [0x0644, 0x06E1, 0x0623, 0x0653]
+        let plainLetter = rgba(UIColor.label)
+        XCTAssertEqual(try drawn(2, 4, at: laamMaddSeat, offset: 0), plainLetter, "2:4: the laam took the madd of its alif")
+        XCTAssertEqual(try drawn(2, 4, at: laamMaddSeat, offset: 2), plainLetter, "2:4: the hamza took the madd of its alif")
+        XCTAssertEqual(try drawn(2, 4, at: laamMaddSeat, offset: 3), madd, "2:4: the alif does not show its madd")
         // بِـَٔايَٰتِنَآ: no longer one glyph (the bake left the face 2026-10-31), so the alif shows its madd
         // and the baa stays plain instead of turning gold with it
         let biHamzaAlif: [UInt16] = [0x0628, 0x0650, 0x0640, 0x0654, 0x064E, 0x0627]

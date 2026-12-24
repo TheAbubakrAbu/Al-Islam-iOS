@@ -18,6 +18,8 @@ func load(_ path: String) -> CTFont {
 }
 
 let args = CommandLine.arguments
+/// For a face whose small meems were never cut (Warsh.ttf): only a meem that lost its glyph fails.
+let meemsAsBefore = args.contains("--meems-as-before")
 let before = load(args[1]), after = load(args[2])
 let words = try! String(contentsOfFile: args[3], encoding: .utf8).split(separator: "\n").map(String.init)
 
@@ -64,14 +66,14 @@ for word in words {
     let width = Int(widthA.rounded(.up)) + 96
     let pa = pixels(a, width: width), pb = pixels(b, width: width)
     var differing = 0, largest = 0
-    for i in 0..<pa.count where pa[i] != pb[i] {
+    for i in 0..<pa.count where abs(Int(pa[i]) - Int(pb[i])) > 8 {
         differing += 1
         largest = max(largest, abs(Int(pa[i]) - Int(pb[i])))
     }
     if differing > 0 { changedWords += 1 }
     worstPixel = max(worstPixel, largest)
-    // Coverage summed at a shared edge differs by a few grey levels on a handful of pixels; a meem
-    // out of place moves hundreds of pixels by up to the full 255.
+    // Coverage summed where two parts overlap differs by some grey levels on a handful of pixels; a part
+    // out of place moves hundreds of pixels by up to the full 255. Under 9 levels is not counted.
     if differing > 40 || largest > 96 { problems.append("\(differing) pixels differ, up to \(largest)") }
 
     let units = Array(word.utf16)
@@ -84,7 +86,7 @@ for word in words {
         } else if i > 0 && units[i - 1] == 0x0650 && startsB.contains(i - 1) {
             withKasra += 1
         } else {
-            problems.append("meem at \(i) shares a glyph")
+            if startsA.contains(i) || !meemsAsBefore { problems.append("meem at \(i) shares a glyph") }
         }
     }
     if !problems.isEmpty {

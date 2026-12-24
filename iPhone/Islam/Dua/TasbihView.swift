@@ -513,7 +513,7 @@ struct TasbihView: View {
                 // A reader can hide the numbers here and keep them in Your Progress.
                 if islamSettings.showTasbihStats {
                     statsSection
-                    InPicturesSection {
+                    InPicturesSection(warm: { await TasbihPicturesView.warm() }) {
                         NavigationLink(destination: LazyDestination { TasbihPicturesView() }) {
                             PictureDoorLabel(title: String(localized: "Your Dhikr in Pictures"),
                                              caption: String(localized: "Your string of beads, your year day by day, and what you say most")) { NecklacePlate() }

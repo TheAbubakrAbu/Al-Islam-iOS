@@ -106,14 +106,17 @@ struct TabDoorCapsule: Identifiable {
     let systemImage: String
     /// The symbol's color; nil is the accent.
     var tint: Color?
+    /// Why the door leads nowhere now ("Already open"): the capsule is greyed and VoiceOver says it.
+    var closed: String?
     let action: () -> Void
 
     var id: String { title }
 
-    init(_ title: String, systemImage: String, tint: Color? = nil, action: @escaping () -> Void) {
+    init(_ title: String, systemImage: String, tint: Color? = nil, closed: String? = nil, action: @escaping () -> Void) {
         self.title = title
         self.systemImage = systemImage
         self.tint = tint
+        self.closed = closed
         self.action = action
     }
 }
@@ -255,6 +258,9 @@ private struct TabDoorCapsuleButton: View {
         }
         .buttonStyle(.plain)
         .pointerHighlight(Capsule())
+        .disabled(door.closed != nil)
+        .opacity(door.closed == nil ? 1 : 0.55)
+        .accessibilityHint(door.closed ?? "")
     }
 }
 

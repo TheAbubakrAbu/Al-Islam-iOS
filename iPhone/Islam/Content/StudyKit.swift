@@ -636,7 +636,7 @@ struct StudyHintChip: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
                 .frame(maxHeight: fillsRow ? .infinity : nil)
-                .background(Capsule().fill(accent.opacity(0.12)))
+                .background(ChipShape(.caption).fill(accent.opacity(0.12)))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

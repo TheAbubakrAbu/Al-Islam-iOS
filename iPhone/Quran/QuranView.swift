@@ -531,6 +531,8 @@ struct QuranView: View {
     enum SummaryLineKind: String {
         case reading, listenedSurah, listenedAyah, ayahOfTheDay
     }
+    /// The summary's item with its text and buttons out, for this visit (`SummaryItem`).
+    @State private var summaryFocus: SummaryLineKind?
     #endif
     @State private var searchTextAtFocusStart = ""
     @State private var lastSavedSearchQuery = ""
@@ -3315,16 +3317,9 @@ struct QuranView: View {
     /// the shuffle. On the summary line's hold and on today's row of its history.
     @ViewBuilder
     private func ayahOfTheDayMenuItems(surah: Surah, ayah: Ayah) -> some View {
-        let isBookmarked = settings.isBookmarked(surah: surah.id, ayah: ayah.id)
-        MenuRow("\(surah.displayName) \(surah.id):\(ayah.id)") {
-            MenuRowToggle(String(localized: "Bookmark"), systemImage: isBookmarked ? "bookmark.fill" : "bookmark",
-                          isOn: isBookmarked, columns: 2) {
-                settings.toggleBookmarkOrConfirm(surah: surah.id, ayah: ayah.id)
-            }
-            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc", columns: 2) {
-                ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah.id, ayahNumber: ayah.id, settings: settings, quranData: quranData)
-            }
-        }
+        summaryAyahRow(surah: surah, ayah: ayah)
+
+        summaryHistoryButton
 
         Button(role: .destructive) {
             settings.hapticFeedback()
@@ -3363,6 +3358,8 @@ struct QuranView: View {
             lastListenedAyah: settings.saveLastListenedAyah && !listenedHidden ? lastListenedAyahPair : nil,
             lastListenedSurah: lastListened.flatMap { last in quranData.surah(last.surahNumber).map { (surah: $0, last: last) } }
         )
+        // The item in focus: the one tapped last while it is still here, else the first.
+        let focused = entries.first { $0.kind == summaryFocus }?.kind ?? entries.first?.kind
         // The tab's doors, as capsules at the foot of the section (`summaryDoorCapsules`), after its
         // Tutorial and About (`TabCapsuleRow`).
         let doors = summaryDoorCapsules()
@@ -3383,7 +3380,7 @@ struct QuranView: View {
                             if index > 0 {
                                 SummaryLineDivider()
                             }
-                            summaryLine(entry)
+                            summaryLine(entry, focused: focused)
                         }
                     }
                     // A whole number of points tall, hairlines and all, so the row is exactly as
@@ -3416,64 +3413,134 @@ struct QuranView: View {
         }
     }
 
-    /// One summary line: the item's name and reference, the play button before the last listened
-    /// surah's name, and under the Ayah of the Day its verse. A tap opens the ayah (or the surah).
-    private func summaryLine(_ entry: SummaryEntry) -> some View {
-        let reference = entry.ayah.map { "\(entry.surah.displayName) \(entry.surah.id):\($0.id)" } ?? entry.surah.displayName
-        return Group {
-            if entry.kind == .ayahOfTheDay, let ayah = entry.ayah {
-                // The Hadith of the Day's line, to the letter (2026-12-13): a tap opens the ayah, a
-                // hold opens its own menu (Hide for Today, Delete Forever, Bookmark, Shuffle). A
-                // `GridTileMenu`, not a `contextMenu`: every line shares ONE List row, and a context
-                // menu would lift them all. Until now these items lived only on a card row (`AyahOfTheDayRow`,
-                // deleted then) that nothing showed, so the Quran tab had no way to hide the ayah.
-                GridTileMenu(primaryAction: {
-                    settings.hapticFeedback()
-                    push(surahID: entry.surah.id, ayahID: ayah.id)
-                }) {
-                    ayahOfTheDayMenuItems(surah: entry.surah, ayah: ayah)
-                } label: {
-                    SummaryLineLabel(
-                        title: entry.title,
-                        icon: entry.icon,
-                        reference: reference,
-                        hasDetail: true,
-                        keepsExpanderSlot: false,
-                        chip: settings.adhanChip(entry.ink),
-                        accessory: { EmptyView() },
-                        detail: { SummaryVerseLines(surah: entry.surah, ayah: ayah) }
-                    )
+    /// One item of the summary (`SummaryItem`), its play button and its ⋯ menu.
+    private func summaryLine(_ entry: SummaryEntry, focused: SummaryLineKind?) -> some View {
+        SummaryItem(
+            id: entry.kind.rawValue,
+            title: entry.title,
+            icon: entry.icon,
+            reference: entry.ayah.map { "\(entry.surah.displayName) \(entry.surah.id):\($0.id)" } ?? entry.surah.displayName,
+            chip: settings.adhanChip(entry.ink),
+            isFocused: focused == entry.kind,
+            keepsDetail: entry.kind == .ayahOfTheDay,
+            focus: { summaryFocus = entry.kind },
+            open: { push(surahID: entry.surah.id, ayahID: entry.ayah?.id) },
+            playButton: {
+                // One ayah's audio is Hafs-numbered; a whole surah's is not (`SurahPlaybackMenuItems`).
+                if entry.ayah == nil || settings.isHafsDisplay {
+                    SummaryQuranPlayButton { playSummary(entry) }
                 }
-                .confirmationDialog("Are you sure?", isPresented: $confirmDeleteAyahOfTheDayForever, titleVisibility: .visible) {
-                    Button("Remove Permanently", role: .destructive) {
-                        settings.hapticFeedback()
-                        withAnimation { settings.showAyahOfTheDay = false }
-                    }
-                    Button("Cancel") {}
-                } message: {
-                    Text("You can re-enable Ayah of the Day later in Quran Settings.")
+            },
+            menu: { summaryMenuItems(entry) },
+            detail: {
+                if let ayah = entry.ayah {
+                    SummaryVerseLines(surah: entry.surah, ayah: ayah)
+                } else if let last = entry.lastListened {
+                    SummaryListeningLines(last: last)
                 }
-            } else {
-                SummaryLine(
-                    title: entry.title,
-                    icon: entry.icon,
-                    reference: reference,
-                    keepsExpanderSlot: false,
-                    chip: settings.adhanChip(entry.ink),
-                    onTap: { push(surahID: entry.surah.id, ayahID: entry.ayah?.id) },
-                    accessory: {
-                        if let last = entry.lastListened {
-                            SummarySurahPlayButton(surah: entry.surah, lastListenedSurah: last)
-                        }
-                    },
-                    detail: { EmptyView() }
-                )
             }
-        }
+        )
+        .modifier(DeleteAyahOfTheDayDialog(isPresented: entry.kind == .ayahOfTheDay ? $confirmDeleteAyahOfTheDayForever : .constant(false)))
         // What the line names changing (a new last read, a shuffled Ayah of the Day) cross-fades.
         .animation(.easeInOut, value: entry.surah.id * 1000 + (entry.ayah?.id ?? 0))
-        // "summaryLine.reading", "summaryLine.ayahOfTheDay", ...: what the UI tests find a line by.
-        .accessibilityIdentifier("summaryLine.\(entry.kind.rawValue)")
+    }
+
+    /// Play: the surah from where the listening stopped, the day's ayah alone, and from any other ayah on to the
+    /// surah's end.
+    private func playSummary(_ entry: SummaryEntry) {
+        if let last = entry.lastListened {
+            quranPlayer.playSurah(surahNumber: last.surahNumber, surahName: last.surahName, certainReciter: true)
+        } else if let ayah = entry.ayah {
+            quranPlayer.playAyah(surahNumber: entry.surah.id, ayahNumber: ayah.id,
+                                 continueRecitation: entry.kind != .ayahOfTheDay)
+        }
+    }
+
+    /// An item's ⋯, and the hold on its line: what can be done with it, the rest of its kind in History, and the way to
+    /// take it off the summary.
+    @ViewBuilder
+    private func summaryMenuItems(_ entry: SummaryEntry) -> some View {
+        if entry.kind == .ayahOfTheDay, let ayah = entry.ayah {
+            ayahOfTheDayMenuItems(surah: entry.surah, ayah: ayah)
+        } else {
+            if let ayah = entry.ayah {
+                summaryAyahRow(surah: entry.surah, ayah: ayah)
+
+                if settings.isHafsDisplay {
+                    Menu {
+                        ayahPlayFromMenuItems(surah: entry.surah.id, ayah: ayah.id, settings: settings, quranPlayer: quranPlayer)
+                    } label: {
+                        Label("Play From Ayah", systemImage: "play.circle.fill")
+                    }
+                }
+            } else {
+                Button {
+                    settings.hapticFeedback()
+                    quranPlayer.playSurah(surahNumber: entry.surah.id, surahName: entry.surah.nameTransliteration)
+                } label: {
+                    Label("Play from Beginning", systemImage: "memories")
+                }
+            }
+
+            summaryHistoryButton
+
+            Divider()
+
+            Button(role: .destructive) {
+                settings.hapticFeedback()
+                withAnimation(.easeInOut) {
+                    switch entry.kind {
+                    case .listenedSurah: settings.lastListenedSurah = nil
+                    case .listenedAyah: settings.lastListenedAyah = nil
+                    default:
+                        settings.lastReadSurah = 0
+                        settings.lastReadAyah = 0
+                    }
+                }
+            } label: {
+                Label("Remove", systemImage: "minus.circle")
+            }
+        }
+    }
+
+    private var summaryHistoryButton: some View {
+        Button {
+            settings.hapticFeedback()
+            raiseSummaryDoor(.history)
+        } label: {
+            Label("History", systemImage: "clock.arrow.circlepath")
+        }
+    }
+
+    /// Bookmark and Copy, the row every ayah menu opens on.
+    private func summaryAyahRow(surah: Surah, ayah: Ayah) -> some View {
+        let isBookmarked = settings.isBookmarked(surah: surah.id, ayah: ayah.id)
+        return MenuRow("\(surah.displayName) \(surah.id):\(ayah.id)") {
+            MenuRowToggle(String(localized: "Bookmark"), systemImage: isBookmarked ? "bookmark.fill" : "bookmark",
+                          isOn: isBookmarked, columns: 2) {
+                settings.toggleBookmarkOrConfirm(surah: surah.id, ayah: ayah.id)
+            }
+            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc", columns: 2) {
+                ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah.id, ayahNumber: ayah.id, settings: settings, quranData: quranData)
+            }
+        }
+    }
+
+    /// "Delete Forever" on the Ayah of the Day asks first.
+    private struct DeleteAyahOfTheDayDialog: ViewModifier {
+        @Binding var isPresented: Bool
+
+        func body(content: Content) -> some View {
+            content.confirmationDialog("Are you sure?", isPresented: $isPresented, titleVisibility: .visible) {
+                Button("Remove Permanently", role: .destructive) {
+                    Settings.shared.hapticFeedback()
+                    withAnimation { Settings.shared.showAyahOfTheDay = false }
+                }
+                Button("Cancel") {}
+            } message: {
+                Text("You can re-enable Ayah of the Day later in Quran Settings.")
+            }
+        }
     }
 
     /// One item of YOUR SUMMARY, resolved for its line (`summaryLine`).
@@ -4720,7 +4787,12 @@ struct QuranView: View {
                     searchText: $searchText,
                     scrollToSurahID: $scrollToSurahID
                 )
-                .leftSwipeActions(surah: surah.id, favoriteSurahs: context.favoriteSurahs)
+                .leftSwipeActions(surah: surah.id, favoriteSurahs: context.favoriteSurahs, scrollDown: {
+                    // As the menu's Scroll To Surah: no slide, the whole list has yet to come back.
+                    searchText = ""
+                    scrollToSurahID = surah.id
+                    endEditing()
+                })
                 #if os(iOS)
                 .contextMenu {
                     SurahContextMenu(

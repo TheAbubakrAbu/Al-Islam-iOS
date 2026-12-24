@@ -845,7 +845,7 @@ struct QuranRevealedPillarView: View {
             .chain([
                 ArticleChainLink("Allah", "It is from Him: the very speech of Allah"),
                 ArticleChainLink("Jibrīl", "The Trustworthy Spirit, the angel who brought it down"),
-                ArticleChainLink("Muhammad ﷺ", "It came down upon his heart, and he only conveyed it"),
+                ArticleChainLink("Muḥammad ﷺ", "It came down upon his heart, and he only conveyed it"),
             ], caption: "The three things the Quran says about itself every time"),
             .markdown("So the Quran is not a book **about** revelation, written by a man. It presents itself, line after line, as the very speech of Allah, delivered to the Prophet word for word, and the Prophet only as the one who conveyed it. The rest of this page asks whether that claim holds: first from the Quran alone, then from the Sunnah."),
             .callout("The Quran’s proofs are not “believe it because it says so.” Each one points to something outside the page that anyone can test: the man’s own life, a challenge that is still open, events that came true, and a text that can be searched for contradiction.", title: "Not a circle", icon: "arrow.triangle.2.circlepath"),
@@ -1025,7 +1025,7 @@ struct QuranRevealedPillarView: View {
         ArticleSection("JIBRĪL REVIEWED IT WITH HIM", only: .long, [
             .text("Every Ramaḍān the angel who brought it went over it with him, and in his final year twice:"),
             .hadith("bukhari:4998", cite: "Ṣaḥīḥ al-Bukhārī 4998", arabic: 17...35, english: [0...27]),
-            .markdown("This is **al-ʿarḍah al-ākhirah (العَرضَة الأَخِيرَة)**, the final review: the Quran as it stood when the revelation was complete, the text the Companions then gathered into the Muṣḥaf."),
+            .markdown("This is **al-ʿarḍah al-akhīrah (العَرضَة الأَخِيرَة)**, the final review: the Quran as it stood when the revelation was complete, the text the Companions then gathered into the Muṣḥaf."),
             .door(.article("CompileView")),
         ]),
         ArticleSection("HIS OWN WORDS ABOUT IT", [
@@ -1083,7 +1083,7 @@ struct QuranRevealedPillarView: View {
             .markdown("**An-Nabī al-Ummī (النَّبِيّ الأُمِّيّ)**: the unlettered prophet, from **umm**, mother: one who remains, in reading and writing, as his mother bore him. It is a sign of his prophethood, not a flaw, because it closes the door to the claim that he copied his book (Quran 7:157, 29:48)."),
             .markdown("**At-Taḥaddī (التَّحَدِّي)**: the challenge: Allah’s demand that the deniers produce a book, then ten sūrahs, then one sūrah like the Quran (Quran 52:34, 11:13, 2:23)."),
             .markdown("**Iʿjāz (إِعجَاز)**: from **ع-ج-ز**, to be unable: the Quran’s rendering every opponent unable to meet that challenge. What does this to people is called a **muʿjizah (مُعجِزَة)**, a miracle."),
-            .markdown("**Al-ʿArḍah al-Ākhirah (العَرضَة الأَخِيرَة)**: the final review, from **ʿaraḍa**, to present: Jibrīl and the Prophet going over the whole Quran together twice in his last Ramaḍān (Ṣaḥīḥ al-Bukhārī 4998)."),
+            .markdown("**Al-ʿArḍah al-Akhīrah (العَرضَة الأَخِيرَة)**: the final review, from **ʿaraḍa**, to present: Jibrīl and the Prophet going over the whole Quran together twice in his last Ramaḍān (Ṣaḥīḥ al-Bukhārī 4998)."),
         ]),
     ]
 }
@@ -3265,7 +3265,7 @@ struct QadarView: View {
                         ArticleStep("2. **Allah’s Writing, Kitābah (كِتَابَة)**: All things are written in **Al-Lawḥ Al-Maḥfūẓ (اللَّوح المَحفُوظ)**, the Preserved Tablet, where every event, action, and outcome is recorded. Allah says:")
                         ScriptureQuote(quran: "22:70")
 
-                        ArticleStep("3. **Allah’s Will, Mashiah (مَشِيئَة)**: Whatever Allah wills happens, and whatever He does not will does not happen. Allah says:")
+                        ArticleStep("3. **Allah’s Will, Mashīʾah (مَشِيئَة)**: Whatever Allah wills happens, and whatever He does not will does not happen. Allah says:")
                         ScriptureQuote(quran: "81:29")
 
                         ArticleStep("4. **Allah’s Creation, Khalq (خَلق)**: Allah is the Creator of all things, including actions, circumstances, and outcomes. Allah says:")
@@ -3273,7 +3273,7 @@ struct QadarView: View {
                         ArticleTreeCard("Qadar", arabic: "قَدَر", note: "The divine decree and its four components", branches: [
                             ArticleBranch("Knowledge (ʿIlm)", arabic: "عِلم", "He knows everything that has happened, is happening, and will happen."),
                             ArticleBranch("Writing (Kitābah)", arabic: "كِتَابَة", "All things are written in Al-Lawḥ Al-Maḥfūẓ, the Preserved Tablet."),
-                            ArticleBranch("Will (Mashiah)", arabic: "مَشِيئَة", "Whatever Allah wills happens, and whatever He does not will does not happen."),
+                            ArticleBranch("Will (Mashīʾah)", arabic: "مَشِيئَة", "Whatever Allah wills happens, and whatever He does not will does not happen."),
                             ArticleBranch("Creation (Khalq)", arabic: "خَلق", "Allah is the Creator of all things, including actions, circumstances, and outcomes."),
                         ])
                     }
@@ -3307,13 +3307,13 @@ struct QadarView: View {
                         ArticleParagraph(verbatim: "Scholars identify four essential components of Qadar:")
                         ArticleStep("1. **Allah’s Knowledge, ʿIlm (عِلم)**: He knows everything that has happened, is happening, and will happen.")
                         ArticleStep("2. **Allah’s Writing, Kitābah (كِتَابَة)**: All things are written in **Al-Lawḥ Al-Maḥfūẓ (اللَّوح المَحفُوظ)**, the Preserved Tablet.")
-                        ArticleStep("3. **Allah’s Will, Mashiah (مَشِيئَة)**: Whatever Allah wills happens, and whatever He does not will does not happen. Allah says:")
+                        ArticleStep("3. **Allah’s Will, Mashīʾah (مَشِيئَة)**: Whatever Allah wills happens, and whatever He does not will does not happen. Allah says:")
                         ScriptureQuote(quran: "81:29")
                         ArticleStep("4. **Allah’s Creation, Khalq (خَلق)**: Allah is the Creator of all things, including actions, circumstances, and outcomes.")
                         ArticleTreeCard("Qadar", arabic: "قَدَر", note: "The divine decree and its four components", branches: [
                             ArticleBranch("Knowledge (ʿIlm)", arabic: "عِلم", "He knows everything that has happened, is happening, and will happen."),
                             ArticleBranch("Writing (Kitābah)", arabic: "كِتَابَة", "All things are written in Al-Lawḥ Al-Maḥfūẓ, the Preserved Tablet."),
-                            ArticleBranch("Will (Mashiah)", arabic: "مَشِيئَة", "Whatever Allah wills happens, and whatever He does not will does not happen."),
+                            ArticleBranch("Will (Mashīʾah)", arabic: "مَشِيئَة", "Whatever Allah wills happens, and whatever He does not will does not happen."),
                             ArticleBranch("Creation (Khalq)", arabic: "خَلق", "Allah is the Creator of all things, including actions, circumstances, and outcomes."),
                         ])
                     }

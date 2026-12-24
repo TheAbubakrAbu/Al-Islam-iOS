@@ -50,16 +50,21 @@ Built 2026-12-22, for everyone, after a trial of two versions beside the old tab
 - **Fewer marks**: a star only on a favorite surah (the hold menu adds one), no count and no shuffle beside SURAHS, no + at the end of a summary line. What the + unfolded is the History door's page. Random Surah and Today are in the ⋯ menu.
 - **Color**: the ⋯, the gear and the juz numbers are neutral. The doors wear the Adhan tab's colors by kind: Stats gold, History night blue, Topics green, Planner coral.
 
-The Hadith tab's summary still has its +, its Today pill and its outline stars. They go the same way when that tab has its turn.
+**A tap on a summary line gives it the focus** (2026-12-23), in the Quran and the Hadith tab: its text opens under it with Open, Play and ⋯, and a second tap opens it ("have that take focus not open it then have an open button and a play and ellipses button"). The first build had them as wide buttons ("wayyy too big"); they are the small pills of the section headers. The Hadith tab's + and Today pill went with it (Today is in its ⋯ menu); its outline stars and count wait for that tab's turn.
 
 ## The calm readers
 
-Version B of the trial below went to everyone on 2026-12-23, and Abu changed it the same day. What the readers are now:
+Version B of the trial below went to everyone on 2026-12-23, and Abu changed it twice the same day. What the readers are now:
 
-- **The two readers look the same.** Top: back, the surah, the gear. A strip under the title: the page, the juz, and the qiraah when another one is being read or comparison is on. Bottom: Legend, the search field, play.
-- **How it came about.** He found the round buttons "chopped" (a word under the symbol ran into the circle), page mode "uneven one button on right two in left", and missed the name's meaning, the length and the place. Claude built three options (A, B, C). He asked for "a mix of a and c": C's list with the revelation sign, the book button gone into the title's menu, and the qiraah somewhere better than over the search. Of search at the top he said "it's annoying to go all the way up", so it stays at the bottom on pages too.
-- **The strip costs the page about 37 pt.** On an iPhone 17 Pro the text keeps its size and the lines stand a little closer. A phone held sideways has the place in the bottom row instead.
-- **An ayah's menu** has Play This, Custom Range and Word by Word in one row ("we need play this and custom range at least").
+- **The two readers look the same.** Top: back, the surah, search, the gear, and nothing under them. Bottom: Legend, the page and the juz (with the qiraah when another one is being read or comparison is on), play. Search opens over the keyboard and takes the bottom row until its ✕.
+- **The second change.** He asked for "the old model we had that i liked where search is top right next to settings", the place at the bottom and no banner, with a Reddit screen as the picture, and "a button to switch between the two and I'll test". The switch is in the surah's menu: Reading Options, Search Button, At the Top or At the Bottom (`readerSearchOnTop`). At the Bottom is the first build: the field always in the bottom row, the place a strip under the title. When he has chosen, the other one goes. A book button came back for an hour and left again ("maybe no book and make the buttons separate instead of one").
+- **▶ is back on every ayah of the list**, beside its ⋯; a hold on it opens Custom Range.
+- **Each place has a small ring** and a pair of small arrows, so it is clear it can be tapped; the surah's name has an arrow for the same reason. They wear the tab's color.
+- **The play menu** is one flat list. "Other Options" is gone.
+- **Folding the page's controls away** (the small arrow over the tab bar) makes the text about 7% larger and hides search, the Legend and play. Claude suggests removing it; Abu has not answered yet.
+- **How it came about.** He found the round buttons "chopped" (a word under the symbol ran into the circle), page mode "uneven one button on right two in left", and missed the name's meaning, the length and the place. Claude built three options (A, B, C). He asked for "a mix of a and c": C's list with the revelation sign, the book button gone into the title's menu, and the qiraah somewhere better than over the search. Of search at the top he said "it's annoying to go all the way up", so the first build kept it at the bottom.
+- **The strip costs the page about 37 pt** where the search is kept at the bottom. A phone held sideways has the place in the bottom row either way.
+- **An ayah's menu** has Play This, Range and By Word in one row ("we need play this and custom range at least").
 - **Test Mode** has a line of its own in the surah's menu, in both readers. The first build had it inside Reading Options: "Test mode shouldn't be hidden". Simple Mode no longer hides it either.
 
 The rest of this section is the trial Version B came from. "Today" in it means the readers before it, and its room figures are from before the strip.

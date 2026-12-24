@@ -658,7 +658,7 @@ struct ArticleEtymologyCard: View {
             }
             .padding(.vertical, 5)
             .padding(.horizontal, 10)
-            .background(Capsule().fill(accent.opacity(0.12)))
+            .background(ChipShape(.caption).fill(accent.opacity(0.12)))
             .accessibilityElement(children: .combine)
 
             Text(coreMeaning)
@@ -1474,7 +1474,7 @@ private struct QiraatReadingsCardBody: View {
                 .foregroundColor(accent)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 2)
-                .background(Capsule().strokeBorder(accent.opacity(0.5), lineWidth: 1))
+                .background(ChipShape(.caption2).strokeBorder(accent.opacity(0.5), lineWidth: 1))
                 .opacity(isHafs ? 1 : 0)
                 .accessibilityHidden(!isHafs)
 
@@ -1757,7 +1757,7 @@ struct HadithGradeLadder: View {
                 .foregroundColor(verdict.color)
                 .padding(.vertical, 3)
                 .padding(.horizontal, 8)
-                .background(Capsule().fill(verdict.color.opacity(0.14)))
+                .background(ChipShape(.caption).fill(verdict.color.opacity(0.14)))
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(alignment: .top, spacing: 10) {
@@ -1994,14 +1994,20 @@ struct ResourceHeroStat: Hashable {
 /// beginning headers is annoying we don't need that. Just keep the info short and don't have that
 /// button"): the eyebrow, the headline, the figures and the strip are the whole card. VoiceOver still
 /// hears the sentence, as the card's hint.
+///
+/// A page that keeps its explanation at its foot says so on the card since 2026-12-23 (`learnMore(_:)`,
+/// Abu: "a button at the top graphics saying learn more and it scrolls down to the bottom").
 struct ResourceHero<Footer: View>: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// An English article page (`englishArticle()`): outside English, the card opens by saying so.
     @Environment(\.isEnglishArticle) private var isEnglishArticle
     /// What the card leaves out. `.none` by default: an article's, a lesson's or a tool's card whose
     /// sentence is the page's own opening or its instructions stays whole.
     private(set) var fold: ResourceHeroFold = .none
     private(set) var showsWatermark = true
+    /// Learn More's scroll, on a page with an explanation at its foot (`learnMore(_:)`).
+    private(set) var openInfo: (() -> Void)?
 
     let eyebrow: String
     let systemImage: String
@@ -2092,6 +2098,14 @@ struct ResourceHero<Footer: View>: View {
         return copy
     }
 
+    /// The same card with Learn More beside its eyebrow, for a page whose explanation follows its list:
+    /// it scrolls to the row marked `heroInfo()`.
+    func learnMore(_ proxy: ScrollViewProxy) -> ResourceHero {
+        var copy = self
+        copy.openInfo = { proxy.scrollToHeroInfo() }
+        return copy
+    }
+
     private var foldsMessage: Bool { fold != .none && !message.isEmpty }
 
     private var messageText: some View {
@@ -2116,6 +2130,10 @@ struct ResourceHero<Footer: View>: View {
                     // sizes "THE FOUNDATIONS" read "THE FOUNDATI..." (2026-10-04). It shrinks first.
                     .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
+                if let openInfo, !dynamicTypeSize.isAccessibilitySize {
+                    Spacer(minLength: 8)
+                    HeroLearnMoreButton(action: openInfo)
+                }
             }
             .font(.caption.weight(.bold))
             .foregroundColor(accent)
@@ -2147,6 +2165,11 @@ struct ResourceHero<Footer: View>: View {
                 ResourceHeroStats(stats)
             }
 
+            // Beside the eyebrow there is no room for it at the accessibility sizes.
+            if let openInfo, dynamicTypeSize.isAccessibilitySize {
+                HeroLearnMoreButton(action: openInfo)
+            }
+
             footer
         }
         .padding(14)
@@ -2167,9 +2190,55 @@ struct ResourceHero<Footer: View>: View {
         )
         // One element when it is all words; a container when the footer holds buttons (the pillars,
         // the How-to steps), which VoiceOver must still reach one by one.
-        .accessibilityElement(children: Footer.self == EmptyView.self ? .combine : .contain)
+        .accessibilityElement(children: Footer.self == EmptyView.self && openInfo == nil ? .combine : .contain)
         // The sentence a folded card leaves off the screen, still said to VoiceOver.
         .accessibilityHint(foldsMessage ? Text(message.articleDisplayDigits) : Text(verbatim: ""))
+    }
+}
+
+/// Learn More on a resource's opening card: a small capsule at the end of its eyebrow line, which it makes
+/// no taller. Its 44 point target reaches into the card's padding and the headline's gap.
+struct HeroLearnMoreButton: View {
+    @Environment(\.appearance) private var appearance
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            action()
+        } label: {
+            HStack(spacing: 4) {
+                Text("Learn More")
+                Image(systemName: "chevron.down")
+                    .font(.caption2.weight(.bold))
+                    .imageScale(.small)
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(appearance.accent)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(ChipShape(.caption).fill(appearance.accent.opacity(0.16)))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .padding(.vertical, -14)
+    }
+}
+
+extension View {
+    /// The first row of a page's explanation, where its card's Learn More lands. A row and not the
+    /// section's header: a List finds a far header by a guess, and lands with it under the bar.
+    func heroInfo() -> some View { id(heroInfoID) }
+}
+
+private let heroInfoID = "heroInfo"
+
+extension ScrollViewProxy {
+    /// The explanation a little below the bar, so the heading above its first row is on the screen too.
+    fileprivate func scrollToHeroInfo() {
+        withAnimation(.easeInOut(duration: 0.45)) { scrollTo(heroInfoID, anchor: UnitPoint(x: 0.5, y: 0.12)) }
     }
 }
 

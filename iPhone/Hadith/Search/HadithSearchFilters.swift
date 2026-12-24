@@ -775,7 +775,7 @@ struct HadithSearchFilterBar: View {
     private var partMenu: some View {
         Menu {
             MenuChoiceRows(String(localized: "Search In"), choices: HadithTextPart.allCases.map {
-                MenuChoice($0, $0.title, systemImage: $0.systemImage)
+                MenuChoice($0, $0.menuTitle, systemImage: $0.systemImage)
             }, selection: filters.part) { filters.part = $0 }
         } label: {
             chipLabel(filters.part.title, systemImage: filters.part.systemImage, isOn: filters.part != .whole, isMenu: true)

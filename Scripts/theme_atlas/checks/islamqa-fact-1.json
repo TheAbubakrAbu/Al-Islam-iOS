@@ -1,0 +1,462 @@
+[
+ {
+  "theme": "marriage",
+  "section": "Her consent and her guardian",
+  "old": "The stronger view, held by most scholars, is that it is invalid without one; Hanafis differ.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "The stronger view, held by most scholars, is that it is invalid; marriages made under Hanafi rulings stand.",
+    "refs": [],
+    "src": [
+     "227698",
+     "254835"
+    ]
+   }
+  ],
+  "why": "A condition is left out: a couple married the Hanafi way would think they are not married. 227698: 'The same applies in the case of one who gets married without the presence of the girl's guardian, believing that this is valid ... Therefore it is to be ruled valid.' 214343 says such a marriage is not annulled. Needs the shortened sentence before it (next entry) to stay at 64 words."
+ },
+ {
+  "theme": "marriage",
+  "section": "Her consent and her guardian",
+  "old": "He also said there is no marriage without the permission of a guardian.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "He also said there is no marriage without a guardian's permission.",
+    "refs": [
+     "Sunan Abi Dawud 2085"
+    ],
+    "src": []
+   }
+  ],
+  "why": "Shortened only, to make room for the entry above."
+ },
+ {
+  "theme": "waiting-period",
+  "section": "Her home and upkeep while she waits",
+  "old": "Scholars differ on a final divorce; the stronger view gives home and upkeep only if she is pregnant.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "After a final divorce most scholars house her; the stronger view gives home and upkeep only if pregnant.",
+    "refs": [
+     "Sahih Muslim 1480l",
+     "Sunan Abi Dawud 2290"
+    ],
+    "src": [
+     "125813",
+     "264146"
+    ]
+   }
+  ],
+  "why": "Most scholars hold something else and the sentence hides it, on a matter that puts a woman out of her home. 125813 gives housing as the view of Umar, Ibn Masud, Aishah, 'the seven jurists of Madinah, Malik and Ash-Shafi`i', and accommodation with maintenance as that of 'Abu Hanifah and his companions'."
+ },
+ {
+  "theme": "marital-intimacy",
+  "section": "What to avoid, and closeness during menses",
+  "old": "During menses intercourse waits until she is pure again: the Prophet (ﷺ) said, \"Do everything except intercourse\", and had his wives wear a waist wrap.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "During menses intercourse waits until the bleeding ends and she has bathed: the Prophet (ﷺ) said, \"Do everything except intercourse\", and had his wives wear a waist wrap.",
+    "refs": [
+     "2:222",
+     "Sahih Muslim 302",
+     "Sahih al-Bukhari 302"
+    ],
+    "src": [
+     "36722"
+    ]
+   }
+  ],
+  "why": "A condition is left out that changes what a couple does. 2:222 goes on: 'And when they have purified themselves, then come to them'; 36722 gives it as 'till they are purified (from menses and have taken a bath)'. The passage words are lengthened to show it.",
+  "add_passages": [
+   {
+    "ref": "2:222",
+    "words": "And do not approach them until they are pure. And when they have purified themselves, then come to them from where Allah has ordained for you."
+   }
+  ]
+ },
+ {
+  "theme": "disbelief",
+  "section": "Deeds called disbelief, and Allah's pardon",
+  "old": "Scholars call the killing lesser disbelief, and many say the same of leaving prayer; the stronger view is that abandoning it altogether is leaving Islam, until one returns to it.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars call the killing lesser disbelief, and most say the same of leaving prayer; the stronger view is that abandoning it altogether is leaving Islam, until one returns to it.",
+    "refs": [
+     "Jami` at-Tirmidhi 2621"
+    ],
+    "src": [
+     "5208",
+     "194309"
+    ]
+   }
+  ],
+  "why": "'Many' is too weak where a person's Islam is judged: 194309 names Malikis and Shafi'is, its question Abu Hanifah, Malik and al-Shafi'i, and it calls this an issue 'in which a difference of opinion is acceptable'. That three of the four schools are 'most' is general knowledge, not the page's own word."
+ },
+ {
+  "theme": "raising-children",
+  "section": "Fairness between children",
+  "old": "Scholars differ; the stronger view is that fair giving is a duty, unless there is a valid reason.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Most scholars call fairness here recommended; the stronger view is that it is a duty, unless there is a valid reason.",
+    "refs": [],
+    "src": [
+     "22169",
+     "89720"
+    ]
+   }
+  ],
+  "why": "Three of the four schools only recommend it, so 'Scholars differ' hides the majority. 22169: 'There is no dispute among the scholars that it is mustahabb to treat children equally', and it gives the ban as the view of the Hanbalis and Zahiris. (Batch 12's notes say the same: most scholars only recommend it.)"
+ },
+ {
+  "theme": "waiting-period",
+  "section": "The divorced woman's waiting period",
+  "old": "Divorced women wait three periods; some scholars count the clean times between, but the stronger view counts the bleeding.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Divorced women wait three periods; many scholars count the clean times between, but the stronger view counts the bleeding.",
+    "refs": [
+     "2:228"
+    ],
+    "src": [
+     "12667"
+    ]
+   }
+  ],
+  "why": "'Some' is too weak: counting the clean times is the known view of Malik and al-Shafi'i. 12667 supports the preferred view ('three complete menstrual cycles after the divorce') but does not mention the other one."
+ },
+ {
+  "theme": "tawassul",
+  "section": "Asking through the Prophet and the righteous",
+  "old": "A blind man asked the Prophet to pray, and was taught to turn to Allah by him, meaning by that prayer.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "A blind man asked the Prophet to pray, and was taught to turn to Allah by him.",
+    "refs": [
+     "Jami` at-Tirmidhi 3578"
+    ],
+    "src": []
+   }
+  ],
+  "why": "'Meaning by that prayer' is one side's explanation, told as if the narration said it. 97600 argues for it against others ('As for us, we believe that this hadith does not constitute evidence for them'). It moves into the view (next entry)."
+ },
+ {
+  "theme": "tawassul",
+  "section": "Asking through the Prophet and the righteous",
+  "old": "Scholars differ on asking by the Prophet himself; the stronger view is not to, because his Companions did not.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars differ, many allowing asking by the Prophet himself; the stronger view is not to: that man, like the Companions, asked through his prayer.",
+    "refs": [
+     "Jami` at-Tirmidhi 3578",
+     "Sahih al-Bukhari 1010"
+    ],
+    "src": [
+     "97600",
+     "23265"
+    ]
+   }
+  ],
+  "why": "Many jurists of the four schools allow it, and the reader should be told so. 97600: 'the tawassul of the blind man was only by means of the du'aa' of the Prophet'; 23265: 'they used to beseech Allah by virtue of his du'aa' for them'."
+ },
+ {
+  "theme": "fortune-tellers-and-omens",
+  "section": "Amulets and charms",
+  "old": "The stronger view is that this covers even an amulet of Quran words, though some early scholars allowed it.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that this covers even an amulet of Quran words, though many scholars, early and later, allowed it.",
+    "refs": [],
+    "src": [
+     "10543"
+    ]
+   }
+  ],
+  "why": "It was not only a few early scholars: 10543 names Abdullah ibn Amr, Aishah (by the apparent meaning), al-Baqir, Ahmad in one report and Ibn al-Qayyim, and the Standing Committee says simply 'Some of them said that wearing these is permitted'. Most later jurists allow it too (general knowledge)."
+ },
+ {
+  "theme": "fortune-tellers-and-omens",
+  "section": "Amulets and charms",
+  "old": "Whoever hangs something on is left to it, he said, and only Allah can remove adversity.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Whoever hangs something on is left to it, he said, and Allah says only He removes adversity.",
+    "refs": [
+     "Jami` at-Tirmidhi 2072",
+     "10:107"
+    ],
+    "src": []
+   }
+  ],
+  "why": "Wrong speaker: as written the Prophet said both halves. The second is Allah's own word: 'there is no remover of it except Him' (10:107)."
+ },
+ {
+  "theme": "mawlid",
+  "section": "opening",
+  "old": "The stronger view is that celebrating the Prophet's birthday (mawlid) is an innovation, because neither he nor his Companions did it, though some scholars allow it.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that celebrating the Prophet's birthday (mawlid) is an innovation, because neither he nor his Companions did it, though many later scholars allow it.",
+    "refs": [],
+    "src": [
+     "249",
+     "articles/60"
+    ]
+   }
+  ],
+  "why": "'Some' plays the difference down: the first reader's own note says 'many later scholars allow it', and 128530 answers the well-known scholars who divided innovations into good and bad. 'Later' is also exact: 249 says it was not done in the first three centuries."
+ },
+ {
+  "theme": "mawlid",
+  "section": "Whether to celebrate it, and what is newly begun",
+  "old": "The stronger view is that celebrating his birthday is such an innovation, first held centuries after him and his Companions, though some scholars allow it.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that celebrating his birthday is such an innovation, first held centuries after him and his Companions, though many later scholars allow it.",
+    "refs": [],
+    "src": [
+     "249",
+     "articles/60"
+    ]
+   }
+  ],
+  "why": "Same as the opening."
+ },
+ {
+  "theme": "visiting-graves",
+  "section": "opening",
+  "old": "The stronger view is that this is for men.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Most scholars do not forbid women; the stronger view is that this is for men.",
+    "refs": [],
+    "src": [
+     "8198",
+     "127"
+    ]
+   }
+  ],
+  "why": "The opening gives the smaller view with no sign that most scholars differ. 127: for women it is 'makrooh (reprehensible), which is the opinion of ... the majority of the scholars'. Needs the shortened first sentence (next entry) to stay at 48 words."
+ },
+ {
+  "theme": "visiting-graves",
+  "section": "opening",
+  "old": "The Prophet (ﷺ) once forbade visiting graves, then permitted it because it reminds people of death.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The Prophet (ﷺ) forbade visiting graves, then permitted it as a reminder of death.",
+    "refs": [
+     "Sunan Abi Dawud 3235"
+    ],
+    "src": []
+   }
+  ],
+  "why": "Shortened only, to make room for the entry above."
+ },
+ {
+  "theme": "throne-of-allah",
+  "section": "'Where is Allah?' and 'in the heaven'",
+  "old": "The stronger view is that \"in the heaven\" means above it; nothing encloses Him.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars of the early generations took \"in the heaven\" as above it; nothing encloses Him.",
+    "refs": [],
+    "src": [
+     "124469",
+     "992"
+    ]
+   }
+  ],
+  "why": "'The stronger view' is too weak for what the pages call the agreement of the early generations (992: 'The Salaf (pious predecessors) agreed that Allah is above heaven'), and it makes 'nothing encloses Him' sound disputed. The other two sections of this theme already say 'Scholars of the early generations'."
+ },
+ {
+  "theme": "beginning-of-creation",
+  "section": "The Pen and what was written",
+  "old": "The stronger view is that the Throne came before it, already upon the water then.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that the Throne came earlier, and \"first thing\" means as soon as the pen was created.",
+    "refs": [
+     "Sahih Muslim 2653b"
+    ],
+    "src": [
+     "9420"
+    ]
+   }
+  ],
+  "why": "The section first says the Prophet called the pen the first thing created, then seems to contradict him. The page's point is that they agree: 'What the hadith means is that when Allah created the Pen, He commanded it to write.'"
+ },
+ {
+  "theme": "seeing-allah",
+  "section": "Seeing Allah in this life",
+  "old": "Musa asked to see Allah and was told, \"You will not see Me,\" and the mountain was leveled.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Musa asked to see Allah and was told, \"You will not see Me\"; when He appeared to the mountain, it was leveled.",
+    "refs": [
+     "7:143"
+    ],
+    "src": []
+   }
+  ],
+  "why": "The reason was cut, so the leveling reads like a punishment for asking. 7:143: 'when his Lord appeared to the mountain, He rendered it level'."
+ },
+ {
+  "theme": "innovation",
+  "section": "The warning against newly invented matters",
+  "old": "Scholars explain this as newly invented matters of religion, not of worldly life; some called certain ones good, but the stronger view is that none is, because he said \"every\".",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars explain this as newly invented matters of religion, not of worldly life; some called certain ones good, but the stronger view is that none is, because he said \"every\".",
+    "refs": [
+     "Sahih Muslim 867a"
+    ],
+    "src": [
+     "864",
+     "183220"
+    ]
+   }
+  ],
+  "why": "Same text. It names its evidence, 'every innovation is error', and that passage is in the section, so it should carry the ref."
+ },
+ {
+  "theme": "divorce",
+  "section": "The three divorces",
+  "old": "The Prophet (ﷺ) cursed marrying her only to make her lawful again.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The Prophet (ﷺ) cursed any man marrying her only to make her lawful.",
+    "refs": [
+     "Mishkat al-Masabih 3296"
+    ],
+    "src": []
+   }
+  ],
+  "why": "The narration curses the men, not the act: 'cursed the man who made a woman lawful for her first husband and the one for whom she was made lawful'. As it stands a reader can take the woman to be meant."
+ },
+ {
+  "theme": "hospitality",
+  "section": "The guest's due and its limit",
+  "old": "Most scholars call hosting recommended; the stronger view is that a passing traveler is owed it.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Most scholars call hosting recommended; the stronger view is that a passing traveler is owed one day and night.",
+    "refs": [],
+    "src": [
+     "128791",
+     "147286"
+    ]
+   }
+  ],
+  "why": "After 'food for three days' the reader takes all three as owed. 128791: 'What is obligatory is one day and one night, and what is ideal is three days.'"
+ },
+ {
+  "theme": "greeting-of-salam",
+  "section": "Shaking hands between men and women",
+  "old": "The four schools forbid it between a man and a woman who is not his wife or mahram (close family).",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The four schools forbid shaking hands between a man and a woman who is not his wife or mahram (close family).",
+    "refs": [],
+    "src": [
+     "21183"
+    ]
+   }
+  ],
+  "why": "'It' has nothing to stand for: the sentence before ends with the pledge 'by word alone', so it reads as forbidding the pledge."
+ },
+ {
+  "theme": "slaves-and-freeing",
+  "section": "Helping them toward freedom",
+  "old": "Those words describe what happened then, not a condition: the Prophet (ﷺ) forbade such earnings, and forcing a woman is always forbidden.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars explain those words as what happened then, not a condition: the Prophet (ﷺ) forbade such earnings, and forcing her is always forbidden.",
+    "refs": [
+     "Sahih Muslim 3029a",
+     "Sahih al-Bukhari 2283"
+    ],
+    "src": []
+   }
+  ],
+  "why": "That the words are 'not a condition' is the scholars' explanation; neither passage says it (3029a gives the occasion, 2283 the ban on the earnings), so it should not stand as if a narration did. I also found no IslamQA page on it."
+ },
+ {
+  "theme": "funeral-rites",
+  "section": "Following the bier",
+  "old": "Ibn Abbas too said that he stood, and later sat.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Ibn Abbas stayed seated, saying the Prophet stood and later sat.",
+    "refs": [
+     "Sunan an-Nasa'i 1924"
+    ],
+    "src": []
+   }
+  ],
+  "why": "It only repeats Ali's report and leaves the reader without an answer. The same passage gives one: 'Al-Hasan stood up but Ibn 'Abbas did not'. The passage words are lengthened to show it.",
+  "add_passages": [
+   {
+    "ref": "Sunan an-Nasa'i 1924",
+    "words": "Al-Hasan stood up but Ibn 'Abbas did not/ Al-Hasan said: 'Didn't the Messenger of Allah stand up for the funeral of a Jew?' Ibn 'Abbas said: 'Yes, then he sat down."
+   }
+  ]
+ },
+ {
+  "theme": "faith",
+  "section": "Who the true believers are",
+  "old": "Scholars explain these as the marks of complete faith.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars explain these as the marks of complete faith.",
+    "refs": [],
+    "src": [
+     "49023",
+     "148793"
+    ]
+   }
+  ],
+  "why": "Better number: 148793 only sets faith in the heart against outward Islam. 49023 says it of 8:2-4: 'Allah limited the word iman to those who adhere to His religion in full, inwardly and outwardly'."
+ },
+ {
+  "notes": [
+   "All NEW sentences not listed here were read against their page and passages and stand.",
+   "'Most' or 'many' scholars: for leaving prayer, gifts to children, clean times or bleeding, tawassul, amulets and the mawlid, the size of the other side is general knowledge of the four schools; the IslamQA pages cited do not count heads. A person who knows the schools should confirm those words.",
+   "divine-decree, 'nothing turns back the decree except dua': true to the narration (hasan by al-Albani; Darussalam and Zubair Ali Zai call it weak). 83424 adds that what is in the Preserved Tablet 'can never be changed' and that the dua itself was known and decreed; the section has no room for it (63 words). Someone may want to trade it for part of the second sentence.",
+   "allegiance-and-disavowal and non-muslims: 'close friendship' is what 220741 holds. A Muslim married to a Christian or Jewish woman, or with parents of another faith, may stumble over it; 220741 itself keeps kindness, gifts and visits. The owner should confirm the word.",
+   "embracing-islam, when only the wife accepts Islam: the sentence is right by 21690. That they do not live as husband and wife meanwhile is only implied by 'not lawful wives for disbelievers'. A person may want it said.",
+   "greeting-of-salam, Answering the People of the Book (not marked NEW): 6583 says that when they clearly say as-salamu alaykum, most scholars hold the greeting is returned, and Ibn al-Qayyim holds it is returned in full ('wa alayka as-salam'). The section gives only 'wa-alaykum'.",
+   "fortune-tellers-and-omens, Going to fortune-tellers: 38145 does support the sentence (prayer valid, no reward, not repeated) but is a page about alcohol. 32863 is about fortune-tellers and the forty days, and says the door of repentance is open; it could be shown as a second source.",
+   "following-the-sunnah: neither 224509 nor 34652 says in words that 'not from me' is not leaving Islam; it follows from the men being Companions (Sahih Muslim 1401). I left it. In the same way 127480 calls 'not one of us' a sign of a major sin but does not say 'not leaving Islam'; 170526 says that of major sins in general.",
+   "rights-of-spouses (protected): 149359 and 41199 carry 'must never injure'; 'better avoided' is not in their words.",
+   "Standing for a passing funeral, and 'if they desire chastity' (24:33): one search each found no IslamQA page, as the first reader also reported.",
+   "disbelief, calling a Muslim a disbeliever (fixed wording, left alone): 85102 asks for proof and knowledge before such a judgment but does not name judges.",
+   "SRC sentences: the first number of each was opened. For the long pages I read the lines that speak of the point, not the whole page."
+  ]
+ }
+]

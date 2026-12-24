@@ -1130,9 +1130,9 @@ struct SurahPageReader<Controls: View>: View {
     @State private var findFilters = QuranSearchFilters.readerSession()
     @State private var showFindFilterSheet = false
     @State private var currentMatchIndex = 0
-    @FocusState private var pageSearchFocused: Bool
-    /// The find field's height, fixed (see `pageFindBar`), and scaled with the body text it holds.
-    @ScaledMetric(relativeTo: .body) private var findFieldHeight: CGFloat = 22
+    /// The find field has the keyboard, as the field itself reports it (`SearchBar`), and each ask for it.
+    @State private var pageSearchFocused = false
+    @State private var findFocusRequest = 0
     /// The find bar's room at the top (layout) and its opacity, split like the fold's (`barsFaded`):
     /// opening gives the page its band in one step and then fades the bar in, closing fades the bar out
     /// and then takes its room away (`showFindBar`, `hideFindBar`). `searchActive` is the intent.
@@ -1777,7 +1777,7 @@ struct SurahPageReader<Controls: View>: View {
     private func setBarsCollapsed(_ collapsed: Bool) {
         // The find bar sits over the controls row, which the fold takes away: folding ends the find.
         if collapsed, searchActive {
-            withTransaction(mushafStillTransaction) { pageSearchFocused = false }
+            endFindTyping()
             searchActive = false
         }
         UserDefaults.standard.set(collapsed, forKey: mushafBarsCollapsedKey)
@@ -1847,6 +1847,13 @@ struct SurahPageReader<Controls: View>: View {
             withTransaction(mushafStillTransaction) { findBarRoom = true }
         }
         withAnimation(.easeOut(duration: mushafChromeFadeIn)) { findBarVisible = true }
+    }
+
+    /// Puts the find's keyboard away, in the reader's still transaction: the page never rides it.
+    private func endFindTyping() {
+        guard pageSearchFocused else { return }
+        withTransaction(mushafStillTransaction) { pageSearchFocused = false }
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
     /// Closes the find bar: it fades out where it stands (the controls row fading back in under it), then
@@ -2138,7 +2145,9 @@ struct SurahPageReader<Controls: View>: View {
         // float (`progressBarFloats`) is it a row of its own, at the strip's width all the same.
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
-                if !progressBarFloats {
+                // With the search at the top nothing stands under the title: the place is in the bottom row, with
+                // rings of its own (Abu, 2026-12-23: "get rid of the whole top banner in general").
+                if !progressBarFloats, !searchOnTop || bottomBarsCollapsed {
                     mushafProgressBar(pages: pages)
                         .padding(.horizontal, settings.defaultView ? 20 : 16)
                         .padding(.bottom, verticalSizeClass == .compact ? 0 : TopProgressBar.readerExtra)
@@ -2571,12 +2580,14 @@ struct SurahPageReader<Controls: View>: View {
         }
         .onChange(of: searchActive) { active in
             if active {
+                // A folded page has no row for the find to stand over.
+                if barsFaded { applyBarsCollapsed(false) }
                 showFindBar()
-                pageSearchFocused = true
+                findFocusRequest += 1
             } else {
                 // Outside whatever animation closed the find: a keyboard dropped inside one drags the
                 // chips' scroll view along with it (the X and the whole-Quran button drop it first).
-                withTransaction(mushafStillTransaction) { pageSearchFocused = false }
+                endFindTyping()
                 // The query and the scope are cleared when the bar's room goes, not here: the bar
                 // fades out showing what it showed (`hideFindBar`).
                 hideFindBar()
@@ -2958,7 +2969,7 @@ struct SurahPageReader<Controls: View>: View {
         guard let index = MushafPagination.pageIndex(surahID: target.surah.id, ayahID: target.ayahID, in: pages) else { return }
         settings.hapticFeedback()
         // The keyboard goes first, on its own: the field resigns before the bar that holds it leaves.
-        pageSearchFocused = false
+        endFindTyping()
         // The bar's room goes NOW, without the usual fade: the band must be settled before the turn's
         // slide starts, never change underneath it.
         hideFindBar(immediately: true)
@@ -2983,12 +2994,15 @@ struct SurahPageReader<Controls: View>: View {
         let lift = max(0, slot.maxY - (room.height - 4))
         return pageFindBar(pages: pages, matches: matches)
             .frame(width: slot.width)
-            .position(x: slot.midX, y: slot.midY - lift)
+            // On the row's own line: the slot has the row's air over it and its ground under it.
+            .position(x: slot.midX, y: slot.minY + SafeAreaInsetVStackSpacing.standard + footerHeight / 2 - lift)
             .opacity(findBarVisible ? 1 : 0)
             .allowsHitTesting(findBarVisible)
     }
 
-    /// The in-page find bar: a text field, a match counter with up/down and a close button. How far
+    /// The in-page find bar: the app's search field with its round ✕, the list reader's to the point (Abu,
+    /// 2026-12-23: "Search for page looks hideous it should still match the same search bar"), and once the
+    /// keyboard is down, the match counter with up/down between them. How far
     /// it reaches (this page, the surah, the whole Quran) is one switch in the card that hangs over
     /// it while the field is focused (`findCard`), each scope with its count, so a page with nothing
     /// on it is never a dead end: the switch says where the matches are.
@@ -3004,72 +3018,33 @@ struct SurahPageReader<Controls: View>: View {
         // goes, and its choices join the field's row as one chip with a menu (`findScopeMenu`), so
         // the bar is one row there.
         let compact = verticalSizeClass == .compact
-        let placeholder: LocalizedStringKey = scope == .quran ? "Search the whole Quran"
-            : scope == .surah ? "Search this surah" : "Search this page"
+        let placeholder = scope == .quran ? String(localized: "Search the whole Quran")
+            : scope == .surah ? String(localized: "Search this surah") : String(localized: "Search this page")
 
-        // ONE row: the field, its counter and arrows, and the X, drawn over the controls row
-        // (`findBarOverlay`). The card HANGS above it, over the page, while the field is focused
-        // (`findHangingRows`); once the keyboard goes, this row alone stays.
-        // Landscape: the row is about 240 pt (measured on the 17 Pro), so it is drawn tight and
-        // without the magnifier, and what is left goes to the field.
-        return HStack(spacing: compact ? 6 : 10) {
-            if !compact {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
-            }
-
-            TextField(placeholder, text: $pageSearchText)
-                .textFieldStyle(.plain)
-                .autocorrectionDisabled()
-                .focused($pageSearchFocused)
-                .submitLabel(.search)
-                // The row it covers draws a field of the same words, which the UI tests still see.
-                .accessibilityIdentifier("pageFindField")
-                // One height, focused or not: an editing field is a point taller (125.67 against
-                // 126.67 for the bar, measured), and the page's band followed it, so every time the
-                // keyboard came or went the page refitted by a point.
-                .frame(height: findFieldHeight)
-
-            if hasQuery {
-                Text("\(matches.isEmpty ? 0 : currentMatchIndex + 1)/\(matches.count)")
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(matches.isEmpty ? .secondary : .primary)
-                    // One line, at its own width: squeezed in landscape it broke into "0", "/", "0".
-                    .lineLimit(1)
-                    .fixedSize()
-
-                Button { goToMatch(-1, pages: pages) } label: {
-                    Image(systemName: "chevron.up").font(.body.weight(.semibold))
-                }
-                .disabled(matches.isEmpty)
-
-                Button { goToMatch(1, pages: pages) } label: {
-                    Image(systemName: "chevron.down").font(.body.weight(.semibold))
-                }
-                .disabled(matches.isEmpty)
-            }
-
-            if compact {
-                findScopeMenu(pages: pages, scopeSurah: scopeSurah, hasQuery: hasQuery)
-            }
-
-            Button {
-                settings.hapticFeedback()
-                // The keyboard goes first, outside the close's animation (see `searchActive`'s
-                // onChange): dropped inside it, the chips below slid out of their row and over
-                // the page as the keyboard went.
-                pageSearchFocused = false
+        // ONE row, drawn over the controls row (`findBarOverlay`). The card HANGS above it, over the page,
+        // while the field is focused (`findHangingRows`); once the keyboard goes, this row alone stays, with
+        // the matches to step through. While typing, the card's switch counts them.
+        let steps = hasQuery && (compact || !pageSearchFocused)
+        return SearchBar(
+            text: $pageSearchText,
+            focusRequestID: findFocusRequest,
+            placeholder: placeholder,
+            keepsCancel: true,
+            accessory: steps || compact ? AnyView(HStack(spacing: 8) {
+                if compact { findScopeMenu(pages: pages, scopeSurah: scopeSurah, hasQuery: hasQuery) }
+                if steps { findStepper(pages: pages, matches: matches) }
+            }) : nil,
+            fieldID: "pageFindField",
+            // The keyboard goes first, outside the close's animation (see `searchActive`'s onChange): dropped
+            // inside it, the card above slid over the page as the keyboard went.
+            onCancel: {
+                endFindTyping()
                 withAnimation(.easeInOut) { searchActive = false }
-            } label: {
-                Image(systemName: "xmark").font(.body.weight(.semibold))
+            },
+            onFocusChanged: { focused in
+                withTransaction(mushafStillTransaction) { pageSearchFocused = focused }
             }
-            .accessibilityLabel("Close search")
-        }
-        .foregroundStyle(settings.accentColor.color)
-        .padding(.horizontal, compact ? 10 : 14)
-        .padding(.vertical, 8)
-        .conditionalGlassEffect(rectangle: true)
+        )
         // The controls row's own side margin, so the bar stands exactly where that row does.
         .padding(.horizontal, Self.findBarSideMargin)
         // What comes and goes (the card with the keyboard, the "Go to" rows and the no-matches note
@@ -3085,6 +3060,38 @@ struct SurahPageReader<Controls: View>: View {
             QuranSearchFilterSheet(filters: $findFilters, surahs: [], inReader: true)
                 .smallMediumSheetPresentation()
         }
+    }
+
+    /// Which match this is of how many, and the two ways on, in one piece of glass beside the field.
+    private func findStepper(pages: [MushafPage], matches: [MushafFindMatch]) -> some View {
+        func step(_ by: Int, _ symbol: String, _ label: LocalizedStringKey) -> some View {
+            Button { goToMatch(by, pages: pages) } label: {
+                Image(systemName: symbol)
+                    .font(.body.weight(.semibold))
+                    .frame(width: 32, height: 50)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(matches.isEmpty)
+            .opacity(matches.isEmpty ? 0.4 : 1)
+            .accessibilityLabel(label)
+        }
+        return HStack(spacing: 0) {
+            Text("\(matches.isEmpty ? 0 : currentMatchIndex + 1)/\(matches.count)")
+                .font(.footnote.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(matches.isEmpty ? .secondary : .primary)
+                // One line, at its own width: squeezed in landscape it broke into "0", "/", "0".
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.trailing, 2)
+            step(-1, "chevron.up", "Previous match")
+            step(1, "chevron.down", "Next match")
+        }
+        .foregroundStyle(settings.accentColor.color)
+        .padding(.leading, 12)
+        .padding(.trailing, 4)
+        .conditionalGlassEffect()
     }
 
     /// How many matches each scope holds, for the switch: the page, the surah on screen (the one the
@@ -3222,9 +3229,10 @@ struct SurahPageReader<Controls: View>: View {
         } label: {
             Image(systemName: scope == .quran ? "books.vertical" : scope == .surah ? "book.closed" : "doc.text")
                 .font(.footnote.weight(.semibold))
-                .frame(width: 30, height: 30)
-                .background(Circle().fill(settings.accentColor.color.opacity(0.14)))
+                .foregroundStyle(settings.accentColor.color)
+                .frame(width: 50, height: 50)
                 .contentShape(Circle())
+                .conditionalGlassEffect(circle: true)
         }
         // The keyboard first: a menu whose label changes over a live keyboard aborted (`endsEditingOnTouch`).
         .endsEditingOnTouch()
@@ -3297,7 +3305,7 @@ struct SurahPageReader<Controls: View>: View {
                     Button {
                         settings.hapticFeedback()
                         let query = pageSearchText
-                        pageSearchFocused = false
+                        endFindTyping()
                         QuranSearchHandoff.shared.request(query)
                         // The bar leaves with the reader. Closing it here fitted the page again under the pop's
                         // slide; beside the search on an iPad, where the reader stays, it closes a moment later.
@@ -3318,7 +3326,7 @@ struct SurahPageReader<Controls: View>: View {
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 5)
-                        .conditionalGlassEffect()
+                        .conditionalGlassEffect(chip: .caption2)
                 }
 
                 if let found = widenToSurah {
@@ -3405,7 +3413,8 @@ struct SurahPageReader<Controls: View>: View {
     /// menu, last. It changes with the fold's ROOM (`bottomBarsCollapsed`), never its fade. Folded or not it
     /// is ONE height: the controls are drawn at the strip's line size, so the fold never moves it.
     ///
-    /// Unfolded, the strip is the place (`ReaderPlaceBar`), where the list reader has it.
+    /// Unfolded, the strip is the place (`ReaderPlaceBar`), where the list reader has it, and only with the search
+    /// kept at the bottom. With the search at the top (the default) the place is in the bottom row and nothing is here.
     @ViewBuilder
     private func topSurahHeader(pages: [MushafPage]) -> some View {
         if !bottomBarsCollapsed {
@@ -3735,11 +3744,15 @@ struct SurahPageReader<Controls: View>: View {
     /// The row of controls on a wide reader, the list's width (`SurahView.widestBar`). A phone held sideways has
     /// the place in the row too (`placeInRow`), so there it takes all the room between the rounded corners.
     private var wideFooterWidth: CGFloat {
-        min(readerWidth, placeInRow ? 750 : SurahView.widestBar)
+        min(readerWidth, verticalSizeClass == .compact && !searchOnTop ? 750 : SurahView.widestBar)
     }
 
-    /// A phone held sideways: the place joins the bottom row, which has the width, and the page keeps its height.
-    private var placeInRow: Bool { verticalSizeClass == .compact }
+    /// Where the search is, the list reader's rule (`Settings.readerSearchOnTop`).
+    private var searchOnTop: Bool { quranDisplay.readerSearchOnTop }
+
+    /// The place stands in the bottom row: where the search is a button at the top and leaves the row to it, and on a
+    /// phone held sideways, whose row has the width and whose page keeps its height.
+    private var placeInRow: Bool { searchOnTop || verticalSizeClass == .compact }
 
     /// Wide, the mini player takes the reader's whole width above the bottom row, as one horizontal bar
     /// (Abu, 2026-09-29, of the two-page spread: "now playing view should be all horizontal and take up
@@ -3900,9 +3913,9 @@ struct SurahPageReader<Controls: View>: View {
                 bottomControls(.legend)
                 if placeInRow {
                     placeBar(pages: pages, style: .pill)
-                        .frame(maxWidth: 320)
+                        .frame(maxWidth: searchOnTop ? .infinity : 320)
                 }
-                pageSearchField
+                if !searchOnTop { pageSearchField }
                 if let surah = footerSurah(of: pages[pageIndex]) {
                     pageFooterPlayButton(surah: surah, onScreen: surahsOnScreen(pages: pages))
                 }

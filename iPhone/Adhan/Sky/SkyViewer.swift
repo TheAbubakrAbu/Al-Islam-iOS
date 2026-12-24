@@ -633,7 +633,7 @@ private struct SkyViewerPage: View {
                             .padding(.horizontal, 18)
                             .frame(height: 44)
                             .contentShape(Capsule())
-                            .conditionalGlassEffect()
+                            .conditionalGlassEffect(chip: .subheadline)
                     }
                     .buttonStyle(.plain)
                     .transition(.opacity)

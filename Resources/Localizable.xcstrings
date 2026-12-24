@@ -9774,6 +9774,12 @@
             "value" : "%@ عن %@"
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ʿan %@"
+          }
+        },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
@@ -78393,7 +78399,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "-aa’ (ـَاء)"
+            "value" : "-āʾ (ـَاء)"
           }
         },
         "es" : {
@@ -108886,7 +108892,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Calmer Adhān Tab"
+            "value" : "A Calmer Adhan Tab"
           }
         }
       }
@@ -128503,7 +128509,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A dual (-aani, -ayni) or a sound masculine plural (-ūna, -īna) loses its last nūn when it becomes the first noun of an iḍāfah. Abī is one of the five nouns, which show their case in a long vowel."
+            "value" : "A dual (-āni, -ayni) or a sound masculine plural (-ūna, -īna) loses its last nūn when it becomes the first noun of an iḍāfah. Abī is one of the five nouns, which show their case in a long vowel."
           }
         },
         "ur" : {
@@ -207684,7 +207690,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ADHĀN STATS"
+            "value" : "ADHAN STATS"
           }
         },
         "ur" : {
@@ -236403,7 +236409,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān Resources"
+            "value" : "Adhan Resources"
           }
         },
         "ur" : {
@@ -236497,7 +236503,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān Settings"
+            "value" : "Adhan Settings"
           }
         },
         "ur" : {
@@ -236685,7 +236691,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān Stats"
+            "value" : "Adhan Stats"
           }
         },
         "ur" : {
@@ -236773,7 +236779,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān Stats for Any City"
+            "value" : "Adhan Stats for Any City"
           }
         }
       }
@@ -236783,7 +236789,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān Stats now draws the shadow of Asr at one length and at two, with the time of each today, who holds each view and the hadiths they rest on."
+            "value" : "Adhan Stats now draws the shadow of Asr at one length and at two, with the time of each today, who holds each view and the hadiths they rest on."
           }
         }
       }
@@ -236799,7 +236805,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān Tutorial"
+            "value" : "Adhan Tutorial"
           }
         },
         "ur" : {
@@ -236894,7 +236900,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān and Islam tabs"
+            "value" : "Adhan and Islam tabs"
           }
         },
         "ur" : {
@@ -237176,7 +237182,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān tab"
+            "value" : "Adhan tab"
           }
         },
         "ur" : {
@@ -237270,7 +237276,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān tab, Hijrī Calendar"
+            "value" : "Adhan tab, Hijrī Calendar"
           }
         },
         "ur" : {
@@ -237364,7 +237370,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān tab, Prayer Calendar"
+            "value" : "Adhan tab, Prayer Calendar"
           }
         },
         "ur" : {
@@ -237458,7 +237464,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān tab, Prayer Tracker"
+            "value" : "Adhan tab, Prayer Tracker"
           }
         },
         "ur" : {
@@ -237552,7 +237558,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān tab, with Show Sky on"
+            "value" : "Adhan tab, with Show Sky on"
           }
         },
         "ur" : {
@@ -237646,7 +237652,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adhān, Quran, Hadith and Islam tabs"
+            "value" : "Adhan, Quran, Hadith and Islam tabs"
           }
         },
         "ur" : {
@@ -246523,7 +246529,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afʿal, for comparing and for colors (aḥsan, akbar, aswad); faʿlān (ghaḍbān, angry); and, like every noun, any word ending in the feminine -aa’ or -aa (bayḍāʾ, white; kubrā, greater)."
+            "value" : "Afʿal, for comparing and for colors (aḥsan, akbar, aswad); faʿlān (ghaḍbān, angry); and, like every noun, any word ending in the feminine -āʾ or -ā (bayḍāʾ, white; kubrā, greater)."
           }
         },
         "es" : {
@@ -246618,7 +246624,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afʿal, for comparing and for colours (aḥsan, akbar, aswad); faʿlān (ghaḍbān, angry); and, like every noun, any word ending in the feminine -aa’ or -aa (bayḍāʾ, white; kubrā, greater)."
+            "value" : "Afʿal, for comparing and for colours (aḥsan, akbar, aswad); faʿlān (ghaḍbān, angry); and, like every noun, any word ending in the feminine -āʾ or -ā (bayḍāʾ, white; kubrā, greater)."
           }
         }
       }
@@ -246723,6 +246729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "من الصواعق حذر الموت: «حَذَرَ»، سبب جعلهم أصابعهم في آذانهم"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Against the thunderclaps in dread of death: Ḥadhar, the reason they block their ears"
           }
         },
         "ur" : {
@@ -288462,7 +288474,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An ordinary day. Set your location on the Adhān tab for your own times."
+            "value" : "An ordinary day. Set your location on the Adhan tab for your own times."
           }
         },
         "ur" : {
@@ -335233,7 +335245,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At a Glance on the Adhān Tab"
+            "value" : "At a Glance on the Adhan Tab"
           }
         },
         "ur" : {
@@ -335327,7 +335339,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At a Glance on the Adhān tab is simpler, with fewer tiles and shorter words, and opens with the Earth and the Moon side by side. The Earth shows your city, your home when you are away, the shortest way to Makkah and how far it is, and where it is night right now. Tap it and the place you touch stays under your finger as you turn it, pinch to zoom in where your fingers are, and see which way your phone is pointing. Tap the Moon to see tonight's moon up close."
+            "value" : "At a Glance on the Adhan tab is simpler, with fewer tiles and shorter words, and opens with the Earth and the Moon side by side. The Earth shows your city, your home when you are away, the shortest way to Makkah and how far it is, and where it is night right now. Tap it and the place you touch stays under your finger as you turn it, pinch to zoom in where your fingers are, and see which way your phone is pointing. Tap the Moon to see tonight's moon up close."
           }
         },
         "ur" : {
@@ -335422,7 +335434,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At a Glance on the Adhān tab now opens with a globe showing where you are, the shortest way to Makkah, and where it is night right now. Tap it to turn the Earth with your finger and pinch to zoom in. Every tile there also has a small arrow now, since each one opens something."
+            "value" : "At a Glance on the Adhan tab now opens with a globe showing where you are, the shortest way to Makkah, and where it is night right now. Tap it to turn the Earth with your finger and pinch to zoom in. Every tile there also has a small arrow now, since each one opens something."
           }
         },
         "ur" : {
@@ -335518,7 +335530,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "At a Glance on the Adhān tab now opens with the Earth and the Moon side by side. The Earth shows your city, your home when you are away, the shortest way to Makkah, and where it is night right now. Tap it to turn it smoothly with your finger, pinch to zoom in, and see which way your phone is pointing. Tap the Moon to see tonight's moon up close. Every tile there also has a small arrow now, since each one opens something."
+            "value" : "At a Glance on the Adhan tab now opens with the Earth and the Moon side by side. The Earth shows your city, your home when you are away, the shortest way to Makkah, and where it is night right now. Tap it to turn it smoothly with your finger, pinch to zoom in, and see which way your phone is pointing. Tap the Moon to see tonight's moon up close. Every tile there also has a small arrow now, since each one opens something."
           }
         },
         "ur" : {
@@ -337835,6 +337847,94 @@
         }
       }
     },
+    "At the Bottom" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في الأسفل"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نیچے"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di Bawah"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di Bawah"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En bas"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নিচে"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Внизу"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नीचे"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abajo"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "താഴെ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கீழே"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onderaan"
+          }
+        }
+      }
+    },
     "At the End, Joined From Before (2:22)" : {
       "localizations" : {
         "es" : {
@@ -338013,6 +338113,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "കഅ്ബയിൽ"
+          }
+        }
+      }
+    },
+    "At the Top" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "في الأعلى"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اوپر"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di Atas"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di Atas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üstte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En haut"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "উপরে"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вверху"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऊपर"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arriba"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "മുകളിൽ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "மேலே"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bovenaan"
           }
         }
       }
@@ -381982,7 +382170,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Both dues in one word: the ض is ḥaqq al-ḥarf, the six counts on the alif after it are mustahaqq."
+            "value" : "Both dues in one word: the ض is ḥaqq al-ḥarf, the six counts on the alif after it are mustaḥaqq."
           }
         },
         "ur" : {
@@ -394171,8 +394359,7 @@
             "value" : "Woord voor woord"
           }
         }
-      },
-      "extractionState" : "stale"
+      }
     },
     "By about 90 AH · 709 CE" : {
       "extractionState" : "manual",
@@ -422530,7 +422717,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colors make their feminine with -aa’: aṣfar, Ṣafrāʾ. The word before it, baqarah, has the round tāʾ."
+            "value" : "Colors make their feminine with -āʾ: aṣfar, Ṣafrāʾ. The word before it, baqarah, has the round tāʾ."
           }
         },
         "es" : {
@@ -423018,7 +423205,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colours make their feminine with -aa’: aṣfar, Ṣafrāʾ. The word before it, baqarah, has the round tāʾ."
+            "value" : "Colours make their feminine with -āʾ: aṣfar, Ṣafrāʾ. The word before it, baqarah, has the round tāʾ."
           }
         }
       }
@@ -442920,7 +443107,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Counts down to iftār while fasting, and to suḥūr's end overnight"
+            "value" : "Counts down to ifṭār while fasting, and to suḥūr's end overnight"
           }
         },
         "ur" : {
@@ -471532,6 +471719,16 @@
         }
       }
     },
+    "Dhaa (ظ) is not a z, though it is spelled with one. Its tongue tip comes out to the edges of the upper front teeth, and it is heavy. Zaay stays behind the teeth, whistles, and is light." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẓāʾ (ظ) is not a z, though it is spelled with one. Its tongue tip comes out to the edges of the upper front teeth, and it is heavy. Zāy stays behind the teeth, whistles, and is light."
+          }
+        }
+      }
+    },
     "Dhaa, in the a-case to match miskeenan." : {
       "localizations" : {
         "en" : {
@@ -487004,6 +487201,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tik twee keer op een woord en open Wortel om zijn patroon (wazn) te zien: آخِرَة staat op فَاعِلَة, de wortelletters in kleur en de toegevoegde zonder kleur, met een notitie als een wortelletter veranderde of wegviel. Wortel zegt ook waarom een woord geen wortel heeft, zoals een partikel of een voornaamwoord, en schrijft de hamza van een wortel als hamza. In Leeswijzen noemt elke lezing zijn leeswijzen met dezelfde labels als de Leeswijzenverkenner, en een schakelaar toont alleen de echte verschillen of elke spelling; de verkenner heeft die schakelaar nu op zijn eigen pagina."
+          }
+        }
+      }
+    },
+    "Double-tap a word in the Quran and tap Share to send it as a picture, as text or as a link. You choose what goes with it: the transliteration, the meaning, the tajweed, the root, the grammar, the whole ayah and where it is from." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double-tap a word in the Quran and tap Share to send it as a picture, as text or as a link. You choose what goes with it: the transliteration, the meaning, the tajwīd, the root, the grammar, the whole āyah and where it is from."
           }
         }
       }
@@ -505375,7 +505582,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each one but the Prayer Tracker also comes as a Sky widget, drawn on the current prayer's sky, the same colors as the Adhān tab. The gallery shows the Sky widgets first."
+            "value" : "Each one but the Prayer Tracker also comes as a Sky widget, drawn on the current prayer's sky, the same colors as the Adhan tab. The gallery shows the Sky widgets first."
           }
         },
         "nl" : {
@@ -508494,7 +508701,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each sister adds its own shade: a time of day (aṣbaḥa, aḍḥā, amsā, Zalla, bāta), a change (Sāra), a denial (laysa), or a lasting (the four with mā, and mā dāma). The time-of-day words often mean simply became. All of them work alike: ism rafʿ, khabar naṣb."
+            "value" : "Each sister adds its own shade: a time of day (aṣbaḥa, aḍḥā, amsā, ẓalla, bāta), a change (ṣāra), a denial (laysa), or a lasting (the four with mā, and mā dāma). The time-of-day words often mean simply became. All of them work alike: ism rafʿ, khabar naṣb."
           }
         },
         "ur" : {
@@ -508583,7 +508790,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each sister adds its own shade: a time of day (aṣbaḥa, aḍḥā, amsā, Zalla, bāta), a change (Sāra), a denial (laysa), or a lasting (the four with mā, and mā dāma). The time-of-day words often mean simply became. All of them work alike: the subject in the u-case, the predicate in the a-case."
+            "value" : "Each sister adds its own shade: a time of day (aṣbaḥa, aḍḥā, amsā, ẓalla, bāta), a change (ṣāra), a denial (laysa), or a lasting (the four with mā, and mā dāma). The time-of-day words often mean simply became. All of them work alike: the subject in the u-case, the predicate in the a-case."
           }
         },
         "es" : {
@@ -509492,6 +509699,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elke halte is de dag waarop je die bereikte, geteld vanaf de eerste vastgelegde dag, en de gestippelde is de volgende. Tik op een halte om de dag ervan te zien."
+          }
+        }
+      }
+    },
+    "Each stop sign is shown large beside a word it stands on, with how many times it comes in the Quran, and where, for the rare ones. Themes opens on the surah you are reading. The three pages of the legend now look alike, and the pause sign over Allah’s name keeps its own color." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each stop sign is shown large beside a word it stands on, with how many times it comes in the Quran, and where, for the rare ones. Themes opens on the sūrah you are reading. The three pages of the legend now look alike, and the pause sign over Allah’s name keeps its own color."
           }
         }
       }
@@ -526905,6 +527122,16 @@
         }
       }
     },
+    "Every ayah's length, the places of prostration, and the ayahs said again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every āyah's length, the places of prostration, and the āyahs said again"
+          }
+        }
+      }
+    },
     "Every book as a spine on one shelf, and each book chapter by chapter; when the books were written and where their compilers came from; where al-Bukhari and Muslim agree, and where the hadith qudsi fall; how long the chains are and the kinds of hadith, drawn as chains; and every narrator, generation by generation. Every figure is counted from the books here, the same counts their own pages use. Slide a finger across any picture to read it, and tap to open what it shows." : {
       "localizations" : {
         "ar" : {
@@ -537364,7 +537591,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every page on Apple Watch is smaller, clearer and needs far less scrolling, on the small watches and the large ones. The Adhān tab opens with the sky, the countdown and today's prayers together. Duʿāʾs show their Arabic and meaning again, and tapping a bookmark, a favorite sūrah or a letter of the alphabet opens its page. Long lists of articles and lessons fold into groups, and Settings is one short list whose pages fit the screen."
+            "value" : "Every page on Apple Watch is smaller, clearer and needs far less scrolling, on the small watches and the large ones. The Adhan tab opens with the sky, the countdown and today's prayers together. Duʿāʾs show their Arabic and meaning again, and tapping a bookmark, a favorite sūrah or a letter of the alphabet opens its page. Long lists of articles and lessons fold into groups, and Settings is one short list whose pages fit the screen."
           }
         }
       }
@@ -537380,7 +537607,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every page on Apple Watch is smaller, clearer and needs far less scrolling, on the small watches and the large ones. The Adhān tab opens with the sky, the countdown and today's prayers together. Duʿāʾs show their Arabic and meaning again, and tapping a bookmark, a favorite sūrah or a letter of the alphabet opens its page. Long lists of articles and lessons fold into groups, and Settings is one short list whose pages fit the screen. The dots that mark the tabs no longer sit on top of what you read, and Arabic on the watch follows the Arabic font you chose on your iPhone."
+            "value" : "Every page on Apple Watch is smaller, clearer and needs far less scrolling, on the small watches and the large ones. The Adhan tab opens with the sky, the countdown and today's prayers together. Duʿāʾs show their Arabic and meaning again, and tapping a bookmark, a favorite sūrah or a letter of the alphabet opens its page. Long lists of articles and lessons fold into groups, and Settings is one short list whose pages fit the screen. The dots that mark the tabs no longer sit on top of what you read, and Arabic on the watch follows the Arabic font you chose on your iPhone."
           }
         },
         "ur" : {
@@ -573045,7 +573272,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finally, stopping. When you stop on a word, its last letter is read as though it carried sukūn, whatever vowel or tanwīn is actually written on it. ٱلۡعَٰلَمِينَ read to a stop is ٱلۡعَٰلَمِينۡ. Two entire rules exist because of this. A natural madd that suddenly has a sukūn after it becomes madd 'arid, held at two, four or six counts by the reader's choice, kept consistent through a sitting. And a ق ط ب ج د that suddenly becomes sākin at a stop bounces, which is the strong qalqalah."
+            "value" : "Finally, stopping. When you stop on a word, its last letter is read as though it carried sukūn, whatever vowel or tanwīn is actually written on it. ٱلۡعَٰلَمِينَ read to a stop is ٱلۡعَٰلَمِينۡ. Two entire rules exist because of this. A natural madd that suddenly has a sukūn after it becomes madd ʿāriḍ, held at two, four or six counts by the reader's choice, kept consistent through a sitting. And a ق ط ب ج د that suddenly becomes sākin at a stop bounces, which is the strong qalqalah."
           }
         },
         "ur" : {
@@ -573140,7 +573367,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finally, stopping. When you stop on a word, its last letter is read as though it carried sukūn, whatever vowel or tanwīn is actually written on it. ٱلۡعَٰلَمِينَ read to a stop is ٱلۡعَٰلَمِينۡ. Two entire rules exist because of this. A natural madd that suddenly has a sukūn after it becomes madd 'arid, held at two, four or six counts by the reader's choice, kept consistent through a sitting. And a ق‎ ط‎ ب‎ ج‎ د‎ that suddenly becomes sākin at a stop bounces, which is the strong qalqalah."
+            "value" : "Finally, stopping. When you stop on a word, its last letter is read as though it carried sukūn, whatever vowel or tanwīn is actually written on it. ٱلۡعَٰلَمِينَ read to a stop is ٱلۡعَٰلَمِينۡ. Two entire rules exist because of this. A natural madd that suddenly has a sukūn after it becomes madd ʿāriḍ, held at two, four or six counts by the reader's choice, kept consistent through a sitting. And a ق‎ ط‎ ب‎ ج‎ د‎ that suddenly becomes sākin at a stop bounces, which is the strong qalqalah."
           }
         },
         "ur" : {
@@ -582267,7 +582494,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Five states, one sound: mushaddad, mudgham, mukhfa, sākin muzhar, mutaharrik."
+            "value" : "Five states, one sound: mushaddad, mudgham, mukhfā, sākin muẓhar, mutaḥarrik."
           }
         },
         "ur" : {
@@ -585918,6 +586145,94 @@
       },
       "extractionState" : "stale"
     },
+    "Follows along on the page" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتابع معك في الصفحة"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صفحے پر ساتھ ساتھ چلتا ہے"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengikuti di halaman"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengikuti di halaman"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sayfada takip eder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suit la lecture sur la page"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পৃষ্ঠায় সাথে সাথে চলে"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следует по странице"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पेज पर साथ-साथ चलता है"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft auf der Seite mit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue la lectura en la página"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പേജിൽ ഒപ്പം നീങ്ങുന്നു"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பக்கத்தில் உடன் நகரும்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopt mee op de pagina"
+          }
+        }
+      }
+    },
     "Follows previous letter" : {
       "localizations" : {
         "ar" : {
@@ -589385,7 +589700,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For verbs, examine the third letter: if it has ḍammah, begin with “u”; if it has fatḥah or kasrah, begin with “i”. Exception: when that ḍammah is incidental (ʿāriḍah), begin with kasrah instead: ٱمۡشُوا، ٱقۡضُوا، ٱبۡنُوا، ٱمۡضُوا، ٱئۡتُوا are read imshu, iqdu, ibnu, imdu, ītu, not umshu / uqdu / ubnu."
+            "value" : "For verbs, examine the third letter: if it has ḍammah, begin with “u”; if it has fatḥah or kasrah, begin with “i”. Exception: when that ḍammah is incidental (ʿāriḍah), begin with kasrah instead: ٱمۡشُوا، ٱقۡضُوا، ٱبۡنُوا، ٱمۡضُوا، ٱئۡتُوا are read imshū, iqḍū, ibnū, imḍū, ītū, not umshū / uqḍū / ubnū."
           }
         },
         "ur" : {
@@ -634845,7 +635160,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hāḍirīna, those present, drops its nūn."
+            "value" : "Ḥāḍirīna, those present, drops its nūn."
           }
         },
         "es" : {
@@ -636624,6 +636939,12 @@
     },
     "Hadhar, dread, is the reason they put their fingers in their ears." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ḥadhar, dread, is the reason they put their fingers in their ears."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653747,7 +654068,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ḥaqq is what the letter is on its own: where it is made, and the attributes that never leave it. The other three exist only because of a neighbouring letter, which makes them mustahaqq."
+            "value" : "Ḥaqq is what the letter is on its own: where it is made, and the attributes that never leave it. The other three exist only because of a neighbouring letter, which makes them mustaḥaqq."
           }
         },
         "ur" : {
@@ -682653,7 +682974,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "His face becomes dark: Zalla; wajhuhu stays rafʿ, muswaddan is naṣb"
+            "value" : "His face becomes dark: ẓalla; wajhuhu stays rafʿ, muswaddan is naṣb"
           }
         },
         "ur" : {
@@ -717047,6 +717368,12 @@
             "state" : "translated",
             "value" : "ഇബ്നു ആശൂർ"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ibn ʿĀshūr"
+          }
         }
       }
     },
@@ -723098,6 +723425,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ഗുന്നയില്ലാത്ത ഇദ്ഗാം"
+          }
+        }
+      }
+    },
+    "Idghaam, Hum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idghām, Hum"
+          }
+        }
+      }
+    },
+    "Idghaam, No Hum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idghām, No Hum"
           }
         }
       }
@@ -730654,7 +731001,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iftār"
+            "value" : "Ifṭār"
           }
         },
         "ur" : {
@@ -730748,7 +731095,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iftār in"
+            "value" : "Ifṭār in"
           }
         },
         "ur" : {
@@ -741028,6 +741375,16 @@
       },
       "extractionState" : "stale"
     },
+    "In Numbers is now called Stats. Open it from the top of the Adhan, Quran, Hadith or Islam tab and it begins with you: your progress there, the badge you earned last and the two you are closest to. Tap a badge to see what it asks for, or View All for the rest of your progress and achievements. Buttons at the top split each page into parts, such as Today, Prayers and Calendar in Adhan Stats, and the next part is a tap away at the end. Tap the title to switch to any other Stats page. Islam Stats also counts the articles and the duas, and keeps every resource’s pictures in one place." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Numbers is now called Stats. Open it from the top of the Adhan, Quran, Hadith or Islam tab and it begins with you: your progress there, the badge you earned last and the two you are closest to. Tap a badge to see what it asks for, or View All for the rest of your progress and achievements. Buttons at the top split each page into parts, such as Today, Prayers and Calendar in Adhan Stats, and the next part is a tap away at the end. Tap the title to switch to any other Stats page. Islam Stats also counts the articles and the duʿāʾs, and keeps every resource’s pictures in one place."
+          }
+        }
+      }
+    },
     "In Numbers is now called Stats. Open it from the top of the Adhan, Quran, Hadith or Islam tab and it begins with you: your progress there, the badge you earned last and the two you are closest to. Tap a badge to see what it asks for, or View All for the rest of your progress and achievements. Tap the title at the top of a Stats page to switch to any other. Islam Stats also counts the articles and the duas, and keeps every resource’s pictures in one place." : {
       "localizations" : {
         "ar" : {
@@ -741039,7 +741396,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Numbers is now called Stats. Open it from the top of the Adhān, Quran, Hadith or Islam tab and it begins with you: your progress there, the badge you earned last and the two you are closest to. Tap a badge to see what it asks for, or View All for the rest of your progress and achievements. Tap the title at the top of a Stats page to switch to any other. Islam Stats also counts the articles and the duʿāʾs, and keeps every resource’s pictures in one place."
+            "value" : "In Numbers is now called Stats. Open it from the top of the Adhan, Quran, Hadith or Islam tab and it begins with you: your progress there, the badge you earned last and the two you are closest to. Tap a badge to see what it asks for, or View All for the rest of your progress and achievements. Tap the title at the top of a Stats page to switch to any other. Islam Stats also counts the articles and the duʿāʾs, and keeps every resource’s pictures in one place."
           }
         },
         "ur" : {
@@ -741241,7 +741598,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Ramaḍān a Live Activity counts down to the end of suḥūr and to iftār, appearing an hour before each."
+            "value" : "In Ramaḍān a Live Activity counts down to the end of suḥūr and to ifṭār, appearing an hour before each."
           }
         },
         "ur" : {
@@ -741329,7 +741686,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Ramaḍān a fasting countdown also comes to the Lock Screen and the Dynamic Island by itself, an hour before suḥūr ends and an hour before iftār. Turn it off under Live Activities in the iPhone's Settings › Al-Islam."
+            "value" : "In Ramaḍān a fasting countdown also comes to the Lock Screen and the Dynamic Island by itself, an hour before suḥūr ends and an hour before ifṭār. Turn it off under Live Activities in the iPhone's Settings › Al-Islam."
           }
         },
         "nl" : {
@@ -749847,7 +750204,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the area of al-Masjid al-Ḥarām: Hāḍirīna, those present, drops its nūn"
+            "value" : "In the area of al-Masjid al-Ḥarām: Ḥāḍirīna, those present, drops its nūn"
           }
         },
         "ur" : {
@@ -788123,7 +788480,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It is a yellow cow: Ṣafrāʾ, the feminine of aṣfar, ends in -aa’"
+            "value" : "It is a yellow cow: Ṣafrāʾ, the feminine of aṣfar, ends in -āʾ"
           }
         },
         "ur" : {
@@ -849926,7 +850283,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lengthening a madd letter when the letter after it takes a sukūn only because the reader stopped on the word. Called 'arid, accidental, because the cause belongs to the reader's pause and not to the word."
+            "value" : "Lengthening a madd letter when the letter after it takes a sukūn only because the reader stopped on the word. Called ʿāriḍ, accidental, because the cause belongs to the reader's pause and not to the word."
           }
         },
         "ur" : {
@@ -863455,6 +863812,12 @@
     },
     "Like any dual: -aani in the u-case, -ayni in the other two." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Like any dual: -āni in the u-case, -ayni in the other two."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -876104,7 +876467,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Look at the last letter: a round tāʾ (ة), a short alif (ى) or -aa’ (ـَاء)."
+            "value" : "Look at the last letter: a round tāʾ (ة), a short alif (ى) or -āʾ (ـَاء)."
           }
         },
         "es" : {
@@ -903651,7 +904014,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mark a prayer on the Adhān tab, on time, late, or missed, and its reminders stop for the day. Clear the mark and they come back."
+            "value" : "Mark a prayer on the Adhan tab, on time, late, or missed, and its reminders stop for the day. Clear the mark and they come back."
           }
         },
         "ur" : {
@@ -933217,6 +933580,12 @@
             "state" : "translated",
             "value" : "മുഖ്ഫാ, മറഞ്ഞത്"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mukhfā, concealed"
+          }
         }
       }
     },
@@ -934767,6 +935136,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "മുശദ്ദദ്, ശദ്ദുള്ളത്"
+          }
+        }
+      }
+    },
+    "Mushaf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muṣḥaf"
           }
         }
       }
@@ -936457,6 +936836,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "المتحرّك"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mutaḥarrik, vowelled"
           }
         },
         "ur" : {
@@ -953220,7 +953605,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Need a Hand? on the Adhān Tab"
+            "value" : "Need a Hand? on the Adhan Tab"
           }
         },
         "ur" : {
@@ -958568,6 +958953,94 @@
         }
       }
     },
+    "Next match" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النتيجة التالية"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگلا نتیجہ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasil berikutnya"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Padanan seterusnya"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki sonuç"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résultat suivant"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পরের ফলাফল"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующее совпадение"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला परिणाम"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Treffer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultado siguiente"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അടുത്ത ഫലം"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அடுத்த முடிவு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volgend resultaat"
+          }
+        }
+      }
+    },
     "Next page" : {
       "localizations" : {
         "ar" : {
@@ -963617,7 +964090,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ads or fees. A ṣadaqah jariyah."
+            "value" : "No ads or fees. A ṣadaqah jāriyah."
           }
         },
         "ur" : {
@@ -963712,7 +964185,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No ads, fees or subscriptions. Offered as ṣadaqah jariyah."
+            "value" : "No ads, fees or subscriptions. Offered as ṣadaqah jāriyah."
           }
         },
         "ur" : {
@@ -965893,6 +966366,7 @@
         }
       }
     },
+    "No color of its own" : {},
     "No comparison available" : {
       "localizations" : {
         "ar" : {
@@ -1007962,7 +1008436,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ON THE ADHĀN TAB"
+            "value" : "ON THE ADHAN TAB"
           }
         },
         "ur" : {
@@ -1017605,7 +1018079,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On the Adhān tab of your Apple Watch, the countdown keeps clear of the sun and the moon, every prayer has space around its name, and a small AM or PM follows each time if your clock shows it."
+            "value" : "On the Adhan tab of your Apple Watch, the countdown keeps clear of the sun and the moon, every prayer has space around its name, and a small AM or PM follows each time if your clock shows it."
           }
         }
       }
@@ -1018074,7 +1018548,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On the disagreement, plainly. The five-rank list above is the one most widely taught and the one this course uses, but it is not the only one in circulation. Some scholars reverse ranks two and three, holding that a concealed letter keeps more ghunnah than a merged one. Some compress the list to four or three by folding the sākin muzhar together with the mutaharrik. Some pull iqlāb out of the concealed rank and give it its own. Every version agrees on the two ends: the doubled letter is the fullest and the vowelled letter is the faintest. Learn the ends first; the middle sorts itself out with practice, and no recitation is wrong because its teacher counted the rungs differently."
+            "value" : "On the disagreement, plainly. The five-rank list above is the one most widely taught and the one this course uses, but it is not the only one in circulation. Some scholars reverse ranks two and three, holding that a concealed letter keeps more ghunnah than a merged one. Some compress the list to four or three by folding the sākin muẓhar together with the mutaḥarrik. Some pull iqlāb out of the concealed rank and give it its own. Every version agrees on the two ends: the doubled letter is the fullest and the vowelled letter is the faintest. Learn the ends first; the middle sorts itself out with practice, and no recitation is wrong because its teacher counted the rungs differently."
           }
         },
         "ur" : {
@@ -1018168,7 +1018642,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On the full-screen sky, drag anywhere, in any direction, to move through the day and the night, and tap the eye for only the sky. On the Adhān tab you can take hold of the sun or the moon itself. The Earth now turns evenly with your finger, as the Moon does."
+            "value" : "On the full-screen sky, drag anywhere, in any direction, to move through the day and the night, and tap the eye for only the sky. On the Adhan tab you can take hold of the sun or the moon itself. The Earth now turns evenly with your finger, as the Moon does."
           }
         },
         "ur" : {
@@ -1021346,7 +1021820,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Once your phone can tell you are in the air, Flight Mode turns on by itself, with Traveling Mode, and asks whether to keep it. It works out which airport you left and when, keeps the arrival time up to date, and tells you when you have landed. At an airport it only asks, on a card on the Adhān tab."
+            "value" : "Once your phone can tell you are in the air, Flight Mode turns on by itself, with Traveling Mode, and asks whether to keep it. It works out which airport you left and when, keeps the arrival time up to date, and tells you when you have landed. At an airport it only asks, on a card on the Adhan tab."
           }
         }
       }
@@ -1026531,6 +1027005,94 @@
         }
       }
     },
+    "One full recording" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل واحد كامل"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایک مکمل ریکارڈنگ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satu rekaman penuh"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satu rakaman penuh"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tek parça kayıt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un seul enregistrement complet"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "একটি সম্পূর্ণ রেকর্ডিং"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна полная запись"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक पूरी रिकॉर्डिंग"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine vollständige Aufnahme"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sola grabación completa"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഒറ്റ മുഴുവൻ റെക്കോർഡിംഗ്"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஒரே முழு ஒலிப்பதிவு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eén volledige opname"
+          }
+        }
+      }
+    },
     "One further distinction earns its keep early. Some sifat are strong (قوية) and some are weak (ضعيفة). Jahr, shiddah, isti'la, itbaq, ismat and the standalone group apart from lin are strong; hams, rakhawah, istifal, infitah, idhlaq and lin are weak, and tawassut sits between the two. Lin is the one standalone quality counted weak, which is worth knowing before you meet the seven. A letter built mostly from strong qualities holds its shape under pressure. A letter built from weak ones is the first thing a tired reciter loses, which is why a long session tends to flatten ص into س rather than the other way round." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1031186,7 +1031748,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One of the four verbs whose ḍammah is on loan. Started alone it would be imshu, not umshu."
+            "value" : "One of the four verbs whose ḍammah is on loan. Started alone it would be imshū, not umshū."
           }
         },
         "ur" : {
@@ -1033384,7 +1033946,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One refinement catches nearly everyone. The ḍammah has to belong to the letter. In ٱمۡشُواْ and ٱقۡضُوٓاْ the third letter carries a ḍammah only because a plural wāw follows and the original kasrah had to shift to accommodate it. That ḍammah is borrowed, so you still begin with a kasrah: imshū and iqdū, never umshū or uqdū. Compare ٱدۡخُلِي, where the ḍammah is the letter's own from the verb itself, and the start really is a ḍammah."
+            "value" : "One refinement catches nearly everyone. The ḍammah has to belong to the letter. In ٱمۡشُواْ and ٱقۡضُوٓاْ the third letter carries a ḍammah only because a plural wāw follows and the original kasrah had to shift to accommodate it. That ḍammah is borrowed, so you still begin with a kasrah: imshū and iqḍū, never umshū or uqḍū. Compare ٱدۡخُلِي, where the ḍammah is the letter's own from the verb itself, and the start really is a ḍammah."
           }
         },
         "ur" : {
@@ -1037872,7 +1038434,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One word can show both dues at once. In ٱلضَّآلِّينَ the ض is ḥaqq: the side of the tongue presses against the upper molars and the sound runs along that side before it releases, and that is true of the ض wherever you meet it. The six counts of madd held on the alif after it are mustahaqq: they are owed because a doubled letter follows a madd letter, and if that alif stood somewhere else the six counts would not follow it. Both dues have to be paid, and paying one does not cover the other. Qalqalah sits right on the boundary and is worth naming: the bounce is a permanent attribute of ق ط ب ج د, but you only hear it when one of them carries sukūn, which is why the books list it under ḥaqq while you practise it in context. Ghunnah sits on the same boundary: the nasal sound itself is a permanent attribute of ن and م, issuing from the khayshūm, while its two-count measure is owed by the neighbour."
+            "value" : "One word can show both dues at once. In ٱلضَّآلِّينَ the ض is ḥaqq: the side of the tongue presses against the upper molars and the sound runs along that side before it releases, and that is true of the ض wherever you meet it. The six counts of madd held on the alif after it are mustaḥaqq: they are owed because a doubled letter follows a madd letter, and if that alif stood somewhere else the six counts would not follow it. Both dues have to be paid, and paying one does not cover the other. Qalqalah sits right on the boundary and is worth naming: the bounce is a permanent attribute of ق ط ب ج د, but you only hear it when one of them carries sukūn, which is why the books list it under ḥaqq while you practise it in context. Ghunnah sits on the same boundary: the nasal sound itself is a permanent attribute of ن and م, issuing from the khayshūm, while its two-count measure is owed by the neighbour."
           }
         },
         "ur" : {
@@ -1037967,7 +1038529,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "One word can show both dues at once. In ٱلضَّآلِّينَ the ض is ḥaqq: the side of the tongue presses against the upper molars and the sound runs along that side before it releases, and that is true of the ض wherever you meet it. The six counts of madd held on the alif after it are mustahaqq: they are owed because a doubled letter follows a madd letter, and if that alif stood somewhere else the six counts would not follow it. Both dues have to be paid, and paying one does not cover the other. Qalqalah sits right on the boundary and is worth naming: the bounce is a permanent attribute of ق‎ ط‎ ب‎ ج‎ د‎, but you only hear it when one of them carries sukūn, which is why the books list it under ḥaqq while you practise it in context. Ghunnah sits on the same boundary: the nasal sound itself is a permanent attribute of ن and م, issuing from the khayshūm, while its two-count measure is owed by the neighbour."
+            "value" : "One word can show both dues at once. In ٱلضَّآلِّينَ the ض is ḥaqq: the side of the tongue presses against the upper molars and the sound runs along that side before it releases, and that is true of the ض wherever you meet it. The six counts of madd held on the alif after it are mustaḥaqq: they are owed because a doubled letter follows a madd letter, and if that alif stood somewhere else the six counts would not follow it. Both dues have to be paid, and paying one does not cover the other. Qalqalah sits right on the boundary and is worth naming: the bounce is a permanent attribute of ق‎ ط‎ ب‎ ج‎ د‎, but you only hear it when one of them carries sukūn, which is why the books list it under ḥaqq while you practise it in context. Ghunnah sits on the same boundary: the nasal sound itself is a permanent attribute of ن and م, issuing from the khayshūm, while its two-count measure is owed by the neighbour."
           }
         },
         "ur" : {
@@ -1039805,7 +1040367,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only across two words. Inside one word the nūn stays clear, which happens in four words of the Quran: ٱلدُّنۡيَا (dunyā), بُنۡيَٰنٞ (bunyān), قِنۡوَانٞ (qinwān) and صِنۡوَانٞ (sinwān)."
+            "value" : "Only across two words. Inside one word the nūn stays clear, which happens in four words of the Quran: ٱلدُّنۡيَا (dunyā), بُنۡيَٰنٞ (bunyān), قِنۡوَانٞ (qinwān) and صِنۡوَانٞ (ṣinwān)."
           }
         },
         "ur" : {
@@ -1047335,7 +1047897,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Day and Night from the top of the Adhān tab, from the full-screen sky, or from Daylight, Fasting, Night or Last Third in At a Glance. It shows the day as a clock in the sky's own colors, how high the sun is with each prayer where it falls, how the day and the night divide, how long each prayer's time lasts, how a shadow grows until Asr, and the sun's path across your sky with the Qiblah. In the Moon view, slide along the month's light to move through the days, and the Rakʿah Guide now draws each prayer's rakʿahs as blocks with their count."
+            "value" : "Open Day and Night from the top of the Adhan tab, from the full-screen sky, or from Daylight, Fasting, Night or Last Third in At a Glance. It shows the day as a clock in the sky's own colors, how high the sun is with each prayer where it falls, how the day and the night divide, how long each prayer's time lasts, how a shadow grows until Asr, and the sun's path across your sky with the Qiblah. In the Moon view, slide along the month's light to move through the days, and the Rakʿah Guide now draws each prayer's rakʿahs as blocks with their count."
           }
         }
       }
@@ -1047351,7 +1047913,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Day and Night from the top of the Adhān tab, or tap Daylight, Fasting, Night or Last Third in At a Glance. It shows the day as a clock in the sky's own colors, how high the sun is with each prayer where it falls, how the day and the night divide, how long each prayer's time lasts, how a shadow grows until Asr, and the sun's path across your sky with the Qiblah. In the Moon view, slide along the month's light to move through the days, and the Rakʿah Guide now draws each prayer's rakʿahs as blocks with their count."
+            "value" : "Open Day and Night from the top of the Adhan tab, or tap Daylight, Fasting, Night or Last Third in At a Glance. It shows the day as a clock in the sky's own colors, how high the sun is with each prayer where it falls, how the day and the night divide, how long each prayer's time lasts, how a shadow grows until Asr, and the sun's path across your sky with the Qiblah. In the Moon view, slide along the month's light to move through the days, and the Rakʿah Guide now draws each prayer's rakʿahs as blocks with their count."
           }
         },
         "ur" : {
@@ -1047898,7 +1048460,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open In Numbers from the top of the Adhān tab, from the full-screen sky, or from Daylight, Fasting, Night or Last Third in At a Glance. It shows the day as a clock in the sky's own colors, how high the sun is with each prayer where it falls, how the day and the night divide, how long each prayer's time lasts, how a shadow grows until Asr, and the sun's path across your sky with the Qiblah. In the Moon view, slide along the month's light to move through the days, and the Rakʿah Guide now draws each prayer's rakʿahs as blocks with their count."
+            "value" : "Open In Numbers from the top of the Adhan tab, from the full-screen sky, or from Daylight, Fasting, Night or Last Third in At a Glance. It shows the day as a clock in the sky's own colors, how high the sun is with each prayer where it falls, how the day and the night divide, how long each prayer's time lasts, how a shadow grows until Asr, and the sun's path across your sky with the Qiblah. In the Moon view, slide along the month's light to move through the days, and the Rakʿah Guide now draws each prayer's rakʿahs as blocks with their count."
           }
         }
       }
@@ -1050498,6 +1051060,16 @@
         }
       }
     },
+    "Open any letter of the Arabic alphabet and Ways to Write It shows the spelling this app uses beside the everyday one, the one in academic books and the one people text. Where the spelling misleads, the page says so: ظ is written like a z, but its sound is a heavy th. The switches that write out the tanween and the shaddah are now beside the forms they change." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open any letter of the Arabic alphabet and Ways to Write It shows the spelling this app uses beside the everyday one, the one in academic books and the one people text. Where the spelling misleads, the page says so: ظ is written like a z, but its sound is a heavy th. The switches that write out the tanwīn and the shaddah are now beside the forms they change."
+          }
+        }
+      }
+    },
     "Open app" : {
       "localizations" : {
         "ar" : {
@@ -1051567,7 +1052139,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the App On picks where the app lands: Adhān, Quran, Hadith, or Islam. A notification or a reminder you tap still opens where it points."
+            "value" : "Open the App On picks where the app lands: Adhan, Quran, Hadith, or Islam. A notification or a reminder you tap still opens where it points."
           }
         },
         "ur" : {
@@ -1077173,7 +1077745,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausing goes back to the ground's prayer times and keeps the flight for when you resume. If you end it and are still in the air, the Adhān tab keeps a button to turn it on again."
+            "value" : "Pausing goes back to the ground's prayer times and keeps the flight for when you resume. If you end it and are still in the air, the Adhan tab keeps a button to turn it on again."
           }
         }
       }
@@ -1087820,6 +1088392,94 @@
       }
     },
     "Play Last Listened, Always There" : {},
+    "Play Random" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشغيل عشوائي"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بے ترتیب چلائیں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Putar Acak"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main Rawak"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rastgele Çal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture aléatoire"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এলোমেলো চালান"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Случайное чтение"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बेतरतीब चलाएँ"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zufällig abspielen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir al azar"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ക്രമരഹിതമായി കേൾക്കുക"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சீரற்ற முறையில் இயக்கு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Willekeurig afspelen"
+          }
+        }
+      }
+    },
     "Play Random Ayah" : {
       "localizations" : {
         "ar" : {
@@ -1099271,7 +1099931,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prayer Settings › On the Adhān Tab › At a Glance"
+            "value" : "Prayer Settings › On the Adhan Tab › At a Glance"
           }
         },
         "ur" : {
@@ -1099366,7 +1100026,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prayer Settings › On the Adhān Tab › Prayer Tracker; marking a prayer from its detail brings it back too"
+            "value" : "Prayer Settings › On the Adhan Tab › Prayer Tracker; marking a prayer from its detail brings it back too"
           }
         },
         "ur" : {
@@ -1101062,7 +1101722,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prayer Tracker on the Adhān Tab"
+            "value" : "Prayer Tracker on the Adhan Tab"
           }
         },
         "ur" : {
@@ -1110398,6 +1111058,94 @@
         }
       }
     },
+    "Previous match" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النتيجة السابقة"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پچھلا نتیجہ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasil sebelumnya"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Padanan sebelumnya"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki sonuç"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résultat précédent"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আগের ফলাফল"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предыдущее совпадение"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला परिणाम"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriger Treffer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultado anterior"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "മുമ്പത്തെ ഫലം"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "முந்தைய முடிவு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorig resultaat"
+          }
+        }
+      }
+    },
     "Previous page" : {
       "localizations" : {
         "ar" : {
@@ -1118735,7 +1119483,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulling down on the Adhān tab takes a new GPS fix, which is what corrects the city after a flight."
+            "value" : "Pulling down on the Adhan tab takes a new GPS fix, which is what corrects the city after a flight."
           }
         },
         "ur" : {
@@ -1147106,7 +1147854,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ramaḍān, suḥūr, iftār, and restraint"
+            "value" : "Ramaḍān, suḥūr, ifṭār, and restraint"
           }
         },
         "ur" : {
@@ -1149011,6 +1149759,12 @@
             "value" : "المرتبة الثالثة، المخفى. حركتان أيضًا وجسمها أقلّ: فقد نُزع المخرج ولم يُسلَّم إلى غيره."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rank 3, mukhfā. Still two counts, with less body: the position was removed and not handed on."
+          }
+        },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1149103,7 +1149857,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rank 4, sākin muzhar. The mīm is complete, so the nose has little left to do. Nothing is held here."
+            "value" : "Rank 4, sākin muẓhar. The mīm is complete, so the nose has little left to do. Nothing is held here."
           }
         },
         "ur" : {
@@ -1149198,7 +1149952,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rank 5, mutaharrik. The fatḥah pulls the mīm out through the mouth. Nasal, but only just."
+            "value" : "Rank 5, mutaḥarrik. The fatḥah pulls the mīm out through the mouth. Nasal, but only just."
           }
         },
         "ur" : {
@@ -1157195,6 +1157949,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ஒவ்வொரு வரிசையையும் வலமிருந்து இடமாக வாசியுங்கள்: ஃபத்ஹா, கஸ்ரா, ளம்மா, சுகூன், பின்னர் மூன்று தன்வீன்கள், அவற்றின் கீழே ஒவ்வொரு ஹரகத்தையும் தாங்கும் ஷத்தா. சொற்களின் இறுதியில் வருவது போலவே, “an” தன்வீன் அதன் ஒலியற்ற அலிஃபுடன் எழுதப்பட்டுள்ளது. ஒரு வரிசையைத் தேர்ந்தெடுக்க அதைத் தட்டவும்: தேர்ந்தெடுத்த வரிசையில் பிளே பொத்தானும் ஓர் அம்புக்குறியும் கிடைக்கும்; அந்த அம்புக்குறி தன்வீன்களை அவை மறைக்கும் நூனுடனும், ஷத்தா வரியை அது குறிக்கும் இரண்டு எழுத்துகளாகவும் கீழே விரித்து எழுதும். மேலே உள்ள “ஷத்தாவையும் தன்வீனையும் விரித்து எழுது” எல்லா வரிசைகளுக்கும் இதைச் செய்யும்."
+          }
+        }
+      }
+    },
+    "Read each row right to left: fatha, kasra, damma, sukoon, then the three tanween, and beneath them the shaddah carrying each vowel. The \"an\" tanween is written with its silent alif, as it appears at the end of words. Tap a row to select it: the selected row offers play, and a chevron that writes the tanween out beneath with the nuun they hide, and the shaddah line as the two letters it stands for. Write Out Tanween and Write Out Shaddah, above, do it for every row." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read each row right to left: fatḥah, kasrah, ḍammah, sukūn, then the three tanwīn, and beneath them the shaddah carrying each vowel. The \"an\" tanwīn is written with its silent alif, as it appears at the end of words. Tap a row to select it: the selected row offers play, and a chevron that writes the tanwīn out beneath with the nūn they hide, and the shaddah line as the two letters it stands for. Write Out Tanwīn and Write Out Shaddah, above, do it for every row."
           }
         }
       }
@@ -1171964,7 +1172728,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reading ٱمۡشُواْ as umshu because a ḍammah is printed on the ش."
+            "value" : "Reading ٱمۡشُواْ as umshū because a ḍammah is printed on the ش."
           }
         },
         "ur" : {
@@ -1181699,52 +1182463,10 @@
             "value" : "أطلق الحرف بنبرة يسيرة، فتُسمع الجيم في يَجۡعَلُ ولا تُكتم."
           }
         },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اسے ہلکی سی جنبش کے ساتھ چھوڑیں: يَجۡعَلُ میں ج سنائی دے، خاموش ج کے ساتھ نہیں۔"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lepaskan dengan sedikit pantulan: ya(j)-'al, bukan yaj'al dengan ج yang senyap."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lepaskannya dengan pantulan yang sedikit: ya(j)-'al, bukan yaj'al dengan ج yang senyap."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hafif bir sıçramayla bırakın: ya(j)-'al; sessiz bir ج ile yaj'al değil."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Relâchez-le avec un léger rebond : ya(j)-'al, et non yaj'al avec un ج muet."
-          }
-        },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "হালকা ঝাঁকি দিয়ে ছেড়ে দিন: ya(j)-'al, নিঃশব্দ ج দিয়ে yaj'al নয়।"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Отпустите ее с легким отскоком: ya(j)-'al, а не yaj'al с беззвучной ج."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suéltala con un ligero rebote: ya(j)-'al, no yaj'al con una ج muda."
           }
         },
         "de" : {
@@ -1181753,10 +1182475,46 @@
             "value" : "Löse ihn mit leichtem Nachfedern: ya(j)-'al, nicht yaj'al mit stummem ج."
           }
         },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release it with a slight bounce: ya(j)-ʿal, not yajʿal with a silent ج."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suéltala con un ligero rebote: ya(j)-'al, no yaj'al con una ج muda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relâchez-le avec un léger rebond : ya(j)-'al, et non yaj'al avec un ج muet."
+          }
+        },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "इसे हल्के उछाल के साथ छोड़ें: ya(j)-'al, ख़ामोश ج वाला yaj'al नहीं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lepaskan dengan sedikit pantulan: ya(j)-'al, bukan yaj'al dengan ج yang senyap."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നേരിയ ഇളക്കത്തോടെ വിട്ടയക്കൂ: ya(j)-'al, നിശ്ശബ്ദമായ ج ഉള്ള yaj'al അല്ല."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lepaskannya dengan pantulan yang sedikit: ya(j)-'al, bukan yaj'al dengan ج yang senyap."
           }
         },
         "nl" : {
@@ -1181765,16 +1182523,28 @@
             "value" : "Laat hem los met een lichte terugvering: ya(j)-'al, niet yaj'al met een stomme ج."
           }
         },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отпустите ее с легким отскоком: ya(j)-'al, а не yaj'al с беззвучной ج."
+          }
+        },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "லேசான குலுக்கலுடன் அதை விடுவியுங்கள்: ya(j)-'al; ஒலியற்ற ج உடன் yaj'al அல்ல."
           }
         },
-        "ml" : {
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "നേരിയ ഇളക്കത്തോടെ വിട്ടയക്കൂ: ya(j)-'al, നിശ്ശബ്ദമായ ج ഉള്ള yaj'al അല്ല."
+            "value" : "Hafif bir sıçramayla bırakın: ya(j)-'al; sessiz bir ج ile yaj'al değil."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسے ہلکی سی جنبش کے ساتھ چھوڑیں: يَجۡعَلُ میں ج سنائی دے، خاموش ج کے ساتھ نہیں۔"
           }
         }
       }
@@ -1212092,7 +1212862,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sāra is a change: became. Laysa is is not, and mā dāma as long as."
+            "value" : "Ṣāra is a change: became. Laysa is is not, and mā dāma as long as."
           }
         },
         "es" : {
@@ -1213208,7 +1213978,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ṣafrāʾ, the feminine of aṣfar (yellow), ends in -aa’."
+            "value" : "Ṣafrāʾ, the feminine of aṣfar (yellow), ends in -āʾ."
           }
         },
         "es" : {
@@ -1216047,7 +1216817,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sākin muzhar, clear"
+            "value" : "Sākin muẓhar, clear"
           }
         },
         "ur" : {
@@ -1219334,6 +1220104,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ഒരേ സ്ഥാനം, നാവിൻതുമ്പ് മുകളിലെ മുൻപല്ലുകളുടെ അറ്റങ്ങളിൽ. ളാ (ظ) ആണ് കനമുള്ള ഇരട്ട."
+          }
+        }
+      }
+    },
+    "Same place, the tongue tip on the edges of the upper front teeth. Thaa is only breath, the th of “three”. Dhaal is voiced, the th of “this”." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same place, the tongue tip on the edges of the upper front teeth. Thāʾ is only breath, the th of “three”. Dhāl is voiced, the th of “this”."
           }
         }
       }
@@ -1232672,6 +1233452,94 @@
         }
       }
     },
+    "Search Button" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زر البحث"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلاش کا بٹن"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tombol Cari"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Butang Cari"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arama Düğmesi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouton de recherche"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সার্চ বোতাম"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка поиска"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज बटन"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suchtaste"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botón de búsqueda"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "തിരയൽ ബട്ടൺ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தேடல் பொத்தான்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoekknop"
+          }
+        }
+      }
+    },
     "Search Filters" : {
       "localizations" : {
         "ar" : {
@@ -1243816,6 +1244684,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "സീൻ വെറും ചൂളമാണ്, സാ അതേ ചൂളം നാദം ഓണാക്കിയതാണ്, സ്വാദ് കനപ്പിച്ച ചൂളവും."
+          }
+        }
+      }
+    },
+    "Select" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحديد"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منتخب کریں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seç"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sélectionner"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "নির্বাচন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चुनें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seleccionar"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "തിരഞ്ഞെടുക്കുക"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தேர்ந்தெடு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecteren"
           }
         }
       }
@@ -1273097,6 +1274053,16 @@
       },
       "extractionState" : "stale"
     },
+    "Shows any riwayah's colors without changing what you are reading" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows any riwāyah's colors without changing what you are reading"
+          }
+        }
+      }
+    },
     "Shows beside each ayah how many ayahs are worded like it, and in how many surahs." : {
       "localizations" : {
         "ar" : {
@@ -1287724,7 +1288690,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sky Fills the Screen paints the Adhān tab's whole background with the sky: its colors and its stars at night, behind the prayer times and everything under them."
+            "value" : "Sky Fills the Screen paints the Adhan tab's whole background with the sky: its colors and its stars at night, behind the prayer times and everything under them."
           }
         },
         "ur" : {
@@ -1287818,7 +1288784,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sky Fills the Screen paints the Adhān tab's whole background with the sky: its colors, its stars at night and its weather, behind the prayer times and everything under them."
+            "value" : "Sky Fills the Screen paints the Adhan tab's whole background with the sky: its colors, its stars at night and its weather, behind the prayer times and everything under them."
           }
         },
         "ur" : {
@@ -1312857,7 +1313823,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start here and the sākin hamzah becomes a long u: utumina."
+            "value" : "Start here and the sākin hamzah becomes a long u: ūtumina."
           }
         },
         "ur" : {
@@ -1321031,7 +1321997,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop here and you say dabhā with a clean two-count alif and no n-sound."
+            "value" : "Stop here and you say ḍabḥā with a clean two-count alif and no n-sound."
           }
         },
         "ur" : {
@@ -1324773,7 +1325739,102 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stopping means the word ends, and a word does not end on a vowel at a stop. The written ḍammah, fatḥah or kasrah is dropped and the letter is closed. This is exactly why madd 'arid and the strong qalqalah exist."
+            "value" : "Stopping means the word ends, and a word does not end on a vowel at a stop. The written ḍammah, fatḥah or kasrah is dropped and the letter is closed. This is exactly why madd ʿāriḍ and the strong qalqalah exist."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وقف کا مطلب ہے کلمے کا ختم ہو جانا، اور وقف میں کلمہ حرکت پر ختم نہیں ہوتا۔ لکھا ہوا پیش، زبر یا زیر گرا دیا جاتا ہے اور حرف بند کر دیا جاتا ہے۔ مدِ عارض اور قلقلہ کبریٰ کے وجود کی وجہ بعینہٖ یہی ہے۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berhenti berarti kata itu berakhir, dan saat berhenti kata tidak diakhiri dengan vokal. Dammah, fathah, atau kasrah yang tertulis digugurkan dan hurufnya ditutup. Justru karena itulah mad 'aridh dan qalqalah yang kuat ada."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berhenti bermakna perkataan itu tamat, dan perkataan tidak berakhir dengan baris ketika berhenti. Baris hadapan, baris atas atau baris bawah yang tertulis digugurkan dan huruf itu ditutup. Itulah sebabnya mad 'arid dan qalqalah yang kuat wujud."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durmak kelimenin bitmesi demektir ve vakf hâlinde bir kelime harekeyle bitmez. Yazılı ötre, üstün veya esre düşer ve harf kapanır. Med-i ârızın ve güçlü kalkalenin var olmasının sebebi tam olarak budur."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’arrêter signifie que le mot se termine, et un mot ne se termine pas sur une voyelle à l’arrêt. La damma, la fatha ou la kasra écrite tombe et la lettre est fermée. C’est précisément pour cela qu’existent le madd 'arid et la qalqala forte."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "থামা মানে শব্দ শেষ হওয়া, আর থামার সময় শব্দ হরকতে শেষ হয় না। লিখিত পেশ, যবর বা যের বাদ পড়ে এবং হরফটি বন্ধ হয়ে যায়। ঠিক এ কারণেই মাদ্দে আরিদ ও জোরালো কলকলার অস্তিত্ব।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановка означает, что слово заканчивается, а при остановке слово не заканчивается на гласный. Написанная дамма, фатха или касра опускается, и буква закрывается. Именно поэтому существуют мадд ‘арид и сильная калькаля."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detenerse significa que la palabra termina, y una palabra no termina en vocal al detenerse. La damma, fatha o kasra escrita se suprime y la letra se cierra. Precisamente por eso existen el madd ‘arid y la qalqala fuerte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhalten bedeutet, dass das Wort endet, und beim Anhalten endet ein Wort nicht auf einem Vokal. Die geschriebene Damma, Fatha oder Kasra fällt weg, und der Buchstabe wird geschlossen. Genau deshalb gibt es das Madd ‘arid und die starke Qalqala."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रुकने का मतलब है शब्द का ख़त्म होना, और रुकने पर शब्द हरकत पर ख़त्म नहीं होता। लिखा हुआ पेश, ज़बर या ज़ेर गिरा दिया जाता है और हर्फ़ बंद कर दिया जाता है। ठीक इसी वजह से मद्दे आरिज़ और ज़ोरदार क़लक़ला मौजूद हैं।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppen betekent dat het woord eindigt, en bij het stoppen eindigt een woord niet op een klinker. De geschreven damma, fatha of kasra valt weg en de letter wordt gesloten. Precies daarom bestaan madd arid en de sterke qalqalah."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நிறுத்துதல் என்றால் சொல் முடிகிறது; நிறுத்தும்போது எந்தச் சொல்லும் உயிரொலியில் முடிவதில்லை. எழுதப்பட்ட ளம்மா, ஃபத்ஹா அல்லது கஸ்ரா விடப்பட்டு, எழுத்து மூடப்படுகிறது. மத்துல் ஆரிளும் வலுவான கல்கலாவும் இருப்பதற்குத் துல்லியமாக இதுவே காரணம்."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിർത്തൽ എന്നാൽ വാക്ക് അവസാനിക്കുന്നു എന്നാണ്; നിർത്തുമ്പോൾ ഒരു വാക്കും സ്വരത്തിൽ അവസാനിക്കുന്നില്ല. എഴുതിയ ളമ്മോ ഫത്ഹോ കസ്റോ ഒഴിവാക്കി അക്ഷരം അടയ്ക്കുന്നു. മദ്ദ് ആരിളും ശക്തമായ ഖൽഖലയും നിലനിൽക്കുന്നതിന്റെ കാരണം കൃത്യമായും ഇതാണ്."
+          }
+        }
+      }
+    },
+    "Stopping means the word ends, and a word does not end on a vowel at a stop. The written fatha, kasra or damma is dropped and the letter is closed. This is exactly why madd 'arid and the strong qalqalah exist." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الوقف انتهاء الكلمة، والكلمة لا تنتهي على حركة في الوقف. فتُحذف الضمة أو الفتحة أو الكسرة المكتوبة ويُغلق الحرف. وهذا بعينه سبب وجود المد العارض للسكون والقلقلة الكبرى."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopping means the word ends, and a word does not end on a vowel at a stop. The written fatḥah, kasrah or ḍammah is dropped and the letter is closed. This is exactly why madd ʿāriḍ and the strong qalqalah exist."
           }
         },
         "ur" : {
@@ -1346730,6 +1347791,16 @@
         }
       }
     },
+    "Swipe a search result to the right, or hold it, and Scroll Down closes the search and takes you to it in the full list. It worked for ayahs and hadiths; now it works for surahs, hadith books and chapters, duas, the 99 Names, Quran themes, tajweed pages, the Arabic letters and more." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe a search result to the right, or hold it, and Scroll Down closes the search and takes you to it in the full list. It worked for āyahs and hadiths; now it works for sūrahs, hadith books and chapters, duʿāʾs, the 99 Names, Quran themes, tajwīd pages, the Arabic letters and more."
+          }
+        }
+      }
+    },
     "Swipe a surah" : {
       "localizations" : {
         "ar" : {
@@ -1347744,7 +1348815,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Swiping up or down on the prayer countdown now scrolls the Adhān tab; drag sideways to move the sun through the day. The banner shown while an adhān plays slides in and out smoothly, and tapping Play changes it in place."
+            "value" : "Swiping up or down on the prayer countdown now scrolls the Adhan tab; drag sideways to move the sun through the day. The banner shown while an adhān plays slides in and out smoothly, and tapping Play changes it in place."
           }
         },
         "nl" : {
@@ -1390361,7 +1391432,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap the sky on the Adhān tab and it fills the screen. Drag across it to move the sun, or at night the moon, along its path past every prayer, up to a day back or ahead. It stays where you leave it until you tap Back to Now. Tap once for only the sky, tap the moon to see it up close, and open Day and Night for the charts."
+            "value" : "Tap the sky on the Adhan tab and it fills the screen. Drag across it to move the sun, or at night the moon, along its path past every prayer, up to a day back or ahead. It stays where you leave it until you tap Back to Now. Tap once for only the sky, tap the moon to see it up close, and open Day and Night for the charts."
           }
         }
       }
@@ -1390371,7 +1391442,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap the sky on the Adhān tab and it fills the screen. Drag across it to move the sun, or at night the moon, along its path past every prayer, up to a day back or ahead. It stays where you leave it until you tap Back to Now. Tap once for only the sky, tap the moon to see it up close, and open In Numbers for the charts."
+            "value" : "Tap the sky on the Adhan tab and it fills the screen. Drag across it to move the sun, or at night the moon, along its path past every prayer, up to a day back or ahead. It stays where you leave it until you tap Back to Now. Tap once for only the sky, tap the moon to see it up close, and open In Numbers for the charts."
           }
         }
       }
@@ -1390382,7 +1391453,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap the sky on the Adhān tab to open Day and Night full screen, or open it from the top of the tab or from Daylight, Fasting, Night or Last Third in At a Glance. It shows the day as a clock in the sky's own colors, how high the sun is with each prayer where it falls, how the day and the night divide, how long each prayer's time lasts, how a shadow grows until Asr, and the sun's path across your sky with the Qiblah. In the Moon view, slide along the month's light to move through the days, and the Rakʿah Guide now draws each prayer's rakʿahs as blocks with their count."
+            "value" : "Tap the sky on the Adhan tab to open Day and Night full screen, or open it from the top of the tab or from Daylight, Fasting, Night or Last Third in At a Glance. It shows the day as a clock in the sky's own colors, how high the sun is with each prayer where it falls, how the day and the night divide, how long each prayer's time lasts, how a shadow grows until Asr, and the sun's path across your sky with the Qiblah. In the Moon view, slide along the month's light to move through the days, and the Rakʿah Guide now draws each prayer's rakʿahs as blocks with their count."
           }
         }
       }
@@ -1398965,6 +1400036,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ടെക്സ്റ്റ് താരതമ്യം"
+          }
+        }
+      }
+    },
+    "Thaabit slaughtered an ox, and a wolf took a third of it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thābit slaughtered an ox, and a wolf took a third of it."
           }
         }
       }
@@ -1414925,7 +1416006,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The Hijrī Calendar on the Adhān tab now draws the month you are looking at as its moons, on the day you pick, and the year as a wheel with its sacred months and marked days. Adhān Stats has both, with Ramaḍān walking back through the seasons. Each opens The Calendar in Pictures, and all of it follows your Hijrī adjustment and the Maghrib setting."
+            "value" : "The Hijrī Calendar on the Adhan tab now draws the month you are looking at as its moons, on the day you pick, and the year as a wheel with its sacred months and marked days. Adhan Stats has both, with Ramaḍān walking back through the seasons. Each opens The Calendar in Pictures, and all of it follows your Hijrī adjustment and the Maghrib setting."
           }
         }
       }
@@ -1415312,6 +1416393,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De Hijri-datum wisselt bij Maghrib"
+          }
+        }
+      }
+    },
+    "The Hijri month and year in pictures, and how Ramadan moves through the seasons" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Hijrī month and year in pictures, and how Ramaḍān moves through the seasons"
           }
         }
       }
@@ -1440010,7 +1441101,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app now comes in Multicolor: the Adhān tab is gold, Quran green, Hadith blue, and Islam gold and green. Each prayer also has the color of its time of day. Prefer one color everywhere? Pick it under Appearance in Settings, where Multicolor is too."
+            "value" : "The app now comes in Multicolor: the Adhan tab is gold, Quran green, Hadith blue, and Islam gold and green. Each prayer also has the color of its time of day. Prefer one color everywhere? Pick it under Appearance in Settings, where Multicolor is too."
           }
         }
       }
@@ -1440026,7 +1441117,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The app now uses the whole screen. The Adhān tab shows your prayer times beside your tracker and At a Glance, the lists at the side are wider, and text keeps a comfortable width for reading. Articles, pages and search results open beside the list instead of covering it, the Islam tab has its search at the side, and English text in the Quran can be set larger. Make a window narrow or wide and it keeps your sūrah, hadith or page."
+            "value" : "The app now uses the whole screen. The Adhan tab shows your prayer times beside your tracker and At a Glance, the lists at the side are wider, and text keeps a comfortable width for reading. Articles, pages and search results open beside the list instead of covering it, the Islam tab has its search at the side, and English text in the Quran can be set larger. Make a window narrow or wide and it keeps your sūrah, hadith or page."
           }
         },
         "ur" : {
@@ -1449842,6 +1450933,16 @@
         }
       }
     },
+    "The chart of how much of each book is sahih, hasan or weak is now on the Hadith tab under the books, and first in Hadith Stats, with the percentages on the bars. Tap a part to open those hadiths. Below it, every book now stands on one shelf, as thick as its hadiths: tap one to open it. Other counts in Hadith Stats show their percentages too." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The chart of how much of each book is ṣaḥīḥ, ḥasan or weak is now on the Hadith tab under the books, and first in Hadith Stats, with the percentages on the bars. Tap a part to open those hadiths. Below it, every book now stands on one shelf, as thick as its hadiths: tap one to open it. Other counts in Hadith Stats show their percentages too."
+          }
+        }
+      }
+    },
     "The chart of how much of each book is sahih, hasan or weak is now on the Hadith tab under the books, and first in Hadith Stats, with the percentages on the bars. Tap a part to open those hadiths. Other counts in Hadith Stats show their percentages too." : {
       "localizations" : {
         "en" : {
@@ -1454910,7 +1456011,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The compass is redrawn at every size, with the Kaʿbah on the dial and an arc that shows how far there is to turn. It stays still while it tells you to move away from metal or magnets. In a moving car, where an iPhone’s compass can stop following the phone, the needle keeps turning with you and the compass says it is unreliable until you stop. Touch and hold the one beside your city on the Adhān tab, or tap a Qiblah tile in At a Glance, to see it full screen."
+            "value" : "The compass is redrawn at every size, with the Kaʿbah on the dial and an arc that shows how far there is to turn. It stays still while it tells you to move away from metal or magnets. In a moving car, where an iPhone’s compass can stop following the phone, the needle keeps turning with you and the compass says it is unreliable until you stop. Touch and hold the one beside your city on the Adhan tab, or tap a Qiblah tile in At a Glance, to see it full screen."
           }
         }
       }
@@ -1454926,7 +1456027,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The compass is redrawn at every size, with the Kaʿbah on the dial and an arc that shows how far there is to turn. It stays still while it tells you to move away from metal or magnets. Touch and hold the one beside your city on the Adhān tab, or tap a Qiblah tile in At a Glance, to see it full screen."
+            "value" : "The compass is redrawn at every size, with the Kaʿbah on the dial and an arc that shows how far there is to turn. It stays still while it tells you to move away from metal or magnets. Touch and hold the one beside your city on the Adhan tab, or tap a Qiblah tile in At a Glance, to see it full screen."
           }
         },
         "ur" : {
@@ -1457469,7 +1458570,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The countdown on the Adhān tab now has a button in its corner that switches between Horizon and Dial. Dial puts the time left inside a ring of the day’s sky: turn it to look ahead, and let go to come back to now. Horizon, Dial and None are also side by side in the ⋯ menu. Clouds, rain and snow now move over the countdown alone, so nothing falls behind your prayer times. With Weather on, the countdown also shows UV, humidity, wind or the chance of rain where there is room."
+            "value" : "The countdown on the Adhan tab now has a button in its corner that switches between Horizon and Dial. Dial puts the time left inside a ring of the day’s sky: turn it to look ahead, and let go to come back to now. Horizon, Dial and None are also side by side in the ⋯ menu. Clouds, rain and snow now move over the countdown alone, so nothing falls behind your prayer times. With Weather on, the countdown also shows UV, humidity, wind or the chance of rain where there is room."
           }
         }
       }
@@ -1477541,7 +1478642,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The five verbs: present verbs ending -aani, -ūna or -īna"
+            "value" : "The five verbs: present verbs ending -āni, -ūna or -īna"
           }
         },
         "ur" : {
@@ -1477724,7 +1478825,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The flight's prayers on the Adhān tab"
+            "value" : "The flight's prayers on the Adhan tab"
           }
         },
         "nl" : {
@@ -1486729,6 +1487830,7 @@
         }
       }
     },
+    "The heavy letter" : {},
     "The heavy letter ط merges into the ت after it but keeps its heaviness: clamp the tongue for ط, then release a ت." : {
       "localizations" : {
         "ar" : {
@@ -1493868,7 +1494970,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The lā here denies a whole kind, no deity at all, and works like inna, so ilāha takes a fatḥah with no tanwīn (the Inna and Its Sisters page has this lā). Its khabar is understood, in the common analysis truly (Haqqun): none is worshipped in truth. Allah after illā is rafʿ as a badal, standing in for what was denied. So the phrase denies that anything is worshipped in truth, and affirms it for Allah alone."
+            "value" : "The lā here denies a whole kind, no deity at all, and works like inna, so ilāha takes a fatḥah with no tanwīn (the Inna and Its Sisters page has this lā). Its khabar is understood, in the common analysis truly (ḥaqqun): none is worshipped in truth. Allah after illā is rafʿ as a badal, standing in for what was denied. So the phrase denies that anything is worshipped in truth, and affirms it for Allah alone."
           }
         },
         "ur" : {
@@ -1501944,6 +1503046,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The legend shows every color on one screen, each with its own letters beside its name, in Ḥafṣ and in the other riwāyahs. Tap a color for its rules, or the book button for every rule by name: the nūn, the mīm, the lām, the letters and the madds, with how to spot each one and examples of every kind. One tap takes you from one card to the next."
+          }
+        }
+      }
+    },
+    "The legend shows every color on one screen, each with its own letters beside its name, in Hafs and in the other riwayahs. The book button shows every rule there is, two to a row in its group, each on a word of the Quran in its colors. Tap one for a clear example and what to do, and Show More for the rest. A heavy ikhfaa now colors the heavy letter too, so you can see what makes it heavy." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The legend shows every color on one screen, each with its own letters beside its name, in Ḥafṣ and in the other riwāyahs. The book button shows every rule there is, two to a row in its group, each on a word of the Quran in its colors. Tap one for a clear example and what to do, and Show More for the rest. A heavy ikhfāʾ now colors the heavy letter too, so you can see what makes it heavy."
           }
         }
       }
@@ -1524937,7 +1526049,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The natural madd is the ruler every other length is read against. Stretch it and every madd lāzim and madd 'arid in your recitation goes out of proportion with it."
+            "value" : "The natural madd is the ruler every other length is read against. Stretch it and every madd lāzim and madd ʿāriḍ in your recitation goes out of proportion with it."
           }
         },
         "ur" : {
@@ -1530803,6 +1531915,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "നൂനിന്റെ ഗുന്ന ي/و അക്ഷരത്തിന് മുകളിലൂടെ സഞ്ചരിക്കുന്നു."
+          }
+        }
+      }
+    },
+    "The noon, hidden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The nūn, hidden"
+          }
+        }
+      }
+    },
+    "The noon, not read" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The nūn, not read"
           }
         }
       }
@@ -1537474,6 +1538606,16 @@
         }
       }
     },
+    "The order they came down in, and how Makki and Madani surahs differ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The order they came down in, and how Makkī and Madanī sūrahs differ"
+          }
+        }
+      }
+    },
     "The ordering of the states a noon or mim can occupy, from the one that keeps the most ghunnah to the one that keeps the least. It describes degree; it adds no rule you have not already learned." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1542678,7 +1543820,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The phrase belongs to the verb is doing real work in that rule. Four verbs in the Quran carry a ḍammah on the third letter that is on loan from the plural wāw rather than from the verb itself: ٱمۡشُواْ، ٱقۡضُوٓاْ، ٱبۡنُواْ، ٱئۡتُواْ. Their own vowel is a kasrah, so you begin imshu, iqdu, ibnu, iʾtu, even though a ḍammah is printed in front of you. This is the one place in the rule where reading off the page misleads you."
+            "value" : "The phrase belongs to the verb is doing real work in that rule. Four verbs in the Quran carry a ḍammah on the third letter that is on loan from the plural wāw rather than from the verb itself: ٱمۡشُواْ، ٱقۡضُوٓاْ، ٱبۡنُواْ، ٱئۡتُواْ. Their own vowel is a kasrah, so you begin imshū, iqḍū, ibnū, ītū, even though a ḍammah is printed in front of you. This is the one place in the rule where reading off the page misleads you."
           }
         },
         "ur" : {
@@ -1578515,7 +1579657,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sisters add a time, a change (Sāra), a denial (laysa) or a lasting (mā zāla, mā dāma)."
+            "value" : "The sisters add a time, a change (ṣāra), a denial (laysa) or a lasting (mā zāla, mā dāma)."
           }
         },
         "es" : {
@@ -1579981,7 +1581123,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sky asks Apple Weather for your location the next time the Adhān tab is in front."
+            "value" : "The sky asks Apple Weather for your location the next time the Adhan tab is in front."
           }
         },
         "ur" : {
@@ -1580421,7 +1581563,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sky now fills the whole Adhān tab in deeper, truer colors, lit from where the sun is: on one side at sunrise, overhead at noon and on the other at sunset. The cards take their color from it, and the prayer times sit in compact rows. Prefer it the way it was? In Prayer Settings, turn off Sky Fills the Screen under Sky, or choose another look under Layout."
+            "value" : "The sky now fills the whole Adhan tab in deeper, truer colors, lit from where the sun is: on one side at sunrise, overhead at noon and on the other at sunset. The cards take their color from it, and the prayer times sit in compact rows. Prefer it the way it was? In Prayer Settings, turn off Sky Fills the Screen under Sky, or choose another look under Layout."
           }
         }
       }
@@ -1580437,7 +1581579,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sky now fills the whole Adhān tab, and the prayer times sit in compact rows. Prefer it the way it was? In Prayer Settings, turn off Sky Fills the Screen under Sky, or choose another look under Layout."
+            "value" : "The sky now fills the whole Adhan tab, and the prayer times sit in compact rows. Prefer it the way it was? In Prayer Settings, turn off Sky Fills the Screen under Sky, or choose another look under Layout."
           }
         },
         "ur" : {
@@ -1580614,7 +1581756,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sky on the Adhān tab glows around the sun, turns rose and gold along the horizon at dawn and sunset, and has soft dunes behind the skyline and more stars at night. Fajr, Sunrise, Asr and Maghrib have richer colors, on the sky widgets too, and Sky Fills the Screen fades from blue through rose to dusk. If you chose your own Sky Colors, they stay as they are."
+            "value" : "The sky on the Adhan tab glows around the sun, turns rose and gold along the horizon at dawn and sunset, and has soft dunes behind the skyline and more stars at night. Fajr, Sunrise, Asr and Maghrib have richer colors, on the sky widgets too, and Sky Fills the Screen fades from blue through rose to dusk. If you chose your own Sky Colors, they stay as they are."
           }
         }
       }
@@ -1580625,7 +1581767,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sky on the Adhān tab glows around the sun, warms along the horizon at dawn and sunset, and has soft dunes under the skyline and more stars at night. Fajr, Sunrise, Asr and Maghrib have richer colors, on the sky widgets too. If you chose your own Sky Colors, they stay as they are."
+            "value" : "The sky on the Adhan tab glows around the sun, warms along the horizon at dawn and sunset, and has soft dunes under the skyline and more stars at night. Fajr, Sunrise, Asr and Maghrib have richer colors, on the sky widgets too. If you chose your own Sky Colors, they stay as they are."
           }
         }
       }
@@ -1580635,7 +1581777,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sky on the Adhān tab now glows around the sun, with rays of light and lit clouds at dawn and sunset and soft dunes behind the skyline. By day clouds drift past, the pyramids and the mosque cast shadows that are long in the morning, short at Dhuhr and long again by Asr, and a plane crosses now and then. After sunset the mosque's lamps come on, and at night you see the Milky Way, stars that move as the hours pass, and a shooting star now and then. Drag the sun to watch it all go by: you feel a tap at each prayer, and a ring marks the next one. Rings also spread from the minaret while the adhān plays in the app. In Arabic and Urdu the sun now follows your finger. Fajr, Sunrise, Asr and Maghrib have richer colors, on the sky widgets too, and Sky Fills the Screen fades from blue through rose to dusk. If you chose your own Sky Colors, they stay as they are."
+            "value" : "The sky on the Adhan tab now glows around the sun, with rays of light and lit clouds at dawn and sunset and soft dunes behind the skyline. By day clouds drift past, the pyramids and the mosque cast shadows that are long in the morning, short at Dhuhr and long again by Asr, and a plane crosses now and then. After sunset the mosque's lamps come on, and at night you see the Milky Way, stars that move as the hours pass, and a shooting star now and then. Drag the sun to watch it all go by: you feel a tap at each prayer, and a ring marks the next one. Rings also spread from the minaret while the adhān plays in the app. In Arabic and Urdu the sun now follows your finger. Fajr, Sunrise, Asr and Maghrib have richer colors, on the sky widgets too, and Sky Fills the Screen fades from blue through rose to dusk. If you chose your own Sky Colors, they stay as they are."
           }
         },
         "nl" : {
@@ -1586344,7 +1587486,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The state of a letter carrying no vowel. The letter is sounded from its own articulation point and released, with nothing following it. Its opposite is the ḥarakah, which is why a vowelled letter is called mutaharrik, moving, and a vowelless one sākin, still."
+            "value" : "The state of a letter carrying no vowel. The letter is sounded from its own articulation point and released, with nothing following it. Its opposite is the ḥarakah, which is why a vowelled letter is called mutaḥarrik, moving, and a vowelless one sākin, still."
           }
         },
         "ur" : {
@@ -1589110,7 +1590252,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The suḥūr and iftār countdown, over the current prayer's sky gradient"
+            "value" : "The suḥūr and ifṭār countdown, over the current prayer's sky gradient"
           }
         },
         "ur" : {
@@ -1616379,7 +1617521,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The whole Adhān tab wears the sky"
+            "value" : "The whole Adhan tab wears the sky"
           }
         },
         "ur" : {
@@ -1616474,7 +1617616,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The whole Adhān tab wears the sky: its colors and stars behind the prayer times and everything under them, with the rows turned to glass."
+            "value" : "The whole Adhan tab wears the sky: its colors and stars behind the prayer times and everything under them, with the rows turned to glass."
           }
         },
         "ur" : {
@@ -1616568,7 +1617710,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The whole Adhān tab wears the sky: its colors, stars and weather behind the prayer times and everything under them, with the rows turned to glass."
+            "value" : "The whole Adhan tab wears the sky: its colors, stars and weather behind the prayer times and everything under them, with the rows turned to glass."
           }
         },
         "ur" : {
@@ -1625179,7 +1626321,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The ⋯ menu at the top of the Adhān tab switches between Prayer Tiles, Prayer Centered Tiles, Prayer Grid, Prayer List, Prayer Split, and One Row, every prayer side by side on one line. Prayer Settings offers the same choice."
+            "value" : "The ⋯ menu at the top of the Adhan tab switches between Prayer Tiles, Prayer Centered Tiles, Prayer Grid, Prayer List, Prayer Split, and One Row, every prayer side by side on one line. Prayer Settings offers the same choice."
           }
         },
         "nl" : {
@@ -1625279,7 +1626421,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The ⋯ menu at the top of the Adhān tab switches between Prayer Tiles, Prayer Centered Tiles, Prayer Grid, Prayer List, and Prayer Split. Prayer Settings offers the same choice."
+            "value" : "The ⋯ menu at the top of the Adhan tab switches between Prayer Tiles, Prayer Centered Tiles, Prayer Grid, Prayer List, and Prayer Split. Prayer Settings offers the same choice."
           }
         },
         "ur" : {
@@ -1625375,7 +1626517,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The ⋯ menu at the top of the Adhān tab switches between Prayer Tiles, Prayer Grid, Prayer List, and Prayer Split. Prayer Settings offers the same choice."
+            "value" : "The ⋯ menu at the top of the Adhan tab switches between Prayer Tiles, Prayer Grid, Prayer List, and Prayer Split. Prayer Settings offers the same choice."
           }
         },
         "ur" : {
@@ -1631325,7 +1632467,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "These color the sky at the top of the Adhān tab. Friday's Jumuah, the combined traveling prayers and the optional night times follow the prayer they belong to."
+            "value" : "These color the sky at the top of the Adhan tab. Friday's Jumuah, the combined traveling prayers and the optional night times follow the prayer they belong to."
           }
         },
         "ur" : {
@@ -1641668,7 +1642810,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This app is offered as *ṣadaqah jariyah*, a contribution for the benefit of the Muslim community and anyone building tools to read, learn, and listen to the Quran. If it helps you, please keep the chain of attribution intact and consider contributing improvements back."
+            "value" : "This app is offered as *ṣadaqah jāriyah*, a contribution for the benefit of the Muslim community and anyone building tools to read, learn, and listen to the Quran. If it helps you, please keep the chain of attribution intact and consider contributing improvements back."
           }
         },
         "ur" : {
@@ -1649239,7 +1650381,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is madd lāzim. Unlike muttaṣil, munfaṣil and 'arid, madd lāzim inside a word leaves the reader nothing to choose: six counts."
+            "value" : "This is madd lāzim. Unlike muttaṣil, munfaṣil and ʿāriḍ, madd lāzim inside a word leaves the reader nothing to choose: six counts."
           }
         },
         "ur" : {
@@ -1667253,7 +1668395,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Three shapes of describing word take no tanwīn: afʿal, for comparing and for colours (aḥsan, akbar, aswad); faʿlān (ghaḍbān, angry); and, like every noun, any word ending in the feminine -aa’ or -aa (bayḍāʾ, white; kubrā, greater). In 37:46 bayḍāʾ and ladhdhah both describe the cup of the āyah before, and only one takes tanwīn."
+            "value" : "Three shapes of describing word take no tanwīn: afʿal, for comparing and for colours (aḥsan, akbar, aswad); faʿlān (ghaḍbān, angry); and, like every noun, any word ending in the feminine -āʾ or -ā (bayḍāʾ, white; kubrā, greater). In 37:46 bayḍāʾ and ladhdhah both describe the cup of the āyah before, and only one takes tanwīn."
           }
         },
         "ur" : {
@@ -1685271,7 +1686413,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch and hold a prayer's bell, or open the ⋯ menu on the Adhān tab, to pause nagging, the reminders before a prayer, or every prayer notification until the next Fajr. Prayer notifications have Pause for Today and Notification Settings buttons too, and a line under the prayer times shows what is paused, with Resume."
+            "value" : "Touch and hold a prayer's bell, or open the ⋯ menu on the Adhan tab, to pause nagging, the reminders before a prayer, or every prayer notification until the next Fajr. Prayer notifications have Pause for Today and Notification Settings buttons too, and a line under the prayer times shows what is paused, with Resume."
           }
         },
         "ur" : {
@@ -1686273,7 +1687415,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch and hold the compass beside your city on the Adhān tab and choose View Fullscreen to see it full screen, with a bigger needle and your Qiblah and distance to Makkah under it. The Qiblah tiles in At a Glance open it too."
+            "value" : "Touch and hold the compass beside your city on the Adhan tab and choose View Fullscreen to see it full screen, with a bigger needle and your Qiblah and distance to Makkah under it. The Qiblah tiles in At a Glance open it too."
           }
         },
         "ur" : {
@@ -1686369,7 +1687511,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touch and hold the compass beside your city on the Adhān tab to see it full screen, with a bigger needle and your Qiblah and distance to Makkah under it. The Qiblah tiles in At a Glance open it too."
+            "value" : "Touch and hold the compass beside your city on the Adhan tab to see it full screen, with a bigger needle and your Qiblah and distance to Makkah under it. The Qiblah tiles in At a Glance open it too."
           }
         },
         "ur" : {
@@ -1708570,7 +1709712,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Two further cases are worth recognising when they appear. If the letter after hamzat al-waṣl is itself a sākin hamzah, starting on the word turns that second hamzah into a letter of madd matching the vowel: ٱؤۡتُمِنَ begins utumina with a long u, and ٱئۡتُواْ begins itu with a long i. And when the questioning hamzah runs into the article's hamzah, the two are written merged and the reading lengthens, which happens in three words and six places: ءَآلۡـَٰٔنَ twice in Sūrat Yūnus, ءَآللَّهُ in Yūnus and an-Naml, and ءَآلذَّكَرَيۡنِ twice in al-Anʿām."
+            "value" : "Two further cases are worth recognising when they appear. If the letter after hamzat al-waṣl is itself a sākin hamzah, starting on the word turns that second hamzah into a letter of madd matching the vowel: ٱؤۡتُمِنَ begins ūtumina with a long u, and ٱئۡتُواْ begins ītū with a long i. And when the questioning hamzah runs into the article's hamzah, the two are written merged and the reading lengthens, which happens in three words and six places: ءَآلۡـَٰٔنَ twice in Sūrat Yūnus, ءَآللَّهُ in Yūnus and an-Naml, and ءَآلذَّكَرَيۡنِ twice in al-Anʿām."
           }
         },
         "ur" : {
@@ -1721607,7 +1722749,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Under Place in Adhān Stats, choose Makkah, one of your cities or anywhere on the map to see its day and its year on its own clock. Compare With sets a second city beside it: two suns, both sets of prayer times and how long each fast is."
+            "value" : "Under Place in Adhan Stats, choose Makkah, one of your cities or anywhere on the map to see its day and its year on its own clock. Compare With sets a second city beside it: two suns, both sets of prayer times and how long each fast is."
           }
         }
       }
@@ -1733453,7 +1734595,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ʿUthmānī is the Naskh of the Madinah Muṣḥaf, the hand of the calligrapher ʿUthmān Ṭāhā as digitized by the King Fahd Complex. Naskh was systematized in Baghdād by Ibn Muqla in the 4th century AH (10th century CE), became the main script of the muṣḥaf from about the 5th century AH (11th century CE), and was perfected by the Ottoman masters of Istanbul; nearly every printed muṣḥaf today, from Cairo to Madinah, uses it."
+            "value" : "ʿUthmānī is the Naskh of the Madinah Muṣḥaf, the hand of the calligrapher ʿUthmān Ṭāhā as digitized by the King Fahd Complex. Naskh was systematized in Baghdād by Ibn Muqlah in the 4th century AH (10th century CE), became the main script of the muṣḥaf from about the 5th century AH (11th century CE), and was perfected by the Ottoman masters of Istanbul; nearly every printed muṣḥaf today, from Cairo to Madinah, uses it."
           }
         },
         "ur" : {
@@ -1775850,7 +1776992,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What makes a madd lāzim rather than 'arid?"
+            "value" : "What makes a madd lāzim rather than ʿāriḍ?"
           }
         },
         "ur" : {
@@ -1792372,6 +1793514,101 @@
         }
       }
     },
+    "When the two strokes are staggered, offset, or drawn in the slanted forms بٗ‎ بٖ‎ بٞ‎, the script is telling you that the hidden nun is not plain. Which rule it is depends, as always, on the letter that follows, but the shape has already told you to stop treating it as a clear nun. In عُمۡيٞ فَهُمۡ the dammatayn is the slanted form and a ف follows, so the nun is hidden: ikhfa. In هُدٗى مِّن the fathatayn is the slanted form and the next word opens with a doubled meem, so the nun is absorbed: idghaam with ghunnah." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وإذا جاءت الشرطتان متزحزحتين أو منحرفتين أو مرسومتين على الصور المائلة بٗ بٞ بٖ، فالرسم يخبرك أنّ النون المخفيّة ليست ظاهرة خالصة. وأيّ الأحكام هو؟ ذلك موكول كعادته إلى الحرف التالي، غير أنّ الشكل قد أخبرك سلفًا أن تكفّ عن معاملتها معاملة النون الظاهرة. ففي عُمۡيٞ فَهُمۡ الضمّتان على الصورة المائلة وبعدهما فاء، فالنون مخفاة: إخفاء. وفي هُدٗى مِّن الفتحتان على الصورة المائلة والكلمة التالية تفتتح بميم مشدّدة، فالنون مبتلعة: إدغام بغنّة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the two strokes are staggered, offset, or drawn in the slanted forms بٗ‎ بٖ‎ بٞ‎, the script is telling you that the hidden nūn is not plain. Which rule it is depends, as always, on the letter that follows, but the shape has already told you to stop treating it as a clear nūn. In عُمۡيٞ فَهُمۡ the ḍammatayn is the slanted form and a ف follows, so the nūn is hidden: ikhfāʾ. In هُدٗى مِّن the fatḥatayn is the slanted form and the next word opens with a doubled mīm, so the nūn is absorbed: idghām with ghunnah."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جب دونوں لکیریں آگے پیچھے، ہٹی ہوئی، یا ترچھی شکلوں بٗ بٞ بٖ میں لکھی ہوں، تو رسم الخط بتا رہا ہوتا ہے کہ پوشیدہ نون سادہ نہیں۔ کون سا حکم ہے، یہ ہمیشہ کی طرح اگلے حرف پر منحصر ہے، لیکن شکل پہلے ہی بتا چکی ہے کہ اسے صاف نون نہ سمجھیں۔ عُمۡيٞ فَهُمۡ میں دو پیش ترچھی شکل میں ہیں اور ان کے بعد ف ہے، اس لیے نون چھپ جاتا ہے: اخفاء۔ هُدٗى مِّن میں دو زبر ترچھی شکل میں ہیں اور اگلا لفظ مشدد میم سے شروع ہوتا ہے، اس لیے نون جذب ہو جاتا ہے: ادغام مع الغنہ۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketika dua goresan itu bertingkat, bergeser, atau ditulis dalam bentuk miring بٗ‎ بٞ‎ بٖ‎, tulisan itu memberi tahu Anda bahwa nun yang tersembunyi tidak dibaca jelas. Hukum mana yang berlaku bergantung, seperti biasa, pada huruf sesudahnya, tetapi bentuknya sudah memberi tahu Anda untuk tidak lagi memperlakukannya sebagai nun yang jelas. Pada عُمۡيٞ فَهُمۡ, dammatain ditulis dalam bentuk miring dan diikuti ف, sehingga nun disamarkan: ikhfa. Pada هُدٗى مِّن, fathatain ditulis dalam bentuk miring dan kata berikutnya diawali meem bersyaddah, sehingga nun terserap: idgham dengan ghunnah."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apabila dua garis itu berselang, tidak sejajar, atau dilukis dalam bentuk condong بٗ‎ بٞ‎ بٖ‎, tulisan itu memberitahu anda bahawa nun yang tersembunyi itu tidak dibaca jelas. Hukum yang mana bergantung, seperti biasa, pada huruf yang mengikutinya, tetapi bentuk itu sudah memberitahu anda supaya tidak lagi menganggapnya nun yang jelas. Dalam عُمۡيٞ فَهُمۡ, tanwin baris hadapannya berbentuk condong dan diikuti ف, maka nun itu disembunyikan: ikhfa'. Dalam هُدٗى مِّن, tanwin baris atasnya berbentuk condong dan perkataan seterusnya bermula dengan mim bersabdu, maka nun itu diserap: idgham dengan dengung."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki çizgi kademeli, kaydırılmış ya da بٗ‎ بٞ‎ بٖ‎ gibi eğik biçimlerde yazıldığında yazı, tenvindeki gizli nun harfinin açık okunmadığını size bildirir. Hangi kural olduğu her zamanki gibi ardından gelen harfe bağlıdır; ama şekil size onu açık bir nun gibi okumayı bırakmanızı zaten söylemiştir. عُمۡيٞ فَهُمۡ ifadesinde iki ötre eğik biçimdedir ve ardından ف gelir, bu yüzden nun gizlenir: ihfâ. هُدٗى مِّن ifadesinde iki üstün eğik biçimdedir ve sonraki kelime şeddeli bir meem ile başlar, bu yüzden nun ona katılır: gunneli idğam."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsque les deux traits sont décalés, déplacés ou tracés sous les formes inclinées بٗ‎ بٞ‎ بٖ‎, l’écriture vous dit que le nun caché ne se prononce pas clairement. La règle dont il s’agit dépend, comme toujours, de la lettre qui suit, mais la forme vous a déjà dit de ne plus le traiter comme un nun clair. Dans عُمۡيٞ فَهُمۡ, le dammatayn a la forme inclinée et un ف suit : le nun est donc dissimulé, c’est l’ikhfa. Dans هُدٗى مِّن, le fathatayn a la forme inclinée et le mot suivant commence par un meem redoublé : le nun est donc absorbé, c’est l’idgham avec ghunna."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যখন দুটি দাগ আগে-পিছে, সরানো, বা بٗ‎ بٞ‎ بٖ‎ এই তির্যক রূপে আঁকা থাকে, তখন লিপি আপনাকে বলছে যে লুকানো নূন স্পষ্ট নয়। কোন নিয়ম, তা সবসময়ের মতোই নির্ভর করে পরের হরফের ওপর, কিন্তু আকৃতি আগেই বলে দিয়েছে একে আর স্পষ্ট নূন হিসেবে পড়বেন না। عُمۡيٞ فَهُمۡ-এ দুই পেশ তির্যক রূপে, আর পরে ف, তাই নূন গোপন: ইখফা। هُدٗى مِّن-এ দুই যবর তির্যক রূপে, আর পরের শব্দ শুরু হয়েছে তাশদীদযুক্ত মীম দিয়ে, তাই নূন মিশে যায়: গুন্নাহসহ ইদগাম।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда два штриха смещены, сдвинуты относительно друг друга или нарисованы в наклонных формах بٗ‎ بٞ‎ بٖ‎, начертание сообщает вам, что скрытый нун не будет ясным. Какое именно правило, зависит, как всегда, от следующей буквы, но форма уже сказала вам перестать считать его ясным нуном. В عُمۡيٞ فَهُمۡ дамматайн наклонной формы, и за ним следует ف, поэтому нун скрывается: ихфа. В هُدٗى مِّن фатхатайн наклонной формы, а следующее слово начинается с удвоенного мима, поэтому нун поглощается: идгам с гунной."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando los dos trazos están escalonados, desplazados o dibujados con las formas inclinadas بٗ‎ بٞ‎ بٖ‎, la escritura te está diciendo que la nun oculta no es clara. Qué regla es depende, como siempre, de la letra que sigue, pero la forma ya te ha dicho que dejes de tratarla como una nun clara. En عُمۡيٞ فَهُمۡ el dammatayn tiene la forma inclinada y sigue una ف, así que la nun se oculta: ikhfa. En هُدٗى مِّن el fathatayn tiene la forma inclinada y la siguiente palabra empieza con una meem duplicada, así que la nun se absorbe: idgham con ghunna."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn die beiden Striche versetzt, verschoben oder in den schrägen Formen بٗ‎ بٞ‎ بٖ‎ gezeichnet sind, sagt dir die Schrift, dass der verborgene Nun nicht klar gesprochen wird. Welche Regel es ist, hängt wie immer vom folgenden Buchstaben ab, aber die Form hat dir schon gesagt, dass du ihn nicht mehr als klaren Nun behandeln sollst. In عُمۡيٞ فَهُمۡ ist das Dammatain die schräge Form, und es folgt ein ف, also wird der Nun verborgen: Ikhfa. In هُدٗى مِّن ist das Fathatain die schräge Form, und das nächste Wort beginnt mit einem verdoppelten Meem, also geht der Nun darin auf: Idgham mit Ghunna."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब दोनों लकीरें आगे-पीछे, हटी हुई, या بٗ‎ بٞ‎ بٖ‎ जैसी तिरछी शक्लों में लिखी हों, तो लिपि आपको बता रही होती है कि छिपा हुआ नून सादा नहीं है। कौन-सा नियम है, यह हमेशा की तरह अगले हर्फ़ पर निर्भर है, लेकिन शक्ल पहले ही बता चुकी है कि इसे साफ़ नून मानना छोड़ दें। عُمۡيٞ فَهُمۡ में दो पेश तिरछी शक्ल में हैं और बाद में ف है, इसलिए नून छिप जाता है: इख़फ़ा। هُدٗى مِّن में दो ज़बर तिरछी शक्ल में हैं और अगला शब्द मुशद्दद मीम से शुरू होता है, इसलिए नून उसमें समा जाता है: ग़ुन्ने के साथ इदग़ाम।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als de twee streepjes verspringen, verschoven staan of in de schuine vormen بٗ‎ بٞ‎ بٖ‎ getekend zijn, vertelt het schrift je dat de verborgen nun niet gewoon is. Welke regel het is, hangt zoals altijd af van de letter die volgt, maar de vorm heeft je al verteld dat je hem niet meer als een duidelijke nun moet behandelen. In عُمۡيٞ فَهُمۡ is de dammatayn de schuine vorm en volgt er een ف, dus de nun wordt verborgen: ikhfa. In هُدٗى مِّن is de fathatayn de schuine vorm en begint het volgende woord met een verdubbelde meem, dus de nun gaat erin op: idgham met ghunnah."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இரண்டு கோடுகளும் முன்பின்னாக, விலகி, அல்லது بٗ‎ بٞ‎ بٖ‎ என்ற சாய்ந்த வடிவங்களில் வரையப்பட்டிருக்கும்போது, மறைந்திருக்கும் நூன் சாதாரணமானது அல்ல என்று எழுத்துமுறை உங்களுக்குச் சொல்கிறது. அது எந்த விதி என்பது, எப்போதும் போல, அடுத்து வரும் எழுத்தைப் பொறுத்தது; ஆனால் அதைத் தெளிவான நூனாகக் கருதுவதை நிறுத்தும்படி வடிவம் ஏற்கெனவே சொல்லிவிட்டது. عُمۡيٞ فَهُمۡ என்பதில் ளம்மதான் சாய்ந்த வடிவத்தில் உள்ளது, ف பின்தொடர்கிறது; எனவே நூன் மறைக்கப்படுகிறது: இக்ஃபா. هُدٗى مِّن என்பதில் ஃபத்ஹதான் சாய்ந்த வடிவத்தில் உள்ளது, அடுத்த சொல் ஷத்தா உள்ள மீமுடன் தொடங்குகிறது; எனவே நூன் உள்வாங்கப்படுகிறது: குன்னாவுடன் கூடிய இத்காம்."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "രണ്ട് വരകളും ഒന്നിനൊന്ന് നീങ്ങിയോ, സ്ഥാനം തെറ്റിയോ, بٗ‎ بٞ‎ بٖ‎ എന്ന ചരിഞ്ഞ രൂപങ്ങളിലോ വരയ്ക്കുമ്പോൾ, മറഞ്ഞിരിക്കുന്ന നൂൻ സാധാരണമല്ലെന്ന് ലിപി നിങ്ങളോട് പറയുന്നു. അത് ഏത് നിയമമാണ് എന്നത് എപ്പോഴത്തെയും പോലെ പിന്നാലെ വരുന്ന അക്ഷരത്തെ ആശ്രയിച്ചിരിക്കുന്നു, എന്നാൽ അതിനെ വ്യക്തമായ നൂനായി കാണുന്നത് നിർത്താൻ രൂപം ഇതിനകം നിങ്ങളോട് പറഞ്ഞുകഴിഞ്ഞു. عُمۡيٞ فَهُمۡ എന്നതിൽ രണ്ട് ളമ്മ് ചരിഞ്ഞ രൂപത്തിലാണ്, പിന്നാലെ ف വരുന്നു, അതിനാൽ നൂൻ മറയുന്നു: ഇഖ്ഫാഅ്. هُدٗى مِّن എന്നതിൽ രണ്ട് ഫത്ഹ് ചരിഞ്ഞ രൂപത്തിലാണ്, അടുത്ത വാക്ക് ഇരട്ടിച്ച മീമോടെ തുടങ്ങുന്നു, അതിനാൽ നൂൻ ലയിക്കുന്നു: ഗുന്നയോടുകൂടിയ ഇദ്ഗാം."
+          }
+        }
+      }
+    },
     "When the two strokes are staggered, offset, or drawn in the slanted forms بٗ‎ بٞ‎ بٖ‎, the script is telling you that the hidden nun is not plain. Which rule it is depends, as always, on the letter that follows, but the shape has already told you to stop treating it as a clear nun. In عُمۡيٞ فَهُمۡ the dammatayn is the slanted form and a ف follows, so the nun is hidden: ikhfa. In هُدٗى مِّن the fathatayn is the slanted form and the next word opens with a doubled meem, so the nun is absorbed: idghaam with ghunnah." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1795688,7 +1796925,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When your phone settles at an airport, or its GPS shows a plane's speed and height, a notification and the Adhān tab ask whether to turn Flight Mode on. Nothing changes until you answer."
+            "value" : "When your phone settles at an airport, or its GPS shows a plane's speed and height, a notification and the Adhan tab ask whether to turn Flight Mode on. Nothing changes until you answer."
           }
         },
         "ur" : {
@@ -1795776,7 +1797013,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When your phone's GPS shows a plane's speed and height, Flight Mode turns itself on, then asks whether to keep it. At an airport it only asks, on the Adhān tab, and nothing changes until you answer."
+            "value" : "When your phone's GPS shows a plane's speed and height, Flight Mode turns itself on, then asks whether to keep it. At an airport it only asks, on the Adhan tab, and nothing changes until you answer."
           }
         }
       }
@@ -1846338,6 +1847575,16 @@
         }
       }
     },
+    "Write Out Tanween" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write Out Tanwīn"
+          }
+        }
+      }
+    },
     "Write an entry" : {
       "localizations" : {
         "ar" : {
@@ -1884848,6 +1886095,12 @@
     },
     "Zalla: wajhuhu stays in the u-case, muswaddan is in the a-case." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẓalla: wajhuhu stays in the u-case, muswaddan is in the a-case."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1943925,7 +1945178,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ītuni when starting"
+            "value" : "ītūnī when starting"
           }
         },
         "ur" : {
@@ -1944391,7 +1945644,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "imshu, with a kasrah."
+            "value" : "imshū, with a kasrah."
           }
         },
         "ur" : {
@@ -1970001,6 +1971254,382 @@
         }
       }
     },
+    "prayerLayout.columns" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Columns"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عمودان"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کالم"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolom"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lajur"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sütun"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colonnes"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কলাম"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Столбцы"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कॉलम"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Columnas"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിരകൾ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நெடுவரிசை"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolommen"
+          }
+        }
+      }
+    },
+    "prayerLayout.filled" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filled"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مملوءة"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بھرے ہوئے"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berwarna"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berwarna"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dolgulu"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plein"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ভরাট"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заливка"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भरे हुए"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefüllt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rellenas"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിറമുള്ളവ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நிரப்பியவை"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gevuld"
+          }
+        }
+      }
+    },
+    "prayerLayout.glass" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glass"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زجاج"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شیشہ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaca"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaca"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cam"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verre"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কাচ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стекло"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "काँच"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glas"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cristal"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഗ്ലാസ്"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கண்ணாடி"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glas"
+          }
+        }
+      }
+    },
+    "prayerLayout.grid" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grid"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شبكة"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "گرڈ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kisi"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grid"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izgara"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grille"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "গ্রিড"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сетка"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ग्रिड"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuadrícula"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഗ്രിഡ്"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கட்டம்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raster"
+          }
+        }
+      }
+    },
     "prayers" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1981159,6 +1982788,100 @@
         }
       }
     },
+    "stats.you" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أنت"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনি"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങൾ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நீங்கள்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jij"
+          }
+        }
+      }
+    },
     "stillness, rest" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1981908,7 +1983631,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "stopped: dabhā"
+            "value" : "stopped: ḍabḥā"
           }
         },
         "ur" : {
@@ -2022615,6 +2024338,12 @@
     },
     "white: the feminine -aa’" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "white: the feminine -āʾ"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",

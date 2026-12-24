@@ -6,6 +6,7 @@ import XCTest
 final class QuranRevisionPlanTests: XCTestCase {
     private var savedPlanData = Data()
     private var savedRevisedData = Data()
+    private var savedRiwayah = ""
 
     override func setUp() async throws {
         try await super.setUp()
@@ -13,6 +14,9 @@ final class QuranRevisionPlanTests: XCTestCase {
         let settings = Settings.shared
         savedPlanData = settings.quranRevisionPlanData
         savedRevisedData = settings.quranRevisionRevisedData
+        // The plan only counts Hafs ayahs, and a simulator another test left in Warsh marks none of them.
+        savedRiwayah = settings.displayQiraah
+        if !settings.isHafsDisplay { settings.displayQiraah = "" }
         settings.quranRevisionPlan = nil
         settings.resetRevisionProgress()
     }
@@ -24,6 +28,7 @@ final class QuranRevisionPlanTests: XCTestCase {
         settings.quranRevisionPlanData = savedPlanData
         settings.quranRevisionRevisedData = savedRevisedData
         settings.revisionCacheLoaded = false
+        if settings.displayQiraah != savedRiwayah { settings.displayQiraah = savedRiwayah }
         try await super.tearDown()
     }
 

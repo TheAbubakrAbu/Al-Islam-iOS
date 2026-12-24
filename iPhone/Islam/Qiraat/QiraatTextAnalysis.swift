@@ -479,7 +479,7 @@ struct QiraatTextAnalysisView: View {
             reference("ad-Durrah al-Muḍiyyah", "Ibn al-Jazari. The three readings beyond the seven, Abu Ja‘far, Ya‘qub and Khalaf al-Aashir, recorded as their differences from ash-ShaaTibiyyah.")
             reference("Ḥirz al-Amānī (ash-Shāṭibiyyah)", "ash-ShaaTibi (d. 590 AH). The seven readings in verse; the reference every later work measures against.")
             reference("al-Bayān fī ʿAdd Āy al-Qurʾān", "ad-Daani (d. 444 AH). The classical treatment of ayah counting and why the traditions differ.")
-            reference("Kitāb Adad Ay al-Qurʾān", "al-AnTaaki (d. 377 AH). The agreed and disputed ayah counts of the Makki, Madani, Koofi, BaSri and Shaami traditions.")
+            reference("Kitāb ʿAdad Āy al-Qurʾān", "al-AnTaaki (d. 377 AH). The agreed and disputed ayah counts of the Makki, Madani, Koofi, BaSri and Shaami traditions.")
 
             Link(destination: QiraatProfiles.sourceURL) {
                 HStack {

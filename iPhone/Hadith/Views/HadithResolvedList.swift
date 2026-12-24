@@ -1071,7 +1071,7 @@ struct HadithMatchBadges: View {
                 .foregroundColor(.secondary)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
-                .background(Capsule().fill(Color.primary.opacity(0.08)))
+                .background(ChipShape(.caption2).fill(Color.primary.opacity(0.08)))
                 .lineLimit(1)
         }
     }
@@ -1502,7 +1502,7 @@ struct HadithTermCard: View {
                                             .foregroundColor(accent)
                                             .padding(.horizontal, 7)
                                             .padding(.vertical, 2)
-                                            .background(Capsule().fill(accent.opacity(0.14)))
+                                            .background(ChipShape(.caption2).fill(accent.opacity(0.14)))
                                             .fixedSize()
                                     }
                                 }
@@ -1742,7 +1742,7 @@ struct HadithNarrowestDiagram: View {
                 .foregroundColor(.white)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 3)
-                .background(Capsule().fill(accent))
+                .background(ChipShape(.caption).fill(accent))
             link
             level(count: reach.top, title: companions
                   ? (reach.top == 1 ? String(localized: "Companion") : String(localized: "Companions"))

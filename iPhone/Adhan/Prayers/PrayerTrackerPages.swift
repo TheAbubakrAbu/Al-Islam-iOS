@@ -461,7 +461,7 @@ struct TrackerInsightsSection: View {
         .foregroundColor(tint)
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
-        .background(Capsule().fill(tint.opacity(0.14)))
+        .background(ChipShape(.caption).fill(tint.opacity(0.14)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(change > 0 ? String(localized: "Up by \(change)")
                             : (change < 0 ? String(localized: "Down by \(-change)") : String(localized: "No change")))
@@ -1012,8 +1012,8 @@ struct TrackerSunnahDayBlock: View {
             .padding(.vertical, 7)
             // Fills the height `SummaryTileGrid` gives its row, so a wrapped name leaves no chip short.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Capsule().fill(selected ? tint : tint.opacity(0.12)))
-            .overlay(Capsule().strokeBorder(tint.opacity(selected ? 0 : 0.35), lineWidth: 1))
+            .background(ChipShape(.caption2).fill(selected ? tint : tint.opacity(0.12)))
+            .overlay(ChipShape(.caption2).strokeBorder(tint.opacity(selected ? 0 : 0.35), lineWidth: 1))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

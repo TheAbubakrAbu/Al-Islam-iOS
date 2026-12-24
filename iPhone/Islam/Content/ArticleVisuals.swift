@@ -135,7 +135,8 @@ enum ArticleVisuals {
         }
     }
 
-    /// Each of those pages' navigation titles: the list that stands in for the page carries it.
+    /// Each of those pages' navigation titles as the page writes it, a key of the catalog or the title itself:
+    /// the list that stands in for the page draws it with `englishDisplay`.
     static let titles: [String: String] = [
         "AdhanOtherView": "Adhān",
         "AhlulBaytView": "The People of the House",
@@ -217,7 +218,7 @@ enum ArticleVisuals {
         "ProphetShuaybView": "Shu‘ayb",
         "ProphetSulaymanView": "Sulayman",
         "ProphetYahyaView": "Yahya",
-        "ProphetYaqubView": "Ya‘qub / Isra'il",
+        "ProphetYaqubView": "Ya‘qub / Isra’il",
         "ProphetYunusView": "Yunus",
         "ProphetYusufView": "Yūsuf",
         "ProphetZakariyaView": "Zakariya",
@@ -747,7 +748,7 @@ enum ArticleVisuals {
             .chain([
                 ArticleChainLink("Moses", "promised a prophet like himself “from among their brethren” (Deuteronomy 18:18), whom Ibn Taymiyyah and Ibn al-Qayyim identified as coming from the children of Ishmael"),
                 ArticleChainLink("Jesus", "promised “another Comforter” who would abide forever and guide to all truth (John 14:16, 16:13)"),
-                ArticleChainLink("Muhammad ﷺ", "the one who would come after him, whom Jesus foretold"),
+                ArticleChainLink("Muḥammad ﷺ", "the one who would come after him, whom Jesus foretold"),
             ], caption: "What Moses and Jesus promised"),
         ]),
         ArticleSection("THE INVITATION", [
@@ -1745,7 +1746,7 @@ enum ArticleVisuals {
                 ArticleChainLink("The promise to Moses", "God would raise up “a Prophet from among their brethren, like unto thee,” and put His words in his mouth"),
                 ArticleChainLink("“Their brethren”", "the children of Ishmael"),
                 ArticleChainLink("“Like unto thee”", "like Moses, with a law, a nation, and victory; no Israelite prophet after Moses matched him in that"),
-                ArticleChainLink("Muhammad ﷺ", "the prophet like Moses"),
+                ArticleChainLink("Muḥammad ﷺ", "the prophet like Moses"),
             ], caption: "Deuteronomy 18:18 as Ibn Taymiyyah and Ibn al-Qayyim read it"),
             .figure("isaiahMap"),
         ]),
@@ -2220,7 +2221,7 @@ enum ArticleVisuals {
                 ArticleBranch("The spirits of places"),
             ]),
             .chain([
-                ArticleChainLink("Righteous men", "Wadd, Suwāʿ, Yaghūth, Yaʿūq, and Naṣr were their names"),
+                ArticleChainLink("Righteous men", "Wadd, Suwāʿ, Yaghūth, Yaʿūq, and Nasr were their names"),
                 ArticleChainLink("Excess in honouring them", "Every idol began this way"),
                 ArticleChainLink("The idols of the people of Nūḥ", "Bearing the names of those men"),
             ], caption: "How idol worship began, as Ibn ʿAbbās explained (Ṣaḥīḥ al-Bukhārī 4920)"),
@@ -2568,8 +2569,8 @@ enum ArticleVisuals {
         ArticleSection("OVERVIEW", [
             .chain([
                 ArticleChainLink("Ibrāhīm and Sārah", "his parents"),
-                ArticleChainLink("Ishaq", "the second son of Ibrāhīm"),
-                ArticleChainLink("Ya‘qub", "his son"),
+                ArticleChainLink("Isḥāq", "the second son of Ibrāhīm"),
+                ArticleChainLink("Yaʿqūb", "his son"),
                 ArticleChainLink("The twelve tribes", "came from Yaʿqūb"),
                 ArticleChainLink("The prophets of the Children of Israel", "almost every prophet sent to them"),
             ], caption: "What came through Isḥāq"),
@@ -2593,8 +2594,8 @@ enum ArticleVisuals {
         ]),
         ArticleSection("OVERVIEW", [
             .chain([
-                ArticleChainLink("Ibrahim", "his father"),
-                ArticleChainLink("Isma‘il", "the elder son, born to Ḥajar"),
+                ArticleChainLink("Ibrāhīm", "his father"),
+                ArticleChainLink("Ismāʿīl", "the elder son, born to Ḥajar"),
                 ArticleChainLink("The Arabs of the Ḥijāz", "descend from him"),
                 ArticleChainLink("Prophet Muḥammad ﷺ", "through him"),
             ], caption: "The line to the last of the prophets"),
@@ -3199,7 +3200,7 @@ enum ArticleVisuals {
             .tree("Qadar", arabic: "قَدَر", note: "The divine decree and its four components", branches: [
                 ArticleBranch("Knowledge (ʿIlm)", arabic: "عِلم", "He knows everything that has happened, is happening, and will happen."),
                 ArticleBranch("Writing (Kitābah)", arabic: "كِتَابَة", "All things are written in Al-Lawḥ Al-Maḥfūẓ, the Preserved Tablet."),
-                ArticleBranch("Will (Mashiah)", arabic: "مَشِيئَة", "Whatever Allah wills happens, and whatever He does not will does not happen."),
+                ArticleBranch("Will (Mashīʾah)", arabic: "مَشِيئَة", "Whatever Allah wills happens, and whatever He does not will does not happen."),
                 ArticleBranch("Creation (Khalq)", arabic: "خَلق", "Allah is the Creator of all things, including actions, circumstances, and outcomes."),
             ]),
         ]),
@@ -3280,9 +3281,9 @@ enum ArticleVisuals {
                     AnyView(ArticleCopiedRow { appearance in
                         NavigationLink(destination: LazyDestination { QiraahMasterDetailView(profile: master) }) {
                             QiraatProfileRow(
-                                title: master.id,
+                                title: master.id.englishDisplay,
                                 arabic: master.arabic,
-                                detail: "\(master.city), died \(master.diedAH) AH",
+                                detail: "\(master.city.englishDisplay), died \(master.diedAH) AH",
                                 note: QiraatProfiles.recitedTodayShort(master: master.id),
                                 ordinal: QiraatProfiles.ordinal(ofMaster: master.id)
                             )
@@ -3297,9 +3298,9 @@ enum ArticleVisuals {
                     AnyView(ArticleCopiedRow { appearance in
                         NavigationLink(destination: LazyDestination { QiraahMasterDetailView(profile: master) }) {
                             QiraatProfileRow(
-                                title: master.id,
+                                title: master.id.englishDisplay,
                                 arabic: master.arabic,
-                                detail: "\(master.city), died \(master.diedAH) AH",
+                                detail: "\(master.city.englishDisplay), died \(master.diedAH) AH",
                                 note: QiraatProfiles.recitedTodayShort(master: master.id),
                                 ordinal: QiraatProfiles.ordinal(ofMaster: master.id)
                             )
@@ -3315,9 +3316,9 @@ enum ArticleVisuals {
                     AnyView(ArticleCopiedRow { appearance in
                         NavigationLink(destination: LazyDestination { RiwayahNarratorDetailView(profile: narrator) }) {
                             QiraatProfileRow(
-                                title: "\(narrator.name) an \(master.id)",
+                                title: "\(narrator.name.englishDisplay) ʿan \(master.id.englishDisplay)",
                                 arabic: narrator.arabic,
-                                detail: "\(narrator.city), died \(narrator.diedAH) AH",
+                                detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
                                 note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
                                 systemImage: "link"
                             )
@@ -3334,9 +3335,9 @@ enum ArticleVisuals {
                     AnyView(ArticleCopiedRow { appearance in
                         NavigationLink(destination: LazyDestination { RiwayahNarratorDetailView(profile: narrator) }) {
                             QiraatProfileRow(
-                                title: "\(narrator.name) an \(master.id)",
+                                title: "\(narrator.name.englishDisplay) ʿan \(master.id.englishDisplay)",
                                 arabic: narrator.arabic,
-                                detail: "\(narrator.city), died \(narrator.diedAH) AH",
+                                detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
                                 note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
                                 systemImage: "link"
                             )
@@ -3372,7 +3373,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("PRACTICAL STUDY & ADVICE", [
             .chain([
-                ArticleChainLink("Hafs an Aasim", "With tajwīd, first"),
+                ArticleChainLink("Ḥafṣ ʿan ʿĀṣim", "With tajwīd, first"),
                 ArticleChainLink("A second riwāyah, or the seven", "Memorising ash-Shāṭibiyyah"),
                 ArticleChainLink("The ten by the Ṣughrā", "Adding ad-Durrah"),
                 ArticleChainLink("The Kubrā", "With Ṭayyibat an-Nashr"),
@@ -3546,7 +3547,7 @@ enum ArticleVisuals {
 
     private static let riwayatDifferencesView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: all twenty riwāyāt share one Uthmanic skeleton. What changes on the page is the marks around it: the hamzah kept, eased or dropped, a dot on the joining alif where Ḥafṣ writes a small ṣad, and dots under the letters where a vowel tilts."),
+            .lead("In short: all twenty riwāyāt share one Uthmanic skeleton. What changes on the page is the marks around it: the hamzah kept, eased or dropped, a dot on the joining alif where Ḥafṣ writes a small ṣād, and dots under the letters where a vowel tilts."),
             .root("riwayah"),
         ]),
         ArticleSection("ONE SKELETON, DIFFERENT MARKS", [
@@ -3560,9 +3561,9 @@ enum ArticleVisuals {
         ]),
         ArticleSection("THE HAMZAH: PRONOUNCED, EASED, OR DROPPED", [
             .stats([
-                ArticleStat("19,170", "Hafs"),
-                ArticleStat("19,043", "Qaaloon"),
-                ArticleStat("17,869", "as-Soosi"),
+                ArticleStat("19,170", "Ḥafṣ"),
+                ArticleStat("19,043", "Qālūn"),
+                ArticleStat("17,869", "as-Sūsī"),
                 ArticleStat("14,546", "Warsh"),
             ]),
             .figure("hamzahFour"),
@@ -3576,8 +3577,8 @@ enum ArticleVisuals {
             ]),
         ]),
         ArticleSection("OTHER THINGS YOU WILL NOTICE", [
-            .table("The count each muṣḥaf follows", columns: ["The muṣḥaf of", "Count", "Ayahs"], rows: [
-                ["Hafs", "Kufan", "6,236"],
+            .table("The count each muṣḥaf follows", columns: ["The muṣḥaf of", "Count", "Āyahs"], rows: [
+                ["Ḥafṣ", "Kufan", "6,236"],
                 ["Warsh, Qālūn", "Later Madinan", "6,214"],
                 ["al-Bazzī, Qunbul", "Makkan", "6,220"],
                 ["Hishām, Ibn Dhakwān", "Syrian", "6,226"],
@@ -3600,8 +3601,8 @@ enum ArticleVisuals {
             .term("Ibdāl", arabic: "إِبدَال", meaning: "From **ب-د-ل**, to exchange: turning a hamzah into a long vowel, as in يُومِنُونَ."),
             .term("Naql", arabic: "نَقل", meaning: "From **ن-ق-ل**, to move: moving a hamzah’s vowel onto the quiet letter before it and dropping the hamzah, Warsh’s way."),
             .term("Idkhāl", arabic: "إِدخَال", meaning: "From **د-خ-ل**, to put in: a short alif inserted between two hamzahs."),
-            .term("Hamzat al-waṣl", arabic: "هَمزَة الوَصل", meaning: "The joining alif, sounded only when a word begins with it; written with a small ṣad over the alif in Ḥafṣ (ٱلۡحَمۡدُ) and with a dot in the Madanī muṣḥafs (اِ۬لۡحَمۡدُ)."),
-            .term("Imaalah", arabic: "إِمَالَة", meaning: "From **م-ي-ل**, to lean: tilting a fatḥah towards a kasrah, marked with a filled dot."),
+            .term("Hamzat al-waṣl", arabic: "هَمزَة الوَصل", meaning: "The joining alif, sounded only when a word begins with it; written with a small ṣād over the alif in Ḥafṣ (ٱلۡحَمۡدُ) and with a dot in the Madanī muṣḥafs (اِ۬لۡحَمۡدُ)."),
+            .term("Imālah", arabic: "إِمَالَة", meaning: "From **م-ي-ل**, to lean: tilting a fatḥah towards a kasrah, marked with a filled dot."),
             .term("Taqlīl", arabic: "تَقلِيل", meaning: "From **ق-ل-ل**, to lessen: the half tilt between a fatḥah and an imālah, marked with a hollow ring."),
             .term("ṣilah", arabic: "صِلَة", meaning: "From **و-ص-ل**, to join: joining a pronoun’s vowel to a long vowel, written with a small wāw."),
             .term("Al-madd al-munfaṣil", arabic: "المَدّ المُنفَصِل", meaning: "The separated madd: a long vowel ending one word before a hamzah beginning the next."),
@@ -3609,11 +3610,11 @@ enum ArticleVisuals {
             .term("Khilāf", arabic: "خِلَاف", meaning: "From **خ-ل-ف**, to differ: the word or letter a riwāyah reads differently from Ḥafṣ, the first color in every print’s legend."),
             .term("Madd al-badal", arabic: "مَدّ البَدَل", meaning: "The madd of exchange: the long vowel after a hamzah, ءَامَنُواْ, which Warsh may stretch to four or six counts."),
             .term("Madd al-līn", arabic: "مَدّ اللِّين", meaning: "The soft madd: a wāw or yā resting after a fatḥah, as in شَيۡءٞ, which Warsh stretches before a hamzah."),
-            .term("Ha aḍ-ḍamīr", arabic: "هَاء الضَّمِير", meaning: "The pronoun hā, -hu and -hi; Ibn Kathīr joins it to a long vowel after a resting letter too, عَلَيۡهِۦ."),
+            .term("Hāʾ aḍ-ḍamīr", arabic: "هَاء الضَّمِير", meaning: "The pronoun hā, -hu and -hi; Ibn Kathīr joins it to a long vowel after a resting letter too, عَلَيۡهِۦ."),
             .term("Al-idghām aṣ-ṣaghīr", arabic: "الإِدغَام الصَّغِير", meaning: "The small merging: a resting letter merged into the letter after it, the dhāl of إِذۡ, the dāl of قَدۡ, a nūn or a tanwīn, in the lists each reading carries."),
             .term("Ghunnah", arabic: "غُنَّة", meaning: "The nasal hum of nūn and mīm; Abū Jaʿfar keeps it on a nūn before خ and غ, where the other readings pronounce the nūn clearly."),
-            .term("Ishmaam", arabic: "إِشمَام", meaning: "From **ش-م-م**, to give a scent of: here, a ṣād pronounced with a trace of zāy, in أَصۡدَقُ and its like, and in ٱلصِّرَٰطَ for Khalaf."),
-            .term("Tarqīq and taghlidh", arabic: "تَرقِيق وَتَغلِيظ", meaning: "Thinning and thickening: Warsh’s thin rā after a kasrah or a yā, and his thick lām after ص, ط and ظ."),
+            .term("Ishmām", arabic: "إِشمَام", meaning: "From **ش-م-م**, to give a scent of: here, a ṣād pronounced with a trace of zāy, in أَصۡدَقُ and its like, and in ٱلصِّرَٰطَ for Khalaf."),
+            .term("Tarqīq and taghlīẓ", arabic: "تَرقِيق وَتَغلِيظ", meaning: "Thinning and thickening: Warsh’s thin rā after a kasrah or a yā, and his thick lām after ص, ط and ظ."),
             .term("Sakt", arabic: "سَكت", meaning: "From **س-ك-ت**, to fall silent: a short pause on a resting letter without taking a breath; Ḥafṣ’s four places, Ḥamzah’s rule, Abū Jaʿfar’s opening letters."),
         ]),
     ]
@@ -3813,7 +3814,7 @@ enum ArticleVisuals {
                 ArticleChainLink("The imāms of hadith", "the generation after the four imāms, whose collections preserve the Sunnah"),
                 ArticleChainLink("The four imāms of fiqh", "from the third generation and the students they taught"),
                 ArticleChainLink("Atbāʿ at-Tābiʿīn", "the third generation, the students of the Tābiʿūn"),
-                ArticleChainLink("The Taabi‘oon", "met the Companions and took the religion from them"),
+                ArticleChainLink("The Tābiʿūn", "met the Companions and took the religion from them"),
                 ArticleChainLink("The Companions", "the teachers of the Tābiʿūn"),
             ], caption: "The religion carried by chains of teacher and student"),
         ]),
@@ -4418,7 +4419,7 @@ enum ArticleVisuals {
             .figure("wuduOrEarth"),
         ]),
         ArticleSection("WHAT TO USE", [
-            .term("Clean earth", arabic: "صَعِيد طَيِّب", meaning: "**saʿīd Ṭayyib**: anything that is of the earth's surface and is clean, such as soil, sand, dust, or a stone or dusty wall."),
+            .term("Clean earth", arabic: "صَعِيد طَيِّب", meaning: "**ṣaʿīd ṭayyib**: anything that is of the earth's surface and is clean, such as soil, sand, dust, or a stone or dusty wall."),
         ]),
         ArticleSection("STEP BY STEP", [
             .figure("handReach"),
@@ -4660,7 +4661,7 @@ enum ArticleVisuals {
 
     private static let zakatFitrView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: **Zakāt al-Fiṭr (زَكَاة الفِطر)** is one sa' of staple food, about 2 to 3 kg depending on the food, given for every Muslim in the household before the ʿĪd al-Fiṭr prayer. It purifies the fasting person from idle talk and feeds the poor on the day of ʿĪd."),
+            .lead("In short: **Zakāt al-Fiṭr (زَكَاة الفِطر)** is one ṣāʿ of staple food, about 2 to 3 kg depending on the food, given for every Muslim in the household before the ʿĪd al-Fiṭr prayer. It purifies the fasting person from idle talk and feeds the poor on the day of ʿĪd."),
             .root("fitr"),
             .figure("fitrMeasure"),
         ]),
@@ -4668,11 +4669,11 @@ enum ArticleVisuals {
             .figure("fitrFor"),
         ]),
         ArticleSection("WHAT AND HOW MUCH", [
-            .table("How much is a sa'", columns: ["Measured by", "Amount"], rows: [
+            .table("How much is a ṣāʿ", columns: ["Measured by", "Amount"], rows: [
                 ["The hands", "About four double handfuls"],
                 ["Ibn ʿUthaymīn", "About 2.04 kg of good wheat"],
                 ["Ibn Bāz", "About 3 kg"],
-            ], note: "A sa' is a measure of volume, so its weight depends on the food. Giving 3 kg is safe."),
+            ], note: "A ṣāʿ is a measure of volume, so its weight depends on the food. Giving 3 kg is safe."),
         ]),
         ArticleSection("WHEN", [
             .timeline([

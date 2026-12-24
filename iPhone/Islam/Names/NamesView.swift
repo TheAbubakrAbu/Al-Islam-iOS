@@ -708,9 +708,9 @@ struct NamesView: View {
                             ]
                         ) {
                             NamesRosetteArt(favorites: favoriteSet)
-                        }.folding(.message))
+                        }.folding(.message).learnMore(proxy))
                         if NamesDetailsStore.isBundled {
-                            InPicturesSection {
+                            InPicturesSection(warm: { NamesDetailsStore.shared.prewarm() }) {
                                 NavigationLink(destination: LazyDestination { NamesPicturesView() }) {
                                     PictureDoorLabel(title: String(localized: "The Names in Pictures"),
                                                      caption: String(localized: "The ninety-nine by theme, the names the Quran sets side by side, and the names that share a root")) {
@@ -751,10 +751,11 @@ struct NamesView: View {
                             namesSections(filteredNames: names, favoriteSet: favoriteSet, hasActiveSearch: hasActiveSearch, proxy: proxy)
                         }
                     }
-                    finalInvocationSection
+                    // What the ninety-nine are, where the card's Learn More lands, then the closing ayat.
                     if !hasActiveSearch {
                         descriptionSection
                     }
+                    finalInvocationSection
                     #if os(iOS)
                     // The article FIRST: this screen is the names themselves, and the article is the
                     // half that explains what they are and what the hadith about them actually says.
@@ -915,6 +916,7 @@ struct NamesView: View {
             #endif
             #endif
             ArticleLead(Self.namesDisclaimerText, eyebrow: String(localized: "IN SHORT"))
+                .heroInfo()
             // "Show All Descriptions" moved to the names it opens (`namesHeaderSection`) when this
             // section moved to the foot of the page (2026-12-05).
         }
@@ -1020,7 +1022,7 @@ struct NamesView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                         .contentShape(Rectangle())
-                        .conditionalGlassEffect(useColor: 0.2)
+                        .conditionalGlassEffect(useColor: 0.2, chip: .caption)
                         .padding(.top, 2)
                         .background(
                             NavigationLink("", destination: LazyDestination { ayahsDestination(for: (surahID: 1, ayahID: 1)) })
@@ -1428,7 +1430,7 @@ private struct NameRow: View, Equatable {
         content
             // The same items the grid tile offers through `GridTileMenu` - one menu, both modes.
             // While searching, the row's tap already clears the search and scrolls to the name
-            // (`handleNameTap`); the menu and the trailing swipe say so explicitly, the Quran list's way.
+            // (`handleNameTap`); the menu and the leading swipe say so explicitly, the reader's way.
             .contextMenu {
                 nameContextItems(
                     name,
@@ -1437,6 +1439,8 @@ private struct NameRow: View, Equatable {
                 )
             }
             .swipeActions(edge: .leading) {
+                if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { ScrollDownButton(action: onTap) }
+
                 Button {
                     Settings.shared.hapticFeedback()
                     withAnimation(.easeInOut) {
@@ -1457,16 +1461,6 @@ private struct NameRow: View, Equatable {
                     Image(systemName: isFavorite ? "star.fill" : "star")
                 }
                 .tint(accentColor.color)
-
-                if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        onTap()
-                    } label: {
-                        Image(systemName: "arrow.down.circle")
-                    }
-                    .tint(.secondary)
-                }
             }
         #else
         content
@@ -1765,7 +1759,7 @@ private struct NameRowDetails: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                         .contentShape(Rectangle())
-                        .conditionalGlassEffect(useColor: 0.2, inRow: true)
+                        .conditionalGlassEffect(useColor: 0.2, inRow: true, chip: .caption)
                         .padding(.top, WatchMetric.pick(6, watch: 2))
                         .background(
                             NavigationLink("", destination: LazyDestination { ayahsDestination(for: target) })

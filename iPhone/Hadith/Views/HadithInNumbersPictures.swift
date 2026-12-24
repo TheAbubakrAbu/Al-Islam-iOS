@@ -21,6 +21,9 @@ private extension View {
 /// the early collections, the other books and the forties. A spine wide enough carries its title. A
 /// finger lifts the spine under it and reads it out; a tap opens the book.
 struct HadithShelfPicture: View {
+    /// The row that holds it on the Hadith tab.
+    static let tabRowID = "hadith-tab-shelf"
+
     struct Spine {
         let book: HadithNumbers.ShelfBook
         let rect: CGRect
@@ -171,7 +174,7 @@ struct HadithShelfPicture: View {
         DataCallout(book.book.displayTitle, lines: [
             DataCallout.Line(value: HadithShare.adding(to: String(localized: "\(book.hadiths) hadiths"), book.hadiths,
                                                        of: books.reduce(0) { $0 + $1.hadiths }), color: accent),
-            DataCallout.Line(value: String(localized: "\(book.chapters.count) chapters")),
+            DataCallout.Line(value: String(localized: "\(book.chapterCount) chapters")),
             DataCallout.Line(value: book.book.displayAuthor)
         ])
     }
@@ -865,16 +868,26 @@ struct HadithKindPicture: View {
     /// Where the reach figure's rungs stand, as shares of its height: the Prophet ﷺ, a Companion, a
     /// Successor, the compiler.
     static let rungLevels: [CGFloat] = [0.1, 0.38, 0.66, 0.94]
-    /// Wide enough for "The Prophet ﷺ" on one line.
     private static let rungWidth: CGFloat = 82
+
+    /// The rungs' one size: a little smaller for all of them when that keeps "The Prophet ﷺ" on one line (the
+    /// ﷺ fell under it), and their own where a longer language takes two lines anyway.
+    private var rungSize: CGFloat {
+        // Caption 2 stops growing here at xLarge, as the column has no more room to give.
+        let largest = UITraitCollection(preferredContentSizeCategory: typeSize > .large ? .extraLarge : .large)
+        let size = UIFont.preferredFont(forTextStyle: .caption2, compatibleWith: largest).pointSize
+        let fit = Self.rungWidth / max(DataTextWidth.widest(rungs, size: size) + 1, 1)
+        return fit < 1 && fit >= 0.75 ? size * fit : size
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: spacing) {
             if !rungs.isEmpty {
+                let size = rungSize
                 ZStack(alignment: .topLeading) {
                     ForEach(rungs.indices, id: \.self) { index in
                         Text(rungs[index])
-                            .font(.caption2)
+                            .font(.system(size: size))
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                             .minimumScaleFactor(0.75)

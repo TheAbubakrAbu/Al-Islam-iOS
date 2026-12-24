@@ -42,7 +42,7 @@ let commonDhikrItems: [CommonDhikr] = [
                 source: "Muslim 2698"),
     CommonDhikr(arabicText: "ٱلحَمدُ لِلَّهِ", transliteration: "Al-ḥamdu li-llāh", translation: "Praise be to Allah",
                 source: "Muslim 223"),
-    CommonDhikr(arabicText: "اللَّهُ أَكبَرُ", transliteration: "Allahu Akbar", translation: "Allah is the Greatest",
+    CommonDhikr(arabicText: "اللَّهُ أَكبَرُ", transliteration: "Allāhu akbar", translation: "Allah is the Greatest",
                 source: "Muslim 597"),
     CommonDhikr(arabicText: "لَا إِلَٰهَ إِلَّا اللَّهُ", transliteration: "Lā ilāha illā llāh", translation: "There is no deity worthy of worship except Allah",
                 source: "Tirmidhī 3383, ḥasan"),
@@ -661,17 +661,9 @@ struct AdhkarRow: View, Equatable {
                 }
             }
         }
-        // The Quran list's trailing swipe: the arrow clears the search and scrolls to the row's home.
-        .swipeActions(edge: .trailing) {
-            if let onScrollTo {
-                Button {
-                    Settings.shared.hapticFeedback()
-                    onScrollTo()
-                } label: {
-                    Image(systemName: "arrow.down.circle")
-                }
-                .tint(.secondary)
-            }
+        // The reader's leading swipe on a search result: the search ends at the row's own place.
+        .swipeActions(edge: .leading) {
+            if let onScrollTo { ScrollDownButton(action: onScrollTo) }
         }
         .sheet(item: $sharing) { content in
             DuaShareSheet(content: content)
@@ -739,9 +731,9 @@ struct AdhkarView: View {
         let texts = commonDhikrItems.map { "\($0.transliteration) \($0.translation)" }
         // Keyed by the dhikr's own id, so index -> dhikr resolution survives any reorder of the source.
         let keys = commonDhikrItems.map(\.id)
-        // v5 (2026-12-22): respelled with marks (Scripts/transliteration_marks.py), which the engine folds away
+        // v5 and v6 (2026-12-22, 12-23): respelled with marks (Scripts/transliteration_marks.py), which the engine folds away
         // before it embeds a word, so an earlier build in Caches holds stale texts.
-        semanticEngine.prepare(corpusID: Self.semanticCorpusID, version: "v5-\(texts.count)", texts: texts, keys: keys)
+        semanticEngine.prepare(corpusID: Self.semanticCorpusID, version: "v6-\(texts.count)", texts: texts, keys: keys)
     }
 
     private func runAISearch(query: String) {
@@ -900,7 +892,7 @@ struct AdhkarView: View {
                         message: String(localized: "Words of praise, thanks and glorification from the Quran and the Sunnah, each in Arabic with its transliteration and meaning, to keep on your tongue through the day.")
                     ) {
                         DhikrFourWordsArt()
-                    }.folding(.message))
+                    }.folding(.message).learnMore(proxy))
 
                     InPicturesSection {
                         NavigationLink(destination: LazyDestination { DhikrPicturesView() }) {
@@ -1057,6 +1049,7 @@ struct AdhkarView: View {
             ArticleEtymologyCard("Dhikr", arabic: "ذِكر", root: "ذ ك ر", rootLatin: "dh-k-r",
                                  coreMeaning: String(localized: "to remember, to mention, to be mindful"),
                                  text: String(localized: "Dhikr literally means remembrance or mentioning. It includes saying SubHaanAllah, AlHamdulillah, Allahu Akbar, reciting the Quran, and keeping Allah always present in the heart and tongue."))
+                .heroInfo()
         }
     }
 

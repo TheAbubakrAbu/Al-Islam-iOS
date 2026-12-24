@@ -997,7 +997,7 @@
 "ʿarabiyyan"
 ],
 "arada": [
-"araḍa"
+"ʿaraḍa"
 ],
 "araf": [
 "aʿrāf"
@@ -1571,7 +1571,7 @@
 "ayyyn"
 ],
 "ayzar": [
-"ayzār"
+"ʿayzār"
 ],
 "az": [
 "az"
@@ -4229,7 +4229,7 @@
 "iftaʿala"
 ],
 "iftar": [
-"iftār"
+"ifṭār"
 ],
 "iftitah": [
 "iftitāḥ"
@@ -4739,7 +4739,7 @@
 "istawlā"
 ],
 "istiab": [
-"istiʿāb"
+"istīʿāb"
 ],
 "istiadhah": [
 "istiʿādhah"
@@ -6559,7 +6559,7 @@
 "makhtūm"
 ],
 "makhul": [
-"makhūl"
+"makḥūl"
 ],
 "makhzum": [
 "makhzūm"
@@ -6863,7 +6863,7 @@
 "māshāallāh"
 ],
 "mashan": [
-"mashan"
+"masḥan"
 ],
 "mashari": [
 "mashārī"
@@ -7927,7 +7927,7 @@
 "muṣībatī"
 ],
 "musiun": [
-"mūsiʾūn"
+"mūsiʿūn"
 ],
 "muslimah": [
 "muslimah"
@@ -9120,7 +9120,7 @@
 "qurāniyyīn"
 ],
 "quraniyyun": [
-"qurāniyyūn"
+"qurʾāniyyūn"
 ],
 "qurashi": [
 "qurashī"
@@ -9348,7 +9348,7 @@
 "rahṭuka"
 ],
 "rahwayh": [
-"rāhwayh"
+"rāhawayh"
 ],
 "rail": [
 "rāʾīl"
@@ -11869,7 +11869,7 @@
 "thabt"
 ],
 "thaghamah": [
-"thaghamah"
+"thaghāmah"
 ],
 "thahabi": [
 "thahabī"
@@ -12322,7 +12322,7 @@
 "ʿuqūbāt"
 ],
 "uqud": [
-"uqūd"
+"ʿuqūd"
 ],
 "ura": [
 "ʿurā"
@@ -13304,6 +13304,177 @@
 ],
 "hazza": [
 "hazzāʿ"
+],
+"sinwan": [
+"ṣinwān"
+],
+"mutaharrik": [
+"mutaḥarrik"
+],
+"muzhar": [
+"muẓhar"
+],
+"mustahaqq": [
+"mustaḥaqq"
+],
+"mukhfa": [
+"mukhfā"
+],
+"jariyah": [
+"jāriyah"
+],
+"hadhar": [
+"ḥadhar"
+],
+"haqqun": [
+"ḥaqqun"
+],
+"hadirina": [
+"ḥāḍirīna"
+],
+"zalla": [
+"ẓalla"
+],
+"utumina": [
+"ūtumina"
+],
+"alfaz": [
+"alfāẓ"
+],
+"iqtisad": [
+"iqtiṣād"
+],
+"marrudhi": [
+"marrūdhī"
+],
+"marisi": [
+"marīsī"
+],
+"najih": [
+"najīḥ"
+],
+"ashur": [
+"ʿāshūr"
+],
+"aradah": [
+"araḍah"
+],
+"taraf": [
+"ṭaraf"
+],
+"kuna": [
+"kunā"
+],
+"sadr": [
+"ṣadr"
+],
+"kuttab": [
+"kuttāb"
+],
+"taghlidh": [
+"taghlīẓ"
+],
+"sidq": [
+"ṣidq"
+],
+"sihhah": [
+"ṣiḥḥah"
+],
+"qissah": [
+"qiṣṣah"
+],
+"hadithah": [
+"ḥādithah"
+],
+"hanifiyyah": [
+"ḥanīfiyyah"
+],
+"fahish": [
+"fāḥish"
+],
+"mutafahish": [
+"mutafāḥish"
+],
+"sunabihi": [
+"ṣunābiḥī"
+],
+"urud": [
+"ʿurūḍ"
+],
+"hasrah": [
+"ḥasrah"
+],
+"tamhis": [
+"tamḥīṣ"
+],
+"thawab": [
+"thawāb"
+],
+"mujadalah": [
+"mujādalah"
+],
+"maqamat": [
+"maqāmāt"
+],
+"tawrat": [
+"tawrāh"
+],
+"tadriji": [
+"tadrījī"
+],
+"batil": [
+"bāṭil"
+],
+"adhab": [
+"ʿadhāb"
+],
+"dalal": [
+"ḍalāl"
+],
+"jahiliyah": [
+"jāhiliyyah"
+],
+"zaqqum": [
+"zaqqūm"
+],
+"salsabil": [
+"salsabīl"
+],
+"firdous": [
+"firdaws"
+],
+"tubba": [
+"tubbaʿ"
+],
+"hudaibiyah": [
+"ḥudaybiyah"
+],
+"hunain": [
+"ḥunayn"
+],
+"qasit": [
+"qāsiṭ"
+],
+"sawad": [
+"sawād"
+],
+"bajilah": [
+"bajīlah"
+],
+"umumatih": [
+"ʿumūmatih"
+],
+"dabha": [
+"ḍabḥā"
+],
+"mahdawi": [
+"mahdawī"
+],
+"alusi": [
+"ālūsī"
+],
+"halabi": [
+"ḥalabī"
 ]
 },
 "alias": {
@@ -15840,6 +16011,10 @@
 "zurvanism"
 ],
 "lines": {
+"The d in dh is only a way to write it: the sound is the th of “this”. ٱلَّذِينَ is never “allazeena” or “alladeena”.": "The d in dh is only a way to write it: the sound is the th of “this”. ٱلَّذِينَ is never “allazeena” or “alladeena”.",
+"It is written as a z with a dot, but its sound is not a z, or close to one. It is the th of “this” made heavy: the tongue tip touches the edges of the upper front teeth, where a z stays behind them and buzzes. ٱلظَّٰلِمِينَ is never “zaalimeen”.": "It is written as a z with a dot, but its sound is not a z, or close to one. It is the th of “this” made heavy: the tongue tip touches the edges of the upper front teeth, where a z stays behind them and buzzes. ٱلظَّٰلِمِينَ is never “zaalimeen”.",
+"The g in gh is only a way to write it: there is no g in the sound. غَفُور is never “gafoor”.": "The g in gh is only a way to write it: there is no g in the sound. غَفُور is never “gafoor”.",
+"%@ an %@": "%@ ʿan %@",
 "'Eesaa": "ʿĪsā",
 "'Eesabna": "ʿīsa bna",
 "'Eesabna maryama": "ʿīsa bna maryama",
@@ -15858,7 +16033,7 @@
 "-eena": "-īna",
 "-oona": "-ūna",
 "...wa ja‘alana muslimeen": "…wa-jaʿalanā muslimīn",
-"A desert Arab came to Allahs Messenger (ﷺ) and said, \"Teach me a word that I can say. \" The Prophet (ﷺ) told him to say: La ilaaha illallah waHdahu la shareeka lah, Allahu Akbaru kabeera, walHamdu lillahi katheera, SubHaanAllahi Rabbil-‘aalameen, La Hawla wa la quwwata illa billahil-‘Azeezil-Hakeem. He said, \"That is for my Lord, but what about me?\" The Prophet (ﷺ) told him to say: Allahummaghfir li, warHamni, wahdini warzuqni.": "A desert Arab came to Allahs Messenger (ﷺ) and said, \"Teach me a word that I can say. \" The Prophet (ﷺ) told him to say: Lā ilāha illā llāhu waḥdahu lā sharīka lah, Allāhu akbaru kabīrā, wa-l-ḥamdu li-llāhi kathīrā, subḥāna llāhi rabbi l-ʿālamīn, lā ḥawla wa-lā quwwata illā bi-llāhi l-ʿazīzi l-ḥakīm. He said, \"That is for my Lord, but what about me?\" The Prophet (ﷺ) told him to say: Allāhumma ghfir lī, wa-rḥamnī, wa-hdinī, wa-rzuqnī.",
+"A desert Arab came to Allahs Messenger (ﷺ) and said, \"Teach me a word that I can say. \" The Prophet (ﷺ) told him to say: La ilaaha illallah waHdahu la shareeka lah, Allahu Akbaru kabeera, walHamdu lillahi katheera, SubHaanAllahi Rabbil-‘aalameen, La Hawla wa la quwwata illa billahil-‘Azeezil-Hakeem. He said, \"That is for my Lord, but what about me?\" The Prophet (ﷺ) told him to say: Allahummaghfir li, warHamni, wahdini warzuqni.": "A desert Arab came to Allah's Messenger (ﷺ) and said, \"Teach me a word that I can say. \" The Prophet (ﷺ) told him to say: Lā ilāha illā llāhu waḥdahu lā sharīka lah, Allāhu akbaru kabīrā, wa-l-ḥamdu li-llāhi kathīrā, subḥāna llāhi rabbi l-ʿālamīn, lā ḥawla wa-lā quwwata illā bi-llāhi l-ʿazīzi l-ḥakīm. He said, \"That is for my Lord, but what about me?\" The Prophet (ﷺ) told him to say: Allāhumma ghfir lī, wa-rḥamnī, wa-hdinī, wa-rzuqnī.",
 "A short vowel and its vowel letter make a long vowel: a fathah and alif make baa, a dammah and waaw make boo, a kasrah and yaa make bee.": "A short vowel and its vowel letter make a long vowel: a fatḥah and alif make bā, a ḍammah and wāw make bū, a kasrah and yāʾ make bī.",
 "AHabbakalladhi aHbabtani lah.": "Aḥabbaka lladhī aḥbabtanī lah.",
 "AHsibu fulaanan wallahu Haseebuh wa la uzakki ‘alallahi aHada": "Aḥsibu fulānan wa-llāhu ḥasībuh, wa-lā uzakkī ʿalā llāhi aḥadā",
@@ -15895,17 +16070,17 @@
 "AlHamdulillahi waHdah waS-Salaatu waS-salaam ‘ala man la nabiyya ba‘dah.": "Al-ḥamdu li-llāhi waḥdahu wa-ṣ-ṣalātu wa-s-salāmu ʿalā man lā nabiyya baʿdah.",
 "Allaahi": "Allāhi",
 "Allah, Allahu Rabbi la ushriku bihi shay’a.": "Allāh, Allāhu rabbī lā ushriku bihi shayʾā.",
-"Allahs Messenger (ﷺ) said: \"O Abdullah bin Qays, should I not point you to one of the treasures of Paradise?\" I said, \"Yes, O Messenger of Allah.\" So he told me to say: La Hawla wa la quwwata illa billah.": "Allahs Messenger (ﷺ) said: \"O ʿAbdullāh bin Qays, should I not point you to one of the treasures of Paradise?\" I said, \"Yes, O Messenger of Allah.\" So he told me to say: Lā ḥawla wa-lā quwwata illā bi-llāh.",
-"Allahs Messenger (ﷺ) said: For me to say: SubHaanAllah, walHamdu lillah, wa la ilaaha illallah, wallahu Akbar is dearer to me than all that the sun rises upon (i.e. the whole world).": "Allahs Messenger (ﷺ) said: For me to say: Subḥāna llāh, wa-l-ḥamdu li-llāh, wa-lā ilāha illā llāh, wa-llāhu akbar is dearer to me than all that the sun rises upon (i.e. the whole world).",
-"Allahs Messenger (ﷺ) said: The most beloved words to Allah are four: SubHaanAllah WalHamdu lillah. Wa la ilaaha illallah Wallahu Akbar.": "Allahs Messenger (ﷺ) said: The most beloved words to Allah are four: Subḥāna llāh. Wa-l-ḥamdu li-llāh. Wa-lā ilāha illā llāh. Wa-llāhu akbar.",
-"Allahs Messenger (ﷺ) said: Two words are light on the tongue, weigh heavily in the balance, and are loved by the Most Merciful One: SubHaanAllahi wa biHamdih, SubHaanAllahil-‘ADheem.": "Allahs Messenger (ﷺ) said: Two words are light on the tongue, weigh heavily in the balance, and are loved by the Most Merciful One: Subḥāna llāhi wa-bi-ḥamdih, subḥāna llāhi l-ʿaẓīm.",
-"Allahs Messenger (ﷺ) said: Whoever says: Astaghfirullahal-‘ADheem alladhi la ilaaha illa huwal-Hayyul-Qayyoom wa atoobu ilayh.": "Allahs Messenger (ﷺ) said: Whoever says: Astaghfiru llāha l-ʿaẓīma lladhī lā ilāha illā huwa l-ḥayyu l-qayyūmu wa-atūbu ilayh.",
-"Allahs Messenger (ﷺ) said: Whoever says: La ilaaha illallah waHdahu la shareeka lah, lahul-mulku wa lahul-Hamd wa huwa ‘ala kulli shay’in Qadeer. ten times, will have the reward for freeing four slaves from the Children of Isma‘il.": "Allahs Messenger (ﷺ) said: Whoever says: Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd wa-huwa ʿalā kulli shayʾin qadīr. ten times, will have the reward for freeing four slaves from the Children of Ismāʿīl.",
-"Allahs Messenger (ﷺ) said: Whoever says: SubHaanAllahi wa biHamdihi. one hundred times a day, will have his sins forgiven even if they are like the foam of the sea.": "Allahs Messenger (ﷺ) said: Whoever says: Subḥāna llāhi wa-bi-ḥamdih. one hundred times a day, will have his sins forgiven even if they are like the foam of the sea.",
+"Allahs Messenger (ﷺ) said: \"O Abdullah bin Qays, should I not point you to one of the treasures of Paradise?\" I said, \"Yes, O Messenger of Allah.\" So he told me to say: La Hawla wa la quwwata illa billah.": "Allah's Messenger (ﷺ) said: \"O ʿAbdullāh bin Qays, should I not point you to one of the treasures of Paradise?\" I said, \"Yes, O Messenger of Allah.\" So he told me to say: Lā ḥawla wa-lā quwwata illā bi-llāh.",
+"Allahs Messenger (ﷺ) said: For me to say: SubHaanAllah, walHamdu lillah, wa la ilaaha illallah, wallahu Akbar is dearer to me than all that the sun rises upon (i.e. the whole world).": "Allah's Messenger (ﷺ) said: For me to say: Subḥāna llāh, wa-l-ḥamdu li-llāh, wa-lā ilāha illā llāh, wa-llāhu akbar is dearer to me than all that the sun rises upon (i.e. the whole world).",
+"Allahs Messenger (ﷺ) said: The most beloved words to Allah are four: SubHaanAllah WalHamdu lillah. Wa la ilaaha illallah Wallahu Akbar.": "Allah's Messenger (ﷺ) said: The most beloved words to Allah are four: Subḥāna llāh. Wa-l-ḥamdu li-llāh. Wa-lā ilāha illā llāh. Wa-llāhu akbar.",
+"Allahs Messenger (ﷺ) said: Two words are light on the tongue, weigh heavily in the balance, and are loved by the Most Merciful One: SubHaanAllahi wa biHamdih, SubHaanAllahil-‘ADheem.": "Allah's Messenger (ﷺ) said: Two words are light on the tongue, weigh heavily in the balance, and are loved by the Most Merciful One: Subḥāna llāhi wa-bi-ḥamdih, subḥāna llāhi l-ʿaẓīm.",
+"Allahs Messenger (ﷺ) said: Whoever says: Astaghfirullahal-‘ADheem alladhi la ilaaha illa huwal-Hayyul-Qayyoom wa atoobu ilayh.": "Allah's Messenger (ﷺ) said: Whoever says: Astaghfiru llāha l-ʿaẓīma lladhī lā ilāha illā huwa l-ḥayyu l-qayyūmu wa-atūbu ilayh.",
+"Allahs Messenger (ﷺ) said: Whoever says: La ilaaha illallah waHdahu la shareeka lah, lahul-mulku wa lahul-Hamd wa huwa ‘ala kulli shay’in Qadeer. ten times, will have the reward for freeing four slaves from the Children of Isma‘il.": "Allah's Messenger (ﷺ) said: Whoever says: Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd wa-huwa ʿalā kulli shayʾin qadīr. ten times, will have the reward for freeing four slaves from the Children of Ismāʿīl.",
+"Allahs Messenger (ﷺ) said: Whoever says: SubHaanAllahi wa biHamdihi. one hundred times a day, will have his sins forgiven even if they are like the foam of the sea.": "Allah's Messenger (ﷺ) said: Whoever says: Subḥāna llāhi wa-bi-ḥamdih. one hundred times a day, will have his sins forgiven even if they are like the foam of the sea.",
 "Allahu Akbar": "Allāhu akbar",
 "Allahu Akbar Kabeera, Allahu Akbar Kabeera, Allahu Akbar Kabeera, walHamdu lillahi katheera, walHamdu lillahi katheera, walHamdu lillahi katheera, wa SubHaanAllahi bukratan wa’aSeela.": "Allāhu akbaru kabīrā, Allāhu akbaru kabīrā, Allāhu akbaru kabīrā, wa-l-ḥamdu li-llāhi kathīrā, wa-l-ḥamdu li-llāhi kathīrā, wa-l-ḥamdu li-llāhi kathīrā, wa-subḥāna llāhi bukratan wa-aṣīlā.",
 "Allahu Akbar!": "Allāhu akbar!",
-"Allahu Akbar, Allahu Akbar, Allahu Akbar, SubHaanal-ladhi sakhkhara lana haadha wa ma kunna lahu muqrineen. Wa inna ila Rabbina lamunqaliboon. Allahumma inna nas’aluka fi safarina haadhal-birra wat-taqwa, Wa minal-‘amali ma tarDa, Allahumma hawwin ‘alayna safarana haadha waTwi ‘anna bu‘dah, Allahumma antas-SaaHibu fis-Safar, wal-khaleefatu fil-ahl, Allahumma inni a‘oodhu bika min wa‘thaa’is-Safar, wa ka’aabatil-manDhar, wa soo’il-munqalabi fil-maali wal-ahl … A’iboona, taa’iboona, ‘aabidoon, Li Rabbina Haamidoon": "Allāhu akbar, Allāhu akbar, Allāhu akbar, subḥāna lladhī sakhkhara lanā hādhā wa-mā kunnā lahu muqrinīn. Wa-innā ilā rabbinā la-munqalibūn. Allāhumma innā nasʾaluka fī safarinā hādhā l-birra wa-t-taqwā, wa-mina l-ʿamali mā tarḍā, Allāhumma hawwin ʿalaynā safaranā hādhā wa-ṭwi ʿannā buʿdah, Allāhumma anta ṣ-ṣāḥibu fī s-safar, wa-l-khalīfatu fī l-ahl, Allāhumma innī aʿūdhu bika min waʿthāʾi s-safar, wa-kābati l-manẓar, wa-sūʾi l-munqalabi fī l-māli wa-l-ahl … Āyibūna, tāʾibūna, ʿābidūn, li-rabbinā ḥāmidūn",
+"Allahu Akbar, Allahu Akbar, Allahu Akbar, SubHaanal-ladhi sakhkhara lana haadha wa ma kunna lahu muqrineen. Wa inna ila Rabbina lamunqaliboon. Allahumma inna nas’aluka fi safarina haadhal-birra wat-taqwa, Wa minal-‘amali ma tarDa, Allahumma hawwin ‘alayna safarana haadha waTwi ‘anna bu‘dah, Allahumma antas-SaaHibu fis-Safar, wal-khaleefatu fil-ahl, Allahumma inni a‘oodhu bika min wa‘thaa’is-Safar, wa ka’aabatil-manDhar, wa soo’il-munqalabi fil-maali wal-ahl … A’iboona, taa’iboona, ‘aabidoon, Li Rabbina Haamidoon": "Allāhu akbar, Allāhu akbar, Allāhu akbar, subḥāna lladhī sakhkhara lanā hādhā wa-mā kunnā lahu muqrinīn. Wa-innā ilā rabbinā la-munqalibūn. Allāhumma innā nasʾaluka fī safarinā hādhā l-birra wa-t-taqwā, wa-mina l-ʿamali mā tarḍā, Allāhumma hawwin ʿalaynā safaranā hādhā wa-ṭwi ʿannā buʿdah, Allāhumma anta ṣ-ṣāḥibu fī s-safar, wa-l-khalīfatu fī l-ahl, Allāhumma innī aʿūdhu bika min waʿthāʾi s-safar, wa-kaʾābati l-manẓar, wa-sūʾi l-munqalabi fī l-māli wa-l-ahl … Āyibūna, tāʾibūna, ʿābidūn, li-rabbinā ḥāmidūn",
 "Allahu Akbar, Allahu Akbar, Allahu Akbar, SubHaanal-ladhi sakhkhara lana haadha wa ma kunna lahu muqrineen. Wa inna ila Rabbina lamunqaliboon. Allahumma inna nas’aluka fi safarina haadhal-birra wat-taqwa, Wa minal-‘amali ma tarDa, Allahumma hawwin ‘alayna safarana haadha waTwi ‘anna bu‘dah, Allahumma antas-SaaHibu fis-Safar, wal-khaleefatu fil-ahl, Allahumma inni a‘oodhu bika min wa‘thaa’is-Safar, wa ka’aabatil-manDhar, wa soo’il-munqalabi fil-maali wal-ahl. (Upon returning recite the same again adding): A’iboona, taa’iboona, ‘aabidoon, Li Rabbina Haamidoon.": "Allāhu akbar, Allāhu akbar, Allāhu akbar, subḥāna lladhī sakhkhara lanā hādhā wa-mā kunnā lahu muqrinīn. Wa-innā ilā rabbinā la-munqalibūn. Allāhumma innā nasʾaluka fī safarinā hādhā l-birra wa-t-taqwā, wa-mina l-ʿamali mā tarḍā, Allāhumma hawwin ʿalaynā safaranā hādhā wa-ṭwi ʿannā buʿdah, Allāhumma anta ṣ-ṣāḥibu fī s-safar, wa-l-khalīfatu fī l-ahl, Allāhumma innī aʿūdhu bika min waʿthāʾi s-safar, wa-kaʾābati l-manẓar, wa-sūʾi l-munqalabi fī l-māli wa-l-ahl.",
 "Allahu Akbar, Allahu a‘azzu min khalqihi jamee‘a, Allahu a‘azzu mimma akhaafu wa aHdhar, a‘oodhu billahil-ladhi la ilaaha illa hu, almumsikis-samaawaatis-sab‘i an yaqa‘na ‘alal-arDi illa bi idhnih, min sharri ‘abdika [name of the person], wa junoodihi wa atbaa‘ihi wa ashyaa‘ih, minal-jinni wal-ins, Allahumma kun li jaaran min sharrihim, jalla thanaa’uk, wa ‘azza jaaruk, wa tabaaraka-smuk, wa la ilaaha ghayruk.": "Allāhu akbar, Allāhu aʿazzu min khalqihi jamīʿā, Allāhu aʿazzu mimmā akhāfu wa-aḥdhar, aʿūdhu bi-llāhi lladhī lā ilāha illā hū, al-mumsiki s-samāwāti s-sabʿi an yaqaʿna ʿalā l-arḍi illā bi-idhnih, min sharri ʿabdika [name of the person], wa-junūdihi wa-atbāʿihi wa-ashyāʿih, mina l-jinni wa-l-ins, Allāhumma kun lī jāran min sharrihim, jalla thanāʾuk, wa-ʿazza jāruk, wa-tabāraka smuk, wa-lā ilāha ghayruk.",
 "Allahu Akbar, Allahumma ahillahu ‘alayna bil-amni wal-eemaan, waS-salaamati wal-Islaam, wat-tawfeeqi lima tuHibbu Rabbana wa tarDa, Rabbuna wa Rabbukallah.": "Allāhu akbar, Allāhumma ahillahu ʿalaynā bi-l-amni wa-l-īmān, wa-s-salāmati wa-l-islām, wa-t-tawfīqi li-mā tuḥibbu rabbanā wa-tarḍā, rabbunā wa-rabbuka llāh.",
@@ -16016,7 +16191,7 @@
 "Allahummaghfir lah Allahumma thabbit-h.": "Allāhumma ghfir lah, Allāhumma thabbit-h.",
 "Allahummaghfir lahu warHamh, wa ‘aafihi, wa‘fu ‘anh, wa akrim nuzulah, wa wassi‘ mudkhalah, waghsilhu bilmaa’i wath-thalji walbarad, wa naqqihi minal-khaTaaya kama naqqaytath-thawbal-abyaDa minad-danas, wa abdilhu daaran khayran min daarih, wa ahlan khayran min ahlih, wa zawjan khayran min zawjih, wa adkhilhul-jannah, wa a‘idhhu min ‘adhaabil-qabri [wa ‘adhaabin-naar].": "Allāhumma ghfir lahu wa-rḥamh, wa-ʿāfihi, wa-ʿfu ʿanh, wa-akrim nuzulah, wa-wassiʿ mudkhalah, wa-ghsilhu bi-l-māʾi wa-th-thalji wa-l-barad, wa-naqqihi mina l-khaṭāyā kamā naqqayta th-thawba l-abyaḍa mina d-danas, wa-abdilhu dāran khayran min dārih, wa-ahlan khayran min ahlih, wa-zawjan khayran min zawjih, wa-adkhilhu l-jannah, wa-aʿidhhu min ʿadhābi l-qabr [wa-ʿadhābi n-nār].",
 "Allahummaghfir li (name of the person) warfa‘ darajatahu fil-mahdiyyin, wakhlufhu fi ‘aqibihi fil-ghaabireen, waghfir-lana wa lahu ya Rabbal-‘aalameen, wafsaH lahu fi qabrihi wa nawwir lahu feeh.": "Allāhumma ghfir li (name of the person) wa-rfaʿ darajatahu fī l-mahdiyyīn, wa-khlufhu fī ʿaqibihi fī l-ghābirīn, wa-ghfir lanā wa-lahu yā rabba l-ʿālamīn, wa-fsaḥ lahu fī qabrihi wa-nawwir lahu fīh.",
-"Allahummaghfir li dhanbi kullahu, diqqahu wa jillahu, wa awwalahu wa aakhirahu wa ‘alaaniyyatahu wa sirrahu.": "Allāhumma ghfir lī dhanbī kullahu, diqqahu wa-jillahu, wa-awwalahu wa-ākhirahu wa-ʿalāniyyatahu wa-sirrah.",
+"Allahummaghfir li dhanbi kullahu, diqqahu wa jillahu, wa awwalahu wa aakhirahu wa ‘alaaniyyatahu wa sirrahu.": "Allāhumma ghfir lī dhanbī kullahu, diqqahu wa-jillahu, wa-awwalahu wa-ākhirahu wa-ʿalāniyatahu wa-sirrah.",
 "Allahummaghfir li ma qaddamtu, wa ma akhkhartu, wa ma asrartu, wa ma a‘lantu, wa ma asraftu, wa ma anta a‘lamu bihi minni. ‘antal-Muqaddimu, wa antal-Mu’akhkhiru la ilaaha illa anta.": "Allāhumma ghfir lī mā qaddamtu, wa-mā akhkhartu, wa-mā asrartu, wa-mā aʿlantu, wa-mā asraftu, wa-mā anta aʿlamu bihi minnī. Anta l-muqaddimu, wa-anta l-muʾakhkhiru lā ilāha illā ant.",
 "Allahummaghfir li warHamni wa alHiqni bir-rafeeqil-A‘ala.": "Allāhumma ghfir lī wa-rḥamnī wa-alḥiqnī bi-r-rafīqi l-aʿlā.",
 "Allahummaghfir li, warHamni, wahdini, wa ‘aafini warzuqni": "Allāhumma ghfir lī, wa-rḥamnī, wa-hdinī, wa-ʿāfinī wa-rzuqnī",
@@ -16080,7 +16255,7 @@
 "Bismillahi arqeek, min kulli shay’in yu’dheek, min sharri kulli nafsin aw ‘ayni Haasid, Allahu yashfeek, bismillahi arqeek.": "Bismi llāhi arqīk, min kulli shayʾin yuʾdhīk, min sharri kulli nafsin aw ʿayni ḥāsid, Allāhu yashfīk, bismi llāhi arqīk.",
 "Bismillahi awwalahu wa aakhirah": "Bismi llāhi awwalahu wa-ākhirah",
 "Bismillahi waSSalaatu wassalaamu ‘ala Rasoolillahi, Allahumma inni as’aluka min faDlika, Allahumma‘Simni min ash-shayTaanir-rajeem.": "Bismi llāhi wa-ṣ-ṣalātu wa-s-salāmu ʿalā rasūli llāh, Allāhumma innī asʾaluka min faḍlik, Allāhumma ʿṣimnī mina sh-shayṭāni r-rajīm.",
-"Bismillahi walajna, wa bismillahi kharajna, wa ‘ala Rabbina tawakkalna": "Bismi llāhi walajnā, wa-bismi llāhi kharajnā, wa-ʿalā rabbinā tawakkaln",
+"Bismillahi walajna, wa bismillahi kharajna, wa ‘ala Rabbina tawakkalna": "Bismi llāhi walajnā, wa-bismi llāhi kharajnā, wa-ʿalā rabbinā tawakkalnā",
 "Bismillahi yubreek, wa min kulli daa’in yashfeek, wa min sharri Haasidin idha Hasad, wa sharri kulli dhi ‘ayn.": "Bismi llāhi yubrīk, wa-min kulli dāʾin yashfīk, wa-min sharri ḥāsidin idhā ḥasad, wa-sharri kulli dhī ʿayn.",
 "Bismillahi, tawakkaltu ‘alallahi, wa la Hawla wa la quwwata illa billah.": "Bismi llāhi, tawakkaltu ʿalā llāhi, wa-lā ḥawla wa-lā quwwata illā bi-llāh.",
 "Bismillahil-ladhi la yaDurru ma‘a ismihi shay’un fil-arDi wa la fis-samaa’i wa huwas-Samee‘ul-‘Aleem": "Bismi llāhi lladhī lā yaḍurru maʿa smihi shayʾun fī l-arḍi wa-lā fī s-samāʾi wa-huwa s-samīʿu l-ʿalīm",
@@ -16114,7 +16289,7 @@
 "Hasbiyallahu la ilaaha illa huwa ‘alayhi tawakkalt, wa huwa Rabbul-‘Arshil-‘ADheem.": "Ḥasbiya llāhu lā ilāha illā huwa ʿalayhi tawakkalt, wa-huwa rabbu l-ʿarshi l-ʿaẓīm.",
 "Hasbunallahu wa ni‘mal-wakeel": "Ḥasbunā llāhu wa-niʿma l-wakīl",
 "Hasbunallahu wa ni‘mal-wakeel.": "Ḥasbunā llāhu wa-niʿma l-wakīl.",
-"Hasiba, yaHsibu": "hasiba, yaḥsibu",
+"Hasiba, yaHsibu": "ḥasiba, yaḥsibu",
 "Hasr": "ḥaṣr",
 "Hattaa": "ḥattā",
 "Hattaaa idhaa": "ḥattā idhā",
@@ -16127,7 +16302,7 @@
 "III · faa‘ala, yufaa‘ilu, mufaa‘alah": "III · fāʿala, yufāʿilu, mufāʿalah",
 "IV · af‘ala, yuf‘ilu, if‘aal": "IV · afʿala, yufʿilu, ifʿāl",
 "IX · if‘alla, yaf‘allu, if‘ilaal": "IX · ifʿalla, yafʿallu, ifʿilāl",
-"Ibn Umar (ra) said: Allahs Messenger (ﷺ) used to repeat in a single sitting: Rabbighfir li wa tub ‘alayy innaka antat-Tawwabul-Ghafoor.": "Ibn ʿUmar (ra) said: Allahs Messenger (ﷺ) used to repeat in a single sitting: Rabbi ghfir lī wa-tub ʿalayy, innaka anta t-tawwābu l-ghafūr.",
+"Ibn Umar (ra) said: Allahs Messenger (ﷺ) used to repeat in a single sitting: Rabbighfir li wa tub ‘alayy innaka antat-Tawwabul-Ghafoor.": "Ibn ʿUmar (ra) said: Allah's Messenger (ﷺ) used to repeat in a single sitting: Rabbi ghfir lī wa-tub ʿalayy, innaka anta t-tawwābu l-ghafūr.",
 "If any of you praises his companion then let him say: AHsibu fulaanan wallahu Haseebuh wa la uzakki ‘alallahi aHada.": "If any of you praises his companion then let him say: Aḥsibu fulānan wa-llāhu ḥasībuhu wa-lā uzakkī ʿalā llāhi aḥadā.",
 "If one of the People of the Scripture (i.e. Christians and Jews) greets you, saying As-Salamu ‘alaykum, then say (to him): Wa ‘alaykum.": "If one of the People of the Scripture (i.e. Christians and Jews) greets you, saying As-salāmu ʿalaykum, then say (to him): Wa-ʿalaykum.",
 "Ilbas jadeedan, wa ‘ish Hameedan, wa mut shaheedan.": "Ilbas jadīdan, wa-ʿish ḥamīdan, wa-mut shahīdā.",
@@ -16284,7 +16459,7 @@
 "SubHaanal-ladhi yusabbiHur-ra‘du bi Hamdihi wal-malaa’ikatu min kheefatih.": "Subḥāna lladhī yusabbiḥu r-raʿdu bi-ḥamdihi wa-l-malāʾikatu min khīfatih.",
 "SubbuHun, Quddusun, Rabbul-malaa’ikati warrooH.": "Subbūḥun, quddūsun, rabbu l-malāʾikati wa-r-rūḥ.",
 "Ta'aanuq al-Waqf": "Taʿānuq al-Waqf",
-"The Prophet (ﷺ) used to seek Allahs protection for Al-Hasan and Al-Husayn by saying: U‘eethukuma bikalimaatillahit-taammaati min kulli shayTaanin wa haammah, wa min kulli ‘aynin lammah": "The Prophet (ﷺ) used to seek Allahs protection for Al-Ḥasan and Al-Ḥusayn by saying: Uʿīdhukumā bi-kalimāti llāhi t-tāmmati min kulli shayṭānin wa-hāmmah, wa-min kulli ʿaynin lāmmah",
+"The Prophet (ﷺ) used to seek Allahs protection for Al-Hasan and Al-Husayn by saying: U‘eethukuma bikalimaatillahit-taammaati min kulli shayTaanin wa haammah, wa min kulli ‘aynin lammah": "The Prophet (ﷺ) used to seek Allah's protection for Al-Ḥasan and Al-Ḥusayn by saying: Uʿīdhukumā bi-kalimāti llāhi t-tāmmati min kulli shayṭānin wa-hāmmah, wa-min kulli ʿaynin lāmmah",
 "The good deeds which endure are: SubHaanAllah. WalHamdu lillah. Wa la ilaaha illallah Wallahu Akbar Wa la Hawla wa la quwwata illa billah.": "The good deeds which endure are: Subḥāna llāh. Wa-l-ḥamdu li-llāh. Wa-lā ilāha illā llāh. Wa-llāhu akbar. Wa-lā ḥawla wa-lā quwwata illā bi-llāh.",
 "The most excellent invocation is: AlHamdulillah and the most excellent words of remembrance are: La ilaaha illallah.": "The most excellent invocation is: Al-ḥamdu li-llāh and the most excellent words of remembrance are: Lā ilāha illā llāh.",
 "Tubli wa yukhliful-lahu ta‘aala.": "Tublī wa-yukhlifu llāhu taʿālā.",
@@ -17137,7 +17312,35 @@
 "Yaseen, Yasin, Bakara, Rehman: romanized spellings find the right surah. Romanized words find their ayahs too, however you spell them: sabr, tawbah, dhikr, shaytan, alhamdulillah. “makki” and “madani” list the surahs by where they were revealed.": "Yaseen, Yasin, Bakara, Rehman: romanized spellings find the right sūrah. Romanized words find their āyahs too, however you spell them: sabr, tawbah, dhikr, shaytan, alhamdulillah. “makki” and “madani” list the sūrahs by where they were revealed.",
 "Type 2:255, “page 50”, “juz 30”, or a surah's number or name. Negative numbers count from the end: “-1” is the last surah, page, and juz. An ayah known by a name opens by it: “Ayatul Kursi” is 2:255.": "Type 2:255, “page 50”, “juz 30”, or a sūrah's number or name. Negative numbers count from the end: “-1” is the last sūrah, page, and juzʾ. An āyah known by a name opens by it: “Ayat al-Kursi” is 2:255.",
 "The tab's “Search” finds a surah by name or number, an ayah by its words in Arabic, English or transliteration, or a reference such as 2:255, page 5 or juz 30.": "The tab's “Search” finds a sūrah by name or number, an āyah by its words in Arabic, English or transliteration, or a reference such as 2:255, page 5 or juz 30.",
-"• Go to: page 5, juz 30, hizb 5, ruku 12, or -1 for the last": "• Go to: page 5, juz 30, hizb 5, ruku 12, or -1 for the last"
+"• Go to: page 5, juz 30, hizb 5, ruku 12, or -1 for the last": "• Go to: page 5, juz 30, hizb 5, ruku 12, or -1 for the last",
+"-aa’ (اء)": "-āʾ (ـَاء)",
+"A dual (-aani, -ayni) or a sound masculine plural (-oona, -eena) loses its last noon when it becomes the first noun of an idaafah. Abee is one of the five nouns, which show their case in a long vowel.": "A dual (-āni, -ayni) or a sound masculine plural (-ūna, -īna) loses its last nūn when it becomes the first noun of an iḍāfah. Abī is one of the five nouns, which show their case in a long vowel.",
+"Af‘al, for comparing and for colors (aHsan, akbar, aswad); fa‘laan (ghaDbaan, angry); and, like every noun, any word ending in the feminine -aa’ or -aa (bayDaa’, white; kubraa, greater).": "Afʿal, for comparing and for colors (aḥsan, akbar, aswad); faʿlān (ghaḍbān, angry); and, like every noun, any word ending in the feminine -āʾ or -ā (bayḍāʾ, white; kubrā, greater).",
+"Af‘al, for comparing and for colours (aHsan, akbar, aswad); fa‘laan (ghaDbaan, angry); and, like every noun, any word ending in the feminine -aa’ or -aa (bayDaa’, white; kubraa, greater).": "Afʿal, for comparing and for colours (aḥsan, akbar, aswad); faʿlān (ghaḍbān, angry); and, like every noun, any word ending in the feminine -āʾ or -ā (bayḍāʾ, white; kubrā, greater).",
+"Colors make their feminine with -aa’: aSfar, Safraa’. The word before it, baqarah, has the round taa.": "Colors make their feminine with -āʾ: aṣfar, Ṣafrāʾ. The word before it, baqarah, has the round tāʾ.",
+"Colours make their feminine with -aa’: aSfar, Safraa’. The word before it, baqarah, has the round taa.": "Colours make their feminine with -āʾ: aṣfar, Ṣafrāʾ. The word before it, baqarah, has the round tāʾ.",
+"Each sister adds its own shade: a time of day (aSbaHa, aDHaa, amsaa, Zalla, baata), a change (Saara), a denial (laysa), or a lasting (the four with maa, and maa daama). The time-of-day words often mean simply became. All of them work alike: ism raf’, khabar naSb.": "Each sister adds its own shade: a time of day (aṣbaḥa, aḍḥā, amsā, ẓalla, bāta), a change (ṣāra), a denial (laysa), or a lasting (the four with mā, and mā dāma). The time-of-day words often mean simply became. All of them work alike: ism rafʿ, khabar naṣb.",
+"Each sister adds its own shade: a time of day (aSbaHa, aDHaa, amsaa, Zalla, baata), a change (Saara), a denial (laysa), or a lasting (the four with maa, and maa daama). The time-of-day words often mean simply became. All of them work alike: the subject in the u-case, the predicate in the a-case.": "Each sister adds its own shade: a time of day (aṣbaḥa, aḍḥā, amsā, ẓalla, bāta), a change (ṣāra), a denial (laysa), or a lasting (the four with mā, and mā dāma). The time-of-day words often mean simply became. All of them work alike: the subject in the u-case, the predicate in the a-case.",
+"For verbs, examine the third letter: if it has ḍammah, begin with “u”; if it has fatḥah or kasrah, begin with “i”. Exception: when that ḍammah is incidental (ʿāriḍah), begin with kasrah instead: ٱمۡشُوا، ٱقۡضُوا، ٱبۡنُوا، ٱمۡضُوا، ٱئۡتُوا are read imshu, iqdu, ibnu, imdu, iitu, not umshu / uqdu / ubnu.": "For verbs, examine the third letter: if it has ḍammah, begin with “u”; if it has fatḥah or kasrah, begin with “i”. Exception: when that ḍammah is incidental (ʿāriḍah), begin with kasrah instead: ٱمۡشُوا، ٱقۡضُوا، ٱبۡنُوا، ٱمۡضُوا، ٱئۡتُوا are read imshū, iqḍū, ibnū, imḍū, ītū, not umshū / uqḍū / ubnū.",
+"His face becomes dark: Zalla; wajhuhu stays raf’, muswaddan is naSb": "His face becomes dark: ẓalla; wajhuhu stays rafʿ, muswaddan is naṣb",
+"It is a yellow cow: Safraa’, the feminine of aSfar, ends in -aa’": "It is a yellow cow: Ṣafrāʾ, the feminine of aṣfar, ends in -āʾ",
+"Like any dual: -aani in the u-case, -ayni in the other two.": "Like any dual: -āni in the u-case, -ayni in the other two.",
+"Look at the last letter: a round taa (ة), a short alif (ى) or -aa’ (اء).": "Look at the last letter: a round tāʾ (ة), a short alif (ى) or -āʾ (ـَاء).",
+"One of the four verbs whose damma is on loan. Started alone it would be imshu, not umshu.": "One of the four verbs whose ḍammah is on loan. Started alone it would be imshū, not umshū.",
+"One refinement catches nearly everyone. The damma has to belong to the letter. In ٱمۡشُواْ and ٱقۡضُوٓاْ the third letter carries a damma only because a plural waw follows and the original kasra had to shift to accommodate it. That damma is borrowed, so you still begin with a kasra: imshoo and iqdoo, never umshoo or uqdoo. Compare ٱدۡخُلِي, where the damma is the letter's own from the verb itself, and the start really is a damma.": "One refinement catches nearly everyone. The ḍammah has to belong to the letter. In ٱمۡشُواْ and ٱقۡضُوٓاْ the third letter carries a ḍammah only because a plural wāw follows and the original kasrah had to shift to accommodate it. That ḍammah is borrowed, so you still begin with a kasrah: imshū and iqḍū, never umshū or uqḍū. Compare ٱدۡخُلِي, where the ḍammah is the letter's own from the verb itself, and the start really is a ḍammah.",
+"Reading ٱمۡشُواْ as umshu because a damma is printed on the ش.": "Reading ٱمۡشُواْ as umshū because a ḍammah is printed on the ش.",
+"Saara is a change: became. Laysa is is not, and maa daama as long as.": "Ṣāra is a change: became. Laysa is is not, and mā dāma as long as.",
+"Safraa’, the feminine of aSfar (yellow), ends in -aa’.": "Ṣafrāʾ, the feminine of aṣfar (yellow), ends in -āʾ.",
+"The five verbs: present verbs ending -aani, -oona or -eena": "The five verbs: present verbs ending -āni, -ūna or -īna",
+"The laa here denies a whole kind, no deity at all, and works like inna, so ilaaha takes a fatha with no tanween (the Inna and Its Sisters page has this laa). Its khabar is understood, in the common analysis truly (Haqqun): none is worshipped in truth. Allah after illaa is raf’ as a badal, standing in for what was denied. So the phrase denies that anything is worshipped in truth, and affirms it for Allah alone.": "The lā here denies a whole kind, no deity at all, and works like inna, so ilāha takes a fatḥah with no tanwīn (the Inna and Its Sisters page has this lā). Its khabar is understood, in the common analysis truly (ḥaqqun): none is worshipped in truth. Allah after illā is rafʿ as a badal, standing in for what was denied. So the phrase denies that anything is worshipped in truth, and affirms it for Allah alone.",
+"The phrase belongs to the verb is doing real work in that rule. Four verbs in the Qur'an carry a damma on the third letter that is on loan from the plural waw rather than from the verb itself: ٱمۡشُواْ، ٱقۡضُوٓاْ، ٱبۡنُواْ، ٱئۡتُواْ. Their own vowel is a kasra, so you begin imshu, iqdu, ibnu, i'tu, even though a damma is printed in front of you. This is the one place in the rule where reading off the page misleads you.": "The phrase belongs to the verb is doing real work in that rule. Four verbs in the Quran carry a ḍammah on the third letter that is on loan from the plural wāw rather than from the verb itself: ٱمۡشُواْ، ٱقۡضُوٓاْ، ٱبۡنُواْ، ٱئۡتُواْ. Their own vowel is a kasrah, so you begin imshū, iqḍū, ibnū, ītū, even though a ḍammah is printed in front of you. This is the one place in the rule where reading off the page misleads you.",
+"The sisters add a time, a change (Saara), a denial (laysa) or a lasting (maa zaala, maa daama).": "The sisters add a time, a change (ṣāra), a denial (laysa) or a lasting (mā zāla, mā dāma).",
+"Three shapes of describing word take no tanween: af‘al, for comparing and for colours (aHsan, akbar, aswad); fa‘laan (ghaDbaan, angry); and, like every noun, any word ending in the feminine -aa’ or -aa (bayDaa’, white; kubraa, greater). In 37:46 bayDaa’ and ladhdhah both describe the cup of the ayah before, and only one takes tanween.": "Three shapes of describing word take no tanwīn: afʿal, for comparing and for colours (aḥsan, akbar, aswad); faʿlān (ghaḍbān, angry); and, like every noun, any word ending in the feminine -āʾ or -ā (bayḍāʾ, white; kubrā, greater). In 37:46 bayḍāʾ and ladhdhah both describe the cup of the āyah before, and only one takes tanwīn.",
+"Two further cases are worth recognising when they appear. If the letter after hamzat al-wasl is itself a sakin hamza, starting on the word turns that second hamza into a letter of madd matching the vowel: ٱؤۡتُمِنَ begins utumina with a long u, and ٱئۡتُواْ begins itu with a long i. And when the questioning hamza runs into the article's hamza, the two are written merged and the reading lengthens, which happens in three words and six places: ءَآلۡـَٰٔنَ twice in Surat Yunus, ءَآللَّهُ in Yunus and an-Naml, and ءَآلذَّكَرَيۡنِ twice in al-An'am.": "Two further cases are worth recognising when they appear. If the letter after hamzat al-waṣl is itself a sākin hamzah, starting on the word turns that second hamzah into a letter of madd matching the vowel: ٱؤۡتُمِنَ begins ūtumina with a long u, and ٱئۡتُواْ begins ītū with a long i. And when the questioning hamzah runs into the article's hamzah, the two are written merged and the reading lengthens, which happens in three words and six places: ءَآلۡـَٰٔنَ twice in Sūrat Yūnus, ءَآللَّهُ in Yūnus and an-Naml, and ءَآلذَّكَرَيۡنِ twice in al-Anʿām.",
+"iituni when starting": "ītūnī when starting",
+"imshu, with a kasra.": "imshū, with a kasrah.",
+"white: the feminine -aa’": "white: the feminine -āʾ",
+"Release it with a slight bounce: ya(j)-'al, not yaj'al with a silent ج.": "Release it with a slight bounce: ya(j)-ʿal, not yajʿal with a silent ج."
 },
 "phrases": {
 "'Eesabna": "ʿīsa bna",
@@ -17200,7 +17403,7 @@
 "Allahu Akbar Kabeera, Allahu Akbar Kabeera, Allahu Akbar Kabeera, walHamdu lillahi katheera, walHamdu lillahi katheera, walHamdu lillahi katheera, wa SubHaanAllahi bukratan wa’aSeela.": "Allāhu akbaru kabīrā, Allāhu akbaru kabīrā, Allāhu akbaru kabīrā, wa-l-ḥamdu li-llāhi kathīrā, wa-l-ḥamdu li-llāhi kathīrā, wa-l-ḥamdu li-llāhi kathīrā, wa-subḥāna llāhi bukratan wa-aṣīlā.",
 "Allahu Akbar kabeera, Allahu Akbar kabeera, Allahu Akbar wa ajall, Allahu Akbar wa lillahil-Hamd": "Allāhu akbar kabīrā, Allāhu akbar kabīrā, Allāhu akbar wa-ajall, Allāhu akbar wa-li-llāhi l-ḥamd",
 "Allahu Akbar!": "Allāhu akbar!",
-"Allahu Akbar, Allahu Akbar, Allahu Akbar, SubHaanal-ladhi sakhkhara lana haadha wa ma kunna lahu muqrineen. Wa inna ila Rabbina lamunqaliboon. Allahumma inna nas’aluka fi safarina haadhal-birra wat-taqwa, Wa minal-‘amali ma tarDa, Allahumma hawwin ‘alayna safarana haadha waTwi ‘anna bu‘dah, Allahumma antas-SaaHibu fis-Safar, wal-khaleefatu fil-ahl, Allahumma inni a‘oodhu bika min wa‘thaa’is-Safar, wa ka’aabatil-manDhar, wa soo’il-munqalabi fil-maali wal-ahl … A’iboona, taa’iboona, ‘aabidoon, Li Rabbina Haamidoon": "Allāhu akbar, Allāhu akbar, Allāhu akbar, subḥāna lladhī sakhkhara lanā hādhā wa-mā kunnā lahu muqrinīn. Wa-innā ilā rabbinā la-munqalibūn. Allāhumma innā nasʾaluka fī safarinā hādhā l-birra wa-t-taqwā, wa-mina l-ʿamali mā tarḍā, Allāhumma hawwin ʿalaynā safaranā hādhā wa-ṭwi ʿannā buʿdah, Allāhumma anta ṣ-ṣāḥibu fī s-safar, wa-l-khalīfatu fī l-ahl, Allāhumma innī aʿūdhu bika min waʿthāʾi s-safar, wa-kābati l-manẓar, wa-sūʾi l-munqalabi fī l-māli wa-l-ahl … Āyibūna, tāʾibūna, ʿābidūn, li-rabbinā ḥāmidūn",
+"Allahu Akbar, Allahu Akbar, Allahu Akbar, SubHaanal-ladhi sakhkhara lana haadha wa ma kunna lahu muqrineen. Wa inna ila Rabbina lamunqaliboon. Allahumma inna nas’aluka fi safarina haadhal-birra wat-taqwa, Wa minal-‘amali ma tarDa, Allahumma hawwin ‘alayna safarana haadha waTwi ‘anna bu‘dah, Allahumma antas-SaaHibu fis-Safar, wal-khaleefatu fil-ahl, Allahumma inni a‘oodhu bika min wa‘thaa’is-Safar, wa ka’aabatil-manDhar, wa soo’il-munqalabi fil-maali wal-ahl … A’iboona, taa’iboona, ‘aabidoon, Li Rabbina Haamidoon": "Allāhu akbar, Allāhu akbar, Allāhu akbar, subḥāna lladhī sakhkhara lanā hādhā wa-mā kunnā lahu muqrinīn. Wa-innā ilā rabbinā la-munqalibūn. Allāhumma innā nasʾaluka fī safarinā hādhā l-birra wa-t-taqwā, wa-mina l-ʿamali mā tarḍā, Allāhumma hawwin ʿalaynā safaranā hādhā wa-ṭwi ʿannā buʿdah, Allāhumma anta ṣ-ṣāḥibu fī s-safar, wa-l-khalīfatu fī l-ahl, Allāhumma innī aʿūdhu bika min waʿthāʾi s-safar, wa-kaʾābati l-manẓar, wa-sūʾi l-munqalabi fī l-māli wa-l-ahl … Āyibūna, tāʾibūna, ʿābidūn, li-rabbinā ḥāmidūn",
 "Allahu Akbar, Allahu Akbar, la ilaaha illallah, wallahu": "Allāhu akbar, Allāhu akbar, lā ilāha illā llāh, wa-llāhu",
 "Allahu Akbar, Allahu Akbar, la ilaaha illallah, wallahu akbar, Allahu Akbar, wa lillahil-Hamd": "Allāhu akbar, Allāhu akbar, lā ilāha illā llāh, wa-llāhu akbar, Allāhu akbar, wa-li-llāhi l-ḥamd",
 "Allahu Akbar, Allahu a‘azzu min khalqihi jamee‘a, Allahu a‘azzu mimma akhaafu wa aHdhar, a‘oodhu billahil-ladhi la ilaaha illa hu, almumsikis-samaawaatis-sab‘i an yaqa‘na ‘alal-arDi illa bi idhnih, min sharri ‘abdika [name of the person], wa junoodihi wa atbaa‘ihi wa ashyaa‘ih, minal-jinni wal-ins, Allahumma kun li jaaran min sharrihim, jalla thanaa’uk, wa ‘azza jaaruk, wa tabaaraka-smuk, wa la ilaaha ghayruk.": "Allāhu akbar, Allāhu aʿazzu min khalqihi jamīʿā, Allāhu aʿazzu mimmā akhāfu wa-aḥdhar, aʿūdhu bi-llāhi lladhī lā ilāha illā hū, al-mumsiki s-samāwāti s-sabʿi an yaqaʿna ʿalā l-arḍi illā bi-idhnih, min sharri ʿabdika [name of the person], wa-junūdihi wa-atbāʿihi wa-ashyāʿih, mina l-jinni wa-l-ins, Allāhumma kun lī jāran min sharrihim, jalla thanāʾuk, wa-ʿazza jāruk, wa-tabāraka smuk, wa-lā ilāha ghayruk.",
@@ -17344,7 +17547,7 @@
 "Allahumma-ghfir li dhanbi kullahu, diqqahu wa jillahu, wa awwalahu wa aakhirahu, wa ‘alaaniyatahu wa sirrahu": "Allāhumma ghfir lī dhanbī kullahu, diqqahu wa-jillahu, wa-awwalahu wa-ākhirahu, wa-ʿalāniyatahu wa-sirrahu",
 "Allahummaghfir lah Allahumma thabbit-h.": "Allāhumma ghfir lah, Allāhumma thabbit-h.",
 "Allahummaghfir lahu warHamh, wa ‘aafihi, wa‘fu ‘anh, wa akrim nuzulah, wa wassi‘ mudkhalah, waghsilhu bilmaa’i wath-thalji walbarad, wa naqqihi minal-khaTaaya kama naqqaytath-thawbal-abyaDa minad-danas, wa abdilhu daaran khayran min daarih, wa ahlan khayran min ahlih, wa zawjan khayran min zawjih, wa adkhilhul-jannah, wa a‘idhhu min ‘adhaabil-qabri [wa ‘adhaabin-naar].": "Allāhumma ghfir lahu wa-rḥamh, wa-ʿāfihi, wa-ʿfu ʿanh, wa-akrim nuzulah, wa-wassiʿ mudkhalah, wa-ghsilhu bi-l-māʾi wa-th-thalji wa-l-barad, wa-naqqihi mina l-khaṭāyā kamā naqqayta th-thawba l-abyaḍa mina d-danas, wa-abdilhu dāran khayran min dārih, wa-ahlan khayran min ahlih, wa-zawjan khayran min zawjih, wa-adkhilhu l-jannah, wa-aʿidhhu min ʿadhābi l-qabr [wa-ʿadhābi n-nār].",
-"Allahummaghfir li dhanbi kullahu, diqqahu wa jillahu, wa awwalahu wa aakhirahu wa ‘alaaniyyatahu wa sirrahu.": "Allāhumma ghfir lī dhanbī kullahu, diqqahu wa-jillahu, wa-awwalahu wa-ākhirahu wa-ʿalāniyyatahu wa-sirrah.",
+"Allahummaghfir li dhanbi kullahu, diqqahu wa jillahu, wa awwalahu wa aakhirahu wa ‘alaaniyyatahu wa sirrahu.": "Allāhumma ghfir lī dhanbī kullahu, diqqahu wa-jillahu, wa-awwalahu wa-ākhirahu wa-ʿalāniyatahu wa-sirrah.",
 "Allahummaghfir li ma qaddamtu, wa ma akhkhartu, wa ma asrartu, wa ma a‘lantu, wa ma asraftu, wa ma anta a‘lamu bihi minni. ‘antal-Muqaddimu, wa antal-Mu’akhkhiru la ilaaha illa anta.": "Allāhumma ghfir lī mā qaddamtu, wa-mā akhkhartu, wa-mā asrartu, wa-mā aʿlantu, wa-mā asraftu, wa-mā anta aʿlamu bihi minnī. Anta l-muqaddimu, wa-anta l-muʾakhkhiru lā ilāha illā ant.",
 "Allahummaghfir li warHamni wa alHiqni bir-rafeeqil-A‘ala.": "Allāhumma ghfir lī wa-rḥamnī wa-alḥiqnī bi-r-rafīqi l-aʿlā.",
 "Allahummaghfir li, warHamni, wahdini warzuqni": "Allāhumma ghfir lī, wa-rḥamnī, wa-hdinī wa-rzuqnī",
@@ -17419,7 +17622,7 @@
 "Bismillahi arqeek, min kulli shay’in yu’dheek, min sharri kulli nafsin aw ‘ayni Haasid, Allahu yashfeek, bismillahi arqeek.": "Bismi llāhi arqīk, min kulli shayʾin yuʾdhīk, min sharri kulli nafsin aw ʿayni ḥāsid, Allāhu yashfīk, bismi llāhi arqīk.",
 "Bismillahi awwalahu wa aakhirah": "Bismi llāhi awwalahu wa-ākhirah",
 "Bismillahi waSSalaatu wassalaamu ‘ala Rasoolillahi, Allahumma inni as’aluka min faDlika, Allahumma‘Simni min ash-shayTaanir-rajeem.": "Bismi llāhi wa-ṣ-ṣalātu wa-s-salāmu ʿalā rasūli llāh, Allāhumma innī asʾaluka min faḍlik, Allāhumma ʿṣimnī mina sh-shayṭāni r-rajīm.",
-"Bismillahi walajna, wa bismillahi kharajna, wa ‘ala Rabbina tawakkalna": "Bismi llāhi walajnā, wa-bismi llāhi kharajnā, wa-ʿalā rabbinā tawakkaln",
+"Bismillahi walajna, wa bismillahi kharajna, wa ‘ala Rabbina tawakkalna": "Bismi llāhi walajnā, wa-bismi llāhi kharajnā, wa-ʿalā rabbinā tawakkalnā",
 "Bismillahi yubreek, wa min kulli daa’in yashfeek, wa min sharri Haasidin idha Hasad, wa sharri kulli dhi ‘ayn.": "Bismi llāhi yubrīk, wa-min kulli dāʾin yashfīk, wa-min sharri ḥāsidin idhā ḥasad, wa-sharri kulli dhī ʿayn.",
 "Bismillahi, tawakkaltu ‘alallahi, wa la Hawla wa la quwwata illa billah.": "Bismi llāhi, tawakkaltu ʿalā llāhi, wa-lā ḥawla wa-lā quwwata illā bi-llāh.",
 "Bismillahil-ladhi la yaDurru": "Bismi llāhi lladhī lā yaḍurru",
@@ -17451,7 +17654,7 @@
 "Hasbiyallahu la ilaaha illa huwa ‘alayhi tawakkalt, wa huwa Rabbul-‘Arshil-‘ADheem.": "Ḥasbiya llāhu lā ilāha illā huwa ʿalayhi tawakkalt, wa-huwa rabbu l-ʿarshi l-ʿaẓīm.",
 "Hasbunallahu wa ni‘mal-wakeel": "Ḥasbunā llāhu wa-niʿma l-wakīl",
 "Hasbunallahu wa ni‘mal-wakeel.": "Ḥasbunā llāhu wa-niʿma l-wakīl.",
-"Hasiba, yaHsibu": "hasiba, yaḥsibu",
+"Hasiba, yaHsibu": "ḥasiba, yaḥsibu",
 "Hattaaa idhaa": "ḥattā idhā",
 "Hayya 'ala aS-Salaah": "Ḥayya ʿalā ṣ-ṣalāh",
 "Hayya 'ala al-falaaH": "Ḥayya ʿalā l-falāḥ",
@@ -18347,7 +18550,43 @@
 "as dabhan-aa": "as ḍabḥan-ā",
 "miimal-laahu": "mīma llāhu",
 "Rising (Tala‘a)": "Rising (Ṭalaʿa)",
-"ar-rajulu S-SaaliHu is": "ar-rajulu ṣ-ṣāliḥu is"
+"ar-rajulu S-SaaliHu is": "ar-rajulu ṣ-ṣāliḥu is",
+"Ibn Ashur": "Ibn ʿĀshūr",
+"Ibn 'Ashur": "Ibn ʿĀshūr",
+"al-Samin al-Halabi": "as-Samīn al-Ḥalabī",
+"Al-Hums": "Al-Ḥums",
+"Sulaymān ibn Surad": "Sulaymān ibn Ṣurad",
+"Hady as-Sari": "Hady as-Sārī",
+"al-Ḥasan al-Askari": "al-Ḥasan al-ʿAskarī",
+"Al-Aʿlām al-Aliyyah": "Al-Aʿlām al-ʿAliyyah",
+"Āyat al-Kursiy": "Āyat al-Kursī",
+"Ibn Muqla": "Ibn Muqlah",
+"A dual (-aani, -ayni) or a sound masculine plural (-oona, -eena) loses its last noon when it becomes the first noun of an idaafah. Abee is one of the five nouns, which show their case in a long vowel.": "A dual (-āni, -ayni) or a sound masculine plural (-ūna, -īna) loses its last nūn when it becomes the first noun of an iḍāfah. Abī is one of the five nouns, which show their case in a long vowel.",
+"Af‘al, for comparing and for colors (aHsan, akbar, aswad); fa‘laan (ghaDbaan, angry); and, like every noun, any word ending in the feminine -aa’ or -aa (bayDaa’, white; kubraa, greater).": "Afʿal, for comparing and for colors (aḥsan, akbar, aswad); faʿlān (ghaḍbān, angry); and, like every noun, any word ending in the feminine -āʾ or -ā (bayḍāʾ, white; kubrā, greater).",
+"Af‘al, for comparing and for colours (aHsan, akbar, aswad); fa‘laan (ghaDbaan, angry); and, like every noun, any word ending in the feminine -aa’ or -aa (bayDaa’, white; kubraa, greater).": "Afʿal, for comparing and for colours (aḥsan, akbar, aswad); faʿlān (ghaḍbān, angry); and, like every noun, any word ending in the feminine -āʾ or -ā (bayḍāʾ, white; kubrā, greater).",
+"Colors make their feminine with -aa’: aSfar, Safraa’. The word before it, baqarah, has the round taa.": "Colors make their feminine with -āʾ: aṣfar, Ṣafrāʾ. The word before it, baqarah, has the round tāʾ.",
+"Colours make their feminine with -aa’: aSfar, Safraa’. The word before it, baqarah, has the round taa.": "Colours make their feminine with -āʾ: aṣfar, Ṣafrāʾ. The word before it, baqarah, has the round tāʾ.",
+"Each sister adds its own shade: a time of day (aSbaHa, aDHaa, amsaa, Zalla, baata), a change (Saara), a denial (laysa), or a lasting (the four with maa, and maa daama). The time-of-day words often mean simply became. All of them work alike: ism raf’, khabar naSb.": "Each sister adds its own shade: a time of day (aṣbaḥa, aḍḥā, amsā, ẓalla, bāta), a change (ṣāra), a denial (laysa), or a lasting (the four with mā, and mā dāma). The time-of-day words often mean simply became. All of them work alike: ism rafʿ, khabar naṣb.",
+"Each sister adds its own shade: a time of day (aSbaHa, aDHaa, amsaa, Zalla, baata), a change (Saara), a denial (laysa), or a lasting (the four with maa, and maa daama). The time-of-day words often mean simply became. All of them work alike: the subject in the u-case, the predicate in the a-case.": "Each sister adds its own shade: a time of day (aṣbaḥa, aḍḥā, amsā, ẓalla, bāta), a change (ṣāra), a denial (laysa), or a lasting (the four with mā, and mā dāma). The time-of-day words often mean simply became. All of them work alike: the subject in the u-case, the predicate in the a-case.",
+"For verbs, examine the third letter: if it has ḍammah, begin with “u”; if it has fatḥah or kasrah, begin with “i”. Exception: when that ḍammah is incidental (ʿāriḍah), begin with kasrah instead: ٱمۡشُوا، ٱقۡضُوا، ٱبۡنُوا، ٱمۡضُوا، ٱئۡتُوا are read imshu, iqdu, ibnu, imdu, iitu, not umshu / uqdu / ubnu.": "For verbs, examine the third letter: if it has ḍammah, begin with “u”; if it has fatḥah or kasrah, begin with “i”. Exception: when that ḍammah is incidental (ʿāriḍah), begin with kasrah instead: ٱمۡشُوا، ٱقۡضُوا، ٱبۡنُوا، ٱمۡضُوا، ٱئۡتُوا are read imshū, iqḍū, ibnū, imḍū, ītū, not umshū / uqḍū / ubnū.",
+"His face becomes dark: Zalla; wajhuhu stays raf’, muswaddan is naSb": "His face becomes dark: ẓalla; wajhuhu stays rafʿ, muswaddan is naṣb",
+"It is a yellow cow: Safraa’, the feminine of aSfar, ends in -aa’": "It is a yellow cow: Ṣafrāʾ, the feminine of aṣfar, ends in -āʾ",
+"Like any dual: -aani in the u-case, -ayni in the other two.": "Like any dual: -āni in the u-case, -ayni in the other two.",
+"Look at the last letter: a round taa (ة), a short alif (ى) or -aa’ (اء).": "Look at the last letter: a round tāʾ (ة), a short alif (ى) or -āʾ (ـَاء).",
+"One of the four verbs whose damma is on loan. Started alone it would be imshu, not umshu.": "One of the four verbs whose ḍammah is on loan. Started alone it would be imshū, not umshū.",
+"One refinement catches nearly everyone. The damma has to belong to the letter. In ٱمۡشُواْ and ٱقۡضُوٓاْ the third letter carries a damma only because a plural waw follows and the original kasra had to shift to accommodate it. That damma is borrowed, so you still begin with a kasra: imshoo and iqdoo, never umshoo or uqdoo. Compare ٱدۡخُلِي, where the damma is the letter's own from the verb itself, and the start really is a damma.": "One refinement catches nearly everyone. The ḍammah has to belong to the letter. In ٱمۡشُواْ and ٱقۡضُوٓاْ the third letter carries a ḍammah only because a plural wāw follows and the original kasrah had to shift to accommodate it. That ḍammah is borrowed, so you still begin with a kasrah: imshū and iqḍū, never umshū or uqḍū. Compare ٱدۡخُلِي, where the ḍammah is the letter's own from the verb itself, and the start really is a ḍammah.",
+"Reading ٱمۡشُواْ as umshu because a damma is printed on the ش.": "Reading ٱمۡشُواْ as umshū because a ḍammah is printed on the ش.",
+"Saara is a change: became. Laysa is is not, and maa daama as long as.": "Ṣāra is a change: became. Laysa is is not, and mā dāma as long as.",
+"Safraa’, the feminine of aSfar (yellow), ends in -aa’.": "Ṣafrāʾ, the feminine of aṣfar (yellow), ends in -āʾ.",
+"The five verbs: present verbs ending -aani, -oona or -eena": "The five verbs: present verbs ending -āni, -ūna or -īna",
+"The laa here denies a whole kind, no deity at all, and works like inna, so ilaaha takes a fatha with no tanween (the Inna and Its Sisters page has this laa). Its khabar is understood, in the common analysis truly (Haqqun): none is worshipped in truth. Allah after illaa is raf’ as a badal, standing in for what was denied. So the phrase denies that anything is worshipped in truth, and affirms it for Allah alone.": "The lā here denies a whole kind, no deity at all, and works like inna, so ilāha takes a fatḥah with no tanwīn (the Inna and Its Sisters page has this lā). Its khabar is understood, in the common analysis truly (ḥaqqun): none is worshipped in truth. Allah after illā is rafʿ as a badal, standing in for what was denied. So the phrase denies that anything is worshipped in truth, and affirms it for Allah alone.",
+"The phrase belongs to the verb is doing real work in that rule. Four verbs in the Qur'an carry a damma on the third letter that is on loan from the plural waw rather than from the verb itself: ٱمۡشُواْ، ٱقۡضُوٓاْ، ٱبۡنُواْ، ٱئۡتُواْ. Their own vowel is a kasra, so you begin imshu, iqdu, ibnu, i'tu, even though a damma is printed in front of you. This is the one place in the rule where reading off the page misleads you.": "The phrase belongs to the verb is doing real work in that rule. Four verbs in the Quran carry a ḍammah on the third letter that is on loan from the plural wāw rather than from the verb itself: ٱمۡشُواْ، ٱقۡضُوٓاْ، ٱبۡنُواْ، ٱئۡتُواْ. Their own vowel is a kasrah, so you begin imshū, iqḍū, ibnū, ītū, even though a ḍammah is printed in front of you. This is the one place in the rule where reading off the page misleads you.",
+"The sisters add a time, a change (Saara), a denial (laysa) or a lasting (maa zaala, maa daama).": "The sisters add a time, a change (ṣāra), a denial (laysa) or a lasting (mā zāla, mā dāma).",
+"Three shapes of describing word take no tanween: af‘al, for comparing and for colours (aHsan, akbar, aswad); fa‘laan (ghaDbaan, angry); and, like every noun, any word ending in the feminine -aa’ or -aa (bayDaa’, white; kubraa, greater). In 37:46 bayDaa’ and ladhdhah both describe the cup of the ayah before, and only one takes tanween.": "Three shapes of describing word take no tanwīn: afʿal, for comparing and for colours (aḥsan, akbar, aswad); faʿlān (ghaḍbān, angry); and, like every noun, any word ending in the feminine -āʾ or -ā (bayḍāʾ, white; kubrā, greater). In 37:46 bayḍāʾ and ladhdhah both describe the cup of the āyah before, and only one takes tanwīn.",
+"Two further cases are worth recognising when they appear. If the letter after hamzat al-wasl is itself a sakin hamza, starting on the word turns that second hamza into a letter of madd matching the vowel: ٱؤۡتُمِنَ begins utumina with a long u, and ٱئۡتُواْ begins itu with a long i. And when the questioning hamza runs into the article's hamza, the two are written merged and the reading lengthens, which happens in three words and six places: ءَآلۡـَٰٔنَ twice in Surat Yunus, ءَآللَّهُ in Yunus and an-Naml, and ءَآلذَّكَرَيۡنِ twice in al-An'am.": "Two further cases are worth recognising when they appear. If the letter after hamzat al-waṣl is itself a sākin hamzah, starting on the word turns that second hamzah into a letter of madd matching the vowel: ٱؤۡتُمِنَ begins ūtumina with a long u, and ٱئۡتُواْ begins ītū with a long i. And when the questioning hamzah runs into the article's hamzah, the two are written merged and the reading lengthens, which happens in three words and six places: ءَآلۡـَٰٔنَ twice in Sūrat Yūnus, ءَآللَّهُ in Yūnus and an-Naml, and ءَآلذَّكَرَيۡنِ twice in al-Anʿām.",
+"iituni when starting": "ītūnī when starting",
+"imshu, with a kasra.": "imshū, with a kasrah.",
+"white: the feminine -aa’": "white: the feminine -āʾ"
 },
 "readings": {
 "Siraata": "ṣirāṭa",
@@ -18531,8 +18770,11 @@
 "Allah": "Allāh",
 "imshu": "imshū",
 "iqdu": "iqḍū",
-"iitu": "īʾtū",
-"iituni": "īʾtūnī",
+"iitu": "ītū",
+"iituni": "ītūnī",
+"īʾtū": "ītū",
+"īʾtūnī": "ītūnī",
+"ibnu": "ibnū",
 "Al-lam ash-shamsiyyah wa'l-qamariyyah": "Al-lām ash-shamsiyyah wa-l-qamariyyah",
 "as-sirat": "aṣ-ṣirāṭ",
 "Anwa' al-lam": "Anwāʿ al-lām",

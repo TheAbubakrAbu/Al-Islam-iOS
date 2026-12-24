@@ -176,7 +176,7 @@ struct AppCommands: Commands {
         CommandGroup(after: .sidebar) {
             Divider()
 
-            tab("Adhan", "adhan", key: "1")
+            tab("\(AppLanguage.adhanTab)", "adhan", key: "1")
             tab("Quran", "quran", key: "2")
             tab("Hadith", "hadith", key: "3")
             tab("Islam", "islam", key: "4")

@@ -302,7 +302,7 @@ enum TutorialCatalog {
                      actions: [.setting(.quranSettings, label: InterfaceText("Quran Settings"))]),
         TutorialStep(id: "quran.moving", tab: .quran, systemImage: "arrow.left.arrow.right",
                      title: InterfaceText("Moving around"),
-                     detail: InterfaceText("Hold the surah title for “Choose Surah”; a tap opens its full menu. Tap the page or juz under the surah's name to jump to another one, and swipe to turn pages. In the list, “Previous” and “Next” at the end move between surahs."),
+                     detail: InterfaceText("Hold the surah title for “Choose Surah”; a tap opens its full menu. Tap the page or the juz at the bottom to jump to another one, and swipe to turn pages. In the list, “Previous” and “Next” at the end move between surahs."),
                      place: InterfaceText("Quran reader")),
         TutorialStep(id: "quran.gestures", tab: .quran, systemImage: "hand.tap.fill",
                      title: InterfaceText("Tap, double tap, hold"),
@@ -543,7 +543,7 @@ struct TabTutorialView: View {
         .sheet(isPresented: $choosingHomeCity) {
             MapView(choosingPrayerTimes: false)
                 .environmentObject(settings)
-                .smallMediumSheetPresentation()
+                .smallMediumSheetPresentation(startLarge: true)
         }
         #endif
         #if DEBUG
@@ -785,7 +785,7 @@ struct TutorialNudgeSection: View {
                         .foregroundColor(appearance.accent)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(Capsule().fill(appearance.accent.opacity(0.14)))
+                        .background(ChipShape(.footnote).fill(appearance.accent.opacity(0.14)))
                 }
                 .buttonStyle(.borderless)
                 .padding(.top, 4)

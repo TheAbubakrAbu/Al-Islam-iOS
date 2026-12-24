@@ -70,8 +70,8 @@ final class StatsPageDoorsTests: XCTestCase {
         XCTAssertTrue(bar.waitForExistence(timeout: 8))
         XCTAssertTrue(library.waitForExistence(timeout: 5), "Back lost the part")
 
-        part(app, "Duas")
-        XCTAssertTrue(app.staticTexts["ḤIṢN AL-MUSLIM"].firstMatch.waitForExistence(timeout: 10), "the duas are not drawn")
+        part(app, "Duʿāʾs")
+        XCTAssertTrue(app.staticTexts["How Ḥiṣn al-Muslim’s duʿāʾs are graded"].firstMatch.waitForExistence(timeout: 10), "the duas are not drawn")
         keep("islam-duas")
 
         part(app, "Pictures")
@@ -114,11 +114,11 @@ final class StatsPageDoorsTests: XCTestCase {
         // Qiraat Stats is in the menu while Show Riwayah / Qiraah is on.
         openTitleMenu(app, "Quran Stats")
         keep("switch-menu")
-        pick(app, "Qiraat Stats")
+        pick(app, "Qirāʾāt Stats", as: "Qirāʾāt")
         var current = "Qirāʾāt Stats"
-        for page in ["Adhān Stats", "Islam Stats", "Your Stats", "Hadith Stats"] {
+        for (page, name) in [("Adhan Stats", "Adhan"), ("Islam Stats", "Islam"), ("Your Stats", "You"), ("Hadith Stats", "Hadith")] {
             openTitleMenu(app, current)
-            pick(app, page)
+            pick(app, page, as: name)
             current = page
         }
         keep("switch-hadith")
@@ -134,7 +134,7 @@ final class StatsPageDoorsTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Your Stats"].waitForExistence(timeout: 8), "the Your Stats door did not open it")
         Thread.sleep(forTimeInterval: 1)
         openTitleMenu(app, "Your Stats")
-        let behind = menuItem(app, "Hadith Stats")
+        let behind = menuItem(app, "Hadith")
         XCTAssertTrue(behind.waitForExistence(timeout: 5), "the menu does not list Hadith Stats")
         XCTAssertFalse(behind.isEnabled, "Hadith Stats is open behind, yet the menu offers it")
         keep("switch-greyed")
@@ -149,7 +149,7 @@ final class StatsPageDoorsTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Hadith Stats"].waitForExistence(timeout: 8), "Back did not land on the switched page")
         back(app)
         Thread.sleep(forTimeInterval: 1)
-        for page in ["Quran Stats", "Qirāʾāt Stats", "Adhān Stats", "Hadith Stats", "Islam Stats", "Your Stats"] {
+        for page in ["Quran Stats", "Qirāʾāt Stats", "Adhan Stats", "Hadith Stats", "Islam Stats", "Your Stats"] {
             XCTAssertFalse(app.navigationBars[page].exists, "\(page) was stacked instead of swapped")
         }
     }
@@ -167,16 +167,20 @@ final class StatsPageDoorsTests: XCTestCase {
     }
 
     /// A menu's item, whichever element the menu draws it as: the menu is drawn over everything, so its item
-    /// is the last element with the label (a page's title comes before it).
+    /// is the last element with the label (a page's title comes before it) in the upper half of the screen
+    /// that a finger can reach: the tab bar and the page behind the menu have the same words.
     private func menuItem(_ app: XCUIApplication, _ label: String) -> XCUIElement {
         let all = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label))
         _ = all.firstMatch.waitForExistence(timeout: 5)
-        return all.element(boundBy: max(0, all.count - 1))
+        let half = app.frame.midY
+        let last = (0 ..< all.count).last { all.element(boundBy: $0).frame.midY < half && all.element(boundBy: $0).isHittable }
+        return all.element(boundBy: last ?? max(0, all.count - 1))
     }
 
-    private func pick(_ app: XCUIApplication, _ page: String) {
-        let item = menuItem(app, page)
-        XCTAssertTrue(item.waitForExistence(timeout: 5), "the title menu does not list \(page)")
+    /// `name`: the page's one word in the menu.
+    private func pick(_ app: XCUIApplication, _ page: String, as name: String) {
+        let item = menuItem(app, name)
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "the title menu does not list \(name)")
         item.tap()
         XCTAssertTrue(app.navigationBars[page].waitForExistence(timeout: 10), "picking \(page) did not open it")
         Thread.sleep(forTimeInterval: 1.5)
@@ -193,7 +197,8 @@ final class StatsPageDoorsTests: XCTestCase {
         let progress = app.buttons["View All Progress"].firstMatch
         let achievements = app.buttons["View All Achievements"].firstMatch
         XCTAssertTrue(progress.waitForExistence(timeout: 30), "the page did not open on Your Progress")
-        Thread.sleep(forTimeInterval: 2)
+        // The page is there under the launch cover, which takes the first taps (the other UI tests wait the same).
+        Thread.sleep(forTimeInterval: 8)
         keep("page")
 
         // The ring and the streaks are the top of Your Progress; its filter sits with the achievements, below.

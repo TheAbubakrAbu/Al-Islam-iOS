@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// The Qiraat Explorer covers how the readings differ in WORDS. This page covers what a reader sees
 /// the moment they switch the Quran tab to another riwayah: the hamzah kept, eased or dropped, the dot
-/// that stands for an eased hamzah, the small ṣad against the Madani dot for hamzat al-wasl, the filled and hollow
+/// that stands for an eased hamzah, the small ṣād against the Madani dot for hamzat al-wasl, the filled and hollow
 /// dots of imalah and taqlil, the small waw of silah, and the madd sign. Every spelling below was
 /// copied out of the app's own riwayah texts by a script (never retyped), and every count was taken
 /// from them: the eight verified texts in Quran-Tajweed-Engine/sources/Qiraat (with Hafs from
@@ -32,7 +32,7 @@ struct RiwayatDifferencesView: View {
                 ArticleLengthSection()
 
                 Section(header: ArticleHeader("SUMMARY")) {
-                    ArticleLead("In short: all twenty riwāyāt share one Uthmanic skeleton. What changes on the page is the marks around it: the hamzah kept, eased or dropped, a dot on the joining alif where Ḥafṣ writes a small ṣad, and dots under the letters where a vowel tilts.")
+                    ArticleLead("In short: all twenty riwāyāt share one Uthmanic skeleton. What changes on the page is the marks around it: the hamzah kept, eased or dropped, a dot on the joining alif where Ḥafṣ writes a small ṣād, and dots under the letters where a vowel tilts.")
                     ArticleRootCard("riwayah")
                 }
 
@@ -87,9 +87,9 @@ struct RiwayatDifferencesView: View {
                     ArticleParagraph(verbatim: "How many hamzah signs each text carries (every ء, أ, إ, ؤ, ئ and seated hamzah):")
 
                     ArticleStatGrid([
-                        ArticleStat("19,170", "Hafs"),
-                        ArticleStat("19,043", "Qaaloon"),
-                        ArticleStat("17,869", "as-Soosi"),
+                        ArticleStat("19,170", "Ḥafṣ"),
+                        ArticleStat("19,043", "Qālūn"),
+                        ArticleStat("17,869", "as-Sūsī"),
                         ArticleStat("14,546", "Warsh"),
                     ])
 
@@ -105,7 +105,7 @@ struct RiwayatDifferencesView: View {
                     ArticleParagraph(verbatim: "Ḥafṣ eases a hamzah only once in the whole Quran, and his muṣḥaf marks it the same way:")
 
                     RiwayahSpellingCard(title: "Quran 41:44: “a foreign one?”", [
-                        RiwayahSpelling("Hafs", arabic: "ءَا۬عۡجَمِيّٞ", note: "The second hamzah eased, drawn as a dot"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "ءَا۬عۡجَمِيّٞ", note: "The second hamzah eased, drawn as a dot"),
                     ])
                 }
 
@@ -113,11 +113,11 @@ struct RiwayatDifferencesView: View {
                     ArticleParagraph(verbatim: "Hamzat al-waṣl is the alif that is sounded only when you begin with it and passes silently when you join, like the “al-” of ٱلۡحَمۡدُ. The muṣḥafs write it in two ways.")
 
                     RiwayahSpellingCard(title: "Quran 1:2 (1:1 in the Madinan and Basran counts): “all praise”", [
-                        RiwayahSpelling("Ḥafṣ, Shuʿbah, al-Bazzī, Qunbul, Hishām, Ibn Dhakwān, and the narrators of Ḥamzah, al-Kisāʾī and Khalaf", arabic: "ٱلۡحَمۡدُ", note: "The sign of joining: a small head of the letter ṣad over the alif"),
+                        RiwayahSpelling("Ḥafṣ, Shuʿbah, al-Bazzī, Qunbul, Hishām, Ibn Dhakwān, and the narrators of Ḥamzah, al-Kisāʾī and Khalaf", arabic: "ٱلۡحَمۡدُ", note: "The sign of joining: a small head of the letter ṣād over the alif"),
                         RiwayahSpelling("Qālūn, Warsh, Ibn Wardān, Ibn Jammāz, ad-Dūrī, as-Sūsī, Ruways, Rawḥ", arabic: "اِ۬لۡحَمۡدُ", note: "A dot on the alif, set where the vowel of the join falls: the Madanī hamzat al-waṣl"),
                     ])
 
-                    ArticleParagraph(verbatim: "In the second way the dot’s position carries the vowel that the joining takes from the word before: over the alif after a fatḥah, under it after a kasrah, and beside it after a ḍammah. Each Madanī and Baṣrī text in this app carries about ten thousand of these dots; Ḥafṣ’s carries 13,483 alifs with the small ṣad.")
+                    ArticleParagraph(verbatim: "In the second way the dot’s position carries the vowel that the joining takes from the word before: over the alif after a fatḥah, under it after a kasrah, and beside it after a ḍammah. Each Madanī and Baṣrī text in this app carries about ten thousand of these dots; Ḥafṣ’s carries 13,483 alifs with the small ṣād.")
 
                     RiwayahSpellingCard(title: "The dot follows the vowel before it (Qālūn)", [
                         RiwayahSpelling("After a fatḥah, 1:7", arabic: "صِرَٰطَ اَ۬لذِينَ", note: "The dot over the alif"),
@@ -125,7 +125,7 @@ struct RiwayatDifferencesView: View {
                         RiwayahSpelling("After a ḍammah, 2:5", arabic: "هُمُ اُ۬لۡمُفۡلِحُونَ", note: "The dot beside the alif"),
                     ])
 
-                    ArticleParagraph(verbatim: "The small ṣad is the sign of the eastern system of marks that most printed muṣḥafs follow today. The dot belongs to the dot-based way of marking kept for centuries in the muṣḥafs of North and West Africa and of the Sudan, the lands where Warsh, Qālūn and ad-Dūrī are recited.")
+                    ArticleParagraph(verbatim: "The small ṣād is the sign of the eastern system of marks that most printed muṣḥafs follow today. The dot belongs to the dot-based way of marking kept for centuries in the muṣḥafs of North and West Africa and of the Sudan, the lands where Warsh, Qālūn and ad-Dūrī are recited.")
                 }
 
                 Section(header: ArticleHeader("DOTS UNDER THE LETTERS: IMĀLAH AND TAQLĪL")) {
@@ -133,40 +133,40 @@ struct RiwayatDifferencesView: View {
 
                     RiwayahSpellingCard(title: "Quran 2:7 (2:6 outside the Kufan count): “their sight”", [
                         RiwayahSpelling("Ḥafṣ and most readings", arabic: "أَبۡصَٰرِهِمۡ", note: "No tilt: abṣārihim"),
-                        RiwayahSpelling("Warsh", arabic: "أَبۡصٰ۪رِهِمۡ", note: "A hollow ring under the ṣad: the half tilt"),
+                        RiwayahSpelling("Warsh", arabic: "أَبۡصٰ۪رِهِمۡ", note: "A hollow ring under the ṣād: the half tilt"),
                         RiwayahSpelling("ad-Dūrī, as-Sūsī", arabic: "أَبۡصٰٜرِهِمۡ", note: "A filled dot: the full tilt, abṣērihim"),
                     ])
 
                     RiwayahSpellingCard(title: "Quran 20:9: “has there come to you the story of Mūsā?”", [
-                        RiwayahSpelling("Hafs", arabic: "أَتَىٰكَ حَدِيثُ مُوسَىٰٓ", note: "atāka … mūsā"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "أَتَىٰكَ حَدِيثُ مُوسَىٰٓ", note: "atāka … mūsā"),
                         RiwayahSpelling("Khalaf from Ḥamzah", arabic: "أَتٜىٰكَ حَدِيثُ مُوسٜىٰٓ", note: "Both tilted fully: atēka … mūsē"),
                     ])
 
                     RiwayahSpellingCard(title: "Quran 8:17: “Allah threw”", [
-                        RiwayahSpelling("Hafs", arabic: "رَمَىٰ", note: "ramā"),
-                        RiwayahSpelling("Shu‘bah", arabic: "رَمٜىٰ", note: "A filled dot: one of Shuʿbah’s 79 imālahs"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "رَمَىٰ", note: "ramā"),
+                        RiwayahSpelling("Shuʿbah", arabic: "رَمٜىٰ", note: "A filled dot: one of Shuʿbah’s 79 imālahs"),
                         RiwayahSpelling("Warsh", arabic: "رَم۪ىٰ", note: "A hollow ring: taqlīl"),
                     ])
 
                     ArticleParagraph(verbatim: "The readings of Kūfah tilt the most. Ḥamzah, al-Kisāʾī and Khalaf al-ʿĀshir tilt nearly every word that ends in ى, and Ḥamzah and Ibn Dhakwān the alif of جَاءَ, شَاءَ and زَادَ; Shuʿbah, Hishām and Rawḥ tilt a handful of words, among them letters at the head of a sūrah; Ruways tilts one word wherever it comes.")
 
                     RiwayahSpellingCard(title: "Quran 2:10 (2:9 outside the Kufan count): “so Allah increased them”", [
-                        RiwayahSpelling("Hafs", arabic: "فَزَادَهُمُ", note: "zādahum"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "فَزَادَهُمُ", note: "zādahum"),
                         RiwayahSpelling("Ibn Dhakwān, Khalaf, Khallād", arabic: "فَزٜادَهُمُ", note: "The alif after the zāy tilted: zēdahum"),
                     ])
 
                     RiwayahSpellingCard(title: "Quran 10:1: “Alif, Lām, Rā”", [
-                        RiwayahSpelling("Hafs", arabic: "الٓرۚ", note: "alif lām rā"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "الٓرۚ", note: "alif lām rā"),
                         RiwayahSpelling("Shuʿbah, Hishām", arabic: "الٓرٜۚ", note: "The rā tilted, alif lām rē, at the head of every sūrah that opens with these letters"),
                     ])
 
                     RiwayahSpellingCard(title: "Quran 36:1: “Yā Sīn”", [
-                        RiwayahSpelling("Hafs", arabic: "يسٓ", note: "yā sīn"),
-                        RiwayahSpelling("RawH", arabic: "يٜسٓ", note: "The yā tilted, yē sīn: one of the three tilts in Rawḥ’s text"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "يسٓ", note: "yā sīn"),
+                        RiwayahSpelling("Rawḥ", arabic: "يٜسٓ", note: "The yā tilted, yē sīn: one of the three tilts in Rawḥ’s text"),
                     ])
 
                     RiwayahSpellingCard(title: "Quran 2:98 (2:97 outside the Kufan count): “to the disbelievers”", [
-                        RiwayahSpelling("Hafs", arabic: "لِّلۡكَٰفِرِينَ", note: "li-l-kāfirīn"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "لِّلۡكَٰفِرِينَ", note: "li-l-kāfirīn"),
                         RiwayahSpelling("Ruways, ad-Dūrī, as-Sūsī, ad-Dūrī from al-Kisāʾī", arabic: "لِّلۡكٰٜفِرِينَ", note: "The alif of kāfirīn tilted, kēfirīn, wherever the word comes in the plural"),
                     ])
 
@@ -175,24 +175,24 @@ struct RiwayatDifferencesView: View {
                     RiwayahBarChart(title: "Imālah and taqlīl marks in each text", [
                         RiwayahBar("ad-Dūrī (al-Kisāʾī)", filled: 1956, hollow: 0, beta: true),
                         RiwayahBar("Khalaf", filled: 1922, hollow: 0, beta: true),
-                        RiwayahBar("Khallaad", filled: 1911, hollow: 0, beta: true),
+                        RiwayahBar("Khallād", filled: 1911, hollow: 0, beta: true),
                         RiwayahBar("Warsh", filled: 0, hollow: 1877),
-                        RiwayahBar("Idris", filled: 1871, hollow: 0, beta: true),
-                        RiwayahBar("Ishaq", filled: 1871, hollow: 0, beta: true),
-                        RiwayahBar("Abu al-Haarith", filled: 1608, hollow: 0, beta: true),
+                        RiwayahBar("Idrīs", filled: 1871, hollow: 0, beta: true),
+                        RiwayahBar("Isḥāq", filled: 1871, hollow: 0, beta: true),
+                        RiwayahBar("Abū al-Ḥārith", filled: 1608, hollow: 0, beta: true),
                         RiwayahBar("ad-Dūrī (Abū ʿAmr)", filled: 748, hollow: 626),
-                        RiwayahBar("as-Soosi", filled: 620, hollow: 593),
-                        RiwayahBar("Ibn Dhakwaan", filled: 374, hollow: 0, beta: true),
+                        RiwayahBar("as-Sūsī", filled: 620, hollow: 593),
+                        RiwayahBar("Ibn Dhakwān", filled: 374, hollow: 0, beta: true),
                         RiwayahBar("Ruways", filled: 92, hollow: 0, beta: true),
-                        RiwayahBar("Shu‘bah", filled: 79, hollow: 0),
+                        RiwayahBar("Shuʿbah", filled: 79, hollow: 0),
                         RiwayahBar("Qunbul", filled: 0, hollow: 15),
-                        RiwayahBar("al-Bazzi", filled: 0, hollow: 15),
-                        RiwayahBar("Hishaam", filled: 13, hollow: 0, beta: true),
-                        RiwayahBar("Ibn Jammaaz", filled: 4, hollow: 0, beta: true),
-                        RiwayahBar("Ibn Wardaan", filled: 4, hollow: 0, beta: true),
-                        RiwayahBar("Qaaloon", filled: 1, hollow: 3),
-                        RiwayahBar("RawH", filled: 3, hollow: 0, beta: true),
-                        RiwayahBar("Hafs", filled: 1, hollow: 0),
+                        RiwayahBar("al-Bazzī", filled: 0, hollow: 15),
+                        RiwayahBar("Hishām", filled: 13, hollow: 0, beta: true),
+                        RiwayahBar("Ibn Jammāz", filled: 4, hollow: 0, beta: true),
+                        RiwayahBar("Ibn Wardān", filled: 4, hollow: 0, beta: true),
+                        RiwayahBar("Qālūn", filled: 1, hollow: 3),
+                        RiwayahBar("Rawḥ", filled: 3, hollow: 0, beta: true),
+                        RiwayahBar("Ḥafṣ", filled: 1, hollow: 0),
                     ])
 
                     ArticleParagraph(verbatim: "The prints color the tilt too. Every print but Warsh’s captions it “imālah” and colors the full tilt; Warsh’s, whose tilt is the half tilt, captions its color “taqlīl”. The two cards below list each.")
@@ -245,8 +245,8 @@ struct RiwayatDifferencesView: View {
                     ])
 
                     ArticleParagraph(verbatim: "Āyah numbers shift too, because each riwāyah’s muṣḥaf follows one of the schools of counting āyahs. The words are the same; only where an āyah ends differs. Ḥafṣ’s muṣḥaf follows the Kufan count of 6,236 āyahs, Warsh’s and Qālūn’s the later Madinan count of 6,214, al-Bazzī’s and Qunbul’s the Makkan count of 6,220, and Hishām’s and Ibn Dhakwān’s the Syrian count of 6,226. The names follow ad-Dānī, for whom the later Madinan count is 6,214 and the earlier 6,217; some books give the two names the other way round.")
-                    ArticleTableCard("The count each muṣḥaf follows", columns: ["The muṣḥaf of", "Count", "Ayahs"], rows: [
-                        ["Hafs", "Kufan", "6,236"],
+                    ArticleTableCard("The count each muṣḥaf follows", columns: ["The muṣḥaf of", "Count", "Āyahs"], rows: [
+                        ["Ḥafṣ", "Kufan", "6,236"],
                         ["Warsh, Qālūn", "Later Madinan", "6,214"],
                         ["al-Bazzī, Qunbul", "Makkan", "6,220"],
                         ["Hishām, Ibn Dhakwān", "Syrian", "6,226"],
@@ -267,18 +267,18 @@ struct RiwayatDifferencesView: View {
                     ArticleParagraph(verbatim: "What it marks is everything the Qirāʾāt Explorer walks through: another word form, a letter added or dropped, a different vowel, a hamzah kept, eased or moved. The count under each riwāyah is the number of words its print colors this way, a fair measure of how far a riwāyah’s page stands from Ḥafṣ’s: Warsh’s print colors over seven thousand words, Shuʿbah’s a few hundred.")
 
                     RiwayahSpellingCard(title: "Quran 2:45 (2:44 outside the Kufan count): “it is hard, except”", [
-                        RiwayahSpelling("Hafs", arabic: "لَكَبِيرَةٌ إِلَّا", note: "lakabīratun illā: the hamzah of illā pronounced"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "لَكَبِيرَةٌ إِلَّا", note: "lakabīratun illā: the hamzah of illā pronounced"),
                         RiwayahSpelling("Warsh", arabic: "لَكَبِيرَةٌ اِلَّا", note: "Naql: the hamzah drops and its kasrah moves onto the nūn of the tanwīn, lakabīratun-illā; the print colors the alif that is left"),
                     ])
 
                     RiwayahSpellingCard(title: "Quran 6:85 (6:86 in the Basran count): “and Zakariyyā”", [
-                        RiwayahSpelling("Hafs", arabic: "وَزَكَرِيَّا", note: "Zakariyyā"),
-                        RiwayahSpelling("ad-Doori", arabic: "وَزَكَرِيَّآءَ", note: "Zakariyyāʾ, with a hamzah at the end, as most of the readings have the name; the whole word is colored"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "وَزَكَرِيَّا", note: "Zakariyyā"),
+                        RiwayahSpelling("ad-Dūrī", arabic: "وَزَكَرِيَّآءَ", note: "Zakariyyāʾ, with a hamzah at the end, as most of the readings have the name; the whole word is colored"),
                     ])
 
                     RiwayahSpellingCard(title: "Quran 3:150: “and He is the best of helpers”", [
-                        RiwayahSpelling("Hafs", arabic: "وَهُوَ", note: "wa-huwa"),
-                        RiwayahSpelling("ad-Doori", arabic: "وَهۡوَ", note: "wa-hwa: the hā rests after the wāw, as Qālūn, Abū ʿAmr and al-Kisāʾī read it"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "وَهُوَ", note: "wa-huwa"),
+                        RiwayahSpelling("ad-Dūrī", arabic: "وَهۡوَ", note: "wa-hwa: the hā rests after the wāw, as Qālūn, Abū ʿAmr and al-Kisāʾī read it"),
                     ])
                     #if os(iOS)
                     RiwayahRuleCard(model: colorCode, key: "khilaf_harf")
@@ -300,7 +300,7 @@ struct RiwayatDifferencesView: View {
                     ArticleParagraph(verbatim: "The pronoun hā, the -hu or -hi of “him” and “his” at the end of a word, is joined to a long vowel by every reading when it stands between two vowels: بِهِۦ is bihī, لَهُۥ is lahū. Ibn Kathīr’s reading, through al-Bazzī and Qunbul, joins it after a resting letter as well: عَلَيۡهِۦ is ʿalayhī, فِيهِۦ is fīhī. Ḥafṣ does this once, in fīhī muhānā (25:69); Ibn Kathīr does it throughout, and his two prints color the hā with the small letter that lengthens it.")
 
                     RiwayahSpellingCard(title: "Quran 2:46 (2:45 in the Makkan count): “to Him they will return”", [
-                        RiwayahSpelling("Hafs", arabic: "إِلَيۡهِ رَٰجِعُونَ", note: "ilayhi rājiʿūn"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "إِلَيۡهِ رَٰجِعُونَ", note: "ilayhi rājiʿūn"),
                         RiwayahSpelling("al-Bazzī, Qunbul", arabic: "إِلَيۡهِۦ رَٰجِعُونَ", note: "The hā joined to a long ī, written with a small yā: ilayhī rājiʿūn"),
                     ])
                     #if os(iOS)
@@ -314,18 +314,18 @@ struct RiwayatDifferencesView: View {
                     ArticleParagraph(verbatim: "The merging that marks a riwāyah on sight is the great merging (al-idghām al-kabīr) of Abū ʿAmr’s reading, carried furthest by as-Sūsī: a letter with a vowel at the end of one word is merged into the same or a close letter beginning the next. His print writes the first letter bare and the second with a shaddah, and colors both.")
 
                     RiwayahSpellingCard(title: "Quran 2:2 (2:1 outside the Kufan count): “in it is guidance”", [
-                        RiwayahSpelling("Hafs", arabic: "فِيهِ هُدٗى", note: "fīhi hudā"),
-                        RiwayahSpelling("as-Soosi", arabic: "فِيه هُّدٗى", note: "The hā merged into the hā after it: fīh-hudā"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "فِيهِ هُدٗى", note: "fīhi hudā"),
+                        RiwayahSpelling("as-Sūsī", arabic: "فِيه هُّدٗى", note: "The hā merged into the hā after it: fīh-hudā"),
                     ])
 
                     RiwayahSpellingCard(title: "Quran 2:11 (2:10 outside the Kufan count): “when it is said to them”", [
-                        RiwayahSpelling("Hafs", arabic: "قِيلَ لَهُمۡ", note: "qīla lahum: two words, each lām its own"),
-                        RiwayahSpelling("as-Soosi", arabic: "قِيل لَّهُمۡ", note: "The lām of qīla merged into the lām of lahum: qīl-lahum"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "قِيلَ لَهُمۡ", note: "qīla lahum: two words, each lām its own"),
+                        RiwayahSpelling("as-Sūsī", arabic: "قِيل لَّهُمۡ", note: "The lām of qīla merged into the lām of lahum: qīl-lahum"),
                     ])
 
                     RiwayahSpellingCard(title: "Quran 2:21 (2:20 outside the Kufan count): “who created you”", [
-                        RiwayahSpelling("Hafs", arabic: "خَلَقَكُمۡ", note: "khalaqakum"),
-                        RiwayahSpelling("as-Soosi", arabic: "خَلَقكُّمۡ", note: "The qāf merged into the kāf: khalak-kum"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "خَلَقَكُمۡ", note: "khalaqakum"),
+                        RiwayahSpelling("as-Sūsī", arabic: "خَلَقكُّمۡ", note: "The qāf merged into the kāf: khalak-kum"),
                     ])
                     #if os(iOS)
                     RiwayahRuleCard(model: colorCode, key: "idgham")
@@ -336,13 +336,13 @@ struct RiwayatDifferencesView: View {
                     ArticleParagraph(verbatim: "Al-Bazzī, from Ibn Kathīr, doubles the tā that begins a present-tense verb in thirty-one places when the word before it is joined to it: وَلَآ تَّيَمَّمُواْ, وَلَآ تَّفَرَّقُواْ, فَإِذَا هِيَ تَّلَقَّفُ. The doubling only happens in joining, so his print colors the particle before the verb together with it; a reciter who stops before the tā reads it single. Where a long vowel comes before the doubled tā, as in وَلَآ, the print adds the madd sign, because the vowel is now stretched before a doubled letter.")
 
                     RiwayahSpellingCard(title: "Quran 2:267 (2:266 in the Makkan count): “do not aim at the bad”", [
-                        RiwayahSpelling("Hafs", arabic: "وَلَا تَيَمَّمُواْ", note: "wa-lā tayammamū"),
-                        RiwayahSpelling("al-Bazzi", arabic: "وَلَآ تَّيَمَّمُواْ", note: "The tā doubled onto the word before, wa-lāt-tayammamū, with the madd sign over لَآ"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "وَلَا تَيَمَّمُواْ", note: "wa-lā tayammamū"),
+                        RiwayahSpelling("al-Bazzī", arabic: "وَلَآ تَّيَمَّمُواْ", note: "The tā doubled onto the word before, wa-lāt-tayammamū, with the madd sign over لَآ"),
                     ])
 
                     RiwayahSpellingCard(title: "Quran 3:103: “and do not become divided”", [
-                        RiwayahSpelling("Hafs", arabic: "وَلَا تَفَرَّقُواْۚ", note: "wa-lā tafarraqū"),
-                        RiwayahSpelling("al-Bazzi", arabic: "وَلَآ تَّفَرَّقُواْۚ", note: "wa-lāt-tafarraqū"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "وَلَا تَفَرَّقُواْۚ", note: "wa-lā tafarraqū"),
+                        RiwayahSpelling("al-Bazzī", arabic: "وَلَآ تَّفَرَّقُواْۚ", note: "wa-lāt-tafarraqū"),
                     ])
                     #if os(iOS)
                     RiwayahRuleCard(model: colorCode, key: "tashdid_ta")
@@ -353,7 +353,7 @@ struct RiwayatDifferencesView: View {
                     ArticleParagraph(verbatim: "Two colors belong to Abū Jaʿfar’s prints alone, and this is the first. A nūn or a tanwīn before خ or غ is pronounced clearly (iẓhār) by every other reading; Abū Jaʿfar hides it in a nasal hum (ikhfāʾ with ghunnah), as every reading does before ت or ك. His prints leave the sukūn off the nūn and color the two words.")
 
                     RiwayahSpellingCard(title: "Quran 3:115: “of good”", [
-                        RiwayahSpelling("Hafs", arabic: "مِنۡ خَيۡرٖ", note: "A sukūn on the nūn: pronounced clearly, min khayr"),
+                        RiwayahSpelling("Ḥafṣ", arabic: "مِنۡ خَيۡرٖ", note: "A sukūn on the nūn: pronounced clearly, min khayr"),
                         RiwayahSpelling("Ibn Wardān, Ibn Jammāz", arabic: "مِن خَيۡرٖ", note: "No sukūn: the nūn hums into the khā"),
                     ])
                     #if os(iOS)
@@ -448,7 +448,7 @@ struct RiwayatDifferencesView: View {
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
-                    ArticleClosing("The twenty riwāyāt share one skeleton and one Quran. What their muṣḥafs add, the hamzah or the dot that stands for it, a small ṣad or a dot on the joining alif, a filled dot or a hollow ring for a tilted vowel, a small wāw, a madd sign, is each reading’s pronunciation written down faithfully, so that it can be recited exactly as it was taught. The colors of each print are that pronunciation written down a second time, as a legend any reader can follow.")
+                    ArticleClosing("The twenty riwāyāt share one skeleton and one Quran. What their muṣḥafs add, the hamzah or the dot that stands for it, a small ṣād or a dot on the joining alif, a filled dot or a hollow ring for a tilted vowel, a small wāw, a madd sign, is each reading’s pronunciation written down faithfully, so that it can be recited exactly as it was taught. The colors of each print are that pronunciation written down a second time, as a legend any reader can follow.")
                 }
 
                 Section(header: ArticleHeader("KEY TERMS")) {
@@ -458,8 +458,8 @@ struct RiwayatDifferencesView: View {
                     ArticleTermCard("Ibdāl", arabic: "إِبدَال", meaning: "From **ب-د-ل**, to exchange: turning a hamzah into a long vowel, as in يُومِنُونَ.")
                     ArticleTermCard("Naql", arabic: "نَقل", meaning: "From **ن-ق-ل**, to move: moving a hamzah’s vowel onto the quiet letter before it and dropping the hamzah, Warsh’s way.")
                     ArticleTermCard("Idkhāl", arabic: "إِدخَال", meaning: "From **د-خ-ل**, to put in: a short alif inserted between two hamzahs.")
-                    ArticleTermCard("Hamzat al-waṣl", arabic: "هَمزَة الوَصل", meaning: "The joining alif, sounded only when a word begins with it; written with a small ṣad over the alif in Ḥafṣ (ٱلۡحَمۡدُ) and with a dot in the Madanī muṣḥafs (اِ۬لۡحَمۡدُ).")
-                    ArticleTermCard("Imaalah", arabic: "إِمَالَة", meaning: "From **م-ي-ل**, to lean: tilting a fatḥah towards a kasrah, marked with a filled dot.")
+                    ArticleTermCard("Hamzat al-waṣl", arabic: "هَمزَة الوَصل", meaning: "The joining alif, sounded only when a word begins with it; written with a small ṣād over the alif in Ḥafṣ (ٱلۡحَمۡدُ) and with a dot in the Madanī muṣḥafs (اِ۬لۡحَمۡدُ).")
+                    ArticleTermCard("Imālah", arabic: "إِمَالَة", meaning: "From **م-ي-ل**, to lean: tilting a fatḥah towards a kasrah, marked with a filled dot.")
                     ArticleTermCard("Taqlīl", arabic: "تَقلِيل", meaning: "From **ق-ل-ل**, to lessen: the half tilt between a fatḥah and an imālah, marked with a hollow ring.")
                     ArticleTermCard("ṣilah", arabic: "صِلَة", meaning: "From **و-ص-ل**, to join: joining a pronoun’s vowel to a long vowel, written with a small wāw.")
                     ArticleTermCard("Al-madd al-munfaṣil", arabic: "المَدّ المُنفَصِل", meaning: "The separated madd: a long vowel ending one word before a hamzah beginning the next.")
@@ -467,11 +467,11 @@ struct RiwayatDifferencesView: View {
                     ArticleTermCard("Khilāf", arabic: "خِلَاف", meaning: "From **خ-ل-ف**, to differ: the word or letter a riwāyah reads differently from Ḥafṣ, the first color in every print’s legend.")
                     ArticleTermCard("Madd al-badal", arabic: "مَدّ البَدَل", meaning: "The madd of exchange: the long vowel after a hamzah, ءَامَنُواْ, which Warsh may stretch to four or six counts.")
                     ArticleTermCard("Madd al-līn", arabic: "مَدّ اللِّين", meaning: "The soft madd: a wāw or yā resting after a fatḥah, as in شَيۡءٞ, which Warsh stretches before a hamzah.")
-                    ArticleTermCard("Ha aḍ-ḍamīr", arabic: "هَاء الضَّمِير", meaning: "The pronoun hā, -hu and -hi; Ibn Kathīr joins it to a long vowel after a resting letter too, عَلَيۡهِۦ.")
+                    ArticleTermCard("Hāʾ aḍ-ḍamīr", arabic: "هَاء الضَّمِير", meaning: "The pronoun hā, -hu and -hi; Ibn Kathīr joins it to a long vowel after a resting letter too, عَلَيۡهِۦ.")
                     ArticleTermCard("Al-idghām aṣ-ṣaghīr", arabic: "الإِدغَام الصَّغِير", meaning: "The small merging: a resting letter merged into the letter after it, the dhāl of إِذۡ, the dāl of قَدۡ, a nūn or a tanwīn, in the lists each reading carries.")
                     ArticleTermCard("Ghunnah", arabic: "غُنَّة", meaning: "The nasal hum of nūn and mīm; Abū Jaʿfar keeps it on a nūn before خ and غ, where the other readings pronounce the nūn clearly.")
-                    ArticleTermCard("Ishmaam", arabic: "إِشمَام", meaning: "From **ش-م-م**, to give a scent of: here, a ṣād pronounced with a trace of zāy, in أَصۡدَقُ and its like, and in ٱلصِّرَٰطَ for Khalaf.")
-                    ArticleTermCard("Tarqīq and taghlidh", arabic: "تَرقِيق وَتَغلِيظ", meaning: "Thinning and thickening: Warsh’s thin rā after a kasrah or a yā, and his thick lām after ص, ط and ظ.")
+                    ArticleTermCard("Ishmām", arabic: "إِشمَام", meaning: "From **ش-م-م**, to give a scent of: here, a ṣād pronounced with a trace of zāy, in أَصۡدَقُ and its like, and in ٱلصِّرَٰطَ for Khalaf.")
+                    ArticleTermCard("Tarqīq and taghlīẓ", arabic: "تَرقِيق وَتَغلِيظ", meaning: "Thinning and thickening: Warsh’s thin rā after a kasrah or a yā, and his thick lām after ص, ط and ظ.")
                     ArticleTermCard("Sakt", arabic: "سَكت", meaning: "From **س-ك-ت**, to fall silent: a short pause on a resting letter without taking a breath; Ḥafṣ’s four places, Ḥamzah’s rule, Abū Jaʿfar’s opening letters.")
                 }
 
@@ -712,26 +712,26 @@ struct RiwayahTraits: Identifiable {
     var id: String { name + from }
 
     static let all: [RiwayahTraits] = [
-        RiwayahTraits(name: "Qaaloon", from: "from Nāfiʿ", tag: Settings.Riwayah.qaloon, hamzah: "Eases the second of two", wasl: "Dot", dots: "Almost none", silah: "Optional; printed without", madd: "Short as printed"),
+        RiwayahTraits(name: "Qālūn", from: "from Nāfiʿ", tag: Settings.Riwayah.qaloon, hamzah: "Eases the second of two", wasl: "Dot", dots: "Almost none", silah: "Optional; printed without", madd: "Short as printed"),
         RiwayahTraits(name: "Warsh", from: "from Nāfiʿ", tag: Settings.Riwayah.warsh, hamzah: "Softens the quiet hamzah; naql", wasl: "Dot", dots: "1,877 hollow", silah: "Before a hamzah", madd: "Long"),
-        RiwayahTraits(name: "al-Bazzi", from: "from Ibn Kathīr", tag: Settings.Riwayah.buzzi, hamzah: "Eases the second of two", wasl: "Small ṣad", dots: "Almost none", silah: "Always", madd: "Short"),
-        RiwayahTraits(name: "Qunbul", from: "from Ibn Kathīr", tag: Settings.Riwayah.qunbul, hamzah: "Eases the second of two", wasl: "Small ṣad", dots: "Almost none", silah: "Always", madd: "Short"),
-        RiwayahTraits(name: "ad-Doori", from: "from Abū ʿAmr", tag: Settings.Riwayah.duri, hamzah: "Eases the second of two", wasl: "Dot", dots: "748 filled, 626 hollow", silah: "No", madd: "Long as printed"),
-        RiwayahTraits(name: "as-Soosi", from: "from Abū ʿAmr", tag: Settings.Riwayah.susi, hamzah: "Softens the quiet hamzah", wasl: "Dot", dots: "620 filled, 593 hollow", silah: "No", madd: "Short"),
-        RiwayahTraits(name: "Hishaam", from: "from Ibn ʿĀmir", tag: Settings.Riwayah.hisham, hamzah: "Pronounced; eased in one of two ways", wasl: "Small ṣad", dots: "Almost none", silah: "No", madd: "Long"),
-        RiwayahTraits(name: "Ibn Dhakwaan", from: "from Ibn ʿĀmir", tag: Settings.Riwayah.ibnDhakwan, hamzah: "Pronounced", wasl: "Small ṣad", dots: "374 filled", silah: "No", madd: "Long"),
-        RiwayahTraits(name: "Shu‘bah", from: "from ʿĀṣim", tag: Settings.Riwayah.shubah, hamzah: "Pronounced", wasl: "Small ṣad", dots: "79 filled", silah: "No", madd: "Long"),
-        RiwayahTraits(name: "Hafs", from: "from ʿĀṣim", tag: Settings.Riwayah.hafsTag, hamzah: "Pronounced", wasl: "Small ṣad", dots: "One, in 11:41", silah: "No", madd: "Long"),
-        RiwayahTraits(name: "Khalaf", from: "from Ḥamzah", tag: Settings.Riwayah.khalaf, hamzah: "Pronounced; eased at a stop", wasl: "Small ṣad", dots: "1,922 filled", silah: "No", madd: "Long"),
-        RiwayahTraits(name: "Khallaad", from: "from Ḥamzah", tag: Settings.Riwayah.khallad, hamzah: "Pronounced; eased at a stop", wasl: "Small ṣad", dots: "1,911 filled", silah: "No", madd: "Long"),
-        RiwayahTraits(name: "Abu al-Haarith", from: "from al-Kisāʾī", tag: Settings.Riwayah.abuHarith, hamzah: "Pronounced", wasl: "Small ṣad", dots: "1,608 filled", silah: "No", madd: "Long"),
-        RiwayahTraits(name: "ad-Doori", from: "from al-Kisāʾī", tag: Settings.Riwayah.duriKisai, hamzah: "Pronounced", wasl: "Small ṣad", dots: "1,956 filled", silah: "No", madd: "Long"),
-        RiwayahTraits(name: "Ibn Wardaan", from: "from Abū Jaʿfar", tag: Settings.Riwayah.ibnWardan, hamzah: "Softens the quiet hamzah", wasl: "Dot", dots: "Almost none", silah: "Always", madd: "Short"),
-        RiwayahTraits(name: "Ibn Jammaaz", from: "from Abū Jaʿfar", tag: Settings.Riwayah.ibnJammaz, hamzah: "Softens the quiet hamzah", wasl: "Dot", dots: "Almost none", silah: "Always", madd: "Short"),
+        RiwayahTraits(name: "al-Bazzī", from: "from Ibn Kathīr", tag: Settings.Riwayah.buzzi, hamzah: "Eases the second of two", wasl: "Small ṣād", dots: "Almost none", silah: "Always", madd: "Short"),
+        RiwayahTraits(name: "Qunbul", from: "from Ibn Kathīr", tag: Settings.Riwayah.qunbul, hamzah: "Eases the second of two", wasl: "Small ṣād", dots: "Almost none", silah: "Always", madd: "Short"),
+        RiwayahTraits(name: "ad-Dūrī", from: "from Abū ʿAmr", tag: Settings.Riwayah.duri, hamzah: "Eases the second of two", wasl: "Dot", dots: "748 filled, 626 hollow", silah: "No", madd: "Long as printed"),
+        RiwayahTraits(name: "as-Sūsī", from: "from Abū ʿAmr", tag: Settings.Riwayah.susi, hamzah: "Softens the quiet hamzah", wasl: "Dot", dots: "620 filled, 593 hollow", silah: "No", madd: "Short"),
+        RiwayahTraits(name: "Hishām", from: "from Ibn ʿĀmir", tag: Settings.Riwayah.hisham, hamzah: "Pronounced; eased in one of two ways", wasl: "Small ṣād", dots: "Almost none", silah: "No", madd: "Long"),
+        RiwayahTraits(name: "Ibn Dhakwān", from: "from Ibn ʿĀmir", tag: Settings.Riwayah.ibnDhakwan, hamzah: "Pronounced", wasl: "Small ṣād", dots: "374 filled", silah: "No", madd: "Long"),
+        RiwayahTraits(name: "Shuʿbah", from: "from ʿĀṣim", tag: Settings.Riwayah.shubah, hamzah: "Pronounced", wasl: "Small ṣād", dots: "79 filled", silah: "No", madd: "Long"),
+        RiwayahTraits(name: "Ḥafṣ", from: "from ʿĀṣim", tag: Settings.Riwayah.hafsTag, hamzah: "Pronounced", wasl: "Small ṣād", dots: "One, in 11:41", silah: "No", madd: "Long"),
+        RiwayahTraits(name: "Khalaf", from: "from Ḥamzah", tag: Settings.Riwayah.khalaf, hamzah: "Pronounced; eased at a stop", wasl: "Small ṣād", dots: "1,922 filled", silah: "No", madd: "Long"),
+        RiwayahTraits(name: "Khallād", from: "from Ḥamzah", tag: Settings.Riwayah.khallad, hamzah: "Pronounced; eased at a stop", wasl: "Small ṣād", dots: "1,911 filled", silah: "No", madd: "Long"),
+        RiwayahTraits(name: "Abū al-Ḥārith", from: "from al-Kisāʾī", tag: Settings.Riwayah.abuHarith, hamzah: "Pronounced", wasl: "Small ṣād", dots: "1,608 filled", silah: "No", madd: "Long"),
+        RiwayahTraits(name: "ad-Dūrī", from: "from al-Kisāʾī", tag: Settings.Riwayah.duriKisai, hamzah: "Pronounced", wasl: "Small ṣād", dots: "1,956 filled", silah: "No", madd: "Long"),
+        RiwayahTraits(name: "Ibn Wardān", from: "from Abū Jaʿfar", tag: Settings.Riwayah.ibnWardan, hamzah: "Softens the quiet hamzah", wasl: "Dot", dots: "Almost none", silah: "Always", madd: "Short"),
+        RiwayahTraits(name: "Ibn Jammāz", from: "from Abū Jaʿfar", tag: Settings.Riwayah.ibnJammaz, hamzah: "Softens the quiet hamzah", wasl: "Dot", dots: "Almost none", silah: "Always", madd: "Short"),
         RiwayahTraits(name: "Ruways", from: "from Yaʿqūb", tag: Settings.Riwayah.ruways, hamzah: "Eases the second of two", wasl: "Dot", dots: "92 filled", silah: "No", madd: "Short"),
-        RiwayahTraits(name: "RawH", from: "from Yaʿqūb", tag: Settings.Riwayah.rawh, hamzah: "Pronounced", wasl: "Dot", dots: "Almost none", silah: "No", madd: "Short"),
-        RiwayahTraits(name: "Ishaq", from: "from Khalaf", tag: Settings.Riwayah.ishaq, hamzah: "Pronounced", wasl: "Small ṣad", dots: "1,871 filled", silah: "No", madd: "Long"),
-        RiwayahTraits(name: "Idris", from: "from Khalaf", tag: Settings.Riwayah.idris, hamzah: "Pronounced", wasl: "Small ṣad", dots: "1,871 filled", silah: "No", madd: "Long"),
+        RiwayahTraits(name: "Rawḥ", from: "from Yaʿqūb", tag: Settings.Riwayah.rawh, hamzah: "Pronounced", wasl: "Dot", dots: "Almost none", silah: "No", madd: "Short"),
+        RiwayahTraits(name: "Isḥāq", from: "from Khalaf", tag: Settings.Riwayah.ishaq, hamzah: "Pronounced", wasl: "Small ṣād", dots: "1,871 filled", silah: "No", madd: "Long"),
+        RiwayahTraits(name: "Idrīs", from: "from Khalaf", tag: Settings.Riwayah.idris, hamzah: "Pronounced", wasl: "Small ṣād", dots: "1,871 filled", silah: "No", madd: "Long"),
     ]
 }
 

@@ -12,12 +12,14 @@ in labelled groups (`facets`). The checks:
     every id is lower-case words joined by hyphens, and used once;
     a title, a scope (a few words on what the theme covers, 120 characters at most), 4 to 20
     aliases of at most 7 words each, none of them twice in one theme;
-    2 to 6 facets, each with a label and 1 to 6 passages; 6 to 24 passages in all, none twice;
+    2 to 7 facets, each with a label and 1 to 7 passages; 6 to 28 passages in all, none twice in one
+    section (two sections may rest on one passage, since each can be shown alone);
     every passage exists in the packs under exactly that reference;
     no narration graded weak (the app's grade data) is key evidence;
     an alias means the same words in at most one theme (two themes answering to one alias is an
     error unless both list it under "shared");
     `related` names existing ids;
+    names.txt (what a plain name means when it is all a question asks) names existing ids, each name once;
     `at` (optional) maps a long passage to the words its window starts at, when the point of the
     passage lies past the 500 characters the on-device model is handed: the words must be in the
     passage as the packs hold it, and not at its opening;
@@ -33,6 +35,7 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import askai_atlas  # noqa: E402
 import askai_packs as packs  # noqa: E402
 
 DIR = Path(__file__).resolve().parent / "theme_atlas"
@@ -115,28 +118,28 @@ def check(paths, all_paths) -> tuple[list[str], int]:
                 if others and alias not in shared:
                     bad(f"alias {alias!r} is also an alias or the title of {', '.join(sorted(others))}")
             facets = theme.get("facets", [])
-            if not 2 <= len(facets) <= 6:
-                bad(f"{len(facets)} facets (2 to 6)")
+            if not 2 <= len(facets) <= 7:
+                bad(f"{len(facets)} facets (2 to 7)")
             seen = set()
             for facet in facets:
                 label = (facet.get("label") or "").strip()
                 if not label:
                     bad("a facet with no label")
                 keys = facet.get("key", [])
-                if not 1 <= len(keys) <= 6:
-                    bad(f"facet {label!r} has {len(keys)} passages (1 to 6)")
+                if not 1 <= len(keys) <= 7:
+                    bad(f"facet {label!r} has {len(keys)} passages (1 to 7)")
                 for reference in keys:
                     found = library.passage(reference)
                     if found is None:
                         bad(f"{reference!r} is not in the packs")
                         continue
-                    if reference in seen:
-                        bad(f"{reference!r} is listed twice")
+                    if keys.count(reference) > 1:
+                        bad(f"{reference!r} is listed twice in {label!r}")
                     seen.add(reference)
                     if found[0] == "hadith" and is_weak(found[1]):
                         bad(f"{reference!r} is graded weak")
-            if not 6 <= len(seen) <= 24:
-                bad(f"{len(seen)} passages in all (6 to 24)")
+            if not 6 <= len(seen) <= 28:
+                bad(f"{len(seen)} passages in all (6 to 28)")
             # `at`: the words a long passage's window starts at. They must be the passage's own, as
             # the app holds it: a narration's narrator line, then its text. Words in the narrator
             # line are fine (it often tells the story the saying answers); words that open the
@@ -167,6 +170,10 @@ def main(argv):
     all_paths = sorted(str(p) for p in DIR.glob("*.json"))
     paths = argv or all_paths
     problems, count = check(paths, paths if alone else sorted(set(all_paths) | set(paths)))
+    if not alone:
+        names, wrong = askai_atlas.plain_names()
+        ids = {theme["id"] for path in all_paths for theme in json.loads(Path(path).read_text(encoding="utf-8"))}
+        problems += wrong + [f"names.txt: no theme {key!r}" for key in sorted(set(names.values()) - ids)]
     for line in problems:
         print(line)
     print(f"{count} themes, {len(problems)} problems")

@@ -74,6 +74,9 @@ struct QiraatExplorerView: View {
     @State private var showUnlock = false
     /// Qiraat Stats, pushed from the capsule over the page (`statsSection`).
     @State private var statsOpen = false
+    /// Every Place in a List, pushed from the capsule beside it, and where it was last left.
+    @State private var listOpen = false
+    @State private var listSpot: QiraatPlaceListSpot?
     /// The screens open behind the Explorer: the capsule is greyed while Qiraat Stats is one of them, and
     /// the page it pushes is handed the set, since a pushed page takes the stack's environment.
     @Environment(\.openScreens) private var openScreens
@@ -257,9 +260,16 @@ struct QiraatExplorerView: View {
             StatsHost(.qiraat)
                 .carryingOpenScreens(openScreens.union([.qiraatExplorer]), openScreenInstances)
         }
+        .pushDestination(isPresented: $listOpen) { placeList }
         .sheet(isPresented: $showPicker) { placePicker }
         .sheet(isPresented: $showUnlock) { QiraatExplorerUnlockSheet() }
         .task(id: buildKey) { await rebuild() }
+        // The list's places, counted quietly once the page is up, so it opens on them.
+        .task {
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            guard !Task.isCancelled, QiraatWordNumbers.ifMade == nil else { return }
+            _ = await Task.detached(priority: .utility) { QiraatWordNumbers.make().places.count }.value
+        }
         .onChange(of: mode) { _ in Settings.shared.hapticFeedback() }
         .onChange(of: everyDifference) { _ in Settings.shared.hapticFeedback() }
         .onChange(of: betaQiraatEnabled) { _ in store.invalidateVariantCache() }
@@ -600,13 +610,39 @@ struct QiraatExplorerView: View {
     private var statsSection: some View {
         let isOpen = openScreens.contains(.qiraatNumbers)
         return Section {
-            TabDoorCapsules(doors: [TabDoorCapsule(String(localized: "Stats"), systemImage: "chart.bar.xaxis") {
-                if !statsOpen { statsOpen = true }
-            }])
-            .disabled(isOpen)
-            .opacity(isOpen ? 0.55 : 1)
-            .accessibilityHint(isOpen ? OpenScreen.qiraatNumbers.alreadyHereCaption : "")
+            TabDoorCapsules(doors: [
+                TabDoorCapsule(String(localized: "Stats"), systemImage: "chart.bar.xaxis",
+                               closed: isOpen ? OpenScreen.qiraatNumbers.alreadyHereCaption : nil) {
+                    if !statsOpen { statsOpen = true }
+                },
+                TabDoorCapsule(String(localized: "Every Place in a List"), systemImage: "list.bullet.rectangle") {
+                    if !listOpen { listOpen = true }
+                },
+            ])
             .listRowBackground(Color.clear)
+        }
+    }
+
+    /// The two compared, or every place the ten part: Compare Two's list holds the places where its own two
+    /// readers do.
+    private var placeSet: QiraatPlaceSet {
+        guard mode == .duel, duelA != duelB, let a = QiraatRoster.voice(duelA)?.index, let b = QiraatRoster.voice(duelB)?.index else { return .all }
+        return .part(a, b)
+    }
+
+    /// Every Place in a List (Abu, 2026-12-23): a tapped place brings this Explorer to it, and the list
+    /// opens again with its filters, at the place last taken from it.
+    private var placeList: some View {
+        let set = placeSet
+        let left = listSpot.flatMap { spot -> QiraatPlaceListSpot? in
+            if spot.set == set { return spot }
+            if case .browse = spot.set, case .browse = set { return spot }
+            return nil
+        }
+        return QiraatPlaceListView(left?.set ?? set, at: left?.place) { place, spot in
+            listSpot = spot
+            listOpen = false
+            go(to: place.surah, ayah: place.ayah)
         }
     }
 
@@ -1838,8 +1874,8 @@ struct QiraatReadersFlow: View {
             }
             .padding(.horizontal, compact ? 8 : 10)
             .padding(.vertical, compact ? 4 : 5)
-            .background(Capsule().fill(accent.opacity(whole ? 0.12 : 0)))
-            .overlay(Capsule().strokeBorder(accent.opacity(whole ? 0 : 0.45), lineWidth: 1))
+            .background(ChipShape(.caption).fill(accent.opacity(whole ? 0.12 : 0)))
+            .overlay(ChipShape(.caption).strokeBorder(accent.opacity(whole ? 0 : 0.45), lineWidth: 1))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

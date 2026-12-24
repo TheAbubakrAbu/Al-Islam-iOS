@@ -622,9 +622,9 @@ struct DuaView: View {
                 ] + (hisnLibrary.map { [ResourceHeroStat("\($0.entries.count)".localizedDigits, String(localized: "in Hisn al-Muslim"))] } ?? [])
             ) {
                 DuaAnswerHoursArt()
-            }.folding(.message))
+            }.folding(.message).learnMore(proxy))
 
-            InPicturesSection {
+            InPicturesSection(warm: { await DuaPicturesView.warm() }) {
                 NavigationLink(destination: LazyDestination { DuaPicturesView() }) {
                     PictureDoorLabel(title: String(localized: "Duas in Pictures"),
                                      caption: String(localized: "When a dua is answered, how one goes, and al-Fatihah answered ayah by ayah")) {
@@ -775,6 +775,7 @@ struct DuaView: View {
                 ArticleEtymologyCard("Dua", arabic: "دُعَاء", root: "د ع و", rootLatin: "d-ʿ-w",
                                      coreMeaning: String(localized: "to call, to invite, to summon"),
                                      text: String(localized: "Dua literally means calling out, especially calling upon Allah. In Islam it is not just asking for things; it is an act of worship, turning to Him with need, hope, fear, and love."))
+                    .heroInfo()
             }
 
             Section(header: Text("VIRTUES OF DUA")) {
@@ -955,16 +956,8 @@ struct DuaView: View {
                     Label("Copy Title", systemImage: "doc.on.doc")
                 }
             }
-            .swipeActions(edge: .trailing) {
-                if !query.isEmpty {
-                    Button {
-                        settings.hapticFeedback()
-                        scrollToCollection(collection)
-                    } label: {
-                        Image(systemName: "arrow.down.circle")
-                    }
-                    .tint(.secondary)
-                }
+            .swipeActions(edge: .leading) {
+                if !query.isEmpty { ScrollDownButton { scrollToCollection(collection) } }
             }
             #endif
         }
@@ -2327,6 +2320,7 @@ struct HisnDuaLibraryView: View {
                                             .hiddenInSimple(.sectionCounts)
                                     }
                                 }
+                                .scrollDownRow(situationRowID(category, library: library), isResult: !query.isEmpty)
                             }
                         }
                     }
@@ -2384,12 +2378,19 @@ struct HisnDuaLibraryView: View {
             }
         }
         #endif
+        .scrollDownHost($searchText)
         .onChange(of: searchText) { _ in scheduleFilter() }
         .task {
             guard library == nil else { return }
             library = await Task.detached(priority: .userInitiated) { HisnDuasStore.shared.loaded() }.value
             applyFilter()
         }
+    }
+
+    /// The row a situation has once the search is over: its own, or in the grid the row its tile sits in.
+    private func situationRowID(_ category: HisnDuasStore.Category, library: HisnDuasStore.Library) -> String {
+        guard gridMode, let place = library.categories.firstIndex(where: { $0.id == category.id }) else { return category.railRowID }
+        return Self.situationGridRowID(place - place % Self.situationChunk)
     }
 
     /// The shelves of the day as tiles, one grid row per List row (`tileGridChunk`).
@@ -2590,7 +2591,7 @@ struct HisnDuaOfTheDayCard: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .frame(minHeight: 28)
-            .contentSurface(interactive: false, inRow: true)
+            .contentSurface(interactive: false, inRow: true, chip: .caption2)
             .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)

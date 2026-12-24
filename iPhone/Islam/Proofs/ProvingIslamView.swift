@@ -290,7 +290,7 @@ struct ProvingIslamProofsSection: View {
                             .foregroundColor(appearance.accent)
                             .padding(.horizontal, 5)
                             .padding(.vertical, 1)
-                            .background(Capsule().fill(appearance.accent.opacity(0.14)))
+                            .background(ChipShape(.caption2).fill(appearance.accent.opacity(0.14)))
                     }
 
                     Text(proof.summary)

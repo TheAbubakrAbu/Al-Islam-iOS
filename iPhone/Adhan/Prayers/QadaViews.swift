@@ -929,7 +929,7 @@ struct QadaRulingRow: View {
                         .foregroundColor(tagTint)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
-                        .background(Capsule().fill(tagTint.opacity(0.15)))
+                        .background(ChipShape(.caption2).fill(tagTint.opacity(0.15)))
                 }
             }
 

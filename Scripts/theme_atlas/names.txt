@@ -1,0 +1,124 @@
+# What a plain name means when it is all a question asks about.
+#
+#   theme-id: name, name, name
+#
+# "What does Islam say about women?", "Who was Jesus?", "Tell me about the Prophet": the question is
+# one name and nothing else, and that name belongs to one theme. The word scores cannot tell
+# ("women" is in the names of a dozen themes; "Allah" and "the Prophet" are left out as words that
+# are everywhere), so it is written down here. A longer question is never read from this list.
+#
+# Write names in lower case, without "the" in front and without accents. A name stands once.
+# Leave out a name whose own theme opens anyway ("mercy"), and one no single theme is about ("men").
+
+# Allah, the Messenger and the religion
+oneness-of-allah: allah, god, one god, existence of god, existence of allah
+names-of-allah: names of allah, names of god, attributes of allah
+prophet-muhammad: prophet, muhammad, mohammed, mohammad, messenger, messenger of allah, last prophet, final prophet, life of muhammad
+prophets: prophets, messengers, prophets and messengers, prophethood
+quran-word-of-allah: quran, koran, holy quran
+following-the-sunnah: sunnah, hadith, hadiths
+islam-and-its-pillars: islam, five pillars, pillars of islam, shahada, shahadah, kalima
+faith: belief, beliefs, pillars of faith, pillars of iman
+embracing-islam: converts, reverts, becoming muslim, becoming a muslim, becoming a convert, how do i become muslim, how do i become a muslim, how can i become muslim, how to become muslim, how to become a muslim, how does someone become muslim
+divine-decree: qadar, qadr of allah, predestination, fate and destiny
+purpose-of-life: life, meaning of life, purpose of life, why are we here, why do we exist, why did allah create us, why did god create us, why did allah create humans, why were we created
+non-muslims: hindus, buddhists, sikhs, atheists, other religions
+revealed-books: bible, torah, gospel, scriptures
+unity: ummah, sects, shia, shias, sunni, sunnis, sunni and shia, shia and sunni
+sharia: law, laws, islamic law
+reflecting-on-creation: nature, sky, sea, ocean, oceans, mountains, sun, moon, stars, sun and moon, sun and the moon, birds, trees and animals
+beginning-of-creation: universe, big bang, creation, earth, seven heavens
+
+# Prophets and the people of old
+isa-jesus: jesus, isa, eesa, jesus christ, christ, messiah, birth of jesus, birth of isa, life of jesus
+musa-and-pharaoh: asiyah, asiya, moses, musa, aaron, harun, pharaoh, moses and pharaoh
+ibrahim: abraham, ibrahim, isaac, ishaq
+ismail-and-hajar: ishmael, ismail, hagar, hajar, hajar and ismail
+yusuf: joseph, yusuf, jacob, yaqub
+adam-and-hawwa: adam, eve, hawwa, adam and eve
+nuh-and-the-flood: noah, nuh, flood, noah's ark, noahs ark, ark of noah
+maryam: mary, maryam, mariam, virgin mary, birth of maryam
+yunus: jonah, yunus
+ayyub: ayyub, ayub
+sulayman: solomon, sulayman, suleiman, sulaiman, bilqis, queen of sheba
+dawud: david, dawud, dawood
+zakariyya-and-yahya: john, yahya, zakariya, zakariyya, zechariah, john the baptist
+hud-and-ad: hud, people of ad
+salih-and-thamud: salih, people of thamud
+shuayb-and-madyan: shuayb, shuaib, people of madyan
+people-of-lut: lot, lut, people of lot, people of lut
+people-of-the-cave: companions of the cave, seven sleepers
+
+# The Prophet's household and Companions
+family-of-the-prophet: fatimah, fatima, hasan, husayn, hussain, hasan and husayn, hassan and hussain, ahl al-bayt, ahlul bayt, family of the prophet, prophet's family, children of the prophet, daughters of the prophet
+wives-of-the-prophet: wives of the prophet, prophet's wives, mothers of the believers
+the-companions: companions, sahaba, sahabah, companions of the prophet
+abu-bakr: abu bakr, life of abu bakr
+umar: umar, omar, umar ibn al-khattab, life of umar
+uthman: uthman, usman, life of uthman
+ali: ali, ali ibn abi talib, life of ali
+khadijah: khadijah, khadija, life of khadijah
+aishah: aishah, aisha, ayesha, life of aishah, life of aisha
+miracles-of-the-prophet: miracles
+hijrah: hijrah, hijra, hijrah to madinah, hijra to medina, migration to madinah, migration to medina
+
+# People and the home
+women-in-islam: women, woman, women's rights, womens rights, rights of women, women in islam
+rights-of-spouses: wives, wife, husbands, husband, husband and wife, husbands and wives, spouses
+marriage: wedding, weddings, nikah, getting married
+kindness-to-parents: parents, mother, mothers, father, fathers, mum, mom, dad, moms, dads, my parents
+ties-of-kinship: family, families, relatives, sisters, siblings, brothers and sisters
+raising-children: children, child, kids, sons, boys, parenting
+daughters: daughters, girls, baby girls
+naming-and-newborns: babies, baby, newborns, baby names, names for babies
+respect-for-elders: old age, elders, elderly, old people, older people, ageing, aging
+time-and-youth: youth, time, young people
+mixing-of-men-and-women: dating, boyfriends, girlfriends, boyfriend, girlfriend, boyfriends and girlfriends, opposite gender
+marital-intimacy: sex, intimacy, sexual intimacy
+zina: premarital sex, sex before marriage, sex outside marriage, affairs, cheating on your spouse
+contraception: contraception, birth control
+breastfeeding-and-milk-kinship: breastfeeding, nursing
+
+# Right, wrong and the heart
+seeking-forgiveness: forgiveness
+sins-and-their-effects: sin, sins, minor sins, small sins, sinning
+gentleness: kindness, being kind
+purifying-the-heart: heart, hearts
+trust-in-allah: trust, trusting allah, trust in god
+guarding-the-tongue: speech, tongue, silence, talking
+mockery-and-insults: insults, insulting, mocking, mockery, bullying, cursing, swearing, bad language, name calling
+joking-and-laughter: laughing, laughter, jokes, humor, humour
+grief-and-sadness: crying, tears
+justice: human rights, justice
+ihsan-and-watchfulness: ihsan
+good-deeds: good deeds, doing good
+rape-and-assault: rape, sexual assault, sexual abuse, sexual harassment, molestation
+sanctity-of-life: violence, killing, murder
+
+# Living, money and the community
+inheritance: will, wills, bequests, writing a will, inheritance
+lawful-earning: work, working, jobs, career, careers, earning money
+wealth-as-a-test: money, wealth, riches, rich, poor
+trade-ethics: business, trade, businesses, selling, commerce
+riba: banks, banking, charging interest, mortgages, usury
+stealing-and-usurping: theft, thieves, robbery, stealing
+seeking-knowledge: education, learning, school, studying, students, university
+scholars-and-teaching: teachers, teaching, scholars
+leadership: politics, rulers, kings, leaders, government, governments
+judges-and-judgment: judges, courts
+prescribed-punishments: stoning, punishments
+rules-of-war: war, wars, terrorism, peace and war, war and peace
+no-compulsion: freedom, freedom of religion, religious freedom
+travel: travel, traveling, travelling, journeys, trips
+care-of-the-body: smoking, vaping, tobacco, cigarettes, body, shisha, hookah
+medicine: health, doctors, medicine, disease, diseases, being healthy
+kindness-to-animals: pets, animals, animal rights
+slaughter-and-hunting: meat, halal meat
+forbidden-foods: fish, seafood
+magic-and-evil-eye: black magic, sorcery
+imitating-others-and-festivals: holidays, festivals, non-muslim holidays
+adornment-and-perfume: makeup, perfume, jewelry, jewellery
+
+# Worship
+purity-and-impurity: purity, cleanliness, hygiene
+prayer-times: fajr, dhuhr, zuhr, asr, maghrib, isha

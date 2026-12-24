@@ -389,7 +389,7 @@ private enum GrammarCh2 {
                 items: [
                     .text(String(localized: "Arabic has an ending for exactly two. It adds ـَانِ in the u-case and ـَيۡنِ in the a-case and the i-case, the noon with a kasra this time. The same endings serve men, women and things, and before an owner the noon drops, as it does in the plural.")),
                     .words([
-                        GrammarWord(arabic: "كِتَاب", reading: "kitaab", english: String(localized: "one book")),
+                        GrammarWord(arabic: "كِتَاب", reading: "kitāb", english: String(localized: "one book")),
                         GrammarWord(arabic: "كِتَابَانِ", reading: "kitābāni", english: String(localized: "two books, in the u-case"), ending: "انِ"),
                         GrammarWord(arabic: "كِتَابَيۡنِ", reading: "kitābayni", english: String(localized: "two books, in the a-case or the i-case"), ending: "يۡنِ"),
                     ]),
@@ -701,7 +701,7 @@ private enum GrammarCh2 {
                     .text(String(localized: "Tanween is an n sound at the end of a noun, written as a doubled mark and never as a noon. It ends most nouns that have no ٱلۡ, names included: مُحَمَّدٌ.")),
                     .words([
                         GrammarWord(arabic: "كِتَابٌ", reading: "kitābun", english: String(localized: "dammatayn, -un: the u-case"), ending: "بٌ"),
-                        GrammarWord(arabic: "كِتَابًا", reading: "kitaaban", english: String(localized: "fathatayn, -an: the a-case"), ending: "بًا"),
+                        GrammarWord(arabic: "كِتَابًا", reading: "kitāban", english: String(localized: "fathatayn, -an: the a-case"), ending: "بًا"),
                         GrammarWord(arabic: "كِتَابٍ", reading: "kitābin", english: String(localized: "kasratayn, -in: the i-case"), ending: "بٍ"),
                     ]),
                     .text(String(localized: "With ٱلۡ the noun takes one mark. A noun has al or tanween, never both. The first noun of X of Y (the Book of Allah) drops its tanween too, and ends on one mark.")),
@@ -726,14 +726,14 @@ private enum GrammarCh2 {
                 items: [
                     .text(String(localized: "Fathatayn is the one tanween that brings a letter with it: an alif, written after it but not said long. It skips the alif after ة and after ـَآء. The mushaf puts the two fathas on the letter before the alif: كِتَٰبٗا.")),
                     .words([
-                        GrammarWord(arabic: "كِتَابًا", reading: "kitaaban", english: String(localized: "an alif after it, written but not said long"), ending: "ا"),
+                        GrammarWord(arabic: "كِتَابًا", reading: "kitāban", english: String(localized: "an alif after it, written but not said long"), ending: "ا"),
                         GrammarWord(arabic: "رَحۡمَةً", reading: "raḥmatan", english: String(localized: "mercy: no alif after the round taa"), ending: "ةً"),
                         GrammarWord(arabic: "مَآءً", reading: "māʾan", english: String(localized: "water: no alif after a hamza that follows an alif"), ending: "ءً"),
                     ]),
                     .text(String(localized: "You stop at the end of every ayah, so these endings are mostly heard in the middle of one. Stopping takes off a last short vowel with its tanween (a sukoon instead), turns fathatayn into a long aa (but not on ة), and turns ة into a haa.")),
                     .words([
-                        GrammarWord(arabic: "كِتَابۡ", reading: "kitaab", english: String(localized: "from كِتَابٌ: the damma or kasra goes, tanween and all"), ending: "بۡ"),
-                        GrammarWord(arabic: "كِتَابَا", reading: "kitaabaa", english: String(localized: "from كِتَابًا: fathatayn turns into a long aa"), ending: "بَا"),
+                        GrammarWord(arabic: "كِتَابۡ", reading: "kitāb", english: String(localized: "from كِتَابٌ: the damma or kasra goes, tanween and all"), ending: "بۡ"),
+                        GrammarWord(arabic: "كِتَابَا", reading: "kitābā", english: String(localized: "from كِتَابًا: fathatayn turns into a long aa"), ending: "بَا"),
                         GrammarWord(arabic: "رَحۡمَهۡ", reading: "raḥmah", english: String(localized: "from رَحۡمَةٌ: the round taa turns into a haa"), ending: "هۡ"),
                     ]),
                 ],

@@ -401,7 +401,7 @@ struct RakahCounterView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity, minHeight: 38)
-                .background(Capsule().fill(settings.accentColor.color))
+                .background(ChipShape(.caption).fill(settings.accentColor.color))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)

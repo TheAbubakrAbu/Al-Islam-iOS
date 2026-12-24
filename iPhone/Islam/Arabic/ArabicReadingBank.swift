@@ -808,7 +808,7 @@ enum ArabicReadingBank {
     static let names = """
     surah|الفاتحة|الفَاتِحَة|Al-Fātiḥah|The Opener
     surah|البقرة|البَقَرَة|Al-Baqarah|The Cow
-    surah|آل عمران|آلِ عِمرَان|Āli ʿImrān|Family of ʿImrān
+    surah|ءال عمران|ءَالِ عِمرَان|Āli ʿImrān|Family of ʿImrān
     surah|النساء|النِّسَاء|An-Nisāʾ|The Women
     surah|المائدة|المَائِدَة|Al-Māʾidah|The Table Spread
     surah|الأنعام|الأَنعَام|Al-Anʿām|The Cattle
@@ -999,7 +999,7 @@ enum ArabicReadingBank {
     name|الوالي|الوَالِي|Al-Wālī|The Holder of Supreme Authority
     name|المتعال|المُتَعَال|Al-Mutaʿālī|The Extremely Exalted One
     name|البر|البَرّ|Al-Barr|The Fountain-Head of Truth
-    name|التواب|التَّوَاب|At-Tawwāb|The Ever-Acceptor of Repentance
+    name|التواب|التَّوَّاب|At-Tawwāb|The Ever-Acceptor of Repentance
     name|المنتقم|المُنتَقِم|Al-Muntaqim|The Retaliator
     name|العفو|العَفُوّ|Al-ʿAfuww|The Supreme Pardoner
     name|الرءوف|الرَّءُوف|Ar-Raʾūf|The Benign One

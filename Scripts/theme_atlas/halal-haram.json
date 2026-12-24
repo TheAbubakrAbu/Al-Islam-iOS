@@ -205,7 +205,8 @@
      "5:91",
      "2:219",
      "4:43",
-     "Sahih al-Bukhari 5582"
+     "Sahih al-Bukhari 5582",
+     "Sunan Abi Dawud 3670"
     ]
    },
    {
@@ -228,6 +229,13 @@
     "label": "Wine used as medicine",
     "key": [
      "Sahih Muslim 1984"
+    ]
+   },
+   {
+    "label": "Someone who keeps going back to it",
+    "key": [
+     "Sahih al-Bukhari 6780",
+     "39:53"
     ]
    }
   ],
@@ -544,7 +552,8 @@
     "key": [
      "Sahih Muslim 1886a",
      "Jami` at-Tirmidhi 1078",
-     "Sahih al-Bukhari 2289"
+     "Sahih al-Bukhari 2289",
+     "Sahih al-Bukhari 2298"
     ]
    },
    {
@@ -1232,7 +1241,7 @@
   "aliases": [
    "lowering the gaze",
    "ghadd al-basar",
-   "looking at women",
+   "staring at women",
    "looking at what is haram",
    "staring at girls",
    "pornography",
@@ -1256,7 +1265,8 @@
    "alone at work with a female colleague",
    "giving a woman a lift alone",
    "being alone with my brother in law",
-   "staying chaste until I can marry"
+   "staying chaste until I can marry",
+   "stop watching porn"
   ],
   "facets": [
    {
@@ -1271,7 +1281,7 @@
     ]
    },
    {
-    "label": "Guarding one's chastity",
+    "label": "Guarding one's chastity, and masturbation",
     "key": [
      "23:5",
      "23:6",
@@ -1521,7 +1531,8 @@
     "label": "Hair extensions",
     "key": [
      "Sahih al-Bukhari 5934",
-     "Sahih al-Bukhari 5938"
+     "Sahih al-Bukhari 5938",
+     "Sahih Muslim 2126"
     ]
    },
    {
@@ -2258,10 +2269,11 @@
     ]
    },
    {
-    "label": "Taḥnīk and a prayer for blessing",
+    "label": "Taḥnīk, a prayer for blessing and the adhān",
     "key": [
      "Sahih al-Bukhari 5467",
-     "Sahih Muslim 2144a"
+     "Sahih Muslim 2144a",
+     "Sunan Abi Dawud 5105"
     ]
    },
    {
@@ -2276,7 +2288,8 @@
     "key": [
      "Sahih Muslim 2139a",
      "Sahih al-Bukhari 6190",
-     "Sahih al-Bukhari 6205"
+     "Sahih al-Bukhari 6205",
+     "Sahih al-Bukhari 3411"
     ]
    },
    {
@@ -2285,7 +2298,8 @@
      "42:49",
      "3:36",
      "16:58",
-     "16:59"
+     "16:59",
+     "3:35"
     ]
    }
   ],
@@ -3546,7 +3560,8 @@
     "label": "A partner's first right to buy",
     "key": [
      "Sahih Muslim 1608a",
-     "Sahih al-Bukhari 2214"
+     "Sahih al-Bukhari 2214",
+     "Sunan Abi Dawud 3518"
     ]
    },
    {
@@ -3666,6 +3681,87 @@
    "testimony-and-contracts",
    "keeping-promises-and-trusts",
    "partnership-and-agency"
+  ]
+ },
+ {
+  "id": "care-of-the-body",
+  "title": "Smoking and care of the body",
+  "scope": "tobacco, vaping and shisha; not harming oneself; the body's right over you; bad smells near others; wasted money",
+  "aliases": [
+   "smoking",
+   "cigarettes",
+   "tobacco",
+   "vaping",
+   "hookah",
+   "shisha",
+   "nicotine",
+   "smoking a cigarette",
+   "quitting smoking",
+   "addicted to smoking",
+   "chewing tobacco",
+   "cigars",
+   "is smoking a sin",
+   "harming my own body",
+   "taking care of my body",
+   "ruining my health",
+   "unhealthy habits",
+   "unhealthy lifestyle",
+   "energy drinks",
+   "junk food"
+  ],
+  "facets": [
+   {
+    "label": "Smoking and harm to yourself",
+    "key": [
+     "2:195",
+     "4:29",
+     "Sunan Ibn Majah 2341"
+    ]
+   },
+   {
+    "label": "Your body has a right over you",
+    "key": [
+     "Sahih al-Bukhari 1975",
+     "Sahih al-Bukhari 6412"
+    ]
+   },
+   {
+    "label": "Good things are lawful, foul things are not",
+    "key": [
+     "7:157",
+     "5:4"
+    ]
+   },
+   {
+    "label": "Smells that trouble others",
+    "key": [
+     "Sahih Muslim 564a",
+     "Sahih al-Bukhari 855"
+    ]
+   },
+   {
+    "label": "Money spent to no good",
+    "key": [
+     "17:26",
+     "17:27",
+     "Sahih al-Bukhari 2408"
+    ]
+   },
+   {
+    "label": "Giving it up",
+    "key": [
+     "65:2",
+     "29:69",
+     "Sahih al-Bukhari 1469",
+     "Sahih al-Bukhari 5678"
+    ]
+   }
+  ],
+  "related": [
+   "alcohol-and-intoxicants",
+   "medicine",
+   "wastefulness",
+   "doubtful-matters"
   ]
  }
 ]

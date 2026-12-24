@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repair surah names in quran.qpk whose Arabic is missing a vowel mark.
+"""Repair surah names in quran.qpk whose Arabic is missing a vowel mark, or is not spelled as the Quran spells it.
 
 Abu spotted al-Kawthar's header rendering as الكَوثر, with no fatha on the thaa, while the ayah text
 in the very same screen writes ٱلۡكَوۡثَرَ. An audit of all 114 names against the Quran's own text
@@ -18,6 +18,9 @@ is a u32 byte-length followed by UTF-8, and adding a fatha grows the string by t
 carries the eager block's offset, compressed length and raw length, and the block table that follows
 it holds absolute offsets into the file, so everything after the eager block shifts and every block
 offset has to be rewritten. That is all this script does; no text other than the two names changes.
+
+2026-12-24, Abu: "Ali imran spelled with آ though we don't use that in the Quran". The mushaf writes no آ at all:
+the hamza and its alif are two letters, وَءَالَ عِمۡرَٰنَ (3:33), so surah 3 is ءَالِ عِمرَان. It was the only name with one.
 
 Idempotent: run it twice and the second run reports nothing to do.
 """
@@ -38,6 +41,8 @@ FIXES = [
           "الكَوثَر"),
     (102, "التَّكاثُر",
           "التَّكَاثُر"),
+    (3, "آلِ عِمرَان",
+        "ءَالِ عِمرَان"),
 ]
 
 LZFSE, LZMA = 1, 2
@@ -133,7 +138,7 @@ def verify(blob: bytes) -> None:
     """Re-open the rebuilt pack the way the app does, before it is written to disk.
 
     Checks the eager block decodes to its declared raw length, that all 114 surah records parse
-    (a shifted offset shows up here as garbage or a crash), that the two names now read correctly,
+    (a shifted offset shows up here as garbage or a crash), that the fixed names now read correctly,
     and that every ayah block still decompresses at its recorded offset.
     """
     (_magic, _version, eager_codec, _block_codec, block_count, _pad,

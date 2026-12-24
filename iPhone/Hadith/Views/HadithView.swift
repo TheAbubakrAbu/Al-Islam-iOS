@@ -374,25 +374,11 @@ struct HadithView: View {
     }
     /// "Delete Forever" on the Hadith of the Day asks first, like the ayah card's.
     @State private var confirmDeleteDailyForever = false
-    /// Which tile's recents are unfolded under the grid, the Quran tab's one expansion slot: the
-    /// Hadith of the Day's earlier days, or where each book was left. Until 2026-10-26 the daily
-    /// history alone unfolded, from a +/- in the header; the + sits in the tile's corner now, where
-    /// the Quran tab's tiles carry theirs.
-    @State private var summaryHistoryExpansion: SummaryHistoryKind?
+    /// The summary's item with its text and buttons out, for this visit (`SummaryItem`).
+    @State private var summaryFocus: SummaryKind?
 
-    enum SummaryHistoryKind { case daily, leftOff }
+    enum SummaryKind: String { case reading, hadithOfTheDay }
 
-    /// Toggle a tile's recents: the same tile collapses, a different tile takes over the one slot.
-    private func toggleSummaryExpansion(_ kind: SummaryHistoryKind) {
-        withAnimation(.easeInOut) {
-            summaryHistoryExpansion = summaryHistoryExpansion == kind ? nil : kind
-        }
-    }
-
-    /// Where each book was left, newest first (the History screen's WHERE YOU LEFT OFF).
-    private var leftOffEntries: [HadithLastRead] {
-        store.lastReadByBook.values.sorted { $0.timestamp > $1.timestamp }
-    }
     /// A hidden push target (shuffled bookmark, summary tiles) - HadithReferenceView by slug+number.
     @State private var pushedReference: HadithBookmark? = nil
 
@@ -869,6 +855,10 @@ struct HadithView: View {
                         if settings.showsTabSection(.hadithGrades) {
                             boxed(gradesSection)
                         }
+
+                        if settings.showsTabSection(.hadithShelf) {
+                            boxed(shelfSection)
+                        }
                     }
 
                     // NARRATORS and ABOUT HADITH & THE SUNNAH sat here until 2026-12-01; each is a
@@ -1214,6 +1204,11 @@ struct HadithView: View {
                     try? await Task.sleep(nanoseconds: 800_000_000)
                     scrollProxy.scrollTo(HadithShelfGrades.rowID, anchor: .top)
                 }
+                // `-hadithScrollToShelf` lands on the shelf, the last row of the tab.
+                if ProcessInfo.processInfo.arguments.contains("-hadithScrollToShelf") {
+                    try? await Task.sleep(nanoseconds: 800_000_000)
+                    scrollProxy.scrollTo(HadithShelfPicture.tabRowID, anchor: .bottom)
+                }
                 #endif
             }
             // Another grader is another question of the grade filters, asked where the choice was made over
@@ -1259,139 +1254,66 @@ struct HadithView: View {
 
     // MARK: Hadith of the Day (engine lives in HadithStore; resolved before this tab opens)
 
-    private var dailyHistory: [HadithStore.DailyHadithEntry] { HadithStore.loadDailyHistory() }
-
-
-    /// One unfolded row under the summary grid: an earlier Hadith of the Day, or where a book was
-    /// left. `isToday` adds the shuffle and today's menu (the Ayah of the Day history row's).
-    private func summaryHistoryRow(slug: String, idInBook: Int, reference: String, arabic: String, english: String,
-                                   date: Date, dimmed: Bool, isToday: Bool = false) -> some View {
-        HStack(spacing: 8) {
-            Button {
-                settings.hapticFeedback()
-                pushedReference = HadithBookmark(slug: slug, idInBook: idInBook, reference: "", preview: english)
-            } label: {
-                VStack(alignment: .leading, spacing: 3) {
-                    // The timestamp lives ONLY here, in the expanded (+) rows - top-left, above the
-                    // reference pill. The compact tiles stay clean.
-                    historyTimestampLabel(date)
-
-                    Text(reference)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(settings.accentColor.color)
-
-                    // Each visible language reserves its own two lines whether or not this entry HAS
-                    // that language - an empty string still reserves them - so a hadith with no
-                    // Arabic, or none translated, keeps the same row height as one carrying both.
-                    // Giving the surviving language four lines instead does NOT square them: four
-                    // Arabic lines are taller than two Arabic plus two English, and four English
-                    // lines are shorter, so those rows sat proud of or below their neighbours.
-                    // The toggles gate the slots, not the content, because a toggle applies to every
-                    // row at once and so cannot make the list ragged.
-                    if settings.showHadithArabic {
-                        HadithArabicPreview(text: arabic, lineLimit: 2)
-                    }
-
-                    if settings.showHadithEnglish {
-                        Text(english)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .reservedLineLimit(2)
-                            // English content keeps the left edge in the Arabic interface.
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .leftToRightContent()
-                    }
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            if isToday {
-                Image(systemName: "shuffle")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundColor(settings.accentColor.color)
-                    .frame(width: SectionPillHeader.pillHeight, height: SectionPillHeader.pillHeight)
-                    .contentSurface(circle: true)
-                    .onTapGesture {
-                        settings.hapticFeedback()
-                        Task { await store.shuffleDailyHadith() }
-                    }
-                    .accessibilityLabel("Shuffle the Hadith of the Day")
-            }
-        }
-        .padding(.vertical, 2)
-        // Same dimming the Quran tab gives its unfolded history, so "current" reads brighter.
-        .opacity(dimmed ? 0.75 : 1)
-        // Today's row carries the tile's menu (the Ayah of the Day history row does the same).
-        .contextMenu {
-            if isToday, let pick = store.daily {
-                dailyMenuItems(pick)
-            }
-        }
-    }
-
     // MARK: Summary tiles + last read
 
-    /// Compact "summary mode", the Quran tab's pattern: the Hadith of the Day and Last Read as two
-    /// tappable lines in one section, the day's hadith with its opening under it.
+    /// The Quran tab's summary, item for item (`SummaryItem`): where the reader left off, then the Hadith of the Day.
+    /// Earlier days and where each other book was left are the History door's page; they unfolded here from a + the
+    /// Quran tab had already lost (Abu, 2026-12-23: "Hadith has + but not Quran"). The Today pill beside the title went
+    /// the same day, to the More menu, where the Quran tab has it.
     @ViewBuilder
     private var summaryTilesSection: some View {
-        // The Quran tab's header, to the letter: the accent icon header, the Today pill at the
-        // trailing edge, the two dropping onto separate lines where they do not fit (an iPad sidebar
-        // broke it into "YOUR / SUM- / MARY" beside "To- / da / y"). Simple Mode keeps the lines alone:
-        // Today moves into the More menu, and the history expanders step aside
-        // (Docs/Product/Simple Mode Guide.md).
-        // The fold arrow and, folded, the trash sit after the Today pill (`TabSectionHeader`); folded,
-        // the header and its pill are all that is left.
-        let expandersHidden = settings.hides(.historyExpanders)
         let expanded = settings.tabSectionExpanded(.hadithSummary)
-        Section(header:
-            TabSectionHeader(.hadithSummary, forceStacked: dynamicTypeSize.isAccessibilitySize) {
-                // Everything of the day on one screen (2026-09-16): the door every daily card carries.
-                if !settings.hides(.hadithTodayPill) {
-                    ColumnLink(fillsRow: false) {
-                        DailyHubView()
-                    } label: {
-                        DailyHubDoorLabel()
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        ) {
-            // The Quran tab's summary, line for line (`SummaryLineLabel` has the why): the Hadith of
-            // the Day first, its opening at reading size, then the hadith to pick up from on one
-            // line. ONE List row holding both, with its own hairline between them, in a ForEach of
-            // one or none so that a folded or empty summary is no row at all and the row is never a
-            // bare branch (`OneRow`). It was a 2x2-style grid of two half-width tiles until 2026-11-25.
+        // The item in focus: the one tapped last while it is still here, else the first.
+        let kinds: [SummaryKind] = [store.lastRead == nil ? nil : .reading, dailyHadith == nil ? nil : .hadithOfTheDay].compactMap { $0 }
+        let focused = summaryFocus.flatMap { kinds.contains($0) ? $0 : nil } ?? kinds.first
+        Section(header: TabSectionHeader(.hadithSummary)) {
+            // ONE List row holding both, with its own hairline between them, in a ForEach of one or none so that a
+            // folded or empty summary is no row at all and the row is never a bare branch (`OneRow`).
             ForEach(expanded && showSummaryTiles ? ["lines"] : [], id: \.self) { _ in
                 VStack(spacing: 0) {
+                    if let lastRead = store.lastRead {
+                        SummaryItem(
+                            id: "reading",
+                            title: String(localized: "Continue Reading"),
+                            icon: "book.fill",
+                            reference: lastRead.displayReference,
+                            chip: settings.adhanChip(.reading),
+                            isFocused: focused == .reading,
+                            focus: { summaryFocus = .reading },
+                            open: { openSummary(slug: lastRead.slug, idInBook: lastRead.idInBook, reference: lastRead.reference) },
+                            playButton: { SummaryHadithPlayButton(slug: lastRead.slug, idInBook: lastRead.idInBook) },
+                            menu: { lastReadMenuItems(lastRead) },
+                            detail: {
+                                HadithSummaryNarration(arabic: settings.showHadithArabic ? lastRead.arabicPreview : "",
+                                                       english: settings.showHadithEnglish ? lastRead.englishPreview : "")
+                            }
+                        )
+                        .animation(.easeInOut, value: lastRead.reference)
+                    }
+
+                    if dailyHadith != nil, store.lastRead != nil {
+                        SummaryLineDivider()
+                    }
+
                     if let dailyHadith {
-                        // The previews were captured when the pick was made: the line never touches a pack.
-                        let arabic = settings.showHadithArabic ? dailyHadith.arabicPreview : ""
-                        let english = settings.showHadithEnglish ? dailyHadith.englishPreview : ""
-                        // The Ayah of the Day's long-press menu (Hide for Today, Delete Forever, then
-                        // the hadith's own actions): a GridTileMenu, as it was on the tile.
-                        GridTileMenu(primaryAction: {
-                            settings.hapticFeedback()
-                            pushedReference = HadithBookmark(
-                                slug: dailyHadith.book.slug, idInBook: dailyHadith.hadith.idInBook,
-                                reference: "", preview: ""
-                            )
-                        }) {
-                            dailyMenuItems(dailyHadith)
-                        } label: {
-                            SummaryLineLabel(
-                                title: String(localized: "Hadith of the Day"),
-                                icon: "sparkles",
-                                reference: dailyHadith.book.displayReference(dailyHadith.hadith.displayNumber),
-                                hasDetail: !arabic.isEmpty || !english.isEmpty,
-                                keepsExpanderSlot: !expandersHidden,
-                                isExpanded: summaryHistoryExpansion == .daily,
-                                onExpand: expandersHidden || dailyHistory.isEmpty ? nil : { toggleSummaryExpansion(.daily) },
-                                accessory: { EmptyView() },
-                                detail: { HadithSummaryNarration(arabic: arabic, english: english) }
-                            )
-                        }
+                        SummaryItem(
+                            id: "hadithOfTheDay",
+                            title: String(localized: "Hadith of the Day"),
+                            icon: "sparkles",
+                            reference: dailyHadith.book.displayReference(dailyHadith.hadith.displayNumber),
+                            chip: settings.adhanChip(.stats),
+                            isFocused: focused == .hadithOfTheDay,
+                            keepsDetail: true,
+                            focus: { summaryFocus = .hadithOfTheDay },
+                            open: { openSummary(slug: dailyHadith.book.slug, idInBook: dailyHadith.hadith.idInBook, reference: "") },
+                            playButton: { SummaryHadithPlayButton(slug: dailyHadith.book.slug, idInBook: dailyHadith.hadith.idInBook) },
+                            menu: { dailyMenuItems(dailyHadith) },
+                            // The previews were captured when the pick was made: the line never touches a pack.
+                            detail: {
+                                HadithSummaryNarration(arabic: settings.showHadithArabic ? dailyHadith.arabicPreview : "",
+                                                       english: settings.showHadithEnglish ? dailyHadith.englishPreview : "")
+                            }
+                        )
                         .confirmationDialog("Are you sure?", isPresented: $confirmDeleteDailyForever, titleVisibility: .visible) {
                             Button("Remove Permanently", role: .destructive) {
                                 settings.hapticFeedback()
@@ -1401,30 +1323,7 @@ struct HadithView: View {
                         } message: {
                             Text("You can re-enable Hadith of the Day later in Hadith Settings.")
                         }
-                    }
-
-                    if dailyHadith != nil, store.lastRead != nil {
-                        SummaryLineDivider()
-                    }
-
-                    if let lastRead = store.lastRead {
-                        SummaryLine(
-                            title: String(localized: "Last Read Hadith"),
-                            icon: "book",
-                            reference: lastRead.displayReference,
-                            keepsExpanderSlot: !expandersHidden,
-                            isExpanded: summaryHistoryExpansion == .leftOff,
-                            // Where every other book was left: only once a second book has a position.
-                            onExpand: expandersHidden || leftOffEntries.count < 2 ? nil : { toggleSummaryExpansion(.leftOff) },
-                            onTap: {
-                                pushedReference = HadithBookmark(
-                                    slug: lastRead.slug, idInBook: lastRead.idInBook,
-                                    reference: lastRead.reference, preview: ""
-                                )
-                            },
-                            accessory: { EmptyView() },
-                            detail: { EmptyView() }
-                        )
+                        .animation(.easeInOut, value: dailyHadith.hadith.idInBook)
                     }
                 }
                 // A whole number of points tall, hairline and all (`WholePointHeight`): the Quran tab's rule.
@@ -1434,37 +1333,59 @@ struct HadithView: View {
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
             }
 
-            // The one open expansion, unfolded as plain rows right under the lines (the Quran tab's
-            // `summaryHistoryRows`). "Today" and the current book keep full brightness: they ARE the
-            // line's own hadith, not history.
-            if expanded, !expandersHidden, let kind = summaryHistoryExpansion {
-                switch kind {
-                case .daily:
-                    ForEach(Array(dailyHistory.enumerated()), id: \.element.dayKey) { index, entry in
-                        summaryHistoryRow(
-                            slug: entry.slug, idInBook: entry.idInBook,
-                            reference: HadithCatalogBook.displayReference(stored: entry.reference, slug: entry.slug),
-                            arabic: entry.arabicPreview, english: entry.englishPreview, date: entry.date,
-                            dimmed: index != 0, isToday: index == 0
-                        )
-                        .transition(.opacity)
-                    }
-                case .leftOff:
-                    ForEach(leftOffEntries, id: \.slug) { entry in
-                        summaryHistoryRow(
-                            slug: entry.slug, idInBook: entry.idInBook, reference: entry.displayReference,
-                            arabic: entry.arabicPreview, english: entry.englishPreview, date: entry.timestamp,
-                            dimmed: entry.slug != store.lastRead?.slug
-                        )
-                        .transition(.opacity)
-                    }
-                }
-            }
-
             // The tab's doors, under everything else in the section (Abu, 2026-11-24: "put it in
             // summary underneath the bottom as a bunch of capsule buttons"), after its Tutorial and About.
             if expanded {
                 TabCapsuleRow(tab: .hadith, doors: summaryDoorCapsules, underTiles: true, openResource: raiseResource, openAbout: openAbout)
+            }
+        }
+    }
+
+    private func openSummary(slug: String, idInBook: Int, reference: String) {
+        pushedReference = HadithBookmark(slug: slug, idInBook: idInBook, reference: reference, preview: "")
+    }
+
+    /// Where the reader left off: the day's menu without what belongs to the day.
+    @ViewBuilder
+    private func lastReadMenuItems(_ lastRead: HadithLastRead) -> some View {
+        summaryHadithRow(slug: lastRead.slug, idInBook: lastRead.idInBook, title: lastRead.displayReference)
+
+        summaryHistoryButton
+
+        Divider()
+
+        Button(role: .destructive) {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut) { store.forgetLastRead(slug: lastRead.slug) }
+        } label: { Label("Remove", systemImage: "minus.circle") }
+    }
+
+    private var summaryHistoryButton: some View {
+        Button {
+            settings.hapticFeedback()
+            raiseDoor(.history)
+        } label: { Label("History", systemImage: "clock.arrow.circlepath") }
+    }
+
+    /// Bookmark and Copy lead, as in every hadith menu; Share is the hadith's own page's. The hadith itself is
+    /// fetched at the tap: a menu's rows are built with the page.
+    private func summaryHadithRow(slug: String, idInBook: Int, title: String) -> some View {
+        let bookmarked = HadithUserData.shared.isBookmarked(slug: slug, idInBook: idInBook)
+        func resolved() -> (book: HadithCatalogBook, hadith: HadithBookData.Hadith)? {
+            guard let book = HadithCatalogBook.bySlug[slug], let hadith = store.book(book)?.hadith(numbered: idInBook) else { return nil }
+            return (book, hadith)
+        }
+        return MenuRow(title) {
+            MenuRowToggle(String(localized: "Bookmark"), systemImage: bookmarked ? "bookmark.fill" : "bookmark",
+                          isOn: bookmarked, columns: 2) {
+                guard let found = resolved() else { return }
+                withAnimation(.easeInOut) {
+                    HadithUserData.shared.toggleBookmarkOrConfirm(book: found.book, hadith: found.hadith)
+                }
+            }
+            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc", columns: 2) {
+                guard let found = resolved() else { return }
+                HadithShareSheet.copyToPasteboard(book: found.book, hadiths: [found.hadith])
             }
         }
     }
@@ -1490,6 +1411,26 @@ struct HadithView: View {
             // One row or none, never a bare branch, as in the summary.
             ForEach(shelves) { shelf in
                 HadithGradesChart(shelf: shelf, brief: true, open: openGradeList)
+            }
+        }
+    }
+
+    /// Every book on one shelf, last on the tab (Abu, 2026-12-23: "every book on the shelf maybe should also
+    /// be at the bottom of Hadith would be cool"): the first picture of Hadith Stats, under a shorter note.
+    private var shelfSection: some View {
+        let shelf = settings.tabSectionExpanded(.hadithShelf) ? HadithNumbers.shelfOnTab() : []
+        let total = shelf.reduce(0) { $0 + $1.hadiths }
+        return Section(header: TabSectionHeader(.hadithShelf)) {
+            // One row or none, as above.
+            ForEach(shelf.isEmpty ? [] : [HadithShelfPicture.tabRowID], id: \.self) { _ in
+                DataChartBlock(title: String(localized: "Every book on the shelf"),
+                               note: String(localized: "Each spine is a book, as thick as its hadiths: \(total.formatted()) in \(shelf.count) books.")
+                                   + " " + String(localized: "Slide a finger along the shelf to read each book, and tap one to open it.")) {
+                    HadithShelfPicture(books: shelf, accent: settings.accentColor.color) { slug in
+                        guard !bookPushInFlight else { return }
+                        pushedBook = HadithCatalogBook.bySlug[slug]
+                    }
+                }
             }
         }
     }
@@ -1524,15 +1465,17 @@ struct HadithView: View {
     /// encyclopedia similar to how Quran does it"). Narrators is the NARRATORS section's three doors
     /// on a page of their own; Simple Mode leaves it out, as it left the section out.
     private var summaryDoorCapsules: [TabDoorCapsule] {
+        // Under Multicolor a color for each kind of door, the ones the Quran tab's doors wear.
         var doors: [TabDoorCapsule] = [
-            capsuleDoor(.numbers, title: String(localized: "Stats"), systemImage: "chart.bar.xaxis"),
-            capsuleDoor(.history, title: String(localized: "History"), systemImage: "clock.arrow.circlepath")
+            capsuleDoor(.numbers, title: String(localized: "Stats"), systemImage: "chart.bar.xaxis", ink: .stats),
+            capsuleDoor(.history, title: String(localized: "History"), systemImage: "clock.arrow.circlepath", ink: .night)
         ]
         if HadithTopicsStore.isBundled || HadeethEncStore.isBundled {
-            doors.append(capsuleDoor(.topics, title: String(localized: "Topics"), systemImage: "tag.fill"))
+            doors.append(capsuleDoor(.topics, title: String(localized: "Topics"), systemImage: "tag.fill", ink: .place))
         }
         if !settings.hides(.hadithNarrators) {
-            doors.append(capsuleDoor(.narrators, title: String(localized: "Narrators"), systemImage: "person.text.rectangle.fill"))
+            doors.append(capsuleDoor(.narrators, title: String(localized: "Narrators"), systemImage: "person.text.rectangle.fill",
+                                     ink: .calendar))
         }
         return doors
     }
@@ -1564,27 +1507,18 @@ struct HadithView: View {
         }
     }
 
-    private func capsuleDoor(_ door: SummaryDoor, title: String, systemImage: String) -> TabDoorCapsule {
-        TabDoorCapsule(title, systemImage: systemImage) { raiseDoor(door) }
+    private func capsuleDoor(_ door: SummaryDoor, title: String, systemImage: String, ink: AdhanInk) -> TabDoorCapsule {
+        TabDoorCapsule(title, systemImage: systemImage, tint: settings.adhanInk(ink)) { raiseDoor(door) }
     }
 
     /// The Ayah of the Day card's own items, for the hadith: Hide for Today and Delete Forever lead
     /// (destructive, then a divider), then the shuffle the today row already offers, and the bookmark.
     @ViewBuilder
     private func dailyMenuItems(_ pick: HadithStore.DailyPick) -> some View {
-        // Bookmark and Copy lead, as in every hadith menu; Share is the hadith's own page's.
-        let bookmarked = HadithUserData.shared.isBookmarked(slug: pick.book.slug, idInBook: pick.hadith.idInBook)
-        MenuRow(pick.book.displayReference(pick.hadith.displayNumber)) {
-            MenuRowToggle(String(localized: "Bookmark"), systemImage: bookmarked ? "bookmark.fill" : "bookmark",
-                          isOn: bookmarked, columns: 2) {
-                withAnimation(.easeInOut) {
-                    HadithUserData.shared.toggleBookmarkOrConfirm(book: pick.book, hadith: pick.hadith)
-                }
-            }
-            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc", columns: 2) {
-                HadithShareSheet.copyToPasteboard(book: pick.book, hadiths: [pick.hadith])
-            }
-        }
+        summaryHadithRow(slug: pick.book.slug, idInBook: pick.hadith.idInBook,
+                         title: pick.book.displayReference(pick.hadith.displayNumber))
+
+        summaryHistoryButton
 
         Button(role: .destructive) {
             settings.hapticFeedback()
@@ -1615,8 +1549,7 @@ struct HadithView: View {
     /// than the menu: a NavigationLink activates with EVERY other link in the same List row, so three
     /// links in one row pushed all three at once (Abu, 2026-09-19).
     enum SummaryDoor: String, Identifiable, Hashable {
-        /// `daily` is the Today screen: Full Mode opens it from the summary header's pill, Simple Mode
-        /// from the More menu (a toolbar menu cannot hold a NavigationLink).
+        /// `daily` is the Today screen, opened from the More menu.
         case topics, history, daily
         /// About Hadith (TabAbout.swift): the five pages the tab's foot carried until 2026-12-01.
         case about
@@ -1638,13 +1571,10 @@ struct HadithView: View {
     /// The tab's ⋯ More menu (Docs/Product/Simple Mode Guide.md): the tutorial and the grid. Topics, the
     /// Encyclopedia and History left it on 2026-11-24 for the capsules under the summary
     /// (`summaryDoorCapsules`; Abu: "so the top left ellipses has as little options as possible").
-    /// Today stays only while no Today pill is on the tab (Simple Mode, or no summary to carry it), so
-    /// the day's screen is never more than a tap away and never offered twice.
+    /// Today leads, as in the Quran tab's.
     @ViewBuilder
     var moreMenuItems: some View {
-        if settings.hides(.hadithTodayPill) || !summaryShown {
-            menuDoor(.daily, title: String(localized: "Today"), systemImage: NewerSymbol.named("sun.horizon.fill"))
-        }
+        menuDoor(.daily, title: String(localized: "Today"), systemImage: NewerSymbol.named("sun.horizon.fill"))
         TutorialMenuItem(tab: .hadith)
 
         Divider()
@@ -2873,9 +2803,11 @@ struct HadithView: View {
                         // re-renders the catalog (see `HadithReadingRowHighlight`).
                         .modifier(HadithReadingRowHighlight(slug: book.slug, isActive: usesColumnNavigation))
                         .contextMenu { bookContextMenu(book) }
-                        // The surah rows' swipe language: icon-only. Favorite on the leading edge,
-                        // scroll-to on the trailing edge.
+                        // The surah rows' swipe language: icon-only. Favorite on the leading edge (after
+                        // a search result's Scroll Down), scroll-to on the trailing edge.
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            if !searchText.isEmpty { ScrollDownButton { pendingScrollToBookSlug = book.slug } }
+
                             Button {
                                 settings.hapticFeedback()
                                 withAnimation(.easeInOut) { store.toggleFavoriteOrConfirm(book) }

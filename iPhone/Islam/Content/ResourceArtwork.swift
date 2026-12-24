@@ -1393,7 +1393,7 @@ struct DhikrFourWordsArt: View {
     private static let words: [(arabic: String, said: String)] = [
         ("سُبحَانَ اللَّهِ", "Subḥāna llāh"),
         ("الحَمدُ لِلَّهِ", "Al-ḥamdu li-llāh"),
-        ("لَا إِلَهَ إِلَّا اللَّهُ", "Lā ilāha illā llāh"),
+        ("لَا إِلَٰهَ إِلَّا اللَّهُ", "Lā ilāha illā llāh"),
         ("اللَّهُ أَكبَرُ", "Allāhu akbar"),
     ]
 

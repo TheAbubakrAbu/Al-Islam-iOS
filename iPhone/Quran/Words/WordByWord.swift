@@ -4658,6 +4658,8 @@ struct WordMeaningSheet: View {
     @State private var selectedSegment: Int?
     /// The IN THIS AYAH row's sheet host (`ListedAyahRow`): the ⋯ menu's and the hold's sheets.
     @State private var rowSheet: AyahRowSheetRequest?
+    /// The word Share was tapped on, as Share Word sends it.
+    @State private var shared: SharedWord?
     /// The Tajweed tab's LETTER BY LETTER card, folded until Start or a letter opens it; held here so it
     /// stays open from word to word in this card.
     @State private var lettersOpen = false
@@ -4858,6 +4860,10 @@ struct WordMeaningSheet: View {
             .sheetDismissToolbar()
             .listedAyahSheets($rowSheet)
         }
+        .sheet(item: $shared) { word in
+            ShareWordSheet(word: word)
+                .smallMediumSheetPresentation(startLarge: true)
+        }
         // Opens halfway like every other viewer (Abu, 2026-10-04: a double tap should not take over
         // the screen). The strip and the tabs sit below a medium fold, so drag up for the full card.
         .smallMediumSheetPresentation()
@@ -4955,7 +4961,7 @@ struct WordMeaningSheet: View {
                                     .textSelection(.enabled)
                                     .padding(.horizontal, 14)
                                     .frame(minHeight: 30)
-                                    .background(Capsule().fill(settings.accentColor.color.opacity(0.15)))
+                                    .background(ChipShape(.subheadline).fill(settings.accentColor.color.opacity(0.15)))
                                     .leftToRightContent()
                             }
                             // The English gloss keeps its own direction in the Arabic interface (its
@@ -5039,9 +5045,8 @@ struct WordMeaningSheet: View {
             // In Arabic and Urdu the title already is the Arabic term.
             LegendCardHeader(title: sign.title,
                              arabic: AppLanguage.isArabicScript ? nil : sign.arabicName,
-                             subtitle: AppLanguage.isArabicScript ? nil : sign.transliteration,
-                             color: accent) {
-                StopSignGlyph(sign: sign, size: 36, fallback: .title.weight(.semibold), accent: accent)
+                             subtitle: AppLanguage.isArabicScript ? nil : sign.transliteration) {
+                StopSignGlyph(sign: sign, size: 40, fallback: .title.weight(.semibold), accent: accent)
             }
             QuotedArabicText(sign.meaning, .subheadline)
                 .fixedSize(horizontal: false, vertical: true)
@@ -5112,8 +5117,8 @@ struct WordMeaningSheet: View {
                 .foregroundStyle(.primary.opacity(0.85))
                 .padding(.horizontal, 11)
                 .frame(minHeight: 30)
-                .background(Capsule().fill(Color.primary.opacity(0.08)))
-                .overlay(Capsule().strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5))
+                .background(ChipShape(.caption).fill(Color.primary.opacity(0.08)))
+                .overlay(ChipShape(.caption).strokeBorder(Color.primary.opacity(0.10), lineWidth: 0.5))
         }
         .buttonStyle(.plain)
         .accessibilityHint(Text("Opens the \(WordStudyTab.grammar.title) page"))
@@ -5137,7 +5142,7 @@ struct WordMeaningSheet: View {
             .padding(.horizontal, 12)
             .frame(minHeight: 30)
             .background(
-                Capsule().fill(tab == target ? settings.accentColor.color : settings.accentColor.color.opacity(0.15))
+                ChipShape(.headline).fill(tab == target ? settings.accentColor.color : settings.accentColor.color.opacity(0.15))
             )
         }
         .buttonStyle(.plain)
@@ -5160,7 +5165,8 @@ struct WordMeaningSheet: View {
         let speaking = speech.currentText == focus.rawToken || speech.currentText == focus.shown
         let clipPlaying = clipPosition.map { wordClips.isPlaying(surah: focus.surah.id, ayah: focus.ayah.id, position: $0) } ?? false
         let listening = speaking || clipPlaying
-        return HStack(spacing: 10) {
+        // Three to a row; at the large text sizes they wrap rather than lose their words.
+        return CenteredPillFlow(spacing: 10) {
             if clipPosition != nil || speechAvailable {
                 actionButton(listening ? String(localized: "Stop") : String(localized: "Listen"), system: listening ? "stop.fill" : "speaker.wave.2.fill") {
                     settings.hapticFeedback()
@@ -5184,8 +5190,14 @@ struct WordMeaningSheet: View {
                     ? focus.shown
                     : "\(focus.shown): \(focus.meaning)\n\(focus.surah.displayName) \(focus.surah.id):\(focus.ayah.id)")
             }
+            actionButton(String(localized: "Share"), system: "square.and.arrow.up") {
+                settings.hapticFeedback()
+                shared = SharedWord.make(surah: focus.surah, ayah: focus.ayah, token: focus.location.token,
+                                         text: focus.shown, meaning: focus.meaning)
+            }
         }
-        .fixedSize(horizontal: false, vertical: true)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
 
     /// One chip per word of the ayah (ornaments like ۞ skipped), word 1 on the RIGHT as the line
@@ -5289,6 +5301,17 @@ struct WordMeaningSheet: View {
 
     // MARK: Pages
 
+    /// A page's identity: the page AND the word. The word alone was the same id on Simple, Tajweed and
+    /// Qiraat, and the lazy stack they sit in keeps the view it already has for an id it knows, so
+    /// tapping Simple from Qiraat left the readings on screen (Abu, 2026-12-23: "When I click on simple
+    /// for double tap word it shows qiraat").
+    private struct PageID: Hashable {
+        let tab: WordStudyTab
+        let word: WordLocation
+    }
+
+    private func pageID(_ focus: Focus) -> PageID { PageID(tab: tab, word: focus.location) }
+
     @ViewBuilder
     private func page(_ focus: Focus, grammar: WordGrammar?, rules: [TajweedWordRule],
                       styled: AttributedString?, root: String?, lemma: String?) -> some View {
@@ -5305,7 +5328,7 @@ struct WordMeaningSheet: View {
                 passage: WordSimplePage.Passage(surah: focus.surah.id, ayah: focus.ayah.id,
                                                 text: focus.rawText, range: focus.range)
             )
-            .id(focus.location)
+            .id(pageID(focus))
             .background(Color.clear.id(wordPageAnchorID))
         case .grammar:
             WordGrammarPage(grammar: grammar, root: root, lemma: lemma, fontName: hafsFontName,
@@ -5338,7 +5361,7 @@ struct WordMeaningSheet: View {
                 // One identity per word. The block compares on appear and keeps the result in its
                 // own state, so when the strip moved the card to another word it went on showing
                 // the first word's readings.
-                .id(focus.location)
+                .id(pageID(focus))
             }
         }
     }
@@ -5422,7 +5445,7 @@ struct WordMeaningSheet: View {
                 fontName: hafsFontName,
                 isOpen: $lettersOpen
             )
-            .id(focus.location)
+            .id(pageID(focus))
             .background(Color.clear.id(wordPageAnchorID))
         }
         if !settings.isHafsDisplay {
@@ -5701,16 +5724,16 @@ struct WordMeaningSheet: View {
                 .padding(.horizontal, 18)
                 .frame(minHeight: 40, maxHeight: .infinity)
                 .background(
-                    Capsule().fill(settings.accentColor.color.opacity(0.15))
+                    ChipShape(.subheadline).fill(settings.accentColor.color.opacity(0.15))
                 )
-                .overlay(Capsule().strokeBorder(settings.accentColor.color.opacity(0.25), lineWidth: 1))
+                .overlay(ChipShape(.subheadline).strokeBorder(settings.accentColor.color.opacity(0.25), lineWidth: 1))
                 .foregroundColor(settings.accentColor.color)
         }
         .buttonStyle(.plain)
     }
 }
 
-/// Pills in rows, each row centred: the word card's facts under its hero.
+/// Pills in rows, each row centred and one height: the word card's facts under its hero, and its buttons.
 private struct CenteredPillFlow: Layout {
     var spacing: CGFloat = 6
 
@@ -5761,8 +5784,8 @@ private struct CenteredPillFlow: Layout {
             rowWidth += spacing * CGFloat(max(row.count - 1, 0))
             var x = bounds.minX + (bounds.width - rowWidth) / 2
             for item in row {
-                subviews[item.index].place(at: CGPoint(x: x, y: y + (rowHeight - item.size.height) / 2),
-                                           proposal: ProposedViewSize(item.size))
+                subviews[item.index].place(at: CGPoint(x: x, y: y + rowHeight / 2), anchor: .leading,
+                                           proposal: ProposedViewSize(width: item.size.width, height: rowHeight))
                 x += item.size.width + spacing
             }
             y += rowHeight + spacing
@@ -5936,7 +5959,7 @@ struct RiwayahWordSheet: View {
                                         Circle()
                                             .fill(entry.color)
                                             .frame(width: 12, height: 12)
-                                        Text(entry.english)
+                                        Text(entry.english.localizedDisplay)
                                             .font(.subheadline)
                                             .fontWeight(.medium)
                                         Spacer()

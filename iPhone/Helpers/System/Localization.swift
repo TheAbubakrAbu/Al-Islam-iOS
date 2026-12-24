@@ -36,6 +36,17 @@ extension String {
         AppLanguage.englishBundle?.localizedString(forKey: self, value: self, table: nil) ?? self
     }
 
+    /// This prayer's key ("Dhuhr", "Dhuhr/Asr") as the reader calls it: the name they typed on Custom Prayer
+    /// Names, or the default in the interface's language, with its marks when they asked for those. A screen
+    /// that draws a prayer's key with `localizedDisplay` loses both. DISPLAY only, like `localizedDisplay`.
+    var prayerDisplay: String {
+        #if HAS_ADHAN
+        return Settings.shared.shownPrayerName(for: self)
+        #else
+        return localizedDisplay
+        #endif
+    }
+
     /// A name the app stores and compares as written (a reciter, a riwayah), with its Arabic marks where the
     /// interface is English ("Mishary Alafasy" gives "Mishārī al-ʿAfāsī"), and as stored in every other
     /// language. DISPLAY only: the stored name is the reader's setting and history.
@@ -125,6 +136,10 @@ enum AppLanguage {
     /// what only English may do: write a date or a list in its own fixed English form ("Jumada I 13, 1448 AH",
     /// "a, b and c") instead of the locale's.
     static var isEnglish: Bool { code.hasPrefix("en") }
+
+    /// The Adhan tab's name. In English it is plain, like "Quran", "Hadith" and "Islam" beside it (Abu,
+    /// 2026-12-23), while the key "Adhan" by itself is the call and its article, which keep their marks.
+    static var adhanTab: String { isEnglish ? "Adhan" : String(localized: "Adhan") }
 
     /// Siri can run in the interface language, so a Siri phrase quoted on screen is in it. Not Urdu,
     /// Indonesian, Bangla, Hindi, Malayalam or Tamil: Siri has none of them (Apple's feature availability,

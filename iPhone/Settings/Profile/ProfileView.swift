@@ -1065,7 +1065,7 @@ struct BadgeDetailSheet: View {
                         .foregroundStyle(settings.accentColor.color)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Capsule().fill(settings.accentColor.color.opacity(0.12)))
+                        .background(ChipShape(.caption2).fill(settings.accentColor.color.opacity(0.12)))
 
                     Text(badge.title)
                         .font(.title3.weight(.bold))

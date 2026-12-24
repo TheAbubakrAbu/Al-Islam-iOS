@@ -566,7 +566,7 @@ private enum GrammarCh7 {
                 look: String(localized: "Each word of no, and what it does to the verb after it."),
                 items: [
                     .words([
-                        GrammarWord(arabic: "لَا", reading: "laa", english: String(localized: "Does not: the present, unchanged"), role: .harf),
+                        GrammarWord(arabic: "لَا", reading: "lā", english: String(localized: "Does not: the present, unchanged"), role: .harf),
                         GrammarWord(arabic: "مَا", reading: "mā", english: String(localized: "Did not, does not: past or present, unchanged"), role: .harf),
                         GrammarWord(arabic: "لَمۡ", reading: "lam", english: String(localized: "Did not: the present, in the stop"), role: .harf),
                         GrammarWord(arabic: "لَمَّا", reading: "lammā", english: String(localized: "Has not yet: the present, in the stop"), role: .harf),
@@ -677,7 +677,7 @@ private enum GrammarCh7 {
                 items: [
                     .words([
                         GrammarWord(arabic: "مَنۡ", reading: "man", english: String(localized: "Who? (2:255)")),
-                        GrammarWord(arabic: "مَا، مَاذَا", reading: "maa, maadhaa", english: String(localized: "What? (101:3, 2:215)")),
+                        GrammarWord(arabic: "مَا، مَاذَا", reading: "mā, mādhā", english: String(localized: "What? (101:3, 2:215)")),
                         GrammarWord(arabic: "كَيۡفَ", reading: "kayfa", english: String(localized: "How? (2:28)")),
                         GrammarWord(arabic: "أَيۡنَ", reading: "ayna", english: String(localized: "Where? (81:26)")),
                         GrammarWord(arabic: "مَتَىٰ", reading: "matā", english: String(localized: "When? (2:214)")),

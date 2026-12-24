@@ -127,6 +127,13 @@ enum TongueTwisters {
             letters: ["ث", "س", "ش"],
             note: String(localized: "ث puts the tongue between the teeth; س and ش hiss and hush behind them. A ث said as a س changes the word.")),
         TongueTwister(
+            id: "thaaDhaal", group: .letterPairs,
+            lines: ["ذَبَحَ ثَابِتٌ ثَوۡرًا، فَأَخَذَ ذِئۡبٌ ثُلُثَهُ"],
+            reading: "dhabaḥa thābitun thawran, fa-akhadha dhiʾbun thuluthahu",
+            meaning: String(localized: "Thaabit slaughtered an ox, and a wolf took a third of it."),
+            letters: ["ث", "ذ"],
+            note: String(localized: "The tongue goes to the same spot for both. ث is only breath, as in three; ذ is voiced, as in this.")),
+        TongueTwister(
             id: "throat", group: .letterPairs,
             lines: ["عَهِدَ أَحۡمَدُ إِلَىٰ حَامِدٍ عَهۡدًا، فَحَفِظَ حَامِدٌ عَهۡدَ أَحۡمَدَ"],
             reading: "ʿahida aḥmadu ilā ḥāmidin ʿahdan, fa-ḥafiẓa ḥāmidun ʿahda aḥmada",

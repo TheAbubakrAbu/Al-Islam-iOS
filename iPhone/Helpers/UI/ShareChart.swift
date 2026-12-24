@@ -56,7 +56,10 @@ struct ShareChartButton: View {
                     .font(.footnote.weight(.semibold))
                     .imageScale(.medium)
                     .foregroundStyle(ink ?? Color.secondary)
-                    .frame(width: 44, height: 44)
+                    // Held by its trailing edge, so the glyph stays on the card's margin at every text size:
+                    // centered in a fixed 44 it grew past the margin, almost to the card's edge.
+                    .padding(.trailing, 13)
+                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.borderless)

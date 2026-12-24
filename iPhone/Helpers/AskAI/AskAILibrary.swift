@@ -221,6 +221,7 @@ enum AskAILibrary {
         }
         if !letter.sound.isEmpty { lines.append("Its sound is written \u{201C}\(letter.sound)\u{201D}.") }
         if let english = letter.englishSound, !english.isEmpty { lines.append(english) }
+        if let caution = LetterCaution.of(letter.letter) { lines.append("\(caution.title). \(caution.text)") }
         if let rule = letter.weightRule, !rule.isEmpty { lines.append(rule) }
         let facts = ArabicLetterPage.quickFacts(for: letter).map(\.text)
         if !facts.isEmpty { lines.append("At a glance: " + facts.joined(separator: ", ") + ".") }

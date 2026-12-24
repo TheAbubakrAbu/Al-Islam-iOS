@@ -12,6 +12,9 @@ import Charts
 // letters that open 29 surahs, the places of prostration and the ayahs said again, drawn in
 // QuranInNumbersVisuals.swift. The page opens from the Quran tab's Stats capsule too, and there a
 // tap on a surah or an ayah opens it in the reader (`open`).
+//
+// 2026-12-23: sixteen charts on one scroll had become a lot to get through, so the page has four parts
+// (`QuranNumbersTopic`), one shown at a time, as Hadith Stats and Qiraat Stats have.
 
 struct QuranNumbers {
     struct SurahLine: Identifiable {
@@ -36,24 +39,27 @@ struct QuranNumbers {
     var makki: [SurahLine] { surahs.filter(\.makki) }
     var madani: [SurahLine] { surahs.filter { !$0.makki } }
 
-    /// Kept for the session under the place last read, which the wheel marks (`StatsCount`).
+    /// Counted once a session (`StatsCount`), with no place marked: the place last read was the key until
+    /// 2026-12-23, so reading one ayah threw the whole count away and the next visit waited for it again.
     private static let kept = StatsCount<Int, QuranNumbers>()
-    /// The reader's place as one number, 0 before anything has been read.
-    @MainActor private static var place: (key: Int, lastRead: (surah: Int, ayah: Int)?) {
+
+    /// These figures with the place last read marked on the wheel and the pages.
+    @MainActor private var marked: QuranNumbers {
         let reading = ReadingState.shared
-        guard reading.lastReadSurah > 0 else { return (0, nil) }
-        return (reading.lastReadSurah * 1000 + reading.lastReadAyah, (reading.lastReadSurah, reading.lastReadAyah))
+        var numbers = self
+        numbers.atlas.mark(lastRead: (reading.lastReadSurah, reading.lastReadAyah))
+        return numbers
     }
 
-    /// The figures, if they have been counted for where the reader is now.
-    @MainActor static var ifMade: QuranNumbers? { kept.ifMade(place.key) }
+    /// The figures, if they have been counted.
+    @MainActor static var ifMade: QuranNumbers? { kept.ifMade(0)?.marked }
 
     /// The figures, counted off the main thread the first time.
     @MainActor static func counted(priority: TaskPriority = .userInitiated) async -> QuranNumbers {
         QuranData.shared.ensureLoading()
         await QuranData.shared.waitUntilCoreLoaded()
-        let quran = QuranData.shared.quran, place = Self.place
-        return await kept.counted(place.key, priority: priority) { make(quran, lastRead: place.lastRead) }
+        let quran = QuranData.shared.quran
+        return await kept.counted(0, priority: priority) { make(quran) }.marked
     }
 
     /// For `StatsWarmup`: counted ahead of the page, quietly.
@@ -63,8 +69,8 @@ struct QuranNumbers {
     }
 
     /// Off the main thread: it reads every ayah's words once (about 6,000 of them).
-    static func make(_ quran: [Surah], lastRead: (surah: Int, ayah: Int)? = nil) -> QuranNumbers {
-        let atlas = MushafAtlas.make(quran, lastRead: lastRead)
+    static func make(_ quran: [Surah]) -> QuranNumbers {
+        let atlas = MushafAtlas.make(quran, lastRead: nil)
         return QuranNumbers(
             surahs: quran.map { surah in
                 // The words as read, the ۞ ornament left out (`spokenWordCount`): the pack's own count
@@ -80,6 +86,41 @@ struct QuranNumbers {
             openings: SurahOpeningKind.make(quran),
             basmalah: quran.first { $0.id == 1 }?.ayahs.first { $0.id == 1 }
         )
+    }
+}
+
+/// The page's four parts.
+enum QuranNumbersTopic: String, StatsTopic {
+    case mushaf, surahs, ayahs, revelation
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .mushaf: return String(localized: "Mushaf")
+        case .surahs: return String(localized: "Surahs")
+        case .ayahs: return String(localized: "Ayahs")
+        case .revelation: return String(localized: "Revelation")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .mushaf: return "book.closed.fill"
+        case .surahs: return "list.number"
+        case .ayahs: return "text.alignright"
+        case .revelation: return "sparkles"
+        }
+    }
+
+    var summary: String {
+        switch self {
+        // The first part is never the next one.
+        case .mushaf: return ""
+        case .surahs: return String(localized: "How long each is, how they open, and the letters that open 29 of them")
+        case .ayahs: return String(localized: "Every ayah's length, the places of prostration, and the ayahs said again")
+        case .revelation: return String(localized: "The order they came down in, and how Makki and Madani surahs differ")
+        }
     }
 }
 
@@ -157,9 +198,25 @@ struct QuranInNumbersView: View {
     @State private var progressDoor: TabProgressDoor?
     /// The surahs behind a count, opened as a list (Abu, 2026-12-22: "let me actually see it").
     @State private var listed: QuranSurahSet?
+    @State private var topic: QuranNumbersTopic
+
+    private static let top = "top"
 
     init(open: ((Int, Int?) -> Void)? = nil) {
         self.open = open
+        var topic = QuranNumbersTopic.mushaf
+        #if DEBUG
+        // `-quranNumbersTopic ayahs` (with `-openQuranNumbers`): the part it opens on. The Makki and Madani
+        // rows the two older arguments ask for stand in Revelation. Headless verification only.
+        let arguments = ProcessInfo.processInfo.arguments
+        if let index = arguments.firstIndex(of: "-quranNumbersTopic"), arguments.indices.contains(index + 1),
+           let named = QuranNumbersTopic(rawValue: arguments[index + 1]) {
+            topic = named
+        } else if arguments.contains("-scrollToQuranSplit") || arguments.contains("-openQuranSurahList") {
+            topic = .revelation
+        }
+        #endif
+        _topic = State(initialValue: topic)
         _numbers = State(initialValue: QuranNumbers.ifMade)
     }
 
@@ -173,34 +230,46 @@ struct QuranInNumbersView: View {
                 eyebrow: String(localized: "QURAN STATS"),
                 systemImage: "chart.bar.xaxis",
                 headline: String(localized: "114 surahs at a glance").localizedDigits,
-                message: String(localized: "The whole mushaf as a wheel; how it is divided into manzils, juz and pages, and where its middle falls; how long each surah and each ayah is; the order of revelation, and how the Makki surahs, revealed before the Hijrah, differ from the Madani ones revealed after it; how the surahs open, the basmalah, the letters that open 29 surahs, the places of prostration, and the ayahs said again word for word. Every figure is counted from the text the reader uses. Slide a finger across any picture to read it.")
-            ).folding(.message))
+                message: String(localized: "Every figure is counted from the text the reader uses. Slide a finger across any picture to read it.")
+            ) {
+                StatsTopicChips(topic: $topic)
+            })
+            .id(Self.top)
 
-            TabProgressSections(tab: .quran, door: $progressDoor)
+            // With the part the page opens on. Another part is asked for by name, and starts under the chips.
+            if topic == .mushaf { TabProgressSections(tab: .quran, door: $progressDoor) }
 
             if let numbers, !numbers.surahs.isEmpty {
-                wheelSection(numbers)
-                divisionsSection(numbers)
-                manzilSection(numbers)
-                pagesSection(numbers)
-                middleSection(numbers)
-                lengthSection(numbers)
-                ayahSection(numbers)
-                orderSection(numbers)
-                revelationSection(numbers)
-                splitSection(numbers)
-                longestSection(numbers)
-                openingsSection(numbers)
-                basmalahSection(numbers)
-                lettersSection(numbers)
-                prostrationSection(numbers)
-                refrainSection(numbers)
-                // The other book of pictures about the same text: how the ten recite it. Only while the
-                // Quran tab shows the qiraat (Show Riwayah / Qiraah), like its Qiraat door (Abu, 2026-12-20:
-                // "Put qiraat stats in qiraat explorer and im Quran if show qiraah is true").
-                if Settings.shared.showQiraahDetails {
-                    Section { QiraatNumbersDoorRow() }
+                switch topic {
+                case .mushaf:
+                    wheelSection(numbers)
+                    divisionsSection(numbers)
+                    manzilSection(numbers)
+                    pagesSection(numbers)
+                    middleSection(numbers)
+                case .surahs:
+                    lengthSection(numbers)
+                    longestSection(numbers)
+                    openingsSection(numbers)
+                    basmalahSection(numbers)
+                    lettersSection(numbers)
+                case .ayahs:
+                    ayahSection(numbers)
+                    prostrationSection(numbers)
+                    refrainSection(numbers)
+                case .revelation:
+                    orderSection(numbers)
+                    revelationSection(numbers)
+                    splitSection(numbers)
+                    // The other book of pictures about the same text, where the parts end: how the ten recite
+                    // it. Only while the Quran tab shows the qiraat (Show Riwayah / Qiraah), like its Qiraat
+                    // door (Abu, 2026-12-20: "Put qiraat stats in qiraat explorer and im Quran if show qiraah
+                    // is true").
+                    if Settings.shared.showQiraahDetails {
+                        Section { QiraatNumbersDoorRow() }
+                    }
                 }
+                StatsNextSection(topic: $topic, proxy: proxy, topID: Self.top)
             }
         }
         .applyConditionalListStyle()

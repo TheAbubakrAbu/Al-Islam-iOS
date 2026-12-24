@@ -167,7 +167,7 @@ struct WeatherDetailSheet: View {
                             .foregroundColor(settings.accentColor.color)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
-                            .background(Capsule().fill(settings.accentColor.color.opacity(0.14)))
+                            .background(ChipShape(.caption2).fill(settings.accentColor.color.opacity(0.14)))
                     }
                 }
                 // Each wraps in its place at large text rather than shrinking (Abu, 2026-12-10:

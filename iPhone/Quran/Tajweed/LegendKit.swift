@@ -4,37 +4,96 @@ import CoreText
 
 // The pieces the reader Legend's three pages are built from (Tajweed, Signs, Themes; Abu, 2026-12-21:
 // "Consistency between all 3" and "add some consistency and standardized between long mode of tajweed
-// and signs"). One lead card, one heading, one tile, one card: a page brings its own words and colors
-// and nothing of its own shape.
+// and signs"). A page brings its own words and colors and nothing of its own shape.
 //
+//   LegendPages         a page's two forms, both kept, one shown: the short one and the full one
+//   LegendPageBody      one of them: margins, spacing, scrolling
 //   LegendLead          the page's first card: what it is, and its switch or its door
-//   LegendHeading       a group's heading, with a line under it where the group needs one
+//   LegendHeading       a group's heading
 //   LegendKeyTile       one entry of a page of many: a small mark beside its name, one screen for them all
-//   LegendTile          one entry of a page of few: its plate over its words
+//   LegendWordTile      one entry of a full page: a word of the mushaf over its name and what it means
 //   LegendTileRows      tiles two a row, both as tall as the taller
-//   LegendCardHeader    a card's plate, names and counts, in the popover and on the long page alike
-//   legendCard(_:)      the long page's card around that same content
-//   LegendPageBody      the page itself: margins, spacing, scrolling
+//   LegendCardTile      a tile that opens its card, and LegendCardBody the card's own room
+//   LegendCardWord, LegendCardHeader, LegendExampleRow, LegendMoreButton: what a card is made of
+//
+// ONE SURFACE EACH (Abu, 2026-12-23: "tajweed legend and the other legends are chopped"). A tile is one plain
+// surface and a card is one plain page: nothing in either stands in a box of its own. A letter chip in a plate
+// in a card in a sheet cut every entry into pieces, ten to a card. What a color is says itself: the word is
+// painted, and a dot beside the name holds the mushaf's own shade.
 
 enum LegendMetrics {
-    static let tile = RoundedRectangle(cornerRadius: 16, style: .continuous)
+    static let tileRadius: CGFloat = 16
     static let margin: CGFloat = 16
     static let spacing: CGFloat = 8
     /// A card's width in a popover.
     static let cardWidth: CGFloat = 340
-    /// The plate of a card, of a small tile, and of a rule's row in a color's card.
-    static let cardPlate: CGFloat = 68
-    static let keyPlate: CGFloat = 36
-    static let rowPlate: CGFloat = 40
-    /// A small tile's plate where a whole word stands on it (a riwayah's print colors words).
-    static let wordPlate = CGSize(width: 56, height: 46)
-    /// The plate of a tile whose words stand under it.
-    static let topPlate: CGFloat = 60
+    /// Where a small tile's letters stand, and a whole word where the tile has one (a riwayah's print
+    /// colors words).
+    static let mark = CGSize(width: 44, height: 38)
+    static let word = CGSize(width: 62, height: 44)
+    /// How much larger they stand at the accessibility sizes, where a tile has the whole row.
+    static func markGrowth(_ typeSize: DynamicTypeSize) -> CGFloat { typeSize.isAccessibilitySize ? 1.6 : 1 }
+    /// The mark at the head of a card.
+    static let cardMark: CGFloat = 52
+    /// A word of the Quran on a tile, in a card's rows, and leading a card.
+    static let tileWord: CGFloat = 30
+    static let rowWord: CGFloat = 28
+    static let cardWord: CGFloat = 46
 }
 
 // MARK: - The page
 
-/// A legend page's column. Lazy: the long pages hold some fifty cards, most of them far below the fold.
+/// A page's two forms: the tiles that stand on one screen, and everything. Both are kept and one is shown, so a
+/// switch is a short fade that leaves each where it was read to.
+///
+/// They were one scroll view whose content was swapped under an animation: for 200 ms the two were drawn over
+/// each other while the page slid, the long one jumped to other cards on its way out, and coming back began at
+/// the top (Abu, 2026-12-23: "Glitch when switching between full and short"). The one that leaves is gone
+/// before the other shows, so no two pages of words ever cross.
+struct LegendPages<Short: View, Full: View>: View {
+    @Environment(\.cardControlsReachable) private var isReachable
+    let showsFull: Bool
+    @ViewBuilder let short: () -> Short
+    @ViewBuilder let full: () -> Full
+
+    /// The other form is built once the sheet has settled, before anyone asks for it.
+    @State private var keepsBoth = false
+
+    var body: some View {
+        ZStack {
+            if keepsBoth || !showsFull { page(short(), shown: !showsFull) }
+            if keepsBoth || showsFull { page(full(), shown: showsFull) }
+        }
+        .onChange(of: showsFull) { _ in keepsBoth = true }
+        .task {
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            keepsBoth = true
+        }
+    }
+
+    private func page<Page: View>(_ page: Page, shown: Bool) -> some View {
+        page
+            .opacity(shown ? 1 : 0)
+            .animation(shown ? .easeOut(duration: 0.14).delay(0.07) : .easeIn(duration: 0.07), value: shown)
+            .allowsHitTesting(shown)
+            .environment(\.cardControlsReachable, shown && isReachable)
+            .accessibilityHidden(!shown)
+            .zIndex(shown ? 1 : 0)
+    }
+}
+
+/// Keeps a page that waits behind another out of the accessibility tree. It goes INSIDE the page's scroll view: hidden
+/// only from outside, a page seen once stayed in the tree XCUITest reads. A List needs nothing: its cells hide
+/// themselves from VoiceOver under the page's own `accessibilityHidden` (read in the running app, 2026-12-23).
+struct LegendHiddenPageSilence: ViewModifier {
+    @Environment(\.cardControlsReachable) private var isReachable
+
+    func body(content: Content) -> some View {
+        content.accessibilityHidden(!isReachable)
+    }
+}
+
+/// A legend page's column. Lazy: the full pages run a few screens past the fold.
 /// `compact`: the page of tiles, made to stand on one screen of the phone (Abu, 2026-12-22: "I liked that
 /// short compact look we had before where we didn't need to scroll"), so it does not bounce where it fits.
 struct LegendPageBody<Content: View>: View {
@@ -47,6 +106,7 @@ struct LegendPageBody<Content: View>: View {
                 .padding(.horizontal, LegendMetrics.margin)
                 .padding(.top, 10)
                 .padding(.bottom, compact ? 6 : 28)
+                .modifier(LegendHiddenPageSilence())
         }
         if #available(iOS 16.4, *) {
             page.scrollBounceBehavior(compact ? .basedOnSize : .automatic)
@@ -56,12 +116,12 @@ struct LegendPageBody<Content: View>: View {
     }
 }
 
-/// The page's first card: an icon, what the page is and one line on it, then its switch or its door.
-struct LegendLead<Icon: View, Trailing: View>: View {
+/// The page's first card: what the page is and one line on it (or a control of its own in that line's place),
+/// then its switch or its door.
+struct LegendLead<Detail: View, Trailing: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
-    let caption: String
-    @ViewBuilder let icon: () -> Icon
+    @ViewBuilder let detail: () -> Detail
     @ViewBuilder let trailing: () -> Trailing
 
     var body: some View {
@@ -69,40 +129,37 @@ struct LegendLead<Icon: View, Trailing: View>: View {
         let stacks = typeSize.isAccessibilitySize
         let layout = stacks ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
-            HStack(spacing: 12) {
-                icon()
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.subheadline.weight(.semibold))
-                    Text(caption)
-                        .font(.caption)
-                        .foregroundStyle(Color.secondaryOnGlass)
-                }
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                detail()
             }
+            .fixedSize(horizontal: false, vertical: true)
             if !stacks { Spacer(minLength: 0) }
             trailing()
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.leading, 14)
+        .padding(.trailing, 12)
+        .padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .contentSurface(rectangle: true)
+        .contentSurface(rectangle: true, flat: true, cornerRadius: LegendMetrics.tileRadius)
     }
 }
 
-/// The lead's icon: a symbol on a round wash of the accent.
-struct LegendLeadIcon: View {
-    let systemImage: String
-    let accent: Color
+/// The line under a lead's title.
+struct LegendCaption: View {
+    let text: String
 
     var body: some View {
-        // A fixed size, as its circle is.
-        Image(systemName: systemImage)
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(accent)
-            .frame(width: 32, height: 32)
-            .background(Circle().fill(accent.opacity(0.14)))
-            .accessibilityHidden(true)
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(Color.secondaryOnGlass)
+    }
+}
+
+extension LegendLead where Detail == LegendCaption {
+    init(title: String, caption: String, @ViewBuilder trailing: @escaping () -> Trailing) {
+        self.init(title: title, detail: { LegendCaption(text: caption) }, trailing: trailing)
     }
 }
 
@@ -163,11 +220,12 @@ struct LegendHeading: View {
 // MARK: - Tiles
 
 /// A mark in its entry's color, deep enough to read. The mushaf's grey and its pale blue are made for whole
-/// words on the page: as two small letters on white they were all but gone, and the dark red on black.
-/// The plate behind the mark, the tile and its number keep the color as the mushaf has it.
+/// words on the page: as two small letters on white they were all but gone, and the dark red on black. The dot
+/// beside a name keeps the color as the mushaf has it.
 @MainActor
 enum LegendInk {
     private static var known: [Color: Color] = [:]
+    private static var knownLarge: [UIColor: UIColor] = [:]
 
     static func legible(_ color: Color) -> Color {
         // The text's own colors already read.
@@ -177,33 +235,66 @@ enum LegendInk {
         known[color] = ink
         return ink
     }
-}
 
-/// A tile's plate: the letters, the sign or the color, on a wash of the entry's color.
-struct LegendPlate<Content: View>: View {
-    let color: Color
-    var radius: CGFloat = 11
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        // The plate decides its size, not what stands on it: some signs draw in a line taller than the
-        // plate, and a background would grow out of the card with them.
-        RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(LinearGradient(colors: [color.opacity(0.24), color.opacity(0.11)],
-                                 startPoint: .topLeading, endPoint: .bottomTrailing))
-            .overlay { content().foregroundStyle(LegendInk.legible(color)) }
+    /// For a word drawn large, which asks for 3:1 and not 4.5:1 (HIG, Accessibility), so it stays as near the
+    /// mushaf's shade as it can.
+    private static func large(_ color: UIColor) -> UIColor {
+        if let ink = knownLarge[color] { return ink }
+        func shade(dark: Bool, increased: Bool) -> UIColor {
+            let ground = dark ? AccentContrast.darkGround : AccentContrast.lightGround
+            return AccentContrast.uiColor(AccentContrast.legible(AccentContrast.resolved(color, dark: dark, increased: increased),
+                                                                 against: ground, target: increased ? AccentContrast.textRatio : 3))
+        }
+        let (light, dark) = (shade(dark: false, increased: false), shade(dark: true, increased: false))
+        let (lightHigh, darkHigh) = (shade(dark: false, increased: true), shade(dark: true, increased: true))
+        let ink = UIColor { traits in
+            let high = traits.accessibilityContrast == .high
+            return traits.userInterfaceStyle == .dark ? (high ? darkHigh : dark) : (high ? lightHigh : light)
+        }
+        knownLarge[color] = ink
+        return ink
     }
+
+    /// A painted word or phrase with each of its colors deep enough for its size.
+    static func word(_ painted: AttributedString) -> AttributedString {
+        var word = painted
+        for run in painted.runs {
+            guard let color = run.uiKit.foregroundColor, color != .label else { continue }
+            word[run.range].uiKit.foregroundColor = large(color)
+        }
+        return word
+    }
+
+    /// The same words with nothing painted: their color is switched off.
+    static func plain(_ painted: AttributedString) -> AttributedString { AttributedString(String(painted.characters)) }
 }
 
-/// The letters on a plate, in the reader's Quran face and the plate's color: the mark that tells one entry
-/// from another where several share a color. Sized and centered by their INK: a line of the Quran face is
-/// nearly twice its letters' height and hangs off the middle of it, so "ٱ", "ن لّ" and "ـَآلّ" laid out as text
-/// came out three sizes, some of them on the plate's floor.
+/// The letters of a small tile, in the reader's Quran face: the mark that tells one entry from another where
+/// several share a color. Sized and centered by their INK: a line of the Quran face is nearly twice its
+/// letters' height and hangs off the middle of it, so "ٱ", "ن لّ" and "ـَآلّ" laid out as text came out three
+/// sizes, some of them on their ground's floor.
 struct LegendLetters: View {
     @Environment(\.appearance) private var appearance
-    let text: String
-    /// The side of the plate they stand on.
-    var plate: CGFloat = LegendMetrics.cardPlate
+    /// Each piece in its own color, nil for the text's.
+    private let parts: [(text: String, color: Color?)]
+    private let text: String
+    /// The side of the square they fill.
+    private let side: CGFloat
+
+    init(text: String, color: Color? = nil, side: CGFloat = LegendMetrics.mark.width) {
+        parts = [(text, color)]
+        self.text = text
+        self.side = side
+    }
+
+    /// `dimmed`: its color is switched off.
+    init(mark: LegendMark, dimmed: Bool, side: CGFloat = LegendMetrics.mark.width) {
+        parts = mark.parts.map { part in
+            (part.text, dimmed ? .secondary : part.color.flatMap { Settings.shared.isTajweedCategoryVisible($0) ? $0.color : nil })
+        }
+        text = mark.text
+        self.side = side
+    }
 
     /// The reader's face, except the Hafs mushaf face, which writes a lone ي bare (the mushaf's final
     /// ya): its prose twin dots it, so a letter shown alone is the letter the rule is about.
@@ -213,11 +304,19 @@ struct LegendLetters: View {
             ? Settings.drawableArabicFontName(Settings.hafsUthmaniProseFontName) : face
     }
 
+    private var painted: AttributedString {
+        parts.reduce(into: AttributedString()) { line, part in
+            var piece = AttributedString(part.text)
+            piece.foregroundColor = part.color.map(LegendInk.legible) ?? .primary
+            line += piece
+        }
+    }
+
     var body: some View {
         let face = appearance.quranUsesCustomArabicFace ? Self.face(appearance) : nil
-        let fit = Self.fit(text, face: face, plate: plate)
-        // A fixed size: the plate it stands on is sized by the layout, not by the text size.
-        Text(text)
+        let fit = Self.fit(text, face: face, plate: side)
+        // A fixed size: the place it stands in is sized by the layout, not by the text size.
+        Text(painted)
             .font(face.map { Font.custom($0, fixedSize: fit.size) } ?? .system(size: fit.size))
             .arabicFontDesign(custom: face != nil)
             .lineLimit(1)
@@ -234,19 +333,19 @@ struct LegendLetters: View {
 
     private static var fits: [String: Fit] = [:]
 
-    /// The font size at which the letters' ink fills the plate, up to a size that keeps one thin alif from
-    /// growing into a bar, and how far the line moves to stand that ink in the plate's middle.
+    /// The font size at which the letters' ink fills the square, up to a size that keeps one thin alif from
+    /// growing into a bar, and how far the line moves to stand that ink in the square's middle.
     private static func fit(_ text: String, face: String?, plate: CGFloat) -> Fit {
         let key = "\(face ?? "")|\(plate)|\(text)"
         if let known = fits[key] { return known }
         let reference: CGFloat = 100
-        let largest = plate * (plate < 50 ? 0.62 : 0.52)
+        let largest = plate * 0.6
         let font = face.flatMap { UIFont(name: $0, size: reference) } ?? .systemFont(ofSize: reference)
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
         let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
         var fit = Fit(size: largest * 0.8, offset: .zero)
         if !ink.isNull, ink.width > 0, ink.height > 0 {
-            let scale = min(largest / reference, plate * 0.78 / ink.width, plate * 0.74 / ink.height)
+            let scale = min(largest / reference, plate * 0.9 / ink.width, plate * 0.66 / ink.height)
             let width = CTLineGetTypographicBounds(line, nil, nil, nil)
             fit = Fit(size: scale * reference,
                       offset: CGSize(width: (width / 2 - ink.midX) * scale,
@@ -263,89 +362,80 @@ struct LegendLetters: View {
 struct LegendPill: View {
     let text: String
     let spoken: String
-    let color: Color
+    var color: Color? = nil
 
     var body: some View {
         Text(text)
-            .font(.caption2.weight(.semibold))
+            .font(.caption.weight(.semibold))
             .monospacedDigit()
-            .foregroundStyle(Color.primary.opacity(0.85))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 1)
-            .background(Capsule(style: .continuous).fill(color.opacity(0.24)))
+            .foregroundStyle(color.map(LegendInk.legible) ?? Color.secondaryOnGlass)
             .fixedSize()
             .accessibilityLabel(spoken)
     }
 }
 
-/// How much, in a capsule washed with the entry's color: "2 counts", "1,267 words", "511 times". The words
-/// are the text's own color: in the rule's (a pale green, a pale blue) they were too faint to read.
-struct LegendCount: View {
-    let text: String
-    let color: Color
-    var large = false
+extension View {
+    /// A tile's one surface.
+    func legendTile() -> some View {
+        contentSurface(rectangle: true, interactive: false, flat: true, inRow: true, cornerRadius: LegendMetrics.tileRadius)
+            .contentShape(RoundedRectangle(cornerRadius: LegendMetrics.tileRadius, style: .continuous))
+    }
+}
+
+/// What stands before a tile's name: the color as the mushaf has it, a ring where the mushaf gives none, or the
+/// eye of a color that is switched off.
+enum LegendDot {
+    case color(Color)
+    case uncolored
+    case hidden
+}
+
+struct LegendDotMark: View {
+    let dot: LegendDot
+    @ScaledMetric(relativeTo: .subheadline) private var side: CGFloat = 9
 
     var body: some View {
-        Text(text)
-            .font((large ? Font.caption : .caption2).weight(.semibold))
-            .foregroundStyle(Color.primary.opacity(0.8))
-            .multilineTextAlignment(.leading)
-            .padding(.horizontal, large ? 10 : 7)
-            .padding(.vertical, large ? 5 : 3)
-            .background(Capsule(style: .continuous).fill(color.opacity(0.2)))
-            .fixedSize(horizontal: false, vertical: true)
+        Group {
+            switch dot {
+            case .color(let color):
+                Circle().fill(color).frame(width: side, height: side)
+            case .uncolored:
+                Circle().strokeBorder(Color.secondaryOnGlass, lineWidth: 1.5).frame(width: side, height: side)
+            case .hidden:
+                Image(systemName: "eye.slash")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(Color.secondaryOnGlass)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
-/// The tile's ground and edge: a wash of its color, grey while the color is switched off.
-private struct LegendTileGround: ViewModifier {
-    let color: Color
-    let dimmed: Bool
-
-    func body(content: Content) -> some View {
-        let shape = LegendMetrics.tile
-        content
-            .background(shape.fill(dimmed ? Color.primary.opacity(0.04) : color.opacity(0.09)))
-            .overlay(shape.strokeBorder(dimmed ? Color.primary.opacity(0.1) : color.opacity(0.26), lineWidth: 1))
-            .contentShape(shape)
-    }
-}
-
-/// The eye that says a tile's color is switched off.
-private struct LegendHiddenMark: View {
-    var body: some View {
-        Image(systemName: "eye.slash")
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(Color.secondaryOnGlass)
-            .accessibilityHidden(true)
-    }
-}
-
-/// One entry of a page of many, small enough that they all stand on one screen: its mark on a plate, its
-/// name, and under it a few words with the number that belongs to them. The mark is what tells the entries
-/// apart, since four of them are grey and five green (Abu, 2026-12-22: "not just a color but also give it a
-/// marker sign").
+/// One entry of a page of many, small enough that they all stand on one screen: its mark, its name, and under
+/// it a few words with the number that belongs to them. The mark is what tells the entries apart, since four of
+/// them are grey and five green (Abu, 2026-12-22: "not just a color but also give it a marker sign").
 struct LegendKeyTile<Mark: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
     var arabic: String? = nil
     var subtitle: String? = nil
     var pill: LegendPill? = nil
-    let color: Color
     var dimmed = false
-    var plate = CGSize(width: LegendMetrics.keyPlate, height: LegendMetrics.keyPlate)
+    var markSize = LegendMetrics.mark
     /// The lines its name may take at the standard text size; past it, as many as it needs.
     var titleLines = 1
     @ViewBuilder let mark: () -> Mark
 
     var body: some View {
-        let ink = dimmed ? Color.secondary : color
         let grows = typeSize > .large
-        HStack(spacing: 8) {
-            LegendPlate(color: ink, radius: 10, content: mark)
-                .frame(width: plate.width, height: plate.height)
+        /// A name with nothing under it stands in the middle of its tile.
+        let isAlone = subtitle == nil && pill == nil && arabic == nil && !dimmed
+        let growth = LegendMetrics.markGrowth(typeSize)
+        HStack(spacing: 7) {
+            mark()
+                .frame(width: markSize.width * growth, height: markSize.height * growth)
             VStack(alignment: .leading, spacing: 0) {
-                LegendTileName(title: title, dimmed: dimmed, alignment: .topLeading, scale: 0.85) { _ in grows ? nil : titleLines }
+                LegendTileName(title: title, dimmed: dimmed, alignment: isAlone ? .leading : .topLeading, lines: grows ? nil : titleLines)
                 // One line, as under the large tiles. Text a step or two larger would wrap or cut it in half a
                 // row, so there it waits on the card; the largest sizes give the tile the whole row.
                 if let arabic, !grows || typeSize.isAccessibilitySize {
@@ -355,101 +445,106 @@ struct LegendKeyTile<Mark: View>: View {
                         .lineLimit(grows ? nil : 1)
                         .minimumScaleFactor(0.8)
                 }
-                HStack(spacing: 4) {
-                    if let subtitle {
-                        Text(subtitle)
-                            .font(.caption)
-                            .foregroundStyle(Color.secondaryOnGlass)
-                            .lineLimit(grows ? nil : 1)
-                            .minimumScaleFactor(0.85)
+                if subtitle != nil || pill != nil || dimmed {
+                    HStack(spacing: 4) {
+                        if let subtitle {
+                            Text(subtitle)
+                                .font(.caption)
+                                .foregroundStyle(Color.secondaryOnGlass)
+                                .lineLimit(grows ? nil : 1)
+                                .minimumScaleFactor(0.85)
+                        }
+                        Spacer(minLength: 0)
+                        if dimmed { LegendDotMark(dot: .hidden) } else { pill }
                     }
-                    Spacer(minLength: 0)
-                    if dimmed { LegendHiddenMark() } else { pill }
                 }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             // Larger text can wrap the line under one name alone: from the top, the two names stay level.
-            .frame(maxWidth: .infinity, maxHeight: grows ? .infinity : nil, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: grows ? .infinity : nil, alignment: isAlone ? .leading : .topLeading)
         }
-        .padding(5)
-        .padding(.trailing, 2)
+        .padding(.vertical, 5)
+        .padding(.leading, 6)
+        .padding(.trailing, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .modifier(LegendTileGround(color: color, dimmed: dimmed))
+        .legendTile()
     }
 }
 
-/// One entry of a page of few, which has the room to be large: the plate over its words.
-struct LegendTile<Plate: View>: View {
+/// One entry of a full page: a word or two of the mushaf with the entry's color on them, then its name, what it
+/// means and its number. A tile with a row to itself sets the word beside the name, so the row is full and no
+/// taller than it needs to be.
+struct LegendWordTile<Word: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.legendRowNames) private var rowNames
     let title: String
-    var subtitle: String? = nil
-    /// The number that ends the subtitle's line.
-    var pill: LegendPill? = nil
     var arabic: String? = nil
-    var count: String? = nil
-    let color: Color
-    /// Its color is switched off: grey, with the eye that says so.
-    var dimmed = false
-    var plateHeight = LegendMetrics.topPlate
-    @ViewBuilder let plate: () -> Plate
+    var caption: String? = nil
+    var pill: LegendPill? = nil
+    /// The number in the corner over the word, where that room is free: beside the caption it broke it in two.
+    var pillInCorner = false
+    var dot: LegendDot? = nil
+    @ViewBuilder let word: () -> Word
 
-    private var ink: Color { dimmed ? .secondary : color }
+    private var dimmed: Bool {
+        if case .hidden = dot { return true }
+        return false
+    }
 
     var body: some View {
-        VStack(spacing: 6) {
-            LegendPlate(color: ink, content: plate)
-                .frame(height: plateHeight)
-            words
-                .padding(.horizontal, 4)
+        Group {
+            if rowNames.names.count == 1, !typeSize.isAccessibilitySize {
+                HStack(spacing: 12) {
+                    words.frame(maxWidth: .infinity, alignment: .leading)
+                    word().frame(maxWidth: .infinity)
+                }
+                .padding(.vertical, 6)
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    word().frame(maxWidth: .infinity)
+                    words
+                }
+                .padding(.top, 6)
+                .padding(.bottom, 10)
+            }
         }
-        .padding(6)
-        .padding(.bottom, 2)
+        .padding(.horizontal, 12)
         // As tall as the tile beside it, the words at the top.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .modifier(LegendTileGround(color: color, dimmed: dimmed))
+        .overlay(alignment: .topTrailing) {
+            if pillInCorner { pill.padding(.top, 8).padding(.trailing, 12) }
+        }
+        .legendTile()
     }
 
     private var words: some View {
-        VStack(spacing: 2) {
-            // Two words take two lines; a single word wider than the tile shrinks a little instead of breaking
-            // with a hyphen.
-            LegendTileName(title: title, dimmed: dimmed, alignment: .top, scale: 0.8) { $0.contains(" ") ? nil : 1 }
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if let dot { LegendDotMark(dot: dot) }
+                LegendTileName(title: title, dimmed: dimmed, alignment: .topLeading, closes: true)
+            }
             if let arabic {
-                LegendLevelWords(text: arabic, row: rowNames.arabic, alignment: .top) { text in
+                LegendLevelWords(text: arabic, row: rowNames.arabic, alignment: .topLeading) { text in
                     Text(text)
                         .arabicName(.caption)
                         .foregroundStyle(Color.secondaryOnGlass)
                 }
             }
-            if let subtitle {
-                // The number under the words where the two miss one line.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 5) {
-                        subtitleText(subtitle).lineLimit(1)
-                        pill
+            if caption != nil || (pill != nil && !pillInCorner) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    if let caption {
+                        QuotedArabicText(caption, .caption)
+                            .foregroundStyle(Color.secondaryOnGlass)
                     }
-                    VStack(spacing: 2) {
-                        subtitleText(subtitle)
-                        pill
-                    }
+                    Spacer(minLength: 0)
+                    if !pillInCorner { pill }
                 }
-            }
-            if count != nil || dimmed {
-                HStack(spacing: 6) {
-                    if let count { LegendCount(text: count, color: ink) }
-                    if dimmed { LegendHiddenMark() }
-                }
-                .padding(.top, 2)
             }
         }
-        .multilineTextAlignment(.center)
+        .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func subtitleText(_ text: String) -> some View {
-        QuotedArabicText(text, .caption)
-            .foregroundStyle(Color.secondaryOnGlass)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -492,28 +587,67 @@ private struct LegendLevelWords<Words: View>: View {
 }
 
 /// A tile's name.
-private struct LegendTileName: View {
+struct LegendTileName: View {
     @Environment(\.legendRowNames) private var rowNames
     let title: String
-    let dimmed: Bool
+    var dimmed = false
     let alignment: Alignment
-    let scale: CGFloat
-    let lines: (String) -> Int?
+    /// The lines it may take, shrinking a little to keep to them; nil for as many as it needs.
+    var lines: Int? = nil
+    /// A name a hair too long for one line is drawn a point smaller rather than broken in two, which left a
+    /// hole under the name beside it.
+    var closes = false
+    @ScaledMetric(relativeTo: .subheadline) private var smaller: CGFloat = 14
 
     var body: some View {
         LegendLevelWords(text: title, row: rowNames.names, alignment: alignment) { text in
-            Text(text)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(dimmed ? Color.secondary : Color.primary)
-                .lineLimit(lines(text))
-                .minimumScaleFactor(scale)
+            Group {
+                if closes {
+                    ViewThatFits(in: .horizontal) {
+                        name(text).lineLimit(1)
+                        name(text, .system(size: smaller, weight: .semibold)).lineLimit(1)
+                        // A single word shrinks further instead of breaking with a hyphen.
+                        name(text).lineLimit(text.contains(" ") ? nil : 1)
+                    }
+                } else {
+                    name(text).lineLimit(lines)
+                }
+            }
+            .minimumScaleFactor(0.85)
+            .foregroundStyle(dimmed ? Color.secondary : Color.primary)
         }
+    }
+
+    private func name(_ text: String, _ font: Font = .subheadline.weight(.semibold)) -> some View {
+        Text(text).font(font)
     }
 }
 
-/// Tiles two a row (one a row at the accessibility text sizes), both as tall as the taller, and an odd
-/// last tile the whole row, so no row ends in a hole. `name` and `arabic`: what each tile is called, so the
-/// words under the names stay level where one takes more lines than the other.
+/// One row of tiles, all as tall as the tallest. `name` and `arabic`: what each tile is called, so the words
+/// under the names stay level where one takes more lines than the other.
+struct LegendTileRow<Item: Identifiable, Tile: View>: View {
+    let items: [Item]
+    let name: KeyPath<Item, String>
+    var arabic: KeyPath<Item, String>? = nil
+    @ViewBuilder let tile: (Item) -> Tile
+
+    /// Two a row, one a row at the accessibility text sizes.
+    static func rows(_ items: [Item], _ typeSize: DynamicTypeSize) -> [[Item]] {
+        let columns = typeSize.isAccessibilitySize ? 1 : 2
+        return stride(from: 0, to: items.count, by: columns).map { Array(items[$0 ..< min($0 + columns, items.count)]) }
+    }
+
+    var body: some View {
+        HStack(spacing: LegendMetrics.spacing) {
+            ForEach(items) { tile($0) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .environment(\.legendRowNames, LegendRowNames(names: items.map { $0[keyPath: name] },
+                                                      arabic: arabic.map { path in items.map { $0[keyPath: path] } } ?? []))
+    }
+}
+
+/// Tiles two a row, and an odd last tile the whole row, so no row ends in a hole.
 struct LegendTileRows<Item: Identifiable, Tile: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let items: [Item]
@@ -526,19 +660,9 @@ struct LegendTileRows<Item: Identifiable, Tile: View>: View {
         var id: Item.ID { items[0].id }
     }
 
-    private var rows: [Row] {
-        let columns = typeSize.isAccessibilitySize ? 1 : 2
-        return stride(from: 0, to: items.count, by: columns).map { Row(items: Array(items[$0 ..< min($0 + columns, items.count)])) }
-    }
-
     var body: some View {
-        ForEach(rows) { row in
-            HStack(spacing: LegendMetrics.spacing) {
-                ForEach(row.items) { tile($0) }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .environment(\.legendRowNames, LegendRowNames(names: row.items.map { $0[keyPath: name] },
-                                                          arabic: arabic.map { path in row.items.map { $0[keyPath: path] } } ?? []))
+        ForEach(LegendTileRow<Item, Tile>.rows(items, typeSize).map(Row.init)) { row in
+            LegendTileRow(items: row.items, name: name, arabic: arabic, tile: tile)
         }
     }
 }
@@ -577,95 +701,266 @@ struct LegendCardTile<Tile: View, Card: View>: View {
         }
     }
 
-    /// Scrolls where the screen has less room above or below the tile than the card is tall: a popover
-    /// clips what does not fit. The scroll bar flashes as it opens, so a card cut at the edge reads as
-    /// one that scrolls.
     private var popoverCard: some View {
-        let body = card()
-            .padding(16)
+        LegendCardBody(card: card)
             .popoverCardWidth(LegendMetrics.cardWidth)
-            .fixedSize(horizontal: false, vertical: true)
-        return ViewThatFits(in: .vertical) {
-            body
-            if #available(iOS 17.0, *) {
-                ScrollView { body }.scrollIndicatorsFlash(onAppear: true)
-            } else {
-                ScrollView { body }
-            }
-        }
     }
 }
 
 // MARK: - Cards
 
-/// A card's top: the entry's plate, its names, and how long or how often under them.
-struct LegendCardHeader<Plate: View>: View {
+/// What a card has open: its Show More, a letter group, and the rule picked from a card of several. Held outside
+/// the card, which `LegendCardBody` draws in one of two places: kept inside, opening More on a card that then
+/// had to scroll closed it again.
+struct LegendCardState {
+    let showsMore: Binding<Bool>
+    let family: Binding<String?>
+    let rule: Binding<String?>
+}
+
+private struct LegendCardStateKey: EnvironmentKey {
+    static let defaultValue: LegendCardState? = nil
+}
+
+extension EnvironmentValues {
+    var legendCard: LegendCardState? {
+        get { self[LegendCardStateKey.self] }
+        set { self[LegendCardStateKey.self] = newValue }
+    }
+}
+
+/// A card in its popover. Scrolls where the screen has less room above or below the tile than the card is tall:
+/// a popover clips what does not fit. The scroll bar flashes as it opens, so a card cut at the edge reads as one
+/// that scrolls.
+struct LegendCardBody<Card: View>: View {
+    @ViewBuilder let card: () -> Card
+    @State private var showsMore = LegendCardDebug.opensMore
+    @State private var family: String?
+    @State private var rule: String?
+
+    var body: some View {
+        let body = card()
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+        ViewThatFits(in: .vertical) {
+            body
+            Group {
+                if #available(iOS 17.0, *) {
+                    ScrollView { body }.scrollIndicatorsFlash(onAppear: true)
+                } else {
+                    ScrollView { body }
+                }
+            }
+            // A point off the card's edges, or the words scroll on into its arrow.
+            .padding(.vertical, 1)
+        }
+        .environment(\.legendCard, LegendCardState(showsMore: $showsMore, family: $family, rule: $rule))
+        .onChange(of: rule) { _ in
+            showsMore = false
+            family = nil
+        }
+    }
+}
+
+enum LegendCardDebug {
+    /// "-legendMore" opens every card with its Show More open. Headless screenshots only.
+    static var opensMore: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-legendMore")
+        #else
+        false
+        #endif
+    }
+}
+
+/// The word that leads a card, large, over where it stands in the Quran.
+struct LegendCardWord: View {
+    let styled: AttributedString
+    let fontName: String
+    var reference: String? = nil
+    var size: CGFloat = LegendMetrics.cardWord
+    /// One line for a word or two; nil for a sentence, which takes the lines it needs.
+    var lines: Int? = 1
+
+    var body: some View {
+        VStack(spacing: 2) {
+            LegendQuranWord(styled: styled, fontName: fontName, size: size, lines: lines)
+            if let reference {
+                Text(reference)
+                    .font(.caption)
+                    .foregroundStyle(Color.secondaryOnGlass)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Painted words of the Quran, their colors deep enough to read at this size.
+struct LegendQuranWord: View {
+    let styled: AttributedString
+    let fontName: String
+    var size: CGFloat = LegendMetrics.tileWord
+    var lines: Int? = 1
+
+    var body: some View {
+        Text(LegendInk.word(styled))
+            .font(Font.arabic(fontName, size: size))
+            .arabicFontDesign(custom: fontName != Settings.systemArabicFontName)
+            .multilineTextAlignment(.center)
+            .lineLimit(lines)
+            .minimumScaleFactor(lines == nil ? 1 : 0.5)
+            .fixedSize(horizontal: false, vertical: true)
+            // Arabic wraps from the right in every language.
+            .environment(\.layoutDirection, .rightToLeft)
+    }
+}
+
+/// A card's names: what it is, how long or how often at the row's end, then what it means and the Arabic.
+/// `mark`: what stands before them, where the card has no word to lead with.
+struct LegendCardHeader<Mark: View>: View {
     let title: String
     var arabic: String? = nil
     var subtitle: String? = nil
     var counts: [String] = []
-    let color: Color
-    @ViewBuilder let plate: () -> Plate
+    @ViewBuilder let mark: () -> Mark
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            LegendPlate(color: color, radius: LegendMetrics.cardPlate * 0.28, content: plate)
-                .frame(width: LegendMetrics.cardPlate, height: LegendMetrics.cardPlate)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.title3.weight(.semibold))
-                if let arabic, !arabic.isEmpty {
-                    Text(arabic)
-                        .arabicName(.subheadline)
+        HStack(alignment: .center, spacing: 12) {
+            if Mark.self != EmptyView.self {
+                mark().frame(width: LegendMetrics.cardMark, height: LegendMetrics.cardMark)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                pair(shows: !counts.isEmpty) {
+                    Text(title)
+                        .font(.title3.weight(.semibold))
+                } value: {
+                    Text(counts.joined(separator: " · "))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Color.secondaryOnGlass)
                 }
                 if let subtitle, !subtitle.isEmpty {
-                    Text(subtitle)
-                        .font(.caption)
-                        .foregroundStyle(Color.secondaryOnGlass)
-                }
-                if !counts.isEmpty {
-                    // Side by side where they fit, else one under the other.
-                    WrappingHStack(spacing: 6, lineSpacing: 5) {
-                        ForEach(counts, id: \.self) { LegendCount(text: $0, color: color, large: true) }
+                    pair(shows: arabic?.isEmpty == false) {
+                        QuotedArabicText(subtitle, .footnote)
+                    } value: {
+                        Text(arabic ?? "").arabicName(.subheadline)
                     }
-                    .padding(.top, 5)
+                    .foregroundStyle(Color.secondaryOnGlass)
+                } else if let arabic, !arabic.isEmpty {
+                    Text(arabic)
+                        .arabicName(.subheadline)
+                        .foregroundStyle(Color.secondaryOnGlass)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Two texts on one line, the second at its end, or under the first where the two do not fit; the first
+    /// alone where there is no second.
+    @ViewBuilder
+    private func pair<Name: View, Value: View>(shows: Bool, @ViewBuilder _ name: @escaping () -> Name,
+                                               @ViewBuilder value: @escaping () -> Value) -> some View {
+        if shows {
+            BesideOrBelow(spacing: 10, lineSpacing: 3, name: name, value: value)
+        } else {
+            name()
+        }
     }
 }
 
-/// "How to tell": what to look for on the page, set apart from what the rule is.
+extension LegendCardHeader where Mark == EmptyView {
+    init(title: String, arabic: String? = nil, subtitle: String? = nil, counts: [String] = []) {
+        self.init(title: title, arabic: arabic, subtitle: subtitle, counts: counts, mark: { EmptyView() })
+    }
+}
+
+/// Rows of a card, a hairline over each.
+struct LegendCardRows<Item: Identifiable, Row: View>: View {
+    let items: [Item]
+    @ViewBuilder let row: (Item) -> Row
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(items) { item in
+                Divider()
+                row(item)
+                    .padding(.vertical, 6)
+            }
+        }
+    }
+}
+
+/// A few painted words on the right; on the left which case of the rule they are, over where they stand.
+struct LegendExampleRow: View {
+    var type: String? = nil
+    let reference: String
+    let styled: AttributedString
+    let fontName: String
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                if let type {
+                    QuotedArabicText(type, .subheadline, weight: .semibold)
+                }
+                Text(reference)
+                    .font(type == nil ? .footnote : .caption)
+                    .foregroundStyle(Color.secondaryOnGlass)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            LegendQuranWord(styled: styled, fontName: fontName, size: LegendMetrics.rowWord)
+                .layoutPriority(1)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// What the rest of a card waits behind: one example is on it, and the others are a tap away (Abu, 2026-12-23:
+/// "Don't show multiple examples, unless they're different related examples, click a button to see more").
+struct LegendMoreButton: View {
+    @Binding var isOpen: Bool
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            isOpen.toggle()
+        } label: {
+            HStack(spacing: 5) {
+                Text(isOpen ? "Show Less" : "Show More")
+                Image(systemName: isOpen ? "chevron.up" : "chevron.down")
+                    .font(.caption.weight(.bold))
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Settings.shared.accentColor.color)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // The row's own height is a finger's; its words need less of the card.
+        .padding(.vertical, -8)
+    }
+}
+
+/// "How to tell": what to look for on the page.
 struct LegendTip: View {
     let text: String
-    let color: Color
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "eye")
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(color)
+                .foregroundStyle(Color.secondaryOnGlass)
                 .accessibilityHidden(true)
             QuotedArabicText(text, .footnote)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(color.opacity(0.09)))
-    }
-}
-
-extension View {
-    /// The long page's card, around what the tile's popover shows.
-    func legendCard(_ color: Color) -> some View {
-        padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(LegendMetrics.tile.fill(color.opacity(0.06)))
-            .overlay(LegendMetrics.tile.strokeBorder(color.opacity(0.18), lineWidth: 1))
     }
 }
 #endif

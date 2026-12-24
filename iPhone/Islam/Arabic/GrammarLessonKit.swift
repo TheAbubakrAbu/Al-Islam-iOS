@@ -179,7 +179,7 @@ struct GrammarLessonView: View {
                                         .foregroundColor(accent)
                                         .padding(.horizontal, 9)
                                         .padding(.vertical, 4)
-                                        .background(Capsule().fill(accent.opacity(0.13)))
+                                        .background(ChipShape(.caption).fill(accent.opacity(0.13)))
                                 }
                                 .buttonStyle(.borderless)
                                 .accessibilityHint("Opens that lesson")

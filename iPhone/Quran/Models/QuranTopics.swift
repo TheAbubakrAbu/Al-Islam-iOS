@@ -616,7 +616,9 @@ struct AyahInsightsCard: View {
     @ViewBuilder
     private func sections(passage: AyahThemesStore.Theme?, topics: [ThemeTopic], places: [String],
                           wash: (color: ThemeWashColor, source: ThemeHighlights.WashSource)?) -> some View {
-        let hasCard = passage != nil || !places.isEmpty || wash != nil
+        // The surah's passages as Highlight Themes paints them, for the ribbon the ayah is pinned on.
+        let ribbon = SurahThemeAtlas.passages(surah: surah.id, ayahCount: surah.numberOfAyahs)
+        let hasCard = passage != nil || !places.isEmpty || wash != nil || ribbon.count > 1
         VStack(alignment: .leading, spacing: 0) {
             if hasCard {
                 VStack(alignment: .leading, spacing: AyahActionsSheet.sectionHeaderSpacing) {
@@ -624,6 +626,9 @@ struct AyahInsightsCard: View {
                     VStack(alignment: .leading, spacing: 12) {
                         if let passage {
                             passageBlock(passage)
+                        }
+                        if ribbon.count > 1 {
+                            placeInSurah(ribbon)
                         }
                         if !places.isEmpty {
                             placeCapsules(places)
@@ -680,6 +685,41 @@ struct AyahInsightsCard: View {
                 .font(.subheadline.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Where the ayah is in its surah (Abu, 2026-12-24: "maybe hold down ayah showing like where it is"):
+    /// the surah's passages as one ribbon with a pin on this ayah, the passage holding it in full color and
+    /// named underneath. The ribbon is Highlight Themes' outline, which cuts a surah finer than the passage
+    /// named above it, so the block has its own name here.
+    private func placeInSurah(_ segments: [SurahThemeSegment]) -> some View {
+        let holder = SurahThemeRibbon.segment(holding: ayah.id, in: segments)
+        // The ribbon's own ends say how long the surah is, so the line over it names the ayah alone.
+        let place = String(localized: "Ayah \(ayah.id)").localizedDigits
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Text("WHERE IT FALLS")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text(place)
+                    .font(.caption2.weight(.semibold).monospacedDigit())
+                    .foregroundColor(settings.accentColor.color)
+            }
+            SurahThemeRibbon(segments: segments, ayahCount: surah.numberOfAyahs, height: 14, marked: ayah.id)
+            if let holder {
+                let color = SurahSectionsStore.shared.color(for: holder.section)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Circle()
+                        .fill(color.color)
+                        .frame(width: 8, height: 8)
+                    Text("\(holder.rangeLabel.localizedDigits): \(holder.title)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(holder.map { "\(place). \($0.rangeLabel.localizedDigits): \($0.title)" } ?? place)
     }
 
     /// Juz, hizb, ruku, manzil and page as a capsule each, in place of one sentence of five numbers

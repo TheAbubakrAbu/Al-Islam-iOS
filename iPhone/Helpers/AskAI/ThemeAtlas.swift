@@ -160,6 +160,8 @@ final class ThemeAtlas: @unchecked Sendable {
         var authored: [Int] = []
         /// Words that say nothing about a subject, left out before the word vectors are asked.
         var nearStop: Set<String> = []
+        /// What a name means when it is all a question asks about (names.txt), to its theme's shelf.
+        var plain: [String: Int] = [:]
         #if DEBUG
         /// The builder's own answers to a few questions (`CHECK_QUESTIONS`), for `selfCheck`.
         var check: [[Any]] = []
@@ -334,6 +336,9 @@ final class ThemeAtlas: @unchecked Sendable {
             if !key.isEmpty { pack.authoredByKey[key] = index }
             if kind == .authored { pack.authored.append(index) }
         }
+        for (name, key) in json["plain"] as? [String: String] ?? [:] {
+            pack.plain[Self.plainForm(name)] = pack.authoredByKey[key]
+        }
         // What a word is worth: rare in the names, worth more.
         let names = Double(owner.count)
         pack.defaultIDF = log(1 + names)
@@ -447,8 +452,65 @@ final class ThemeAtlas: @unchecked Sendable {
 
     // MARK: Finding the shelves
 
-    /// The question's shelves, best first, and whether the app is sure of the subject.
+    /// The question's shelves, best first, and whether the app is sure of the subject: the theme a
+    /// plain name belongs to, when the question asks about nothing else, else what its words match.
     func resolve(_ question: String, limit: Int = 40) -> Resolution {
+        var resolution = resolveByWords(question, limit: limit)
+        guard let shelf = plainShelf(for: question), !(resolution.isConfident && resolution.matches.first?.shelf == shelf) else {
+            return resolution
+        }
+        let score = resolution.matches.first?.score ?? 1
+        resolution.matches.removeAll { $0.shelf == shelf }
+        resolution.matches.insert(Match(shelf: shelf, score: score, coverage: 1), at: 0)
+        if self.shelf(shelf)?.standsAlone == true { resolution.matches = [resolution.matches[0]] }
+        resolution.isConfident = true
+        return resolution
+    }
+
+    // MARK: A plain name
+
+    /// The theme a question is about when it asks about one plain name and nothing else ("What does
+    /// Islam say about women?", "Who was Jesus?"). The word scores cannot tell there: "women" is in
+    /// the names of a dozen themes, and "Allah" is left out as a word that is everywhere.
+    func plainShelf(for question: String) -> Int? {
+        guard let pack, !pack.plain.isEmpty, question.count <= 90 else { return nil }
+        var name = Self.plainForm(question)
+        if let shelf = pack.plain[name] { return shelf }
+        // "Tell me about the life of Umar in Islam": the asking words come off one layer at a time.
+        for _ in 0..<3 {
+            let whole = NSRange(location: 0, length: (name as NSString).length)
+            let bare = Self.askingAround.stringByReplacingMatches(in: name, range: whole, withTemplate: "").trimmingCharacters(in: .whitespaces)
+            guard !bare.isEmpty, bare != name else { return nil }
+            name = bare
+            if let shelf = pack.plain[name] { return shelf }
+        }
+        return nil
+    }
+
+    /// The names of names.txt, for the tests.
+    var plainNames: [String: Int] { pack?.plain ?? [:] }
+
+    private static func plainForm(_ text: String) -> String {
+        AskAILexicon.fold(text).split(separator: " ").joined(separator: " ")
+    }
+
+    /// The words around the one thing a question asks about, at its start or its end.
+    private static let askingAround: NSRegularExpression = {
+        let source = "(islam|the (holy |noble )?quran( and (the )?(sunnah|hadith))?|(holy |noble )?quran|allah|god|the (holy )?prophet( muhammad)?|prophet muhammad|(the )?hadiths?|the sunnah|muslims)"
+        let starts = [
+            "what (does|do|did|has|have) \(source) (say|says|said|teach|teaches|mention|mentions|think|believe) (about|on|of|regarding)",
+            "(can you |could you |please )*(tell|teach) me (more )?about", "(can you |could you |please )*(explain|describe)", "(please )?talk about",
+            "i (want|would like|need) to (know|learn)( more)? about", "(who|what) (is|are|was|were)", "(whos|whats)",
+            "(tell me |teach me )?(the )?(story|stories|history|biography) of", "what happened to",
+            "(the )?(islam|islamic|quranic)( view| views| teaching| teachings| perspective)? (on|of|about)", "(the )?quran on",
+            "the", "a", "an", "prophet", "nabi", "hazrat", "sayyiduna",
+        ]
+        return try! NSRegularExpression(pattern: "^(\(starts.joined(separator: "|"))) (?=\\S)|(?<=\\S) (in|according to) \(source)$")
+    }()
+
+    /// `resolve` by the names' words alone: what the builder measures, and what the pack's check
+    /// questions hold the two sides to.
+    func resolveByWords(_ question: String, limit: Int = 40) -> Resolution {
         guard let pack else { return Resolution() }
         var resolution = Resolution()
         let terms = terms(of: question)
@@ -622,7 +684,7 @@ final class ThemeAtlas: @unchecked Sendable {
                 problems.append("a check row is malformed")
                 continue
             }
-            let resolution = resolve(question)
+            let resolution = resolveByWords(question)
             if resolution.terms != terms { problems.append("\(question): terms \(resolution.terms), the builder has \(terms)") }
             if resolution.isConfident != (sure == 1) { problems.append("\(question): sure \(resolution.isConfident), the builder has \(sure == 1)") }
             let mine = resolution.matches.prefix(6).map(\.shelf)

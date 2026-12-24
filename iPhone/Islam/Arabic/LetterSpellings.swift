@@ -77,6 +77,73 @@ struct LetterSpellings: Equatable {
     }()
 }
 
+/// A letter whose Latin spelling leads an English reader to the wrong sound (Abu, 2026-12-23: "Make
+/// Dhaa clear that it's not a z or close to a z unlike the fact it uses that so it's incorrect to say
+/// zaalimeen do that with any other letters that also get confused"). What it is not, then why, with a
+/// word that is spoiled or changed by the wrong one.
+///
+/// Only the letters whose spelling itself misleads: the dotted twins (ḥ ṣ ḍ ṭ ẓ), the two-letter
+/// spellings (th dh kh gh), and ʿ and q, which everyday spelling drops or swaps.
+struct LetterCaution: Equatable {
+    let title: String
+    let text: String
+
+    static func of(_ letter: String) -> LetterCaution? { table[letter] }
+
+    /// Every letter with a caution, for the tests.
+    static var letters: [String] { Array(table.keys) }
+
+    private static let table: [String: LetterCaution] = [
+        "ث": .init(title: String(localized: "Not an S or a T"),
+                   text: String(localized: "The two letters th stand for one sound, the breathy th of “three”. ثُمَّ is never “summa” or “tumma”.")),
+        "ح": .init(title: String(localized: "Not a Plain H"),
+                   text: String(localized: "The h with a dot is a different letter from the h of “hat”, which is ه. ٱلرَّحۡمَٰنِ needs the deep one.")),
+        "خ": .init(title: String(localized: "Not a K"),
+                   text: String(localized: "The k in kh is only a way to write it: there is no k in the sound. خَلَقَ is never “kalaqa”.")),
+        "ذ": .init(title: String(localized: "Not a Z or a D"),
+                   text: String(localized: "The d in dh is only a way to write it: the sound is the th of “this”. ٱلَّذِينَ is never “allazeena” or “alladeena”.")),
+        "ص": .init(title: String(localized: "Not a Plain S"),
+                   text: String(localized: "The dot below makes it another letter. Said as a plain s, صَيۡف (summer) becomes سَيۡف (a sword).")),
+        "ض": .init(title: String(localized: "Not a Plain D"),
+                   text: String(localized: "The dot below makes it another letter. Said as a plain d, ضَلَّ (he strayed) becomes دَلَّ (he showed the way).")),
+        "ط": .init(title: String(localized: "Not a Plain T"),
+                   text: String(localized: "The dot below makes it another letter. Said as a plain t, طِين (clay) becomes تِين (figs).")),
+        "ظ": .init(title: String(localized: "Not a Z"),
+                   text: String(localized: "It is written as a z with a dot, but its sound is not a z, or close to one. It is the th of “this” made heavy: the tongue tip touches the edges of the upper front teeth, where a z stays behind them and buzzes. ٱلظَّٰلِمِينَ is never “zaalimeen”.")),
+        "ع": .init(title: String(localized: "Not Silent, and Not an A"),
+                   text: String(localized: "It is written as a small raised mark, or left out, but it is a full letter. Skip it and عَلِيم (all-knowing) becomes أَلِيم (painful).")),
+        "غ": .init(title: String(localized: "Not a Hard G"),
+                   text: String(localized: "The g in gh is only a way to write it: there is no g in the sound. غَفُور is never “gafoor”.")),
+        "ق": .init(title: String(localized: "Not a K"),
+                   text: String(localized: "Everyday spelling sometimes writes it with a k. Said as a k, قَلۡب (heart) becomes كَلۡب (a dog).")),
+    ]
+}
+
+/// The caution under a letter's sound line, on the letter's page.
+struct LetterCautionRow: View {
+    @Environment(\.appearance) private var appearance
+
+    let caution: LetterCaution
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(caution.title)
+                    .font(WatchMetric.pick(Font.subheadline.weight(.semibold), watch: Font.footnote.weight(.semibold)))
+
+                QuotedArabicText(caution.text, WatchMetric.pick(.subheadline, watch: .footnote))
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } icon: {
+            Image(systemName: "exclamationmark.circle")
+                .foregroundColor(appearance.accent)
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// WAYS TO WRITE IT on a letter's page: this app's spelling first, lit, then the other three.
 struct LetterSpellingsSection: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared

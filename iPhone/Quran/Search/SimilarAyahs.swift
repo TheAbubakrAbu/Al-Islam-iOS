@@ -497,7 +497,7 @@ struct SimilarAyahsSheet: View {
                             .foregroundColor(selected ? .white : .primary)
                             .padding(.horizontal, 11)
                             .padding(.vertical, 6)
-                            .background(Capsule().fill(selected ? settings.accentColor.color : Color.primary.opacity(0.08)))
+                            .background(ChipShape(.caption).fill(selected ? settings.accentColor.color : Color.primary.opacity(0.08)))
                         }
                         .buttonStyle(.plain)
                     }
@@ -520,7 +520,7 @@ struct SimilarAyahsSheet: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(
-                        Capsule().fill(isPhrase ? settings.accentColor.color.opacity(0.14)
+                        ChipShape(.caption2).fill(isPhrase ? settings.accentColor.color.opacity(0.14)
                                        : (isRoot ? Color.primary.opacity(0.10) : Color.primary.opacity(0.06)))
                     )
             }

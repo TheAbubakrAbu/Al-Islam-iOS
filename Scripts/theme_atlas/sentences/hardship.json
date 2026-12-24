@@ -1,5 +1,2926 @@
 [
  {
+  "id": "trials-and-tests",
+  "opening": [
+   {
+    "t": "Hardship can mean that Allah wants good for someone, and the prophets were tried most of all.",
+    "refs": [
+     "Sahih al-Bukhari 5645",
+     "Jami` at-Tirmidhi 2398"
+    ]
+   },
+   {
+    "t": "He tests people with good and bad to show who is truthful.",
+    "refs": [
+     "21:35",
+     "29:3"
+    ]
+   },
+   {
+    "t": "Every hurt wipes away some of a Muslim's sins, and patience brings good.",
+    "refs": [
+     "Sahih al-Bukhari 5641",
+     "Sahih Muslim 2999"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Why Allah tests",
+    "say": [
+     {
+      "t": "Allah says He tests people to show who is best in deed, and who is truthful in saying they believe.",
+      "refs": [
+       "67:2",
+       "29:3",
+       "29:2"
+      ]
+     },
+     {
+      "t": "The test comes in fear, hunger and loss, and in good things as well as bad.",
+      "refs": [
+       "2:155",
+       "21:35"
+      ]
+     },
+     {
+      "t": "He gives good tidings to the patient, and says His help is near.",
+      "refs": [
+       "2:155",
+       "2:214"
+      ]
+     }
+    ],
+    "words": {
+     "67:2": "[He] who created death and life to test you [as to] which of you is best in deed",
+     "29:2": "Do the people think that they will be left to say, \"We believe\" and they will not be tried?",
+     "29:3": "But We have certainly tried those before them, and Allah will surely make evident those who are truthful",
+     "2:155": "We will surely test you with something of fear and hunger and a loss of wealth and lives and fruits, but give good tidings to the patient",
+     "2:214": "\"When is the help of Allah?\" Unquestionably, the help of Allah is near.",
+     "21:35": "We test you with evil and with good as trial; and to Us you will be returned."
+    }
+   },
+   {
+    "label": "The prophets were tested most",
+    "say": [
+     {
+      "t": "The prophets are tried most severely, the Prophet (ﷺ) said, then those nearest to them, and each person according to the strength of their religion.",
+      "refs": [
+       "Jami` at-Tirmidhi 2398"
+      ]
+     },
+     {
+      "t": "He himself had the fever of two men, with a double reward, and said Allah wipes away a Muslim's sins for any harm that comes.",
+      "refs": [
+       "Sahih al-Bukhari 5648"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 2398": "The Prophets, then those nearest to them, then those nearest to them. A man is tried according to his religion",
+     "Sahih al-Bukhari 5648": "I have as much fever as two men of you."
+    }
+   },
+   {
+    "label": "Hardship wipes out sins",
+    "say": [
+     {
+      "t": "No tiredness, illness, sorrow, hurt or distress touches a Muslim, the Prophet (ﷺ) said, not even the prick of a thorn, without Allah wiping away some of their sins for it.",
+      "refs": [
+       "Sahih al-Bukhari 5641"
+      ]
+     },
+     {
+      "t": "He also said that believing men and women go on being tried until they meet Allah without any sin.",
+      "refs": [
+       "Jami` at-Tirmidhi 2399"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5641": "nor sorrow, nor sadness, nor hurt, nor distress befalls a Muslim, even if it were the prick he receives from a thorn, but that Allah expiates some of his sins for that.",
+     "Jami` at-Tirmidhi 2399": "Trials will not cease afflicting the believing man and the believing woman in their self, children, and wealth, until they meet Allah without having any sin."
+    }
+   },
+   {
+    "label": "When Allah wants good for someone",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that if Allah wants good for someone, He afflicts them with trials, or brings their punishment early, in this world.",
+      "refs": [
+       "Sahih al-Bukhari 5645",
+       "Jami` at-Tirmidhi 2396"
+      ]
+     },
+     {
+      "t": "Greater reward comes with greater trial, and when Allah loves people He tries them: whoever is content has His pleasure, and whoever is discontent has His anger.",
+      "refs": [
+       "Jami` at-Tirmidhi 2396"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5645": "If Allah wants to do good to somebody, He afflicts him with trials.",
+     "Jami` at-Tirmidhi 2396": "greater reward comes with greater trial. And indeed, when Allah loves a people He subjects them to trials"
+    }
+   },
+   {
+    "label": "How a believer meets a trial",
+    "say": [
+     {
+      "t": "A believer says, \"Indeed we belong to Allah, and indeed to Him we will return,\" and is patient.",
+      "refs": [
+       "2:156",
+       "Sahih Muslim 2999",
+       "3:186"
+      ]
+     },
+     {
+      "t": "Allah says blessings and mercy are upon those who do this.",
+      "refs": [
+       "2:157",
+       "2:156"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said there is good for a believer in everything: in thanking Allah for joy, and in enduring trouble patiently.",
+      "refs": [
+       "Sahih Muslim 2999"
+      ]
+     }
+    ],
+    "words": {
+     "2:156": "when disaster strikes them, say, \"Indeed we belong to Allah, and indeed to Him we will return.\"",
+     "2:157": "Those are the ones upon whom are blessings from their Lord and mercy.",
+     "3:186": "if you are patient and fear Allah - indeed, that is of the matters [worthy] of determination.",
+     "Sahih Muslim 2999": "if he gets into trouble and shows resignation (and endures it patiently), there is a good for him in it."
+    }
+   }
+  ]
+ },
+ {
+  "id": "grief-and-sadness",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) wept when his son was dying, and said that his heart was grieved.",
+    "refs": [
+     "Sahih al-Bukhari 1303"
+    ]
+   },
+   {
+    "t": "He said that no sorrow or sadness touches a Muslim without Allah wiping away some of his sins for it.",
+    "refs": [
+     "Sahih al-Bukhari 5641"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The grief of Yaʿqūb",
+    "say": [
+     {
+      "t": "Yaqub sorrowed over Yusuf until his eyes turned white from grief that he held in.",
+      "refs": [
+       "12:84"
+      ]
+     },
+     {
+      "t": "He took his pain to Allah, saying, \"I only complain of my suffering and my grief to Allah.\"",
+      "refs": [
+       "12:86"
+      ]
+     }
+    ],
+    "words": {
+     "12:84": "\"Oh, my sorrow over Joseph,\" and his eyes became white from grief, for he was [of that] a suppressor.",
+     "12:86": "I only complain of my suffering and my grief to Allah, and I know from Allah that which you do not know."
+    }
+   },
+   {
+    "label": "The Prophet's own sorrow and tears",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) wept as his son Ibrahim was dying, called it mercy, and said he would say only what pleases his Lord.",
+      "refs": [
+       "Sahih al-Bukhari 1303"
+      ]
+     },
+     {
+      "t": "He said Allah does not punish for tears or a grieving heart, but for the tongue, or He may show mercy.",
+      "refs": [
+       "Sahih Muslim 924"
+      ]
+     },
+     {
+      "t": "Allah told him He knew his sadness at what people said.",
+      "refs": [
+       "6:33"
+      ]
+     }
+    ],
+    "words": {
+     "6:33": "We know that you, [O Muhammad], are saddened by what they say.",
+     "Sahih al-Bukhari 1303": "The eyes are shedding tears and the heart is grieved, and we will not say except what pleases our Lord",
+     "Sahih Muslim 924": "Allah does not punish for the tears that the eye sheds or the grief the heart feels, but He punishes for this (pointing to his tongue), or He may show mercy."
+    }
+   },
+   {
+    "label": "Do not grieve, Allah is with you",
+    "say": [
+     {
+      "t": "Driven out and hiding in a cave, the Prophet (ﷺ) told his companion, \"Do not grieve; indeed Allah is with us,\" and Allah sent down His tranquility.",
+      "refs": [
+       "9:40"
+      ]
+     },
+     {
+      "t": "Allah told the mother of Musa not to fear and not to grieve, for He would return her son to her.",
+      "refs": [
+       "28:7"
+      ]
+     }
+    ],
+    "words": {
+     "9:40": "he said to his companion, \"Do not grieve; indeed Allah is with us.\" And Allah sent down his tranquillity upon him",
+     "28:7": "do not fear and do not grieve. Indeed, We will return him to you and will make him [one] of the messengers.",
+     "19:24": "Do not grieve; your Lord has provided beneath you a stream."
+    }
+   },
+   {
+    "label": "Supplications for sorrow",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) used to seek refuge with Allah from worry and grief.",
+      "refs": [
+       "Sahih al-Bukhari 6369"
+      ]
+     },
+     {
+      "t": "He taught Asma to say in distress, \"Allah, Allah is my Lord, I do not associate anything as partner with Him.\"",
+      "refs": [
+       "Sunan Abi Dawud 1525"
+      ]
+     },
+     {
+      "t": "The man of the fish called out to Allah in the darknesses, and He saved him from his distress.",
+      "refs": [
+       "21:87",
+       "21:88"
+      ]
+     }
+    ],
+    "words": {
+     "21:87": "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.",
+     "21:88": "So We responded to him and saved him from the distress. And thus do We save the believers.",
+     "Sahih al-Bukhari 6369": "O Allah! I seek refuge with You from worry and grief, from incapacity and laziness, from cowardice and miserliness, from being heavily in debt and from being overpowered by (other) men.",
+     "Sahih Muslim 2730a": "There is no god but Allah, the Great, the Tolerant, there is no god but Allah, the Lord of the Magnificent Throne",
+     "Sunan Abi Dawud 1525": "Allah, Allah is my Lord, I do not associate anything as partner with Him."
+    }
+   },
+   {
+    "label": "Sorrow counts and will be lifted",
+    "say": [
+     {
+      "t": "No sorrow, sadness or distress befalls a Muslim, not even the prick of a thorn, without Allah wiping away some of his sins for it, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 5641"
+      ]
+     },
+     {
+      "t": "Allah tells of people who will say, \"Praise to Allah, who has removed from us all sorrow.\"",
+      "refs": [
+       "35:34"
+      ]
+     }
+    ],
+    "words": {
+     "35:34": "Praise to Allah, who has removed from us [all] sorrow. Indeed, our Lord is Forgiving and Appreciative",
+     "Sahih al-Bukhari 5641": "No fatigue, nor disease, nor sorrow, nor sadness, nor hurt, nor distress befalls a Muslim, even if it were the prick he receives from a thorn, but that Allah expiates some of his sins"
+    }
+   }
+  ]
+ },
+ {
+  "id": "worry-and-anxiety",
+  "opening": [
+   {
+    "t": "Allah says that hearts find rest in remembering Him, and that He is enough for whoever relies on Him.",
+    "refs": [
+     "13:28",
+     "65:3"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) used to ask Him for refuge from worry and grief.",
+    "refs": [
+     "Sahih al-Bukhari 6369"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Supplications against worry",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) used to seek refuge with Allah from worry and grief, and from being heavily in debt.",
+      "refs": [
+       "Sahih al-Bukhari 6369"
+      ]
+     },
+     {
+      "t": "For distress he taught words asking Allah not to leave us to ourselves for an instant.",
+      "refs": [
+       "Sunan Abi Dawud 5090"
+      ]
+     },
+     {
+      "t": "He said Allah responds to any Muslim who calls on Him with the words of Yunus in the belly of the whale.",
+      "refs": [
+       "Jami` at-Tirmidhi 3505"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6369": "O Allah! I seek refuge with You from worry and grief, from incapacity and laziness, from cowardice and miserliness, from being heavily in debt and from being overpowered by (other) men.",
+     "Sahih Muslim 2730a": "There is no god but Allah, the Great, the Tolerant, there is no god but Allah, the Lord of the Magnificent Throne",
+     "Jami` at-Tirmidhi 3505": "There is none worthy of worship except You, Glory to You, Indeed, I have been of the transgressors.",
+     "Sunan Abi Dawud 5090": "O Allah! Thy mercy is what I hope for. Do not abandon me to myself for an instant, but put all my affairs in good order for me."
+    }
+   },
+   {
+    "label": "Hearts find rest in Allah",
+    "say": [
+     {
+      "t": "Hearts find rest in the remembrance of Allah, and He is enough for whoever relies on Him.",
+      "refs": [
+       "13:28",
+       "65:3"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that if people relied on Allah as they should, He would provide for them as He does for a bird: it goes out empty in the morning and returns full.",
+      "refs": [
+       "Jami` at-Tirmidhi 2344"
+      ]
+     }
+    ],
+    "words": {
+     "13:28": "Unquestionably, by the remembrance of Allah hearts are assured.",
+     "65:3": "whoever relies upon Allah - then He is sufficient for him. Indeed, Allah will accomplish His purpose.",
+     "Jami` at-Tirmidhi 2344": "If you were to rely upon Allah with the required reliance, then He would provide for you just as a bird is provided for, it goes out in the morning empty, and returns full."
+    }
+   },
+   {
+    "label": "Nothing reaches you but what is written",
+    "say": [
+     {
+      "t": "Nothing strikes us except what Allah has decreed, and He tells us this so that we do not despair over what we missed.",
+      "refs": [
+       "9:51",
+       "57:22",
+       "57:23"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said to hold to what benefits you, seek Allah's help and not lose heart.",
+      "refs": [
+       "Sahih Muslim 2664"
+      ]
+     },
+     {
+      "t": "When something happens, he said, say that Allah did what He had ordained, not, \"If I had not done that.\"",
+      "refs": [
+       "Sahih Muslim 2664"
+      ]
+     }
+    ],
+    "words": {
+     "9:51": "Never will we be struck except by what Allah has decreed for us; He is our protector.",
+     "57:22": "No disaster strikes upon the earth or among yourselves except that it is in a register before We bring it into being",
+     "57:23": "In order that you not despair over what has eluded you and not exult [in pride] over what He has given you.",
+     "Jami` at-Tirmidhi 2516": "if they were to gather to do something to harm you- you would never be harmed except that Allah had written for you.",
+     "Sahih Muslim 2664": "cherish that which gives you benefit (in the Hereafter) and seek help from Allah and do not lose heart"
+    }
+   }
+  ]
+ },
+ {
+  "id": "fear-and-safety",
+  "opening": [
+   {
+    "t": "When believers were told to fear those gathered against them, they said that Allah is sufficient for them.",
+    "refs": [
+     "3:173"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) used to ask Allah, morning and evening, to keep him safe from the things he feared.",
+    "refs": [
+     "Sunan Abi Dawud 5074"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Allah is enough for us (ḥasbunā Allah)",
+    "say": [
+     {
+      "t": "Believers who were told to fear a gathering against them said, \"Sufficient for us is Allah,\" and they returned unharmed.",
+      "refs": [
+       "3:173",
+       "3:174"
+      ]
+     },
+     {
+      "t": "Ibn Abbas said that Ibrahim said these words when he was thrown into the fire, and the Prophet (ﷺ) when he was told of a great army.",
+      "refs": [
+       "Sahih al-Bukhari 4563"
+      ]
+     }
+    ],
+    "words": {
+     "3:173": "Sufficient for us is Allah, and [He is] the best Disposer of affairs.",
+     "3:174": "they returned with favor from Allah and bounty, no harm having touched them.",
+     "39:36": "Is not Allah sufficient for His Servant [Prophet Muhammad]? And [yet], they threaten you with those [they worship] other than Him.",
+     "Sahih al-Bukhari 4563": "Allah is Sufficient for us and He Is the Best Disposer of affairs,\" was said by Abraham when he was thrown into the fire"
+    }
+   },
+   {
+    "label": "Fearing people or fearing Allah",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) told Ibn Abbas that if all creation gathered to harm him, they could do nothing except what Allah had written.",
+      "refs": [
+       "Jami` at-Tirmidhi 2516"
+      ]
+     },
+     {
+      "t": "Allah praises those who convey His messages and fear no one but Him.",
+      "refs": [
+       "33:39"
+      ]
+     },
+     {
+      "t": "The Prophet said fear of people should not stop a man from speaking the truth if he knows it.",
+      "refs": [
+       "Sunan Ibn Majah 4007"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 2516": "if they were to gather to do something to harm you- you would never be harmed except that Allah had written for you.",
+     "33:39": "those who convey the messages of Allah and fear Him and do not fear anyone but Allah.",
+     "Sunan Ibn Majah 4007": "fear of people should not prevent a man from speaking the truth, if he knows it."
+    }
+   },
+   {
+    "label": "Do not fear, Allah is with you",
+    "say": [
+     {
+      "t": "Allah told two of His servants, \"Fear not. Indeed, I am with you both; I hear and I see.\"",
+      "refs": [
+       "20:46"
+      ]
+     },
+     {
+      "t": "When his companions thought they would be overtaken, Musa said that his Lord was with him and would guide him.",
+      "refs": [
+       "26:61",
+       "26:62"
+      ]
+     },
+     {
+      "t": "In the cave, the Prophet (ﷺ) told his companion that Allah was with them.",
+      "refs": [
+       "9:40"
+      ]
+     }
+    ],
+    "words": {
+     "20:46": "Fear not. Indeed, I am with you both; I hear and I see.",
+     "26:61": "the companions of Moses said, \"Indeed, we are to be overtaken!\"",
+     "26:62": "[Moses] said, \"No! Indeed, with me is my Lord; He will guide me.\"",
+     "9:40": "he said to his companion, \"Do not grieve; indeed Allah is with us.\" And Allah sent down his tranquillity upon him"
+    }
+   },
+   {
+    "label": "Words to say when afraid",
+    "say": [
+     {
+      "t": "When the Prophet (ﷺ) feared some people, he asked Allah to be a shield against them.",
+      "refs": [
+       "Sunan Abi Dawud 1537"
+      ]
+     },
+     {
+      "t": "He said whoever stops somewhere and seeks refuge in Allah's perfect word from the evil of what He created is not harmed until leaving.",
+      "refs": [
+       "Sahih Muslim 2708a"
+      ]
+     },
+     {
+      "t": "The Quran tells of one who left a place in fear, asking his Lord to save him.",
+      "refs": [
+       "28:21"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 1537": "O Allah, we make Thee our shield against them, and take refuge in Thee from their evils.",
+     "Sunan Abi Dawud 5074": "keep me safe from the things which I fear; O Allah! guard me in front of me and behind me, on my right hand and on my left, and from above me",
+     "Sahih Muslim 2708a": "I seek refuge in the Perfect Word of Allah from the evil of what He has created,\" nothing would harm him until he marches from that stopping place.",
+     "28:21": "So he left it, fearful and anticipating [apprehension]. He said, \"My Lord, save me from the wrongdoing people.\""
+    }
+   },
+   {
+    "label": "Safety promised to those who believe",
+    "say": [
+     {
+      "t": "Allah says that those who believe, and do not mix their belief with injustice, will have security.",
+      "refs": [
+       "6:82"
+      ]
+     },
+     {
+      "t": "When the Companions asked who had never done injustice, Allah revealed that joining others with Him is the great injustice.",
+      "refs": [
+       "Sahih al-Bukhari 32"
+      ]
+     },
+     {
+      "t": "There will be no fear and no grief for His allies, nor for those who say, \"Our Lord is Allah,\" and stay on a right course.",
+      "refs": [
+       "10:62",
+       "46:13"
+      ]
+     }
+    ],
+    "words": {
+     "6:82": "They who believe and do not mix their belief with injustice - those will have security, and they are [rightly] guided.",
+     "Sahih al-Bukhari 32": "the companions of Allah's Messenger (ﷺ) asked, \"Who is amongst us who had not done injustice (wrong)?\" Allah revealed: \"No doubt, joining others in worship with Allah is a great injustice (wrong) indeed.\"",
+     "10:62": "[for] the allies of Allah there will be no fear concerning them, nor will they grieve",
+     "46:13": "those who have said, \"Our Lord is Allah,\" and then remained on a right course - there will be no fear concerning them, nor will they grieve."
+    }
+   }
+  ]
+ },
+ {
+  "id": "illness-as-expiation",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said that illness, and even the prick of a thorn, wipes away some of a Muslim's sins.",
+    "refs": [
+     "Sahih al-Bukhari 5641"
+    ]
+   },
+   {
+    "t": "He also asked Allah to cure the sick, and taught words to say when in pain.",
+    "refs": [
+     "Sahih al-Bukhari 5675",
+     "Sahih Muslim 2202"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Sins fall away with illness",
+    "say": [
+     {
+      "t": "No illness, hurt or sadness befalls a Muslim, not even a thorn's prick, without Allah wiping away some of his sins, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 5641"
+      ]
+     },
+     {
+      "t": "In a high fever himself, he said sins fall as a tree sheds its leaves.",
+      "refs": [
+       "Sahih al-Bukhari 5660"
+      ]
+     },
+     {
+      "t": "He told a woman shivering with fever not to curse it, for it removes sins.",
+      "refs": [
+       "Sahih Muslim 2575"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5641": "No fatigue, nor disease, nor sorrow, nor sadness, nor hurt, nor distress befalls a Muslim, even if it were the prick he receives from a thorn, but that Allah expiates some of his sins",
+     "Sahih al-Bukhari 5660": "no Muslim is afflicted with harm because of sickness or some other inconvenience, but that Allah will remove his sins for him as a tree sheds its leaves.",
+     "Sahih Muslim 2575": "Don't curse fever for it expiates the sin of the children of Adam just as furnace removes the alloy of iron."
+    }
+   },
+   {
+    "label": "Patience in illness and Paradise",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) told a woman with epilepsy that if she was patient she would have Paradise, and that if she wished he would ask Allah to cure her; she chose patience.",
+      "refs": [
+       "Sahih al-Bukhari 5652"
+      ]
+     },
+     {
+      "t": "He related that Allah said He will let into Paradise a servant who loses his sight and remains patient.",
+      "refs": [
+       "Sahih al-Bukhari 5653"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 5652": "'If you wish, be patient and you will have (enter) Paradise; and if you wish, I will invoke Allah to cure you.'",
+     "Sahih al-Bukhari 5653": "'If I deprive my slave of his two beloved things (i.e., his eyes) and he remains patient, I will let him enter Paradise in compensation for them.'"
+    }
+   },
+   {
+    "label": "Deeds still written while sick",
+    "say": [
+     {
+      "t": "Someone who falls ill or travels gets a reward like the one he gets for good deeds done at home in good health, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 2996"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2996": "When a slave falls ill or travels, then he will get reward similar to that he gets for good deeds practiced at home when in good health."
+    }
+   },
+   {
+    "label": "Ayyūb's adversity and his call",
+    "say": [
+     {
+      "t": "Ayyub called to his Lord, \"Indeed, adversity has touched me, and you are the Most Merciful of the merciful.\"",
+      "refs": [
+       "21:83"
+      ]
+     },
+     {
+      "t": "Allah answered him, removed his adversity, and gave him back his family and as many again, as a mercy.",
+      "refs": [
+       "21:84"
+      ]
+     }
+    ],
+    "words": {
+     "21:83": "Indeed, adversity has touched me, and you are the Most Merciful of the merciful.",
+     "21:84": "So We responded to him and removed what afflicted him of adversity. And We gave him [back] his family and the like thereof with them as mercy from Us"
+    }
+   },
+   {
+    "label": "Asking Allah for healing",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) used to ask Allah to cure the sick, saying, \"There is no cure but Yours.\"",
+      "refs": [
+       "Sahih al-Bukhari 5675"
+      ]
+     },
+     {
+      "t": "He told a man in pain to put his hand on the place, say Bismi llah three times, and seven times seek refuge with Allah and His power from what he feels and fears.",
+      "refs": [
+       "Sahih Muslim 2202"
+      ]
+     }
+    ],
+    "words": {
+     "26:80": "when I am ill, it is He who cures me",
+     "Sahih al-Bukhari 5675": "Take away the disease, O the Lord of the people! Cure him as You are the One Who cures. There is no cure but Yours, a cure that leaves no disease.",
+     "Sahih Muslim 2202": "I seek refuge with Allah and with His Power from the evil that I find and that I fear"
+    }
+   }
+  ]
+ },
+ {
+  "id": "losing-a-loved-one",
+  "opening": [
+   {
+    "t": "Tears are mercy: the Prophet (ﷺ) wept as his own son was dying.",
+    "refs": [
+     "Sahih al-Bukhari 1303"
+    ]
+   },
+   {
+    "t": "Allah promises Paradise to a believer who stays patient when someone dear dies, and says He will join believers with their descendants who followed them in faith.",
+    "refs": [
+     "Sahih al-Bukhari 6424",
+     "52:21"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Patience at the first shock",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) told a woman who had been weeping beside a grave that patience is at the first stroke of a calamity.",
+      "refs": [
+       "Sahih al-Bukhari 1283"
+      ]
+     },
+     {
+      "t": "Allah says that a believer who stays patient when He takes someone dear to them will have no less than Paradise as a reward.",
+      "refs": [
+       "Sahih al-Bukhari 6424"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1283": "Verily, the patience is at the first stroke of a calamity.",
+     "Sahih al-Bukhari 6424": "I have nothing to give but Paradise as a reward to my believer slave, who, if I cause his dear friend (or relative) to die, remains patient"
+    }
+   },
+   {
+    "label": "What to say when the loss comes",
+    "say": [
+     {
+      "t": "Say, \"Indeed we belong to Allah, and indeed to Him we will return.\"",
+      "refs": [
+       "2:156",
+       "Sahih Muslim 918a"
+      ]
+     },
+     {
+      "t": "Allah says blessings and mercy are upon those who do.",
+      "refs": [
+       "2:157",
+       "2:156"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) taught adding, \"O Allah, reward me for my affliction and give me something better than it in exchange for it.\"",
+      "refs": [
+       "Sahih Muslim 918a"
+      ]
+     }
+    ],
+    "words": {
+     "2:156": "when disaster strikes them, say, \"Indeed we belong to Allah, and indeed to Him we will return.\"",
+     "2:157": "Those are the ones upon whom are blessings from their Lord and mercy.",
+     "Sahih Muslim 918a": "O Allah, reward me for my affliction and give me something better than it in exchange for it"
+    }
+   },
+   {
+    "label": "Parents who lose a child",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said a small child who has died will hold on to their parent until Allah brings that parent into Paradise.",
+      "refs": [
+       "Sahih Muslim 2635"
+      ]
+     },
+     {
+      "t": "Three children who die before puberty, or even two, shield their mother from the Fire.",
+      "refs": [
+       "Sahih al-Bukhari 101",
+       "Sahih al-Bukhari 1248"
+      ]
+     },
+     {
+      "t": "A narration that some grade weak says Allah orders a house in Paradise for a parent who praises Him in the loss.",
+      "refs": [
+       "Jami` at-Tirmidhi 1021"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1248": "A Muslim whose three children die before the age of puberty will be granted Paradise by Allah due to his mercy for them.",
+     "Jami` at-Tirmidhi 1021": "Build a house in Paradise for My slave, and name it 'the house of praise.'",
+     "Sahih al-Bukhari 101": "A woman whose three children die will be shielded by them from the Hell fire.\" On that a woman asked, \"If only two die?\" He replied, \"Even two",
+     "Sahih Muslim 2635": "he (the child) would not take off (his hand) from it until Allah causes his father to enter Paradise.",
+     "Sunan an-Nasa'i 2088": "to come to any of the gates of Paradise on the Day of Resurrection, and find that he arrived there before you, and he is opening the gate for you?"
+    }
+   },
+   {
+    "label": "Tears of mercy",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) wept when his son Ibrahim was dying, and over his daughter's dying child, and called those tears mercy.",
+      "refs": [
+       "Sahih al-Bukhari 1303",
+       "Sahih al-Bukhari 1284"
+      ]
+     },
+     {
+      "t": "He said Allah does not punish for tears or a grieving heart; it is for what the tongue says that He punishes, or shows mercy.",
+      "refs": [
+       "Sahih Muslim 924"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 1303": "The eyes are shedding tears and the heart is grieved, and we will not say except what pleases our Lord",
+     "Sahih al-Bukhari 1284": "It is mercy which Allah has lodged in the hearts of His slaves",
+     "Sahih Muslim 924": "Allah does not punish for the tears that the eye sheds or the grief the heart feels, but He punishes for this (pointing to his tongue), or He may show mercy."
+    }
+   },
+   {
+    "label": "Reunited in Paradise",
+    "say": [
+     {
+      "t": "Allah says He will join believers with their descendants who followed them in faith, and take nothing away from their deeds.",
+      "refs": [
+       "52:21"
+      ]
+     },
+     {
+      "t": "Those who enter the lasting gardens will enter with the righteous among their fathers, spouses and descendants, and angels will come in to them from every gate.",
+      "refs": [
+       "13:23"
+      ]
+     }
+    ],
+    "words": {
+     "52:21": "those who believed and whose descendants followed them in faith - We will join with them their descendants",
+     "13:23": "Gardens of perpetual residence; they will enter them with whoever were righteous among their fathers, their spouses and their descendants."
+    }
+   }
+  ]
+ },
+ {
+  "id": "provision",
+  "opening": [
+   {
+    "t": "Allah says the provision of every creature on earth is upon Him, and the Prophet (ﷺ) said no soul will die until it has received all its provision.",
+    "refs": [
+     "11:6",
+     "Sunan Ibn Majah 2144"
+    ]
+   },
+   {
+    "t": "He said to seek it with moderation, taking what is lawful and leaving what is forbidden.",
+    "refs": [
+     "Sunan Ibn Majah 2144"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Allah provides for every creature",
+    "say": [
+     {
+      "t": "Allah provides for every creature on earth, and He provides for you.",
+      "refs": [
+       "11:6",
+       "29:60"
+      ]
+     },
+     {
+      "t": "Many a creature does not carry its own provision, yet it is given.",
+      "refs": [
+       "29:60"
+      ]
+     },
+     {
+      "t": "He is the continual Provider, and He says that your provision is in the heaven.",
+      "refs": [
+       "51:58",
+       "51:22"
+      ]
+     }
+    ],
+    "words": {
+     "11:6": "there is no creature on earth but that upon Allah is its provision, and He knows its place of dwelling and place of storage.",
+     "51:58": "it is Allah who is the [continual] Provider, the firm possessor of strength.",
+     "29:60": "how many a creature carries not its [own] provision. Allah provides for it and for you.",
+     "51:22": "in the heaven is your provision and whatever you are promised."
+    }
+   },
+   {
+    "label": "Your written share will reach you",
+    "say": [
+     {
+      "t": "No soul will die until it has received all its provision, even if it is slow in coming, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sunan Ibn Majah 2144"
+      ]
+     },
+     {
+      "t": "So he said to seek it with moderation, taking what is lawful and leaving what is forbidden.",
+      "refs": [
+       "Sunan Ibn Majah 2144"
+      ]
+     },
+     {
+      "t": "It is written while a child is still in the womb.",
+      "refs": [
+       "Sahih al-Bukhari 6595"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Ibn Majah 2144": "no soul will die until it has received all its provision, even if it is slow in coming.",
+     "Sahih al-Bukhari 6595": "How much will his provisions be? What will his age be?' So all that is written while the creature is still in the mother's womb."
+    }
+   },
+   {
+    "label": "He widens and narrows it in wisdom",
+    "say": [
+     {
+      "t": "Allah gives plenty to whom He wills and less to others, and He knows and sees His servants.",
+      "refs": [
+       "17:30"
+      ]
+     },
+     {
+      "t": "If He gave them all excessive provision they would commit tyranny on earth, so He sends it down in the amount He wills.",
+      "refs": [
+       "42:27"
+      ]
+     },
+     {
+      "t": "Worldly life is only a brief enjoyment beside the Hereafter.",
+      "refs": [
+       "13:26"
+      ]
+     }
+    ],
+    "words": {
+     "17:30": "your Lord extends provision for whom He wills and restricts [it]. Indeed He is ever, concerning His servants, Acquainted and Seeing.",
+     "42:27": "if Allah had extended [excessively] provision for His servants, they would have committed tyranny throughout the earth. But He sends [it] down in an amount which He wills.",
+     "13:26": "the worldly life is not, compared to the Hereafter, except [brief] enjoyment."
+    }
+   },
+   {
+    "label": "Taqwā, trust and seeking forgiveness",
+    "say": [
+     {
+      "t": "For whoever fears Him, Allah makes a way out and provides from where he does not expect, and He is enough for whoever relies on Him.",
+      "refs": [
+       "65:2",
+       "65:3"
+      ]
+     },
+     {
+      "t": "In the Quran, a call to ask the Lord's forgiveness comes with a promise of rain, wealth, children, gardens and rivers.",
+      "refs": [
+       "71:10",
+       "71:11",
+       "71:12"
+      ]
+     }
+    ],
+    "words": {
+     "65:2": "whoever fears Allah - He will make for him a way out",
+     "65:3": "will provide for him from where he does not expect. And whoever relies upon Allah - then He is sufficient for him.",
+     "71:10": "Ask forgiveness of your Lord. Indeed, He is ever a Perpetual Forgiver.",
+     "71:11": "He will send [rain from] the sky upon you in [continuing] showers",
+     "71:12": "give you increase in wealth and children and provide for you gardens and provide for you rivers.",
+     "Jami` at-Tirmidhi 2344": "If you were to rely upon Allah with the required reliance, then He would provide for you just as a bird is provided for, it goes out in the morning empty, and returns full."
+    }
+   },
+   {
+    "label": "Working, spending and family ties",
+    "say": [
+     {
+      "t": "Allah tells people to walk the earth and eat of His provision, and to go out after the prayer and seek His bounty.",
+      "refs": [
+       "67:15",
+       "62:10"
+      ]
+     },
+     {
+      "t": "Whatever is spent in His cause, He will replace.",
+      "refs": [
+       "34:39"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said whoever wants more provision and a longer life should keep good relations with his relatives.",
+      "refs": [
+       "Sahih al-Bukhari 2067"
+      ]
+     }
+    ],
+    "words": {
+     "67:15": "It is He who made the earth tame for you - so walk among its slopes and eat of His provision",
+     "62:10": "when the prayer has been concluded, disperse within the land and seek from the bounty of Allah, and remember Allah often that you may succeed.",
+     "34:39": "whatever thing you spend [in His cause] - He will compensate it; and He is the best of providers.",
+     "Sahih al-Bukhari 2067": "whoever desires an expansion in his sustenance and age, should keep good relations with his Kith and kin."
+    }
+   }
+  ]
+ },
+ {
+  "id": "wealth-as-a-test",
+  "opening": [
+   {
+    "t": "Wealth is a trial, and having little is a trial too.",
+    "refs": [
+     "64:15",
+     "89:16"
+    ]
+   },
+   {
+    "t": "Allah says it is not wealth or children that bring people near to Him, but faith and righteous deeds.",
+    "refs": [
+     "34:37"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Wealth and children are a trial",
+    "say": [
+     {
+      "t": "Allah says that wealth and children are a trial, and that with Him is a great reward.",
+      "refs": [
+       "64:15",
+       "8:28"
+      ]
+     },
+     {
+      "t": "They are an adornment of this life, but good deeds that last are better.",
+      "refs": [
+       "18:46"
+      ]
+     },
+     {
+      "t": "He warns believers not to let them turn them from remembering Him.",
+      "refs": [
+       "63:9"
+      ]
+     }
+    ],
+    "words": {
+     "64:15": "Your wealth and your children are but a trial, and Allah has with Him a great reward.",
+     "8:28": "know that your properties and your children are but a trial and that Allah has with Him a great reward.",
+     "18:46": "Wealth and children are [but] adornment of the worldly life. But the enduring good deeds are better to your Lord for reward and better for [one's] hope.",
+     "63:9": "let not your wealth and your children divert you from remembrance of Allah. And whoever does that - then those are the losers."
+    }
+   },
+   {
+    "label": "Plenty and want are both tests",
+    "say": [
+     {
+      "t": "Allah tries people by giving them plenty and by giving them little; it is people who call the one honor and the other humiliation.",
+      "refs": [
+       "89:15",
+       "89:16"
+      ]
+     },
+     {
+      "t": "He says it is not wealth or children that bring people near to Him, but faith and righteous deeds.",
+      "refs": [
+       "34:37"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) sought refuge with Allah from the affliction of wealth and the affliction of poverty.",
+      "refs": [
+       "Sahih al-Bukhari 6368"
+      ]
+     }
+    ],
+    "words": {
+     "89:15": "when his Lord tries him and [thus] is generous to him and favors him, he says, \"My Lord has honored me.\"",
+     "89:16": "when He tries him and restricts his provision, he says, \"My Lord has humiliated me.\"",
+     "34:37": "it is not your wealth or your children that bring you nearer to Us in position, but it is [by being] one who has believed and done righteousness.",
+     "Sahih al-Bukhari 6368": "from the evil of the affliction of wealth; and I seek refuge with You from the affliction of poverty"
+    }
+   },
+   {
+    "label": "The danger in abundance",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said that the trial (fitnah) of his community is wealth.",
+      "refs": [
+       "Jami` at-Tirmidhi 2336"
+      ]
+     },
+     {
+      "t": "He did not fear poverty for his Companions, but that plenty would set them competing and turn them from good.",
+      "refs": [
+       "Sahih al-Bukhari 6425"
+      ]
+     },
+     {
+      "t": "Desire for wealth and honor, he said, harms a man's religion as much as two wolves loose among sheep.",
+      "refs": [
+       "Jami` at-Tirmidhi 2376"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 2336": "there is a fitnah for every Ummah, and the Fitnah for my Ummah is wealth.",
+     "Sahih al-Bukhari 6425": "I am not afraid that you will become poor, but I am afraid that worldly wealth will be given to you in abundance as it was given to those (nations) before you",
+     "Jami` at-Tirmidhi 2376": "Two wolves free among sheep are no more destructive to them than a man's desire for wealth and honor is to his religion."
+    }
+   },
+   {
+    "label": "The standing of the poor",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said a poor Muslim whom no one listened to was better than an earthful of men like the noble one who had passed before him.",
+      "refs": [
+       "Sahih al-Bukhari 6447"
+      ]
+     },
+     {
+      "t": "He said the poor enter Paradise five hundred years before the rich, and that people gain victory and livelihood only through the poor among them.",
+      "refs": [
+       "Jami` at-Tirmidhi 2353",
+       "Sahih al-Bukhari 2896"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6447": "This (poor man) is better than such a large number of the first type (i.e. rich men) as to fill the earth.",
+     "Jami` at-Tirmidhi 2353": "The poor are admitted into Paradise before the rich, by five hundres years, (i.e.) half a day.",
+     "Sahih al-Bukhari 2896": "You gain no victory or livelihood except through (the blessings and invocations of) the poor amongst you."
+    }
+   },
+   {
+    "label": "Good wealth and true richness",
+    "say": [
+     {
+      "t": "Wealth can be good: the Prophet (ﷺ) said someone given wealth who spends it righteously is one of two people worth wishing to be like.",
+      "refs": [
+       "Sahih al-Bukhari 73"
+      ]
+     },
+     {
+      "t": "The Quran records this advice: seek the Hereafter through what Allah has given, without forgetting your share of the world.",
+      "refs": [
+       "28:77"
+      ]
+     },
+     {
+      "t": "True wealth, the Prophet said, is contentment in the soul.",
+      "refs": [
+       "Sahih al-Bukhari 6446"
+      ]
+     }
+    ],
+    "words": {
+     "28:77": "seek, through that which Allah has given you, the home of the Hereafter; and [yet], do not forget your share of the world.",
+     "Sahih al-Bukhari 73": "Do not wish to be like anyone except in two cases. (The first is) A person, whom Allah has given wealth and he spends it righteously",
+     "Sahih al-Bukhari 6446": "Wealth is not in having many possessions, but rather (true) wealth is feeling sufficiency in the soul.",
+     "Sahih Muslim 2965": "Allah loves the servant who is God-conscious and is free from want and is hidden (from the view of people)."
+    }
+   }
+  ]
+ },
+ {
+  "id": "relief-after-hardship",
+  "opening": [
+   {
+    "t": "Allah says that with hardship comes ease, and that He does not burden a soul beyond its capacity.",
+    "refs": [
+     "94:6",
+     "2:286"
+    ]
+   },
+   {
+    "t": "When Ayyub called to Him in adversity, He answered him and removed it.",
+    "refs": [
+     "21:83",
+     "21:84"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "With hardship comes ease",
+    "say": [
+     {
+      "t": "With hardship comes ease: Allah says it twice, and He promises to bring ease after hardship.",
+      "refs": [
+       "94:5",
+       "94:6",
+       "65:7"
+      ]
+     },
+     {
+      "t": "He asks of each person only according to what He has given them.",
+      "refs": [
+       "65:7"
+      ]
+     },
+     {
+      "t": "In one narration the Prophet (ﷺ) told Ibn Abbas that relief comes with affliction.",
+      "refs": [
+       "The Forty Hadith of Imam Nawawi 19"
+      ]
+     }
+    ],
+    "words": {
+     "94:5": "For indeed, with hardship [will be] ease.",
+     "94:6": "Indeed, with hardship [will be] ease.",
+     "65:7": "Allah does not charge a soul except [according to] what He has given it. Allah will bring about, after hardship, ease.",
+     "The Forty Hadith of Imam Nawawi 19": "victory comes with patience, relief with affliction, and hardship with ease"
+    }
+   },
+   {
+    "label": "No soul burdened beyond its strength",
+    "say": [
+     {
+      "t": "Allah does not burden a soul beyond its capacity, and no one will be wronged.",
+      "refs": [
+       "2:286",
+       "23:62"
+      ]
+     },
+     {
+      "t": "One of these verses holds a prayer: \"Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us.\"",
+      "refs": [
+       "2:286"
+      ]
+     }
+    ],
+    "words": {
+     "2:286": "Allah does not charge a soul except [with that within] its capacity.",
+     "23:62": "We charge no soul except [with that within] its capacity, and with Us is a record which speaks with truth; and they will not be wronged."
+    }
+   },
+   {
+    "label": "A way out for the mindful",
+    "say": [
+     {
+      "t": "For whoever fears Allah, He will make a way out, and will provide for him from where he does not expect.",
+      "refs": [
+       "65:2",
+       "65:3"
+      ]
+     },
+     {
+      "t": "He is enough for whoever relies on Him, and has set a measure for everything.",
+      "refs": [
+       "65:3"
+      ]
+     }
+    ],
+    "words": {
+     "65:2": "whoever fears Allah - He will make for him a way out",
+     "65:3": "will provide for him from where he does not expect. And whoever relies upon Allah - then He is sufficient for him."
+    }
+   },
+   {
+    "label": "Relief that came to the prophets",
+    "say": [
+     {
+      "t": "Ayyub called to Allah in adversity, and He removed it and gave back his family.",
+      "refs": [
+       "21:83",
+       "21:84"
+      ]
+     },
+     {
+      "t": "The man of the fish called out in the darknesses, and He saved him from his distress.",
+      "refs": [
+       "21:87",
+       "21:88"
+      ]
+     },
+     {
+      "t": "When a messenger and those with him were shaken and asked when Allah's help would come, the verse answers that it is near.",
+      "refs": [
+       "2:214"
+      ]
+     }
+    ],
+    "words": {
+     "21:83": "Indeed, adversity has touched me, and you are the Most Merciful of the merciful.",
+     "21:84": "So We responded to him and removed what afflicted him of adversity.",
+     "21:87": "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.",
+     "21:88": "So We responded to him and saved him from the distress. And thus do We save the believers.",
+     "2:214": "\"When is the help of Allah?\" Unquestionably, the help of Allah is near.",
+     "12:110": "when the messengers despaired and were certain that they had been denied, there came to them Our victory, and whoever We willed was saved."
+    }
+   },
+   {
+    "label": "Words for a time of distress",
+    "say": [
+     {
+      "t": "In times of trouble the Prophet (ﷺ) used to say, \"There is no god but Allah, the Great, the Tolerant.\"",
+      "refs": [
+       "Sahih Muslim 2730a"
+      ]
+     },
+     {
+      "t": "He said Allah responds to any Muslim who calls on Him with the words of Yunus: \"There is none worthy of worship except You, Glory to You, Indeed, I have been of the transgressors.\"",
+      "refs": [
+       "Jami` at-Tirmidhi 3505"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2730a": "There is no god but Allah, the Great, the Tolerant, there is no god but Allah, the Lord of the Magnificent Throne",
+     "Jami` at-Tirmidhi 3505": "no Muslim man supplicates with it for anything, ever, except Allah responds to him."
+    }
+   }
+  ]
+ },
+ {
+  "id": "low-faith",
+  "opening": [
+   {
+    "t": "Even the Prophet's (ﷺ) Companions felt their hearts change when family and work took over.",
+    "refs": [
+     "Sahih Muslim 2750a"
+    ]
+   },
+   {
+    "t": "Allah says He is near and answers those who call on Him, and that hearts find rest in remembering Him.",
+    "refs": [
+     "2:186",
+     "13:28"
+    ]
+   },
+   {
+    "t": "Whoever comes to Him walking, He goes to running.",
+    "refs": [
+     "Sahih al-Bukhari 7405"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Take a step and Allah comes nearer",
+    "say": [
+     {
+      "t": "Allah says that He is near and answers whoever calls on Him.",
+      "refs": [
+       "2:186"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told us Allah's words: whoever comes to Him walking, He goes to running.",
+      "refs": [
+       "Sahih al-Bukhari 7405"
+      ]
+     },
+     {
+      "t": "What He loves most is what He has made a duty, and extra deeds keep bringing a person closer until He loves them.",
+      "refs": [
+       "Sahih al-Bukhari 6502"
+      ]
+     }
+    ],
+    "words": {
+     "2:186": "indeed I am near. I respond to the invocation of the supplicant when he calls upon Me.",
+     "29:69": "those who strive for Us - We will surely guide them to Our ways.",
+     "Sahih al-Bukhari 7405": "if he comes to Me walking, I go to him running.",
+     "Sahih al-Bukhari 6502": "My slave keeps on coming closer to Me through performing Nawafil (praying or doing extra deeds besides what is obligatory) till I love him"
+    }
+   },
+   {
+    "label": "Faith rises and falls",
+    "say": [
+     {
+      "t": "The Companions knew this too.",
+      "refs": [
+       "Sahih Muslim 2750a"
+      ]
+     },
+     {
+      "t": "Hanzalah feared he was a hypocrite, because thoughts of Paradise and Hell slipped away once he was busy with family and work, and Abu Bakr felt the same.",
+      "refs": [
+       "Sahih Muslim 2750a"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told him there is a time for each.",
+      "refs": [
+       "Sahih Muslim 2750a"
+      ]
+     },
+     {
+      "t": "Allah says His verses increase the believers in faith.",
+      "refs": [
+       "8:2",
+       "9:124"
+      ]
+     }
+    ],
+    "words": {
+     "8:2": "when His verses are recited to them, it increases them in faith",
+     "9:124": "As for those who believed, it has increased them in faith, while they are rejoicing.",
+     "Sahih Muslim 2750a": "time should be devoted (to the worldly affairs) and time (should be devoted to prayer and meditation).",
+     "Jami` at-Tirmidhi 2453": "Indeed for everything there is a zeal, and for every zeal there is a slackening."
+    }
+   },
+   {
+    "label": "Asking Allah to keep the heart firm",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) would often ask the Changer of hearts to make his heart firm in His religion.",
+      "refs": [
+       "Jami` at-Tirmidhi 2140"
+      ]
+     },
+     {
+      "t": "Hearts, he said, are between two of Allah's fingers, and He changes them as He wills.",
+      "refs": [
+       "Jami` at-Tirmidhi 2140",
+       "Sahih Muslim 2655"
+      ]
+     },
+     {
+      "t": "The Quran has a prayer for this too, asking Allah not to let our hearts stray after guiding us.",
+      "refs": [
+       "3:8"
+      ]
+     }
+    ],
+    "words": {
+     "3:8": "Our Lord, let not our hearts deviate after You have guided us and grant us from Yourself mercy.",
+     "Sahih Muslim 2655": "O Allah, the Turner of the hearts, turn our hearts to Thine obedience.",
+     "Jami` at-Tirmidhi 2140": "O Changer of the Hearts! Strengthen my heart upon Your Religion."
+    }
+   },
+   {
+    "label": "Hearts called back to Allah",
+    "say": [
+     {
+      "t": "Allah tells those who have wronged themselves not to despair of His mercy, for He forgives all sins.",
+      "refs": [
+       "39:53"
+      ]
+     },
+     {
+      "t": "Hearts find rest in remembering Him, He says.",
+      "refs": [
+       "13:28"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said Allah is more pleased with His servant's repentance than one of you is on finding a camel lost in the desert.",
+      "refs": [
+       "Sahih al-Bukhari 6309"
+      ]
+     }
+    ],
+    "words": {
+     "57:16": "Has the time not come for those who have believed that their hearts should become humbly submissive at the remembrance of Allah and what has come down of the truth?",
+     "13:28": "Unquestionably, by the remembrance of Allah hearts are assured.",
+     "39:53": "do not despair of the mercy of Allah. Indeed, Allah forgives all sins. Indeed, it is He who is the Forgiving, the Merciful.",
+     "Sahih al-Bukhari 6309": "Allah is more pleased with the repentance of His slave than anyone of you is pleased with finding his camel which he had lost in the desert."
+    }
+   }
+  ]
+ },
+ {
+  "id": "softening-the-heart",
+  "opening": [
+   {
+    "t": "The Quran softens hearts: those who fear their Lord shiver at it, then their hearts relax at the remembrance of Allah.",
+    "refs": [
+     "39:23"
+    ]
+   },
+   {
+    "t": "The Prophet (ﷺ) also said to remember death often, and to visit graves as a reminder of the Hereafter.",
+    "refs": [
+     "Jami` at-Tirmidhi 2307",
+     "Jami` at-Tirmidhi 1054"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The Quran softens hearts",
+    "say": [
+     {
+      "t": "The Quran softens hearts: those who fear their Lord shiver at it, then their skins and hearts relax at the remembrance of Allah.",
+      "refs": [
+       "39:23"
+      ]
+     },
+     {
+      "t": "Some weep when they hear it and recognize the truth, and it makes them more humble.",
+      "refs": [
+       "5:83",
+       "17:109"
+      ]
+     },
+     {
+      "t": "Allah asks whether the time has not come for believers' hearts to be humbled.",
+      "refs": [
+       "57:16"
+      ]
+     }
+    ],
+    "words": {
+     "39:23": "The skins shiver therefrom of those who fear their Lord; then their skins and their hearts relax at the remembrance of Allah.",
+     "57:16": "Has the time not come for those who have believed that their hearts should become humbly submissive at the remembrance of Allah and what has come down of the truth?",
+     "59:21": "If We had sent down this Qur'an upon a mountain, you would have seen it humbled and coming apart from fear of Allah.",
+     "5:83": "you see their eyes overflowing with tears because of what they have recognized of the truth.",
+     "17:109": "they fall upon their faces weeping, and the Qur'an increases them in humble submission."
+    }
+   },
+   {
+    "label": "Remembering death and visiting graves",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said to remember death often, and that the wisest believers are those who remember it most and prepare for it best.",
+      "refs": [
+       "Jami` at-Tirmidhi 2307",
+       "Sunan Ibn Majah 4259"
+      ]
+     },
+     {
+      "t": "He had once forbidden visiting graves, then told people to visit them as a reminder of the Hereafter.",
+      "refs": [
+       "Jami` at-Tirmidhi 1054"
+      ]
+     },
+     {
+      "t": "Most scholars only dislike this for women; the stronger view is that they do not go, because he cursed women who do.",
+      "refs": [
+       "Jami` at-Tirmidhi 1056"
+      ],
+      "src": [
+       "8198",
+       "127"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 2307": "\"Increase in remembrance of the severer of pleasures.\" Meaning death.",
+     "Sunan Ibn Majah 4259": "The one who remembers death the most and is best in preparing for it. Those are the wisest.",
+     "Jami` at-Tirmidhi 1054": "I had prohibited you from visiting the graves. But Muhammad was permitted to visit the grave of his mother: so visit them, for they will remind you of the Hereafter.",
+     "Jami` at-Tirmidhi 1056": "the Messenger of Allah cursed the women who visit the graves"
+    }
+   },
+   {
+    "label": "Weeping from awe of Allah",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said the Fire will not touch an eye that wept from the fear of Allah.",
+      "refs": [
+       "Jami` at-Tirmidhi 1639"
+      ]
+     },
+     {
+      "t": "Among seven whom Allah will shade, on the Day when there is no shade but His, is a person who remembers Him in private and whose eyes flood with tears.",
+      "refs": [
+       "Sahih al-Bukhari 660"
+      ]
+     }
+    ],
+    "words": {
+     "Jami` at-Tirmidhi 1639": "There are two eyes that shall not be touched by the Fire: An eye that wept from the fear of Allah",
+     "Sahih al-Bukhari 6485": "If you knew that which I know you would laugh little and weep much.",
+     "Sahih al-Bukhari 660": "a person who remembers Allah in seclusion and his eyes are then flooded with tears."
+    }
+   },
+   {
+    "label": "Remembrance and a prayer for the heart",
+    "say": [
+     {
+      "t": "Hearts find rest in the remembrance of Allah.",
+      "refs": [
+       "13:28"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) used to ask Allah to give his soul righteousness and purify it, and sought refuge with Him from a heart that does not fear Him.",
+      "refs": [
+       "Sahih Muslim 2722"
+      ]
+     }
+    ],
+    "words": {
+     "13:28": "Unquestionably, by the remembrance of Allah hearts are assured.",
+     "Sahih Muslim 2722": "grant to my soul the sense of righteousness and purify it, for Thou art the Best Purifier thereof."
+    }
+   },
+   {
+    "label": "What deadens the heart",
+    "say": [
+     {
+      "t": "Laughing a lot deadens the heart, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sunan Ibn Majah 4193"
+      ]
+     },
+     {
+      "t": "Allah warns those whose hearts are hardened against remembering Him, and contrasts them with one whose breast He opened to Islam, who has light from his Lord.",
+      "refs": [
+       "39:22"
+      ]
+     }
+    ],
+    "words": {
+     "39:22": "woe to those whose hearts are hardened against the remembrance of Allah.",
+     "Sunan Ibn Majah 4193": "Do not laugh a lot, for laughing a lot deadens the heart."
+    }
+   }
+  ]
+ },
+ {
+  "id": "sins-and-their-effects",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said a sin leaves a black spot on the heart, and stopping, seeking forgiveness and repenting polishes it clean.",
+    "refs": [
+     "Jami` at-Tirmidhi 3334"
+    ]
+   },
+   {
+    "t": "Allah says good deeds do away with misdeeds, and He tells those who wronged themselves not to despair of His mercy.",
+    "refs": [
+     "11:114",
+     "39:53"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The stain sin leaves on the heart",
+    "say": [
+     {
+      "t": "A sin puts a black spot on the heart, the Prophet (ﷺ) said, and going back to it makes the spot grow until it covers the heart.",
+      "refs": [
+       "Jami` at-Tirmidhi 3334"
+      ]
+     },
+     {
+      "t": "When the person stops, seeks forgiveness and repents, the heart is polished clean.",
+      "refs": [
+       "Jami` at-Tirmidhi 3334"
+      ]
+     },
+     {
+      "t": "Allah says of some that the stain of what they earned has covered their hearts.",
+      "refs": [
+       "83:14"
+      ]
+     }
+    ],
+    "words": {
+     "83:14": "Rather, the stain has covered their hearts of that which they were earning.",
+     "Jami` at-Tirmidhi 3334": "When he refrains from it, seeks forgiveness and repents, his heart is polished clean."
+    }
+   },
+   {
+    "label": "What our hands have earned",
+    "say": [
+     {
+      "t": "Allah says that whatever disaster strikes you is for what your hands have earned, and that He pardons much.",
+      "refs": [
+       "42:30"
+      ]
+     },
+     {
+      "t": "He lets people taste part of what they did, so that perhaps they will return to what is right.",
+      "refs": [
+       "30:41"
+      ]
+     },
+     {
+      "t": "Scholars explain that hardship can also be a test that raises a person, as with the prophets.",
+      "refs": [],
+      "src": [
+       "112905"
+      ]
+     }
+    ],
+    "words": {
+     "42:30": "And whatever strikes you of disaster - it is for what your hands have earned; but He pardons much.",
+     "30:41": "so He may let them taste part of [the consequence of] what they have done that perhaps they will return [to righteousness].",
+     "4:79": "What comes to you of good is from Allah, but what comes to you of evil, [O man], is from yourself."
+    }
+   },
+   {
+    "label": "Taking sins lightly",
+    "say": [
+     {
+      "t": "A sin that seems tiny still matters: Anas said the Companions counted such sins as destructive in the Prophet's lifetime.",
+      "refs": [
+       "Sahih al-Bukhari 6492"
+      ]
+     },
+     {
+      "t": "Ibn Masud said a believer sees his sins as if he sat under a mountain that might fall on him.",
+      "refs": [
+       "Sahih al-Bukhari 6308"
+      ]
+     },
+     {
+      "t": "He also narrated from the Prophet (ﷺ) how pleased Allah is when His slave repents.",
+      "refs": [
+       "Sahih al-Bukhari 6308"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6308": "A believer sees his sins as if he were sitting under a mountain which, he is afraid, may fall on him",
+     "Sahih al-Bukhari 6492": "we used to consider those (very deeds) during the life-time of the Prophet (ﷺ) as destructive sins."
+    }
+   },
+   {
+    "label": "A good deed after a bad one",
+    "say": [
+     {
+      "t": "Good deeds wipe out bad ones: Allah says so, and the Prophet (ﷺ) said to follow an evil deed with a good one.",
+      "refs": [
+       "11:114",
+       "Jami` at-Tirmidhi 1987"
+      ]
+     },
+     {
+      "t": "When a man who had wrongly kissed a woman asked if the verse was for him, the Prophet answered that it was for all his followers.",
+      "refs": [
+       "Sahih al-Bukhari 526"
+      ]
+     },
+     {
+      "t": "Scholars mostly say major sins also need repentance.",
+      "refs": [],
+      "src": [
+       "34359"
+      ]
+     }
+    ],
+    "words": {
+     "11:114": "Indeed, good deeds do away with misdeeds. That is a reminder for those who remember.",
+     "Jami` at-Tirmidhi 1987": "follow an evil deed with a good one to wipe it out, and treat the people with good behavior.",
+     "Sahih al-Bukhari 526": "The man asked Allah's Messenger (ﷺ), \"Is it for me?\" He said, \"It is for all my followers.\""
+    }
+   },
+   {
+    "label": "Repentance and forgiveness after sin",
+    "say": [
+     {
+      "t": "After a sin, remember Allah, ask His forgiveness and do not knowingly persist in it: He promises such people forgiveness and gardens.",
+      "refs": [
+       "3:135",
+       "3:136"
+      ]
+     },
+     {
+      "t": "He tells those who wronged themselves not to despair of His mercy, for He forgives all sins.",
+      "refs": [
+       "39:53"
+      ]
+     },
+     {
+      "t": "For those who repent, believe and do righteous work, He replaces their evil deeds with good.",
+      "refs": [
+       "25:70"
+      ]
+     }
+    ],
+    "words": {
+     "3:135": "when they commit an immorality or wrong themselves [by transgression], remember Allah and seek forgiveness for their sins - and who can forgive sins except Allah?",
+     "3:136": "Those - their reward is forgiveness from their Lord and gardens beneath which rivers flow [in Paradise], wherein they will abide eternally",
+     "39:53": "do not despair of the mercy of Allah. Indeed, Allah forgives all sins. Indeed, it is He who is the Forgiving, the Merciful.",
+     "25:70": "Except for those who repent, believe and do righteous work. For them Allah will replace their evil deeds with good.",
+     "Sahih Muslim 2749": "He would replace (you by) those people who would commit sin and seek forgiveness from Allah, and He would have pardoned them."
+    }
+   }
+  ]
+ },
+ {
+  "id": "whispers-of-satan",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said Allah forgives what whispers in the hearts of his followers, unless they act on it or speak it.",
+    "refs": [
+     "Sahih al-Bukhari 2528"
+    ]
+   },
+   {
+    "t": "When Companions told him of thoughts too grave to voice, he called that clear faith.",
+    "refs": [
+     "Sahih Muslim 132a"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Seeking refuge from the whisperer",
+    "say": [
+     {
+      "t": "When a whisper from Satan comes, seek refuge in Allah, for He hears and knows.",
+      "refs": [
+       "7:200"
+      ]
+     },
+     {
+      "t": "Those who fear Allah remember Him when it touches them, and at once they have insight.",
+      "refs": [
+       "7:201"
+      ]
+     },
+     {
+      "t": "Allah gives us words for it, asking the Lord of mankind for refuge from the one who whispers into people's hearts.",
+      "refs": [
+       "114:1",
+       "114:4",
+       "114:5"
+      ]
+     }
+    ],
+    "words": {
+     "7:200": "And if an evil suggestion comes to you from Satan, then seek refuge in Allah. Indeed, He is Hearing and Knowing.",
+     "7:201": "when an impulse touches them from Satan, they remember [Him] and at once they have insight.",
+     "114:1": "I seek refuge in the Lord of mankind",
+     "114:4": "From the evil of the retreating whisperer",
+     "114:5": "Who whispers [evil] into the breasts of mankind",
+     "23:97": "My Lord, I seek refuge in You from the incitements of the devils"
+    }
+   },
+   {
+    "label": "When a doubt about Allah comes",
+    "say": [
+     {
+      "t": "If the thought \"Who created your Lord?\" comes, seek refuge with Allah, let it go, and say, \"I affirm my faith in Allah,\" the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 3276",
+       "Sahih Muslim 134a"
+      ]
+     },
+     {
+      "t": "When a man could not speak of what he found in his heart, Ibn Abbas said no one could escape that, and gave him words about Allah to say.",
+      "refs": [
+       "Sunan Abi Dawud 5110"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 3276": "So, when he inspires such a question, one should seek refuge with Allah and give up such thoughts.",
+     "Sahih Muslim 134a": "He who found himself confronted with such a situation should say: I affirm my faith in Allah.",
+     "Sunan Abi Dawud 5110": "If you find something in your heart, say: He is the first and the Last, the Evident and the Immanent, and He has full knowledge of all things."
+    }
+   },
+   {
+    "label": "Hating the thought is clear faith",
+    "say": [
+     {
+      "t": "Thoughts you find too terrible to say are not a sign that faith is gone: when Companions spoke of them, the Prophet (ﷺ) said, \"That is the faith manifest.\"",
+      "refs": [
+       "Sahih Muslim 132a"
+      ]
+     },
+     {
+      "t": "When a man told of thoughts that one would rather turn to charcoal than voice, he praised Allah for reducing the devil's scheme to mere prompting.",
+      "refs": [
+       "Sunan Abi Dawud 5112"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 132a": "every one of us considers it too grave to express. He (the Holy Prophet) said: Do you really perceive it? They said: Yes. Upon this he remarked: That is the faith manifest.",
+     "Sunan Abi Dawud 5112": "Praise be to Allah Who has reduced the guile of the devil to evil prompting."
+    }
+   },
+   {
+    "label": "Thoughts not acted on are forgiven",
+    "say": [
+     {
+      "t": "A whisper in the heart is forgiven, unless the person acts on it or speaks it.",
+      "refs": [
+       "Sahih al-Bukhari 2528"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said he had asked Allah for this for his followers, and Allah accepted.",
+      "refs": [
+       "Sahih al-Bukhari 2528"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2528": "Allah has accepted my invocation to forgive what whispers in the hearts of my followers, unless they put it to action or utter it."
+    }
+   },
+   {
+    "label": "Whispering in prayer and purity",
+    "say": [
+     {
+      "t": "If you only imagine that you passed wind in prayer, do not leave it unless you hear a sound or smell something, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 137"
+      ]
+     },
+     {
+      "t": "When the devil disturbs your prayer, he said, seek refuge with Allah and spit three times to your left; the man who did so said Allah took it away.",
+      "refs": [
+       "Sahih Muslim 2203a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2203a": "when you perceive its effect, seek refuge with Allah from it and spit three times to your left. I did that and Allah dispelled that from me.",
+     "Sahih al-Bukhari 137": "He should not leave his prayers unless he hears sound or smells something.",
+     "Sahih al-Bukhari 608": "he whispers into the heart of the person (to divert his attention from his prayer) and makes him remember things which he does not recall to his mind before the prayer"
+    }
+   }
+  ]
+ },
+ {
+  "id": "desires-and-the-self",
+  "opening": [
+   {
+    "t": "Allah says Paradise will be the refuge of whoever feared his Lord and held the soul back from wrongful desire.",
+    "refs": [
+     "79:40",
+     "79:41"
+    ]
+   },
+   {
+    "t": "He promises to guide those who strive for Him.",
+    "refs": [
+     "29:69"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The soul and its pull",
+    "say": [
+     {
+      "t": "The Quran quotes a speaker who says the soul keeps urging evil, except those on whom Allah has mercy.",
+      "refs": [
+       "12:53"
+      ]
+     },
+     {
+      "t": "Allah inspired the soul to know its wickedness and its righteousness, and says that whoever purifies it has succeeded and whoever corrupts it has failed.",
+      "refs": [
+       "91:8",
+       "91:9",
+       "91:10"
+      ]
+     }
+    ],
+    "words": {
+     "12:53": "Indeed, the soul is a persistent enjoiner of evil, except those upon which my Lord has mercy. Indeed, my Lord is Forgiving and Merciful.",
+     "91:7": "And [by] the soul and He who proportioned it",
+     "91:8": "And inspired it [with discernment of] its wickedness and its righteousness",
+     "91:9": "He has succeeded who purifies it",
+     "91:10": "And he has failed who instills it [with corruption]."
+    }
+   },
+   {
+    "label": "Paradise is surrounded by hardships",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said the Fire is surrounded by desires and passions, while Paradise is surrounded by things people dislike.",
+      "refs": [
+       "Sahih al-Bukhari 6487"
+      ]
+     },
+     {
+      "t": "Allah says Paradise will be the refuge of one who feared his Lord and held the soul back from unlawful inclination.",
+      "refs": [
+       "79:40",
+       "79:41"
+      ]
+     }
+    ],
+    "words": {
+     "79:40": "he who feared the position of his Lord and prevented the soul from [unlawful] inclination",
+     "79:41": "Then indeed, Paradise will be [his] refuge.",
+     "Sahih al-Bukhari 6487": "The (Hell) Fire is surrounded by all kinds of desires and passions, while Paradise is surrounded by all kinds of disliked undesirable things.",
+     "Sunan Abi Dawud 4744": "By Thy might, no one who hears of it will fail to enter it. He then surrounded it with disagreeable things"
+    }
+   },
+   {
+    "label": "Following one's desires",
+    "say": [
+     {
+      "t": "Allah says no one is more astray than a person who follows desire without guidance from Him.",
+      "refs": [
+       "28:50"
+      ]
+     },
+     {
+      "t": "He warns of one who has taken his own desire as his god, and He told Dawud not to follow desire, as it would lead him away from the way of Allah.",
+      "refs": [
+       "45:23",
+       "38:26"
+      ]
+     }
+    ],
+    "words": {
+     "45:23": "Have you seen he who has taken as his god his [own] desire, and Allah has sent him astray due to knowledge",
+     "28:50": "And who is more astray than one who follows his desire without guidance from Allah?",
+     "38:26": "do not follow [your own] desire, as it will lead you astray from the way of Allah.",
+     "18:28": "do not obey one whose heart We have made heedless of Our remembrance and who follows his desire and whose affair is ever [in] neglect."
+    }
+   },
+   {
+    "label": "Striving against the self",
+    "say": [
+     {
+      "t": "Struggling with yourself is a true striving: the Prophet (ﷺ) said the mujahid is one who strives against his own soul, and the strong person is one who controls himself in anger.",
+      "refs": [
+       "Jami` at-Tirmidhi 1621",
+       "Sahih al-Bukhari 6114"
+      ]
+     },
+     {
+      "t": "Allah promises to guide those who strive for Him to His ways.",
+      "refs": [
+       "29:69"
+      ]
+     }
+    ],
+    "words": {
+     "29:69": "And those who strive for Us - We will surely guide them to Our ways.",
+     "Jami` at-Tirmidhi 1621": "The Mujahid is one who strives against his own soul.",
+     "Sahih al-Bukhari 6114": "The strong is not the one who overcomes the people by his strength, but the strong is the one who controls himself while in anger."
+    }
+   },
+   {
+    "label": "Help against temptation",
+    "say": [
+     {
+      "t": "When temptation came, Yusuf sought refuge in Allah and asked Him to turn it away, or he might give in.",
+      "refs": [
+       "12:23",
+       "12:33"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told young people to marry if they are able, and if not to fast, because fasting lessens desire.",
+      "refs": [
+       "Sahih al-Bukhari 5066"
+      ]
+     },
+     {
+      "t": "He guaranteed Paradise to whoever guards the tongue and the private parts.",
+      "refs": [
+       "Sahih al-Bukhari 6474"
+      ]
+     }
+    ],
+    "words": {
+     "12:23": "She closed the doors and said, \"Come, you.\" He said, \"[I seek] the refuge of Allah.",
+     "12:33": "My Lord, prison is more to my liking than that to which they invite me.",
+     "Sahih al-Bukhari 5066": "Whoever among you can marry, should marry, because it helps him lower his gaze and guard his modesty",
+     "Sahih al-Bukhari 6474": "Whoever can guarantee (the chastity of) what is between his two jaw-bones and what is between his two legs (i.e. his tongue and his private parts), I guarantee Paradise for him."
+    }
+   }
+  ]
+ },
+ {
+  "id": "comparing-with-others",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said to look at those who have less than you, so that you do not belittle Allah's favors.",
+    "refs": [
+     "Sahih Muslim 2963c"
+    ]
+   },
+   {
+    "t": "He said Allah looks at your heart and deeds, not at your face and wealth.",
+    "refs": [
+     "Sahih Muslim 2564c"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Look at those below you",
+    "say": [
+     {
+      "t": "When someone is ahead of you in wealth or looks, look also at someone who has less, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 6490"
+      ]
+     },
+     {
+      "t": "He said this makes it less likely that you will belittle the favors Allah has given.",
+      "refs": [
+       "Sahih Muslim 2963c"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2963c": "Look at those who stand at a lower level than you but don't look at those who stand at a higher level than you",
+     "Sahih al-Bukhari 6490": "If anyone of you looked at a person who was made superior to him in property and (in good) appearance, then he should also look at the one who is inferior to him."
+    }
+   },
+   {
+    "label": "Do not wish for what others have",
+    "say": [
+     {
+      "t": "Do not wish for what Allah has given others above you, He says; ask Him for His bounty instead.",
+      "refs": [
+       "4:32"
+      ]
+     },
+     {
+      "t": "What some enjoy is the splendor of this life, by which He tests them, and your Lord's provision is better and more lasting.",
+      "refs": [
+       "20:131"
+      ]
+     },
+     {
+      "t": "It is He who shared out people's livelihood and raised some above others.",
+      "refs": [
+       "43:32"
+      ]
+     }
+    ],
+    "words": {
+     "4:32": "And do not wish for that by which Allah has made some of you exceed others.",
+     "20:131": "the splendor of worldly life by which We test them. And the provision of your Lord is better and more enduring.",
+     "15:88": "Do not extend your eyes toward that by which We have given enjoyment to [certain] categories of the disbelievers, and do not grieve over them.",
+     "43:32": "It is We who have apportioned among them their livelihood in the life of this world",
+     "17:21": "Look how We have favored [in provision] some of them over others. But the Hereafter is greater in degrees [of difference] and greater in distinction."
+    }
+   },
+   {
+    "label": "Those who wished for Qārūn's wealth",
+    "say": [
+     {
+      "t": "People who wished they had Qarun's wealth said the very next day that only Allah's favor had kept them from being swallowed up.",
+      "refs": [
+       "28:79",
+       "28:82"
+      ]
+     },
+     {
+      "t": "Those who had been given knowledge had already told them that Allah's reward is better for whoever believes and does good.",
+      "refs": [
+       "28:80"
+      ]
+     }
+    ],
+    "words": {
+     "28:79": "Those who desired the worldly life said, \"Oh, would that we had like what was given to Qarun.",
+     "28:80": "The reward of Allah is better for he who believes and does righteousness. And none are granted it except the patient.",
+     "28:82": "If not that Allah had conferred favor on us, He would have caused it to swallow us."
+    }
+   },
+   {
+    "label": "What counts with Allah",
+    "say": [
+     {
+      "t": "Faces and wealth are not what Allah looks at: the Prophet (ﷺ) said He looks at your heart and your deeds.",
+      "refs": [
+       "Sahih Muslim 2564c"
+      ]
+     },
+     {
+      "t": "Wish to be like only two people, he said: one who spends wealth rightly, and one who acts on wisdom and teaches it.",
+      "refs": [
+       "Sahih al-Bukhari 73"
+      ]
+     },
+     {
+      "t": "Allah says the most noble of you is the most righteous.",
+      "refs": [
+       "49:13"
+      ]
+     }
+    ],
+    "words": {
+     "49:13": "Indeed, the most noble of you in the sight of Allah is the most righteous of you.",
+     "Sahih Muslim 2564c": "Verily Allah does not look to your faces and your wealth but He looks to your heart and to your deeds.",
+     "Sahih al-Bukhari 73": "Do not wish to be like anyone except in two cases. (The first is) A person, whom Allah has given wealth and he spends it righteously"
+    }
+   },
+   {
+    "label": "Being rich with what you have",
+    "say": [
+     {
+      "t": "True wealth is a soul that feels it has enough, not many possessions, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 6446"
+      ]
+     },
+     {
+      "t": "Whoever wakes safe at home, healthy and with food for the day is as if the world had been gathered for him.",
+      "refs": [
+       "Jami` at-Tirmidhi 2346"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6446": "Wealth is not in having many possessions, but rather (true) wealth is feeling sufficiency in the soul.",
+     "Jami` at-Tirmidhi 2346": "Whoever among you wakes up in the morning secured in his dwelling, healthy in his body, having his food for the day, then it is as if the world has been gathered for him.",
+     "Sahih Muslim 1054": "He Is successful who has accepted Islam, who has been provided with sufficient for his want and been made contented by Allah with what He has given him."
+    }
+   }
+  ]
+ },
+ {
+  "id": "self-harm-and-despair",
+  "opening": [
+   {
+    "t": "Allah says He is ever Merciful to you, and in the same verse He tells you not to kill yourselves.",
+    "refs": [
+     "4:29"
+    ]
+   },
+   {
+    "t": "He promises that with hardship there will be ease.",
+    "refs": [
+     "94:5",
+     "94:6"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Allah is merciful to you",
+    "say": [
+     {
+      "t": "Allah does not want you to end your life: He says, \"do not kill yourselves,\" and that He is ever Merciful to you.",
+      "refs": [
+       "4:29"
+      ]
+     },
+     {
+      "t": "He wants to lighten your difficulties.",
+      "refs": [
+       "4:28"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) pointed to a nursing mother and said Allah is more merciful to His slaves than she is to her son.",
+      "refs": [
+       "Sahih al-Bukhari 5999"
+      ]
+     }
+    ],
+    "words": {
+     "4:29": "And do not kill yourselves [or one another]. Indeed, Allah is to you ever Merciful.",
+     "4:28": "And Allah wants to lighten for you [your difficulties]; and mankind was created weak.",
+     "39:53": "do not despair of the mercy of Allah. Indeed, Allah forgives all sins. Indeed, it is He who is the Forgiving, the Merciful.",
+     "Sahih al-Bukhari 5999": "Allah is more merciful to His slaves than this lady to her son.",
+     "Sahih al-Bukhari 3194": "My Mercy overpowers My Anger."
+    }
+   },
+   {
+    "label": "The worth of your life",
+    "say": [
+     {
+      "t": "Your life has worth: Allah says He has honored the children of Adam.",
+      "refs": [
+       "17:70"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told us not to wish or ask for death, because a good person may do more good, and one who did wrong may stop and repent.",
+      "refs": [
+       "Sahih Muslim 2682",
+       "Sahih al-Bukhari 7235"
+      ]
+     },
+     {
+      "t": "He said the life of a believer is prolonged only for goodness.",
+      "refs": [
+       "Sahih Muslim 2682"
+      ]
+     }
+    ],
+    "words": {
+     "17:70": "And We have certainly honored the children of Adam and carried them on the land and sea and provided for them of the good things",
+     "95:4": "We have certainly created man in the best of stature",
+     "Sahih Muslim 2682": "the life of a believer is not prolonged but for goodness.",
+     "Jami` at-Tirmidhi 2329": "Who is the best of the people?\" He said: \"He whose life is long and his deeds are good.",
+     "Sahih al-Bukhari 7235": "None of you should long for death, for if he is a good man, he may increase his good deeds, and if he is an evil-doer, he may stop the evil deeds and repent."
+    }
+   },
+   {
+    "label": "Your Lord has not left you",
+    "say": [
+     {
+      "t": "Allah told His Prophet (ﷺ), \"Your Lord has not taken leave of you,\" and promised to give to him until he was satisfied.",
+      "refs": [
+       "93:3",
+       "93:5"
+      ]
+     },
+     {
+      "t": "Maryam was told, \"Do not grieve,\" because her Lord had provided a stream beneath her.",
+      "refs": [
+       "19:24"
+      ]
+     }
+    ],
+    "words": {
+     "93:3": "Your Lord has not taken leave of you, [O Muhammad], nor has He detested [you].",
+     "93:5": "And your Lord is going to give you, and you will be satisfied.",
+     "19:24": "Do not grieve; your Lord has provided beneath you a stream."
+    }
+   },
+   {
+    "label": "This hardship will ease",
+    "say": [
+     {
+      "t": "Allah promises it twice: with hardship there will be ease.",
+      "refs": [
+       "94:5",
+       "94:6"
+      ]
+     },
+     {
+      "t": "He asks no more of a soul than it is able to do.",
+      "refs": [
+       "2:286"
+      ]
+     },
+     {
+      "t": "The man of the fish, the prophet Yunus, called to Him from the darknesses, and Allah saved him from the distress, as He saves the believers.",
+      "refs": [
+       "21:87",
+       "21:88"
+      ]
+     }
+    ],
+    "words": {
+     "94:5": "For indeed, with hardship [will be] ease.",
+     "94:6": "Indeed, with hardship [will be] ease.",
+     "2:286": "Allah does not charge a soul except [with that within] its capacity.",
+     "21:87": "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.",
+     "21:88": "So We responded to him and saved him from the distress. And thus do We save the believers."
+    }
+   }
+  ]
+ },
+ {
+  "id": "loneliness",
+  "opening": [
+   {
+    "t": "Allah says He is near and answers the one who calls on Him, and that He is with you wherever you are.",
+    "refs": [
+     "2:186",
+     "57:4"
+    ]
+   },
+   {
+    "t": "\"So remember Me; I will remember you,\" He says.",
+    "refs": [
+     "2:152"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Your Lord has not forsaken you",
+    "say": [
+     {
+      "t": "Allah told the Prophet (ﷺ) that He had not left him and did not detest him, and promised to give to him until he was satisfied.",
+      "refs": [
+       "93:3",
+       "93:5"
+      ]
+     },
+     {
+      "t": "He reminded him that he was once an orphan, and that Allah gave him refuge.",
+      "refs": [
+       "93:6"
+      ]
+     }
+    ],
+    "words": {
+     "93:3": "Your Lord has not taken leave of you, [O Muhammad], nor has He detested [you].",
+     "93:5": "And your Lord is going to give you, and you will be satisfied.",
+     "93:6": "Did He not find you an orphan and give [you] refuge?"
+    }
+   },
+   {
+    "label": "Allah is with you",
+    "say": [
+     {
+      "t": "Allah says He is near, answers the one who calls on Him, and is with you wherever you are.",
+      "refs": [
+       "2:186",
+       "57:4"
+      ]
+     },
+     {
+      "t": "Driven out and in a cave, the Prophet (ﷺ) told his companion, \"Do not grieve; indeed Allah is with us.\"",
+      "refs": [
+       "9:40"
+      ]
+     },
+     {
+      "t": "Scholars explain that He is with us by His knowledge and help, while above His Throne.",
+      "refs": [],
+      "src": [
+       "11035"
+      ]
+     }
+    ],
+    "words": {
+     "2:153": "seek help through patience and prayer. Indeed, Allah is with the patient.",
+     "9:40": "when they were in the cave and he said to his companion, \"Do not grieve; indeed Allah is with us.\"",
+     "20:46": "Fear not. Indeed, I am with you both; I hear and I see.",
+     "57:4": "and He is with you wherever you are. And Allah, of what you do, is Seeing.",
+     "2:186": "indeed I am near. I respond to the invocation of the supplicant when he calls upon Me."
+    }
+   },
+   {
+    "label": "Prophets in their loneliest hours",
+    "say": [
+     {
+      "t": "Prophets took their loneliest hours to Allah: Zakariyya asked not to be left alone without an heir, and Allah answered him and gave him Yahya.",
+      "refs": [
+       "21:89",
+       "21:90"
+      ]
+     },
+     {
+      "t": "Yaqub said he complained of his suffering and grief only to Allah.",
+      "refs": [
+       "12:86"
+      ]
+     },
+     {
+      "t": "Yunus called out to Him from within the darknesses.",
+      "refs": [
+       "21:87"
+      ]
+     }
+    ],
+    "words": {
+     "21:89": "My Lord, do not leave me alone [with no heir], while you are the best of inheritors.",
+     "21:90": "So We responded to him, and We gave to him John, and amended for him his wife.",
+     "12:86": "I only complain of my suffering and my grief to Allah, and I know from Allah that which you do not know.",
+     "21:87": "And he called out within the darknesses, \"There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers.\""
+    }
+   },
+   {
+    "label": "He remembers those who remember Him",
+    "say": [
+     {
+      "t": "Allah promises, \"Remember Me; I will remember you,\" and says hearts find rest in remembering Him.",
+      "refs": [
+       "2:152",
+       "13:28"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) related Allah's words that He is with His slave who remembers Him, and that if the slave comes to Him walking, He goes to him running.",
+      "refs": [
+       "Sahih al-Bukhari 7405"
+      ]
+     }
+    ],
+    "words": {
+     "2:152": "So remember Me; I will remember you. And be grateful to Me and do not deny Me.",
+     "13:28": "Unquestionably, by the remembrance of Allah hearts are assured.",
+     "Sahih al-Bukhari 7405": "I am with him if He remembers Me. If he remembers Me in himself, I too, remember him in Myself"
+    }
+   },
+   {
+    "label": "Finding company among the believers",
+    "say": [
+     {
+      "t": "Keep patiently to those who call on their Lord morning and evening, Allah says.",
+      "refs": [
+       "18:28"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said believers are like one body: when one part is unwell, the whole body feels it.",
+      "refs": [
+       "Sahih al-Bukhari 6011"
+      ]
+     },
+     {
+      "t": "A man visiting his brother only out of love for Allah's sake was told by an angel that Allah loved him.",
+      "refs": [
+       "Sahih Muslim 2567a"
+      ]
+     }
+    ],
+    "words": {
+     "18:28": "And keep yourself patient [by being] with those who call upon their Lord in the morning and the evening, seeking His countenance.",
+     "Sahih al-Bukhari 6011": "if any part of the body is not well then the whole body shares the sleeplessness (insomnia) and fever with it.",
+     "Sahih Muslim 2567a": "Allah loves you as you love him (for His sake)."
+    }
+   }
+  ]
+ },
+ {
+  "id": "time-and-youth",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said many people lose out on two blessings: health and free time.",
+    "refs": [
+     "Sahih al-Bukhari 6412"
+    ]
+   },
+   {
+    "t": "Allah says mankind is in loss, except those who believe, do good, and advise each other to truth and patience.",
+    "refs": [
+     "103:2",
+     "103:3"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Two blessings many people lose",
+    "say": [
+     {
+      "t": "Health and free time are two blessings that many people are deceived into losing, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 6412"
+      ]
+     },
+     {
+      "t": "He told Ibn Umar to be in this world like a stranger or a traveler, and Ibn Umar used to say to take from your health for your sickness, and from your life for your death.",
+      "refs": [
+       "Sahih al-Bukhari 6416"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6412": "There are two blessings that many people are deceived into losing: health and free time.",
+     "Sahih al-Bukhari 6416": "take from your health for your sickness, and (take) from your life for your death."
+    }
+   },
+   {
+    "label": "By time, mankind is in loss",
+    "say": [
+     {
+      "t": "Allah swears by time that mankind is in loss, except those who believe, do righteous deeds, and advise each other to truth and to patience.",
+      "refs": [
+       "103:1",
+       "103:2",
+       "103:3"
+      ]
+     }
+    ],
+    "words": {
+     "103:1": "By time,",
+     "103:2": "Indeed, mankind is in loss,",
+     "103:3": "Except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience."
+    }
+   },
+   {
+    "label": "Asked how you spent your life",
+    "say": [
+     {
+      "t": "On the Day of Resurrection people will be asked how they used their life, knowledge, wealth and body, the Prophet (ﷺ) said.",
+      "refs": [
+       "Riyad as-Salihin 407"
+      ]
+     },
+     {
+      "t": "He said Allah accepts no excuse from someone whose death is delayed until sixty.",
+      "refs": [
+       "Sahih al-Bukhari 6419"
+      ]
+     },
+     {
+      "t": "Yet the door stays open: Allah accepts a person's repentance until the soul reaches the throat.",
+      "refs": [
+       "Jami` at-Tirmidhi 3537"
+      ]
+     }
+    ],
+    "words": {
+     "Riyad as-Salihin 407": "Man's feet will not move on the Day of Resurrection before he is asked about his life, how did he consume it, his knowledge, what did he do with it",
+     "Sahih al-Bukhari 6419": "Allah will not accept the excuse of any person whose instant of death is delayed till he is sixty years of age.",
+     "Jami` at-Tirmidhi 3537": "Indeed Allah accepts the repentance of a slave as long as (his soul does not reach his throat)."
+    }
+   },
+   {
+    "label": "Youth and the strength that passes",
+    "say": [
+     {
+      "t": "Strength passes: Allah made people from weakness, then gave strength, then weakness and white hair.",
+      "refs": [
+       "30:54"
+      ]
+     },
+     {
+      "t": "He tells of youths who believed in their Lord, and He increased them in guidance.",
+      "refs": [
+       "18:13"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said a youth raised in the worship of Allah is among seven He will shade on the Day with no other shade.",
+      "refs": [
+       "Sahih al-Bukhari 660"
+      ]
+     }
+    ],
+    "words": {
+     "30:54": "Allah is the one who created you from weakness, then made after weakness strength, then made after strength weakness and white hair.",
+     "18:13": "Indeed, they were youths who believed in their Lord, and We increased them in guidance.",
+     "Sahih al-Bukhari 660": "on the Day when there will be no shade but His. (These seven persons are) a just ruler, a youth who has been brought up in the worship of Allah"
+    }
+   },
+   {
+    "label": "Before the chance is gone",
+    "say": [
+     {
+      "t": "Give from what Allah has provided before death comes, He says, because He never delays a soul when its time has come.",
+      "refs": [
+       "63:10",
+       "63:11"
+      ]
+     },
+     {
+      "t": "A person may then ask for a little more time to give charity, and disbelievers will ask to be sent back to do good, but the answer is no.",
+      "refs": [
+       "63:10",
+       "63:11",
+       "23:99",
+       "23:100"
+      ]
+     }
+    ],
+    "words": {
+     "63:10": "My Lord, if only You would delay me for a brief term so I would give charity and be among the righteous.",
+     "63:11": "But never will Allah delay a soul when its time has come. And Allah is Acquainted with what you do.",
+     "23:99": "when death comes to one of them, he says, \"My Lord, send me back",
+     "23:100": "That I might do righteousness in that which I left behind.\" No! It is only a word he is saying"
+    }
+   }
+  ]
+ },
+ {
+  "id": "small-consistent-deeds",
+  "opening": [
+   {
+    "t": "The deeds Allah loves most are the regular, constant ones, even if they are few, the Prophet (ﷺ) said.",
+    "refs": [
+     "Sahih al-Bukhari 6465"
+    ]
+   },
+   {
+    "t": "He told people to take on only what they are able to do, and not to think any good deed small.",
+    "refs": [
+     "Sahih al-Bukhari 6465",
+     "Sahih Muslim 2626"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "The deeds Allah loves most",
+    "say": [
+     {
+      "t": "The deeds Allah loves most are the regular, constant ones, even if they are few, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih al-Bukhari 6464",
+       "Sahih al-Bukhari 6465"
+      ]
+     },
+     {
+      "t": "Asked how he himself acted, Aishah said his deeds were continuous.",
+      "refs": [
+       "Sahih Muslim 783a"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6464": "the most beloved deed to Allah is the most regular and constant even if it were little.",
+     "Sahih al-Bukhari 6465": "The most regular constant deeds even though they may be few.",
+     "Sahih Muslim 783a": "He act was continuous, and who amongst you is capable of doing what the Messenger of Allah (ﷺ) did?"
+    }
+   },
+   {
+    "label": "Take on what you can keep up",
+    "say": [
+     {
+      "t": "Do what is within your capacity, the Prophet (ﷺ) said: you will get tired, and the best deed with Allah is the one done regularly.",
+      "refs": [
+       "Sahih al-Bukhari 43"
+      ]
+     },
+     {
+      "t": "Religion is easy, he said, and whoever overburdens himself will not be able to continue.",
+      "refs": [
+       "Sahih al-Bukhari 39"
+      ]
+     },
+     {
+      "t": "He told a Companion not to be like someone who prayed at night, then stopped.",
+      "refs": [
+       "Sahih al-Bukhari 1152"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 43": "the best deed (act of Worship) in the sight of Allah is that which is done regularly.",
+     "Sahih al-Bukhari 39": "Religion is very easy and whoever overburdens himself in his religion will not be able to continue in that way.",
+     "Sahih al-Bukhari 1152": "Do not be like so and so who used to pray at night and then stopped the night prayer."
+    }
+   },
+   {
+    "label": "Do not belittle any good",
+    "say": [
+     {
+      "t": "No good is too small: Allah says whoever does an atom's weight of good will see it, and that He multiplies a good deed.",
+      "refs": [
+       "99:7",
+       "4:40"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said not to belittle even meeting your brother with a cheerful face, and to save yourself from the Fire even by giving half a date in charity.",
+      "refs": [
+       "Sahih Muslim 2626",
+       "Sahih al-Bukhari 1417"
+      ]
+     }
+    ],
+    "words": {
+     "99:7": "So whoever does an atom's weight of good will see it",
+     "4:40": "if there is a good deed, He multiplies it and gives from Himself a great reward.",
+     "Sahih Muslim 2626": "Don't consider anything insignificant out of good things even if it is that you meet your brother with a cheerful countenance.",
+     "Sahih al-Bukhari 1417": "Save yourself from Hell-fire even by giving half a date-fruit in charity."
+    }
+   },
+   {
+    "label": "Small deeds that earned forgiveness",
+    "say": [
+     {
+      "t": "One small act can be the reason Allah forgives: the Prophet (ﷺ) told of a man whom Allah forgave for removing a thorny branch from the way.",
+      "refs": [
+       "Sahih al-Bukhari 2472"
+      ]
+     },
+     {
+      "t": "He also told of a prostitute who drew water for a dog about to die of thirst, and Allah forgave her because of it.",
+      "refs": [
+       "Sahih al-Bukhari 3321"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2472": "he found a thorny branch of a tree there on the way and removed it. Allah thanked him for that deed and forgave him.",
+     "Sahih al-Bukhari 3321": "tying it with her head-cover she drew out some water for it. So, Allah forgave her because of that."
+    }
+   },
+   {
+    "label": "Everyday acts counted as charity",
+    "say": [
+     {
+      "t": "Everyday kindness counts as charity, the Prophet (ﷺ) said: judging fairly between two people, helping someone with their mount or their luggage, a good word, and removing something harmful from the way.",
+      "refs": [
+       "Sahih al-Bukhari 2989"
+      ]
+     },
+     {
+      "t": "Every step taken to the obligatory prayer is charity too.",
+      "refs": [
+       "Sahih al-Bukhari 2989"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 2989": "(saying) a good word is also Sadaqa, and every step taken on one's way to offer the compulsory prayer (in the mosque) is also Sadaqa"
+    }
+   }
+  ]
+ },
+ {
+  "id": "good-end",
+  "opening": [
+   {
+    "t": "The Prophet (ﷺ) said that whoever's last words are \"There is no god but Allah\" will enter Paradise.",
+    "refs": [
+     "Sunan Abi Dawud 3116"
+    ]
+   },
+   {
+    "t": "Allah says He keeps those who believe firm, in this life and in the Hereafter.",
+    "refs": [
+     "14:27"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Deeds are judged by their endings",
+    "say": [
+     {
+      "t": "Everyone is raised in the state in which they die, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sahih Muslim 2878a"
+      ]
+     },
+     {
+      "t": "He said that, as was written, one near the Fire may end with the deeds of Paradise and enter it, and one near Paradise may end with those of the Fire and enter it.",
+      "refs": [
+       "Sahih al-Bukhari 6594"
+      ]
+     },
+     {
+      "t": "Scholars explain that a bad ending mostly grows from hidden wrong, not from a sincere heart.",
+      "refs": [],
+      "src": [
+       "96989"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih al-Bukhari 6594": "but then that writing (which Allah has ordered the angel to write) precedes, and he does the deeds of the people of Paradise and enters it",
+     "Sahih Muslim 2878a": "Every servant would be raised (in the same very state) in which he dies."
+    }
+   },
+   {
+    "label": "Dying upon lā ilāha illā llāh",
+    "say": [
+     {
+      "t": "Whoever's last words are \"There is no god but Allah\" will enter Paradise, the Prophet (ﷺ) said.",
+      "refs": [
+       "Sunan Abi Dawud 3116"
+      ]
+     },
+     {
+      "t": "He told people to encourage those who are dying to say it.",
+      "refs": [
+       "Sahih Muslim 916a"
+      ]
+     },
+     {
+      "t": "He also said that whoever dies knowing that there is no god but Allah enters Paradise.",
+      "refs": [
+       "Sahih Muslim 26a"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 3116": "If anyone's last words are \"There is no god but Allah\" he will enter Paradise.",
+     "Sahih Muslim 916a": "Exhort to recite\" There is no god but Allah\" to those of you who are dying.",
+     "Sahih Muslim 26a": "He who died knowing (fully well) that there is no god but Allah entered Paradise."
+    }
+   },
+   {
+    "label": "Asking Allah for a good end",
+    "say": [
+     {
+      "t": "Ask Allah for it, as Yusuf did: \"Cause me to die a Muslim and join me with the righteous.\"",
+      "refs": [
+       "12:101"
+      ]
+     },
+     {
+      "t": "In the Quran, believers ask to die with the righteous, and that their hearts not stray after being guided.",
+      "refs": [
+       "3:193",
+       "3:8"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) used to seek refuge with Allah from being destined to an evil end.",
+      "refs": [
+       "Sahih al-Bukhari 6347"
+      ]
+     }
+    ],
+    "words": {
+     "3:102": "fear Allah as He should be feared and do not die except as Muslims [in submission to Him].",
+     "12:101": "You are my protector in this world and in the Hereafter. Cause me to die a Muslim and join me with the righteous.",
+     "3:193": "forgive us our sins and remove from us our misdeeds and cause us to die with the righteous.",
+     "3:8": "Our Lord, let not our hearts deviate after You have guided us and grant us from Yourself mercy.",
+     "Sahih al-Bukhari 6347": "Allah's Messenger (ﷺ) used to seek refuge with Allah from the difficult moment of a calamity and from being overtaken by destruction and from being destined to an evil end"
+    }
+   },
+   {
+    "label": "Allah keeps the believer firm",
+    "say": [
+     {
+      "t": "Allah keeps believers firm with the firm word, in this life and in the Hereafter.",
+      "refs": [
+       "14:27"
+      ]
+     },
+     {
+      "t": "Angels tell those who say \"Our Lord is Allah\" and stay on a right course not to fear or grieve.",
+      "refs": [
+       "41:30"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said that when Allah wants good for someone, He leads him to righteous deeds before death.",
+      "refs": [
+       "Jami` at-Tirmidhi 2142"
+      ]
+     }
+    ],
+    "words": {
+     "14:27": "Allah keeps firm those who believe, with the firm word, in worldly life and in the Hereafter.",
+     "41:30": "the angels will descend upon them, [saying], \"Do not fear and do not grieve but receive good tidings of Paradise, which you were promised.",
+     "16:32": "[the angels] will say, \"Peace be upon you. Enter Paradise for what you used to do.\"",
+     "Jami` at-Tirmidhi 2142": "How does he put him in action O Messenger Of Allah?\" He said: \"By making him meet up with the righteous deeds before death.\""
+    }
+   },
+   {
+    "label": "Thinking well of Allah at death",
+    "say": [
+     {
+      "t": "Meet death hoping only for good from Allah: three days before he died, the Prophet (ﷺ) said that none of you should die except in that hope.",
+      "refs": [
+       "Sahih Muslim 2877c"
+      ]
+     }
+    ],
+    "words": {
+     "Sahih Muslim 2877c": "None of you should die but hoping only good from Allah, the Exalted and Glorious."
+    }
+   }
+  ]
+ },
+ {
   "id": "childlessness",
   "opening": [
    {
@@ -165,455 +3086,532 @@
   ]
  },
  {
-  "id": "losing-a-loved-one",
+  "id": "unable-to-marry",
   "opening": [
    {
-    "t": "Tears are mercy: the Prophet (ﷺ) wept as his own son was dying.",
+    "t": "Allah tells those who cannot find the means to marry to keep chaste until He enriches them from His bounty.",
     "refs": [
-     "Sahih al-Bukhari 1303"
+     "24:33"
     ]
    },
    {
-    "t": "Allah promises Paradise to a believer who stays patient when someone dear dies, and says He will join believers with their descendants who followed them in faith.",
+    "t": "The Prophet (ﷺ) said it is a right upon Allah to help one who marries seeking chastity.",
     "refs": [
-     "Sahih al-Bukhari 6424",
-     "52:21"
+     "Jami` at-Tirmidhi 1655"
     ]
    }
   ],
   "sections": [
    {
-    "label": "Patience at the first shock",
+    "label": "Keeping chaste until Allah provides",
     "say": [
      {
-      "t": "The Prophet (ﷺ) told a woman who had been weeping beside a grave that patience is at the first stroke of a calamity.",
+      "t": "If you do not find the means to marry, Allah says to keep chaste until He enriches you from His bounty.",
       "refs": [
-       "Sahih al-Bukhari 1283"
+       "24:33"
       ]
      },
      {
-      "t": "Allah says that a believer who stays patient when He takes someone dear to them will have no less than Paradise as a reward.",
+      "t": "The Prophet (ﷺ) guaranteed Paradise for whoever guards the tongue and the private parts.",
       "refs": [
-       "Sahih al-Bukhari 6424"
+       "Sahih al-Bukhari 6474"
       ]
      }
     ],
     "words": {
-     "Sahih al-Bukhari 1283": "Verily, the patience is at the first stroke of a calamity.",
-     "Sahih al-Bukhari 6424": "I have nothing to give but Paradise as a reward to my believer slave, who, if I cause his dear friend (or relative) to die, remains patient"
+     "24:33": "let them who find not [the means for] marriage abstain [from sexual relations] until Allah enriches them from His bounty.",
+     "Sahih al-Bukhari 6474": "Whoever can guarantee (the chastity of) what is between his two jaw-bones and what is between his two legs (i.e. his tongue and his private parts), I guarantee Paradise for him."
     }
    },
    {
-    "label": "What to say when the loss comes",
+    "label": "Fasting for one who cannot marry",
     "say": [
      {
-      "t": "Say, \"Indeed we belong to Allah, and indeed to Him we will return.\"",
+      "t": "For someone who is not able to marry, the Prophet (ﷺ) advised fasting, because it lessens desire.",
       "refs": [
-       "2:156",
-       "Sahih Muslim 918a"
+       "Sahih al-Bukhari 5066",
+       "Sahih al-Bukhari 1905"
       ]
      },
      {
-      "t": "Allah says blessings and mercy are upon those who do.",
+      "t": "Whoever is able to marry should do so, he said, because it helps a person lower the gaze and stay chaste.",
       "refs": [
-       "2:157",
-       "2:156"
-      ]
-     },
-     {
-      "t": "The Prophet (ﷺ) taught adding, \"O Allah, reward me for my affliction and give me something better than it in exchange for it.\"",
-      "refs": [
-       "Sahih Muslim 918a"
+       "Sahih al-Bukhari 5066",
+       "Sahih al-Bukhari 1905"
       ]
      }
     ],
     "words": {
-     "2:156": "when disaster strikes them, say, \"Indeed we belong to Allah, and indeed to Him we will return.\"",
-     "2:157": "Those are the ones upon whom are blessings from their Lord and mercy.",
-     "Sahih Muslim 918a": "O Allah, reward me for my affliction and give me something better than it in exchange for it"
+     "Sahih al-Bukhari 5066": "whoever is not able to marry, should fast, as fasting diminishes his sexual power.",
+     "Sahih al-Bukhari 1905": "he who cannot afford to marry is advised to fast, as fasting will diminish his sexual power."
     }
    },
    {
-    "label": "Parents who lose a child",
+    "label": "Allah's help for one who marries",
     "say": [
      {
-      "t": "The Prophet (ﷺ) said a small child who has died will hold on to their parent until Allah brings that parent into Paradise.",
+      "t": "Being poor need not stop a marriage: Allah says to marry the unmarried, and the righteous among slaves, and that if they are poor He will enrich them from His bounty.",
       "refs": [
-       "Sahih Muslim 2635"
+       "24:32"
       ]
      },
      {
-      "t": "Three children who die before puberty, or even two, shield their mother from the Fire.",
+      "t": "The Prophet (ﷺ) said it is a right upon Allah to help someone who marries intending chastity.",
       "refs": [
-       "Sahih al-Bukhari 101",
-       "Sahih al-Bukhari 1248"
-      ]
-     },
-     {
-      "t": "For a parent who praises Allah in the loss, He orders a house in Paradise.",
-      "refs": [
-       "Jami` at-Tirmidhi 1021"
+       "Jami` at-Tirmidhi 1655"
       ]
      }
     ],
     "words": {
-     "Sahih al-Bukhari 1248": "A Muslim whose three children die before the age of puberty will be granted Paradise by Allah due to his mercy for them.",
-     "Jami` at-Tirmidhi 1021": "Build a house in Paradise for My slave, and name it 'the house of praise.'",
-     "Sahih al-Bukhari 101": "A woman whose three children die will be shielded by them from the Hell fire.\" On that a woman asked, \"If only two die?\" He replied, \"Even two",
-     "Sahih Muslim 2635": "he (the child) would not take off (his hand) from it until Allah causes his father to enter Paradise.",
-     "Sunan an-Nasa'i 2088": "to come to any of the gates of Paradise on the Day of Resurrection, and find that he arrived there before you, and he is opening the gate for you?"
+     "24:32": "If they should be poor, Allah will enrich them from His bounty, and Allah is all-Encompassing and Knowing.",
+     "Jami` at-Tirmidhi 1655": "three for whom it is a right upon Allah to help him: The Mujahid in the cause of Allah, the Mukatab who intends to fulfill (the Kitabah), and the one getting married who intends chastity."
     }
    },
    {
-    "label": "Tears of mercy",
+    "label": "Marrying with little, for faith and character",
     "say": [
      {
-      "t": "The Prophet (ﷺ) wept when his son Ibrahim was dying, and over his daughter's dying child, and called those tears mercy.",
+      "t": "The bridal gift (mahr) can be small: the Prophet (ﷺ) told a man to marry even with an iron ring.",
       "refs": [
-       "Sahih al-Bukhari 1303",
-       "Sahih al-Bukhari 1284"
+       "Sahih al-Bukhari 5150"
       ]
      },
      {
-      "t": "He said Allah does not punish for tears or a grieving heart; it is for what the tongue says that He punishes, or shows mercy.",
+      "t": "A man who could not find even that was married for the Quran he knew by heart.",
       "refs": [
-       "Sahih Muslim 924"
+       "Sahih al-Bukhari 5135"
+      ]
+     },
+     {
+      "t": "Another narration, which some grade weak, says to accept a suitor whose religion and character please you.",
+      "refs": [
+       "Jami` at-Tirmidhi 1084"
       ]
      }
     ],
     "words": {
-     "Sahih al-Bukhari 1303": "The eyes are shedding tears and the heart is grieved, and we will not say except what pleases our Lord",
-     "Sahih al-Bukhari 1284": "It is mercy which Allah has lodged in the hearts of His slaves",
-     "Sahih Muslim 924": "Allah does not punish for the tears that the eye sheds or the grief the heart feels, but He punishes for this (pointing to his tongue), or He may show mercy."
+     "Sahih al-Bukhari 5150": "Marry, even with (a Mahr equal to) an iron ring.",
+     "Sahih al-Bukhari 5135": "We have married her to you for what you know of the Qur'an (by heart).",
+     "Jami` at-Tirmidhi 1084": "When someone whose religion and character you are pleased with proposes to (someone under the care) of one of you, then marry to him."
     }
    },
    {
-    "label": "Reunited in Paradise",
+    "label": "Prayers in need, and Mūsā's marriage",
     "say": [
      {
-      "t": "Allah says He will join believers with their descendants who followed them in faith, and take nothing away from their deeds.",
+      "t": "Musa prayed in the shade, \"My Lord, indeed I am, for whatever good You would send down to me, in need.\"",
       "refs": [
-       "52:21"
+       "28:24"
       ]
      },
      {
-      "t": "Those who enter the lasting gardens will enter with the righteous among their fathers, spouses and descendants, and angels will come in to them from every gate.",
+      "t": "A father then offered him one of his two daughters in return for eight years of service, not wishing him difficulty.",
       "refs": [
-       "13:23"
+       "28:27"
+      ]
+     },
+     {
+      "t": "Believers ask for spouses and children who comfort their eyes.",
+      "refs": [
+       "25:74"
       ]
      }
     ],
     "words": {
-     "52:21": "those who believed and whose descendants followed them in faith - We will join with them their descendants",
-     "13:23": "Gardens of perpetual residence; they will enter them with whoever were righteous among their fathers, their spouses and their descendants."
+     "28:24": "My Lord, indeed I am, for whatever good You would send down to me, in need.",
+     "28:27": "I wish to wed you one of these, my two daughters, on [the condition] that you serve me for eight years",
+     "25:74": "Our Lord, grant us from among our wives and offspring comfort to our eyes and make us an example for the righteous."
+    }
+   },
+   {
+    "label": "Trust and patience while waiting",
+    "say": [
+     {
+      "t": "Allah is sufficient for whoever relies on Him, and He has set a measure for everything.",
+      "refs": [
+       "65:3"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said Allah makes patient whoever stays patient, and that no one is given a blessing better and greater than patience.",
+      "refs": [
+       "Sahih al-Bukhari 1469"
+      ]
+     }
+    ],
+    "words": {
+     "65:3": "And whoever relies upon Allah - then He is sufficient for him. Indeed, Allah will accomplish His purpose. Allah has already set for everything a [decreed] extent.",
+     "Sahih al-Bukhari 1469": "And whoever remains patient, Allah will make him patient. Nobody can be given a blessing better and greater than patience."
     }
    }
   ]
  },
  {
-  "id": "low-faith",
+  "id": "harmed-for-your-faith",
   "opening": [
    {
-    "t": "Even the Prophet's (ﷺ) Companions felt their hearts change when family and work took over.",
+    "t": "Allah told believers that they would hear much abuse, and that being patient and fearing Him takes true resolve.",
     "refs": [
-     "Sahih Muslim 2750a"
+     "3:186"
     ]
    },
    {
-    "t": "Allah says He is near and answers those who call on Him, and that hearts find rest in remembering Him.",
+    "t": "He promises gardens to those who are harmed in His cause.",
     "refs": [
-     "2:186",
-     "13:28"
-    ]
-   },
-   {
-    "t": "Whoever comes to Him walking, He goes to running.",
-    "refs": [
-     "Sahih al-Bukhari 7405"
+     "3:195"
     ]
    }
   ],
   "sections": [
    {
-    "label": "Take a step and Allah comes nearer",
+    "label": "Will people be left untested",
     "say": [
      {
-      "t": "Allah says that He is near and answers whoever calls on Him.",
+      "t": "People who say \"We believe\" will be tested, as those before them were, Allah says.",
       "refs": [
-       "2:186"
+       "29:2",
+       "29:3"
       ]
      },
      {
-      "t": "The Prophet (ﷺ) told us Allah's words: whoever comes to Him walking, He goes to running.",
+      "t": "He told believers they would hear much abuse from people given earlier scripture and from idolaters, and that patience and fear of Him are matters of resolve.",
       "refs": [
-       "Sahih al-Bukhari 7405"
-      ]
-     },
-     {
-      "t": "What He loves most is what He has made a duty, and extra deeds keep bringing a person closer until He loves them.",
-      "refs": [
-       "Sahih al-Bukhari 6502"
-      ]
-     }
-    ],
-    "words": {
-     "2:186": "indeed I am near. I respond to the invocation of the supplicant when he calls upon Me.",
-     "29:69": "those who strive for Us - We will surely guide them to Our ways.",
-     "Sahih al-Bukhari 7405": "if he comes to Me walking, I go to him running.",
-     "Sahih al-Bukhari 6502": "My slave keeps on coming closer to Me through performing Nawafil (praying or doing extra deeds besides what is obligatory) till I love him"
-    }
-   },
-   {
-    "label": "Faith rises and falls",
-    "say": [
-     {
-      "t": "The Companions knew this too.",
-      "refs": [
-       "Sahih Muslim 2750a"
-      ]
-     },
-     {
-      "t": "Hanzalah feared he was a hypocrite, because thoughts of Paradise and Hell slipped away once he was busy with family and work, and Abu Bakr felt the same.",
-      "refs": [
-       "Sahih Muslim 2750a"
-      ]
-     },
-     {
-      "t": "The Prophet (ﷺ) told him there is a time for each.",
-      "refs": [
-       "Sahih Muslim 2750a"
-      ]
-     },
-     {
-      "t": "Allah says His verses increase the believers in faith.",
-      "refs": [
-       "8:2",
-       "9:124"
-      ]
-     }
-    ],
-    "words": {
-     "8:2": "when His verses are recited to them, it increases them in faith",
-     "9:124": "As for those who believed, it has increased them in faith, while they are rejoicing.",
-     "Sahih Muslim 2750a": "time should be devoted (to the worldly affairs) and time (should be devoted to prayer and meditation).",
-     "Jami` at-Tirmidhi 2453": "Indeed for everything there is a zeal, and for every zeal there is a slackening."
-    }
-   },
-   {
-    "label": "Asking Allah to keep the heart firm",
-    "say": [
-     {
-      "t": "The Prophet (ﷺ) would often ask the Changer of hearts to make his heart firm in His religion.",
-      "refs": [
-       "Jami` at-Tirmidhi 2140"
-      ]
-     },
-     {
-      "t": "Hearts, he said, are between two of Allah's fingers, and He changes them as He wills.",
-      "refs": [
-       "Jami` at-Tirmidhi 2140",
-       "Sahih Muslim 2655"
-      ]
-     },
-     {
-      "t": "The Quran has a prayer for this too, asking Allah not to let our hearts stray after guiding us.",
-      "refs": [
-       "3:8"
-      ]
-     }
-    ],
-    "words": {
-     "3:8": "Our Lord, let not our hearts deviate after You have guided us and grant us from Yourself mercy.",
-     "Sahih Muslim 2655": "O Allah, the Turner of the hearts, turn our hearts to Thine obedience.",
-     "Jami` at-Tirmidhi 2140": "O Changer of the Hearts! Strengthen my heart upon Your Religion."
-    }
-   },
-   {
-    "label": "Hearts called back to Allah",
-    "say": [
-     {
-      "t": "Allah tells those who have wronged themselves not to despair of His mercy, for He forgives all sins.",
-      "refs": [
-       "39:53"
-      ]
-     },
-     {
-      "t": "Hearts find rest in remembering Him, He says.",
-      "refs": [
-       "13:28"
-      ]
-     },
-     {
-      "t": "The Prophet (ﷺ) said Allah is more pleased with His servant's repentance than one of you is on finding a camel lost in the desert.",
-      "refs": [
-       "Sahih al-Bukhari 6309"
-      ]
-     }
-    ],
-    "words": {
-     "57:16": "Has the time not come for those who have believed that their hearts should become humbly submissive at the remembrance of Allah and what has come down of the truth?",
-     "13:28": "Unquestionably, by the remembrance of Allah hearts are assured.",
-     "39:53": "do not despair of the mercy of Allah. Indeed, Allah forgives all sins. Indeed, it is He who is the Forgiving, the Merciful.",
-     "Sahih al-Bukhari 6309": "Allah is more pleased with the repentance of His slave than anyone of you is pleased with finding his camel which he had lost in the desert."
-    }
-   }
-  ]
- },
- {
-  "id": "trials-and-tests",
-  "opening": [
-   {
-    "t": "Hardship can mean that Allah wants good for someone, and the prophets were tried most of all.",
-    "refs": [
-     "Sahih al-Bukhari 5645",
-     "Jami` at-Tirmidhi 2398"
-    ]
-   },
-   {
-    "t": "He tests people with good and bad to show who is truthful.",
-    "refs": [
-     "21:35",
-     "29:3"
-    ]
-   },
-   {
-    "t": "Every hurt wipes away some of a Muslim's sins, and patience brings good.",
-    "refs": [
-     "Sahih al-Bukhari 5641",
-     "Sahih Muslim 2999"
-    ]
-   }
-  ],
-  "sections": [
-   {
-    "label": "Why Allah tests",
-    "say": [
-     {
-      "t": "Allah says He tests people to show who is best in deed, and who is truthful in saying they believe.",
-      "refs": [
-       "67:2",
-       "29:3",
-       "29:2"
-      ]
-     },
-     {
-      "t": "The test comes in fear, hunger and loss, and in good things as well as bad.",
-      "refs": [
-       "2:155",
-       "21:35"
-      ]
-     },
-     {
-      "t": "He gives good tidings to the patient, and says His help is near.",
-      "refs": [
-       "2:155",
-       "2:214"
-      ]
-     }
-    ],
-    "words": {
-     "67:2": "[He] who created death and life to test you [as to] which of you is best in deed",
-     "29:2": "Do the people think that they will be left to say, \"We believe\" and they will not be tried?",
-     "29:3": "But We have certainly tried those before them, and Allah will surely make evident those who are truthful",
-     "2:155": "We will surely test you with something of fear and hunger and a loss of wealth and lives and fruits, but give good tidings to the patient",
-     "2:214": "\"When is the help of Allah?\" Unquestionably, the help of Allah is near.",
-     "21:35": "We test you with evil and with good as trial; and to Us you will be returned."
-    }
-   },
-   {
-    "label": "The prophets were tested most",
-    "say": [
-     {
-      "t": "The prophets are tried most severely, the Prophet (ﷺ) said, then those nearest to them, and each person according to the strength of their religion.",
-      "refs": [
-       "Jami` at-Tirmidhi 2398"
-      ]
-     },
-     {
-      "t": "He himself had the fever of two men, with a double reward, and said Allah wipes away a Muslim's sins for any harm that comes.",
-      "refs": [
-       "Sahih al-Bukhari 5648"
-      ]
-     }
-    ],
-    "words": {
-     "Jami` at-Tirmidhi 2398": "The Prophets, then those nearest to them, then those nearest to them. A man is tried according to his religion",
-     "Sahih al-Bukhari 5648": "I have as much fever as two men of you."
-    }
-   },
-   {
-    "label": "Hardship wipes out sins",
-    "say": [
-     {
-      "t": "No tiredness, illness, sorrow, hurt or distress touches a Muslim, the Prophet (ﷺ) said, not even the prick of a thorn, without Allah wiping away some of their sins for it.",
-      "refs": [
-       "Sahih al-Bukhari 5641"
-      ]
-     },
-     {
-      "t": "He also said that believing men and women go on being tried until they meet Allah without any sin.",
-      "refs": [
-       "Jami` at-Tirmidhi 2399"
-      ]
-     }
-    ],
-    "words": {
-     "Sahih al-Bukhari 5641": "nor sorrow, nor sadness, nor hurt, nor distress befalls a Muslim, even if it were the prick he receives from a thorn, but that Allah expiates some of his sins for that.",
-     "Jami` at-Tirmidhi 2399": "Trials will not cease afflicting the believing man and the believing woman in their self, children, and wealth, until they meet Allah without having any sin."
-    }
-   },
-   {
-    "label": "When Allah wants good for someone",
-    "say": [
-     {
-      "t": "The Prophet (ﷺ) said that if Allah wants good for someone, He afflicts them with trials, or brings their punishment early, in this world.",
-      "refs": [
-       "Sahih al-Bukhari 5645",
-       "Jami` at-Tirmidhi 2396"
-      ]
-     },
-     {
-      "t": "Greater reward comes with greater trial, and when Allah loves people He tries them: whoever is content has His pleasure, and whoever is discontent has His anger.",
-      "refs": [
-       "Jami` at-Tirmidhi 2396"
-      ]
-     }
-    ],
-    "words": {
-     "Sahih al-Bukhari 5645": "If Allah wants to do good to somebody, He afflicts him with trials.",
-     "Jami` at-Tirmidhi 2396": "greater reward comes with greater trial. And indeed, when Allah loves a people He subjects them to trials"
-    }
-   },
-   {
-    "label": "How a believer meets a trial",
-    "say": [
-     {
-      "t": "A believer says, \"Indeed we belong to Allah, and indeed to Him we will return,\" and is patient.",
-      "refs": [
-       "2:156",
-       "Sahih Muslim 2999",
        "3:186"
       ]
-     },
+     }
+    ],
+    "words": {
+     "29:2": "Do the people think that they will be left to say, \"We believe\" and they will not be tried?",
+     "29:3": "But We have certainly tried those before them, and Allah will surely make evident those who are truthful",
+     "3:186": "But if you are patient and fear Allah - indeed, that is of the matters [worthy] of determination."
+    }
+   },
+   {
+    "label": "What the Prophet bore in Makkah",
+    "say": [
      {
-      "t": "Allah says blessings and mercy are upon those who do this.",
+      "t": "While the Prophet (ﷺ) prayed by the Kabah, Uqbah throttled him with a garment, until Abu Bakr pushed him away.",
       "refs": [
-       "2:157",
-       "2:156"
+       "Sahih al-Bukhari 3856"
       ]
      },
      {
-      "t": "The Prophet (ﷺ) said there is good for a believer in everything: in thanking Allah for joy, and in enduring trouble patiently.",
+      "t": "He said he had been harmed for Allah's sake as no one else had been.",
       "refs": [
-       "Sahih Muslim 2999"
+       "Jami` at-Tirmidhi 2472"
+      ]
+     },
+     {
+      "t": "Quraysh and Bani Kinanah agreed not to marry or trade with Bani Hashim until they handed him over.",
+      "refs": [
+       "Sahih al-Bukhari 1590"
       ]
      }
     ],
     "words": {
-     "2:156": "when disaster strikes them, say, \"Indeed we belong to Allah, and indeed to Him we will return.\"",
-     "2:157": "Those are the ones upon whom are blessings from their Lord and mercy.",
-     "3:186": "if you are patient and fear Allah - indeed, that is of the matters [worthy] of determination.",
-     "Sahih Muslim 2999": "if he gets into trouble and shows resignation (and endures it patiently), there is a good for him in it."
+     "Sahih al-Bukhari 3856": "Do you want to kill a man just because he says, 'My Lord is Allah?'",
+     "Jami` at-Tirmidhi 2472": "I have been harmed for the sake of Allah, such that no one has been harmed.",
+     "Sahih al-Bukhari 1590": "they would not intermarry with them or deal with them in business until they handed over the Prophet (ﷺ) to them."
+    }
+   },
+   {
+    "label": "What earlier believers and first Muslims bore",
+    "say": [
+     {
+      "t": "Some of the first Muslims, Ibn Masud said, were left in chain mail in the hot sun, and Bilal kept saying, \"One, One.\"",
+      "refs": [
+       "Sunan Ibn Majah 150"
+      ]
+     },
+     {
+      "t": "Earlier believers were torn with iron combs, the Prophet (ﷺ) said, and kept their religion.",
+      "refs": [
+       "Sahih al-Bukhari 3852"
+      ]
+     },
+     {
+      "t": "Allah does not blame one who is forced to deny faith while the heart is secure in it.",
+      "refs": [
+       "16:106"
+      ]
+     }
+    ],
+    "words": {
+     "85:8": "And they resented them not except because they believed in Allah, the Exalted in Might, the Praiseworthy",
+     "16:106": "except for one who is forced [to renounce his religion] while his heart is secure in faith.",
+     "Sahih al-Bukhari 3852": "used to be combed with iron combs so that nothing of his flesh or nerves would remain on his bones; yet that would never make him desert his religion.",
+     "Sunan Ibn Majah 150": "they gave him to the children who took him around in the streets of Makkah while he was saying, 'Ahad, Ahad (One, One).'"
+    }
+   },
+   {
+    "label": "When believers are laughed at",
+    "say": [
+     {
+      "t": "Allah says those who did wrong used to laugh at the believers, and that on that Day it is the believers who will be laughing.",
+      "refs": [
+       "83:29",
+       "83:34"
+      ]
+     },
+     {
+      "t": "He says He rewarded, for their patience, those who were mocked, and that they are the ones who succeed.",
+      "refs": [
+       "23:110",
+       "23:111"
+      ]
+     }
+    ],
+    "words": {
+     "83:29": "Indeed, those who committed crimes used to laugh at those who believed.",
+     "83:34": "So Today those who believed are laughing at the disbelievers",
+     "23:110": "But you took them in mockery to the point that they made you forget My remembrance, and you used to laugh at them.",
+     "23:111": "Indeed, I have rewarded them this Day for their patient endurance - that they are the attainers [of success]."
+    }
+   },
+   {
+    "label": "Patience and a gracious answer",
+    "say": [
+     {
+      "t": "Be patient over what they say and leave them graciously, Allah told the Prophet (ﷺ).",
+      "refs": [
+       "73:10"
+      ]
+     },
+     {
+      "t": "He knew that their words weighed on his chest, and told him to praise his Lord and prostrate.",
+      "refs": [
+       "15:97",
+       "15:98"
+      ]
+     },
+     {
+      "t": "Repel evil with what is better, He says, and an enemy becomes like a devoted friend.",
+      "refs": [
+       "41:34"
+      ]
+     }
+    ],
+    "words": {
+     "73:10": "And be patient over what they say and avoid them with gracious avoidance.",
+     "15:97": "And We already know that your breast is constrained by what they say.",
+     "15:98": "So exalt [Allah] with praise of your Lord and be of those who prostrate [to Him].",
+     "28:55": "For us are our deeds, and for you are your deeds. Peace will be upon you; we seek not the ignorant.",
+     "41:34": "Repel [evil] by that [deed] which is better; and thereupon the one whom between you and him is enmity [will become] as though he was a devoted friend.",
+     "Sahih al-Bukhari 3477": "one of the prophets whose nation had beaten him and caused him to bleed, while he was cleaning the blood off his face and saying, \"O Allah! Forgive my nation"
+    }
+   },
+   {
+    "label": "Good news for those who hold on",
+    "say": [
+     {
+      "t": "Allah promises that no one's work is lost, man or woman, and that those harmed in His cause will have their misdeeds removed and enter gardens.",
+      "refs": [
+       "3:195"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said Islam began as something strange and will be strange again, so good tidings for the strangers.",
+      "refs": [
+       "Sahih Muslim 145"
+      ]
+     }
+    ],
+    "words": {
+     "3:195": "Never will I allow to be lost the work of [any] worker among you, whether male or female; you are of one another.",
+     "Sahih Muslim 145": "Islam initiated as something strange, and it would revert to its (old position) of being strange, so good tidings for the stranger.",
+     "Jami` at-Tirmidhi 2260": "There shall come upon the people a time in which the one who is patient upon his religion will be like the one holding onto a burning ember."
+    }
+   }
+  ]
+ },
+ {
+  "id": "allahs-help-and-victory",
+  "opening": [
+   {
+    "t": "Victory comes only from Allah, and He says His help is near.",
+    "refs": [
+     "3:126",
+     "2:214"
+    ]
+   },
+   {
+    "t": "He promises to support those who support Him, and tells believers not to weaken or grieve.",
+    "refs": [
+     "47:7",
+     "3:139"
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "label": "Victory is only from Allah",
+    "say": [
+     {
+      "t": "Victory comes only from Allah: if He helps you no one can overcome you, and if He forsakes you no one else can help.",
+      "refs": [
+       "3:126",
+       "3:160"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) told people that they are given victory and livelihood only through the poor among them.",
+      "refs": [
+       "Sahih al-Bukhari 2896"
+      ]
+     }
+    ],
+    "words": {
+     "3:126": "And victory is not except from Allah, the Exalted in Might, the Wise",
+     "3:160": "If Allah should aid you, no one can overcome you; but if He should forsake you, who is there that can aid you after Him?",
+     "Sahih al-Bukhari 2896": "You gain no victory or livelihood except through (the blessings and invocations of) the poor amongst you."
+    }
+   },
+   {
+    "label": "When is the help of Allah",
+    "say": [
+     {
+      "t": "The help of Allah is near, He says, telling of earlier believers so shaken that they and their messenger asked, \"When is the help of Allah?\"",
+      "refs": [
+       "2:214"
+      ]
+     },
+     {
+      "t": "His victory came to messengers after they had despaired.",
+      "refs": [
+       "12:110"
+      ]
+     },
+     {
+      "t": "Aishah explained that they gave up hope of their people believing, and never doubted their Lord.",
+      "refs": [
+       "Sahih al-Bukhari 3389"
+      ]
+     }
+    ],
+    "words": {
+     "2:214": "were shaken until [even their] messenger and those who believed with him said, \"When is the help of Allah?\" Unquestionably, the help of Allah is near.",
+     "12:110": "when the messengers despaired and were certain that they had been denied, there came to them Our victory, and whoever We willed was saved.",
+     "Sahih al-Bukhari 3612": "this religion (i.e. Islam) will prevail till a traveler from Sana (in Yemen) to Hadrarmaut will fear none but Allah, or a wolf as regards his sheep, but you (people) are hasty.",
+     "Sahih al-Bukhari 3389": "The Apostles did not suspect their Lord of such a thing."
+    }
+   },
+   {
+    "label": "Promised to those who help His cause",
+    "say": [
+     {
+      "t": "If you support Allah, He says, He will support you and make your feet firm.",
+      "refs": [
+       "47:7"
+      ]
+     },
+     {
+      "t": "To those who believe and do righteous deeds, worshipping Him alone, He has promised authority on the earth and security after fear.",
+      "refs": [
+       "24:55"
+      ]
+     },
+     {
+      "t": "He will support His messengers and the believers in this life and on the Day the witnesses stand.",
+      "refs": [
+       "40:51"
+      ]
+     }
+    ],
+    "words": {
+     "47:7": "if you support Allah, He will support you and plant firmly your feet.",
+     "22:40": "And Allah will surely support those who support Him. Indeed, Allah is Powerful and Exalted in Might.",
+     "30:47": "then We took retribution from those who committed crimes, and incumbent upon Us was support of the believers.",
+     "40:51": "Indeed, We will support Our messengers and those who believe during the life of this world and on the Day when the witnesses will stand",
+     "24:55": "He will surely substitute for them, after their fear, security, [for] they worship Me, not associating anything with Me."
+    }
+   },
+   {
+    "label": "When the believers meet defeat",
+    "say": [
+     {
+      "t": "After the loss at Uhud, Allah told the believers that it came from themselves.",
+      "refs": [
+       "3:165"
+      ]
+     },
+     {
+      "t": "He says He turns such days between people to make the believers known and to purify them, and He warns that disputes cost courage and strength.",
+      "refs": [
+       "3:140",
+       "3:141",
+       "8:46"
+      ]
+     },
+     {
+      "t": "Scholars say war is for a ruler to command, never for private people.",
+      "refs": [],
+      "src": [
+       "69746"
+      ]
+     }
+    ],
+    "words": {
+     "3:165": "you said, \"From where is this?\" Say, \"It is from yourselves.\" Indeed, Allah is over all things competent.",
+     "3:140": "And these days [of varying conditions] We alternate among the people so that Allah may make evident those who believe",
+     "3:141": "And that Allah may purify the believers [through trials] and destroy the disbelievers.",
+     "8:46": "do not dispute and [thus] lose courage and [then] your strength would depart; and be patient. Indeed, Allah is with the patient.",
+     "9:25": "when your great number pleased you, but it did not avail you at all, and the earth was confining for you with its vastness; then you turned back, fleeing."
+    }
+   },
+   {
+    "label": "The nations gathering, and weakness within",
+    "say": [
+     {
+      "t": "The Prophet (ﷺ) said people would summon one another to attack the Muslims, who would be many, but weakened by love of the world and dislike of death.",
+      "refs": [
+       "Sunan Abi Dawud 4297"
+      ]
+     },
+     {
+      "t": "He also said Allah granted that no outside enemy would destroy his people root and branch, though some of them would kill and imprison others.",
+      "refs": [
+       "Sahih Muslim 2889a"
+      ]
+     }
+    ],
+    "words": {
+     "Sunan Abi Dawud 4297": "What is wahn (enervation). Messenger of Allah (ﷺ): He replied: Love of the world and dislike of death.",
+     "Sahih Muslim 2889a": "it would be from amongst them, viz. your Ummah, that some people would kill the others or imprison the others."
+    }
+   },
+   {
+    "label": "Not weakening, and those who stand firm",
+    "say": [
+     {
+      "t": "Do not weaken or grieve, Allah says: you will be superior if you are true believers.",
+      "refs": [
+       "3:139"
+      ]
+     },
+     {
+      "t": "Many who fought beside their prophets did not weaken, and He loves the steadfast.",
+      "refs": [
+       "3:146"
+      ]
+     },
+     {
+      "t": "The Prophet (ﷺ) said a group of his people will always stay on the right path.",
+      "refs": [
+       "Sahih Muslim 1920"
+      ]
+     },
+     {
+      "t": "Scholars say war is for a ruler to command, never for private people.",
+      "refs": [],
+      "src": [
+       "69746"
+      ]
+     }
+    ],
+    "words": {
+     "3:139": "So do not weaken and do not grieve, and you will be superior if you are [true] believers.",
+     "3:146": "But they never lost assurance due to what afflicted them in the cause of Allah, nor did they weaken or submit. And Allah loves the steadfast.",
+     "Sahih Muslim 1920": "A group of people from my Umma will always remain triumphant on the right path and continue to be triumphant (against their opponents)."
     }
    }
   ]

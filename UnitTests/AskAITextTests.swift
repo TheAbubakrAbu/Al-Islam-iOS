@@ -89,6 +89,16 @@ final class AskAITextTests: XCTestCase {
             }
         }
     }
+
+    /// Two marks side by side are two numbers: "[1][2]" was drawn as "12", which reads as passage twelve.
+    func testMarksSideBySideAreReadAsSeparateNumbers() {
+        func drawn(_ text: String) -> String {
+            AskAIText.attributedAnswer(text, font: .systemFont(ofSize: 17), color: .label, accent: .systemGreen).string
+        }
+        XCTAssertEqual(drawn("All things. [1][2] The merciful. [3][4][5]"), "All things. 1,\u{2009}2 The merciful. 3,\u{2009}4,\u{2009}5")
+        XCTAssertEqual(drawn("One. [1] Two. [12]"), "One. 1 Two. 12")
+        XCTAssertEqual(drawn("A pair in one bracket. [1, 2]"), "A pair in one bracket. 1,\u{2009}2")
+    }
 }
 
 /// The questions an article page's Ask AI offers (`AskAIChatView.articleQuestions`) are new questions

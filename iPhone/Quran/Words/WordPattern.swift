@@ -116,7 +116,7 @@ struct WordPattern: Equatable {
     /// ءَايِيَة). أَيّ and يَٰٓأَيُّهَا: words of asking and calling, built on no pattern. أَب and أَخ: in
     /// أَبُوهُ, أَخَاهُ, أَبِيهِ the long vowel is the case ending of the five nouns and the root's و has
     /// gone, which the text cannot tell from a root letter.
-    static let excludedLemmas: Set<String> = ["الله", "ناس", "ءاية", "أى", "أيها", "أيتها", "أب", "أخ"]
+    static let excludedLemmas: Set<String> = ["ٱلله", "ناس", "ءاية", "أي", "أيها", "أيتها", "أب", "أخ"]
 
     // MARK: Units
 

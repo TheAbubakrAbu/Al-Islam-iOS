@@ -714,6 +714,7 @@ struct InheritanceCalculatorView: View {
     #endif
 
     var body: some View {
+        ScrollViewReader { proxy in
         List {
             Group {
                 // The ANSWER first (Abu, 2026-09-19): who inherits and what each gets, before the
@@ -732,7 +733,7 @@ struct InheritanceCalculatorView: View {
                         ]
                     ) {
                         InheritanceSharesArt()
-                    }.folding(.message))
+                    }.folding(.message).learnMore(proxy))
                 }
                 #endif
                 if shows("shares") { resultSection }
@@ -826,6 +827,7 @@ struct InheritanceCalculatorView: View {
             }
             .accessibilityLabel("Reset")
             .disabled(storedCounts.isEmpty && estate.isEmpty && funeral.isEmpty && debts.isEmpty && bequest.isEmpty)
+        }
         }
     }
 
@@ -1194,6 +1196,7 @@ struct InheritanceCalculatorView: View {
     private var scopeSection: some View {
         Section(header: ResourceSectionHeader(String(localized: "BEFORE YOU DIVIDE ANYTHING"), icon: "info.circle")) {
             ArticleLead(Self.scopeLead, eyebrow: String(localized: "IN SHORT"))
+                .heroInfo()
 
             Text(verbatim: Self.scopeBarriers.localizedDigits)
                 .font(.prose)

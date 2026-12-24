@@ -2085,7 +2085,7 @@ struct WordSimplePage: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .frame(minHeight: 30)
-        .background(Capsule().fill(accent.opacity(0.14)))
+        .background(ChipShape(.caption).fill(accent.opacity(0.14)))
         .accessibilityElement(children: .combine)
     }
 
@@ -2200,7 +2200,7 @@ struct WordSimplePage: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .frame(minHeight: 30)
-        .background(Capsule().fill(Color.secondary.opacity(0.10)))
+        .background(ChipShape(.caption2).fill(Color.secondary.opacity(0.10)))
         .accessibilityElement(children: .combine)
     }
 
@@ -2266,7 +2266,7 @@ struct WordSimplePage: View {
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 1)
-                .background(Capsule().fill((isAfter ? accent : Color.secondary).opacity(0.13)))
+                .background(ChipShape(.caption).fill((isAfter ? accent : Color.secondary).opacity(0.13)))
             }
         }
         .gridColumnAlignment(.center)

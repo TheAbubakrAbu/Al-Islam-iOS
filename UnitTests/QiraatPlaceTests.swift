@@ -644,8 +644,8 @@ final class QiraatPlaceTests: XCTestCase {
             defaults.set(saved.0, forKey: "qiraatExplorerPlace")
             defaults.set(saved.1, forKey: "qiraatExplorerMode")
         }
-        defaults.removeObject(forKey: "qiraatExplorerPlace")
-        defaults.removeObject(forKey: "qiraatExplorerMode")
+        defaults.clearForTest("qiraatExplorerPlace")
+        defaults.clearForTest("qiraatExplorerMode")
         XCTAssertNil(QiraatExplorerMemory.place, "a first visit opens at the first place")
         XCTAssertNil(QiraatExplorerMemory.mode)
 

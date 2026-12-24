@@ -837,7 +837,7 @@ struct JournalView: View {
             .foregroundColor(selected ? .white : .primary)
             .padding(.horizontal, 11)
             .padding(.vertical, 6)
-            .background(Capsule().fill(selected ? accent : Color.primary.opacity(0.08)))
+            .background(ChipShape(.caption).fill(selected ? accent : Color.primary.opacity(0.08)))
         }
         .buttonStyle(.plain)
     }
@@ -998,7 +998,7 @@ struct JournalEntryView: View {
                                             .foregroundStyle(.secondary)
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 3)
-                                            .background(Capsule().fill(Color.primary.opacity(0.08)))
+                                            .background(ChipShape(.caption2).fill(Color.primary.opacity(0.08)))
                                     }
                                 }
                             }
@@ -1263,7 +1263,7 @@ struct JournalEditorSheet: View {
                                         .foregroundColor(selected ? .white : .primary)
                                         .padding(.horizontal, 11)
                                         .padding(.vertical, 6)
-                                        .background(Capsule().fill(selected ? accent : Color.primary.opacity(0.08)))
+                                        .background(ChipShape(.caption).fill(selected ? accent : Color.primary.opacity(0.08)))
                                     }
                                     .buttonStyle(.plain)
                                 }
@@ -1316,7 +1316,7 @@ struct JournalEditorSheet: View {
                                                 .foregroundStyle(.secondary)
                                                 .padding(.horizontal, 8)
                                                 .padding(.vertical, 4)
-                                                .background(Capsule().fill(Color.primary.opacity(0.08)))
+                                                .background(ChipShape(.caption2).fill(Color.primary.opacity(0.08)))
                                         }
                                         .buttonStyle(.plain)
                                     }

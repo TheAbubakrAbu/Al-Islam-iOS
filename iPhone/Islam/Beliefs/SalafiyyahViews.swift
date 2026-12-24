@@ -1197,7 +1197,7 @@ struct ShirkView: View {
             .ayah("2:22", words: 17...22),
             .markdown("**Tawḥīd (تَوحِيد)**: the verbal noun of waḥḥada, “to make one, to single out.” It was the message of every messenger before any other matter:"),
             .ayah("21:25"),
-            .markdown("**Ilāh (إِلَه)**: “the one worshipped,” from aliha, “to turn to in devotion, love, and need.” An ilāh is whatever hearts take as an object of worship, rightly or wrongly. So the testimony **lā ilāha illā llāh** does not mean only “there is no creator but Allah” (the pagans admitted that) but “there is nothing rightly worshipped except Allah”:"),
+            .markdown("**Ilāh (إِلَٰه)**: “the one worshipped,” from aliha, “to turn to in devotion, love, and need.” An ilāh is whatever hearts take as an object of worship, rightly or wrongly. So the testimony **lā ilāha illā llāh** does not mean only “there is no creator but Allah” (the pagans admitted that) but “there is nothing rightly worshipped except Allah”:"),
             .ayah("2:163"),
             .markdown("**ʿIbādah (عِبَادَة)**: worship, from the root ع-ب-د, which carries the meanings of lowliness and submission; an **ʿabd** is a slave. In the religion it is submission to Allah with the utmost love and humility. Ibn Taymiyyah (may Allah have mercy on him) gave the definition the scholars have relied on since:"),
             .quote(text: "“Worship is a comprehensive term for everything Allah loves and is pleased with, of words and deeds, inward and outward” (Ibn Taymiyyah, al-ʿUbūdiyyah, p. 44).", arabic: "العِبَادَةُ هِيَ اسمٌ جَامِعٌ لِكُلِّ مَا يُحِبُّهُ اللَّهُ وَيَرضَاهُ مِنَ الأَقوَالِ وَالأَعمَالِ البَاطِنَةِ وَالظَّاهِرَةِ", dimmed: true),

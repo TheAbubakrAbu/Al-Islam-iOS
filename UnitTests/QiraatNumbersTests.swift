@@ -3,7 +3,8 @@ import XCTest
 @testable import iPhone
 
 /// The figures Qiraat Stats draws, pinned. Each was counted a second time outside the app, from the
-/// same tables, when the page was made (2026-12-15); a changed table should change them knowingly.
+/// same tables, when the page was made (2026-12-15), and again when 62 reader lists were corrected
+/// (2026-12-23); a changed table should change them knowingly.
 final class QiraatNumbersTests: XCTestCase {
     private let voices = QiraatRoster.voices
     private func voice(_ tag: String) -> Int { QiraatRoster.voice(tag)!.index }
@@ -49,8 +50,8 @@ final class QiraatNumbersTests: XCTestCase {
         XCTAssertEqual(words.ways, [2: 1_440, 3: 155, 4: 37, 5: 2])
         XCTAssertEqual(words.places.filter { Set($0.masks.filter { $0 != 0 }).count >= 5 || $0.readings.count == 5 }.map { "\($0.surah):\($0.ayah)" }, ["2:165", "6:139"])
         let kinds = Dictionary(grouping: words.places, by: \.kind).mapValues(\.count)
-        XCTAssertEqual(kinds, [.vowel: 688, .dots: 258, .doubling: 236, .alef: 201, .letter: 193, .hamzah: 58])
-        XCTAssertEqual(words.splits, [143, 424, 48, 159, 46, 221, 75, 172, 84, 61])
+        XCTAssertEqual(kinds, [.vowel: 691, .dots: 259, .doubling: 232, .alef: 201, .letter: 192, .hamzah: 59])
+        XCTAssertEqual(words.splits, [145, 420, 49, 159, 45, 223, 78, 171, 89, 61])
     }
 
     /// A count on the page opens the places it counts (`QiraatPlaceSet`), so each list is as long as its
@@ -96,15 +97,15 @@ final class QiraatNumbersTests: XCTestCase {
     func testWhatEachReadsAlone() {
         let words = QiraatWordNumbers.make()
         let imams: [String: Int] = [
-            Settings.Riwayah.abiJafarTeacher: 103, Settings.Riwayah.yaqubTeacher: 79, Settings.Riwayah.ibnAmirTeacher: 72,
-            Settings.Riwayah.abiAmrTeacher: 65, Settings.Riwayah.ibnKathirTeacher: 58, Settings.Riwayah.hamzahTeacher: 42,
-            Settings.Riwayah.kisaiTeacher: 36, Settings.Riwayah.nafiTeacher: 29, Settings.Riwayah.asimTeacher: 24,
+            Settings.Riwayah.abiJafarTeacher: 104, Settings.Riwayah.yaqubTeacher: 79, Settings.Riwayah.ibnAmirTeacher: 67,
+            Settings.Riwayah.abiAmrTeacher: 66, Settings.Riwayah.ibnKathirTeacher: 57, Settings.Riwayah.hamzahTeacher: 42,
+            Settings.Riwayah.kisaiTeacher: 36, Settings.Riwayah.nafiTeacher: 29, Settings.Riwayah.asimTeacher: 23,
         ]
         for (id, count) in imams { XCTAssertEqual(words.aloneImam[imam(id)], count, id) }
         let narrators: [String: Int] = [
-            Settings.Riwayah.shubah: 55, Settings.Riwayah.hafsTag: 52, Settings.Riwayah.hisham: 34, Settings.Riwayah.ruways: 27,
-            Settings.Riwayah.qunbul: 14, Settings.Riwayah.buzzi: 14, Settings.Riwayah.rawh: 8, Settings.Riwayah.ibnDhakwan: 6,
-            Settings.Riwayah.ibnWardan: 4,
+            Settings.Riwayah.shubah: 55, Settings.Riwayah.hafsTag: 51, Settings.Riwayah.hisham: 34, Settings.Riwayah.ruways: 27,
+            Settings.Riwayah.qunbul: 14, Settings.Riwayah.buzzi: 14, Settings.Riwayah.rawh: 8, Settings.Riwayah.ibnDhakwan: 10,
+            Settings.Riwayah.ibnWardan: 3,
         ]
         for (tag, count) in narrators { XCTAssertEqual(words.aloneVoice[voice(tag)], count, tag) }
         // Khalaf al-Ashir chose within the readings of Kufah: with both his narrators he stands alone nowhere.
@@ -125,7 +126,7 @@ final class QiraatNumbersTests: XCTestCase {
         XCTAssertEqual(percent(Settings.Riwayah.hamzahTeacher, Settings.Riwayah.kisaiTeacher), 85)
         XCTAssertEqual(percent(Settings.Riwayah.nafiTeacher, Settings.Riwayah.abiJafarTeacher), 78)
         XCTAssertEqual(percent(Settings.Riwayah.ibnKathirTeacher, Settings.Riwayah.abiAmrTeacher), 77)
-        XCTAssertEqual(percent(Settings.Riwayah.abiAmrTeacher, Settings.Riwayah.yaqubTeacher), 73)
+        XCTAssertEqual(percent(Settings.Riwayah.abiAmrTeacher, Settings.Riwayah.yaqubTeacher), 72)
         XCTAssertEqual(Int((words.share(voice(Settings.Riwayah.hafsTag), voice(Settings.Riwayah.shubah)) * 100).rounded()), 76)
         for a in voices.indices { for b in voices.indices { XCTAssertEqual(words.share(a, b), words.share(b, a), accuracy: 1e-9) } }
         // The sky is laid out round its middle, and no two of the twenty stand on one another.
@@ -164,6 +165,32 @@ final class QiraatNumbersTests: XCTestCase {
         XCTAssertEqual(sounds.windows.count, 19)
         for window in sounds.windows { XCTAssertFalse(window.panes.isEmpty, window.id) }
         XCTAssertEqual(Set(QiraatSoundNumbers.leanMarks.keys), Set(voices.map(\.tag)))
+    }
+
+    /// Every place gives each of the twenty a reading, and only one. Eight places once left a narrator out
+    /// (nobody was named for Hafs himself at 25:38, 25:75, 27:93 and 104:9), and the pages went quiet there.
+    func testEveryPlaceNamesAllTwenty() {
+        for place in QiraatWordNumbers.make().places {
+            for voice in voices { XCTAssertEqual(place.masks[voice.index].nonzeroBitCount, 1, "\(place.surah):\(place.ayah) \(voice.tag)") }
+        }
+    }
+
+    /// Who reads what, where the source had it wrong and the printed mushafs settled it (2026-12-23).
+    func testTheCorrectedReaders() {
+        func text(_ surah: Int, _ ayah: Int, _ tag: String, place: Int = 0) -> String? {
+            let store = QiraatVariantsStore.shared
+            return store.reading(in: store.junctures(surah: surah, ayah: ayah)[place], followedBy: tag)?.text
+        }
+        typealias R = Settings.Riwayah
+        XCTAssertEqual(text(24, 6, R.hafsTag), text(24, 6, R.khalaf))
+        XCTAssertEqual(text(24, 6, R.shubah), text(24, 6, R.warsh))
+        XCTAssertNotEqual(text(24, 6, R.hafsTag), text(24, 6, R.shubah))
+        XCTAssertEqual(text(18, 86, R.hisham), text(18, 86, R.shubah))
+        XCTAssertNotEqual(text(18, 86, R.hisham), text(18, 86, R.qunbul))
+        XCTAssertNotEqual(text(63, 5, R.ruways), text(63, 5, R.rawh))
+        XCTAssertEqual(text(63, 5, R.rawh), text(63, 5, R.warsh))
+        XCTAssertNotEqual(text(7, 44, R.buzzi, place: 1), text(7, 44, R.qunbul, place: 1))
+        XCTAssertNotNil(text(25, 75, R.hafsTag))
     }
 
     // MARK: The counts
@@ -231,9 +258,8 @@ final class QiraatNumbersTests: XCTestCase {
             let (surah, ayah) = (place / 1_000, place % 1_000)
             if QiraatPlacesStore.shared.differing(surah: surah, ayah: ayah, tags: tags, everyDifference: false).isEmpty { outside.append("\(surah):\(ayah)") }
         }
-        // What the printed texts write one way though the table lists two, and 55:35, whose kasratayn the table gives to
-        // the wrong imams.
-        XCTAssertEqual(outside, ["10:78", "11:116", "19:97", "21:35", "22:15", "25:38", "25:49", "25:75", "55:35", "55:74", "104:9", "106:1"])
+        // What the printed texts write one way though the table lists two.
+        XCTAssertEqual(outside, ["10:78", "55:74", "106:1"])
     }
 
     /// Whoever leans a vowel is never listed as reading the word exactly as Hafs does, and nobody is left out.

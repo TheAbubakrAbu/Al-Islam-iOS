@@ -1076,7 +1076,7 @@ struct HadeethEncHadithView: View {
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
-                                    .background(Capsule().fill(appearance.accent.opacity(0.15)))
+                                    .background(ChipShape(.caption).fill(appearance.accent.opacity(0.15)))
                                     .foregroundStyle(appearance.accent)
                             }
                             if !entry.attribution.isEmpty {

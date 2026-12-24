@@ -61,7 +61,8 @@
      "Sahih Muslim 244",
      "Sahih Muslim 245",
      "Sahih al-Bukhari 136",
-     "Sahih Muslim 251a"
+     "Sahih Muslim 251a",
+     "Sahih Muslim 228"
     ]
    },
    {
@@ -110,7 +111,9 @@
    "used the toilet after wudu",
    "wash again after camel meat",
    "madhi",
-   "discharge after arousal"
+   "discharge after arousal",
+   "camel meat breaks wudu",
+   "wudu after eating camel meat"
   ],
   "facets": [
    {
@@ -402,7 +405,8 @@
     "key": [
      "Jami` at-Tirmidhi 99",
      "Sunan Abi Dawud 146",
-     "Sahih al-Bukhari 205"
+     "Sahih al-Bukhari 205",
+     "Sunan Abi Dawud 159"
     ]
    }
   ],
@@ -479,6 +483,7 @@
      "Sahih al-Bukhari 306",
      "Sahih al-Bukhari 314",
      "Sahih al-Bukhari 326",
+     "Sunan Abi Dawud 307",
      "Jami` at-Tirmidhi 139"
     ]
    }
@@ -551,14 +556,16 @@
     "key": [
      "Sahih al-Bukhari 220",
      "Sahih al-Bukhari 218",
-     "Sahih al-Bukhari 223"
+     "Sahih al-Bukhari 223",
+     "Sunan Abi Dawud 376"
     ]
    },
    {
     "label": "Cleaning after relieving oneself",
     "key": [
      "Sahih Muslim 262a",
-     "Sahih al-Bukhari 150"
+     "Sahih al-Bukhari 150",
+     "Sahih al-Bukhari 148"
     ]
    },
    {
@@ -818,7 +825,8 @@
     "key": [
      "Sahih Muslim 831",
      "Sahih al-Bukhari 586",
-     "Jami` at-Tirmidhi 868"
+     "Jami` at-Tirmidhi 868",
+     "Sahih al-Bukhari 597"
     ]
    }
   ],
@@ -865,7 +873,8 @@
    "consistent with my prayers",
    "is leaving prayer disbelief",
    "prayer is the first thing judged",
-   "farz namaz"
+   "farz namaz",
+   "still a Muslim without praying"
   ],
   "facets": [
    {
@@ -881,7 +890,8 @@
     "label": "Five prayers each day and night",
     "key": [
      "Sahih al-Bukhari 1395",
-     "Sahih al-Bukhari 46"
+     "Sahih al-Bukhari 46",
+     "Jami` at-Tirmidhi 453"
     ]
    },
    {
@@ -898,7 +908,7 @@
     ]
    },
    {
-    "label": "Leaving the prayer",
+    "label": "Someone who does not pray",
     "key": [
      "19:59",
      "19:60",
@@ -1052,7 +1062,9 @@
    "isha at the masjid",
    "reward for every step to the masjid",
    "praying together with friends",
-   "praying with my family at home"
+   "praying with my family at home",
+   "obligatory to pray in the masjid",
+   "men have to pray in the masjid"
   ],
   "facets": [
    {
@@ -1070,7 +1082,7 @@
     ]
    },
    {
-    "label": "Coming when the call is heard",
+    "label": "Whether men must pray in the mosque",
     "key": [
      "Sahih Muslim 653",
      "Sahih Muslim 654a",
@@ -1172,7 +1184,8 @@
      "Sahih al-Bukhari 883",
      "Sahih al-Bukhari 881",
      "Sahih al-Bukhari 934",
-     "Sahih al-Bukhari 930"
+     "Sahih al-Bukhari 930",
+     "Sahih Muslim 875g"
     ]
    },
    {
@@ -1356,7 +1369,8 @@
     "label": "How the Prophet prayed at night",
     "key": [
      "Sahih al-Bukhari 1130",
-     "Sahih al-Bukhari 1147"
+     "Sahih al-Bukhari 1147",
+     "Sahih al-Bukhari 990"
     ]
    },
    {
@@ -1448,7 +1462,8 @@
     "label": "When missed, and on a journey",
     "key": [
      "Sunan Abi Dawud 1431",
-     "Sahih al-Bukhari 1000"
+     "Sahih al-Bukhari 1000",
+     "Sahih Muslim 746e"
     ]
    }
   ],
@@ -1580,7 +1595,8 @@
      "Sahih Muslim 687a",
      "Sahih al-Bukhari 350",
      "Sahih al-Bukhari 1102",
-     "Sahih Muslim 688a"
+     "Sahih Muslim 688a",
+     "Sahih al-Bukhari 4129"
     ]
    },
    {
@@ -1656,7 +1672,7 @@
     ]
    },
    {
-    "label": "In Madinah without fear or journey",
+    "label": "When not traveling: rain, illness and real need",
     "key": [
      "Sahih Muslim 705b",
      "Sahih al-Bukhari 543"
@@ -1992,7 +2008,9 @@
      "Sahih Muslim 285",
      "Sahih Muslim 564a",
      "Sahih Muslim 568a",
-     "Sahih al-Bukhari 415"
+     "Sahih al-Bukhari 415",
+     "Sahih Muslim 564c",
+     "Sunan Abi Dawud 3827"
     ]
    },
    {
@@ -2117,7 +2135,7 @@
  {
   "id": "missed-prayers",
   "title": "Missed prayers",
-  "scope": "whoever sleeps through or forgets a prayer",
+  "scope": "whoever sleeps through, forgets or skips a prayer; making prayers up",
   "aliases": [
    "qada prayers",
    "qadha",
@@ -2145,22 +2163,21 @@
    "which missed prayer to pray first",
    "guilty for missing a prayer",
    "busy and the prayer time passed",
-   "missed the fajr sunnah"
+   "missed the fajr sunnah",
+   "skipped prayers on purpose",
+   "skipped prayers for years",
+   "make up years of prayers",
+   "prayers missed before practicing Islam",
+   "make up prayers missed from laziness",
+   "overslept a prayer"
   ],
   "facets": [
    {
-    "label": "Pray it when you remember",
+    "label": "Pray it when you wake or remember",
     "key": [
      "20:14",
      "Sahih al-Bukhari 597",
      "Jami` at-Tirmidhi 177"
-    ]
-   },
-   {
-    "label": "The Prophet making up a prayer",
-    "key": [
-     "Sahih al-Bukhari 595",
-     "Sahih al-Bukhari 596"
     ]
    },
    {
@@ -2171,7 +2188,7 @@
     ]
    },
    {
-    "label": "Letting the time pass knowingly",
+    "label": "Skipping prayers on purpose, and whether to make them up",
     "key": [
      "4:103",
      "19:59",
@@ -2179,6 +2196,13 @@
      "107:5",
      "Sahih al-Bukhari 553",
      "19:60"
+    ]
+   },
+   {
+    "label": "The Prophet making up a prayer",
+    "key": [
+     "Sahih al-Bukhari 595",
+     "Sahih al-Bukhari 596"
     ]
    },
    {
@@ -2686,14 +2710,14 @@
      "Sahih al-Bukhari 1044",
      "Sahih al-Bukhari 1051",
      "Sahih al-Bukhari 1047",
-     "Sahih al-Bukhari 1065",
-     "Sahih al-Bukhari 1040"
+     "Sahih al-Bukhari 1065"
     ]
    },
    {
     "label": "Calling the people together",
     "key": [
-     "Sahih al-Bukhari 1045"
+     "Sahih al-Bukhari 1045",
+     "Sahih al-Bukhari 1040"
     ]
    },
    {
@@ -3103,7 +3127,8 @@
     "key": [
      "Sunan an-Nasa'i 215",
      "Sunan Abi Dawud 274",
-     "Sunan Abi Dawud 307"
+     "Sunan Abi Dawud 307",
+     "Sunan Abi Dawud 287"
     ]
    },
    {

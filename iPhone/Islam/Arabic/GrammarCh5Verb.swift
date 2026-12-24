@@ -513,7 +513,7 @@ private enum GrammarCh5 {
                         GrammarWord(arabic: "فَتَحَ  يَفۡتَحُ", reading: "fataḥa, yaftaḥu", english: String(localized: "To open: a, then a")),
                         GrammarWord(arabic: "سَمِعَ  يَسۡمَعُ", reading: "samiʿa, yasmaʿu", english: String(localized: "To hear: i, then a")),
                         GrammarWord(arabic: "كَرُمَ  يَكۡرُمُ", reading: "karuma, yakrumu", english: String(localized: "To be noble: u, then u")),
-                        GrammarWord(arabic: "حَسِبَ  يَحۡسِبُ", reading: "hasiba, yaḥsibu", english: String(localized: "To think: i, then i")),
+                        GrammarWord(arabic: "حَسِبَ  يَحۡسِبُ", reading: "ḥasiba, yaḥsibu", english: String(localized: "To think: i, then i")),
                     ]),
                     .text(String(localized: "Form I has no one present vowel. The past\u{2019}s middle vowel pairs with the present\u{2019}s in six ways, and Arabic books name each pair by a verb that follows it: the naSara pattern, the Daraba pattern, and so on. A dictionary gives each verb\u{2019}s pair, and its verbal noun is learned with it too.")),
                 ],

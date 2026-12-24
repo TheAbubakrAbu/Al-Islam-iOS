@@ -810,7 +810,18 @@ struct Reciter: Identifiable, Comparable, Codable, Hashable {
 
     /// The name as the reader sees it, with its Arabic marks in English. `name` stays what settings,
     /// history and `id` are stored under.
-    var displayName: String { name.markedName }
+    var displayName: String {
+        // Al-Minshawi's second Murattal is stored under its year; it is called the alternate one (Abu,
+        // 2026-12-23: "maybe we should say Muhammad minshawi (x) and maybe x can be alternate"), and the
+        // list's caption says which year it was made in.
+        if name == Self.minshawiAlternateName {
+            return "Muhammad Al-Minshawi".markedName + " (" + String(localized: "Alternate", comment: "A reciter's second recording of the Quran") + ")"
+        }
+        return name.markedName
+    }
+
+    /// The stored name of al-Minshawi's 1387 AH recording: part of `Reciter.id`, so it never changes.
+    static let minshawiAlternateName = "Muhammad Al-Minshawi (1387 AH)"
 
     /// Settings / lists: append English riwayah when this row is a non-Hafs surah feed.
     var displayNameWithEnglishQiraah: String {

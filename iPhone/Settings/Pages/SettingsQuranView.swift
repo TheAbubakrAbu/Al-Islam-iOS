@@ -628,7 +628,7 @@ struct SettingsQuranView: View {
     /// lives in Islam Settings, Libraries: the word left this tab for the Islam tab's TODAY section
     /// (Abu, 2026-11-27: "Remove word of the day from Quran keep it in Islam").
     private var dailyCardsGroup: some View {
-        SettingsToggle(String(localized: "Show Ayah of the Day"), caption: String(localized: "A different ayah at the top of the Quran tab every day, to read and reflect on."), isOn: $quranDisplay.showAyahOfTheDay)
+        SettingsPictureToggle(String(localized: "Show Ayah of the Day"), caption: String(localized: "A different ayah at the top of the Quran tab every day, to read and reflect on."), isOn: $quranDisplay.showAyahOfTheDay, picture: .dailyCard)
     }
 
     #if os(iOS) && HAS_ADHAN
@@ -986,6 +986,19 @@ struct SettingsQuranView: View {
             // transaction on a segmented control's binding made the indicator slide to the tapped
             // segment, snap back to the old one and slide again, landing ~0.6 s after the tap while
             // the caption below had already changed (frame capture on the iPhone 17 Pro simulator).
+            //
+            // The phone shows the faces themselves (2026-12-23): the same word in each, a tap picks one.
+            #if os(iOS)
+            ArabicFaceTiles(faces: [(Settings.hafsUthmaniFontName, String(localized: "Uthmani"), Settings.hafsUthmaniFontName),
+                                    (Settings.indopakFontName, String(localized: "Indopak"), Settings.indopakFontName),
+                                    (Settings.hijaziFontName, String(localized: "Hijazi"), Settings.currentHijaziFontName),
+                                    (Settings.kufiFontName, String(localized: "Kufi"), Settings.kufiFontName),
+                                    (Settings.systemArabicFontName, String(localized: "Basic"), Settings.systemArabicFontName)],
+                            selected: Settings.pickerFaceName(for: settings.fontArabic),
+                            choose: { settings.fontArabic = $0 })
+                .disabled(!settings.showArabicText)
+                .rowSeparatorAtTitle(inset: 0)
+            #else
             Picker("Arabic Font", selection: Binding(
                 get: {
                     #if os(watchOS)
@@ -1008,11 +1021,9 @@ struct SettingsQuranView: View {
                 #endif
                 Text("Basic").tag(Settings.systemArabicFontName)
             }
-            #if os(iOS)
-            .pickerStyle(SegmentedPickerStyle())
-            #endif
             .disabled(!settings.showArabicText)
             .onChange(of: settings.fontArabic) { _ in settings.hapticFeedback() }
+            #endif
         }
     }
 
@@ -1441,23 +1452,43 @@ struct SettingsQuranView: View {
     @ViewBuilder
     private var englishDisplayToggles: some View {
         if settings.isHafsDisplay && includeEnglish.wrappedValue {
-            SettingsToggle(String(localized: "Show Transliteration"), isOn: $quranDisplay.showTransliteration)
-                .disabled(!settings.showArabicText && !settings.showEnglishSaheeh && !settings.showEnglishMustafa && quranDisplay.quranTranslationID.isEmpty)
-                .settingsDependent()
+            VStack(alignment: .leading, spacing: 8) {
+                SettingsToggle(String(localized: "Show Transliteration"), isOn: $quranDisplay.showTransliteration)
+                englishSample(\.textTransliteration)
+            }
+            .disabled(!settings.showArabicText && !settings.showEnglishSaheeh && !settings.showEnglishMustafa && quranDisplay.quranTranslationID.isEmpty)
+            .settingsDependent()
 
             // Named, and told apart by what each is good at: both used to be called Show English Translation.
-            SettingsToggle(String(localized: "Saheeh International"),
-                           caption: String(localized: "More literal: close to the wording of the Arabic."),
-                           isOn: $quranDisplay.showEnglishSaheeh)
-                .disabled(!settings.showArabicText && !settings.showTransliteration && !settings.showEnglishMustafa && quranDisplay.quranTranslationID.isEmpty)
-                .settingsDependent()
+            VStack(alignment: .leading, spacing: 8) {
+                SettingsToggle(String(localized: "Saheeh International"),
+                               caption: String(localized: "More literal: close to the wording of the Arabic."),
+                               isOn: $quranDisplay.showEnglishSaheeh)
+                englishSample(\.textEnglishSaheeh)
+            }
+            .disabled(!settings.showArabicText && !settings.showTransliteration && !settings.showEnglishMustafa && quranDisplay.quranTranslationID.isEmpty)
+            .settingsDependent()
 
-            SettingsToggle(String(localized: "Clear Quran (Mustafa Khattab)"),
-                           caption: String(localized: "Explains more: what the ayah means, in clear English."),
-                           isOn: $quranDisplay.showEnglishMustafa)
-                .disabled(!settings.showArabicText && !settings.showTransliteration && !settings.showEnglishSaheeh && quranDisplay.quranTranslationID.isEmpty)
-                .settingsDependent()
+            VStack(alignment: .leading, spacing: 8) {
+                SettingsToggle(String(localized: "Clear Quran (Mustafa Khattab)"),
+                               caption: String(localized: "Explains more: what the ayah means, in clear English."),
+                               isOn: $quranDisplay.showEnglishMustafa)
+                englishSample(\.textEnglishMustafa)
+            }
+            .disabled(!settings.showArabicText && !settings.showTransliteration && !settings.showEnglishSaheeh && quranDisplay.quranTranslationID.isEmpty)
+            .settingsDependent()
         }
+    }
+
+    /// One short ayah (94:6) as this line of the reader has it, under the line's switch: the two translations
+    /// are told apart by their own words. Not on the watch, whose rows have no room for it.
+    @ViewBuilder
+    private func englishSample(_ text: KeyPath<Ayah, String>) -> some View {
+        #if os(iOS)
+        if let ayah = QuranData.shared.ayah(surah: 94, ayah: 6) {
+            SettingsSampleLine(ayah[keyPath: text].localizedDigits)
+        }
+        #endif
     }
 
     /// The reader's row again, its English lines at the live size (the Arabic at its own).
@@ -2010,6 +2041,33 @@ private struct QiraahGroupSectionHeader: View {
     #endif
 }
 
+/// The accent header over the Murattal groups, as `QiraahGroupSectionHeader` is over a qiraah's riwayat
+/// (Abu, 2026-12-23: "do it like qiraat where we make the section header accent color then u have all the
+/// other ones"). Until then a button switched between one long section and the groups.
+private struct MurattalStyleHeader: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    let count: Int
+
+    private var title: some View {
+        Text("NORMAL (MURATTAL)")
+            .foregroundStyle(settings.accentColor.color)
+    }
+
+    var body: some View {
+        #if os(iOS)
+        AdaptiveSectionHeader {
+            title
+        } controls: {
+            CountPill(count: count)
+        }
+        #else
+        title
+            .fixedSize(horizontal: false, vertical: true)
+        #endif
+    }
+}
+
 private struct MurattalSectionHeader: View {
     let title: String
     let subtitle: String
@@ -2082,7 +2140,6 @@ struct ReciterListView: View {
     @State private var pendingMurattalStyleReciter: Reciter?
     @State private var pendingScrollToReciterID: String? = nil
     @State private var confirmHideQiraahDetails = false
-    @AppStorage("splitMurattalRecitersByGroup") private var splitMurattalRecitersByGroup = false
     #if os(iOS)
     @StateObject private var downloadManager = ReciterDownloadManager.shared
     @State private var showDownloadedOnly = false
@@ -2215,7 +2272,7 @@ struct ReciterListView: View {
             return String(localized: "This reciter uses a different riwayah. Would you like to switch the Quran text to match it?")
         }
 
-        return String(localized: "This reciter uses \(qiraah). Would you like to switch the Quran text to match it?")
+        return String(localized: "This reciter uses \(qiraah.markedName). Would you like to switch the Quran text to match it?")
     }
 
     private func resolvedQiraahTag(for reciter: Reciter) -> String? {
@@ -2972,7 +3029,7 @@ struct ReciterListView: View {
     private func reciterMatchesSearch(_ reciter: Reciter, query: String) -> Bool {
         guard !query.isEmpty else { return false }
         let spellings = LatinSpelling.alternatives(of: query)
-        if normalized(reciter.name).containsAny(of: spellings) { return true }
+        if normalized(reciter.name).containsAny(of: spellings) || normalized(reciter.displayName).containsAny(of: spellings) { return true }
         // The other names he is known and searched by (see `ReciterSpelling`).
         if ReciterSpelling.otherNames(for: reciter).contains(where: { normalized($0).containsAny(of: spellings) }) { return true }
         return riwayahMatchesSearch(of: reciter, query: query)
@@ -3197,32 +3254,17 @@ struct ReciterListView: View {
                         }
                     }
 
-                    if !murattalRecitersFiltered.isEmpty {
-                        Section {
-                            Button {
-                                settings.hapticFeedback()
-                                withAnimation {
-                                    splitMurattalRecitersByGroup.toggle()
-                                }
-                            } label: {
-                                // An action row: symbol and title in the accent (`SettingsActionLabel`'s look;
-                                // this file also builds into a target without it).
-                                Label(splitMurattalRecitersByGroup ? String(localized: "Show Murattal as One Section") : String(localized: "Group Murattal Reciters"),
-                                      systemImage: splitMurattalRecitersByGroup ? "rectangle.grid.1x2" : "square.grid.2x2")
-                                    .foregroundColor(settings.accentColor.color)
+                    // The first group carries the style's own header above its own, as a qiraah's first
+                    // riwayah does (`qiraahGroupedReciterSections`).
+                    ForEach(murattalGroupedSections) { group in
+                        Section(header: VStack(alignment: .leading, spacing: 10) {
+                            if group.id == murattalGroupedSections.first?.id {
+                                MurattalStyleHeader(count: murattalRecitersFiltered.count)
                             }
-                        }
 
-                        if splitMurattalRecitersByGroup {
-                            ForEach(murattalGroupedSections) { group in
-                                Section(header: MurattalSectionHeader(title: group.title, subtitle: group.subtitle)) {
-                                    reciterButtons(group.reciters)
-                                }
-                            }
-                        } else {
-                            Section(header: Text("NORMAL (MURATTAL)")) {
-                                reciterButtons(murattalRecitersFiltered)
-                            }
+                            MurattalSectionHeader(title: group.title, subtitle: group.subtitle)
+                        }) {
+                            reciterButtons(group.reciters)
                         }
                     }
                     
@@ -3668,26 +3710,17 @@ private struct ReciterRow: View, Equatable {
             && lhs.searchQuery == rhs.searchQuery
     }
 
-    /// The id of Minshawi's 1387 AH recording: the one reciter whose name carries a year.
-    private static let minshawi1387Name = "Muhammad Al-Minshawi (1387 AH)"
-
-    /// RECITER-LIST-ONLY name and caption (user rule: nowhere else; Now Playing, settings rows and
-    /// every other surface keep the stored name). Minshawi has two Hafs recordings without a style
-    /// to tell them apart: the standard Murattal, mp3quran's plain "minsh" mushaf, recorded in 1381 AH
-    /// and the app's default reciter, and a later one recorded in 1387 AH. The list used to say so in
-    /// the title, "(Default - 1381 AH)" and "(1387 AH)"; the title is now the name alone and a caption
-    /// under it says what the year and the default are (Abu, 2026-12-13: "put it as a caption and say
-    /// what that is").
-    private var listDisplayName: String {
-        reciter.name == Self.minshawi1387Name ? "Muhammad Al-Minshawi".markedName : reciter.displayName
-    }
-
+    /// RECITER-LIST-ONLY caption (user rule: nowhere else). Minshawi has two Murattal recordings: the
+    /// standard one, mp3quran's plain "minsh" mushaf, recorded in 1381 AH and the app's default reciter,
+    /// and a later one recorded in 1387 AH, "(Alternate)" in its name. The years used to be in the titles;
+    /// a caption under each says what the year and the default are (Abu, 2026-12-13: "put it as a caption
+    /// and say what that is").
     private var listCaption: String? {
         guard reciter.qiraah == nil else { return nil }
         switch reciter.name {
         case Reciter.minshawiAyahFallbackName:
             return String(localized: "The reciter the app starts with. Recorded in 1381 AH (1961 CE).")
-        case Self.minshawi1387Name:
+        case Reciter.minshawiAlternateName:
             return String(localized: "Another recording of his, made in 1387 AH (1967 CE).")
         default:
             return nil
@@ -3717,7 +3750,7 @@ private struct ReciterRow: View, Equatable {
                 VStack(alignment: .leading, spacing: 4) {
                     VStack(alignment: .leading, spacing: 2) {
                         HighlightedSnippet(
-                            source: listDisplayName,
+                            source: reciter.displayName,
                             term: searchQuery,
                             font: .subheadline,
                             accent: accentColor.color,
@@ -3806,6 +3839,9 @@ private struct ReciterRow: View, Equatable {
             .contentShape(Rectangle())
             .onTapGesture {
                 onSelect()
+            }
+            .swipeActions(edge: .leading) {
+                if !searchQuery.isEmpty { ScrollDownButton(action: onScrollToReciter) }
             }
             .swipeActions(edge: .trailing) {
                 Button {

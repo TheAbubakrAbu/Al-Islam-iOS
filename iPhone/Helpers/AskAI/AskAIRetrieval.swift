@@ -80,6 +80,34 @@ enum AskAIRetriever {
         /// What a prayer-times turn asked for (place, day, topics): the next follow-up inherits it.
         var prayerRequest: AskAIPrayerRequest?
         #endif
+
+        /// All of it on one line, for the debug log.
+        var log: String {
+            var log = String(format: "%.0f ms; lanes ", elapsed * 1000)
+                + laneCounts.map { "\($0.key.rawValue)=\($0.value)" }.sorted().joined(separator: " ")
+                + "; ranking " + ranking.prefix(16).map { String(format: "%@ %.2f", $0.reference, $0.score) }.joined(separator: " | ")
+            if !described.isEmpty { log += "; described " + described.joined(separator: " | ") }
+            if !themes.isEmpty { log += "; themes " + themes }
+            if !themePick.isEmpty { log += "; pick " + themePick }
+            if !themeSections.isEmpty { log += "; sections " + themeSections }
+            return log
+        }
+
+        /// The Atlas's reading of the question, set down for the debug log.
+        mutating func note(_ reading: ThemeReading) {
+            let atlas = ThemeAtlas.shared
+            func name(_ shelf: Int) -> String { AskAISource.clip(atlas.title(of: shelf), to: 60) }
+            themes = ([reading.resolution.isConfident ? "sure" : "unsure"] + reading.resolution.matches.prefix(4).map { name($0.shelf) })
+                .joined(separator: " | ")
+            if let pick = reading.pick {
+                // "+ Backbiting (1.6 s)" for a theme opened, "- none (1.4 s)" when the model filed it nowhere.
+                themePick = String(format: "%@ (%.1f s)", pick.shelf.map { "+ " + name($0) } ?? "- " + pick.note, pick.seconds)
+            }
+            if let lead = reading.lead, let theme = atlas.shelf(lead.shelf) {
+                themeSections = String(format: "%@ (%.1f s)", lead.facets.map { theme.facets[$0].label }.joined(separator: " | "),
+                                       reading.leadSeconds)
+            }
+        }
     }
 
     /// The budget for one turn: how many sources, how much of each, how much of a subject text, and
@@ -182,6 +210,9 @@ enum AskAIRetriever {
         return w
     }
 
+    /// The theme's shelf, the sections picked, and what is known so far, for the debug log.
+    typealias ThemeHook = @MainActor (_ shelf: Int, _ sections: [Int], _ outcome: Outcome) async -> Bool
+
     // MARK: - Retrieval
 
     /// The sources for `question`. `carried` are the previous turn's sources and `carriedCited` the
@@ -191,10 +222,13 @@ enum AskAIRetriever {
     /// guide answers from the guide.
     /// `scope` is the library the reader chose (`AskAIScope`): only its sources enter the pool, its
     /// own lanes reach deeper, and the other libraries' lanes are not run at all.
+    /// `onTheme` is told the theme the question opened and the sections picked for it (none when the
+    /// question is about all of it), before the other lanes are read. When it says it has answered, the
+    /// search ends there.
     static func retrieve(_ question: AskAIQuestion, budget: Budget,
                          carried: [AskAISource] = [], carriedCited: [AskAISource] = [],
                          focus: IslamArticle? = nil, scope: AskAIScope = .everything,
-                         previousPrayer: PreviousPrayer = nil) async -> Outcome {
+                         previousPrayer: PreviousPrayer = nil, onTheme: ThemeHook? = nil) async -> Outcome {
         let started = CFAbsoluteTimeGetCurrent()
         var outcome = Outcome()
         outcome.searchText = question.searchText
@@ -336,6 +370,39 @@ enum AskAIRetriever {
         // "zakah": the articles are searched with the synonyms folded in.
         let articleQuery = question.isArabic ? searchText : keywordQueryText(for: question)
 
+        // The Theme Atlas's reading of the question: most questions open a theme, and a theme with
+        // words of its own for the question is the answer, with nothing else searched. A subject the
+        // app is sure of by the question's words is therefore opened before the other lanes start.
+        // Otherwise the on-device model is asked to file the question under a theme, and the second
+        // or two that takes is spent while the lanes search. A follow-up is not sent to the model:
+        // it is about the turn before it, whose sources are already carried.
+        let atlas = ThemeAtlas.shared
+        let usesThemes = !ThemeAtlas.isOff && ThemeAtlas.hasPassages && !question.isArabic && !nameOnly && (wantsQuran || wantsHadith)
+            && (weights[.quranThemes] ?? 0) + (weights[.hadithThemes] ?? 0) > 0
+        let themeQuestion = question.isFollowUp ? question.searchText : question.raw
+        let asksModel = AskAIThemeResolver.asks(question.intent) && !question.isFollowUp
+        let resolved = usesThemes
+            ? await Task.detached(priority: .userInitiated) { atlas.resolve(themeQuestion) }.value : ThemeAtlas.Resolution()
+        let isSureOfTheme = usesThemes && writtenTheme(in: resolved) != nil
+        // A story ("Who was Khadijah?", "The battle of Badr") is a theme's only when the question names it:
+        // it is not filed under one by the model.
+        let opensTheme = asksModel || (question.intent == .story && !question.isFollowUp && isSureOfTheme)
+        var themesRead = ThemeReading()
+        /// The reading, noted for the log; true when the theme has answered the question.
+        func isAnswered(by reading: ThemeReading) async -> Bool {
+            themesRead = reading
+            outcome.note(reading)
+            guard opensTheme, let shelf = reading.opened, let onTheme, !Task.isCancelled else { return false }
+            // A story the theme does not tell as a whole must at least have a section that does.
+            if question.intent == .story, reading.lead == nil,
+               AskAIThemeReader.wholeTheme(of: question, resolution: resolved, scope: scope) != shelf { return false }
+            return await onTheme(shelf, reading.lead?.facets ?? [], outcome)
+        }
+        if isSureOfTheme {
+            let reading = await themeReading(of: themeQuestion, resolution: resolved, question: question, scope: scope, asksModel: opensTheme)
+            if await isAnswered(by: reading) || Task.isCancelled { return outcome }
+        }
+
         // The indexes this turn needs, kicked off together. The verse index and the Quran vectors
         // load from the bundle in well under a second on a warm launch; a cold one waits a little
         // rather than answer a Quran question with no Quran (which is what happened when the lanes
@@ -355,17 +422,9 @@ enum AskAIRetriever {
         }
         #endif
 
-        // The Theme Atlas's reading of the question, begun with the scans: when the app cannot place
-        // the question by its words, the on-device model is asked to file it under a theme, and the
-        // second or two that takes is spent while the other lanes search. A follow-up is not sent
-        // to the model: it is about the turn before it, whose sources are already carried.
-        let atlas = ThemeAtlas.shared
-        let usesThemes = !ThemeAtlas.isOff && ThemeAtlas.hasPassages && !question.isArabic && !nameOnly && (wantsQuran || wantsHadith)
-            && (weights[.quranThemes] ?? 0) + (weights[.hadithThemes] ?? 0) > 0
-        let themeQuestion = question.isFollowUp ? question.searchText : question.raw
-        let asksModel = AskAIThemeResolver.asks(question.intent) && !question.isFollowUp
-        async let themeReading = usesThemes
-            ? Self.themeReading(of: themeQuestion, question: question, scope: scope, asksModel: asksModel) : ThemeReading()
+        // Unsure of the theme: the model is asked while the other lanes search.
+        async let themesPicked = usesThemes && !isSureOfTheme
+            ? Self.themeReading(of: themeQuestion, resolution: resolved, question: question, scope: scope, asksModel: asksModel) : ThemeReading()
 
         // The detached scans run concurrently; each is pure work on immutable data.
         let articleLimit = scope == .articles ? 8 : 4
@@ -397,6 +456,10 @@ enum AskAIRetriever {
             hadithLimit == 0 ? [] : Self.topicHadiths(words: contentWords, limit: scope == .hadith ? 5 : 3)
         }.value
         #endif
+        if usesThemes, !isSureOfTheme {
+            let reading = await themesPicked
+            if await isAnswered(by: reading) || Task.isCancelled { return outcome }
+        }
         #if HAS_QURAN
         let quranLimit = scope == .quran ? 10 : 6
         async let topicAyahs = Task.detached(priority: .userInitiated) { () -> [(surah: Int, ayah: Int)] in
@@ -561,26 +624,15 @@ enum AskAIRetriever {
         // than none), as they do for an Arabic question (the labels are English).
         var themeLabels: [String: String] = [:]
         if usesThemes {
-            let reading = await themeReading
+            let reading = themesRead
             let resolution = reading.resolution
             var opened = resolution
             var themeScale = 1.0
-            outcome.themes = (resolution.isConfident ? "sure" : "unsure")
-                + resolution.matches.prefix(4).map { " | " + AskAISource.clip(atlas.title(of: $0.shelf), to: 60) }.joined()
-            if let pick = reading.pick {
-                if let shelf = pick.shelf {
-                    opened = atlas.resolution(opening: shelf)
-                    themeScale = AskAIThemeResolver.pickedWeight
-                }
-                // "+ Backbiting (1.6 s)" for a theme opened, "- none (1.4 s)" when the model filed it nowhere.
-                let what = pick.shelf.map { "+ " + AskAISource.clip(atlas.title(of: $0), to: 60) } ?? "- " + pick.note
-                outcome.themePick = String(format: "%@ (%.1f s)", what, pick.seconds)
+            if let shelf = reading.pick?.shelf {
+                opened = atlas.resolution(opening: shelf)
+                themeScale = AskAIThemeResolver.pickedWeight
             }
             opened.lead = reading.lead
-            if let lead = reading.lead, let theme = atlas.shelf(lead.shelf) {
-                outcome.themeSections = String(format: "%@ (%.1f s)", lead.facets.map { theme.facets[$0].label }.joined(separator: " | "),
-                                               reading.leadSeconds)
-            }
             outcome.themeResolution = opened
             if opened.isConfident {
                 let found = atlas.candidates(for: opened, verses: 8, narrations: 8)
@@ -816,25 +868,31 @@ enum AskAIRetriever {
         /// The sections of the theme opened that answer a specific question, and how long that took.
         var lead: ThemeAtlas.Lead?
         var leadSeconds = 0.0
+        /// The hand-written theme the question opened, by its own words or the model's filing.
+        var opened: Int?
     }
 
-    private static func themeReading(of text: String, question: AskAIQuestion, scope: AskAIScope, asksModel: Bool) async -> ThemeReading {
-        let atlas = ThemeAtlas.shared
+    /// The best hand-written theme of a sure reading, when it is about as close as the best label.
+    /// "The expiation for breaking an oath" is surely under the books' chapters on oaths, and the
+    /// written theme next in line was the broken fast's: the model files such a question too.
+    private static func writtenTheme(in resolution: ThemeAtlas.Resolution) -> Int? {
+        guard resolution.isConfident, let best = resolution.matches.first?.score else { return nil }
+        return resolution.matches.first { ThemeAtlas.shared.shelf($0.shelf)?.kind == .authored && $0.score >= closeThemeShare * best }?.shelf
+    }
+
+    private static func themeReading(of text: String, resolution: ThemeAtlas.Resolution, question: AskAIQuestion, scope: AskAIScope,
+                                     asksModel: Bool) async -> ThemeReading {
         var reading = ThemeReading()
-        reading.resolution = await Task.detached(priority: .userInitiated) { atlas.resolve(text) }.value
-        // The best hand-written theme of a sure reading, when it is about as close as the best label.
-        // "The expiation for breaking an oath" is surely under the books' chapters on oaths, and the
-        // written theme next in line was the broken fast's: the model files such a question too.
-        let best = reading.resolution.matches.first?.score ?? 0
-        let written = reading.resolution.isConfident
-            ? reading.resolution.matches.first(where: { atlas.shelf($0.shelf)?.kind == .authored && $0.score >= closeThemeShare * best })?.shelf : nil
+        reading.resolution = resolution
+        let written = writtenTheme(in: resolution)
         if written == nil, asksModel, !Task.isCancelled {
             reading.pick = await AskAIThemeResolver.pick(for: text)
         }
         // The theme opened, and unless the question is about all of it, the sections that answer it.
         let opened = reading.pick?.shelf ?? written
+        reading.opened = opened
         if asksModel, let opened, !Task.isCancelled,
-           AskAIThemeReader.reading(of: question, resolution: reading.resolution, scope: scope) == nil {
+           AskAIThemeReader.wholeTheme(of: question, resolution: reading.resolution, scope: scope) == nil {
             let started = CFAbsoluteTimeGetCurrent()
             let facets = await AskAIThemeResolver.sections(of: opened, for: text)
             reading.leadSeconds = CFAbsoluteTimeGetCurrent() - started

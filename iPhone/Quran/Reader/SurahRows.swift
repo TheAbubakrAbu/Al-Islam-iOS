@@ -1958,13 +1958,7 @@ struct AyahSearchRow: View, Equatable {
         #if os(iOS)
         content
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                Button {
-                    settings.hapticFeedback()
-                    reader.scrollDown()
-                } label: {
-                    Label("Scroll Down", systemImage: "arrow.down.to.line")
-                }
-                .tint(settings.accentColor.color)
+                ScrollDownButton(action: reader.scrollDown)
 
                 Button {
                     settings.hapticFeedback()

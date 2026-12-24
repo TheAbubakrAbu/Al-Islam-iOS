@@ -300,7 +300,7 @@ struct VowelVerdictChip: View {
             .padding(.horizontal, 8)
             // Nastaliq's tall strokes rise past the line box: Urdu gets the room to stay inside the capsule.
             .padding(.vertical, AppLanguage.isUrdu ? 6 : 3)
-            .background(Capsule().fill((isVowel ? appearance.accent : Color.secondary).opacity(0.16)))
+            .background(ChipShape(.caption2).fill((isVowel ? appearance.accent : Color.secondary).opacity(0.16)))
     }
 }
 

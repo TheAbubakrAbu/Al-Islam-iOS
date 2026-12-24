@@ -1,0 +1,330 @@
+[
+ {
+  "theme": "care-of-the-body",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "Allah says not to throw yourselves into destruction with your own hands, and the Prophet (ﷺ) said that your body has a right over you. ['2:195', 'Sahih al-Bukhari 1975']",
+  "after": "Allah says, in a verse about spending in His cause, not to throw yourselves into destruction with your own hands, and the Prophet (ﷺ) said your body has a right over you. ['2:195', 'Sahih al-Bukhari 1975']",
+  "why": "2:195 is about spending in Allah's cause and the translator adds \"[by refraining]\". The section says so; the opening, which many read alone, did not, and let the verse pass as one about health."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Do not bring harm on yourself",
+  "severity": "should",
+  "before": "",
+  "after": "Scholars apply its words to other ways of harming oneself too. [no number: scholars]",
+  "why": "Says who carries the verse from spending over to the body. Well known: the general wording counts, not only the occasion (islamqa.info 117275, quoting al-Shawkani)."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Do not bring harm on yourself",
+  "severity": "should",
+  "before": "There should be neither harm nor harm in return, the Prophet (ﷺ) said. ['Sunan Ibn Majah 2341']",
+  "after": "",
+  "why": "Two of the five graders listed call it weak, and grades.py then wants that said in the sentence. BRIEF.md allows leaving such a narration to its shown words, which are the same sentence whole; this also makes room for the line above."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Do not bring harm on yourself",
+  "severity": "should",
+  "before": "Scholars say no text names tobacco, which came centuries later; most today forbid smoking for its harm, while some called it disliked. [no number: scholars]",
+  "after": "Scholars say no text names tobacco, which came centuries later; some called it lawful or disliked, but most today forbid smoking for its harm. [no number: scholars]",
+  "why": "Known scholars also called it lawful (al-Nabulusi among the Hanafis, al-Ajhuri among the Malikis). Leaving that out hid half of the old disagreement."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Your body has a right over you",
+  "severity": "should",
+  "before": "The Prophet (ﷺ) told a man who fasted every day and prayed all night to stop, because his body had a right over him. ['Sahih al-Bukhari 1975']",
+  "after": "The Prophet (ﷺ) told a man who fasted every day and prayed all night to fast some days and to sleep too, because his body had a right over him. ['Sahih al-Bukhari 1975']",
+  "why": "\"To stop\" reads as if he was told to give up fasting and night prayer. The passage: fast a few days, leave a few days, pray and also sleep."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Your body has a right over you",
+  "severity": "minor",
+  "before": "He called health one of two blessings that many people lose. ['Sahih al-Bukhari 6412']",
+  "after": "He called health and free time two blessings that many people are deceived into losing. ['Sahih al-Bukhari 6412']",
+  "why": "\"Are deceived into\" was dropped, so it read as if many people simply fall ill; the second blessing was left unnamed."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Good things are lawful, foul things are not",
+  "severity": "minor",
+  "before": "Allah says the Messenger makes good things lawful for people and forbids them what is evil. ['7:157']",
+  "after": "Allah says the Messenger makes good things lawful for those who follow him and forbids them what is evil. ['7:157']",
+  "why": "\"Them\" in the verse is those who follow the Messenger, not people in general."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Good things are lawful, foul things are not",
+  "severity": "minor",
+  "before": "Scholars who forbid tobacco count it among the foul things. [no number: scholars]",
+  "after": "Scholars who forbid tobacco count it among the evil things he forbids (khabaith, which also means foul things). [no number: scholars]",
+  "why": "The verse shown says \"the evil\", so a reader could not find any \"foul things\" in it. Same Arabic word. The claim itself is true and well known (Ibn Baz and others call tobacco khabith)."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Good things are lawful, foul things are not",
+  "severity": "minor",
+  "before": "words [5:4] Say, \"Lawful for you are [all] good foods and [game caught by] what you have trained of hunting animals",
+  "after": "words [5:4] They ask you, [O Muhammad], what has been made lawful for them. Say, \"Lawful for you are [all] good foods",
+  "why": "The run broke off in the middle of the clause on trained hunting animals. It now holds the question and the answer the sentence speaks of."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Smells that trouble others",
+  "severity": "minor",
+  "before": "Someone who has eaten onion or leek must not come near the mosque, the Prophet (ﷺ) said, because angels are harmed by the same things as people. ['Sahih Muslim 564a']",
+  "after": "Someone who has eaten onion or leek must not come near his mosque, the Prophet (ﷺ) said, because angels are harmed by the same things as people. ['Sahih Muslim 564a']",
+  "why": "The passage says \"our mosque\". That it holds for every mosque is the scholars' reading, now said as theirs."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Smells that trouble others",
+  "severity": "should",
+  "before": "Scholars apply this to other strong smells, such as smoke. [no number: scholars]",
+  "after": "Scholars say these foods are lawful, and apply the rule to every mosque and to other strong smells, such as smoke. [no number: scholars]",
+  "why": "Whoever opens Muslim 564a reads that the Prophet forbade eating onions and leek, and could think the food itself is forbidden (in Bukhari 855 he tells companions to eat). The smoke analogy is sound: commentaries on this hadith name smoke and tobacco."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Money spent to no good",
+  "severity": "should",
+  "before": "words [Sahih al-Bukhari 2408] Allah has hated for you (1) vain, useless talk, or that you talk too much about others",
+  "after": "words [Sahih al-Bukhari 2408] Allah has hated for you (1) vain, useless talk, or that you talk too much about others, (2) to ask too many questions, (in disputed religious matters) and (3) to waste the wealth (by extravagance).",
+  "why": "The run stopped before the wasting of wealth, the only point of this section. It cannot start later without losing \"Allah has hated for you\". Same run as in the theme wastefulness."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "OPENING",
+  "severity": "minor",
+  "before": "Someone who was forced has no sin for it: the Prophet (ﷺ) said that Allah has forgiven what people are forced to do. ['Sunan Ibn Majah 2045']",
+  "after": "Someone who was forced has no sin for it: the Prophet (ﷺ) said that Allah has forgiven what his nation is forced to do. ['Sunan Ibn Majah 2045']",
+  "why": "The passage says \"my nation\", not people in general."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "OPENING",
+  "severity": "should",
+  "before": "The crime is the attacker's, and the Prophet (ﷺ) sentenced a man who confessed to one. ['Sunan Abi Dawud 4379']",
+  "after": "The crime is the attacker's: the Prophet (ﷺ) sentenced a man who confessed to raping a woman. ['Sunan Abi Dawud 4379']",
+  "why": "\"Confessed to one\" named no crime. The passage does: he \"overpowered (raped) her\"."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "No sin on the one who was forced",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said that Allah has forgiven his nation what they are forced to do. ['Sunan Ibn Majah 2045']",
+  "after": "The Prophet (ﷺ) said Allah has forgiven his nation what they are forced to do. ['Sunan Ibn Majah 2045']",
+  "why": "One word shorter, to make room below; nothing else changed."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "No sin on the one who was forced",
+  "severity": "serious",
+  "before": "Allah forbids compelling slave girls to prostitution, and says that He is Forgiving and Merciful to those who were compelled. ['24:33']",
+  "after": "Allah forbids forcing slave girls who want to stay chaste into prostitution, and is Forgiving and Merciful to those forced. ['24:33']",
+  "why": "The verse's \"if they desire chastity\" was dropped, a phrase critics quote. Now said, in the wording of the theme mistakes-forgetting-and-coercion. Ibn Kathir explains it as describing the usual case."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "No sin on the one who was forced",
+  "severity": "serious",
+  "before": "",
+  "after": "Scholars say the sin is only on whoever forced them. [no number: scholars]",
+  "why": "\"Forgiving to those who were forced\" alone sounds as if they had sinned. Ibn Kathir on 24:33, from Ibn Abbas: their sin is on the one who forced them."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "No sin on the one who was forced",
+  "severity": "minor",
+  "before": "Umar punished a man who had forced a slave girl and did not punish her, because it was against her will. ['Sahih al-Bukhari 6949']",
+  "after": "By law, Umar punished the man who forced a slave girl, not her, because it was against her will. ['Sahih al-Bukhari 6949']",
+  "why": "Shortened to make room; \"by law\" (the passage: \"according to the law\") shows it was a ruler's sentence and not a private act."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "The crime is the attacker's",
+  "severity": "serious",
+  "before": "A woman attacked on her way to prayer pointed out the wrong man; when the attacker confessed, the Prophet (ﷺ) told her Allah had forgiven her, and sentenced him to stoning, saying he had repented. ['Sunan Abi Dawud 4379']",
+  "after": "",
+  "why": "Replaced by the next three entries. It opened a section on the attacker's crime with the woman's mistake, let \"Allah had forgiven her\" sound as if she had sinned, and \"saying he had repented\" read as the reason for the sentence."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "The crime is the attacker's",
+  "severity": "minor",
+  "before": "Harming believing men and women who did nothing to earn it is a clear sin. ['33:58']",
+  "after": "Harming believers who did nothing to earn it is clear sin. ['33:58']",
+  "why": "Same claim, shorter, and now first: the section opens on the attacker's sin, and the verse's word \"slander\" is no longer read right after the woman's mistake."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "The crime is the attacker's",
+  "severity": "serious",
+  "before": "(part of the long sentence on Sunan Abi Dawud 4379)",
+  "after": "A rapist confessed; the Prophet (ﷺ) sentenced him to stoning, and said he had truly repented. ['Sunan Abi Dawud 4379']",
+  "why": "The attacker's act, confession and sentence come first. His repentance, praised in the passage, is told and no longer reads as the reason for the sentence."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "The crime is the attacker's",
+  "severity": "serious",
+  "before": "(part of the long sentence on Sunan Abi Dawud 4379)",
+  "after": "The woman had mistaken another man for him; the Prophet told her Allah had forgiven her. ['Sunan Abi Dawud 4379']",
+  "why": "The wrong man is not hidden from anyone who opens the passage, and is told as an honest mistake."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "The crime is the attacker's",
+  "severity": "serious",
+  "before": "",
+  "after": "Scholars explain: being forced, she had no sin. [no number: scholars]",
+  "why": "Awn al-Mabud on this hadith: he told her this \"because she was forced\" (li-kawniha mukrahah); Abd al-Muhsin al-Abbad says the same in his lessons on Abu Dawud."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "The crime is the attacker's",
+  "severity": "serious",
+  "before": "words [Sunan Abi Dawud 4379] He (the Prophet) said to her: Go away, for Allah has forgiven you.",
+  "after": "words [Sunan Abi Dawud 4379] the man who (actually) had assaulted her stood up and said: Messenger of Allah, I am the man who did it to her.",
+  "why": "\"Go away, for Allah has forgiven you\", shown alone to someone who was raped, sounds like dismissal and like a sin forgiven. The new run carries the section's point: the attacker owns the crime. The forgiveness is told above with its explanation."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "Speaking up and defending yourself",
+  "severity": "minor",
+  "before": "Someone killed while defending his family, his blood or his religion is a martyr, the Prophet (ﷺ) said. ['Sunan Abi Dawud 4772']",
+  "after": "Whoever is killed defending family, life or religion is a martyr, the Prophet (ﷺ) said. ['Sunan Abi Dawud 4772']",
+  "why": "\"His family\" shut out the women who read this about themselves, and \"blood\" (one's life) puzzles. Same wording as the theme self-defence."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "Speaking up and defending yourself",
+  "severity": "should",
+  "before": "Scholars say that not being able to fight back is no sin. [no number: scholars]",
+  "after": "Scholars say that not being able to fight back is no sin, for a child or an adult. [no number: scholars]",
+  "why": "\"Abused as a child\" is one of the ways people ask, and nothing in the theme spoke to them. Certain: the pen is lifted from a child (Abu Dawud 4398), and whoever is overpowered bears no sin (al-Mughni: no disagreement known on a forced woman)."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "Allah hears the one who was wronged",
+  "severity": "minor",
+  "before": "words [14:42] never think that Allah is unaware of what the wrongdoers do.",
+  "after": "words [14:42] never think that Allah is unaware of what the wrongdoers do. He only delays them for a Day when eyes will stare [in horror].",
+  "why": "The run stopped before the half that says the wrongdoer will answer for it, which the sentence above speaks of."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Giving it up",
+  "severity": "should",
+  "before": "Whoever fears Allah, He will make a way out for him. ['65:2']",
+  "after": "Allah says He will make a way out for whoever fears Him, and will guide those who strive for Him to His ways. ['65:2', '29:69']",
+  "why": "The first sentence did not say who speaks. 65:2 is a general promise (\"whoever\") inside a passage on divorce and no ruling is drawn from it, so its setting need not be told; five other themes use it the same way."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Giving it up",
+  "severity": "should",
+  "before": "Those who strive for Him, He says, He will surely guide. ['29:69']",
+  "after": "",
+  "why": "Joined to the sentence above. \"To Our ways\" had been cut, so it read as a promise to be guided out of smoking."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Giving it up",
+  "severity": "should",
+  "before": "",
+  "after": "Scholars count the struggle with one's own desires as such striving. [no number: scholars]",
+  "why": "29:69 is about striving for Allah. This says who carries it over to a habit (Maarif al-Quran and Bhutvi on 29:69 both name the struggle with one's own self)."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Giving it up",
+  "severity": "minor",
+  "before": "The Prophet (ﷺ) said that whoever remains patient, Allah will make him patient. ['Sahih al-Bukhari 1469']",
+  "after": "The Prophet (ﷺ) said that Allah makes patient whoever stays patient, and has created a treatment for every disease. ['Sahih al-Bukhari 1469', 'Sahih al-Bukhari 5678']",
+  "why": "Two short sentences of his joined to make room. The words in 1469 are general (\"whoever\"), so the people who had asked for money need not be told of."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Giving it up",
+  "severity": "serious",
+  "before": "He said that Allah created a treatment for every disease, so help from a doctor is open to you too. ['Sahih al-Bukhari 5678']",
+  "after": "",
+  "why": "The second half was the writer's inference and read as the Prophet's words under his number. His half is now in the sentence above, the rest in the scholars' sentence below."
+ },
+ {
+  "theme": "care-of-the-body",
+  "section": "Giving it up",
+  "severity": "should",
+  "before": "",
+  "after": "Scholars say seeking treatment is allowed, a doctor's help included. [no number: scholars]",
+  "why": "The claim about doctors, given as the scholars'. Seeking treatment is at least allowed in all four schools (islamqa.info 2438, 81973)."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "A child bears no sin",
+  "severity": "should",
+  "before": "Scholars say a child who was abused bears no sin for it, whatever the abuser said. [no number: scholars]",
+  "after": "Scholars say a child, girl or boy, who was abused bears no sin for it, even if talked into it. [no number: scholars]",
+  "why": "\"Whatever the abuser said\" is not something scholars say, and left open the guilt many carry: having gone along. A child is not accountable, and a child's agreement counts for nothing. \"Girl or boy\" because the translation shown says \"a boy\"."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "A child bears no sin",
+  "severity": "serious",
+  "before": "Allah does not charge a soul with more than it can bear. ['2:286']",
+  "after": "",
+  "why": "To someone who was raped this can sound as if the assault were a burden Allah measured out for them. The verse is about what people are held to account for."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "A child bears no sin",
+  "severity": "serious",
+  "before": "words [2:286] Allah does not charge a soul except [with that within] its capacity.",
+  "after": "",
+  "why": "Same reason. 2:286 must also leave the theme's own list of passages; until then check.py reports \"no words for 2:286\"."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "A child bears no sin",
+  "severity": "should",
+  "before": "",
+  "after": "Scholars say anyone older who was forced bears no sin either. [no number: scholars]",
+  "why": "\"Until puberty\" could shut out someone abused as a teenager when this section is read alone. Certain: whoever was forced bears no sin at any age."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "Speaking up and defending yourself",
+  "severity": "should",
+  "before": "",
+  "after": "Scholars say this covers telling someone who can help, such as a doctor or the police. [no number: scholars]",
+  "why": "Asked for by the coordinator, and true: al-Nawawi lists, among speech that is not forbidden backbiting, complaining of a wrong to those able to put it right, and asking for help to stop it."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "Speaking up and defending yourself",
+  "severity": "minor",
+  "before": "He speaks of people who defend themselves when tyranny strikes them. ['42:39']",
+  "after": "",
+  "why": "Taken out to make room for the line above; the verse stays by its shown words."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "Speaking up and defending yourself",
+  "severity": "minor",
+  "before": "words [42:39] when tyranny strikes them, they defend themselves",
+  "after": "words [42:39] those who, when tyranny strikes them, they defend themselves",
+  "why": "With its sentence gone, the run needs to say who \"them\" is."
+ },
+ {
+  "theme": "rape-and-assault",
+  "section": "Speaking up and defending yourself",
+  "severity": "minor",
+  "before": "Scholars say that not being able to fight back is no sin, for a child or an adult. [no number: scholars]",
+  "after": "Scholars say not being able to fight back is no sin, for child or adult. [no number: scholars]",
+  "why": "Shortened to stay within 64 words."
+ }
+]

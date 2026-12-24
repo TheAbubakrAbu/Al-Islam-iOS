@@ -20,6 +20,21 @@ private struct TasbihPast: Equatable {
             && lhs.phrases.map(\.index) == rhs.phrases.map(\.index) && lhs.phrases.map(\.count) == rhs.phrases.map(\.count)
     }
 
+    /// The phrases and the hours as they were last read. The total and the days are in memory, so with
+    /// these a page is whole on its first frame, and `read` brings it up to date.
+    @MainActor private static var last: TasbihPast?
+
+    @MainActor
+    static var known: TasbihPast? {
+        guard var past = last else { return nil }
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-usageSeed") { return past }
+        #endif
+        past.lifetime = TasbihCounters.shared.lifetimeCount
+        past.days = TasbihCounters.shared.countsByDay
+        return past
+    }
+
     @MainActor
     static func read() async -> TasbihPast {
         let counters = TasbihCounters.shared
@@ -43,6 +58,7 @@ private struct TasbihPast: Equatable {
             past.lifetime = counted.values.reduce(0, +)
         }
         #endif
+        last = past
         return past
     }
 
@@ -181,8 +197,11 @@ private struct DhikrNecklace: View {
 
 struct TasbihPicturesView: View {
     @Environment(\.appearance) private var appearance
-    @State private var past: TasbihPast?
+    @State private var past = TasbihPast.known
     private let today = Settings.dayKey()
+
+    /// Read ahead of the page, for its door.
+    static func warm() async { _ = await TasbihPast.read() }
 
     private var prayers: [DayRose.Prayer] {
         let calendar = Calendar.current

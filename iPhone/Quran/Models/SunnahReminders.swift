@@ -283,7 +283,7 @@ struct SunnahReminderPreset: Identifiable {
             id: "al-imran-night",
             title: String(localized: "Last Ten Ayahs of Ali 'Imran"),
             subtitle: String(localized: "When you wake at night"),
-            arabicTitle: "خَوَاتِيمُ آلِ عِمرَان",
+            arabicTitle: "خَوَاتِيمُ ءَالِ عِمرَان",
             transliteration: "Khawātīm Āl ʿImrān",
             body: String(localized: "The Prophet ﷺ recited the last ten ayahs of Ali 'Imran when he woke at night."),
             source: "Bukhārī 4569, Muslim 256",
@@ -565,6 +565,7 @@ struct SunnahRemindersView: View {
 
     var body: some View {
         List {
+            Group {
             Section {
                 HStack(alignment: .top, spacing: 12) {
                     AccentIconChip(systemImage: "bell.and.waves.left.and.right", size: 34)
@@ -605,11 +606,11 @@ struct SunnahRemindersView: View {
                 }
             }
 
+            // The page's closing note is the last section's own footer: in a section of its own it stood
+            // under a screenful of nothing.
             ExtraReminderSections()
-
-            Section(footer:
-                Text("Reminders repeat on their own, even when the app has not been opened for a while. The Quran Planner on the Quran tab has its own daily reminder for a paced reading plan.")
-            ) { EmptyView() }
+            }
+            .themedListRowBackground()
         }
         .applyConditionalListStyle()
         .navigationTitle("Sunnah Reminders")
@@ -679,7 +680,6 @@ private struct SunnahReminderRow: View {
                 AccentIconChip(systemImage: preset.symbol, size: 30)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(preset.title)
-                        .font(.subheadline.weight(.semibold))
                     Text(preset.subtitle)
                         .font(.caption)
                         .foregroundStyle(.secondary)

@@ -1,0 +1,360 @@
+[
+ {
+  "theme": "sacred-months-and-shaban",
+  "section": "Fasting after the middle of Shaʿbān",
+  "old": "Most scholars allow it; the stronger view is not to begin then, unless from habit or continuing from the first half.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "Most scholars allow it; the stronger view is not to start optional fasts then, unless by habit or continuing from before.",
+    "refs": [],
+    "src": [
+     "13726",
+     "26850"
+    ]
+   }
+  ],
+  "why": "Left out that this is about optional fasts: someone who owes missed Ramadan days would put them off past the next Ramadan. The page speaks of 'voluntary fasts after halfway through Sha’ban' when it gives the view of most scholars."
+ },
+ {
+  "theme": "forbidden-fasting-days",
+  "section": "The days of Tashrīq",
+  "old": "The stronger view is that this exception stands, and that no other fast is kept on these days.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "The stronger view is that only a pilgrim who cannot afford this sacrifice may fast on these days.",
+    "refs": [
+     "Sahih al-Bukhari 1997"
+    ],
+    "src": [
+     "21049"
+    ]
+   }
+  ],
+  "why": "The exception is for pilgrims only. As it stands, someone at home who cannot afford an Eid sacrifice would think he may fast. The page: 'there are no exceptions except in the case of the pilgrim who does not have a sacrificial animal'."
+ },
+ {
+  "theme": "clothing",
+  "section": "Garments below the ankle",
+  "old": "The stronger view forbids it even without conceit, though most scholars do not.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "The stronger view forbids this to men even without conceit, though most scholars do not.",
+    "refs": [],
+    "src": [
+     "102260",
+     "762"
+    ]
+   }
+  ],
+  "why": "The section never says it is about men, so a woman could shorten her clothes above the ankle. 102260: 'If a man lets his garment hang down'; 762: women let their hems down a handspan or a cubit. 102260 is also the page that holds this whole sentence, so it goes first."
+ },
+ {
+  "theme": "altering-creation",
+  "section": "Tattooing, plucking and filing the teeth",
+  "old": "The stronger view limits the hair to eyebrows; a tattoo is removed unless that does harm, and then repentance is enough.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "The stronger view limits the hair to eyebrows; a tattoo is removed, unless too hard or harmful; then repentance is enough.",
+    "refs": [],
+    "src": [
+     "13744",
+     "9098"
+    ]
+   }
+  ],
+  "why": "Made harder than the page, which also excuses hardship: 'if removing it is too difficult or will cause him harm, then it is sufficient for him to repent'."
+ },
+ {
+  "theme": "alcohol-and-intoxicants",
+  "section": "Wine used as medicine",
+  "old": "The stronger view is that wine itself is never a cure, while a medicine holding so little alcohol that it does not intoxicate may be taken.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that wine itself is never a cure, while a medicine with so little alcohol that even a large amount would not intoxicate may be taken.",
+    "refs": [],
+    "src": [
+     "40530",
+     "41760"
+    ]
+   }
+  ],
+  "why": "The test is a large amount, not one dose: 'if drinking a lot of it will cause intoxication, it is haram ... whether a small amount or a large amount'."
+ },
+ {
+  "theme": "medicine",
+  "section": "Wine used as medicine",
+  "old": "The stronger view is that medicine with enough alcohol to intoxicate stays forbidden, while a trace that does not intoxicate is allowed.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that medicine with enough alcohol to intoxicate stays forbidden, while a trace that would not intoxicate even in a large amount is allowed.",
+    "refs": [],
+    "src": [
+     "40530",
+     "41760"
+    ]
+   }
+  ],
+  "why": "Same point as in the alcohol theme: the page's test is whether 'drinking a lot of it' would intoxicate."
+ },
+ {
+  "theme": "umrah",
+  "section": "Is ʿumrah a duty, as ḥajj is?",
+  "old": "The stronger view is that umrah is a duty once, like hajj, though some leading scholars call it recommended.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that umrah is a duty once, like hajj, though many scholars call it recommended.",
+    "refs": [],
+    "src": [
+     "39524"
+    ]
+   }
+  ],
+  "why": "'Some leading scholars' is too few: the page names Abu Hanifah and Malik (two of the four schools) and Ibn Taymiyah."
+ },
+ {
+  "theme": "umrah",
+  "section": "ʿUmrah before ḥajj, and repeating it",
+  "old": "Most scholars allow a second umrah within the same trip; the stronger view is to make one on each journey, as he and his Companions did.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Most scholars allow a second umrah on the same trip, as Aishah made; the stronger view is only one on each journey, since her case was special.",
+    "refs": [],
+    "src": [
+     "111501",
+     "180123"
+    ]
+   }
+  ],
+  "why": "The sentence before it tells of Aishah's second umrah on one trip, so 'as he and his Companions did' reads as a contradiction. Both pages explain it: 'only Aishah did this and it was due to a specific situation'."
+ },
+ {
+  "theme": "kaaba-and-makkah",
+  "section": "Prayer in the Sacred Mosque",
+  "old": "Scholars allow other journeys; the stronger view is not to travel only to visit a grave.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars allow other journeys; the stronger view forbids a journey made only to visit a grave, which many scholars allow.",
+    "refs": [],
+    "src": [
+     "10011",
+     "87846"
+    ]
+   }
+  ],
+  "why": "The old sentence said scholars differ; the new one no longer says that many scholars allow it. The page: 'not permissible ... according to the more correct of the two scholarly opinions'."
+ },
+ {
+  "theme": "al-aqsa-and-jerusalem",
+  "section": "Setting out to it and praying there",
+  "old": "Scholars allow other journeys; the stronger view is not to travel only to visit a grave.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars allow other journeys; the stronger view forbids a journey made only to visit a grave, which many scholars allow.",
+    "refs": [],
+    "src": [
+     "10011",
+     "87846"
+    ]
+   }
+  ],
+  "why": "The old sentence said scholars differ; the new one no longer says that many scholars allow it. The page: 'not permissible ... according to the more correct of the two scholarly opinions'."
+ },
+ {
+  "theme": "pondering-the-quran",
+  "section": "Abandoning or forgetting it",
+  "old": "Scholars say one who keeps reviewing it and still forgets has no sin; the blame is on one who neglects it.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars explain that forgetting as turning away from His signs; whoever keeps reviewing and still forgets a passage has no sin.",
+    "refs": [],
+    "src": [
+     "12804",
+     "3704"
+    ]
+   }
+  ],
+  "why": "Standing right after 20:126, it now reads as if that verse threatens people who forget what they memorized; the old explanation of the verse was lost. 12804 on 20:126: 'you left them, did not think deeply in them, and you turned away from them'."
+ },
+ {
+  "theme": "hijab",
+  "section": "opening",
+  "old": "The stronger view is that a woman covers her face too, though many scholars differ.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that women cover the face too; many scholars do not require it.",
+    "refs": [],
+    "src": [
+     "11774",
+     "21536",
+     "12525"
+    ]
+   }
+  ],
+  "why": "'Differ' does not tell the reader what the others hold. 12525 itself says 'the most correct opinion' does 'not mean that it is the view of the majority'."
+ },
+ {
+  "theme": "hijab",
+  "section": "The face and the hands",
+  "old": "The stronger view is that a woman covers both before men she could marry; many scholars differ.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that a woman covers both before men she could marry; many scholars do not require it.",
+    "refs": [],
+    "src": [
+     "11774",
+     "21536",
+     "12525"
+    ]
+   }
+  ],
+  "why": "Same as in the opening: say what the other scholars hold."
+ },
+ {
+  "theme": "hijab",
+  "section": "The face and the hands",
+  "old": "He told women in ihram (the pilgrim's state) not to veil the face or wear gloves, so they wore them otherwise.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The Prophet told women in ihram (the pilgrim's state) not to cover the face or wear gloves, which shows that others did.",
+    "refs": [
+     "Sahih al-Bukhari 1838"
+    ],
+    "src": [
+     "21536"
+    ]
+   }
+  ],
+  "why": "'He' follows Abu Dawud's name, and 'they wore them' says more than the page: veils and gloves 'were known among women who were not in Ihram'."
+ },
+ {
+  "theme": "imitating-others-and-festivals",
+  "section": "opening",
+  "old": "Scholars say they do not celebrate other faiths' festivals.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars say Muslims do not celebrate other faiths' festivals.",
+    "refs": [],
+    "src": [
+     "947",
+     "106668"
+    ]
+   }
+  ],
+  "why": "'They' reads as the scholars."
+ },
+ {
+  "theme": "imitating-others-and-festivals",
+  "section": "opening",
+  "old": "He does not forbid kindness and justice toward those who neither fight them over religion nor drive them from their homes.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Allah does not forbid kindness and justice toward those who neither fight them over religion nor drive them from their homes.",
+    "refs": [
+     "60:8"
+    ],
+    "src": []
+   }
+  ],
+  "why": "With the new sentence before it, 'He' no longer points to Allah."
+ },
+ {
+  "theme": "medicine",
+  "section": "Honey, black seed and cupping",
+  "old": "Scholars differ on whether \"all diseases\" is general; either way, it is no reason to leave a doctor's treatment.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Scholars differ on whether \"all diseases\" is general; either way, it is no reason to leave a doctor's treatment.",
+    "refs": [],
+    "src": [
+     "154257",
+     "81973"
+    ]
+   }
+  ],
+  "why": "154257 holds the first half only; the second half rests on 81973: 'seeking medical treatment is preferable', and required where life or limb is at risk."
+ },
+ {
+  "theme": "forbidden-foods",
+  "section": "What comes from the sea, and locusts",
+  "old": "The stronger view is that whatever lives only in the sea is lawful unless it is harmful, though some scholars exclude certain animals.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that whatever lives only in the sea is lawful unless it is harmful, though some scholars allow only fish.",
+    "refs": [],
+    "src": [
+     "1919",
+     "576934"
+    ]
+   }
+  ],
+  "why": "Understates the disagreement: 576934 says for the Hanafis 'nothing from the water is permissible except fish only'."
+ },
+ {
+  "theme": "awrah",
+  "section": "Covering in prayer, and one garment",
+  "old": "The stronger view is that the prayer is valid once he covers navel to knee, though covering more is better.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that the prayer is valid once a man covers from navel to knee, though covering more is better.",
+    "refs": [],
+    "src": [
+     "143305",
+     "126265"
+    ]
+   }
+  ],
+  "why": "'He' follows two sentences about the Prophet, and nothing says this is for men only. The page: 'Men only have to cover the area between the navel and the knee'."
+ },
+ {
+  "theme": "killing-harmful-creatures",
+  "section": "Snakes, and warning those in houses",
+  "old": "The stronger view applies the warning to snakes in houses everywhere, not only Madinah.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view applies this warning to house snakes everywhere, except the short-tailed and the two-striped kinds.",
+    "refs": [],
+    "src": [
+     "244237"
+    ]
+   }
+  ],
+  "why": "The page's narration leaves out two dangerous kinds, 'except the short-tailed snake and the one with two stripes'; a reader would wait before dealing with them."
+ },
+ {
+  "notes": [
+   "Covering the face: 'many scholars do not require it' is the least that is honest. The well-known count is that most scholars of the four schools do not count the face and hands as awrah, though many of them ask for the face to be covered where there is fear of temptation. IslamQA gives no count (12525 says only that its view need not be the majority's; 68152 quotes Maliki scholars for covering). This is from general knowledge, not from an IslamQA page. A person should decide between 'many' and 'most'.",
+   "Traveling only to visit a grave: that many scholars allow it is also general knowledge. 10011 says only that there are two opinions, and names no count.",
+   "Medicine with alcohol: 40530 words it two ways. IslamQA's own line says 'the percentage of alcohol is very low and it does not intoxicate'; the Standing Committee's line asks whether a lot of it would intoxicate. The fix follows the stricter line, which the page puts in its summary. Marked minor for that reason.",
+   "Repeating umrah: the two IslamQA pages do not agree. 111501 calls a second umrah on one trip not permissible; 180123 says most scholars allow it and there is no harm in it for someone who came from far away. A person should decide whether 'the stronger view' should stand here.",
+   "Fasting on Saturday: 81621 calls singling it out disliked, then ends by saying the narration is not proven (naming Malik, Ahmad, Ibn Taymiyah, Ibn Baz and Ibn Uthaymin), so that fasting it 'is not disallowed'. The sentence follows the page's summary; for Saturday the ground is thinner than for Friday.",
+   "Changing Allah's creation: neither 129370 nor 21119 mentions the reading 'the faith people are born with'. It is a well-known explanation, and for 30:30 the usual one, so it is true but not on the pages named. No better number found.",
+   "Asiyah: 'is another word' is a fact about Arabic that the passage does not carry, and no IslamQA page opened says it (23466 is about her life only). Harmless and useful, but it stands without a source.",
+   "Maryam's mother (3:36): the new sentence gives the setting but no longer says what the words mean. A reader may still take them as ranking boys above girls, in a section meant to say the opposite.",
+   "Shaving the beard: 'the stronger view' may be too weak. 1189 quotes Ibn Hazm for agreement that the beard is left to grow, and Ibn Abd al-Barr for shaving being forbidden. The page gives no count of scholars, so it was left.",
+   "Taking the Quran to enemy land: the new sentence nearly repeats the first one in its section ('lest it fall into the hands of the enemy'). True, but it adds little.",
+   "On these the app would follow IslamQA against what most scholars hold, and each new sentence says so: saying blessings every time the Prophet is named, starting fasts after the middle of Shaban, reciting during menses, meat over which Allah's name was forgotten, garments below the ankle without conceit, and a second umrah on one trip. A person may want to see them together.",
+   "Fasting after the middle of Shaban: the serious fix adds 'optional'. Neither page says outright that Ramadan fasts still owed may be made up then; it follows from 13726 speaking of voluntary fasts.",
+   "Snakes in houses: the exception for the short-tailed and two-striped kinds is in the narration 244237 quotes; its closing ruling does not repeat it."
+  ]
+ }
+]

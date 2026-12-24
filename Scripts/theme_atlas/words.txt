@@ -150,3 +150,64 @@ things get better => relief after hardship
 starting over with allah => repentance
 start over with allah => repentance
 something bad happens => worry about the future
+
+# Asking a person's pardon, not Allah's.
+ask someone for forgiveness => apologize
+ask someone to forgive me => apologize
+ask people for forgiveness => apologize
+ask my friend for forgiveness => apologize
+ask my friend to forgive me => apologize
+ask them for forgiveness => apologize
+say sorry to someone => apologize
+say sorry to my friend => apologize
+
+# "Don't" and its like are asking words, with the apostrophe or without it.
+dont => not
+don't => not
+cant => not
+can't => not
+wont => not
+won't => not
+didnt => not
+didn't => not
+doesnt => not
+doesn't => not
+isnt => not
+isn't => not
+im => i
+i'm => i
+ive => i
+i've => i
+
+# When it happened is not what is asked.
+last week => then
+last month => then
+last year => then
+last night => then
+yesterday => then
+this morning => then
+a few days ago => then
+
+# "Pray" is not the subject here, the empty heart is.
+feel anything when i pray => khushu
+feel anything while praying => khushu
+feel anything in prayer => khushu
+feel anything in salah => khushu
+feel nothing when i pray => khushu
+feel nothing in prayer => khushu
+feel empty when i pray => khushu
+
+# The stemmer reads "rape" and "rap" (the music) as one word.
+rape => sexual assault
+raped => sexual assault
+raping => sexual assault
+rapist => sexual assault
+rapists => sexual assault
+
+# Not praying at all, and not what breaks a prayer.
+don't pray => abandoning the prayer
+dont pray => abandoning the prayer
+do not pray => abandoning the prayer
+doesn't pray => abandoning the prayer
+doesnt pray => abandoning the prayer
+stopped praying => abandoning the prayer

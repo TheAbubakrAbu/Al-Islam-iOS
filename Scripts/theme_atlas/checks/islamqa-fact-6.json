@@ -1,0 +1,234 @@
+[
+ {
+  "theme": "abortion-and-the-unborn",
+  "section": "The angel sent, and the soul breathed in",
+  "old": "The stronger view is that before the soul comes, a pregnancy may end only for real need, and after it only to save the mother.",
+  "severity": "serious",
+  "new": [
+   {
+    "t": "The stronger view is that a pregnancy may end before forty days only for real need, then only for grave need, and after the soul comes only to save the mother.",
+    "refs": [],
+    "src": [
+     "42321",
+     "171943",
+     "12118"
+    ]
+   }
+  ],
+  "why": "The forty-day line is left out. 42321: in the first forty days for 'a legitimate purpose'; from then on not 'until a trustworthy medical committee has decided that continuing the pregnancy poses a threat to the mother's wellbeing'. 171943: 'if the pregnancy has passed forty days, it is forbidden to abort it' without that. 12118 adds a proven, untreatable deformity up to 120 days, hence 'grave need'. A reader at ten weeks would act on 'real need' alone."
+ },
+ {
+  "theme": "abortion-and-the-unborn",
+  "section": "The angel sent, and the soul breathed in",
+  "old": "The Prophet (ﷺ) said the soul is breathed in after three equal periods in the womb: forty days of forming, then as a clot, then as flesh.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The Prophet (ﷺ) said the soul is breathed in after three forty-day periods in the womb: forming, then a clot, then flesh.",
+    "refs": [
+     "Sahih al-Bukhari 3208"
+    ],
+    "src": []
+   }
+  ],
+  "why": "Only shortened, so that the section keeps to 64 words with the forty-day line in it; same claim, 'forty days ... a similar period ... a similar period'."
+ },
+ {
+  "theme": "abortion-and-the-unborn",
+  "section": "opening",
+  "old": "The stronger view is that a pregnancy may not be ended without real need, and once it has a soul, only to save the mother.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that a pregnancy may end only for real need, graver after forty days, and once the soul comes, only to save the mother.",
+    "refs": [],
+    "src": [
+     "42321",
+     "171943",
+     "12118"
+    ]
+   }
+  ],
+  "why": "True as it stands, but it passes over the forty-day line that 42321 and 171943 both draw; two words more than before (48)."
+ },
+ {
+  "theme": "benefiting-the-dead",
+  "section": "The fasts, ḥajj and vows they owed",
+  "old": "The stronger view is that Ramadan fasts the person could have made up are fasted for them too; most scholars say to feed the poor instead.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that it is good to fast the Ramadan days the person could have made up; most scholars say to feed the poor instead.",
+    "refs": [
+     "Sahih al-Bukhari 1952"
+    ],
+    "src": [
+     "81030",
+     "174581"
+    ]
+   }
+  ],
+  "why": "'are fasted for them' reads as a duty. 81030: 'it is mustahabb for his heirs to fast on his behalf'; 174581: 'it is recommended for his next-of-kin'."
+ },
+ {
+  "theme": "guardian-and-consent-in-marriage",
+  "section": "Witnesses, and making the marriage known",
+  "old": "The Prophet (ﷺ) said that what separates the lawful from the unlawful is the duff (a hand drum) and singing at the wedding.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "A marriage is made known: the Prophet (ﷺ) said that what separates the lawful from the unlawful is the duff (a hand drum) and singing at the wedding.",
+    "refs": [
+     "Sunan an-Nasa'i 3369"
+    ],
+    "src": [
+     "124678"
+    ]
+   }
+  ],
+  "why": "As the first sentence it does not say what the hadith is about, and can be read as if the drum made a union lawful. 124678 speaks of a marriage 'announced and became known'."
+ },
+ {
+  "theme": "marrying-non-muslims",
+  "section": "Women of the People of the Book",
+  "old": "The stronger view is that it is lawful, as the verse says, but not advised, because the children's faith may be lost.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Most scholars call it lawful, as the verse says; the stronger view is that it is not advised, because the children's faith may be lost.",
+    "refs": [
+     "5:5"
+    ],
+    "src": [
+     "45645",
+     "20227"
+    ]
+   }
+  ],
+  "why": "'The stronger view' is too weak for what the verse says plainly and scholars generally hold. 45645: 'we do not doubt that there is a clear text concerning that'; only the advice against it is a preferred view."
+ },
+ {
+  "theme": "marrying-non-muslims",
+  "section": "When one spouse becomes Muslim first",
+  "old": "The Prophet (ﷺ) returned his daughter Zaynab to Abul-As on their first marriage.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The Prophet (ﷺ) returned his daughter Zaynab to Abul-As, now Muslim, on their first marriage.",
+    "refs": [
+     "Jami` at-Tirmidhi 1143"
+    ],
+    "src": [
+     "21690"
+    ]
+   }
+  ],
+  "why": "The old text said Abul-As was Muslim by then; without it a Muslim woman seems to be given back to a husband who is not. 21690: 'He became Muslim two years after the revelation of the verses of al-Mumtahanah'."
+ },
+ {
+  "theme": "marrying-non-muslims",
+  "section": "When one spouse becomes Muslim first",
+  "old": "The stronger view is that once both are Muslim they may resume their marriage unless she has remarried; many scholars end it with her waiting period.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that once both are Muslim they may resume their marriage unless she remarried; many scholars end it with her waiting period.",
+    "refs": [
+     "Jami` at-Tirmidhi 1143",
+     "Sahih al-Bukhari 5286"
+    ],
+    "src": [
+     "21690"
+    ]
+   }
+  ],
+  "why": "One word shorter, only to make room for 'now Muslim' above (64 words)."
+ },
+ {
+  "theme": "maintenance-and-custody",
+  "section": "The parting gift (mutʿah)",
+  "old": "The stronger view is that it is a duty in that case and recommended in others; some scholars call it always a duty.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "Most scholars call it a duty in that case and recommended in others; some call it a duty after a longer marriage, or always.",
+    "refs": [
+     "2:236"
+    ],
+    "src": [
+     "264146",
+     "126281"
+    ]
+   }
+  ],
+  "why": "The two pages do not prefer the same view. 264146 gives this one as that of 'the majority of jurists'; 126281 ends with Ibn Uthaymeen, who makes it a duty when the marriage 'lasted for a year, or two years, or a few months': 'This is the correct view'."
+ },
+ {
+  "theme": "who-may-not-fast",
+  "section": "The old, the pregnant and the nursing",
+  "old": "The stronger view is that she may leave the fast when she fears harm, and makes the days up later.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that she may leave the fast when she fears harm, and makes the days up later; many scholars add feeding the poor.",
+    "refs": [],
+    "src": [
+     "49794",
+     "66438"
+    ]
+   }
+  ],
+  "why": "The disagreement is no longer told. 49794: if they fear for the child 'they have to make up the fasts and feed one poor person for each day. This is the view of Imam Ash-Shafi`i and Imam Ahmad'."
+ },
+ {
+  "theme": "taraweeh",
+  "section": "The number and manner of its units",
+  "old": "The stronger view is that no number is fixed: eleven follows his practice, and praying more is also good.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that no number is fixed: eleven follows his practice, and the twenty that most scholars prefer is also good.",
+    "refs": [
+     "Sahih al-Bukhari 2013",
+     "Sahih al-Bukhari 1137"
+    ],
+    "src": [
+     "9036"
+    ]
+   }
+  ],
+  "why": "What most scholars prefer is not said. 9036: twenty for Abu Hanifah, ash-Shafi'i and Ahmad, thirty-six for Malik; 'All of them said something more than eleven rak'ahs'."
+ },
+ {
+  "theme": "sacrifice",
+  "section": "The Prophet's practice and urging",
+  "old": "The stronger view is that the sacrifice is a confirmed sunnah; the Hanafi school calls it a duty.",
+  "severity": "minor",
+  "new": [
+   {
+    "t": "The stronger view is that his warning urges a confirmed sunnah; the Hanafi school calls it a duty.",
+    "refs": [
+     "Sunan Ibn Majah 3123"
+    ],
+    "src": [
+     "256227",
+     "145105"
+    ]
+   }
+  ],
+  "why": "The sentence above it (keep away from the prayer place) sounds like a duty, and nothing answers it. 256227 on that very hadith: 'it does not clearly state that (offering the udhiyah) is obligatory'."
+ },
+ {
+  "notes": [
+   "No wrong IslamQA number among the SRC sentences: 12529, 100148, 6402, 22881, 104926 and 1699 all carry their sentence.",
+   "abortion-and-the-unborn: 42321 (danger to the mother only) and 12118 (also a proven, untreatable deformity, within 120 days) do not draw the line after forty days in the same place, and 13317 leans to leave after rape, above all in the first forty days. 'Grave need' covers the three. A person should decide whether to name them.",
+   "guardian-and-consent-in-marriage, 'not even her father may force her': 163990 itself says 'many scholars regard this marriage as permissible'. The sentence does not tell that. I left it so, because of the rule that nothing about a marriage may read as leave to force anyone.",
+   "maintenance-and-custody, 'Who keeps the child': the sentence says nothing of a girl after seven. 251197: 'if the child is female, there are different opinions regarding that' (the choice for ash-Shafi'i, the mother for Abu Hanifah and Malik, the father for Ahmad). There was no room for it in 64 words.",
+   "sacrifice: 'He said that whoever can afford a sacrifice ... should not come near the prayer place' (Sunan Ibn Majah 3123) is hasan for al-Albani, but 256227 quotes Ibn Hajar and others that it is more likely Abu Hurayrah's own words. 256227 also quotes Ibn Uthaymeen that one who can afford it should not neglect it. A person may want that said.",
+   "who-may-not-be-married, married captives (4:24): the new sentence rests on Sahih Muslim 1456d and is right, but the old words that their earlier marriages had ended are gone, and the text is harder without them. I found no IslamQA page on this among those opened. Sahih Muslim 1456a adds 'when their 'Idda period came to an end'.",
+   "zakat-al-fitr, 'no earlier than that; some scholars allow it sooner': 37636 allows 'one or two days before' and says nothing of those who allow more. From general knowledge, not from a page, the Hanafi and Shafi'i schools do, so 'many scholars' may be the fairer word.",
+   "ihram-restrictions, 'Clothing and perfume': the app's text of Sahih al-Bukhari 1838 reads 'should not cover her face', while the sentence says no face veil (niqab). The sentence is right by 172289 and 175014 (she covers with her headscarf when men are near), but a reader will see the two side by side. In the same section, 'wash his perfume off three times' and 'perfume put on before ihram may stay' look opposed, and nothing explains it.",
+   "who-may-not-be-married, shighar: the library tool knows Sahih Muslim 1416a, not 'Sahih Muslim 1416', the ref in the section. Check that it opens."
+  ]
+ }
+]

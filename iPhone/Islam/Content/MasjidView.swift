@@ -858,7 +858,7 @@ struct PlaceLocatorView: View {
                             .foregroundColor(accent)
                             .padding(.horizontal, 16)
                             .frame(height: 44)
-                            .conditionalGlassEffect()
+                            .conditionalGlassEffect(chip: .subheadline)
                     }
                     .buttonStyle(.plain)
                     .transition(.scale.combined(with: .opacity))
@@ -1046,7 +1046,7 @@ struct PlaceLocatorView: View {
                             .foregroundColor(selected ? .white : accent)
                             .padding(.horizontal, 11)
                             .padding(.vertical, 6)
-                            .background(Capsule().fill(selected ? accent : accent.opacity(0.13)))
+                            .background(ChipShape(.caption).fill(selected ? accent : accent.opacity(0.13)))
                     }
                     .buttonStyle(.plain)
                 }

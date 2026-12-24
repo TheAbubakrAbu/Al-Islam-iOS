@@ -214,9 +214,9 @@ struct CreditItem: Identifiable, Hashable {
         CreditItem(id: "miracles-of-quran", title: String(localized: "Miracles of the Quran: miracles-of-quran.com and Tilawa"),
                    detail: String(localized: "Credit for the Miracles of the Quran articles goes to miracles-of-quran.com, whose author waived rights on the site's own prose; the illustrations stream from Tilawa's copy, by my friend Jamil Hammoudeh, with his permission, and third-party excerpts are kept short and attributed to their sources"),
                    url: "https://www.miracles-of-quran.com/", group: .islam, keywords: "science miracles articles tilawa"),
-        CreditItem(id: "islamqa", title: String(localized: "Islam articles further reading: IslamQA"),
-                   detail: String(localized: "Credit for the further-reading answers the Islam articles link out to goes to IslamQA; the articles themselves are written for this app and cite the classical works by name"),
-                   url: "https://islamqa.info/en", group: .islam, keywords: "fatwa answers questions articles further reading"),
+        CreditItem(id: "islamqa", title: String(localized: "Islam articles and Ask AI: IslamQA"),
+                   detail: String(localized: "Credit for the answers the Islam articles and Ask AI link out to, and for the views Ask AI's written answers follow where scholars differ, goes to IslamQA; the articles and the answers themselves are written for this app in its own words"),
+                   url: "https://islamqa.info/en", group: .islam, keywords: "fatwa answers questions articles further reading ask ai"),
         CreditItem(id: "hadeeth-encyclopedia", title: String(localized: "Hadith Encyclopedia: hadeethenc.com"),
                    detail: String(localized: "Credit for the Hadith Encyclopedia's 2,328 narrations with their explanations, lessons, gradings and sources goes to hadeethenc.com, prepared under the supervision of the Dawah and Guidance Association and the Association for Serving Islamic Content in Languages, reproduced without modification of the narrations; the pack was assembled from Tilawa's capture, by my friend Jamil Hammoudeh, with his permission"),
                    url: "https://hadeethenc.com/", group: .islam, keywords: "encyclopedia explained hadeeth enc tilawa"),
@@ -423,7 +423,7 @@ struct CreditsView: View {
     }
 
     /// A credit as a search result: the line with the match coloured. Tapping opens the link, as on the
-    /// page; the menu and the trailing swipe scroll the page back to the credit's own row.
+    /// page; the menu and the leading swipe scroll the page back to the credit's own row.
     private func creditResultRow(_ credit: LinkedCredit) -> some View {
         Link(destination: credit.destination) {
             HighlightedSnippet(
@@ -634,7 +634,7 @@ private struct LinkedCredit: Identifiable {
 }
 
 /// The Quran list's row grammar on a Credits search result: a context menu (scroll to the row's place on
-/// the page, copy the link) and a trailing swipe whose arrow does the same scroll.
+/// the page, copy the link) and a leading swipe that does the same scroll.
 private struct CreditRowActions: ViewModifier {
     let label: String
     let copyURL: String?
@@ -663,14 +663,7 @@ private struct CreditRowActions: ViewModifier {
                     }
                 }
             }
-            .swipeActions(edge: .trailing) {
-                Button {
-                    onScrollTo()
-                } label: {
-                    Image(systemName: "arrow.down.circle")
-                }
-                .tint(.secondary)
-            }
+            .swipeActions(edge: .leading) { ScrollDownButton(action: onScrollTo) }
     }
 }
 

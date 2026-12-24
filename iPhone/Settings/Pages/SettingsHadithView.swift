@@ -264,7 +264,7 @@ struct SettingsHadithView: View {
                 // The Quran tab's "Show Ayah of the Day", for the Hadith tab's tile (2026-09-21). This
                 // is also where the tile's "Delete Forever" sends you to bring it back.
                 Section(header: Text("HADITH TAB")) {
-                    SettingsToggle(String(localized: "Show Hadith of the Day"), isOn: $hadithSettings.showHadithOfTheDay)
+                    SettingsPictureToggle(String(localized: "Show Hadith of the Day"), isOn: $hadithSettings.showHadithOfTheDay, picture: .dailyCard)
 
                     // The Quran settings' switch, here too (2026-12-13): it already turns the Hadith
                     // of the Day over, and a reader looking for that looks here. One stored value.
@@ -356,9 +356,9 @@ struct SettingsHadithView: View {
                     Section(header: Text("FONT")) {
                         #if os(iOS) && HAS_QURAN
                         OneArabicFontToggle()
-                        if !islamSettings.oneArabicFont { IslamArabicFontPicker() }
+                        if !islamSettings.oneArabicFont { IslamArabicFontTiles() }
                         #else
-                        IslamArabicFontPicker()
+                        IslamArabicFontTiles()
                         #endif
                         #if os(iOS)
                         ArabicScriptsHistoryLink(tint: SettingsTint.hadith)
@@ -660,6 +660,7 @@ extension SettingsSearchEntry {
         .init(title: "Hadith Settings", path: "Al-Hadith", keywords: "bukhari muslim books", destination: .hadithSettings),
         .init(title: "Your Summary on the Hadith Tab", path: "Hadith Settings", keywords: "your summary tiles show hide remove collapse fold put away hadith of the day last read today hadith tab", destination: .hadithSettings),
         .init(title: "Grades Chart on the Hadith Tab", path: "Hadith Settings", keywords: "grades chart graded how each book is graded sahih hasan daif weak show hide remove collapse fold put away hadith tab stats", destination: .hadithSettings),
+        .init(title: "The Shelf on the Hadith Tab", path: "Hadith Settings", keywords: "shelf bookshelf books spines picture every book thick size show hide remove collapse fold put away hadith tab stats", destination: .hadithSettings),
         .init(title: "Need a Hand? on the Hadith Tab", path: "Hadith Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide hadith tab one language arabic english allah red", destination: .helpAndTips(.hadith), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
         .init(title: "Show Hadith Arabic", path: "Hadith Settings → Arabic Text", keywords: "hadith arabic text toggle display", destination: .hadithPage(.arabicText)),
         .init(title: "Show Hadith Grading in Arabic", path: "Hadith Settings → Arabic Text", keywords: "grade grading graded verdict ruling authenticity sahih hasan daif da'if albani arabic الدرجة حكم صحيح حسن ضعيف", destination: .hadithPage(.arabicText)),

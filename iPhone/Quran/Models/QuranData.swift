@@ -807,6 +807,18 @@ enum FontGlyphs {
         }
     }
 
+    /// ٱلۡأٓخِرَةِ: the madd of a laam alif's أٓ is on its alif alone (Abu, 2026-12-24: "how the whole thing is
+    /// gold"). KFGQPC HAFS draws three letters there, as in ءَا: the laam, a hamza with its fatha on the أ,
+    /// and the alif on the madd sign (`Scripts/patch_word_ligature_colors.py`), so the أ goes back to plain.
+    /// In every other face the أ and its alif are one glyph, which keeps the color.
+    static func plainMaddSeatHamza(_ attributed: NSMutableAttributedString, fontName: String, plain: AnyObject) {
+        guard fontName == Settings.hafsUthmaniFontName || fontName == Settings.hafsUthmaniProseFontName else { return }
+        let text = attributed.string as NSString
+        for i in 0..<max(text.length - 1, 0) where text.character(at: i) == 0x0623 && text.character(at: i + 1) == 0x0653 {
+            attributed.addAttribute(.foregroundColor, value: plain, range: NSRange(location: i, length: 1))
+        }
+    }
+
     /// For each small iqlab meem (ۢ U+06E2, ۭ U+06ED) of `word`, by its UTF-16 offset, the offset of the
     /// first character of the glyph that draws it: itself when the meem is a glyph of its own.
     static func tinyMeemGlyphStarts(word: String, fontName: String) -> [Int: Int] {
@@ -1875,9 +1887,9 @@ final class TajweedStore {
                     }
                 }
             case .maddNatural:
-                // ٱلۡأٓخِرَةِ: the laam alif's spelling of ءَا, two counts, not a long vowel after a vowel. The
-                // madd is painted on the laam too (the joined glyph takes its first character's color), so
-                // the rule's first slot can be the laam.
+                // ٱلۡأٓخِرَةِ: the laam alif's spelling of ءَا, two counts, not a long vowel after a vowel. In a
+                // face that joins the two letters the madd is painted on the laam too, so the rule's first slot
+                // can be the laam.
                 let seat = [i, i + 1].first { j in
                     j < units.count && units[j].word == unit.word && (units[j].base == "أ" || units[j].base == "آ")
                         && units[j].has(Self.maddah)
@@ -4549,7 +4561,9 @@ final class TajweedStore {
     /// (لۡأٓ of ٱلۡأٓخِرَةِ, about 270 places), the alif of بِـَٔا (بِـَٔايَٰتِنَا, 119), and a handful of word bakes
     /// (the dagger-alif forms, the sajdah words). The بِـَٔا bake was then taken out of the face (2026-10-31,
     /// `Scripts/patch_bi_hamza_alif_ligature.py`): spread, its madd turned the baa gold too, and unbaked the
-    /// word keeps its shape, so only the hamza and alif carry it now. Where the glyph's first character is plain and every
+    /// word keeps its shape, so only the hamza and alif carry it now. The lam-alif was cut into its letters
+    /// on 2026-12-24 (`Scripts/patch_word_ligature_colors.py`), so its madd shows on the alif alone, and so were
+    /// the joined pairs of the Warsh face (`Scripts/patch_warsh_joined_letters.py`). Where a glyph is still shared, its first character is plain and every
     /// painted character inside it has the same colour, the whole glyph takes that colour, so the rule
     /// shows on the glyph that carries it. A glyph whose first character has a rule of its own, or that
     /// carries two different rules (some sajdah words), can show only one and keeps the first.
@@ -4562,6 +4576,7 @@ final class TajweedStore {
             .map { platformTajweedColor($0.color) }
         FontGlyphs.colourWholeGlyphs(attributed, painted: painted, fontName: fontName,
                                      staysOnItsLetters: { colour in silent.contains { $0.isEqual(colour) } })
+        FontGlyphs.plainMaddSeatHamza(attributed, fontName: fontName, plain: platformLabelColor())
     }
 
     /// The face the Hafs text is actually drawn in: the reader's pick resolved through the script style

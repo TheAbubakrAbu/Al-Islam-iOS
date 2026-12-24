@@ -14,6 +14,36 @@ final class IslamPicturesTests: XCTestCase {
         return quran
     }
 
+    // MARK: Opening on the pictures
+
+    /// The pictures are there as a page opens (2026-12-23): its door counts them, and a second ask is the
+    /// kept count, never a new one.
+    @MainActor
+    func testPicturesAreKeptOnceCounted() async throws {
+        _ = try await quran()
+        let pages: [(name: String, warm: () async -> Void)] = [
+            ("duas", DuaPicturesView.warm), ("dhikr", TasbihPicturesView.warm), ("letters", QuranLettersView.warm),
+            ("tajweed", TajweedPicturesView.warm), ("lessons", TajweedCoursePicturesView.warm),
+            ("words", QuranWordsPicturesView.warm), ("grammar", GrammarPicturesView.warm), ("miracles", MiracleFields.warm),
+            ("maps", { _ = await FigureLand.load() }), ("islam stats", IslamStatsView.warm),
+        ]
+        for page in pages {
+            let first = Date()
+            await page.warm()
+            let counted = Date().timeIntervalSince(first)
+            // The quickest of three: one ask can stand in line behind the Quran's own loading.
+            var again = Double.infinity
+            for _ in 0 ..< 3 {
+                let asked = Date()
+                await page.warm()
+                again = min(again, Date().timeIntervalSince(asked))
+            }
+            print(String(format: "PICTURES %@: %.0f ms, then %.1f ms", page.name, counted * 1000, again * 1000))
+            XCTAssertLessThan(again, max(0.1, counted / 4), "\(page.name) is counted again on every visit")
+        }
+        XCTAssertFalse(FigureLand.rings.isEmpty)
+    }
+
     // MARK: Islam Stats
 
     /// The articles' figures (2026-12-20), against a count of the text made another way.

@@ -52,8 +52,19 @@ enum QuranLetterCounts {
 
 struct QuranLettersView: View {
     @Environment(\.appearance) private var appearance
-    /// The pictures' counts, made off the main thread when the page opens.
-    @State private var book: LetterBook?
+    /// The pictures' counts, kept for the session (`StatsCount`) and made ahead of the page by its door.
+    @State private var book = QuranLettersView.kept.ifMade(0)
+
+    private static let kept = StatsCount<Int, LetterBook>()
+
+    static func warm() async { _ = await counted(.utility) }
+
+    private static func counted(_ priority: TaskPriority) async -> LetterBook {
+        QuranData.shared.ensureLoading()
+        await QuranData.shared.waitUntilCoreLoaded()
+        let quran = QuranData.shared.quran
+        return await kept.counted(0, priority: priority) { LetterBook.make(quran) }
+    }
 
     var body: some View {
         let total = QuranLetterCounts.total
@@ -173,10 +184,7 @@ struct QuranLettersView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task {
             guard book == nil else { return }
-            QuranData.shared.ensureLoading()
-            await QuranData.shared.waitUntilCoreLoaded()
-            let quran = QuranData.shared.quran
-            let counted = await Task.detached(priority: .userInitiated) { LetterBook.make(quran) }.value
+            let counted = await Self.counted(.userInitiated)
             withAnimation(.easeOut(duration: 0.25)) { book = counted }
         }
     }

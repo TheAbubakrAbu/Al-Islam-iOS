@@ -1461,7 +1461,7 @@ struct ResourcePageRowLabel: View {
                         .foregroundColor(appearance.accent)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 1)
-                        .background(Capsule().fill(appearance.accent.opacity(0.14)))
+                        .background(ChipShape(.caption2).fill(appearance.accent.opacity(0.14)))
                         .padding(.top, 1)
                 }
             }
@@ -2955,7 +2955,7 @@ struct IslamArticleContentRow: View {
 }
 
 /// The Quran list's row grammar on an article result: a context menu (scroll to the article's index
-/// row, copy) and a trailing swipe whose arrow does the same scroll.
+/// row, copy) and a leading swipe that does the same scroll.
 private struct IslamArticleRowActions: ViewModifier {
     let title: String
     let copyText: String?
@@ -2999,16 +2999,8 @@ private struct IslamArticleRowActions: ViewModifier {
                     }
                 }
             }
-            .swipeActions(edge: .trailing) {
-                if let onScrollTo {
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        onScrollTo()
-                    } label: {
-                        Image(systemName: "arrow.down.circle")
-                    }
-                    .tint(.secondary)
-                }
+            .swipeActions(edge: .leading) {
+                if let onScrollTo { ScrollDownButton(action: onScrollTo) }
             }
     }
 }
@@ -3548,9 +3540,9 @@ enum ArticleSources {
         ],
         "ProphetPillarView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
-            ArticleSource(title: "Ar-Raḥīq al-Makhtūm (The Sealed Nectar)", subtitle: "Ṣafī ar-Raḥmān al-Mubarakpuri"),
+            ArticleSource(title: "Ar-Raḥīq al-Makhtūm (The Sealed Nectar)", subtitle: "Ṣafī ar-Raḥmān al-Mubārakpūrī"),
             ArticleSource(title: "Zād al-Maʿād", subtitle: "Ibn al-Qayyim, the Prophet's guidance in worship and daily life"),
-            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathir"),
+            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathīr"),
             ArticleSource(title: "Who Is Muḥammad?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/11575"),
             ArticleSource(title: "Muḥammad (peace and blessings of Allah be upon him) is the Seal of the Prophets and Messengers", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/113393"),
         ],
@@ -3558,7 +3550,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Miftāḥ al-Jannah fī l-Iḥtijāj bi-s-Sunnah", subtitle: "As-Suyūṭī, on the authority of the Sunnah"),
             ArticleSource(title: "Iʿlām al-Muwaqqiʿīn", subtitle: "Ibn al-Qayyim, on following evidence over men"),
-            ArticleSource(title: "Rafʿ al-Malām an al-Aʾimmah al-Aʿlām", subtitle: "Ibn Taymiyyah"),
+            ArticleSource(title: "Rafʿ al-Malām ʿan al-Aʾimmah al-Aʿlām", subtitle: "Ibn Taymiyyah"),
             ArticleSource(title: "Justification for following the Sunnah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/604"),
             ArticleSource(title: "If the Quran is perfect and complete and contains everything needed for the laws and regulations of sharīʿah, what need is there for the Sunnah?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/93111"),
         ],
@@ -3566,7 +3558,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "The Muqaddimah of Ṣaḥīḥ Muslim", subtitle: "Imām Muslim on the isnād and the rejection of weak reports"),
             ArticleSource(title: "Nukhbat al-Fikar", subtitle: "Ibn Ḥajar al-ʿAsqalānī, hadith terminology, with Nuzhat an-Naẓar"),
-            ArticleSource(title: "Silsilat al-Aḥādīth aṣ-Ṣaḥīḥah", subtitle: "Al-Albani"),
+            ArticleSource(title: "Silsilat al-Aḥādīth aṣ-Ṣaḥīḥah", subtitle: "Al-Albānī"),
             ArticleSource(title: "Categories of hadith", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/126978"),
             ArticleSource(title: "Guidelines for distinguishing a Ṣaḥīḥ hadith from a Ḍaʿīf one", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/140158"),
         ],
@@ -3582,7 +3574,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ṣifat Ṣalāt an-Nabī", subtitle: "Al-Albānī, the Prophet's prayer described from the Ṣaḥīḥ hadith"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "Importance of Prayer", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/12305"),
             ArticleSource(title: "The virtue of one who regularly offers the five daily prayers and does them as enjoined", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/238527"),
         ],
@@ -3590,7 +3582,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "Fatāwā Arkān al-Islam", subtitle: "Ibn al-ʿUthaymīn, on the pillars of Islam"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "Virtues of Ramaḍān", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/13480"),
             ArticleSource(title: "Is Fasting Compulsory?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/26814"),
         ],
@@ -3598,14 +3590,14 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "Fatāwā Arkān al-Islam", subtitle: "Ibn al-ʿUthaymīn, on the pillars of Islam"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "Categories of Zakāh Recipients", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/46209"),
             ArticleSource(title: "How to Calculate Zakāh on Money Earned during the Year", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/93414"),
         ],
         "HajjView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "At-Taḥqīq wa-l-Īḍāḥ", subtitle: "Ibn Bāz, on Ḥajj and ʿUmrah"),
-            ArticleSource(title: "Manāsik al-Ḥajj wa-l-ʿUmrah", subtitle: "Al-Albani"),
+            ArticleSource(title: "Manāsik al-Ḥajj wa-l-ʿUmrah", subtitle: "Al-Albānī"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "Ḥajj: Its Virtues and Benefits", subtitle: "IslamQA", url: "https://islamqa.info/en/articles/77"),
             ArticleSource(title: "The reason why it is prescribed for Muslims to perform Ḥajj once in a lifetime", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/22466"),
@@ -3884,7 +3876,7 @@ enum ArticleSources {
         "HaramView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Fatḥ al-Bārī", subtitle: "Ibn Ḥajar al-ʿAsqalānī, commentary on Ṣaḥīḥ al-Bukhārī"),
-            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathir"),
+            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathīr"),
             ArticleSource(title: "Iqtiḍāʾ aṣ-Ṣirāṭ al-Mustaqīm", subtitle: "Ibn Taymiyyah"),
             ArticleSource(title: "Does the Multiplied Prayer Reward Apply to All of the Ḥaram (sanctuary)?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/124812"),
             ArticleSource(title: "Righteous deeds in Makkah are better than those done elsewhere, but we do not know to what degree they are better, except in the case of prayer", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/118128"),
@@ -3892,7 +3884,7 @@ enum ArticleSources {
         "NabawiView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Fatḥ al-Bārī", subtitle: "Ibn Ḥajar al-ʿAsqalānī, commentary on Ṣaḥīḥ al-Bukhārī"),
-            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathir"),
+            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathīr"),
             ArticleSource(title: "Iqtiḍāʾ aṣ-Ṣirāṭ al-Mustaqīm", subtitle: "Ibn Taymiyyah"),
             ArticleSource(title: "Etiquette of Visiting the Prophet's Mosque", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/34464"),
             ArticleSource(title: "Islamic Guidelines for Visitors to the Prophet's Mosque", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/36863"),
@@ -3900,7 +3892,7 @@ enum ArticleSources {
         "AqsaView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Fatḥ al-Bārī", subtitle: "Ibn Ḥajar al-ʿAsqalānī, commentary on Ṣaḥīḥ al-Bukhārī"),
-            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathir"),
+            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathīr"),
             ArticleSource(title: "Iqtiḍāʾ aṣ-Ṣirāṭ al-Mustaqīm", subtitle: "Ibn Taymiyyah"),
             ArticleSource(title: "The Importance of Al-Quds for Muslims", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/7726"),
             ArticleSource(title: "Is al-Masjid al-Aqṣā considered to be a sanctuary?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/34751"),
@@ -3926,8 +3918,8 @@ enum ArticleSources {
         "TajweedView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Al-Muqaddimah al-Jazariyyah", subtitle: "Ibn al-Jazarī, the rules of recitation in verse"),
-            ArticleSource(title: "At-Tamhīd fī ʿIlm at-Tajwīd", subtitle: "Ibn al-Jazari"),
-            ArticleSource(title: "An-Nashr fī l-Qirāʾāt al-ʿAshr", subtitle: "Ibn al-Jazari"),
+            ArticleSource(title: "At-Tamhīd fī ʿIlm at-Tajwīd", subtitle: "Ibn al-Jazarī"),
+            ArticleSource(title: "An-Nashr fī l-Qirāʾāt al-ʿAshr", subtitle: "Ibn al-Jazarī"),
             ArticleSource(title: "Is It Obligatory to Read the Quran with Tajwīd?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/125106"),
             ArticleSource(title: "She resolved to memorize the Quran but was told to learn Tajwīd first", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/84312"),
         ],
@@ -3959,7 +3951,7 @@ enum ArticleSources {
         ],
         "AhrufView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
-            ArticleSource(title: "An-Nashr fī l-Qirāʾāt al-ʿAshr", subtitle: "Ibn al-Jazari"),
+            ArticleSource(title: "An-Nashr fī l-Qirāʾāt al-ʿAshr", subtitle: "Ibn al-Jazarī"),
             ArticleSource(title: "Majmūʿ al-Fatāwā", subtitle: "Ibn Taymiyyah, his answer on the seven aḥruf (vol. 13)"),
             ArticleSource(title: "Al-Ibānah ʿan Maʿānī al-Qirāʾāt", subtitle: "Makkī ibn Abī Ṭālib"),
             ArticleSource(title: "Al-Itqān fī ʿUlūm al-Qurʾān", subtitle: "As-Suyūṭī"),
@@ -3968,7 +3960,7 @@ enum ArticleSources {
         ],
         "RiwayatDifferencesView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
-            ArticleSource(title: "Ḥirz al-Amānī wa-Wajh at-Tahānī (ash-Shāṭibiyyah)", subtitle: "Al-Qāsim ibn Firruh ash-Shāṭibī, the principles of the seven readings"),
+            ArticleSource(title: "Ḥirz al-Amānī wa-Wajh at-Tahānī (ash-Shāṭibiyyah)", subtitle: "Al-Qāsim ibn Fīrruh ash-Shāṭibī, the principles of the seven readings"),
             ArticleSource(title: "Ad-Durrah al-Muḍiyyah", subtitle: "Ibn al-Jazarī, the three readings that complete the ten"),
             ArticleSource(title: "An-Nashr fī al-Qirāʾāt al-ʿAshr", subtitle: "Ibn al-Jazarī, the ten readings and their narrators"),
             ArticleSource(title: "Al-Muḥkam fī Naqṭ al-Maṣāḥif", subtitle: "Abū ʿAmr ad-Dānī, on the marks added to the muṣḥaf"),
@@ -3984,7 +3976,7 @@ enum ArticleSources {
         ],
         "HadithPreservationView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
-            ArticleSource(title: "Fatḥ al-Bārī and Hady as-Sari", subtitle: "Ibn Ḥajar al-ʿAsqalānī, on the writing of hadith and his count of Ṣaḥīḥ al-Bukhārī"),
+            ArticleSource(title: "Fatḥ al-Bārī and Hady as-Sārī", subtitle: "Ibn Ḥajar al-ʿAsqalānī, on the writing of hadith and his count of Ṣaḥīḥ al-Bukhārī"),
             ArticleSource(title: "Muqaddimah Ibn aṣ-Ṣalāh", subtitle: "Ibn aṣ-Ṣalāh, ʿUlūm al-Hadith, on the writing of hadith and the two Ṣaḥīḥs"),
             ArticleSource(title: "Ṣaḥīfah Hammām ibn Munabbih", subtitle: "Edited by Muḥammad Ḥamīdullāh, with an introduction on the early compilation of hadith"),
             ArticleSource(title: "The soundness of the hadith “Do not write anything from me…” and explanation of what it means", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/22394"),
@@ -4045,7 +4037,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Al-Itqān fī ʿUlūm al-Qurʾān", subtitle: "As-Suyūṭī, the chapter on the inimitability of the Quran"),
             ArticleSource(title: "Al-Mustadrak ʿalā aṣ-Ṣaḥīḥayn", subtitle: "Al-Ḥākim, with adh-Dhahabī's Talkhīṣ: the report of al-Walīd ibn al-Mughīrah"),
-            ArticleSource(title: "Al-Istiʿāb fī Maʿrifat al-Aṣḥāb", subtitle: "Ibn ʿAbd al-Barr, the entry on Labīd ibn Rabīʿah"),
+            ArticleSource(title: "Al-Istīʿāb fī Maʿrifat al-Aṣḥāb", subtitle: "Ibn ʿAbd al-Barr, the entry on Labīd ibn Rabīʿah"),
             ArticleSource(title: "Miraculous aspects of the Holy Quran", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/245475"),
             ArticleSource(title: "The Complete Case", subtitle: "Proving Islam, the section on the unmatched Quran", url: "https://provingislam.net/"),
         ],
@@ -4129,7 +4121,7 @@ enum ArticleSources {
         ],
         "QiraatView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
-            ArticleSource(title: "An-Nashr fī l-Qirāʾāt al-ʿAshr", subtitle: "Ibn al-Jazari"),
+            ArticleSource(title: "An-Nashr fī l-Qirāʾāt al-ʿAshr", subtitle: "Ibn al-Jazarī"),
             ArticleSource(title: "Al-Ibānah ʿan Maʿānī al-Qirāʾāt", subtitle: "Makkī ibn Abī Ṭālib"),
             ArticleSource(title: "Al-Itqān fī ʿUlūm al-Qurʾān", subtitle: "As-Suyūṭī"),
             ArticleSource(title: "The revelation of the Quran in seven styles (aḥruf, sing. Ḥarf)", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/5142"),
@@ -4142,7 +4134,7 @@ enum ArticleSources {
         "HijriCalendarView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Tafsīr Ibn Kathīr", subtitle: "Tafsīr al-Qurʾān al-ʿAẓīm"),
-            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathir"),
+            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathīr"),
             ArticleSource(title: "Fatḥ al-Bārī", subtitle: "Ibn Ḥajar al-ʿAsqalānī, commentary on Ṣaḥīḥ al-Bukhārī"),
             ArticleSource(title: "Why Is the Age of Islam Based on the Beginning of Hijrah?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/176819"),
             ArticleSource(title: "The reason why the Hijrī months are called by their well-known names", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/211395"),
@@ -4167,16 +4159,16 @@ enum ArticleSources {
         ],
         "SeerahView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
-            ArticleSource(title: "Ar-Raḥīq al-Makhtūm (The Sealed Nectar)", subtitle: "Ṣafī ar-Raḥmān al-Mubarakpuri"),
+            ArticleSource(title: "Ar-Raḥīq al-Makhtūm (The Sealed Nectar)", subtitle: "Ṣafī ar-Raḥmān al-Mubārakpūrī"),
             ArticleSource(title: "Zād al-Maʿād", subtitle: "Ibn al-Qayyim, the Prophet's guidance in worship and daily life"),
-            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathir"),
+            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathīr"),
             ArticleSource(title: "Important books for the seeker of Islamic knowledge", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/14082"),
             ArticleSource(title: "Biography of the Prophet", subtitle: "IslamQA", url: "https://islamqa.info/en/categories/topics/263/biography-of-the-prophet"),
         ],
         "FarewellView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Zād al-Maʿād", subtitle: "Ibn al-Qayyim, the Prophet's guidance in worship and daily life"),
-            ArticleSource(title: "Ar-Raḥīq al-Makhtūm (The Sealed Nectar)", subtitle: "Ṣafī ar-Raḥmān al-Mubarakpuri"),
+            ArticleSource(title: "Ar-Raḥīq al-Makhtūm (The Sealed Nectar)", subtitle: "Ṣafī ar-Raḥmān al-Mubārakpūrī"),
             ArticleSource(title: "Fatḥ al-Bārī", subtitle: "Ibn Ḥajar al-ʿAsqalānī, commentary on Ṣaḥīḥ al-Bukhārī"),
             ArticleSource(title: "حَجَّةُ الوَدَاع", subtitle: "IslamQA", url: "https://islamqa.info/ar/answers/175128"),
             ArticleSource(title: "مُقتَطَفَاتٌ مِن خُطبَةِ حَجَّةِ الوَدَاع", subtitle: "Ibn Bāz", url: "https://binbaz.org.sa/videos/96/مقتطفات-من-خطبة-حجة-الوداع"),
@@ -4192,7 +4184,7 @@ enum ArticleSources {
         "WivesView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Al-Iṣābah fī Tamyīz aṣ-Ṣaḥābah", subtitle: "Ibn Ḥajar al-ʿAsqalānī"),
-            ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabi"),
+            ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabī"),
             ArticleSource(title: "Al-ʿAqīdah al-Wāsiṭiyyah", subtitle: "Ibn Taymiyyah, with the commentary of Ibn al-ʿUthaymīn"),
             ArticleSource(title: "Wives of Prophet Muḥammad", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/47072"),
             ArticleSource(title: "The attitudes of the Messenger of Allah (blessings and peace of Allah be upon him) towards his wives and his good treatment of them", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/191429"),
@@ -4200,14 +4192,14 @@ enum ArticleSources {
         "SahabahView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Al-Iṣābah fī Tamyīz aṣ-Ṣaḥābah", subtitle: "Ibn Ḥajar al-ʿAsqalānī"),
-            ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabi"),
+            ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabī"),
             ArticleSource(title: "Al-ʿAqīdah al-Wāsiṭiyyah", subtitle: "Ibn Taymiyyah, with the commentary of Ibn al-ʿUthaymīn"),
             ArticleSource(title: "Virtues of the Ṣaḥābah (Prophet's Companions)", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/83121"),
             ArticleSource(title: "The view of Ahl as-Sunnah towards the Ṣaḥābah and the leadership of Abū Bakr aṣ-Ṣiddīq", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/13713"),
         ],
         "CaliphatesView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
-            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathir"),
+            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathīr"),
             ArticleSource(title: "Tārīkh al-Khulafāʾ", subtitle: "As-Suyūṭī"),
             ArticleSource(title: "Minhāj as-Sunnah an-Nabawiyyah", subtitle: "Ibn Taymiyyah"),
             ArticleSource(title: "How the caliph of the Muslims is appointed", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/111836"),
@@ -4216,7 +4208,7 @@ enum ArticleSources {
         "MadhabView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Iʿlām al-Muwaqqiʿīn", subtitle: "Ibn al-Qayyim, on following evidence over men"),
-            ArticleSource(title: "Rafʿ al-Malām an al-Aʾimmah al-Aʿlām", subtitle: "Ibn Taymiyyah"),
+            ArticleSource(title: "Rafʿ al-Malām ʿan al-Aʾimmah al-Aʿlām", subtitle: "Ibn Taymiyyah"),
             ArticleSource(title: "Jāmiʿ Bayān al-ʿIlm wa-Faḍlih", subtitle: "Ibn ʿAbd al-Barr"),
             ArticleSource(title: "Do You Have to Follow a Madhhab?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/21420"),
             ArticleSource(title: "Why are there differences of opinion among the imāms concerning fiqhī matters? Is it essential to follow one of the madhhabs?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/128658"),
@@ -4251,14 +4243,14 @@ enum ArticleSources {
         "SahabahScholarsView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Al-Iṣābah fī Tamyīz aṣ-Ṣaḥābah", subtitle: "Ibn Ḥajar al-ʿAsqalānī"),
-            ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabi"),
+            ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabī"),
             ArticleSource(title: "Al-ʿAqīdah al-Wāsiṭiyyah", subtitle: "Ibn Taymiyyah, with the commentary of Ibn al-ʿUthaymīn"),
             ArticleSource(title: "Who Is ʿAbdullāh ibn ʿAbbās?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/330016"),
             ArticleSource(title: "The Rightly-Guided Caliphs (may Allah be pleased with them) were more knowledgeable and more virtuous than the rest of the Ṣaḥābah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/211865"),
         ],
         "SalafScholarsView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
-            ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabi"),
+            ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabī"),
             ArticleSource(title: "Al-Intiqāʾ fī Faḍāʾil ath-Thalāthah al-Aʾimmah al-Fuqahāʾ", subtitle: "Ibn ʿAbd al-Barr"),
             ArticleSource(title: "Uṣūl as-Sunnah", subtitle: "Aḥmad ibn Ḥanbal, the creed of the Salaf in his own words"),
             ArticleSource(title: "Brief overview of the madhhab of Imām Abū Ḥanīfah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/46992"),
@@ -4267,15 +4259,15 @@ enum ArticleSources {
         "TabariView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Tafsīr aṭ-Ṭabarī", subtitle: "Jāmiʿ al-Bayān fī Taʾwīl al-Qurʾān"),
-            ArticleSource(title: "Tārīkh ar-Rusul wa-l-Mulūk", subtitle: "At-Tabari"),
-            ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabi"),
+            ArticleSource(title: "Tārīkh ar-Rusul wa-l-Mulūk", subtitle: "Aṭ-Ṭabarī"),
+            ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabī"),
             ArticleSource(title: "Which is more sound, Tafsīr Ibn Kathīr or Tafsīr aṭ-Ṭabarī?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/43778"),
         ],
         "IbnTaymiyyahView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Al-ʿAqīdah al-Wāsiṭiyyah", subtitle: "Ibn Taymiyyah, with the commentary of Ibn al-ʿUthaymīn"),
             ArticleSource(title: "Majmūʿ al-Fatāwā", subtitle: "Ibn Taymiyyah"),
-            ArticleSource(title: "Al-Aʿlām al-Aliyyah fī Manāqib Ibn Taymiyyah", subtitle: "Al-Bazzār"),
+            ArticleSource(title: "Al-Aʿlām al-ʿAliyyah fī Manāqib Ibn Taymiyyah", subtitle: "Al-Bazzār"),
             ArticleSource(title: "The ʿaqīdah of Shaykh al-Islam Ibn Taymiyyah and the praise of the imāms for him and Ibn Ḥajar's attitude towards him", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/96323"),
             ArticleSource(title: "Effect of Shaykh al-Islam Ibn Taymiyyah on the daʿwah of Shaykh Muḥammad ibn ʿAbd al-Wahhāb", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/89671"),
         ],
@@ -4289,15 +4281,15 @@ enum ArticleSources {
         ],
         "DhahabiView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
-            ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabi"),
-            ArticleSource(title: "Al-ʿUluww li-l-ʿAliyy al-Ghaffār", subtitle: "Adh-Dhahabi"),
-            ArticleSource(title: "Tadhkirat al-Ḥuffāẓ", subtitle: "Adh-Dhahabi"),
+            ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabī"),
+            ArticleSource(title: "Al-ʿUluww li-l-ʿAliyy al-Ghaffār", subtitle: "Adh-Dhahabī"),
+            ArticleSource(title: "Tadhkirat al-Ḥuffāẓ", subtitle: "Adh-Dhahabī"),
             ArticleSource(title: "Biography of Imām adh-Dhahabī", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/229097"),
         ],
         "IbnKathirView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Tafsīr Ibn Kathīr", subtitle: "Tafsīr al-Qurʾān al-ʿAẓīm"),
-            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathir"),
+            ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathīr"),
             ArticleSource(title: "Al-Bāʿith al-Ḥathīth", subtitle: "Ibn Kathīr, on hadith sciences"),
             ArticleSource(title: "تَرجَمَةٌ مُوجَزَةٌ لِلحَافِظِ ابنِ كَثِير", subtitle: "IslamQA", url: "https://islamqa.info/ar/answers/110699"),
             ArticleSource(title: "التَّعرِيفُ بِكِتَابِ البِدَايَةِ وَالنِّهَايَةِ وَكُتُبٌ يُنصَحُ بِاقتِنَائِهَا", subtitle: "Ibn Bāz", url: "https://binbaz.org.sa/fatwas/12339/التعريف-بكتاب-البداية-والنهاية-وكتب-ينصح-باقتنائها"),
@@ -4306,7 +4298,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Majmūʿ Fatāwā wa-Maqālāt", subtitle: "Ibn Bāz"),
             ArticleSource(title: "Majmūʿ Fatāwā wa-Rasāʾil", subtitle: "Ibn al-ʿUthaymīn"),
-            ArticleSource(title: "Silsilat al-Aḥādīth aṣ-Ṣaḥīḥah", subtitle: "Al-Albani"),
+            ArticleSource(title: "Silsilat al-Aḥādīth aṣ-Ṣaḥīḥah", subtitle: "Al-Albānī"),
             ArticleSource(title: "Shaykh al-Albānī (may Allah have mercy on him) was a great muḥaddith and a mujtahid faqīh", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/113687"),
             ArticleSource(title: "Advice to those who do not recognize the Salafī scholars and call them Wahhābīs", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/12203"),
         ],
@@ -4332,7 +4324,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Miftāḥ al-Jannah fī l-Iḥtijāj bi-s-Sunnah", subtitle: "As-Suyūṭī, on the authority of the Sunnah"),
             ArticleSource(title: "Iʿlām al-Muwaqqiʿīn", subtitle: "Ibn al-Qayyim, on following evidence over men"),
-            ArticleSource(title: "Rafʿ al-Malām an al-Aʾimmah al-Aʿlām", subtitle: "Ibn Taymiyyah"),
+            ArticleSource(title: "Rafʿ al-Malām ʿan al-Aʾimmah al-Aʿlām", subtitle: "Ibn Taymiyyah"),
             ArticleSource(title: "Justification for following the Sunnah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/604"),
             ArticleSource(title: "The misguided sect of al-Qurāniyyīn", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/3440"),
         ],
@@ -4425,7 +4417,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Al-Jawāb aṣ-Ṣaḥīḥ li man Baddala Dīn al-Masīḥ", subtitle: "Ibn Taymiyyah"),
             ArticleSource(title: "Hidāyat al-Ḥayārā", subtitle: "Ibn al-Qayyim, answering the Jews and Christians"),
-            ArticleSource(title: "Al-Fiṣal fi l-Milal wa-l-Ahwāʾ wa-n-Niḥal", subtitle: "Ibn Ḥazm"),
+            ArticleSource(title: "Al-Fiṣal fī l-Milal wa-l-Ahwāʾ wa-n-Niḥal", subtitle: "Ibn Ḥazm"),
             ArticleSource(title: "What is the concept of the Christian Trinity that the Quran declares to be false?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/243142"),
             ArticleSource(title: "The crucifixion of the Messiah between Islam and Christianity", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/224199"),
         ],
@@ -4433,13 +4425,13 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Al-Jawāb aṣ-Ṣaḥīḥ li man Baddala Dīn al-Masīḥ", subtitle: "Ibn Taymiyyah"),
             ArticleSource(title: "Hidāyat al-Ḥayārā", subtitle: "Ibn al-Qayyim, answering the Jews and Christians"),
-            ArticleSource(title: "Al-Fiṣal fi l-Milal wa-l-Ahwāʾ wa-n-Niḥal", subtitle: "Ibn Ḥazm"),
+            ArticleSource(title: "Al-Fiṣal fī l-Milal wa-l-Ahwāʾ wa-n-Niḥal", subtitle: "Ibn Ḥazm"),
             ArticleSource(title: "Question about the distortion to which the Torah was subjected", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/305743"),
             ArticleSource(title: "The misguidance of the Jews with regard to ʿaqīdah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/9905"),
         ],
         "ReligionsYahwehView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī, with the graded Sunan"),
-            ArticleSource(title: "At-Taḥrīr wa-t-Tanwīr", subtitle: "Ibn Āshūr, under 20:14 and 36:15"),
+            ArticleSource(title: "At-Taḥrīr wa-t-Tanwīr", subtitle: "Ibn ʿĀshūr, under 20:14 and 36:15"),
             ArticleSource(title: "Tafsīr ʿAbd ar-Razzāq and Jāmiʿ al-Bayān", subtitle: "ʿAbd ar-Razzāq and aṭ-Ṭabarī, under 10:22"),
             ArticleSource(title: "Al-Muṣannaf", subtitle: "Ibn Abī Shaybah, with Ibn Kathīr’s Tafsīr under 20:46"),
             ArticleSource(title: "Al-Jāmiʿ li Aḥkām al-Qurʾān", subtitle: "Al-Qurṭubī, under 27:40"),
@@ -4462,7 +4454,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Kitāb at-Tawḥīd", subtitle: "Muḥammad ibn ʿAbd al-Wahhāb, with Fatḥ al-Majīd by ʿAbd ar-Raḥmān ibn Ḥasan"),
             ArticleSource(title: "Ighāthat al-Lahfān", subtitle: "Ibn al-Qayyim"),
-            ArticleSource(title: "Al-Fiṣal fi l-Milal wa-l-Ahwāʾ wa-n-Niḥal", subtitle: "Ibn Ḥazm"),
+            ArticleSource(title: "Al-Fiṣal fī l-Milal wa-l-Ahwāʾ wa-n-Niḥal", subtitle: "Ibn Ḥazm"),
             ArticleSource(title: "A brief look at Hinduism", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/126472"),
             ArticleSource(title: "Reincarnation in Islam", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/14379"),
         ],
@@ -4470,7 +4462,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Kitāb at-Tawḥīd", subtitle: "Muḥammad ibn ʿAbd al-Wahhāb, with Fatḥ al-Majīd by ʿAbd ar-Raḥmān ibn Ḥasan"),
             ArticleSource(title: "Ighāthat al-Lahfān", subtitle: "Ibn al-Qayyim"),
-            ArticleSource(title: "Al-Fiṣal fi l-Milal wa-l-Ahwāʾ wa-n-Niḥal", subtitle: "Ibn Ḥazm"),
+            ArticleSource(title: "Al-Fiṣal fī l-Milal wa-l-Ahwāʾ wa-n-Niḥal", subtitle: "Ibn Ḥazm"),
             ArticleSource(title: "What is meant by al-wathaniyyah (idolatry)", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/307198"),
             ArticleSource(title: "Witchcraft and Seeking Help From Practitioners of it", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/12578"),
         ],
@@ -4478,7 +4470,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Kitāb at-Tawḥīd", subtitle: "Muḥammad ibn ʿAbd al-Wahhāb, with Fatḥ al-Majīd by ʿAbd ar-Raḥmān ibn Ḥasan"),
             ArticleSource(title: "Ighāthat al-Lahfān", subtitle: "Ibn al-Qayyim"),
-            ArticleSource(title: "Al-Fiṣal fi l-Milal wa-l-Ahwāʾ wa-n-Niḥal", subtitle: "Ibn Ḥazm"),
+            ArticleSource(title: "Al-Fiṣal fī l-Milal wa-l-Ahwāʾ wa-n-Niḥal", subtitle: "Ibn Ḥazm"),
             ArticleSource(title: "Buddha was a kāfir philosopher not a Prophet", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/106416"),
             ArticleSource(title: "Categories of religion", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/21525"),
         ],
@@ -4494,7 +4486,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ṣifat Ṣalāt an-Nabī", subtitle: "Al-Albānī, the Prophet's prayer described from the Ṣaḥīḥ hadith"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "Description of the Prophet's Prayer", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/13340"),
             ArticleSource(title: "Obligatory Parts and Sunnah Acts of Prayer", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/65847"),
         ],
@@ -4502,7 +4494,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "Fatāwā Arkān al-Islam", subtitle: "Ibn al-ʿUthaymīn, on the pillars of Islam"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "What Breaks Your Fast", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/38023"),
             ArticleSource(title: "Matters that Break the Fast", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/22981"),
         ],
@@ -4510,38 +4502,38 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "Fatāwā Arkān al-Islam", subtitle: "Ibn al-ʿUthaymīn, on the pillars of Islam"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "How to Calculate Zakāh on Gold", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/214221"),
             ArticleSource(title: "Evidence That the Rate of Zakāh is 2.5%", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/145600"),
         ],
         "HowToHajjView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "At-Taḥqīq wa-l-Īḍāḥ", subtitle: "Ibn Bāz, on Ḥajj and ʿUmrah"),
-            ArticleSource(title: "Manāsik al-Ḥajj wa-l-ʿUmrah", subtitle: "Al-Albani"),
+            ArticleSource(title: "Manāsik al-Ḥajj wa-l-ʿUmrah", subtitle: "Al-Albānī"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "Description of Ḥajj", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/31822"),
-            ArticleSource(title: "How to Perform Hajj", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/27090"),
+            ArticleSource(title: "How to Perform Ḥajj", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/27090"),
         ],
         "HowToUmrahView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "At-Taḥqīq wa-l-Īḍāḥ", subtitle: "Ibn Bāz, on Ḥajj and ʿUmrah"),
-            ArticleSource(title: "Manāsik al-Ḥajj wa-l-ʿUmrah", subtitle: "Al-Albani"),
+            ArticleSource(title: "Manāsik al-Ḥajj wa-l-ʿUmrah", subtitle: "Al-Albānī"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
-            ArticleSource(title: "How to Perform Umrah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/154979"),
+            ArticleSource(title: "How to Perform ʿUmrah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/154979"),
             ArticleSource(title: "What Is ʿUmrah?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/31819"),
         ],
         "WudhuView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "Fatāwā Arkān al-Islam", subtitle: "Ibn al-ʿUthaymīn, on the pillars of Islam"),
-            ArticleSource(title: "How to Make WuDu", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/11497"),
+            ArticleSource(title: "How to Make Wuḍūʾ", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/11497"),
             ArticleSource(title: "What Are the Pillars of Wuḍūʾ?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/226422"),
         ],
         "GhuslView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "Fatāwā Arkān al-Islam", subtitle: "Ibn al-ʿUthaymīn, on the pillars of Islam"),
             ArticleSource(title: "Description of Islamic Ghusl (Complete Body Ablution)", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/415"),
             ArticleSource(title: "How to Make Ghusl for Major Impurity", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/82344"),
@@ -4549,7 +4541,7 @@ enum ArticleSources {
         "TayammumView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "Fatāwā Arkān al-Islam", subtitle: "Ibn al-ʿUthaymīn, on the pillars of Islam"),
             ArticleSource(title: "How to Perform Tayammum", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/21074"),
             ArticleSource(title: "Can You Do Tayammum Instead of Ghusl?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/40204"),
@@ -4558,7 +4550,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Zād al-Maʿād", subtitle: "Ibn al-Qayyim, the Prophet's guidance in worship and daily life"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "Is the khuṭbah a condition of Jumuah prayer being valid?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/290308"),
             ArticleSource(title: "Conditions of Friday Khuṭbah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/115854"),
             ArticleSource(title: "Is Talking during Khuṭbah Permissible?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/45651"),
@@ -4577,7 +4569,7 @@ enum ArticleSources {
         "AdhanOtherView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "Ṣifat Ṣalāt an-Nabī", subtitle: "Al-Albānī, the Prophet's prayer described from the Ṣaḥīḥ hadith"),
             ArticleSource(title: "How to Call Adhān", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/21376"),
             ArticleSource(title: "Is it valid to recite the adhān with thirteen phrases, including two takbīrs at the beginning and without tarjīʿ (repeating) of the Shahādatayn?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/340598"),
@@ -4587,7 +4579,7 @@ enum ArticleSources {
         "IqamahView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "Ṣifat Ṣalāt an-Nabī", subtitle: "Al-Albānī, the Prophet's prayer described from the Ṣaḥīḥ hadith"),
             ArticleSource(title: "Iqāmah: How Is It Done?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/10458"),
             ArticleSource(title: "Is it prescribed to repeat the phrases of the iqāmah twice?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/111893"),
@@ -4596,7 +4588,7 @@ enum ArticleSources {
         "RawatibView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Zād al-Maʿād", subtitle: "Ibn al-Qayyim, the Prophet's guidance in worship and daily life"),
-            ArticleSource(title: "Qiyām Ramaḍān", subtitle: "Al-Albani"),
+            ArticleSource(title: "Qiyām Ramaḍān", subtitle: "Al-Albānī"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "Sunnah Prayers", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/1048"),
             ArticleSource(title: "Sunnah Prayers: 10 or 12?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/175137"),
@@ -4604,7 +4596,7 @@ enum ArticleSources {
         "WitrView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Zād al-Maʿād", subtitle: "Ibn al-Qayyim, the Prophet's guidance in worship and daily life"),
-            ArticleSource(title: "Qiyām Ramaḍān", subtitle: "Al-Albani"),
+            ArticleSource(title: "Qiyām Ramaḍān", subtitle: "Al-Albānī"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "How to Pray Witr", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/46544"),
             ArticleSource(title: "When to Pray Witr?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/32577"),
@@ -4613,7 +4605,7 @@ enum ArticleSources {
         "TahajjudView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Zād al-Maʿād", subtitle: "Ibn al-Qayyim, the Prophet's guidance in worship and daily life"),
-            ArticleSource(title: "Qiyām Ramaḍān", subtitle: "Al-Albani"),
+            ArticleSource(title: "Qiyām Ramaḍān", subtitle: "Al-Albānī"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "How to Pray Tahajjud and Witr", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/216236"),
             ArticleSource(title: "What Is the Difference between Tahajjud and Qiyām Al-layl?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/143240"),
@@ -4621,7 +4613,7 @@ enum ArticleSources {
         "DuhaView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Zād al-Maʿād", subtitle: "Ibn al-Qayyim, the Prophet's guidance in worship and daily life"),
-            ArticleSource(title: "Qiyām Ramaḍān", subtitle: "Al-Albani"),
+            ArticleSource(title: "Qiyām Ramaḍān", subtitle: "Al-Albānī"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "Duha Prayer: How Many Rakʿahs?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/209657"),
             ArticleSource(title: "Duha Prayer Time", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/22389"),
@@ -4629,16 +4621,16 @@ enum ArticleSources {
         "TaraweehView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Zād al-Maʿād", subtitle: "Ibn al-Qayyim, the Prophet's guidance in worship and daily life"),
-            ArticleSource(title: "Qiyām Ramaḍān", subtitle: "Al-Albani"),
+            ArticleSource(title: "Qiyām Ramaḍān", subtitle: "Al-Albānī"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "Numbers of Rakʿahs in Tarāwīḥ Prayer", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/9036"),
             ArticleSource(title: "Is Tarāwīḥ Prayed in Sets of Two Rakʿahs?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/106463"),
         ],
         "JanazahView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
-            ArticleSource(title: "Aḥkām al-Janāʾiz", subtitle: "Al-Albani"),
+            ArticleSource(title: "Aḥkām al-Janāʾiz", subtitle: "Al-Albānī"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "How to Pray Ṣalāt al-Janāzah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/12363"),
             ArticleSource(title: "How to Wash the Deceased in Islam", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/201085"),
         ],
@@ -4647,8 +4639,8 @@ enum ArticleSources {
             ArticleSource(title: "Fatḥ al-Bārī", subtitle: "Ibn Ḥajar al-ʿAsqalānī, commentary on Ṣaḥīḥ al-Bukhārī, on the Istikhārah hadith"),
             ArticleSource(title: "Al-Wābil aṣ-Ṣayyib", subtitle: "Ibn al-Qayyim, on dhikr and duʿāʾ"),
             ArticleSource(title: "Ad-Dāʾ wa-d-Dawāʾ", subtitle: "Ibn al-Qayyim"),
-            ArticleSource(title: "Hisn al-Muslim", subtitle: "Saʿīd ibn ʿAlī al-Qaḥṭānī, the authentic adhkār and duʿāʾs"),
-            ArticleSource(title: "How to Pray Istikhaarah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/2217"),
+            ArticleSource(title: "Ḥiṣn al-Muslim", subtitle: "Saʿīd ibn ʿAlī al-Qaḥṭānī, the authentic adhkār and duʿāʾs"),
+            ArticleSource(title: "How to Pray Istikhārah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/2217"),
             ArticleSource(title: "Istikhārah prayer", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/11981"),
         ],
         "TravelPrayerView": [
@@ -4713,7 +4705,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "Fatāwā Arkān al-Islam", subtitle: "Ibn al-ʿUthaymīn, on the pillars of Islam"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "Voluntary Fasting in Islam", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/21979"),
             ArticleSource(title: "Virtues of Shawwāl Fasting", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/7859"),
         ],
@@ -4729,7 +4721,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, commentary on Zād al-Mustaqniʿ"),
             ArticleSource(title: "Fatāwā Arkān al-Islam", subtitle: "Ibn al-ʿUthaymīn, on the pillars of Islam"),
-            ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
+            ArticleSource(title: "Bulūgh al-Marām", subtitle: "Ibn Ḥajar al-ʿAsqalānī, the hadith of rulings with their grades"),
             ArticleSource(title: "Rules of Zakāt al-Fiṭr", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/207225"),
             ArticleSource(title: "How Much Is Zakāt al-Fiṭr?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/49793"),
         ],
@@ -4762,7 +4754,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Madārij as-Sālikīn, the station of tawbah", subtitle: "Ibn al-Qayyim"),
             ArticleSource(title: "Ad-Dāʾ wa-d-Dawāʾ", subtitle: "Ibn al-Qayyim"),
-            ArticleSource(title: "Riyad as-Salihin", subtitle: "An-Nawawī, with the takhrīj of al-Albānī"),
+            ArticleSource(title: "Riyāḍ aṣ-Ṣāliḥīn", subtitle: "An-Nawawī, with the takhrīj of al-Albānī"),
             ArticleSource(title: "Conditions of Repentance", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/289765"),
             ArticleSource(title: "How to Repent in Islam", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/14289"),
         ],
@@ -4770,8 +4762,8 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Al-Wābil aṣ-Ṣayyib", subtitle: "Ibn al-Qayyim, on dhikr and duʿāʾ"),
             ArticleSource(title: "Ad-Dāʾ wa-d-Dawāʾ", subtitle: "Ibn al-Qayyim"),
-            ArticleSource(title: "Hisn al-Muslim", subtitle: "Saʿīd ibn ʿAlī al-Qaḥṭānī, the authentic adhkār and duʿāʾs"),
-            ArticleSource(title: "How to Make Dua", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/36902"),
+            ArticleSource(title: "Ḥiṣn al-Muslim", subtitle: "Saʿīd ibn ʿAlī al-Qaḥṭānī, the authentic adhkār and duʿāʾs"),
+            ArticleSource(title: "How to Make Duʿāʾ", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/36902"),
             ArticleSource(title: "Times When Duʿāʾ Is Accepted", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/22438"),
         ],
         "RuqyahView": [
@@ -4800,7 +4792,7 @@ enum ArticleSources {
             ArticleSource(title: "How to Protect Yourself from the Evil Eye", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/11359"),
             ArticleSource(title: "Bārak Allāhu Laka or ʿAlayk: Ward off the Evil Eye by It", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/130786"),
             ArticleSource(title: "How can a person know who has envied him, and how should the one who has been envied be treated?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/45659"),
-            ArticleSource(title: "Wearing gold on which Āyat al-Kursiy is engraved or which is in the shape of an eye or hand", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/91370"),
+            ArticleSource(title: "Wearing gold on which Āyat al-Kursī is engraved or which is in the shape of an eye or hand", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/91370"),
         ],
     ]
 }

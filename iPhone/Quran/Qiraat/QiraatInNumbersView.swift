@@ -141,7 +141,28 @@ struct QiraatInNumbersView: View {
 
     private static let top = "top"
 
+    /// What each part has counted, kept for the session (`StatsCount`), so the page and its parts open on
+    /// their pictures: they were counted again on every visit, and came in a moment after the page did.
+    private static let keptLand = StatsCount<Int, [WorldLand.DegreeRing]>()
+    private static let keptStrips = StatsCount<Int, [QiraatPrintNumbers.Strip]>()
+    private static let keptSounds = StatsCount<Int, QiraatSoundNumbers>()
+    private static let keptCounts = StatsCount<Int, QiraatCountNumbers>()
+
+    /// For `StatsWarmup`: every part counted ahead of the page, quietly.
+    static func warm() async {
+        _ = await keptLand.counted(0, priority: .utility) { WorldLand.degreeRings() }
+        _ = await Task.detached(priority: .utility) { QiraatWordNumbers.make().places.count }.value
+        _ = await keptStrips.counted(0, priority: .utility) { QiraatPrintNumbers.strips() }
+        _ = await keptSounds.counted(0, priority: .utility) { QiraatSoundNumbers.make() }
+        _ = await keptCounts.counted(0, priority: .utility) { QiraatCountNumbers.make() }
+    }
+
     init() {
+        _land = State(initialValue: Self.keptLand.ifMade(0) ?? [])
+        _words = State(initialValue: StatsWarmup.isOff ? nil : QiraatWordNumbers.ifMade)
+        _strips = State(initialValue: Self.keptStrips.ifMade(0) ?? [])
+        _sounds = State(initialValue: Self.keptSounds.ifMade(0))
+        _counts = State(initialValue: Self.keptCounts.ifMade(0))
         var topic = QiraatNumbersTopic.ten
         #if DEBUG
         // `-openQiraatNumbers words`: the part it opens on. Headless verification only.
@@ -255,20 +276,20 @@ struct QiraatInNumbersView: View {
         switch topic {
         case .ten:
             guard land.isEmpty else { return }
-            land = await Task.detached(priority: .userInitiated) { WorldLand.degreeRings() }.value
+            land = await Self.keptLand.counted(0) { WorldLand.degreeRings() }
         case .words:
             if words == nil {
                 words = await Task.detached(priority: .userInitiated) { QiraatWordNumbers.make() }.value
             }
             if strips.isEmpty {
-                strips = await Task.detached(priority: .userInitiated) { QiraatPrintNumbers.strips() }.value
+                strips = await Self.keptStrips.counted(0) { QiraatPrintNumbers.strips() }
             }
         case .sounds:
             guard sounds == nil else { return }
-            sounds = await Task.detached(priority: .userInitiated) { QiraatSoundNumbers.make() }.value
+            sounds = await Self.keptSounds.counted(0) { QiraatSoundNumbers.make() }
         case .counts:
             guard counts == nil else { return }
-            counts = await Task.detached(priority: .userInitiated) { QiraatCountNumbers.make() }.value
+            counts = await Self.keptCounts.counted(0) { QiraatCountNumbers.make() }
         }
     }
 

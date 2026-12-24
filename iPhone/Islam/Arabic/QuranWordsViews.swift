@@ -51,7 +51,7 @@ struct QuranWordsView: View {
                     heroSection(vocabulary)
                     startSection(vocabulary)
                     #if HAS_QURAN
-                    InPicturesSection {
+                    InPicturesSection(warm: { await QuranWordsPicturesView.warm() }) {
                         NavigationLink(destination: LazyDestination { QuranWordsPicturesView(vocabulary: vocabulary) }) {
                             PictureDoorLabel(title: String(localized: "Words in Pictures"),
                                              caption: String(localized: "The word sky, what you can read, and roots grown into trees")) {

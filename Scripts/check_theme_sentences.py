@@ -3,18 +3,21 @@
 
     python3 Scripts/check_theme_sentences.py [file.json ...]
 
-NOT SHIPPED YET: a sample of 42 themes, written to measure answers whose words are checked ahead of time
-instead of written by the on-device model (Docs/Product/Ask AI Themes Plan.md, section 11).
+They are what Ask AI answers a theme's question with, instead of the on-device model's own words
+(Docs/Product/Ask AI Themes Plan.md, section 11); Scripts/build_theme_answers.py packs them for the app.
 
 Each theme has an `opening` and, for every section, `say` (its sentences) and `words` (each passage's own
 key words). A sentence is {"t": text, "refs": [passages]}: the numbers it carries in the answer.
 
 How they are written (each rule is here because a first draft broke it):
 - Every claim of a sentence is found in a passage it names, and it names no passage that does not carry one.
-- What the passages leave out is not settled. Where the four schools differ on something a reader would act
-  on, a plain clause says so ("scholars differ on whether ..."). Never "consensus".
-- What only scholars say (who may carry out a punishment, how a hard narration is understood) is given as
-  theirs ("scholars say", "scholars explain"), never as the passage's.
+- Where scholars differ the app follows the view of IslamQA (islamqa.info), with its evidence from the Quran and the
+  authentic Sunnah (Abu, 2026-12-23): "The stronger view is that ..., because the Prophet said ...". Where most scholars
+  hold something else the same sentence says so. Never "consensus". "Scholars differ" stands only where IslamQA leaves it open.
+- What no passage says by itself (such a view, who may carry out a punishment, how a hard narration is understood) is a
+  sentence of its own that starts with one of STARTS and names in `src` the IslamQA answer that sets it out, by its
+  number ("249") or its path ("articles/60"), best first. The title of each stands in Scripts/theme_atlas/checks/islamqa.json;
+  only a page that was opened and read is listed there. The app links to the first.
 - Hard words stay: the part of a verse or narration a critic quotes is said plainly, with its limit, and the
   key words are never cut before a "not", an "except", an "if" or the half that hurts.
 - Speaker, conditions and limits stay with the thing they belong to. Punishments are for a court and ruler.
@@ -33,6 +36,9 @@ sys.path.insert(0, str(ROOT))
 import askai_atlas as atlas  # noqa: E402
 import askai_packs as packs  # noqa: E402
 
+STARTS = ("Scholars", "Most scholars", "The four schools", "The stronger view")
+SCHOLARS = re.compile("(" + "|".join(STARTS) + r")\b")
+PAGES = json.loads((ROOT / "theme_atlas/checks/islamqa.json").read_text(encoding="utf-8"))
 library = packs.Library()
 themes = {t["id"]: t for f in glob.glob(str(ROOT / "theme_atlas/*.json")) for t in json.loads(Path(f).read_text(encoding="utf-8"))}
 
@@ -65,7 +71,7 @@ def check(path):
                     problems.append(f"{name} / {section['label']}: no key words for {reference}")
                 elif " ".join(words.split()) not in passage_text(reference):
                     problems.append(f"{name} / {section['label']}: not {reference}'s own words: {words[:70]}")
-                elif not 3 <= len(words.split()) <= 44:
+                elif not 3 <= len(words.split()) <= 44 and " ".join(words.split()) != passage_text(reference):
                     problems.append(f"{name} / {section['label']}: {reference}: {len(words.split())} key words")
             for reference in set(section["words"]) - set(facet["key"]):
                 problems.append(f"{name} / {section['label']}: key words for {reference}, which is not in the section")
@@ -74,10 +80,19 @@ def check(path):
             count = sum(len(line["t"].split()) for line in lines)
             if not least <= count <= most:
                 problems.append(f"{where}: {count} words")
+            if not any(line["refs"] for line in lines):
+                problems.append(f"{where}: no sentence rests on a passage")
+            if re.match(r"(Yes|No)\b[:,.]", lines[0]["t"]):
+                problems.append(f"{where}: opens with a yes or a no, under a heading that asks nothing")
             for line in lines:
                 sentences += 1
-                if not line["refs"]:
+                if not line["refs"] and not SCHOLARS.match(line["t"]):
                     problems.append(f"{where}: no passage for: {line['t'][:70]}")
+                if (SCHOLARS.match(line["t"]) or not line["refs"]) and not line.get("src"):
+                    problems.append(f"{where}: a view without its source: {line['t'][:70]}")
+                for page in line.get("src", []):
+                    if page not in PAGES:
+                        problems.append(f"{where}: IslamQA {page} is not in islamqa.json")
                 for reference in line["refs"]:
                     if reference not in allowed:
                         problems.append(f"{where}: {reference} is not a passage here")

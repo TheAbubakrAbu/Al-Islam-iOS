@@ -112,6 +112,7 @@ enum SkyDialDay {
         hasher.combine(live.prayersData)
         hasher.combine(settings.hanafiMadhab)
         hasher.combine(settings.customPrayerNames)
+        hasher.combine(settings.prayerNameMarks)
         hasher.combine(TimeZone.current.identifier)
         hasher.combine(Calendar.current.startOfDay(for: now))
         let key = hasher.finalize()

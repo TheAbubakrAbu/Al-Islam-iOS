@@ -1344,7 +1344,7 @@ struct IslamView: View {
     private static func sectionRowID(_ section: String) -> String { "section_\(section)" }
 
     /// A resource as a search result: the list row with the match coloured, whatever the grid toggle
-    /// says (a grid tile cannot carry a context menu). Its menu and trailing swipe scroll the list back
+    /// says (a grid tile cannot carry a context menu). Its menu and leading swipe scroll the list back
     /// to the resource's own row, the Quran list's grammar.
     @ViewBuilder
     private func resourceSearchRow(_ item: IslamDestination, query: String) -> some View {
@@ -1401,16 +1401,8 @@ struct IslamView: View {
                 favoriteToggleButton(item)
             }
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                ScrollDownButton { scrollToResource(item) }
                 resourceSwipeFavoriteButton(item)
-            }
-            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                Button {
-                    settings.hapticFeedback()
-                    scrollToResource(item)
-                } label: {
-                    Image(systemName: "arrow.down.circle")
-                }
-                .tint(.secondary)
             }
     }
     #endif
@@ -3106,7 +3098,7 @@ struct AlIslamAppsSection: View {
                         .frame(maxWidth: .infinity)
                     }
                     .contentShape(Rectangle())
-                    .conditionalGlassEffect()
+                    .conditionalGlassEffect(chip: .subheadline)
                     .padding([.horizontal, .bottom], 8)
                     #endif
                 }

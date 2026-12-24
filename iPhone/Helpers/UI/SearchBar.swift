@@ -29,6 +29,14 @@ struct SearchBar: View {
     /// Only what a field at rest looks like, for a button that opens the real one somewhere else (the mushaf
     /// reader's search): no typing, no keyboard focus, and nothing for VoiceOver to land on.
     var isPicture = false
+    /// The round ✕ stays once the keyboard is gone, for a field a search button opened and only it can close.
+    var keepsCancel = false
+    /// What the round ✕ does besides emptying the field.
+    var onCancel: (() -> Void)?
+    /// Between the field and its ✕: the mushaf find's count and arrows.
+    var accessory: AnyView?
+    /// The UI tests' name for the field.
+    var fieldID: String?
 
     private let settings = Settings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -43,6 +51,10 @@ struct SearchBar: View {
         placeholder: String = String(localized: "Search"),
         answeredText: String? = nil,
         isPicture: Bool = false,
+        keepsCancel: Bool = false,
+        accessory: AnyView? = nil,
+        fieldID: String? = nil,
+        onCancel: (() -> Void)? = nil,
         onSearchButtonClicked: (() -> Void)? = nil,
         onFocusChanged: ((Bool) -> Void)? = nil
     ) {
@@ -56,6 +68,10 @@ struct SearchBar: View {
         self.placeholder = placeholder
         self.answeredText = answeredText
         self.isPicture = isPicture
+        self.keepsCancel = keepsCancel
+        self.accessory = accessory
+        self.fieldID = fieldID
+        self.onCancel = onCancel
         self.onSearchButtonClicked = onSearchButtonClicked
         self.onFocusChanged = onFocusChanged
     }
@@ -69,6 +85,7 @@ struct SearchBar: View {
                 placeholder: placeholder,
                 answeredText: answeredText ?? text,
                 isPicture: isPicture,
+                fieldID: fieldID,
                 onSearchButtonClicked: onSearchButtonClicked,
                 onFocusChanged: { focused in
                     withAnimation(.easeInOut(duration: 0.2)) { isEditing = focused }
@@ -77,13 +94,19 @@ struct SearchBar: View {
             )
             .frame(height: 50)
 
-            if isEditing {
+            if let accessory {
+                accessory
+                    .transition(.opacity)
+            }
+
+            if isEditing || keepsCancel {
                 // The app's circle-glass ✕, not a text "Cancel" (user rule: the word read as dated
                 // next to the new field) - sized to the field so the pair reads as one bar.
                 Button {
                     settings.hapticFeedback()
                     text = ""
                     cancelToken += 1
+                    onCancel?()
                 } label: {
                     Image(systemName: "xmark")
                         .font(.body.weight(.semibold))
@@ -151,6 +174,7 @@ private struct SystemSearchField: UIViewRepresentable {
     var placeholder: String
     var answeredText: String
     var isPicture: Bool
+    var fieldID: String?
     var onSearchButtonClicked: (() -> Void)?
     var onFocusChanged: ((Bool) -> Void)?
 
@@ -171,6 +195,7 @@ private struct SystemSearchField: UIViewRepresentable {
             // 2026-08-18 report). Off = that machinery never engages.
             field.inlinePredictionType = .no
         }
+        field.accessibilityIdentifier = fieldID
         field.returnKeyType = .search
         // At rest too, not only while editing: the small ✕ that empties the field stays once the
         // keyboard is gone, so a finished query can be cleared without tapping back into the field
@@ -295,7 +320,11 @@ private struct SystemSearchField: UIViewRepresentable {
             context.coordinator.lastFocusRequestID = focusRequestID
             DispatchQueue.main.async {
                 guard !field.isFirstResponder else { return }
-                field.becomeFirstResponder()
+                if field.becomeFirstResponder() { return }
+                // A field a search button has only now put on the screen: it may not be in the window yet.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    if !field.isFirstResponder { field.becomeFirstResponder() }
+                }
             }
         }
 

@@ -47,6 +47,9 @@ enum TabSection: CaseIterable, Identifiable {
     /// GRADES, how each book's hadiths are graded, under the books (Abu, 2026-12-20: "that is so sick that
     /// should be on the main page").
     case hadithGrades
+    /// THE SHELF, every book as a spine as thick as its hadiths, at the foot of the tab (Abu, 2026-12-23:
+    /// "every book on the shelf maybe should also be at the bottom of Hadith would be cool").
+    case hadithShelf
     #endif
 
     /// The stored name, "tab.section". Never shown, never translated.
@@ -62,6 +65,7 @@ enum TabSection: CaseIterable, Identifiable {
         #if HAS_HADITH
         case .hadithSummary: return "hadith.summary"
         case .hadithGrades: return "hadith.grades"
+        case .hadithShelf: return "hadith.shelf"
         #endif
         }
     }
@@ -78,7 +82,7 @@ enum TabSection: CaseIterable, Identifiable {
         case .quranSummary: return .quran
         #endif
         #if HAS_HADITH
-        case .hadithSummary, .hadithGrades: return .hadith
+        case .hadithSummary, .hadithGrades, .hadithShelf: return .hadith
         #endif
         }
     }
@@ -96,6 +100,7 @@ enum TabSection: CaseIterable, Identifiable {
         #if HAS_HADITH
         case .hadithSummary: return String(localized: "YOUR SUMMARY")
         case .hadithGrades: return String(localized: "GRADES")
+        case .hadithShelf: return String(localized: "THE SHELF")
         #endif
         }
     }
@@ -113,6 +118,7 @@ enum TabSection: CaseIterable, Identifiable {
         #if HAS_HADITH
         case .hadithSummary: return String(localized: "Your Summary")
         case .hadithGrades: return String(localized: "Grades Chart")
+        case .hadithShelf: return String(localized: "The Shelf")
         #endif
         }
     }
@@ -129,6 +135,7 @@ enum TabSection: CaseIterable, Identifiable {
         #if HAS_HADITH
         case .hadithSummary: return "sparkles"
         case .hadithGrades: return "checkmark.seal.fill"
+        case .hadithShelf: return "books.vertical.fill"
         #endif
         }
     }
@@ -146,7 +153,25 @@ enum TabSection: CaseIterable, Identifiable {
         #endif
         #if HAS_HADITH
         case .hadithSummary: return true
-        case .hadithGrades: return false
+        case .hadithGrades, .hadithShelf: return false
+        #endif
+        }
+    }
+
+    /// The tab with the section and without it, under its switch.
+    var picture: SettingsPicture {
+        switch self {
+        #if HAS_ADHAN
+        case .adhanTracker: return .prayerTracker
+        case .adhanGlance: return .glance
+        #endif
+        #if HAS_QURAN
+        case .quranSummary: return .summary
+        #endif
+        #if HAS_HADITH
+        case .hadithSummary: return .summary
+        case .hadithGrades: return .grades
+        case .hadithShelf: return .shelf
         #endif
         }
     }
@@ -169,6 +194,8 @@ enum TabSection: CaseIterable, Identifiable {
             return String(localized: "The Hadith of the Day and the hadith you last read, at the top of the tab. Turned off, the History button at the top of the tab still lists what you read.")
         case .hadithGrades:
             return String(localized: "How each book's hadiths are graded, under the books. Turned off, the chart is still on the Stats page.")
+        case .hadithShelf:
+            return String(localized: "Every book on one shelf, each as thick as its hadiths, at the foot of the tab. Turned off, the shelf is still on the Stats page.")
         #endif
         }
     }
@@ -199,8 +226,8 @@ enum TabSection: CaseIterable, Identifiable {
         // and About capsules now, TabAbout.swift.)
         case .hadithSummary:
             return false
-        // Simple keeps to the books; the chart is on the Stats page in both modes.
-        case .hadithGrades:
+        // Simple keeps to the books; the chart and the shelf are on the Stats page in both modes.
+        case .hadithGrades, .hadithShelf:
             return settings.hides(.hadithGrades)
         #endif
         }
@@ -416,7 +443,7 @@ struct TabSectionsSettingsSection: View {
         if !sections.isEmpty {
             Section(header: Text(area.tabSectionsHeader), footer: Text(footer(sections))) {
                 ForEach(sections) { section in
-                    SettingsToggle(section.name, caption: section.caption, isOn: shown(section))
+                    SettingsPictureToggle(section.name, caption: section.caption, isOn: shown(section), picture: section.picture)
                 }
             }
         }

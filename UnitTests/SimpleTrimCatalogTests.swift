@@ -87,7 +87,9 @@ final class SimpleTrimCatalogTests: XCTestCase {
     /// 36 since 2026-12-23: the calmer Quran reader is everyone's, so `.pageJuzLine`, `.topSurahPair`, `.ayahPlayMenu`,
     /// `.ayahLongMenu` and `.translationCaption` went, and `.playTestMode` with them, since Test Mode is in plain
     /// sight for everyone.
+    /// 34 later that day: `.historyExpanders` and `.hadithTodayPill` went, when the Hadith tab's summary took the Quran
+    /// tab's form for everyone.
     func testCatalogCount() {
-        XCTAssertEqual(SimpleTrim.allCases.count, 36)
+        XCTAssertEqual(SimpleTrim.allCases.count, 34)
     }
 }

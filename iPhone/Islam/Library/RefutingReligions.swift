@@ -235,12 +235,12 @@ struct ReligionsOneView: View {
             .longOnly(.text("Ibn ʿAbbās (may Allah be pleased with him) explained, in a report that Ibn Kathīr cites under 2:213 and that al-Ḥākim graded Ṣaḥīḥ, that ten generations passed between Ādam and Nūḥ, all upon the law of truth, and then they differed, and Allah sent the prophets. Mankind began as one community on tawḥīd. Shirk was a fall from it, not the starting point.")),
             .longOnly(.text("The Sunnah describes the same fall from Allah’s side. In a long sermon the Prophet reported his Lord as saying:")),
             .longOnly(.hadith("muslim:2865", cite: "Ṣaḥīḥ Muslim 2865", arabic: 70...94, english: [38...92])),
-            .longOnly(.markdown("**Ḥunafāʾ (حُنَفَاء)** means people inclining to Allah alone and away from everything else. That is the state in which every person is created; the worship of others is something that comes to people afterward, from outside. Ibn ʿAbbās also described how it first came. The names of the idols of Nūḥ’s people, Wadd, Suwāʿ, Yaghūth, Yaʿūq and Naṣr, were the names of righteous men:")),
-            .shortOnly(.text("Ibn ʿAbbās (may Allah be pleased with him) described how the worship of others first came. The names of the idols of Nūḥ’s people, Wadd, Suwāʿ, Yaghūth, Yaʿūq and Naṣr, were the names of righteous men:")),
+            .longOnly(.markdown("**Ḥunafāʾ (حُنَفَاء)** means people inclining to Allah alone and away from everything else. That is the state in which every person is created; the worship of others is something that comes to people afterward, from outside. Ibn ʿAbbās also described how it first came. The names of the idols of Nūḥ’s people, Wadd, Suwāʿ, Yaghūth, Yaʿūq and Nasr, were the names of righteous men:")),
+            .shortOnly(.text("Ibn ʿAbbās (may Allah be pleased with him) described how the worship of others first came. The names of the idols of Nūḥ’s people, Wadd, Suwāʿ, Yaghūth, Yaʿūq and Nasr, were the names of righteous men:")),
             .hadith("bukhari:4920", cite: "Ṣaḥīḥ al-Bukhārī 4920", arabic: 60...91, english: [76...152]),
             .text("No one set out to worship stone. Grief for good men turned into statues to remember them, and once the knowledge of why they had been raised was forgotten, remembrance turned into worship. That pattern, exaggeration about the righteous until they are treated as divine, recurs through history, and every later prophet came to undo some form of it."),
             .chain([
-                ArticleChainLink("Righteous men", "Wadd, Suwāʿ, Yaghūth, Yaʿūq and Naṣr were the names of righteous men"),
+                ArticleChainLink("Righteous men", "Wadd, Suwāʿ, Yaghūth, Yaʿūq and Nasr were the names of righteous men"),
                 ArticleChainLink("Grief for them", "Turned into statues to remember them"),
                 ArticleChainLink("Forgetting", "The knowledge of why the statues had been raised was forgotten"),
                 ArticleChainLink("Worship", "Remembrance turned into worship"),
@@ -1346,9 +1346,9 @@ struct ReligionsYahwehView: View {
             .figure("nameYears"),
         ]),
         ArticleSection("WHAT THE MUSLIM SCHOLARS RECORDED", [
-            .text("Muslim scholars knew of the name. Muḥammad aṭ-Ṭāhir ibn Āshūr (d. 1973), the great scholar of Tunis, wrote of it under the āyah in which Allah tells Mūsā His name at the bush:"),
+            .text("Muslim scholars knew of the name. Muḥammad aṭ-Ṭāhir ibn ʿĀshūr (d. 1973), the great scholar of Tunis, wrote of it under the āyah in which Allah tells Mūsā His name at the bush:"),
             .ayah("20:14"),
-            .quote(text: "“This name is the proper name of the Lord in the Arabic language, and His name, exalted is He, in the Hebrew language is Yahweh or Ehyeh, mentioned in the third chapter of the Book of Exodus in the Torah.” (Ibn Āshūr, at-Taḥrīr wa-t-Tanwīr, under 20:14).", arabic: "وَهَذَا الِاسمُ هُوَ عَلَمُ الرَّبِّ فِي اللُّغَةِ العَرَبِيَّةِ. وَاسمُهُ تَعَالَى فِي اللُّغَةِ العِبرَانِيَّةِ (يَهوَه) أَو (أَهيَه) المَذكُورُ فِي الإِصحَاحِ الثَّالِثِ مِن سِفرِ الخُرُوجِ فِي التَّورَاةِ", dimmed: true),
+            .quote(text: "“This name is the proper name of the Lord in the Arabic language, and His name, exalted is He, in the Hebrew language is Yahweh or Ehyeh, mentioned in the third chapter of the Book of Exodus in the Torah.” (Ibn ʿĀshūr, at-Taḥrīr wa-t-Tanwīr, under 20:14).", arabic: "وَهَذَا الِاسمُ هُوَ عَلَمُ الرَّبِّ فِي اللُّغَةِ العَرَبِيَّةِ. وَاسمُهُ تَعَالَى فِي اللُّغَةِ العِبرَانِيَّةِ (يَهوَه) أَو (أَهيَه) المَذكُورُ فِي الإِصحَاحِ الثَّالِثِ مِن سِفرِ الخُرُوجِ فِي التَّورَاةِ", dimmed: true),
             .text("He also noted that the Jews avoid pronouncing the name of God in their language, Yahweh, and put His attributes in its place (under 36:15). His point is one of language: what the Hebrew Bible calls God. He did not say that Muslims should call Allah by it."),
             .text("The early Muslims also recorded the Hebrew words spoken to Mūsā, in an Arabic form. Under the āyah about sailors who call on Allah sincerely in a storm, Abū ʿUbaydah, the son of ʿAbdullāh ibn Masʿūd, said that they called hayā sharāhiyā, and Sufyān ath-Thawrī explained it as “O Ever-Living, O Sustainer” (Tafsīr ʿAbd ar-Razzāq 1150; aṭ-Ṭabarī, Tafsīr 17596, under 10:22)."),
             .ayah("10:22", words: 29...33),
@@ -1408,13 +1408,13 @@ struct ReligionsYahwehView: View {
             .longOnly(.door(.article("JudaismAnswerView"))),
         ]),
         ArticleSection("IN SUMMARY", [
-            .text("Yahweh is how scholars spell the four-letter name of God in the Hebrew Bible. Ibn Āshūr recorded it as God’s name in Hebrew, and the early Muslims explained the Hebrew words of the burning bush as the Ever-Living, before everything and after it. But Allah is named only by what He and His Messenger named Him, this name comes to us only through the books of the Jews, and the Prophet told us neither to believe nor to deny what comes from them. So a Muslim does not call on Allah as Yahweh. He calls on Him as al-Ḥayy al-Qayyūm, the meaning the name is said to carry, in the words Allah Himself revealed."),
+            .text("Yahweh is how scholars spell the four-letter name of God in the Hebrew Bible. Ibn ʿĀshūr recorded it as God’s name in Hebrew, and the early Muslims explained the Hebrew words of the burning bush as the Ever-Living, before everything and after it. But Allah is named only by what He and His Messenger named Him, this name comes to us only through the books of the Jews, and the Prophet told us neither to believe nor to deny what comes from them. So a Muslim does not call on Allah as Yahweh. He calls on Him as al-Ḥayy al-Qayyūm, the meaning the name is said to carry, in the words Allah Himself revealed."),
         ]),
         ArticleSection("KEY TERMS", only: .long, [
             .term("Tawqīfī", arabic: "تَوقِيفِيّ", meaning: "**Fixed by revelation**: the names of Allah are taken from the Quran and the authentic Sunnah only, adding none and denying none."),
             .term("Al-Ism al-Aʿẓam", arabic: "الِاسمُ الأَعظَم", meaning: "**The greatest name**: the name by which, when Allah is called, He answers (Sunan Abī Dāwūd 1493). The scholars differed over which it is; among the strongest views are the words of Buraydah’s hadith and al-Ḥayy al-Qayyūm."),
             .term("Al-Ḥayy al-Qayyūm", arabic: "الحَيُّ القَيُّوم", meaning: "**The Ever-Living, the Sustainer of all that exists**: two names Allah gave Himself together in Āyat al-Kursī (2:255), the opening of Āl ʿImrān (3:2) and Ṭā-Hā (20:111)."),
-            .term("Haya sharahaya", arabic: "هَيَا شَرَاهِيَا", meaning: "An Arabic rendering of the Hebrew **ehyeh asher ehyeh**, “I am who I am” (Exodus 3:14), which Sufyān ath-Thawrī explained as **“O Ever-Living, O Sustainer”**."),
+            .term("Hayā sharāhiyā", arabic: "هَيَا شَرَاهِيَا", meaning: "An Arabic rendering of the Hebrew **ehyeh asher ehyeh**, “I am who I am” (Exodus 3:14), which Sufyān ath-Thawrī explained as **“O Ever-Living, O Sustainer”**."),
             .term("Tetragrammaton", arabic: "يَهوَه", meaning: "Greek for **“the four letters”**: YHWH, the name of God most used in the Hebrew Bible, read aloud by Jews as Adonai, “my Lord”, and printed “the LORD” in English Bibles."),
         ]),
     ]
@@ -1504,7 +1504,7 @@ struct ReligionsFatherView: View {
             .text("“Is Allah a father?” has an answer only once the word is explained. If it means the One who creates, provides, nurtures and shows a mercy greater than any parent’s, that is true, and Allah has said it of Himself in His own names. If it means One who begets a son, it is the claim the Quran was revealed to refute. “May I call Him Father?” has a plain answer: no, because Allah is called only by what He and His Messenger called Him, because the earlier books are not certain, and because the word has become the badge of a false belief, as rāʿinā did in Madinah and Bāli did in Israel."),
         ]),
         ArticleSection("KEY TERMS", only: .long, [
-            .term("Al-Alfāz al-Mujmalah", arabic: "الأَلفَاظ المُجمَلَة", meaning: "**Ambiguous terms**: words about Allah that are not in the Quran or the Sunnah and can carry a true or a false meaning, such as jism, “body”, or “father”. Their meaning is asked about before anything is said of them."),
+            .term("Al-Alfāẓ al-Mujmalah", arabic: "الأَلفَاظ المُجمَلَة", meaning: "**Ambiguous terms**: words about Allah that are not in the Quran or the Sunnah and can carry a true or a false meaning, such as jism, “body”, or “father”. Their meaning is asked about before anything is said of them."),
             .term("Istifsār", arabic: "استِفسَار", meaning: "**Asking what is meant**: asking a speaker what he intends by an ambiguous word before accepting or rejecting it, Ibn Taymiyyah’s rule (Majmūʿ al-Fatāwā 12/114)."),
             .term("Tawqīfī", arabic: "تَوقِيفِيّ", meaning: "**Fixed by revelation**: Allah is named only by the names in the Quran and the authentic Sunnah."),
             .term("Ar-Rabb", arabic: "الرَّبّ", meaning: "**The Lord**: the One who creates, owns and nurtures His creation stage by stage, al-murabbi in Ibn Taymiyyah’s words. It carries every true meaning a Christian might intend by “Father”."),

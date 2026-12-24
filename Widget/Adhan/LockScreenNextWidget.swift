@@ -1,30 +1,37 @@
 import SwiftUI
 import WidgetKit
 
+/// The prayer's symbol, its name, the time it came in, one over the other. The name has the middle of the
+/// circle, its widest line, to itself: beside the symbol it was cut to "Shuro…" (Abu, 2026-12-23).
 struct LockScreen1EntryView: View {
     var entry: PrayersProvider.Entry
 
     var body: some View {
-        VStack(alignment: .center, spacing: 4) {
+        Group {
             if entry.prayers.isEmpty {
                 Text("Open app to get prayer times")
                     .font(.caption)
             } else if let currentPrayer = entry.currentPrayer {
-                HStack {
-                    if !currentPrayer.nameTransliteration.contains("/") {
+                // A traveler's two prayers take a line each, and the symbol's place with it.
+                let isPair = currentPrayer.nameTransliteration.contains("/")
+                VStack(spacing: 1) {
+                    if !isPair {
                         Image(systemName: currentPrayer.image)
-                            .font(.caption)
-                            .padding(.trailing, -4)
+                            .font(.system(size: 13, weight: .medium))
+                            .accessibilityHidden(true)
                     }
 
-                    Text(currentPrayer.displayName.localizedDisplay)
-                        .font(.headline)
-                        .lineLimit(currentPrayer.nameTransliteration.contains("/") ? 2 : 1)
-                }
+                    Text(isPair ? currentPrayer.shortDisplayName.replacingOccurrences(of: "/", with: "\n")
+                                : currentPrayer.shortDisplayName)
+                        .font(.system(size: isPair ? 14 : 16, weight: .semibold))
+                        .lineLimit(isPair ? 2 : 1)
+                        .padding(.horizontal, 3)
 
-                Text(ClockFormat.string(currentPrayer.time))
-                    .font(.caption2)
-                    .lineLimit(1)
+                    Text(ClockFormat.string(currentPrayer.time))
+                        .font(.system(size: 11, weight: .medium))
+                        .lineLimit(1)
+                        .padding(.horizontal, 8)
+                }
             }
         }
         .minimumScaleFactor(0.5)

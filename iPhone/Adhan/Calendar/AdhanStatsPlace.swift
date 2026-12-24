@@ -137,7 +137,7 @@ struct StatsPlaceSection: View {
                 choose(location, for: choice)
             })
             .environmentObject(settings)
-            .smallMediumSheetPresentation()
+            .smallMediumSheetPresentation(startLarge: true)
         }
         #if DEBUG
         // "-statsPlace Tokyo:35.68:139.69" and "-statsCompare Makkah:21.42:39.83", for screenshots.

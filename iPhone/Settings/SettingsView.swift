@@ -1596,7 +1596,7 @@ enum LaunchTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .adhan: return String(localized: "Adhan")
+        case .adhan: return AppLanguage.adhanTab
         case .quran: return String(localized: "Quran")
         case .hadith: return String(localized: "Hadith")
         case .islam: return String(localized: "Islam")
@@ -1768,41 +1768,30 @@ struct AppearancePageView: View {
     }
 
     /// One line: color well, label, then a toggle tinted with the custom color itself (not the accent).
-    private func colorRow(_ title: String, color: Binding<Color>, enabled: Binding<Bool>, tint: Color) -> some View {
+    private func colorRow(_ title: String, caption: String, color: Binding<Color>, enabled: Binding<Bool>, tint: Color) -> some View {
         HStack(spacing: 12) {
             ColorPicker("", selection: color, supportsOpacity: false)
                 .labelsHidden()
+                .accessibilityLabel(title)
 
-            Text(title)
-
-            Spacer()
-
-            Toggle("", isOn: enabled)
-                .labelsHidden()
+            Toggle(isOn: enabled) { SettingsControlLabel(title: title, caption: caption) }
                 .tint(tint)
         }
+        .rowSeparatorAtTitle(inset: 40)
     }
 
     @ViewBuilder
     private var customColorsSections: some View {
         Section {
-            VStack(alignment: .leading) {
-                colorRow(String(localized: "Custom Background"), color: customBackgroundColorBinding, enabled: customBackgroundEnabledBinding,
-                         tint: Color(hex: settings.customBackgroundColorHex) ?? .gray)
-                    .onChange(of: settings.colorSchemeString) { _ in settings.hapticFeedback() }
+            colorRow(String(localized: "Custom Background"), caption: String(localized: "Any color, with text that stays readable"),
+                     color: customBackgroundColorBinding, enabled: customBackgroundEnabledBinding,
+                     tint: Color(hex: settings.customBackgroundColorHex) ?? .gray)
+                .onChange(of: settings.colorSchemeString) { _ in settings.hapticFeedback() }
 
-                SettingsCaption(String(localized: "Any color, with text that stays readable"))
-                    .padding(.vertical, 2)
-            }
-
-            VStack(alignment: .leading) {
-                colorRow(String(localized: "Custom Color"), color: customAccentColorBinding, enabled: customColorEnabledBinding,
-                         tint: Color(hex: settings.customAccentColorHex) ?? .green)
-                    .onChange(of: settings.accentColor) { _ in settings.hapticFeedback() }
-
-                SettingsCaption(String(localized: "Your own accent instead of the swatches"))
-                    .padding(.vertical, 2)
-            }
+            colorRow(String(localized: "Custom Color"), caption: String(localized: "Your own accent instead of the swatches"),
+                     color: customAccentColorBinding, enabled: customColorEnabledBinding,
+                     tint: Color(hex: settings.customAccentColorHex) ?? .green)
+                .onChange(of: settings.accentColor) { _ in settings.hapticFeedback() }
         } header: {
             Text("YOUR OWN COLORS")
         }
@@ -1812,9 +1801,13 @@ struct AppearancePageView: View {
         Section {
             SettingsPictureToggle(String(localized: "Top Accent Glow"), caption: String(localized: "A soft wash of your accent atop each screen"), isOn: $appearanceSettings.showAccentGlow, picture: .accentGlow)
 
-            // Multicolor says where the yellow and green go by itself (`AccentGlowOverlay`).
-            if settings.showAccentGlow, !settings.wearsMulticolor {
-                SettingsPictureToggle(String(localized: "Al-Islam Glow"), caption: String(localized: "Al-Islam's yellow and green instead"), isOn: $appearanceSettings.alIslamGlow, picture: .alIslamGlow)
+            // Under Multicolor it is off until chosen, and the glow is each tab's own (`AccentGlowOverlay`).
+            if settings.showAccentGlow {
+                SettingsPictureToggle(String(localized: "Al-Islam Glow"),
+                                      caption: settings.wearsMulticolor
+                                          ? String(localized: "Al-Islam's yellow and green on every tab. Off, each tab glows in its own color.")
+                                          : String(localized: "Al-Islam's yellow and green instead"),
+                                      isOn: $appearanceSettings.alIslamGlow, picture: .alIslamGlow)
                 .settingsDependent()
             }
         } header: {
@@ -2060,21 +2053,24 @@ struct SettingsAppearanceView: View {
 
     var body: some View {
         #if os(iOS)
-        VStack(alignment: .leading) {
-            Picker("Color Theme", selection: $appearanceSettings.colorSchemeString) {
-                Text(systemThemeLabel).tag("system")
-                // Its own key: "Light" is also a letter's weight in the tajweed course (مرقّقة).
-                Text(String(localized: "appearance.light", defaultValue: "Light")).tag("light")
-                Text("Dark").tag("dark")
-                Text("Gray").tag("gray")
-                Text("Sepia").tag("sepia")
+        VStack(alignment: .leading, spacing: 4) {
+            // Each theme as a page in its own colors. A background of the reader's own (Custom Colors)
+            // is none of the five, so none is ringed then.
+            // "Light" has its own key: it is also a letter's weight in the tajweed course (مرقّقة).
+            SettingsChoiceTiles([.init("system", systemThemeLabel),
+                                 .init("light", String(localized: "appearance.light", defaultValue: "Light")),
+                                 .init("dark", String(localized: "Dark")),
+                                 .init("gray", String(localized: "Gray")),
+                                 .init("sepia", String(localized: "Sepia"))],
+                                selected: appearanceSettings.colorSchemeString, compact: true,
+                                choose: { appearanceSettings.colorSchemeString = $0 }) { theme in
+                ThemePicture(theme: theme)
             }
-            .pickerStyle(SegmentedPickerStyle())
-            .onChange(of: settings.colorSchemeString) { _ in settings.hapticFeedback() }
 
             SettingsCaption(String(localized: "System follows your device's Light or Dark Mode"))
                 .padding(.vertical, 2)
         }
+        .rowSeparatorAtTitle(inset: 0)
 
         if AccentColor.offersMulticolor { multicolorRow }
         #endif
@@ -2572,7 +2568,7 @@ struct ResetSettingsView: View {
                 Text("Every option goes back to its default. Everything you made stays.")
             }
         } header: {
-            SectionIconHeader(String(localized: "RESET SETTINGS"), icon: Self.systemImage)
+            Text("RESET SETTINGS")
         }
     }
 
@@ -2604,7 +2600,7 @@ struct ResetSettingsView: View {
                 dismiss()
             }
         } header: {
-            SectionIconHeader(String(localized: "ERASE EVERYTHING"), icon: "trash.fill")
+            Text("ERASE EVERYTHING")
         } footer: {
             Text("Every setting goes back to its default too, and the app is left as it was on a fresh install. This cannot be undone.")
         }

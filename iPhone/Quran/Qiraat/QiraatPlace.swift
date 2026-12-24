@@ -1013,11 +1013,15 @@ enum QiraatReaderNames {
     /// ad-Duris, of Abu Amr and of al-Kisai). The clash is found on the English names; `display`
     /// only changes what is returned.
     static func narratorName(_ tag: String, compared: Set<String>, display: Bool = false) -> String {
+        narratorName(tag, compared: compared) { display ? $0.localizedDisplay : $0 }
+    }
+
+    /// The same with each name written by `form`: `\.englishDisplay` for a page that is English in every language.
+    static func narratorName(_ tag: String, compared: Set<String>, form: (String) -> String) -> String {
         let name = QiraatProfiles.shortName(of: tag)
         let clash = compared.contains { $0 != tag && QiraatProfiles.shortName(of: $0) == name }
-        let teacher = Settings.Riwayah.option(for: tag).teacher
-        guard display else { return clash ? "\(name) (\(teacher))" : name }
-        return clash ? "\(name.localizedDisplay) (\(teacher.localizedDisplay))" : name.localizedDisplay
+        guard clash else { return form(name) }
+        return "\(form(name)) (\(form(Settings.Riwayah.option(for: tag).teacher)))"
     }
 
     /// The ten in their classical order (the seven, then the three), not the menus' alphabetical one.

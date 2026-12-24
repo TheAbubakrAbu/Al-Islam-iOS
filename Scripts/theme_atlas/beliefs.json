@@ -750,7 +750,8 @@
      "24:63",
      "4:65",
      "Sahih al-Bukhari 5063",
-     "Sahih al-Bukhari 7283"
+     "Sahih al-Bukhari 7283",
+     "Sahih Muslim 1401"
     ]
    },
    {
@@ -1304,6 +1305,7 @@
    {
     "label": "Those it will not help",
     "key": [
+     "74:46",
      "74:48",
      "2:48"
     ]
@@ -1355,7 +1357,10 @@
    "cennet",
    "janna",
    "surga",
-   "heaven"
+   "heaven",
+   "will I see my family in paradise",
+   "my husband in paradise",
+   "my wife in paradise"
   ],
   "facets": [
    {
@@ -1393,6 +1398,13 @@
      "39:73",
      "Sahih al-Bukhari 2790",
      "Sahih al-Bukhari 3257"
+    ]
+   },
+   {
+    "label": "With their families",
+    "key": [
+     "13:23",
+     "52:21"
     ]
    },
    {
@@ -1465,6 +1477,7 @@
      "39:71",
      "7:179",
      "4:145",
+     "4:146",
      "Sahih al-Bukhari 4918",
      "Sahih al-Bukhari 6487"
     ]
@@ -1540,7 +1553,9 @@
      "75:22",
      "75:23",
      "10:26",
-     "50:35"
+     "50:35",
+     "Sahih Muslim 181a",
+     "Sahih Muslim 181b"
     ]
    },
    {
@@ -1572,7 +1587,8 @@
     "label": "Those veiled from Him",
     "key": [
      "83:15",
-     "3:77"
+     "3:77",
+     "83:11"
     ]
    }
   ],
@@ -1733,7 +1749,8 @@
     "label": "Starting a good or a bad practice",
     "key": [
      "Sahih Muslim 1017e",
-     "Sahih al-Bukhari 2010"
+     "Sahih al-Bukhari 2010",
+     "Sahih al-Bukhari 2012"
     ]
    },
    {
@@ -1763,7 +1780,7 @@
  {
   "id": "mawlid",
   "title": "The Prophet's birthday (mawlid)",
-  "scope": "his birth on a Monday; love of him; following his way, and what is newly begun: the texts each side cites",
+  "scope": "his birth on a Monday; love of him; whether to celebrate his birthday (milad), and what is newly begun in the religion",
   "aliases": [
    "mawlid",
    "mawlid an-nabi",
@@ -1808,7 +1825,7 @@
     ]
    },
    {
-    "label": "What is newly begun in the religion",
+    "label": "Whether to celebrate it, and what is newly begun",
     "key": [
      "Sahih al-Bukhari 2697",
      "Sahih Muslim 867a"
@@ -1818,7 +1835,8 @@
     "label": "Whoever begins a good practice",
     "key": [
      "Sahih Muslim 1017e",
-     "Sahih al-Bukhari 2010"
+     "Sahih al-Bukhari 2010",
+     "Sahih al-Bukhari 2012"
     ]
    }
   ],
@@ -2079,7 +2097,7 @@
      "Jami` at-Tirmidhi 3747",
      "Sahih al-Bukhari 3655",
      "Sahih al-Bukhari 3662",
-     "Sahih al-Bukhari 3706"
+     "Sahih al-Bukhari 4416"
     ]
    }
   ],
@@ -2591,7 +2609,8 @@
      "Sahih Muslim 67",
      "Sahih Muslim 82a",
      "Sunan Abi Dawud 425",
-     "4:48"
+     "4:48",
+     "Jami` at-Tirmidhi 2621"
     ]
    },
    {
@@ -2738,7 +2757,11 @@
    "shower before shahadah",
    "accepting Islam on the deathbed",
    "coworker wants to join Islam",
-   "are my old sins erased after converting"
+   "are my old sins erased after converting",
+   "telling my parents I became Muslim",
+   "hiding my Islam from my family",
+   "my parents are against me being Muslim",
+   "secret convert"
   ],
   "facets": [
    {
@@ -2788,7 +2811,16 @@
      "Jami` at-Tirmidhi 1143",
      "Sahih al-Bukhari 5286",
      "Sahih al-Bukhari 2620",
-     "Sahih Muslim 2491"
+     "Sahih Muslim 2491",
+     "5:5"
+    ]
+   },
+   {
+    "label": "When family is against it",
+    "key": [
+     "31:15",
+     "40:28",
+     "16:106"
     ]
    }
   ],
@@ -2998,7 +3030,6 @@
    "souls like enlisted troops",
    "souls in green birds",
    "does the soul leave us in sleep",
-   "soulmates",
    "two souls connected",
    "instant connection with a stranger",
    "what happens to my soul in sleep",
@@ -3290,7 +3321,7 @@
    "God made the world in six days",
    "did Allah rest after creation",
    "heavens and earth were joined",
-   "sky was once smoke",
+   "heavens and earth split apart",
    "living things made from water",
    "kun fayakun"
   ],
@@ -4155,6 +4186,7 @@
     "key": [
      "16:14",
      "16:66",
+     "16:68",
      "16:69",
      "16:79",
      "88:17"
